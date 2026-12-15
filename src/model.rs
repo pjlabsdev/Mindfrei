@@ -293,6 +293,9 @@ pub struct MapStyle {
     /// eigene Hintergrundfarbe
     #[serde(default)]
     pub background: Option<String>,
+    /// Schriftart der ganzen Map (None = Standard)
+    #[serde(default)]
+    pub font: Option<String>,
 }
 
 fn one() -> f32 {
@@ -304,7 +307,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None }
     }
 }
 
@@ -334,6 +337,9 @@ impl MapStyle {
         if let Some(b) = &self.background {
             s.push_str(&format!(";background={b}"));
         }
+        if let Some(f) = &self.font {
+            s.push_str(&format!(";font={}", f.replace([';', '='], "")));
+        }
         s
     }
     pub fn decode(s: &str) -> Self {
@@ -352,6 +358,7 @@ impl MapStyle {
                 "spacing" => st.spacing = v.trim().parse::<f32>().unwrap_or(1.0).clamp(0.4, 3.0),
                 "grid" => st.grid = v.trim() != "false",
                 "background" => st.background = Some(v.trim().to_string()).filter(|t| t.starts_with('#')),
+                "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
                 _ => {}
             }
         }

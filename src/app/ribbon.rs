@@ -397,6 +397,12 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             app.run("format.painter");
         }
         column(ui, |ui| {
+            // Schriftart wie im Excel-Menüband: Auswahl in der jeweiligen Schrift
+            let map_font = app.s.map.style.font.clone();
+            let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+            if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
+                app.exec_sel("node.font", serde_json::json!({"family": choice}));
+            }
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
                 if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
@@ -411,8 +417,7 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::FontSmaller, "", "Schrift kleiner", false, true).clicked() {
                     app.run("font.smaller");
                 }
-            });
-            let tc = small(ui, k, Icon::TextColor, "Textfarbe", "Farbe des Texts", n.text_color.is_some(), true);
+                let tc = small(ui, k, Icon::TextColor, "", "Textfarbe", n.text_color.is_some(), true);
             egui::Popup::menu(&tc).show(|ui| {
                 ui.horizontal(|ui| {
                     for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
@@ -425,6 +430,7 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                 if ui.button("Automatisch").clicked() {
                     app.exec_sel("node.font", serde_json::json!({"color": null}));
                 }
+            });
             });
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
@@ -665,6 +671,16 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             });
         }
     });
+    group(ui, k, "Schrift", |ui| {
+        column(ui, |ui| {
+            let cur = app.s.map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+            ui.label(egui::RichText::new("Schrift der ganzen Map").small());
+            if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false) {
+                let v = choice.filter(|c| c != crate::fonts::DEFAULT);
+                app.exec("style.set", serde_json::json!({"font": v}));
+            }
+        });
+    });
     group(ui, k, "Optionen", |ui| {
         let st = app.s.map.style.clone();
         column(ui, |ui| {
@@ -721,14 +737,26 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
             egui::Popup::menu(&all).show(|ui| {
                 ui.label(RichText::new("Designvorlagen").strong());
-                egui::Grid::new("designs").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                    for (i, d) in designs.iter().enumerate() {
-                        if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
-                            app.exec("style.design", serde_json::json!({"name": d.name}));
+                egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
+                    let mut groups: Vec<&str> = Vec::new();
+                    for d in &designs {
+                        if !groups.contains(&d.group) {
+                            groups.push(d.group);
                         }
-                        if i % 4 == 3 {
-                            ui.end_row();
-                        }
+                    }
+                    for g in groups {
+                        ui.add_space(4.0);
+                        ui.label(RichText::new(g).small().color(k.dim));
+                        egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                            for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
+                                if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
+                                    app.exec("style.design", serde_json::json!({"name": d.name}));
+                                }
+                                if i % 5 == 4 {
+                                    ui.end_row();
+                                }
+                            }
+                        });
                     }
                 });
             });
@@ -834,8 +862,10 @@ fn design_card(app: &PjMind, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on:
         }
     }
     p.rect_filled(Rect::from_center_size(c, vec2(20.0, 9.0)), 4.5, t.root_fill);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, d.name, FontId::proportional(12.0), k.text);
-    resp.on_hover_text(format!("Design „{}“ – Farben „{}“, {}, {}", d.name, d.theme, d.shape.label(), d.line.label()))
+    // Name in der Schrift des Designs
+    let fam = egui::FontFamily::Name(d.font.unwrap_or(crate::fonts::DEFAULT).into());
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, d.name, FontId::new(12.5, fam), k.text);
+    resp.on_hover_text(format!("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", d.name, d.theme, d.shape.label(), d.line.label(), d.font.unwrap_or(crate::fonts::DEFAULT)))
 }
 
 
@@ -919,6 +949,9 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Info, "Über\nPJmind", "Version und Lizenz", app.show_about, true).clicked() {
             app.show_about = !app.show_about;
         }
+        if big(ui, k, Icon::Rainbow, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
+            app.run("help.update");
+        }
     });
 }
 
@@ -930,3 +963,28 @@ pub const MARKERS: [(&str, Option<&str>); 6] = [
     ("blau", Some("#d8e7f8")),
     ("lila", Some("#e6dcf5")),
 ];
+
+
+/// Auswahlliste der mitgelieferten Schriften, jede in ihrer eigenen Schrift.
+/// Rückgabe: Some(None) = Standard/„wie die Map“, Some(Some(name)) = Schrift gewählt.
+pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, with_inherit: bool) -> Option<Option<String>> {
+    let mut out = None;
+    let label = if inherited && with_inherit { format!("{shown} (Map)") } else { shown.to_string() };
+    egui::ComboBox::from_id_salt(id).width(168.0).selected_text(egui::RichText::new(label).family(egui::FontFamily::Name(shown.into()))).height(420.0).show_ui(ui, |ui| {
+        if with_inherit && ui.selectable_label(inherited, "Wie die Map").clicked() {
+            out = Some(None);
+        }
+        let mut group = "";
+        for (name, g, _, _) in crate::fonts::FONTS {
+            if *g != group {
+                group = g;
+                ui.label(egui::RichText::new(*g).small().weak());
+            }
+            let text = egui::RichText::new(*name).size(15.0).family(egui::FontFamily::Name((*name).into()));
+            if ui.selectable_label(!inherited && *name == shown, text).clicked() {
+                out = Some(Some(name.to_string()));
+            }
+        }
+    });
+    out
+}

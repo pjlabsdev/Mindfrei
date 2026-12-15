@@ -17,6 +17,7 @@ Verwendung:
   pjmind-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
   pjmind-cli export <datei.mm> <md|opml|txt|mm|html|docx|xlsx|pptx|xmind|mmap> [ziel]
   pjmind-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
+  pjmind-cli update-check                     auf GitHub nach einer neuen Version suchen
   pjmind-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
 
 Punkte werden mit id, path (\"2/0\") oder find (exakter Text) angesprochen, z. B.:
@@ -72,6 +73,10 @@ fn run(args: &[String]) -> Result<(), String> {
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
         "-V" | "--version" => println!("pjmind-cli {}", env!("CARGO_PKG_VERSION")),
+        "update-check" => match pjmind::update::check()? {
+            Some(r) => println!("Neue Version {} verfügbar: {}", r.version, r.page),
+            None => println!("PJmind {} ist aktuell", env!("CARGO_PKG_VERSION")),
+        },
         "commands" => {
             for c in command_specs() {
                 let sc = c.shortcut.map(|s| format!("  [{s}]")).unwrap_or_default();

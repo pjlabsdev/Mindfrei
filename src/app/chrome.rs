@@ -430,6 +430,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Exportieren als HTML", "file.export.html"),
     ("Importieren (OPML, Markdown, XMind)", "file.import"),
     ("Freies Thema einfügen", "node.floating"),
+    ("Nach Updates suchen", "help.update"),
     ("Beziehung zeichnen", "arrow.start"),
     ("Umrandung ein/aus", "node.boundary"),
     ("Zusammenfassung ein/aus", "node.summary"),

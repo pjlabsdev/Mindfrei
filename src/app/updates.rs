@@ -1,0 +1,189 @@
+//! Oberfläche der Aktualisierung (Hilfe › Nach Updates suchen, automatische Prüfung beim Start).
+//! Netzwerk und Austausch laufen in einem Hintergrund-Thread; siehe `crate::update`.
+
+use super::PjMind;
+use egui::{RichText, Vec2};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, Default)]
+pub enum UpdState {
+    #[default]
+    Idle,
+    Checking,
+    UpToDate,
+    Available(Box<crate::update::Release>),
+    Downloading(u64, u64),
+    Installed(std::path::PathBuf),
+    Failed(String),
+}
+
+#[derive(Default)]
+pub struct Updates {
+    pub state: Arc<Mutex<UpdState>>,
+    pub show: bool,
+    /// still geprüft (beim Start): nur melden, wenn es etwas Neues gibt
+    pub quiet: bool,
+}
+
+impl Updates {
+    fn get(&self) -> UpdState {
+        self.state.lock().map(|s| s.clone()).unwrap_or_default()
+    }
+    fn set(state: &Arc<Mutex<UpdState>>, v: UpdState) {
+        if let Ok(mut s) = state.lock() {
+            *s = v;
+        }
+    }
+
+    pub fn check(&mut self, ctx: &egui::Context, quiet: bool) {
+        if matches!(self.get(), UpdState::Checking | UpdState::Downloading(..)) {
+            return;
+        }
+        self.quiet = quiet;
+        if !quiet {
+            self.show = true;
+        }
+        Self::set(&self.state, UpdState::Checking);
+        let st = self.state.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let r = match crate::update::check() {
+                Ok(Some(rel)) => UpdState::Available(Box::new(rel)),
+                Ok(None) => UpdState::UpToDate,
+                Err(e) => UpdState::Failed(e),
+            };
+            Self::set(&st, r);
+            ctx.request_repaint();
+        });
+    }
+
+    fn install(&mut self, ctx: &egui::Context, rel: crate::update::Release) {
+        let Some(asset) = crate::update::pick_asset(&rel.assets).cloned() else {
+            Self::set(&self.state, UpdState::Failed("Für dieses System gibt es in der neuen Version kein Paket – bitte von der Release-Seite laden.".into()));
+            return;
+        };
+        Self::set(&self.state, UpdState::Downloading(0, asset.size));
+        let st = self.state.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let st2 = st.clone();
+            let c2 = ctx.clone();
+            let progress = move |a: u64, b: u64| {
+                Self::set(&st2, UpdState::Downloading(a, b));
+                c2.request_repaint();
+            };
+            let r = crate::update::download(&asset, &progress).and_then(|bytes| crate::update::install(&bytes));
+            Self::set(&st, match r {
+                Ok(p) => UpdState::Installed(p),
+                Err(e) => UpdState::Failed(e),
+            });
+            ctx.request_repaint();
+        });
+    }
+}
+
+impl PjMind {
+    pub(super) fn update_window(&mut self, ctx: &egui::Context) {
+        let state = self.updates.get();
+        // stille Prüfung: Fenster nur, wenn es etwas Neues gibt
+        if self.updates.quiet && matches!(state, UpdState::Available(_)) {
+            self.updates.show = true;
+            self.updates.quiet = false;
+        }
+        if !self.updates.show {
+            return;
+        }
+        let mut open = true;
+        let mut action: Option<u8> = None;
+        egui::Window::new("Updates").open(&mut open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+            ui.label(format!("Installiert: PJmind {}", crate::update::CURRENT));
+            ui.add_space(6.0);
+            match &state {
+                UpdState::Idle | UpdState::Checking => {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label("Suche auf GitHub nach einer neuen Version …");
+                    });
+                }
+                UpdState::UpToDate => {
+                    ui.label(RichText::new("PJmind ist auf dem neuesten Stand.").strong());
+                }
+                UpdState::Available(rel) => {
+                    ui.label(RichText::new(format!("Version {} ist verfügbar.", rel.version)).strong());
+                    if !rel.notes.trim().is_empty() {
+                        egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
+                            ui.label(rel.notes.trim());
+                        });
+                    }
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Jetzt aktualisieren").clicked() {
+                            action = Some(1);
+                        }
+                        if !rel.page.is_empty() {
+                            ui.hyperlink_to("Release-Seite", &rel.page);
+                        }
+                    });
+                }
+                UpdState::Downloading(a, b) => {
+                    let f = if *b > 0 { *a as f32 / *b as f32 } else { 0.0 };
+                    ui.label("Lade die neue Version …");
+                    ui.add(egui::ProgressBar::new(f).show_percentage());
+                }
+                UpdState::Installed(_) => {
+                    ui.label(RichText::new("Die neue Version ist installiert.").strong());
+                    ui.label("Beim Neustart werden ungespeicherte Änderungen vorher abgefragt.");
+                    if ui.button("Jetzt neu starten").clicked() {
+                        action = Some(2);
+                    }
+                }
+                UpdState::Failed(e) => {
+                    ui.label(RichText::new("Aktualisierung nicht möglich").strong());
+                    ui.label(e);
+                    if ui.button("Erneut versuchen").clicked() {
+                        action = Some(3);
+                    }
+                }
+            }
+            ui.add_space(6.0);
+            ui.checkbox(&mut self.auto_update, "Beim Start nach Updates suchen (einmal täglich)");
+        });
+        match action {
+            Some(1) => {
+                if let UpdState::Available(rel) = state {
+                    self.updates.install(ctx, *rel);
+                }
+            }
+            Some(2) => {
+                if let UpdState::Installed(p) = &state {
+                    if self.s.dirty && !self.save(false) {
+                        self.status = "Bitte zuerst speichern".into();
+                    } else if crate::update::relaunch(p).is_ok() {
+                        self.allow_close = true;
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    }
+                }
+            }
+            Some(3) => self.updates.check(ctx, false),
+            _ => {}
+        }
+        if !open {
+            self.updates.show = false;
+        }
+    }
+
+    /// Beim Start: höchstens einmal am Tag still prüfen.
+    pub(super) fn auto_update_tick(&mut self, ctx: &egui::Context) {
+        if !self.auto_update || self.update_checked {
+            return;
+        }
+        self.update_checked = true;
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        if now.saturating_sub(self.last_update_check) < 86_400 {
+            return;
+        }
+        self.last_update_check = now;
+        crate::update::cleanup();
+        self.updates.check(ctx, true);
+    }
+}

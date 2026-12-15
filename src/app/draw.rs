@@ -43,11 +43,34 @@ impl Images for NoImages {
     }
 }
 
+thread_local! {
+    /// Schrift des Punkts, der gerade gemessen oder gezeichnet wird (None = Standard)
+    static CUR_FONT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+}
+
+/// Schrift eines Punkts: eigene, sonst die der Map.
+pub fn node_font_family(map: &Map, id: NodeId) -> Option<&'static str> {
+    let n = &map.nodes[id];
+    n.font.as_deref().or(map.style.font.as_deref()).and_then(crate::fonts::canonical).filter(|f| *f != crate::fonts::DEFAULT)
+}
+
+/// Führt `f` mit der Schrift des Punkts aus (für Messen und Zeichnen).
+pub fn with_node_font<R>(map: &Map, id: NodeId, f: impl FnOnce() -> R) -> R {
+    let prev = CUR_FONT.with(|c| c.replace(node_font_family(map, id)));
+    let r = f();
+    CUR_FONT.with(|c| c.set(prev));
+    r
+}
+
+pub fn current_font() -> Option<&'static str> {
+    CUR_FONT.with(|c| c.get())
+}
+
 pub fn family(bold: bool) -> egui::FontFamily {
-    if bold {
-        egui::FontFamily::Name("bold".into())
-    } else {
-        egui::FontFamily::Proportional
+    match current_font() {
+        Some(name) => egui::FontFamily::Name(crate::fonts::family_name(name, bold).into()),
+        None if bold => egui::FontFamily::Name("bold".into()),
+        None => egui::FontFamily::Proportional,
     }
 }
 
@@ -253,8 +276,9 @@ impl Pen for SvgPen<'_> {
             egui::Align::Max => p.y - size * 0.22,
         };
         self.out.push_str(&format!(
-            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"Fira Sans\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\" text-anchor=\"{ta}\">{}</text>\n",
+            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\" text-anchor=\"{ta}\">{}</text>\n",
             p.x,
+            current_font().unwrap_or(crate::fonts::DEFAULT),
             if bold { 600 } else { 400 },
             rgba(c),
             esc(s)
@@ -416,6 +440,10 @@ fn row2_width(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32) ->
 
 /// Größe eines Punkts. `lines` sind die umbrochenen Zeilen des angezeigten Texts.
 pub fn measure(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &dyn Fn(&str, f32, bool) -> f32, images: &dyn Images) -> (f32, f32) {
+    with_node_font(map, id, || measure_inner(map, id, depth, lines, text_w, images))
+}
+
+fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &dyn Fn(&str, f32, bool) -> f32, images: &dyn Images) -> (f32, f32) {
     let n = &map.nodes[id];
     let fs = node_font(map, id, depth);
     let bold = is_bold(map, id, depth);
@@ -848,6 +876,10 @@ impl Scene<'_> {
     }
 
     fn node(&self, pen: &mut dyn Pen, p: &Placed) {
+        with_node_font(self.map, p.id, || self.node_inner(pen, p))
+    }
+
+    fn node_inner(&self, pen: &mut dyn Pen, p: &Placed) {
         let map = self.map;
         let t = self.theme;
         let z = self.z;

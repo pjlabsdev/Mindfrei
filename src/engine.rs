@@ -944,9 +944,15 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
-            cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, scale?: 0.5–3 (null = Standard), italic?: bool, color?: \"#rrggbb\"|null, bold?: bool}", always, |s, p| {
+            cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), scale?: 0.5–3 (null = Standard), italic?: bool, color?: \"#rrggbb\"|null, bold?: bool}", always, |s, p| {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
+                if let Some(v) = p.get("family") {
+                    n.font = match v.as_str() {
+                        None | Some("") => None,
+                        Some(f) => Some(crate::fonts::canonical(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
+                    };
+                }
                 if let Some(v) = p.get("scale") {
                     n.font_scale = v.as_f64().map(|x| (x as f32).clamp(0.5, 3.0)).filter(|x| (x - 1.0).abs() > 0.01);
                 }
@@ -1066,7 +1072,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Gestalten und Ordnen -----
-            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
                 let st = &mut s.map.style;
                 if let Some(v) = str_param(p, "layout") {
                     st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -1092,6 +1098,12 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if let Some(v) = p.get("spacing").and_then(Json::as_f64) {
                     st.spacing = (v as f32).clamp(0.4, 3.0);
                 }
+                if let Some(v) = p.get("font") {
+                    st.font = match v.as_str() {
+                        None | Some("") => None,
+                        Some(f) => Some(crate::fonts::canonical(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
+                    };
+                }
                 if let Some(v) = p.get("grid").and_then(Json::as_bool) {
                     st.grid = v;
                 }
@@ -1103,7 +1115,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.design", "Design", ["Gestalten", "Design"], None, "{name: Klassisch|Modern|Ozean|Wald|Sonnig|Pastell|Business|Minimal|Nacht|Graphit|Neon|Mitternacht}", always, |s, p| {
+            cmd!("style.design", "Design", ["Gestalten", "Design"], None, "{name: Designname (inspect.designs)}", always, |s, p| {
                 let name = str_param(p, "name").ok_or("`name` fehlt")?;
                 let d = crate::theme::designs().into_iter().find(|d| d.name.eq_ignore_ascii_case(name)).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
                 let st = &mut s.map.style;
@@ -1112,6 +1124,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 st.line = d.line;
                 st.rainbow = d.rainbow;
                 st.colored_lines = d.colored_lines;
+                st.font = d.font.map(String::from);
                 Ok(json!({"style": st.encode()}))
             }),
             cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?}", always, |s, p| {
@@ -1191,6 +1204,12 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let q = str_param(p, "query").unwrap_or("");
                 let hits: Vec<Json> = s.map.find(q).into_iter().map(|i| s.node_json(i, false)).collect();
                 Ok(json!({"hits": hits}))
+            }),
+            cmd!(query "inspect.designs", "Designs", [], None, "{} – alle Designvorlagen", always, |_, _| {
+                Ok(json!(crate::theme::designs().iter().map(|d| json!({"name": d.name, "group": d.group, "theme": d.theme, "font": d.font.unwrap_or(crate::fonts::DEFAULT)})).collect::<Vec<_>>()))
+            }),
+            cmd!(query "inspect.fonts", "Schriften", [], None, "{} – alle mitgelieferten Schriftarten", always, |_, _| {
+                Ok(json!(crate::fonts::FONTS.iter().map(|f| json!({"name": f.0, "group": f.1})).collect::<Vec<_>>()))
             }),
             cmd!(query "inspect.stats", "Informationen", ["Datei"], None, "{}", always, |s, _| {
                 let ids = s.map.preorder();

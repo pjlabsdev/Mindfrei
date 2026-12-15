@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PJmind
+GenericName=Mindmap
+Comment=Mindmaps, Gliederungen und Pläne
+Exec=pjmind %f
+Icon=dev.pjlabs.pjmind
+Categories=Office;Graphics;
+MimeType=application/x-freemind;
+Terminal=false
