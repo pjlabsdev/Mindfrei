@@ -22,6 +22,8 @@ mod icons;
 mod keytips;
 mod ribbon;
 mod views;
+#[cfg(not(target_arch = "wasm32"))]
+mod updates;
 use ribbon::MARKERS;
 
 
@@ -53,6 +55,14 @@ struct Settings {
     minimap: bool,
     #[serde(default)]
     author: Option<String>,
+    #[serde(default = "yes")]
+    auto_update: bool,
+    #[serde(default)]
+    last_update_check: u64,
+}
+
+fn yes() -> bool {
+    true
 }
 
 struct Edit {
@@ -135,6 +145,11 @@ pub struct PjMind {
     focus_search: bool,
     drag_node: Option<NodeId>,
     drag_offset_start: Option<(f32, f32)>,
+    #[cfg(not(target_arch = "wasm32"))]
+    updates: updates::Updates,
+    auto_update: bool,
+    last_update_check: u64,
+    update_checked: bool,
     recovery_file: Option<std::path::PathBuf>,
     autosave_pause_until: f64,
     last_heartbeat: f64,
@@ -222,6 +237,11 @@ impl PjMind {
             focus_search: false,
             drag_node: None,
             drag_offset_start: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            updates: Default::default(),
+            auto_update: settings.auto_update,
+            last_update_check: settings.last_update_check,
+            update_checked: false,
             recovery_file: None,
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
@@ -302,7 +322,7 @@ impl PjMind {
         let st = &self.s.map.style;
         crate::theme::designs()
             .into_iter()
-            .find(|d| st.theme.as_deref() == Some(d.theme) && st.shape == d.shape && st.line == d.line && st.rainbow == d.rainbow && st.colored_lines == d.colored_lines)
+            .find(|d| st.theme.as_deref() == Some(d.theme) && st.shape == d.shape && st.line == d.line && st.rainbow == d.rainbow && st.colored_lines == d.colored_lines && st.font.as_deref() == d.font)
             .map(|d| d.name.to_string())
     }
 
@@ -570,6 +590,12 @@ impl PjMind {
             }
             "help.keys" => self.show_help = true,
             "help.about" => self.show_about = true,
+            #[cfg(not(target_arch = "wasm32"))]
+            "help.update" => {
+                if let Some(c) = self.ctx.clone() {
+                    self.updates.check(&c, false);
+                }
+            }
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -1599,11 +1625,12 @@ impl PjMind {
             let fs = draw::node_font(&self.s.map, id, d);
             let wrap = draw::WRAP[d.min(2)];
             let text = draw::display_text(&self.s.map, id);
-            let key = (text.clone(), fs as u32, bold, wrap as u32);
+            let fname = draw::node_font_family(&self.s.map, id);
+            let key = (format!("{}\u{1}{text}", fname.unwrap_or("")), fs as u32, bold, wrap as u32);
             let ls = match self.lines_cache.get(&key) {
                 Some(c) => c.clone(),
                 None => {
-                    let font = FontId::new(fs, family(bold));
+                    let font = draw::with_node_font(&self.s.map, id, || FontId::new(fs, family(bold)));
                     let width = |s: &str| painter.layout_no_wrap(s.to_string(), font.clone(), Color32::WHITE).size().x;
                     let ls = draw::wrap_text(&text, wrap, &width);
                     self.lines_cache.insert(key, ls.clone());
@@ -2000,7 +2027,7 @@ impl PjMind {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth)));
+                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
@@ -2095,7 +2122,7 @@ impl PjMind {
             ui.add_space(6.0);
             ui.label("Code: MIT oder Apache-2.0");
             ui.label("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)");
-            ui.label("Schrift: Fira Sans (SIL Open Font License)");
+            ui.label(format!("Schriften: {} (SIL Open Font License)", crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")));
             ui.hyperlink_to("github.com/pjlabsdev/PJmind", "https://github.com/pjlabsdev/PJmind");
         });
         self.show_about = open;
@@ -2185,8 +2212,12 @@ const FONT_BOLD: &[u8] = include_bytes!("../assets/fonts/FiraSans-SemiBold.ttf")
 fn svg_options() -> resvg::usvg::Options<'static> {
     let mut opt = resvg::usvg::Options::default();
     let db = opt.fontdb_mut();
-    db.load_font_data(FONT_REGULAR.to_vec());
-    db.load_font_data(FONT_BOLD.to_vec());
+    for (_, _, r, b) in crate::fonts::FONTS {
+        db.load_font_data(r.to_vec());
+        db.load_font_data(b.to_vec());
+    }
+    // Emoji und Zeichen außerhalb des Katalogs aus dem System
+    db.load_system_fonts();
     db.set_sans_serif_family("Fira Sans");
     opt
 }
@@ -2252,7 +2283,24 @@ fn install_fonts(ctx: &egui::Context) {
     if let Some(p) = fonts.families.get(&FontFamily::Proportional) {
         bold.extend(p.iter().filter(|f| f.as_str() != "fira").cloned());
     }
-    fonts.families.insert(FontFamily::Name("bold".into()), bold);
+    fonts.families.insert(FontFamily::Name("bold".into()), bold.clone());
+    // alle mitgelieferten Schriften: je Familie normal und fett, Rückfall auf Fira/Emoji
+    let fallback: Vec<String> = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    for (name, _, regular, boldf) in crate::fonts::FONTS.iter().skip(1) {
+        let r = format!("pj:{name}");
+        let b = format!("pj:{name}:bold");
+        fonts.font_data.insert(r.clone(), Arc::new(egui::FontData::from_static(regular)));
+        fonts.font_data.insert(b.clone(), Arc::new(egui::FontData::from_static(boldf)));
+        let mut fam = vec![r];
+        fam.extend(fallback.iter().cloned());
+        fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, false).into()), fam);
+        let mut famb = vec![b];
+        famb.extend(bold.iter().cloned());
+        fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, true).into()), famb);
+    }
+    // Fira selbst als benannte Familie (für Vorschau in Auswahllisten)
+    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback.clone());
+    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", true).into()), bold);
     ctx.set_fonts(fonts);
 }
 
@@ -2389,6 +2437,11 @@ impl eframe::App for PjMind {
             });
         self.replace_window(ctx);
         self.recovery_dialog(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.auto_update_tick(ctx);
+            self.update_window(ctx);
+        }
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
         chrome::palette(self, ctx);
@@ -2413,6 +2466,8 @@ impl eframe::App for PjMind {
             ui_mode: self.ui_mode,
             minimap: self.minimap,
             author: Some(self.author.clone()),
+            auto_update: self.auto_update,
+            last_update_check: self.last_update_check,
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }

@@ -8,6 +8,15 @@ fn main() -> eframe::Result {
         .with_title("PJmind")
         .with_inner_size([1360.0, 860.0])
         .with_min_inner_size([760.0, 500.0]);
+    // App-Icon (Fenster, Taskleiste, Dock) – auf macOS die Kachel auf Apples Raster
+    let png: &[u8] = if cfg!(target_os = "macos") {
+        include_bytes!("../assets/app-icon/pjmind-macos-512.png")
+    } else {
+        include_bytes!("../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.pjmind.png")
+    };
+    if let Ok(icon) = eframe::icon_data::from_png_bytes(png) {
+        viewport = viewport.with_icon(std::sync::Arc::new(icon));
+    }
     if cfg!(target_os = "macos") {
         viewport = viewport.with_fullsize_content_view(true).with_titlebar_shown(false).with_title_shown(false);
     } else {
