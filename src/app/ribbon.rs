@@ -16,7 +16,8 @@ const CARD: f32 = 104.0;
 const BIG_H: f32 = 70.0;
 const SMALL_H: f32 = 23.0;
 
-/// Farben der Bedienoberfläche – die Palette von GridCraft (MIT/Apache-2.0), hell und dunkel.
+/// Farben der Bedienoberfläche – die Palette von GridCraft (MIT/Apache-2.0), hell und dunkel,
+/// mit Violett statt Grün als Akzent.
 #[derive(Clone, Copy)]
 pub struct Tok {
     pub dark: bool,
@@ -57,9 +58,9 @@ impl Tok {
             text: p(0x242424, 0xEEEEEE),
             dim: p(0x616161, 0xB0B0B0),
             disabled: p(0xB0B0B0, 0x707070),
-            accent: p(0x107C41, 0x5CC587),
-            accent_soft: p(0xDFF1E6, 0x234531),
-            on_accent: p(0xFFFFFF, 0x0F2A1A),
+            accent: p(0x7719AA, 0xC690F0),
+            accent_soft: p(0xF1E6F8, 0x3D2A4D),
+            on_accent: p(0xFFFFFF, 0x1E0F2A),
             input_bg: p(0xFFFFFF, 0x1F1F1F),
             input_border: p(0xD1D1D1, 0x505050),
             menu_bg: p(0xFFFFFF, 0x303030),
