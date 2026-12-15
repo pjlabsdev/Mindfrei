@@ -7,6 +7,14 @@ use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Icon {
+    Underline,
+    Strike,
+    AlignLeft,
+    AlignCenter,
+    AlignRight,
+    ClearFormat,
+    Highlight,
+    Settings,
     New,
     Open,
     Save,
@@ -629,6 +637,54 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.rect(8.0, 1.5, 6.5, 5.0, 1.0, Some(accent), None);
             g.line(&[(11.0, 6.5), (11.0, 8.5), (6.0, 8.5), (6.0, 10.5)], c, 1.2);
             g.rect(5.0, 10.5, 2.2, 4.5, 0.8, Some(c), None);
+        }
+        Icon::Underline => {
+            g.line(&[(4.5, 2.5), (4.5, 8.5)], c, 1.6);
+            g.line(&[(11.5, 2.5), (11.5, 8.5)], c, 1.6);
+            let arc: Vec<(f32, f32)> = (0..=10).map(|i| {
+                let a = std::f32::consts::PI * i as f32 / 10.0;
+                (8.0 - 3.5 * a.cos(), 8.5 + 3.0 * a.sin())
+            }).collect();
+            g.line(&arc, c, 1.6);
+            g.line(&[(3.0, 14.5), (13.0, 14.5)], accent, 1.4);
+        }
+        Icon::Strike => {
+            g.line(&[(11.5, 4.0), (10.0, 2.8), (6.0, 2.8), (4.5, 4.5), (6.0, 6.8), (10.0, 8.8), (11.5, 11.0), (10.0, 13.2), (6.0, 13.2), (4.5, 12.0)], c, 1.5);
+            g.line(&[(2.5, 8.0), (13.5, 8.0)], accent, 1.4);
+        }
+        Icon::AlignLeft | Icon::AlignCenter | Icon::AlignRight => {
+            for (i, w) in [12.0f32, 8.0, 12.0, 7.0].iter().enumerate() {
+                let y = 3.5 + i as f32 * 3.0;
+                let x0 = match icon {
+                    Icon::AlignLeft => 2.0,
+                    Icon::AlignCenter => 8.0 - w / 2.0,
+                    _ => 14.0 - w,
+                };
+                g.line(&[(x0, y), (x0 + w, y)], c, 1.3);
+            }
+        }
+        Icon::ClearFormat => {
+            g.line(&[(3.0, 3.0), (11.0, 3.0)], c, 1.4);
+            g.line(&[(7.0, 3.0), (5.0, 13.0)], c, 1.6);
+            g.line(&[(9.5, 9.5), (14.0, 14.0)], accent, 1.4);
+            g.line(&[(14.0, 9.5), (9.5, 14.0)], accent, 1.4);
+        }
+        Icon::Highlight => {
+            g.line(&[(4.0, 11.0), (10.5, 3.5), (13.0, 6.0), (6.5, 13.5), (4.0, 11.0)], c, 1.3);
+            g.line(&[(2.0, 15.0), (14.5, 15.0)], Color32::from_rgb(0xf2, 0xc9, 0x4c), 2.2);
+        }
+        Icon::Settings => {
+            let pts: Vec<(f32, f32)> = (0..=48).map(|i| {
+                let a = std::f32::consts::TAU * i as f32 / 48.0;
+                let r = if (i / 3) % 2 == 0 { 6.3 } else { 4.9 };
+                (8.0 + r * a.cos(), 8.0 + r * a.sin())
+            }).collect();
+            g.line(&pts, c, 1.3);
+            let inner: Vec<(f32, f32)> = (0..=24).map(|i| {
+                let a = std::f32::consts::TAU * i as f32 / 24.0;
+                (8.0 + 2.2 * a.cos(), 8.0 + 2.2 * a.sin())
+            }).collect();
+            g.line(&inner, accent, 1.3);
         }
         Icon::Italic => {
             g.line(&[(9.5, 2.5), (6.5, 13.5)], c, 1.8);

@@ -52,14 +52,14 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 ui.add_space(TITLE_LEFT_PAD);
                 // AutoSave
-                ui.label(RichText::new("AutoSave").size(12.5).color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr("AutoSave")).size(12.5).color(k.dim));
                 let on = app.autosave;
                 let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
                 ui.painter().rect_filled(r, 8.0, if on { k.accent } else { Color32::TRANSPARENT });
                 ui.painter().rect_stroke(r, 8.0, Stroke::new(1.0, if on { k.accent } else { k.dim }), StrokeKind::Inside);
                 let knob = if on { pos2(r.right() - 8.0, r.center().y) } else { pos2(r.left() + 8.0, r.center().y) };
                 ui.painter().circle_filled(knob, 5.0, if on { k.on_accent } else { k.dim });
-                if resp.on_hover_text("AutoSave: nach jeder Änderung speichern (Mindmaps mit Datei)").clicked() {
+                if resp.on_hover_text(crate::i18n::tr("AutoSave: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
                     app.autosave = !app.autosave;
                     app.status = if app.autosave { "AutoSave ist an".into() } else { "AutoSave ist aus".into() };
                 }
@@ -81,7 +81,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                 let list = icon_button(ui, &k, Icon::Chevron, k.dim, "Rückgängig-Liste", vec2(14.0, CH));
                 egui::Popup::menu(&list).show(|ui| {
                     if app.s.undo.is_empty() {
-                        ui.label("Kann nicht rückgängig machen");
+                        ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
                     }
                     let labels: Vec<String> = app.s.undo.iter().rev().take(20).map(|(l, _)| l.clone()).collect();
                     for (i, l) in labels.iter().enumerate() {
@@ -123,7 +123,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                     if icon_button(ui, &k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(28.0, CH)).clicked() {
                         app.palette = Some(String::new());
                     }
-                    let share = small_text_button(ui, &k, Icon::Share, "Teilen", "Teilen: exportieren oder eine Kopie speichern");
+                    let share = small_text_button(ui, &k, Icon::Share, crate::i18n::tr("Teilen"), crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
                     egui::Popup::menu(&share).show(|ui| {
                         for (label, id) in [
                             ("Als Markdown exportieren (.md) …", "file.export.md"),
@@ -318,7 +318,7 @@ pub fn status_bar(app: &mut PjMind, root: &mut Ui) {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
                     let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
-                    if zl.on_hover_text("Auf 100 % setzen").clicked() {
+                    if zl.on_hover_text(crate::i18n::tr("Auf 100 % setzen")).clicked() {
                         app.zoom = 1.0;
                         app.center_on = Some(app.s.sel);
                     }
@@ -431,6 +431,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Importieren (OPML, Markdown, XMind)", "file.import"),
     ("Freies Thema einfügen", "node.floating"),
     ("Nach Updates suchen", "help.update"),
+    ("Einstellungen", "file.options"),
     ("Beziehung zeichnen", "arrow.start"),
     ("Umrandung ein/aus", "node.boundary"),
     ("Zusammenfassung ein/aus", "node.summary"),
@@ -488,7 +489,7 @@ pub fn palette(app: &mut PjMind, ctx: &egui::Context) {
         .show(ctx, |ui| {
             egui::Frame::popup(ui.style()).fill(k.menu_bg).corner_radius(8).inner_margin(10).show(ui, |ui| {
                 ui.set_width(520.0);
-                let r = ui.add(egui::TextEdit::singleline(&mut query).hint_text("Befehl suchen …").desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)));
+                let r = ui.add(egui::TextEdit::singleline(&mut query).hint_text(crate::i18n::tr("Befehl suchen …")).desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)));
                 if r.lost_focus() && !ui.input(|i| i.key_pressed(Key::Enter)) {
                     close = true;
                 } else {
@@ -498,7 +499,7 @@ pub fn palette(app: &mut PjMind, ctx: &egui::Context) {
                 let hits: Vec<&(&str, &str)> = COMMANDS.iter().filter(|(l, _)| q.split_whitespace().all(|w| l.to_lowercase().contains(w))).take(12).collect();
                 ui.add_space(6.0);
                 if hits.is_empty() {
-                    ui.label(RichText::new("Kein passender Befehl").color(k.dim));
+                    ui.label(RichText::new(crate::i18n::tr("Kein passender Befehl")).color(k.dim));
                 }
                 for (i, (label, id)) in hits.iter().enumerate() {
                     let (rr, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());

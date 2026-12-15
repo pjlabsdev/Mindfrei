@@ -115,6 +115,7 @@ pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &T
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
 fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
     let tw = lines
@@ -142,6 +143,7 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
 pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 8.0 };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
@@ -161,6 +163,7 @@ pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on
 
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
 fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+    let name = crate::i18n::tr(name);
     let top = ui.cursor().min.y;
     let inner = ui.allocate_ui_with_layout(vec2(0.0, BIG_H + 2.0), Layout::left_to_right(Align::Min), |ui| {
         ui.set_min_height(BIG_H + 2.0);
@@ -241,6 +244,7 @@ fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Optio
             file_rect = Some(file_menu(app, ui, k));
 
             for (i, name) in TABS.iter().enumerate() {
+                let name = &crate::i18n::tr(name);
                 let active = app.ribbon_tab == i;
                 let font = FontId::new(13.5, if active { family(true) } else { FontFamily::Proportional });
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
@@ -303,14 +307,14 @@ fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Optio
 
 fn file_menu(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> Rect {
     let font = FontId::new(13.5, family(true));
-    let tw = ui.painter().layout_no_wrap("Datei".into(), font.clone(), k.accent).size().x;
+    let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
     if resp.hovered() {
         ui.painter().rect_filled(r.shrink2(vec2(2.0, 2.0)), 5.0, k.hover);
     }
-    ui.painter().text(r.center(), Align2::CENTER_CENTER, "Datei", FontId::proportional(13.5), k.accent);
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), FontId::proportional(13.5), k.accent);
     let _ = font;
-    if resp.on_hover_text("Neu, Öffnen, Speichern, Exportieren").clicked() {
+    if resp.on_hover_text(crate::i18n::tr("Neu, Öffnen, Speichern, Exportieren")).clicked() {
         app.commit_edit();
         app.backstage = Some(super::backstage::Page::Home);
     }
@@ -397,44 +401,73 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             app.run("format.painter");
         }
         column(ui, |ui| {
-            // Schriftart wie im Excel-Menüband: Auswahl in der jeweiligen Schrift
-            let map_font = app.s.map.style.font.clone();
-            let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-            if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
-                app.exec_sel("node.font", serde_json::json!({"family": choice}));
-            }
+            // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                let map_font = app.s.map.style.font.clone();
+                let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
+                    app.exec_sel("node.font", serde_json::json!({"family": choice}));
+                }
+                let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
+                if let Some(v) = size_box(ui, pt) {
+                    app.exec_sel("node.font", serde_json::json!({"size": v}));
+                }
+                if small(ui, k, Icon::FontBigger, "", "Schrift vergrößern (nächste Größe)", false, true).clicked() {
+                    app.run("font.bigger");
+                }
+                if small(ui, k, Icon::FontSmaller, "", "Schrift verkleinern (vorige Größe)", false, true).clicked() {
+                    app.run("font.smaller");
+                }
+            });
+            // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
                 if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
                     app.run("node.bold");
                 }
-                if small(ui, k, Icon::Italic, "", "Kursiv", n.italic, true).clicked() {
+                if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
                     app.run("node.italic");
                 }
-                if small(ui, k, Icon::FontBigger, "", "Schrift größer", false, true).clicked() {
-                    app.run("font.bigger");
+                if small(ui, k, Icon::Underline, "", &keys("Unterstrichen (⌘U)"), n.underline, true).clicked() {
+                    app.exec_sel("node.font", serde_json::json!({"underline": !n.underline}));
                 }
-                if small(ui, k, Icon::FontSmaller, "", "Schrift kleiner", false, true).clicked() {
-                    app.run("font.smaller");
+                if small(ui, k, Icon::Strike, "", "Durchgestrichen", n.strike, true).clicked() {
+                    app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
                 }
-                let tc = small(ui, k, Icon::TextColor, "", "Textfarbe", n.text_color.is_some(), true);
-            egui::Popup::menu(&tc).show(|ui| {
-                ui.horizontal(|ui| {
-                    for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
-                        let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                        if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
-                            app.exec_sel("node.font", serde_json::json!({"color": c}));
+                ui.add_space(4.0);
+                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung (Markierungsfarbe)", n.background.is_some(), depth >= 2);
+                egui::Popup::menu(&hl).show(|ui| {
+                    ui.horizontal(|ui| marker_row(app, ui));
+                });
+                let tc = small(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
+                egui::Popup::menu(&tc).show(|ui| {
+                    ui.horizontal(|ui| {
+                        for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
+                            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
+                            if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
+                                app.exec_sel("node.font", serde_json::json!({"color": c}));
+                            }
                         }
+                    });
+                    if ui.button(crate::i18n::tr("Automatisch")).clicked() {
+                        app.exec_sel("node.font", serde_json::json!({"color": null}));
                     }
                 });
-                if ui.button("Automatisch").clicked() {
-                    app.exec_sel("node.font", serde_json::json!({"color": null}));
-                }
             });
-            });
+            // Zeile 3: Ausrichtung und Formatierung löschen
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                ui.add_enabled_ui(depth >= 2, |ui| marker_row(app, ui));
+                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig"), (Icon::AlignCenter, "center", "Zentriert"), (Icon::AlignRight, "right", "Rechtsbündig")] {
+                    let on = n.align.as_deref() == Some(a);
+                    if small(ui, k, icon, "", tip, on, true).clicked() {
+                        app.exec_sel("node.font", serde_json::json!({"align": if on { None } else { Some(a) }}));
+                    }
+                }
+                ui.add_space(4.0);
+                if small(ui, k, Icon::ClearFormat, "", "Formatierung löschen", false, true).clicked() {
+                    app.exec_sel("format.clear", serde_json::json!({}));
+                }
             });
         });
     });
@@ -674,7 +707,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Schrift", |ui| {
         column(ui, |ui| {
             let cur = app.s.map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-            ui.label(egui::RichText::new("Schrift der ganzen Map").small());
+            ui.label(egui::RichText::new(crate::i18n::tr("Schrift der ganzen Map")).small());
             if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false) {
                 let v = choice.filter(|c| c != crate::fonts::DEFAULT);
                 app.exec("style.set", serde_json::json!({"font": v}));
@@ -718,7 +751,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                         }
                     }
                 });
-                if ui.button("Wie das Design").clicked() {
+                if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));
                 }
             });
@@ -736,7 +769,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
             egui::Popup::menu(&all).show(|ui| {
-                ui.label(RichText::new("Designvorlagen").strong());
+                ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
                 egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
                     let mut groups: Vec<&str> = Vec::new();
                     for d in &designs {
@@ -770,7 +803,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                     }
                 }
                 ui.separator();
-                if ui.button("Wie die Oberfläche (hell/dunkel)").clicked() {
+                if ui.button(crate::i18n::tr("Wie die Oberfläche (hell/dunkel)")).clicked() {
                     app.exec("style.set", serde_json::json!({"theme": null}));
                 }
             });
@@ -949,6 +982,9 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Info, "Über\nPJmind", "Version und Lizenz", app.show_about, true).clicked() {
             app.show_about = !app.show_about;
         }
+        if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
+            app.run("file.options");
+        }
         if big(ui, k, Icon::Rainbow, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
             app.run("help.update");
         }
@@ -969,9 +1005,9 @@ pub const MARKERS: [(&str, Option<&str>); 6] = [
 /// Rückgabe: Some(None) = Standard/„wie die Map“, Some(Some(name)) = Schrift gewählt.
 pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, with_inherit: bool) -> Option<Option<String>> {
     let mut out = None;
-    let label = if inherited && with_inherit { format!("{shown} (Map)") } else { shown.to_string() };
-    egui::ComboBox::from_id_salt(id).width(168.0).selected_text(egui::RichText::new(label).family(egui::FontFamily::Name(shown.into()))).height(420.0).show_ui(ui, |ui| {
-        if with_inherit && ui.selectable_label(inherited, "Wie die Map").clicked() {
+    let label = if inherited && with_inherit { format!("{shown} ({})", crate::i18n::tr("Map")) } else { shown.to_string() };
+    egui::ComboBox::from_id_salt(id).width(134.0).selected_text(egui::RichText::new(label).family(egui::FontFamily::Name(shown.into()))).height(420.0).show_ui(ui, |ui| {
+        if with_inherit && ui.selectable_label(inherited, crate::i18n::tr("Wie die Map")).clicked() {
             out = Some(None);
         }
         let mut group = "";
@@ -983,6 +1019,42 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
             let text = egui::RichText::new(*name).size(15.0).family(egui::FontFamily::Name((*name).into()));
             if ui.selectable_label(!inherited && *name == shown, text).clicked() {
                 out = Some(Some(name.to_string()));
+            }
+        }
+    });
+    out
+}
+
+
+/// Größenfeld wie in GridCraft: Zahl eintippen und Enter, oder aus der Liste wählen.
+fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
+    let mut out = None;
+    let current = format!("{}", (pt * 2.0).round() / 2.0);
+    let id = ui.make_persistent_id("pj_size_box");
+    let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(28.0).margin(egui::Margin::symmetric(3, 2)).align(egui::Align2::CENTER_CENTER).id(id.with("edit")));
+    if r.has_focus() {
+        ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    }
+    if r.lost_focus() {
+        ui.data_mut(|d| d.remove::<String>(id));
+        if ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+            if let Ok(v) = text.trim().replace(',', ".").parse::<f32>() {
+                out = Some(v.clamp(6.0, 96.0));
+            }
+        }
+    }
+    r.on_hover_text(crate::i18n::tr("Schriftgröße"));
+    let (ar, arrow) = ui.allocate_exact_size(vec2(14.0, 22.0), Sense::click());
+    let col = if arrow.hovered() { ui.visuals().strong_text_color() } else { ui.visuals().text_color() };
+    let c = ar.center();
+    ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -1.5), c + vec2(3.5, -1.5), c + vec2(0.0, 2.5)], col, Stroke::NONE));
+    let arrow = arrow.on_hover_text(crate::i18n::tr("Schriftgröße"));
+    egui::Popup::menu(&arrow).show(|ui| {
+        ui.set_min_width(48.0);
+        for v in crate::model::FONT_SIZES {
+            if ui.selectable_label((v - pt).abs() < 0.25, format!("{}", v as i32)).clicked() {
+                out = Some(v);
             }
         }
     });

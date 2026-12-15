@@ -4,6 +4,7 @@
 pub use pjmind_core::{engine, export, fonts, import, layout, mm, model, office, page, templates, theme};
 
 pub mod app;
+pub mod i18n;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod update;
 

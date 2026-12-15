@@ -69,6 +69,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (4, "T", "help.keys", "Tasten-\nkürzel"),
     (4, "Ü", "help.about", "Über\nPJmind"),
     (4, "U", "help.update", "Nach\nUpdates"),
+    (4, "E", "file.options", "Einstel-\nlungen"),
 ];
 
 /// Zustand: `None` aus; `Some(None, "")` Registerebene; `Some(Some(tab), prefix)` Knopfebene.
