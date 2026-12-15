@@ -7,6 +7,8 @@ pub mod import;
 pub mod layout;
 pub mod mcp;
 pub mod mm;
+pub mod office;
+pub mod page;
 pub mod model;
 pub mod templates;
 pub mod theme;

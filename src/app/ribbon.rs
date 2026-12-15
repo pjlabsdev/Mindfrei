@@ -77,6 +77,42 @@ impl Tok {
 
 // ---------- Bausteine ----------
 
+/// Hintergrund einer Schaltfläche wie in Office: Hover blendet in ~80 ms ein, beim Drücken
+/// wird es kurz dunkler, beim Loslassen klingt es wieder ab. `on` = eingerastet.
+pub fn button_fill(ui: &Ui, resp: &egui::Response, k: &Tok, on: bool, enabled: bool) -> Color32 {
+    let ctx = ui.ctx();
+    let hov = ctx.animate_bool_with_time(resp.id.with("pj_hover"), enabled && (resp.hovered() || resp.has_focus()), 0.08);
+    let prs = ctx.animate_bool_with_time(resp.id.with("pj_press"), enabled && resp.is_pointer_button_down_on(), 0.06);
+    let base = if on { k.pressed } else { Color32::TRANSPARENT };
+    let hover = if on { mix_c(k.pressed, k.text, 0.06) } else { k.hover };
+    let press = mix_c(k.pressed, k.text, 0.08);
+    let c = lerp_c(base, hover, hov);
+    lerp_c(c, press, prs)
+}
+
+fn lerp_c(a: Color32, b: Color32, t: f32) -> Color32 {
+    if t <= 0.0 {
+        return a;
+    }
+    if t >= 1.0 {
+        return b;
+    }
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgba_premultiplied(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()), m(a.a(), b.a()))
+}
+
+fn mix_c(a: Color32, b: Color32, t: f32) -> Color32 {
+    lerp_c(a, b, t)
+}
+
+/// Zeichnet den animierten Hintergrund, wenn er nicht durchsichtig ist.
+pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &Tok, on: bool, enabled: bool) {
+    let c = button_fill(ui, resp, k, on, enabled);
+    if c.a() > 0 {
+        ui.painter().rect_filled(rect, radius, c);
+    }
+}
+
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
 fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     let font = FontId::proportional(12.5);
@@ -89,12 +125,8 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, BIG_H), sense);
     keytips::register(ui.ctx(), label, rect);
+    paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
-    if on || resp.is_pointer_button_down_on() {
-        p.rect_filled(rect, 5.0, k.pressed);
-    } else if resp.hovered() && enabled {
-        p.rect_filled(rect, 5.0, k.hover);
-    }
     if on {
         p.rect_stroke(rect, 5.0, Stroke::new(1.0, k.accent.gamma_multiply(0.6)), StrokeKind::Inside);
     }
@@ -117,12 +149,8 @@ fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, ena
     if !label.is_empty() {
         keytips::register(ui.ctx(), label, rect);
     }
+    paint_fill(ui, rect, 4.0, &resp, k, on, enabled);
     let p = ui.painter();
-    if on || resp.is_pointer_button_down_on() {
-        p.rect_filled(rect, 4.0, k.pressed);
-    } else if resp.hovered() && enabled {
-        p.rect_filled(rect, 4.0, k.hover);
-    }
     let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
     icons::paint(p, Rect::from_center_size(pos2(rect.left() + 13.0, rect.center().y), vec2(16.0, 16.0)), icon, c, a);
     if !label.is_empty() {
@@ -218,12 +246,14 @@ fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Optio
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
                 let (r, resp) = ui.allocate_exact_size(vec2(tw + 22.0, 30.0), Sense::click());
                 tab_rects.push((i, r));
-                if resp.hovered() && !active {
-                    ui.painter().rect_filled(r.shrink2(vec2(2.0, 4.0)), 5.0, k.hover);
-                }
+                paint_fill(ui, r.shrink2(vec2(2.0, 4.0)), 5.0, &resp, k, false, !active);
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, *name, font, if active { k.text } else { k.dim });
                 if active && !app.ribbon_collapsed {
-                    let ul = Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0));
+                    // Unterstrich gleitet zum neuen Register (wie in Office)
+                    let ctx = ui.ctx().clone();
+                    let x = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_x"), r.center().x, 0.16);
+                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw.clamp(20.0, 40.0), 0.16);
+                    let ul = Rect::from_center_size(pos2(x, r.bottom() - 3.0), vec2(w, 3.0));
                     ui.painter().rect_filled(ul, 1.5, k.accent);
                 }
                 if resp.double_clicked() {
@@ -361,19 +391,45 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         });
     });
     let depth = app.s.map.depth(app.s.sel);
-    group(ui, k, "Format", |ui| {
+    group(ui, k, "Schrift", |ui| {
+        let n = app.s.map.nodes[app.s.sel].clone();
+        if big(ui, k, Icon::Brush, "Format\nübertragen", "Format übertragen: danach Zielpunkt anklicken", app.painter_from.is_some(), true).clicked() {
+            app.run("format.painter");
+        }
         column(ui, |ui| {
-            let bold = app.s.map.nodes[app.s.sel].bold;
-            if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
-                app.s.checkpoint("Änderung");
-                let n = &mut app.s.map.nodes[app.s.sel];
-                n.bold = !n.bold;
-            }
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 1.0;
+                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
+                    app.run("node.bold");
+                }
+                if small(ui, k, Icon::Italic, "", "Kursiv", n.italic, true).clicked() {
+                    app.run("node.italic");
+                }
+                if small(ui, k, Icon::FontBigger, "", "Schrift größer", false, true).clicked() {
+                    app.run("font.bigger");
+                }
+                if small(ui, k, Icon::FontSmaller, "", "Schrift kleiner", false, true).clicked() {
+                    app.run("font.smaller");
+                }
+            });
+            let tc = small(ui, k, Icon::TextColor, "Textfarbe", "Farbe des Texts", n.text_color.is_some(), true);
+            egui::Popup::menu(&tc).show(|ui| {
+                ui.horizontal(|ui| {
+                    for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
+                        let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
+                        if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
+                            app.exec_sel("node.font", serde_json::json!({"color": c}));
+                        }
+                    }
+                });
+                if ui.button("Automatisch").clicked() {
+                    app.exec_sel("node.font", serde_json::json!({"color": null}));
+                }
+            });
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
                 ui.add_enabled_ui(depth >= 2, |ui| marker_row(app, ui));
             });
-            ui.label(RichText::new("Markierung").size(11.0).color(k.dim));
         });
     });
     group(ui, k, "Suchen", |ui| {
@@ -396,9 +452,8 @@ fn marker_row(app: &mut PjMind, ui: &mut Ui) {
     for (name, col) in MARKERS {
         let c = col.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
         let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch(ui, c, current, name).clicked() {
-            app.s.checkpoint("Änderung");
-            app.s.map.nodes[id].background = col.map(String::from);
+        if swatch(ui, c, current, &format!("Markierung {name}")).clicked() {
+            app.exec_sel("format.marker", serde_json::json!({"color": col}));
         }
     }
 }
@@ -456,6 +511,21 @@ fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                 app.run("node.tagsEdit");
             }
         });
+        let n = app.s.map.nodes[app.s.sel].clone();
+        if big(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)", n.image.is_some(), true).clicked() {
+            app.run("node.imagePick");
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
+                app.run("node.commentEdit");
+            }
+            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", n.callout.is_some(), true).clicked() {
+                app.run("node.callout");
+            }
+            if small(ui, k, Icon::LinkNode, "Link zu Punkt", "Interner Link: danach Zielpunkt anklicken", app.link_pick.is_some(), true).clicked() {
+                app.run("node.linkPick");
+            }
+        });
     });
     group(ui, k, "Symbole", |ui| {
         ui.vertical(|ui| {
@@ -491,11 +561,7 @@ fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 fn icon_cell(app: &mut PjMind, ui: &mut Ui, k: &Tok, name: &str) {
     let (r, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
     let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
-    if on {
-        ui.painter().rect_filled(r, 4.0, k.pressed);
-    } else if resp.hovered() {
-        ui.painter().rect_filled(r, 4.0, k.hover);
-    }
+    paint_fill(ui, r, 4.0, &resp, k, on, true);
     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
     if resp.on_hover_text(icon_label(name)).clicked() {
         app.exec("node.icon", serde_json::json!({"icon": name}));
@@ -602,6 +668,35 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
                 app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
+        });
+    });
+    group(ui, k, "Fläche", |ui| {
+        let st = app.s.map.style.clone();
+        column(ui, |ui| {
+            for (v, label) in [(0.7f32, "Kompakt"), (1.0, "Normal"), (1.4, "Weit")] {
+                if small(ui, k, Icon::Spacing, label, "Abstand zwischen den Punkten", (st.spacing - v).abs() < 0.05, true).clicked() {
+                    app.run(&format!("style.spacing.{v}"));
+                }
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::Grid, "Raster", "Punktraster im Hintergrund", st.grid, true).clicked() {
+                app.run("style.grid");
+            }
+            let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Eigene Hintergrundfarbe", st.background.is_some(), true);
+            egui::Popup::menu(&bgb).show(|ui| {
+                ui.horizontal(|ui| {
+                    for c in ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"] {
+                        let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
+                        if swatch(ui, col, st.background.as_deref() == Some(c), c).clicked() {
+                            app.exec("style.set", serde_json::json!({"background": c}));
+                        }
+                    }
+                });
+                if ui.button("Wie das Design").clicked() {
+                    app.exec("style.set", serde_json::json!({"background": null}));
+                }
+            });
         });
     });
     group(ui, k, "Design", |ui| {
@@ -757,6 +852,9 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, true).clicked() {
             app.fit_next = true;
         }
+        if big(ui, k, Icon::Selection, "Auswahl\nzeigen", "Auf die ausgewählten Punkte zoomen", false, true).clicked() {
+            app.run("view.selection");
+        }
         column(ui, |ui| {
             if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, true).clicked() {
                 app.zoom = (app.zoom * 1.2).min(4.0);
@@ -794,7 +892,13 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Ribbon, "Menüband minimieren", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
                 app.ribbon_collapsed = true;
             }
+            if small(ui, k, Icon::Minimap, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, true).clicked() {
+                app.run("view.minimap");
+            }
         });
+        if big(ui, k, Icon::Zen, "Zen-\nModus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
+            app.run("view.zen");
+        }
     });
 }
 

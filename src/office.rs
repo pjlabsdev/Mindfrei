@@ -1,0 +1,414 @@
+//! Export in Office- und Mindmap-Formate: Word (.docx), Excel (.xlsx), PowerPoint (.pptx),
+//! XMind (.xmind) und MindManager (.mmap). Alles von Hand als Office-Open-XML/ZIP geschrieben.
+
+#![cfg(not(target_arch = "wasm32"))]
+
+use crate::mm::escape;
+use crate::model::{Map, NodeId, TASK_END, TASK_KEYS, TASK_OWNER, TASK_PROGRESS, TASK_START};
+use std::io::Write;
+use zip::write::SimpleFileOptions;
+
+type R<T> = Result<T, String>;
+
+struct Zip {
+    w: zip::ZipWriter<std::io::Cursor<Vec<u8>>>,
+}
+
+impl Zip {
+    fn new() -> Self {
+        Zip { w: zip::ZipWriter::new(std::io::Cursor::new(Vec::new())) }
+    }
+    fn add(&mut self, name: &str, data: &[u8]) -> R<()> {
+        self.w.start_file(name, SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated)).map_err(|e| e.to_string())?;
+        self.w.write_all(data).map_err(|e| e.to_string())
+    }
+    fn finish(self) -> R<Vec<u8>> {
+        Ok(self.w.finish().map_err(|e| e.to_string())?.into_inner())
+    }
+}
+
+fn x(s: &str) -> String {
+    escape(s)
+}
+
+fn one_line(s: &str) -> String {
+    s.replace('\n', " ")
+}
+
+// ---------- Word ----------
+
+/// Word: zentrales Thema als Titel, Hauptäste als Überschrift 1, darunter Überschriften bzw. Listen.
+pub fn docx(map: &Map) -> R<Vec<u8>> {
+    let mut body = String::new();
+    let para = |style: &str, text: &str| format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", x(text));
+    body.push_str(&para("Title", &one_line(&map.nodes[map.root].text)));
+    fn walk(map: &Map, id: NodeId, d: usize, body: &mut String, para: &dyn Fn(&str, &str) -> String) {
+        for &c in &map.nodes[id].children {
+            let n = &map.nodes[c];
+            let style = match d {
+                0 => "Heading1".to_string(),
+                1 => "Heading2".to_string(),
+                2 => "Heading3".to_string(),
+                _ => format!("ListBullet{}", if d > 3 { "2" } else { "" }),
+            };
+            let mut text = one_line(&n.text);
+            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {v}"))).collect();
+            if !task.is_empty() {
+                text.push_str(&format!("  ({})", task.join(", ")));
+            }
+            body.push_str(&para(&style, &text));
+            for l in n.note.lines().filter(|l| !l.trim().is_empty()) {
+                body.push_str(&para("Normal", l));
+            }
+            if let Some(l) = &n.link {
+                body.push_str(&para("Normal", l));
+            }
+            walk(map, c, d + 1, body, para);
+        }
+    }
+    walk(map, map.root, 0, &mut body, &para);
+    let doc = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>"#
+    );
+    let style = |id: &str, name: &str, size: u32, bold: bool, color: &str, ind: u32| {
+        format!(
+            r#"<w:style w:type="paragraph" w:styleId="{id}"><w:name w:val="{name}"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="{}" w:after="80"/>{}</w:pPr><w:rPr>{}<w:color w:val="{color}"/><w:sz w:val="{size}"/></w:rPr></w:style>"#,
+            if size > 24 { 240 } else { 60 },
+            if ind > 0 { format!("<w:ind w:left=\"{ind}\" w:hanging=\"240\"/>") } else { String::new() },
+            if bold { "<w:b/>" } else { "" }
+        )
+    };
+    let styles = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="de-AT"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>{}{}{}{}{}{}</w:styles>"#,
+        style("Title", "Title", 48, true, "00838A", 0),
+        style("Heading1", "heading 1", 32, true, "1F2A44", 0),
+        style("Heading2", "heading 2", 26, true, "1F2A44", 0),
+        style("Heading3", "heading 3", 23, true, "404040", 0),
+        style("ListBullet", "List Bullet", 22, false, "242424", 480),
+        style("ListBullet2", "List Bullet 2", 22, false, "242424", 960),
+    );
+    let mut z = Zip::new();
+    z.add("[Content_Types].xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#)?;
+    z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#)?;
+    z.add("word/_rels/document.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>"#)?;
+    z.add("word/document.xml", doc.as_bytes())?;
+    z.add("word/styles.xml", styles.as_bytes())?;
+    z.finish()
+}
+
+// ---------- Excel ----------
+
+fn col_name(mut i: usize) -> String {
+    let mut s = String::new();
+    loop {
+        s.insert(0, (b'A' + (i % 26) as u8) as char);
+        if i < 26 {
+            break;
+        }
+        i = i / 26 - 1;
+    }
+    s
+}
+
+/// Excel: eine Zeile je Punkt – Ebene, Nummer, Text eingerückt in Spalten, Notiz, Link, Aufgabe, Tags.
+pub fn xlsx(map: &Map) -> R<Vec<u8>> {
+    let ids = map.preorder();
+    let maxd = ids.iter().map(|&i| map.depth(i)).max().unwrap_or(0);
+    let mut header: Vec<String> = vec!["Ebene".into(), "Nr.".into()];
+    for d in 0..=maxd {
+        header.push(if d == 0 { "Zentrales Thema".into() } else { format!("Ebene {d}") });
+    }
+    for h in ["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags"] {
+        header.push(h.into());
+    }
+    let cell = |r: usize, c: usize, v: &str, bold: bool| {
+        let s = if bold { " s=\"1\"" } else { "" };
+        format!("<c r=\"{}{}\" t=\"inlineStr\"{s}><is><t xml:space=\"preserve\">{}</t></is></c>", col_name(c), r, x(v))
+    };
+    let num = |r: usize, c: usize, v: f64| format!("<c r=\"{}{}\"><v>{v}</v></c>", col_name(c), r);
+    let mut rows = String::new();
+    rows.push_str("<row r=\"1\">");
+    for (c, h) in header.iter().enumerate() {
+        rows.push_str(&cell(1, c, h, true));
+    }
+    rows.push_str("</row>");
+    for (i, &id) in ids.iter().enumerate() {
+        let r = i + 2;
+        let n = &map.nodes[id];
+        let d = map.depth(id);
+        rows.push_str(&format!("<row r=\"{r}\">"));
+        rows.push_str(&num(r, 0, d as f64));
+        rows.push_str(&cell(r, 1, &map.number(id).unwrap_or_default(), false));
+        rows.push_str(&cell(r, 2 + d, &one_line(&n.text), d <= 1));
+        let base = 3 + maxd;
+        let extras = [
+            n.note.clone(),
+            n.link.clone().unwrap_or_default(),
+            n.attr(TASK_START).unwrap_or("").into(),
+            n.attr(TASK_END).unwrap_or("").into(),
+            n.attr(TASK_OWNER).unwrap_or("").into(),
+            n.attr(TASK_PROGRESS).unwrap_or("").into(),
+            n.tags().join(", "),
+        ];
+        for (k, v) in extras.iter().enumerate() {
+            if !v.is_empty() {
+                rows.push_str(&cell(r, base + k, v, false));
+            }
+        }
+        rows.push_str("</row>");
+    }
+    let sheet = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="2" width="8" customWidth="1"/><col min="3" max="{}" width="28" customWidth="1"/></cols><sheetData>{rows}</sheetData></worksheet>"#,
+        header.len()
+    );
+    let mut z = Zip::new();
+    z.add("[Content_Types].xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>"#)?;
+    z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#)?;
+    z.add("xl/workbook.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Mindmap" sheetId="1" r:id="rId1"/></sheets></workbook>"#)?;
+    z.add("xl/_rels/workbook.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>"#)?;
+    z.add("xl/styles.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>"#)?;
+    z.add("xl/worksheets/sheet1.xml", sheet.as_bytes())?;
+    z.finish()
+}
+
+// ---------- PowerPoint ----------
+
+const EMU: i64 = 12700; // 1 pt
+
+fn sp_text(id: u32, name: &str, x0: i64, y0: i64, w: i64, h: i64, paras: &[(String, u32, bool, u32)]) -> String {
+    // paras: (Text, Größe in 1/100 pt, fett, Einrückungsebene)
+    let mut p = String::new();
+    for (t, sz, b, lvl) in paras {
+        let bullet = if *lvl > 0 { format!("<a:pPr marL=\"{}\" indent=\"-228600\"><a:buChar char=\"•\"/></a:pPr>", 228600 * *lvl as i64 + 114300) } else { "<a:pPr><a:buNone/></a:pPr>".into() };
+        p.push_str(&format!(
+            "<a:p>{bullet}<a:r><a:rPr lang=\"de-AT\" sz=\"{sz}\" b=\"{}\" dirty=\"0\"/><a:t>{}</a:t></a:r></a:p>",
+            if *b { 1 } else { 0 },
+            x(t)
+        ));
+    }
+    format!(
+        r#"<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="{name}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{x0}" y="{y0}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>{p}</p:txBody></p:sp>"#
+    )
+}
+
+fn slide_xml(shapes: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>{shapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>"#
+    )
+}
+
+/// PowerPoint (16:9): Titelfolie, Folie mit dem Bild der Map, dann je Hauptast eine Folie mit Stichpunkten.
+pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
+    let (sw, sh) = (960 * EMU, 540 * EMU);
+    let mut slides: Vec<(String, bool)> = Vec::new(); // (XML, hat Bild)
+    let title = one_line(&map.nodes[map.root].text);
+    slides.push((slide_xml(&sp_text(2, "Titel", 60 * EMU, 200 * EMU, 840 * EMU, 140 * EMU, &[(title.clone(), 4400, true, 0)])), false));
+    if let Some(png) = png {
+        let img = image::load_from_memory(png).map_err(|e| e.to_string())?;
+        let (iw, ih) = (img.width() as f64, img.height() as f64);
+        let s = (880.0 / iw).min(460.0 / ih);
+        let (w, h) = ((iw * s) as i64 * EMU, (ih * s) as i64 * EMU);
+        let pic = format!(
+            r#"<p:pic><p:nvPicPr><p:cNvPr id="2" name="Mindmap"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="{}" y="{}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>"#,
+            (sw - w) / 2,
+            (sh - h) / 2
+        );
+        slides.push((slide_xml(&pic), true));
+    }
+    for &b in &map.attached_children(map.root) {
+        let mut paras = Vec::new();
+        fn walk(map: &Map, id: NodeId, d: u32, out: &mut Vec<(String, u32, bool, u32)>) {
+            for &c in &map.nodes[id].children {
+                out.push((one_line(&map.nodes[c].text), if d == 1 { 2000 } else { 1700 }, false, d));
+                if d < 4 {
+                    walk(map, c, d + 1, out);
+                }
+            }
+        }
+        walk(map, b, 1, &mut paras);
+        let mut shapes = sp_text(2, "Titel", 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(one_line(&map.nodes[b].text), 3200, true, 0)]);
+        if !paras.is_empty() {
+            shapes.push_str(&sp_text(3, "Inhalt", 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, &paras));
+        }
+        slides.push((slide_xml(&shapes), false));
+    }
+
+    let mut z = Zip::new();
+    let mut ct = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>"#);
+    for i in 1..=slides.len() {
+        ct.push_str(&format!("<Override PartName=\"/ppt/slides/slide{i}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/>"));
+    }
+    ct.push_str("</Types>");
+    z.add("[Content_Types].xml", ct.as_bytes())?;
+    z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>"#)?;
+    let mut ids = String::new();
+    let mut rels = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>"#);
+    for i in 1..=slides.len() {
+        ids.push_str(&format!("<p:sldId id=\"{}\" r:id=\"rId{}\"/>", 255 + i, 10 + i));
+        rels.push_str(&format!("<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide\" Target=\"slides/slide{i}.xml\"/>", 10 + i));
+    }
+    rels.push_str("</Relationships>");
+    z.add(
+        "ppt/presentation.xml",
+        format!(
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>{ids}</p:sldIdLst><p:sldSz cx="{sw}" cy="{sh}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>"#
+        )
+        .as_bytes(),
+    )?;
+    z.add("ppt/_rels/presentation.xml.rels", rels.as_bytes())?;
+    z.add("ppt/slideMasters/slideMaster1.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>"#)?;
+    z.add("ppt/slideMasters/_rels/slideMaster1.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>"#)?;
+    z.add("ppt/slideLayouts/slideLayout1.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank"><p:cSld name="Leer"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>"#)?;
+    z.add("ppt/slideLayouts/_rels/slideLayout1.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>"#)?;
+    z.add("ppt/theme/theme1.xml", THEME_XML.as_bytes())?;
+    for (i, (xml, has_img)) in slides.iter().enumerate() {
+        let n = i + 1;
+        z.add(&format!("ppt/slides/slide{n}.xml"), xml.as_bytes())?;
+        let mut r = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>"#);
+        if *has_img {
+            r.push_str(r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>"#);
+        }
+        r.push_str("</Relationships>");
+        z.add(&format!("ppt/slides/_rels/slide{n}.xml.rels"), r.as_bytes())?;
+    }
+    if let Some(png) = png {
+        z.add("ppt/media/image1.png", png)?;
+    }
+    z.finish()
+}
+
+const THEME_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="PJmind"><a:themeElements><a:clrScheme name="PJmind"><a:dk1><a:srgbClr val="242424"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F2A44"/></a:dk2><a:lt2><a:srgbClr val="F3F3F3"/></a:lt2><a:accent1><a:srgbClr val="00838A"/></a:accent1><a:accent2><a:srgbClr val="2F6DB5"/></a:accent2><a:accent3><a:srgbClr val="2F8F6B"/></a:accent3><a:accent4><a:srgbClr val="8A5CC2"/></a:accent4><a:accent5><a:srgbClr val="D08A1F"/></a:accent5><a:accent6><a:srgbClr val="C8463D"/></a:accent6><a:hlink><a:srgbClr val="0B62B5"/></a:hlink><a:folHlink><a:srgbClr val="8A5CC2"/></a:folHlink></a:clrScheme><a:fontScheme name="PJmind"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="PJmind"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>"#;
+
+// ---------- XMind ----------
+
+/// XMind (ab XMind 8 Zen/2020): content.json, metadata.json, manifest.json.
+pub fn xmind(map: &Map) -> R<Vec<u8>> {
+    let mut counter = 0u32;
+    fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
+        *counter += 1;
+        let n = &map.nodes[id];
+        let mut t = serde_json::json!({"id": format!("pjmind-{counter}"), "class": "topic", "title": n.text});
+        if !n.note.is_empty() {
+            t["notes"] = serde_json::json!({"plain": {"content": n.note}});
+        }
+        if let Some(l) = &n.link {
+            t["href"] = serde_json::json!(l);
+        }
+        let tags = n.tags();
+        if !tags.is_empty() {
+            t["labels"] = serde_json::json!(tags);
+        }
+        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| topic(map, c, counter)).collect();
+        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| topic(map, c, counter)).collect();
+        if !attached.is_empty() || !detached.is_empty() {
+            let mut ch = serde_json::json!({});
+            if !attached.is_empty() {
+                ch["attached"] = serde_json::json!(attached);
+            }
+            if !detached.is_empty() {
+                ch["detached"] = serde_json::json!(detached);
+            }
+            t["children"] = ch;
+        }
+        t
+    }
+    let root = topic(map, map.root, &mut counter);
+    let content = serde_json::json!([{ "id": "pjmind-sheet", "class": "sheet", "title": "Blatt 1", "rootTopic": root }]);
+    let mut z = Zip::new();
+    z.add("content.json", serde_json::to_string(&content).map_err(|e| e.to_string())?.as_bytes())?;
+    z.add("metadata.json", br#"{"creator":{"name":"PJmind","version":"0.2"}}"#)?;
+    z.add("manifest.json", br#"{"file-entries":{"content.json":{},"metadata.json":{}}}"#)?;
+    z.finish()
+}
+
+// ---------- MindManager ----------
+
+/// MindManager (.mmap): ZIP mit Document.xml im ap-Schema.
+pub fn mmap(map: &Map) -> R<Vec<u8>> {
+    fn topic(map: &Map, id: NodeId, out: &mut String) {
+        let n = &map.nodes[id];
+        out.push_str(&format!("<ap:Topic><ap:Text PlainText=\"{}\"/>", x(&n.text)));
+        if let Some(l) = &n.link {
+            out.push_str(&format!("<ap:Hyperlink Url=\"{}\"/>", x(l)));
+        }
+        if !n.note.is_empty() {
+            out.push_str(&format!(
+                "<ap:NotesGroup><ap:NotesXhtmlData PreviewPlainText=\"{}\"><xhtml:html xmlns:xhtml=\"http://www.w3.org/1999/xhtml\"><xhtml:p>{}</xhtml:p></xhtml:html></ap:NotesXhtmlData></ap:NotesGroup>",
+                x(&n.note),
+                x(&n.note)
+            ));
+        }
+        if !n.children.is_empty() {
+            out.push_str("<ap:SubTopics>");
+            for &c in &n.children {
+                topic(map, c, out);
+            }
+            out.push_str("</ap:SubTopics>");
+        }
+        out.push_str("</ap:Topic>");
+    }
+    let mut t = String::new();
+    topic(map, map.root, &mut t);
+    let doc = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ap:Map xmlns:ap="http://schemas.mindjet.com/MindManager/Application/2003" xmlns:cor="http://schemas.mindjet.com/MindManager/Core/2003" Dirty="0000000000000000"><ap:OneTopic>{t}</ap:OneTopic></ap:Map>"#
+    );
+    let mut z = Zip::new();
+    z.add("Document.xml", doc.as_bytes())?;
+    z.finish()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> Map {
+        let mut m = Map::new("Projekt & Co");
+        let a = m.add_child(m.root, "Ziele");
+        m.add_child(a, "Umsatz <10 %>");
+        let b = m.add_child(m.root, "Risiken");
+        m.nodes[b].note = "Lieferkette".into();
+        m
+    }
+
+    #[test]
+    fn office_files_are_zips() {
+        let m = sample();
+        for bytes in [docx(&m).unwrap(), xlsx(&m).unwrap(), pptx(&m, None).unwrap(), xmind(&m).unwrap(), mmap(&m).unwrap()] {
+            assert_eq!(&bytes[..2], b"PK");
+            zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+        }
+        // XMind lässt sich wieder einlesen
+        let back = crate::import::xmind(&xmind(&m).unwrap()).unwrap();
+        assert_eq!(back.count(), m.count());
+    }
+
+    #[test]
+    fn columns() {
+        assert_eq!(col_name(0), "A");
+        assert_eq!(col_name(25), "Z");
+        assert_eq!(col_name(26), "AA");
+    }
+}

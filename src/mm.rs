@@ -15,7 +15,7 @@ impl std::fmt::Display for MmError {
 
 const KNOWN: &[&str] = &[
     "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "CREATED", "MODIFIED", "FREE", "HGAP_QUANTITY",
-    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE",
+    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT",
 ];
 
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
@@ -109,12 +109,8 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             }
             "PJMIND_SUMMARY" => n.summary = Some(v),
             "PJMIND_STYLE" => n.extra_attrs.push((k, v)),
-            "COLOR" => {
-                if n.color.is_none() {
-                    n.color = Some(v.clone());
-                }
-                n.extra_attrs.push((k, v));
-            }
+            "COLOR" => n.text_color = Some(v),
+            "PJMIND_CALLOUT" => n.callout = Some(v),
             _ if KNOWN.contains(&k.as_str()) => {}
             _ => n.extra_attrs.push((k, v)),
         }
@@ -257,8 +253,28 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                     "font" => {
                         if let Some(&cur) = stack.last() {
                             for (k, v) in attrs(e) {
-                                if k == "BOLD" && v == "true" {
-                                    map.nodes[cur].bold = true;
+                                match k.as_str() {
+                                    "BOLD" if v == "true" => map.nodes[cur].bold = true,
+                                    "ITALIC" if v == "true" => map.nodes[cur].italic = true,
+                                    "SIZE" if cur != map.root => {
+                                        if let Ok(sz) = v.parse::<f32>() {
+                                            // Freeplane-Standard 12 pt → Faktor
+                                            if (sz - 12.0).abs() > 0.5 {
+                                                map.nodes[cur].font_scale = Some((sz / 12.0).clamp(0.5, 3.0));
+                                            }
+                                        }
+                                    }
+                                    _ => {}
+                                }
+                            }
+                        }
+                    }
+                    "hook" => {
+                        if let Some(&cur) = stack.last() {
+                            let a = attrs(e);
+                            if a.iter().any(|(k, v)| k == "NAME" && v == "ExternalObject") {
+                                if let Some((_, uri)) = a.iter().find(|(k, _)| k == "URI") {
+                                    map.nodes[cur].image = Some(uri.trim_start_matches("file:").to_string());
                                 }
                             }
                         }
@@ -392,6 +408,12 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     if let Some(sm) = &n.summary {
         s.push_str(&format!(" PJMIND_SUMMARY=\"{}\"", escape(sm)));
     }
+    if let Some(c) = &n.callout {
+        s.push_str(&format!(" PJMIND_CALLOUT=\"{}\"", escape(c)));
+    }
+    if let Some(c) = &n.text_color {
+        s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+    }
     if depth == 0 && map.style != crate::model::MapStyle::default() {
         s.push_str(&format!(" PJMIND_STYLE=\"{}\"", escape(&map.style.encode())));
     }
@@ -414,8 +436,22 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     if let Some(c) = &n.color {
         s.push_str(&format!("{ind}  <edge COLOR=\"{}\"/>\n", escape(c)));
     }
-    if n.bold {
-        s.push_str(&format!("{ind}  <font BOLD=\"true\"/>\n"));
+    if n.bold || n.italic || n.font_scale.is_some() {
+        s.push_str(&format!("{ind}  <font"));
+        if n.bold {
+            s.push_str(" BOLD=\"true\"");
+        }
+        if n.italic {
+            s.push_str(" ITALIC=\"true\"");
+        }
+        if let Some(f) = n.font_scale {
+            s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
+        }
+        s.push_str("/>\n");
+    }
+    if let Some(img) = &n.image {
+        let uri = if img.contains("://") { img.clone() } else { format!("file:{img}") };
+        s.push_str(&format!("{ind}  <hook NAME=\"ExternalObject\" URI=\"{}\" SIZE=\"1.0\"/>\n", escape(&uri)));
     }
     for i in &n.icons {
         s.push_str(&format!("{ind}  <icon BUILTIN=\"{}\"/>\n", escape(i)));

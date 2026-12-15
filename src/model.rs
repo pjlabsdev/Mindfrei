@@ -42,6 +42,20 @@ pub struct Node {
     /// Kennung in der Datei (für Beziehungen)
     #[serde(default)]
     pub uid: String,
+    /// Bild im Punkt (Dateipfad oder URL)
+    #[serde(default)]
+    pub image: Option<String>,
+    /// Schriftgröße relativ (1.0 = Standard)
+    #[serde(default)]
+    pub font_scale: Option<f32>,
+    #[serde(default)]
+    pub italic: bool,
+    /// Textfarbe #rrggbb
+    #[serde(default)]
+    pub text_color: Option<String>,
+    /// Sprechblase am Punkt
+    #[serde(default)]
+    pub callout: Option<String>,
     pub alive: bool,
 }
 
@@ -65,6 +79,11 @@ impl Node {
             summary: None,
             free: None,
             uid: String::new(),
+            image: None,
+            font_scale: None,
+            italic: false,
+            text_color: None,
+            callout: None,
             alive: true,
         }
     }
@@ -84,12 +103,26 @@ impl Node {
         self.attr(TAGS).map(|t| t.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
     }
 
+    /// Kommentare (Autor, Datum, Text) – als Attribute „Kommentar“ gespeichert
+    pub fn comments(&self) -> Vec<(String, String, String)> {
+        self.attributes
+            .iter()
+            .filter(|(k, _)| k == COMMENT)
+            .map(|(_, v)| {
+                let (head, text) = v.split_once(": ").unwrap_or(("", v));
+                let (author, date) = head.split_once(" (").map(|(a, d)| (a.to_string(), d.trim_end_matches(')').to_string())).unwrap_or((head.to_string(), String::new()));
+                (author, date, text.to_string())
+            })
+            .collect()
+    }
+
     pub fn has_task(&self) -> bool {
         TASK_KEYS.iter().any(|k| self.attr(k).is_some())
     }
 }
 
 pub const TAGS: &str = "Tags";
+pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";
 pub const TASK_OWNER: &str = "Verantwortlich";
@@ -236,11 +269,30 @@ pub struct MapStyle {
     /// Farbthema der Map (Name); leer = Thema der Oberfläche
     #[serde(default)]
     pub theme: Option<String>,
+    /// Seiteneinrichtung (siehe `page::PageSetup::encode`)
+    #[serde(default)]
+    pub page: Option<String>,
+    /// Abstand zwischen Punkten (1.0 = normal)
+    #[serde(default = "one")]
+    pub spacing: f32,
+    /// Punktraster im Hintergrund
+    #[serde(default = "yes")]
+    pub grid: bool,
+    /// eigene Hintergrundfarbe
+    #[serde(default)]
+    pub background: Option<String>,
+}
+
+fn one() -> f32 {
+    1.0
+}
+fn yes() -> bool {
+    true
 }
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None }
     }
 }
 
@@ -258,6 +310,18 @@ impl MapStyle {
         if let Some(t) = &self.theme {
             s.push_str(&format!(";theme={}", t.replace([';', '='], "")));
         }
+        if let Some(p) = &self.page {
+            s.push_str(&format!(";page={}", p.replace([';', '='], "")));
+        }
+        if (self.spacing - 1.0).abs() > 0.01 {
+            s.push_str(&format!(";spacing={}", self.spacing));
+        }
+        if !self.grid {
+            s.push_str(";grid=false");
+        }
+        if let Some(b) = &self.background {
+            s.push_str(&format!(";background={b}"));
+        }
         s
     }
     pub fn decode(s: &str) -> Self {
@@ -272,6 +336,10 @@ impl MapStyle {
                 "rainbow" => st.rainbow = v.trim() != "false",
                 "coloredLines" => st.colored_lines = v.trim() != "false",
                 "theme" => st.theme = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "page" => st.page = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "spacing" => st.spacing = v.trim().parse::<f32>().unwrap_or(1.0).clamp(0.4, 3.0),
+                "grid" => st.grid = v.trim() != "false",
+                "background" => st.background = Some(v.trim().to_string()).filter(|t| t.starts_with('#')),
                 _ => {}
             }
         }
