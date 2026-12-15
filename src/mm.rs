@@ -1,0 +1,409 @@
+//! Lesen und Schreiben des FreeMind-/Freeplane-Formats (.mm).
+
+use crate::model::{Map, Node, NodeId, Side};
+use quick_xml::events::{BytesStart, Event};
+use quick_xml::Reader;
+
+#[derive(Debug)]
+pub struct MmError(pub String);
+
+impl std::fmt::Display for MmError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+const KNOWN: &[&str] = &[
+    "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "CREATED", "MODIFIED",
+];
+
+fn attrs(e: &BytesStart) -> Vec<(String, String)> {
+    e.attributes()
+        .flatten()
+        .map(|a| {
+            let k = a.key.as_ref().to_string();
+            let raw = a.value.to_string();
+            (k, unescape(&raw))
+        })
+        .collect()
+}
+
+/// Entschlüsselt XML-Entitäten inklusive numerischer Zeichenreferenzen.
+pub fn unescape(s: &str) -> String {
+    if !s.contains('&') {
+        return s.to_string();
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(i) = rest.find('&') {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        if let Some(j) = rest.find(';') {
+            let ent = &rest[1..j];
+            if let Some(c) = entity(ent) {
+                out.push_str(&c);
+                rest = &rest[j + 1..];
+                continue;
+            }
+        }
+        out.push('&');
+        rest = &rest[1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+fn entity(ent: &str) -> Option<String> {
+    Some(match ent {
+        "amp" => "&".into(),
+        "lt" => "<".into(),
+        "gt" => ">".into(),
+        "quot" => "\"".into(),
+        "apos" => "'".into(),
+        "nbsp" => "\u{a0}".into(),
+        _ if ent.starts_with("#x") || ent.starts_with("#X") => {
+            char::from_u32(u32::from_str_radix(&ent[2..], 16).ok()?)?.to_string()
+        }
+        _ if ent.starts_with('#') => char::from_u32(ent[1..].parse().ok()?)?.to_string(),
+        _ => return None,
+    })
+}
+
+pub fn escape(s: &str) -> String {
+    let mut o = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => o.push_str("&amp;"),
+            '<' => o.push_str("&lt;"),
+            '>' => o.push_str("&gt;"),
+            '"' => o.push_str("&quot;"),
+            '\n' => o.push_str("&#xa;"),
+            c => o.push(c),
+        }
+    }
+    o
+}
+
+fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
+    for (k, v) in list {
+        match k.as_str() {
+            "TEXT" => n.text = v,
+            "POSITION" => n.side = if v == "left" { Side::Left } else { Side::Right },
+            "FOLDED" => n.folded = v == "true",
+            "BACKGROUND_COLOR" => n.background = Some(v),
+            "LINK" => n.link = Some(v),
+            "COLOR" => {
+                if n.color.is_none() {
+                    n.color = Some(v.clone());
+                }
+                n.extra_attrs.push((k, v));
+            }
+            _ if KNOWN.contains(&k.as_str()) => {}
+            _ => n.extra_attrs.push((k, v)),
+        }
+    }
+}
+
+/// Wandelt HTML-Inhalt einer Notiz grob in Text um.
+fn html_to_text(html: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    let mut tag = String::new();
+    for c in html.chars() {
+        match c {
+            '<' => {
+                in_tag = true;
+                tag.clear();
+            }
+            '>' => {
+                in_tag = false;
+                let t = tag.to_lowercase();
+                if t.starts_with("/p") || t.starts_with("br") || t.starts_with("/li") || t.starts_with("/div") {
+                    out.push('\n');
+                }
+            }
+            _ if in_tag => tag.push(c),
+            _ => out.push(c),
+        }
+    }
+    let text = unescape(&out);
+    text.lines().map(|l| l.trim()).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n")
+}
+
+pub fn parse(xml: &str) -> Result<Map, MmError> {
+    let mut reader = Reader::from_str(xml);
+    let mut map = Map { nodes: Vec::new(), root: 0 };
+    let mut stack: Vec<NodeId> = Vec::new();
+    // Für richcontent: Rohtext sammeln
+    let mut rich: Option<(String, usize, String)> = None; // (TYPE, depth, html)
+    let mut rich_depth = 0usize;
+
+    loop {
+        let ev = reader.read_event().map_err(|e| MmError(format!("XML-Fehler: {e}")))?;
+        if let Some((_, _, buf)) = rich.as_mut() {
+            match &ev {
+                Event::Start(e) => {
+                    rich_depth += 1;
+                    buf.push('<');
+                    buf.push_str(e.name().as_ref());
+                    buf.push('>');
+                    continue;
+                }
+                Event::Empty(e) => {
+                    buf.push('<');
+                    buf.push_str(e.name().as_ref());
+                    buf.push_str("/>");
+                    continue;
+                }
+                Event::Text(t) => {
+                    buf.push_str(t.as_ref());
+                    continue;
+                }
+                Event::End(e) => {
+                    if e.name().as_ref() == "richcontent" && rich_depth == 0 {
+                        let (kind, _, html) = rich.take().unwrap();
+                        if let Some(&cur) = stack.last() {
+                            let text = html_to_text(&html);
+                            match kind.as_str() {
+                                "NODE" => {
+                                    if map.nodes[cur].text.is_empty() {
+                                        map.nodes[cur].text = text;
+                                    }
+                                }
+                                _ => {
+                                    let n = &mut map.nodes[cur].note;
+                                    if !n.is_empty() {
+                                        n.push('\n');
+                                    }
+                                    n.push_str(&text);
+                                }
+                            }
+                        }
+                        continue;
+                    }
+                    rich_depth = rich_depth.saturating_sub(1);
+                    buf.push_str("</");
+                    buf.push_str(e.name().as_ref());
+                    buf.push('>');
+                    continue;
+                }
+                Event::Eof => break,
+                _ => {
+                    // Entitätsreferenzen u. Ä. als Text übernehmen
+                    if let Event::GeneralRef(r) = &ev {
+                        buf.push('&');
+                        buf.push_str(r.as_ref());
+                        buf.push(';');
+                    }
+                    continue;
+                }
+            }
+        }
+
+        match ev {
+            Event::Start(ref e) | Event::Empty(ref e) => {
+                let empty = matches!(ev, Event::Empty(_));
+                let name = e.name();
+                match name.as_ref() {
+                    "node" => {
+                        let mut n = Node::new("");
+                        apply_node_attrs(&mut n, attrs(e));
+                        let id = map.nodes.len();
+                        if let Some(&p) = stack.last() {
+                            n.parent = Some(p);
+                            map.nodes.push(n);
+                            map.nodes[p].children.push(id);
+                        } else if map.nodes.is_empty() {
+                            map.nodes.push(n);
+                            map.root = id;
+                        } else {
+                            // weitere Wurzeln werden an die erste gehängt
+                            n.parent = Some(map.root);
+                            map.nodes.push(n);
+                            map.nodes[map.root].children.push(id);
+                        }
+                        if !empty {
+                            stack.push(id);
+                        }
+                    }
+                    "edge" => {
+                        if let Some(&cur) = stack.last() {
+                            for (k, v) in attrs(e) {
+                                if k == "COLOR" {
+                                    map.nodes[cur].color = Some(v);
+                                }
+                            }
+                        }
+                    }
+                    "font" => {
+                        if let Some(&cur) = stack.last() {
+                            for (k, v) in attrs(e) {
+                                if k == "BOLD" && v == "true" {
+                                    map.nodes[cur].bold = true;
+                                }
+                            }
+                        }
+                    }
+                    "icon" => {
+                        if let Some(&cur) = stack.last() {
+                            for (k, v) in attrs(e) {
+                                if k == "BUILTIN" {
+                                    map.nodes[cur].icons.push(v);
+                                }
+                            }
+                        }
+                    }
+                    "richcontent" => {
+                        let kind = attrs(e)
+                            .into_iter()
+                            .find(|(k, _)| k == "TYPE")
+                            .map(|(_, v)| v)
+                            .unwrap_or_else(|| "NOTE".into());
+                        if !empty {
+                            rich = Some((kind, 0, String::new()));
+                            rich_depth = 0;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Event::End(ref e) => {
+                if e.name().as_ref() == "node" {
+                    stack.pop();
+                }
+            }
+            Event::Eof => break,
+            _ => {}
+        }
+    }
+
+    if map.nodes.is_empty() {
+        return Err(MmError("Die Datei enthält keine Knoten.".into()));
+    }
+    // Seiten der Hauptäste: fehlt POSITION, abwechselnd verteilen
+    let root = map.root;
+    let kids = map.nodes[root].children.clone();
+    let any_pos = kids.iter().any(|&k| {
+        map.nodes[k].extra_attrs.iter().any(|(a, _)| a == "POSITION") || map.nodes[k].side == Side::Left
+    });
+    if !any_pos {
+        for (i, &k) in kids.iter().enumerate() {
+            map.nodes[k].side = if i % 2 == 0 { Side::Right } else { Side::Left };
+        }
+    }
+    Ok(map)
+}
+
+pub fn write(map: &Map) -> String {
+    let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
+    s.push_str("<!--Erstellt mit PJmind. Zum Ansehen in Freeplane oder PJmind öffnen.-->\n");
+    write_node(map, map.root, 0, &mut s);
+    s.push_str("</map>\n");
+    s
+}
+
+fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
+    let n = &map.nodes[id];
+    let ind = "  ".repeat(depth);
+    s.push_str(&ind);
+    s.push_str("<node TEXT=\"");
+    s.push_str(&escape(&n.text));
+    s.push('"');
+    if depth == 1 {
+        s.push_str(if n.side == Side::Left { " POSITION=\"left\"" } else { " POSITION=\"right\"" });
+    }
+    if n.folded && !n.children.is_empty() {
+        s.push_str(" FOLDED=\"true\"");
+    }
+    if let Some(b) = &n.background {
+        s.push_str(&format!(" BACKGROUND_COLOR=\"{}\"", escape(b)));
+    }
+    if let Some(l) = &n.link {
+        s.push_str(&format!(" LINK=\"{}\"", escape(l)));
+    }
+    for (k, v) in &n.extra_attrs {
+        if k == "COLOR" || k == "POSITION" {
+            continue;
+        }
+        s.push_str(&format!(" {}=\"{}\"", k, escape(v)));
+    }
+    s.push_str(">\n");
+    if let Some(c) = &n.color {
+        s.push_str(&format!("{ind}  <edge COLOR=\"{}\"/>\n", escape(c)));
+    }
+    if n.bold {
+        s.push_str(&format!("{ind}  <font BOLD=\"true\"/>\n"));
+    }
+    for i in &n.icons {
+        s.push_str(&format!("{ind}  <icon BUILTIN=\"{}\"/>\n", escape(i)));
+    }
+    if !n.note.is_empty() {
+        s.push_str(&format!("{ind}  <richcontent TYPE=\"NOTE\"><html><head></head><body>"));
+        for line in n.note.lines() {
+            s.push_str("<p>");
+            s.push_str(&escape(line));
+            s.push_str("</p>");
+        }
+        s.push_str("</body></html></richcontent>\n");
+    }
+    for &c in &n.children {
+        write_node(map, c, depth + 1, s);
+    }
+    s.push_str(&ind);
+    s.push_str("</node>\n");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE: &str = r##"<map version="1.0.1">
+<node ID="n1" TEXT="NISG 2026 &amp; Co">
+  <font NAME="Montserrat" SIZE="16" BOLD="true"/>
+  <node ID="n2" TEXT="Lactosan" POSITION="right" COLOR="#ffffff" BACKGROUND_COLOR="#C5151B"><edge COLOR="#C5151B"/>
+    <node ID="n3" TEXT="Konzern" BACKGROUND_COLOR="#f7dcdc" LINK="https://example.com/?a=1&amp;b=2"/>
+    <node ID="n4"><richcontent TYPE="NODE"><html><body><p>Mehrzeilig</p></body></html></richcontent>
+      <richcontent TYPE="NOTE"><html><body><p>Eine Notiz &amp; mehr</p><p>Zweite Zeile</p></body></html></richcontent>
+    </node>
+  </node>
+  <node ID="n5" TEXT="Strafen" POSITION="left" FOLDED="true"><node TEXT="bis 10 Mio. &#x20ac;"/></node>
+</node>
+</map>"##;
+
+    #[test]
+    fn parse_sample() {
+        let m = parse(SAMPLE).unwrap();
+        assert_eq!(m.nodes[m.root].text, "NISG 2026 & Co");
+        assert!(m.nodes[m.root].bold);
+        assert_eq!(m.count(), 6);
+        let lac = m.nodes[m.root].children[0];
+        assert_eq!(m.nodes[lac].color.as_deref(), Some("#C5151B"));
+        assert_eq!(m.nodes[lac].background.as_deref(), Some("#C5151B"));
+        let k = m.nodes[lac].children[0];
+        assert_eq!(m.nodes[k].link.as_deref(), Some("https://example.com/?a=1&b=2"));
+        let r = m.nodes[lac].children[1];
+        assert_eq!(m.nodes[r].text, "Mehrzeilig");
+        assert_eq!(m.nodes[r].note, "Eine Notiz & mehr\nZweite Zeile");
+        let s = m.nodes[m.root].children[1];
+        assert_eq!(m.nodes[s].side, Side::Left);
+        assert!(m.nodes[s].folded);
+        assert_eq!(m.nodes[m.nodes[s].children[0]].text, "bis 10 Mio. €");
+    }
+
+    #[test]
+    fn roundtrip() {
+        let m = parse(SAMPLE).unwrap();
+        let out = write(&m);
+        let m2 = parse(&out).unwrap();
+        assert_eq!(m.count(), m2.count());
+        for (a, b) in m.preorder().iter().zip(m2.preorder().iter()) {
+            let (x, y) = (&m.nodes[*a], &m2.nodes[*b]);
+            assert_eq!(x.text, y.text);
+            assert_eq!(x.note, y.note);
+            assert_eq!(x.link, y.link);
+            assert_eq!(x.background, y.background);
+            assert_eq!(x.folded, y.folded);
+            assert_eq!(x.side, y.side);
+        }
+    }
+}
