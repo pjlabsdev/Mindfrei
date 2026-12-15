@@ -1,0 +1,272 @@
+//! MCP-Server (Model Context Protocol, JSON-RPC 2.0 über stdio), damit KI-Agenten Mindmaps
+//! lesen und bearbeiten können. Aufbau nach GridCraft (`crates/mcp`, MIT/Apache-2.0): wenige
+//! bequeme Werkzeuge plus `execute_command`, das jeden Engine-Befehl ausführt, und Ressourcen
+//! für Map und Befehlsliste.
+
+use crate::engine::Session;
+use serde_json::{json, Value};
+use std::io::{BufRead, Write};
+
+pub const PROTOCOL_VERSION: &str = "2025-06-18";
+const SUPPORTED: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
+pub const MAP_URI: &str = "pjmind://map";
+pub const COMMANDS_URI: &str = "pjmind://commands";
+
+const INSTRUCTIONS: &str = "PJmind ist ein Mindmap-Editor (Freeplane/FreeMind-.mm-Dateien). Punkte werden über \
+`id` (Zahl), `path` (\"2/0\" = 3. Hauptast, dessen 1. Unterpunkt; \"\" = zentrales Thema) oder `find` (exakter Text) \
+angesprochen. Jede Aktion ist ein Befehl: list_commands zeigt alle, execute_command führt jeden aus. Bequeme Werkzeuge: \
+open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update_node, delete_node, move_node, \
+paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Änderungen \
+landen erst mit save_map in der Datei.";
+
+pub struct Server {
+    pub session: Session,
+    initialized: bool,
+}
+
+fn s(desc: &str) -> Value {
+    json!({"type": "string", "description": desc})
+}
+fn n(desc: &str) -> Value {
+    json!({"type": "integer", "description": desc})
+}
+fn target_props() -> serde_json::Map<String, Value> {
+    let mut m = serde_json::Map::new();
+    m.insert("id".into(), n("Punkt-id"));
+    m.insert("path".into(), s("Pfad wie \"2/0\"; \"\" = zentrales Thema"));
+    m.insert("find".into(), s("Exakter Text des Punkts"));
+    m
+}
+
+fn tool(name: &str, title: &str, desc: &str, props: serde_json::Map<String, Value>, required: &[&str], read_only: bool) -> Value {
+    json!({
+        "name": name,
+        "title": title,
+        "description": desc,
+        "inputSchema": {"type": "object", "properties": props, "required": required},
+        "annotations": {"readOnlyHint": read_only, "destructiveHint": false},
+    })
+}
+
+pub fn tool_definitions() -> Vec<Value> {
+    let mut v = Vec::new();
+    let mut p = serde_json::Map::new();
+    p.insert("path".into(), s("Pfad zur .mm-Datei"));
+    v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, PJmind).", p, &["path"], false));
+    let mut p = serde_json::Map::new();
+    p.insert("title".into(), s("Text des zentralen Themas"));
+    p.insert("template".into(), n("0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung"));
+    v.push(tool("new_map", "Neue Mindmap", "Beginnt eine neue Mindmap, optional aus einer Vorlage.", p, &[], false));
+    let mut p = serde_json::Map::new();
+    p.insert("path".into(), s("Zielpfad; ohne Angabe die geöffnete Datei"));
+    v.push(tool("save_map", "Speichern", "Speichert die Mindmap als .mm.", p, &[], false));
+    let mut p = target_props();
+    p.remove("find");
+    v.push(tool("read_map", "Map lesen", "Gibt den Baum (oder einen Teilbaum) mit Texten, Notizen, Links und Pfaden als JSON zurück.", p, &[], true));
+    let mut p = target_props();
+    p.insert("text".into(), s("Text des neuen Punkts"));
+    p.insert("as".into(), json!({"type": "string", "enum": ["child", "sibling"], "description": "Unterpunkt (Standard) oder Nachbarpunkt"}));
+    p.insert("note".into(), s("Notiz"));
+    p.insert("link".into(), s("Link"));
+    v.push(tool("add_node", "Punkt anlegen", "Legt einen Punkt unter oder neben dem Zielpunkt an (Standard: zentrales Thema).", p, &["text"], false));
+    let mut p = target_props();
+    for (k, d) in [("newText", "Neuer Text"), ("note", "Notiz"), ("link", "Link (\"\" entfernt)"), ("background", "Markierung #rrggbb"), ("color", "Astfarbe #rrggbb")] {
+        p.insert(k.into(), s(d));
+    }
+    p.insert("bold".into(), json!({"type": "boolean"}));
+    p.insert("folded".into(), json!({"type": "boolean"}));
+    v.push(tool("update_node", "Punkt ändern", "Ändert Text, Notiz, Link, Format oder Einklappen eines Punkts.", p, &[], false));
+    v.push(tool("delete_node", "Punkt löschen", "Löscht einen Punkt samt Unterpunkten.", target_props(), &[], false));
+    let mut p = target_props();
+    p.insert("parent".into(), s("Neuer Elternpunkt als Pfad"));
+    p.insert("direction".into(), json!({"type": "string", "enum": ["up", "down"]}));
+    v.push(tool("move_node", "Punkt verschieben", "Hängt einen Punkt um (parent) oder verschiebt ihn unter Geschwistern (direction).", p, &[], false));
+    let mut p = target_props();
+    p.insert("text".into(), s("Eingerückte Gliederung oder Markdown"));
+    v.push(tool("paste_outline", "Gliederung einfügen", "Fügt eingerückten Text oder Markdown als Punkte unter dem Zielpunkt ein.", p, &["text"], false));
+    let mut p = serde_json::Map::new();
+    p.insert("query".into(), s("Suchtext (Teilwort, ohne Groß-/Kleinschreibung)"));
+    v.push(tool("find_nodes", "Suchen", "Findet Punkte nach Text oder Notiz.", p, &["query"], true));
+    let mut p = serde_json::Map::new();
+    p.insert("format".into(), json!({"type": "string", "enum": ["md", "opml", "mm", "txt"]}));
+    p.insert("path".into(), s("Zieldatei; ohne Angabe kommt der Inhalt zurück"));
+    v.push(tool("export_map", "Exportieren", "Exportiert als Markdown, OPML, .mm oder Gliederungstext.", p, &["format"], true));
+    v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
+    v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
+    v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel, Parametern und ob sie gerade gehen.", serde_json::Map::new(), &[], true));
+    let mut p = serde_json::Map::new();
+    p.insert("command".into(), s("Befehls-id, z. B. node.addChild"));
+    p.insert("params".into(), json!({"type": "object", "description": "Parameter des Befehls"}));
+    v.push(tool("execute_command", "Befehl ausführen", "Führt einen beliebigen Engine-Befehl aus.", p, &["command"], false));
+    v
+}
+
+fn pick(a: &Value, keys: &[&str]) -> Value {
+    let mut m = serde_json::Map::new();
+    for k in keys {
+        if let Some(v) = a.get(*k) {
+            m.insert((*k).into(), v.clone());
+        }
+    }
+    Value::Object(m)
+}
+
+impl Server {
+    pub fn new(session: Session) -> Self {
+        Server { session, initialized: false }
+    }
+
+    fn exec(&mut self, id: &str, p: Value) -> Result<Value, String> {
+        self.session.execute_headless(id, p)
+    }
+
+    pub fn call_tool(&mut self, name: &str, a: &Value) -> Result<Value, String> {
+        const T: [&str; 3] = ["id", "path", "find"];
+        match name {
+            "open_map" => self.exec("file.open", pick(a, &["path"])),
+            "new_map" => self.exec("file.new", pick(a, &["title", "template"])),
+            "save_map" => match a.get("path") {
+                Some(_) => self.exec("file.saveAs", pick(a, &["path"])),
+                None => self.exec("file.save", json!({})),
+            },
+            "read_map" => self.exec("inspect.map", pick(a, &["id", "path"])),
+            "add_node" => {
+                let cmd = if a.get("as").and_then(Value::as_str) == Some("sibling") { "node.addSibling" } else { "node.addChild" };
+                let mut p = pick(a, &T);
+                if a.get("id").is_none() && a.get("path").is_none() && a.get("find").is_none() && cmd == "node.addChild" {
+                    p["path"] = json!("");
+                }
+                p["text"] = a.get("text").cloned().unwrap_or(json!(""));
+                let r = self.exec(cmd, p)?;
+                if a.get("note").is_some() || a.get("link").is_some() {
+                    let mut q = pick(a, &["note", "link"]);
+                    q["id"] = r["id"].clone();
+                    self.exec("node.set", q)?;
+                }
+                Ok(r)
+            }
+            "update_node" => self.exec("node.set", pick(a, &["id", "path", "find", "newText", "note", "link", "background", "color", "bold", "folded"])),
+            "delete_node" => self.exec("node.delete", pick(a, &T)),
+            "move_node" => {
+                if a.get("parent").is_some() {
+                    self.exec("node.reparent", pick(a, &["id", "path", "find", "parent"]))
+                } else {
+                    let cmd = if a.get("direction").and_then(Value::as_str) == Some("up") { "node.moveUp" } else { "node.moveDown" };
+                    self.exec("node.select", pick(a, &T))?;
+                    self.exec(cmd, json!({}))
+                }
+            }
+            "paste_outline" => {
+                let mut p = pick(a, &T);
+                if p.as_object().is_some_and(|o| o.is_empty()) {
+                    p["path"] = json!("");
+                }
+                p["text"] = a.get("text").cloned().unwrap_or_default();
+                self.exec("edit.paste", p)
+            }
+            "find_nodes" => self.exec("inspect.find", pick(a, &["query"])),
+            "export_map" => self.exec("file.export", pick(a, &["format", "path"])),
+            "undo" => self.exec("edit.undo", json!({})),
+            "redo" => self.exec("edit.redo", json!({})),
+            "list_commands" => self.exec("inspect.commands", json!({})),
+            "execute_command" => {
+                let cmd = a.get("command").and_then(Value::as_str).ok_or("`command` fehlt")?;
+                self.exec(cmd, a.get("params").cloned().unwrap_or(json!({})))
+            }
+            other => Err(format!("unbekanntes Werkzeug `{other}`")),
+        }
+    }
+
+    /// Bearbeitet eine JSON-RPC-Nachricht; Benachrichtigungen bekommen keine Antwort.
+    pub fn handle(&mut self, msg: Value) -> Option<Value> {
+        let id = msg.get("id").cloned();
+        let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
+        let params = msg.get("params").cloned().unwrap_or(json!({}));
+        let id = id?; // Benachrichtigung
+        let ok = |r: Value| Some(json!({"jsonrpc": "2.0", "id": id, "result": r}));
+        let err = |code: i64, m: String| Some(json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": m}}));
+        match method {
+            "initialize" => {
+                self.initialized = true;
+                let asked = params.get("protocolVersion").and_then(Value::as_str).unwrap_or(PROTOCOL_VERSION);
+                let version = if SUPPORTED.contains(&asked) { asked } else { PROTOCOL_VERSION };
+                ok(json!({
+                    "protocolVersion": version,
+                    "capabilities": {"tools": {"listChanged": false}, "resources": {"listChanged": false}},
+                    "serverInfo": {"name": "pjmind", "title": "PJmind", "version": env!("CARGO_PKG_VERSION")},
+                    "instructions": INSTRUCTIONS,
+                }))
+            }
+            "ping" => ok(json!({})),
+            "tools/list" => ok(json!({"tools": tool_definitions()})),
+            "tools/call" => {
+                let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+                let args = params.get("arguments").cloned().unwrap_or(json!({}));
+                let (text, is_error) = match self.call_tool(name, &args) {
+                    Ok(v) => (serde_json::to_string_pretty(&v).unwrap_or_default(), false),
+                    Err(e) => (e, true),
+                };
+                ok(json!({"content": [{"type": "text", "text": text}], "isError": is_error}))
+            }
+            "resources/list" => ok(json!({"resources": [
+                {"uri": MAP_URI, "name": "map", "title": "Geöffnete Mindmap", "description": "Ganzer Baum als JSON (inspect.map)", "mimeType": "application/json"},
+                {"uri": COMMANDS_URI, "name": "commands", "title": "Befehle", "description": "Alle Befehle (inspect.commands)", "mimeType": "application/json"},
+            ]})),
+            "resources/read" => {
+                let uri = params.get("uri").and_then(Value::as_str).unwrap_or("");
+                let cmd = match uri {
+                    MAP_URI => "inspect.map",
+                    COMMANDS_URI => "inspect.commands",
+                    _ => return err(-32002, format!("unbekannte Ressource {uri}")),
+                };
+                match self.exec(cmd, json!({})) {
+                    Ok(v) => ok(json!({"contents": [{"uri": uri, "mimeType": "application/json", "text": serde_json::to_string_pretty(&v).unwrap_or_default()}]})),
+                    Err(e) => err(-32603, e),
+                }
+            }
+            _ => err(-32601, format!("unbekannte Methode {method}")),
+        }
+    }
+
+    pub fn serve(&mut self, input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
+        for line in input.lines() {
+            let line = line?;
+            if line.trim().is_empty() {
+                continue;
+            }
+            let reply = match serde_json::from_str::<Value>(&line) {
+                Ok(Value::Array(batch)) => {
+                    let r: Vec<Value> = batch.into_iter().filter_map(|m| self.handle(m)).collect();
+                    (!r.is_empty()).then(|| Value::Array(r))
+                }
+                Ok(m) => self.handle(m),
+                Err(e) => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e.to_string()}})),
+            };
+            if let Some(r) = reply {
+                writeln!(output, "{r}")?;
+                output.flush()?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tools_build_a_map() {
+        let mut srv = Server::new(Session::default());
+        let init = srv.handle(json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})).unwrap();
+        assert_eq!(init["result"]["serverInfo"]["name"], "pjmind");
+        srv.call_tool("add_node", &json!({"text": "Ziele"})).unwrap();
+        srv.call_tool("paste_outline", &json!({"path": "0", "text": "Umsatz\n  +10 %\nKunden"})).unwrap();
+        srv.call_tool("update_node", &json!({"find": "Kunden", "note": "Bestandskunden zuerst"})).unwrap();
+        let m = srv.call_tool("read_map", &json!({})).unwrap();
+        assert_eq!(m["children"][0]["children"].as_array().unwrap().len(), 2);
+        let r = srv.handle(json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "save_map", "arguments": {}}})).unwrap();
+        assert_eq!(r["result"]["isError"], true, "ohne Pfad kein Dialog");
+        assert_eq!(tool_definitions().len(), 15);
+    }
+}

@@ -1,0 +1,220 @@
+//! KeyTips wie in Office und GridCraft (`keytips.rs`, MIT/Apache-2.0): Alt (allein gedrückt
+//! und losgelassen) oder F10 blendet Buchstaben über den Registern ein; ein Buchstabe öffnet das
+//! Register, die nächsten lösen den Knopf aus. Esc geht eine Stufe zurück.
+
+use super::ribbon::{Tok, TABS};
+use super::*;
+
+/// Registerbuchstaben: Datei, Start, Einfügen, Gestalten, Ansicht, Hilfe.
+pub const TAB_KEYS: [(&str, Option<usize>); 6] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("G", Some(2)), ("W", Some(3)), ("H", Some(4))];
+
+/// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
+pub const TABLE: &[(usize, &str, &str, &str)] = &[
+    (0, "V", "edit.paste", "Einfügen"),
+    (0, "X", "edit.cut", "Ausschneiden"),
+    (0, "C", "edit.copy", "Kopieren"),
+    (0, "DU", "edit.duplicate", "Duplizieren"),
+    (0, "U", "node.child", "Unterpunkt"),
+    (0, "N", "node.sibling", "Nachbar-\npunkt"),
+    (0, "B", "node.edit", "Bearbeiten"),
+    (0, "L", "node.delete", "Löschen"),
+    (0, "HA", "node.main", "Hauptast"),
+    (0, "Z", "edit.undo", "Rück-\ngängig"),
+    (0, "Y", "edit.redo", "Wiederholen"),
+    (0, "O", "node.up", "Nach oben"),
+    (0, "T", "node.down", "Nach unten"),
+    (0, "K", "node.fold", "Einklappen"),
+    (0, "K", "node.fold", "Ausklappen"),
+    (0, "1", "node.bold", "Fett"),
+    (0, "S", "find", "Suchen"),
+    (0, "W", "find.next", "Nächster Treffer"),
+    (1, "U", "node.child", "Unterpunkt"),
+    (1, "N", "node.sibling", "Nachbar-\npunkt"),
+    (1, "H", "node.main", "Hauptast"),
+    (1, "O", "node.note", "Notiz"),
+    (1, "L", "node.link", "Link"),
+    (2, "M", "layout.mindmap", "Mindmap"),
+    (2, "L", "layout.logic", "Logisch"),
+    (2, "O", "layout.org", "Organi-\ngramm"),
+    (2, "TP", "theme.0", "Papier"),
+    (2, "TN", "theme.1", "Nacht"),
+    (2, "TK", "theme.2", "Klar"),
+    (2, "A", "branch.auto", "Automatisch"),
+    (2, "1", "node.bold", "Fett"),
+    (3, "E", "view.fit", "Einpassen"),
+    (3, "G", "view.zoomIn", "Vergrößern"),
+    (3, "K", "view.zoomOut", "Verkleinern"),
+    (3, "1", "view.zoom100", "100 %"),
+    (3, "AE", "view.collapseAll", "Alles\neinklappen"),
+    (3, "AA", "view.expandAll", "Alles\nausklappen"),
+    (3, "P", "view.panel", "Eigenschaften"),
+    (3, "M", "view.ribbon", "Menüband minimieren"),
+    (4, "T", "help.keys", "Tasten-\nkürzel"),
+    (4, "Ü", "help.about", "Über\nPJmind"),
+];
+
+/// Zustand: `None` aus; `Some(None, "")` Registerebene; `Some(Some(tab), prefix)` Knopfebene.
+#[derive(Default)]
+pub struct KeyTips {
+    pub level: Option<(Option<usize>, String)>,
+    alt_armed: bool,
+}
+
+fn rects_id() -> egui::Id {
+    egui::Id::unique("pj_ribbon_rects")
+}
+
+/// Die Knöpfe melden hier, wo sie liegen (Beschriftung → Rechteck), damit die KeyTips darüber erscheinen.
+pub fn register(ctx: &egui::Context, label: &str, rect: Rect) {
+    let key = label.split("  ").next().unwrap_or(label).to_string();
+    ctx.data_mut(|d| d.get_temp_mut_or_default::<Vec<(String, Rect)>>(rects_id()).push((key, rect)));
+}
+
+pub fn clear_rects(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.insert_temp::<Vec<(String, Rect)>>(rects_id(), Vec::new()));
+}
+
+impl KeyTips {
+    pub fn clear(&mut self) {
+        self.level = None;
+        self.alt_armed = false;
+    }
+
+    pub fn active(&self) -> bool {
+        self.level.is_some()
+    }
+
+    /// Verarbeitet Tasten, bevor die übrigen Kürzel sie sehen.
+    pub fn process(app: &mut PjMind, ctx: &egui::Context) {
+        let editing = app.edit.is_some() || ctx.memory(|m| m.focused().is_some());
+        if editing || app.backstage.is_some() {
+            app.keytips.level = None;
+            app.keytips.alt_armed = false;
+            return;
+        }
+        // Alt allein: beim Drücken scharf, beim Loslassen ohne andere Taste umschalten
+        let (alt, others) = ctx.input(|i| {
+            let others = i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::PointerButton { pressed: true, .. }));
+            (i.modifiers.alt && !i.modifiers.command && !i.modifiers.shift, others)
+        });
+        if alt && !others && !app.keytips.alt_armed {
+            app.keytips.alt_armed = true;
+        } else if alt && others {
+            app.keytips.alt_armed = false;
+            // Alt+Buchstabe öffnet direkt ein Register (wie Alt+R in Office)
+        } else if !alt && app.keytips.alt_armed {
+            app.keytips.alt_armed = false;
+            app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
+        }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10)) {
+            app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
+        }
+        let Some((tab, prefix)) = app.keytips.level.clone() else { return };
+
+        // Buchstaben und Esc abfangen
+        let typed: Vec<String> = ctx.input_mut(|i| {
+            let mut out = Vec::new();
+            i.events.retain(|e| match e {
+                egui::Event::Text(t) => {
+                    out.push(t.to_uppercase());
+                    false
+                }
+                egui::Event::Key { key: Key::Escape, pressed: true, .. } => {
+                    out.push("\u{1b}".into());
+                    false
+                }
+                egui::Event::Key { pressed: true, modifiers, .. } if !modifiers.command => false,
+                _ => true,
+            });
+            out
+        });
+        for t in typed {
+            if t == "\u{1b}" {
+                app.keytips.level = match &app.keytips.level {
+                    Some((Some(_), p)) if !p.is_empty() => Some((tab, String::new())),
+                    Some((Some(_), _)) => Some((None, String::new())),
+                    _ => None,
+                };
+                return;
+            }
+            match tab {
+                None => {
+                    if let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) {
+                        match target {
+                            None => {
+                                app.keytips.level = None;
+                                app.run("file.backstage");
+                            }
+                            Some(i) => {
+                                app.ribbon_tab = *i;
+                                app.ribbon_collapsed = false;
+                                app.keytips.level = Some((Some(*i), String::new()));
+                            }
+                        }
+                    }
+                    return;
+                }
+                Some(tab_i) => {
+                    let seq = format!("{prefix}{t}");
+                    let entries: Vec<_> = TABLE.iter().filter(|(ti, k, _, _)| *ti == tab_i && k.starts_with(&seq)).collect();
+                    if let Some((_, _, cmd, _)) = entries.iter().find(|(_, k, _, _)| *k == seq) {
+                        app.keytips.level = None;
+                        let cmd = *cmd;
+                        if cmd == "branch.auto" {
+                            app.s.checkpoint("Astfarbe");
+                            if let Some(b) = app.s.map.branch_of(app.s.sel) {
+                                app.s.map.nodes[b].color = None;
+                            }
+                        } else {
+                            app.run(cmd);
+                        }
+                    } else if !entries.is_empty() {
+                        app.keytips.level = Some((tab, seq));
+                    }
+                    return;
+                }
+            }
+        }
+    }
+}
+
+fn badge(painter: &egui::Painter, k: &Tok, text: &str, at: Pos2) {
+    let g = painter.layout_no_wrap(text.into(), FontId::new(10.5, family(true)), k.text);
+    let r = Rect::from_center_size(at, g.size() + vec2(7.0, 3.0));
+    painter.rect_filled(r, 2.0, k.input_bg);
+    painter.rect_stroke(r, 2.0, Stroke::new(1.0, k.dim), StrokeKind::Inside);
+    painter.galley(r.min + vec2(3.5, 1.5), g, k.text);
+}
+
+/// Zeichnet die KeyTips über das Menüband.
+pub fn paint(app: &PjMind, ctx: &egui::Context, tab_rects: &[(usize, Rect)], file_rect: Option<Rect>) {
+    let Some((tab, prefix)) = &app.keytips.level else { return };
+    let k = Tok::of(app.theme());
+    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("pj_keytips")));
+    match tab {
+        None => {
+            if let Some(r) = file_rect {
+                badge(&painter, &k, "D", r.center_bottom());
+            }
+            for (i, r) in tab_rects {
+                if let Some((key, _)) = TAB_KEYS.iter().find(|(_, t)| *t == Some(*i)) {
+                    badge(&painter, &k, key, r.center_bottom());
+                }
+            }
+        }
+        Some(t) => {
+            let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
+            for (ti, seq, _, label) in TABLE {
+                if ti != t || !seq.starts_with(prefix.as_str()) {
+                    continue;
+                }
+                if let Some((_, r)) = rects.iter().find(|(l, _)| l == label) {
+                    let rest = &seq[prefix.len()..];
+                    let at = if r.height() > 40.0 { r.center_bottom() - vec2(0.0, 4.0) } else { pos2(r.left() + 12.0, r.bottom() - 2.0) };
+                    badge(&painter, &k, rest, at);
+                }
+            }
+        }
+    }
+    let _ = TABS;
+}

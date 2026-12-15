@@ -2,13 +2,18 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("PJmind")
-            .with_inner_size([1360.0, 860.0])
-            .with_min_inner_size([720.0, 480.0]),
-        ..Default::default()
-    };
+    // Wie GridCraft: eigene Titelleiste. macOS zeichnet die Ampel-Knöpfe in die Leiste,
+    // Windows und Linux bekommen ein Fenster ohne Systemrahmen mit eigenen Knöpfen.
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("PJmind")
+        .with_inner_size([1360.0, 860.0])
+        .with_min_inner_size([760.0, 500.0]);
+    if cfg!(target_os = "macos") {
+        viewport = viewport.with_fullsize_content_view(true).with_titlebar_shown(false).with_title_shown(false);
+    } else {
+        viewport = viewport.with_decorations(false);
+    }
+    let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native("PJmind", options, Box::new(|cc| Ok(Box::new(pjmind::PjMind::new(cc)))))
 }
 
