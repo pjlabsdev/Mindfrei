@@ -3,7 +3,9 @@
 use crate::layout::{self, Dir, Layout, LayoutKind, Placed};
 use crate::model::{Map, NodeId, Side};
 use crate::theme::{self, parse_hex, to_hex, Theme};
-use crate::{export, mm};
+use crate::engine::{self, Session};
+use crate::export;
+use serde_json::json;
 use egui::{
     pos2, vec2, Align2, Color32, CornerRadius, FontFamily, FontId, Key, Modifiers, Pos2, Rect, Sense,
     Stroke, StrokeKind, Vec2,
@@ -11,8 +13,14 @@ use egui::{
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+mod backstage;
+mod chrome;
+mod icons;
+mod keytips;
+mod ribbon;
+use ribbon::MARKERS;
+
 const WRAP: [f32; 3] = [260.0, 230.0, 300.0];
-const MAX_UNDO: usize = 200;
 
 #[cfg(target_os = "macos")]
 const CMD: &str = "Cmd+";
@@ -66,6 +74,12 @@ struct Settings {
     layout: Option<LayoutKind>,
     recent: Vec<String>,
     last_file: Option<String>,
+    #[serde(default)]
+    ribbon_collapsed: bool,
+    #[serde(default)]
+    autosave: bool,
+    #[serde(default)]
+    last_light: usize,
 }
 
 struct Edit {
@@ -82,16 +96,15 @@ enum Pending {
     Open,
     OpenPath(String),
     Close,
+    Template(usize),
 }
 
 pub struct PjMind {
-    map: Map,
-    path: Option<PathBuf>,
-    dirty: bool,
-    selected: NodeId,
+    s: Session,
+    last_copy: String,
+    keytips: keytips::KeyTips,
+    pending_copy: Option<String>,
     edit: Option<Edit>,
-    undo: Vec<Map>,
-    redo: Vec<Map>,
     pan: Vec2,
     zoom: f32,
     fit_next: bool,
@@ -113,6 +126,18 @@ pub struct PjMind {
     allow_close: bool,
     panel_snapshot: bool,
     last_layout: Option<Layout>,
+    ribbon_tab: usize,
+    ribbon_collapsed: bool,
+    focus_note: bool,
+    focus_link: bool,
+    show_help: bool,
+    show_about: bool,
+    backstage: Option<backstage::Page>,
+    autosave: bool,
+    palette: Option<String>,
+    style_dirty: bool,
+    last_title: String,
+    last_light: usize,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
 }
 
@@ -125,13 +150,11 @@ impl PjMind {
             .unwrap_or_default();
         let themes = theme::themes();
         let mut app = Self {
-            map: welcome_map(),
-            path: None,
-            dirty: false,
-            selected: 0,
+            s: Session::new(welcome_map()),
+            last_copy: String::new(),
+            keytips: Default::default(),
+            pending_copy: None,
             edit: None,
-            undo: Vec::new(),
-            redo: Vec::new(),
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,
@@ -153,6 +176,18 @@ impl PjMind {
             allow_close: false,
             panel_snapshot: false,
             last_layout: None,
+            ribbon_tab: 0,
+            ribbon_collapsed: settings.ribbon_collapsed,
+            focus_note: false,
+            focus_link: false,
+            show_help: false,
+            show_about: false,
+            backstage: None,
+            autosave: settings.autosave,
+            palette: None,
+            style_dirty: false,
+            last_title: String::new(),
+            last_light: settings.last_light,
             lines_cache: Default::default(),
         };
         let arg = std::env::args().nth(1).filter(|a| a.ends_with(".mm"));
@@ -168,68 +203,215 @@ impl PjMind {
     }
 
     fn apply_style(&self, ctx: &egui::Context) {
-        let t = self.theme().clone();
-        let mut v = if t.dark { egui::Visuals::dark() } else { egui::Visuals::light() };
-        v.panel_fill = t.panel;
-        v.window_fill = t.panel;
-        v.extreme_bg_color = if t.dark { Color32::from_gray(20) } else { Color32::WHITE };
-        v.selection.bg_fill = t.select.gamma_multiply(0.35);
-        v.selection.stroke = Stroke::new(1.0, t.select);
-        v.hyperlink_color = t.link;
-        v.widgets.hovered.corner_radius = CornerRadius::same(6);
-        v.widgets.inactive.corner_radius = CornerRadius::same(6);
-        v.widgets.active.corner_radius = CornerRadius::same(6);
+        // Farben der Oberfläche wie in GridCraft (theme.rs, MIT/Apache-2.0)
+        let k = ribbon::Tok::of(self.theme());
+        let mut v = if k.dark { egui::Visuals::dark() } else { egui::Visuals::light() };
+        v.panel_fill = k.window;
+        v.window_fill = k.menu_bg;
+        v.window_stroke = Stroke::new(1.0, k.border);
+        v.extreme_bg_color = k.input_bg;
+        v.faint_bg_color = k.window;
+        v.override_text_color = Some(k.text);
+        v.selection.bg_fill = k.accent_soft;
+        v.selection.stroke = Stroke::new(1.0, k.accent);
+        v.hyperlink_color = k.accent;
+        v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, k.separator);
+        v.widgets.inactive.weak_bg_fill = k.card;
+        v.widgets.inactive.bg_fill = k.card;
+        v.widgets.inactive.bg_stroke = Stroke::new(1.0, k.input_border);
+        v.widgets.hovered.weak_bg_fill = k.hover;
+        v.widgets.hovered.bg_fill = k.hover;
+        v.widgets.hovered.bg_stroke = Stroke::new(1.0, k.input_border);
+        v.widgets.active.weak_bg_fill = k.pressed;
+        v.widgets.active.bg_fill = k.pressed;
+        v.widgets.open.weak_bg_fill = k.pressed;
+        for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+            w.corner_radius = CornerRadius::same(3);
+        }
+        v.menu_corner_radius = CornerRadius::same(6);
+        v.window_corner_radius = CornerRadius::same(8);
         ctx.set_visuals(v);
         ctx.all_styles_mut(|s| {
             s.spacing.item_spacing = vec2(8.0, 6.0);
             s.spacing.button_padding = vec2(10.0, 5.0);
+            s.spacing.menu_margin = egui::Margin::same(6);
         });
+    }
+
+    fn title_text(&self) -> String {
+        self.s.path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_else(|| format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)))
+    }
+
+    /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
+    fn run(&mut self, id: &str) {
+        match id {
+            "node.child" => self.add_child(),
+            "node.sibling" => self.add_sibling(),
+            "node.main" => {
+                self.commit_edit();
+                self.s.sel = self.s.map.root;
+                self.add_child();
+            }
+            "node.edit" => self.start_edit(self.s.sel, false, None),
+            "node.delete" => self.delete_selected(),
+            "node.up" | "node.down" => {
+                self.exec(if id == "node.up" { "node.moveUp" } else { "node.moveDown" }, json!({}));
+            }
+            "node.fold" => self.toggle_fold(self.s.sel),
+            "node.bold" => {
+                self.exec("format.bold", json!({}));
+            }
+            "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
+                self.commit_edit();
+                if id == "edit.paste" {
+                    self.paste_text(None);
+                } else if let Some(v) = self.exec(id, json!({})) {
+                    if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
+                        self.last_copy = t.to_string();
+                        self.pending_copy = Some(t.to_string());
+                    }
+                }
+            }
+            "node.note" => {
+                self.show_panel = true;
+                self.focus_note = true;
+            }
+            "node.link" => {
+                self.show_panel = true;
+                self.focus_link = true;
+            }
+            "edit.undo" => self.undo(),
+            "edit.redo" => self.redo(),
+            "layout.mindmap" | "layout.logic" | "layout.org" => {
+                self.layout_kind = match id {
+                    "layout.mindmap" => LayoutKind::Mindmap,
+                    "layout.logic" => LayoutKind::Logic,
+                    _ => LayoutKind::OrgChart,
+                };
+                self.fit_next = true;
+            }
+            "view.darkMode" => {
+                if self.themes[self.theme].dark {
+                    self.theme = self.last_light.min(self.themes.len() - 1);
+                    if self.themes[self.theme].dark {
+                        self.theme = 0;
+                    }
+                } else {
+                    self.last_light = self.theme;
+                    self.theme = self.themes.iter().position(|t| t.dark).unwrap_or(0);
+                }
+                self.style_dirty = true;
+            }
+            "view.fit" => self.fit_next = true,
+            "view.zoomIn" => self.zoom = (self.zoom * 1.2).min(4.0),
+            "view.zoomOut" => self.zoom = (self.zoom / 1.2).max(0.15),
+            "view.zoom100" => {
+                self.zoom = 1.0;
+                self.center_on = Some(self.s.sel);
+            }
+            "view.collapseAll" => self.set_fold_all(true),
+            "view.expandAll" => self.set_fold_all(false),
+            "view.panel" => self.show_panel = !self.show_panel,
+            "view.ribbon" => self.ribbon_collapsed = !self.ribbon_collapsed,
+            "find" => self.focus_search = true,
+            "find.next" => self.next_hit(),
+            "file.new" => self.request(Pending::Template(0)),
+            "file.open" => self.request(Pending::Open),
+            "file.save" => {
+                self.save(false);
+            }
+            "file.saveAs" => {
+                self.save(true);
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.export.md" => self.export("md"),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.export.opml" => self.export("opml"),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.export.svg" => self.export("svg"),
+            "file.autosave" => self.autosave = !self.autosave,
+            "file.backstage" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Home);
+            }
+            "help.keys" => self.show_help = true,
+            "help.about" => self.show_about = true,
+            other => {
+                if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
+                    if i < self.themes.len() {
+                        self.theme = i;
+                        self.style_dirty = true;
+                    }
+                }
+            }
+        }
     }
 
     // ---------- Dateien ----------
 
-    fn title(&self) -> String {
-        let name = self
-            .path
-            .as_ref()
-            .and_then(|p| p.file_name())
-            .map(|n| n.to_string_lossy().to_string())
-            .unwrap_or_else(|| "Unbenannt".into());
-        format!("{}{} – PJmind", if self.dirty { "● " } else { "" }, name)
+    fn load(&mut self, path: PathBuf) {
+        match Session::open(&path) {
+            Ok(sess) => {
+                self.s = sess;
+                self.after_document_change();
+                self.status = format!("Geöffnet: {} ({} Punkte)", path.display(), self.s.map.count());
+                self.remember(&path);
+            }
+            Err(e) => self.status = format!("Konnte die Datei nicht öffnen: {e}"),
+        }
     }
 
-    fn load(&mut self, path: PathBuf) {
-        match std::fs::read_to_string(&path) {
-            Ok(text) => match mm::parse(&text) {
-                Ok(map) => {
-                    self.map = map;
-                    self.selected = self.map.root;
-                    self.undo.clear();
-                    self.redo.clear();
-                    self.dirty = false;
-                    self.fit_next = true;
-                    self.edit = None;
-                    self.status = format!("Geöffnet: {} ({} Knoten)", path.display(), self.map.count());
-                    let s = path.to_string_lossy().to_string();
-                    self.recent.retain(|r| r != &s);
-                    self.recent.insert(0, s);
-                    self.recent.truncate(8);
-                    self.path = Some(path);
-                    self.run_search();
+    fn after_document_change(&mut self) {
+        self.fit_next = true;
+        self.edit = None;
+        self.run_search();
+    }
+
+    fn remember(&mut self, path: &std::path::Path) {
+        let s = path.to_string_lossy().to_string();
+        self.recent.retain(|r| r != &s);
+        self.recent.insert(0, s);
+        self.recent.truncate(8);
+    }
+
+    /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
+    fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        match self.s.execute(id, params) {
+            Ok(v) => {
+                self.handle_requests();
+                self.run_search();
+                Some(v)
+            }
+            Err(e) => {
+                self.status = e;
+                None
+            }
+        }
+    }
+
+    fn handle_requests(&mut self) {
+        for r in std::mem::take(&mut self.s.ui_requests) {
+            match r {
+                engine::UiRequest::Dialog("open") => self.do_pending(Pending::Open),
+                engine::UiRequest::Dialog(_) => {
+                    self.save(true);
                 }
-                Err(e) => self.status = format!("Konnte die Datei nicht lesen: {e}"),
-            },
-            Err(e) => self.status = format!("Konnte die Datei nicht öffnen: {e}"),
+                engine::UiRequest::Edit(id) => self.start_edit(id, false, None),
+            }
         }
     }
 
     fn save(&mut self, as_new: bool) -> bool {
         self.commit_edit();
-        let path = if as_new || self.path.is_none() {
+        let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
                 let mut d = rfd::FileDialog::new().add_filter("Mindmap (Freeplane/FreeMind)", &["mm"]);
-                d = d.set_file_name(format!("{}.mm", sanitize(&self.map.nodes[self.map.root].text)));
+                d = d.set_file_name(format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 d.save_file()
             }
             #[cfg(target_arch = "wasm32")]
@@ -237,23 +419,16 @@ impl PjMind {
                 None
             }
         } else {
-            self.path.clone()
+            self.s.path.clone()
         };
         let Some(mut path) = path else { return false };
         if path.extension().is_none() {
             path.set_extension("mm");
         }
-        self.map.compact();
-        self.selected = self.selected.min(self.map.nodes.len() - 1);
-        match std::fs::write(&path, mm::write(&self.map)) {
+        match self.s.save_to(path.clone()) {
             Ok(()) => {
-                self.dirty = false;
                 self.status = format!("Gespeichert: {}", path.display());
-                let s = path.to_string_lossy().to_string();
-                self.recent.retain(|r| r != &s);
-                self.recent.insert(0, s);
-                self.recent.truncate(8);
-                self.path = Some(path);
+                self.remember(&path);
                 true
             }
             Err(e) => {
@@ -266,10 +441,10 @@ impl PjMind {
     #[cfg(not(target_arch = "wasm32"))]
     fn export(&mut self, kind: &str) {
         self.commit_edit();
-        let base = sanitize(&self.map.nodes[self.map.root].text);
+        let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
         let (ext, content) = match kind {
-            "md" => ("md", export::markdown(&self.map)),
-            "opml" => ("opml", export::opml(&self.map)),
+            "md" => ("md", export::markdown(&self.s.map)),
+            "opml" => ("opml", export::opml(&self.s.map)),
             _ => {
                 let Some(svg) = self.svg_string() else { return };
                 ("svg", svg)
@@ -286,7 +461,7 @@ impl PjMind {
     fn svg_string(&mut self) -> Option<String> {
         let layout = self.last_layout.as_ref()?;
         let theme = self.theme().clone();
-        let map = &self.map;
+        let map = &self.s.map;
         let branch = |id: NodeId| branch_color(map, &theme, id);
         let cache = &self.lines_cache;
         let lines = |id: NodeId| {
@@ -300,46 +475,25 @@ impl PjMind {
 
     // ---------- Bearbeiten ----------
 
-    fn checkpoint(&mut self) {
-        self.undo.push(self.map.clone());
-        if self.undo.len() > MAX_UNDO {
-            self.undo.remove(0);
-        }
-        self.redo.clear();
-        self.dirty = true;
-    }
-
     fn undo(&mut self) {
         self.commit_edit();
-        if let Some(m) = self.undo.pop() {
-            self.redo.push(std::mem::replace(&mut self.map, m));
-            self.fix_selection();
-            self.dirty = true;
+        if self.exec("edit.undo", json!({})).is_some() {
             self.status = "Rückgängig".into();
         }
     }
 
     fn redo(&mut self) {
         self.commit_edit();
-        if let Some(m) = self.redo.pop() {
-            self.undo.push(std::mem::replace(&mut self.map, m));
-            self.fix_selection();
-            self.dirty = true;
+        if self.exec("edit.redo", json!({})).is_some() {
             self.status = "Wiederholt".into();
         }
     }
 
-    fn fix_selection(&mut self) {
-        if self.selected >= self.map.nodes.len() || !self.map.nodes[self.selected].alive {
-            self.selected = self.map.root;
-        }
-        self.run_search();
-    }
 
     fn start_edit(&mut self, id: NodeId, created: bool, initial: Option<String>) {
         self.commit_edit();
-        let text = initial.unwrap_or_else(|| self.map.nodes[id].text.clone());
-        self.selected = id;
+        let text = initial.unwrap_or_else(|| self.s.map.nodes[id].text.clone());
+        self.s.sel = id;
         self.edit = Some(Edit { id, text, focus: true, created });
         self.center_on = Some(id);
     }
@@ -347,12 +501,12 @@ impl PjMind {
     fn commit_edit(&mut self) {
         if let Some(e) = self.edit.take() {
             let new = e.text.trim_end().to_string();
-            if new != self.map.nodes[e.id].text {
+            if new != self.s.map.nodes[e.id].text {
                 if !e.created {
-                    self.checkpoint();
+                    self.s.checkpoint("Text ändern");
                 }
-                self.map.nodes[e.id].text = new;
-                self.dirty = true;
+                self.s.map.nodes[e.id].text = new;
+                self.s.dirty = true;
                 self.run_search();
             }
         }
@@ -360,77 +514,85 @@ impl PjMind {
 
     fn cancel_edit(&mut self) {
         if let Some(e) = self.edit.take() {
-            if e.created && self.map.nodes[e.id].text.is_empty() {
+            if e.created && self.s.map.nodes[e.id].text.is_empty() {
                 // neu angelegt und nichts eingegeben: wieder weg
-                if let Some(next) = self.map.remove(e.id) {
-                    self.selected = next;
+                if let Some(next) = self.s.map.remove(e.id) {
+                    self.s.sel = next;
                 }
-                self.undo.pop();
+                self.s.undo.pop();
             }
         }
     }
 
     fn add_child(&mut self) {
         self.commit_edit();
-        self.checkpoint();
-        let id = self.map.add_child(self.selected, "");
-        self.start_edit(id, true, None);
+        if let Some(v) = self.exec("node.addChild", json!({})) {
+            let id = v["id"].as_u64().unwrap_or(0) as usize;
+            self.start_edit(id, true, None);
+        }
     }
 
     fn add_sibling(&mut self) {
         self.commit_edit();
-        if self.selected == self.map.root {
-            return self.add_child();
-        }
-        self.checkpoint();
-        if let Some(id) = self.map.add_sibling(self.selected, "") {
+        if let Some(v) = self.exec("node.addSibling", json!({})) {
+            let id = v["id"].as_u64().unwrap_or(0) as usize;
             self.start_edit(id, true, None);
+        }
+    }
+
+    fn clipboard(&mut self, id: &str, ctx: &egui::Context) {
+        self.commit_edit();
+        if let Some(v) = self.exec(id, json!({})) {
+            if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
+                self.last_copy = t.to_string();
+                ctx.copy_text(t.to_string());
+                self.status = if id == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
+            }
+        }
+    }
+
+    /// Einfügen: eigene Zwischenablage, wenn der Text von uns stammt (behält Notizen und Farben),
+    /// sonst Text als Gliederung.
+    fn paste_text(&mut self, text: Option<String>) {
+        self.commit_edit();
+        let params = match text {
+            Some(t) if t != self.last_copy || self.s.clipboard.is_none() => json!({"text": t}),
+            _ => json!({}),
+        };
+        if let Some(v) = self.exec("edit.paste", params) {
+            self.status = format!("{} eingefügt", v["inserted"]);
         }
     }
 
     fn delete_selected(&mut self) {
         self.commit_edit();
-        if self.selected == self.map.root {
-            self.status = "Das zentrale Thema kann nicht gelöscht werden.".into();
-            return;
-        }
-        self.checkpoint();
-        if let Some(next) = self.map.remove(self.selected) {
-            self.selected = next;
-        }
-        self.run_search();
+        self.exec("node.delete", json!({}));
     }
 
     fn toggle_fold(&mut self, id: NodeId) {
-        if self.map.nodes[id].children.is_empty() || id == self.map.root {
+        if self.s.map.nodes[id].children.is_empty() || id == self.s.map.root {
             return;
         }
-        self.checkpoint();
-        let n = &mut self.map.nodes[id];
-        n.folded = !n.folded;
+        self.s.sel = id;
+        self.exec("node.toggleFold", json!({"id": id}));
     }
 
     fn set_fold_all(&mut self, folded: bool) {
-        self.checkpoint();
-        let root = self.map.root;
-        for id in self.map.preorder() {
-            if id != root && !self.map.nodes[id].children.is_empty() {
-                self.map.nodes[id].folded = folded && self.map.depth(id) >= 1;
-            }
-        }
+        self.commit_edit();
+        self.exec(if folded { "view.collapseAll" } else { "view.expandAll" }, json!({}));
         self.fit_next = true;
     }
 
     fn reveal(&mut self, id: NodeId) {
-        let mut p = self.map.nodes[id].parent;
+        let mut p = self.s.map.nodes[id].parent;
         while let Some(x) = p {
-            self.map.nodes[x].folded = false;
-            p = self.map.nodes[x].parent;
+            self.s.map.nodes[x].folded = false;
+            p = self.s.map.nodes[x].parent;
         }
     }
 
     fn run_search(&mut self) {
-        self.hits = self.map.find(&self.search);
+        self.hits = self.s.map.find(&self.search);
         self.hit_pos = 0;
     }
 
@@ -441,14 +603,14 @@ impl PjMind {
         let id = self.hits[self.hit_pos % self.hits.len()];
         self.hit_pos = (self.hit_pos + 1) % self.hits.len();
         self.reveal(id);
-        self.selected = id;
+        self.s.sel = id;
         self.center_on = Some(id);
     }
 
     fn navigate(&mut self, key: Key) {
         let Some(layout) = &self.last_layout else { return };
-        let id = self.selected;
-        let map = &self.map;
+        let id = self.s.sel;
+        let map = &self.s.map;
         let Some(p) = layout.get(id) else { return };
         let dir = if id == map.root { None } else { Some(p.dir) };
         let kids: Vec<NodeId> = if map.nodes[id].folded { vec![] } else { map.nodes[id].children.clone() };
@@ -478,14 +640,14 @@ impl PjMind {
             _ => None,
         };
         if let Some(t) = target {
-            self.selected = t;
+            self.s.sel = t;
             self.center_on = Some(t);
         }
     }
 
     fn request(&mut self, p: Pending) {
         self.commit_edit();
-        if self.dirty {
+        if self.s.dirty {
             self.pending = p;
             self.confirm = true;
         } else {
@@ -496,13 +658,8 @@ impl PjMind {
     fn do_pending(&mut self, p: Pending) {
         match p {
             Pending::New => {
-                self.map = Map::new("Zentrales Thema");
-                self.path = None;
-                self.selected = 0;
-                self.undo.clear();
-                self.redo.clear();
-                self.dirty = false;
-                self.fit_next = true;
+                let _ = self.s.execute("file.new", json!({}));
+                self.after_document_change();
                 self.start_edit(0, false, None);
             }
             Pending::Open => {
@@ -512,6 +669,11 @@ impl PjMind {
                 }
             }
             Pending::OpenPath(p) => self.load(PathBuf::from(p)),
+            Pending::Template(i) => {
+                let _ = self.s.execute("file.new", json!({"template": i}));
+                self.after_document_change();
+                self.status = "Neue Mindmap".into();
+            }
             Pending::Close => {
                 self.allow_close = true;
             }
@@ -550,6 +712,9 @@ impl PjMind {
         if consume(cmd, Key::F) {
             self.focus_search = true;
         }
+        if let Some(t) = self.pending_copy.take() {
+            ctx.copy_text(t);
+        }
         if consume(cmd, Key::Num0) {
             self.fit_next = true;
         }
@@ -564,13 +729,42 @@ impl PjMind {
         if self.edit.is_some() || text_focus {
             return;
         }
+        // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
+        let clip = ctx.input_mut(|i| {
+            let mut out = None;
+            i.events.retain(|e| match e {
+                egui::Event::Copy => {
+                    out = Some(("edit.copy", None));
+                    false
+                }
+                egui::Event::Cut => {
+                    out = Some(("edit.cut", None));
+                    false
+                }
+                egui::Event::Paste(t) => {
+                    out = Some(("edit.paste", Some(t.clone())));
+                    false
+                }
+                _ => true,
+            });
+            out
+        });
+        match clip {
+            Some(("edit.paste", t)) => self.paste_text(t),
+            Some((id, _)) => self.clipboard(id, ctx),
+            None => {}
+        }
+        if consume(cmd, Key::D) {
+            self.exec("edit.duplicate", json!({}));
+        }
+        if consume(cmd, Key::B) {
+            self.exec("format.bold", json!({}));
+        }
         if consume(cmd, Key::ArrowUp) {
-            self.checkpoint();
-            self.map.move_within(self.selected, -1);
+            self.exec("node.moveUp", json!({}));
         }
         if consume(cmd, Key::ArrowDown) {
-            self.checkpoint();
-            self.map.move_within(self.selected, 1);
+            self.exec("node.moveDown", json!({}));
         }
         for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
             if consume(Modifiers::NONE, k) {
@@ -582,11 +776,11 @@ impl PjMind {
         } else if consume(Modifiers::NONE, Key::Enter) {
             self.add_sibling();
         } else if consume(Modifiers::NONE, Key::F2) {
-            self.start_edit(self.selected, false, None);
+            self.start_edit(self.s.sel, false, None);
         } else if consume(Modifiers::NONE, Key::Delete) || consume(Modifiers::NONE, Key::Backspace) {
             self.delete_selected();
         } else if consume(Modifiers::NONE, Key::Space) {
-            self.toggle_fold(self.selected);
+            self.toggle_fold(self.s.sel);
         } else if consume(Modifiers::NONE, Key::Escape) {
             self.search.clear();
             self.run_search();
@@ -595,7 +789,7 @@ impl PjMind {
             let typed = ctx.input_mut(|i| {
                 let mut t = None;
                 i.events.retain(|e| match e {
-                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() => {
+                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && !(i.modifiers.alt && !i.modifiers.ctrl) => {
                         t = Some(s.clone());
                         false
                     }
@@ -604,253 +798,74 @@ impl PjMind {
                 t
             });
             if let Some(t) = typed {
-                self.checkpoint();
-                self.start_edit(self.selected, true, Some(t));
+                self.s.checkpoint("Änderung");
+                self.start_edit(self.s.sel, true, Some(t));
             }
         }
     }
 
     // ---------- Oberfläche ----------
 
-    fn menu_bar(&mut self, ui: &mut egui::Ui) {
-        egui::MenuBar::new().ui(ui, |ui| {
-            ui.menu_button("Datei", |ui| {
-                if ui.button(keys("Neu            ⌘N")).clicked() {
-                    self.request(Pending::New);
-                }
-                if ui.button(keys("Öffnen …       ⌘O")).clicked() {
-                    self.request(Pending::Open);
-                }
-                ui.menu_button("Zuletzt geöffnet", |ui| {
-                    if self.recent.is_empty() {
-                        ui.label("–");
-                    }
-                    for r in self.recent.clone() {
-                        if ui.button(&r).clicked() {
-                            self.request(Pending::OpenPath(r));
-                        }
-                    }
-                });
-                ui.separator();
-                if ui.button(keys("Speichern      ⌘S")).clicked() {
-                    self.save(false);
-                }
-                if ui.button(keys("Speichern unter … ⇧⌘S")).clicked() {
-                    self.save(true);
-                }
-                ui.separator();
-                #[cfg(not(target_arch = "wasm32"))]
-                ui.menu_button("Exportieren", |ui| {
-                    if ui.button("Markdown (.md)").clicked() {
-                        self.export("md");
-                    }
-                    if ui.button("OPML (.opml)").clicked() {
-                        self.export("opml");
-                    }
-                    if ui.button("Grafik (.svg)").clicked() {
-                        self.export("svg");
-                    }
-                });
-            });
-            ui.menu_button("Bearbeiten", |ui| {
-                if ui.add_enabled(!self.undo.is_empty(), egui::Button::new(keys("Rückgängig     ⌘Z"))).clicked() {
-                    self.undo();
-                }
-                if ui.add_enabled(!self.redo.is_empty(), egui::Button::new(keys("Wiederholen   ⇧⌘Z"))).clicked() {
-                    self.redo();
-                }
-                ui.separator();
-                if ui.button("Unterpunkt      Tab").clicked() {
-                    self.add_child();
-                }
-                if ui.button("Nachbarpunkt    Enter").clicked() {
-                    self.add_sibling();
-                }
-                if ui.button("Bearbeiten      F2").clicked() {
-                    self.start_edit(self.selected, false, None);
-                }
-                if ui.button("Löschen         Entf").clicked() {
-                    self.delete_selected();
-                }
-            });
-            ui.menu_button("Ansicht", |ui| {
-                for k in LayoutKind::ALL {
-                    if ui.radio(self.layout_kind == k, k.label()).clicked() {
-                        self.layout_kind = k;
-                        self.fit_next = true;
-                    }
-                }
-                ui.separator();
-                let mut changed = false;
-                for (i, t) in self.themes.iter().enumerate() {
-                    if ui.radio(self.theme == i, format!("Thema „{}“", t.name)).clicked() {
-                        self.theme = i;
-                        changed = true;
-                    }
-                }
-                if changed {
-                    self.apply_style(ui.ctx());
-                }
-                ui.separator();
-                if ui.button("Alles einklappen").clicked() {
-                    self.set_fold_all(true);
-                }
-                if ui.button("Alles ausklappen").clicked() {
-                    self.set_fold_all(false);
-                }
-                if ui.button(keys("Einpassen      ⌘0")).clicked() {
-                    self.fit_next = true;
-                }
-                ui.checkbox(&mut self.show_panel, "Eigenschaften anzeigen");
-            });
-            ui.menu_button("Hilfe", |ui| {
-                ui.label("Tab – Unterpunkt anlegen");
-                ui.label("Enter – Nachbarpunkt anlegen");
-                ui.label("F2, Doppelklick oder lostippen – Text bearbeiten");
-                ui.label("Umschalt+Enter – neue Zeile im Text");
-                ui.label("Leertaste – ein-/ausklappen");
-                ui.label("Pfeiltasten – navigieren");
-                ui.label(keys("⌘↑ / ⌘↓ – Punkt verschieben"));
-                ui.label("Entf – löschen");
-                ui.label("Ziehen eines Punkts auf einen anderen – umhängen");
-                ui.label(keys("Ziehen der Fläche – verschieben, ⌘+Mausrad – zoomen"));
-                ui.label(keys("⌘-Klick auf Link – Link öffnen"));
-                ui.separator();
-                ui.label(format!("PJmind {}", env!("CARGO_PKG_VERSION")));
-            });
-        });
-    }
-
-    fn toolbar(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
-            if ui.button("+ Unterpunkt").on_hover_text("Tab").clicked() {
-                self.add_child();
-            }
-            if ui.button("+ Nachbar").on_hover_text("Enter").clicked() {
-                self.add_sibling();
-            }
-            if ui.button("Löschen").on_hover_text("Entf").clicked() {
-                self.delete_selected();
-            }
-            ui.separator();
-            if ui.add_enabled(!self.undo.is_empty(), egui::Button::new("Zurück")).on_hover_text(keys("Rückgängig ⌘Z")).clicked() {
-                self.undo();
-            }
-            if ui.add_enabled(!self.redo.is_empty(), egui::Button::new("Vor")).on_hover_text(keys("Wiederholen ⇧⌘Z")).clicked() {
-                self.redo();
-            }
-            ui.separator();
-            egui::ComboBox::from_id_salt("layout")
-                .selected_text(self.layout_kind.label())
-                .show_ui(ui, |ui| {
-                    for k in LayoutKind::ALL {
-                        if ui.selectable_value(&mut self.layout_kind, k, k.label()).clicked() {
-                            self.fit_next = true;
-                        }
-                    }
-                });
-            let before = self.theme;
-            egui::ComboBox::from_id_salt("theme")
-                .selected_text(self.themes[self.theme].name)
-                .show_ui(ui, |ui| {
-                    for (i, t) in self.themes.iter().enumerate() {
-                        ui.selectable_value(&mut self.theme, i, t.name);
-                    }
-                });
-            if before != self.theme {
-                self.apply_style(ui.ctx());
-            }
-            ui.separator();
-            if ui.button("−").clicked() {
-                self.zoom = (self.zoom / 1.2).max(0.15);
-            }
-            ui.label(format!("{:.0} %", self.zoom * 100.0));
-            if ui.button("+").clicked() {
-                self.zoom = (self.zoom * 1.2).min(4.0);
-            }
-            if ui.button("Einpassen").clicked() {
-                self.fit_next = true;
-            }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let label = if self.hits.is_empty() {
-                    String::new()
-                } else {
-                    format!("{} Treffer", self.hits.len())
-                };
-                ui.label(label);
-                let r = ui.add(
-                    egui::TextEdit::singleline(&mut self.search)
-                        .hint_text(keys("Suchen …  ⌘F"))
-                        .desired_width(200.0),
-                );
-                if self.focus_search {
-                    r.request_focus();
-                    self.focus_search = false;
-                }
-                if r.changed() {
-                    self.run_search();
-                }
-                if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                    self.next_hit();
-                    r.request_focus();
-                }
-            });
-        });
-    }
-
     fn inspector(&mut self, ui: &mut egui::Ui) {
-        let id = self.selected;
-        let depth = self.map.depth(id);
+        let id = self.s.sel;
+        let depth = self.s.map.depth(id);
         ui.add_space(6.0);
         ui.heading("Eigenschaften");
         ui.add_space(4.0);
 
         let snap = |s: &mut Self, resp: &egui::Response| {
             if resp.gained_focus() && !s.panel_snapshot {
-                s.checkpoint();
+                s.s.checkpoint("Eigenschaften");
                 s.panel_snapshot = true;
             }
             if resp.lost_focus() {
                 s.panel_snapshot = false;
             }
             if resp.changed() {
-                s.dirty = true;
+                s.s.dirty = true;
             }
         };
 
         ui.label("Text");
-        let mut text = self.map.nodes[id].text.clone();
+        let mut text = self.s.map.nodes[id].text.clone();
         let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
         snap(self, &r);
         if r.changed() {
-            self.map.nodes[id].text = text;
+            self.s.map.nodes[id].text = text;
             self.run_search();
         }
 
         ui.add_space(4.0);
         ui.label("Notiz");
-        let mut note = self.map.nodes[id].note.clone();
+        let mut note = self.s.map.nodes[id].note.clone();
         let r = ui.add(
             egui::TextEdit::multiline(&mut note)
                 .desired_rows(5)
                 .desired_width(f32::INFINITY)
                 .hint_text("Details, Quellen, Gedanken …"),
         );
+        if self.focus_note {
+            r.request_focus();
+            self.focus_note = false;
+        }
         snap(self, &r);
         if r.changed() {
-            self.map.nodes[id].note = note;
+            self.s.map.nodes[id].note = note;
         }
 
         ui.add_space(4.0);
         ui.label("Link");
-        let mut link = self.map.nodes[id].link.clone().unwrap_or_default();
+        let mut link = self.s.map.nodes[id].link.clone().unwrap_or_default();
         let r = ui.add(egui::TextEdit::singleline(&mut link).hint_text("https://…").desired_width(f32::INFINITY));
+        if self.focus_link {
+            r.request_focus();
+            self.focus_link = false;
+        }
         snap(self, &r);
         if r.changed() {
-            self.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
+            self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
         }
-        if let Some(l) = self.map.nodes[id].link.clone() {
+        if let Some(l) = self.s.map.nodes[id].link.clone() {
             ui.hyperlink_to("Link öffnen ↗", l);
         }
 
@@ -859,44 +874,36 @@ impl PjMind {
         if depth >= 2 {
             ui.label("Markierung");
             ui.horizontal_wrapped(|ui| {
-                let options: [(&str, Option<&str>); 6] = [
-                    ("keine", None),
-                    ("rosa", Some("#f7dcdc")),
-                    ("gelb", Some("#fbefb3")),
-                    ("grün", Some("#d6f0dc")),
-                    ("blau", Some("#d8e7f8")),
-                    ("lila", Some("#e6dcf5")),
-                ];
-                for (name, col) in options {
+                for (name, col) in MARKERS {
                     let c = col.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
-                    let current = self.map.nodes[id].background.as_deref() == col;
+                    let current = self.s.map.nodes[id].background.as_deref() == col;
                     if swatch(ui, c, current, name).clicked() {
-                        self.checkpoint();
-                        self.map.nodes[id].background = col.map(String::from);
+                        self.s.checkpoint("Änderung");
+                        self.s.map.nodes[id].background = col.map(String::from);
                     }
                 }
             });
-            let mut bold = self.map.nodes[id].bold;
+            let mut bold = self.s.map.nodes[id].bold;
             if ui.checkbox(&mut bold, "Fett").changed() {
-                self.checkpoint();
-                self.map.nodes[id].bold = bold;
+                self.s.checkpoint("Änderung");
+                self.s.map.nodes[id].bold = bold;
             }
         }
         if depth >= 1 {
-            let branch = self.map.branch_of(id).unwrap_or(id);
+            let branch = self.s.map.branch_of(id).unwrap_or(id);
             ui.label("Astfarbe");
             ui.horizontal_wrapped(|ui| {
                 let palette = self.theme().branches.clone();
-                if swatch(ui, Color32::TRANSPARENT, self.map.nodes[branch].color.is_none(), "automatisch").clicked() {
-                    self.checkpoint();
-                    self.map.nodes[branch].color = None;
+                if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
+                    self.s.checkpoint("Änderung");
+                    self.s.map.nodes[branch].color = None;
                 }
                 for c in palette {
                     let hex = to_hex(c);
-                    let current = self.map.nodes[branch].color.as_deref().map(|s| s.eq_ignore_ascii_case(&hex)).unwrap_or(false);
+                    let current = self.s.map.nodes[branch].color.as_deref().map(|s| s.eq_ignore_ascii_case(&hex)).unwrap_or(false);
                     if swatch(ui, c, current, &hex).clicked() {
-                        self.checkpoint();
-                        self.map.nodes[branch].color = Some(hex);
+                        self.s.checkpoint("Änderung");
+                        self.s.map.nodes[branch].color = Some(hex);
                     }
                 }
             });
@@ -904,14 +911,14 @@ impl PjMind {
         if depth == 1 && self.layout_kind == LayoutKind::Mindmap {
             ui.horizontal(|ui| {
                 ui.label("Seite");
-                let side = self.map.nodes[id].side;
+                let side = self.s.map.nodes[id].side;
                 if ui.selectable_label(side == Side::Left, "links").clicked() && side != Side::Left {
-                    self.checkpoint();
-                    self.map.nodes[id].side = Side::Left;
+                    self.s.checkpoint("Änderung");
+                    self.s.map.nodes[id].side = Side::Left;
                 }
                 if ui.selectable_label(side == Side::Right, "rechts").clicked() && side != Side::Right {
-                    self.checkpoint();
-                    self.map.nodes[id].side = Side::Right;
+                    self.s.checkpoint("Änderung");
+                    self.s.map.nodes[id].side = Side::Right;
                 }
             });
         }
@@ -919,8 +926,8 @@ impl PjMind {
         ui.separator();
         ui.small(format!(
             "Ebene {depth} · {} Unterpunkte · {} Knoten gesamt",
-            self.map.nodes[id].children.len(),
-            self.map.count()
+            self.s.map.nodes[id].children.len(),
+            self.s.map.count()
         ));
     }
 
@@ -932,7 +939,7 @@ impl PjMind {
 
         // Layout in Weltkoordinaten
         let lines = self.compute_lines(&painter);
-        let map = &self.map;
+        let map = &self.s.map;
         let measure = |id: NodeId, d: usize| {
             let n = &map.nodes[id];
             let fs = font_size(d);
@@ -948,7 +955,7 @@ impl PjMind {
             let w = (w + extra).max(if d == 0 { 80.0 } else { 24.0 });
             (w + 2.0 * pad.x, ls.len().max(1) as f32 * fs * 1.3 + 2.0 * pad.y)
         };
-        let layout = layout::compute(&self.map, self.layout_kind, &measure);
+        let layout = layout::compute(&self.s.map, self.layout_kind, &measure);
 
         // Ansicht anpassen
         if self.fit_next {
@@ -962,7 +969,7 @@ impl PjMind {
             } else {
                 // Große Map: lesbar bleiben und das zentrale Thema zeigen
                 self.zoom = 0.75;
-                let (cx, cy) = layout.get(self.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                let (cx, cy) = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
                 self.pan = -vec2(cx, cy) * self.zoom;
             }
             self.fit_next = false;
@@ -1022,11 +1029,11 @@ impl PjMind {
 
         // Kanten
         for p in &layout.placed {
-            let Some(par) = self.map.nodes[p.id].parent else { continue };
+            let Some(par) = self.s.map.nodes[p.id].parent else { continue };
             let Some(pp) = layout.get(par) else { continue };
             let (a, b) = edge_points(pp, p);
             let (a, b) = (to_screen(a.0, a.1), to_screen(b.0, b.1));
-            let col = branch_color(&self.map, &t, p.id);
+            let col = branch_color(&self.s.map, &t, p.id);
             let w = match p.depth {
                 1 => 4.0,
                 2 => 2.2,
@@ -1050,9 +1057,9 @@ impl PjMind {
         // Knoten
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         for p in &layout.placed {
-            let n = &self.map.nodes[p.id];
+            let n = &self.s.map.nodes[p.id];
             let r = srect(&p.rect);
-            let col = branch_color(&self.map, &t, p.id);
+            let col = branch_color(&self.s.map, &t, p.id);
             let fs = font_size(p.depth) * z;
             let bold = p.depth <= 1 || n.bold;
             let font = FontId::new(fs, family(bold));
@@ -1118,7 +1125,7 @@ impl PjMind {
             }
 
             // Einklapp-Knopf
-            if !n.children.is_empty() && p.id != self.map.root {
+            if !n.children.is_empty() && p.id != self.s.map.root {
                 let c = fold_button_pos(p, r);
                 if n.folded {
                     painter.circle_filled(c, 9.0 * z.sqrt(), col);
@@ -1136,7 +1143,7 @@ impl PjMind {
                 }
             }
 
-            if p.id == self.selected {
+            if p.id == self.s.sel {
                 painter.rect_stroke(
                     r.expand(4.0),
                     CornerRadius::same(if p.depth == 0 { (r.height() / 2.0 + 4.0).min(120.0) as u8 } else { 10 }),
@@ -1154,8 +1161,8 @@ impl PjMind {
         };
         let fold_hit = |pos: Pos2| -> Option<NodeId> {
             layout.placed.iter().find_map(|p| {
-                let n = &self.map.nodes[p.id];
-                if n.children.is_empty() || p.id == self.map.root {
+                let n = &self.s.map.nodes[p.id];
+                if n.children.is_empty() || p.id == self.s.map.root {
                     return None;
                 }
                 let c = fold_button_pos(p, srect(&p.rect));
@@ -1171,14 +1178,14 @@ impl PjMind {
                 } else if let Some(id) = hit_node(pos) {
                     let cmd = ui.input(|i| i.modifiers.command);
                     if cmd {
-                        if let Some(l) = self.map.nodes[id].link.clone() {
+                        if let Some(l) = self.s.map.nodes[id].link.clone() {
                             ui.ctx().open_url(egui::OpenUrl::new_tab(l));
                         }
                     }
                     if self.edit.as_ref().map(|e| e.id) != Some(id) {
                         self.commit_edit();
                     }
-                    self.selected = id;
+                    self.s.sel = id;
                 } else {
                     self.commit_edit();
                 }
@@ -1190,16 +1197,16 @@ impl PjMind {
             } else if let Some(pos) = pointer {
                 // Doppelklick ins Leere: neuer Hauptast
                 let _ = pos;
-                self.selected = self.map.root;
+                self.s.sel = self.s.map.root;
                 self.add_child();
             }
         }
         if resp.drag_started() {
             if let Some(id) = pointer.and_then(hit_node) {
-                if id != self.map.root {
+                if id != self.s.map.root {
                     self.commit_edit();
                     self.drag_node = Some(id);
-                    self.selected = id;
+                    self.s.sel = id;
                 }
             }
         }
@@ -1211,7 +1218,7 @@ impl PjMind {
             }
         }
         if let (Some(id), Some(pos)) = (self.drag_node, self.drag_pos) {
-            let target = hit_node(pos).filter(|&t| t != id && !self.map.is_ancestor(id, t));
+            let target = hit_node(pos).filter(|&t| t != id && !self.s.map.is_ancestor(id, t));
             if let Some(tid) = target {
                 if let Some(tp) = layout.get(tid) {
                     painter.rect_stroke(srect(&tp.rect).expand(6.0), CornerRadius::same(10), Stroke::new(2.5, t.select), StrokeKind::Outside);
@@ -1220,23 +1227,23 @@ impl PjMind {
             painter.text(
                 pos + vec2(14.0, 10.0),
                 Align2::LEFT_TOP,
-                self.map.nodes[id].text.lines().next().unwrap_or(""),
+                self.s.map.nodes[id].text.lines().next().unwrap_or(""),
                 FontId::new(13.0, family(true)),
                 t.select,
             );
             if resp.drag_stopped() {
                 if let Some(tid) = target {
-                    if self.map.nodes[id].parent != Some(tid) {
-                        self.checkpoint();
-                        self.map.reparent(id, tid);
+                    if self.s.map.nodes[id].parent != Some(tid) {
+                        self.s.checkpoint("Umhängen");
+                        self.s.map.reparent(id, tid);
                         self.status = "Punkt umgehängt".into();
                     }
-                } else if self.map.nodes[id].parent == Some(self.map.root) && self.layout_kind == LayoutKind::Mindmap {
+                } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.layout_kind == LayoutKind::Mindmap {
                     let (wx, _) = to_world(pos);
                     let side = if wx < 0.0 { Side::Left } else { Side::Right };
-                    if self.map.nodes[id].side != side {
-                        self.checkpoint();
-                        self.map.nodes[id].side = side;
+                    if self.s.map.nodes[id].side != side {
+                        self.s.checkpoint("Änderung");
+                        self.s.map.nodes[id].side = side;
                     }
                 }
                 self.drag_node = None;
@@ -1250,7 +1257,7 @@ impl PjMind {
         // Hover-Hinweis für Notizen
         if self.drag_node.is_none() {
             if let Some(id) = resp.hover_pos().and_then(hit_node) {
-                let n = &self.map.nodes[id];
+                let n = &self.s.map.nodes[id];
                 if !n.note.is_empty() || n.link.is_some() {
                     let mut tip = n.note.clone();
                     if let Some(l) = &n.link {
@@ -1286,7 +1293,7 @@ impl PjMind {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = FontId::new(font_size(p.depth) * z, family(p.depth <= 1 || self.map.nodes[e.id].bold));
+                let font = FontId::new(font_size(p.depth) * z, family(p.depth <= 1 || self.s.map.nodes[e.id].bold));
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
@@ -1324,7 +1331,7 @@ impl PjMind {
                     self.commit_edit();
                     if then_child {
                         if let Some(id) = id {
-                            self.selected = id;
+                            self.s.sel = id;
                             self.add_child();
                         }
                     }
@@ -1340,9 +1347,9 @@ impl PjMind {
     /// Zeilenumbruch für alle Knoten; Ergebnis wird zwischengespeichert.
     fn compute_lines(&mut self, painter: &egui::Painter) -> std::collections::HashMap<(String, u32, bool, u32), Vec<String>> {
         let mut out = std::collections::HashMap::new();
-        for id in self.map.preorder() {
-            let d = self.map.depth(id);
-            let n = &self.map.nodes[id];
+        for id in self.s.map.preorder() {
+            let d = self.s.map.depth(id);
+            let n = &self.s.map.nodes[id];
             let fs = font_size(d);
             let bold = d <= 1 || n.bold;
             let wrap = WRAP[d.min(2)];
@@ -1365,6 +1372,49 @@ impl PjMind {
             self.lines_cache.clear();
         }
         out
+    }
+
+    fn help_windows(&mut self, ctx: &egui::Context) {
+        let mut open = self.show_help;
+        egui::Window::new("Tastenkürzel").open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+            egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
+                for (k, what) in [
+                    ("Tab", "Unterpunkt anlegen"),
+                    ("Enter", "Nachbarpunkt anlegen"),
+                    ("F2, Doppelklick, lostippen", "Text bearbeiten"),
+                    ("Umschalt+Enter", "neue Zeile im Text"),
+                    ("Esc", "Bearbeiten abbrechen"),
+                    ("Leertaste", "ein- und ausklappen"),
+                    ("Pfeiltasten", "navigieren"),
+                    ("⌘↑ / ⌘↓", "Punkt verschieben"),
+                    ("Entf", "Punkt löschen"),
+                    ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
+                    ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
+                    ("⌘F", "Suchen"),
+                    ("⌘0", "Einpassen"),
+                    ("⌘ + Mausrad", "Zoomen"),
+                    ("Fläche ziehen", "Ansicht verschieben"),
+                    ("Punkt ziehen", "umhängen oder Seite wechseln"),
+                    ("⌘-Klick", "Link öffnen"),
+                ] {
+                    ui.label(egui::RichText::new(keys(k)).strong());
+                    ui.label(what);
+                    ui.end_row();
+                }
+            });
+        });
+        self.show_help = open;
+        let mut open = self.show_about;
+        egui::Window::new("Über PJmind").open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+            ui.heading(format!("PJmind {}", env!("CARGO_PKG_VERSION")));
+            ui.label("Nativer Mindmap-Editor in Rust.");
+            ui.add_space(6.0);
+            ui.label("Code: MIT oder Apache-2.0");
+            ui.label("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)");
+            ui.label("Schrift: Fira Sans (SIL Open Font License)");
+            ui.hyperlink_to("github.com/pjlabsdev/PJmind", "https://github.com/pjlabsdev/PJmind");
+        });
+        self.show_about = open;
     }
 
     fn confirm_dialog(&mut self, ctx: &egui::Context) {
@@ -1401,7 +1451,7 @@ impl PjMind {
                     }
                 }
                 1 => {
-                    self.dirty = false;
+                    self.s.dirty = false;
                     self.do_pending(p);
                 }
                 _ => {}
@@ -1554,41 +1604,73 @@ impl eframe::App for PjMind {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
-        if ctx.input(|i| i.viewport().close_requested()) && self.dirty && !self.allow_close {
+        if ctx.input(|i| i.viewport().close_requested()) && self.s.dirty && !self.allow_close {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.request(Pending::Close);
         }
-        ctx.send_viewport_cmd(egui::ViewportCommand::Title(self.title()));
-        self.shortcuts(ctx);
+        let title = format!("{}{} – PJmind", if self.s.dirty { "● " } else { "" }, self.title_text());
+        if self.last_title != title {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.last_title = title;
+        }
+        if self.style_dirty {
+            self.apply_style(ctx);
+            self.style_dirty = false;
+        }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
+            self.palette = Some(String::new());
+            self.keytips.clear();
+            // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+        }
+        if self.palette.is_none() {
+            keytips::KeyTips::process(self, ctx);
+        } else {
+            self.keytips.clear();
+        }
+        if !self.keytips.active() && self.palette.is_none() {
+            self.shortcuts(ctx);
+        }
 
-        let panel = self.theme().panel;
+        let k = ribbon::Tok::of(self.theme());
         let bg = self.theme().background;
-        egui::Panel::top("menu").show(root, |ui| self.menu_bar(ui));
-        egui::Panel::top("toolbar")
-            .frame(egui::Frame::new().fill(panel).inner_margin(egui::Margin::symmetric(10, 6)))
-            .show(root, |ui| self.toolbar(ui));
-        egui::Panel::bottom("status")
-            .frame(egui::Frame::new().fill(panel).inner_margin(egui::Margin::symmetric(10, 4)))
-            .show(root, |ui| {
-                ui.horizontal(|ui| {
-                    ui.small(&self.status);
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.small(format!("{} Knoten · {:.0} %", self.map.count(), self.zoom * 100.0));
-                    });
-                });
-            });
+        chrome::title_bar(self, root);
+        if self.backstage.is_some() {
+            backstage::show(self, root);
+            self.confirm_dialog(ctx);
+            chrome::window_frame(self, ctx);
+            return;
+        }
+        ribbon::show(self, root);
+        chrome::status_bar(self, root);
         if self.show_panel {
             egui::Panel::right("inspector")
                 .default_size(280.0)
-                .frame(egui::Frame::new().fill(panel).inner_margin(egui::Margin::same(12)))
+                .show_separator_line(false)
+                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 6, bottom: 4 }))
                 .show(root, |ui| {
-                    egui::ScrollArea::vertical().show(ui, |ui| self.inspector(ui));
+                    egui::Frame::new()
+                        .fill(k.card)
+                        .stroke(Stroke::new(1.0, k.border))
+                        .corner_radius(10)
+                        .inner_margin(egui::Margin::same(14))
+                        .show(ui, |ui| {
+                            ui.set_min_height(ui.available_height());
+                            egui::ScrollArea::vertical().show(ui, |ui| self.inspector(ui));
+                        });
                 });
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| self.canvas(ui));
         self.confirm_dialog(ctx);
+        self.help_windows(ctx);
+        chrome::palette(self, ctx);
+        chrome::window_frame(self, ctx);
+        // AutoSave: speichert, sobald eine Änderung abgeschlossen ist
+        if self.autosave && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.panel_snapshot && self.drag_node.is_none() {
+            self.save(false);
+        }
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
@@ -1596,7 +1678,10 @@ impl eframe::App for PjMind {
             theme: self.theme,
             layout: Some(self.layout_kind),
             recent: self.recent.clone(),
-            last_file: self.path.as_ref().map(|p| p.to_string_lossy().to_string()),
+            last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
+            ribbon_collapsed: self.ribbon_collapsed,
+            autosave: self.autosave,
+            last_light: self.last_light,
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }

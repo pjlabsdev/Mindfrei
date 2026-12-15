@@ -18,12 +18,15 @@ jobs:
           - os: ubuntu-latest
             name: linux-x86_64
             bin: pjmind
+            cli: pjmind-cli
           - os: macos-latest
             name: macos-arm64
             bin: pjmind
+            cli: pjmind-cli
           - os: windows-latest
             name: windows-x86_64
             bin: pjmind.exe
+            cli: pjmind-cli.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +41,7 @@ jobs:
         shell: bash
         run: |
           mkdir dist
-          cp target/release/${{ matrix.bin }} dist/
+          cp target/release/${{ matrix.bin }} target/release/${{ matrix.cli }} dist/
           cp README.md LICENSE-MIT LICENSE-APACHE dist/
           cd dist && 7z a ../pjmind-${{ matrix.name }}.zip . > /dev/null
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,322 @@
+//! Backstage-Ansicht des Registers „Datei“: eine ganzseitige Ansicht, die Menüband und
+//! Arbeitsfläche ersetzt, bis Esc oder „Zurück“ zur Mindmap führt.
+//!
+//! Aufbau nach dem Vorbild von GridCraft (github.com/storytold/gridcraft, MIT/Apache-2.0):
+//! links eine Navigationsspalte in der Akzentfarbe, rechts die gewählte Seite.
+
+use super::icons::{self, Icon};
+use super::ribbon::Tok;
+use super::*;
+use egui::{RichText, Ui};
+
+const NAV_W: f32 = 196.0;
+const CONTENT_W: f32 = 780.0;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Home,
+    New,
+    Open,
+    Info,
+    SaveAs,
+    Export,
+}
+
+impl Page {
+    fn label(self) -> &'static str {
+        match self {
+            Page::Home => "Start",
+            Page::New => "Neu",
+            Page::Open => "Öffnen",
+            Page::Info => "Informationen",
+            Page::SaveAs => "Speichern unter",
+            Page::Export => "Exportieren",
+        }
+    }
+    fn icon(self) -> Icon {
+        match self {
+            Page::Home => Icon::Home,
+            Page::New => Icon::New,
+            Page::Open => Icon::Open,
+            Page::Info => Icon::Info,
+            Page::SaveAs => Icon::Save,
+            Page::Export => Icon::Export,
+        }
+    }
+}
+
+pub use crate::templates::TEMPLATES;
+
+#[derive(Default)]
+struct Out {
+    close: bool,
+    page: Option<Page>,
+    quit: bool,
+}
+
+pub fn show(app: &mut PjMind, root: &mut Ui) {
+    let Some(page) = app.backstage else { return };
+    let k = Tok::of(app.theme());
+    let t = app.theme().clone();
+    let mut out = Out::default();
+    let (nav_bg, nav_text, nav_sel) = if t.dark {
+        (k.accent.gamma_multiply(0.25), k.text, Color32::from_white_alpha(30))
+    } else {
+        (k.accent, Color32::WHITE, Color32::from_black_alpha(46))
+    };
+    egui::Panel::left("backstage_nav")
+        .exact_size(NAV_W)
+        .resizable(false)
+        .show_separator_line(false)
+        .frame(egui::Frame::NONE.fill(nav_bg).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
+        .show(root, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            if nav_item(ui, Icon::Back, "Zurück", false, nav_text, nav_sel).clicked() {
+                out.close = true;
+            }
+            ui.add_space(10.0);
+            for p in [Page::Home, Page::New, Page::Open] {
+                if nav_item(ui, p.icon(), p.label(), page == p, nav_text, nav_sel).clicked() {
+                    out.page = Some(p);
+                }
+            }
+            nav_separator(ui, nav_text);
+            if nav_item(ui, Icon::Info, "Informationen", page == Page::Info, nav_text, nav_sel).clicked() {
+                out.page = Some(Page::Info);
+            }
+            if nav_item(ui, Icon::Save, "Speichern", false, nav_text, nav_sel).clicked() {
+                if app.s.path.is_some() {
+                    if app.save(false) {
+                        out.close = true;
+                    }
+                } else {
+                    out.page = Some(Page::SaveAs);
+                }
+            }
+            for p in [Page::SaveAs, Page::Export] {
+                if nav_item(ui, p.icon(), p.label(), page == p, nav_text, nav_sel).clicked() {
+                    out.page = Some(p);
+                }
+            }
+            if nav_item(ui, Icon::Close, "Schließen", false, nav_text, nav_sel).clicked() {
+                app.request(Pending::Template(0));
+                out.close = true;
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+                if nav_item(ui, Icon::Close, "Beenden", false, nav_text, nav_sel).clicked() {
+                    out.quit = true;
+                }
+            });
+        });
+    egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
+                ui.set_max_width(CONTENT_W);
+                let heading = if page == Page::Home { greeting() } else { page.label().to_string() };
+                ui.label(RichText::new(heading).size(28.0).color(k.text));
+                ui.add_space(18.0);
+                match page {
+                    Page::Home => {
+                        section(ui, &k, "Neu");
+                        templates(app, ui, &k, &t, &mut out, 3);
+                        ui.add_space(26.0);
+                        section(ui, &k, "Zuletzt verwendet");
+                        recent(app, ui, &k, &mut out);
+                    }
+                    Page::New => templates(app, ui, &k, &t, &mut out, TEMPLATES.len()),
+                    Page::Open => {
+                        #[cfg(not(target_arch = "wasm32"))]
+                        if tile_row(ui, &k, Icon::Open, "Durchsuchen …", "Eine .mm-Datei von Freeplane, FreeMind oder PJmind öffnen").clicked() {
+                            app.request(Pending::Open);
+                            out.close = true;
+                        }
+                        ui.add_space(20.0);
+                        section(ui, &k, "Zuletzt verwendet");
+                        recent(app, ui, &k, &mut out);
+                    }
+                    Page::Info => info(app, ui, &k),
+                    Page::SaveAs => {
+                        let target = app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "noch nicht gespeichert".into());
+                        ui.label(RichText::new(format!("Aktuell: {target}")).color(k.dim));
+                        ui.add_space(12.0);
+                        #[cfg(not(target_arch = "wasm32"))]
+                        if tile_row(ui, &k, Icon::Save, "Speicherort wählen …", "Als .mm speichern – lesbar in Freeplane und FreeMind").clicked()
+                            && app.save(true)
+                        {
+                            out.close = true;
+                        }
+                    }
+                    Page::Export => {
+                        #[cfg(not(target_arch = "wasm32"))]
+                        for (kind, title, desc) in [
+                            ("md", "Markdown (.md)", "Gliederung mit Überschriften und Listen, mit Notizen und Links"),
+                            ("opml", "OPML (.opml)", "Gliederung für Outliner, Notiz-Apps und Freeplane"),
+                            ("svg", "Grafik (.svg)", "Die Map als Vektorgrafik, wie sie gerade angeordnet ist"),
+                        ] {
+                            if tile_row(ui, &k, Icon::Export, title, desc).clicked() {
+                                app.export(kind);
+                            }
+                            ui.add_space(6.0);
+                        }
+                    }
+                }
+            });
+        });
+    });
+
+    if !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        out.close = true;
+    }
+    if let Some(p) = out.page {
+        app.backstage = Some(p);
+    }
+    if out.close {
+        app.backstage = None;
+    }
+    if out.quit {
+        app.backstage = None;
+        root.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+    }
+}
+
+fn ui_has_focus(ui: &Ui) -> bool {
+    ui.ctx().memory(|m| m.focused().is_some())
+}
+
+fn greeting() -> String {
+    "Willkommen".into()
+}
+
+fn section(ui: &mut Ui, k: &Tok, title: &str) {
+    ui.label(RichText::new(title).size(15.0).strong().color(k.text));
+    ui.add_space(8.0);
+}
+
+fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
+    if selected {
+        ui.painter().rect_filled(r, 0.0, sel);
+    } else if resp.hovered() {
+        ui.painter().rect_filled(r, 0.0, sel.gamma_multiply(0.6));
+    }
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(18.0, 18.0)), icon, text, text);
+    ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, label, FontId::proportional(14.0), text);
+    resp
+}
+
+fn nav_separator(ui: &mut Ui, text: Color32) {
+    ui.add_space(8.0);
+    let (r, _) = ui.allocate_exact_size(vec2(NAV_W, 1.0), Sense::hover());
+    ui.painter().line_segment([pos2(r.left() + 20.0, r.center().y), pos2(r.right() - 20.0, r.center().y)], Stroke::new(1.0, text.gamma_multiply(0.35)));
+    ui.add_space(8.0);
+}
+
+/// Breite Zeile mit Icon, Titel und Beschreibung.
+fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 58.0), Sense::click());
+    let p = ui.painter();
+    p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });
+    p.rect_stroke(r, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+    icons::paint(p, Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(26.0, 26.0)), icon, k.text, k.accent);
+    p.text(pos2(r.left() + 58.0, r.top() + 19.0), Align2::LEFT_CENTER, title, FontId::new(14.0, family(true)), k.text);
+    p.text(pos2(r.left() + 58.0, r.top() + 39.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.5), k.dim);
+    resp
+}
+
+fn templates(app: &mut PjMind, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out, n: usize) {
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
+        for (i, (name, desc, branches)) in TEMPLATES.iter().enumerate().take(n) {
+            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 150.0), Sense::click());
+            let p = ui.painter();
+            let thumb = Rect::from_min_size(r.min, vec2(168.0, 104.0));
+            p.rect_filled(thumb, 8.0, t.background);
+            p.rect_stroke(
+                thumb,
+                8.0,
+                Stroke::new(if resp.hovered() { 2.0 } else { 1.0 }, if resp.hovered() { k.accent } else { k.border }),
+                StrokeKind::Inside,
+            );
+            let c = thumb.center();
+            let count = branches.len();
+            for j in 0..count {
+                let left = j % 2 == 1;
+                let row = (j / 2) as f32;
+                let rows = count.div_ceil(2) as f32;
+                let y = c.y + (row - (rows - 1.0) / 2.0) * 22.0;
+                let dir = if left { -1.0 } else { 1.0 };
+                let a = c + vec2(dir * 22.0, 0.0);
+                let b = pos2(c.x + dir * 50.0, y);
+                let col = t.branches[j % t.branches.len()];
+                let mx = (a.x + b.x) / 2.0;
+                p.add(egui::epaint::CubicBezierShape::from_points_stroke([a, pos2(mx, a.y), pos2(mx, b.y), b], false, Color32::TRANSPARENT, Stroke::new(2.0, col)));
+                let pill = Rect::from_min_size(if left { pos2(b.x - 24.0, b.y - 5.0) } else { pos2(b.x, b.y - 5.0) }, vec2(24.0, 10.0));
+                p.rect_filled(pill, 4.0, col);
+            }
+            p.rect_filled(Rect::from_center_size(c, vec2(44.0, 16.0)), 8.0, t.root_fill);
+            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, *name, FontId::new(13.5, family(true)), k.text);
+            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, *desc, FontId::proportional(11.5), k.dim);
+            if resp.on_hover_text(format!("Neue Mindmap: {name}")).clicked() {
+                app.request(Pending::Template(i));
+                out.close = true;
+            }
+        }
+    });
+}
+
+fn recent(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
+    if app.recent.is_empty() {
+        ui.label(RichText::new("Noch keine Dateien geöffnet.").color(k.dim));
+        return;
+    }
+    for path in app.recent.clone() {
+        let pb = PathBuf::from(&path);
+        let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.clone());
+        let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
+        #[cfg(not(target_arch = "wasm32"))]
+        let exists = pb.exists();
+        #[cfg(target_arch = "wasm32")]
+        let exists = true;
+        let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 46.0), Sense::click());
+        let p = ui.painter();
+        if resp.hovered() {
+            p.rect_filled(r, 6.0, k.hover);
+        }
+        icons::paint(p, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), Icon::LayoutMind, k.text, k.accent);
+        p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, family(true)), if exists { k.text } else { k.dim });
+        let sub = if exists { dir } else { format!("{dir}  ·  nicht gefunden") };
+        p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
+        if resp.on_hover_text(&path).clicked() && exists {
+            app.request(Pending::OpenPath(path));
+            out.close = true;
+        }
+    }
+}
+
+fn info(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    let m = &app.s.map;
+    let ids = m.preorder();
+    let notes = ids.iter().filter(|&&i| !m.nodes[i].note.is_empty()).count();
+    let links = ids.iter().filter(|&&i| m.nodes[i].link.is_some()).count();
+    let depth = ids.iter().map(|&i| m.depth(i)).max().unwrap_or(0);
+    let marked = ids.iter().filter(|&&i| m.nodes[i].background.is_some()).count();
+    let rows: Vec<(&str, String)> = vec![
+        ("Titel", m.nodes[m.root].text.replace('\n', " ")),
+        ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "noch nicht gespeichert".into())),
+        ("Zustand", if app.s.dirty { "ungespeicherte Änderungen".into() } else { "gespeichert".into() }),
+        ("Punkte", ids.len().to_string()),
+        ("Hauptäste", m.nodes[m.root].children.len().to_string()),
+        ("Tiefste Ebene", depth.to_string()),
+        ("Notizen", notes.to_string()),
+        ("Links", links.to_string()),
+        ("Markierte Punkte", marked.to_string()),
+    ];
+    egui::Grid::new("info").num_columns(2).spacing(vec2(28.0, 10.0)).show(ui, |ui| {
+        for (a, b) in rows {
+            ui.label(RichText::new(a).color(k.dim));
+            ui.label(RichText::new(b).color(k.text));
+            ui.end_row();
+        }
+    });
+}
