@@ -337,6 +337,8 @@ mod tests {
         let v: Value = serde_json::json!({"tag_name": "v0.3.0", "html_url": "https://x", "body": "Neu",
             "assets": [{"name": "pjmind-linux-x86_64.zip", "browser_download_url": "https://d/l", "url": "https://api/l", "size": 5},
                        {"name": "pjmind-macos-arm64-app.zip", "browser_download_url": "https://d/m", "url": "https://api/m", "size": 5},
+                       {"name": "pjmind-macos-x86_64-app.zip", "browser_download_url": "https://d/mi", "url": "https://api/mi", "size": 5},
+                       {"name": "pjmind-linux-aarch64.zip", "browser_download_url": "https://d/la", "url": "https://api/la", "size": 5},
                        {"name": "pjmind-windows-x86_64.zip", "browser_download_url": "https://d/w", "url": "https://api/w", "size": 5}]});
         let r = parse_release(&v).unwrap();
         assert_eq!(r.version, "0.3.0");
