@@ -15,7 +15,7 @@ impl std::fmt::Display for MmError {
 
 const KNOWN: &[&str] = &[
     "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "FREE", "HGAP_QUANTITY",
-    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT",
+    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT", "PJMIND_ALIGN",
 ];
 
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
@@ -114,6 +114,7 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "PJMIND_STYLE" => n.extra_attrs.push((k, v)),
             "COLOR" => n.text_color = Some(v),
             "PJMIND_CALLOUT" => n.callout = Some(v),
+            "PJMIND_ALIGN" => n.align = Some(v.to_lowercase()).filter(|a| matches!(a.as_str(), "left" | "center" | "right")),
             _ if KNOWN.contains(&k.as_str()) => {}
             _ => n.extra_attrs.push((k, v)),
         }
@@ -292,6 +293,8 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                                     "BOLD" if v == "true" => map.nodes[cur].bold = true,
                                     "ITALIC" if v == "true" => map.nodes[cur].italic = true,
                                     "NAME" if !v.is_empty() => map.nodes[cur].font = Some(v),
+                                    "UNDERLINE" | "UNDERLINED" if v == "true" => map.nodes[cur].underline = true,
+                                    "STRIKETHROUGH" if v == "true" => map.nodes[cur].strike = true,
                                     "SIZE" if cur != map.root => {
                                         if let Ok(sz) = v.parse::<f32>() {
                                             // Freeplane-Standard 12 pt → Faktor
@@ -492,6 +495,9 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     if let Some(c) = &n.callout {
         s.push_str(&format!(" PJMIND_CALLOUT=\"{}\"", escape(c)));
     }
+    if let Some(a) = &n.align {
+        s.push_str(&format!(" PJMIND_ALIGN=\"{}\"", escape(a)));
+    }
     if let Some(c) = &n.text_color {
         s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
     }
@@ -525,7 +531,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         s.push_str("/>\n");
     }
-    if n.bold || n.italic || n.font_scale.is_some() || n.font.is_some() {
+    if n.bold || n.italic || n.font_scale.is_some() || n.font.is_some() || n.underline || n.strike {
         s.push_str(&format!("{ind}  <font"));
         if let Some(f) = &n.font {
             s.push_str(&format!(" NAME=\"{}\"", escape(f)));
@@ -535,6 +541,12 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         if n.italic {
             s.push_str(" ITALIC=\"true\"");
+        }
+        if n.underline {
+            s.push_str(" UNDERLINE=\"true\"");
+        }
+        if n.strike {
+            s.push_str(" STRIKETHROUGH=\"true\"");
         }
         if let Some(f) = n.font_scale {
             s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));

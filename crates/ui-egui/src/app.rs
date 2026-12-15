@@ -33,11 +33,44 @@ const CMD: &str = "Cmd+";
 const CMD: &str = "Strg+";
 
 /// Ersetzt ⌘/⇧ in Beschriftungen durch Text, den jede Schrift darstellen kann.
+/// Alle Tastenkürzel (Hilfe-Fenster und Einstellungen).
+pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
+    ("Tab", "Unterpunkt anlegen"),
+    ("Enter", "Nachbarpunkt anlegen"),
+    ("F2, Doppelklick, lostippen", "Text bearbeiten"),
+    ("Umschalt+Enter", "neue Zeile im Text"),
+    ("Esc", "Bearbeiten abbrechen"),
+    ("Leertaste", "ein- und ausklappen"),
+    ("Pfeiltasten", "navigieren"),
+    ("⌘↑ / ⌘↓", "Punkt verschieben"),
+    ("⌘⌥ + Pfeiltasten", "Punkt frei verschieben"),
+    ("Entf", "Punkt löschen"),
+    ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
+    ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
+    ("⌘B / ⌘I / ⌘U", "Fett / Kursiv / Unterstrichen"),
+    ("⌘F", "Suchen"),
+    ("⌘H", "Ersetzen"),
+    ("⇧⌘F", "Fokus auf Teilbaum"),
+    ("F5", "Präsentation"),
+    ("⌘0", "Einpassen"),
+    ("⌘ + Mausrad", "Zoomen"),
+    ("Ziehen im Leeren", "Auswahlrahmen"),
+    ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
+    ("Punkt ziehen", "umhängen oder Seite wechseln"),
+    ("Umschalt + Punkt ziehen", "Punkt frei verschieben"),
+    ("⌘-Klick / Umschalt-Klick", "Mehrfachauswahl"),
+    ("Alt-Klick", "Link öffnen"),
+    ("Alt, F10", "KeyTips"),
+    ("Alt+Q", "Befehlssuche"),
+];
+
 fn keys(s: &str) -> String {
+    let s = crate::i18n::tr(s);
     s.replace("⇧⌘", &format!("{CMD}Umschalt+")).replace('⌘', CMD).replace('↑', "Pfeil hoch").replace('↓', "Pfeil runter")
 }
 
-#[derive(Serialize, Deserialize, Default)]
+#[derive(Serialize, Deserialize)]
+#[serde(default)]
 struct Settings {
     theme: usize,
     layout: Option<LayoutKind>,
@@ -60,11 +93,73 @@ struct Settings {
     #[serde(default = "yes")]
     mini_toolbar: bool,
     #[serde(default)]
+    language: crate::i18n::Language,
+    #[serde(default = "yes")]
+    fit_on_open: bool,
+    #[serde(default = "yes")]
+    animations: bool,
+    #[serde(default = "yes")]
+    marquee_select: bool,
+    #[serde(default = "sixty")]
+    backup_secs: u32,
+    #[serde(default)]
+    default_font: Option<String>,
+    #[serde(default)]
     last_update_check: u64,
 }
 
 fn yes() -> bool {
     true
+}
+fn sixty() -> u32 {
+    60
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            theme: 0,
+            layout: None,
+            recent: Vec::new(),
+            last_file: None,
+            ribbon_collapsed: false,
+            autosave: false,
+            last_light: 0,
+            ui_mode: UiMode::default(),
+            minimap: false,
+            author: None,
+            auto_update: true,
+            mini_toolbar: true,
+            language: crate::i18n::Language::De,
+            fit_on_open: true,
+            animations: true,
+            marquee_select: true,
+            backup_secs: 60,
+            default_font: None,
+            last_update_check: 0,
+        }
+    }
+}
+
+impl PjMind {
+    /// Alle Einstellungen auf Standard (Datei und zuletzt verwendet bleiben).
+    pub(crate) fn reset_settings(&mut self) {
+        let d = Settings::default();
+        self.autosave = d.autosave;
+        self.ui_mode = d.ui_mode;
+        self.minimap = d.minimap;
+        self.auto_update = d.auto_update;
+        self.mini_toolbar = d.mini_toolbar;
+        self.language = d.language;
+        crate::i18n::set(d.language);
+        self.fit_on_open = d.fit_on_open;
+        self.animations = d.animations;
+        self.marquee_select = d.marquee_select;
+        self.backup_secs = d.backup_secs;
+        self.default_font = None;
+        self.free_move = false;
+        self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
+    }
 }
 
 struct Edit {
@@ -146,6 +241,8 @@ pub struct PjMind {
     hit_pos: usize,
     focus_search: bool,
     drag_node: Option<NodeId>,
+    /// Startpunkt des Auswahlrahmens (Bildschirm)
+    marquee: Option<Pos2>,
     drag_offset_start: Option<(f32, f32)>,
     #[cfg(not(target_arch = "wasm32"))]
     updates: updates::Updates,
@@ -160,6 +257,15 @@ pub struct PjMind {
     free_move: bool,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
+    opt_cat: backstage::OptCat,
+    open_fit: bool,
+    applied_anim: Option<bool>,
+    language: crate::i18n::Language,
+    fit_on_open: bool,
+    animations: bool,
+    marquee_select: bool,
+    backup_secs: u32,
+    default_font: Option<String>,
     drag_pos: Option<Pos2>,
     show_panel: bool,
     status: String,
@@ -240,6 +346,7 @@ impl PjMind {
             hit_pos: 0,
             focus_search: false,
             drag_node: None,
+            marquee: None,
             drag_offset_start: None,
             #[cfg(not(target_arch = "wasm32"))]
             updates: Default::default(),
@@ -252,6 +359,15 @@ impl PjMind {
             drag_moving: false,
             free_move: false,
             mini_toolbar: settings.mini_toolbar,
+            opt_cat: Default::default(),
+            open_fit: true,
+            applied_anim: None,
+            language: settings.language,
+            fit_on_open: settings.fit_on_open,
+            animations: settings.animations,
+            marquee_select: settings.marquee_select,
+            backup_secs: settings.backup_secs.clamp(15, 900),
+            default_font: settings.default_font.clone(),
             drag_pos: None,
             show_panel: true,
             status: "Willkommen bei PJmind".into(),
@@ -284,6 +400,7 @@ impl PjMind {
         if let Some(p) = arg.or(settings.last_file) {
             app.load(PathBuf::from(p));
         }
+        crate::i18n::set(app.language);
         app.apply_style(&cc.egui_ctx);
         app.check_recovery();
         app
@@ -456,9 +573,16 @@ impl PjMind {
                 self.exec_sel("node.font", json!({"italic": v}));
             }
             "font.bigger" | "font.smaller" => {
-                let cur = self.s.map.nodes[self.s.sel].font_scale.unwrap_or(1.0);
-                let v = if id == "font.bigger" { cur + 0.2 } else { cur - 0.2 };
-                self.exec_sel("node.font", json!({"scale": v}));
+                // wie „Schrift vergrößern/verkleinern“ in Office: zur nächsten Größe der Liste
+                let d = self.s.map.depth(self.s.sel);
+                let cur = crate::model::base_font_size(d) * self.s.map.nodes[self.s.sel].font_scale.unwrap_or(1.0);
+                let sizes = crate::model::FONT_SIZES;
+                let v = if id == "font.bigger" {
+                    sizes.iter().copied().find(|&x| x > cur + 0.25).unwrap_or(96.0)
+                } else {
+                    sizes.iter().rev().copied().find(|&x| x < cur - 0.25).unwrap_or(6.0)
+                };
+                self.exec_sel("node.font", json!({"size": v}));
             }
             "format.painter" => {
                 self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };
@@ -593,6 +717,10 @@ impl PjMind {
                 self.commit_edit();
                 self.backstage = Some(backstage::Page::Home);
             }
+            "file.options" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Options);
+            }
             "help.keys" => self.show_help = true,
             "help.about" => self.show_about = true,
             #[cfg(not(target_arch = "wasm32"))]
@@ -645,6 +773,7 @@ impl PjMind {
 
     fn after_document_change(&mut self) {
         self.fit_next = true;
+        self.open_fit = true;
         self.edit = None;
         self.view_root = None;
         self.multi.clear();
@@ -1137,6 +1266,10 @@ impl PjMind {
             }
             Pending::Template(i) => {
                 let _ = self.s.execute("file.new", json!({"template": i}));
+                if let Some(f) = self.default_font.clone() {
+                    self.s.map.style.font = Some(f);
+                    self.s.dirty = false;
+                }
                 self.after_document_change();
                 self.status = "Neue Mindmap".into();
             }
@@ -1241,6 +1374,13 @@ impl PjMind {
         if consume(cmd, Key::B) {
             self.exec("format.bold", json!({}));
         }
+        if consume(cmd, Key::I) {
+            self.run("node.italic");
+        }
+        if consume(cmd, Key::U) {
+            let u = self.s.map.nodes[self.s.sel].underline;
+            self.exec_sel("node.font", json!({"underline": !u}));
+        }
         if consume(cmd, Key::ArrowUp) {
             self.exec("node.moveUp", json!({}));
         }
@@ -1311,7 +1451,7 @@ impl PjMind {
         let id = self.s.sel;
         let depth = self.s.map.depth(id);
         ui.add_space(6.0);
-        ui.heading("Eigenschaften");
+        ui.heading(crate::i18n::tr("Eigenschaften"));
         ui.add_space(4.0);
 
         // Verlaufsschritt erst bei der ersten echten Änderung, nicht schon beim Hineinklicken
@@ -1328,7 +1468,7 @@ impl PjMind {
             }
         };
 
-        ui.label("Text");
+        ui.label(crate::i18n::tr("Text"));
         let mut text = self.s.map.nodes[id].text.clone();
         let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
         snap(self, &r);
@@ -1338,13 +1478,13 @@ impl PjMind {
         }
 
         ui.add_space(4.0);
-        ui.label("Notiz");
+        ui.label(crate::i18n::tr("Notiz"));
         let mut note = self.s.map.nodes[id].note.clone();
         let r = ui.add(
             egui::TextEdit::multiline(&mut note)
                 .desired_rows(5)
                 .desired_width(f32::INFINITY)
-                .hint_text("Details, Quellen, Gedanken …"),
+                .hint_text(crate::i18n::tr("Details, Quellen, Gedanken …")),
         );
         if self.focus_note {
             r.request_focus();
@@ -1356,9 +1496,9 @@ impl PjMind {
         }
 
         ui.add_space(4.0);
-        ui.label("Link");
+        ui.label(crate::i18n::tr("Link"));
         let mut link = self.s.map.nodes[id].link.clone().unwrap_or_default();
-        let r = ui.add(egui::TextEdit::singleline(&mut link).hint_text("https://…").desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::singleline(&mut link).hint_text(crate::i18n::tr("https://…")).desired_width(f32::INFINITY));
         if self.focus_link {
             r.request_focus();
             self.focus_link = false;
@@ -1368,13 +1508,13 @@ impl PjMind {
             self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
         }
         if let Some(l) = self.s.map.nodes[id].link.clone() {
-            ui.hyperlink_to("Link öffnen ↗", l);
+            ui.hyperlink_to(crate::i18n::tr("Link öffnen ↗"), l);
         }
 
         ui.add_space(8.0);
         ui.separator();
         if depth >= 2 {
-            ui.label("Markierung");
+            ui.label(crate::i18n::tr("Markierung"));
             ui.horizontal_wrapped(|ui| {
                 for (name, col) in MARKERS {
                     let c = col.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
@@ -1386,14 +1526,14 @@ impl PjMind {
                 }
             });
             let mut bold = self.s.map.nodes[id].bold;
-            if ui.checkbox(&mut bold, "Fett").changed() {
+            if ui.checkbox(&mut bold, crate::i18n::tr("Fett")).changed() {
                 self.s.checkpoint("Änderung");
                 self.s.map.nodes[id].bold = bold;
             }
         }
         if depth >= 1 {
             let branch = self.s.map.branch_of(id).unwrap_or(id);
-            ui.label("Astfarbe");
+            ui.label(crate::i18n::tr("Astfarbe"));
             ui.horizontal_wrapped(|ui| {
                 let palette = self.theme().branches.clone();
                 if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
@@ -1412,13 +1552,13 @@ impl PjMind {
         }
         if depth == 1 && self.s.map.style.layout == LayoutKind::Mindmap {
             ui.horizontal(|ui| {
-                ui.label("Seite");
+                ui.label(crate::i18n::tr("Seite"));
                 let side = self.s.map.nodes[id].side;
-                if ui.selectable_label(side == Side::Left, "links").clicked() && side != Side::Left {
+                if ui.selectable_label(side == Side::Left, crate::i18n::tr("links")).clicked() && side != Side::Left {
                     self.s.checkpoint("Änderung");
                     self.s.map.nodes[id].side = Side::Left;
                 }
-                if ui.selectable_label(side == Side::Right, "rechts").clicked() && side != Side::Right {
+                if ui.selectable_label(side == Side::Right, crate::i18n::tr("rechts")).clicked() && side != Side::Right {
                     self.s.checkpoint("Änderung");
                     self.s.map.nodes[id].side = Side::Right;
                 }
@@ -1454,7 +1594,7 @@ impl PjMind {
                 self.s.map.nodes[a.to].text.lines().next().unwrap_or("")
             ));
             let mut label = a.label.clone();
-            let r = ui.add(egui::TextEdit::singleline(&mut label).hint_text("Beschriftung").desired_width(f32::INFINITY));
+            let r = ui.add(egui::TextEdit::singleline(&mut label).hint_text(crate::i18n::tr("Beschriftung")).desired_width(f32::INFINITY));
             if r.gained_focus() {
                 self.s.checkpoint("Beziehung");
             }
@@ -1463,12 +1603,12 @@ impl PjMind {
                 self.s.dirty = true;
             }
             ui.horizontal(|ui| {
-                if ui.button("Umkehren").clicked() {
+                if ui.button(crate::i18n::tr("Umkehren")).clicked() {
                     self.s.checkpoint("Beziehung umkehren");
                     let ar = &mut self.s.map.arrows[i];
                     std::mem::swap(&mut ar.from, &mut ar.to);
                 }
-                if ui.button("Löschen").clicked() {
+                if ui.button(crate::i18n::tr("Löschen")).clicked() {
                     self.exec("arrow.remove", json!({"index": i}));
                     self.sel_arrow = None;
                 }
@@ -1503,7 +1643,7 @@ impl PjMind {
                 }
                 ui.end_row();
             }
-            ui.label("Fortschritt");
+            ui.label(crate::i18n::tr("Fortschritt"));
             let mut p: f32 = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse().ok()).unwrap_or(0.0);
             let had = n.attr(crate::model::TASK_PROGRESS).is_some();
             let r = ui.add(egui::Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
@@ -1516,14 +1656,14 @@ impl PjMind {
             }
             ui.end_row();
         });
-        if n.has_task() && ui.small_button("Aufgabe entfernen").clicked() {
+        if n.has_task() && ui.small_button(crate::i18n::tr("Aufgabe entfernen")).clicked() {
             self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
         }
 
         // Tags
         head(ui, "Tags");
         let mut tags = n.attr(crate::model::TAGS).unwrap_or("").to_string();
-        let r = ui.add(egui::TextEdit::singleline(&mut tags).hint_text("mit Komma trennen").desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::singleline(&mut tags).hint_text(crate::i18n::tr("mit Komma trennen")).desired_width(f32::INFINITY));
         if std::mem::take(&mut self.focus_tags) {
             r.request_focus();
         }
@@ -1576,7 +1716,7 @@ impl PjMind {
                         self.exec("node.boundary", json!({"id": id, "color": c}));
                     }
                 }
-                if ui.small_button("Entfernen").clicked() {
+                if ui.small_button(crate::i18n::tr("Entfernen")).clicked() {
                     self.exec("node.boundary", json!({"id": id, "color": null}));
                 }
             });
@@ -1601,7 +1741,7 @@ impl PjMind {
         // Freies Thema
         if n.free.is_some() {
             head(ui, "Freies Thema");
-            if ui.button("An das zentrale Thema anhängen").clicked() {
+            if ui.button(crate::i18n::tr("An das zentrale Thema anhängen")).clicked() {
                 self.exec("node.attach", json!({"id": id}));
             }
         }
@@ -1704,7 +1844,12 @@ impl PjMind {
             let zx = (area.width() - 80.0) / b.w.max(1.0);
             let zy = (area.height() - 80.0) / b.h.max(1.0);
             let fit = zx.min(zy);
-            if fit >= 0.55 {
+            if std::mem::take(&mut self.open_fit) && !self.fit_on_open {
+                // Einstellung „Zoom beim Öffnen: 100 %“
+                self.zoom = 1.0;
+                let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                self.pan = -vec2(cx, cy);
+            } else if fit >= 0.55 {
                 self.zoom = fit.min(1.4);
                 self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
             } else {
@@ -1900,8 +2045,13 @@ impl PjMind {
                 }
             }
         }
-        if resp.drag_started() {
-            if let Some(id) = pointer.and_then(hit_node) {
+        // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
+        let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
+        if self.marquee_select && resp.drag_started() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
+            self.marquee = pointer;
+        }
+        if resp.drag_started() && self.marquee.is_none() {
+            if let Some(id) = pointer.and_then(hit_node).filter(|_| primary && !space) {
                 if id != self.s.map.root {
                     self.commit_edit();
                     self.drag_node = Some(id);
@@ -1923,8 +2073,36 @@ impl PjMind {
                     let (ox, oy) = self.s.map.nodes[id].offset.unwrap_or((0.0, 0.0));
                     self.s.map.nodes[id].offset = Some((ox + d.x, oy + d.y));
                 }
-            } else {
+            } else if self.marquee.is_none() {
                 self.pan += resp.drag_delta();
+            }
+        }
+        if let Some(start) = self.marquee {
+            let now = pointer.unwrap_or(start);
+            let sel_rect = Rect::from_two_pos(start, now);
+            painter.rect_filled(sel_rect, 2.0, t.select.gamma_multiply(0.10));
+            painter.rect_stroke(sel_rect, 2.0, Stroke::new(1.2, t.select), StrokeKind::Inside);
+            let hits: Vec<NodeId> = layout.placed.iter().filter(|p| sel_rect.intersects(srect(&p.rect))).map(|p| p.id).collect();
+            for &h in &hits {
+                if let Some(p) = layout.get(h) {
+                    painter.rect_stroke(srect(&p.rect).expand(3.0), 6.0, Stroke::new(1.5, t.select.gamma_multiply(0.7)), StrokeKind::Outside);
+                }
+            }
+            if resp.drag_stopped() || !ui.input(|i| i.pointer.any_down()) {
+                let add = ui.input(|i| i.modifiers.shift || i.modifiers.command);
+                if !add {
+                    self.multi.clear();
+                }
+                if let Some((&first, rest)) = hits.split_first() {
+                    if add {
+                        self.multi.insert(self.s.sel);
+                    }
+                    self.s.sel = first;
+                    self.multi.extend(rest.iter().copied());
+                    self.multi.remove(&first);
+                    self.status = format!("{} Punkte ausgewählt", self.multi.len() + 1);
+                }
+                self.marquee = None;
             }
         }
         if let (Some(id), Some(pos)) = (self.drag_node, self.drag_pos) {
@@ -2100,43 +2278,25 @@ impl PjMind {
 
     fn help_windows(&mut self, ctx: &egui::Context) {
         let mut open = self.show_help;
-        egui::Window::new("Tastenkürzel").open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        egui::Window::new(crate::i18n::tr("Tastenkürzel")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
             egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
-                for (k, what) in [
-                    ("Tab", "Unterpunkt anlegen"),
-                    ("Enter", "Nachbarpunkt anlegen"),
-                    ("F2, Doppelklick, lostippen", "Text bearbeiten"),
-                    ("Umschalt+Enter", "neue Zeile im Text"),
-                    ("Esc", "Bearbeiten abbrechen"),
-                    ("Leertaste", "ein- und ausklappen"),
-                    ("Pfeiltasten", "navigieren"),
-                    ("⌘↑ / ⌘↓", "Punkt verschieben"),
-                    ("Entf", "Punkt löschen"),
-                    ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
-                    ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
-                    ("⌘F", "Suchen"),
-                    ("⌘0", "Einpassen"),
-                    ("⌘ + Mausrad", "Zoomen"),
-                    ("Fläche ziehen", "Ansicht verschieben"),
-                    ("Punkt ziehen", "umhängen oder Seite wechseln"),
-                    ("⌘-Klick", "Link öffnen"),
-                ] {
+                for (k, what) in SHORTCUTS {
                     ui.label(egui::RichText::new(keys(k)).strong());
-                    ui.label(what);
+                    ui.label(crate::i18n::tr(what));
                     ui.end_row();
                 }
             });
         });
         self.show_help = open;
         let mut open = self.show_about;
-        egui::Window::new("Über PJmind").open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        egui::Window::new(crate::i18n::tr("Über PJmind")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
             ui.heading(format!("PJmind {}", env!("CARGO_PKG_VERSION")));
-            ui.label("Nativer Mindmap-Editor in Rust.");
+            ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
             ui.add_space(6.0);
-            ui.label("Code: MIT oder Apache-2.0");
-            ui.label("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)");
+            ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
+            ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
             ui.label(format!("Schriften: {} (SIL Open Font License)", crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")));
-            ui.hyperlink_to("github.com/pjlabsdev/PJmind", "https://github.com/pjlabsdev/PJmind");
+            ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
         });
         self.show_about = open;
     }
@@ -2146,21 +2306,21 @@ impl PjMind {
             return;
         }
         let mut choice = None;
-        egui::Window::new("Ungespeicherte Änderungen")
+        egui::Window::new(crate::i18n::tr("Ungespeicherte Änderungen"))
             .collapsible(false)
             .resizable(false)
             .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
             .show(ctx, |ui| {
-                ui.label("Die Mindmap hat ungespeicherte Änderungen.");
+                ui.label(crate::i18n::tr("Die Mindmap hat ungespeicherte Änderungen."));
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui.button("Speichern").clicked() {
+                    if ui.button(crate::i18n::tr("Speichern")).clicked() {
                         choice = Some(0);
                     }
-                    if ui.button("Verwerfen").clicked() {
+                    if ui.button(crate::i18n::tr("Verwerfen")).clicked() {
                         choice = Some(1);
                     }
-                    if ui.button("Abbrechen").clicked() {
+                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
                         choice = Some(2);
                     }
                 });
@@ -2372,9 +2532,15 @@ impl eframe::App for PjMind {
         }
         let dark = self.ui_dark();
         ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        if self.applied_anim != Some(self.animations) {
+            let t = if self.animations { 0.083 } else { 0.0 };
+            ctx.all_styles_mut(|s| s.animation_time = t);
+            self.applied_anim = Some(self.animations);
+        }
         if self.style_dirty || self.applied_dark != Some(dark) {
             self.apply_style(ctx);
             self.applied_dark = Some(dark);
+            self.applied_anim = None;
             self.style_dirty = false;
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
@@ -2481,6 +2647,12 @@ impl eframe::App for PjMind {
             author: Some(self.author.clone()),
             auto_update: self.auto_update,
             mini_toolbar: self.mini_toolbar,
+            language: self.language,
+            fit_on_open: self.fit_on_open,
+            animations: self.animations,
+            marquee_select: self.marquee_select,
+            backup_secs: self.backup_secs,
+            default_font: self.default_font.clone(),
             last_update_check: self.last_update_check,
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);

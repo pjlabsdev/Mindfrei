@@ -34,7 +34,7 @@ impl Page {
             Page::SaveAs => "Speichern unter",
             Page::Export => "Exportieren",
             Page::Print => "Drucken",
-            Page::Options => "Optionen",
+            Page::Options => "Einstellungen",
         }
     }
     fn icon(self) -> Icon {
@@ -46,7 +46,7 @@ impl Page {
             Page::SaveAs => Icon::Save,
             Page::Export => Icon::Export,
             Page::Print => Icon::Print,
-            Page::Options => Icon::Info,
+            Page::Options => Icon::Settings,
         }
     }
 }
@@ -117,7 +117,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                 if nav_item(ui, Icon::Close, "Beenden", false, nav_text, nav_sel).clicked() {
                     out.quit = true;
                 }
-                if nav_item(ui, Page::Options.icon(), "Optionen", page == Page::Options, nav_text, nav_sel).clicked() {
+                if nav_item(ui, Page::Options.icon(), "Einstellungen", page == Page::Options, nav_text, nav_sel).clicked() {
                     out.page = Some(Page::Options);
                 }
             });
@@ -126,7 +126,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
                 ui.set_max_width(CONTENT_W);
-                let heading = if page == Page::Home { greeting() } else { page.label().to_string() };
+                let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };
                 ui.label(RichText::new(heading).size(28.0).color(k.text));
                 ui.add_space(18.0);
                 match page {
@@ -216,10 +216,10 @@ fn print_page(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(330.0);
-            ui.label(RichText::new("Seite einrichten").size(15.0).strong().color(k.text));
+            ui.label(RichText::new(crate::i18n::tr("Seite einrichten")).size(15.0).strong().color(k.text));
             ui.add_space(8.0);
             egui::Grid::new("page").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
-                ui.label("Papierformat");
+                ui.label(crate::i18n::tr("Papierformat"));
                 egui::ComboBox::from_id_salt("paper").width(210.0).selected_text(ps.label()).show_ui(ui, |ui| {
                     for group in [("DIN A", "A"), ("DIN B", "B")] {
                         ui.label(RichText::new(group.0).small().color(k.dim));
@@ -227,7 +227,7 @@ fn print_page(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
                             ui.selectable_value(&mut ps.paper, p.id.to_string(), p.label);
                         }
                     }
-                    ui.label(RichText::new("US und ANSI").small().color(k.dim));
+                    ui.label(RichText::new(crate::i18n::tr("US und ANSI")).small().color(k.dim));
                     for p in PAPERS.iter().filter(|p| p.id.len() > 2) {
                         ui.selectable_value(&mut ps.paper, p.id.to_string(), p.label);
                     }
@@ -236,26 +236,26 @@ fn print_page(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 });
                 ui.end_row();
                 if ps.paper == "custom" {
-                    ui.label("Größe (mm)");
+                    ui.label(crate::i18n::tr("Größe (mm)"));
                     ui.horizontal(|ui| {
                         ui.add(egui::DragValue::new(&mut ps.custom.0).range(20.0..=5000.0).suffix(" mm"));
-                        ui.label("×");
+                        ui.label(crate::i18n::tr("×"));
                         ui.add(egui::DragValue::new(&mut ps.custom.1).range(20.0..=5000.0).suffix(" mm"));
                     });
                     ui.end_row();
                 }
-                ui.label("Ausrichtung");
+                ui.label(crate::i18n::tr("Ausrichtung"));
                 ui.horizontal(|ui| {
                     ui.radio_value(&mut ps.orientation, Orientation::Auto, "Automatisch");
                     ui.radio_value(&mut ps.orientation, Orientation::Portrait, "Hoch");
                     ui.radio_value(&mut ps.orientation, Orientation::Landscape, "Quer");
                 });
                 ui.end_row();
-                ui.label("Rand");
+                ui.label(crate::i18n::tr("Rand"));
                 ui.add(egui::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
                 ui.end_row();
-                ui.label("Hintergrund");
-                ui.checkbox(&mut ps.background, "Hintergrundfarbe mitdrucken");
+                ui.label(crate::i18n::tr("Hintergrund"));
+                ui.checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
                 ui.end_row();
             });
             ui.add_space(16.0);
@@ -308,15 +308,17 @@ fn ui_has_focus(ui: &Ui) -> bool {
 }
 
 fn greeting() -> String {
-    "Willkommen".into()
+    crate::i18n::tr("Willkommen").into()
 }
 
 fn section(ui: &mut Ui, k: &Tok, title: &str) {
+    let title = crate::i18n::tr(title);
     ui.label(RichText::new(title).size(15.0).strong().color(k.text));
     ui.add_space(8.0);
 }
 
 fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
+    let label = crate::i18n::tr(label);
     let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
     if selected {
         ui.painter().rect_filled(r, 0.0, sel);
@@ -337,6 +339,7 @@ fn nav_separator(ui: &mut Ui, text: Color32) {
 
 /// Breite Zeile mit Icon, Titel und Beschreibung.
 fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
+    let (title, desc) = (crate::i18n::tr(title), crate::i18n::tr(desc));
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 58.0), Sense::click());
     let p = ui.painter();
     p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });
@@ -390,7 +393,7 @@ fn templates(app: &mut PjMind, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out, n
 
 fn recent(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
     if app.recent.is_empty() {
-        ui.label(RichText::new("Noch keine Dateien geöffnet.").color(k.dim));
+        ui.label(RichText::new(crate::i18n::tr("Noch keine Dateien geöffnet.")).color(k.dim));
         return;
     }
     for path in app.recent.clone() {
@@ -445,37 +448,199 @@ fn info(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 
-/// Optionen wie in den Office- und Crafting-Apps: alle dauerhaften Einstellungen an einem Ort.
+/// Kategorien der Einstellungen (wie Datei › Optionen in Word, Excel, GridCraft und WordCraft).
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum OptCat {
+    #[default]
+    General,
+    Language,
+    Fonts,
+    Editing,
+    Saving,
+    Updates,
+    Shortcuts,
+    Advanced,
+}
+
+impl OptCat {
+    const ALL: [OptCat; 8] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::Shortcuts, OptCat::Advanced];
+    fn label(self) -> &'static str {
+        match self {
+            OptCat::General => "Allgemein",
+            OptCat::Language => "Sprache",
+            OptCat::Fonts => "Schriften und Text",
+            OptCat::Editing => "Bearbeiten und Auswahl",
+            OptCat::Saving => "Speichern und Wiederherstellung",
+            OptCat::Updates => "Updates",
+            OptCat::Shortcuts => "Tastenkürzel",
+            OptCat::Advanced => "Erweitert",
+        }
+    }
+}
+
+/// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
 fn options_page(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
-    section(ui, k, "Allgemein");
-    ui.horizontal(|ui| {
-        ui.label("Name für Kommentare:");
-        ui.add(egui::TextEdit::singleline(&mut app.author).desired_width(220.0));
-    });
-    ui.add_space(4.0);
-    ui.horizontal(|ui| {
-        ui.label("Darstellung:");
-        for (m, l) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
-            if ui.radio(app.ui_mode == m, l).clicked() {
-                app.ui_mode = m;
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
+            ui.spacing_mut().button_padding = vec2(10.0, 7.0);
+            for c in OptCat::ALL {
+                let on = app.opt_cat == c;
+                if ui.selectable_label(on, RichText::new(crate::i18n::tr(c.label())).size(13.5)).clicked() {
+                    app.opt_cat = c;
+                }
             }
+        });
+        ui.separator();
+        ui.vertical(|ui| {
+            ui.set_max_width(CONTENT_W - 240.0);
+            match app.opt_cat {
+                OptCat::General => opt_general(app, ui, k),
+                OptCat::Language => opt_language(app, ui, k),
+                OptCat::Fonts => opt_fonts(app, ui, k),
+                OptCat::Editing => opt_editing(app, ui, k),
+                OptCat::Saving => opt_saving(app, ui, k),
+                OptCat::Updates => opt_updates(app, ui, k),
+                OptCat::Shortcuts => opt_shortcuts(ui, k),
+                OptCat::Advanced => opt_advanced(app, ui, k),
+            }
+        });
+    });
+}
+
+fn hint(ui: &mut Ui, k: &Tok, t: &str) {
+    ui.label(RichText::new(crate::i18n::tr(t)).small().color(k.dim));
+}
+
+fn opt_general(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Allgemein");
+    egui::Grid::new("opt_general").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Name für Kommentare:"));
+        ui.add(egui::TextEdit::singleline(&mut app.author).desired_width(220.0));
+        ui.end_row();
+        ui.label(crate::i18n::tr("Darstellung:"));
+        ui.horizontal(|ui| {
+            for (m, l) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
+                if ui.radio(app.ui_mode == m, crate::i18n::tr(l)).clicked() {
+                    app.ui_mode = m;
+                }
+            }
+        });
+        ui.end_row();
+        ui.label(crate::i18n::tr("Zoom beim Öffnen"));
+        ui.horizontal(|ui| {
+            if ui.radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {
+                app.fit_on_open = true;
+            }
+            if ui.radio(!app.fit_on_open, "100 %").clicked() {
+                app.fit_on_open = false;
+            }
+        });
+        ui.end_row();
+        ui.label(crate::i18n::tr("Animationen"));
+        ui.checkbox(&mut app.animations, crate::i18n::tr("Animationen beim Klicken (wie in Office)"));
+        ui.end_row();
+    });
+    ui.add_space(14.0);
+    section(ui, k, "Ansicht");
+    ui.checkbox(&mut app.minimap, crate::i18n::tr("Übersichtskarte unten rechts zeigen"));
+    ui.checkbox(&mut app.mini_toolbar, crate::i18n::tr("Kleine Formatleiste über dem ausgewählten Punkt zeigen"));
+    ui.checkbox(&mut app.show_panel, crate::i18n::tr("Seitenleiste mit Text, Notiz, Aufgabe …"));
+}
+
+fn opt_language(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Sprache der Oberfläche");
+    for l in crate::i18n::Language::ALL {
+        if ui.radio(app.language == l, l.name()).clicked() {
+            app.language = l;
+            crate::i18n::set(l);
+        }
+    }
+    hint(ui, k, "Wird sofort übernommen.");
+    ui.add_space(8.0);
+    hint(ui, k, "Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).");
+}
+
+fn opt_fonts(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Neue Maps");
+    egui::Grid::new("opt_fonts").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Standardschrift neuer Maps"));
+        let cur = app.default_font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+        if let Some(c) = super::ribbon::font_picker(ui, "opt_default_font", &cur, false, false) {
+            app.default_font = c.filter(|c| c != crate::fonts::DEFAULT);
+        }
+        ui.end_row();
+    });
+    ui.add_space(14.0);
+    section(ui, k, "Schriften und Text");
+    let mut group = "";
+    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        for (name, g, _, _) in crate::fonts::FONTS {
+            if *g != group {
+                group = g;
+                ui.add_space(6.0);
+                ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
+            }
+            ui.horizontal(|ui| {
+                ui.add_sized([170.0, 22.0], egui::Label::new(*name));
+                ui.label(RichText::new(crate::i18n::tr("Schriftbeispiel: Die Mindmap ordnet Gedanken.")).size(16.0).family(egui::FontFamily::Name((*name).into())));
+            });
         }
     });
-    ui.add_space(14.0);
-    section(ui, k, "Speichern");
-    ui.checkbox(&mut app.autosave, "AutoSave: Änderungen sofort in die geöffnete Datei schreiben");
-    ui.label(RichText::new("Unabhängig davon sichert PJmind ungespeicherte Änderungen jede Minute zur Wiederherstellung nach einem Absturz.").small().color(k.dim));
-    ui.add_space(14.0);
-    section(ui, k, "Bearbeiten");
-    ui.checkbox(&mut app.free_move, "Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um");
-    ui.checkbox(&mut app.mini_toolbar, "Kleine Formatleiste über dem ausgewählten Punkt zeigen");
-    ui.checkbox(&mut app.minimap, "Übersichtskarte unten rechts zeigen");
-    ui.add_space(14.0);
+}
+
+fn opt_editing(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Bearbeiten und Auswahl");
+    ui.checkbox(&mut app.marquee_select, crate::i18n::tr("Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)"));
+    hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
+    ui.add_space(6.0);
+    ui.checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
+}
+
+fn opt_saving(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Speichern und Wiederherstellung");
+    ui.checkbox(&mut app.autosave, crate::i18n::tr("AutoSave: Änderungen sofort in die geöffnete Datei schreiben"));
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Absturzsicherung alle"));
+        ui.add(egui::DragValue::new(&mut app.backup_secs).range(15..=900).speed(5));
+        ui.label(crate::i18n::tr("Sekunden"));
+    });
+    hint(ui, k, "Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.");
+}
+
+fn opt_updates(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Updates");
-    ui.checkbox(&mut app.auto_update, "Beim Start nach Updates suchen (einmal täglich)");
+    ui.checkbox(&mut app.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
     #[cfg(not(target_arch = "wasm32"))]
-    if ui.button("Jetzt nach Updates suchen").clicked() {
+    if ui.button(crate::i18n::tr("Jetzt nach Updates suchen")).clicked() {
         app.run("help.update");
     }
-    ui.label(RichText::new(format!("Installierte Version: {}", env!("CARGO_PKG_VERSION"))).small().color(k.dim));
+    ui.label(RichText::new(format!("{}: {}", crate::i18n::tr("Installierte Version"), env!("CARGO_PKG_VERSION"))).small().color(k.dim));
+}
+
+fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Tastenkürzel");
+    egui::Grid::new("opt_keys").striped(true).num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
+        for (key, what) in super::SHORTCUTS {
+            ui.label(RichText::new(super::keys(key)).monospace());
+            ui.label(crate::i18n::tr(what));
+            ui.end_row();
+        }
+    });
+}
+
+fn opt_advanced(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Optionen für Agenten (MCP)");
+    hint(ui, k, "Zeigt die Einstellung für Agenten wie Claude Desktop:");
+    let snippet = r#"{ "mcpServers": { "pjmind": { "command": "pjmind-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;
+    let mut s = snippet.to_string();
+    ui.add(egui::TextEdit::multiline(&mut s).code_editor().desired_rows(2).desired_width(f32::INFINITY));
+    if ui.button(crate::i18n::tr("Kopieren")).clicked() {
+        ui.ctx().copy_text(snippet.into());
+    }
+    ui.add_space(18.0);
+    section(ui, k, "Einstellungen zurücksetzen");
+    if ui.button(crate::i18n::tr("Alle Einstellungen auf Standard")).clicked() {
+        app.reset_settings();
+    }
 }

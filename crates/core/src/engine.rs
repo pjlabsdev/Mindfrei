@@ -944,9 +944,31 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
-            cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), scale?: 0.5–3 (null = Standard), italic?: bool, color?: \"#rrggbb\"|null, bold?: bool}", always, |s, p| {
+            cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.5–3 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
                 let id = s.target(p)?;
+                let depth = s.map.depth(id);
                 let n = &mut s.map.nodes[id];
+                if let Some(v) = p.get("size") {
+                    let pt = v.as_f64().ok_or("`size` muss eine Zahl sein")? as f32;
+                    if !(6.0..=96.0).contains(&pt) {
+                        return Err("Schriftgröße von 6 bis 96".into());
+                    }
+                    let f = pt / crate::model::base_font_size(depth);
+                    n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
+                }
+                if let Some(v) = p.get("underline").and_then(Json::as_bool) {
+                    n.underline = v;
+                }
+                if let Some(v) = p.get("strike").and_then(Json::as_bool) {
+                    n.strike = v;
+                }
+                if let Some(v) = p.get("align") {
+                    n.align = match v.as_str() {
+                        None => None,
+                        Some(a @ ("left" | "center" | "right")) => Some(a.to_string()),
+                        Some(a) => return Err(format!("unbekannte Ausrichtung „{a}“")),
+                    };
+                }
                 if let Some(v) = p.get("family") {
                     n.font = match v.as_str() {
                         None | Some("") => None,
@@ -954,7 +976,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     };
                 }
                 if let Some(v) = p.get("scale") {
-                    n.font_scale = v.as_f64().map(|x| (x as f32).clamp(0.5, 3.0)).filter(|x| (x - 1.0).abs() > 0.01);
+                    n.font_scale = v.as_f64().map(|x| (x as f32).clamp(0.4, 6.0)).filter(|x| (x - 1.0).abs() > 0.01);
                 }
                 if let Some(v) = p.get("italic").and_then(Json::as_bool) {
                     n.italic = v;
@@ -965,6 +987,20 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if let Some(v) = p.get("color") {
                     n.text_color = v.as_str().map(String::from);
                 }
+                Ok(json!({}))
+            }),
+            cmd!("format.clear", "Formatierung löschen", ["Start", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung und Ausrichtung auf Standard", always, |s, p| {
+                let id = s.target(p)?;
+                let n = &mut s.map.nodes[id];
+                n.bold = false;
+                n.italic = false;
+                n.underline = false;
+                n.strike = false;
+                n.font = None;
+                n.font_scale = None;
+                n.text_color = None;
+                n.background = None;
+                n.align = None;
                 Ok(json!({}))
             }),
             cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string}", always, |s, p| {

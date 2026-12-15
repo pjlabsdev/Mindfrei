@@ -157,8 +157,8 @@ impl PjMind {
             if rows.is_empty() {
                 ui.add_space(40.0);
                 ui.vertical_centered(|ui| {
-                    ui.label(RichText::new("Noch keine Aufgaben mit Datum").size(18.0).color(k.text));
-                    ui.label(RichText::new("Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).").color(k.dim));
+                    ui.label(RichText::new(crate::i18n::tr("Noch keine Aufgaben mit Datum")).size(18.0).color(k.text));
+                    ui.label(RichText::new(crate::i18n::tr("Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).")).color(k.dim));
                 });
                 return;
             }
@@ -339,23 +339,23 @@ impl PjMind {
         let Some((mut find, mut rep)) = self.replace.take() else { return };
         let mut open = true;
         let mut action: Option<bool> = None;
-        egui::Window::new("Suchen und Ersetzen").open(&mut open).collapsible(false).resizable(false).default_pos(ctx.content_rect().center() - vec2(180.0, 120.0)).show(ctx, |ui| {
+        egui::Window::new(crate::i18n::tr("Suchen und Ersetzen")).open(&mut open).collapsible(false).resizable(false).default_pos(ctx.content_rect().center() - vec2(180.0, 120.0)).show(ctx, |ui| {
             egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
-                ui.label("Suchen");
+                ui.label(crate::i18n::tr("Suchen"));
                 ui.add(egui::TextEdit::singleline(&mut find).desired_width(240.0));
                 ui.end_row();
-                ui.label("Ersetzen durch");
+                ui.label(crate::i18n::tr("Ersetzen durch"));
                 ui.add(egui::TextEdit::singleline(&mut rep).desired_width(240.0));
                 ui.end_row();
             });
-            ui.checkbox(&mut self.replace_case, "Groß-/Kleinschreibung beachten");
-            ui.checkbox(&mut self.replace_notes, "Auch in Notizen");
+            ui.checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
+            ui.checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                if ui.button("Im ausgewählten Punkt").clicked() {
+                if ui.button(crate::i18n::tr("Im ausgewählten Punkt")).clicked() {
                     action = Some(false);
                 }
-                if ui.button("Alle ersetzen").clicked() {
+                if ui.button(crate::i18n::tr("Alle ersetzen")).clicked() {
                     action = Some(true);
                 }
             });

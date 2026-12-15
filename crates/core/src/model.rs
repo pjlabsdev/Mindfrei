@@ -50,6 +50,13 @@ pub struct Node {
     pub font_scale: Option<f32>,
     #[serde(default)]
     pub italic: bool,
+    #[serde(default)]
+    pub underline: bool,
+    #[serde(default)]
+    pub strike: bool,
+    /// Textausrichtung im Punkt: None = automatisch, sonst "left" | "center" | "right"
+    #[serde(default)]
+    pub align: Option<String>,
     /// frei verschobene Lage relativ zum Platz im Layout (wirkt auf den ganzen Teilbaum)
     #[serde(default)]
     pub offset: Option<(f32, f32)>,
@@ -91,6 +98,9 @@ impl Node {
             image: None,
             font_scale: None,
             italic: false,
+            underline: false,
+            strike: false,
+            align: None,
             offset: None,
             font: None,
             raw_xml: Vec::new(),
@@ -628,6 +638,18 @@ impl Map {
 }
 
 
+
+/// Grundschriftgröße je Ebene (Bildschirmpunkte); `font_scale` multipliziert sie.
+pub fn base_font_size(depth: usize) -> f32 {
+    match depth {
+        0 => 22.0,
+        1 => 16.0,
+        _ => 14.0,
+    }
+}
+
+/// Schriftgrößen der Auswahlliste (wie im Menüband von GridCraft/Excel).
+pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
 
 /// Entfernt Steuerzeichen, die in XML nicht erlaubt sind (aus Word/PowerPoint eingefügt).
 /// Weicher Zeilenumbruch (U+000B) wird zum Zeilenumbruch, Tab bleibt.

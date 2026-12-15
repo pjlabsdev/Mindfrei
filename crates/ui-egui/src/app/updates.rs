@@ -95,18 +95,18 @@ impl PjMind {
         }
         let mut open = true;
         let mut action: Option<u8> = None;
-        egui::Window::new("Updates").open(&mut open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+        egui::Window::new(crate::i18n::tr("Updates")).open(&mut open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
             ui.label(format!("Installiert: PJmind {}", crate::update::CURRENT));
             ui.add_space(6.0);
             match &state {
                 UpdState::Idle | UpdState::Checking => {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label("Suche auf GitHub nach einer neuen Version …");
+                        ui.label(crate::i18n::tr("Suche auf GitHub nach einer neuen Version …"));
                     });
                 }
                 UpdState::UpToDate => {
-                    ui.label(RichText::new("PJmind ist auf dem neuesten Stand.").strong());
+                    ui.label(RichText::new(crate::i18n::tr("PJmind ist auf dem neuesten Stand.")).strong());
                 }
                 UpdState::Available(rel) => {
                     ui.label(RichText::new(format!("Version {} ist verfügbar.", rel.version)).strong());
@@ -117,36 +117,36 @@ impl PjMind {
                     }
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
-                        if ui.button("Jetzt aktualisieren").clicked() {
+                        if ui.button(crate::i18n::tr("Jetzt aktualisieren")).clicked() {
                             action = Some(1);
                         }
                         if !rel.page.is_empty() {
-                            ui.hyperlink_to("Release-Seite", &rel.page);
+                            ui.hyperlink_to(crate::i18n::tr("Release-Seite"), &rel.page);
                         }
                     });
                 }
                 UpdState::Downloading(a, b) => {
                     let f = if *b > 0 { *a as f32 / *b as f32 } else { 0.0 };
-                    ui.label("Lade die neue Version …");
+                    ui.label(crate::i18n::tr("Lade die neue Version …"));
                     ui.add(egui::ProgressBar::new(f).show_percentage());
                 }
                 UpdState::Installed(_) => {
-                    ui.label(RichText::new("Die neue Version ist installiert.").strong());
-                    ui.label("Beim Neustart werden ungespeicherte Änderungen vorher abgefragt.");
-                    if ui.button("Jetzt neu starten").clicked() {
+                    ui.label(RichText::new(crate::i18n::tr("Die neue Version ist installiert.")).strong());
+                    ui.label(crate::i18n::tr("Beim Neustart werden ungespeicherte Änderungen vorher abgefragt."));
+                    if ui.button(crate::i18n::tr("Jetzt neu starten")).clicked() {
                         action = Some(2);
                     }
                 }
                 UpdState::Failed(e) => {
-                    ui.label(RichText::new("Aktualisierung nicht möglich").strong());
+                    ui.label(RichText::new(crate::i18n::tr("Aktualisierung nicht möglich")).strong());
                     ui.label(e);
-                    if ui.button("Erneut versuchen").clicked() {
+                    if ui.button(crate::i18n::tr("Erneut versuchen")).clicked() {
                         action = Some(3);
                     }
                 }
             }
             ui.add_space(6.0);
-            ui.checkbox(&mut self.auto_update, "Beim Start nach Updates suchen (einmal täglich)");
+            ui.checkbox(&mut self.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
         });
         match action {
             Some(1) => {

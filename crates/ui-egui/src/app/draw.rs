@@ -307,11 +307,7 @@ impl Pen for SvgPen<'_> {
 // ---------- Maße ----------
 
 pub fn font_size(depth: usize) -> f32 {
-    match depth {
-        0 => 22.0,
-        1 => 16.0,
-        _ => 14.0,
-    }
+    crate::model::base_font_size(depth)
 }
 
 pub fn padding(depth: usize, shape: Shape) -> egui::Vec2 {
@@ -965,12 +961,38 @@ impl Scene<'_> {
         }
         let tx = x0 + icons_w;
         let mut y = top;
+        let align = match n.align.as_deref() {
+            Some("left") => 0,
+            Some("center") => 1,
+            Some("right") => 2,
+            _ if centered => 1,
+            _ => 0,
+        };
         for l in &lines {
-            let (pos, anchor) = if centered { (pos2(tx + tw / 2.0, y), Align2::CENTER_TOP) } else { (pos2(tx, y), Align2::LEFT_TOP) };
+            let lw = (self.text_w)(l, fs, bold) * z;
+            let lx = match align {
+                1 => tx + (tw - lw) / 2.0,
+                2 => tx + tw - lw,
+                _ => tx,
+            };
+            let (pos, anchor) = match align {
+                1 => (pos2(tx + tw / 2.0, y), Align2::CENTER_TOP),
+                2 => (pos2(tx + tw, y), Align2::RIGHT_TOP),
+                _ => (pos2(tx, y), Align2::LEFT_TOP),
+            };
             if n.italic {
                 pen.text_italic(pos, anchor, l, fs * z, bold, text_col);
             } else {
                 pen.text(pos, anchor, l, fs * z, bold, text_col);
+            }
+            let th = (fs * z / 14.0).max(0.8);
+            if n.underline {
+                let uy = y + fs * z * 1.12;
+                pen.polyline(&[pos2(lx, uy), pos2(lx + lw, uy)], th, text_col, false);
+            }
+            if n.strike {
+                let sy = y + fs * z * 0.62;
+                pen.polyline(&[pos2(lx, sy), pos2(lx + lw, sy)], th, text_col, false);
             }
             y += lh;
         }

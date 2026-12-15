@@ -183,7 +183,7 @@ impl PjMind {
     pub(super) fn context_menu_node(&mut self, ui: &mut Ui) {
         let k = Tok::of(self.theme());
         let one = self.multi.is_empty();
-        if ui.button("Unterpunkt einfügen").clicked() {
+        if ui.button(crate::i18n::tr("Unterpunkt einfügen")).clicked() {
             self.add_child();
             ui.close();
         }
@@ -246,12 +246,12 @@ impl PjMind {
                 }
             }
         });
-        if ui.button("Format übertragen").clicked() {
+        if ui.button(crate::i18n::tr("Format übertragen")).clicked() {
             self.painter_from = Some(self.s.sel);
             self.painter_sticky = false;
             ui.close();
         }
-        if self.s.map.nodes[self.s.sel].offset.is_some() && ui.button("Lage zurücksetzen").clicked() {
+        if self.s.map.nodes[self.s.sel].offset.is_some() && ui.button(crate::i18n::tr("Lage zurücksetzen")).clicked() {
             self.exec("node.resetPosition", serde_json::json!({}));
             ui.close();
         }
@@ -275,7 +275,7 @@ impl PjMind {
     }
 
     pub(super) fn context_menu_canvas(&mut self, ui: &mut Ui, world: (f32, f32)) {
-        if ui.button("Freies Thema hier").clicked() {
+        if ui.button(crate::i18n::tr("Freies Thema hier")).clicked() {
             let rp = self.last_layout.as_ref().and_then(|l| l.get(self.s.map.root)).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
             if let Some(v) = self.exec("node.addFloating", json!({"x": world.0 - rp.0, "y": world.1 - rp.1})) {
                 let id = v["id"].as_u64().unwrap_or(0) as usize;
@@ -283,7 +283,7 @@ impl PjMind {
             }
             ui.close();
         }
-        if ui.button("Einfügen").clicked() {
+        if ui.button(crate::i18n::tr("Einfügen")).clicked() {
             self.run("edit.paste");
             ui.close();
         }
@@ -397,7 +397,7 @@ impl PjMind {
             }
             return;
         }
-        if now - self.last_backup < 60.0 {
+        if now - self.last_backup < self.backup_secs as f64 {
             return;
         }
         self.last_backup = now;
@@ -432,17 +432,17 @@ impl PjMind {
     pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
         let Some(orig) = self.recovery.clone() else { return };
         let mut choice = None;
-        egui::Window::new("Wiederherstellen?").collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label("PJmind wurde zuletzt mit ungespeicherten Änderungen beendet.");
+        egui::Window::new(crate::i18n::tr("Wiederherstellen?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+            ui.label(crate::i18n::tr("PJmind wurde zuletzt mit ungespeicherten Änderungen beendet."));
             if !orig.is_empty() {
                 ui.label(RichText::new(format!("Datei: {orig}")).small());
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.button("Wiederherstellen").clicked() {
+                if ui.button(crate::i18n::tr("Wiederherstellen")).clicked() {
                     choice = Some(true);
                 }
-                if ui.button("Verwerfen").clicked() {
+                if ui.button(crate::i18n::tr("Verwerfen")).clicked() {
                     choice = Some(false);
                 }
             });
@@ -484,7 +484,7 @@ impl PjMind {
                 self.exec_sel("node.font", json!({"scale": sc}));
             }
             let mut it = n.italic;
-            if ui.toggle_value(&mut it, RichText::new("K").italics()).on_hover_text("Kursiv").changed() {
+            if ui.toggle_value(&mut it, RichText::new(crate::i18n::tr("K")).italics()).on_hover_text(crate::i18n::tr("Kursiv")).changed() {
                 self.exec_sel("node.font", json!({"italic": it}));
             }
         });
@@ -495,7 +495,7 @@ impl PjMind {
                     self.exec_sel("node.font", json!({"color": c}));
                 }
             }
-            if ui.small_button("Standard").clicked() {
+            if ui.small_button(crate::i18n::tr("Standard")).clicked() {
                 self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false}));
             }
         });
@@ -504,11 +504,11 @@ impl PjMind {
         ui.horizontal(|ui| {
             if let Some(img) = &n.image {
                 ui.small(std::path::Path::new(img).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
-                if ui.small_button("Entfernen").clicked() {
+                if ui.small_button(crate::i18n::tr("Entfernen")).clicked() {
                     self.exec("node.image", json!({"id": id, "file": null}));
                 }
             }
-            if ui.small_button("Bild wählen …").clicked() {
+            if ui.small_button(crate::i18n::tr("Bild wählen …")).clicked() {
                 self.run("node.imagePick");
             }
         });
@@ -516,7 +516,7 @@ impl PjMind {
 
         head(ui, "Callout");
         let mut co = n.callout.clone().unwrap_or_default();
-        let r = ui.add(egui::TextEdit::multiline(&mut co).desired_rows(1).hint_text("Sprechblase am Punkt").desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::multiline(&mut co).desired_rows(1).hint_text(crate::i18n::tr("Sprechblase am Punkt")).desired_width(f32::INFINITY));
         if r.gained_focus() {
             self.s.checkpoint("Callout");
         }
@@ -529,20 +529,20 @@ impl PjMind {
         for (i, (a, d, t)) in n.comments().into_iter().enumerate() {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(format!("{a} · {d}")).small().strong());
-                if ui.small_button("×").on_hover_text("Kommentar löschen").clicked() {
+                if ui.small_button(crate::i18n::tr("×")).on_hover_text(crate::i18n::tr("Kommentar löschen")).clicked() {
                     self.exec("node.commentRemove", json!({"id": id, "index": i}));
                 }
             });
             ui.label(t);
         }
-        let r = ui.add(egui::TextEdit::multiline(&mut self.comment_draft).desired_rows(1).hint_text("Kommentar schreiben …").desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::multiline(&mut self.comment_draft).desired_rows(1).hint_text(crate::i18n::tr("Kommentar schreiben …")).desired_width(f32::INFINITY));
         if std::mem::take(&mut self.focus_comment) {
             r.request_focus();
         }
         ui.horizontal(|ui| {
             ui.small("Name");
             ui.add(egui::TextEdit::singleline(&mut self.author).desired_width(110.0));
-            if ui.button("Hinzufügen").clicked() && !self.comment_draft.trim().is_empty() {
+            if ui.button(crate::i18n::tr("Hinzufügen")).clicked() && !self.comment_draft.trim().is_empty() {
                 let text = std::mem::take(&mut self.comment_draft);
                 let author = if self.author.trim().is_empty() { "Ich".to_string() } else { self.author.clone() };
                 self.exec("node.comment", json!({"id": id, "text": text, "author": author}));

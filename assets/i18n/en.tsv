@@ -1,0 +1,336 @@
+# Deutsch	English  (\n = Zeilenumbruch)
+Abbrechen	Cancel
+Ablenkungsfrei im Vollbild (F11, Esc beendet)	Distraction-free full screen (F11, Esc ends)
+Abstand zwischen den Punkten	Spacing between topics
+Aktualisierung nicht möglich	Update not possible
+Alle Designs	All designs
+Alle Designvorlagen zeigen	Show all design templates
+Alle Symbole des Punkts entfernen	Remove all icons from the topic
+Alle Tastenkürzel anzeigen	Show all keyboard shortcuts
+Alle ersetzen	Replace all
+Alle Äste ausklappen	Expand all branches
+Alle Äste einklappen	Collapse all branches
+Alles\nausklappen	Expand\nall
+Alles\neinklappen	Collapse\nall
+Allgemein	General
+Als .mm speichern – lesbar in Freeplane und FreeMind	Save as .mm – readable in Freeplane and FreeMind
+Als Gliederung bearbeiten	Edit as outline
+Als PDF speichern …	Save as PDF …
+An das zentrale Thema anhängen	Attach to the central topic
+Anhängen	Attach
+Anordnen	Arrange
+Anordnung	Layout
+Ansicht	View
+Ansichten	Views
+Astfarbe	Branch colour
+Auch in Notizen	Also in notes
+Auf GitHub nach einer neuen Version suchen und installieren	Look for a new version on GitHub and install it
+Auf die ausgewählten Punkte zoomen	Zoom to the selected topics
+Aufgabe	Task
+Aufgaben mit Start und Ende als Balken	Tasks with start and end as bars
+Ausgleichen	Balance
+Ausrichtung	Alignment
+Ausschneiden	Cut
+Auswahl\nzeigen	Zoom to\nselection
+AutoSave	AutoSave
+AutoSave: Änderungen sofort in die geöffnete Datei schreiben	AutoSave: write changes to the open file immediately
+Automatisch	Automatic
+Bearbeiten	Edit
+Beenden	Quit
+Beim Neustart werden ungespeicherte Änderungen vorher abgefragt.	Before restarting you will be asked about unsaved changes.
+Beim Start nach Updates suchen (einmal täglich)	Check for updates at start (once a day)
+Beziehung	Relationship
+Bild	Picture
+Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)	Insert a picture into the topic (or drop a file on it)
+Callout	Callout
+Code: MIT oder Apache-2.0	Code: MIT or Apache-2.0
+Darstellung:	Appearance:
+Darstellung	Appearance
+Datei	File
+Design	Design
+Designvorlagen	Design templates
+Die Mindmap hat ungespeicherte Änderungen.	The mind map has unsaved changes.
+Die neue Version ist installiert.	The new version is installed.
+Drucken	Print
+Drucken …	Print …
+Duplizieren	Duplicate
+Durchgestrichen	Strikethrough
+Durchsuchen …	Browse …
+Eigene Hintergrundfarbe	Custom background colour
+Eigenschaften	Properties
+Eine .mm-Datei von Freeplane, FreeMind oder PJmind öffnen	Open a .mm file from Freeplane, FreeMind or PJmind
+Einfügen	Insert
+Einpassen	Fit
+Entfernen	Remove
+Erneut versuchen	Try again
+Ersetzen	Replace
+Ersetzen durch	Replace with
+Exportieren	Export
+Farbe aus dem Thema verwenden	Use the theme colour
+Farben	Colours
+Farbige Linien	Coloured lines
+Fenster	Window
+Fett	Bold
+Fisch-\ngräte	Fish-\nbone
+Fläche	Background
+Fokus	Focus
+Form	Shape
+Form der Unterpunkte	Shape of subtopics
+Format übertragen	Format painter
+Format übertragen: danach Zielpunkt anklicken	Format painter: then click the target topic
+Format\nübertragen	Format\npainter
+Formatierung löschen	Clear formatting
+Fortschritt	Progress
+Freie Lage	Free position
+Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)	Undo the free move of the topic and its subtopics (Shift: whole map)
+Freies Thema	Floating topic
+Freies Thema hier	Floating topic here
+Gantt	Gantt
+Gestalten	Design
+Gliede-\nrung	Out-\nline
+Gliederung	Outline
+Groß-/Kleinschreibung beachten	Match case
+Größe (mm)	Size (mm)
+Hauptast	Main branch
+Hauptäste gleichmäßig auf beide Seiten verteilen	Spread main branches evenly on both sides
+Hauptäste und Unterpunkte nummerieren (1., 1.1 …)	Number main branches and subtopics (1., 1.1 …)
+Hervorhebung (Markierungsfarbe)	Highlight (marker colour)
+Hilfe	Help
+Hintergrund	Background
+Hintergrundfarbe mitdrucken	Print background colour
+Hinzufügen	Add
+Im ausgewählten Punkt	In the selected topic
+Importieren	Import
+Informationen	Info
+Inhalt	Content
+Interner Link: danach Zielpunkt anklicken	Internal link: then click the target topic
+Jeder Hauptast in eigener Farbe	Each main branch in its own colour
+Jetzt aktualisieren	Update now
+Jetzt nach Updates suchen	Check for updates now
+Jetzt neu starten	Restart now
+K	I
+Kann nicht rückgängig machen	Cannot undo
+Kein passender Befehl	No matching command
+Klammer mit Zusammenfassung neben den Unterpunkten	Bracket with a summary beside the subtopics
+Kleine Formatleiste über dem ausgewählten Punkt zeigen	Show the mini toolbar above the selected topic
+Kleine Gesamtansicht unten rechts	Small overview at the bottom right
+Kommentar	Comment
+Kommentar mit Name und Datum	Comment with name and date
+Kopieren	Copy
+Kursiv	Italic
+Lade die neue Version …	Downloading the new version …
+Lage zurücksetzen	Reset position
+Linie	Line
+Linien in Astfarbe statt grau	Lines in branch colour instead of grey
+Linienführung	Line style
+Link	Link
+Link oder Datei am Punkt hinterlegen	Attach a link or file to the topic
+Link zu Punkt	Link to topic
+Links	Left
+Linksbündig	Align left
+Löschen	Delete
+Map zeichnen	Draw the map
+Markierung	Marker
+Menüband minimieren	Minimise the ribbon
+Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)	Ribbon modelled on GridCraft (MIT/Apache-2.0)
+Mindmap	Mind map
+Nach oben	Move up
+Nach unten	Move down
+Nach\nUpdates	Check for\nupdates
+Nachbar-\npunkt	Sibling\ntopic
+Nachbarpunkt anlegen (Enter)	Add a sibling topic (Enter)
+Name	Name
+Name für Kommentare:	Name for comments:
+Nativer Mindmap-Editor in Rust.	Native mind-map editor in Rust.
+Neu	New
+Neuen Hauptast am zentralen Thema anlegen	Add a new main branch to the central topic
+Noch keine Aufgaben mit Datum	No tasks with dates yet
+Noch keine Dateien geöffnet.	No files opened yet.
+Notiz	Note
+Notiz zum Punkt schreiben	Write a note for the topic
+Nummerierung	Numbering
+Nur das Farbthema wechseln	Change only the colour theme
+Nur den ausgewählten Teilbaum zeigen	Show only the selected subtree
+Nur die Register zeigen (Doppelklick auf ein Register)	Show only the tabs (double-click a tab)
+Nächster Treffer	Next match
+Optionen	Options
+Organi-\ngramm	Org\nchart
+Öffnen	Open
+PJmind ist auf dem neuesten Stand.	PJmind is up to date.
+PJmind wurde zuletzt mit ungespeicherten Änderungen beendet.	PJmind was last closed with unsaved changes.
+Papierformat	Paper size
+Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken	Arrow to another topic: then click the target topic
+Präsen-\ntation	Presen-\ntation
+Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Select a topic › Insert › Task › enter start and end (e.g. 2026-03-01).
+Punkt mit Unterpunkten löschen (Entf)	Delete the topic and its subtopics (Del)
+Punkte	Topics
+Punktraster im Hintergrund	Dot grid in the background
+Rahmen um den Punkt und seine Unterpunkte	Frame around the topic and its subtopics
+Rand	Margin
+Raster	Grid
+Rechts	Right
+Rechtsbündig	Align right
+Regenbogen	Rainbow
+Rück-\ngängig	Undo
+Schlagwörter am Punkt	Keywords on the topic
+Schließen	Close
+Schrift	Font
+Schrift der ganzen Map	Font of the whole map
+Schrift vergrößern (nächste Größe)	Increase font size (next size)
+Schrift verkleinern (vorige Größe)	Decrease font size (previous size)
+Schriftfarbe	Font colour
+Schriftgröße	Font size
+Seite	Page
+Seite einrichten	Page setup
+Seitenleiste mit Text, Notiz, Aufgabe …	Side panel with text, note, task …
+Sortieren A–Z	Sort A–Z
+Speichern	Save
+Speichern unter	Save as
+Speicherort wählen …	Choose a location …
+Sprechblase am Punkt	Speech bubble on the topic
+Start	Home
+Start, Ende, Verantwortlich, Fortschritt	Start, end, owner, progress
+Suche auf GitHub nach einer neuen Version …	Looking for a new version on GitHub …
+Suchen	Find
+Symbole	Icons
+Tags	Tags
+Tasten-\nkürzel	Keyboard\nshortcuts
+Text	Text
+Text fett darstellen	Show text in bold
+Text ändern (F2)	Edit text (F2)
+Thema	Topic
+Thema ohne Verbindung (auch: Doppelklick ins Leere)	Topic without a connection (also: double-click empty space)
+Tipp: Bilddatei einfach auf einen Punkt ziehen.	Tip: just drop a picture file on a topic.
+US und ANSI	US and ANSI
+Umkehren	Reverse
+Umrandung	Boundary
+Unabhängig davon sichert PJmind ungespeicherte Änderungen jede Minute zur Wiederherstellung nach einem Absturz.	Independently, PJmind backs up unsaved changes every minute for recovery after a crash.
+Unterpunkt	Subtopic
+Unterpunkt anlegen (Tab)	Add a subtopic (Tab)
+Unterpunkt einfügen	Insert subtopic
+Unterpunkte alphabetisch sortieren	Sort subtopics alphabetically
+Unterpunkte ein- oder ausblenden (Leertaste)	Show or hide subtopics (Space)
+Unterstrichen	Underline
+Updates	Updates
+Vektor-PDF in diesem Papierformat	Vector PDF in this paper size
+Verbinden	Connect
+Vergrößern	Zoom in
+Verkleinern	Zoom out
+Verlauf	History
+Version und Lizenz	Version and licence
+Verwerfen	Discard
+Vollbild: eine Folie je Hauptast (F5)	Full screen: one slide per main branch (F5)
+Weitere	More
+Wie das Design	As in the design
+Wie die Map	As the map
+Wie die Oberfläche (hell/dunkel)	Like the interface (light/dark)
+Wiederherstellen	Restore
+Wiederholen	Redo
+Zeichen, Gesichter und mehr	Signs, faces and more
+Zeitachse	Timeline
+Zen-\nModus	Zen\nmode
+Zentriert	Centre
+Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Dragging moves topics freely (otherwise: Shift + drag); Alt on release re-attaches
+Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Dragging moves topics freely instead of re-attaching them (otherwise: Shift + drag). Alt on release re-attaches.
+Zoom	Zoom
+Zuletzt verwendet	Recent
+Zum nächsten Treffer springen (Enter im Suchfeld)	Jump to the next match (Enter in the search box)
+Zurück	Back
+Zusammen-\nfassung	Sum-\nmary
+Zwischenablage	Clipboard
+Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Opens the system print preview with this page setup
+Über\nPJmind	About\nPJmind
+Übersichtskarte	Overview map
+Übersichtskarte unten rechts zeigen	Show the overview map at the bottom right
+Baum	Tree
+Fisch-\ngräte	Fish-\nbone
+Klassisch	Classic
+Bunt	Colourful
+Sanft	Soft
+Business	Business
+Handschrift	Handwriting
+Dunkel	Dark
+Hell	Light
+Wie das System	Like the system
+Serifenlos	Sans serif
+Serif	Serif
+Festbreite	Monospace
+Sprache	Language
+Einstellungen	Settings
+Bearbeiten und Auswahl	Editing and selection
+Speichern und Wiederherstellung	Saving and recovery
+Schriften und Text	Fonts and text
+Erweitert	Advanced
+Tastenkürzel	Keyboard shortcuts
+Sprache der Oberfläche	Interface language
+Wird sofort übernommen.	Applied immediately.
+Standardschrift neuer Maps	Default font for new maps
+Standardgröße der Hauptäste	Default size of main branches
+Schriftbeispiel	Font sample
+Gruppe	Group
+Rückgängig-Schritte	Undo steps
+Absturzsicherung alle	Crash backup every
+Sekunden	seconds
+Automatisches Speichern	Automatic saving
+Zoom beim Öffnen	Zoom when opening
+An Fenster anpassen	Fit to window
+Bildschirmlupe	Magnifier
+Animationen	Animations
+Animationen beim Klicken (wie in Office)	Click animations (as in Office)
+Optionen für Agenten (MCP)	Options for agents (MCP)
+Einstellungen zurücksetzen	Reset settings
+Formatleiste	Mini toolbar
+Freies Verschieben	Free positioning
+Auswahlrahmen	Selection frame
+Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)	Dragging in empty space selects topics with a frame (otherwise: move the canvas)
+Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Move the canvas: right or middle mouse button, Space + drag or scroll
+Willkommen	Welcome
+Installierte Version	Installed version
+Zeigt die Einstellung für Agenten wie Claude Desktop:	Shows the setup for agents such as Claude Desktop:
+Alle Einstellungen auf Standard	All settings to default
+Keine	None
+Neue Maps	New maps
+Schriftbeispiel: Die Mindmap ordnet Gedanken.	Font sample: the mind map arranges thoughts.
+Einstellungen zurückgesetzt	Settings reset
+Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	Unsaved changes are backed up at this interval for recovery after a crash.
+Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	More languages: add a catalogue assets/i18n/<code>.tsv (German, translation).
+Unterpunkt anlegen	Add subtopic
+Nachbarpunkt anlegen	Add sibling topic
+F2, Doppelklick, lostippen	F2, double-click, start typing
+Text bearbeiten	Edit text
+neue Zeile im Text	new line in the text
+Bearbeiten abbrechen	Cancel editing
+ein- und ausklappen	collapse and expand
+navigieren	navigate
+Punkt verschieben	move topic
+Punkt frei verschieben	move topic freely
+Punkt löschen	delete topic
+Rückgängig / Wiederholen	Undo / Redo
+Neu / Öffnen / Speichern	New / Open / Save
+Fett / Kursiv / Unterstrichen	Bold / Italic / Underline
+Fokus auf Teilbaum	Focus on subtree
+Präsentation	Presentation
+Zoomen	Zoom
+Ansicht verschieben	Move the view
+umhängen oder Seite wechseln	re-attach or change side
+Mehrfachauswahl	Multiple selection
+Link öffnen	Open link
+Befehlssuche	Command search
+Auswahlrahmen	Selection frame
+Einstel-\nlungen	Set-\ntings
+Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Language, appearance, fonts, editing, saving, updates …
+Teilen	Share
+Teilen: exportieren oder eine Kopie speichern	Share: export or save a copy
+Befehl suchen …	Search commands …
+Details, Quellen, Gedanken …	Details, sources, thoughts …
+Beschriftung	Label
+mit Komma trennen	separate with commas
+JJJJ-MM-TT	YYYY-MM-DD
+Einklappen	Collapse
+Ausklappen	Expand
+Map	map
+Suchen (⌘F)	Find (⌘F)
+Fett (⌘B)	Bold (⌘B)
+Kursiv (⌘I)	Italic (⌘I)
+Unterstrichen (⌘U)	Underline (⌘U)
+Sanft	Soft
