@@ -1,0 +1,33 @@
+# Herkunft der Inhalte
+
+Jede Nicht-Code-Datei dieses Projekts mit Urheber, Quelle und Lizenz. PJmind enthält keine Grafiken,
+Vorlagen, Schriften oder Beispieldateien anderer Mindmap-Programme; Designvorlagen, Farbthemen,
+Symbole und Vorlagen sind im Code eigens gestaltet.
+
+| Datei | Urheber | Quelle | Lizenz | Hinweis |
+|---|---|---|---|---|
+| `assets/app-icon/pjmind.svg`, `pjmind-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | PJmind | eigene Gestaltung (`packaging/icons.py`) | MIT OR Apache-2.0 | Bildsprache nach den Icon-Regeln der Crafting Apps (GridCraft, MIT/Apache-2.0); keine Grafik übernommen |
+| `assets/fonts/FiraSans-*.ttf` | Mozilla Foundation, Carrois Corporate | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Lato-*.ttf` | Łukasz Dziedzic | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Poppins-*.ttf` | Indian Type Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Montserrat-*.ttf` | Julieta Ulanovsky u. a. | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Nunito-*.ttf` | Vernon Adams, Jacques Le Bailly | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Quicksand-*.ttf` | Andrew Paglinawan u. a. | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/WorkSans-*.ttf` | Wei Huang | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/DMSans-*.ttf` | Colophon Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/IBMPlexSans-*.ttf` | IBM | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/AtkinsonHyperlegible-*.ttf` | Braille Institute | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Comfortaa-*.ttf` | Johan Aakerlund | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Merriweather-*.ttf` | Sorkin Type | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/PlayfairDisplay-*.ttf` | Claus Eggers Sørensen | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/SourceSerif4-*.ttf` | Adobe (Frank Grießhammer) | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/IBMPlexSerif-*.ttf` | IBM | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/LibreBaskerville-*.ttf` | Impallari Type | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/JetBrainsMono-*.ttf` | JetBrains | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Caveat-*.ttf` | Impallari Type | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/Kalam-*.ttf` | Indian Type Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/PatrickHand-*.ttf` | Patrick Wagesreiter | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+
+Übernommene Ideen und Code-Muster: Menüband, Titelleiste, KeyTips, Farbpalette, Befehls-Engine und
+Update-Ablauf nach [GridCraft](https://github.com/storytold/gridcraft) und
+[craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0).

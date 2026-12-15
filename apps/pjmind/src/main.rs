@@ -10,9 +10,9 @@ fn main() -> eframe::Result {
         .with_min_inner_size([760.0, 500.0]);
     // App-Icon (Fenster, Taskleiste, Dock) – auf macOS die Kachel auf Apples Raster
     let png: &[u8] = if cfg!(target_os = "macos") {
-        include_bytes!("../assets/app-icon/pjmind-macos-512.png")
+        include_bytes!("../../../assets/app-icon/pjmind-macos-512.png")
     } else {
-        include_bytes!("../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.pjmind.png")
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.pjmind.png")
     };
     if let Ok(icon) = eframe::icon_data::from_png_bytes(png) {
         viewport = viewport.with_icon(std::sync::Arc::new(icon));
@@ -23,7 +23,7 @@ fn main() -> eframe::Result {
         viewport = viewport.with_decorations(false);
     }
     let options = eframe::NativeOptions { viewport, ..Default::default() };
-    eframe::run_native("PJmind", options, Box::new(|cc| Ok(Box::new(pjmind::PjMind::new(cc)))))
+    eframe::run_native("PJmind", options, Box::new(|cc| Ok(Box::new(pjmind_ui_egui::PjMind::new(cc)))))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -37,7 +37,7 @@ fn main() {
             .dyn_into::<web_sys::HtmlCanvasElement>()
             .expect("kein Canvas");
         let _ = eframe::WebRunner::new()
-            .start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(pjmind::PjMind::new(cc)))))
+            .start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(pjmind_ui_egui::PjMind::new(cc)))))
             .await;
     });
 }

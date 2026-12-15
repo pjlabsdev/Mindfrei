@@ -3,7 +3,7 @@
 //! bequeme Werkzeuge plus `execute_command`, das jeden Engine-Befehl ausführt, und Ressourcen
 //! für Map und Befehlsliste.
 
-use crate::engine::Session;
+use pjmind_core::engine::Session;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 

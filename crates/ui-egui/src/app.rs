@@ -2205,8 +2205,8 @@ fn sanitize(s: &str) -> String {
     }
 }
 
-const FONT_REGULAR: &[u8] = include_bytes!("../assets/fonts/FiraSans-Regular.ttf");
-const FONT_BOLD: &[u8] = include_bytes!("../assets/fonts/FiraSans-SemiBold.ttf");
+const FONT_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/FiraSans-Regular.ttf");
+const FONT_BOLD: &[u8] = include_bytes!("../../../assets/fonts/FiraSans-SemiBold.ttf");
 
 #[cfg(not(target_arch = "wasm32"))]
 fn svg_options() -> resvg::usvg::Options<'static> {

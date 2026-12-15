@@ -9,14 +9,14 @@ macro_rules! font {
         (
             $name,
             $group,
-            include_bytes!(concat!("../assets/fonts/", $stem, "-Regular.ttf")) as &[u8],
-            include_bytes!(concat!("../assets/fonts/", $stem, "-Bold.ttf")) as &[u8],
+            include_bytes!(concat!("../../../assets/fonts/", $stem, "-Regular.ttf")) as &[u8],
+            include_bytes!(concat!("../../../assets/fonts/", $stem, "-Bold.ttf")) as &[u8],
         )
     };
 }
 
 pub static FONTS: &[FontEntry] = &[
-    ("Fira Sans", "Serifenlos", include_bytes!("../assets/fonts/FiraSans-Regular.ttf"), include_bytes!("../assets/fonts/FiraSans-SemiBold.ttf")),
+    ("Fira Sans", "Serifenlos", include_bytes!("../../../assets/fonts/FiraSans-Regular.ttf"), include_bytes!("../../../assets/fonts/FiraSans-SemiBold.ttf")),
     font!("Lato", "Serifenlos", "Lato"),
     font!("Poppins", "Serifenlos", "Poppins"),
     font!("Montserrat", "Serifenlos", "Montserrat"),

@@ -16,7 +16,7 @@ ID = "dev.pjlabs.pjmind"
 
 def render(svg: Path, size: int, out: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["cargo", "run", "-q", "--release", "--example", "render_icon", "--", str(svg), str(out), str(size)],
+    subprocess.run(["cargo", "run", "-q", "--release", "-p", "pjmind", "--example", "render_icon", "--", str(svg), str(out), str(size)],
                    cwd=ROOT, check=True)
 
 def mac_svg(svg: Path, tmp: Path) -> Path:

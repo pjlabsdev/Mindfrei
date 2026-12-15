@@ -1,7 +1,7 @@
 //! Farbschemata. PJmind setzt auf eine ruhige, handwerkliche Optik:
 //! Papiergrund, kräftige Hauptäste, feine Unterstreichungen darunter.
 
-use egui::Color32;
+use ecolor::Color32;
 
 #[derive(Clone)]
 pub struct Theme {

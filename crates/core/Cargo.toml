@@ -1,0 +1,17 @@
+[package]
+name = "pjmind-core"
+description = "PJmind: Datenmodell, Layout, Befehls-Engine und Dateiformate (ohne Oberfläche)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ecolor.workspace = true
+quick-xml.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+zip.workspace = true
+image.workspace = true
