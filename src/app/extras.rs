@@ -28,9 +28,36 @@ pub fn data_dir() -> Option<PathBuf> {
     }
 }
 
+/// Sicherung dieser Instanz: eigene Dateien je Prozess, damit zwei offene Fenster sich nicht überschreiben.
 fn recovery_paths() -> Option<(PathBuf, PathBuf)> {
     let d = data_dir()?.join("Wiederherstellung");
-    Some((d.join("letzte-sitzung.mm"), d.join("letzte-sitzung.txt")))
+    let pid = std::process::id();
+    Some((d.join(format!("sitzung-{pid}.mm")), d.join(format!("sitzung-{pid}.txt"))))
+}
+
+fn lock_path(mm: &std::path::Path) -> PathBuf {
+    mm.with_extension("lebt")
+}
+
+/// Sicherungen, deren Instanz nicht mehr läuft (Lebenszeichen älter als 2 Minuten), neueste zuerst.
+fn orphaned_backups() -> Vec<PathBuf> {
+    let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir(&d) else { return Vec::new() };
+    let now = std::time::SystemTime::now();
+    let mut v: Vec<(std::time::SystemTime, PathBuf)> = rd
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|e| e == "mm"))
+        .filter(|p| {
+            let alive = std::fs::metadata(lock_path(p))
+                .and_then(|m| m.modified())
+                .is_ok_and(|t| now.duration_since(t).map(|d| d.as_secs() < 120).unwrap_or(true));
+            !alive
+        })
+        .filter_map(|p| Some((std::fs::metadata(&p).and_then(|m| m.modified()).ok()?, p)))
+        .collect();
+    v.sort_by_key(|b| std::cmp::Reverse(b.0));
+    v.into_iter().map(|(_, p)| p).collect()
 }
 
 const IMAGE_EXT: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif"];
@@ -224,6 +251,10 @@ impl PjMind {
             self.painter_sticky = false;
             ui.close();
         }
+        if self.s.map.nodes[self.s.sel].offset.is_some() && ui.button("Lage zurücksetzen").clicked() {
+            self.exec("node.resetPosition", serde_json::json!({}));
+            ui.close();
+        }
         ui.separator();
         if ui.add_enabled(one, egui::Button::new("Fokus auf diesen Teilbaum")).clicked() {
             self.view_root = Some(self.s.sel);
@@ -352,10 +383,16 @@ impl PjMind {
     pub(super) fn backup_tick(&mut self, ctx: &egui::Context) {
         let Some((mm, meta)) = recovery_paths() else { return };
         let now = ctx.input(|i| i.time);
+        // Lebenszeichen, solange eine Sicherung existiert
+        if self.backup_written && now - self.last_heartbeat > 30.0 {
+            self.last_heartbeat = now;
+            let _ = std::fs::write(lock_path(&mm), std::process::id().to_string());
+        }
         if !self.s.dirty {
             if self.backup_written {
                 let _ = std::fs::remove_file(&mm);
                 let _ = std::fs::remove_file(&meta);
+                let _ = std::fs::remove_file(lock_path(&mm));
                 self.backup_written = false;
             }
             return;
@@ -377,11 +414,18 @@ impl PjMind {
 
     /// Beim Start: gibt es eine Sicherung aus einer abgebrochenen Sitzung?
     pub(super) fn check_recovery(&mut self) {
-        if let Some((mm, meta)) = recovery_paths() {
-            if mm.exists() {
-                let orig = std::fs::read_to_string(&meta).unwrap_or_default();
-                self.recovery = Some(orig);
+        // auch die Datei älterer Versionen berücksichtigen
+        if let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) {
+            let old = d.join("letzte-sitzung.mm");
+            if old.exists() {
+                let _ = std::fs::rename(&old, d.join("sitzung-0.mm"));
+                let _ = std::fs::rename(d.join("letzte-sitzung.txt"), d.join("sitzung-0.txt"));
             }
+        }
+        if let Some(mm) = orphaned_backups().into_iter().next() {
+            let orig = std::fs::read_to_string(mm.with_extension("txt")).unwrap_or_default();
+            self.recovery = Some(orig);
+            self.recovery_file = Some(mm);
         }
     }
 
@@ -405,7 +449,8 @@ impl PjMind {
         });
         if let Some(restore) = choice {
             self.recovery = None;
-            if let Some((mm, meta)) = recovery_paths() {
+            if let Some(mm) = self.recovery_file.take() {
+                let meta = mm.with_extension("txt");
                 if restore {
                     if let Ok(s) = Session::open(&mm) {
                         self.s = s;
@@ -417,6 +462,7 @@ impl PjMind {
                 }
                 let _ = std::fs::remove_file(&mm);
                 let _ = std::fs::remove_file(&meta);
+                let _ = std::fs::remove_file(lock_path(&mm));
             }
         }
     }

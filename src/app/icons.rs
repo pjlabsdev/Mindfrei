@@ -127,6 +127,7 @@ impl G<'_> {
         let v = pts.iter().map(|&(x, y)| self.pt(x, y)).collect();
         self.p.add(PathShape::convex_polygon(v, c, Stroke::NONE));
     }
+    #[allow(clippy::too_many_arguments)]
     fn rect(&self, x: f32, y: f32, w: f32, h: f32, r: f32, fill: Option<Color32>, stroke: Option<Color32>) {
         let rr = Rect::from_min_size(self.pt(x, y), vec2(w, h) * self.s);
         if let Some(f) = fill {

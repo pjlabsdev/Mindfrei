@@ -10,7 +10,7 @@ pub enum Side {
     Right,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Node {
     pub text: String,
     pub note: String,
@@ -50,6 +50,15 @@ pub struct Node {
     pub font_scale: Option<f32>,
     #[serde(default)]
     pub italic: bool,
+    /// frei verschobene Lage relativ zum Platz im Layout (wirkt auf den ganzen Teilbaum)
+    #[serde(default)]
+    pub offset: Option<(f32, f32)>,
+    /// Schriftart (Familienname); None = Schrift des Designs
+    #[serde(default)]
+    pub font: Option<String>,
+    /// unbekannte Kindelemente aus .mm-Dateien, unverändert zurückgeschrieben
+    #[serde(default)]
+    pub raw_xml: Vec<String>,
     /// Textfarbe #rrggbb
     #[serde(default)]
     pub text_color: Option<String>,
@@ -82,6 +91,9 @@ impl Node {
             image: None,
             font_scale: None,
             italic: false,
+            offset: None,
+            font: None,
+            raw_xml: Vec::new(),
             text_color: None,
             callout: None,
             alive: true,
@@ -347,7 +359,7 @@ impl MapStyle {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Map {
     pub nodes: Vec<Node>,
     pub root: NodeId,
@@ -472,7 +484,8 @@ impl Map {
 
     /// Hängt einen Knoten an einen neuen Elternknoten (Drag & Drop).
     pub fn reparent(&mut self, id: NodeId, new_parent: NodeId) -> bool {
-        if id == self.root || id == new_parent || self.is_ancestor(id, new_parent) {
+        let ok = |n: NodeId| n < self.nodes.len() && self.nodes[n].alive;
+        if !ok(id) || !ok(new_parent) || id == self.root || id == new_parent || self.is_ancestor(id, new_parent) {
             return false;
         }
         let Some(old) = self.nodes[id].parent else { return false };
@@ -480,9 +493,6 @@ impl Map {
         self.nodes[id].parent = Some(new_parent);
         self.nodes[new_parent].children.push(id);
         self.nodes[new_parent].folded = false;
-        if new_parent == self.root {
-            self.nodes[id].side = self.nodes[id].side;
-        }
         true
     }
 
@@ -608,6 +618,24 @@ impl Map {
             })
             .collect()
     }
+}
+
+
+
+/// Entfernt Steuerzeichen, die in XML nicht erlaubt sind (aus Word/PowerPoint eingefügt).
+/// Weicher Zeilenumbruch (U+000B) wird zum Zeilenumbruch, Tab bleibt.
+pub fn clean_text(s: &str) -> String {
+    if !s.chars().any(|c| (c as u32) < 0x20 && c != '\n' && c != '\t') {
+        return s.to_string();
+    }
+    s.chars()
+        .filter_map(|c| match c {
+            '\u{b}' | '\u{c}' => Some('\n'),
+            '\r' => None,
+            c if (c as u32) < 0x20 && c != '\n' && c != '\t' => None,
+            c => Some(c),
+        })
+        .collect()
 }
 
 #[cfg(test)]

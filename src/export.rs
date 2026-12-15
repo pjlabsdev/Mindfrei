@@ -3,13 +3,32 @@
 use crate::mm::escape;
 use crate::model::{Map, NodeId};
 
+/// Nur ungefährliche Link-Schemata nach außen geben (kein javascript: o. Ä.).
+pub fn safe_link(l: &str) -> Option<&str> {
+    let low = l.trim().to_ascii_lowercase();
+    let ok = ["http://", "https://", "mailto:", "file:", "#", "./", "../", "/"].iter().any(|p| low.starts_with(p)) || !low.contains(':');
+    ok.then_some(l.trim())
+}
+
+fn md_escape(t: &str) -> String {
+    let mut o = String::with_capacity(t.len());
+    for c in t.chars() {
+        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>') {
+            o.push('\\');
+        }
+        o.push(c);
+    }
+    o
+}
+
 pub fn markdown(map: &Map) -> String {
     let mut s = format!("# {}\n\n", map.nodes[map.root].text.replace('\n', " "));
     fn walk(map: &Map, id: NodeId, level: usize, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let text = n.text.replace('\n', " ");
-            let text = match &n.link {
+            let text = md_escape(&n.text.replace('\n', " "));
+            let text = match n.link.as_deref().and_then(safe_link) {
+                Some(l) if l.contains([' ', '(', ')']) => format!("[{text}](<{l}>)"),
                 Some(l) => format!("[{text}]({l})"),
                 None => text,
             };
@@ -71,7 +90,7 @@ pub fn html(map: &Map) -> String {
     fn label(map: &Map, id: NodeId) -> String {
         let n = &map.nodes[id];
         let t = escape(&n.text.replace('\n', " "));
-        let mut out = match &n.link {
+        let mut out = match n.link.as_deref().and_then(safe_link) {
             Some(l) => format!("<a href=\"{}\">{t}</a>", escape(l)),
             None => t,
         };

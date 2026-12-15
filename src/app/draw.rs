@@ -194,7 +194,13 @@ fn rgba(c: Color32) -> String {
 }
 
 fn esc(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    crate::mm::escape(s)
+}
+
+/// Lesbare Schriftfarbe auf einer Füllung (dunkel auf hell, weiß auf dunkel).
+pub fn on(fill: Color32) -> Color32 {
+    let l = 0.299 * fill.r() as f32 + 0.587 * fill.g() as f32 + 0.114 * fill.b() as f32;
+    if l > 160.0 { Color32::from_rgb(0x24, 0x24, 0x24) } else { Color32::WHITE }
 }
 
 impl Pen for SvgPen<'_> {
@@ -359,15 +365,25 @@ pub fn task_line(map: &Map, id: NodeId) -> Option<String> {
 /// Datum als „TT.MM.“; akzeptiert JJJJ-MM-TT und TT.MM.JJJJ.
 pub fn parse_date(s: &str) -> Option<(i32, u32, u32)> {
     let s = s.trim();
-    if let Some((y, rest)) = s.split_once('-') {
+    let (y, m, d): (i32, u32, u32) = if let Some((y, rest)) = s.split_once('-') {
         let (m, d) = rest.split_once('-')?;
-        return Some((y.parse().ok()?, m.parse().ok()?, d.parse().ok()?));
-    }
-    let mut it = s.split('.').filter(|x| !x.is_empty());
-    let d = it.next()?.parse().ok()?;
-    let m = it.next()?.parse().ok()?;
-    let y = it.next()?.parse().ok()?;
-    Some((y, m, d))
+        (y.parse().ok()?, m.parse().ok()?, d.parse().ok()?)
+    } else {
+        let mut it = s.split('.').filter(|x| !x.is_empty());
+        let d = it.next()?.parse().ok()?;
+        let m = it.next()?.parse().ok()?;
+        let y = it.next()?.parse().ok()?;
+        (y, m, d)
+    };
+    // nur plausible Daten – Tippfehler wie „20226“ sollen die Gantt-Ansicht nicht sprengen
+    let days = match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
+        2 => 28,
+        _ => return None,
+    };
+    ((1900..=2200).contains(&y) && (1..=days).contains(&d)).then_some((y, m, d))
 }
 
 pub fn day_number(y: i32, m: u32, d: u32) -> i64 {
@@ -856,10 +872,8 @@ impl Scene<'_> {
             pen.rect(r, 9.0 * z, fill, None);
             if bg.is_none() {
                 pen.polyline(&[r.left_bottom() + vec2(6.0 * z, 1.5 * z), r.right_bottom() + vec2(-6.0 * z, 1.5 * z)], 2.0 * z, col.gamma_multiply(0.45), false);
-                Color32::WHITE
-            } else {
-                t.text
             }
+            on(fill)
         } else {
             let tint = mix(t.background, col, if t.dark { 0.22 } else { 0.12 });
             let fill = bg.unwrap_or(tint);
@@ -880,7 +894,9 @@ impl Scene<'_> {
                     }
                 }
             }
-            if n.link.is_some() {
+            if let Some(b) = bg {
+                on(b)
+            } else if n.link.is_some() {
                 t.link
             } else {
                 t.text
@@ -1137,6 +1153,8 @@ pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Th
 pub struct ImageCache {
     pub(crate) entries: std::cell::RefCell<std::collections::HashMap<String, Option<ImageEntry>>>,
     pub ctx: Option<egui::Context>,
+    /// Ordner der Map: relative Bildpfade (Freeplane) gelten relativ dazu
+    pub base: std::cell::RefCell<Option<std::path::PathBuf>>,
 }
 
 pub(crate) struct ImageEntry {
@@ -1155,7 +1173,12 @@ impl ImageCache {
         let entry = (|| {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let bytes = std::fs::read(key).ok()?;
+                let path = std::path::Path::new(key);
+                let path = match (path.is_relative(), self.base.borrow().as_ref()) {
+                    (true, Some(b)) if b.join(path).exists() => b.join(path),
+                    _ => path.to_path_buf(),
+                };
+                let bytes = std::fs::read(&path).ok()?;
                 let img = image::load_from_memory(&bytes).ok()?;
                 let mime = if key.to_lowercase().ends_with(".png") { "image/png" } else { "image/jpeg" };
                 // für SVG/PDF immer als PNG einbetten, wenn kein JPEG

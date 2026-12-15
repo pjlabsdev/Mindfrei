@@ -14,7 +14,7 @@ impl std::fmt::Display for MmError {
 }
 
 const KNOWN: &[&str] = &[
-    "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "CREATED", "MODIFIED", "FREE", "HGAP_QUANTITY",
+    "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "FREE", "HGAP_QUANTITY",
     "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT",
 ];
 
@@ -78,7 +78,10 @@ pub fn escape(s: &str) -> String {
             '<' => o.push_str("&lt;"),
             '>' => o.push_str("&gt;"),
             '"' => o.push_str("&quot;"),
-            '\n' => o.push_str("&#xa;"),
+            '\n' | '\u{b}' | '\u{c}' => o.push_str("&#xa;"),
+            '\t' => o.push_str("&#x9;"),
+            '\r' => {}
+            c if (c as u32) < 0x20 => {}
             c => o.push(c),
         }
     }
@@ -152,9 +155,35 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
     // Für richcontent: Rohtext sammeln
     let mut rich: Option<(String, usize, String)> = None; // (TYPE, depth, html)
     let mut rich_depth = 0usize;
+    // unbekannte Container (Stilvorlagen, hook, properties …) roh übernehmen
+    let mut skip: Option<(usize, usize, Option<NodeId>)> = None; // (Start-Byte, Tiefe, Besitzer)
+    let mut saw_position = false;
+    let mut skip_discard = false;
+    let mut map_raw: Vec<String> = Vec::new();
 
     loop {
+        let before = reader.buffer_position() as usize;
         let ev = reader.read_event().map_err(|e| MmError(format!("XML-Fehler: {e}")))?;
+        if let Some((start, depth, owner)) = skip.as_mut() {
+            match &ev {
+                Event::Start(_) => *depth += 1,
+                Event::End(_) if *depth > 0 => *depth -= 1,
+                Event::End(_) => {
+                    let end = reader.buffer_position() as usize;
+                    let raw = xml.get(*start..end).unwrap_or("").to_string();
+                    if !std::mem::take(&mut skip_discard) {
+                        match owner.and_then(|o| map.nodes.get_mut(o)) {
+                            Some(n) => n.raw_xml.push(raw),
+                            None => map_raw.push(raw),
+                        }
+                    }
+                    skip = None;
+                }
+                Event::Eof => break,
+                _ => {}
+            }
+            continue;
+        }
         if let Some((_, _, buf)) = rich.as_mut() {
             match &ev {
                 Event::Start(e) => {
@@ -222,7 +251,11 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                 match name.as_ref() {
                     "node" => {
                         let mut n = Node::new("");
-                        apply_node_attrs(&mut n, attrs(e));
+                        let a = attrs(e);
+                        if stack.len() == 1 && a.iter().any(|(k, _)| k == "POSITION") {
+                            saw_position = true;
+                        }
+                        apply_node_attrs(&mut n, a);
                         let id = map.nodes.len();
                         if let Some(&p) = stack.last() {
                             n.parent = Some(p);
@@ -246,6 +279,8 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                             for (k, v) in attrs(e) {
                                 if k == "COLOR" {
                                     map.nodes[cur].color = Some(v);
+                                } else {
+                                    map.nodes[cur].extra_attrs.push((format!("edge:{k}"), v));
                                 }
                             }
                         }
@@ -256,6 +291,7 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                                 match k.as_str() {
                                     "BOLD" if v == "true" => map.nodes[cur].bold = true,
                                     "ITALIC" if v == "true" => map.nodes[cur].italic = true,
+                                    "NAME" if !v.is_empty() => map.nodes[cur].font = Some(v),
                                     "SIZE" if cur != map.root => {
                                         if let Ok(sz) = v.parse::<f32>() {
                                             // Freeplane-Standard 12 pt → Faktor
@@ -270,13 +306,26 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                         }
                     }
                     "hook" => {
-                        if let Some(&cur) = stack.last() {
-                            let a = attrs(e);
-                            if a.iter().any(|(k, v)| k == "NAME" && v == "ExternalObject") {
+                        let a = attrs(e);
+                        if a.iter().any(|(k, v)| k == "NAME" && v == "ExternalObject") {
+                            if let Some(&cur) = stack.last() {
                                 if let Some((_, uri)) = a.iter().find(|(k, _)| k == "URI") {
                                     map.nodes[cur].image = Some(uri.trim_start_matches("file:").to_string());
                                 }
                             }
+                            if !empty {
+                                skip = Some((before, 0, None));
+                                // Inhalt eines Bild-Hooks verwerfen
+                                skip_discard = true;
+                            }
+                        } else if empty {
+                            let raw = xml.get(before..reader.buffer_position() as usize).unwrap_or("").to_string();
+                            let owner = stack.last().copied().unwrap_or(map.root);
+                            if let Some(n) = map.nodes.get_mut(owner) {
+                                n.raw_xml.push(raw);
+                            }
+                        } else {
+                            skip = Some((before, 0, stack.last().copied()));
                         }
                     }
                     "arrowlink" => {
@@ -320,12 +369,28 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                             .find(|(k, _)| k == "TYPE")
                             .map(|(_, v)| v)
                             .unwrap_or_else(|| "NOTE".into());
-                        if !empty {
+                        if kind == "DETAILS" && !empty {
+                            skip = Some((before, 0, stack.last().copied()));
+                        } else if !empty {
                             rich = Some((kind, 0, String::new()));
                             rich_depth = 0;
                         }
                     }
-                    _ => {}
+                    "map" => {}
+                    // alles Unbekannte (map_styles, properties, attribute_registry, text, …) roh behalten
+                    _ => {
+                        if empty {
+                            let raw = xml.get(before..reader.buffer_position() as usize).unwrap_or("").to_string();
+                            let owner = stack.last().copied().unwrap_or(usize::MAX);
+                            if let Some(n) = map.nodes.get_mut(owner) {
+                                n.raw_xml.push(raw);
+                            } else {
+                                map_raw.push(raw);
+                            }
+                        } else {
+                            skip = Some((before, 0, stack.last().copied()));
+                        }
+                    }
                 }
             }
             Event::End(ref e) => {
@@ -347,14 +412,30 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
         let v = n.extra_attrs.iter().find(|(k, _)| k == "__VSHIFT_QUANTITY").and_then(|(_, v)| v.parse().ok()).unwrap_or(0.0);
         if n.free.is_some() {
             n.free = Some((h, v));
+            n.extra_attrs.retain(|(k, _)| !k.starts_with("__"));
+        } else {
+            // nicht freie Punkte: Freeplane-Verschiebung = freie Lage im Layout
+            if h != 0.0 || v != 0.0 {
+                n.offset = Some((h, v));
+            }
+            n.extra_attrs.retain(|(k, _)| !k.starts_with("__"));
         }
-        n.extra_attrs.retain(|(k, _)| !k.starts_with("__"));
     }
     let root = map.root;
     if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_STYLE") {
         let (_, v) = map.nodes[root].extra_attrs.remove(pos);
         map.style = crate::model::MapStyle::decode(&v);
     }
+    // Elemente außerhalb des zentralen Themas (z. B. Stilvorlagen vor dem ersten Knoten) beim Wurzelknoten merken
+    if !map_raw.is_empty() {
+        let r = map.root;
+        let mut raw = map_raw;
+        raw.append(&mut map.nodes[r].raw_xml);
+        map.nodes[r].raw_xml = raw;
+    }
+    // eingeklapptes zentrales Thema ergibt keinen Sinn
+    let r = map.root;
+    map.nodes[r].folded = false;
     for (from, dest, label, color) in pending_arrows {
         if let Some(to) = map.nodes.iter().position(|n| n.uid == dest) {
             map.arrows.push(crate::model::Arrow { from, to, label, color });
@@ -363,10 +444,7 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
     // Seiten der Hauptäste: fehlt POSITION, abwechselnd verteilen
     let root = map.root;
     let kids = map.nodes[root].children.clone();
-    let any_pos = kids.iter().any(|&k| {
-        map.nodes[k].extra_attrs.iter().any(|(a, _)| a == "POSITION") || map.nodes[k].side == Side::Left
-    });
-    if !any_pos {
+    if !saw_position {
         for (i, &k) in kids.iter().enumerate() {
             map.nodes[k].side = if i % 2 == 0 { Side::Right } else { Side::Left };
         }
@@ -405,6 +483,9 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     if let Some((x, y)) = n.free {
         s.push_str(&format!(" FREE=\"true\" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
     }
+    if let (None, Some((x, y))) = (n.free, n.offset) {
+        s.push_str(&format!(" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+    }
     if let Some(sm) = &n.summary {
         s.push_str(&format!(" PJMIND_SUMMARY=\"{}\"", escape(sm)));
     }
@@ -427,17 +508,28 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str(&format!(" LINK=\"{}\"", escape(l)));
     }
     for (k, v) in &n.extra_attrs {
-        if k == "COLOR" || k == "POSITION" {
+        if k == "COLOR" || k == "POSITION" || k.contains(':') {
             continue;
         }
         s.push_str(&format!(" {}=\"{}\"", k, escape(v)));
     }
     s.push_str(">\n");
-    if let Some(c) = &n.color {
-        s.push_str(&format!("{ind}  <edge COLOR=\"{}\"/>\n", escape(c)));
+    let edge_extra: Vec<_> = n.extra_attrs.iter().filter_map(|(k, v)| k.strip_prefix("edge:").map(|k| (k, v))).collect();
+    if n.color.is_some() || !edge_extra.is_empty() {
+        s.push_str(&format!("{ind}  <edge"));
+        if let Some(c) = &n.color {
+            s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+        }
+        for (k, v) in edge_extra {
+            s.push_str(&format!(" {k}=\"{}\"", escape(v)));
+        }
+        s.push_str("/>\n");
     }
-    if n.bold || n.italic || n.font_scale.is_some() {
+    if n.bold || n.italic || n.font_scale.is_some() || n.font.is_some() {
         s.push_str(&format!("{ind}  <font"));
+        if let Some(f) = &n.font {
+            s.push_str(&format!(" NAME=\"{}\"", escape(f)));
+        }
         if n.bold {
             s.push_str(" BOLD=\"true\"");
         }
@@ -481,6 +573,12 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         s.push_str("</body></html></richcontent>\n");
     }
+    for raw in &n.raw_xml {
+        s.push_str(&ind);
+        s.push_str("  ");
+        s.push_str(raw.trim());
+        s.push('\n');
+    }
     for &c in &n.children {
         write_node(map, c, depth + 1, s);
     }
@@ -491,6 +589,30 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn styles_and_unknown_kept() {
+        let xml = r#"<map version="freeplane 1.9.13"><node TEXT="Wurzel" ID="r" CREATED="1"><hook NAME="MapStyle"><map_styles><stylenode LOCALIZED_TEXT="x"><font BOLD="true"/><icon BUILTIN="idea"/></stylenode></map_styles></hook><richcontent TYPE="DETAILS"><html><body><p>d</p></body></html></richcontent><node TEXT="A" POSITION="right"/><node TEXT="B" POSITION="right"/></node></map>"#;
+        let m = parse(xml).unwrap();
+        let r = &m.nodes[m.root];
+        assert!(!r.bold && r.icons.is_empty() && r.note.is_empty());
+        assert_eq!(r.raw_xml.len(), 2);
+        assert!(m.nodes.iter().filter(|n| n.parent == Some(m.root)).all(|n| n.side == Side::Right));
+        let out = write(&m);
+        assert!(out.contains("<map_styles>") && out.contains("TYPE=\"DETAILS\"") && out.contains("CREATED=\"1\""));
+        let m2 = parse(&out).unwrap();
+        assert_eq!(m2.nodes[m2.root].raw_xml.len(), 2);
+    }
+
+    #[test]
+    fn control_chars_escaped() {
+        let mut m = Map::new("a\u{b}b\u{1}c");
+        m.add_child(0, "x\ty");
+        let out = write(&m);
+        assert!(!out.chars().any(|c| (c as u32) < 0x20 && c != '\n'));
+        let m2 = parse(&out).unwrap();
+        assert_eq!(m2.nodes[m2.root].text, "a\nbc");
+    }
 
     const SAMPLE: &str = r##"<map version="1.0.1">
 <node ID="n1" TEXT="NISG 2026 &amp; Co">

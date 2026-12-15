@@ -39,12 +39,16 @@ fn target_props() -> serde_json::Map<String, Value> {
 }
 
 fn tool(name: &str, title: &str, desc: &str, props: serde_json::Map<String, Value>, required: &[&str], read_only: bool) -> Value {
+    // verwirft Daten: löschen, oder ungespeicherte Änderungen beim Öffnen/Neu
+    let destructive = matches!(name, "delete_node" | "open_map" | "new_map" | "execute_command");
+    // export_map schreibt mit `path` eine Datei
+    let read_only = read_only && name != "export_map";
     json!({
         "name": name,
         "title": title,
         "description": desc,
         "inputSchema": {"type": "object", "properties": props, "required": required},
-        "annotations": {"readOnlyHint": read_only, "destructiveHint": false},
+        "annotations": {"readOnlyHint": read_only, "destructiveHint": destructive},
     })
 }
 
@@ -55,7 +59,7 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, PJmind).", p, &["path"], false));
     let mut p = serde_json::Map::new();
     p.insert("title".into(), s("Text des zentralen Themas"));
-    p.insert("template".into(), n("0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung, 5 Wochenplan, 6 Buch, 7 Ursachenanalyse, 8 Zeitplan, 9 Organigramm"));
+    p.insert("template".into(), n("Vorlage 0–9 (0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung, 5 Wochenplan, 6 Buch, 7 Ursachenanalyse, 8 Zeitplan, 9 Organigramm)"));
     v.push(tool("new_map", "Neue Mindmap", "Beginnt eine neue Mindmap, optional aus einer Vorlage.", p, &[], false));
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Zielpfad; ohne Angabe die geöffnete Datei"));
@@ -137,13 +141,13 @@ impl Server {
                     p["path"] = json!("");
                 }
                 p["text"] = a.get("text").cloned().unwrap_or(json!(""));
-                let r = self.exec(cmd, p)?;
-                if a.get("note").is_some() || a.get("link").is_some() {
-                    let mut q = pick(a, &["note", "link"]);
-                    q["id"] = r["id"].clone();
-                    self.exec("node.set", q)?;
+                // Notiz und Link im selben Schritt – ein Rückgängig nimmt alles zurück
+                for k in ["note", "link"] {
+                    if let Some(v) = a.get(k) {
+                        p[k] = v.clone();
+                    }
                 }
-                Ok(r)
+                self.exec(cmd, p)
             }
             "update_node" => self.exec("node.set", pick(a, &["id", "path", "find", "newText", "note", "link", "background", "color", "bold", "folded"])),
             "delete_node" => self.exec("node.delete", pick(a, &T)),
@@ -151,9 +155,12 @@ impl Server {
                 if a.get("parent").is_some() {
                     self.exec("node.reparent", pick(a, &["id", "path", "find", "parent"]))
                 } else {
-                    let cmd = if a.get("direction").and_then(Value::as_str) == Some("up") { "node.moveUp" } else { "node.moveDown" };
-                    self.exec("node.select", pick(a, &T))?;
-                    self.exec(cmd, json!({}))
+                    let cmd = match a.get("direction").and_then(Value::as_str) {
+                        Some("up") => "node.moveUp",
+                        Some("down") => "node.moveDown",
+                        _ => return Err("`direction` (\"up\"/\"down\") oder `parent` fehlt".into()),
+                    };
+                    self.exec(cmd, pick(a, &T))
                 }
             }
             "paste_outline" => {
@@ -179,7 +186,14 @@ impl Server {
 
     /// Bearbeitet eine JSON-RPC-Nachricht; Benachrichtigungen bekommen keine Antwort.
     pub fn handle(&mut self, msg: Value) -> Option<Value> {
+        let invalid = |id: Value| Some(json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32600, "message": "ungültige Anfrage"}}));
+        if !msg.is_object() {
+            return invalid(Value::Null);
+        }
         let id = msg.get("id").cloned();
+        if msg.get("method").and_then(Value::as_str).is_none() {
+            return invalid(id.unwrap_or(Value::Null));
+        }
         let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
         let params = msg.get("params").cloned().unwrap_or(json!({}));
         let id = id?; // Benachrichtigung
@@ -201,10 +215,16 @@ impl Server {
             "tools/list" => ok(json!({"tools": tool_definitions()})),
             "tools/call" => {
                 let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+                if !tool_definitions().iter().any(|t| t["name"] == name) {
+                    return err(-32602, format!("unbekanntes Werkzeug `{name}`"));
+                }
                 let args = params.get("arguments").cloned().unwrap_or(json!({}));
-                let (text, is_error) = match self.call_tool(name, &args) {
-                    Ok(v) => (serde_json::to_string_pretty(&v).unwrap_or_default(), false),
-                    Err(e) => (e, true),
+                // eine Panik darf den Server nicht beenden
+                let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.call_tool(name, &args)));
+                let (text, is_error) = match res {
+                    Ok(Ok(v)) => (serde_json::to_string_pretty(&v).unwrap_or_default(), false),
+                    Ok(Err(e)) => (e, true),
+                    Err(_) => return err(-32603, "interner Fehler im Befehl".into()),
                 };
                 ok(json!({"content": [{"type": "text", "text": text}], "isError": is_error}))
             }
@@ -235,9 +255,12 @@ impl Server {
                 continue;
             }
             let reply = match serde_json::from_str::<Value>(&line) {
+                Ok(Value::Array(batch)) if batch.is_empty() => {
+                    Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "leerer Stapel"}}))
+                }
                 Ok(Value::Array(batch)) => {
                     let r: Vec<Value> = batch.into_iter().filter_map(|m| self.handle(m)).collect();
-                    (!r.is_empty()).then(|| Value::Array(r))
+                    (!r.is_empty()).then_some(Value::Array(r))
                 }
                 Ok(m) => self.handle(m),
                 Err(e) => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e.to_string()}})),

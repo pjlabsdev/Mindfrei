@@ -15,7 +15,7 @@ pub const MAX_UNDO: usize = 200;
 
 pub type Result<T> = std::result::Result<T, String>;
 pub type Run = fn(&mut Session, &Json) -> Result<Json>;
-pub type Enabled = fn(&Session) -> Result<()>;
+pub type Enabled = fn(&Session, NodeId) -> Result<()>;
 
 /// Ein registrierter Befehl.
 pub struct CommandSpec {
@@ -64,6 +64,8 @@ pub struct Session {
     /// Ausgeschnittener oder kopierter Teilbaum (Wurzel = kopierter Punkt).
     pub clipboard: Option<Map>,
     pub ui_requests: Vec<UiRequest>,
+    /// während `execute_many`: Einzelschritte nicht in den Verlauf
+    pub quiet: bool,
 }
 
 impl Default for Session {
@@ -75,7 +77,7 @@ impl Default for Session {
 impl Session {
     pub fn new(map: Map) -> Self {
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new() }
+        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -115,17 +117,23 @@ impl Session {
     /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
         let spec = find_command(id).ok_or_else(|| format!("unbekannter Befehl: {id}"))?;
-        (spec.enabled)(self).map_err(|e| format!("{id}: {e}"))?;
+        let target = self.target(&params).map_err(|e| format!("{id}: {e}"))?;
+        (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         match (spec.run)(self, &params) {
             Ok(v) => {
                 if let Some((map, _, _)) = before {
-                    self.undo.push((spec.label.to_string(), map));
-                    if self.undo.len() > MAX_UNDO {
-                        self.undo.remove(0);
+                    // nur echte Änderungen kommen in den Verlauf
+                    if map != self.map && !self.quiet {
+                        self.undo.push((spec.label.to_string(), map));
+                        if self.undo.len() > MAX_UNDO {
+                            self.undo.remove(0);
+                        }
+                        self.redo.clear();
+                        self.dirty = true;
+                    } else if map != self.map {
+                        self.dirty = true;
                     }
-                    self.redo.clear();
-                    self.dirty = true;
                 }
                 self.fix_selection();
                 Ok(v)
@@ -144,8 +152,8 @@ impl Session {
     /// Führt einen Befehl für mehrere Punkte aus – als ein einziger Schritt im Verlauf.
     pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
         let before = self.map.clone();
-        let undo_len = self.undo.len();
         let mut ok = 0;
+        self.quiet = true;
         let mut last_err = None;
         for &n in ids {
             if n >= self.map.nodes.len() || !self.map.nodes[n].alive {
@@ -160,14 +168,19 @@ impl Session {
                 Err(e) => last_err = Some(e),
             }
         }
+        self.quiet = false;
         if ok == 0 {
             return Err(last_err.unwrap_or_else(|| "nichts zu tun".into()));
         }
-        // alle Einzelschritte zu einem zusammenfassen
-        let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
-        self.undo.truncate(undo_len);
-        self.undo.push((format!("{label} ({ok}×)"), before));
-        self.redo.clear();
+        if before != self.map {
+            let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
+            self.undo.push((format!("{label} ({ok}×)"), before));
+            if self.undo.len() > MAX_UNDO {
+                self.undo.remove(0);
+            }
+            self.redo.clear();
+            self.dirty = true;
+        }
         Ok(ok)
     }
 
@@ -185,7 +198,7 @@ impl Session {
         command_specs()
             .iter()
             .map(|c| {
-                let e = (c.enabled)(self);
+                let e = (c.enabled)(self, self.sel);
                 CommandInfo {
                     id: c.id,
                     label: c.label,
@@ -200,13 +213,31 @@ impl Session {
     }
 
     pub fn can(&self, id: &str) -> bool {
-        find_command(id).is_some_and(|c| (c.enabled)(self).is_ok())
+        find_command(id).is_some_and(|c| (c.enabled)(self, self.sel).is_ok())
     }
 
     /// Der Punkt, den `params` meint: `id` (Zahl), `path` („2/1“ = 3. Hauptast, dessen 2. Unterpunkt)
     /// oder `find` (erster Punkt mit genau diesem Text); sonst die Auswahl.
+    /// Punkt aus einem Parameter (Zahl = id, Text = Pfad), geprüft.
+    pub fn node_ref(&self, v: Option<&Json>) -> Result<NodeId> {
+        match v {
+            Some(Json::Number(n)) => {
+                let id = n.as_u64().ok_or("ungültige id")? as usize;
+                if id < self.map.nodes.len() && self.map.nodes[id].alive { Ok(id) } else { Err(format!("kein Punkt mit id {id}")) }
+            }
+            Some(Json::String(p)) => self.resolve_path(p),
+            _ => Err("Punkt fehlt".into()),
+        }
+    }
+
     pub fn target(&self, p: &Json) -> Result<NodeId> {
-        if let Some(id) = p.get("id").and_then(Json::as_u64) {
+        let id_num = match p.get("id") {
+            Some(Json::Number(n)) => n.as_u64(),
+            Some(Json::String(s)) => Some(s.trim().parse::<u64>().map_err(|_| format!("ungültige id „{s}“"))?),
+            Some(Json::Null) | None => None,
+            Some(_) => return Err("ungültige id".into()),
+        };
+        if let Some(id) = id_num {
             let id = id as usize;
             if id < self.map.nodes.len() && self.map.nodes[id].alive {
                 return Ok(id);
@@ -280,10 +311,8 @@ impl Session {
         v
     }
 
+    /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.
     pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
-        self.map.compact();
-        self.sel = self.sel.min(self.map.nodes.len() - 1);
-        self.fix_selection();
         // atomar speichern: erst Zwischendatei, dann umbenennen (wie craft-atomic)
         let tmp = path.with_extension("mm.speichern");
         std::fs::write(&tmp, mm::write(&self.map)).map_err(|e| format!("{}: {e}", tmp.display()))?;
@@ -327,6 +356,11 @@ pub fn graft(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>) -> 
         n.parent = Some(parent);
         n.children.clear();
         n.alive = true;
+        // Kopien bekommen eine eigene Kennung; frei schweben nur Hauptpunkte
+        n.uid.clear();
+        if parent != map.root || sid != sub.root {
+            n.free = None;
+        }
         map.nodes.push(n);
         let id = map.nodes.len() - 1;
         let ch = &mut map.nodes[parent].children;
@@ -421,26 +455,26 @@ macro_rules! cmd {
     };
 }
 
-pub fn always(_: &Session) -> Result<()> {
+pub fn always(_: &Session, _: NodeId) -> Result<()> {
     Ok(())
 }
-fn not_root(s: &Session) -> Result<()> {
-    if s.sel == s.map.root { Err("das zentrale Thema ist ausgewählt".into()) } else { Ok(()) }
+fn not_root(s: &Session, t: NodeId) -> Result<()> {
+    if t == s.map.root { Err("das zentrale Thema ist ausgewählt".into()) } else { Ok(()) }
 }
-fn deep(s: &Session) -> Result<()> {
-    if s.map.depth(s.sel) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
+fn deep(s: &Session, t: NodeId) -> Result<()> {
+    if s.map.depth(t) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
 }
-fn has_branch(s: &Session) -> Result<()> {
-    if s.map.depth(s.sel) >= 1 { Ok(()) } else { Err("kein Ast ausgewählt".into()) }
+fn has_branch(s: &Session, t: NodeId) -> Result<()> {
+    if s.map.depth(t) >= 1 { Ok(()) } else { Err("kein Ast ausgewählt".into()) }
 }
-fn foldable(s: &Session) -> Result<()> {
-    not_root(s)?;
-    if s.map.nodes[s.sel].children.is_empty() { Err("keine Unterpunkte".into()) } else { Ok(()) }
+fn foldable(s: &Session, t: NodeId) -> Result<()> {
+    not_root(s, t)?;
+    if s.map.nodes[t].children.is_empty() { Err("keine Unterpunkte".into()) } else { Ok(()) }
 }
-pub fn can_undo(s: &Session) -> Result<()> {
+pub fn can_undo(s: &Session, _: NodeId) -> Result<()> {
     if s.undo.is_empty() { Err("nichts rückgängig zu machen".into()) } else { Ok(()) }
 }
-pub fn can_redo(s: &Session) -> Result<()> {
+pub fn can_redo(s: &Session, _: NodeId) -> Result<()> {
     if s.redo.is_empty() { Err("nichts zu wiederholen".into()) } else { Ok(()) }
 }
 
@@ -448,9 +482,18 @@ fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Json::as_str)
 }
 
+fn set_extras(s: &mut Session, id: NodeId, p: &Json) {
+    if let Some(n) = str_param(p, "note") {
+        s.map.nodes[id].note = n.into();
+    }
+    if let Some(l) = str_param(p, "link").filter(|l| !l.is_empty()) {
+        s.map.nodes[id].link = Some(l.into());
+    }
+}
+
 fn set_text(s: &mut Session, id: NodeId, p: &Json) {
     if let Some(t) = str_param(p, "text") {
-        s.map.nodes[id].text = t.to_string();
+        s.map.nodes[id].text = crate::model::clean_text(t);
     }
 }
 
@@ -459,10 +502,11 @@ pub fn command_specs() -> &'static [CommandSpec] {
     SPECS.get_or_init(|| {
         vec![
             // ----- Punkte -----
-            cmd!("node.addChild", "Unterpunkt anlegen", ["Start", "Punkte"], Some("Tab"), "{id|path|find?: Elternpunkt, text?: string}", always, |s, p| {
+            cmd!("node.addChild", "Unterpunkt anlegen", ["Start", "Punkte"], Some("Tab"), "{id|path|find?: Elternpunkt, text?: string, note?: string, link?: string}", always, |s, p| {
                 let parent = s.target(p)?;
                 let id = s.map.add_child(parent, str_param(p, "text").unwrap_or(""));
                 s.map.nodes[parent].folded = false;
+                set_extras(s, id, p);
                 s.sel = id;
                 Ok(json!({"id": id, "path": s.path_of(id)}))
             }),
@@ -470,6 +514,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let at = s.target(p)?;
                 let id = if at == s.map.root { s.map.add_child(at, "") } else { s.map.add_sibling(at, "").ok_or("kein Elternpunkt")? };
                 set_text(s, id, p);
+                set_extras(s, id, p);
                 s.sel = id;
                 Ok(json!({"id": id, "path": s.path_of(id)}))
             }),
@@ -513,7 +558,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     n.color = v.as_str().map(String::from);
                 }
                 if let Some(b) = p.get("folded").and_then(Json::as_bool) {
-                    n.folded = b;
+                    n.folded = b && n.parent.is_some();
                 }
                 match str_param(p, "side") {
                     Some("left") => n.side = Side::Left,
@@ -543,11 +588,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!("node.reparent", "Umhängen", [], None, "{id|path: Punkt, parent: id|path}", always, |s, p| {
                 let id = s.target(p)?;
-                let parent = match p.get("parent") {
-                    Some(Json::Number(n)) => n.as_u64().map(|v| v as usize).ok_or("ungültiger parent")?,
-                    Some(Json::String(path)) => s.resolve_path(path)?,
-                    _ => return Err("`parent` fehlt".into()),
-                };
+                let parent = s.node_ref(p.get("parent")).map_err(|e| format!("parent: {e}"))?;
                 if !s.map.reparent(id, parent) {
                     return Err("dorthin kann der Punkt nicht".into());
                 }
@@ -653,6 +694,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let sub = subtree(&s.map, id);
                 let nid = graft(&mut s.map, parent, &sub, pos);
                 s.map.nodes[nid].side = s.map.nodes[id].side;
+                if let Some((x, y)) = s.map.nodes[id].free {
+                    s.map.nodes[nid].free = Some((x + 30.0, y + 30.0));
+                }
                 s.sel = nid;
                 Ok(json!({"id": nid}))
             }),
@@ -808,24 +852,41 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.nodes[id].free = Some((x, y));
                 Ok(json!({}))
             }),
+            cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number} – verschiebt den Punkt samt Unterpunkten frei (relativ)", not_root, |s, p| {
+                let id = s.target(p)?;
+                let dx = p.get("dx").and_then(Json::as_f64).unwrap_or(0.0) as f32;
+                let dy = p.get("dy").and_then(Json::as_f64).unwrap_or(0.0) as f32;
+                let n = &mut s.map.nodes[id];
+                if let Some((x, y)) = n.free {
+                    n.free = Some((x + dx, y + dy));
+                } else {
+                    let (x, y) = n.offset.unwrap_or((0.0, 0.0));
+                    let (nx, ny) = (x + dx, y + dy);
+                    n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
+                }
+                Ok(json!({}))
+            }),
+            cmd!("node.resetPosition", "Lage zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt freie Verschiebungen auf (Teilbaum oder ganze Map)", always, |s, p| {
+                let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
+                let start = if all { s.map.root } else { s.target(p)? };
+                let mut stack = vec![start];
+                let mut count = 0;
+                while let Some(id) = stack.pop() {
+                    if s.map.nodes[id].offset.take().is_some() {
+                        count += 1;
+                    }
+                    stack.extend(s.map.nodes[id].children.iter().copied());
+                }
+                Ok(json!({"reset": count}))
+            }),
             cmd!("node.attach", "Freies Thema anhängen", [], None, "{id|path|find?}", always, |s, p| {
                 let id = s.target(p)?;
                 s.map.nodes[id].free = None;
                 Ok(json!({}))
             }),
             cmd!("arrow.add", "Beziehung", ["Einfügen", "Beziehung"], None, "{from: id|path, to: id|path, label?: string}", always, |s, p| {
-                let res = |v: Option<&Json>, s: &Session| -> Result<NodeId> {
-                    match v {
-                        Some(Json::Number(n)) => Ok(n.as_u64().ok_or("ungültige id")? as usize),
-                        Some(Json::String(path)) => s.resolve_path(path),
-                        _ => Ok(s.sel),
-                    }
-                };
-                let from = res(p.get("from"), s)?;
-                let to = match p.get("to") {
-                    None => return Err("`to` fehlt".into()),
-                    v => res(v, s)?,
-                };
+                let from = if p.get("from").is_some() { s.node_ref(p.get("from"))? } else { s.sel };
+                let to = s.node_ref(p.get("to")).map_err(|e| format!("to: {e}"))?;
                 if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
                     return Err("ungültige Punkte".into());
                 }
@@ -929,8 +990,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id} – Markierung, Schrift, Fett, Kursiv, Farbe, Symbole", always, |s, p| {
                 let id = s.target(p)?;
-                let from = p.get("from").and_then(Json::as_u64).ok_or("`from` fehlt")? as usize;
-                let src = s.map.nodes.get(from).filter(|n| n.alive).ok_or("Quelle fehlt")?.clone();
+                let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
+                let src = s.map.nodes[from].clone();
                 let n = &mut s.map.nodes[id];
                 n.background = src.background;
                 n.bold = src.bold;
@@ -945,11 +1006,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
                 let id = s.target(p)?;
-                let t = match p.get("target") {
-                    Some(Json::Number(n)) => n.as_u64().ok_or("ungültig")? as usize,
-                    Some(Json::String(path)) => s.resolve_path(path)?,
-                    _ => return Err("`target` fehlt".into()),
-                };
+                let t = s.node_ref(p.get("target")).map_err(|e| format!("target: {e}"))?;
                 let uid = s.map.ensure_uid(t);
                 s.map.nodes[id].link = Some(format!("#{uid}"));
                 Ok(json!({"link": format!("#{uid}")}))
@@ -984,7 +1041,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 if let Some(v) = p.get("progress") {
                     let t = match v {
-                        Json::Number(x) => Some(x.as_u64().unwrap_or(0).min(100).to_string()),
+                        Json::Number(x) => Some((x.as_f64().unwrap_or(0.0).round().clamp(0.0, 100.0) as u32).to_string()),
                         Json::String(x) if !x.trim().is_empty() => Some(x.trim_end_matches('%').trim().to_string()),
                         _ => None,
                     };
@@ -1082,31 +1139,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
                 let case = p.get("matchCase").and_then(Json::as_bool).unwrap_or(false);
                 let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
-                let replace_in = |t: &str| -> Option<String> {
-                    if case {
-                        t.contains(&find).then(|| if all { t.replace(&find, &rep) } else { t.replacen(&find, &rep, 1) })
-                    } else {
-                        let low = t.to_lowercase();
-                        let fl = find.to_lowercase();
-                        if !low.contains(&fl) {
-                            return None;
-                        }
-                        let mut out = String::new();
-                        let mut rest = t;
-                        let mut done = false;
-                        while let Some(i) = rest.to_lowercase().find(&fl) {
-                            if done && !all {
-                                break;
-                            }
-                            out.push_str(&rest[..i]);
-                            out.push_str(&rep);
-                            rest = &rest[i + find.len()..];
-                            done = true;
-                        }
-                        out.push_str(rest);
-                        Some(out)
-                    }
-                };
+                let replace_in = |t: &str| -> Option<String> { replace_text(t, &find, &rep, all, case) };
                 let mut count = 0;
                 let ids = if all { s.map.preorder() } else { vec![s.sel] };
                 for id in ids {
@@ -1177,6 +1210,58 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
         ]
     })
+}
+
+/// Ersetzt `find` durch `rep` – ohne Groß-/Kleinschreibung über eine Zeichen-Zuordnung,
+/// damit Zeichen, die sich beim Kleinschreiben in der Länge ändern (İ, ẞ, K), nichts zerschneiden.
+pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<String> {
+    if find.is_empty() {
+        return None;
+    }
+    if case {
+        return t.contains(find).then(|| if all { t.replace(find, rep) } else { t.replacen(find, rep, 1) });
+    }
+    let fl: String = find.chars().flat_map(char::to_lowercase).collect();
+    let mut low = String::new();
+    let mut back: Vec<usize> = Vec::new();
+    for (i, c) in t.char_indices() {
+        for lc in c.to_lowercase() {
+            for _ in 0..lc.len_utf8() {
+                back.push(i);
+            }
+            low.push(lc);
+        }
+    }
+    let mut out = String::new();
+    let mut pos = 0usize; // Byte im Original
+    let mut search = 0usize; // Byte in `low`
+    let mut done = false;
+    while let Some(rel) = low[search..].find(&fl) {
+        let j = search + rel;
+        let start = back[j];
+        let last = back[j + fl.len() - 1];
+        let end = last + t[last..].chars().next().map_or(0, char::len_utf8);
+        if start < pos {
+            search = j + fl.len();
+            continue;
+        }
+        out.push_str(&t[pos..start]);
+        out.push_str(rep);
+        pos = end;
+        done = true;
+        search = j + fl.len();
+        while search < low.len() && !low.is_char_boundary(search) {
+            search += 1;
+        }
+        if !all {
+            break;
+        }
+    }
+    if !done {
+        return None;
+    }
+    out.push_str(&t[pos..]);
+    Some(out)
 }
 
 /// Heutiges Datum als TT.MM.JJJJ.
@@ -1252,5 +1337,35 @@ mod tests {
     fn headless_needs_paths() {
         let mut s = Session::default();
         assert!(s.execute_headless("file.save", json!({})).is_err());
+    }
+}
+
+#[cfg(test)]
+mod replace_tests {
+    use super::*;
+
+    #[test]
+    fn unicode_replace() {
+        assert_eq!(replace_text("İstanbul x", "x", "y", true, false).as_deref(), Some("İstanbul y"));
+        assert_eq!(replace_text("ẞtraße groß", "groß", "klein", true, false).as_deref(), Some("ẞtraße klein"));
+        assert_eq!(replace_text("Kelvin K k", "k", "_", true, false).as_deref(), Some("_elvin _ _"));
+        assert_eq!(replace_text("aXbXc", "x", "-", false, false).as_deref(), Some("a-bXc"));
+    }
+
+    #[test]
+    fn bad_ids_are_errors() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        assert!(s.execute("node.reparent", json!({"path": "0", "parent": 999})).is_err());
+        assert!(s.execute("arrow.add", json!({"from": 1, "to": 999})).is_err());
+        assert!(s.execute("node.linkTo", json!({"path": "0", "target": 999})).is_err());
+        // Vorbedingung prüft das Ziel, nicht die Auswahl
+        s.execute("node.addChild", json!({"path": "0", "text": "B"})).unwrap();
+        s.sel = s.map.root;
+        assert!(s.execute("format.bold", json!({"path": "0/0"})).is_ok());
+        // Befehl ohne Wirkung: kein Verlaufsschritt
+        let n = s.undo.len();
+        s.execute("node.moveUp", json!({"path": "0/0"})).unwrap();
+        assert_eq!(s.undo.len(), n);
     }
 }
