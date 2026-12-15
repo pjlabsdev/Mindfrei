@@ -622,6 +622,15 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, cur == LayoutKind::Mindmap).clicked() {
                 app.exec("layout.balance", serde_json::json!({}));
             }
+            if small(ui, k, Icon::Floating, "Freie Lage", "Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.", app.free_move, true).clicked() {
+                app.free_move = !app.free_move;
+                app.status = if app.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
+            }
+            let any = app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
+            if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
+                let all = ui.input(|i| i.modifiers.shift);
+                app.exec("node.resetPosition", serde_json::json!({"all": all}));
+            }
         });
     });
     group(ui, k, "Form", |ui| {

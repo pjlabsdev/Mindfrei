@@ -64,8 +64,8 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (3, "1", "view.zoom100", "100 %"),
     (3, "AE", "view.collapseAll", "Alles\neinklappen"),
     (3, "AA", "view.expandAll", "Alles\nausklappen"),
-    (3, "P", "view.panel", "Eigenschaften"),
-    (3, "M", "view.ribbon", "Menüband minimieren"),
+    (3, "PE", "view.panel", "Eigenschaften"),
+    (3, "MB", "view.ribbon", "Menüband minimieren"),
     (4, "T", "help.keys", "Tasten-\nkürzel"),
     (4, "Ü", "help.about", "Über\nPJmind"),
 ];
@@ -104,6 +104,9 @@ impl KeyTips {
     /// Verarbeitet Tasten, bevor die übrigen Kürzel sie sehen.
     pub fn process(app: &mut PjMind, ctx: &egui::Context) {
         let editing = app.edit.is_some() || ctx.memory(|m| m.focused().is_some());
+        if !ctx.input(|i| i.focused) {
+            app.keytips.focus_lost();
+        }
         if editing || app.backstage.is_some() {
             app.keytips.level = None;
             app.keytips.alt_armed = false;
@@ -145,6 +148,7 @@ impl KeyTips {
             });
             out
         });
+        let (mut tab, mut prefix) = (tab, prefix);
         for t in typed {
             if t == "\u{1b}" {
                 app.keytips.level = match &app.keytips.level {
@@ -156,20 +160,21 @@ impl KeyTips {
             }
             match tab {
                 None => {
-                    if let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) {
-                        match target {
-                            None => {
-                                app.keytips.level = None;
-                                app.run("file.backstage");
-                            }
-                            Some(i) => {
-                                app.ribbon_tab = *i;
-                                app.ribbon_collapsed = false;
-                                app.keytips.level = Some((Some(*i), String::new()));
-                            }
+                    let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) else { continue };
+                    match target {
+                        None => {
+                            app.keytips.level = None;
+                            app.run("file.backstage");
+                            return;
+                        }
+                        Some(i) => {
+                            app.ribbon_tab = *i;
+                            app.ribbon_collapsed = false;
+                            tab = Some(*i);
+                            prefix.clear();
+                            app.keytips.level = Some((tab, String::new()));
                         }
                     }
-                    return;
                 }
                 Some(tab_i) => {
                     let seq = format!("{prefix}{t}");
@@ -185,15 +190,23 @@ impl KeyTips {
                         } else {
                             app.run(cmd);
                         }
+                        return;
                     } else if !entries.is_empty() {
-                        app.keytips.level = Some((tab, seq));
+                        prefix = seq;
+                        app.keytips.level = Some((tab, prefix.clone()));
                     }
-                    return;
                 }
             }
         }
     }
+
+    /// Fenster verliert den Fokus (Alt+Tab): Alt nicht scharf lassen
+    pub fn focus_lost(&mut self) {
+        self.alt_armed = false;
+    }
 }
+
+
 
 fn badge(painter: &egui::Painter, k: &Tok, text: &str, at: Pos2) {
     let g = painter.layout_no_wrap(text.into(), FontId::new(10.5, family(true)), k.text);
@@ -234,4 +247,20 @@ pub fn paint(app: &PjMind, ctx: &egui::Context, tab_rects: &[(usize, Rect)], fil
         }
     }
     let _ = TABS;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::TABLE;
+
+    #[test]
+    fn no_prefix_conflicts() {
+        for (t, k, c, _) in TABLE {
+            for (t2, k2, c2, _) in TABLE {
+                if t == t2 && k != k2 && k2.starts_with(k) {
+                    panic!("KeyTip {k} ({c}) verdeckt {k2} ({c2}) im Register {t}");
+                }
+            }
+        }
+    }
 }

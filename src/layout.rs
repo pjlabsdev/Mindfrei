@@ -417,12 +417,67 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
         index[id] = Some(placed.len());
         placed.push(Placed { id, rect, depth, dir });
     }
-    Layout { placed, index, bounds: all.bbox, kind, root, summaries: all.summaries }
+    let mut summaries = all.summaries;
+    let mut bounds = all.bbox;
+    // Frei verschobene Punkte: Teilbaum um die gespeicherte Verschiebung versetzen.
+    // Verschachtelte Verschiebungen addieren sich, weil jeder Nachfahre mitwandert.
+    if placed.iter().any(|p| p.id != root && map.nodes[p.id].offset.is_some()) {
+        let mut acc = vec![(0.0f32, 0.0f32); n];
+        // `placed` ist in Vorordnung (Eltern vor Kindern) – Verschiebung von oben nach unten aufsummieren
+        for p in &placed {
+            let own = if p.id == root { (0.0, 0.0) } else { map.nodes[p.id].offset.unwrap_or((0.0, 0.0)) };
+            let inherited = match map.nodes[p.id].parent {
+                Some(par) if p.id != root && index[par].is_some() => acc[par],
+                _ => (0.0, 0.0),
+            };
+            acc[p.id] = (inherited.0 + own.0, inherited.1 + own.1);
+        }
+        for p in placed.iter_mut() {
+            let (dx, dy) = acc[p.id];
+            p.rect.x += dx;
+            p.rect.y += dy;
+        }
+        for sb in summaries.iter_mut() {
+            let (dx, dy) = acc.get(sb.id).copied().unwrap_or((0.0, 0.0));
+            sb.label.x += dx;
+            sb.label.y += dy;
+            match sb.dir {
+                Dir::Right | Dir::Left => {
+                    sb.span = (sb.span.0 + dy, sb.span.1 + dy);
+                    sb.at += dx;
+                }
+                _ => {
+                    sb.span = (sb.span.0 + dx, sb.span.1 + dx);
+                    sb.at += dy;
+                }
+            }
+        }
+        bounds = placed.iter().fold(placed[0].rect, |b, p| union(b, p.rect));
+        for sb in &summaries {
+            bounds = union(bounds, sb.label);
+        }
+    }
+    Layout { placed, index, bounds, kind, root, summaries }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn offset_moves_subtree() {
+        let mut m = sample();
+        let a = m.nodes[m.root].children[0];
+        let a0 = m.nodes[a].children[0];
+        let meas = |id: NodeId, _: usize| (60.0 + id as f32, 20.0);
+        let l0 = compute(&m, LayoutKind::Mindmap, &meas);
+        m.nodes[a].offset = Some((100.0, 50.0));
+        let l1 = compute(&m, LayoutKind::Mindmap, &meas);
+        let d = |l: &Layout, id| (l.get(id).unwrap().rect.x, l.get(id).unwrap().rect.y);
+        assert_eq!(d(&l1, a), (d(&l0, a).0 + 100.0, d(&l0, a).1 + 50.0));
+        assert_eq!(d(&l1, a0), (d(&l0, a0).0 + 100.0, d(&l0, a0).1 + 50.0));
+        assert_eq!(d(&l1, m.root), d(&l0, m.root));
+    }
 
     fn sample() -> Map {
         let mut m = Map::new("Root");

@@ -163,7 +163,7 @@ impl PjMind {
                 return;
             }
             let min = rows.iter().filter_map(|r| r.1.or(r.2)).min().unwrap_or(0) - 2;
-            let max = rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3;
+            let max = (rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3).min(min + 3650);
             let days = (max - min).max(7) as f32;
             let name_w = 280.0;
             let avail = ui.available_width() - name_w - 10.0;
@@ -392,8 +392,12 @@ fn month_name(m: u32) -> &'static str {
 fn today_days() -> Option<i64> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
-        Some((secs / 86400) as i64)
+        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs() as i64;
+        // Ortszeit Mitteleuropa grob: Winter +1 h, Sommer +2 h (genügt für die Heute-Linie)
+        let day = secs / 86400;
+        let (_, m, _) = civil(day);
+        let off = if (4..=9).contains(&m) { 7200 } else { 3600 };
+        Some((secs + off) / 86400)
     }
     #[cfg(target_arch = "wasm32")]
     {

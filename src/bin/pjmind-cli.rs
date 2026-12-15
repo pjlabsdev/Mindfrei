@@ -15,8 +15,8 @@ Verwendung:
   pjmind-cli info <datei.mm>                  Kennzahlen als JSON
   pjmind-cli run <datei.mm> <befehl> [json]   einen Befehl ausführen; Änderungen werden gespeichert
   pjmind-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
-  pjmind-cli export <datei.mm> <md|opml|txt|mm> [ziel]
-  pjmind-cli new <datei.mm> [titel] [vorlage 0-4]
+  pjmind-cli export <datei.mm> <md|opml|txt|mm|html|docx|xlsx|pptx|xmind|mmap> [ziel]
+  pjmind-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
   pjmind-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
 
 Punkte werden mit id, path (\"2/0\") oder find (exakter Text) angesprochen, z. B.:
@@ -47,11 +47,22 @@ fn print(v: &Value) {
     }
 }
 
-fn save_if_changed(s: &mut Session) -> Result<(), String> {
-    if s.dirty {
+/// Speichert in die Ausgangsdatei – auch nach file.new/open/import, die die Sitzung ersetzen.
+fn save_if_changed(s: &mut Session, orig: &str, replaced: bool) -> Result<(), String> {
+    let is_mm = std::path::Path::new(orig).extension().is_some_and(|e| e.eq_ignore_ascii_case("mm"));
+    if replaced || s.path.is_none() {
+        if !is_mm {
+            return Err(format!("{orig} ist keine .mm-Datei – Ergebnis mit file.saveAs {{\"path\":\"ziel.mm\"}} speichern"));
+        }
+        s.execute_headless("file.saveAs", json!({"path": orig}))?;
+    } else if s.dirty {
         s.execute_headless("file.save", json!({}))?;
     }
     Ok(())
+}
+
+fn replaces_session(id: &str) -> bool {
+    matches!(id, "file.new" | "file.open" | "file.import")
 }
 
 fn run(args: &[String]) -> Result<(), String> {
@@ -80,10 +91,14 @@ fn run(args: &[String]) -> Result<(), String> {
             let id = args.get(2).ok_or("Befehl fehlt")?;
             let r = s.execute_headless(id, params(args.get(3))?)?;
             print(&r);
-            save_if_changed(&mut s)?;
+            let f = need_file()?;
+            if s.dirty || replaces_session(id) {
+                save_if_changed(&mut s, f, replaces_session(id))?;
+            }
         }
         "batch" => {
             let mut s = Session::open(need_file()?)?;
+            let mut replaced = false;
             let stdin = std::io::stdin();
             for (n, line) in stdin.lock().lines().enumerate() {
                 let line = line.map_err(|e| e.to_string())?;
@@ -94,13 +109,16 @@ fn run(args: &[String]) -> Result<(), String> {
                 let (id, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
                 let p = if rest.trim().is_empty() { json!({}) } else { serde_json::from_str(rest).map_err(|e| format!("Zeile {}: {e}", n + 1))? };
                 s.execute_headless(id, p).map_err(|e| format!("Zeile {}: {e}", n + 1))?;
+                replaced |= replaces_session(id);
             }
-            save_if_changed(&mut s)?;
+            if s.dirty || replaced {
+                save_if_changed(&mut s, need_file()?, replaced)?;
+            }
             println!("{} Punkte", s.map.count());
         }
         "export" => {
             let mut s = Session::open(need_file()?)?;
-            let fmt = args.get(2).ok_or("Format fehlt (md, opml, txt, mm)")?;
+            let fmt = args.get(2).ok_or("Format fehlt (md, opml, txt, mm, html, docx, xlsx, pptx, xmind, mmap)")?;
             let mut p = json!({"format": fmt});
             if let Some(t) = args.get(3) {
                 p["path"] = json!(t);
@@ -109,13 +127,16 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         "new" => {
             let path = need_file()?;
+            if std::path::Path::new(path).exists() && !args.iter().any(|a| a == "--force") {
+                return Err(format!("{path} gibt es schon – mit --force überschreiben"));
+            }
             let mut s = Session::default();
             let mut p = json!({});
             if let Some(t) = args.get(2) {
                 p["title"] = json!(t);
             }
-            if let Some(t) = args.get(3) {
-                p["template"] = json!(t.parse::<u64>().map_err(|_| "Vorlage 0–4")?);
+            if let Some(t) = args.get(3).filter(|a| *a != "--force") {
+                p["template"] = json!(t.parse::<u64>().map_err(|_| "Vorlage 0–9")?);
             }
             s.execute_headless("file.new", p)?;
             s.execute_headless("file.saveAs", json!({"path": path}))?;

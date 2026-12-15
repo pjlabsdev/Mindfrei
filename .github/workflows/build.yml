@@ -45,6 +45,9 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libgtk-3-dev
       - run: cargo test --release
+      - name: Clippy
+        if: matrix.os == 'ubuntu-latest'
+        run: rustup component add clippy && cargo clippy --all-targets -- -D warnings
       - run: cargo build --release
       - name: Paket
         shell: bash

@@ -134,6 +134,13 @@ pub struct PjMind {
     hit_pos: usize,
     focus_search: bool,
     drag_node: Option<NodeId>,
+    drag_offset_start: Option<(f32, f32)>,
+    recovery_file: Option<std::path::PathBuf>,
+    autosave_pause_until: f64,
+    last_heartbeat: f64,
+    drag_moving: bool,
+    /// Ziehen verschiebt Punkte frei statt sie umzuhängen
+    free_move: bool,
     drag_pos: Option<Pos2>,
     show_panel: bool,
     status: String,
@@ -214,6 +221,12 @@ impl PjMind {
             hit_pos: 0,
             focus_search: false,
             drag_node: None,
+            drag_offset_start: None,
+            recovery_file: None,
+            autosave_pause_until: 0.0,
+            last_heartbeat: -100.0,
+            drag_moving: false,
+            free_move: false,
             drag_pos: None,
             show_panel: true,
             status: "Willkommen bei PJmind".into(),
@@ -239,7 +252,10 @@ impl PjMind {
             applied_dark: None,
             lines_cache: Default::default(),
         };
-        let arg = std::env::args().nth(1).filter(|a| a.ends_with(".mm"));
+        let arg = std::env::args().nth(1).filter(|a| {
+            let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+            crate::import::IMPORT_EXT.contains(&ext.as_str())
+        });
         if let Some(p) = arg.or(settings.last_file) {
             app.load(PathBuf::from(p));
         }
@@ -251,7 +267,7 @@ impl PjMind {
     /// Farbthema der Map: das Design der Datei, sonst passend zur Oberfläche.
     fn theme(&self) -> &Theme {
         if let Some(n) = &self.s.map.style.theme {
-            if let Some(t) = self.themes.iter().find(|t| &t.name == n) {
+            if let Some(t) = self.themes.iter().find(|t| t.name == *n) {
                 return t;
             }
         }
@@ -599,7 +615,52 @@ impl PjMind {
     fn after_document_change(&mut self) {
         self.fit_next = true;
         self.edit = None;
+        self.view_root = None;
+        self.multi.clear();
+        self.link_from = None;
+        self.sel_arrow = None;
+        self.painter_from = None;
+        self.link_pick = None;
+        self.present = None;
+        self.drag_node = None;
+        self.drag_pos = None;
+        self.last_layout = None;
+        self.center_on = None;
+        if self.view == View::Gantt {
+            self.view = View::Map;
+        }
         self.run_search();
+    }
+
+    /// Alle gemerkten Punkt-Kennungen prüfen (nach Rückgängig, Befehlen, Laden).
+    pub(crate) fn sanitize_ids(&mut self) {
+        let m = &self.s.map;
+        let ok = |id: NodeId| id < m.nodes.len() && m.nodes[id].alive;
+        let fix = |o: &mut Option<NodeId>| {
+            if o.is_some_and(|id| !ok(id)) {
+                *o = None;
+            }
+        };
+        fix(&mut self.view_root);
+        fix(&mut self.link_from);
+        fix(&mut self.painter_from);
+        fix(&mut self.link_pick);
+        fix(&mut self.center_on);
+        if self.drag_node.is_some_and(|id| !ok(id)) {
+            self.drag_node = None;
+            self.drag_pos = None;
+        }
+        self.multi.retain(|&id| ok(id));
+        self.hits.retain(|&id| ok(id));
+        if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
+            self.edit = None;
+        }
+        if self.sel_arrow.is_some_and(|i| i >= m.arrows.len()) {
+            self.sel_arrow = None;
+        }
+        if self.last_layout.as_ref().is_some_and(|l| l.placed.iter().any(|p| !ok(p.id))) {
+            self.last_layout = None;
+        }
     }
 
     fn remember(&mut self, path: &std::path::Path) {
@@ -611,8 +672,14 @@ impl PjMind {
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        let undo_before = self.s.undo.len();
         match self.s.execute(id, params) {
             Ok(v) => {
+                // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
+                if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
+                    self.sel_arrow = None;
+                }
+                self.sanitize_ids();
                 self.handle_requests();
                 self.run_search();
                 Some(v)
@@ -787,6 +854,7 @@ impl PjMind {
 
     fn undo(&mut self) {
         self.commit_edit();
+        self.sel_arrow = None;
         if self.exec("edit.undo", json!({})).is_some() {
             self.status = "Rückgängig".into();
         }
@@ -794,6 +862,7 @@ impl PjMind {
 
     fn redo(&mut self) {
         self.commit_edit();
+        self.sel_arrow = None;
         if self.exec("edit.redo", json!({})).is_some() {
             self.status = "Wiederholt".into();
         }
@@ -824,12 +893,16 @@ impl PjMind {
 
     fn cancel_edit(&mut self) {
         if let Some(e) = self.edit.take() {
-            if e.created && self.s.map.nodes[e.id].text.is_empty() {
-                // neu angelegt und nichts eingegeben: wieder weg
+            let n = &self.s.map.nodes[e.id];
+            if e.created && n.text.is_empty() && n.children.is_empty() {
+                // eben angelegt und nichts eingegeben: Anlegen zurücknehmen
                 if let Some(next) = self.s.map.remove(e.id) {
                     self.s.sel = next;
                 }
-                self.s.undo.pop();
+                if self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive) {
+                    self.s.undo.pop();
+                }
+                self.sanitize_ids();
             }
         }
     }
@@ -1005,7 +1078,11 @@ impl PjMind {
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Mindmaps", &["mm", "opml", "md", "markdown", "txt", "xmind"])
+                    .add_filter("Alle Mindmaps", crate::import::IMPORT_EXT)
+                    .add_filter("PJmind / Freeplane (.mm)", &["mm"])
+                    .add_filter("EdrawMind (.emmx)", &["emmx"])
+                    .add_filter("XMind (.xmind)", &["xmind"])
+                    .add_filter("MindManager (.mmap)", &["mmap"])
                     .pick_file()
                 {
                     self.load(p);
@@ -1015,7 +1092,7 @@ impl PjMind {
             Pending::Import => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Mindmaps und Gliederungen", &["mm", "opml", "md", "markdown", "txt", "xmind"])
+                    .add_filter("Mindmaps und Gliederungen", crate::import::IMPORT_EXT)
                     .pick_file()
                 {
                     match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
@@ -1067,6 +1144,9 @@ impl PjMind {
         if consume(cmd, Key::N) {
             self.request(Pending::New);
         }
+        if consume(cmd | Modifiers::SHIFT, Key::F) {
+            self.run("view.focus");
+        }
         if consume(cmd, Key::F) {
             self.focus_search = true;
         }
@@ -1075,9 +1155,6 @@ impl PjMind {
         }
         if consume(Modifiers::NONE, Key::F5) {
             self.run("view.present");
-        }
-        if consume(cmd | Modifiers::SHIFT, Key::F) {
-            self.run("view.focus");
         }
         if let Some(t) = self.pending_copy.take() {
             ctx.copy_text(t);
@@ -1093,9 +1170,15 @@ impl PjMind {
         }
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
-        if self.edit.is_some() || text_focus {
+        // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
+        let modal = self.confirm || self.show_help || self.replace.is_some();
+        if self.edit.is_some() || text_focus || modal {
             return;
         }
+        // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen
+        let can_edit = matches!(self.view, View::Map | View::Outline);
+        // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
+        let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
         // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
         let clip = ctx.input_mut(|i| {
             let mut out = None;
@@ -1133,26 +1216,34 @@ impl PjMind {
         if consume(cmd, Key::ArrowDown) {
             self.exec("node.moveDown", json!({}));
         }
+        // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px)
+        for (k, dx, dy) in [(Key::ArrowUp, 0.0, -10.0), (Key::ArrowDown, 0.0, 10.0), (Key::ArrowLeft, -10.0, 0.0), (Key::ArrowRight, 10.0, 0.0)] {
+            if consume(Modifiers::COMMAND | Modifiers::ALT, k) && self.s.sel != self.s.map.root {
+                self.exec("node.move", json!({"dx": dx, "dy": dy}));
+            }
+        }
         for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
-            if consume(Modifiers::NONE, k) {
+            if plain(k) {
                 self.navigate(k);
             }
         }
-        if consume(Modifiers::NONE, Key::Tab) || consume(Modifiers::NONE, Key::Insert) {
+        if !can_edit {
+            // Gantt/Präsentation: keine Bearbeitung per Tastatur
+        } else if plain(Key::Tab) || plain(Key::Insert) {
             self.add_child();
-        } else if consume(Modifiers::NONE, Key::Enter) {
+        } else if plain(Key::Enter) {
             self.add_sibling();
-        } else if consume(Modifiers::NONE, Key::F2) {
+        } else if plain(Key::F2) {
             self.start_edit(self.s.sel, false, None);
-        } else if consume(Modifiers::NONE, Key::Delete) || consume(Modifiers::NONE, Key::Backspace) {
+        } else if plain(Key::Delete) || plain(Key::Backspace) {
             if let Some(i) = self.sel_arrow.take() {
                 self.exec("arrow.remove", json!({"index": i}));
             } else {
                 self.delete_selected();
             }
-        } else if consume(Modifiers::NONE, Key::Space) {
+        } else if plain(Key::Space) {
             self.toggle_fold(self.s.sel);
-        } else if consume(Modifiers::NONE, Key::Escape) {
+        } else if plain(Key::Escape) {
             if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
             } else if !self.multi.is_empty() {
                 self.multi.clear();
@@ -1168,7 +1259,7 @@ impl PjMind {
             let typed = ctx.input_mut(|i| {
                 let mut t = None;
                 i.events.retain(|e| match e {
-                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && !(i.modifiers.alt && !i.modifiers.ctrl) => {
+                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && (cfg!(target_os = "macos") || !(i.modifiers.alt && !i.modifiers.ctrl)) => {
                         t = Some(s.clone());
                         false
                     }
@@ -1177,8 +1268,8 @@ impl PjMind {
                 t
             });
             if let Some(t) = typed {
-                self.s.checkpoint("Änderung");
-                self.start_edit(self.s.sel, true, Some(t));
+                // Verlaufsschritt entsteht erst beim Übernehmen, Esc verwirft ohne Spuren
+                self.start_edit(self.s.sel, false, Some(t));
             }
         }
     }
@@ -1192,16 +1283,17 @@ impl PjMind {
         ui.heading("Eigenschaften");
         ui.add_space(4.0);
 
+        // Verlaufsschritt erst bei der ersten echten Änderung, nicht schon beim Hineinklicken
         let snap = |s: &mut Self, resp: &egui::Response| {
-            if resp.gained_focus() && !s.panel_snapshot {
-                s.s.checkpoint("Eigenschaften");
-                s.panel_snapshot = true;
-            }
-            if resp.lost_focus() {
-                s.panel_snapshot = false;
-            }
             if resp.changed() {
+                if !s.panel_snapshot {
+                    s.s.checkpoint("Eigenschaften");
+                    s.panel_snapshot = true;
+                }
                 s.s.dirty = true;
+            }
+            if resp.lost_focus() || resp.drag_stopped() || (!resp.has_focus() && !resp.dragged() && resp.changed()) {
+                s.panel_snapshot = false;
             }
         };
 
@@ -1544,14 +1636,35 @@ impl PjMind {
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
 
+        self.sanitize_ids();
+        {
+            let base = self.s.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf());
+            if *self.images.base.borrow() != base {
+                *self.images.base.borrow_mut() = base;
+                self.images.entries.borrow_mut().clear();
+            }
+        }
+        // Bearbeitung oder Auswahl außerhalb des Fokus: Fokus beenden, damit nichts unsichtbar bleibt
         if let Some(r) = self.view_root {
-            if r >= self.s.map.nodes.len() || !self.s.map.nodes[r].alive {
+            let target = self.edit.as_ref().map(|e| e.id).unwrap_or(self.s.sel);
+            if target != r && !self.s.map.is_ancestor(r, target) {
                 self.view_root = None;
+                self.fit_next = true;
             }
         }
         let root = self.view_root.unwrap_or(self.s.map.root);
         let lines = self.compute_lines(&painter);
-        let layout = self.make_layout(&painter, &lines, root);
+        let mut layout = self.make_layout(&painter, &lines, root);
+        // bearbeiteter Punkt nicht sichtbar (eingeklappt o. Ä.): sichtbar machen statt blind zu tippen
+        if let Some(id) = self.edit.as_ref().map(|e| e.id) {
+            if layout.get(id).is_none() {
+                self.reveal(id);
+                layout = self.make_layout(&painter, &lines, root);
+                if layout.get(id).is_none() {
+                    self.commit_edit();
+                }
+            }
+        }
 
         // Ansicht anpassen
         if self.fit_next {
@@ -1684,9 +1797,10 @@ impl PjMind {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
                     if let Some(to) = hit_node(pos).filter(|&to| to != from) {
-                        self.exec("arrow.add", json!({"from": from, "to": to}));
-                        self.sel_arrow = Some(self.s.map.arrows.len() - 1);
-                        self.show_panel = true;
+                        if let Some(v) = self.exec("arrow.add", json!({"from": from, "to": to})) {
+                            self.sel_arrow = v["index"].as_u64().map(|i| i as usize);
+                            self.show_panel = true;
+                        }
                     }
                 } else if let Some(id) = fold_hit(pos) {
                     self.commit_edit();
@@ -1761,23 +1875,28 @@ impl PjMind {
                     self.drag_node = Some(id);
                     self.s.sel = id;
                     self.drag_free_start = self.s.map.nodes[id].free;
+                    self.drag_offset_start = self.s.map.nodes[id].offset;
+                    self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
                 }
             }
         }
         if resp.dragged() {
             if let Some(id) = self.drag_node {
                 self.drag_pos = pointer;
-                // freie Themen folgen der Maus
+                // freie Themen und frei verschobene Punkte folgen der Maus
+                let d = resp.drag_delta() / z;
                 if let Some((fx, fy)) = self.s.map.nodes[id].free {
-                    let d = resp.drag_delta() / z;
                     self.s.map.nodes[id].free = Some((fx + d.x, fy + d.y));
+                } else if self.drag_moving && !ui.input(|i| i.modifiers.alt) {
+                    let (ox, oy) = self.s.map.nodes[id].offset.unwrap_or((0.0, 0.0));
+                    self.s.map.nodes[id].offset = Some((ox + d.x, oy + d.y));
                 }
             } else {
                 self.pan += resp.drag_delta();
             }
         }
         if let (Some(id), Some(pos)) = (self.drag_node, self.drag_pos) {
-            let floating = self.s.map.nodes[id].free.is_some();
+            let floating = self.s.map.nodes[id].free.is_some() || self.drag_moving;
             let alt = ui.input(|i| i.modifiers.alt);
             let target = hit_node(pos).filter(|&tg| tg != id && !self.s.map.is_ancestor(id, tg));
             if !floating || alt {
@@ -1791,11 +1910,20 @@ impl PjMind {
             if resp.drag_stopped() {
                 if floating && !alt {
                     // Verschiebung als Schritt im Verlauf festhalten
-                    let now = self.s.map.nodes[id].free;
-                    self.s.map.nodes[id].free = self.drag_free_start;
-                    self.s.checkpoint("Freies Thema verschieben");
-                    self.s.map.nodes[id].free = now;
+                    let now = (self.s.map.nodes[id].free, self.s.map.nodes[id].offset);
+                    if now != (self.drag_free_start, self.drag_offset_start) {
+                        self.s.map.nodes[id].free = self.drag_free_start;
+                        self.s.map.nodes[id].offset = self.drag_offset_start;
+                        self.s.checkpoint("Frei verschieben");
+                        self.s.map.nodes[id].free = now.0;
+                        self.s.map.nodes[id].offset = now.1;
+                        self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
+                    }
                 } else if let Some(tid) = target {
+                    if self.drag_moving {
+                        // Alt beim Loslassen: zurück an die Ausgangslage und umhängen
+                        self.s.map.nodes[id].offset = self.drag_offset_start;
+                    }
                     if self.s.map.nodes[id].parent != Some(tid) || floating {
                         self.exec("node.reparent", json!({"id": id, "parent": tid}));
                         self.status = "Punkt umgehängt".into();
@@ -1815,6 +1943,7 @@ impl PjMind {
                 }
                 self.drag_node = None;
                 self.drag_pos = None;
+                self.drag_moving = false;
             }
         }
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
@@ -2171,6 +2300,7 @@ impl eframe::App for PjMind {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         if ctx.input(|i| i.viewport().close_requested()) && self.s.dirty && !self.allow_close {
+            self.present = None;
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.request(Pending::Close);
         }
@@ -2264,8 +2394,10 @@ impl eframe::App for PjMind {
         chrome::palette(self, ctx);
         chrome::window_frame(self, ctx);
         // AutoSave: speichert, sobald eine Änderung abgeschlossen ist
-        if self.autosave && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.panel_snapshot && self.drag_node.is_none() {
-            self.save(false);
+        let now = ctx.input(|i| i.time);
+        if self.autosave && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.panel_snapshot && self.drag_node.is_none() && now >= self.autosave_pause_until && !self.save(false) {
+            // Schreibfehler: nicht in jedem Bild erneut versuchen
+            self.autosave_pause_until = now + 30.0;
         }
     }
 

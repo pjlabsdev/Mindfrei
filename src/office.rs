@@ -28,7 +28,8 @@ impl Zip {
 }
 
 fn x(s: &str) -> String {
-    escape(s)
+    // Steuerzeichen sind in OOXML ungültig; Zeilenumbrüche werden je Format eigens behandelt
+    escape(&crate::model::clean_text(s)).replace("&#xa;", "\n").replace("&#x9;", "\t")
 }
 
 fn one_line(s: &str) -> String {
