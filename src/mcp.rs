@@ -55,7 +55,7 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, PJmind).", p, &["path"], false));
     let mut p = serde_json::Map::new();
     p.insert("title".into(), s("Text des zentralen Themas"));
-    p.insert("template".into(), n("0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung"));
+    p.insert("template".into(), n("0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung, 5 Wochenplan, 6 Buch, 7 Ursachenanalyse, 8 Zeitplan, 9 Organigramm"));
     v.push(tool("new_map", "Neue Mindmap", "Beginnt eine neue Mindmap, optional aus einer Vorlage.", p, &[], false));
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Zielpfad; ohne Angabe die geöffnete Datei"));

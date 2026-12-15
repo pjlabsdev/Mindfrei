@@ -25,11 +25,7 @@ pub const WINDOW_CONTROLS: bool = cfg!(not(any(target_os = "macos", target_arch 
 
 fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
-    if resp.is_pointer_button_down_on() {
-        ui.painter().rect_filled(r, 4.0, k.pressed);
-    } else if resp.hovered() {
-        ui.painter().rect_filled(r, 4.0, k.hover);
-    }
+    super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     let s = (size.y - 10.0).clamp(12.0, 16.0);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, k.accent);
     resp.on_hover_text(tip)
@@ -170,11 +166,7 @@ fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -
     let font = FontId::proportional(12.5);
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 40.0, 23.0), Sense::click());
-    if resp.is_pointer_button_down_on() {
-        ui.painter().rect_filled(r, 4.0, k.pressed);
-    } else if resp.hovered() {
-        ui.painter().rect_filled(r, 4.0, k.hover);
-    }
+    super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 12.0, r.center().y), vec2(16.0, 16.0)), icon, k.text, k.accent);
     ui.painter().text(pos2(r.left() + 24.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
     icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 7.0, r.center().y + 1.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
@@ -455,6 +447,28 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Fokus auf Teilbaum", "view.focus"),
     ("Suchen und Ersetzen", "find.replace"),
     ("Nummerierung ein/aus", "style.numbering"),
+    ("Bild einfügen", "node.imagePick"),
+    ("Kommentar schreiben", "node.commentEdit"),
+    ("Callout ein/aus", "node.callout"),
+    ("Link zu Punkt", "node.linkPick"),
+    ("Format übertragen", "format.painter"),
+    ("Kursiv", "node.italic"),
+    ("Schrift größer", "font.bigger"),
+    ("Schrift kleiner", "font.smaller"),
+    ("Uebersichtskarte / Minimap", "view.minimap"),
+    ("Zen-Modus (F11)", "view.zen"),
+    ("Auswahl zeigen", "view.selection"),
+    ("Raster ein/aus", "style.grid"),
+    ("Abstand kompakt", "style.spacing.0.7"),
+    ("Abstand normal", "style.spacing.1"),
+    ("Abstand weit", "style.spacing.1.4"),
+    ("Drucken", "file.print"),
+    ("Exportieren als Word", "file.export.docx"),
+    ("Exportieren als Excel", "file.export.xlsx"),
+    ("Exportieren als PowerPoint", "file.export.pptx"),
+    ("Exportieren als XMind", "file.export.xmind"),
+    ("Exportieren als MindManager", "file.export.mmap"),
+    ("Exportieren als JPG", "file.export.jpg"),
     ("AutoSave ein/aus", "file.autosave"),
     ("Datei-Ansicht (Backstage)", "file.backstage"),
     ("Tastenkürzel anzeigen", "help.keys"),

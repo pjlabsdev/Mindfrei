@@ -85,6 +85,21 @@ pub enum Icon {
     Import,
     Balance,
     Level,
+    Image,
+    Comment,
+    Callout,
+    Brush,
+    Italic,
+    FontBigger,
+    FontSmaller,
+    TextColor,
+    Spacing,
+    Grid,
+    Zen,
+    Minimap,
+    Selection,
+    LinkNode,
+    Print,
 }
 
 struct G<'a> {
@@ -591,6 +606,86 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.line(&[(3.5, 8.5), (7.0, 8.5)], c, 1.0);
             g.rect(7.5, 7.0, 7.0, 3.0, 1.0, None, Some(c));
             g.rect(7.5, 11.0, 7.0, 3.0, 1.0, None, Some(c));
+        }
+        Icon::Image => {
+            g.rect(1.5, 2.5, 13.0, 11.0, 1.5, None, Some(c));
+            g.circle(5.0, 6.0, 1.5, Some(accent), None);
+            g.fill(&[(2.5, 12.5), (7.0, 7.5), (10.0, 10.5)], c);
+            g.fill(&[(7.5, 12.5), (11.0, 8.5), (14.0, 12.5)], accent);
+        }
+        Icon::Comment => {
+            g.rect(1.5, 2.0, 13.0, 9.0, 2.0, None, Some(c));
+            g.fill(&[(4.0, 10.8), (8.0, 10.8), (4.0, 14.5)], c);
+            g.line(&[(4.0, 5.0), (12.0, 5.0)], accent, 1.1);
+            g.line(&[(4.0, 7.8), (10.0, 7.8)], accent, 1.1);
+        }
+        Icon::Callout => {
+            g.rect(4.0, 1.5, 11.0, 7.0, 2.0, Some(accent.gamma_multiply(0.2)), Some(accent));
+            g.line(&[(6.5, 8.5), (3.0, 11.5)], accent, 1.2);
+            g.rect(0.5, 11.0, 6.0, 4.0, 1.0, Some(c), None);
+        }
+        Icon::Brush => {
+            g.rect(8.0, 1.5, 6.5, 5.0, 1.0, Some(accent), None);
+            g.line(&[(11.0, 6.5), (11.0, 8.5), (6.0, 8.5), (6.0, 10.5)], c, 1.2);
+            g.rect(5.0, 10.5, 2.2, 4.5, 0.8, Some(c), None);
+        }
+        Icon::Italic => {
+            g.line(&[(9.5, 2.5), (6.5, 13.5)], c, 1.8);
+            g.line(&[(7.0, 2.5), (12.5, 2.5)], c, 1.4);
+            g.line(&[(3.5, 13.5), (9.0, 13.5)], c, 1.4);
+        }
+        Icon::FontBigger | Icon::FontSmaller => {
+            g.line(&[(1.5, 14.0), (5.5, 3.0), (9.5, 14.0)], c, 1.4);
+            g.line(&[(3.0, 10.0), (8.0, 10.0)], c, 1.2);
+            if icon == Icon::FontBigger {
+                g.line(&[(11.0, 6.0), (13.0, 3.5), (15.0, 6.0)], accent, 1.3);
+            } else {
+                g.line(&[(11.0, 3.5), (13.0, 6.0), (15.0, 3.5)], accent, 1.3);
+            }
+        }
+        Icon::TextColor => {
+            g.line(&[(3.0, 11.0), (8.0, 1.5), (13.0, 11.0)], c, 1.4);
+            g.line(&[(5.0, 7.5), (11.0, 7.5)], c, 1.2);
+            g.rect(1.5, 12.5, 13.0, 2.5, 0.5, Some(accent), None);
+        }
+        Icon::Spacing => {
+            g.rect(1.0, 6.5, 4.0, 3.0, 1.0, Some(c), None);
+            g.rect(11.0, 6.5, 4.0, 3.0, 1.0, Some(c), None);
+            g.line(&[(5.5, 8.0), (10.5, 8.0)], accent, 1.2);
+            g.line(&[(7.0, 6.5), (5.5, 8.0), (7.0, 9.5)], accent, 1.1);
+            g.line(&[(9.0, 6.5), (10.5, 8.0), (9.0, 9.5)], accent, 1.1);
+        }
+        Icon::Grid => {
+            for y in [3.0, 8.0, 13.0] {
+                for x in [3.0, 8.0, 13.0] {
+                    g.circle(x, y, 1.0, Some(if x == 8.0 && y == 8.0 { accent } else { c }), None);
+                }
+            }
+        }
+        Icon::Zen => {
+            g.circle(8.0, 8.0, 6.5, None, Some(c));
+            g.circle(8.0, 8.0, 2.0, Some(accent), None);
+        }
+        Icon::Minimap => {
+            g.rect(1.0, 2.0, 14.0, 12.0, 1.0, None, Some(c));
+            g.rect(8.0, 8.5, 6.0, 4.5, 0.5, Some(accent.gamma_multiply(0.3)), Some(accent));
+        }
+        Icon::Selection => {
+            for (a, b) in [((1.0, 1.0), (5.0, 1.0)), ((11.0, 1.0), (15.0, 1.0)), ((1.0, 15.0), (5.0, 15.0)), ((11.0, 15.0), (15.0, 15.0))] {
+                g.line(&[a, b], c, 1.2);
+            }
+            g.rect(4.0, 5.5, 8.0, 5.0, 1.5, Some(accent), None);
+        }
+        Icon::LinkNode => {
+            g.rect(0.5, 9.5, 6.0, 4.0, 1.0, Some(c), None);
+            g.rect(9.5, 2.5, 6.0, 4.0, 1.0, None, Some(accent));
+            g.line(&[(4.0, 9.5), (4.0, 4.5), (9.5, 4.5)], accent, 1.2);
+        }
+        Icon::Print => {
+            g.rect(4.0, 1.5, 8.0, 4.0, 0.5, None, Some(c));
+            g.rect(1.5, 5.5, 13.0, 6.0, 1.5, Some(c.gamma_multiply(0.15)), Some(c));
+            g.rect(4.0, 9.5, 8.0, 5.0, 0.5, Some(Color32::WHITE), Some(c));
+            g.circle(12.5, 7.5, 0.8, Some(accent), None);
         }
         Icon::Marker => {
             g.fill(&[(5.0, 10.5), (11.0, 2.5), (14.0, 5.0), (8.0, 13.0)], c);

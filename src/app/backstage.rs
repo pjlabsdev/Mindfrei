@@ -20,6 +20,7 @@ pub enum Page {
     Info,
     SaveAs,
     Export,
+    Print,
 }
 
 impl Page {
@@ -31,6 +32,7 @@ impl Page {
             Page::Info => "Informationen",
             Page::SaveAs => "Speichern unter",
             Page::Export => "Exportieren",
+            Page::Print => "Drucken",
         }
     }
     fn icon(self) -> Icon {
@@ -41,6 +43,7 @@ impl Page {
             Page::Info => Icon::Info,
             Page::SaveAs => Icon::Save,
             Page::Export => Icon::Export,
+            Page::Print => Icon::Print,
         }
     }
 }
@@ -97,7 +100,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                 app.request(Pending::Import);
                 out.close = true;
             }
-            for p in [Page::SaveAs, Page::Export] {
+            for p in [Page::SaveAs, Page::Print, Page::Export] {
                 if nav_item(ui, p.icon(), p.label(), page == p, nav_text, nav_sel).clicked() {
                     out.page = Some(p);
                 }
@@ -151,10 +154,21 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                             out.close = true;
                         }
                     }
+                    Page::Print => print_page(app, ui, &k, &mut out),
                     Page::Export => {
                         #[cfg(not(target_arch = "wasm32"))]
                         for (kind, title, desc) in [
                             ("png", "Bild (.png)", "Die ganze Map als Bild in doppelter Auflösung"),
+                            ("jpg", "Bild (.jpg)", "Kleiner als PNG, ohne Transparenz"),
+                            ("bmp", "Bild (.bmp)", "Unkomprimiertes Bitmap"),
+                            ("tiff", "Bild (.tiff)", "Für Druckereien und Bildarchive"),
+                            ("webp", "Bild (.webp)", "Kompakt für Webseiten"),
+                            ("docx", "Word (.docx)", "Gliederung mit Überschriften, Listen, Notizen und Aufgaben"),
+                            ("xlsx", "Excel (.xlsx)", "Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags"),
+                            ("pptx", "PowerPoint (.pptx)", "Titelfolie, Bild der Map und eine Folie je Hauptast"),
+                            ("xmind", "XMind (.xmind)", "Für XMind 2020 und neuer"),
+                            ("mmap", "MindManager (.mmap)", "Für MindManager"),
+                            ("mm", "FreeMind/Freeplane (.mm)", "Kopie im offenen Mindmap-Format (auch EdrawMind kann es öffnen)"),
                             ("pdf", "PDF (.pdf)", "Die ganze Map als Vektor-PDF zum Drucken und Weitergeben"),
                             ("svg", "Vektorgrafik (.svg)", "Für Präsentationen, Webseiten und Grafikprogramme"),
                             ("html", "Webseite (.html)", "Aufklappbare Gliederung mit Notizen, Links, Aufgaben und Tags"),
@@ -185,6 +199,100 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
     if out.quit {
         app.backstage = None;
         root.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+    }
+}
+
+fn print_page(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
+    use crate::page::{Orientation, PageSetup, PAPERS};
+    let mut ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    let before = ps.clone();
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            ui.set_width(330.0);
+            ui.label(RichText::new("Seite einrichten").size(15.0).strong().color(k.text));
+            ui.add_space(8.0);
+            egui::Grid::new("page").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
+                ui.label("Papierformat");
+                egui::ComboBox::from_id_salt("paper").width(210.0).selected_text(ps.label()).show_ui(ui, |ui| {
+                    for group in [("DIN A", "A"), ("DIN B", "B")] {
+                        ui.label(RichText::new(group.0).small().color(k.dim));
+                        for p in PAPERS.iter().filter(|p| p.id.starts_with(group.1) && p.id.len() == 2) {
+                            ui.selectable_value(&mut ps.paper, p.id.to_string(), p.label);
+                        }
+                    }
+                    ui.label(RichText::new("US und ANSI").small().color(k.dim));
+                    for p in PAPERS.iter().filter(|p| p.id.len() > 2) {
+                        ui.selectable_value(&mut ps.paper, p.id.to_string(), p.label);
+                    }
+                    ui.separator();
+                    ui.selectable_value(&mut ps.paper, "custom".to_string(), "Frei wählbar …");
+                });
+                ui.end_row();
+                if ps.paper == "custom" {
+                    ui.label("Größe (mm)");
+                    ui.horizontal(|ui| {
+                        ui.add(egui::DragValue::new(&mut ps.custom.0).range(20.0..=5000.0).suffix(" mm"));
+                        ui.label("×");
+                        ui.add(egui::DragValue::new(&mut ps.custom.1).range(20.0..=5000.0).suffix(" mm"));
+                    });
+                    ui.end_row();
+                }
+                ui.label("Ausrichtung");
+                ui.horizontal(|ui| {
+                    ui.radio_value(&mut ps.orientation, Orientation::Auto, "Automatisch");
+                    ui.radio_value(&mut ps.orientation, Orientation::Portrait, "Hoch");
+                    ui.radio_value(&mut ps.orientation, Orientation::Landscape, "Quer");
+                });
+                ui.end_row();
+                ui.label("Rand");
+                ui.add(egui::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
+                ui.end_row();
+                ui.label("Hintergrund");
+                ui.checkbox(&mut ps.background, "Hintergrundfarbe mitdrucken");
+                ui.end_row();
+            });
+            ui.add_space(16.0);
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                if tile_row(ui, k, Icon::Print, "Drucken …", "Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung").clicked() {
+                    app.run("file.print");
+                    out.close = true;
+                }
+                ui.add_space(6.0);
+                if tile_row(ui, k, Icon::Export, "Als PDF speichern …", "Vektor-PDF in diesem Papierformat").clicked() {
+                    app.run("file.export.pdf");
+                }
+            }
+        });
+        ui.add_space(30.0);
+        // Vorschau: Seite mit eingepasster Map
+        let (bw, bh) = app.last_layout.as_ref().map(|l| (l.bounds.w, l.bounds.h)).unwrap_or((400.0, 250.0));
+        let (pw, ph) = ps.page_pt(bw, bh);
+        let s = (300.0 / pw).min(380.0 / ph);
+        let (rect, _) = ui.allocate_exact_size(vec2(pw * s + 20.0, ph * s + 40.0), Sense::hover());
+        let page = Rect::from_min_size(rect.min + vec2(10.0, 10.0), vec2(pw * s, ph * s));
+        let p = ui.painter();
+        p.rect_filled(page.translate(vec2(3.0, 3.0)), 2.0, Color32::from_black_alpha(40));
+        let t = app.theme().clone();
+        p.rect_filled(page, 2.0, if ps.background { t.background } else { Color32::WHITE });
+        let m = ps.margin_mm * crate::page::MM_TO_PT * s;
+        let inner = page.shrink(m);
+        p.rect_stroke(inner, 0.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+        let z = (inner.width() / bw.max(1.0)).min(inner.height() / bh.max(1.0));
+        let mr = Rect::from_center_size(inner.center(), vec2(bw * z, bh * z));
+        if let Some(l) = &app.last_layout {
+            let off = mr.center() - vec2(l.bounds.x + l.bounds.w / 2.0, l.bounds.y + l.bounds.h / 2.0) * z;
+            for pl in &l.placed {
+                let r = Rect::from_min_size(off + vec2(pl.rect.x, pl.rect.y) * z, vec2(pl.rect.w, pl.rect.h) * z);
+                let col = if pl.depth == 0 { t.root_fill } else { draw::branch_color(&app.s.map, &t, pl.id) };
+                p.rect_filled(r, 1.0, col.gamma_multiply(if pl.depth >= 2 { 0.5 } else { 1.0 }));
+            }
+        }
+        let (wmm, hmm) = (pw / crate::page::MM_TO_PT, ph / crate::page::MM_TO_PT);
+        p.text(pos2(page.center().x, page.bottom() + 16.0), Align2::CENTER_CENTER, format!("{wmm:.0} × {hmm:.0} mm"), FontId::proportional(12.0), k.dim);
+    });
+    if ps != before {
+        app.exec("style.set", serde_json::json!({"page": ps.encode()}));
     }
 }
 

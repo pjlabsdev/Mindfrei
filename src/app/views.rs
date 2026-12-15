@@ -307,12 +307,15 @@ impl PjMind {
             z,
             origin,
             selected: None,
+            multi: &hits,
+            images: &self.images,
+            clip: None,
             hits: &hits,
             sel_arrow: None,
             hover: None,
             ui: false,
         }
-        .draw(&mut draw::EguiPen { painter: &painter });
+        .draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         for (n, f) in saved_fold {
             self.s.map.nodes[n].folded = f;
         }

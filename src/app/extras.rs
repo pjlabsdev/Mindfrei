@@ -1,0 +1,517 @@
+//! Mehrfachauswahl, Format übertragen, Kontextmenü, Übersichtskarte, Drag & Drop,
+//! Absturzsicherung und die zusätzlichen Felder der Seitenleiste.
+
+use super::ribbon::Tok;
+use super::*;
+use egui::{RichText, Ui};
+
+/// Ordner für Wiederherstellungsdateien (wie die Craft-Apps: plattformüblicher Datenordner).
+pub fn data_dir() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    {
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/PJmind"))
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::env::var_os("APPDATA").map(|h| PathBuf::from(h).join("PJmind"))
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
+            .map(|d| d.join("PJmind"))
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        None
+    }
+}
+
+fn recovery_paths() -> Option<(PathBuf, PathBuf)> {
+    let d = data_dir()?.join("Wiederherstellung");
+    Some((d.join("letzte-sitzung.mm"), d.join("letzte-sitzung.txt")))
+}
+
+const IMAGE_EXT: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif"];
+const MAP_EXT: [&str; 11] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt"];
+
+impl PjMind {
+    /// Ausgewählter Punkt plus Mehrfachauswahl.
+    pub(super) fn targets(&self) -> Vec<NodeId> {
+        let mut v = vec![self.s.sel];
+        for &m in &self.multi {
+            if m != self.s.sel && m < self.s.map.nodes.len() && self.s.map.nodes[m].alive {
+                v.push(m);
+            }
+        }
+        v
+    }
+
+    /// Befehl auf alle markierten Punkte anwenden (ein Schritt im Verlauf).
+    pub(super) fn exec_sel(&mut self, id: &str, params: serde_json::Value) {
+        self.commit_edit();
+        if self.multi.is_empty() {
+            let mut p = params;
+            if let Some(o) = p.as_object_mut() {
+                o.entry("id").or_insert(json!(self.s.sel));
+            }
+            self.exec(id, p);
+            return;
+        }
+        let mut ids = self.targets();
+        if id == "node.delete" {
+            // nur die obersten löschen – Unterpunkte gehen mit
+            let all = ids.clone();
+            ids.retain(|&i| !all.iter().any(|&a| a != i && self.s.map.is_ancestor(a, i)));
+        }
+        match self.s.execute_many(&ids, id, params) {
+            Ok(n) => {
+                self.status = format!("{n} Punkte geändert");
+                if id == "node.delete" {
+                    self.multi.clear();
+                    self.s.fix_selection();
+                }
+                self.run_search();
+            }
+            Err(e) => self.status = e,
+        }
+    }
+
+    /// Klick mit Strg/Cmd (umschalten) oder Umschalt (Bereich unter Geschwistern).
+    pub(super) fn select_click(&mut self, id: NodeId, cmd: bool, shift: bool) {
+        if cmd {
+            if id == self.s.sel {
+                if let Some(&other) = self.multi.iter().next() {
+                    self.multi.remove(&other);
+                    self.s.sel = other;
+                }
+            } else if !self.multi.remove(&id) {
+                self.multi.insert(self.s.sel);
+                self.s.sel = id;
+            }
+            return;
+        }
+        if shift {
+            let a = self.s.sel;
+            if let (Some(pa), Some(pb)) = (self.s.map.nodes[a].parent, self.s.map.nodes[id].parent) {
+                if pa == pb {
+                    let ch = &self.s.map.nodes[pa].children;
+                    let (i, j) = (ch.iter().position(|&c| c == a), ch.iter().position(|&c| c == id));
+                    if let (Some(i), Some(j)) = (i, j) {
+                        for &c in &ch[i.min(j)..=i.max(j)] {
+                            self.multi.insert(c);
+                        }
+                        self.multi.remove(&id);
+                        self.s.sel = id;
+                        return;
+                    }
+                }
+            }
+            self.multi.insert(self.s.sel);
+            self.s.sel = id;
+            return;
+        }
+        self.multi.clear();
+        self.s.sel = id;
+    }
+
+    /// Klick bei aktivem Pinsel oder „Link zu Punkt“.
+    pub(super) fn pick_click(&mut self, id: NodeId) -> bool {
+        if let Some(from) = self.painter_from {
+            if !self.painter_sticky {
+                self.painter_from = None;
+            }
+            if from != id {
+                self.exec("format.copyFrom", json!({"id": id, "from": from}));
+            }
+            return true;
+        }
+        if let Some(src) = self.link_pick.take() {
+            if src != id {
+                self.exec("node.linkTo", json!({"id": src, "target": id}));
+                self.status = "Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin".into();
+            }
+            self.s.sel = src;
+            return true;
+        }
+        false
+    }
+
+    /// ⌘/Strg-Klick auf einen Punkt mit Link: interne Links springen, sonst öffnen.
+    pub(super) fn follow_link(&mut self, ctx: &egui::Context, id: NodeId) {
+        let Some(l) = self.s.map.nodes[id].link.clone() else { return };
+        if let Some(uid) = l.strip_prefix('#') {
+            if let Some(t) = self.s.map.nodes.iter().position(|n| n.alive && n.uid == uid) {
+                self.reveal(t);
+                self.s.sel = t;
+                self.center_on = Some(t);
+                return;
+            }
+        }
+        let url = if l.contains("://") || l.starts_with("mailto:") { l } else { format!("file://{l}") };
+        ctx.open_url(egui::OpenUrl::new_tab(url));
+    }
+
+    pub(super) fn context_menu_node(&mut self, ui: &mut Ui) {
+        let k = Tok::of(self.theme());
+        let one = self.multi.is_empty();
+        if ui.button("Unterpunkt einfügen").clicked() {
+            self.add_child();
+            ui.close();
+        }
+        if ui.add_enabled(one, egui::Button::new("Nachbarpunkt einfügen")).clicked() {
+            self.add_sibling();
+            ui.close();
+        }
+        if ui.add_enabled(one, egui::Button::new("Text bearbeiten")).clicked() {
+            self.start_edit(self.s.sel, false, None);
+            ui.close();
+        }
+        ui.separator();
+        for (label, id) in [("Ausschneiden", "edit.cut"), ("Kopieren", "edit.copy"), ("Einfügen", "edit.paste"), ("Duplizieren", "edit.duplicate")] {
+            if ui.add_enabled(one || id == "edit.paste", egui::Button::new(label)).clicked() {
+                self.run(id);
+                ui.close();
+            }
+        }
+        ui.separator();
+        ui.menu_button("Einfügen", |ui| {
+            for (label, id) in [
+                ("Notiz", "node.note"),
+                ("Link", "node.link"),
+                ("Link zu Punkt …", "node.linkPick"),
+                ("Bild …", "node.imagePick"),
+                ("Kommentar", "node.commentEdit"),
+                ("Callout", "node.callout"),
+                ("Aufgabe", "node.taskEdit"),
+                ("Tags", "node.tagsEdit"),
+                ("Beziehung", "arrow.start"),
+                ("Umrandung", "node.boundary"),
+                ("Zusammenfassung", "node.summary"),
+            ] {
+                if ui.button(label).clicked() {
+                    self.run(id);
+                    ui.close();
+                }
+            }
+        });
+        ui.menu_button("Symbol", |ui| {
+            for (title, names) in draw::ICON_GROUPS.iter() {
+                ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                ui.horizontal(|ui| {
+                    for name in *names {
+                        let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
+                        ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
+                        draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
+                        if resp.on_hover_text(ribbon::icon_label(name)).clicked() {
+                            self.exec_sel("node.icon", json!({"icon": name}));
+                        }
+                    }
+                });
+            }
+        });
+        ui.menu_button("Markierung", |ui| {
+            for (name, col) in MARKERS {
+                if ui.button(name).clicked() {
+                    self.exec_sel("format.marker", json!({"color": col}));
+                    ui.close();
+                }
+            }
+        });
+        if ui.button("Format übertragen").clicked() {
+            self.painter_from = Some(self.s.sel);
+            self.painter_sticky = false;
+            ui.close();
+        }
+        ui.separator();
+        if ui.add_enabled(one, egui::Button::new("Fokus auf diesen Teilbaum")).clicked() {
+            self.view_root = Some(self.s.sel);
+            self.fit_next = true;
+            ui.close();
+        }
+        if ui.add_enabled(one && self.s.sel != self.s.map.root, egui::Button::new("Als freies Thema lösen")).clicked() {
+            self.run("node.detach");
+            ui.close();
+        }
+        ui.separator();
+        let n = self.targets().len();
+        let label = if n > 1 { format!("{n} Punkte löschen") } else { "Löschen".into() };
+        if ui.add_enabled(self.s.sel != self.s.map.root || n > 1, egui::Button::new(RichText::new(label).color(Color32::from_rgb(0xC4, 0x2B, 0x1C)))).clicked() {
+            self.delete_selected();
+            ui.close();
+        }
+    }
+
+    pub(super) fn context_menu_canvas(&mut self, ui: &mut Ui, world: (f32, f32)) {
+        if ui.button("Freies Thema hier").clicked() {
+            let rp = self.last_layout.as_ref().and_then(|l| l.get(self.s.map.root)).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+            if let Some(v) = self.exec("node.addFloating", json!({"x": world.0 - rp.0, "y": world.1 - rp.1})) {
+                let id = v["id"].as_u64().unwrap_or(0) as usize;
+                self.start_edit(id, true, None);
+            }
+            ui.close();
+        }
+        if ui.button("Einfügen").clicked() {
+            self.run("edit.paste");
+            ui.close();
+        }
+        ui.separator();
+        for (label, id) in [("Einpassen", "view.fit"), ("Alles einklappen", "view.collapseAll"), ("Alles ausklappen", "view.expandAll"), ("Übersichtskarte ein/aus", "view.minimap"), ("Zen-Modus", "view.zen")] {
+            if ui.button(label).clicked() {
+                self.run(id);
+                ui.close();
+            }
+        }
+        ui.separator();
+        ui.menu_button("Anordnung", |ui| {
+            for k in LayoutKind::ALL {
+                if ui.radio(self.s.map.style.layout == k, k.label()).clicked() {
+                    self.set_layout(k);
+                    ui.close();
+                }
+            }
+        });
+        ui.menu_button("Design", |ui| {
+            for d in crate::theme::designs() {
+                if ui.button(d.name).clicked() {
+                    self.exec("style.design", json!({"name": d.name}));
+                    ui.close();
+                }
+            }
+        });
+    }
+
+    /// Übersichtskarte unten rechts; Klicken/Ziehen verschiebt die Ansicht.
+    pub(super) fn minimap(&mut self, ui: &mut Ui, area: Rect, layout: &Layout, theme: &Theme) {
+        let k = Tok::of(theme);
+        let b = layout.bounds;
+        let mm = Rect::from_min_size(area.right_bottom() - vec2(226.0, 166.0), vec2(210.0, 150.0));
+        let s = ((mm.width() - 12.0) / b.w.max(1.0)).min((mm.height() - 12.0) / b.h.max(1.0));
+        let off = mm.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * s;
+        let p = ui.painter();
+        p.rect_filled(mm, 8.0, k.card.gamma_multiply(0.94));
+        p.rect_stroke(mm, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+        for pl in &layout.placed {
+            let r = Rect::from_min_size(off + vec2(pl.rect.x, pl.rect.y) * s, vec2(pl.rect.w, pl.rect.h) * s);
+            let col = if pl.depth == 0 { theme.root_fill } else { draw::branch_color(&self.s.map, theme, pl.id) };
+            p.rect_filled(r.expand(0.5), 1.0, col.gamma_multiply(if pl.depth >= 2 { 0.55 } else { 1.0 }));
+        }
+        // sichtbarer Ausschnitt
+        let z = self.zoom;
+        let origin = area.center() + self.pan;
+        let w0 = (area.min - origin) / z;
+        let w1 = (area.max - origin) / z;
+        let vr = Rect::from_min_max(off + w0 * s, off + w1 * s).intersect(mm);
+        p.rect_stroke(vr, 2.0, Stroke::new(1.5, k.accent), StrokeKind::Outside);
+        let resp = ui.interact(mm, ui.scope_id().with("pj_minimap"), Sense::click_and_drag());
+        if let Some(pos) = resp.interact_pointer_pos().filter(|_| resp.clicked() || resp.dragged()) {
+            let world = (pos - off) / s;
+            self.pan = -world * z;
+        }
+    }
+
+    /// Dateien aus dem Finder/Explorer: Bilder auf Punkte, Mindmaps öffnen, sonst als Anhang.
+    pub(super) fn handle_drops(&mut self, ctx: &egui::Context) {
+        let files = ctx.input(|i| i.raw.dropped_files.clone());
+        if files.is_empty() {
+            return;
+        }
+        let pos = ctx.input(|i| i.pointer.hover_pos());
+        let target = pos.and_then(|p| {
+            let l = self.last_layout.as_ref()?;
+            let area = self.canvas_rect?;
+            let origin = area.center() + self.pan;
+            let w = (p - origin) / self.zoom;
+            l.hit(w.x, w.y)
+        });
+        for f in files {
+            let path = f.path().to_path_buf();
+            if path.as_os_str().is_empty() {
+                continue;
+            }
+            let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+            let p = path.to_string_lossy().to_string();
+            if IMAGE_EXT.contains(&ext.as_str()) {
+                let id = target.unwrap_or(self.s.sel);
+                self.exec("node.image", json!({"id": id, "file": p}));
+                self.s.sel = id;
+            } else if target.is_none() && MAP_EXT.contains(&ext.as_str()) {
+                self.request(Pending::OpenPath(p));
+            } else {
+                let id = target.unwrap_or(self.s.sel);
+                // Anhang: Link auf die Datei, Text bleibt
+                self.exec("node.set", json!({"id": id, "link": p}));
+                self.exec("node.icon", json!({"id": id, "icon": "attach"}));
+                self.s.sel = id;
+            }
+        }
+    }
+
+    /// Minütliche Sicherungskopie; beim Speichern bzw. Beenden ohne Änderungen wird sie gelöscht.
+    pub(super) fn backup_tick(&mut self, ctx: &egui::Context) {
+        let Some((mm, meta)) = recovery_paths() else { return };
+        let now = ctx.input(|i| i.time);
+        if !self.s.dirty {
+            if self.backup_written {
+                let _ = std::fs::remove_file(&mm);
+                let _ = std::fs::remove_file(&meta);
+                self.backup_written = false;
+            }
+            return;
+        }
+        if now - self.last_backup < 60.0 {
+            return;
+        }
+        self.last_backup = now;
+        if let Some(dir) = mm.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let tmp = mm.with_extension("tmp");
+        if std::fs::write(&tmp, crate::mm::write(&self.s.map)).is_ok() && std::fs::rename(&tmp, &mm).is_ok() {
+            let orig = self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+            let _ = std::fs::write(&meta, orig);
+            self.backup_written = true;
+        }
+    }
+
+    /// Beim Start: gibt es eine Sicherung aus einer abgebrochenen Sitzung?
+    pub(super) fn check_recovery(&mut self) {
+        if let Some((mm, meta)) = recovery_paths() {
+            if mm.exists() {
+                let orig = std::fs::read_to_string(&meta).unwrap_or_default();
+                self.recovery = Some(orig);
+            }
+        }
+    }
+
+    pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
+        let Some(orig) = self.recovery.clone() else { return };
+        let mut choice = None;
+        egui::Window::new("Wiederherstellen?").collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+            ui.label("PJmind wurde zuletzt mit ungespeicherten Änderungen beendet.");
+            if !orig.is_empty() {
+                ui.label(RichText::new(format!("Datei: {orig}")).small());
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button("Wiederherstellen").clicked() {
+                    choice = Some(true);
+                }
+                if ui.button("Verwerfen").clicked() {
+                    choice = Some(false);
+                }
+            });
+        });
+        if let Some(restore) = choice {
+            self.recovery = None;
+            if let Some((mm, meta)) = recovery_paths() {
+                if restore {
+                    if let Ok(s) = Session::open(&mm) {
+                        self.s = s;
+                        self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(&orig)) };
+                        self.s.dirty = true;
+                        self.after_document_change();
+                        self.status = "Wiederhergestellt – bitte speichern".into();
+                    }
+                }
+                let _ = std::fs::remove_file(&mm);
+                let _ = std::fs::remove_file(&meta);
+            }
+        }
+    }
+
+    /// Schrift, Bild, Callout, Kommentare, interner Link – in der Seitenleiste.
+    pub(super) fn inspector_more(&mut self, ui: &mut Ui, id: NodeId) {
+        let head = |ui: &mut Ui, t: &str| {
+            ui.add_space(8.0);
+            ui.separator();
+            ui.label(RichText::new(t).strong());
+        };
+        let n = self.s.map.nodes[id].clone();
+
+        head(ui, "Schrift");
+        ui.horizontal(|ui| {
+            let mut sc = n.font_scale.unwrap_or(1.0);
+            let r = ui.add(egui::Slider::new(&mut sc, 0.5..=3.0).step_by(0.1).fixed_decimals(1).suffix(" ×"));
+            if r.drag_stopped() || (r.changed() && !r.dragged()) {
+                self.exec_sel("node.font", json!({"scale": sc}));
+            }
+            let mut it = n.italic;
+            if ui.toggle_value(&mut it, RichText::new("K").italics()).on_hover_text("Kursiv").changed() {
+                self.exec_sel("node.font", json!({"italic": it}));
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
+                let col = parse_hex(c).unwrap_or(Color32::GRAY);
+                if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
+                    self.exec_sel("node.font", json!({"color": c}));
+                }
+            }
+            if ui.small_button("Standard").clicked() {
+                self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false}));
+            }
+        });
+
+        head(ui, "Bild");
+        ui.horizontal(|ui| {
+            if let Some(img) = &n.image {
+                ui.small(std::path::Path::new(img).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
+                if ui.small_button("Entfernen").clicked() {
+                    self.exec("node.image", json!({"id": id, "file": null}));
+                }
+            }
+            if ui.small_button("Bild wählen …").clicked() {
+                self.run("node.imagePick");
+            }
+        });
+        ui.small("Tipp: Bilddatei einfach auf einen Punkt ziehen.");
+
+        head(ui, "Callout");
+        let mut co = n.callout.clone().unwrap_or_default();
+        let r = ui.add(egui::TextEdit::multiline(&mut co).desired_rows(1).hint_text("Sprechblase am Punkt").desired_width(f32::INFINITY));
+        if r.gained_focus() {
+            self.s.checkpoint("Callout");
+        }
+        if r.changed() {
+            self.s.map.nodes[id].callout = if co.trim().is_empty() { None } else { Some(co) };
+            self.s.dirty = true;
+        }
+
+        head(ui, "Kommentare");
+        for (i, (a, d, t)) in n.comments().into_iter().enumerate() {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(format!("{a} · {d}")).small().strong());
+                if ui.small_button("×").on_hover_text("Kommentar löschen").clicked() {
+                    self.exec("node.commentRemove", json!({"id": id, "index": i}));
+                }
+            });
+            ui.label(t);
+        }
+        let r = ui.add(egui::TextEdit::multiline(&mut self.comment_draft).desired_rows(1).hint_text("Kommentar schreiben …").desired_width(f32::INFINITY));
+        if std::mem::take(&mut self.focus_comment) {
+            r.request_focus();
+        }
+        ui.horizontal(|ui| {
+            ui.small("Name");
+            ui.add(egui::TextEdit::singleline(&mut self.author).desired_width(110.0));
+            if ui.button("Hinzufügen").clicked() && !self.comment_draft.trim().is_empty() {
+                let text = std::mem::take(&mut self.comment_draft);
+                let author = if self.author.trim().is_empty() { "Ich".to_string() } else { self.author.clone() };
+                self.exec("node.comment", json!({"id": id, "text": text, "author": author}));
+            }
+        });
+
+        head(ui, "Link zu Punkt");
+        ui.horizontal(|ui| {
+            if ui.button(if self.link_pick.is_some() { "Ziel anklicken …" } else { "Ziel in der Map wählen" }).clicked() {
+                self.run("node.linkPick");
+            }
+            if let Some(l) = n.link.as_deref().filter(|l| l.starts_with('#')) {
+                let name = self.s.map.nodes.iter().find(|x| x.alive && x.uid == l[1..]).map(|x| x.text.lines().next().unwrap_or("").to_string());
+                ui.small(format!("→ {}", name.unwrap_or_else(|| "(fehlt)".into())));
+            }
+        });
+    }
+}

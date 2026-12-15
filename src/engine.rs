@@ -80,6 +80,10 @@ impl Session {
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
         let path = path.into();
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+            // fremde Formate einlesen; gespeichert wird dann als neue .mm-Datei
+            return Ok(Session::new(crate::import::import_file(&path)?));
+        }
         let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let map = mm::parse(&text).map_err(|e| e.0)?;
         let mut s = Session::new(map);
@@ -135,6 +139,36 @@ impl Session {
                 Err(format!("{id}: {e}"))
             }
         }
+    }
+
+    /// Führt einen Befehl für mehrere Punkte aus – als ein einziger Schritt im Verlauf.
+    pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
+        let before = self.map.clone();
+        let undo_len = self.undo.len();
+        let mut ok = 0;
+        let mut last_err = None;
+        for &n in ids {
+            if n >= self.map.nodes.len() || !self.map.nodes[n].alive {
+                continue;
+            }
+            let mut p = params.clone();
+            if let Some(o) = p.as_object_mut() {
+                o.insert("id".into(), json!(n));
+            }
+            match self.execute(id, p) {
+                Ok(_) => ok += 1,
+                Err(e) => last_err = Some(e),
+            }
+        }
+        if ok == 0 {
+            return Err(last_err.unwrap_or_else(|| "nichts zu tun".into()));
+        }
+        // alle Einzelschritte zu einem zusammenfassen
+        let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
+        self.undo.truncate(undo_len);
+        self.undo.push((format!("{label} ({ok}×)"), before));
+        self.redo.clear();
+        Ok(ok)
     }
 
     /// Für Aufrufer ohne Oberfläche (CLI, MCP): Dateidialoge sind dort Fehler.
@@ -250,7 +284,13 @@ impl Session {
         self.map.compact();
         self.sel = self.sel.min(self.map.nodes.len() - 1);
         self.fix_selection();
-        std::fs::write(&path, mm::write(&self.map)).map_err(|e| format!("{}: {e}", path.display()))?;
+        // atomar speichern: erst Zwischendatei, dann umbenennen (wie craft-atomic)
+        let tmp = path.with_extension("mm.speichern");
+        std::fs::write(&tmp, mm::write(&self.map)).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        std::fs::rename(&tmp, &path).map_err(|e| {
+            let _ = std::fs::remove_file(&tmp);
+            format!("{}: {e}", path.display())
+        })?;
         self.path = Some(path);
         self.dirty = false;
         Ok(())
@@ -639,7 +679,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Neu",
                 menu: &["Datei"],
                 shortcut: Some("Cmd+N"),
-                params: "{title?: string, template?: 0..4}",
+                params: "{title?: string, template?: 0..9}",
                 enabled: always,
                 run: |s, p| {
                     let mut map = crate::templates::template(p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize);
@@ -711,17 +751,30 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: \"md\"|\"opml\"|\"html\"|\"mm\"|\"txt\", path?: string} – ohne path kommt der Inhalt zurück",
+                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap, path?: string} – ohne path kommt der Inhalt zurück",
                 enabled: always,
                 run: |s, p| {
                     let fmt = str_param(p, "format").unwrap_or("md");
+                    #[cfg(not(target_arch = "wasm32"))]
+                    if matches!(fmt, "docx" | "xlsx" | "pptx" | "xmind" | "mmap") {
+                        let bytes = match fmt {
+                            "docx" => crate::office::docx(&s.map)?,
+                            "xlsx" => crate::office::xlsx(&s.map)?,
+                            "pptx" => crate::office::pptx(&s.map, None)?,
+                            "xmind" => crate::office::xmind(&s.map)?,
+                            _ => crate::office::mmap(&s.map)?,
+                        };
+                        let path = str_param(p, "path").ok_or("`path` fehlt (Binärformat)")?;
+                        std::fs::write(path, &bytes).map_err(|e| format!("{path}: {e}"))?;
+                        return Ok(json!({"path": path, "bytes": bytes.len()}));
+                    }
                     let content = match fmt {
                         "md" | "markdown" => export::markdown(&s.map),
                         "opml" => export::opml(&s.map),
                         "mm" => mm::write(&s.map),
                         "txt" | "outline" => outline_text(&s.map, s.map.root),
                         "html" => export::html(&s.map),
-                        other => return Err(format!("unbekanntes Format „{other}“ (md, opml, html, mm, txt; Bilder nur in der Oberfläche)")),
+                        other => return Err(format!("unbekanntes Format „{other}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap; Bilder und PDF nur in der Oberfläche)")),
                     };
                     match str_param(p, "path") {
                         Some(path) => {
@@ -821,6 +874,86 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
+            // ----- Bild, Schrift, Kommentare, Callout -----
+            cmd!("node.image", "Bild", ["Einfügen", "Bild"], None, "{id|path|find?, file: string|null} – Bilddatei (PNG, JPEG …) im Punkt", always, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].image = match p.get("file") {
+                    Some(Json::String(f)) if !f.is_empty() => Some(f.clone()),
+                    _ => None,
+                };
+                Ok(json!({}))
+            }),
+            cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, scale?: 0.5–3 (null = Standard), italic?: bool, color?: \"#rrggbb\"|null, bold?: bool}", always, |s, p| {
+                let id = s.target(p)?;
+                let n = &mut s.map.nodes[id];
+                if let Some(v) = p.get("scale") {
+                    n.font_scale = v.as_f64().map(|x| (x as f32).clamp(0.5, 3.0)).filter(|x| (x - 1.0).abs() > 0.01);
+                }
+                if let Some(v) = p.get("italic").and_then(Json::as_bool) {
+                    n.italic = v;
+                }
+                if let Some(v) = p.get("bold").and_then(Json::as_bool) {
+                    n.bold = v;
+                }
+                if let Some(v) = p.get("color") {
+                    n.text_color = v.as_str().map(String::from);
+                }
+                Ok(json!({}))
+            }),
+            cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string}", always, |s, p| {
+                let id = s.target(p)?;
+                let text = str_param(p, "text").filter(|t| !t.trim().is_empty()).ok_or("`text` fehlt")?;
+                let author = str_param(p, "author").unwrap_or("PJmind");
+                let date = str_param(p, "date").map(String::from).unwrap_or_else(today_string);
+                s.map.nodes[id].attributes.push((crate::model::COMMENT.into(), format!("{author} ({date}): {text}")));
+                Ok(json!({"comments": s.map.nodes[id].comments().len()}))
+            }),
+            cmd!("node.commentRemove", "Kommentar löschen", [], None, "{id|path|find?, index: number}", always, |s, p| {
+                let id = s.target(p)?;
+                let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+                let n = &mut s.map.nodes[id];
+                let pos: Vec<usize> = n.attributes.iter().enumerate().filter(|(_, (k, _))| k == crate::model::COMMENT).map(|(i, _)| i).collect();
+                let at = *pos.get(i).ok_or("kein solcher Kommentar")?;
+                n.attributes.remove(at);
+                Ok(json!({}))
+            }),
+            cmd!("node.callout", "Callout", ["Einfügen", "Callout"], None, "{id|path|find?, text?: string|null} – ohne text umschalten", always, |s, p| {
+                let id = s.target(p)?;
+                let n = &mut s.map.nodes[id];
+                n.callout = match p.get("text") {
+                    Some(Json::String(t)) if !t.trim().is_empty() => Some(t.clone()),
+                    Some(_) => None,
+                    None => if n.callout.is_some() { None } else { Some("Hinweis".into()) },
+                };
+                Ok(json!({}))
+            }),
+            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id} – Markierung, Schrift, Fett, Kursiv, Farbe, Symbole", always, |s, p| {
+                let id = s.target(p)?;
+                let from = p.get("from").and_then(Json::as_u64).ok_or("`from` fehlt")? as usize;
+                let src = s.map.nodes.get(from).filter(|n| n.alive).ok_or("Quelle fehlt")?.clone();
+                let n = &mut s.map.nodes[id];
+                n.background = src.background;
+                n.bold = src.bold;
+                n.italic = src.italic;
+                n.font_scale = src.font_scale;
+                n.text_color = src.text_color;
+                n.icons = src.icons;
+                if s.map.depth(id) >= 1 && s.map.depth(from) >= 1 && src.color.is_some() {
+                    s.map.nodes[id].color = src.color;
+                }
+                Ok(json!({}))
+            }),
+            cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
+                let id = s.target(p)?;
+                let t = match p.get("target") {
+                    Some(Json::Number(n)) => n.as_u64().ok_or("ungültig")? as usize,
+                    Some(Json::String(path)) => s.resolve_path(path)?,
+                    _ => return Err("`target` fehlt".into()),
+                };
+                let uid = s.map.ensure_uid(t);
+                s.map.nodes[id].link = Some(format!("#{uid}"));
+                Ok(json!({"link": format!("#{uid}")}))
+            }),
             // ----- Symbole, Aufgaben, Tags -----
             cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; Priorität und Fortschritt schließen sich je Gruppe aus", always, |s, p| {
                 let id = s.target(p)?;
@@ -876,7 +1009,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Gestalten und Ordnen -----
-            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
                 let st = &mut s.map.style;
                 if let Some(v) = str_param(p, "layout") {
                     st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -898,6 +1031,18 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 if let Some(v) = p.get("theme") {
                     st.theme = v.as_str().map(String::from);
+                }
+                if let Some(v) = p.get("spacing").and_then(Json::as_f64) {
+                    st.spacing = (v as f32).clamp(0.4, 3.0);
+                }
+                if let Some(v) = p.get("grid").and_then(Json::as_bool) {
+                    st.grid = v;
+                }
+                if let Some(v) = p.get("background") {
+                    st.background = v.as_str().filter(|c| c.starts_with('#')).map(String::from);
+                }
+                if let Some(v) = p.get("page") {
+                    st.page = v.as_str().map(String::from);
                 }
                 Ok(json!({"style": st.encode()}))
             }),
@@ -986,7 +1131,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Importieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{path: string} – .mm, .opml, .md, .txt, .xmind",
+                params: "{path: string} – .mm, .emmx, .xmind, .mmap, .itmz, .smmx, .mindnode, .mup, .opml, .md, .txt",
                 enabled: always,
                 run: |s, p| {
                     let path = str_param(p, "path").ok_or("`path` fehlt")?;
@@ -1032,6 +1177,28 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
         ]
     })
+}
+
+/// Heutiges Datum als TT.MM.JJJJ.
+pub fn today_string() -> String {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() / 86400).unwrap_or(0) as i64;
+        let z = days + 719468;
+        let era = z.div_euclid(146097);
+        let doe = z - era * 146097;
+        let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        let mp = (5 * doy + 2) / 153;
+        let d = doy - (153 * mp + 2) / 5 + 1;
+        let m = if mp < 10 { mp + 3 } else { mp - 9 };
+        let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+        format!("{d:02}.{m:02}.{y}")
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        String::new()
+    }
 }
 
 pub fn find_command(id: &str) -> Option<&'static CommandSpec> {

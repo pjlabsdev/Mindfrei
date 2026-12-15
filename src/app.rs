@@ -15,6 +15,7 @@ use std::path::PathBuf;
 
 mod backstage;
 mod chrome;
+mod extras;
 pub mod draw;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
@@ -48,6 +49,10 @@ struct Settings {
     last_light: usize,
     #[serde(default)]
     ui_mode: UiMode,
+    #[serde(default)]
+    minimap: bool,
+    #[serde(default)]
+    author: Option<String>,
 }
 
 struct Edit {
@@ -86,6 +91,22 @@ pub enum View {
 pub struct PjMind {
     s: Session,
     last_copy: String,
+    images: draw::ImageCache,
+    painter_from: Option<NodeId>,
+    painter_sticky: bool,
+    link_pick: Option<NodeId>,
+    zen: bool,
+    minimap: bool,
+    canvas_rect: Option<Rect>,
+    last_backup: f64,
+    backup_written: bool,
+    recovery: Option<String>,
+    comment_draft: String,
+    focus_comment: bool,
+    author: String,
+    ctx_world: (f32, f32),
+    ctx_on_node: bool,
+    multi: std::collections::HashSet<NodeId>,
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
@@ -150,6 +171,22 @@ impl PjMind {
         let mut app = Self {
             s: Session::new(welcome_map()),
             last_copy: String::new(),
+            images: draw::ImageCache { ctx: Some(cc.egui_ctx.clone()), ..Default::default() },
+            multi: Default::default(),
+            painter_from: None,
+            painter_sticky: false,
+            link_pick: None,
+            zen: false,
+            minimap: settings.minimap,
+            canvas_rect: None,
+            last_backup: 0.0,
+            backup_written: false,
+            recovery: None,
+            comment_draft: String::new(),
+            focus_comment: false,
+            author: settings.author.clone().unwrap_or_else(|| std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default()),
+            ctx_world: (0.0, 0.0),
+            ctx_on_node: false,
             keytips: Default::default(),
             pending_copy: None,
             edit: None,
@@ -207,6 +244,7 @@ impl PjMind {
             app.load(PathBuf::from(p));
         }
         app.apply_style(&cc.egui_ctx);
+        app.check_recovery();
         app
     }
 
@@ -224,6 +262,16 @@ impl PjMind {
         } else {
             self.themes.iter().find(|t| t.dark == dark).unwrap_or(t)
         }
+    }
+
+    /// Thema für die Zeichenfläche, mit eigener Hintergrundfarbe der Map.
+    fn view_theme(&self) -> Theme {
+        let mut t = self.theme().clone();
+        if let Some(bg) = self.s.map.style.background.as_deref().and_then(parse_hex) {
+            t.background = bg;
+            t.dots = draw::mix(bg, t.text, 0.09);
+        }
+        t
     }
 
     fn ui_dark(&self) -> bool {
@@ -303,7 +351,7 @@ impl PjMind {
             }
             "node.fold" => self.toggle_fold(self.s.sel),
             "node.bold" => {
-                self.exec("format.bold", json!({}));
+                self.exec_sel("format.bold", json!({}));
             }
             "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
                 self.commit_edit();
@@ -346,6 +394,60 @@ impl PjMind {
             "node.boundary" | "node.summary" => {
                 self.commit_edit();
                 self.exec(id, json!({}));
+            }
+            "node.linkPick" => {
+                self.view = View::Map;
+                self.link_pick = if self.link_pick.is_some() { None } else { Some(self.s.sel) };
+            }
+            "node.imagePick" => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(p) = rfd::FileDialog::new().add_filter("Bilder", &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                    self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
+                }
+            }
+            "node.commentEdit" => {
+                self.show_panel = true;
+                self.focus_comment = true;
+            }
+            "node.callout" => self.exec_sel("node.callout", json!({})),
+            "node.italic" => {
+                let v = !self.s.map.nodes[self.s.sel].italic;
+                self.exec_sel("node.font", json!({"italic": v}));
+            }
+            "font.bigger" | "font.smaller" => {
+                let cur = self.s.map.nodes[self.s.sel].font_scale.unwrap_or(1.0);
+                let v = if id == "font.bigger" { cur + 0.2 } else { cur - 0.2 };
+                self.exec_sel("node.font", json!({"scale": v}));
+            }
+            "format.painter" => {
+                self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };
+                self.painter_sticky = false;
+                self.view = View::Map;
+            }
+            "view.minimap" => self.minimap = !self.minimap,
+            "view.zen" => {
+                self.zen = !self.zen;
+                if let Some(c) = &self.ctx {
+                    c.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+                }
+            }
+            "view.selection" => {
+                if let (Some(l), Some(area)) = (&self.last_layout, self.canvas_rect) {
+                    let mut b: Option<layout::Rect> = None;
+                    for t in self.targets() {
+                        if let Some(r) = l.subtree_bounds(&self.s.map, t) {
+                            b = Some(b.map_or(r, |x| layout::union(x, r)));
+                        }
+                    }
+                    if let Some(b) = b {
+                        self.zoom = ((area.width() - 120.0) / b.w.max(1.0)).min((area.height() - 120.0) / b.h.max(1.0)).clamp(0.3, 2.0);
+                        self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
+                    }
+                }
+            }
+            "style.grid" => {
+                let v = !self.s.map.style.grid;
+                self.exec("style.set", json!({"grid": v}));
             }
             "node.taskEdit" => {
                 self.show_panel = true;
@@ -426,6 +528,13 @@ impl PjMind {
             "file.export.pdf" => self.export("pdf"),
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.html" => self.export("html"),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.print" => self.print(),
+            #[cfg(not(target_arch = "wasm32"))]
+            other if other.starts_with("file.export.") => {
+                let k = other.trim_start_matches("file.export.").to_string();
+                self.export(&k);
+            }
             "layout.right" => self.set_layout(LayoutKind::Logic),
             "layout.left" => self.set_layout(LayoutKind::Left),
             "layout.tree" => self.set_layout(LayoutKind::Tree),
@@ -454,6 +563,10 @@ impl PjMind {
                 }
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
+                }
+                if let Some(v) = other.strip_prefix("style.spacing.").and_then(|v| v.parse::<f32>().ok()) {
+                    self.exec("style.set", json!({"spacing": v}));
+                    self.fit_next = true;
                 }
             }
         }
@@ -556,36 +669,48 @@ impl PjMind {
         }
     }
 
+    /// Inhalt einer Exportdatei erzeugen (ohne Dialog).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn export_bytes(&mut self, kind: &str) -> Result<Vec<u8>, String> {
+        let m = &self.s.map;
+        Ok(match kind {
+            "md" => export::markdown(m).into_bytes(),
+            "opml" => export::opml(m).into_bytes(),
+            "html" => export::html(m).into_bytes(),
+            "txt" => engine::outline_text(m, m.root).into_bytes(),
+            "mm" => crate::mm::write(m).into_bytes(),
+            "docx" => crate::office::docx(m)?,
+            "xlsx" => crate::office::xlsx(m)?,
+            "xmind" => crate::office::xmind(m)?,
+            "mmap" => crate::office::mmap(m)?,
+            "pptx" => {
+                let png = self.svg_string(false).map(|s| render_png(&s)).transpose()?;
+                crate::office::pptx(&self.s.map, png.as_deref())?
+            }
+            "svg" => self.svg_string(false).ok_or("keine Ansicht")?.into_bytes(),
+            "pdf" => render_pdf(&self.svg_string(true).ok_or("keine Ansicht")?)?,
+            "png" | "jpg" | "bmp" | "tiff" | "webp" => {
+                let png = render_png(&self.svg_string(false).ok_or("keine Ansicht")?)?;
+                if kind == "png" {
+                    png
+                } else {
+                    convert_image(&png, kind)?
+                }
+            }
+            other => return Err(format!("unbekanntes Format {other}")),
+        })
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     fn export(&mut self, kind: &str) {
         self.commit_edit();
         let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
-        let content: Vec<u8> = match kind {
-            "md" => export::markdown(&self.s.map).into_bytes(),
-            "opml" => export::opml(&self.s.map).into_bytes(),
-            "html" => export::html(&self.s.map).into_bytes(),
-            "txt" => engine::outline_text(&self.s.map, self.s.map.root).into_bytes(),
-            "svg" | "png" | "pdf" => {
-                let Some(svg) = self.svg_string() else { return };
-                match kind {
-                    "svg" => svg.into_bytes(),
-                    "png" => match render_png(&svg) {
-                        Ok(b) => b,
-                        Err(e) => {
-                            self.status = format!("PNG-Export fehlgeschlagen: {e}");
-                            return;
-                        }
-                    },
-                    _ => match render_pdf(&svg) {
-                        Ok(b) => b,
-                        Err(e) => {
-                            self.status = format!("PDF-Export fehlgeschlagen: {e}");
-                            return;
-                        }
-                    },
-                }
+        let content = match self.export_bytes(kind) {
+            Ok(b) => b,
+            Err(e) => {
+                self.status = format!("Export fehlgeschlagen: {e}");
+                return;
             }
-            _ => return,
         };
         if let Some(p) = rfd::FileDialog::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
             match std::fs::write(&p, content) {
@@ -595,40 +720,67 @@ impl PjMind {
         }
     }
 
+    /// Drucken: PDF mit der Seiteneinrichtung erzeugen und im Standardprogramm öffnen.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn print(&mut self) {
+        self.commit_edit();
+        match self.export_bytes("pdf") {
+            Ok(pdf) => {
+                let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
+                if let Err(e) = std::fs::write(&path, pdf) {
+                    self.status = format!("Drucken fehlgeschlagen: {e}");
+                    return;
+                }
+                open_with_system(&path);
+                self.status = "Druckvorschau geöffnet – dort drucken".into();
+            }
+            Err(e) => self.status = format!("Drucken fehlgeschlagen: {e}"),
+        }
+    }
+
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
-    fn svg_string(&mut self) -> Option<String> {
+    fn svg_string(&mut self, paged: bool) -> Option<String> {
         let ctx = self.ctx.clone()?;
         let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
         let saved = self.view_root.take();
         let lines = self.compute_lines(&painter);
         let layout = self.make_layout(&painter, &lines, self.s.map.root);
         self.view_root = saved;
-        let theme = self.theme().clone();
+        let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let hits = std::collections::HashSet::new();
+        let empty_set = std::collections::HashSet::new();
         let map = &self.s.map;
-        let build = |origin: Pos2| {
+        let build = |origin: Pos2, z: f32| {
             let scene = draw::Scene {
                 map,
                 layout: &layout,
                 theme: &theme,
                 lines: &lines_fn,
                 text_w: &tw,
-                z: 1.0,
+                z,
                 origin,
                 selected: None,
+                multi: &empty_set,
+                images: &self.images,
+                clip: None,
                 hits: &hits,
                 sel_arrow: None,
                 hover: None,
                 ui: false,
             };
-            let mut pen = draw::SvgPen { out: String::new() };
+            let mut pen = draw::SvgPen { out: String::new(), images: &self.images };
             scene.draw(&mut pen);
             pen.out
         };
-        Some(draw::svg_document(&build, &layout, &theme))
+        if paged {
+            let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+            Some(draw::svg_page(&build, &layout, &theme, &page))
+        } else {
+            Some(draw::svg_document(&build, &layout, &theme))
+        }
     }
 
     // ---------- Bearbeiten ----------
@@ -724,7 +876,11 @@ impl PjMind {
 
     fn delete_selected(&mut self) {
         self.commit_edit();
-        self.exec("node.delete", json!({}));
+        if self.multi.is_empty() {
+            self.exec("node.delete", json!({}));
+        } else {
+            self.exec_sel("node.delete", json!({}));
+        }
     }
 
     fn toggle_fold(&mut self, id: NodeId) {
@@ -997,7 +1153,9 @@ impl PjMind {
         } else if consume(Modifiers::NONE, Key::Space) {
             self.toggle_fold(self.s.sel);
         } else if consume(Modifiers::NONE, Key::Escape) {
-            if self.link_from.take().is_some() {
+            if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
+            } else if !self.multi.is_empty() {
+                self.multi.clear();
             } else if self.sel_arrow.take().is_some() {
             } else if self.view_root.take().is_some() {
                 self.fit_next = true;
@@ -1144,6 +1302,7 @@ impl PjMind {
             });
         }
         self.inspector_extras(ui, id);
+        self.inspector_more(ui, id);
         ui.add_space(8.0);
         ui.separator();
         ui.small(format!(
@@ -1345,7 +1504,7 @@ impl PjMind {
         while let Some(id) = stack.pop() {
             let d = self.depth_rel(id);
             let bold = draw::is_bold(&self.s.map, id, d);
-            let fs = draw::font_size(d);
+            let fs = draw::node_font(&self.s.map, id, d);
             let wrap = draw::WRAP[d.min(2)];
             let text = draw::display_text(&self.s.map, id);
             let key = (text.clone(), fs as u32, bold, wrap as u32);
@@ -1375,12 +1534,12 @@ impl PjMind {
         let map = &self.s.map;
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let empty = Vec::new();
-        let measure = |id: NodeId, d: usize| draw::measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw);
+        let measure = |id: NodeId, d: usize| draw::measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw, &self.images);
         layout::compute_from(map, root, map.style.layout, &measure)
     }
 
     fn canvas(&mut self, ui: &mut egui::Ui) {
-        let t = self.theme().clone();
+        let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
@@ -1446,7 +1605,8 @@ impl PjMind {
 
         // Punktraster
         let step = 28.0 * z;
-        if step > 8.0 {
+        self.canvas_rect = Some(area);
+        if step > 8.0 && self.s.map.style.grid {
             let start = pos2(area.left() + (origin.x - area.left()).rem_euclid(step), area.top() + (origin.y - area.top()).rem_euclid(step));
             let mut y = start.y;
             while y < area.bottom() {
@@ -1473,17 +1633,24 @@ impl PjMind {
             z,
             origin,
             selected: Some(self.s.sel),
+            multi: &self.multi,
+            images: &self.images,
+            clip: Some(area),
             hits: &hits,
             sel_arrow: self.sel_arrow,
             hover: resp.hover_pos(),
             ui: true,
         };
-        scene.draw(&mut draw::EguiPen { painter: &painter });
+        scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
         let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
 
         // Hinweise oben: Fokus, Beziehung ziehen
-        let banner = if let Some(from) = self.link_from {
+        let banner = if self.painter_from.is_some() {
+            Some("Format übertragen: Zielpunkt anklicken – Esc beendet".to_string())
+        } else if let Some(src) = self.link_pick {
+            Some(format!("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[src].text.lines().next().unwrap_or("")))
+        } else if let Some(from) = self.link_from {
             Some(format!("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[from].text.lines().next().unwrap_or("")))
         } else {
             self.view_root.map(|r| format!("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", self.s.map.nodes[r].text.lines().next().unwrap_or("")))
@@ -1525,16 +1692,19 @@ impl PjMind {
                     self.commit_edit();
                     self.toggle_fold(id);
                 } else if let Some(id) = hit_node(pos) {
-                    if ui.input(|i| i.modifiers.command) {
-                        if let Some(l) = self.s.map.nodes[id].link.clone() {
-                            ui.ctx().open_url(egui::OpenUrl::new_tab(l));
-                        }
-                    }
+                    let (cmd, shift, alt) = ui.input(|i| (i.modifiers.command, i.modifiers.shift, i.modifiers.alt));
                     if self.edit.as_ref().map(|e| e.id) != Some(id) {
                         self.commit_edit();
                     }
-                    self.s.sel = id;
                     self.sel_arrow = None;
+                    if self.pick_click(id) {
+                    } else if alt {
+                        self.s.sel = id;
+                        let c = ui.ctx().clone();
+                        self.follow_link(&c, id);
+                    } else {
+                        self.select_click(id, cmd, shift);
+                    }
                 } else if let Some(i) = arrow_under {
                     self.commit_edit();
                     self.sel_arrow = Some(i);
@@ -1542,9 +1712,34 @@ impl PjMind {
                 } else {
                     self.commit_edit();
                     self.sel_arrow = None;
+                    self.multi.clear();
+                    self.painter_from = None;
                 }
             }
         }
+        if resp.secondary_clicked() {
+            if let Some(pos) = pointer {
+                self.ctx_world = to_world(pos);
+                match hit_node(pos) {
+                    Some(id) => {
+                        if id != self.s.sel && !self.multi.contains(&id) {
+                            self.multi.clear();
+                            self.s.sel = id;
+                        }
+                        self.ctx_on_node = true;
+                    }
+                    None => self.ctx_on_node = false,
+                }
+            }
+        }
+        resp.context_menu(|ui| {
+            if self.ctx_on_node {
+                self.context_menu_node(ui);
+            } else {
+                let w = self.ctx_world;
+                self.context_menu_canvas(ui, w);
+            }
+        });
         if resp.double_clicked() {
             if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
@@ -1635,13 +1830,20 @@ impl PjMind {
         if self.drag_node.is_none() {
             if let Some(id) = resp.hover_pos().and_then(hit_node) {
                 let n = &self.s.map.nodes[id];
-                if !n.note.is_empty() || n.link.is_some() {
+                let comments = n.comments();
+                if !n.note.is_empty() || n.link.is_some() || !comments.is_empty() {
                     let mut tip = n.note.clone();
+                    for (a, d, t) in &comments {
+                        if !tip.is_empty() {
+                            tip.push_str("\n\n");
+                        }
+                        tip.push_str(&format!("💬 {a} ({d}): {t}"));
+                    }
                     if let Some(l) = &n.link {
                         if !tip.is_empty() {
                             tip.push_str("\n\n");
                         }
-                        tip.push_str(&format!("{l}\n({})", keys("⌘-Klick öffnet den Link")));
+                        tip.push_str(&format!("{l}\n(Alt-Klick öffnet den Link)"));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
                 }
@@ -1669,7 +1871,7 @@ impl PjMind {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = FontId::new(draw::font_size(p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth)));
+                let font = FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth)));
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
@@ -1697,6 +1899,10 @@ impl PjMind {
             }
         }
         self.finish_edit(finish, then_child);
+        if self.minimap {
+            let t2 = t.clone();
+            self.minimap(ui, area, &layout, &t2);
+        }
         self.last_layout = Some(layout);
     }
 
@@ -1856,6 +2062,32 @@ fn svg_options() -> resvg::usvg::Options<'static> {
     opt
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+fn open_with_system(path: &std::path::Path) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(path).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd").args(["/C", "start", ""]).arg(path).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+}
+
+/// PNG in JPG, BMP, TIFF oder WebP umwandeln.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?;
+    let fmt = match kind {
+        "jpg" => image::ImageFormat::Jpeg,
+        "bmp" => image::ImageFormat::Bmp,
+        "tiff" => image::ImageFormat::Tiff,
+        _ => image::ImageFormat::WebP,
+    };
+    let img = if kind == "jpg" { image::DynamicImage::ImageRgb8(img.to_rgb8()) } else { img };
+    let mut out = std::io::Cursor::new(Vec::new());
+    img.write_to(&mut out, fmt).map_err(|e| e.to_string())?;
+    Ok(out.into_inner())
+}
+
 /// PNG in doppelter Auflösung (scharf auf Retina-Bildschirmen und im Druck).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
@@ -1975,6 +2207,23 @@ impl eframe::App for PjMind {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
             return;
         }
+        self.handle_drops(ctx);
+        self.backup_tick(ctx);
+        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F11)) {
+            self.run("view.zen");
+        }
+        if self.zen {
+            egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| match self.view {
+                View::Map => self.canvas(ui),
+                View::Outline => self.outline_view(ui),
+                View::Gantt => self.gantt_view(ui),
+            });
+            if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
+                self.run("view.zen");
+            }
+            self.recovery_dialog(ctx);
+            return;
+        }
         chrome::title_bar(self, root);
         if self.backstage.is_some() {
             backstage::show(self, root);
@@ -2009,6 +2258,7 @@ impl eframe::App for PjMind {
                 View::Gantt => self.gantt_view(ui),
             });
         self.replace_window(ctx);
+        self.recovery_dialog(ctx);
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
         chrome::palette(self, ctx);
@@ -2029,6 +2279,8 @@ impl eframe::App for PjMind {
             autosave: self.autosave,
             last_light: self.last_light,
             ui_mode: self.ui_mode,
+            minimap: self.minimap,
+            author: Some(self.author.clone()),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }

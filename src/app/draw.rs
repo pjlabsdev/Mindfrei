@@ -16,6 +16,31 @@ pub trait Pen {
     fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>);
     fn polygon(&mut self, pts: &[Pos2], fill: Color32);
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32);
+    /// Text mit Kursivschrift (Standard: wie `text`)
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        self.text(p, anchor, s, size, bold, c);
+    }
+    /// Bild (Schlüssel = Pfad) in ein Rechteck
+    fn image(&mut self, _r: Rect, _key: &str) {}
+}
+
+/// Bildquelle für den Zeichenkern: Größe in Pixeln und Textur für egui.
+pub trait Images {
+    fn size(&self, key: &str) -> Option<(f32, f32)>;
+    fn texture(&self, _key: &str) -> Option<egui::TextureId> {
+        None
+    }
+    /// Rohdaten (PNG/JPEG) für SVG
+    fn bytes(&self, _key: &str) -> Option<(Vec<u8>, &'static str)> {
+        None
+    }
+}
+
+pub struct NoImages;
+impl Images for NoImages {
+    fn size(&self, _key: &str) -> Option<(f32, f32)> {
+        None
+    }
 }
 
 pub fn family(bold: bool) -> egui::FontFamily {
@@ -28,6 +53,11 @@ pub fn family(bold: bool) -> egui::FontFamily {
 
 pub struct EguiPen<'a> {
     pub painter: &'a egui::Painter,
+}
+
+pub struct EguiImagePen<'a> {
+    pub painter: &'a egui::Painter,
+    pub images: &'a dyn Images,
 }
 
 fn bezier_points(p: [Pos2; 4], n: usize) -> Vec<Pos2> {
@@ -80,11 +110,72 @@ impl Pen for EguiPen<'_> {
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
     }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        egui_italic(self.painter, p, anchor, s, size, bold, c);
+    }
+}
+
+fn egui_italic(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+    let mut job = egui::text::LayoutJob::default();
+    job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: true, ..Default::default() });
+    let g = painter.layout_job(job);
+    let r = anchor.anchor_size(p, g.size());
+    painter.galley(r.min, g, c);
+}
+
+/// Wie EguiPen, kann aber Bilder zeichnen.
+impl Pen for EguiImagePen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        EguiPen { painter: self.painter }.bezier(p, w, c, dashed)
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        EguiPen { painter: self.painter }.polyline(pts, w, c, dashed)
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        EguiPen { painter: self.painter }.rect(r, radius, fill, stroke)
+    }
+    fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        EguiPen { painter: self.painter }.circle(c, r, fill, stroke)
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        EguiPen { painter: self.painter }.polygon(pts, fill)
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+    }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        egui_italic(self.painter, p, anchor, s, size, bold, c);
+    }
+    fn image(&mut self, r: Rect, key: &str) {
+        if let Some(t) = self.images.texture(key) {
+            self.painter.image(t, r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+        } else {
+            self.painter.rect_stroke(r, 3.0, egui::Stroke::new(1.0, Color32::GRAY), egui::StrokeKind::Inside);
+        }
+    }
 }
 
 /// Schreibt SVG-Elemente.
-pub struct SvgPen {
+pub struct SvgPen<'a> {
     pub out: String,
+    pub images: &'a dyn Images,
+}
+
+fn base64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::with_capacity(data.len().div_ceil(3) * 4);
+    for c in data.chunks(3) {
+        let b = [c[0], *c.get(1).unwrap_or(&0), *c.get(2).unwrap_or(&0)];
+        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
+        for i in 0..4 {
+            if i <= c.len() {
+                s.push(T[((n >> (18 - 6 * i)) & 63) as usize] as char);
+            } else {
+                s.push('=');
+            }
+        }
+    }
+    s
 }
 
 fn rgba(c: Color32) -> String {
@@ -106,7 +197,7 @@ fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-impl Pen for SvgPen {
+impl Pen for SvgPen<'_> {
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
         let dash = if dashed { format!(" stroke-dasharray=\"{} {}\"", 6.0 * w, 4.0 * w) } else { String::new() };
         self.out.push_str(&format!(
@@ -163,6 +254,24 @@ impl Pen for SvgPen {
             esc(s)
         ));
     }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        let before = self.out.len();
+        self.text(p, anchor, s, size, bold, c);
+        let tail = self.out.split_off(before).replacen("<text ", "<text font-style=\"italic\" ", 1);
+        self.out.push_str(&tail);
+    }
+    fn image(&mut self, r: Rect, key: &str) {
+        if let Some((bytes, mime)) = self.images.bytes(key) {
+            self.out.push_str(&format!(
+                "<image x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" href=\"data:{mime};base64,{}\"/>\n",
+                r.min.x,
+                r.min.y,
+                r.width(),
+                r.height(),
+                base64(&bytes)
+            ));
+        }
+    }
 }
 
 // ---------- Maße ----------
@@ -188,6 +297,19 @@ pub fn padding(depth: usize, shape: Shape) -> egui::Vec2 {
 pub const WRAP: [f32; 3] = [260.0, 230.0, 300.0];
 const ICON: f32 = 17.0;
 const ROW2: f32 = 19.0;
+
+/// Schriftgröße eines Punkts (Ebene × eigener Faktor).
+pub fn node_font(map: &Map, id: NodeId, depth: usize) -> f32 {
+    font_size(depth) * map.nodes[id].font_scale.unwrap_or(1.0)
+}
+
+/// Bildgröße im Punkt (höchstens 180 × 140).
+pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32)> {
+    let key = map.nodes[id].image.as_deref()?;
+    let (w, h) = images.size(key).unwrap_or((120.0, 80.0));
+    let s = (180.0 / w.max(1.0)).min(140.0 / h.max(1.0)).min(1.0);
+    Some((w * s, h * s))
+}
 
 pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
     depth <= 1 || map.nodes[id].bold
@@ -277,18 +399,23 @@ fn row2_width(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32) ->
 }
 
 /// Größe eines Punkts. `lines` sind die umbrochenen Zeilen des angezeigten Texts.
-pub fn measure(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &dyn Fn(&str, f32, bool) -> f32) -> (f32, f32) {
+pub fn measure(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &dyn Fn(&str, f32, bool) -> f32, images: &dyn Images) -> (f32, f32) {
     let n = &map.nodes[id];
-    let fs = font_size(depth);
+    let fs = node_font(map, id, depth);
     let bold = is_bold(map, id, depth);
     let tw = lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max);
     let pad = padding(depth, map.style.shape);
     let icons = icons_of(map, id).len() as f32 * ICON;
-    let markers = if n.note.is_empty() { 0.0 } else { 14.0 } + if n.link.is_some() { 14.0 } else { 0.0 };
+    let markers = markers_w(n);
     let r2 = row2_width(map, id, text_w);
-    let w = (icons + tw + markers).max(r2).max(if depth == 0 { 80.0 } else { 24.0 });
-    let h = lines.len().max(1) as f32 * fs * 1.3 + if r2 > 0.0 { ROW2 } else { 0.0 };
+    let img = image_box(map, id, images);
+    let w = (icons + tw + markers).max(r2).max(img.map(|i| i.0).unwrap_or(0.0)).max(if depth == 0 { 80.0 } else { 24.0 });
+    let h = lines.len().max(1) as f32 * fs * 1.3 + if r2 > 0.0 { ROW2 } else { 0.0 } + img.map(|i| i.1 + 6.0).unwrap_or(0.0);
     (w + 2.0 * pad.x, h + 2.0 * pad.y)
+}
+
+fn markers_w(n: &crate::model::Node) -> f32 {
+    (if n.note.is_empty() { 0.0 } else { 14.0 }) + if n.link.is_some() { 14.0 } else { 0.0 } + if n.comments().is_empty() { 0.0 } else { 15.0 }
 }
 
 // ---------- Farben ----------
@@ -515,6 +642,11 @@ pub struct Scene<'a> {
     pub z: f32,
     pub origin: Pos2,
     pub selected: Option<NodeId>,
+    /// weitere markierte Punkte (Mehrfachauswahl)
+    pub multi: &'a HashSet<NodeId>,
+    pub images: &'a dyn Images,
+    /// nur Punkte in diesem Bereich zeichnen (Bildschirm)
+    pub clip: Option<Rect>,
     pub hits: &'a HashSet<NodeId>,
     pub sel_arrow: Option<usize>,
     pub hover: Option<Pos2>,
@@ -542,7 +674,19 @@ impl Scene<'_> {
         self.edges(pen);
         self.summaries(pen);
         for p in &self.layout.placed {
+            if let Some(c) = self.clip {
+                // Sprechblasen ragen nach oben hinaus
+                let extra = if self.map.nodes[p.id].callout.is_some() { 160.0 * self.z } else { 20.0 };
+                if !c.expand(extra).intersects(self.r(&p.rect)) {
+                    continue;
+                }
+            }
             self.node(pen, p);
+        }
+        for p in &self.layout.placed {
+            if self.map.nodes[p.id].callout.is_some() {
+                self.callout(pen, p);
+            }
         }
         self.arrows(pen);
     }
@@ -696,7 +840,7 @@ impl Scene<'_> {
         let col = branch_color(map, t, p.id);
         let d = p.depth;
         let bold = is_bold(map, p.id, d);
-        let fs = font_size(d);
+        let fs = node_font(map, p.id, d);
         let shape = map.style.shape;
         let free = p.dir == Dir::Free;
 
@@ -743,14 +887,21 @@ impl Scene<'_> {
             }
         };
 
-        // Inhalt: Symbole, Text, Marker
+        let text_col = n.text_color.as_deref().and_then(parse_hex).unwrap_or(text_col);
+        // Inhalt: Bild, Symbole, Text, Marker
         let pad = padding(d, shape) * z;
+        let mut img_h = 0.0;
+        if let (Some(key), Some((iw, ih))) = (n.image.as_deref(), image_box(map, p.id, self.images)) {
+            let ir = Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + ih * z / 2.0), vec2(iw, ih) * z);
+            pen.image(ir, key);
+            img_h = (ih + 6.0) * z;
+        }
         let lines = (self.lines)(p.id);
         let lh = fs * 1.3 * z;
         let icons = icons_of(map, p.id);
         let icons_w = icons.len() as f32 * ICON * z;
         let tw = lines.iter().map(|l| (self.text_w)(l, fs, bold)).fold(0.0f32, f32::max) * z;
-        let markers = (if n.note.is_empty() { 0.0 } else { 14.0 } + if n.link.is_some() { 14.0 } else { 0.0 }) * z;
+        let markers = markers_w(n) * z;
         let cw = icons_w + tw + markers;
         let centered = d <= 1 || free || matches!(p.dir, Dir::Down | Dir::Up | Dir::Spine);
         let x0 = if centered {
@@ -760,17 +911,18 @@ impl Scene<'_> {
         } else {
             r.left() + pad.x
         };
-        let top = r.top() + pad.y;
+        let top = r.top() + pad.y + img_h;
         for (i, ic) in icons.iter().enumerate() {
             paint_icon(pen, ic, pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0), 15.0 * z);
         }
         let tx = x0 + icons_w;
         let mut y = top;
         for l in &lines {
-            if centered {
-                pen.text(pos2(tx + tw / 2.0, y), Align2::CENTER_TOP, l, fs * z, bold, text_col);
+            let (pos, anchor) = if centered { (pos2(tx + tw / 2.0, y), Align2::CENTER_TOP) } else { (pos2(tx, y), Align2::LEFT_TOP) };
+            if n.italic {
+                pen.text_italic(pos, anchor, l, fs * z, bold, text_col);
             } else {
-                pen.text(pos2(tx, y), Align2::LEFT_TOP, l, fs * z, bold, text_col);
+                pen.text(pos, anchor, l, fs * z, bold, text_col);
             }
             y += lh;
         }
@@ -787,6 +939,13 @@ impl Scene<'_> {
         if n.link.is_some() {
             pen.rect(Rect::from_center_size(pos2(mx - 2.0 * z, my), vec2(7.0, 5.0) * z), 2.5 * z, Color32::TRANSPARENT, Some((1.2 * z.sqrt(), mark_col)));
             pen.rect(Rect::from_center_size(pos2(mx + 2.0 * z, my), vec2(7.0, 5.0) * z), 2.5 * z, Color32::TRANSPARENT, Some((1.2 * z.sqrt(), mark_col)));
+            mx += 14.0 * z;
+        }
+        let nc = n.comments().len();
+        if nc > 0 {
+            let b = Rect::from_center_size(pos2(mx, my - 1.0 * z), vec2(11.0, 8.0) * z);
+            pen.rect(b, 2.5 * z, mark_col, None);
+            pen.polygon(&[b.left_bottom() + vec2(2.0 * z, -0.5), b.left_bottom() + vec2(6.0 * z, -0.5), b.left_bottom() + vec2(2.5 * z, 3.5 * z)], mark_col);
         }
 
         // Zweite Zeile: Tags und Aufgabe
@@ -830,9 +989,29 @@ impl Scene<'_> {
                 pen.polyline(&[c - vec2(3.5, 0.0) * z.sqrt(), c + vec2(3.5, 0.0) * z.sqrt()], 1.3, col, false);
             }
         }
-        if self.selected == Some(p.id) {
+        if self.selected == Some(p.id) || self.multi.contains(&p.id) {
             let rad = if d == 0 { (r.height() / 2.0 + 4.0).min(120.0) } else { 10.0 };
             pen.rect(r.expand(5.0), rad, Color32::TRANSPARENT, Some((2.0, t.select)));
+        }
+    }
+
+    /// Sprechblase oberhalb rechts des Punkts.
+    fn callout(&self, pen: &mut dyn Pen, p: &Placed) {
+        let z = self.z;
+        let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
+        let r = self.r(&p.rect);
+        let col = branch_color(self.map, self.theme, p.id);
+        let lines: Vec<&str> = text.lines().collect();
+        let w = lines.iter().map(|l| (self.text_w)(l, 12.5, false)).fold(40.0f32, f32::max) * z + 20.0 * z;
+        let h = (lines.len().max(1) as f32 * 17.0 + 12.0) * z;
+        let b = Rect::from_min_size(pos2(r.right() - 10.0 * z, r.top() - h - 16.0 * z), vec2(w, h));
+        let fill = mix(self.theme.background, col, 0.14);
+        pen.polygon(&[pos2(b.left() + 10.0 * z, b.bottom() - 1.0), pos2(b.left() + 24.0 * z, b.bottom() - 1.0), pos2(r.right() - 16.0 * z, r.top())], col);
+        pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
+        let mut y = b.top() + 6.0 * z;
+        for l in lines {
+            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, self.theme.text);
+            y += 17.0 * z;
         }
     }
 
@@ -927,15 +1106,99 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
     out
 }
 
-/// Ganze Map als SVG-Dokument.
-pub fn svg_document(scene_builder: &dyn Fn(Pos2) -> String, layout: &Layout, theme: &Theme) -> String {
+/// Ganze Map als SVG-Dokument in natürlicher Größe.
+pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme) -> String {
     let b = layout.bounds;
     let m = 40.0;
     let (w, h) = (b.w + 2.0 * m, b.h + 2.0 * m);
-    let origin = pos2(-b.x + m, -b.y + m);
-    let body = scene_builder(origin);
+    let body = build(pos2(-b.x + m, -b.y + m), 1.0);
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.0} {h:.0}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{}\"/>\n{body}</svg>\n",
         rgba(theme.background)
     )
+}
+
+/// Map auf eine Seite eingepasst (Maße in Punkt), für PDF und Druck.
+pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, page: &crate::page::PageSetup) -> String {
+    let b = layout.bounds;
+    let (pw, ph) = page.page_pt(b.w, b.h);
+    let m = page.margin_mm * crate::page::MM_TO_PT;
+    let z = ((pw - 2.0 * m) / b.w.max(1.0)).min((ph - 2.0 * m) / b.h.max(1.0)).min(3.0);
+    let origin = pos2(pw / 2.0 - (b.x + b.w / 2.0) * z, ph / 2.0 - (b.y + b.h / 2.0) * z);
+    let body = build(origin, z);
+    let bg = if page.background { rgba(theme.background) } else { "#ffffff".into() };
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"0 0 {pw:.2} {ph:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{body}</svg>\n"
+    )
+}
+
+/// Bilder von der Platte, einmal geladen und als Textur zwischengespeichert.
+#[derive(Default)]
+pub struct ImageCache {
+    pub(crate) entries: std::cell::RefCell<std::collections::HashMap<String, Option<ImageEntry>>>,
+    pub ctx: Option<egui::Context>,
+}
+
+pub(crate) struct ImageEntry {
+    size: (f32, f32),
+    tex: Option<egui::TextureHandle>,
+    bytes: Vec<u8>,
+    mime: &'static str,
+    rgba: Option<egui::ColorImage>,
+}
+
+impl ImageCache {
+    fn load(&self, key: &str) {
+        if self.entries.borrow().contains_key(key) {
+            return;
+        }
+        let entry = (|| {
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let bytes = std::fs::read(key).ok()?;
+                let img = image::load_from_memory(&bytes).ok()?;
+                let mime = if key.to_lowercase().ends_with(".png") { "image/png" } else { "image/jpeg" };
+                // für SVG/PDF immer als PNG einbetten, wenn kein JPEG
+                let (bytes, mime) = if mime == "image/jpeg" && !(key.to_lowercase().ends_with(".jpg") || key.to_lowercase().ends_with(".jpeg")) {
+                    let mut out = std::io::Cursor::new(Vec::new());
+                    img.write_to(&mut out, image::ImageFormat::Png).ok()?;
+                    (out.into_inner(), "image/png")
+                } else {
+                    (bytes, mime)
+                };
+                let small = img.thumbnail(720, 560).to_rgba8();
+                let size = (img.width() as f32, img.height() as f32);
+                let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
+                Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) })
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                let _ = key;
+                None
+            }
+        })();
+        self.entries.borrow_mut().insert(key.to_string(), entry);
+    }
+}
+
+impl Images for ImageCache {
+    fn size(&self, key: &str) -> Option<(f32, f32)> {
+        self.load(key);
+        self.entries.borrow().get(key)?.as_ref().map(|e| e.size)
+    }
+    fn texture(&self, key: &str) -> Option<egui::TextureId> {
+        self.load(key);
+        let mut map = self.entries.borrow_mut();
+        let e = map.get_mut(key)?.as_mut()?;
+        if e.tex.is_none() {
+            let ctx = self.ctx.as_ref()?;
+            let img = e.rgba.take()?;
+            e.tex = Some(ctx.load_texture(key, img, egui::TextureOptions::LINEAR));
+        }
+        e.tex.as_ref().map(|t| t.id())
+    }
+    fn bytes(&self, key: &str) -> Option<(Vec<u8>, &'static str)> {
+        self.load(key);
+        self.entries.borrow().get(key)?.as_ref().map(|e| (e.bytes.clone(), e.mime))
+    }
 }

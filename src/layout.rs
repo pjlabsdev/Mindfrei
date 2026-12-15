@@ -126,7 +126,12 @@ const LIST_GAP: f32 = 8.0;
 const SUMMARY_GAP: f32 = 18.0;
 
 fn g(arr: &[f32; 3], depth: usize) -> f32 {
-    arr[depth.min(2)]
+    arr[depth.min(2)] * SPACING.with(|s| s.get())
+}
+
+thread_local! {
+    /// Abstandsfaktor der Map während der Berechnung
+    static SPACING: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
 }
 
 /// Ein fertig angeordneter Teilbaum mit Koordinaten relativ zu seinem Bezugspunkt:
@@ -292,6 +297,7 @@ pub fn compute(map: &Map, kind: LayoutKind, measure: &Measure) -> Layout {
 
 /// Ordnet den Teilbaum ab `root` an (Fokusansicht, Präsentation).
 pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure) -> Layout {
+    SPACING.with(|s| s.set(map.style.spacing.clamp(0.4, 3.0)));
     let cx = Ctx { map, measure, root_depth: map.depth(root) };
     let (rw, rh) = cx.size(root);
     let root_rect = Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh };
@@ -306,10 +312,10 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
         let blocks: Vec<Block> = group.iter().map(|&c| cx.block(c, dir)).collect();
         match dir {
             Dir::Right | Dir::Left => {
-                let gap = SIBLING_GAP[0];
+                let gap = SIBLING_GAP[0] * map.style.spacing;
                 let total: f32 = blocks.iter().map(|k| k.bbox.h).sum::<f32>() + gap * (blocks.len() - 1) as f32;
                 let mut cursor = -total / 2.0;
-                let x = if dir == Dir::Right { rw / 2.0 + LEVEL_GAP[0] } else { -rw / 2.0 - LEVEL_GAP[0] };
+                let x = if dir == Dir::Right { rw / 2.0 + LEVEL_GAP[0] * map.style.spacing } else { -rw / 2.0 - LEVEL_GAP[0] * map.style.spacing };
                 for mut k in blocks {
                     let dy = cursor - k.bbox.y;
                     cursor += k.bbox.h + gap;
@@ -318,7 +324,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 }
             }
             _ => {
-                let gap = SIBLING_GAP[0];
+                let gap = SIBLING_GAP[0] * map.style.spacing;
                 let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * (blocks.len() - 1) as f32;
                 let mut cursor = -total / 2.0;
                 let y = rh / 2.0 + 60.0;
