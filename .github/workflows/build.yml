@@ -23,11 +23,20 @@ jobs:
             name: macos-arm64
             bin: pjmind
             cli: pjmind-cli
+          - os: macos-15
+            name: macos-arm64-15
+            bin: pjmind
+            cli: pjmind-cli
+          - os: macos-13
+            name: macos-x86_64
+            bin: pjmind
+            cli: pjmind-cli
           - os: windows-latest
             name: windows-x86_64
             bin: pjmind.exe
             cli: pjmind-cli.exe
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -73,12 +82,12 @@ jobs:
           PLIST
           sed -i '' 's/^          //' $APP/Contents/Info.plist
           codesign --force --deep -s - $APP
-          ditto -c -k --keepParent $APP pjmind-macos-app.zip
+          ditto -c -k --keepParent $APP pjmind-${{ matrix.name }}-app.zip
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'
         with:
-          name: pjmind-macos-app
-          path: pjmind-macos-app.zip
+          name: pjmind-${{ matrix.name }}-app
+          path: pjmind-${{ matrix.name }}-app.zip
       - uses: actions/upload-artifact@v4
         with:
           name: pjmind-${{ matrix.name }}
