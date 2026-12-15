@@ -705,9 +705,11 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Schrift", |ui| {
-        column(ui, |ui| {
+        ui.vertical(|ui| {
+            ui.set_width(150.0);
+            ui.add_space(6.0);
             let cur = app.s.map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-            ui.label(egui::RichText::new(crate::i18n::tr("Schrift der ganzen Map")).small());
+            ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr("Schrift der ganzen Map")).small()).extend());
             if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false) {
                 let v = choice.filter(|c| c != crate::fonts::DEFAULT);
                 app.exec("style.set", serde_json::json!({"font": v}));

@@ -182,7 +182,7 @@ impl PjMind {
                     let day = min + dd;
                     let (y, m, d) = civil(day);
                     let x = x0 + dd as f32 * day_w;
-                    let weekend = (day + 4).rem_euclid(7) >= 5; // 1970-01-01 war ein Donnerstag
+                    let weekend = (day + 3).rem_euclid(7) >= 5; // 1970-01-01 war ein Donnerstag (Montag = 0)
                     if weekend && dd < days as i64 {
                         p.rect_filled(Rect::from_min_size(pos2(x, top), vec2(day_w, rows.len() as f32 * row_h)), 0.0, k.window);
                     }
