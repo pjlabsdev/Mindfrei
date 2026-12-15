@@ -110,6 +110,8 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         ("Alles einklappen", "view.collapseAll"),
                         ("Alles ausklappen", "view.expandAll"),
                         ("Einpassen", "view.fit"),
+                        ("Importieren …", "file.import"),
+                        ("Präsentation", "view.present"),
                     ] {
                         if ui.button(label).clicked() {
                             app.run(id);
@@ -130,6 +132,9 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         for (label, id) in [
                             ("Als Markdown exportieren (.md) …", "file.export.md"),
                             ("Als OPML exportieren (.opml) …", "file.export.opml"),
+                            ("Als Bild exportieren (.png) …", "file.export.png"),
+                            ("Als PDF exportieren (.pdf) …", "file.export.pdf"),
+                            ("Als Webseite exportieren (.html) …", "file.export.html"),
                             ("Als Grafik exportieren (.svg) …", "file.export.svg"),
                             ("Kopie speichern (.mm) …", "file.saveAs"),
                         ] {
@@ -139,17 +144,15 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         }
                     });
                     let dark = app.theme().dark;
-                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus", vec2(28.0, CH));
+                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus (Rechtsklick: Hell, Dunkel, wie das System)", vec2(28.0, CH));
                     if theme.clicked() {
                         app.run("view.darkMode");
                     }
                     let _ = dark;
                     theme.context_menu(|ui| {
-                        let names: Vec<&str> = app.themes.iter().map(|t| t.name).collect();
-                        for (i, n) in names.into_iter().enumerate() {
-                            if ui.radio(app.theme == i, format!("Thema „{n}“")).clicked() {
-                                app.theme = i;
-                                app.apply_style(ui.ctx());
+                        for (mode, label) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
+                            if ui.radio(app.ui_mode == mode, label).clicked() {
+                                app.ui_mode = mode;
                                 ui.close();
                             }
                         }
@@ -346,15 +349,14 @@ pub fn status_bar(app: &mut PjMind, root: &mut Ui) {
                         (Icon::LayoutMind, "Mindmap", LayoutKind::Mindmap),
                     ] {
                         let (r, resp) = ui.allocate_exact_size(vec2(26.0, 20.0), Sense::click());
-                        if app.layout_kind == kind {
+                        if app.s.map.style.layout == kind {
                             ui.painter().rect_filled(r, 3.0, k.pressed);
                         } else if resp.hovered() {
                             ui.painter().rect_filled(r, 3.0, k.hover);
                         }
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, k.dim, k.dim);
-                        if resp.on_hover_text(tip).clicked() && app.layout_kind != kind {
-                            app.layout_kind = kind;
-                            app.fit_next = true;
+                        if resp.on_hover_text(tip).clicked() && app.s.map.style.layout != kind {
+                            app.set_layout(kind);
                         }
                     }
                     ui.add_space(16.0);
@@ -398,10 +400,22 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Anordnung: Mindmap", "layout.mindmap"),
     ("Anordnung: Logisches Diagramm", "layout.logic"),
     ("Anordnung: Organigramm", "layout.org"),
-    ("Thema: Papier", "theme.0"),
-    ("Thema: Nacht", "theme.1"),
-    ("Thema: Klar", "theme.2"),
+    ("Design: Klassisch", "design.Klassisch"),
+    ("Design: Modern", "design.Modern"),
+    ("Design: Ozean", "design.Ozean"),
+    ("Design: Wald", "design.Wald"),
+    ("Design: Sonnig", "design.Sonnig"),
+    ("Design: Pastell", "design.Pastell"),
+    ("Design: Business", "design.Business"),
+    ("Design: Minimal", "design.Minimal"),
+    ("Design: Nacht", "design.Nacht"),
+    ("Design: Graphit", "design.Graphit"),
+    ("Design: Neon", "design.Neon"),
+    ("Design: Mitternacht", "design.Mitternacht"),
     ("Dunkelmodus umschalten", "view.darkMode"),
+    ("Oberfläche hell", "view.uiLight"),
+    ("Oberfläche dunkel", "view.uiDark"),
+    ("Oberfläche wie das System", "view.uiSystem"),
     ("Einpassen", "view.fit"),
     ("Vergrößern", "view.zoomIn"),
     ("Verkleinern", "view.zoomOut"),
@@ -419,6 +433,28 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Exportieren als Markdown", "file.export.md"),
     ("Exportieren als OPML", "file.export.opml"),
     ("Exportieren als SVG", "file.export.svg"),
+    ("Exportieren als PNG", "file.export.png"),
+    ("Exportieren als PDF", "file.export.pdf"),
+    ("Exportieren als HTML", "file.export.html"),
+    ("Importieren (OPML, Markdown, XMind)", "file.import"),
+    ("Freies Thema einfügen", "node.floating"),
+    ("Beziehung zeichnen", "arrow.start"),
+    ("Umrandung ein/aus", "node.boundary"),
+    ("Zusammenfassung ein/aus", "node.summary"),
+    ("Aufgabe bearbeiten", "node.taskEdit"),
+    ("Tags bearbeiten", "node.tagsEdit"),
+    ("Anordnung: Rechts", "layout.right"),
+    ("Anordnung: Links", "layout.left"),
+    ("Anordnung: Baum", "layout.tree"),
+    ("Anordnung: Zeitachse", "layout.timeline"),
+    ("Anordnung: Fischgräte", "layout.fishbone"),
+    ("Ansicht: Gliederung", "view.outline"),
+    ("Ansicht: Mindmap", "view.map"),
+    ("Ansicht: Gantt", "view.gantt"),
+    ("Präsentation starten", "view.present"),
+    ("Fokus auf Teilbaum", "view.focus"),
+    ("Suchen und Ersetzen", "find.replace"),
+    ("Nummerierung ein/aus", "style.numbering"),
     ("AutoSave ein/aus", "file.autosave"),
     ("Datei-Ansicht (Backstage)", "file.backstage"),
     ("Tastenkürzel anzeigen", "help.keys"),

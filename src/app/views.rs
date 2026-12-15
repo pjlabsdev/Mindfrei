@@ -1,0 +1,412 @@
+//! Weitere Ansichten: Gliederung, Gantt, Präsentation – und das Fenster „Suchen und Ersetzen“.
+
+use super::draw::{self, Scene};
+use super::ribbon::Tok;
+use super::*;
+use egui::{RichText, Ui};
+
+impl PjMind {
+    // ---------- Gliederung ----------
+
+    pub(super) fn outline_view(&mut self, ui: &mut Ui) {
+        let t = self.theme().clone();
+        let k = Tok::of(&t);
+        let rows = self.visible_order();
+        let mut finish: Option<bool> = None;
+        let mut then_child = false;
+        egui::Frame::NONE.fill(k.card).show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                ui.add_space(18.0);
+                for id in rows {
+                    let d = self.depth_rel(id);
+                    let n = self.s.map.nodes[id].clone();
+                    let selected = self.s.sel == id;
+                    let fs = match d {
+                        0 => 20.0,
+                        1 => 16.0,
+                        _ => 14.0,
+                    };
+                    let h = fs * 1.55 + if n.has_task() || !n.tags().is_empty() { 16.0 } else { 0.0 };
+                    let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
+                    if self.center_on == Some(id) {
+                        ui.scroll_to_rect(row, None);
+                        self.center_on = None;
+                    }
+                    let painter = ui.painter().clone();
+                    let p = &painter;
+                    if selected {
+                        p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.accent_soft);
+                    } else if resp.hovered() {
+                        p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.hover);
+                    }
+                    let x0 = row.left() + 36.0 + d as f32 * 26.0;
+                    let cy = row.top() + fs * 0.78;
+                    let col = draw::branch_color(&self.s.map, &t, id);
+                    // Aufklapp-Dreieck
+                    let tri = Rect::from_center_size(pos2(x0 - 14.0, cy), vec2(16.0, 16.0));
+                    if !n.children.is_empty() && d > 0 {
+                        let pts = if n.folded {
+                            vec![pos2(tri.left() + 5.0, tri.top() + 3.0), pos2(tri.right() - 4.0, tri.center().y), pos2(tri.left() + 5.0, tri.bottom() - 3.0)]
+                        } else {
+                            vec![pos2(tri.left() + 3.0, tri.top() + 5.0), pos2(tri.right() - 3.0, tri.top() + 5.0), pos2(tri.center().x, tri.bottom() - 4.0)]
+                        };
+                        p.add(egui::Shape::convex_polygon(pts, k.dim, Stroke::NONE));
+                    } else if d > 0 {
+                        p.circle_filled(pos2(tri.center().x, cy), 3.0, col);
+                    }
+                    let mut x = x0;
+                    if self.s.map.style.numbering {
+                        if let Some(num) = self.s.map.number(id) {
+                            let g = p.layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim);
+                            let w = g.size().x;
+                            p.galley(pos2(x, cy - g.size().y / 2.0), g, k.dim);
+                            x += w + 8.0;
+                        }
+                    }
+                    for ic in draw::icons_of(&self.s.map, id) {
+                        draw::paint_icon(&mut draw::EguiPen { painter: p }, &ic, pos2(x + 8.0, cy), 14.0);
+                        x += 18.0;
+                    }
+                    let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
+                    if editing {
+                        let r = Rect::from_min_max(pos2(x - 4.0, row.top() + 1.0), pos2(row.right() - 40.0, row.top() + fs * 1.5));
+                        let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
+                        let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
+                        let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                        if let Some(e) = &mut self.edit {
+                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(d <= 1))).desired_width(r.width()));
+                            if e.focus {
+                                out.request_focus();
+                                e.focus = false;
+                            } else if out.lost_focus() && !enter && !tab && !esc {
+                                finish = Some(true);
+                            }
+                        }
+                        if enter || tab {
+                            finish = Some(true);
+                            then_child = tab;
+                        }
+                        if esc {
+                            finish = Some(false);
+                        }
+                    } else {
+                        let color = if d == 1 { col } else { t.text };
+                        let text = n.text.replace('\n', " ");
+                        let g = p.layout_no_wrap(text, FontId::new(fs, family(draw::is_bold(&self.s.map, id, d))), color);
+                        let w = g.size().x;
+                        p.galley(pos2(x, cy - g.size().y / 2.0), g, color);
+                        let mut mx = x + w + 10.0;
+                        if !n.note.is_empty() {
+                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, "Notiz", FontId::proportional(11.0), k.dim);
+                            mx += 40.0;
+                        }
+                        if let Some(l) = &n.link {
+                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                        }
+                    }
+                    if n.has_task() || !n.tags().is_empty() {
+                        let mut parts = n.tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
+                        if let Some(tl) = draw::task_line(&self.s.map, id) {
+                            parts.push(tl);
+                        }
+                        p.text(pos2(x, row.top() + fs * 1.45), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim);
+                    }
+                    if resp.clicked() {
+                        if let Some(pos) = resp.interact_pointer_pos() {
+                            if tri.expand(4.0).contains(pos) && !n.children.is_empty() {
+                                self.toggle_fold(id);
+                                continue;
+                            }
+                        }
+                        if !editing {
+                            self.commit_edit();
+                        }
+                        self.s.sel = id;
+                    }
+                    if resp.double_clicked() {
+                        self.start_edit(id, false, None);
+                    }
+                }
+                ui.add_space(40.0);
+            });
+        });
+        self.finish_edit(finish, then_child);
+    }
+
+    // ---------- Gantt ----------
+
+    pub(super) fn gantt_view(&mut self, ui: &mut Ui) {
+        let t = self.theme().clone();
+        let k = Tok::of(&t);
+        let map = &self.s.map;
+        // Aufgaben mit Datum
+        let mut rows: Vec<(NodeId, Option<i64>, Option<i64>, f32)> = Vec::new();
+        for id in map.preorder() {
+            let n = &map.nodes[id];
+            let s = n.attr(crate::model::TASK_START).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
+            let e = n.attr(crate::model::TASK_END).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
+            if s.is_some() || e.is_some() {
+                let p = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok()).unwrap_or(0.0);
+                rows.push((id, s, e, p / 100.0));
+            }
+        }
+        let frame = egui::Frame::NONE.fill(k.card).inner_margin(egui::Margin::same(16));
+        frame.show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            if rows.is_empty() {
+                ui.add_space(40.0);
+                ui.vertical_centered(|ui| {
+                    ui.label(RichText::new("Noch keine Aufgaben mit Datum").size(18.0).color(k.text));
+                    ui.label(RichText::new("Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).").color(k.dim));
+                });
+                return;
+            }
+            let min = rows.iter().filter_map(|r| r.1.or(r.2)).min().unwrap_or(0) - 2;
+            let max = rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3;
+            let days = (max - min).max(7) as f32;
+            let name_w = 280.0;
+            let avail = ui.available_width() - name_w - 10.0;
+            let day_w = (avail / days).clamp(6.0, 40.0);
+            let row_h = 30.0;
+            egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                let total = vec2(name_w + days * day_w + 20.0, 46.0 + rows.len() as f32 * row_h + 20.0);
+                let (area, _) = ui.allocate_exact_size(total, Sense::hover());
+                let painter = ui.painter().clone();
+                let p = &painter;
+                let x0 = area.left() + name_w;
+                let top = area.top() + 46.0;
+                // Kopf: Monate und Tage
+                let mut last_month = 0;
+                for dd in 0..=days as i64 {
+                    let day = min + dd;
+                    let (y, m, d) = civil(day);
+                    let x = x0 + dd as f32 * day_w;
+                    let weekend = (day + 4).rem_euclid(7) >= 5; // 1970-01-01 war ein Donnerstag
+                    if weekend && dd < days as i64 {
+                        p.rect_filled(Rect::from_min_size(pos2(x, top), vec2(day_w, rows.len() as f32 * row_h)), 0.0, k.window);
+                    }
+                    if m != last_month {
+                        p.text(pos2(x + 2.0, area.top() + 4.0), Align2::LEFT_TOP, format!("{} {y}", month_name(m)), FontId::proportional(12.5), k.text);
+                        p.line_segment([pos2(x, area.top() + 2.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.0, k.border));
+                        last_month = m;
+                    }
+                    if day_w >= 16.0 || d == 1 || d % 7 == 1 {
+                        p.text(pos2(x + day_w / 2.0, area.top() + 26.0), Align2::CENTER_TOP, d.to_string(), FontId::proportional(10.5), k.dim);
+                    }
+                }
+                // heute
+                if let Some(today) = today_days() {
+                    if today >= min && today <= max {
+                        let x = x0 + (today - min) as f32 * day_w + day_w / 2.0;
+                        p.line_segment([pos2(x, top - 4.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.5, Color32::from_rgb(0xE5, 0x48, 0x4D)));
+                    }
+                }
+                for (i, (id, s, e, prog)) in rows.iter().enumerate() {
+                    let y = top + i as f32 * row_h;
+                    let row = Rect::from_min_size(pos2(area.left(), y), vec2(total.x, row_h));
+                    let resp = ui.interact(row, ui.scope_id().with(("gantt", *id)), Sense::click());
+                    if self.s.sel == *id {
+                        p.rect_filled(row, 4.0, k.accent_soft);
+                    } else if resp.hovered() {
+                        p.rect_filled(row, 4.0, k.hover);
+                    }
+                    p.line_segment([pos2(area.left(), y + row_h), pos2(area.right(), y + row_h)], Stroke::new(0.5, k.border));
+                    let d = self.s.map.depth(*id);
+                    let name = self.s.map.nodes[*id].text.replace('\n', " ");
+                    let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(d <= 1)), t.text);
+                    job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - 20.0 - d as f32 * 14.0);
+                    let g = p.layout_job(job);
+                    p.galley(pos2(area.left() + 6.0 + d as f32 * 14.0, y + row_h / 2.0 - g.size().y / 2.0), g, t.text);
+                    let sd = s.or(*e).unwrap_or(min);
+                    let ed = e.or(*s).unwrap_or(sd);
+                    let bx = x0 + (sd - min) as f32 * day_w;
+                    let bw = ((ed - sd + 1) as f32 * day_w).max(day_w);
+                    let bar = Rect::from_min_size(pos2(bx, y + 7.0), vec2(bw, row_h - 14.0));
+                    let col = draw::branch_color(&self.s.map, &t, *id);
+                    p.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
+                    p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())), 4.0, col);
+                    if let Some(o) = self.s.map.nodes[*id].attr(crate::model::TASK_OWNER) {
+                        p.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
+                    }
+                    if resp.clicked() {
+                        self.s.sel = *id;
+                    }
+                    if resp.double_clicked() {
+                        self.s.sel = *id;
+                        self.run("node.taskEdit");
+                    }
+                }
+            });
+        });
+    }
+
+    // ---------- Präsentation ----------
+
+    pub(super) fn presentation(&mut self, ui: &mut Ui) {
+        let Some(mut slide) = self.present else { return };
+        let ctx = ui.ctx().clone();
+        let slides: Vec<NodeId> = std::iter::once(self.s.map.root).chain(self.s.map.attached_children(self.s.map.root)).collect();
+        let (next, prev, esc) = ctx.input_mut(|i| {
+            let n = i.consume_key(Modifiers::NONE, Key::ArrowRight)
+                || i.consume_key(Modifiers::NONE, Key::Space)
+                || i.consume_key(Modifiers::NONE, Key::PageDown)
+                || i.consume_key(Modifiers::NONE, Key::Enter)
+                || i.consume_key(Modifiers::NONE, Key::ArrowDown);
+            let p = i.consume_key(Modifiers::NONE, Key::ArrowLeft) || i.consume_key(Modifiers::NONE, Key::PageUp) || i.consume_key(Modifiers::NONE, Key::ArrowUp) || i.consume_key(Modifiers::NONE, Key::Backspace);
+            let e = i.consume_key(Modifiers::NONE, Key::Escape);
+            (n, p, e)
+        });
+        let t = self.theme().clone();
+        let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
+        let area = resp.rect;
+        painter.rect_filled(area, 0.0, t.background);
+        if next || resp.clicked() {
+            slide += 1;
+        }
+        if prev || resp.secondary_clicked() {
+            slide = slide.saturating_sub(1);
+        }
+        if esc || slide >= slides.len() {
+            self.present = None;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
+            return;
+        }
+        self.present = Some(slide);
+        let root = slides[slide];
+        // auf der Folie alles ausgeklappt zeigen
+        let saved_view = self.view_root;
+        self.view_root = Some(root);
+        let saved_fold: Vec<(NodeId, bool)> = if slide > 0 {
+            let mut v = Vec::new();
+            let mut st = vec![root];
+            while let Some(n) = st.pop() {
+                v.push((n, self.s.map.nodes[n].folded));
+                self.s.map.nodes[n].folded = false;
+                st.extend(self.s.map.nodes[n].children.iter().copied());
+            }
+            v
+        } else {
+            Vec::new()
+        };
+        let lines = self.compute_lines(&painter);
+        let layout = self.make_layout(&painter, &lines, root);
+        let b = layout.bounds;
+        let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
+        let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let hits = std::collections::HashSet::new();
+        Scene {
+            map: &self.s.map,
+            layout: &layout,
+            theme: &t,
+            lines: &lines_fn,
+            text_w: &tw,
+            z,
+            origin,
+            selected: None,
+            hits: &hits,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+        }
+        .draw(&mut draw::EguiPen { painter: &painter });
+        for (n, f) in saved_fold {
+            self.s.map.nodes[n].folded = f;
+        }
+        self.view_root = saved_view;
+        let k = Tok::of(&t);
+        painter.text(
+            area.right_bottom() - vec2(24.0, 20.0),
+            Align2::RIGHT_BOTTOM,
+            format!("{} / {}   ·   Pfeiltasten blättern, Esc beendet", slide + 1, slides.len()),
+            FontId::proportional(13.0),
+            k.dim,
+        );
+        // Fortschrittsbalken
+        let w = area.width() * (slide + 1) as f32 / slides.len() as f32;
+        painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
+    }
+
+    // ---------- Suchen und Ersetzen ----------
+
+    pub(super) fn replace_window(&mut self, ctx: &egui::Context) {
+        let Some((mut find, mut rep)) = self.replace.take() else { return };
+        let mut open = true;
+        let mut action: Option<bool> = None;
+        egui::Window::new("Suchen und Ersetzen").open(&mut open).collapsible(false).resizable(false).default_pos(ctx.content_rect().center() - vec2(180.0, 120.0)).show(ctx, |ui| {
+            egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
+                ui.label("Suchen");
+                ui.add(egui::TextEdit::singleline(&mut find).desired_width(240.0));
+                ui.end_row();
+                ui.label("Ersetzen durch");
+                ui.add(egui::TextEdit::singleline(&mut rep).desired_width(240.0));
+                ui.end_row();
+            });
+            ui.checkbox(&mut self.replace_case, "Groß-/Kleinschreibung beachten");
+            ui.checkbox(&mut self.replace_notes, "Auch in Notizen");
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                if ui.button("Im ausgewählten Punkt").clicked() {
+                    action = Some(false);
+                }
+                if ui.button("Alle ersetzen").clicked() {
+                    action = Some(true);
+                }
+            });
+        });
+        if let Some(all) = action {
+            if let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) {
+                self.status = format!("{} ersetzt", v["replaced"]);
+            }
+        }
+        if open {
+            self.replace = Some((find, rep));
+        }
+    }
+}
+
+/// Tag-Nummer → (Jahr, Monat, Tag)
+fn civil(z: i64) -> (i32, u32, u32) {
+    let z = z + 719468;
+    let era = if z >= 0 { z } else { z - 146096 } / 146097;
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    ((if m <= 2 { y + 1 } else { y }) as i32, m, d)
+}
+
+fn month_name(m: u32) -> &'static str {
+    ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12]
+}
+
+fn today_days() -> Option<i64> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+        Some((secs / 86400) as i64)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dates_roundtrip() {
+        let n = draw::day_number(2026, 12, 15);
+        assert_eq!(civil(n), (2026, 12, 15));
+        assert_eq!(draw::day_number(1970, 1, 1), 0);
+        assert_eq!(draw::parse_date("15.12.2026"), Some((2026, 12, 15)));
+    }
+}

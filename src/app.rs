@@ -1,6 +1,6 @@
 //! Die PJmind-Oberfläche.
 
-use crate::layout::{self, Dir, Layout, LayoutKind, Placed};
+use crate::layout::{self, Layout, LayoutKind};
 use crate::model::{Map, NodeId, Side};
 use crate::theme::{self, parse_hex, to_hex, Theme};
 use crate::engine::{self, Session};
@@ -15,12 +15,14 @@ use std::path::PathBuf;
 
 mod backstage;
 mod chrome;
+pub mod draw;
+pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
 mod keytips;
 mod ribbon;
+mod views;
 use ribbon::MARKERS;
 
-const WRAP: [f32; 3] = [260.0, 230.0, 300.0];
 
 #[cfg(target_os = "macos")]
 const CMD: &str = "Cmd+";
@@ -30,42 +32,6 @@ const CMD: &str = "Strg+";
 /// Ersetzt ⌘/⇧ in Beschriftungen durch Text, den jede Schrift darstellen kann.
 fn keys(s: &str) -> String {
     s.replace("⇧⌘", &format!("{CMD}Umschalt+")).replace('⌘', CMD).replace('↑', "Pfeil hoch").replace('↓', "Pfeil runter")
-}
-
-pub fn font_size(depth: usize) -> f32 {
-    match depth {
-        0 => 22.0,
-        1 => 16.0,
-        _ => 14.0,
-    }
-}
-
-fn padding(depth: usize) -> Vec2 {
-    match depth {
-        0 => vec2(24.0, 13.0),
-        1 => vec2(16.0, 9.0),
-        _ => vec2(6.0, 4.0),
-    }
-}
-
-fn family(bold: bool) -> FontFamily {
-    if bold {
-        FontFamily::Name("bold".into())
-    } else {
-        FontFamily::Proportional
-    }
-}
-
-/// Anschlusspunkte einer Kante (Weltkoordinaten).
-pub fn edge_points(parent: &Placed, child: &Placed) -> ((f32, f32), (f32, f32)) {
-    let pr = parent.rect;
-    let cr = child.rect;
-    let py = |p: &Placed| if p.depth >= 2 { p.rect.bottom() } else { p.rect.center().1 };
-    match child.dir {
-        Dir::Right => ((pr.right(), py(parent)), (cr.x, py(child))),
-        Dir::Left => ((pr.x, py(parent)), (cr.right(), py(child))),
-        Dir::Down => ((pr.center().0, pr.bottom()), (cr.center().0, cr.y)),
-    }
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -80,6 +46,8 @@ struct Settings {
     autosave: bool,
     #[serde(default)]
     last_light: usize,
+    #[serde(default)]
+    ui_mode: UiMode,
 }
 
 struct Edit {
@@ -97,6 +65,22 @@ enum Pending {
     OpenPath(String),
     Close,
     Template(usize),
+    Import,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum UiMode {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum View {
+    Map,
+    Outline,
+    Gantt,
 }
 
 pub struct PjMind {
@@ -109,7 +93,19 @@ pub struct PjMind {
     zoom: f32,
     fit_next: bool,
     center_on: Option<NodeId>,
-    layout_kind: LayoutKind,
+    view_root: Option<NodeId>,
+    ctx: Option<egui::Context>,
+    sel_arrow: Option<usize>,
+    link_from: Option<NodeId>,
+    drag_free_start: Option<(f32, f32)>,
+    view: View,
+    present: Option<usize>,
+    replace: Option<(String, String)>,
+    focus_task: bool,
+    replace_case: bool,
+    replace_notes: bool,
+    focus_tags: bool,
+    present_fit: bool,
     themes: Vec<Theme>,
     theme: usize,
     search: String,
@@ -138,6 +134,8 @@ pub struct PjMind {
     style_dirty: bool,
     last_title: String,
     last_light: usize,
+    ui_mode: UiMode,
+    applied_dark: Option<bool>,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
 }
 
@@ -159,7 +157,19 @@ impl PjMind {
             zoom: 1.0,
             fit_next: true,
             center_on: None,
-            layout_kind: settings.layout.unwrap_or(LayoutKind::Mindmap),
+            view_root: None,
+            ctx: Some(cc.egui_ctx.clone()),
+            sel_arrow: None,
+            link_from: None,
+            drag_free_start: None,
+            view: View::Map,
+            present: None,
+            replace: None,
+            focus_task: false,
+            replace_case: false,
+            replace_notes: false,
+            focus_tags: false,
+            present_fit: false,
             theme: settings.theme.min(themes.len() - 1),
             themes,
             search: String::new(),
@@ -188,6 +198,8 @@ impl PjMind {
             style_dirty: false,
             last_title: String::new(),
             last_light: settings.last_light,
+            ui_mode: settings.ui_mode,
+            applied_dark: None,
             lines_cache: Default::default(),
         };
         let arg = std::env::args().nth(1).filter(|a| a.ends_with(".mm"));
@@ -198,8 +210,36 @@ impl PjMind {
         app
     }
 
+    /// Farbthema der Map: das Design der Datei, sonst passend zur Oberfläche.
     fn theme(&self) -> &Theme {
-        &self.themes[self.theme]
+        if let Some(n) = &self.s.map.style.theme {
+            if let Some(t) = self.themes.iter().find(|t| &t.name == n) {
+                return t;
+            }
+        }
+        let dark = self.ui_dark();
+        let t = &self.themes[self.theme.min(self.themes.len() - 1)];
+        if t.dark == dark {
+            t
+        } else {
+            self.themes.iter().find(|t| t.dark == dark).unwrap_or(t)
+        }
+    }
+
+    fn ui_dark(&self) -> bool {
+        match self.ui_mode {
+            UiMode::Light => false,
+            UiMode::Dark => true,
+            UiMode::System => self.ctx.as_ref().and_then(|c| c.system_theme()).is_some_and(|t| t == egui::Theme::Dark),
+        }
+    }
+
+    fn current_design(&self) -> Option<String> {
+        let st = &self.s.map.style;
+        crate::theme::designs()
+            .into_iter()
+            .find(|d| st.theme.as_deref() == Some(d.theme) && st.shape == d.shape && st.line == d.line && st.rainbow == d.rainbow && st.colored_lines == d.colored_lines)
+            .map(|d| d.name.to_string())
     }
 
     fn apply_style(&self, ctx: &egui::Context) {
@@ -217,7 +257,7 @@ impl PjMind {
         v.hyperlink_color = k.accent;
         v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, k.separator);
         v.widgets.inactive.weak_bg_fill = k.card;
-        v.widgets.inactive.bg_fill = k.card;
+        v.widgets.inactive.bg_fill = k.separator;
         v.widgets.inactive.bg_stroke = Stroke::new(1.0, k.input_border);
         v.widgets.hovered.weak_bg_fill = k.hover;
         v.widgets.hovered.bg_fill = k.hover;
@@ -284,28 +324,75 @@ impl PjMind {
                 self.show_panel = true;
                 self.focus_link = true;
             }
+            "node.floating" => {
+                self.commit_edit();
+                if let Some(v) = self.exec("node.addFloating", json!({})) {
+                    let id = v["id"].as_u64().unwrap_or(0) as usize;
+                    self.view = View::Map;
+                    self.start_edit(id, true, None);
+                }
+            }
+            "node.attach" => {
+                self.exec("node.attach", json!({}));
+            }
+            "node.detach" => {
+                self.exec("node.float", json!({"x": 280.0, "y": -240.0}));
+            }
+            "arrow.start" => {
+                self.commit_edit();
+                self.view = View::Map;
+                self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
+            }
+            "node.boundary" | "node.summary" => {
+                self.commit_edit();
+                self.exec(id, json!({}));
+            }
+            "node.taskEdit" => {
+                self.show_panel = true;
+                self.focus_task = true;
+            }
+            "node.tagsEdit" => {
+                self.show_panel = true;
+                self.focus_tags = true;
+            }
+            "view.present" => {
+                self.commit_edit();
+                self.present = Some(0);
+                self.present_fit = true;
+                if let Some(c) = &self.ctx {
+                    c.send_viewport_cmd(egui::ViewportCommand::Fullscreen(true));
+                }
+            }
+            "view.focus" => {
+                self.view_root = if self.view_root.is_some() || self.s.sel == self.s.map.root { None } else { Some(self.s.sel) };
+                self.view = View::Map;
+                self.fit_next = true;
+            }
+            "find.replace" => {
+                if self.replace.is_none() {
+                    self.replace = Some((self.search.clone(), String::new()));
+                } else {
+                    self.replace = None;
+                }
+            }
+            "file.import" => self.request(Pending::Import),
             "edit.undo" => self.undo(),
             "edit.redo" => self.redo(),
             "layout.mindmap" | "layout.logic" | "layout.org" => {
-                self.layout_kind = match id {
+                let k = match id {
                     "layout.mindmap" => LayoutKind::Mindmap,
                     "layout.logic" => LayoutKind::Logic,
                     _ => LayoutKind::OrgChart,
                 };
-                self.fit_next = true;
+                self.set_layout(k);
             }
             "view.darkMode" => {
-                if self.themes[self.theme].dark {
-                    self.theme = self.last_light.min(self.themes.len() - 1);
-                    if self.themes[self.theme].dark {
-                        self.theme = 0;
-                    }
-                } else {
-                    self.last_light = self.theme;
-                    self.theme = self.themes.iter().position(|t| t.dark).unwrap_or(0);
-                }
+                self.ui_mode = if self.ui_dark() { UiMode::Light } else { UiMode::Dark };
                 self.style_dirty = true;
             }
+            "view.uiLight" => self.ui_mode = UiMode::Light,
+            "view.uiDark" => self.ui_mode = UiMode::Dark,
+            "view.uiSystem" => self.ui_mode = UiMode::System,
             "view.fit" => self.fit_next = true,
             "view.zoomIn" => self.zoom = (self.zoom * 1.2).min(4.0),
             "view.zoomOut" => self.zoom = (self.zoom / 1.2).max(0.15),
@@ -333,6 +420,24 @@ impl PjMind {
             "file.export.opml" => self.export("opml"),
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.svg" => self.export("svg"),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.export.png" => self.export("png"),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.export.pdf" => self.export("pdf"),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.export.html" => self.export("html"),
+            "layout.right" => self.set_layout(LayoutKind::Logic),
+            "layout.left" => self.set_layout(LayoutKind::Left),
+            "layout.tree" => self.set_layout(LayoutKind::Tree),
+            "layout.timeline" => self.set_layout(LayoutKind::Timeline),
+            "layout.fishbone" => self.set_layout(LayoutKind::Fishbone),
+            "view.outline" => self.view = View::Outline,
+            "view.map" => self.view = View::Map,
+            "view.gantt" => self.view = View::Gantt,
+            "style.numbering" => {
+                let v = !self.s.map.style.numbering;
+                self.exec("style.set", json!({"numbering": v}));
+            }
             "file.autosave" => self.autosave = !self.autosave,
             "file.backstage" => {
                 self.commit_edit();
@@ -342,10 +447,13 @@ impl PjMind {
             "help.about" => self.show_about = true,
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
-                    if i < self.themes.len() {
-                        self.theme = i;
-                        self.style_dirty = true;
+                    if let Some(t) = self.themes.get(i) {
+                        let n = t.name;
+                        self.exec("style.set", json!({"theme": n}));
                     }
+                }
+                if let Some(d) = other.strip_prefix("design.") {
+                    self.exec("style.design", json!({"name": d}));
                 }
             }
         }
@@ -354,6 +462,16 @@ impl PjMind {
     // ---------- Dateien ----------
 
     fn load(&mut self, path: PathBuf) {
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+            match self.s.execute("file.import", json!({"path": path.to_string_lossy()})) {
+                Ok(_) => {
+                    self.after_document_change();
+                    self.status = format!("Importiert: {} – beim Speichern als .mm", path.display());
+                }
+                Err(e) => self.status = e,
+            }
+            return;
+        }
         match Session::open(&path) {
             Ok(sess) => {
                 self.s = sess;
@@ -442,15 +560,34 @@ impl PjMind {
     fn export(&mut self, kind: &str) {
         self.commit_edit();
         let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
-        let (ext, content) = match kind {
-            "md" => ("md", export::markdown(&self.s.map)),
-            "opml" => ("opml", export::opml(&self.s.map)),
-            _ => {
+        let content: Vec<u8> = match kind {
+            "md" => export::markdown(&self.s.map).into_bytes(),
+            "opml" => export::opml(&self.s.map).into_bytes(),
+            "html" => export::html(&self.s.map).into_bytes(),
+            "txt" => engine::outline_text(&self.s.map, self.s.map.root).into_bytes(),
+            "svg" | "png" | "pdf" => {
                 let Some(svg) = self.svg_string() else { return };
-                ("svg", svg)
+                match kind {
+                    "svg" => svg.into_bytes(),
+                    "png" => match render_png(&svg) {
+                        Ok(b) => b,
+                        Err(e) => {
+                            self.status = format!("PNG-Export fehlgeschlagen: {e}");
+                            return;
+                        }
+                    },
+                    _ => match render_pdf(&svg) {
+                        Ok(b) => b,
+                        Err(e) => {
+                            self.status = format!("PDF-Export fehlgeschlagen: {e}");
+                            return;
+                        }
+                    },
+                }
             }
+            _ => return,
         };
-        if let Some(p) = rfd::FileDialog::new().add_filter(ext, &[ext]).set_file_name(format!("{base}.{ext}")).save_file() {
+        if let Some(p) = rfd::FileDialog::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
             match std::fs::write(&p, content) {
                 Ok(()) => self.status = format!("Exportiert: {}", p.display()),
                 Err(e) => self.status = format!("Export fehlgeschlagen: {e}"),
@@ -458,19 +595,40 @@ impl PjMind {
         }
     }
 
+    /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
     fn svg_string(&mut self) -> Option<String> {
-        let layout = self.last_layout.as_ref()?;
+        let ctx = self.ctx.clone()?;
+        let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+        let saved = self.view_root.take();
+        let lines = self.compute_lines(&painter);
+        let layout = self.make_layout(&painter, &lines, self.s.map.root);
+        self.view_root = saved;
         let theme = self.theme().clone();
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let hits = std::collections::HashSet::new();
         let map = &self.s.map;
-        let branch = |id: NodeId| branch_color(map, &theme, id);
-        let cache = &self.lines_cache;
-        let lines = |id: NodeId| {
-            let n = &map.nodes[id];
-            let d = map.depth(id);
-            let key = (n.text.clone(), font_size(d) as u32, d <= 1 || n.bold, WRAP[d.min(2)] as u32);
-            cache.get(&key).cloned().unwrap_or_else(|| vec![n.text.clone()])
+        let build = |origin: Pos2| {
+            let scene = draw::Scene {
+                map,
+                layout: &layout,
+                theme: &theme,
+                lines: &lines_fn,
+                text_w: &tw,
+                z: 1.0,
+                origin,
+                selected: None,
+                hits: &hits,
+                sel_arrow: None,
+                hover: None,
+                ui: false,
+            };
+            let mut pen = draw::SvgPen { out: String::new() };
+            scene.draw(&mut pen);
+            pen.out
         };
-        Some(export::svg(map, layout, &theme, &branch, &lines, &font_size))
+        Some(draw::svg_document(&build, &layout, &theme))
     }
 
     // ---------- Bearbeiten ----------
@@ -607,42 +765,68 @@ impl PjMind {
         self.center_on = Some(id);
     }
 
+    /// Pfeiltasten: in der Map räumlich zum nächsten Punkt in dieser Richtung, in der Gliederung zeilenweise.
     fn navigate(&mut self, key: Key) {
+        if self.view != View::Map {
+            let order = self.visible_order();
+            let Some(pos) = order.iter().position(|&i| i == self.s.sel) else { return };
+            let t = match key {
+                Key::ArrowUp => pos.checked_sub(1).map(|p| order[p]),
+                Key::ArrowDown => order.get(pos + 1).copied(),
+                Key::ArrowLeft => self.s.map.nodes[self.s.sel].parent,
+                Key::ArrowRight => self.s.map.nodes[self.s.sel].children.first().copied().filter(|_| !self.s.map.nodes[self.s.sel].folded),
+                _ => None,
+            };
+            if let Some(t) = t {
+                self.s.sel = t;
+            }
+            return;
+        }
         let Some(layout) = &self.last_layout else { return };
-        let id = self.s.sel;
-        let map = &self.s.map;
-        let Some(p) = layout.get(id) else { return };
-        let dir = if id == map.root { None } else { Some(p.dir) };
-        let kids: Vec<NodeId> = if map.nodes[id].folded { vec![] } else { map.nodes[id].children.clone() };
-        let first_kid_on = |side: Side| {
-            kids.iter().copied().find(|&k| id != map.root || self.layout_kind != LayoutKind::Mindmap || map.nodes[k].side == side)
+        let Some(cur) = layout.get(self.s.sel) else { return };
+        let (cx, cy) = cur.rect.center();
+        let (dx, dy) = match key {
+            Key::ArrowRight => (1.0, 0.0),
+            Key::ArrowLeft => (-1.0, 0.0),
+            Key::ArrowDown => (0.0, 1.0),
+            _ => (0.0, -1.0),
         };
-        let parent = map.nodes[id].parent;
-        let sib = |delta: i32| -> Option<NodeId> {
-            let par = parent?;
-            let ch = &map.nodes[par].children;
-            let pos = ch.iter().position(|&c| c == id)? as i32 + delta;
-            if pos < 0 || pos >= ch.len() as i32 {
-                return None;
+        let mut best: Option<(f32, NodeId)> = None;
+        for p in &layout.placed {
+            if p.id == self.s.sel {
+                continue;
             }
-            Some(ch[pos as usize])
-        };
-        let target = match (key, dir) {
-            (Key::ArrowRight, None) => first_kid_on(Side::Right),
-            (Key::ArrowLeft, None) => first_kid_on(Side::Left),
-            (Key::ArrowDown, None) if self.layout_kind == LayoutKind::OrgChart => first_kid_on(Side::Right),
-            (Key::ArrowRight, Some(Dir::Right)) | (Key::ArrowLeft, Some(Dir::Left)) | (Key::ArrowDown, Some(Dir::Down)) => {
-                kids.first().copied()
+            let (px, py) = p.rect.center();
+            let (vx, vy) = (px - cx, py - cy);
+            let along = vx * dx + vy * dy;
+            if along <= 4.0 {
+                continue;
             }
-            (Key::ArrowLeft, Some(Dir::Right)) | (Key::ArrowRight, Some(Dir::Left)) | (Key::ArrowUp, Some(Dir::Down)) => parent,
-            (Key::ArrowUp, Some(Dir::Left | Dir::Right)) | (Key::ArrowLeft, Some(Dir::Down)) => sib(-1),
-            (Key::ArrowDown, Some(Dir::Left | Dir::Right)) | (Key::ArrowRight, Some(Dir::Down)) => sib(1),
-            _ => None,
-        };
-        if let Some(t) = target {
+            let across = (vx * dy - vy * dx).abs();
+            let score = along + across * 2.5;
+            if best.is_none_or(|(b, _)| score < b) {
+                best = Some((score, p.id));
+            }
+        }
+        if let Some((_, t)) = best {
             self.s.sel = t;
             self.center_on = Some(t);
         }
+    }
+
+    /// Sichtbare Punkte in Lesereihenfolge (für Gliederung und Tastatur).
+    fn visible_order(&self) -> Vec<NodeId> {
+        let mut out = Vec::new();
+        let mut stack = vec![self.view_root.unwrap_or(self.s.map.root)];
+        while let Some(n) = stack.pop() {
+            out.push(n);
+            if !self.s.map.nodes[n].folded {
+                for &c in self.s.map.nodes[n].children.iter().rev() {
+                    stack.push(c);
+                }
+            }
+        }
+        out
     }
 
     fn request(&mut self, p: Pending) {
@@ -664,11 +848,29 @@ impl PjMind {
             }
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = rfd::FileDialog::new().add_filter("Mindmap (Freeplane/FreeMind)", &["mm"]).pick_file() {
+                if let Some(p) = rfd::FileDialog::new()
+                    .add_filter("Mindmaps", &["mm", "opml", "md", "markdown", "txt", "xmind"])
+                    .pick_file()
+                {
                     self.load(p);
                 }
             }
             Pending::OpenPath(p) => self.load(PathBuf::from(p)),
+            Pending::Import => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(p) = rfd::FileDialog::new()
+                    .add_filter("Mindmaps und Gliederungen", &["mm", "opml", "md", "markdown", "txt", "xmind"])
+                    .pick_file()
+                {
+                    match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
+                        Ok(_) => {
+                            self.after_document_change();
+                            self.status = format!("Importiert: {} ({} Punkte)", p.display(), self.s.map.count());
+                        }
+                        Err(e) => self.status = e,
+                    }
+                }
+            }
             Pending::Template(i) => {
                 let _ = self.s.execute("file.new", json!({"template": i}));
                 self.after_document_change();
@@ -711,6 +913,15 @@ impl PjMind {
         }
         if consume(cmd, Key::F) {
             self.focus_search = true;
+        }
+        if consume(cmd, Key::H) {
+            self.run("find.replace");
+        }
+        if consume(Modifiers::NONE, Key::F5) {
+            self.run("view.present");
+        }
+        if consume(cmd | Modifiers::SHIFT, Key::F) {
+            self.run("view.focus");
         }
         if let Some(t) = self.pending_copy.take() {
             ctx.copy_text(t);
@@ -778,12 +989,22 @@ impl PjMind {
         } else if consume(Modifiers::NONE, Key::F2) {
             self.start_edit(self.s.sel, false, None);
         } else if consume(Modifiers::NONE, Key::Delete) || consume(Modifiers::NONE, Key::Backspace) {
-            self.delete_selected();
+            if let Some(i) = self.sel_arrow.take() {
+                self.exec("arrow.remove", json!({"index": i}));
+            } else {
+                self.delete_selected();
+            }
         } else if consume(Modifiers::NONE, Key::Space) {
             self.toggle_fold(self.s.sel);
         } else if consume(Modifiers::NONE, Key::Escape) {
-            self.search.clear();
-            self.run_search();
+            if self.link_from.take().is_some() {
+            } else if self.sel_arrow.take().is_some() {
+            } else if self.view_root.take().is_some() {
+                self.fit_next = true;
+            } else {
+                self.search.clear();
+                self.run_search();
+            }
         } else {
             // Direkt lostippen ersetzt den Text des gewählten Knotens
             let typed = ctx.input_mut(|i| {
@@ -908,7 +1129,7 @@ impl PjMind {
                 }
             });
         }
-        if depth == 1 && self.layout_kind == LayoutKind::Mindmap {
+        if depth == 1 && self.s.map.style.layout == LayoutKind::Mindmap {
             ui.horizontal(|ui| {
                 ui.label("Seite");
                 let side = self.s.map.nodes[id].side;
@@ -922,13 +1143,240 @@ impl PjMind {
                 }
             });
         }
+        self.inspector_extras(ui, id);
         ui.add_space(8.0);
         ui.separator();
         ui.small(format!(
-            "Ebene {depth} · {} Unterpunkte · {} Knoten gesamt",
+            "Ebene {depth} · {} Unterpunkte · {} Punkte gesamt",
             self.s.map.nodes[id].children.len(),
             self.s.map.count()
         ));
+    }
+
+    /// Aufgabe, Tags, Symbole, Zusammenfassung, Umrandung, Beziehungen.
+    fn inspector_extras(&mut self, ui: &mut egui::Ui, id: NodeId) {
+        let k = ribbon::Tok::of(self.theme());
+        let head = |ui: &mut egui::Ui, t: &str| {
+            ui.add_space(8.0);
+            ui.separator();
+            ui.label(egui::RichText::new(t).strong());
+        };
+
+        // Beziehung (ausgewählter Pfeil)
+        if let Some(i) = self.sel_arrow.filter(|&i| i < self.s.map.arrows.len()) {
+            head(ui, "Beziehung");
+            let a = self.s.map.arrows[i].clone();
+            ui.small(format!(
+                "{}  →  {}",
+                self.s.map.nodes[a.from].text.lines().next().unwrap_or(""),
+                self.s.map.nodes[a.to].text.lines().next().unwrap_or("")
+            ));
+            let mut label = a.label.clone();
+            let r = ui.add(egui::TextEdit::singleline(&mut label).hint_text("Beschriftung").desired_width(f32::INFINITY));
+            if r.gained_focus() {
+                self.s.checkpoint("Beziehung");
+            }
+            if r.changed() {
+                self.s.map.arrows[i].label = label;
+                self.s.dirty = true;
+            }
+            ui.horizontal(|ui| {
+                if ui.button("Umkehren").clicked() {
+                    self.s.checkpoint("Beziehung umkehren");
+                    let ar = &mut self.s.map.arrows[i];
+                    std::mem::swap(&mut ar.from, &mut ar.to);
+                }
+                if ui.button("Löschen").clicked() {
+                    self.exec("arrow.remove", json!({"index": i}));
+                    self.sel_arrow = None;
+                }
+            });
+        }
+
+        // Aufgabe
+        head(ui, "Aufgabe");
+        let open_task = std::mem::take(&mut self.focus_task);
+        let n = self.s.map.nodes[id].clone();
+        egui::Grid::new("task").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+            for (label, attr, hint) in [
+                ("Start", crate::model::TASK_START, "JJJJ-MM-TT"),
+                ("Ende", crate::model::TASK_END, "JJJJ-MM-TT"),
+                ("Verantwortlich", crate::model::TASK_OWNER, "Name"),
+            ] {
+                ui.label(label);
+                let mut v = n.attr(attr).unwrap_or("").to_string();
+                let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(hint).desired_width(150.0));
+                if open_task && attr == crate::model::TASK_START {
+                    r.request_focus();
+                }
+                if r.gained_focus() {
+                    self.s.checkpoint("Aufgabe");
+                }
+                if r.changed() {
+                    self.s.map.nodes[id].set_attr(attr, Some(&v));
+                    if v.is_empty() {
+                        self.s.map.nodes[id].set_attr(attr, None);
+                    }
+                    self.s.dirty = true;
+                }
+                ui.end_row();
+            }
+            ui.label("Fortschritt");
+            let mut p: f32 = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse().ok()).unwrap_or(0.0);
+            let had = n.attr(crate::model::TASK_PROGRESS).is_some();
+            let r = ui.add(egui::Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
+            if r.drag_started() || (r.changed() && !r.dragged()) {
+                self.s.checkpoint("Fortschritt");
+            }
+            if r.changed() || (r.clicked() && !had) {
+                self.s.map.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(&format!("{p:.0}")));
+                self.s.dirty = true;
+            }
+            ui.end_row();
+        });
+        if n.has_task() && ui.small_button("Aufgabe entfernen").clicked() {
+            self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
+        }
+
+        // Tags
+        head(ui, "Tags");
+        let mut tags = n.attr(crate::model::TAGS).unwrap_or("").to_string();
+        let r = ui.add(egui::TextEdit::singleline(&mut tags).hint_text("mit Komma trennen").desired_width(f32::INFINITY));
+        if std::mem::take(&mut self.focus_tags) {
+            r.request_focus();
+        }
+        if r.gained_focus() {
+            self.s.checkpoint("Tags");
+        }
+        if r.changed() {
+            self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));
+            self.s.dirty = true;
+        }
+
+        // Symbole
+        if !n.icons.is_empty() {
+            head(ui, "Symbole");
+            ui.horizontal_wrapped(|ui| {
+                for ic in n.icons.clone() {
+                    let (r, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
+                    if resp.hovered() {
+                        ui.painter().rect_filled(r, 4.0, k.hover);
+                    }
+                    draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, &ic, r.center(), 17.0);
+                    if resp.on_hover_text(format!("{} – Klick entfernt", ribbon::icon_label(&ic))).clicked() {
+                        self.exec("node.icon", json!({"id": id, "icon": ic}));
+                    }
+                }
+            });
+        }
+
+        // Zusammenfassung
+        if let Some(sm) = n.summary.clone() {
+            head(ui, "Zusammenfassung");
+            let mut t = sm;
+            let r = ui.add(egui::TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY));
+            if r.gained_focus() {
+                self.s.checkpoint("Zusammenfassung");
+            }
+            if r.changed() {
+                self.s.map.nodes[id].summary = Some(t);
+                self.s.dirty = true;
+            }
+        }
+
+        // Umrandung
+        if n.boundary.is_some() {
+            head(ui, "Umrandung");
+            ui.horizontal_wrapped(|ui| {
+                for c in ["#9ad7d3", "#f6c3c3", "#fbe29a", "#bfe3c8", "#c6d9f5", "#dccbf3"] {
+                    let col = parse_hex(c).unwrap_or(Color32::GRAY);
+                    if swatch(ui, col, n.boundary.as_deref() == Some(c), c).clicked() {
+                        self.exec("node.boundary", json!({"id": id, "color": c}));
+                    }
+                }
+                if ui.small_button("Entfernen").clicked() {
+                    self.exec("node.boundary", json!({"id": id, "color": null}));
+                }
+            });
+        }
+
+        // Beziehungen dieses Punkts
+        let rel: Vec<usize> = (0..self.s.map.arrows.len()).filter(|&i| self.s.map.arrows[i].from == id || self.s.map.arrows[i].to == id).collect();
+        if !rel.is_empty() {
+            head(ui, "Beziehungen");
+            for i in rel {
+                let a = &self.s.map.arrows[i];
+                let other = if a.from == id { a.to } else { a.from };
+                let arrow = if a.from == id { "→" } else { "←" };
+                let label = if a.label.is_empty() { String::new() } else { format!(" ({})", a.label) };
+                let txt = format!("{arrow} {}{label}", self.s.map.nodes[other].text.lines().next().unwrap_or(""));
+                if ui.selectable_label(self.sel_arrow == Some(i), txt).clicked() {
+                    self.sel_arrow = Some(i);
+                }
+            }
+        }
+
+        // Freies Thema
+        if n.free.is_some() {
+            head(ui, "Freies Thema");
+            if ui.button("An das zentrale Thema anhängen").clicked() {
+                self.exec("node.attach", json!({"id": id}));
+            }
+        }
+    }
+
+    fn set_layout(&mut self, kind: LayoutKind) {
+        if self.s.map.style.layout != kind {
+            self.exec("style.set", json!({"layout": kind.id()}));
+            self.fit_next = true;
+        }
+    }
+
+    fn depth_rel(&self, id: NodeId) -> usize {
+        let base = self.view_root.map(|r| self.s.map.depth(r)).unwrap_or(0);
+        self.s.map.depth(id).saturating_sub(base)
+    }
+
+    /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
+    fn compute_lines(&mut self, painter: &egui::Painter) -> std::collections::HashMap<NodeId, Vec<String>> {
+        let mut out = std::collections::HashMap::new();
+        let root = self.view_root.unwrap_or(self.s.map.root);
+        let mut stack = vec![root];
+        while let Some(id) = stack.pop() {
+            let d = self.depth_rel(id);
+            let bold = draw::is_bold(&self.s.map, id, d);
+            let fs = draw::font_size(d);
+            let wrap = draw::WRAP[d.min(2)];
+            let text = draw::display_text(&self.s.map, id);
+            let key = (text.clone(), fs as u32, bold, wrap as u32);
+            let ls = match self.lines_cache.get(&key) {
+                Some(c) => c.clone(),
+                None => {
+                    let font = FontId::new(fs, family(bold));
+                    let width = |s: &str| painter.layout_no_wrap(s.to_string(), font.clone(), Color32::WHITE).size().x;
+                    let ls = draw::wrap_text(&text, wrap, &width);
+                    self.lines_cache.insert(key, ls.clone());
+                    ls
+                }
+            };
+            out.insert(id, ls);
+            if !self.s.map.nodes[id].folded {
+                stack.extend(self.s.map.nodes[id].children.iter().copied());
+            }
+        }
+        if self.lines_cache.len() > 20_000 {
+            self.lines_cache.clear();
+        }
+        out
+    }
+
+    /// Layout der aktuellen Ansicht (ganze Map oder Fokus).
+    fn make_layout(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, root: NodeId) -> Layout {
+        let map = &self.s.map;
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let empty = Vec::new();
+        let measure = |id: NodeId, d: usize| draw::measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw);
+        layout::compute_from(map, root, map.style.layout, &measure)
     }
 
     fn canvas(&mut self, ui: &mut egui::Ui) {
@@ -937,25 +1385,14 @@ impl PjMind {
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
 
-        // Layout in Weltkoordinaten
+        if let Some(r) = self.view_root {
+            if r >= self.s.map.nodes.len() || !self.s.map.nodes[r].alive {
+                self.view_root = None;
+            }
+        }
+        let root = self.view_root.unwrap_or(self.s.map.root);
         let lines = self.compute_lines(&painter);
-        let map = &self.s.map;
-        let measure = |id: NodeId, d: usize| {
-            let n = &map.nodes[id];
-            let fs = font_size(d);
-            let bold = d <= 1 || n.bold;
-            let key = (n.text.clone(), fs as u32, bold, WRAP[d.min(2)] as u32);
-            let ls = &lines[&key];
-            let w = ls
-                .iter()
-                .map(|l| painter.layout_no_wrap(l.clone(), FontId::new(fs, family(bold)), Color32::WHITE).size().x)
-                .fold(0.0f32, f32::max);
-            let pad = padding(d);
-            let extra = if n.note.is_empty() { 0.0 } else { 14.0 };
-            let w = (w + extra).max(if d == 0 { 80.0 } else { 24.0 });
-            (w + 2.0 * pad.x, ls.len().max(1) as f32 * fs * 1.3 + 2.0 * pad.y)
-        };
-        let layout = layout::compute(&self.s.map, self.layout_kind, &measure);
+        let layout = self.make_layout(&painter, &lines, root);
 
         // Ansicht anpassen
         if self.fit_next {
@@ -969,7 +1406,7 @@ impl PjMind {
             } else {
                 // Große Map: lesbar bleiben und das zentrale Thema zeigen
                 self.zoom = 0.75;
-                let (cx, cy) = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
                 self.pan = -vec2(cx, cy) * self.zoom;
             }
             self.fit_next = false;
@@ -978,8 +1415,7 @@ impl PjMind {
             if let Some(p) = layout.get(id) {
                 let (cx, cy) = p.rect.center();
                 let screen = area.center() + vec2(cx, cy) * self.zoom + self.pan;
-                let margin = area.shrink(60.0);
-                if !margin.contains(screen) {
+                if !area.shrink(60.0).contains(screen) {
                     self.pan = -vec2(cx, cy) * self.zoom;
                 }
             }
@@ -1002,20 +1438,16 @@ impl PjMind {
 
         let z = self.zoom;
         let origin = area.center() + self.pan;
-        let to_screen = |x: f32, y: f32| origin + vec2(x, y) * z;
         let to_world = |p: Pos2| {
             let v = (p - origin) / z;
             (v.x, v.y)
         };
-        let srect = |r: &layout::Rect| Rect::from_min_size(to_screen(r.x, r.y), vec2(r.w, r.h) * z);
+        let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
         // Punktraster
         let step = 28.0 * z;
         if step > 8.0 {
-            let start = pos2(
-                area.left() + (origin.x - area.left()).rem_euclid(step),
-                area.top() + (origin.y - area.top()).rem_euclid(step),
-            );
+            let start = pos2(area.left() + (origin.x - area.left()).rem_euclid(step), area.top() + (origin.y - area.top()).rem_euclid(step));
             let mut y = start.y;
             while y < area.bottom() {
                 let mut x = start.x;
@@ -1027,134 +1459,45 @@ impl PjMind {
             }
         }
 
-        // Kanten
-        for p in &layout.placed {
-            let Some(par) = self.s.map.nodes[p.id].parent else { continue };
-            let Some(pp) = layout.get(par) else { continue };
-            let (a, b) = edge_points(pp, p);
-            let (a, b) = (to_screen(a.0, a.1), to_screen(b.0, b.1));
-            let col = branch_color(&self.s.map, &t, p.id);
-            let w = match p.depth {
-                1 => 4.0,
-                2 => 2.2,
-                _ => 1.4,
-            } * z.sqrt();
-            let pts = if p.dir == Dir::Down {
-                let my = (a.y + b.y) / 2.0;
-                [a, pos2(a.x, my), pos2(b.x, my), b]
-            } else {
-                let mx = (a.x + b.x) / 2.0;
-                [a, pos2(mx, a.y), pos2(mx, b.y), b]
-            };
-            painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
-                pts,
-                false,
-                Color32::TRANSPARENT,
-                Stroke::new(w, col),
-            ));
-        }
-
-        // Knoten
+        // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
-        for p in &layout.placed {
-            let n = &self.s.map.nodes[p.id];
-            let r = srect(&p.rect);
-            let col = branch_color(&self.s.map, &t, p.id);
-            let fs = font_size(p.depth) * z;
-            let bold = p.depth <= 1 || n.bold;
-            let font = FontId::new(fs, family(bold));
-            let key = (n.text.clone(), font_size(p.depth) as u32, bold, WRAP[p.depth.min(2)] as u32);
-            let ls = &lines[&key];
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let scene = draw::Scene {
+            map: &self.s.map,
+            layout: &layout,
+            theme: &t,
+            lines: &lines_fn,
+            text_w: &tw,
+            z,
+            origin,
+            selected: Some(self.s.sel),
+            hits: &hits,
+            sel_arrow: self.sel_arrow,
+            hover: resp.hover_pos(),
+            ui: true,
+        };
+        scene.draw(&mut draw::EguiPen { painter: &painter });
+        let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
+        let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
 
-            if hits.contains(&p.id) {
-                painter.rect_filled(r.expand(4.0 * z), CornerRadius::same(8), t.search.gamma_multiply(0.7));
-            }
-            let text_col = match p.depth {
-                0 => {
-                    painter.rect_filled(r, CornerRadius::same((r.height() / 2.0).min(120.0) as u8), t.root_fill);
-                    t.root_text
-                }
-                1 => {
-                    painter.rect_filled(r, CornerRadius::same((9.0 * z).min(40.0) as u8), col);
-                    // feiner Schatten unten für die handwerkliche Anmutung
-                    painter.line_segment(
-                        [r.left_bottom() + vec2(6.0 * z, 1.5 * z), r.right_bottom() + vec2(-6.0 * z, 1.5 * z)],
-                        Stroke::new(2.0 * z, col.gamma_multiply(0.45)),
-                    );
-                    Color32::WHITE
-                }
-                _ => {
-                    if let Some(bg) = n.background.as_deref().and_then(parse_hex) {
-                        painter.rect_filled(r, CornerRadius::same((4.0 * z) as u8), bg);
-                    }
-                    painter.line_segment(
-                        [r.left_bottom(), r.right_bottom()],
-                        Stroke::new((if p.depth == 2 { 2.2 } else { 1.4 }) * z.sqrt(), col),
-                    );
-                    if n.link.is_some() {
-                        t.link
-                    } else {
-                        t.text
-                    }
-                }
-            };
-
-            let pad = padding(p.depth) * z;
-            let lh = font_size(p.depth) * 1.3 * z;
-            let mut y = r.top() + pad.y;
-            let note_space = if n.note.is_empty() { 0.0 } else { 14.0 * z };
-            for l in ls {
-                let (anchor, x) = if p.depth <= 1 || p.dir == Dir::Down {
-                    (Align2::CENTER_TOP, r.center().x - note_space / 2.0)
-                } else if p.dir == Dir::Left {
-                    (Align2::RIGHT_TOP, r.right() - pad.x)
-                } else {
-                    (Align2::LEFT_TOP, r.left() + pad.x + note_space)
-                };
-                painter.text(pos2(x, y), anchor, l, font.clone(), text_col);
-                y += lh;
-            }
-            if !n.note.is_empty() {
-                let nx = if p.depth >= 2 && p.dir == Dir::Right { r.left() + pad.x + 5.0 * z } else { r.right() - pad.x - 5.0 * z };
-                let ny = r.top() + pad.y + fs * 0.62;
-                let nc = if p.depth <= 1 { text_col.gamma_multiply(0.85) } else { col };
-                for k in 0..3 {
-                    let yy = ny - 3.0 * z + k as f32 * 3.0 * z;
-                    painter.line_segment([pos2(nx - 4.0 * z, yy), pos2(nx + 4.0 * z, yy)], Stroke::new(1.2 * z.sqrt(), nc));
-                }
-            }
-
-            // Einklapp-Knopf
-            if !n.children.is_empty() && p.id != self.s.map.root {
-                let c = fold_button_pos(p, r);
-                if n.folded {
-                    painter.circle_filled(c, 9.0 * z.sqrt(), col);
-                    painter.text(
-                        c,
-                        Align2::CENTER_CENTER,
-                        format!("{}", n.children.len()),
-                        FontId::new(10.0 * z.sqrt(), family(true)),
-                        Color32::WHITE,
-                    );
-                } else if r.expand(14.0).contains(resp.hover_pos().unwrap_or(Pos2::ZERO)) {
-                    painter.circle_filled(c, 7.0 * z.sqrt(), t.background);
-                    painter.circle_stroke(c, 7.0 * z.sqrt(), Stroke::new(1.3, col));
-                    painter.line_segment([c - vec2(3.5, 0.0) * z.sqrt(), c + vec2(3.5, 0.0) * z.sqrt()], Stroke::new(1.3, col));
-                }
-            }
-
-            if p.id == self.s.sel {
-                painter.rect_stroke(
-                    r.expand(4.0),
-                    CornerRadius::same(if p.depth == 0 { (r.height() / 2.0 + 4.0).min(120.0) as u8 } else { 10 }),
-                    Stroke::new(2.0, t.select),
-                    StrokeKind::Outside,
-                );
-            }
+        // Hinweise oben: Fokus, Beziehung ziehen
+        let banner = if let Some(from) = self.link_from {
+            Some(format!("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[from].text.lines().next().unwrap_or("")))
+        } else {
+            self.view_root.map(|r| format!("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", self.s.map.nodes[r].text.lines().next().unwrap_or("")))
+        };
+        if let Some(b) = banner {
+            let k = ribbon::Tok::of(&t);
+            let g = painter.layout_no_wrap(b, FontId::proportional(13.0), k.on_accent);
+            let r = Rect::from_center_size(pos2(area.center().x, area.top() + 22.0), g.size() + vec2(28.0, 12.0));
+            painter.rect_filled(r, CornerRadius::same(14), k.accent);
+            painter.galley(r.min + vec2(14.0, 6.0), g, k.on_accent);
         }
 
         // Interaktion
-        let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
+        let shape = self.s.map.style.shape;
         let hit_node = |pos: Pos2| -> Option<NodeId> {
             let (x, y) = to_world(pos);
             layout.hit(x, y)
@@ -1162,22 +1505,27 @@ impl PjMind {
         let fold_hit = |pos: Pos2| -> Option<NodeId> {
             layout.placed.iter().find_map(|p| {
                 let n = &self.s.map.nodes[p.id];
-                if n.children.is_empty() || p.id == self.s.map.root {
+                if n.children.is_empty() || p.id == layout.root {
                     return None;
                 }
-                let c = fold_button_pos(p, srect(&p.rect));
+                let c = draw::fold_button_pos(p, srect(&p.rect), shape);
                 (c.distance(pos) <= 10.0 * z.sqrt().max(1.0)).then_some(p.id)
             })
         };
 
         if resp.clicked() {
             if let Some(pos) = pointer {
-                if let Some(id) = fold_hit(pos) {
+                if let Some(from) = self.link_from.take() {
+                    if let Some(to) = hit_node(pos).filter(|&to| to != from) {
+                        self.exec("arrow.add", json!({"from": from, "to": to}));
+                        self.sel_arrow = Some(self.s.map.arrows.len() - 1);
+                        self.show_panel = true;
+                    }
+                } else if let Some(id) = fold_hit(pos) {
                     self.commit_edit();
                     self.toggle_fold(id);
                 } else if let Some(id) = hit_node(pos) {
-                    let cmd = ui.input(|i| i.modifiers.command);
-                    if cmd {
+                    if ui.input(|i| i.modifiers.command) {
                         if let Some(l) = self.s.map.nodes[id].link.clone() {
                             ui.ctx().open_url(egui::OpenUrl::new_tab(l));
                         }
@@ -1186,8 +1534,14 @@ impl PjMind {
                         self.commit_edit();
                     }
                     self.s.sel = id;
+                    self.sel_arrow = None;
+                } else if let Some(i) = arrow_under {
+                    self.commit_edit();
+                    self.sel_arrow = Some(i);
+                    self.show_panel = true;
                 } else {
                     self.commit_edit();
+                    self.sel_arrow = None;
                 }
             }
         }
@@ -1195,10 +1549,14 @@ impl PjMind {
             if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
             } else if let Some(pos) = pointer {
-                // Doppelklick ins Leere: neuer Hauptast
-                let _ = pos;
-                self.s.sel = self.s.map.root;
-                self.add_child();
+                // Doppelklick ins Leere: freies Thema an dieser Stelle (wie in EdrawMind)
+                let (x, y) = to_world(pos);
+                let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                self.commit_edit();
+                if let Some(v) = self.exec("node.addFloating", json!({"x": x - rp.0, "y": y - rp.1})) {
+                    let id = v["id"].as_u64().unwrap_or(0) as usize;
+                    self.start_edit(id, true, None);
+                }
             }
         }
         if resp.drag_started() {
@@ -1207,44 +1565,58 @@ impl PjMind {
                     self.commit_edit();
                     self.drag_node = Some(id);
                     self.s.sel = id;
+                    self.drag_free_start = self.s.map.nodes[id].free;
                 }
             }
         }
         if resp.dragged() {
-            if self.drag_node.is_some() {
+            if let Some(id) = self.drag_node {
                 self.drag_pos = pointer;
+                // freie Themen folgen der Maus
+                if let Some((fx, fy)) = self.s.map.nodes[id].free {
+                    let d = resp.drag_delta() / z;
+                    self.s.map.nodes[id].free = Some((fx + d.x, fy + d.y));
+                }
             } else {
                 self.pan += resp.drag_delta();
             }
         }
         if let (Some(id), Some(pos)) = (self.drag_node, self.drag_pos) {
-            let target = hit_node(pos).filter(|&t| t != id && !self.s.map.is_ancestor(id, t));
-            if let Some(tid) = target {
-                if let Some(tp) = layout.get(tid) {
-                    painter.rect_stroke(srect(&tp.rect).expand(6.0), CornerRadius::same(10), Stroke::new(2.5, t.select), StrokeKind::Outside);
-                }
-            }
-            painter.text(
-                pos + vec2(14.0, 10.0),
-                Align2::LEFT_TOP,
-                self.s.map.nodes[id].text.lines().next().unwrap_or(""),
-                FontId::new(13.0, family(true)),
-                t.select,
-            );
-            if resp.drag_stopped() {
+            let floating = self.s.map.nodes[id].free.is_some();
+            let alt = ui.input(|i| i.modifiers.alt);
+            let target = hit_node(pos).filter(|&tg| tg != id && !self.s.map.is_ancestor(id, tg));
+            if !floating || alt {
                 if let Some(tid) = target {
-                    if self.s.map.nodes[id].parent != Some(tid) {
-                        self.s.checkpoint("Umhängen");
-                        self.s.map.reparent(id, tid);
+                    if let Some(tp) = layout.get(tid) {
+                        painter.rect_stroke(srect(&tp.rect).expand(6.0), CornerRadius::same(10), Stroke::new(2.5, t.select), StrokeKind::Outside);
+                    }
+                }
+                painter.text(pos + vec2(14.0, 10.0), Align2::LEFT_TOP, self.s.map.nodes[id].text.lines().next().unwrap_or(""), FontId::new(13.0, family(true)), t.select);
+            }
+            if resp.drag_stopped() {
+                if floating && !alt {
+                    // Verschiebung als Schritt im Verlauf festhalten
+                    let now = self.s.map.nodes[id].free;
+                    self.s.map.nodes[id].free = self.drag_free_start;
+                    self.s.checkpoint("Freies Thema verschieben");
+                    self.s.map.nodes[id].free = now;
+                } else if let Some(tid) = target {
+                    if self.s.map.nodes[id].parent != Some(tid) || floating {
+                        self.exec("node.reparent", json!({"id": id, "parent": tid}));
                         self.status = "Punkt umgehängt".into();
                     }
-                } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.layout_kind == LayoutKind::Mindmap {
+                } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout == LayoutKind::Mindmap {
                     let (wx, _) = to_world(pos);
                     let side = if wx < 0.0 { Side::Left } else { Side::Right };
                     if self.s.map.nodes[id].side != side {
-                        self.s.checkpoint("Änderung");
+                        self.s.checkpoint("Seite wechseln");
                         self.s.map.nodes[id].side = side;
                     }
+                } else if !floating && ui.input(|i| i.modifiers.shift) {
+                    // Umschalt beim Loslassen im Leeren: wird zum freien Thema
+                    let (x, y) = to_world(pos);
+                    let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                    self.exec("node.float", json!({"id": id, "x": x - rp.0, "y": y - rp.1}));
                 }
                 self.drag_node = None;
                 self.drag_pos = None;
@@ -1253,8 +1625,13 @@ impl PjMind {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
+        if self.link_from.is_some() {
+            if let (Some(from), Some(h)) = (self.link_from.and_then(|f| layout.get(f)), resp.hover_pos()) {
+                painter.add(egui::Shape::dashed_line(&[srect(&from.rect).center(), h], Stroke::new(1.6, t.select), 6.0, 4.0));
+            }
+        }
 
-        // Hover-Hinweis für Notizen
+        // Hover-Hinweis für Notizen, Links und Aufgaben
         if self.drag_node.is_none() {
             if let Some(id) = resp.hover_pos().and_then(hit_node) {
                 let n = &self.s.map.nodes[id];
@@ -1272,9 +1649,8 @@ impl PjMind {
         }
 
         // Textfeld beim Bearbeiten
-        let self_theme_bg = if t.dark { Color32::from_gray(30) } else { Color32::WHITE };
-        let self_theme_sel = t.select;
-        let mut finish: Option<bool> = None; // Some(true)=übernehmen, Some(false)=abbrechen
+        let edit_bg = if t.dark { Color32::from_gray(30) } else { Color32::WHITE };
+        let mut finish: Option<bool> = None;
         let mut then_child = false;
         if let Some(e) = &mut self.edit {
             if let Some(p) = layout.get(e.id) {
@@ -1293,13 +1669,13 @@ impl PjMind {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = FontId::new(font_size(p.depth) * z, family(p.depth <= 1 || self.s.map.nodes[e.id].bold));
+                let font = FontId::new(draw::font_size(p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth)));
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
                         .font(font)
                         .desired_width(r.width())
-                        .frame(egui::Frame::new().fill(self_theme_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, self_theme_sel)).corner_radius(CornerRadius::same(6)))
+                        .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
                 );
                 if e.focus {
@@ -1320,6 +1696,11 @@ impl PjMind {
                 }
             }
         }
+        self.finish_edit(finish, then_child);
+        self.last_layout = Some(layout);
+    }
+
+    fn finish_edit(&mut self, finish: Option<bool>, then_child: bool) {
         match finish {
             Some(true) => {
                 let id = self.edit.as_ref().map(|e| e.id);
@@ -1340,38 +1721,6 @@ impl PjMind {
             Some(false) => self.cancel_edit(),
             None => {}
         }
-
-        self.last_layout = Some(layout);
-    }
-
-    /// Zeilenumbruch für alle Knoten; Ergebnis wird zwischengespeichert.
-    fn compute_lines(&mut self, painter: &egui::Painter) -> std::collections::HashMap<(String, u32, bool, u32), Vec<String>> {
-        let mut out = std::collections::HashMap::new();
-        for id in self.s.map.preorder() {
-            let d = self.s.map.depth(id);
-            let n = &self.s.map.nodes[id];
-            let fs = font_size(d);
-            let bold = d <= 1 || n.bold;
-            let wrap = WRAP[d.min(2)];
-            let key = (n.text.clone(), fs as u32, bold, wrap as u32);
-            if out.contains_key(&key) {
-                continue;
-            }
-            let ls = if let Some(c) = self.lines_cache.get(&key) {
-                c.clone()
-            } else {
-                let font = FontId::new(fs, family(bold));
-                let width = |s: &str| painter.layout_no_wrap(s.to_string(), font.clone(), Color32::WHITE).size().x;
-                let ls = wrap_text(&n.text, wrap, &width);
-                self.lines_cache.insert(key.clone(), ls.clone());
-                ls
-            };
-            out.insert(key, ls);
-        }
-        if self.lines_cache.len() > 20_000 {
-            self.lines_cache.clear();
-        }
-        out
     }
 
     fn help_windows(&mut self, ctx: &egui::Context) {
@@ -1463,15 +1812,6 @@ impl PjMind {
     }
 }
 
-fn fold_button_pos(p: &Placed, r: Rect) -> Pos2 {
-    let y = if p.depth >= 2 { r.bottom() } else { r.center().y };
-    match p.dir {
-        Dir::Right => pos2(r.right() + 9.0, y),
-        Dir::Left => pos2(r.left() - 9.0, y),
-        Dir::Down => pos2(r.center().x, r.bottom() + 9.0),
-    }
-}
-
 fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
     let p = ui.painter();
@@ -1485,42 +1825,6 @@ fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Res
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
     resp.on_hover_text(tip)
-}
-
-pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
-    if let Some(c) = map.nodes[id].color.as_deref().and_then(parse_hex) {
-        if map.depth(id) >= 1 {
-            return c;
-        }
-    }
-    let Some(b) = map.branch_of(id) else { return t.root_fill };
-    if let Some(c) = map.nodes[b].color.as_deref().and_then(parse_hex) {
-        return c;
-    }
-    let idx = map.nodes[map.root].children.iter().position(|&c| c == b).unwrap_or(0);
-    t.branches[idx % t.branches.len()]
-}
-
-/// Bricht Text an Wortgrenzen um. Harte Zeilenumbrüche bleiben erhalten.
-pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
-    let mut out = Vec::new();
-    for para in text.split('\n') {
-        let mut line = String::new();
-        for word in para.split(' ') {
-            let cand = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
-            if !line.is_empty() && width(&cand) > max {
-                out.push(std::mem::take(&mut line));
-                line = word.to_string();
-            } else {
-                line = cand;
-            }
-        }
-        out.push(line);
-    }
-    if out.is_empty() {
-        out.push(String::new());
-    }
-    out
 }
 
 fn sanitize(s: &str) -> String {
@@ -1539,16 +1843,46 @@ fn sanitize(s: &str) -> String {
     }
 }
 
+const FONT_REGULAR: &[u8] = include_bytes!("../assets/fonts/FiraSans-Regular.ttf");
+const FONT_BOLD: &[u8] = include_bytes!("../assets/fonts/FiraSans-SemiBold.ttf");
+
+#[cfg(not(target_arch = "wasm32"))]
+fn svg_options() -> resvg::usvg::Options<'static> {
+    let mut opt = resvg::usvg::Options::default();
+    let db = opt.fontdb_mut();
+    db.load_font_data(FONT_REGULAR.to_vec());
+    db.load_font_data(FONT_BOLD.to_vec());
+    db.set_sans_serif_family("Fira Sans");
+    opt
+}
+
+/// PNG in doppelter Auflösung (scharf auf Retina-Bildschirmen und im Druck).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
+    let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    let size = tree.size();
+    let scale = (2.0f32).min(16000.0 / size.width().max(size.height()));
+    let mut pm = resvg::tiny_skia::Pixmap::new((size.width() * scale) as u32, (size.height() * scale) as u32).ok_or("Bild zu groß")?;
+    resvg::render(&tree, resvg::tiny_skia::Transform::from_scale(scale, scale), &mut pm.as_mut());
+    pm.encode_png().map_err(|e| e.to_string())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
+    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
+}
+
 fn install_fonts(ctx: &egui::Context) {
     use std::sync::Arc;
     let mut fonts = egui::FontDefinitions::default();
     fonts.font_data.insert(
         "fira".into(),
-        Arc::new(egui::FontData::from_static(include_bytes!("../assets/fonts/FiraSans-Regular.ttf"))),
+        Arc::new(egui::FontData::from_static(FONT_REGULAR)),
     );
     fonts.font_data.insert(
         "fira-semibold".into(),
-        Arc::new(egui::FontData::from_static(include_bytes!("../assets/fonts/FiraSans-SemiBold.ttf"))),
+        Arc::new(egui::FontData::from_static(FONT_BOLD)),
     );
     if let Some(p) = fonts.families.get_mut(&FontFamily::Proportional) {
         p.insert(0, "fira".into());
@@ -1613,8 +1947,11 @@ impl eframe::App for PjMind {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.last_title = title;
         }
-        if self.style_dirty {
+        let dark = self.ui_dark();
+        ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        if self.style_dirty || self.applied_dark != Some(dark) {
             self.apply_style(ctx);
+            self.applied_dark = Some(dark);
             self.style_dirty = false;
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
@@ -1623,17 +1960,21 @@ impl eframe::App for PjMind {
             // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
             ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
         }
-        if self.palette.is_none() {
+        if self.palette.is_none() && self.present.is_none() {
             keytips::KeyTips::process(self, ctx);
         } else {
             self.keytips.clear();
         }
-        if !self.keytips.active() && self.palette.is_none() {
+        if !self.keytips.active() && self.palette.is_none() && self.present.is_none() && self.backstage.is_none() {
             self.shortcuts(ctx);
         }
 
         let k = ribbon::Tok::of(self.theme());
         let bg = self.theme().background;
+        if self.present.is_some() {
+            egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
+            return;
+        }
         chrome::title_bar(self, root);
         if self.backstage.is_some() {
             backstage::show(self, root);
@@ -1662,7 +2003,12 @@ impl eframe::App for PjMind {
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
-            .show(root, |ui| self.canvas(ui));
+            .show(root, |ui| match self.view {
+                View::Map => self.canvas(ui),
+                View::Outline => self.outline_view(ui),
+                View::Gantt => self.gantt_view(ui),
+            });
+        self.replace_window(ctx);
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
         chrome::palette(self, ctx);
@@ -1676,12 +2022,13 @@ impl eframe::App for PjMind {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         let s = Settings {
             theme: self.theme,
-            layout: Some(self.layout_kind),
+            layout: None,
             recent: self.recent.clone(),
             last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
             ribbon_collapsed: self.ribbon_collapsed,
             autosave: self.autosave,
             last_light: self.last_light,
+            ui_mode: self.ui_mode,
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }
@@ -1694,9 +2041,9 @@ mod tests {
     #[test]
     fn wrap_breaks_on_words() {
         let w = |s: &str| s.chars().count() as f32 * 10.0;
-        let l = wrap_text("eins zwei drei vier", 95.0, &w);
+        let l = draw::wrap_text("eins zwei drei vier", 95.0, &w);
         assert_eq!(l, vec!["eins zwei", "drei vier"]);
-        let l = wrap_text("a\nb", 1000.0, &w);
+        let l = draw::wrap_text("a\nb", 1000.0, &w);
         assert_eq!(l, vec!["a", "b"]);
     }
 

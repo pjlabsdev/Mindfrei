@@ -54,6 +54,37 @@ pub enum Icon {
     Cut,
     Copy,
     Duplicate,
+    LayoutLeft,
+    LayoutTree,
+    LayoutTimeline,
+    LayoutFish,
+    Floating,
+    Relation,
+    Boundary,
+    Summary,
+    Task,
+    Tag,
+    Smiley,
+    ShapeUnderline,
+    ShapeRounded,
+    ShapeRect,
+    ShapeCapsule,
+    ShapePlain,
+    LineCurve,
+    LineTaper,
+    LineElbow,
+    LineStraight,
+    Numbering,
+    Rainbow,
+    Outline,
+    Gantt,
+    Present,
+    Focus,
+    Sort,
+    Replace,
+    Import,
+    Balance,
+    Level,
 }
 
 struct G<'a> {
@@ -393,6 +424,173 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.branch((8.0, 8.0), (10.5, 12.0), accent, 1.2);
             g.line(&[(10.5, 4.0), (15.0, 4.0)], c, 1.4);
             g.line(&[(10.5, 12.0), (15.0, 12.0)], accent, 1.4);
+        }
+        Icon::LayoutLeft => {
+            g.rect(10.5, 6.5, 5.0, 3.0, 1.5, Some(accent), None);
+            for y in [2.5, 8.0, 13.5] {
+                g.branch((10.5, 8.0), (6.0, y), c, 1.2);
+                g.line(&[(6.0, y), (1.0, y)], c, 1.2);
+            }
+        }
+        Icon::LayoutTree => {
+            g.rect(5.5, 0.8, 5.0, 3.0, 1.5, Some(accent), None);
+            g.line(&[(8.0, 3.8), (8.0, 5.5), (3.0, 5.5), (3.0, 7.0)], c, 1.1);
+            g.line(&[(8.0, 5.5), (12.5, 5.5), (12.5, 7.0)], c, 1.1);
+            for x in [1.0, 10.5] {
+                g.rect(x, 7.0, 4.5, 2.5, 0.8, Some(c), None);
+                g.line(&[(x + 1.2, 9.5), (x + 1.2, 13.5), (x + 3.5, 13.5)], c, 1.0);
+                g.line(&[(x + 1.2, 11.5), (x + 3.5, 11.5)], c, 1.0);
+            }
+        }
+        Icon::LayoutTimeline => {
+            g.line(&[(0.5, 8.0), (15.5, 8.0)], accent, 1.6);
+            for (i, x) in [3.0, 8.0, 13.0].iter().enumerate() {
+                g.circle(*x, 8.0, 1.6, Some(accent), None);
+                let y = if i % 2 == 0 { 12.5 } else { 3.5 };
+                g.line(&[(*x, 8.0), (*x, y)], c, 1.0);
+                g.line(&[(*x, y), (*x + 2.5, y)], c, 1.2);
+            }
+        }
+        Icon::LayoutFish => {
+            g.line(&[(0.5, 8.0), (12.5, 8.0)], c, 1.4);
+            g.fill(&[(15.5, 8.0), (12.0, 5.0), (12.0, 11.0)], accent);
+            for x in [3.0, 8.0] {
+                g.line(&[(x + 2.5, 8.0), (x, 3.0)], c, 1.1);
+                g.line(&[(x + 2.5, 8.0), (x, 13.0)], c, 1.1);
+            }
+        }
+        Icon::Floating => {
+            g.rect(1.0, 9.0, 5.5, 3.5, 1.5, Some(c), None);
+            g.rect(8.5, 2.0, 6.5, 4.0, 2.0, None, Some(accent));
+            g.line(&[(11.8, 3.2), (11.8, 4.8)], accent, 1.0);
+            g.line(&[(11.0, 4.0), (12.6, 4.0)], accent, 1.0);
+        }
+        Icon::Relation => {
+            g.rect(0.5, 10.0, 5.0, 4.0, 1.0, Some(c), None);
+            g.rect(10.5, 2.0, 5.0, 4.0, 1.0, Some(c), None);
+            g.branch((3.0, 10.0), (10.5, 4.0), accent, 1.3);
+            g.fill(&[(10.8, 4.0), (8.2, 2.6), (8.4, 5.6)], accent);
+        }
+        Icon::Boundary => {
+            g.rect(1.0, 2.0, 14.0, 12.0, 3.5, Some(accent.gamma_multiply(0.18)), Some(accent));
+            g.rect(3.5, 6.5, 4.0, 3.0, 1.0, Some(c), None);
+            g.line(&[(7.5, 8.0), (11.5, 5.5)], c, 1.0);
+            g.line(&[(7.5, 8.0), (11.5, 10.5)], c, 1.0);
+        }
+        Icon::Summary => {
+            for y in [2.5, 8.0, 13.5] {
+                g.line(&[(1.0, y), (5.5, y)], c, 1.3);
+            }
+            g.line(&[(6.5, 2.0), (8.0, 3.0), (8.0, 6.8), (9.6, 8.0), (8.0, 9.2), (8.0, 13.0), (6.5, 14.0)], accent, 1.2);
+            g.rect(11.0, 6.0, 4.5, 4.0, 1.0, None, Some(accent));
+        }
+        Icon::Task => {
+            g.rect(2.0, 2.0, 12.0, 12.0, 2.0, None, Some(c));
+            g.line(&[(4.5, 8.0), (7.0, 10.5), (11.5, 5.0)], accent, 1.6);
+        }
+        Icon::Tag => {
+            g.closed(&[(1.5, 2.0), (8.0, 2.0), (14.5, 8.5), (8.5, 14.5), (1.5, 8.0)], c, 1.1);
+            g.circle(5.0, 5.5, 1.4, Some(accent), None);
+        }
+        Icon::Smiley => {
+            g.circle(8.0, 8.0, 6.5, Some(accent.gamma_multiply(0.85)), None);
+            g.circle(5.8, 6.3, 0.9, Some(Color32::WHITE), None);
+            g.circle(10.2, 6.3, 0.9, Some(Color32::WHITE), None);
+            g.line(&[(5.0, 9.6), (8.0, 11.8), (11.0, 9.6)], Color32::WHITE, 1.2);
+        }
+        Icon::ShapeUnderline => {
+            g.line(&[(3.0, 7.0), (13.0, 7.0)], soft, 1.4);
+            g.line(&[(1.5, 11.0), (14.5, 11.0)], accent, 1.8);
+        }
+        Icon::ShapeRounded => g.rect(1.5, 4.0, 13.0, 8.0, 2.5, Some(accent.gamma_multiply(0.2)), Some(accent)),
+        Icon::ShapeRect => g.rect(1.5, 4.0, 13.0, 8.0, 0.3, Some(accent.gamma_multiply(0.2)), Some(accent)),
+        Icon::ShapeCapsule => g.rect(1.0, 4.5, 14.0, 7.0, 3.5, Some(accent.gamma_multiply(0.2)), Some(accent)),
+        Icon::ShapePlain => {
+            g.line(&[(3.0, 6.0), (13.0, 6.0)], c, 1.3);
+            g.line(&[(3.0, 10.0), (10.0, 10.0)], c, 1.3);
+        }
+        Icon::LineCurve => g.branch((1.0, 13.0), (15.0, 3.0), accent, 1.5),
+        Icon::LineTaper => {
+            g.branch((1.0, 13.0), (15.0, 3.0), accent, 1.0);
+            g.branch((1.0, 13.5), (8.0, 8.0), accent, 2.4);
+        }
+        Icon::LineElbow => g.line(&[(1.0, 13.0), (7.0, 13.0), (7.0, 3.0), (15.0, 3.0)], accent, 1.5),
+        Icon::LineStraight => g.line(&[(1.0, 13.0), (15.0, 3.0)], accent, 1.5),
+        Icon::Numbering => {
+            for (i, y) in [3.5, 8.0, 12.5].iter().enumerate() {
+                let _ = i;
+                g.circle(2.8, *y, 1.6, Some(accent), None);
+                g.line(&[(6.0, *y), (15.0, *y)], c, 1.2);
+            }
+        }
+        Icon::Rainbow => {
+            for (i, col) in [0xE5484Du32, 0xF2C230, 0x2BA471, 0x2F7DD1].iter().enumerate() {
+                let cc = Color32::from_rgb((col >> 16) as u8, (col >> 8) as u8, *col as u8);
+                let r = 7.0 - i as f32 * 1.5;
+                let arc: Vec<(f32, f32)> = (0..=10)
+                    .map(|k| {
+                        let a = std::f32::consts::PI + std::f32::consts::PI * k as f32 / 10.0;
+                        (8.0 + r * a.cos(), 12.5 + r * a.sin())
+                    })
+                    .collect();
+                g.line(&arc, cc, 1.3);
+            }
+        }
+        Icon::Outline => {
+            for (x, y) in [(1.5, 3.0), (4.5, 6.5), (4.5, 10.0), (1.5, 13.5)] {
+                g.circle(x + 0.5, y, 1.0, Some(accent), None);
+                g.line(&[(x + 2.5, y), (15.0, y)], c, 1.2);
+            }
+        }
+        Icon::Gantt => {
+            g.line(&[(1.0, 1.5), (1.0, 14.5), (15.0, 14.5)], c, 1.0);
+            g.rect(3.0, 3.0, 6.0, 2.6, 1.0, Some(accent), None);
+            g.rect(6.0, 7.0, 7.0, 2.6, 1.0, Some(accent.gamma_multiply(0.7)), None);
+            g.rect(9.0, 11.0, 5.0, 2.0, 1.0, Some(c), None);
+        }
+        Icon::Present => {
+            g.rect(1.0, 2.0, 14.0, 9.5, 1.0, None, Some(c));
+            g.fill(&[(6.5, 4.5), (11.0, 6.8), (6.5, 9.0)], accent);
+            g.line(&[(8.0, 11.5), (8.0, 14.5)], c, 1.1);
+            g.line(&[(5.0, 14.5), (11.0, 14.5)], c, 1.1);
+        }
+        Icon::Focus => {
+            for (a, b, cc) in [((1.5, 5.0), (1.5, 1.5), (5.0, 1.5)), ((11.0, 1.5), (14.5, 1.5), (14.5, 5.0)), ((14.5, 11.0), (14.5, 14.5), (11.0, 14.5)), ((5.0, 14.5), (1.5, 14.5), (1.5, 11.0))] {
+                g.line(&[a, b, cc], c, 1.3);
+            }
+            g.circle(8.0, 8.0, 2.6, Some(accent), None);
+        }
+        Icon::Sort => {
+            g.line(&[(4.0, 2.0), (4.0, 14.0)], c, 1.2);
+            g.line(&[(1.5, 11.5), (4.0, 14.0), (6.5, 11.5)], c, 1.2);
+            g.line(&[(8.5, 3.0), (14.5, 3.0)], accent, 1.2);
+            g.line(&[(8.5, 7.0), (13.0, 7.0)], accent, 1.2);
+            g.line(&[(8.5, 11.0), (11.0, 11.0)], accent, 1.2);
+        }
+        Icon::Replace => {
+            g.line(&[(2.0, 5.0), (12.0, 5.0)], c, 1.3);
+            g.line(&[(9.5, 2.5), (12.0, 5.0), (9.5, 7.5)], c, 1.3);
+            g.line(&[(14.0, 11.0), (4.0, 11.0)], accent, 1.3);
+            g.line(&[(6.5, 8.5), (4.0, 11.0), (6.5, 13.5)], accent, 1.3);
+        }
+        Icon::Import => {
+            g.closed(&[(5.5, 2.0), (11.5, 2.0), (14.0, 4.5), (14.0, 14.0), (5.5, 14.0)], c, 1.1);
+            g.line(&[(0.5, 9.0), (9.5, 9.0)], accent, 1.5);
+            g.line(&[(7.0, 6.5), (9.5, 9.0), (7.0, 11.5)], accent, 1.5);
+        }
+        Icon::Balance => {
+            g.line(&[(8.0, 2.0), (8.0, 14.0)], c, 1.2);
+            g.line(&[(2.0, 4.5), (14.0, 4.5)], c, 1.2);
+            g.fill(&[(2.0, 5.0), (0.5, 9.5), (3.5, 9.5)], accent);
+            g.fill(&[(14.0, 5.0), (12.5, 9.5), (15.5, 9.5)], accent);
+            g.line(&[(5.0, 14.0), (11.0, 14.0)], c, 1.3);
+        }
+        Icon::Level => {
+            g.rect(1.0, 2.0, 5.0, 3.0, 1.0, Some(accent), None);
+            g.line(&[(3.5, 5.0), (3.5, 12.5), (7.0, 12.5)], c, 1.0);
+            g.line(&[(3.5, 8.5), (7.0, 8.5)], c, 1.0);
+            g.rect(7.5, 7.0, 7.0, 3.0, 1.0, None, Some(c));
+            g.rect(7.5, 11.0, 7.0, 3.0, 1.0, None, Some(c));
         }
         Icon::Marker => {
             g.fill(&[(5.0, 10.5), (11.0, 2.5), (14.0, 5.0), (8.0, 13.0)], c);

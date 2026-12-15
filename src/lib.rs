@@ -3,6 +3,7 @@
 pub mod app;
 pub mod engine;
 pub mod export;
+pub mod import;
 pub mod layout;
 pub mod mcp;
 pub mod mm;
