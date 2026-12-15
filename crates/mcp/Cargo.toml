@@ -1,0 +1,11 @@
+[package]
+name = "pjmind-mcp"
+description = "PJmind: MCP-Server (JSON-RPC über stdio) auf der Befehls-Engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pjmind-core.workspace = true
+serde_json.workspace = true

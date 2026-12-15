@@ -6,17 +6,26 @@ Läuft auf macOS, Windows und Linux und öffnet `.mm`-Dateien von Freeplane und 
 ## Funktionen
 
 - **Oberfläche wie Office:** Titelleiste mit AutoSave, Schnellzugriff und Rückgängig-Liste, Menüband
-  mit Registern (Start, Einfügen, Gestalten, Ansicht, Hilfe), Backstage-Ansicht unter „Datei“
-  (Start, Neu mit Vorlagen, Öffnen, Informationen, Speichern unter, Exportieren),
-  KeyTips (Alt oder F10), Befehlssuche (Alt+Q), Statusleiste mit Zoom-Regler, Hell/Dunkel
-- **Drei Anordnungen:** Mindmap (beidseitig), logisches Diagramm, Organigramm
-- **Tastatur zuerst:** Tab = Unterpunkt, Enter = Nachbarpunkt, einfach lostippen zum Umbenennen,
-  Pfeiltasten navigieren, Leertaste klappt ein und aus, Strg/Cmd+↑/↓ verschiebt
-- **Zwischenablage:** Kopieren, Ausschneiden, Einfügen, Duplizieren – Text aus anderen Programmen
-  (eingerückt oder Markdown) wird beim Einfügen zu Punkten
-- **Inhalte:** Notizen, Links, farbige Markierungen, Astfarben, Fett, Vorlagen
-- **Export:** Markdown, OPML, SVG, Gliederungstext
-- **Kompatibel:** liest und schreibt das Freeplane/FreeMind-Format; unbekannte Attribute bleiben erhalten
+  (Start, Einfügen, Gestalten, Ansicht, Hilfe), Backstage unter „Datei“, KeyTips (Alt oder F10),
+  Befehlssuche (Alt+Q), Statusleiste mit Zoom, helle und dunkle Oberfläche
+- **Anordnungen:** Mindmap, rechts, links, Organigramm, Baum, Zeitachse, Fischgräte
+- **Frei positionieren:** jeden Punkt samt Ast mit Umschalt+Ziehen (oder „Freie Lage“) verschieben,
+  Strg+Alt+Pfeile in 10-px-Schritten, „Lage zurücksetzen“; freie Themen per Doppelklick ins Leere
+- **27 Designvorlagen** in sechs Gruppen (Klassisch, Bunt, Sanft, Business, Handschrift, Dunkel),
+  24 Farbthemen, 5 Formen, 4 Linienstile, Regenbogen, Nummerierung, Hintergrund, Raster
+- **20 Schriftarten** (Serifenlos, Serif, Festbreite, Handschrift) je Punkt oder für die ganze Map
+- **Inhalte:** Notizen, Links (auch auf Punkte), Bilder, Symbole, Markierungen, Tags, Aufgaben mit
+  Start/Ende/Verantwortlich/Fortschritt, Kommentare, Callouts, Umrandungen, Zusammenfassungen,
+  Beziehungen mit Beschriftung
+- **Ansichten:** Gliederung, Gantt, Präsentation (F5), Fokus auf einen Ast, Zen-Modus, Übersichtskarte
+- **Seiten:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E oder frei, hoch/quer
+- **Export:** PNG, JPG, BMP, TIFF, WebP, PDF, SVG, HTML, Word, Excel, PowerPoint, XMind,
+  MindManager, Freeplane, Markdown, OPML, Text
+- **Import:** EdrawMind (.emmx, XML-Variante), XMind (neu und alt), MindManager, Freeplane/FreeMind,
+  iThoughts, SimpleMind, MindNode, MindMup, OPML, Markdown, Text
+- **Sicher:** atomisches Speichern, Absturzsicherung je Fenster, Freeplane-Inhalte (Stilvorlagen,
+  unbekannte Elemente) bleiben beim Speichern erhalten
+- **Aktualisierung:** Hilfe › Nach Updates suchen (GitHub-Releases), auf Wunsch einmal täglich beim Start
 
 ## Engine, Kommandozeile und MCP
 
@@ -55,18 +64,24 @@ Unter Linux werden `libxkbcommon-dev` und `libgtk-3-dev` benötigt.
 
 ## Aufbau
 
-| Datei | Inhalt |
+Aufgebaut wie die Crafting Apps (GridCraft): ein Cargo-Workspace mit Kern ohne Oberfläche,
+eigenem MCP-Crate, egui-Oberfläche und schlanken Programmen.
+
+| Pfad | Inhalt |
 |---|---|
-| `src/model.rs` | Baum der Knoten |
-| `src/engine.rs` | Sitzung, Befehls-Registry, Verlauf, Zwischenablage |
-| `src/mcp.rs` | MCP-Server |
-| `src/bin/pjmind-cli.rs` | Kommandozeile |
-| `src/app/ribbon.rs`, `chrome.rs`, `backstage.rs`, `keytips.rs`, `icons.rs` | Office-Oberfläche |
-| `src/mm.rs` | Lesen und Schreiben von `.mm` |
-| `src/layout.rs` | Anordnung ohne Überlappungen |
-| `src/app.rs` | Oberfläche (egui) |
-| `src/theme.rs` | Farbthemen |
-| `src/export.rs` | Markdown, OPML, SVG |
+| `crates/core` | Datenmodell, Layout, Befehls-Engine (`engine.rs`), Dateiformate (`mm`, `import`, `export`, `office`), Seiten, Themen, Vorlagen, Schriften |
+| `crates/mcp` | MCP-Server (JSON-RPC über stdio) auf der Engine |
+| `crates/ui-egui` | Oberfläche: Menüband, Titelleiste, Backstage, KeyTips, Zeichenfläche, Ansichten, Updates |
+| `apps/pjmind` | Programm (Fenster, App-Icon) |
+| `apps/pjmind-cli` | Kommandozeile und MCP-Einstieg |
+| `assets/app-icon` | App-Icons hell/dunkel (SVG, ICO, ICNS, hicolor) – `packaging/icons.py` |
+| `assets/fonts` | mitgelieferte Schriften mit Lizenzen |
+
+```sh
+cargo test                                   # alle Tests
+cargo clippy --all-targets -- -D warnings    # wie die CI
+python3 packaging/icons.py                   # App-Icons neu erzeugen
+```
 
 ## Lizenz
 
@@ -74,4 +89,5 @@ Code: MIT oder Apache-2.0, nach Wahl.
 Oberfläche, Engine-Aufbau, KeyTips, MCP-Server und Farbpalette folgen
 [GridCraft](https://github.com/storytold/gridcraft) von ArtCraft (MIT/Apache-2.0);
 übernommene Teile sind im Quelltext gekennzeichnet.
-Schrift: Fira Sans, SIL Open Font License 1.1 (`assets/fonts/OFL-FiraSans.txt`).
+Schriften: alle SIL Open Font License 1.1 (`assets/fonts/licenses`), siehe `ATTRIBUTION.md`.
+App-Icon: eigene Gestaltung nach den Icon-Regeln der Crafting Apps (Kachel, drei Farben, gedrehtes Blatt).

@@ -1957,22 +1957,62 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pjmind"
-version = "0.2.0"
+version = "0.3.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "pjmind-core",
+ "pjmind-ui-egui",
+ "resvg",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "winresource",
+]
+
+[[package]]
+name = "pjmind-cli"
+version = "0.3.0"
+dependencies = [
+ "pjmind-core",
+ "pjmind-mcp",
+ "pjmind-ui-egui",
+ "serde_json",
+]
+
+[[package]]
+name = "pjmind-core"
+version = "0.3.0"
+dependencies = [
+ "ecolor",
+ "image",
+ "quick-xml 0.42.0",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "pjmind-mcp"
+version = "0.3.0"
+dependencies = [
+ "pjmind-core",
+ "serde_json",
+]
+
+[[package]]
+name = "pjmind-ui-egui"
+version = "0.3.0"
 dependencies = [
  "eframe",
  "egui",
  "image",
- "log",
- "quick-xml 0.42.0",
+ "pjmind-core",
  "resvg",
  "rfd",
  "serde",
  "serde_json",
  "svg2pdf",
  "ureq",
- "wasm-bindgen-futures",
- "web-sys",
- "winresource",
  "zip",
 ]
 

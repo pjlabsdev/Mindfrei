@@ -1,8 +1,8 @@
 //! Kommandozeile für PJmind – dieselben Befehle wie in der Oberfläche, ohne Fenster.
 //! Nach dem Vorbild von `gridcraft-cli` (MIT/Apache-2.0).
 
-use pjmind::engine::{command_specs, Session};
-use pjmind::mcp;
+use pjmind_core::engine::{command_specs, Session};
+use pjmind_mcp as mcp;
 use serde_json::{json, Value};
 use std::io::{BufRead, Read};
 use std::process::ExitCode;
@@ -73,7 +73,7 @@ fn run(args: &[String]) -> Result<(), String> {
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
         "-V" | "--version" => println!("pjmind-cli {}", env!("CARGO_PKG_VERSION")),
-        "update-check" => match pjmind::update::check()? {
+        "update-check" => match pjmind_ui_egui::update::check()? {
             Some(r) => println!("Neue Version {} verfügbar: {}", r.version, r.page),
             None => println!("PJmind {} ist aktuell", env!("CARGO_PKG_VERSION")),
         },
