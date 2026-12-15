@@ -60,7 +60,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
     let t = app.theme().clone();
     let mut out = Out::default();
     let (nav_bg, nav_text, nav_sel) = if t.dark {
-        (k.accent.gamma_multiply(0.25), k.text, Color32::from_white_alpha(30))
+        (Color32::from_rgb(0x12, 0x3d, 0x3f), k.text, Color32::from_white_alpha(30))
     } else {
         (k.accent, Color32::WHITE, Color32::from_black_alpha(46))
     };
@@ -92,6 +92,10 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                 } else {
                     out.page = Some(Page::SaveAs);
                 }
+            }
+            if nav_item(ui, Icon::Import, "Importieren", false, nav_text, nav_sel).clicked() {
+                app.request(Pending::Import);
+                out.close = true;
             }
             for p in [Page::SaveAs, Page::Export] {
                 if nav_item(ui, p.icon(), p.label(), page == p, nav_text, nav_sel).clicked() {
@@ -150,9 +154,13 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                     Page::Export => {
                         #[cfg(not(target_arch = "wasm32"))]
                         for (kind, title, desc) in [
+                            ("png", "Bild (.png)", "Die ganze Map als Bild in doppelter Auflösung"),
+                            ("pdf", "PDF (.pdf)", "Die ganze Map als Vektor-PDF zum Drucken und Weitergeben"),
+                            ("svg", "Vektorgrafik (.svg)", "Für Präsentationen, Webseiten und Grafikprogramme"),
+                            ("html", "Webseite (.html)", "Aufklappbare Gliederung mit Notizen, Links, Aufgaben und Tags"),
                             ("md", "Markdown (.md)", "Gliederung mit Überschriften und Listen, mit Notizen und Links"),
                             ("opml", "OPML (.opml)", "Gliederung für Outliner, Notiz-Apps und Freeplane"),
-                            ("svg", "Grafik (.svg)", "Die Map als Vektorgrafik, wie sie gerade angeordnet ist"),
+                            ("txt", "Text (.txt)", "Eingerückte Gliederung als reiner Text"),
                         ] {
                             if tile_row(ui, &k, Icon::Export, title, desc).clicked() {
                                 app.export(kind);

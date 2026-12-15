@@ -5,7 +5,7 @@
 //! Kommandozeile und MCP-Server rufen dieselben Befehle über [`Session::execute`] auf, sodass
 //! alles, was ein Knopf im Menüband kann, auch per Skript oder KI-Agent geht.
 
-use crate::model::{Map, NodeId, Side};
+use crate::model::{Arrow, LayoutKind, LineStyle, Map, NodeId, Shape, Side, TAGS, TASK_END, TASK_OWNER, TASK_PROGRESS, TASK_START};
 use crate::{export, mm};
 use serde::Serialize;
 use serde_json::{json, Value as Json};
@@ -511,6 +511,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if !s.map.reparent(id, parent) {
                     return Err("dorthin kann der Punkt nicht".into());
                 }
+                s.map.nodes[id].free = None;
                 Ok(json!({"path": s.path_of(id)}))
             }),
             cmd!("node.toggleFold", "Ein-/Ausklappen", ["Start", "Anordnen"], Some("Space"), "{id|path?}", foldable, |s, p| {
@@ -710,7 +711,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: \"md\"|\"opml\"|\"mm\", path?: string} – ohne path kommt der Inhalt zurück",
+                params: "{format: \"md\"|\"opml\"|\"html\"|\"mm\"|\"txt\", path?: string} – ohne path kommt der Inhalt zurück",
                 enabled: always,
                 run: |s, p| {
                     let fmt = str_param(p, "format").unwrap_or("md");
@@ -719,7 +720,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         "opml" => export::opml(&s.map),
                         "mm" => mm::write(&s.map),
                         "txt" | "outline" => outline_text(&s.map, s.map.root),
-                        other => return Err(format!("unbekanntes Format „{other}“ (md, opml, mm, txt; SVG nur in der Oberfläche)")),
+                        "html" => export::html(&s.map),
+                        other => return Err(format!("unbekanntes Format „{other}“ (md, opml, html, mm, txt; Bilder nur in der Oberfläche)")),
                     };
                     match str_param(p, "path") {
                         Some(path) => {
@@ -728,6 +730,273 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         }
                         None => Ok(json!({"content": content})),
                     }
+                },
+                undoable: false,
+            },
+            // ----- Einfügen: freie Themen, Beziehungen, Umrandung, Zusammenfassung -----
+            cmd!("node.addFloating", "Freies Thema", ["Einfügen", "Thema"], None, "{text?: string, x?: number, y?: number} – Lage relativ zur Mitte", always, |s, p| {
+                let root = s.map.root;
+                let n = s.map.nodes[root].children.iter().filter(|&&c| s.map.nodes[c].free.is_some()).count() as f64;
+                let x = p.get("x").and_then(Json::as_f64).unwrap_or(260.0 + 40.0 * n) as f32;
+                let y = p.get("y").and_then(Json::as_f64).unwrap_or(-220.0 - 60.0 * n) as f32;
+                let id = s.map.add_child(root, str_param(p, "text").unwrap_or(""));
+                s.map.nodes[id].free = Some((x, y));
+                s.sel = id;
+                Ok(json!({"id": id}))
+            }),
+            cmd!("node.float", "Als freies Thema lösen", [], None, "{id|path|find?, x: number, y: number}", not_root, |s, p| {
+                let id = s.target(p)?;
+                let root = s.map.root;
+                let x = p.get("x").and_then(Json::as_f64).unwrap_or(250.0) as f32;
+                let y = p.get("y").and_then(Json::as_f64).unwrap_or(-200.0) as f32;
+                if s.map.nodes[id].parent != Some(root) && !s.map.reparent(id, root) {
+                    return Err("nicht möglich".into());
+                }
+                s.map.nodes[id].free = Some((x, y));
+                Ok(json!({}))
+            }),
+            cmd!("node.attach", "Freies Thema anhängen", [], None, "{id|path|find?}", always, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].free = None;
+                Ok(json!({}))
+            }),
+            cmd!("arrow.add", "Beziehung", ["Einfügen", "Beziehung"], None, "{from: id|path, to: id|path, label?: string}", always, |s, p| {
+                let res = |v: Option<&Json>, s: &Session| -> Result<NodeId> {
+                    match v {
+                        Some(Json::Number(n)) => Ok(n.as_u64().ok_or("ungültige id")? as usize),
+                        Some(Json::String(path)) => s.resolve_path(path),
+                        _ => Ok(s.sel),
+                    }
+                };
+                let from = res(p.get("from"), s)?;
+                let to = match p.get("to") {
+                    None => return Err("`to` fehlt".into()),
+                    v => res(v, s)?,
+                };
+                if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
+                    return Err("ungültige Punkte".into());
+                }
+                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None });
+                Ok(json!({"index": s.map.arrows.len() - 1}))
+            }),
+            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null}", always, |s, p| {
+                let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+                let a = s.map.arrows.get_mut(i).ok_or("keine solche Beziehung")?;
+                if let Some(l) = str_param(p, "label") {
+                    a.label = l.into();
+                }
+                if let Some(c) = p.get("color") {
+                    a.color = c.as_str().map(String::from);
+                }
+                Ok(json!({}))
+            }),
+            cmd!("arrow.remove", "Beziehung löschen", [], None, "{index: number}", always, |s, p| {
+                let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+                if i >= s.map.arrows.len() {
+                    return Err("keine solche Beziehung".into());
+                }
+                s.map.arrows.remove(i);
+                Ok(json!({}))
+            }),
+            cmd!("node.boundary", "Umrandung", ["Einfügen", "Umrandung"], None, "{id|path|find?, color?: \"#rrggbb\"|null} – ohne color umschalten", always, |s, p| {
+                let id = s.target(p)?;
+                let n = &mut s.map.nodes[id];
+                n.boundary = match p.get("color") {
+                    Some(Json::String(c)) => Some(c.clone()),
+                    Some(Json::Null) => None,
+                    _ => if n.boundary.is_some() { None } else { Some("#9ad7d3".into()) },
+                };
+                Ok(json!({"boundary": n.boundary}))
+            }),
+            cmd!("node.summary", "Zusammenfassung", ["Einfügen", "Zusammenfassung"], None, "{id|path|find?, text?: string|null} – fasst die Unterpunkte zusammen", always, |s, p| {
+                let id = s.target(p)?;
+                if s.map.nodes[id].children.is_empty() {
+                    return Err("der Punkt hat keine Unterpunkte".into());
+                }
+                s.map.nodes[id].summary = match p.get("text") {
+                    Some(Json::String(t)) if !t.trim().is_empty() => Some(t.clone()),
+                    Some(Json::Null) => None,
+                    Some(_) => None,
+                    None => if s.map.nodes[id].summary.is_some() { None } else { Some("Zusammenfassung".into()) },
+                };
+                Ok(json!({}))
+            }),
+            // ----- Symbole, Aufgaben, Tags -----
+            cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; Priorität und Fortschritt schließen sich je Gruppe aus", always, |s, p| {
+                let id = s.target(p)?;
+                let icon = str_param(p, "icon").ok_or("`icon` fehlt")?.to_string();
+                let n = &mut s.map.nodes[id];
+                if n.icons.contains(&icon) {
+                    n.icons.retain(|i| i != &icon);
+                } else {
+                    let prio = icon.starts_with("full-");
+                    let prog = icon.ends_with('%');
+                    n.icons.retain(|i| !(prio && i.starts_with("full-")) && !(prog && i.ends_with('%')));
+                    n.icons.push(icon);
+                }
+                Ok(json!({"icons": n.icons}))
+            }),
+            cmd!("node.clearIcons", "Symbole entfernen", [], None, "{id|path|find?}", always, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].icons.clear();
+                Ok(json!({}))
+            }),
+            cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT, owner?: string, progress?: 0-100} – leere Werte löschen", always, |s, p| {
+                let id = s.target(p)?;
+                let n = &mut s.map.nodes[id];
+                for (key, attr) in [("start", TASK_START), ("end", TASK_END), ("owner", TASK_OWNER)] {
+                    if let Some(v) = p.get(key) {
+                        n.set_attr(attr, v.as_str());
+                    }
+                }
+                if let Some(v) = p.get("progress") {
+                    let t = match v {
+                        Json::Number(x) => Some(x.as_u64().unwrap_or(0).min(100).to_string()),
+                        Json::String(x) if !x.trim().is_empty() => Some(x.trim_end_matches('%').trim().to_string()),
+                        _ => None,
+                    };
+                    n.set_attr(TASK_PROGRESS, t.as_deref());
+                }
+                Ok(json!({"task": n.attributes}))
+            }),
+            cmd!("node.tags", "Tags", ["Einfügen", "Tags"], None, "{id|path|find?, tags: string[] | \"a, b\"}", always, |s, p| {
+                let id = s.target(p)?;
+                let tags = match p.get("tags") {
+                    Some(Json::Array(a)) => a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", "),
+                    Some(Json::String(t)) => t.clone(),
+                    _ => String::new(),
+                };
+                s.map.nodes[id].set_attr(TAGS, Some(&tags));
+                Ok(json!({"tags": s.map.nodes[id].tags()}))
+            }),
+            cmd!("node.attribute", "Attribut", [], None, "{id|path|find?, name: string, value?: string}", always, |s, p| {
+                let id = s.target(p)?;
+                let name = str_param(p, "name").ok_or("`name` fehlt")?;
+                s.map.nodes[id].set_attr(name, str_param(p, "value"));
+                Ok(json!({}))
+            }),
+            // ----- Gestalten und Ordnen -----
+            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+                let st = &mut s.map.style;
+                if let Some(v) = str_param(p, "layout") {
+                    st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
+                }
+                if let Some(v) = str_param(p, "shape") {
+                    st.shape = Shape::parse(v).ok_or_else(|| format!("unbekannte Form „{v}“"))?;
+                }
+                if let Some(v) = str_param(p, "line") {
+                    st.line = LineStyle::parse(v).ok_or_else(|| format!("unbekannte Linie „{v}“"))?;
+                }
+                if let Some(v) = p.get("numbering").and_then(Json::as_bool) {
+                    st.numbering = v;
+                }
+                if let Some(v) = p.get("rainbow").and_then(Json::as_bool) {
+                    st.rainbow = v;
+                }
+                if let Some(v) = p.get("coloredLines").and_then(Json::as_bool) {
+                    st.colored_lines = v;
+                }
+                if let Some(v) = p.get("theme") {
+                    st.theme = v.as_str().map(String::from);
+                }
+                Ok(json!({"style": st.encode()}))
+            }),
+            cmd!("style.design", "Design", ["Gestalten", "Design"], None, "{name: Klassisch|Modern|Ozean|Wald|Sonnig|Pastell|Business|Minimal|Nacht|Graphit|Neon|Mitternacht}", always, |s, p| {
+                let name = str_param(p, "name").ok_or("`name` fehlt")?;
+                let d = crate::theme::designs().into_iter().find(|d| d.name.eq_ignore_ascii_case(name)).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
+                let st = &mut s.map.style;
+                st.theme = Some(d.theme.to_string());
+                st.shape = d.shape;
+                st.line = d.line;
+                st.rainbow = d.rainbow;
+                st.colored_lines = d.colored_lines;
+                Ok(json!({"style": st.encode()}))
+            }),
+            cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?}", always, |s, p| {
+                let id = s.target(p)?;
+                s.map.sort_children(id);
+                Ok(json!({}))
+            }),
+            cmd!("layout.balance", "Ausgleichen", ["Gestalten", "Anordnung"], None, "{} – Hauptäste gleichmäßig links/rechts", always, |s, _| {
+                s.map.balance();
+                Ok(json!({}))
+            }),
+            cmd!("view.showLevel", "Ebenen zeigen", ["Ansicht", "Gliederung"], None, "{level: 1..} – tiefere Ebenen einklappen", always, |s, p| {
+                let level = p.get("level").and_then(Json::as_u64).unwrap_or(1) as usize;
+                for id in s.map.preorder() {
+                    let d = s.map.depth(id);
+                    if !s.map.nodes[id].children.is_empty() && id != s.map.root {
+                        s.map.nodes[id].folded = d >= level;
+                    }
+                }
+                Ok(json!({}))
+            }),
+            cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, notes?: bool}", always, |s, p| {
+                let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
+                let rep = str_param(p, "replace").unwrap_or("").to_string();
+                let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
+                let case = p.get("matchCase").and_then(Json::as_bool).unwrap_or(false);
+                let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
+                let replace_in = |t: &str| -> Option<String> {
+                    if case {
+                        t.contains(&find).then(|| if all { t.replace(&find, &rep) } else { t.replacen(&find, &rep, 1) })
+                    } else {
+                        let low = t.to_lowercase();
+                        let fl = find.to_lowercase();
+                        if !low.contains(&fl) {
+                            return None;
+                        }
+                        let mut out = String::new();
+                        let mut rest = t;
+                        let mut done = false;
+                        while let Some(i) = rest.to_lowercase().find(&fl) {
+                            if done && !all {
+                                break;
+                            }
+                            out.push_str(&rest[..i]);
+                            out.push_str(&rep);
+                            rest = &rest[i + find.len()..];
+                            done = true;
+                        }
+                        out.push_str(rest);
+                        Some(out)
+                    }
+                };
+                let mut count = 0;
+                let ids = if all { s.map.preorder() } else { vec![s.sel] };
+                for id in ids {
+                    if let Some(t) = replace_in(&s.map.nodes[id].text) {
+                        s.map.nodes[id].text = t;
+                        count += 1;
+                    }
+                    if notes {
+                        if let Some(t) = replace_in(&s.map.nodes[id].note) {
+                            s.map.nodes[id].note = t;
+                            count += 1;
+                        }
+                    }
+                }
+                if count == 0 {
+                    return Err("nichts gefunden".into());
+                }
+                Ok(json!({"replaced": count}))
+            }),
+            CommandSpec {
+                id: "file.import",
+                label: "Importieren",
+                menu: &["Datei"],
+                shortcut: None,
+                params: "{path: string} – .mm, .opml, .md, .txt, .xmind",
+                enabled: always,
+                run: |s, p| {
+                    let path = str_param(p, "path").ok_or("`path` fehlt")?;
+                    let map = crate::import::import_file(std::path::Path::new(path))?;
+                    let is_mm = path.to_lowercase().ends_with(".mm");
+                    *s = Session::new(map);
+                    if is_mm {
+                        s.path = Some(path.into());
+                    }
+                    Ok(json!({"nodes": s.map.count()}))
                 },
                 undoable: false,
             },

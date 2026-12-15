@@ -14,7 +14,8 @@ impl std::fmt::Display for MmError {
 }
 
 const KNOWN: &[&str] = &[
-    "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "CREATED", "MODIFIED",
+    "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "CREATED", "MODIFIED", "FREE", "HGAP_QUANTITY",
+    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE",
 ];
 
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
@@ -92,6 +93,22 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "FOLDED" => n.folded = v == "true",
             "BACKGROUND_COLOR" => n.background = Some(v),
             "LINK" => n.link = Some(v),
+            "ID" => n.uid = v,
+            "FREE" if v == "true" => n.free = Some(n.free.unwrap_or((0.0, 0.0))),
+            "HGAP_QUANTITY" | "VSHIFT_QUANTITY" => {
+                let num: f32 = v.trim_end_matches("pt").trim().parse().unwrap_or(0.0);
+                let mut f = n.free.unwrap_or((0.0, 0.0));
+                if k == "HGAP_QUANTITY" {
+                    f.0 = num;
+                } else {
+                    f.1 = num;
+                }
+                // erst mit FREE wirklich frei; vorerst merken
+                n.extra_attrs.push((format!("__{k}"), num.to_string()));
+                let _ = f;
+            }
+            "PJMIND_SUMMARY" => n.summary = Some(v),
+            "PJMIND_STYLE" => n.extra_attrs.push((k, v)),
             "COLOR" => {
                 if n.color.is_none() {
                     n.color = Some(v.clone());
@@ -132,7 +149,9 @@ fn html_to_text(html: &str) -> String {
 
 pub fn parse(xml: &str) -> Result<Map, MmError> {
     let mut reader = Reader::from_str(xml);
-    let mut map = Map { nodes: Vec::new(), root: 0 };
+    let mut map = Map { nodes: Vec::new(), root: 0, arrows: Vec::new(), style: Default::default() };
+    // Beziehungen: (Quelle, Ziel-ID, Beschriftung, Farbe)
+    let mut pending_arrows: Vec<(NodeId, String, String, Option<String>)> = Vec::new();
     let mut stack: Vec<NodeId> = Vec::new();
     // Für richcontent: Rohtext sammeln
     let mut rich: Option<(String, usize, String)> = None; // (TYPE, depth, html)
@@ -244,6 +263,32 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                             }
                         }
                     }
+                    "arrowlink" => {
+                        if let Some(&cur) = stack.last() {
+                            let a = attrs(e);
+                            let get = |k: &str| a.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone());
+                            if let Some(dest) = get("DESTINATION") {
+                                let label = get("MIDDLE_LABEL").or_else(|| get("SOURCE_LABEL")).unwrap_or_default();
+                                pending_arrows.push((cur, dest, label, get("COLOR")));
+                            }
+                        }
+                    }
+                    "cloud" => {
+                        if let Some(&cur) = stack.last() {
+                            let c = attrs(e).into_iter().find(|(k, _)| k == "COLOR").map(|(_, v)| v);
+                            map.nodes[cur].boundary = Some(c.unwrap_or_else(|| "#d8e7f8".into()));
+                        }
+                    }
+                    "attribute" => {
+                        if let Some(&cur) = stack.last() {
+                            let a = attrs(e);
+                            let name = a.iter().find(|(k, _)| k == "NAME").map(|(_, v)| v.clone());
+                            let value = a.iter().find(|(k, _)| k == "VALUE").map(|(_, v)| v.clone()).unwrap_or_default();
+                            if let Some(name) = name {
+                                map.nodes[cur].attributes.push((name, value));
+                            }
+                        }
+                    }
                     "icon" => {
                         if let Some(&cur) = stack.last() {
                             for (k, v) in attrs(e) {
@@ -280,6 +325,25 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
     if map.nodes.is_empty() {
         return Err(MmError("Die Datei enthält keine Knoten.".into()));
     }
+    // Freie Themen: Abstand aus HGAP/VSHIFT übernehmen; Map-Stil vom zentralen Thema
+    for n in map.nodes.iter_mut() {
+        let h = n.extra_attrs.iter().find(|(k, _)| k == "__HGAP_QUANTITY").and_then(|(_, v)| v.parse().ok()).unwrap_or(0.0);
+        let v = n.extra_attrs.iter().find(|(k, _)| k == "__VSHIFT_QUANTITY").and_then(|(_, v)| v.parse().ok()).unwrap_or(0.0);
+        if n.free.is_some() {
+            n.free = Some((h, v));
+        }
+        n.extra_attrs.retain(|(k, _)| !k.starts_with("__"));
+    }
+    let root = map.root;
+    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_STYLE") {
+        let (_, v) = map.nodes[root].extra_attrs.remove(pos);
+        map.style = crate::model::MapStyle::decode(&v);
+    }
+    for (from, dest, label, color) in pending_arrows {
+        if let Some(to) = map.nodes.iter().position(|n| n.uid == dest) {
+            map.arrows.push(crate::model::Arrow { from, to, label, color });
+        }
+    }
     // Seiten der Hauptäste: fehlt POSITION, abwechselnd verteilen
     let root = map.root;
     let kids = map.nodes[root].children.clone();
@@ -295,6 +359,13 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
 }
 
 pub fn write(map: &Map) -> String {
+    // Kennungen für alle Punkte, auf die Beziehungen zeigen
+    let mut map = map.clone();
+    for a in map.arrows.clone() {
+        map.ensure_uid(a.to);
+        map.ensure_uid(a.from);
+    }
+    let map = &map;
     let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
     s.push_str("<!--Erstellt mit PJmind. Zum Ansehen in Freeplane oder PJmind öffnen.-->\n");
     write_node(map, map.root, 0, &mut s);
@@ -309,8 +380,20 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     s.push_str("<node TEXT=\"");
     s.push_str(&escape(&n.text));
     s.push('"');
+    if !n.uid.is_empty() {
+        s.push_str(&format!(" ID=\"{}\"", escape(&n.uid)));
+    }
     if depth == 1 {
         s.push_str(if n.side == Side::Left { " POSITION=\"left\"" } else { " POSITION=\"right\"" });
+    }
+    if let Some((x, y)) = n.free {
+        s.push_str(&format!(" FREE=\"true\" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+    }
+    if let Some(sm) = &n.summary {
+        s.push_str(&format!(" PJMIND_SUMMARY=\"{}\"", escape(sm)));
+    }
+    if depth == 0 && map.style != crate::model::MapStyle::default() {
+        s.push_str(&format!(" PJMIND_STYLE=\"{}\"", escape(&map.style.encode())));
     }
     if n.folded && !n.children.is_empty() {
         s.push_str(" FOLDED=\"true\"");
@@ -336,6 +419,22 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     }
     for i in &n.icons {
         s.push_str(&format!("{ind}  <icon BUILTIN=\"{}\"/>\n", escape(i)));
+    }
+    if let Some(c) = &n.boundary {
+        s.push_str(&format!("{ind}  <cloud COLOR=\"{}\" SHAPE=\"ROUND_RECT\"/>\n", escape(c)));
+    }
+    for (k, v) in &n.attributes {
+        s.push_str(&format!("{ind}  <attribute NAME=\"{}\" VALUE=\"{}\"/>\n", escape(k), escape(v)));
+    }
+    for a in map.arrows.iter().filter(|a| a.from == id) {
+        s.push_str(&format!("{ind}  <arrowlink DESTINATION=\"{}\" STARTARROW=\"NONE\" ENDARROW=\"DEFAULT\"", escape(&map.nodes[a.to].uid)));
+        if !a.label.is_empty() {
+            s.push_str(&format!(" MIDDLE_LABEL=\"{}\"", escape(&a.label)));
+        }
+        if let Some(c) = &a.color {
+            s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+        }
+        s.push_str("/>\n");
     }
     if !n.note.is_empty() {
         s.push_str(&format!("{ind}  <richcontent TYPE=\"NOTE\"><html><head></head><body>"));
@@ -388,6 +487,35 @@ mod tests {
         assert_eq!(m.nodes[s].side, Side::Left);
         assert!(m.nodes[s].folded);
         assert_eq!(m.nodes[m.nodes[s].children[0]].text, "bis 10 Mio. €");
+    }
+
+    #[test]
+    fn roundtrip_extras() {
+        let mut m = Map::new("R");
+        let a = m.add_child(m.root, "A");
+        let b = m.add_child(m.root, "B");
+        let f = m.add_child(m.root, "Frei");
+        m.nodes[f].free = Some((120.0, -80.0));
+        m.nodes[a].boundary = Some("#ff0000".into());
+        m.nodes[a].summary = Some("Kurz".into());
+        m.nodes[b].set_attr("Start", Some("2026-01-05"));
+        m.nodes[b].icons.push("full-1".into());
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None });
+        m.style.layout = crate::model::LayoutKind::Timeline;
+        m.style.numbering = true;
+        let m2 = parse(&write(&m)).unwrap();
+        assert_eq!(m2.style, m.style);
+        assert_eq!(m2.arrows.len(), 1);
+        assert_eq!(m2.arrows[0].label, "hängt ab");
+        assert_eq!(m2.nodes[m2.arrows[0].to].text, "B");
+        let a2 = m2.nodes[m2.root].children[0];
+        assert_eq!(m2.nodes[a2].boundary.as_deref(), Some("#ff0000"));
+        assert_eq!(m2.nodes[a2].summary.as_deref(), Some("Kurz"));
+        let b2 = m2.nodes[m2.root].children[1];
+        assert_eq!(m2.nodes[b2].attr("Start"), Some("2026-01-05"));
+        assert_eq!(m2.nodes[b2].icons, vec!["full-1".to_string()]);
+        let f2 = m2.nodes[m2.root].children[2];
+        assert_eq!(m2.nodes[f2].free, Some((120.0, -80.0)));
     }
 
     #[test]

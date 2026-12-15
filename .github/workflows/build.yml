@@ -44,6 +44,41 @@ jobs:
           cp target/release/${{ matrix.bin }} target/release/${{ matrix.cli }} dist/
           cp README.md LICENSE-MIT LICENSE-APACHE dist/
           cd dist && 7z a ../pjmind-${{ matrix.name }}.zip . > /dev/null
+      - name: macOS-App bauen
+        if: runner.os == 'macOS'
+        run: |
+          APP=PJmind.app
+          mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
+          cp target/release/pjmind $APP/Contents/MacOS/PJmind
+          cp target/release/pjmind-cli $APP/Contents/MacOS/pjmind-cli
+          cat > $APP/Contents/Info.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>PJmind</string>
+            <key>CFBundleDisplayName</key><string>PJmind</string>
+            <key>CFBundleIdentifier</key><string>dev.pjlabs.pjmind</string>
+            <key>CFBundleVersion</key><string>0.2.0</string>
+            <key>CFBundleShortVersionString</key><string>0.2.0</string>
+            <key>CFBundleExecutable</key><string>PJmind</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>CFBundleDocumentTypes</key><array><dict>
+              <key>CFBundleTypeExtensions</key><array><string>mm</string></array>
+              <key>CFBundleTypeName</key><string>Mindmap</string>
+              <key>CFBundleTypeRole</key><string>Editor</string>
+            </dict></array>
+          </dict></plist>
+          PLIST
+          sed -i '' 's/^          //' $APP/Contents/Info.plist
+          codesign --force --deep -s - $APP
+          ditto -c -k --keepParent $APP pjmind-macos-app.zip
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: pjmind-macos-app
+          path: pjmind-macos-app.zip
       - uses: actions/upload-artifact@v4
         with:
           name: pjmind-${{ matrix.name }}

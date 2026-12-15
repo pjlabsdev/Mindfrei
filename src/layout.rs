@@ -1,28 +1,8 @@
 //! Berechnet die Positionen aller sichtbaren Knoten in Weltkoordinaten.
 
 use crate::model::{Map, NodeId, Side};
-use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum LayoutKind {
-    /// Klassische Mindmap: Äste links und rechts der Mitte
-    Mindmap,
-    /// Logisches Diagramm: alle Äste nach rechts
-    Logic,
-    /// Organigramm: von oben nach unten
-    OrgChart,
-}
-
-impl LayoutKind {
-    pub const ALL: [LayoutKind; 3] = [LayoutKind::Mindmap, LayoutKind::Logic, LayoutKind::OrgChart];
-    pub fn label(self) -> &'static str {
-        match self {
-            LayoutKind::Mindmap => "Mindmap",
-            LayoutKind::Logic => "Logisches Diagramm",
-            LayoutKind::OrgChart => "Organigramm",
-        }
-    }
-}
+pub use crate::model::LayoutKind;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rect {
@@ -51,8 +31,9 @@ impl Rect {
 pub struct Placed {
     pub id: NodeId,
     pub rect: Rect,
+    /// Ebene relativ zur Wurzel der Ansicht
     pub depth: usize,
-    /// Richtung, in die der Unterbaum wächst
+    /// Richtung, in die dieser Punkt an seinem Elternpunkt hängt
     pub dir: Dir,
 }
 
@@ -61,6 +42,27 @@ pub enum Dir {
     Right,
     Left,
     Down,
+    Up,
+    /// eingerückte Liste nach unten
+    List,
+    /// eingerückte Liste nach oben
+    ListUp,
+    /// freies Thema (ohne Kante zum Elternpunkt)
+    Free,
+    /// Hauptast auf der Achse (Zeitachse, Fischgräte)
+    Spine,
+}
+
+/// Platz für eine Zusammenfassung rechts/links neben den Unterpunkten.
+#[derive(Clone, Debug)]
+pub struct SummaryBox {
+    pub id: NodeId,
+    /// Spanne der Unterpunkte quer zur Wachstumsrichtung
+    pub span: (f32, f32),
+    /// Lage der Klammer in Wachstumsrichtung
+    pub at: f32,
+    pub dir: Dir,
+    pub label: Rect,
 }
 
 pub struct Layout {
@@ -68,6 +70,9 @@ pub struct Layout {
     /// Index in `placed` je NodeId (None = unsichtbar)
     pub index: Vec<Option<usize>>,
     pub bounds: Rect,
+    pub kind: LayoutKind,
+    pub root: NodeId,
+    pub summaries: Vec<SummaryBox>,
 }
 
 impl Layout {
@@ -78,177 +83,335 @@ impl Layout {
     pub fn hit(&self, x: f32, y: f32) -> Option<NodeId> {
         self.placed.iter().rev().find(|p| p.rect.contains(x, y)).map(|p| p.id)
     }
-}
 
-/// Größe eines Knotens (Breite, Höhe) in Welteinheiten.
-pub type Measure<'a> = dyn Fn(NodeId, usize) -> (f32, f32) + 'a;
-
-pub struct Spacing {
-    pub level_gap: [f32; 3],
-    pub sibling_gap: [f32; 3],
-}
-
-impl Default for Spacing {
-    fn default() -> Self {
-        Self { level_gap: [80.0, 48.0, 36.0], sibling_gap: [28.0, 10.0, 6.0] }
+    /// Umriss eines sichtbaren Teilbaums.
+    pub fn subtree_bounds(&self, map: &Map, id: NodeId) -> Option<Rect> {
+        let mut r = self.get(id)?.rect;
+        let mut stack = if map.nodes[id].folded { vec![] } else { map.nodes[id].children.clone() };
+        while let Some(c) = stack.pop() {
+            if map.nodes[c].free.is_some() {
+                continue;
+            }
+            if let Some(p) = self.get(c) {
+                r = union(r, p.rect);
+                if !map.nodes[c].folded {
+                    stack.extend(map.nodes[c].children.iter().copied());
+                }
+            }
+        }
+        for s in &self.summaries {
+            if s.id == id || map.is_ancestor(id, s.id) {
+                r = union(r, s.label);
+            }
+        }
+        Some(r)
     }
 }
 
-fn gap(arr: &[f32; 3], depth: usize) -> f32 {
+pub fn union(a: Rect, b: Rect) -> Rect {
+    let x0 = a.x.min(b.x);
+    let y0 = a.y.min(b.y);
+    let x1 = a.right().max(b.right());
+    let y1 = a.bottom().max(b.bottom());
+    Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
+/// Größe eines Knotens (Breite, Höhe) in Welteinheiten, abhängig von der Ebene.
+pub type Measure<'a> = dyn Fn(NodeId, usize) -> (f32, f32) + 'a;
+
+const LEVEL_GAP: [f32; 3] = [80.0, 48.0, 36.0];
+const SIBLING_GAP: [f32; 3] = [28.0, 10.0, 6.0];
+const LIST_INDENT: f32 = 22.0;
+const LIST_GAP: f32 = 8.0;
+const SUMMARY_GAP: f32 = 18.0;
+
+fn g(arr: &[f32; 3], depth: usize) -> f32 {
     arr[depth.min(2)]
 }
 
-pub fn compute(map: &Map, kind: LayoutKind, measure: &Measure) -> Layout {
-    let n = map.nodes.len();
-    let sp = Spacing::default();
-    let mut size = vec![(0.0f32, 0.0f32); n];
-    let mut depth = vec![0usize; n];
-    for id in map.preorder() {
-        let d = map.depth(id);
-        depth[id] = d;
-        size[id] = measure(id, d);
-    }
+/// Ein fertig angeordneter Teilbaum mit Koordinaten relativ zu seinem Bezugspunkt:
+/// Right/Left: Mitte der linken/rechten Kante des Knotens bei (0,0);
+/// Down/Up: Mitte der oberen/unteren Kante bei (0,0); List/ListUp: linke obere/untere Ecke bei (0,0).
+struct Block {
+    items: Vec<(NodeId, Rect, Dir, usize)>,
+    summaries: Vec<SummaryBox>,
+    bbox: Rect,
+}
 
-    let visible_children = |id: NodeId| -> Vec<NodeId> {
-        if map.nodes[id].folded {
+impl Block {
+    fn shift(&mut self, dx: f32, dy: f32) {
+        for it in &mut self.items {
+            it.1.x += dx;
+            it.1.y += dy;
+        }
+        for s in &mut self.summaries {
+            s.label.x += dx;
+            s.label.y += dy;
+            match s.dir {
+                Dir::Right | Dir::Left | Dir::List | Dir::ListUp => {
+                    s.span = (s.span.0 + dy, s.span.1 + dy);
+                    s.at += dx;
+                }
+                _ => {
+                    s.span = (s.span.0 + dx, s.span.1 + dx);
+                    s.at += dy;
+                }
+            }
+        }
+        self.bbox.x += dx;
+        self.bbox.y += dy;
+    }
+    fn absorb(&mut self, other: Block) {
+        self.bbox = union(self.bbox, other.bbox);
+        self.items.extend(other.items);
+        self.summaries.extend(other.summaries);
+    }
+}
+
+struct Ctx<'a> {
+    map: &'a Map,
+    measure: &'a Measure<'a>,
+    root_depth: usize,
+}
+
+impl Ctx<'_> {
+    fn kids(&self, id: NodeId) -> Vec<NodeId> {
+        if self.map.nodes[id].folded {
             Vec::new()
         } else {
-            map.nodes[id].children.clone()
+            self.map.nodes[id].children.iter().copied().filter(|&c| self.map.nodes[c].free.is_none()).collect()
+        }
+    }
+    fn depth(&self, id: NodeId) -> usize {
+        self.map.depth(id).saturating_sub(self.root_depth)
+    }
+    fn size(&self, id: NodeId) -> (f32, f32) {
+        (self.measure)(id, self.depth(id))
+    }
+    fn summary_size(&self, id: NodeId) -> Option<(f32, f32)> {
+        let s = self.map.nodes[id].summary.as_ref()?;
+        let chars = s.lines().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
+        Some((chars * 7.5 + 24.0, s.lines().count().max(1) as f32 * 18.0 + 10.0))
+    }
+
+    /// Teilbaum, der in Richtung `dir` wächst (Right, Left, Down, Up, List, ListUp).
+    fn block(&self, id: NodeId, dir: Dir) -> Block {
+        let (w, h) = self.size(id);
+        let d = self.depth(id);
+        let node = match dir {
+            Dir::Right => Rect { x: 0.0, y: -h / 2.0, w, h },
+            Dir::Left => Rect { x: -w, y: -h / 2.0, w, h },
+            Dir::Down => Rect { x: -w / 2.0, y: 0.0, w, h },
+            Dir::Up => Rect { x: -w / 2.0, y: -h, w, h },
+            Dir::List => Rect { x: 0.0, y: 0.0, w, h },
+            Dir::ListUp => Rect { x: 0.0, y: -h, w, h },
+            Dir::Free | Dir::Spine => Rect { x: 0.0, y: -h / 2.0, w, h },
+        };
+        let mut b = Block { items: vec![(id, node, dir, d)], summaries: Vec::new(), bbox: node };
+        let kids = self.kids(id);
+        if kids.is_empty() {
+            return b;
+        }
+        let blocks: Vec<Block> = kids.iter().map(|&c| self.block(c, dir)).collect();
+        match dir {
+            Dir::Right | Dir::Left => {
+                let gap = g(&SIBLING_GAP, d + 1);
+                let total: f32 = blocks.iter().map(|k| k.bbox.h).sum::<f32>() + gap * (blocks.len() - 1) as f32;
+                let mut cursor = -total / 2.0;
+                let x = if dir == Dir::Right { w + g(&LEVEL_GAP, d) } else { -w - g(&LEVEL_GAP, d) };
+                let mut far = x;
+                for mut k in blocks {
+                    let dy = cursor - k.bbox.y;
+                    cursor += k.bbox.h + gap;
+                    k.shift(x, dy);
+                    far = if dir == Dir::Right { far.max(k.bbox.right()) } else { far.min(k.bbox.x) };
+                    b.absorb(k);
+                }
+                if let Some((sw, sh)) = self.summary_size(id) {
+                    let at = if dir == Dir::Right { far + SUMMARY_GAP / 2.0 } else { far - SUMMARY_GAP / 2.0 };
+                    let lx = if dir == Dir::Right { at + SUMMARY_GAP } else { at - SUMMARY_GAP - sw };
+                    let label = Rect { x: lx, y: -sh / 2.0, w: sw, h: sh };
+                    b.bbox = union(b.bbox, label);
+                    b.summaries.push(SummaryBox { id, span: (-total / 2.0, total / 2.0), at, dir, label });
+                }
+            }
+            Dir::Down | Dir::Up => {
+                let gap = g(&SIBLING_GAP, d + 1) + 8.0;
+                let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * (blocks.len() - 1) as f32;
+                let mut cursor = -total / 2.0;
+                let lg = g(&LEVEL_GAP, d).min(56.0);
+                let y = if dir == Dir::Down { h + lg } else { -h - lg };
+                let mut far = y;
+                for mut k in blocks {
+                    let dx = cursor - k.bbox.x;
+                    cursor += k.bbox.w + gap;
+                    k.shift(dx, y);
+                    far = if dir == Dir::Down { far.max(k.bbox.bottom()) } else { far.min(k.bbox.y) };
+                    b.absorb(k);
+                }
+                if let Some((sw, sh)) = self.summary_size(id) {
+                    let at = if dir == Dir::Down { far + SUMMARY_GAP / 2.0 } else { far - SUMMARY_GAP / 2.0 };
+                    let ly = if dir == Dir::Down { at + SUMMARY_GAP } else { at - SUMMARY_GAP - sh };
+                    let label = Rect { x: -sw / 2.0, y: ly, w: sw, h: sh };
+                    b.bbox = union(b.bbox, label);
+                    b.summaries.push(SummaryBox { id, span: (-total / 2.0, total / 2.0), at, dir, label });
+                }
+            }
+            Dir::List | Dir::ListUp => {
+                let up = dir == Dir::ListUp;
+                let mut cursor = if up { -h - LIST_GAP } else { h + LIST_GAP };
+                let (mut y0, mut y1) = (f32::MAX, f32::MIN);
+                let mut right = w;
+                for mut k in blocks {
+                    // Bezugspunkt eines List-Blocks ist seine obere (ListUp: untere) linke Ecke
+                    let dy = if up { cursor - k.bbox.bottom() } else { cursor - k.bbox.y };
+                    k.shift(LIST_INDENT, dy);
+                    y0 = y0.min(k.bbox.y);
+                    y1 = y1.max(k.bbox.bottom());
+                    right = right.max(k.bbox.right());
+                    cursor = if up { k.bbox.y - LIST_GAP } else { k.bbox.bottom() + LIST_GAP };
+                    b.absorb(k);
+                }
+                if let Some((sw, sh)) = self.summary_size(id) {
+                    let at = right + SUMMARY_GAP / 2.0;
+                    let label = Rect { x: at + SUMMARY_GAP, y: (y0 + y1) / 2.0 - sh / 2.0, w: sw, h: sh };
+                    b.bbox = union(b.bbox, label);
+                    b.summaries.push(SummaryBox { id, span: (y0, y1), at, dir: Dir::Right, label });
+                }
+            }
+            Dir::Free | Dir::Spine => {}
+        }
+        b
+    }
+}
+
+/// Ordnet die ganze Map an.
+pub fn compute(map: &Map, kind: LayoutKind, measure: &Measure) -> Layout {
+    compute_from(map, map.root, kind, measure)
+}
+
+/// Ordnet den Teilbaum ab `root` an (Fokusansicht, Präsentation).
+pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure) -> Layout {
+    let cx = Ctx { map, measure, root_depth: map.depth(root) };
+    let (rw, rh) = cx.size(root);
+    let root_rect = Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh };
+    let mut all = Block { items: vec![(root, root_rect, Dir::Right, 0)], summaries: Vec::new(), bbox: root_rect };
+    let kids = cx.kids(root);
+
+    // Blöcke links/rechts bzw. oben/unten um die Mitte stapeln
+    let stack_side = |group: Vec<NodeId>, dir: Dir, all: &mut Block| {
+        if group.is_empty() {
+            return;
+        }
+        let blocks: Vec<Block> = group.iter().map(|&c| cx.block(c, dir)).collect();
+        match dir {
+            Dir::Right | Dir::Left => {
+                let gap = SIBLING_GAP[0];
+                let total: f32 = blocks.iter().map(|k| k.bbox.h).sum::<f32>() + gap * (blocks.len() - 1) as f32;
+                let mut cursor = -total / 2.0;
+                let x = if dir == Dir::Right { rw / 2.0 + LEVEL_GAP[0] } else { -rw / 2.0 - LEVEL_GAP[0] };
+                for mut k in blocks {
+                    let dy = cursor - k.bbox.y;
+                    cursor += k.bbox.h + gap;
+                    k.shift(x, dy);
+                    all.absorb(k);
+                }
+            }
+            _ => {
+                let gap = SIBLING_GAP[0];
+                let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * (blocks.len() - 1) as f32;
+                let mut cursor = -total / 2.0;
+                let y = rh / 2.0 + 60.0;
+                for mut k in blocks {
+                    let dx = cursor - k.bbox.x;
+                    cursor += k.bbox.w + gap;
+                    k.shift(dx, y);
+                    all.absorb(k);
+                }
+            }
         }
     };
 
-    // Ausdehnung des Unterbaums quer zur Wachstumsrichtung
-    let mut extent = vec![0.0f32; n];
-    fn calc_extent(
-        id: NodeId,
-        map: &Map,
-        size: &[(f32, f32)],
-        depth: &[usize],
-        extent: &mut [f32],
-        vertical: bool,
-        sp: &Spacing,
-        vis: &dyn Fn(NodeId) -> Vec<NodeId>,
-    ) -> f32 {
-        let own = if vertical { size[id].0 } else { size[id].1 };
-        let kids = vis(id);
-        if kids.is_empty() {
-            extent[id] = own;
-            return own;
-        }
-        let mut sum = 0.0;
-        for (i, &c) in kids.iter().enumerate() {
-            if i > 0 {
-                sum += gap(&sp.sibling_gap, depth[c]);
-            }
-            sum += calc_extent(c, map, size, depth, extent, vertical, sp, vis);
-        }
-        extent[id] = own.max(sum);
-        extent[id]
-    }
-
-    let mut placed: Vec<Placed> = Vec::new();
-    let mut index = vec![None; n];
-
-    #[allow(clippy::too_many_arguments)]
-    fn place(
-        id: NodeId,
-        main: f32,
-        cross_center: f32,
-        dir: Dir,
-        map: &Map,
-        size: &[(f32, f32)],
-        depth: &[usize],
-        extent: &[f32],
-        sp: &Spacing,
-        vis: &dyn Fn(NodeId) -> Vec<NodeId>,
-        placed: &mut Vec<Placed>,
-        index: &mut [Option<usize>],
-    ) {
-        let (w, h) = size[id];
-        let rect = match dir {
-            Dir::Right => Rect { x: main, y: cross_center - h / 2.0, w, h },
-            Dir::Left => Rect { x: main - w, y: cross_center - h / 2.0, w, h },
-            Dir::Down => Rect { x: cross_center - w / 2.0, y: main, w, h },
-        };
-        index[id] = Some(placed.len());
-        placed.push(Placed { id, rect, depth: depth[id], dir });
-        let kids = vis(id);
-        if kids.is_empty() {
-            return;
-        }
-        let total: f32 = kids.iter().map(|&c| extent[c]).sum::<f32>()
-            + kids.iter().skip(1).map(|&c| gap(&sp.sibling_gap, depth[c])).sum::<f32>();
-        let mut cursor = cross_center - total / 2.0;
-        let g = gap(&sp.level_gap, depth[id]);
-        let child_main = match dir {
-            Dir::Right => rect.right() + g,
-            Dir::Left => rect.x - g,
-            Dir::Down => rect.bottom() + g,
-        };
-        for (i, &c) in kids.iter().enumerate() {
-            if i > 0 {
-                cursor += gap(&sp.sibling_gap, depth[c]);
-            }
-            let cc = cursor + extent[c] / 2.0;
-            place(c, child_main, cc, dir, map, size, depth, extent, sp, vis, placed, index);
-            cursor += extent[c];
-        }
-    }
-
-    let root = map.root;
-    let (rw, rh) = size[root];
-    let root_rect = Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh };
-    index[root] = Some(0);
-    placed.push(Placed { id: root, rect: root_rect, depth: 0, dir: Dir::Right });
-
-    let vertical = kind == LayoutKind::OrgChart;
-    let kids = visible_children(root);
-    for &c in &kids {
-        calc_extent(c, map, &size, &depth, &mut extent, vertical, &sp, &visible_children);
-    }
-
-    let groups: Vec<(Dir, Vec<NodeId>)> = match kind {
+    match kind {
         LayoutKind::Mindmap => {
             let r: Vec<_> = kids.iter().copied().filter(|&c| map.nodes[c].side == Side::Right).collect();
             let l: Vec<_> = kids.iter().copied().filter(|&c| map.nodes[c].side == Side::Left).collect();
-            vec![(Dir::Right, r), (Dir::Left, l)]
+            stack_side(r, Dir::Right, &mut all);
+            stack_side(l, Dir::Left, &mut all);
         }
-        LayoutKind::Logic => vec![(Dir::Right, kids.clone())],
-        LayoutKind::OrgChart => vec![(Dir::Down, kids.clone())],
-    };
-
-    for (dir, group) in groups {
-        if group.is_empty() {
-            continue;
-        }
-        let total: f32 = group.iter().map(|&c| extent[c]).sum::<f32>()
-            + group.iter().skip(1).map(|_| gap(&sp.sibling_gap, 1)).sum::<f32>();
-        let mut cursor = -total / 2.0;
-        let main = match dir {
-            Dir::Right => root_rect.right() + gap(&sp.level_gap, 0),
-            Dir::Left => root_rect.x - gap(&sp.level_gap, 0),
-            Dir::Down => root_rect.bottom() + gap(&sp.level_gap, 0),
-        };
-        for (i, &c) in group.iter().enumerate() {
-            if i > 0 {
-                cursor += gap(&sp.sibling_gap, 1);
+        LayoutKind::Logic => stack_side(kids.clone(), Dir::Right, &mut all),
+        LayoutKind::Left => stack_side(kids.clone(), Dir::Left, &mut all),
+        LayoutKind::OrgChart => stack_side(kids.clone(), Dir::Down, &mut all),
+        LayoutKind::Tree => {
+            // Hauptäste in einer Reihe unter der Mitte, darunter Listen
+            let gap = 36.0;
+            let blocks: Vec<Block> = kids
+                .iter()
+                .map(|&c| {
+                    let mut b = cx.block(c, Dir::List);
+                    // Hauptast mittig über seiner Liste ausrichten: Bezug linke obere Ecke
+                    b.items[0].2 = Dir::Down;
+                    b
+                })
+                .collect();
+            let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * blocks.len().saturating_sub(1) as f32;
+            let mut cursor = -total / 2.0;
+            let y = rh / 2.0 + 56.0;
+            for mut k in blocks {
+                let dx = cursor - k.bbox.x;
+                cursor += k.bbox.w + gap;
+                k.shift(dx, y);
+                all.absorb(k);
             }
-            let cc = cursor + extent[c] / 2.0;
-            place(c, main, cc, dir, map, &size, &depth, &extent, &sp, &visible_children, &mut placed, &mut index);
-            cursor += extent[c];
+        }
+        LayoutKind::Timeline | LayoutKind::Fishbone => {
+            // Achse durch die Mitte; Hauptäste nebeneinander, Unterpunkte abwechselnd unten/oben
+            let fish = kind == LayoutKind::Fishbone;
+            let sign = if fish { -1.0 } else { 1.0 };
+            let mut cursor = if fish { -rw / 2.0 - 60.0 } else { rw / 2.0 + 60.0 };
+            for (i, &c) in kids.iter().enumerate() {
+                let below = i % 2 == 0;
+                let (w, h) = cx.size(c);
+                // Fischgräte: Hauptast versetzt über/unter der Achse; Zeitachse: auf der Achse
+                let off = if fish { if below { 46.0 + h / 2.0 } else { -46.0 - h / 2.0 } } else { 0.0 };
+                let node_x = if fish { cursor - w } else { cursor };
+                let node = Rect { x: node_x, y: off - h / 2.0, w, h };
+                let mut b = Block { items: vec![(c, node, Dir::Spine, 1)], summaries: Vec::new(), bbox: node };
+                // Unterpunkte als Liste unter (bzw. über) dem Hauptast
+                let list_dir = if below { Dir::List } else { Dir::ListUp };
+                let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
+                for k in cx.kids(c) {
+                    let mut kb = cx.block(k, list_dir);
+                    let dy = if below { ly - kb.bbox.y } else { ly - kb.bbox.bottom() };
+                    kb.shift(node.x + LIST_INDENT, dy);
+                    ly = if below { kb.bbox.bottom() + LIST_GAP } else { kb.bbox.y - LIST_GAP };
+                    b.absorb(kb);
+                }
+                let width = b.bbox.w;
+                all.absorb(b);
+                cursor += sign * (width + 34.0);
+            }
         }
     }
 
-    let mut b = root_rect;
-    let (mut x0, mut y0, mut x1, mut y1) = (b.x, b.y, b.right(), b.bottom());
-    for p in &placed {
-        x0 = x0.min(p.rect.x);
-        y0 = y0.min(p.rect.y);
-        x1 = x1.max(p.rect.right());
-        y1 = y1.max(p.rect.bottom());
+    // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle
+    for &c in &map.nodes[root].children {
+        if let Some((fx, fy)) = map.nodes[c].free {
+            let mut b = cx.block(c, Dir::Right);
+            b.items[0].2 = Dir::Free;
+            b.shift(fx, fy);
+            all.absorb(b);
+        }
     }
-    b = Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-    Layout { placed, index, bounds: b }
+
+    let n = map.nodes.len();
+    let mut index = vec![None; n];
+    let mut placed = Vec::with_capacity(all.items.len());
+    for (id, rect, dir, depth) in all.items {
+        index[id] = Some(placed.len());
+        placed.push(Placed { id, rect, depth, dir });
+    }
+    Layout { placed, index, bounds: all.bbox, kind, root, summaries: all.summaries }
 }
 
 #[cfg(test)]

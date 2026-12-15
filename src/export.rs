@@ -1,9 +1,7 @@
-//! Export nach Markdown, OPML und SVG.
+//! Export nach Markdown, OPML und HTML (Bilder: siehe `app::draw`).
 
-use crate::layout::{Dir, Layout};
 use crate::mm::escape;
 use crate::model::{Map, NodeId};
-use crate::theme::{to_hex, Theme};
 
 pub fn markdown(map: &Map) -> String {
     let mut s = format!("# {}\n\n", map.nodes[map.root].text.replace('\n', " "));
@@ -64,105 +62,46 @@ pub fn opml(map: &Map) -> String {
     s
 }
 
-/// SVG aus einem berechneten Layout. `lines` liefert die umbrochenen Textzeilen je Knoten.
-pub fn svg(
-    map: &Map,
-    layout: &Layout,
-    theme: &Theme,
-    branch_color: &dyn Fn(NodeId) -> egui::Color32,
-    lines: &dyn Fn(NodeId) -> Vec<String>,
-    font_size: &dyn Fn(usize) -> f32,
-) -> String {
-    let m = 40.0;
-    let b = layout.bounds;
-    let (w, h) = (b.w + 2.0 * m, b.h + 2.0 * m);
-    let ox = -b.x + m;
-    let oy = -b.y + m;
+/// Eigenständige HTML-Seite: aufklappbare Gliederung mit Notizen, Links, Aufgaben und Tags.
+pub fn html(map: &Map) -> String {
+    let title = escape(&map.nodes[map.root].text.replace('\n', " "));
     let mut s = format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.0} {h:.0}\" font-family=\"Helvetica, Arial, sans-serif\">\n"
+        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{title}</title>\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1>{title}</h1>\n"
     );
-    s.push_str(&format!("<rect width=\"100%\" height=\"100%\" fill=\"{}\"/>\n", to_hex(theme.background)));
-
-    // Kanten
-    for p in &layout.placed {
-        let Some(parent) = map.nodes[p.id].parent else { continue };
-        let Some(pp) = layout.get(parent) else { continue };
-        let (a, c) = crate::app::edge_points(pp, p);
-        let col = to_hex(branch_color(p.id));
-        let width = match p.depth {
-            1 => 3.5,
-            2 => 2.0,
-            _ => 1.2,
+    fn label(map: &Map, id: NodeId) -> String {
+        let n = &map.nodes[id];
+        let t = escape(&n.text.replace('\n', " "));
+        let mut out = match &n.link {
+            Some(l) => format!("<a href=\"{}\">{t}</a>", escape(l)),
+            None => t,
         };
-        let (x0, y0, x1, y1) = (a.0 + ox, a.1 + oy, c.0 + ox, c.1 + oy);
-        let d = if p.dir == Dir::Down {
-            let my = (y0 + y1) / 2.0;
-            format!("M{x0:.1},{y0:.1} C{x0:.1},{my:.1} {x1:.1},{my:.1} {x1:.1},{y1:.1}")
-        } else {
-            let mx = (x0 + x1) / 2.0;
-            format!("M{x0:.1},{y0:.1} C{mx:.1},{y0:.1} {mx:.1},{y1:.1} {x1:.1},{y1:.1}")
-        };
-        s.push_str(&format!(
-            "<path d=\"{d}\" fill=\"none\" stroke=\"{col}\" stroke-width=\"{width}\" stroke-linecap=\"round\"/>\n"
-        ));
+        for tg in n.tags() {
+            out.push_str(&format!("<span class=\"tag\">{}</span>", escape(&tg)));
+        }
+        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(v)))).collect();
+        if !task.is_empty() {
+            out.push_str(&format!("<span class=\"task\">{}</span>", task.join(" · ")));
+        }
+        out
     }
-
-    // Knoten
-    for p in &layout.placed {
-        let n = &map.nodes[p.id];
-        let r = p.rect;
-        let (x, y) = (r.x + ox, r.y + oy);
-        let fs = font_size(p.depth);
-        let col = branch_color(p.id);
-        let (fill, text_col, weight) = match p.depth {
-            0 => (Some(theme.root_fill), theme.root_text, "bold"),
-            1 => (Some(col), egui::Color32::WHITE, "bold"),
-            _ => (n.background.as_deref().and_then(crate::theme::parse_hex), theme.text, if n.bold { "bold" } else { "normal" }),
-        };
-        if let Some(f) = fill {
-            let rad = if p.depth == 0 { r.h / 2.0 } else { 8.0 };
-            s.push_str(&format!(
-                "<rect x=\"{x:.1}\" y=\"{y:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"{rad:.1}\" fill=\"{}\"/>\n",
-                r.w,
-                r.h,
-                to_hex(f)
-            ));
-        }
-        if p.depth >= 2 {
-            s.push_str(&format!(
-                "<line x1=\"{x:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"1.2\"/>\n",
-                y + r.h,
-                x + r.w,
-                y + r.h,
-                to_hex(col)
-            ));
-        }
-        let ls = lines(p.id);
-        let lh = fs * 1.3;
-        let total = lh * ls.len() as f32;
-        let mut ty = y + (r.h - total) / 2.0 + fs;
-        let (anchor, tx) = if p.depth <= 1 || p.dir == Dir::Down {
-            ("middle", x + r.w / 2.0)
-        } else if p.dir == Dir::Left {
-            ("end", x + r.w - 6.0)
-        } else {
-            ("start", x + 6.0)
-        };
-        let tcol = if n.link.is_some() && p.depth >= 2 { theme.link } else { text_col };
-        for l in ls {
-            let t = escape(&l);
-            let inner = match (&n.link, p.depth >= 2) {
-                (Some(link), true) => format!("<a href=\"{}\">{t}</a>", escape(link)),
-                _ => t,
-            };
-            s.push_str(&format!(
-                "<text x=\"{tx:.1}\" y=\"{ty:.1}\" font-size=\"{fs:.1}\" font-weight=\"{weight}\" text-anchor=\"{anchor}\" fill=\"{}\">{inner}</text>\n",
-                to_hex(tcol)
-            ));
-            ty += lh;
+    fn walk(map: &Map, id: NodeId, s: &mut String) {
+        for &c in &map.nodes[id].children {
+            let n = &map.nodes[c];
+            let note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
+            if n.children.is_empty() {
+                s.push_str(&format!("<div class=\"leaf\">{}</div>{note}\n", label(map, c)));
+            } else {
+                s.push_str(&format!("<details open><summary>{}</summary>{note}\n", label(map, c)));
+                walk(map, c, s);
+                s.push_str("</details>\n");
+            }
         }
     }
-    s.push_str("</svg>\n");
+    if !map.nodes[map.root].note.is_empty() {
+        s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&map.nodes[map.root].note)));
+    }
+    walk(map, map.root, &mut s);
+    s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit PJmind</p>\n</body></html>\n");
     s
 }
 

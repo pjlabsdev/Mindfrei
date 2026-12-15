@@ -27,6 +27,21 @@ pub struct Node {
     pub children: Vec<NodeId>,
     /// Unbekannte Attribute aus der .mm-Datei, damit nichts verloren geht
     pub extra_attrs: Vec<(String, String)>,
+    /// Attribute wie in Freeplane (Name, Wert) – auch Aufgaben und Tags liegen hier
+    #[serde(default)]
+    pub attributes: Vec<(String, String)>,
+    /// Umrandung um den Unterbaum (Farbe #rrggbb)
+    #[serde(default)]
+    pub boundary: Option<String>,
+    /// Zusammenfassung rechts neben den Unterpunkten
+    #[serde(default)]
+    pub summary: Option<String>,
+    /// Freies Thema: Lage relativ zur Mitte des zentralen Themas
+    #[serde(default)]
+    pub free: Option<(f32, f32)>,
+    /// Kennung in der Datei (für Beziehungen)
+    #[serde(default)]
+    pub uid: String,
     pub alive: bool,
 }
 
@@ -45,8 +60,222 @@ impl Node {
             parent: None,
             children: Vec::new(),
             extra_attrs: Vec::new(),
+            attributes: Vec::new(),
+            boundary: None,
+            summary: None,
+            free: None,
+            uid: String::new(),
             alive: true,
         }
+    }
+
+    pub fn attr(&self, name: &str) -> Option<&str> {
+        self.attributes.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+    }
+
+    pub fn set_attr(&mut self, name: &str, value: Option<&str>) {
+        self.attributes.retain(|(k, _)| k != name);
+        if let Some(v) = value.filter(|v| !v.trim().is_empty()) {
+            self.attributes.push((name.to_string(), v.to_string()));
+        }
+    }
+
+    pub fn tags(&self) -> Vec<String> {
+        self.attr(TAGS).map(|t| t.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
+    }
+
+    pub fn has_task(&self) -> bool {
+        TASK_KEYS.iter().any(|k| self.attr(k).is_some())
+    }
+}
+
+pub const TAGS: &str = "Tags";
+pub const TASK_START: &str = "Start";
+pub const TASK_END: &str = "Ende";
+pub const TASK_OWNER: &str = "Verantwortlich";
+pub const TASK_PROGRESS: &str = "Fortschritt";
+pub const TASK_KEYS: [&str; 4] = [TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS];
+
+/// Beziehungspfeil zwischen zwei beliebigen Punkten.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Arrow {
+    pub from: NodeId,
+    pub to: NodeId,
+    pub label: String,
+    pub color: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LayoutKind {
+    /// Klassische Mindmap: Äste links und rechts der Mitte
+    Mindmap,
+    /// Alle Äste nach rechts
+    Logic,
+    /// Alle Äste nach links
+    Left,
+    /// Organigramm: von oben nach unten
+    OrgChart,
+    /// Baumdiagramm: Hauptäste nebeneinander, darunter eingerückte Listen
+    Tree,
+    /// Zeitachse: Hauptäste auf einer Linie, Unterpunkte abwechselnd oben und unten
+    Timeline,
+    /// Fischgräte (Ishikawa): Kopf rechts, Gräten nach links
+    Fishbone,
+}
+
+impl LayoutKind {
+    pub const ALL: [LayoutKind; 7] =
+        [LayoutKind::Mindmap, LayoutKind::Logic, LayoutKind::Left, LayoutKind::OrgChart, LayoutKind::Tree, LayoutKind::Timeline, LayoutKind::Fishbone];
+    pub fn label(self) -> &'static str {
+        match self {
+            LayoutKind::Mindmap => "Mindmap",
+            LayoutKind::Logic => "Rechts",
+            LayoutKind::Left => "Links",
+            LayoutKind::OrgChart => "Organigramm",
+            LayoutKind::Tree => "Baum",
+            LayoutKind::Timeline => "Zeitachse",
+            LayoutKind::Fishbone => "Fischgräte",
+        }
+    }
+    pub fn id(self) -> &'static str {
+        match self {
+            LayoutKind::Mindmap => "mindmap",
+            LayoutKind::Logic => "right",
+            LayoutKind::Left => "left",
+            LayoutKind::OrgChart => "org",
+            LayoutKind::Tree => "tree",
+            LayoutKind::Timeline => "timeline",
+            LayoutKind::Fishbone => "fishbone",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Self> {
+        let s = s.trim().to_lowercase();
+        Self::ALL.into_iter().find(|k| k.id() == s || k.label().to_lowercase() == s || (s == "logic" && *k == LayoutKind::Logic))
+    }
+}
+
+/// Form der Unterpunkte (ab Ebene 2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Shape {
+    Underline,
+    Rounded,
+    Rect,
+    Capsule,
+    Plain,
+}
+
+impl Shape {
+    pub const ALL: [Shape; 5] = [Shape::Underline, Shape::Rounded, Shape::Rect, Shape::Capsule, Shape::Plain];
+    pub fn label(self) -> &'static str {
+        match self {
+            Shape::Underline => "Unterstrichen",
+            Shape::Rounded => "Abgerundet",
+            Shape::Rect => "Rechteck",
+            Shape::Capsule => "Kapsel",
+            Shape::Plain => "Nur Text",
+        }
+    }
+    pub fn id(self) -> &'static str {
+        match self {
+            Shape::Underline => "underline",
+            Shape::Rounded => "rounded",
+            Shape::Rect => "rect",
+            Shape::Capsule => "capsule",
+            Shape::Plain => "plain",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|k| k.id() == s.trim())
+    }
+}
+
+/// Linienführung der Kanten.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LineStyle {
+    Curve,
+    Straight,
+    Elbow,
+    Taper,
+}
+
+impl LineStyle {
+    pub const ALL: [LineStyle; 4] = [LineStyle::Curve, LineStyle::Taper, LineStyle::Elbow, LineStyle::Straight];
+    pub fn label(self) -> &'static str {
+        match self {
+            LineStyle::Curve => "Kurve",
+            LineStyle::Straight => "Gerade",
+            LineStyle::Elbow => "Winkel",
+            LineStyle::Taper => "Spitz zulaufend",
+        }
+    }
+    pub fn id(self) -> &'static str {
+        match self {
+            LineStyle::Curve => "curve",
+            LineStyle::Straight => "straight",
+            LineStyle::Elbow => "elbow",
+            LineStyle::Taper => "taper",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|k| k.id() == s.trim())
+    }
+}
+
+/// Gestaltung der ganzen Map – wird in der Datei mitgespeichert.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MapStyle {
+    pub layout: LayoutKind,
+    pub shape: Shape,
+    pub line: LineStyle,
+    /// Hauptäste und Unterpunkte durchnummerieren (1., 1.1 …)
+    pub numbering: bool,
+    /// Jeder Hauptast in eigener Farbe; aus = alle in der ersten Farbe
+    pub rainbow: bool,
+    /// Kanten in Astfarbe (sonst grau)
+    pub colored_lines: bool,
+    /// Farbthema der Map (Name); leer = Thema der Oberfläche
+    #[serde(default)]
+    pub theme: Option<String>,
+}
+
+impl Default for MapStyle {
+    fn default() -> Self {
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None }
+    }
+}
+
+impl MapStyle {
+    pub fn encode(&self) -> String {
+        let mut s = format!(
+            "layout={};shape={};line={};numbering={};rainbow={};coloredLines={}",
+            self.layout.id(),
+            self.shape.id(),
+            self.line.id(),
+            self.numbering,
+            self.rainbow,
+            self.colored_lines
+        );
+        if let Some(t) = &self.theme {
+            s.push_str(&format!(";theme={}", t.replace([';', '='], "")));
+        }
+        s
+    }
+    pub fn decode(s: &str) -> Self {
+        let mut st = MapStyle::default();
+        for part in s.split(';') {
+            let Some((k, v)) = part.split_once('=') else { continue };
+            match k.trim() {
+                "layout" => st.layout = LayoutKind::parse(v).unwrap_or(st.layout),
+                "shape" => st.shape = Shape::parse(v).unwrap_or(st.shape),
+                "line" => st.line = LineStyle::parse(v).unwrap_or(st.line),
+                "numbering" => st.numbering = v.trim() == "true",
+                "rainbow" => st.rainbow = v.trim() != "false",
+                "coloredLines" => st.colored_lines = v.trim() != "false",
+                "theme" => st.theme = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                _ => {}
+            }
+        }
+        st
     }
 }
 
@@ -54,6 +283,10 @@ impl Node {
 pub struct Map {
     pub nodes: Vec<Node>,
     pub root: NodeId,
+    #[serde(default)]
+    pub arrows: Vec<Arrow>,
+    #[serde(default)]
+    pub style: MapStyle,
 }
 
 impl Default for Map {
@@ -64,7 +297,7 @@ impl Default for Map {
 
 impl Map {
     pub fn new(root_text: &str) -> Self {
-        Self { nodes: vec![Node::new(root_text)], root: 0 }
+        Self { nodes: vec![Node::new(root_text)], root: 0, arrows: Vec::new(), style: MapStyle::default() }
     }
 
     pub fn node(&self, id: NodeId) -> &Node {
@@ -152,6 +385,8 @@ impl Map {
             self.nodes[n].alive = false;
             stack.extend(self.nodes[n].children.iter().copied());
         }
+        let nodes = &self.nodes;
+        self.arrows.retain(|a| nodes[a.from].alive && nodes[a.to].alive);
         Some(next)
     }
 
@@ -226,7 +461,68 @@ impl Map {
         }
         self.nodes = nodes;
         self.root = 0;
+        self.arrows = self
+            .arrows
+            .iter()
+            .filter_map(|a| Some(Arrow { from: map.get(a.from).copied().flatten()?, to: map.get(a.to).copied().flatten()?, ..a.clone() }))
+            .collect();
         map
+    }
+
+    /// Hauptäste, die nicht frei schweben.
+    pub fn attached_children(&self, id: NodeId) -> Vec<NodeId> {
+        self.nodes[id].children.iter().copied().filter(|&c| self.nodes[c].free.is_none()).collect()
+    }
+
+    /// Nummer eines Punkts wie „2.1.3“ (freie Themen und das zentrale Thema haben keine).
+    pub fn number(&self, id: NodeId) -> Option<String> {
+        let mut parts = Vec::new();
+        let mut cur = id;
+        while let Some(p) = self.nodes[cur].parent {
+            if self.nodes[cur].free.is_some() {
+                return None;
+            }
+            let sibs = if p == self.root { self.attached_children(p) } else { self.nodes[p].children.clone() };
+            parts.push(sibs.iter().position(|&c| c == cur)? + 1);
+            cur = p;
+        }
+        if parts.is_empty() {
+            return None;
+        }
+        parts.reverse();
+        Some(parts.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("."))
+    }
+
+    /// Eindeutige Kennung für die Datei (ID_…), bei Bedarf neu vergeben.
+    pub fn ensure_uid(&mut self, id: NodeId) -> String {
+        if self.nodes[id].uid.is_empty() {
+            let mut n = id + 1;
+            loop {
+                let cand = format!("ID_{}", 100000 + n);
+                if !self.nodes.iter().any(|x| x.uid == cand) {
+                    self.nodes[id].uid = cand;
+                    break;
+                }
+                n += 7919;
+            }
+        }
+        self.nodes[id].uid.clone()
+    }
+
+    /// Sortiert die Unterpunkte alphabetisch.
+    pub fn sort_children(&mut self, id: NodeId) {
+        let mut ch = self.nodes[id].children.clone();
+        ch.sort_by_key(|&c| self.nodes[c].text.to_lowercase());
+        self.nodes[id].children = ch;
+    }
+
+    /// Verteilt die Hauptäste gleichmäßig auf beide Seiten.
+    pub fn balance(&mut self) {
+        let kids = self.attached_children(self.root);
+        let half = kids.len().div_ceil(2);
+        for (i, c) in kids.into_iter().enumerate() {
+            self.nodes[c].side = if i < half { Side::Right } else { Side::Left };
+        }
     }
 
     pub fn find(&self, query: &str) -> Vec<NodeId> {
@@ -238,7 +534,9 @@ impl Map {
             .into_iter()
             .filter(|&id| {
                 let n = &self.nodes[id];
-                n.text.to_lowercase().contains(&q) || n.note.to_lowercase().contains(&q)
+                n.text.to_lowercase().contains(&q)
+                    || n.note.to_lowercase().contains(&q)
+                    || n.attributes.iter().any(|(_, v)| v.to_lowercase().contains(&q))
             })
             .collect()
     }
