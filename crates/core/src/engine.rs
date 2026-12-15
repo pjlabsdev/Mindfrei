@@ -117,7 +117,8 @@ impl Session {
     /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
         let spec = find_command(id).ok_or_else(|| format!("unbekannter Befehl: {id}"))?;
-        let target = self.target(&params).map_err(|e| format!("{id}: {e}"))?;
+        // `path` und `find` bedeuten je nach Befehl auch Dateipfad bzw. Suchtext: dann gilt die Auswahl
+        let target = self.target(&params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         match (spec.run)(self, &params) {
@@ -1422,5 +1423,27 @@ mod replace_tests {
         let n = s.undo.len();
         s.execute("node.moveUp", json!({"path": "0/0"})).unwrap();
         assert_eq!(s.undo.len(), n);
+    }
+}
+
+#[cfg(test)]
+mod path_param_tests {
+    use super::*;
+
+    #[test]
+    fn file_and_find_params_are_not_node_paths() {
+        let dir = std::env::temp_dir().join(format!("pjmind-path-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "Alpha"})).unwrap();
+        let out = dir.join("plan.mm");
+        s.execute("file.saveAs", json!({"path": out.to_string_lossy()})).unwrap();
+        assert!(out.exists());
+        let md = dir.join("plan.md");
+        s.execute("file.export", json!({"format": "md", "path": md.to_string_lossy()})).unwrap();
+        assert!(md.exists());
+        s.execute("edit.replace", json!({"find": "Alpha", "replace": "Beta", "all": true})).unwrap();
+        assert!(s.map.nodes.iter().any(|n| n.alive && n.text == "Beta"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

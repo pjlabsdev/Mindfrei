@@ -1372,7 +1372,7 @@ impl PjMind {
             self.exec("edit.duplicate", json!({}));
         }
         if consume(cmd, Key::B) {
-            self.exec("format.bold", json!({}));
+            self.run("node.bold");
         }
         if consume(cmd, Key::I) {
             self.run("node.italic");
@@ -1415,7 +1415,9 @@ impl PjMind {
         } else if plain(Key::Space) {
             self.toggle_fold(self.s.sel);
         } else if plain(Key::Escape) {
-            if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
+            if self.zen {
+                self.run("view.zen");
+            } else if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
             } else if !self.multi.is_empty() {
                 self.multi.clear();
             } else if self.sel_arrow.take().is_some() {
@@ -2277,6 +2279,10 @@ impl PjMind {
     }
 
     fn help_windows(&mut self, ctx: &egui::Context) {
+        if (self.show_help || self.show_about) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+            self.show_help = false;
+            self.show_about = false;
+        }
         let mut open = self.show_help;
         egui::Window::new(crate::i18n::tr("Tastenkürzel")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
             egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {

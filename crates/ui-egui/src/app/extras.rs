@@ -383,6 +383,10 @@ impl PjMind {
     pub(super) fn backup_tick(&mut self, ctx: &egui::Context) {
         let Some((mm, meta)) = recovery_paths() else { return };
         let now = ctx.input(|i| i.time);
+        // auch ohne Mausbewegung rechtzeitig sichern (egui zeichnet im Leerlauf nicht neu)
+        if self.s.dirty {
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64((self.backup_secs as f64 - (now - self.last_backup)).clamp(1.0, 900.0)));
+        }
         // Lebenszeichen, solange eine Sicherung existiert
         if self.backup_written && now - self.last_heartbeat > 30.0 {
             self.last_heartbeat = now;
