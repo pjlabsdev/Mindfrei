@@ -141,7 +141,7 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
 }
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
-fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     let font = FontId::proportional(12.5);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 8.0 };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
