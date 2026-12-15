@@ -57,6 +57,8 @@ struct Settings {
     author: Option<String>,
     #[serde(default = "yes")]
     auto_update: bool,
+    #[serde(default = "yes")]
+    mini_toolbar: bool,
     #[serde(default)]
     last_update_check: u64,
 }
@@ -156,6 +158,8 @@ pub struct PjMind {
     drag_moving: bool,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
+    /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
+    mini_toolbar: bool,
     drag_pos: Option<Pos2>,
     show_panel: bool,
     status: String,
@@ -247,6 +251,7 @@ impl PjMind {
             last_heartbeat: -100.0,
             drag_moving: false,
             free_move: false,
+            mini_toolbar: settings.mini_toolbar,
             drag_pos: None,
             show_panel: true,
             status: "Willkommen bei PJmind".into(),
@@ -1976,6 +1981,14 @@ impl PjMind {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
+        if self.mini_toolbar && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+            if let Some(p) = layout.get(self.s.sel) {
+                let r = srect(&p.rect);
+                if area.contains_rect(r.expand(2.0)) {
+                    self.mini_bar(ui.ctx(), r, area);
+                }
+            }
+        }
         if self.link_from.is_some() {
             if let (Some(from), Some(h)) = (self.link_from.and_then(|f| layout.get(f)), resp.hover_pos()) {
                 painter.add(egui::Shape::dashed_line(&[srect(&from.rect).center(), h], Stroke::new(1.6, t.select), 6.0, 4.0));
@@ -2467,6 +2480,7 @@ impl eframe::App for PjMind {
             minimap: self.minimap,
             author: Some(self.author.clone()),
             auto_update: self.auto_update,
+            mini_toolbar: self.mini_toolbar,
             last_update_check: self.last_update_check,
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);

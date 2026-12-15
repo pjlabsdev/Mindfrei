@@ -21,6 +21,7 @@ pub enum Page {
     SaveAs,
     Export,
     Print,
+    Options,
 }
 
 impl Page {
@@ -33,6 +34,7 @@ impl Page {
             Page::SaveAs => "Speichern unter",
             Page::Export => "Exportieren",
             Page::Print => "Drucken",
+            Page::Options => "Optionen",
         }
     }
     fn icon(self) -> Icon {
@@ -44,6 +46,7 @@ impl Page {
             Page::SaveAs => Icon::Save,
             Page::Export => Icon::Export,
             Page::Print => Icon::Print,
+            Page::Options => Icon::Info,
         }
     }
 }
@@ -114,6 +117,9 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                 if nav_item(ui, Icon::Close, "Beenden", false, nav_text, nav_sel).clicked() {
                     out.quit = true;
                 }
+                if nav_item(ui, Page::Options.icon(), "Optionen", page == Page::Options, nav_text, nav_sel).clicked() {
+                    out.page = Some(Page::Options);
+                }
             });
         });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
@@ -155,6 +161,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                         }
                     }
                     Page::Print => print_page(app, ui, &k, &mut out),
+                    Page::Options => options_page(app, ui, &k),
                     Page::Export => {
                         #[cfg(not(target_arch = "wasm32"))]
                         for (kind, title, desc) in [
@@ -435,4 +442,40 @@ fn info(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             ui.end_row();
         }
     });
+}
+
+
+/// Optionen wie in den Office- und Crafting-Apps: alle dauerhaften Einstellungen an einem Ort.
+fn options_page(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Allgemein");
+    ui.horizontal(|ui| {
+        ui.label("Name für Kommentare:");
+        ui.add(egui::TextEdit::singleline(&mut app.author).desired_width(220.0));
+    });
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        ui.label("Darstellung:");
+        for (m, l) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
+            if ui.radio(app.ui_mode == m, l).clicked() {
+                app.ui_mode = m;
+            }
+        }
+    });
+    ui.add_space(14.0);
+    section(ui, k, "Speichern");
+    ui.checkbox(&mut app.autosave, "AutoSave: Änderungen sofort in die geöffnete Datei schreiben");
+    ui.label(RichText::new("Unabhängig davon sichert PJmind ungespeicherte Änderungen jede Minute zur Wiederherstellung nach einem Absturz.").small().color(k.dim));
+    ui.add_space(14.0);
+    section(ui, k, "Bearbeiten");
+    ui.checkbox(&mut app.free_move, "Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um");
+    ui.checkbox(&mut app.mini_toolbar, "Kleine Formatleiste über dem ausgewählten Punkt zeigen");
+    ui.checkbox(&mut app.minimap, "Übersichtskarte unten rechts zeigen");
+    ui.add_space(14.0);
+    section(ui, k, "Updates");
+    ui.checkbox(&mut app.auto_update, "Beim Start nach Updates suchen (einmal täglich)");
+    #[cfg(not(target_arch = "wasm32"))]
+    if ui.button("Jetzt nach Updates suchen").clicked() {
+        app.run("help.update");
+    }
+    ui.label(RichText::new(format!("Installierte Version: {}", env!("CARGO_PKG_VERSION"))).small().color(k.dim));
 }
