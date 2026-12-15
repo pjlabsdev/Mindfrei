@@ -50,7 +50,7 @@ pub fn themes() -> Vec<Theme> {
             text: hex("#24232b"),
             muted: hex("#7a7468"),
             link: hex("#1d5fae"),
-            select: hex("#7719aa"),
+            select: hex("#00838a"),
             search: hex("#f2c94c"),
             highlight: hex("#f6d9d4"),
             branches: ["#c8463d", "#2f6db5", "#2f8f6b", "#8a5cc2", "#d08a1f", "#4f8a9e", "#b0527d", "#6b7a2e"]
@@ -69,7 +69,7 @@ pub fn themes() -> Vec<Theme> {
             text: hex("#e7e3da"),
             muted: hex("#9a958a"),
             link: hex("#7fb2ff"),
-            select: hex("#c690f0"),
+            select: hex("#4fd1c5"),
             search: hex("#c9a227"),
             highlight: hex("#4a2c2e"),
             branches: ["#ff6b5e", "#5aa0ff", "#45c49a", "#b48cff", "#ffb547", "#6cc6dc", "#f07fb4", "#a8c35a"]
@@ -88,7 +88,7 @@ pub fn themes() -> Vec<Theme> {
             text: hex("#1f2328"),
             muted: hex("#6b7280"),
             link: hex("#0b62b5"),
-            select: hex("#7719aa"),
+            select: hex("#00838a"),
             search: hex("#ffe58a"),
             highlight: hex("#f7dcdc"),
             branches: ["#c5151b", "#0059ab", "#00825f", "#726c8c", "#d0711f", "#2f8aa0", "#9b3d74", "#5f7a26"]
