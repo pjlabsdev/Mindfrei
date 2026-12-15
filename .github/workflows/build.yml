@@ -27,7 +27,7 @@ jobs:
             name: macos-arm64-15
             bin: pjmind
             cli: pjmind-cli
-          - os: macos-13
+          - os: macos-15-intel
             name: macos-x86_64
             bin: pjmind
             cli: pjmind-cli
