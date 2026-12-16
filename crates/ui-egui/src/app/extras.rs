@@ -285,17 +285,19 @@ impl Mindfrei {
             }
         });
         ui.menu_button(crate::i18n::tr("Symbol"), |ui| {
-            for (title, names) in draw::ICON_GROUPS.iter() {
-                ui.label(RichText::new(crate::i18n::tr(title)).size(11.5).color(k.dim));
-                ui.horizontal(|ui| {
-                    for name in *names {
-                        let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
-                        ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
-                        draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-                        if resp.on_hover_text(ribbon::icon_label(name)).clicked() {
-                            self.exec_sel("node.icon", json!({"icon": name}));
+            for g in mindfrei_core::model::ICON_GROUPS {
+                ui.menu_button(crate::i18n::tr(g.title), |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.set_max_width(9.0 * 23.0);
+                        for (name, _) in g.icons {
+                            let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
+                            ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
+                            draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
+                            if resp.on_hover_text(ribbon::icon_label(name)).clicked() {
+                                self.exec_sel("node.icon", json!({"icon": name}));
+                            }
                         }
-                    }
+                    });
                 });
             }
         });

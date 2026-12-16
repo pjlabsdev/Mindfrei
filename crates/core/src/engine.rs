@@ -1506,19 +1506,21 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({"link": format!("#{uid}")}))
             }),
             // ----- Symbole, Aufgaben, Tags -----
-            cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; Priorität und Fortschritt schließen sich je Gruppe aus", always, |s, p| {
+            cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; in Skalen (Priorität, Fortschritt, Pfeile, Ampel, Bewertung …) ersetzt es das bisherige Symbol der Gruppe", always, |s, p| {
                 let id = s.target(p)?;
                 let icon = str_param(p, "icon").ok_or("`icon` fehlt")?.to_string();
                 let n = &mut s.map.nodes[id];
-                if !n.icons.contains(&icon) && !crate::model::ICONS.contains(&icon.as_str()) {
-                    return Err(format!("unbekanntes Symbol „{icon}“ – bekannt: {}", crate::model::ICONS.join(", ")));
+                let group = crate::model::icon_group(&icon);
+                if !n.icons.contains(&icon) && group.is_none() {
+                    return Err(format!("unbekanntes Symbol „{icon}“ – bekannt: {}", crate::model::icons().collect::<Vec<_>>().join(", ")));
                 }
                 if n.icons.contains(&icon) {
                     n.icons.retain(|i| i != &icon);
                 } else {
-                    let prio = icon.starts_with("full-");
-                    let prog = icon.ends_with('%');
-                    n.icons.retain(|i| !(prio && i.starts_with("full-")) && !(prog && i.ends_with('%')));
+                    // Skalen (Priorität, Ampel, Bewertung …): das neue Symbol ersetzt das alte
+                    if let Some(g) = group.filter(|g| g.exclusive) {
+                        n.icons.retain(|i| !g.icons.iter().any(|(x, _)| x == i));
+                    }
                     n.icons.push(icon);
                 }
                 Ok(json!({"icons": n.icons}))
@@ -2198,6 +2200,12 @@ mod validation_tests {
         assert!(s.execute("node.task", json!({"path": "0", "end": "2026-02-01"})).is_err());
         assert!(s.execute("node.icon", json!({"path": "0", "icon": "quatsch"})).is_err());
         assert!(s.execute("node.icon", json!({"path": "0", "icon": "idea"})).is_ok());
+        // Skalen schließen sich aus, freie Gruppen nicht
+        for i in ["light-red", "light-green", "star-half", "flag", "flag-blue"] {
+            s.execute("node.icon", json!({"path": "0", "icon": i})).unwrap();
+        }
+        let n = s.resolve_path("0").unwrap();
+        assert_eq!(s.map.nodes[n].icons, vec!["idea", "light-green", "star-half", "flag", "flag-blue"]);
         assert!(s.execute("file.new", json!({"template": 10})).is_err());
     }
 }

@@ -226,7 +226,6 @@ Wie das Design	Como el diseño
 Wie die Map	Como el mapa
 Wiederherstellen	Restaurar
 Wiederholen	Rehacer
-Zeichen, Gesichter und mehr	Signos, caras y más
 Zeitachse	Línea de tiempo
 Zen-\nModus	Modo\nzen
 Zentriert	Centrado
@@ -1228,6 +1227,82 @@ Datum	Fecha
 Version	Versión
 Blatt	Hoja
 Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientación de la hoja: vertical, horizontal o automática según el mapa
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Biblioteca de símbolos: flechas, semáforos, valoraciones, signos y más
+Symbolbibliothek	Biblioteca de símbolos
+Symbol suchen …	Buscar símbolo …
+Kein Symbol gefunden	No se encontró ningún símbolo
+Pfeile	Flechas
+Graue Pfeile	Flechas grises
+Tendenz	Tendencia
+Ampel	Semáforo
+Ampel mit Rahmen	Semáforo con marco
+Formen	Formas
+Rot bis Schwarz	Rojo a negro
+Kennzeichen	Indicadores
+Kennzeichen ohne Kreis	Indicadores sin círculo
+Bewertung	Valoración
+Balken	Barras
+Viertel	Cuartos
+Kästchen	Casillas
+Farbige Sterne	Estrellas de colores
+Personen	Personas
+Flagge lila	Bandera morada
+Flagge schwarz	Bandera negra
+Pfeil nach oben	Flecha hacia arriba
+Pfeil schräg nach oben	Flecha en diagonal hacia arriba
+Pfeil nach rechts	Flecha hacia la derecha
+Pfeil schräg nach unten	Flecha en diagonal hacia abajo
+Pfeil nach unten	Flecha hacia abajo
+Grauer Pfeil nach oben	Flecha gris hacia arriba
+Grauer Pfeil schräg nach oben	Flecha gris en diagonal hacia arriba
+Grauer Pfeil nach rechts	Flecha gris hacia la derecha
+Grauer Pfeil schräg nach unten	Flecha gris en diagonal hacia abajo
+Grauer Pfeil nach unten	Flecha gris hacia abajo
+Steigend	Ascendente
+Gleichbleibend	Sin cambios
+Fallend	Descendente
+Ampel grün	Semáforo verde
+Ampel gelb	Semáforo amarillo
+Ampel rot	Semáforo rojo
+Ampel aus	Semáforo apagado
+Ampel grün mit Rahmen	Semáforo verde con marco
+Ampel gelb mit Rahmen	Semáforo amarillo con marco
+Ampel rot mit Rahmen	Semáforo rojo con marco
+Kreis grün	Círculo verde
+Dreieck gelb	Triángulo amarillo
+Raute rot	Rombo rojo
+Punkt rot	Punto rojo
+Punkt rosa	Punto rosa
+Punkt grau	Punto gris
+Punkt schwarz	Punto negro
+Achtung	Atención
+Häkchen	Marca de verificación
+Ausrufezeichen	Signo de exclamación
+Kreuz	Cruz
+Stern leer	Estrella vacía
+Stern halb	Media estrella
+Stern voll	Estrella llena
+Balken {} von 4	{} de 4 barras
+Viertel {} von 4	{} de 4 cuartos
+Kästchen {} von 4	{} de 4 casillas
+Blitz	Rayo
+Daumen hoch	Pulgar arriba
+Daumen runter	Pulgar abajo
+Stern rot	Estrella roja
+Stern orange	Estrella naranja
+Stern grün	Estrella verde
+Stern blau	Estrella azul
+Stern lila	Estrella morada
+Lachend	Riendo
+Überrascht	Sorprendido
+Verärgert	Enfadado
+Frau	Mujer
+Stift	Lápiz
+Schloss	Candado
+Glocke	Campana
+Ort	Ubicación
+Pokal	Trofeo
+Rakete	Cohete
 Schriftkopf\nzeigen	Mostrar\ncajetín
 Feld\nhinzufügen	Añadir\ncampo
 Schriftkopf\nschließen	Cerrar\ncajetín
