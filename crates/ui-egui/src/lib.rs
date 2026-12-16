@@ -1,7 +1,7 @@
 //! PJmind-Oberfläche mit egui: Menüband nach GridCraft, Zeichenfläche, Gliederung, Gantt, Präsentation.
 
 // Kernmodule unter ihren gewohnten Namen, damit `crate::model` usw. hier weiter gelten
-pub use pjmind_core::{engine, export, fonts, import, layout, mm, model, office, page, templates, theme};
+pub use pjmind_core::{engine, export, fonts, formula, import, layout, media, mm, model, office, page, templates, theme};
 
 pub mod app;
 pub mod i18n;

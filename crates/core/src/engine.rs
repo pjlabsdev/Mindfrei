@@ -310,6 +310,16 @@ impl Session {
         if let Some(c) = &n.color {
             o.insert("color".into(), json!(c));
         }
+        if let Some(img) = &n.image {
+            let shown = if let Some((b, mime)) = crate::media::data_uri_bytes(img) { format!("eingebettet ({mime}, {} KB)", b.len().div_ceil(1024)) } else { img.clone() };
+            o.insert("image".into(), json!(shown));
+        }
+        if let Some(f) = &n.formula {
+            o.insert("formula".into(), json!(f));
+        }
+        if let Some(t) = &n.table {
+            o.insert("table".into(), json!(t));
+        }
         if self.map.depth(id) == 1 {
             o.insert("side".into(), json!(if n.side == Side::Left { "left" } else { "right" }));
         }
@@ -486,6 +496,44 @@ pub fn can_undo(s: &Session, _: NodeId) -> Result<()> {
 }
 pub fn can_redo(s: &Session, _: NodeId) -> Result<()> {
     if s.redo.is_empty() { Err("nichts zu wiederholen".into()) } else { Ok(()) }
+}
+
+/// Hauptast (Spalte/Gruppe) per id oder Name; fehlt er, wird er unter der Mitte angelegt.
+fn column_ref(s: &mut Session, v: Option<&Json>, default: &str) -> Result<NodeId> {
+    let root = s.map.root;
+    let name = match v {
+        Some(Json::Number(_)) => {
+            let id = s.node_ref(v)?;
+            if s.map.nodes[id].parent != Some(root) {
+                return Err("die Spalte muss ein Hauptast sein".into());
+            }
+            return Ok(id);
+        }
+        Some(Json::String(t)) if !t.trim().is_empty() => t.trim().to_string(),
+        _ => default.to_string(),
+    };
+    if let Some(&c) = s.map.nodes[root].children.iter().find(|&&c| s.map.nodes[c].text.trim() == name) {
+        return Ok(c);
+    }
+    Ok(s.map.add_child(root, &name))
+}
+
+/// Bilddatei einlesen (relativ zur Map-Datei) und als data:-Adresse zurückgeben.
+fn embed_image(s: &Session, file: &str) -> Result<String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let path = std::path::Path::new(file.trim_start_matches("file:"));
+        let path = match (path.is_relative(), s.path.as_ref().and_then(|p| p.parent())) {
+            (true, Some(dir)) if dir.join(path).exists() => dir.join(path),
+            _ => path.to_path_buf(),
+        };
+        crate::media::embed_file(&path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = (s, file);
+        Err("Bilder einbetten geht hier nicht".into())
+    }
 }
 
 fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
@@ -984,13 +1032,239 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Bild, Schrift, Kommentare, Callout -----
-            cmd!("node.image", "Bild", ["Einfügen", "Bild"], None, "{id|path|find?, file: string|null} – Bilddatei (PNG, JPEG …) im Punkt", always, |s, p| {
+            cmd!("node.image", "Bild", ["Einfügen", "Bild"], None, "{id|path|find?, file: string|null, embed?: bool (Standard true: Bild in die Datei übernehmen; false: nur Verweis)} – Bilddatei (PNG, JPEG …), data:-Adresse oder clip:Name", always, |s, p| {
                 let id = s.target(p)?;
                 s.map.nodes[id].image = match p.get("file") {
-                    Some(Json::String(f)) if !f.is_empty() => Some(f.clone()),
+                    Some(Json::String(f)) if !f.is_empty() => {
+                        let embed = p.get("embed").and_then(Json::as_bool).unwrap_or(true);
+                        if f.starts_with("data:") || f.starts_with("clip:") || f.contains("://") || !embed {
+                            if f.starts_with("clip:") && !crate::media::is_clipart(f) {
+                                return Err(format!("unbekanntes Clipart „{f}“ (inspect.cliparts)"));
+                            }
+                            Some(f.clone())
+                        } else {
+                            Some(embed_image(s, f)?)
+                        }
+                    }
                     _ => None,
                 };
                 Ok(json!({}))
+            }),
+            cmd!("node.clipart", "Clipart", ["Einfügen", "Clipart"], None, "{id|path|find?, name: Name|null} – eingebautes Clipart (inspect.cliparts)", always, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].image = match str_param(p, "name") {
+                    Some(n) => {
+                        let key = format!("clip:{}", n.trim().trim_start_matches("clip:"));
+                        let key = if crate::media::is_clipart(&key) {
+                            key
+                        } else {
+                            // auch der deutsche Name ist erlaubt
+                            crate::media::CLIPARTS.iter().find(|(_, l)| l.eq_ignore_ascii_case(n.trim())).map(|(k, _)| format!("clip:{k}")).ok_or_else(|| format!("unbekanntes Clipart „{n}“"))?
+                        };
+                        Some(key)
+                    }
+                    None => None,
+                };
+                Ok(json!({}))
+            }),
+            cmd!("file.embedImages", "Bilder einbetten", ["Einfügen", "Bild"], None, "{} – alle verknüpften Bilddateien (aller Seiten) in die Datei übernehmen", always, |s, _| {
+                let mut done = 0;
+                let mut failed = Vec::new();
+                for page in 0..s.map.page_count() {
+                    let keys: Vec<(NodeId, String)> = {
+                        let m = if page == s.map.page_index { &s.map } else { &s.map.pages[if page < s.map.page_index { page } else { page - 1 }].map };
+                        m.nodes.iter().enumerate().filter(|(_, n)| n.alive).filter_map(|(i, n)| n.image.clone().map(|k| (i, k))).filter(|(_, k)| !k.starts_with("data:") && !k.starts_with("clip:") && !k.contains("://")).collect()
+                    };
+                    for (i, k) in keys {
+                        match embed_image(s, &k) {
+                            Ok(uri) => {
+                                let at = s.map.page_index;
+                                let m = if page == at { &mut s.map } else { &mut s.map.pages[if page < at { page } else { page - 1 }].map };
+                                m.nodes[i].image = Some(uri);
+                                done += 1;
+                            }
+                            Err(e) => failed.push(e),
+                        }
+                    }
+                }
+                Ok(json!({"embedded": done, "failed": failed}))
+            }),
+            cmd!("node.formula", "Formel", ["Einfügen", "Formel"], None, "{id|path|find?, tex: string|null} – Formel in TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}", always, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].formula = match str_param(p, "tex") {
+                    Some(t) if !t.trim().is_empty() => {
+                        crate::formula::parse(t)?;
+                        Some(t.trim().to_string())
+                    }
+                    _ => None,
+                };
+                Ok(json!({}))
+            }),
+            cmd!("node.table", "Tabelle", ["Einfügen", "Tabelle"], None, "{id|path|find?, rows?: n, cols?: n (neue leere Tabelle), cells?: [[Text]], csv?: Text (Trennzeichen ; , oder Tab), set?: {row, col, text}, addRow?: bool, addCol?: bool, deleteRow?: n, deleteCol?: n, remove?: bool}", always, |s, p| {
+                let id = s.target(p)?;
+                let mut t = s.map.nodes[id].table.clone();
+                if p.get("remove").and_then(Json::as_bool) == Some(true) {
+                    s.map.nodes[id].table = None;
+                    return Ok(json!({}));
+                }
+                if let Some(c) = p.get("cells").and_then(Json::as_array) {
+                    let rows: Vec<Vec<String>> = c.iter().map(|r| r.as_array().map(|r| r.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect()).unwrap_or_default()).collect();
+                    t = crate::model::decode_table(&crate::model::encode_table(&rows));
+                } else if let Some(csv) = str_param(p, "csv") {
+                    let sep = if csv.contains('\t') { '\t' } else if csv.contains(';') { ';' } else { ',' };
+                    let rows: Vec<Vec<String>> = csv.lines().filter(|l| !l.trim().is_empty()).map(|l| l.split(sep).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
+                    t = crate::model::decode_table(&crate::model::encode_table(&rows));
+                } else if let (Some(r), Some(c)) = (p.get("rows").and_then(Json::as_u64), p.get("cols").and_then(Json::as_u64)) {
+                    if !(1..=50).contains(&r) || !(1..=20).contains(&c) {
+                        return Err("1–50 Zeilen und 1–20 Spalten".into());
+                    }
+                    t = Some(vec![vec![String::new(); c as usize]; r as usize]);
+                }
+                let mut t = t.ok_or("der Punkt hat keine Tabelle (rows/cols, cells oder csv angeben)")?;
+                let cols = t.first().map(Vec::len).unwrap_or(0);
+                if p.get("addRow").and_then(Json::as_bool) == Some(true) {
+                    t.push(vec![String::new(); cols.max(1)]);
+                }
+                if p.get("addCol").and_then(Json::as_bool) == Some(true) {
+                    for r in &mut t {
+                        r.push(String::new());
+                    }
+                }
+                if let Some(r) = p.get("deleteRow").and_then(Json::as_u64) {
+                    if (r as usize) >= t.len() || t.len() == 1 {
+                        return Err("diese Zeile gibt es nicht (oder es ist die letzte)".into());
+                    }
+                    t.remove(r as usize);
+                }
+                if let Some(c) = p.get("deleteCol").and_then(Json::as_u64) {
+                    if (c as usize) >= t.first().map(Vec::len).unwrap_or(0) || t[0].len() == 1 {
+                        return Err("diese Spalte gibt es nicht (oder es ist die letzte)".into());
+                    }
+                    for r in &mut t {
+                        r.remove(c as usize);
+                    }
+                }
+                if let Some(set) = p.get("set") {
+                    let r = set.get("row").and_then(Json::as_u64).ok_or("set.row fehlt")? as usize;
+                    let c = set.get("col").and_then(Json::as_u64).ok_or("set.col fehlt")? as usize;
+                    let cell = t.get_mut(r).and_then(|row| row.get_mut(c)).ok_or("Zelle außerhalb der Tabelle")?;
+                    *cell = set.get("text").and_then(Json::as_str).unwrap_or("").replace(['\t', '\n', '\r'], " ");
+                }
+                if t.len() > 50 || t.first().map(Vec::len).unwrap_or(0) > 20 {
+                    return Err("höchstens 50 Zeilen und 20 Spalten".into());
+                }
+                s.map.nodes[id].table = Some(t);
+                Ok(json!({}))
+            }),
+            // ----- Seiten -----
+            cmd!("page.add", "Neue Seite", ["Seite"], None, "{title?: Name, copy?: bool (aktuelle Seite kopieren)} – neue Seite hinter der aktuellen, wird gleich gezeigt", always, |s, p| {
+                let n = s.map.page_count();
+                if n >= 100 {
+                    return Err("höchstens 100 Seiten".into());
+                }
+                let title = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).map(String::from).unwrap_or_else(|| format!("Seite {}", n + 1));
+                let mut m = if p.get("copy").and_then(Json::as_bool) == Some(true) { s.map.clone() } else { Map::new(&title) };
+                m.pages.clear();
+                if p.get("copy").and_then(Json::as_bool) != Some(true) {
+                    m.style = s.map.style.clone();
+                    m.style.layout = LayoutKind::Mindmap;
+                }
+                let at = s.map.page_index;
+                s.map.pages.insert(at, crate::model::Page { title, map: m });
+                s.map.switch_page(at + 1)?;
+                s.sel = s.map.root;
+                Ok(json!({"page": at + 1, "pages": s.map.page_titles()}))
+            }),
+            cmd!("page.switch", "Seite wechseln", ["Seite"], None, "{index?: 0-basiert, title?: Name, delta?: -1|1}", always, |s, p| {
+                let titles = s.map.page_titles();
+                let j = if let Some(i) = p.get("index").and_then(Json::as_u64) {
+                    i as usize
+                } else if let Some(t) = str_param(p, "title") {
+                    titles.iter().position(|x| x == t).ok_or_else(|| format!("keine Seite „{t}“"))?
+                } else if let Some(d) = p.get("delta").and_then(Json::as_i64) {
+                    (s.map.page_index as i64 + d).rem_euclid(titles.len() as i64) as usize
+                } else {
+                    return Err("index, title oder delta angeben".into());
+                };
+                s.map.switch_page(j)?;
+                s.sel = s.map.root;
+                Ok(json!({"page": j, "title": s.map.title_of_page()}))
+            }),
+            cmd!("page.rename", "Seite umbenennen", ["Seite"], None, "{title: Name, index?: 0-basiert (Standard: aktuelle)}", always, |s, p| {
+                let t = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).ok_or("title fehlt")?.to_string();
+                let at = s.map.page_index;
+                match p.get("index").and_then(Json::as_u64).map(|i| i as usize) {
+                    None => s.map.page_title = t,
+                    Some(i) if i == at => s.map.page_title = t,
+                    Some(i) if i < s.map.page_count() => {
+                        let k = if i < at { i } else { i - 1 };
+                        s.map.pages[k].title = t;
+                    }
+                    Some(i) => return Err(format!("Seite {} gibt es nicht", i + 1)),
+                }
+                Ok(json!({"pages": s.map.page_titles()}))
+            }),
+            cmd!("page.delete", "Seite löschen", ["Seite"], None, "{index?: 0-basiert (Standard: aktuelle)} – die letzte Seite bleibt", always, |s, p| {
+                if s.map.page_count() < 2 {
+                    return Err("die einzige Seite kann nicht gelöscht werden".into());
+                }
+                let at = s.map.page_index;
+                let i = p.get("index").and_then(Json::as_u64).map(|i| i as usize).unwrap_or(at);
+                if i >= s.map.page_count() {
+                    return Err(format!("Seite {} gibt es nicht", i + 1));
+                }
+                if i == at {
+                    // zur Nachbarseite wechseln, dann die alte entfernen
+                    let next = if at + 1 < s.map.page_count() { at + 1 } else { at - 1 };
+                    s.map.switch_page(next)?;
+                    let cur = s.map.page_index;
+                    let k = if at < cur { at } else { at - 1 };
+                    s.map.pages.remove(k);
+                    if at < cur {
+                        s.map.page_index -= 1;
+                    }
+                } else {
+                    let k = if i < at { i } else { i - 1 };
+                    s.map.pages.remove(k);
+                    if i < at {
+                        s.map.page_index -= 1;
+                    }
+                }
+                s.sel = s.map.root;
+                Ok(json!({"pages": s.map.page_titles()}))
+            }),
+            cmd!("page.move", "Seite verschieben", ["Seite"], None, "{to: 0-basiert} – aktuelle Seite an eine andere Stelle", always, |s, p| {
+                let to = p.get("to").and_then(Json::as_u64).ok_or("to fehlt")? as usize;
+                if to >= s.map.page_count() {
+                    return Err(format!("Stelle {} gibt es nicht", to + 1));
+                }
+                s.map.page_index = to;
+                Ok(json!({"pages": s.map.page_titles()}))
+            }),
+            // ----- Brainstorming und Kanban -----
+            cmd!("brainstorm.idea", "Idee festhalten", ["Ansicht", "Brainstorming"], None, "{text: string, group?: Name|id (Hauptast; fehlt er, entsteht er; ohne group: Hauptast „Ideen“)}", always, |s, p| {
+                let text = str_param(p, "text").map(str::trim).filter(|t| !t.is_empty()).ok_or("text fehlt")?.to_string();
+                let group = column_ref(s, p.get("group"), "Ideen")?;
+                let id = s.map.add_child(group, &text);
+                Ok(json!({"id": id, "group": group, "path": s.path_of(id)}))
+            }),
+            cmd!("kanban.move", "Karte verschieben", ["Ansicht", "Kanban"], None, "{id|path: Karte, column: Name|id (Hauptast), index?: Platz in der Spalte (0 = oben)}", always, |s, p| {
+                let id = s.target(p)?;
+                let col = column_ref(s, p.get("column"), "Neu")?;
+                if s.map.depth(id) < 2 {
+                    return Err("nur Karten (Unterpunkte der Spalten) lassen sich verschieben".into());
+                }
+                if s.map.nodes[id].parent != Some(col) && !s.map.reparent(id, col) {
+                    return Err("dorthin kann die Karte nicht".into());
+                }
+                s.map.nodes[id].free = None;
+                s.map.nodes[id].offset = None;
+                if let Some(i) = p.get("index").and_then(Json::as_u64) {
+                    let kids = &mut s.map.nodes[col].children;
+                    kids.retain(|&c| c != id);
+                    kids.insert((i as usize).min(kids.len()), id);
+                }
+                Ok(json!({"path": s.path_of(id)}))
             }),
             cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.5–3 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
                 let id = s.target(p)?;
@@ -1318,6 +1592,15 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!(query "inspect.designs", "Designs", [], None, "{} – alle Designvorlagen", always, |_, _| {
                 Ok(json!(crate::theme::designs().iter().map(|d| json!({"name": d.name, "group": d.group, "theme": d.theme, "font": d.font.unwrap_or(crate::fonts::DEFAULT)})).collect::<Vec<_>>()))
             }),
+            cmd!(query "inspect.cliparts", "Cliparts", [], None, "{} – alle eingebauten Cliparts (für node.clipart)", always, |_, _| {
+                Ok(json!(crate::media::CLIPARTS.iter().map(|(k, l)| json!({"name": k, "label": l})).collect::<Vec<_>>()))
+            }),
+            cmd!(query "inspect.layouts", "Anordnungen", [], None, "{} – alle Anordnungen (für style.set layout)", always, |_, _| {
+                Ok(json!(LayoutKind::ALL.iter().map(|k| json!({"id": k.id(), "label": k.label()})).collect::<Vec<_>>()))
+            }),
+            cmd!(query "inspect.pages", "Seiten", [], None, "{} – alle Seiten der Datei", always, |s, _| {
+                Ok(json!({"current": s.map.page_index, "pages": s.map.page_titles()}))
+            }),
             cmd!(query "inspect.fonts", "Schriften", [], None, "{} – alle mitgelieferten Schriftarten", always, |_, _| {
                 Ok(json!(crate::fonts::FONTS.iter().map(|f| json!({"name": f.0, "group": f.1})).collect::<Vec<_>>()))
             }),
@@ -1621,5 +1904,105 @@ mod insert_tests {
         assert_eq!(s.map.nodes[s.map.nodes[g].children[0]].text, "A1");
         assert!(s.execute("node.addParent", json!({"path": ""})).is_err());
         assert_eq!(s.map.count(), 5);
+    }
+}
+
+#[cfg(test)]
+mod object_tests {
+    use super::*;
+
+    fn roundtrip(m: &Map) -> Map {
+        crate::mm::parse(&crate::mm::write(m)).expect("mm lesbar")
+    }
+
+    #[test]
+    fn formula_table_clipart_roundtrip() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        s.execute("node.formula", json!({"path": "0", "tex": "\\frac{a}{b} + x^2"})).unwrap();
+        assert!(s.execute("node.formula", json!({"path": "0", "tex": "\\frac{a"})).is_err());
+        s.execute("node.table", json!({"path": "0", "csv": "Name;Wert\nx;1\ny;2"})).unwrap();
+        s.execute("node.table", json!({"path": "0", "set": {"row": 1, "col": 1, "text": "eins"}, "addCol": true})).unwrap();
+        assert!(s.execute("node.table", json!({"path": "0", "set": {"row": 9, "col": 0, "text": "x"}})).is_err());
+        s.execute("node.clipart", json!({"path": "0", "name": "rocket"})).unwrap();
+        assert!(s.execute("node.clipart", json!({"path": "0", "name": "gibtsnicht"})).is_err());
+        let m = roundtrip(&s.map);
+        let a = m.nodes[m.root].children[0];
+        assert_eq!(m.nodes[a].formula.as_deref(), Some("\\frac{a}{b} + x^2"));
+        let t = m.nodes[a].table.clone().unwrap();
+        assert_eq!(t.len(), 3);
+        assert_eq!(t[0], vec!["Name", "Wert", ""]);
+        assert_eq!(t[1][1], "eins");
+        assert_eq!(m.nodes[a].image.as_deref(), Some("clip:rocket"));
+    }
+
+    #[test]
+    fn embedded_image_roundtrip() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "Bild"})).unwrap();
+        // 1×1-PNG
+        let png = crate::media::base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==").unwrap();
+        let dir = std::env::temp_dir().join(format!("pjmind-embed-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("x.png");
+        std::fs::write(&f, &png).unwrap();
+        s.execute("node.image", json!({"path": "0", "file": f.to_string_lossy()})).unwrap();
+        let m = roundtrip(&s.map);
+        let a = m.nodes[m.root].children[0];
+        assert!(m.nodes[a].image.as_deref().unwrap().starts_with("data:image/png;base64,"));
+        // ohne Einbetten: Verweis, danach file.embedImages
+        s.execute("node.image", json!({"path": "0", "file": f.to_string_lossy(), "embed": false})).unwrap();
+        let v = s.execute("file.embedImages", json!({})).unwrap();
+        assert_eq!(v["embedded"], 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn pages_add_switch_rename_delete_roundtrip() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "auf Seite 1"})).unwrap();
+        s.execute("page.add", json!({"title": "Zweite"})).unwrap();
+        assert_eq!(s.map.page_index, 1);
+        assert_eq!(s.map.nodes[s.map.root].children.len(), 0);
+        s.execute("node.addChild", json!({"text": "auf Seite 2"})).unwrap();
+        s.execute("page.add", json!({"title": "Dritte", "copy": true})).unwrap();
+        assert_eq!(s.map.page_titles(), vec!["Seite 1", "Zweite", "Dritte"]);
+        s.execute("page.rename", json!({"index": 0, "title": "Erste"})).unwrap();
+        s.execute("page.switch", json!({"index": 0})).unwrap();
+        assert_eq!(s.map.nodes[s.map.nodes[s.map.root].children[0]].text, "auf Seite 1");
+        let m = roundtrip(&s.map);
+        assert_eq!(m.page_titles(), vec!["Erste", "Zweite", "Dritte"]);
+        assert_eq!(m.page_index, 0);
+        let mut s2 = Session::new(m);
+        s2.execute("page.switch", json!({"title": "Dritte"})).unwrap();
+        assert_eq!(s2.map.nodes[s2.map.nodes[s2.map.root].children[0]].text, "auf Seite 2");
+        s2.execute("page.move", json!({"to": 0})).unwrap();
+        assert_eq!(s2.map.page_titles(), vec!["Dritte", "Erste", "Zweite"]);
+        s2.execute("page.delete", json!({})).unwrap();
+        assert_eq!(s2.map.page_titles(), vec!["Erste", "Zweite"]);
+        s2.execute("page.delete", json!({"index": 1})).unwrap();
+        assert!(s2.execute("page.delete", json!({})).is_err());
+        assert_eq!(s2.map.page_count(), 1);
+        // Rückgängig stellt die Seite wieder her
+        s2.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s2.map.page_count(), 2);
+    }
+
+    #[test]
+    fn brainstorm_and_kanban() {
+        let mut s = Session::default();
+        let v = s.execute("brainstorm.idea", json!({"text": "Idee 1"})).unwrap();
+        let a = v["id"].as_u64().unwrap() as usize;
+        s.execute("brainstorm.idea", json!({"text": "Idee 2", "group": "Später"})).unwrap();
+        let root = s.map.root;
+        let cols: Vec<String> = s.map.nodes[root].children.iter().map(|&c| s.map.nodes[c].text.clone()).collect();
+        assert_eq!(cols, vec!["Ideen", "Später"]);
+        s.execute("kanban.move", json!({"id": a, "column": "Später", "index": 0})).unwrap();
+        let spaeter = s.map.nodes[root].children[1];
+        assert_eq!(s.map.nodes[spaeter].children[0], a);
+        assert_eq!(s.map.nodes[spaeter].children.len(), 2);
+        // Spalten selbst sind keine Karten
+        assert!(s.execute("kanban.move", json!({"id": spaeter, "column": "Ideen"})).is_err());
+        assert!(s.execute("brainstorm.idea", json!({"text": "  "})).is_err());
     }
 }

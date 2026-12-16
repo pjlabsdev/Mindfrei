@@ -1,0 +1,727 @@
+//! Objekte im Punkt (Formel, Tabelle, Clipart), Seiten der Datei, Brainstorming und Kanban.
+//!
+//! Alles läuft über Engine-Befehle (node.formula, node.table, node.clipart, page.*,
+//! brainstorm.idea, kanban.move); hier sind nur Fenster und Ansichten.
+
+use super::draw;
+use super::ribbon::Tok;
+use super::*;
+use egui::{RichText, Ui};
+use serde_json::Value as Json;
+
+/// Zustand der Brainstorming- und Kanban-Ansicht.
+#[derive(Default)]
+pub struct Board {
+    /// gezogene Karte
+    pub drag: Option<NodeId>,
+    /// Karte im Bearbeiten: Punkt, Text, Fokus noch setzen
+    pub edit: Option<(NodeId, String, bool)>,
+    /// Eingabezeile im Brainstorming
+    pub idea: String,
+    /// Zielgruppe der nächsten Idee (Hauptast)
+    pub group: Option<NodeId>,
+    /// Name einer neuen Spalte/Gruppe, solange sie eingegeben wird
+    pub new_col: Option<String>,
+    /// Ende des Brainstorming-Timers (Zeit der Oberfläche in Sekunden)
+    pub timer_end: Option<f64>,
+    pub timer_min: u32,
+    pub focus_idea: bool,
+}
+
+/// Beispiele für das Formelfenster.
+const FORMULA_SAMPLES: &[(&str, &str)] = &[
+    ("Bruch", "\\frac{a}{b}"),
+    ("Wurzel", "\\sqrt{x}"),
+    ("Potenz", "x^{2}"),
+    ("Index", "x_{i}"),
+    ("Summe", "\\sum_{i=1}^{n} i"),
+    ("Integral", "\\int_{0}^{1} f(x)\\,dx"),
+    ("Pythagoras", "a^2 + b^2 = c^2"),
+    ("Mitternacht", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"),
+    ("Griechisch", "\\alpha + \\beta \\leq \\pi"),
+];
+
+impl PjMind {
+    fn alive(&self, id: NodeId) -> bool {
+        id < self.s.map.nodes.len() && self.s.map.nodes[id].alive
+    }
+
+    // ---------- Formel ----------
+
+    pub(super) fn open_formula(&mut self) {
+        let id = self.s.sel;
+        let tex = self.s.map.nodes[id].formula.clone().unwrap_or_default();
+        self.formula_edit = Some((id, tex));
+        self.obj_focus = true;
+    }
+
+    pub(super) fn formula_window(&mut self, ctx: &egui::Context) {
+        let Some((id, mut tex)) = self.formula_edit.take() else { return };
+        if !self.alive(id) {
+            return;
+        }
+        let k = Tok::of(self.theme());
+        let parsed = crate::formula::parse(&tex);
+        let mut done: Option<bool> = None;
+        let mut open = true;
+        egui::Window::new(crate::i18n::tr("Formel"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .default_width(460.0)
+            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
+            .show(ctx, |ui| {
+                ui.label(RichText::new("TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}").color(k.dim).size(12.0));
+                ui.add_space(4.0);
+                let r = ui.add(egui::TextEdit::multiline(&mut tex).font(egui::TextStyle::Monospace).desired_rows(3).desired_width(440.0));
+                if self.obj_focus {
+                    r.request_focus();
+                    self.obj_focus = false;
+                }
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    for (name, s) in FORMULA_SAMPLES {
+                        if ui.small_button(*name).on_hover_text(*s).clicked() {
+                            if !tex.trim().is_empty() {
+                                tex.push(' ');
+                            }
+                            tex.push_str(s);
+                        }
+                    }
+                });
+                ui.add_space(8.0);
+                // Vorschau
+                let (rect, _) = ui.allocate_exact_size(vec2(440.0, 110.0), Sense::hover());
+                ui.painter().rect_filled(rect, 6.0, if k.dark { Color32::from_gray(30) } else { Color32::WHITE });
+                ui.painter().rect_stroke(rect, 6.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+                match &parsed {
+                    Ok(m) if !tex.trim().is_empty() => {
+                        let painter = ui.painter().clone();
+                        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+                        let fb = crate::formula::layout(m, 22.0, &tw);
+                        let z = ((rect.width() - 24.0) / fb.w.max(1.0)).min((rect.height() - 16.0) / (fb.asc + fb.desc).max(1.0)).min(1.0);
+                        let fx = rect.center().x - fb.w * z / 2.0;
+                        let base = rect.center().y + (fb.asc - fb.desc) * z / 2.0;
+                        let col = if k.dark { Color32::from_gray(235) } else { Color32::from_gray(25) };
+                        draw::paint_formula(&mut draw::EguiPen { painter: &painter }, &fb, fx, base, z, col);
+                    }
+                    Ok(_) => {
+                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr("Vorschau"), FontId::proportional(13.0), k.dim);
+                    }
+                    Err(e) => {
+                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, e, FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
+                    }
+                }
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(parsed.is_ok(), egui::Button::new(crate::i18n::tr("Übernehmen"))).clicked() {
+                        done = Some(true);
+                    }
+                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
+                        done = Some(false);
+                    }
+                    if self.s.map.nodes[id].formula.is_some() && ui.button(crate::i18n::tr("Formel entfernen")).clicked() {
+                        tex.clear();
+                        done = Some(true);
+                    }
+                });
+            });
+        match done {
+            Some(true) => {
+                let v = if tex.trim().is_empty() { Json::Null } else { json!(tex) };
+                self.exec("node.formula", json!({"id": id, "tex": v}));
+            }
+            Some(false) => {}
+            None if open => self.formula_edit = Some((id, tex)),
+            None => {}
+        }
+    }
+
+    // ---------- Tabelle ----------
+
+    pub(super) fn open_table(&mut self) {
+        let id = self.s.sel;
+        let t = self.s.map.nodes[id].table.clone().unwrap_or_else(|| vec![vec![String::new(); 3]; 3]);
+        self.table_edit = Some((id, t, String::new()));
+    }
+
+    pub(super) fn table_window(&mut self, ctx: &egui::Context) {
+        let Some((id, mut t, mut paste)) = self.table_edit.take() else { return };
+        if !self.alive(id) || t.is_empty() {
+            return;
+        }
+        let k = Tok::of(self.theme());
+        let mut done: Option<bool> = None;
+        let mut open = true;
+        let had = self.s.map.nodes[id].table.is_some();
+        egui::Window::new(crate::i18n::tr("Tabelle"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(true)
+            .default_width(520.0)
+            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
+            .show(ctx, |ui| {
+                ui.label(RichText::new(crate::i18n::tr("Die erste Zeile ist die Kopfzeile. Text aus einer Tabellenkalkulation lässt sich einfügen.")).color(k.dim).size(12.0));
+                ui.add_space(6.0);
+                let cols = t[0].len();
+                let mut del_row = None;
+                let mut del_col = None;
+                egui::ScrollArea::both().max_height(360.0).show(ui, |ui| {
+                    egui::Grid::new("table_grid").spacing(vec2(4.0, 4.0)).show(ui, |ui| {
+                        ui.label("");
+                        for c in 0..cols {
+                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Spalte löschen")).clicked() && cols > 1 {
+                                del_col = Some(c);
+                            }
+                        }
+                        ui.end_row();
+                        for (r, row) in t.iter_mut().enumerate() {
+                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Zeile löschen")).clicked() {
+                                del_row = Some(r);
+                            }
+                            for cell in row.iter_mut() {
+                                let mut te = egui::TextEdit::singleline(cell).desired_width(110.0);
+                                if r == 0 {
+                                    te = te.font(FontId::new(14.0, family(true)));
+                                }
+                                ui.add_sized([110.0, 22.0], te);
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+                if let Some(r) = del_row {
+                    if t.len() > 1 {
+                        t.remove(r);
+                    }
+                }
+                if let Some(c) = del_col {
+                    for row in &mut t {
+                        if c < row.len() {
+                            row.remove(c);
+                        }
+                    }
+                }
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(t.len() < 50, egui::Button::new(crate::i18n::tr("+ Zeile"))).clicked() {
+                        let n = t[0].len();
+                        t.push(vec![String::new(); n]);
+                    }
+                    if ui.add_enabled(t[0].len() < 20, egui::Button::new(crate::i18n::tr("+ Spalte"))).clicked() {
+                        for row in &mut t {
+                            row.push(String::new());
+                        }
+                    }
+                });
+                ui.collapsing(crate::i18n::tr("Aus Tabellenkalkulation einfügen"), |ui| {
+                    ui.label(RichText::new(crate::i18n::tr("Zellen hier einfügen (getrennt durch Tab, Semikolon oder Komma) – ersetzt die Tabelle.")).color(k.dim).size(12.0));
+                    ui.add(egui::TextEdit::multiline(&mut paste).desired_rows(4).desired_width(480.0).font(egui::TextStyle::Monospace));
+                    if ui.add_enabled(!paste.trim().is_empty(), egui::Button::new(crate::i18n::tr("Übernehmen in Tabelle"))).clicked() {
+                        let sep = if paste.contains('\t') { '\t' } else if paste.contains(';') { ';' } else { ',' };
+                        let rows: Vec<Vec<String>> = paste.lines().filter(|l| !l.trim().is_empty()).take(50).map(|l| l.split(sep).take(20).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
+                        if let Some(norm) = crate::model::decode_table(&crate::model::encode_table(&rows)) {
+                            t = norm;
+                            paste.clear();
+                        }
+                    }
+                });
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(crate::i18n::tr("Übernehmen")).clicked() {
+                        done = Some(true);
+                    }
+                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
+                        done = Some(false);
+                    }
+                    if had && ui.button(crate::i18n::tr("Tabelle entfernen")).clicked() {
+                        self.exec("node.table", json!({"id": id, "remove": true}));
+                        done = Some(false);
+                    }
+                });
+            });
+        match done {
+            Some(true) => {
+                self.exec("node.table", json!({"id": id, "cells": t}));
+            }
+            Some(false) => {}
+            None if open => self.table_edit = Some((id, t, paste)),
+            None => {}
+        }
+    }
+
+    // ---------- Seiten ----------
+
+    /// Seitenreiter in der Statusleiste: Klick wechselt, Doppelklick benennt um, Rechtsklick für mehr.
+    pub(super) fn page_tabs(&mut self, ui: &mut Ui, k: &Tok) {
+        let titles = self.s.map.page_titles();
+        let cur = self.s.map.page_index;
+        let mut action: Option<(&str, serde_json::Value)> = None;
+        for (i, title) in titles.iter().enumerate() {
+            if let Some((ri, name)) = &mut self.page_rename {
+                if *ri == i {
+                    let r = ui.add(egui::TextEdit::singleline(name).desired_width(110.0).font(FontId::proportional(12.5)));
+                    r.request_focus();
+                    let enter = ui.input(|inp| inp.key_pressed(Key::Enter));
+                    let esc = ui.input(|inp| inp.key_pressed(Key::Escape));
+                    if esc {
+                        self.page_rename = None;
+                    } else if enter || r.lost_focus() {
+                        action = Some(("page.rename", json!({"index": i, "title": name.clone()})));
+                        self.page_rename = None;
+                    }
+                    continue;
+                }
+            }
+            let on = i == cur;
+            let g = ui.painter().layout_no_wrap(title.clone(), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
+            if on {
+                ui.painter().rect_filled(r, 4.0, k.card);
+                ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+                ui.painter().line_segment([pos2(r.left() + 5.0, r.bottom() - 1.5), pos2(r.right() - 5.0, r.bottom() - 1.5)], Stroke::new(2.0, k.accent));
+            } else if resp.hovered() {
+                ui.painter().rect_filled(r, 4.0, k.hover);
+            }
+            ui.painter().galley(pos2(r.left() + 9.0, r.center().y - g.size().y / 2.0), g, k.text);
+            if resp.double_clicked() {
+                self.page_rename = Some((i, title.clone()));
+            } else if resp.clicked() && !on {
+                action = Some(("page.switch", json!({"index": i})));
+            }
+            resp.on_hover_text(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+                if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
+                    self.page_rename = Some((i, title.clone()));
+                    ui.close();
+                }
+                if ui.button(crate::i18n::tr("Seite kopieren")).clicked() {
+                    if i != cur {
+                        let _ = self.s.execute("page.switch", json!({"index": i}));
+                    }
+                    action = Some(("page.add", json!({"copy": true, "title": format!("{title} (Kopie)")})));
+                    ui.close();
+                }
+                if ui.add_enabled(i == cur && cur > 0, egui::Button::new(crate::i18n::tr("Nach links"))).clicked() {
+                    action = Some(("page.move", json!({"to": cur - 1})));
+                    ui.close();
+                }
+                if ui.add_enabled(i == cur && cur + 1 < titles.len(), egui::Button::new(crate::i18n::tr("Nach rechts"))).clicked() {
+                    action = Some(("page.move", json!({"to": cur + 1})));
+                    ui.close();
+                }
+                ui.separator();
+                if ui.add_enabled(titles.len() > 1, egui::Button::new(crate::i18n::tr("Seite löschen"))).clicked() {
+                    action = Some(("page.delete", json!({"index": i})));
+                    ui.close();
+                }
+            });
+        }
+        let (r, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
+        if resp.hovered() {
+            ui.painter().rect_filled(r, 4.0, k.hover);
+        }
+        ui.painter().text(r.center(), Align2::CENTER_CENTER, "+", FontId::proportional(15.0), k.dim);
+        if resp.on_hover_text(crate::i18n::tr("Neue Seite")).clicked() {
+            action = Some(("page.add", json!({})));
+        }
+        if let Some((cmd, p)) = action {
+            self.run_page(cmd, p);
+        }
+    }
+
+    pub(super) fn run_page(&mut self, cmd: &str, p: serde_json::Value) {
+        self.commit_edit();
+        let before = self.s.map.page_index;
+        if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
+            let view = self.view;
+            self.after_document_change();
+            self.view = view;
+            self.board = Board::default();
+        }
+    }
+
+    // ---------- Brainstorming und Kanban ----------
+
+    pub(super) fn brainstorm_view(&mut self, ui: &mut Ui) {
+        self.board_view(ui, true);
+    }
+
+    pub(super) fn kanban_view(&mut self, ui: &mut Ui) {
+        self.board_view(ui, false);
+    }
+
+    fn board_view(&mut self, ui: &mut Ui, brainstorm: bool) {
+        let t = self.theme().clone();
+        let k = Tok::of(&t);
+        let root = self.s.map.root;
+        if self.board.group.is_some_and(|g| !self.alive(g) || self.s.map.nodes[g].parent != Some(root)) {
+            self.board.group = None;
+        }
+        if self.board.drag.is_some_and(|d| !self.alive(d)) {
+            self.board.drag = None;
+        }
+        if self.board.edit.as_ref().is_some_and(|e| !self.alive(e.0)) {
+            self.board.edit = None;
+        }
+        let cols: Vec<NodeId> = self.s.map.nodes[root].children.clone();
+        let mut act: Vec<(&'static str, serde_json::Value)> = Vec::new();
+        let mut select: Option<NodeId> = None;
+        egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            // Kopf
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(self.s.map.nodes[root].text.clone()).size(20.0).strong().color(k.text));
+                ui.add_space(12.0);
+                let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
+                ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
+            });
+            ui.add_space(8.0);
+            if brainstorm {
+                ui.horizontal(|ui| {
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
+                    if self.board.focus_idea {
+                        r.request_focus();
+                        self.board.focus_idea = false;
+                    }
+                    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                    if (enter || ui.button(crate::i18n::tr("Hinzufügen")).clicked()) && !self.board.idea.trim().is_empty() {
+                        let group = self.board.group.map(|g| json!(g)).unwrap_or(Json::Null);
+                        act.push(("brainstorm.idea", json!({"text": self.board.idea.trim(), "group": group})));
+                        self.board.idea.clear();
+                        self.board.focus_idea = true;
+                    }
+                    ui.label(RichText::new(crate::i18n::tr("in")).color(k.dim));
+                    let name = |g: Option<NodeId>| g.map(|g| self.s.map.nodes[g].text.clone()).unwrap_or_else(|| crate::i18n::tr("Ideen").to_string());
+                    let mut g = self.board.group;
+                    egui::ComboBox::from_id_salt("idea_group").selected_text(name(g)).width(160.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut g, None, crate::i18n::tr("Ideen"));
+                        for &c in &cols {
+                            ui.selectable_value(&mut g, Some(c), self.s.map.nodes[c].text.clone());
+                        }
+                    });
+                    self.board.group = g;
+                    ui.add_space(18.0);
+                    // Timer
+                    let now = ui.input(|i| i.time);
+                    match self.board.timer_end {
+                        Some(end) if end > now => {
+                            let left = (end - now).ceil() as u64;
+                            ui.label(RichText::new(format!("{}:{:02}", left / 60, left % 60)).size(16.0).color(k.accent).monospace());
+                            if ui.button(crate::i18n::tr("Stopp")).clicked() {
+                                self.board.timer_end = None;
+                            }
+                            ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
+                        }
+                        Some(_) => {
+                            ui.label(RichText::new(crate::i18n::tr("Zeit ist um")).size(15.0).color(Color32::from_rgb(210, 80, 50)));
+                            if ui.button("OK").clicked() {
+                                self.board.timer_end = None;
+                            }
+                        }
+                        None => {
+                            if self.board.timer_min == 0 {
+                                self.board.timer_min = 10;
+                            }
+                            ui.add(egui::DragValue::new(&mut self.board.timer_min).range(1..=120).suffix(" min"));
+                            if ui.button(crate::i18n::tr("Timer starten")).clicked() {
+                                self.board.timer_end = Some(now + self.board.timer_min as f64 * 60.0);
+                            }
+                        }
+                    }
+                });
+                ui.add_space(10.0);
+            }
+            // Spalten
+            let col_w = if brainstorm { 220.0 } else { 260.0 };
+            let pointer = ui.input(|i| i.pointer.interact_pos());
+            let released = ui.input(|i| i.pointer.any_released());
+            let mut drop_target: Option<(NodeId, usize)> = None;
+            egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                ui.horizontal_top(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(12.0, 8.0);
+                    for &c in &cols {
+                        let col = draw::branch_color(&self.s.map, &t, c);
+                        let cards: Vec<NodeId> = self.s.map.nodes[c].children.clone();
+                        let frame = egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(10));
+                        let fr = frame.show(ui, |ui| ui.vertical(|ui| {
+                            ui.set_width(col_w);
+                            ui.set_min_height(120.0);
+                            // Spaltenkopf
+                            let (hr, hresp) = ui.allocate_exact_size(vec2(col_w, 26.0), Sense::click());
+                            ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
+                            let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
+                            if !editing_head {
+                                let title = self.s.map.nodes[c].text.clone();
+                                ui.painter().text(pos2(hr.left() + 12.0, hr.center().y), Align2::LEFT_CENTER, &title, FontId::new(15.0, family(true)), k.text);
+                                ui.painter().text(pos2(hr.right() - 4.0, hr.center().y), Align2::RIGHT_CENTER, cards.len().to_string(), FontId::proportional(12.5), k.dim);
+                            }
+                            if hresp.clicked() {
+                                select = Some(c);
+                            }
+                            if hresp.double_clicked() {
+                                self.board.edit = Some((c, self.s.map.nodes[c].text.clone(), true));
+                            }
+                            if editing_head {
+                                self.card_editor(ui, hr, &mut act);
+                            }
+                            ui.add_space(4.0);
+                            let mut slots: Vec<f32> = Vec::new();
+                            for &id in &cards {
+                                let r = self.card(ui, &k, &t, id, col, col_w, brainstorm, &mut act, &mut select);
+                                slots.push(r.center().y);
+                            }
+                            // Karte hinzufügen
+                            ui.add_space(2.0);
+                            if ui.add(egui::Button::new(RichText::new(crate::i18n::tr(if brainstorm { "+ Idee" } else { "+ Karte" })).color(k.dim)).frame(false)).clicked() {
+                                act.push(("node.addChild", json!({"id": c, "text": crate::i18n::tr(if brainstorm { "Neue Idee" } else { "Neue Karte" })})));
+                                act.push(("@edit-last", Json::Null));
+                            }
+                            slots
+                        }).inner);
+                        let rect = fr.response.rect;
+                        if let (Some(d), Some(p)) = (self.board.drag, pointer) {
+                            if rect.contains(p) && d != c {
+                                let slots = &fr.inner;
+                                let idx = slots.iter().filter(|&&y| y < p.y).count();
+                                drop_target = Some((c, idx));
+                                ui.painter().rect_stroke(rect, 10.0, Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
+                            }
+                        }
+                    }
+                    // neue Spalte
+                    ui.vertical(|ui| {
+                        ui.set_width(col_w * 0.8);
+                        if let Some(name) = &mut self.board.new_col {
+                            let r = ui.add(egui::TextEdit::singleline(name).hint_text(crate::i18n::tr("Name")).desired_width(col_w * 0.8));
+                            r.request_focus();
+                            if ui.input(|i| i.key_pressed(Key::Escape)) {
+                                self.board.new_col = None;
+                            } else if r.lost_focus() {
+                                if !name.trim().is_empty() {
+                                    act.push(("node.addMain", json!({"text": name.trim()})));
+                                }
+                                self.board.new_col = None;
+                            }
+                        } else if ui.button(crate::i18n::tr(if brainstorm { "+ Gruppe" } else { "+ Spalte" })).clicked() {
+                            self.board.new_col = Some(String::new());
+                        }
+                    });
+                });
+            });
+            // Ziehen beenden
+            if let Some(d) = self.board.drag {
+                if let Some(p) = pointer {
+                    let label = self.s.map.nodes[d].text.clone();
+                    let layer = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("board_drag")));
+                    let g = layer.layout(label, FontId::proportional(14.0), k.text, col_w - 24.0);
+                    let r = Rect::from_min_size(p + vec2(8.0, 8.0), g.size() + vec2(20.0, 16.0));
+                    layer.rect_filled(r, 8.0, k.card);
+                    layer.rect_stroke(r, 8.0, Stroke::new(1.5, k.accent), egui::StrokeKind::Inside);
+                    layer.galley(r.min + vec2(10.0, 8.0), g, k.text);
+                }
+                if released {
+                    if let Some((c, idx)) = drop_target {
+                        // Platz in der Zielspalte: ohne die Karte selbst zählen
+                        let same = self.s.map.nodes[d].parent == Some(c);
+                        let mut i = idx;
+                        if same {
+                            let pos = self.s.map.nodes[c].children.iter().position(|&x| x == d).unwrap_or(0);
+                            if pos < i {
+                                i -= 1;
+                            }
+                        }
+                        act.push(("kanban.move", json!({"id": d, "column": c, "index": i})));
+                    }
+                    self.board.drag = None;
+                }
+            }
+        });
+        if let Some(id) = select {
+            self.s.sel = id;
+            self.multi.clear();
+        }
+        let mut last: Option<NodeId> = None;
+        for (cmd, p) in act {
+            if cmd == "@edit-last" {
+                if let Some(id) = last {
+                    self.board.edit = Some((id, String::new(), true));
+                    self.s.sel = id;
+                }
+                continue;
+            }
+            if let Some(v) = self.exec(cmd, p) {
+                last = v.get("id").and_then(Json::as_u64).map(|x| x as usize);
+            }
+        }
+    }
+
+    /// Eine Karte zeichnen; gibt ihr Rechteck zurück.
+    #[allow(clippy::too_many_arguments)]
+    fn card(&mut self, ui: &mut Ui, k: &Tok, t: &Theme, id: NodeId, col: Color32, w: f32, sticky: bool, act: &mut Vec<(&'static str, serde_json::Value)>, select: &mut Option<NodeId>) -> Rect {
+        let n = self.s.map.nodes[id].clone();
+        let inner = w - 20.0;
+        let editing = self.board.edit.as_ref().is_some_and(|e| e.0 == id);
+        let g = ui.painter().layout(if n.text.is_empty() { " ".into() } else { n.text.clone() }, FontId::proportional(14.0), k.text, inner);
+        let progress = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok());
+        let owner = n.attr(crate::model::TASK_OWNER).map(str::to_string).filter(|s| !s.is_empty());
+        let end = n.attr(crate::model::TASK_END).map(str::to_string).filter(|s| !s.is_empty());
+        let tags = n.tags();
+        let icons = draw::icons_of(&self.s.map, id);
+        let mut h = g.size().y + 18.0;
+        let meta = !sticky && (owner.is_some() || end.is_some() || !n.children.is_empty() || !n.note.is_empty() || n.formula.is_some() || n.table.is_some() || n.image.is_some());
+        if !icons.is_empty() {
+            h += 20.0;
+        }
+        if meta {
+            h += 18.0;
+        }
+        if !tags.is_empty() && !sticky {
+            h += 20.0;
+        }
+        if progress.is_some() && !sticky {
+            h += 10.0;
+        }
+        if editing {
+            h = h.max(64.0);
+        }
+        let (r, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
+        let p = ui.painter();
+        let sel = self.s.sel == id;
+        let dragging = self.board.drag == Some(id);
+        let fill = if sticky {
+            // Haftnotiz in der Farbe der Gruppe, aufgehellt
+            let a = if k.dark { 0.30 } else { 0.22 };
+            let base = if k.dark { Color32::from_gray(40) } else { Color32::WHITE };
+            lerp_color(base, col, a)
+        } else if k.dark {
+            Color32::from_gray(48)
+        } else {
+            Color32::WHITE
+        };
+        if !dragging {
+            p.rect_filled(r.translate(vec2(0.0, 1.5)), 8.0, Color32::from_black_alpha(if k.dark { 60 } else { 18 }));
+        }
+        p.rect_filled(r, 8.0, if dragging { fill.gamma_multiply(0.4) } else { fill });
+        p.rect_stroke(r, 8.0, Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { k.accent } else { k.border }), egui::StrokeKind::Inside);
+        if !sticky {
+            p.rect_filled(Rect::from_min_size(r.min + vec2(0.0, 6.0), vec2(3.0, r.height() - 12.0)), 1.5, col);
+        }
+        let mut y = r.top() + 9.0;
+        if !icons.is_empty() {
+            let mut x = r.left() + 18.0;
+            for ic in &icons {
+                draw::paint_icon(&mut draw::EguiPen { painter: p }, ic, pos2(x, y + 8.0), 15.0);
+                x += 19.0;
+            }
+            y += 20.0;
+        }
+        let text_rect = Rect::from_min_size(pos2(r.left() + 10.0, y), vec2(inner, g.size().y.max(20.0)));
+        if !editing {
+            p.galley(text_rect.min, g, k.text);
+        }
+        y += text_rect.height() + 4.0;
+        if !tags.is_empty() && !sticky {
+            let mut x = r.left() + 10.0;
+            for tag in &tags {
+                let tg = p.layout_no_wrap(tag.clone(), FontId::proportional(11.5), k.text);
+                let tr = Rect::from_min_size(pos2(x, y), tg.size() + vec2(10.0, 4.0));
+                if tr.right() > r.right() - 8.0 {
+                    break;
+                }
+                p.rect_filled(tr, 8.0, k.accent_soft);
+                p.galley(tr.min + vec2(5.0, 2.0), tg, k.text);
+                x = tr.right() + 4.0;
+            }
+            y += 20.0;
+        }
+        if meta {
+            let mut parts = Vec::new();
+            if let Some(o) = &owner {
+                parts.push(o.clone());
+            }
+            if let Some(e) = &end {
+                parts.push(format!("bis {e}"));
+            }
+            if !n.children.is_empty() {
+                parts.push(format!("{} Unterpunkte", n.children.len()));
+            }
+            if !n.note.is_empty() {
+                parts.push(crate::i18n::tr("Notiz").to_string());
+            }
+            if n.formula.is_some() {
+                parts.push(crate::i18n::tr("Formel").to_string());
+            }
+            if n.table.is_some() {
+                parts.push(crate::i18n::tr("Tabelle").to_string());
+            }
+            if n.image.is_some() {
+                parts.push(crate::i18n::tr("Bild").to_string());
+            }
+            p.text(pos2(r.left() + 10.0, y + 7.0), Align2::LEFT_CENTER, parts.join(" · "), FontId::proportional(11.5), k.dim);
+            y += 18.0;
+        }
+        if let (Some(pr), false) = (progress, sticky) {
+            let bar = Rect::from_min_size(pos2(r.left() + 10.0, y + 2.0), vec2(inner, 4.0));
+            p.rect_filled(bar, 2.0, k.hover);
+            p.rect_filled(Rect::from_min_size(bar.min, vec2(inner * (pr / 100.0).clamp(0.0, 1.0), 4.0)), 2.0, if pr >= 100.0 { Color32::from_rgb(60, 170, 90) } else { k.accent });
+        }
+        let _ = t;
+        if editing {
+            self.card_editor(ui, Rect::from_min_size(pos2(r.left() + 6.0, r.top() + 6.0), vec2(w - 12.0, r.height() - 12.0)), act);
+        } else {
+            if resp.drag_started() && self.board.edit.is_none() {
+                self.board.drag = Some(id);
+            }
+            if resp.double_clicked() {
+                self.board.edit = Some((id, n.text.clone(), true));
+            } else if resp.clicked() {
+                *select = Some(id);
+            }
+            resp.context_menu(|ui| {
+                if ui.button(crate::i18n::tr("Bearbeiten")).clicked() {
+                    self.board.edit = Some((id, n.text.clone(), true));
+                    ui.close();
+                }
+                if ui.button(crate::i18n::tr("Auf der Map zeigen")).clicked() {
+                    *select = Some(id);
+                    self.view = View::Map;
+                    self.center_on = Some(id);
+                    ui.close();
+                }
+                ui.separator();
+                if ui.button(crate::i18n::tr("Löschen")).clicked() {
+                    act.push(("node.delete", json!({"id": id})));
+                    ui.close();
+                }
+            });
+        }
+        r
+    }
+
+    /// Textfeld über einer Karte oder einem Spaltenkopf.
+    fn card_editor(&mut self, ui: &mut Ui, r: Rect, act: &mut Vec<(&'static str, serde_json::Value)>) {
+        let Some((id, text, focus)) = &mut self.board.edit else { return };
+        let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
+        let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+        let out = ui.put(r, egui::TextEdit::multiline(text).desired_width(r.width()).font(FontId::proportional(14.0)));
+        if *focus {
+            out.request_focus();
+            *focus = false;
+        }
+        if esc {
+            self.board.edit = None;
+        } else if enter || out.lost_focus() {
+            let t = text.trim().to_string();
+            let id = *id;
+            if !t.is_empty() && t != self.s.map.nodes[id].text {
+                act.push(("node.edit", json!({"id": id, "newText": t})));
+            }
+            self.board.edit = None;
+        }
+    }
+}
+
+fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
