@@ -59,6 +59,12 @@ pub fn system() -> Option<UiFont> {
     None
 }
 
+/// Name der Systemschrift, falls es sie gibt (einmal ermittelt, für die Einstellungen).
+pub fn system_name() -> Option<&'static str> {
+    static NAME: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
+    *NAME.get_or_init(|| system().map(|f| f.name))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

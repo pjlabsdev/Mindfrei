@@ -1439,3 +1439,9 @@ Alle Formatierungen löschen	Effacer toute la mise en forme
 Groß-/Kleinschreibung	Casse
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface : {} (police système, non fournie)
 eigene Schrift	police personnalisée
+Schrift der Oberfläche	Police de l'interface
+auf diesem System nicht vorhanden	non disponible sur ce système
+Wie Office ({})	Comme Office ({})
+Mitgelieferte Schrift:	Police fournie :
+Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ruban, menus et boîtes de dialogue ; la carte garde sa propre police. Appliqué immédiatement.
+Oberfläche	Interface

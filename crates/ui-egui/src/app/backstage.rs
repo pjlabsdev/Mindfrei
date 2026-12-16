@@ -618,6 +618,31 @@ fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Oberfläche");
+    egui::Grid::new("opt_ui_font").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Schrift der Oberfläche"));
+        ui.vertical(|ui| {
+            let office = Mindfrei::system_ui_font_available().map_or_else(|| crate::i18n::tr("auf diesem System nicht vorhanden").to_string(), |n| crate::i18n::tr_dyn(n).to_string());
+            if ui.radio(app.ui_font.is_none(), crate::i18n::trf("Wie Office ({})", &[&office])).clicked() {
+                app.set_ui_font(None);
+            }
+            ui.horizontal(|ui| {
+                let own = app.ui_font.clone();
+                if ui.radio(own.is_some(), crate::i18n::tr("Mitgelieferte Schrift:")).clicked() && own.is_none() {
+                    app.set_ui_font(Some(crate::fonts::DEFAULT.to_string()));
+                }
+                let cur = own.unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+                if let Some(Some(c)) = super::ribbon::font_picker(ui, "opt_ui_font_pick", &cur, false, false) {
+                    app.set_ui_font(Some(c));
+                }
+            });
+        });
+        ui.end_row();
+        ui.label("");
+        hint(ui, k, "Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.");
+        ui.end_row();
+    });
+    ui.add_space(14.0);
     section(ui, k, "Neue Maps");
     egui::Grid::new("opt_fonts").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Standardschrift neuer Maps"));
