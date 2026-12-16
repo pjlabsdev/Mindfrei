@@ -503,7 +503,7 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                     app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
                 }
                 ui.add_space(4.0);
-                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung (Markierungsfarbe)", n.background.is_some(), depth >= 2);
+                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
                 egui::Popup::menu(&hl).show(|ui| {
                     ui.horizontal(|ui| marker_row(app, ui));
                 });
@@ -556,9 +556,8 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 fn marker_row(app: &mut PjMind, ui: &mut Ui) {
     let id = app.s.sel;
     for (name, col) in MARKERS {
-        let c = col.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
         let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch(ui, c, current, &format!("Markierung {name}")).clicked() {
+        if swatch_value(ui, col, current, &format!("Markierung {name}")).clicked() {
             app.exec_sel("format.marker", serde_json::json!({"color": col}));
         }
     }
@@ -862,6 +861,12 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                             app.exec("style.set", serde_json::json!({"background": c}));
                         }
                     }
+                    if swatch_none(ui, crate::theme::is_no_color(st.background.as_deref()))
+                        .on_hover_text(crate::i18n::tr("Durchsichtig: Bild-Export ohne Hintergrundfläche"))
+                        .clicked()
+                    {
+                        app.exec("style.set", serde_json::json!({"background": crate::theme::NO_COLOR}));
+                    }
                 });
                 if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));
@@ -959,22 +964,28 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                         }
                     });
                 }
-                if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
-                    app.exec("format.branchColor", serde_json::json!({"color": null}));
-                }
+                ui.horizontal(|ui| {
+                    if swatch_none(ui, crate::theme::is_no_color(app.s.map.nodes[branch].color.as_deref()))
+                        .on_hover_text(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
+                        .clicked()
+                    {
+                        app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
+                    }
+                    if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
+                        app.exec("format.branchColor", serde_json::json!({"color": null}));
+                    }
+                });
             });
         });
     });
     group(ui, k, "Markierung", |ui| {
-        ui.add_enabled_ui(depth >= 2, |ui| {
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
-                ui.horizontal(|ui| marker_row(app, ui));
-                let bold = app.s.map.nodes[app.s.sel].bold;
-                if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
-                    app.run("node.bold");
-                }
-            });
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+            ui.horizontal(|ui| marker_row(app, ui));
+            let bold = app.s.map.nodes[app.s.sel].bold;
+            if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
+                app.run("node.bold");
+            }
         });
     });
 }
@@ -1217,13 +1228,15 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-pub const MARKERS: [(&str, Option<&str>); 6] = [
-    ("keine", None),
+/// Markierungs- bzw. Füllfarben: `None` wie das Design, „none“ keine Füllung.
+pub const MARKERS: [(&str, Option<&str>); 7] = [
+    ("Standard (wie das Design)", None),
     ("rosa", Some("#f7dcdc")),
     ("gelb", Some("#fbefb3")),
     ("grün", Some("#d6f0dc")),
     ("blau", Some("#d8e7f8")),
     ("lila", Some("#e6dcf5")),
+    ("Keine Farbe", Some(crate::theme::NO_COLOR)),
 ];
 
 
