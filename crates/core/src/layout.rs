@@ -857,6 +857,12 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
     }
     let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Vec::new(), arrow_paths: Vec::new() };
     (l.curves, l.arrow_paths) = crate::route::route_all(&l, map);
+    // umgeleitete Äste können über die Punkte hinausragen
+    for c in l.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
+        for (x, y) in crate::route::sample(c, 12) {
+            l.bounds = union(l.bounds, Rect { x, y, w: 0.0, h: 0.0 });
+        }
+    }
     l
 }
 

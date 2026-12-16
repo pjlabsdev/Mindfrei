@@ -1371,6 +1371,12 @@ impl Scene<'_> {
         for sb in &self.layout.summaries {
             b = b.union(self.r(&sb.label));
         }
+        // Äste, die um Punkte herum geführt werden, können über die Punkte hinausragen
+        for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
+            for q in bezier_points(c.map(|(x, y)| self.s(x, y)), 12) {
+                b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
+            }
+        }
         // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
         if self.layout.kind == LayoutKind::Fishbone {
             if let Some(rp) = self.layout.get(self.layout.root) {
