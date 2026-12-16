@@ -862,7 +862,7 @@ pub fn icon_label(name: &str) -> String {
     crate::i18n::tr_dyn(mindfrei_core::model::icon_label(name).unwrap_or(name))
 }
 
-/// Die ganze Symbolbibliothek mit Suchfeld, Gruppen in drei Spalten.
+/// Die ganze Symbolbibliothek mit Suchfeld, Gruppen in vier Spalten.
 pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let id = egui::Id::unique("icon_library_search");
     let mut q: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
@@ -899,7 +899,7 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         }
                     });
                 });
-                if i % 3 == 2 {
+                if i % 4 == 3 {
                     ui.end_row();
                 }
             }
