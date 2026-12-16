@@ -945,9 +945,31 @@ pub(super) fn fluent_name(icon: Icon) -> Option<(&'static str, Option<&'static s
     })
 }
 
+/// Farbe der gefüllten Fläche, wie bei den farbigen Symbolen in Word (Office-Farben).
+/// Text- und Steuersymbole (Fett, Ausrichten, Pfeile, Schließen …) bleiben einfarbig wie dort.
+pub(super) fn office_tint(icon: Icon) -> Option<Color32> {
+    const B: Color32 = Color32::from_rgb(0x2b, 0x7c, 0xd3);
+    const Y: Color32 = Color32::from_rgb(0xf2, 0xb5, 0x2e);
+    const G: Color32 = Color32::from_rgb(0x3a, 0x9b, 0x4c);
+    const R: Color32 = Color32::from_rgb(0xd9, 0x46, 0x3b);
+    const O: Color32 = Color32::from_rgb(0xe8, 0x84, 0x2c);
+    const P: Color32 = Color32::from_rgb(0x8a, 0x5c, 0xd1);
+    const T: Color32 = Color32::from_rgb(0x1f, 0x9e, 0x99);
+    Some(match icon {
+        Icon::New | Icon::Save | Icon::Export | Icon::Import | Icon::Print | Icon::Home | Icon::Undo | Icon::Redo | Icon::Cut | Icon::Copy | Icon::Duplicate | Icon::Child | Icon::Sibling | Icon::Edit | Icon::Replace | Icon::Selection | Icon::Link | Icon::LinkNode | Icon::Callout | Icon::Table | Icon::Formula | Icon::Floating | Icon::LayoutMind | Icon::Level | Icon::Outline | Icon::Zen | Icon::Panel | Icon::Fit | Icon::ZoomIn | Icon::ZoomOut | Icon::Zoom100 | Icon::CollapseAll | Icon::ExpandAll | Icon::Sort | Icon::Info | Icon::Share | Icon::Paper | Icon::Portrait | Icon::Landscape | Icon::Moon => B,
+        Icon::Open | Icon::Paste | Icon::Brush | Icon::Note | Icon::Comment | Icon::Smiley | Icon::Marker | Icon::Brainstorm | Icon::Lock => Y,
+        Icon::Task | Icon::Image | Icon::Embed | Icon::LayoutOrg | Icon::Gantt | Icon::Minimap | Icon::Update => G,
+        Icon::ClearFormat | Icon::Delete | Icon::Focus => R,
+        Icon::Tag | Icon::Relation | Icon::Present => O,
+        Icon::Clipart | Icon::Boundary | Icon::Summary | Icon::Rainbow => P,
+        Icon::MainBranch | Icon::Spacing | Icon::Balance | Icon::LayoutLogic | Icon::Kanban | Icon::Settings => T,
+        _ => return None,
+    })
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 mod fluent {
-    use super::{fluent_name, Icon};
+    use super::{fluent_name, office_tint, Icon};
     use egui::{pos2, Color32, Painter, Rect, TextureHandle, TextureOptions};
     use std::collections::HashMap;
 
@@ -1003,6 +1025,14 @@ mod fluent {
         let rr = Rect::from_min_size(min, egui::vec2(px as f32 / ppp, px as f32 / ppp));
         let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
         let Some(base) = texture(p, name, r.width(), px) else { return false };
+        // farbig wie in Word: gefüllte Form in der Office-Farbe, Umriss in der Textfarbe darüber
+        // (deaktiviert: Aufrufer gibt Text- und Akzentfarbe gleich, dann einfarbig blass)
+        if let Some(tint) = office_tint(icon).filter(|_| c != accent) {
+            let filled: &'static str = SVGS.iter().map(|(n, _, _)| *n).find(|n| n.strip_suffix("_filled") == Some(name)).unwrap_or("");
+            if let Some(f) = texture(p, filled, r.width(), px) {
+                p.image(f.id(), rr, uv, tint);
+            }
+        }
         p.image(base.id(), rr, uv, c);
         if let Some(l) = layer {
             if let Some(t) = texture(p, l, r.width(), px) {

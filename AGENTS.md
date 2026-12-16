@@ -7,7 +7,7 @@
 - Vor jedem Commit: `cargo test` und `cargo clippy --all-targets -- -D warnings`.
 - Keine Grafiken, Vorlagen oder Schriften anderer Hersteller; neue Dateien in `ATTRIBUTION.md`.
   Ausnahme: Symbole der Oberfläche kommen aus den Fluent UI System Icons (MIT, `assets/fluent-icons`),
-  wie in Word; ein neues Symbol dort ablegen (16/20/24, `_regular`) und in `fluent_svgs.rs` und
+  wie in Word; ein neues Symbol dort ablegen (16/20/24, `_regular` und `_filled`), Farbe in `icons::office_tint` und in `fluent_svgs.rs` und
   `icons::fluent_name` eintragen.
 - Funktionsnamen in eigenen Worten, keine Produkt- oder Markennamen anderer Hersteller.
 - Kein Code ohne Grund mit `panic`, `unwrap` auf Benutzerdaten oder Index ohne Prüfung;
