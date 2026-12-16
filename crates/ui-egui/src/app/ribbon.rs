@@ -216,9 +216,14 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
             ui.painter().rect_stroke(card, 10.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-                egui::ScrollArea::horizontal()
+                let want = ui.scope_id().with(("ribbon-scroll", app.ribbon_tab));
+                let mut area = egui::ScrollArea::horizontal()
                     .id_salt(("ribbon", app.ribbon_tab))
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden);
+                if let Some(x) = ui.ctx().data_mut(|d| d.remove_temp::<f32>(want)) {
+                    area = area.horizontal_scroll_offset(x);
+                }
+                let out = area
                     .show(ui, |ui| {
                         ui.horizontal(|ui| match app.ribbon_tab {
                             0 => tab_start(app, ui, &k),
@@ -228,9 +233,60 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                             _ => tab_help(app, ui, &k),
                         });
                     });
+                overflow_arrows(ui, &k, &out, want);
             });
             keytips::paint(app, &ctx, &tab_rects, file_rect);
         });
+}
+
+/// Passt das Menüband nicht ins Fenster, zeigen Pfeile am Rand, dass rechts bzw. links noch Gruppen
+/// liegen; Klick oder Mausrad (auch senkrecht) blättert.
+fn overflow_arrows(ui: &mut Ui, k: &Tok, out: &egui::scroll_area::ScrollAreaOutput<()>, want: egui::Id) {
+    let view = out.inner_rect;
+    let max = (out.content_size.x - view.width()).max(0.0);
+    if max < 1.0 {
+        return;
+    }
+    let mut x = out.state.clamped_offset().x;
+    let before = x;
+    // senkrechtes Mausrad über dem Menüband blättert waagrecht
+    if ui.rect_contains_pointer(view) {
+        let d = ui.input(|i| i.smooth_scroll_delta);
+        if d.x.abs() < 0.5 && d.y.abs() > 0.5 {
+            x -= d.y;
+        }
+    }
+    let step = (view.width() * 0.6).max(120.0);
+    let w = 22.0;
+    for (left, show) in [(true, x > 0.5), (false, x < max - 0.5)] {
+        if !show {
+            continue;
+        }
+        let r = if left {
+            Rect::from_min_max(view.left_top(), pos2(view.left() + w, view.bottom()))
+        } else {
+            Rect::from_min_max(pos2(view.right() - w, view.top()), view.right_bottom())
+        };
+        let resp = ui
+            .interact(r, ui.scope_id().with(("ribbon-arrow", left)), egui::Sense::click())
+            .on_hover_text(crate::i18n::tr(if left { "Weitere Gruppen links" } else { "Weitere Gruppen rechts" }));
+        let fill = if resp.hovered() { k.hover } else { k.card };
+        let p = ui.painter();
+        p.rect_filled(r, 6.0, fill);
+        p.line_segment(if left { [r.right_top(), r.right_bottom()] } else { [r.left_top(), r.left_bottom()] }, Stroke::new(1.0, k.border));
+        let c = r.center();
+        let s = if left { -1.0 } else { 1.0 };
+        let pts = vec![pos2(c.x - 3.0 * s, c.y - 6.0), pos2(c.x + 3.0 * s, c.y), pos2(c.x - 3.0 * s, c.y + 6.0)];
+        p.add(egui::Shape::line(pts, Stroke::new(1.8, k.text)));
+        if resp.clicked() {
+            x += if left { -step } else { step };
+        }
+    }
+    let x = x.clamp(0.0, max);
+    if (x - before).abs() > 0.1 {
+        ui.ctx().data_mut(|d| d.insert_temp(want, x));
+        ui.ctx().request_repaint();
+    }
 }
 
 fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {

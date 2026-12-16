@@ -10,7 +10,8 @@ use quick_xml::Reader;
 pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt"];
 
 pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
-    let m = import_file_inner(path)?;
+    // sehr tief verschachtelte Dateien: Einlesen (auch JSON-Bäume und ihr Abbau) auf großem Stapel
+    let m = crate::model::deep_stack(|| import_file_inner(path))?;
     m.check_depth()?;
     Ok(m)
 }
@@ -43,6 +44,16 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
             "Dateityp „.{other}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)"
         )),
     }
+}
+
+/// JSON ohne die Tiefengrenze von serde_json (läuft innerhalb von [`import_file`] auf großem Stapel).
+fn json_value(s: &str) -> Result<serde_json::Value, String> {
+    use serde::Deserialize;
+    let mut de = serde_json::Deserializer::from_str(s);
+    de.disable_recursion_limit();
+    let v = serde_json::Value::deserialize(&mut de).map_err(|e| e.to_string())?;
+    de.end().map_err(|e| e.to_string())?;
+    Ok(v)
 }
 
 /// Eingerückter Text oder Markdown; mehrere oberste Punkte bekommen ein gemeinsames Thema.
@@ -105,19 +116,76 @@ fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>) {
     (plain, bold, italic, strike, link)
 }
 
+/// Zeilen für den Markdown-Import: unterstrichene Überschriften (`Titel` + `===`/`---`) werden zu
+/// `#`/`##`; Codeblöcke bleiben unverändert.
+fn md_normalize(text: &str) -> Vec<String> {
+    let raw: Vec<&str> = text.lines().collect();
+    let mut out: Vec<String> = Vec::with_capacity(raw.len());
+    let mut fence = false;
+    let mut i = 0;
+    while i < raw.len() {
+        let l = raw[i];
+        let t = l.trim();
+        if t.starts_with("```") || t.starts_with("~~~") {
+            fence = !fence;
+        }
+        let under = raw.get(i + 1).map(|n| n.trim()).unwrap_or("");
+        let level = if !under.is_empty() && under.chars().all(|c| c == '=') {
+            Some(1)
+        } else if under.len() >= 2 && under.chars().all(|c| c == '-') {
+            Some(2)
+        } else {
+            None
+        };
+        // nur ein schlichter Absatz kann unterstrichen werden (kein Listenpunkt, keine Überschrift, kein Zitat)
+        let plain = !fence
+            && !t.is_empty()
+            && l.len() - l.trim_start().len() < 4
+            && !t.starts_with(['#', '>', '-', '*', '+', '|'])
+            && !t.starts_with("```")
+            && !{
+                let d = t.chars().take_while(|c| c.is_ascii_digit()).count();
+                d > 0 && (t[d..].starts_with(". ") || t[d..].starts_with(") "))
+            }
+            && out.last().is_none_or(|p| p.trim().is_empty() || p.trim_start().starts_with('#'));
+        if let (Some(n), true) = (level, plain) {
+            out.push(format!("{} {}", "#".repeat(n), t));
+            i += 2;
+            continue;
+        }
+        out.push(l.to_string());
+        i += 1;
+    }
+    out
+}
+
 /// Markdown: Überschriften bilden die Ebenen, Listen hängen unter der Überschrift, Absätze und Zitate
 /// werden zur Notiz des Punkts davor. Liest den eigenen Markdown-Export verlustfrei zurück.
 pub fn markdown(text: &str, title: &str) -> Map {
-    let lines: Vec<&str> = text.lines().collect();
+    let lines = md_normalize(text);
     let heading = |l: &str| -> Option<(usize, String)> {
         let t = l.trim_start();
         let n = t.chars().take_while(|&c| c == '#').count();
-        ((1..=6).contains(&n) && t[n..].starts_with(' ')).then(|| (n, t[n..].trim().trim_end_matches('#').trim().to_string()))
+        (l.len() - t.len() < 4 && (1..=6).contains(&n) && (t[n..].starts_with(' ') || t.len() == n))
+            .then(|| (n, t[n..].trim().trim_end_matches('#').trim().to_string()))
     };
-    let min_level = lines.iter().filter_map(|l| heading(l)).map(|(n, _)| n).min();
-    let top_count = lines.iter().filter_map(|l| heading(l)).filter(|(n, _)| Some(*n) == min_level).count();
-    // genau eine oberste Überschrift: sie ist das zentrale Thema
-    let single_top = top_count == 1 && lines.iter().filter_map(|l| heading(l)).next().map(|(n, _)| n) == min_level;
+    // Überschriften außerhalb von Codeblöcken – `# Kommentar` in einem Codeblock ist keine Ebene
+    let mut fence = false;
+    let headings_seen: Vec<usize> = lines
+        .iter()
+        .filter_map(|l| {
+            let t = l.trim();
+            if t.starts_with("```") || t.starts_with("~~~") {
+                fence = !fence;
+                return None;
+            }
+            if fence { None } else { heading(l).map(|(n, _)| n) }
+        })
+        .collect();
+    let min_level = headings_seen.iter().copied().min();
+    let top_count = headings_seen.iter().filter(|&&n| Some(n) == min_level).count();
+    // genau eine oberste Überschrift, und sie steht als erste: sie ist das zentrale Thema
+    let single_top = top_count == 1 && headings_seen.first().copied() == min_level;
     let mut m = Map::new(title);
     let root = m.root;
     let mut headings: Vec<crate::model::NodeId> = vec![root]; // Index = Tiefe
@@ -376,9 +444,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     if max > 4 * crate::model::MAX_DEPTH + 16 {
         return Err(format!("Die Map ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
     }
-    let mut de = serde_json::Deserializer::from_str(&s);
-    de.disable_recursion_limit();
-    let v = <serde_json::Value as serde::Deserialize>::deserialize(&mut de).map_err(|e| e.to_string())?;
+    let v = json_value(&s)?;
     let sheets = v.as_array().ok_or("leere XMind-Datei")?;
     let sheet = sheets.first().ok_or("leere XMind-Datei")?;
     let root = &sheet["rootTopic"];
@@ -447,7 +513,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
                         };
                         m.nodes[id].free = Some(at);
                     }
-                    walk(m, id, k, ids);
+                    crate::model::deep(|| walk(m, id, k, ids));
                 }
             }
         }
@@ -518,7 +584,20 @@ pub struct El {
     pub text: String,
 }
 
+/// Abbau ohne Rekursion: sehr tief verschachtelte Dateien würden sonst den Stapel sprengen.
+impl Drop for El {
+    fn drop(&mut self) {
+        let mut stack = std::mem::take(&mut self.children);
+        while let Some(mut e) = stack.pop() {
+            stack.append(&mut e.children);
+        }
+    }
+}
+
 impl El {
+    fn named(name: String) -> El {
+        El { name, attrs: Vec::new(), children: Vec::new(), text: String::new() }
+    }
     /// Name ohne Namensraum-Präfix
     pub fn local(&self) -> &str {
         self.name.rsplit(':').next().unwrap_or(&self.name)
@@ -532,7 +611,7 @@ impl El {
     pub fn all_text(&self) -> String {
         let mut s = self.text.clone();
         for c in &self.children {
-            let t = c.all_text();
+            let t = crate::model::deep(|| c.all_text());
             if !t.is_empty() {
                 if !s.is_empty() && matches!(c.local(), "p" | "P" | "br" | "div" | "pp" | "Para" | "TextBlock") {
                     s.push('\n');
@@ -545,18 +624,18 @@ impl El {
     pub fn descendants<'a>(&'a self, out: &mut Vec<&'a El>) {
         for c in &self.children {
             out.push(c);
-            c.descendants(out);
+            crate::model::deep(|| c.descendants(out));
         }
     }
 }
 
 pub fn parse_xml(xml: &str) -> Result<El, String> {
     let mut r = Reader::from_str(xml);
-    let mut stack: Vec<El> = vec![El { name: "#doc".into(), ..Default::default() }];
+    let mut stack: Vec<El> = vec![El::named("#doc".into())];
     loop {
         match r.read_event().map_err(|e| format!("XML-Fehler: {e}"))? {
             Event::Start(e) => {
-                let mut el = El { name: e.name().as_ref().to_string(), ..Default::default() };
+                let mut el = El::named(e.name().as_ref().to_string());
                 for a in e.attributes().flatten() {
                     el.attrs.push((a.key.as_ref().to_string(), crate::mm::unescape(&a.value)));
                 }
@@ -567,7 +646,7 @@ pub fn parse_xml(xml: &str) -> Result<El, String> {
                 }
             }
             Event::Empty(e) => {
-                let mut el = El { name: e.name().as_ref().to_string(), ..Default::default() };
+                let mut el = El::named(e.name().as_ref().to_string());
                 for a in e.attributes().flatten() {
                     el.attrs.push((a.key.as_ref().to_string(), crate::mm::unescape(&a.value)));
                 }
@@ -826,9 +905,9 @@ fn edraw_from_doc(doc: &El, title: &str) -> Result<Map, String> {
                 let id = m.add_child(parent, &el_text(c));
                 m.nodes[id].note = el_note(c);
                 m.nodes[id].link = el_link(c);
-                nested(c, m, id);
+                crate::model::deep(|| nested(c, m, id));
             } else {
-                nested(c, m, parent);
+                crate::model::deep(|| nested(c, m, parent));
             }
         }
     }
@@ -909,7 +988,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
                         };
                         m.nodes[n].free = Some(at);
                     }
-                    walk(c, m, n, oids);
+                    crate::model::deep(|| walk(c, m, n, oids));
                 }
             }
         }
@@ -950,7 +1029,7 @@ pub fn itmz(bytes: &[u8]) -> Result<Map, String> {
         let mut v: Vec<&El> = e.children.iter().filter(|c| c.local() == "topic").collect();
         if v.is_empty() {
             for c in &e.children {
-                v = first_topics(c);
+                v = crate::model::deep(|| first_topics(c));
                 if !v.is_empty() {
                     break;
                 }
@@ -963,7 +1042,7 @@ pub fn itmz(bytes: &[u8]) -> Result<Map, String> {
         m.nodes[id].link = t.attr("link").filter(|l| !l.is_empty()).map(String::from);
         for c in t.children.iter().filter(|c| c.local() == "topic") {
             let k = m.add_child(id, c.attr("text").unwrap_or(""));
-            fill(m, k, c);
+            crate::model::deep(|| fill(m, k, c));
         }
     }
     let tops = first_topics(&doc);
@@ -1009,7 +1088,7 @@ pub fn smmx(bytes: &[u8]) -> Result<Map, String> {
 // ---------- MindMup ----------
 
 pub fn mup(json: &str) -> Result<Map, String> {
-    let v: serde_json::Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    let v = json_value(json)?;
     let title = v["title"].as_str().unwrap_or("MindMup");
     let mut m = Map::new(title);
     fn walk(m: &mut Map, parent: usize, ideas: &serde_json::Value) {
@@ -1024,7 +1103,7 @@ pub fn mup(json: &str) -> Result<Map, String> {
             if let Some(n) = idea["attr"]["note"]["text"].as_str() {
                 m.nodes[id].note = n.into();
             }
-            walk(m, id, &idea["ideas"]);
+            crate::model::deep(|| walk(m, id, &idea["ideas"]));
         }
     }
     let r = m.root;
@@ -1069,7 +1148,7 @@ fn xml_plist(doc: &El) -> Result<serde_json::Value, String> {
                     if c.local() == "key" {
                         key = Some(c.text.clone());
                     } else if let Some(k) = key.take() {
-                        o.insert(k, plist(c));
+                        o.insert(k, crate::model::deep(|| plist(c)));
                     }
                 }
                 serde_json::Value::Object(o)
@@ -1113,7 +1192,7 @@ fn mindnode_value(v: &serde_json::Value) -> Result<Map, String> {
                 if let Some(note) = c["note"]["text"].as_str() {
                     m.nodes[k].note = strip(note);
                 }
-                walk(m, k, c, strip);
+                crate::model::deep(|| walk(m, k, c, strip));
             }
         }
     }
@@ -1193,7 +1272,7 @@ pub fn bplist(b: &[u8]) -> Option<serde_json::Value> {
                 let mut v = Vec::with_capacity(n.min(4096));
                 for k in 0..n {
                     let r = be(b.get(p + k * ref_size..p + (k + 1) * ref_size)?) as usize;
-                    v.push(obj(b, r, depth + 1, ref_size, offset, be)?);
+                    v.push(crate::model::deep(|| obj(b, r, depth + 1, ref_size, offset, be))?);
                 }
                 Value::Array(v)
             }
@@ -1203,11 +1282,11 @@ pub fn bplist(b: &[u8]) -> Option<serde_json::Value> {
                 for k in 0..n {
                     let kr = be(b.get(p + k * ref_size..p + (k + 1) * ref_size)?) as usize;
                     let vr = be(b.get(p + (n + k) * ref_size..p + (n + k + 1) * ref_size)?) as usize;
-                    let key = match obj(b, kr, depth + 1, ref_size, offset, be)? {
+                    let key = match crate::model::deep(|| obj(b, kr, depth + 1, ref_size, offset, be))? {
                         Value::String(s) => s,
                         other => other.to_string(),
                     };
-                    map.insert(key, obj(b, vr, depth + 1, ref_size, offset, be)?);
+                    map.insert(key, crate::model::deep(|| obj(b, vr, depth + 1, ref_size, offset, be))?);
                 }
                 Value::Object(map)
             }
@@ -1266,7 +1345,7 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
                         };
                         m.nodes[k].free = Some(at);
                     }
-                    walk(c, m, k, ids);
+                    crate::model::deep(|| walk(c, m, k, ids));
                 }
             }
         }
@@ -1359,7 +1438,8 @@ mod tests {
 
     #[test]
     fn extremely_deep_files_are_refused() {
-        let n = 30_000;
+        // tiefer als jede Grenze (Gliederung: MAX_DEPTH, XML-Elemente: 8 je Ebene)
+        let n = 8 * crate::model::MAX_DEPTH + 100;
         let opml = format!("<opml><body>{}{}</body></opml>", "<outline text=\"x\">".repeat(n), "</outline>".repeat(n));
         assert!(opml_text_guard(&opml));
         let xml = format!("<a>{}{}</a>", "<b>".repeat(n), "</b>".repeat(n));
@@ -1459,6 +1539,27 @@ mod tests {
         let a1 = back.nodes[a].children[0];
         assert_eq!(back.nodes[a1].link.as_deref(), Some("https://example.com/a b"));
         assert_eq!(back.nodes[a1].note, "zwei\nZeilen");
+    }
+
+    #[test]
+    fn markdown_code_and_underlined_headings() {
+        // `#` im Codeblock ist keine Überschrift: die eine oberste Überschrift bleibt das zentrale Thema
+        let m = markdown("# Plan\n\n## A\n- a1\n\n```sh\n# Kommentar\n- keine Liste\n```\n## B\n", "x");
+        assert_eq!(m.nodes[m.root].text, "Plan");
+        let k: Vec<_> = m.nodes[m.root].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+        assert_eq!(k, vec!["A", "B"]);
+        let a = m.nodes[m.root].children[0];
+        assert_eq!(m.nodes[a].children.len(), 1);
+        // Code wird zur Notiz des Punkts davor
+        assert!(m.nodes[m.nodes[a].children[0]].note.contains("# Kommentar"));
+
+        // unterstrichene Überschriften
+        let m = markdown("Titel\n=====\n\nEinleitung\n\nKapitel\n-------\n- Punkt\n\n2024 Rückblick\n--------------\n", "x");
+        assert_eq!(m.nodes[m.root].text, "Titel");
+        assert_eq!(m.nodes[m.root].note, "Einleitung");
+        let k: Vec<_> = m.nodes[m.root].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+        assert_eq!(k, vec!["Kapitel", "2024 Rückblick"]);
+        assert_eq!(m.nodes[m.nodes[m.root].children[0]].children.len(), 1);
     }
 
     #[test]
