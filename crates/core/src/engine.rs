@@ -1289,16 +1289,34 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Seiten -----
-            cmd!("page.add", "Neue Seite", ["Seite"], None, "{title?: Name, copy?: bool (aktuelle Seite kopieren)} – neue Seite hinter der aktuellen, wird gleich gezeigt", always, |s, p| {
+            cmd!("page.add", "Neue Seite", ["Seite"], None, "{title?: Name, copy?: bool, source?: Index der zu kopierenden Seite (Standard: aktuelle)} – neue Seite hinter der aktuellen, wird gleich gezeigt", always, |s, p| {
                 let n = s.map.page_count();
                 if n >= 100 {
                     return Err("höchstens 100 Seiten".into());
                 }
-                let title = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).map(String::from).unwrap_or_else(|| format!("Seite {}", n + 1));
-                let mut m = if p.get("copy").and_then(Json::as_bool) == Some(true) { s.map.clone() } else { Map::new(&title) };
-                m.pages.clear();
-                if p.get("copy").and_then(Json::as_bool) != Some(true) {
-                    m.style = s.map.style.clone();
+                let copy = p.get("copy").and_then(Json::as_bool) == Some(true);
+                // Wechsel und Kopie gehören in denselben rückgängig machbaren Befehl.
+                if copy {
+                    if let Some(source) = p.get("source") {
+                        let index = source.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index fehlt")?;
+                        s.map.switch_page(index)?;
+                    }
+                }
+                let title = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).map(String::from).unwrap_or_else(|| {
+                    let titles = s.map.page_titles();
+                    let mut i = n + 1;
+                    while titles.contains(&format!("Seite {i}")) {
+                        i += 1;
+                    }
+                    format!("Seite {i}")
+                });
+                let mut m = Map::new(&title);
+                m.style = s.map.style.clone();
+                if copy {
+                    m.root = s.map.root;
+                    m.nodes.clone_from(&s.map.nodes);
+                    m.arrows.clone_from(&s.map.arrows);
+                } else {
                     m.style.layout = LayoutKind::Mindmap;
                 }
                 let at = s.map.page_index;
@@ -1307,19 +1325,23 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.sel = s.map.root;
                 Ok(json!({"page": at + 1, "pages": s.map.page_titles()}))
             }),
-            cmd!("page.switch", "Seite wechseln", ["Seite"], None, "{index?: 0-basiert, title?: Name, delta?: -1|1}", always, |s, p| {
+            // Navigation ändert weder den Dokumentinhalt noch die Wiederholen-Liste.
+            cmd!(query "page.switch", "Seite wechseln", ["Seite"], None, "{index?: 0-basiert, title?: Name, delta?: -1|1}", always, |s, p| {
                 let titles = s.map.page_titles();
                 let j = if let Some(i) = p.get("index").and_then(Json::as_u64) {
                     i as usize
                 } else if let Some(t) = str_param(p, "title") {
                     titles.iter().position(|x| x == t).ok_or_else(|| format!("keine Seite „{t}“"))?
                 } else if let Some(d) = p.get("delta").and_then(Json::as_i64) {
-                    (s.map.page_index as i64 + d).rem_euclid(titles.len() as i64) as usize
+                    let len = titles.len() as i64;
+                    (s.map.page_index + d.rem_euclid(len) as usize) % titles.len()
                 } else {
                     return Err("index, title oder delta angeben".into());
                 };
-                s.map.switch_page(j)?;
-                s.sel = s.map.root;
+                if j != s.map.page_index {
+                    s.map.switch_page(j)?;
+                    s.sel = s.map.root;
+                }
                 Ok(json!({"page": j, "title": s.map.title_of_page()}))
             }),
             cmd!("page.rename", "Seite umbenennen", ["Seite"], None, "{title: Name, index?: 0-basiert (Standard: aktuelle)}", always, |s, p| {
@@ -1527,19 +1549,21 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({"link": format!("#{uid}")}))
             }),
             // ----- Symbole, Aufgaben, Tags -----
-            cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; Priorität und Fortschritt schließen sich je Gruppe aus", always, |s, p| {
+            cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; in Skalen (Priorität, Fortschritt, Pfeile, Ampel, Bewertung …) ersetzt es das bisherige Symbol der Gruppe", always, |s, p| {
                 let id = s.target(p)?;
                 let icon = str_param(p, "icon").ok_or("`icon` fehlt")?.to_string();
                 let n = &mut s.map.nodes[id];
-                if !n.icons.contains(&icon) && !crate::model::ICONS.contains(&icon.as_str()) {
-                    return Err(format!("unbekanntes Symbol „{icon}“ – bekannt: {}", crate::model::ICONS.join(", ")));
+                let group = crate::model::icon_group(&icon);
+                if !n.icons.contains(&icon) && group.is_none() {
+                    return Err(format!("unbekanntes Symbol „{icon}“ – bekannt: {}", crate::model::icons().collect::<Vec<_>>().join(", ")));
                 }
                 if n.icons.contains(&icon) {
                     n.icons.retain(|i| i != &icon);
                 } else {
-                    let prio = icon.starts_with("full-");
-                    let prog = icon.ends_with('%');
-                    n.icons.retain(|i| !(prio && i.starts_with("full-")) && !(prog && i.ends_with('%')));
+                    // Skalen (Priorität, Ampel, Bewertung …): das neue Symbol ersetzt das alte
+                    if let Some(g) = group.filter(|g| g.exclusive) {
+                        n.icons.retain(|i| !g.icons.iter().any(|(x, _)| x == i));
+                    }
                     n.icons.push(icon);
                 }
                 Ok(json!({"icons": n.icons}))
@@ -1653,7 +1677,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|technical|project|minimal (Vorlage), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
                 let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
                 if let Some(v) = str_param(p, "paper") {
                     if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -1696,6 +1720,87 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if let Some(h) = p.get("header").and_then(Json::as_array) {
                     for (i, v) in h.iter().take(3).enumerate() {
                         ps.header[i] = v.as_str().unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect();
+                    }
+                }
+                // Maßstab und Schriftkopf gelten fürs Blatt: dann auch das Blatt zeigen
+                if num("scale").is_some() || p.get("fitOne").is_some() || (p.get("header").is_some() && ps.has_header()) {
+                    ps.canvas = true;
+                }
+                if let Some(tb) = p.get("titleBlock") {
+                    let t = &mut ps.title_block;
+                    let clean = |v: Option<&Json>| v.and_then(Json::as_str).unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect::<String>();
+                    if let Some(f) = tb.get("fields").and_then(Json::as_array) {
+                        t.fields = f.iter().take(crate::page::TITLE_BLOCK_MAX).map(|row| (clean(row.get(0)), clean(row.get(1)))).collect();
+                    }
+                    if tb.get("reset").and_then(Json::as_bool) == Some(true) {
+                        t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                    }
+                    if let Some(id) = tb.get("preset").and_then(Json::as_str) {
+                        let pr = crate::page::TbPreset::find(id).ok_or_else(|| format!("unbekannte Vorlage „{id}“ ({})", crate::page::TITLE_BLOCK_PRESETS.iter().map(|p| p.id).collect::<Vec<_>>().join(", ")))?;
+                        // schon eingetragene Inhalte gleicher Felder bleiben erhalten
+                        let old = std::mem::take(&mut t.fields);
+                        t.fields = pr
+                            .fields_owned()
+                            .into_iter()
+                            .map(|(l, v)| match old.iter().find(|(ol, ov)| *ol == l && !ov.is_empty()) {
+                                Some((_, ov)) => (l, ov.clone()),
+                                None => (l, v),
+                            })
+                            .collect();
+                        t.on = true;
+                        ps.canvas = true;
+                    }
+                    let index = |v: &Json, n: usize| -> std::result::Result<usize, String> {
+                        let i = v.as_u64().ok_or("Feldnummer fehlt")? as usize;
+                        if i < n {
+                            Ok(i)
+                        } else {
+                            Err(format!("Feld {i} gibt es nicht (0–{})", n.saturating_sub(1)))
+                        }
+                    };
+                    if let Some(set) = tb.get("set") {
+                        let i = index(set.get("index").unwrap_or(&Json::Null), t.fields.len())?;
+                        if set.get("label").is_some() {
+                            t.fields[i].0 = clean(set.get("label"));
+                        }
+                        if set.get("value").is_some() {
+                            t.fields[i].1 = clean(set.get("value"));
+                        }
+                    }
+                    if let Some(i) = tb.get("remove") {
+                        let i = index(i, t.fields.len())?;
+                        t.fields.remove(i);
+                    }
+                    if let Some(m) = tb.get("move") {
+                        let n = t.fields.len();
+                        let from = index(m.get("from").unwrap_or(&Json::Null), n)?;
+                        let to = index(m.get("to").unwrap_or(&Json::Null), n)?;
+                        let f = t.fields.remove(from);
+                        t.fields.insert(to, f);
+                    }
+                    if let Some(a) = tb.get("add") {
+                        if t.fields.len() >= crate::page::TITLE_BLOCK_MAX {
+                            return Err(format!("höchstens {} Felder", crate::page::TITLE_BLOCK_MAX));
+                        }
+                        let (l, v) = if a.is_array() { (clean(a.get(0)), clean(a.get(1))) } else { ("Feld".to_string(), String::new()) };
+                        let at = tb.get("at").and_then(Json::as_u64).map_or(t.fields.len(), |i| (i as usize).min(t.fields.len()));
+                        t.fields.insert(at, (l, v));
+                        t.on = true;
+                        ps.canvas = true;
+                    }
+                    if let Some(on) = tb.get("on").and_then(Json::as_bool) {
+                        t.on = on;
+                        // ein Schriftkopf braucht ein Blatt
+                        ps.canvas |= on;
+                        if on && t.fields.is_empty() {
+                            t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                        }
+                    }
+                    if let Some(c) = tb.get("corner").and_then(Json::as_str) {
+                        t.corner = crate::page::Corner::parse(c).ok_or_else(|| format!("unbekannte Ecke „{c}“ (br, bl, tr, tl)"))?;
+                    }
+                    if let Some(c) = tb.get("pages").and_then(Json::as_str) {
+                        t.pages = crate::page::TbPages::parse(c).ok_or_else(|| format!("unbekannte Auswahl „{c}“ (all, first, last)"))?;
                     }
                 }
                 s.map.style.page = Some(ps.encode());
@@ -2201,6 +2306,12 @@ mod validation_tests {
         assert!(s.execute("node.task", json!({"path": "0", "end": "2026-02-01"})).is_err());
         assert!(s.execute("node.icon", json!({"path": "0", "icon": "quatsch"})).is_err());
         assert!(s.execute("node.icon", json!({"path": "0", "icon": "idea"})).is_ok());
+        // Skalen schließen sich aus, freie Gruppen nicht
+        for i in ["light-red", "light-green", "star-half", "flag", "flag-blue"] {
+            s.execute("node.icon", json!({"path": "0", "icon": i})).unwrap();
+        }
+        let n = s.resolve_path("0").unwrap();
+        assert_eq!(s.map.nodes[n].icons, vec!["idea", "light-green", "star-half", "flag", "flag-blue"]);
         assert!(s.execute("file.new", json!({"template": 10})).is_err());
     }
 }
@@ -2301,6 +2412,29 @@ mod object_tests {
     }
 
     #[test]
+    fn title_block_presets_and_fields() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let tb = |s: &Session| crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).title_block;
+        s.execute("style.paper", json!({"titleBlock": {"preset": "compact"}})).unwrap();
+        assert!(tb(&s).on);
+        assert!(crate::page::TbPreset::find("compact").unwrap().matches(&tb(&s).fields));
+        s.execute("style.paper", json!({"titleBlock": {"set": {"index": 1, "value": "pj"}}})).unwrap();
+        assert_eq!(tb(&s).fields[1], ("Erstellt von".into(), "pj".into()));
+        // Vorlage wechseln behält eingetragene Inhalte gleicher Felder
+        s.execute("style.paper", json!({"titleBlock": {"preset": "standard"}})).unwrap();
+        assert!(tb(&s).fields.contains(&("Erstellt von".into(), "pj".into())));
+        s.execute("style.paper", json!({"titleBlock": {"preset": "compact"}})).unwrap();
+        s.execute("style.paper", json!({"titleBlock": {"add": ["Kunde", "ACME"], "at": 1}})).unwrap();
+        assert_eq!(tb(&s).fields[1].0, "Kunde");
+        s.execute("style.paper", json!({"titleBlock": {"move": {"from": 1, "to": 4}}})).unwrap();
+        assert_eq!(tb(&s).fields[4].0, "Kunde");
+        s.execute("style.paper", json!({"titleBlock": {"remove": 4}})).unwrap();
+        assert_eq!(tb(&s).fields.len(), 4);
+        assert!(s.execute("style.paper", json!({"titleBlock": {"remove": 9}})).is_err());
+        assert!(s.execute("style.paper", json!({"titleBlock": {"preset": "xyz"}})).is_err());
+    }
+
+    #[test]
     fn paper_format_command() {
         let mut s = Session::new(Map::new("Mitte"));
         let r = s.execute("style.paper", json!({"paper": "a3", "orientation": "landscape"})).unwrap();
@@ -2315,12 +2449,45 @@ mod object_tests {
         assert!(s.map.style.page.is_none());
         s.execute("style.paper", json!({"paper": "none"})).unwrap();
         assert!(!crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
+        // Schriftkopf ohne Blatt schaltet das Blatt ein
+        s.execute("style.paper", json!({"header": ["{titel}", "", ""]})).unwrap();
+        assert!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
+        s.execute("style.paper", json!({"paper": "none"})).unwrap();
         assert!(s.execute("style.paper", json!({"paper": "A9"})).is_err());
         s.execute("style.paper", json!({"scale": 50, "header": ["{titel}", "", "Seite {seite}"]})).unwrap();
         let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
         assert_eq!((ps.scale_pct, ps.header[2].as_str()), (50.0, "Seite {seite}"));
+        s.execute("style.paper", json!({"titleBlock": {"on": true, "corner": "bl", "pages": "first"}})).unwrap();
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert!(ps.title_block.on && ps.title_block.corner == crate::page::Corner::BottomLeft && ps.title_block.fields.len() == crate::page::TITLE_BLOCK_DEFAULT.len());
+        s.execute("style.paper", json!({"titleBlock": {"fields": [["Kunde", "ACME"], ["Nr.", "7"]]}})).unwrap();
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert_eq!(ps.title_block.fields, vec![("Kunde".to_string(), "ACME".to_string()), ("Nr.".to_string(), "7".to_string())]);
+        assert!(s.execute("style.paper", json!({"titleBlock": {"corner": "mitte"}})).is_err());
         s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
         assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
+    }
+
+    #[test]
+    fn page_navigation_keeps_history_and_copy_is_atomic() {
+        let mut s = Session::new(Map::new("Original"));
+        s.execute("page.add", json!({"title":"Zweite"})).unwrap();
+        s.execute("page.rename", json!({"title":"Umbenannt"})).unwrap();
+        s.execute("edit.undo", json!({})).unwrap();
+        s.dirty = false;
+        s.execute("page.switch", json!({"index":0})).unwrap();
+        assert!(!s.dirty);
+        assert_eq!((s.undo.len(), s.redo.len()), (1, 1));
+        s.execute("edit.redo", json!({})).unwrap();
+        assert_eq!(s.map.title_of_page(), "Umbenannt");
+        let before = s.map.clone();
+        assert!(s.execute("page.add", json!({"copy":true,"source":42})).is_err());
+        assert_eq!(s.map, before);
+        s.execute("page.add", json!({"copy":true,"source":0,"title":"Kopie"})).unwrap();
+        assert_eq!(s.map.page_titles(), ["Seite 1", "Kopie", "Umbenannt"]);
+        assert_eq!(s.map.nodes[s.map.root].text, "Original");
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.map, before);
     }
 
     #[test]

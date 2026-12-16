@@ -226,7 +226,6 @@ Wie das Design	Como o design
 Wie die Map	Como o mapa
 Wiederherstellen	Restaurar
 Wiederholen	Refazer
-Zeichen, Gesichter und mehr	Sinais, rostos e mais
 Zeitachse	Linha do tempo
 Zen-\nModus	Modo\nzen
 Zentriert	Centralizado
@@ -1197,6 +1196,199 @@ Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben
 Ganze Map größer	Mapa inteiro maior
 Ganze Map kleiner	Mapa inteiro menor
 Schrift eine Stufe größer/kleiner	Fonte um passo maior/menor
+Hochformat	Retrato
+Querformat	Paisagem
+Hoch/quer automatisch	Retrato/paisagem automático
+Ausrichtung des Blatts	Orientação da folha
+Kopfzeile: Titel · Datum · Seite	Cabeçalho: título · data · página
+Kopfzeile entfernen	Remover cabeçalho
+Schriftkopf	Carimbo
+Schriftkopf zeigen	Mostrar carimbo
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Carimbo com título, projeto, autor, data, versão e folha – num canto de cada folha, também na impressão e no PDF
+Ecke	Canto
+Unten rechts	Em baixo à direita
+Unten links	Em baixo à esquerda
+Oben rechts	Em cima à direita
+Oben links	Em cima à esquerda
+Auf jedem Blatt	Em todas as folhas
+Nur auf dem ersten Blatt	Só na primeira folha
+Nur auf dem letzten Blatt	Só na última folha
+Bezeichnung	Rótulo
+Feld entfernen	Remover campo
+Feld hinzufügen	Adicionar campo
+Feld	Campo
+Standardfelder	Campos padrão
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	O primeiro campo aparece grande em toda a largura. Marcadores no conteúdo:
+Druckmaßstab	Escala de impressão
+Organisation	Organização
+Erstellt von	Criado por
+Geprüft von	Verificado por
+Datum	Data
+Version	Versão
+Blatt	Folha
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientação da folha: retrato, paisagem ou automática conforme o mapa
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Biblioteca de símbolos: setas, semáforos, avaliações, sinais e mais
+Symbolbibliothek	Biblioteca de símbolos
+Symbol suchen …	Buscar símbolo …
+Kein Symbol gefunden	Nenhum símbolo encontrado
+Pfeile	Setas
+Graue Pfeile	Setas cinza
+Tendenz	Tendência
+Ampel	Semáforo
+Ampel mit Rahmen	Semáforo com moldura
+Formen	Formas
+Rot bis Schwarz	Vermelho a preto
+Kennzeichen	Indicadores
+Kennzeichen ohne Kreis	Indicadores sem círculo
+Bewertung	Avaliação
+Balken	Barras
+Viertel	Quartos
+Kästchen	Caixas
+Farbige Sterne	Estrelas coloridas
+Personen	Pessoas
+Flagge lila	Bandeira roxa
+Flagge schwarz	Bandeira preta
+Pfeil nach oben	Seta para cima
+Pfeil schräg nach oben	Seta na diagonal para cima
+Pfeil nach rechts	Seta para a direita
+Pfeil schräg nach unten	Seta na diagonal para baixo
+Pfeil nach unten	Seta para baixo
+Grauer Pfeil nach oben	Seta cinza para cima
+Grauer Pfeil schräg nach oben	Seta cinza na diagonal para cima
+Grauer Pfeil nach rechts	Seta cinza para a direita
+Grauer Pfeil schräg nach unten	Seta cinza na diagonal para baixo
+Grauer Pfeil nach unten	Seta cinza para baixo
+Steigend	Em alta
+Gleichbleibend	Estável
+Fallend	Em queda
+Ampel grün	Semáforo verde
+Ampel gelb	Semáforo amarelo
+Ampel rot	Semáforo vermelho
+Ampel aus	Semáforo apagado
+Ampel grün mit Rahmen	Semáforo verde com moldura
+Ampel gelb mit Rahmen	Semáforo amarelo com moldura
+Ampel rot mit Rahmen	Semáforo vermelho com moldura
+Kreis grün	Círculo verde
+Dreieck gelb	Triângulo amarelo
+Raute rot	Losango vermelho
+Punkt rot	Ponto vermelho
+Punkt rosa	Ponto rosa
+Punkt grau	Ponto cinza
+Punkt schwarz	Ponto preto
+Achtung	Atenção
+Häkchen	Marca de verificação
+Ausrufezeichen	Ponto de exclamação
+Kreuz	Cruz
+Stern leer	Estrela vazia
+Stern halb	Meia estrela
+Stern voll	Estrela cheia
+Balken {} von 4	{} de 4 barras
+Viertel {} von 4	{} de 4 quartos
+Kästchen {} von 4	{} de 4 caixas
+Blitz	Raio
+Daumen hoch	Polegar para cima
+Daumen runter	Polegar para baixo
+Stern rot	Estrela vermelha
+Stern orange	Estrela laranja
+Stern grün	Estrela verde
+Stern blau	Estrela azul
+Stern lila	Estrela roxa
+Lachend	Rindo
+Überrascht	Surpreso
+Verärgert	Irritado
+Frau	Mulher
+Stift	Lápis
+Schloss	Cadeado
+Glocke	Sino
+Ort	Local
+Pokal	Troféu
+Rakete	Foguete
+Schriftkopf\nzeigen	Mostrar\ncarimbo
+Feld\nhinzufügen	Adicionar\ncampo
+Schriftkopf\nschließen	Fechar\ncarimbo
+Alle Felder	Todos os campos
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Enter aplica · Tab próximo campo · Esc cancela
+Erstes Blatt	Primeira folha
+Jedes Blatt	Cada folha
+Letztes Blatt	Última folha
+Felder	Campos
+Inhalt, z. B. {datum}	Conteúdo, p. ex. {datum}
+Nach hinten	Mover para trás
+Nach vorne	Mover para frente
+Nur Titel	Só título
+Platzhalter	Marcador
+Position	Posição
+Technisch	Técnico
+Zeichnungsnummer	N.º do desenho
+Gezeichnet	Desenhado
+Geprüft	Verificado
+Freigegeben	Aprovado
+Revision	Revisão
+Kunde	Cliente
+Projektleitung	Gerência do projeto
+Status	Status
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Ferramentas do carimbo: modelo, posição e campos
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Carimbo com título, projeto, autor, data, versão e folha – modelo, canto e campos na própria guia “Carimbo”
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Mostrar ou ocultar o carimbo na folha – os campos são mantidos
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	Novo campo após o selecionado (ou no fim), pronto para rotular
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Editar o campo selecionado na folha (ou clique duplo num campo)
+Gewähltes Feld aus dem Schriftkopf entfernen	Remover o campo selecionado do carimbo
+Alle Felder als Liste bearbeiten	Editar todos os campos como lista
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Mover o campo selecionado uma posição para frente (o primeiro é o título)
+Gewähltes Feld eine Stelle nach hinten	Mover o campo selecionado uma posição para trás
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Inserir conteúdo automático no campo selecionado: título, data, página …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Voltar ao mapa (Esc ou clique fora do carimbo)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Título, projeto, organização, autor, revisor, data, versão, escala, formato, folha
+Titel, Ersteller, Datum und Blatt in einer Zeile	Título, autor, data e folha numa linha
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	Como em desenhos técnicos: n.º do desenho, desenhado, verificado, aprovado, revisão
+Für Projektpläne: Kunde, Projektleitung, Status, Version	Para planos de projeto: cliente, gerência, status, versão
+Nur Titel und Datum	Só título e data
+Schriftkopf bearbeiten	Editar carimbo
+Schriftkopf-Vorlage: Standard	Modelo de carimbo: Padrão
+Schriftkopf-Vorlage: Kompakt	Modelo de carimbo: Compacto
+Schriftkopf-Vorlage: Technisch	Modelo de carimbo: Técnico
+Schriftkopf-Vorlage: Projekt	Modelo de carimbo: Projeto
+Schriftkopf-Vorlage: Nur Titel	Modelo de carimbo: Só título
+Industrie	Indústria
+Zahnrad	Engrenagem
+Fabrik	Fábrica
+Schraubenschlüssel	Chave inglesa
+Hammer	Martelo
+Roboter	Robô
+Förderband	Esteira transportadora
+Stapler	Empilhadeira
+Lkw	Caminhão
+Paket	Pacote
+Kran	Guindaste
+Ventil	Válvula
+Manometer	Manômetro
+Temperatur	Temperatura
+Öl	Óleo
+Stecker	Plugue
+Batterie	Bateria
+Sensor	Sensor
+Magnet	Ímã
+Labor	Laboratório
+Kreislauf	Ciclo
+Qualität	Qualidade
+Kennzahl	Indicador
+Warnung vor elektrischer Spannung	Perigo elétrico
+Warnung vor Brandgefahr	Perigo de incêndio
+Warnung vor giftigen Stoffen	Substâncias tóxicas
+Warnung vor heißer Oberfläche	Superfície quente
+Warnung vor Strahlung	Perigo de radiação
+Schutzhelm tragen	Usar capacete
+Schutzbrille tragen	Usar óculos de proteção
+Schutzhandschuhe tragen	Usar luvas de proteção
+Gehörschutz tragen	Usar protetor auricular
+Zutritt verboten	Entrada proibida
+Feuer verboten	Proibido fogo
+Rauchen verboten	Proibido fumar
+Erste Hilfe	Primeiros socorros
+Notausgang	Saída de emergência
+Feuerlöscher	Extintor
+Not-Halt	Parada de emergência
+Arbeitssicherheit	Segurança do trabalho
 Möchtest du die Änderungen vor dem Fortfahren speichern?	Deseja salvar as alterações antes de continuar?
 AutoSpeichern pausiert. Bitte die wiederhergestellte Map zuerst speichern.	Salvamento automático pausado. Salve primeiro o mapa recuperado.
 Wiederherstellung fehlgeschlagen: {}	Falha na recuperação: {}

@@ -226,7 +226,6 @@ Wie das Design	As in the design
 Wie die Map	As the map
 Wiederherstellen	Restore
 Wiederholen	Redo
-Zeichen, Gesichter und mehr	Signs, faces and more
 Zeitachse	Timeline
 Zen-\nModus	Zen\nmode
 Zentriert	Center
@@ -1197,6 +1196,199 @@ Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben
 Ganze Map größer	Whole map larger
 Ganze Map kleiner	Whole map smaller
 Schrift eine Stufe größer/kleiner	Font one step larger/smaller
+Hochformat	Portrait
+Querformat	Landscape
+Hoch/quer automatisch	Portrait/landscape automatically
+Ausrichtung des Blatts	Sheet orientation
+Kopfzeile: Titel · Datum · Seite	Header: title · date · page
+Kopfzeile entfernen	Remove header
+Schriftkopf	Title block
+Schriftkopf zeigen	Show title block
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Title block with title, project, author, date, version and sheet – in a corner of every sheet, also in print and PDF
+Ecke	Corner
+Unten rechts	Bottom right
+Unten links	Bottom left
+Oben rechts	Top right
+Oben links	Top left
+Auf jedem Blatt	On every sheet
+Nur auf dem ersten Blatt	Only on the first sheet
+Nur auf dem letzten Blatt	Only on the last sheet
+Bezeichnung	Label
+Feld entfernen	Remove field
+Feld hinzufügen	Add field
+Feld	Field
+Standardfelder	Default fields
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	The first field is shown large across the full width. Placeholders in the content:
+Druckmaßstab	Print scale
+Organisation	Organisation
+Erstellt von	Created by
+Geprüft von	Checked by
+Datum	Date
+Version	Version
+Blatt	Sheet
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Sheet orientation: portrait, landscape or automatic by map shape
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Symbol library: arrows, traffic lights, ratings, signs and more
+Symbolbibliothek	Symbol library
+Symbol suchen …	Search symbol …
+Kein Symbol gefunden	No symbol found
+Pfeile	Arrows
+Graue Pfeile	Gray arrows
+Tendenz	Trend
+Ampel	Traffic light
+Ampel mit Rahmen	Traffic light with rim
+Formen	Shapes
+Rot bis Schwarz	Red to black
+Kennzeichen	Indicators
+Kennzeichen ohne Kreis	Indicators without circle
+Bewertung	Rating
+Balken	Bars
+Viertel	Quarters
+Kästchen	Boxes
+Farbige Sterne	Colored stars
+Personen	People
+Flagge lila	Purple flag
+Flagge schwarz	Black flag
+Pfeil nach oben	Arrow up
+Pfeil schräg nach oben	Arrow diagonally up
+Pfeil nach rechts	Arrow right
+Pfeil schräg nach unten	Arrow diagonally down
+Pfeil nach unten	Arrow down
+Grauer Pfeil nach oben	Gray arrow up
+Grauer Pfeil schräg nach oben	Gray arrow diagonally up
+Grauer Pfeil nach rechts	Gray arrow right
+Grauer Pfeil schräg nach unten	Gray arrow diagonally down
+Grauer Pfeil nach unten	Gray arrow down
+Steigend	Rising
+Gleichbleibend	Unchanged
+Fallend	Falling
+Ampel grün	Green light
+Ampel gelb	Yellow light
+Ampel rot	Red light
+Ampel aus	Light off
+Ampel grün mit Rahmen	Green light with rim
+Ampel gelb mit Rahmen	Yellow light with rim
+Ampel rot mit Rahmen	Red light with rim
+Kreis grün	Green circle
+Dreieck gelb	Yellow triangle
+Raute rot	Red diamond
+Punkt rot	Red dot
+Punkt rosa	Pink dot
+Punkt grau	Gray dot
+Punkt schwarz	Black dot
+Achtung	Attention
+Häkchen	Check mark
+Ausrufezeichen	Exclamation mark
+Kreuz	Cross
+Stern leer	Empty star
+Stern halb	Half star
+Stern voll	Full star
+Balken {} von 4	{} of 4 bars
+Viertel {} von 4	{} of 4 quarters
+Kästchen {} von 4	{} of 4 boxes
+Blitz	Lightning
+Daumen hoch	Thumbs up
+Daumen runter	Thumbs down
+Stern rot	Red star
+Stern orange	Orange star
+Stern grün	Green star
+Stern blau	Blue star
+Stern lila	Purple star
+Lachend	Laughing
+Überrascht	Surprised
+Verärgert	Angry
+Frau	Woman
+Stift	Pencil
+Schloss	Lock
+Glocke	Bell
+Ort	Location
+Pokal	Trophy
+Rakete	Rocket
+Schriftkopf\nzeigen	Show\ntitle block
+Feld\nhinzufügen	Add\nfield
+Schriftkopf\nschließen	Close\ntitle block
+Alle Felder	All fields
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Enter applies · Tab next field · Esc cancels
+Erstes Blatt	First sheet
+Jedes Blatt	Every sheet
+Letztes Blatt	Last sheet
+Felder	Fields
+Inhalt, z. B. {datum}	Content, e.g. {datum}
+Nach hinten	Move back
+Nach vorne	Move forward
+Nur Titel	Title only
+Platzhalter	Placeholder
+Position	Position
+Technisch	Technical
+Zeichnungsnummer	Drawing no.
+Gezeichnet	Drawn
+Geprüft	Checked
+Freigegeben	Approved
+Revision	Revision
+Kunde	Client
+Projektleitung	Project lead
+Status	Status
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Title block tools: template, position and fields
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Title block with title, project, author, date, version and sheet – template, corner and fields in its own “Title block” tab
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Show or hide the title block on the sheet – the fields are kept
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	New field after the selected one (or at the end), ready to label
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Edit the selected field on the sheet (or double-click a field)
+Gewähltes Feld aus dem Schriftkopf entfernen	Remove the selected field from the title block
+Alle Felder als Liste bearbeiten	Edit all fields as a list
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Move the selected field one place forward (the first field is the title)
+Gewähltes Feld eine Stelle nach hinten	Move the selected field one place back
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Insert automatic content into the selected field: title, date, page …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Back to the map (Esc or click outside the title block)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Title, project, organisation, author, checker, date, version, scale, format, sheet
+Titel, Ersteller, Datum und Blatt in einer Zeile	Title, author, date and sheet in one row
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	As on technical drawings: drawing no., drawn, checked, approved, revision
+Für Projektpläne: Kunde, Projektleitung, Status, Version	For project plans: client, project lead, status, version
+Nur Titel und Datum	Title and date only
+Schriftkopf bearbeiten	Edit title block
+Schriftkopf-Vorlage: Standard	Title block template: Default
+Schriftkopf-Vorlage: Kompakt	Title block template: Compact
+Schriftkopf-Vorlage: Technisch	Title block template: Technical
+Schriftkopf-Vorlage: Projekt	Title block template: Project
+Schriftkopf-Vorlage: Nur Titel	Title block template: Title only
+Industrie	Industry
+Zahnrad	Gear
+Fabrik	Factory
+Schraubenschlüssel	Wrench
+Hammer	Hammer
+Roboter	Robot
+Förderband	Conveyor belt
+Stapler	Forklift
+Lkw	Truck
+Paket	Package
+Kran	Crane
+Ventil	Valve
+Manometer	Pressure gauge
+Temperatur	Temperature
+Öl	Oil
+Stecker	Plug
+Batterie	Battery
+Sensor	Sensor
+Magnet	Magnet
+Labor	Laboratory
+Kreislauf	Cycle
+Qualität	Quality
+Kennzahl	Key figure
+Warnung vor elektrischer Spannung	Electrical hazard
+Warnung vor Brandgefahr	Fire hazard
+Warnung vor giftigen Stoffen	Toxic substances
+Warnung vor heißer Oberfläche	Hot surface
+Warnung vor Strahlung	Radiation hazard
+Schutzhelm tragen	Wear safety helmet
+Schutzbrille tragen	Wear safety goggles
+Schutzhandschuhe tragen	Wear protective gloves
+Gehörschutz tragen	Wear hearing protection
+Zutritt verboten	No entry
+Feuer verboten	No open flames
+Rauchen verboten	No smoking
+Erste Hilfe	First aid
+Notausgang	Emergency exit
+Feuerlöscher	Fire extinguisher
+Not-Halt	Emergency stop
+Arbeitssicherheit	Workplace safety
 Möchtest du die Änderungen vor dem Fortfahren speichern?	Save changes before continuing?
 AutoSpeichern pausiert. Bitte die wiederhergestellte Map zuerst speichern.	AutoSave paused. Save the recovered map first.
 Wiederherstellung fehlgeschlagen: {}	Recovery failed: {}

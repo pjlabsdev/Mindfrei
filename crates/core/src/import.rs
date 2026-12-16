@@ -565,7 +565,23 @@ fn pj_icon(marker: &str) -> Option<&'static str> {
         "priority-3" => "full-3",
         "priority-4" => "full-4",
         "priority-5" => "full-5",
-        "priority-6" | "priority-7" | "priority-8" | "priority-9" => "full-6",
+        "priority-6" => "full-6",
+        "priority-7" => "full-7",
+        "priority-8" => "full-8",
+        "priority-9" => "full-9",
+        "arrow-up" => "arrow-up",
+        "arrow-up-right" => "arrow-up-right",
+        "arrow-right" => "arrow-right",
+        "arrow-down-right" => "arrow-down-right",
+        "arrow-down" => "arrow-down",
+        "star-red" => "star-red",
+        "star-orange" => "star-orange",
+        "star-yellow" => "bookmark",
+        "star-green" => "star-green",
+        "star-blue" => "star-blue",
+        "star-purple" => "star-purple",
+        "symbol-info" => "info",
+        "symbol-heart" => "heart",
         "task-start" => "0%",
         "task-oct" | "task-quarter" => "25%",
         "task-3oct" | "task-half" => "50%",
@@ -583,9 +599,12 @@ fn pj_icon(marker: &str) -> Option<&'static str> {
         "symbol-wrong" => "button_cancel",
         "symbol-attention" => "messagebox_warning",
         "symbol-exclam" => "stop-sign",
-        "smiley-smile" | "smiley-laugh" => "smiley-good",
-        "smiley-boring" | "smiley-surprise" => "smiley-neutral",
-        "smiley-cry" | "smiley-angry" => "smily_bad",
+        "smiley-smile" => "smiley-good",
+        "smiley-laugh" => "smiley-laugh",
+        "smiley-boring" => "smiley-neutral",
+        "smiley-surprise" => "smiley-surprise",
+        "smiley-cry" => "smily_bad",
+        "smiley-angry" => "smiley-angry",
         _ => return None,
     })
 }
@@ -1115,7 +1134,7 @@ fn fill_node(m: &mut Map, n: NodeId, o: &serde_json::Value, resource: &dyn Fn(u6
             let name = c.get("markName").and_then(Value::as_str).unwrap_or("");
             let num = |p: &str| name.strip_prefix(p).and_then(|x| x.parse::<u32>().ok());
             let icon = match group {
-                "priority" => num("priority").map(|k| format!("full-{}", k.clamp(1, 6))),
+                "priority" => num("priority").map(|k| format!("full-{}", k.clamp(1, 9))),
                 "progress" => match name {
                     "nostart" => Some("0%".to_string()),
                     "finished" => Some("100%".to_string()),
@@ -1348,7 +1367,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
         }
         if let Some(ig) = t.child("IconsGroup").and_then(|g| g.child("Icons")) {
             for ic in ig.children.iter().filter_map(|c| c.attr("IconType")) {
-                if let Some(pj) = crate::model::ICONS.iter().find(|i| crate::office::mm_icon(i) == Some(ic)) {
+                if let Some(pj) = crate::model::icons().find(|i| crate::office::mm_icon(i) == Some(ic)) {
                     if !m.nodes[id].icons.iter().any(|x| x == pj) {
                         m.nodes[id].icons.push(pj.to_string());
                     }

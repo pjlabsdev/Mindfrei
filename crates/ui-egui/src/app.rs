@@ -245,6 +245,14 @@ pub enum UiMode {
     Dark,
 }
 
+/// Ein Feld des Schriftkopfs in Bearbeitung (Bezeichnung so, wie sie angezeigt wird).
+struct TbEdit {
+    field: usize,
+    label: String,
+    value: String,
+    focus: bool,
+}
+
 /// Blätter um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).
 struct Sheet {
     setup: crate::page::PageSetup,
@@ -365,6 +373,14 @@ pub struct Mindfrei {
     last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,
     ribbon_collapsed: bool,
+    /// Kontext-Register „Schriftkopf“ sichtbar (wie Kopf- und Fußzeilentools in Office)
+    tb_tools: bool,
+    /// gewähltes Feld des Schriftkopfs
+    tb_sel: Option<usize>,
+    /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
+    tb_edit: Option<TbEdit>,
+    /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
+    tb_cells: Vec<(Rect, usize)>,
     focus_note: bool,
     focus_link: bool,
     show_help: bool,
@@ -379,12 +395,15 @@ pub struct Mindfrei {
     ui_mode: UiMode,
     canvas_mode: CanvasMode,
     applied_dark: Option<bool>,
+    /// Programm-Icon zuletzt für diese Oberfläche gesetzt (hell/dunkel)
+    icon_dark: Option<bool>,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
     formula_edit: Option<(NodeId, String)>,
     table_edit: Option<(NodeId, Vec<Vec<String>>, String)>,
     page_rename: Option<(usize, String)>,
+    focus_page_name: bool,
     board: objects::Board,
     obj_focus: bool,
 }
@@ -501,6 +520,10 @@ impl Mindfrei {
             last_layout: None,
             ribbon_tab: 0,
             ribbon_collapsed: settings.ribbon_collapsed,
+            tb_tools: false,
+            tb_sel: None,
+            tb_edit: None,
+            tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,
             show_help: false,
@@ -515,11 +538,13 @@ impl Mindfrei {
             ui_mode: settings.ui_mode,
             canvas_mode: settings.canvas_mode,
             applied_dark: None,
+            icon_dark: None,
             lines_cache: Default::default(),
             layout_cache: None,
             formula_edit: None,
             table_edit: None,
             page_rename: None,
+            focus_page_name: false,
             board: Default::default(),
             obj_focus: false,
         };
@@ -958,8 +983,18 @@ impl Mindfrei {
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
                 }
-                if let Some(v) = other.strip_prefix("paper.") {
+                if other == "view.titleBlock" {
+                    self.open_title_block(None);
+                } else if let Some(v) = other.strip_prefix("paper.tb.") {
+                    self.commit_tb_edit();
+                    self.tb_sel = None;
+                    if self.exec("style.paper", json!({"titleBlock": {"preset": v}})).is_some() {
+                        self.open_title_block(None);
+                    }
+                } else if let Some(v) = other.strip_prefix("paper.") {
                     let p = match v {
+                        "headerDefault" => json!({"header": ["{titel}", "{datum}", "Seite {seite} von {seiten}"]}),
+                        "headerNone" => json!({"header": ["", "", ""]}),
                         "auto" | "portrait" | "landscape" => json!({"orientation": v}),
                         paper => json!({"paper": paper}),
                     };
@@ -1023,6 +1058,9 @@ impl Mindfrei {
         self.replace = None;
         self.replace_result = None;
         self.page_rename = None;
+        self.focus_page_name = false;
+        self.tb_edit = None;
+        self.close_title_block();
         self.date_draft = None;
         self.panel_snapshot = false;
         self.comment_draft.clear();
@@ -1074,11 +1112,18 @@ impl Mindfrei {
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         let undo_before = self.s.undo.len();
+        let page_before = (self.s.map.page_index, self.s.map.page_count());
         match self.s.execute(id, params) {
             Ok(v) => {
                 // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
                 if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
                     self.sel_arrow = None;
+                }
+                if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {
+                    self.s.sel = self.s.map.root;
+                    let view = self.view;
+                    self.after_document_change();
+                    self.view = view;
                 }
                 self.sanitize_ids();
                 self.handle_requests();
@@ -1122,6 +1167,7 @@ impl Mindfrei {
             return false;
         }
         self.commit_edit();
+        self.commit_tb_edit();
         if !self.commit_date() {
             return false;
         }
@@ -1136,10 +1182,15 @@ impl Mindfrei {
                 self.exec("node.addMain", json!({"text": name.trim()}));
             }
         }
+        self.commit_page_name()
+    }
+
+    fn commit_page_name(&mut self) -> bool {
+        self.focus_page_name = false;
         if let Some((index, title)) = self.page_rename.take() {
             let title = title.trim();
             if !title.is_empty() && self.s.map.page_titles().get(index).is_some_and(|old| old != title) {
-                self.exec("page.rename", json!({"index": index, "title": title}));
+                return self.exec("page.rename", json!({"index": index, "title": title})).is_some();
             }
         }
         true
@@ -1256,12 +1307,16 @@ impl Mindfrei {
         }
     }
 
-    /// Kopfzeile einer Seite mit eingesetzten Platzhaltern.
-    fn header_parts(&self, page: &crate::page::PageSetup, n: u32, pages: u32) -> [String; 3] {
+    /// Werte der Platzhalter (Kopfzeile, Schriftkopf) für Blatt `n` von allen `sheets`.
+    fn page_vars(&self, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, n: u32) -> crate::page::PageVars {
         let title = self.s.map.nodes[self.s.map.root].text.lines().next().unwrap_or_default().to_string();
         let file = self.s.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-        let date = crate::engine::today_string();
-        [0, 1, 2].map(|i| page.header_text(i, &title, &file, &date, n, pages))
+        let format = if page.canvas {
+            crate::i18n::tr_dyn(&page.short_label_for(sheets.page))
+        } else {
+            format!("{:.0} × {:.0} mm", sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT)
+        };
+        crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: format!("{:.0} %", sheets.scale * 100.0), format }
     }
 
     /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und
@@ -1379,8 +1434,8 @@ impl Mindfrei {
             let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             let b = framed.bounds;
             let sheets = page.sheets((b.x, b.y, b.w, b.h));
-            let headers = |n: u32| self.header_parts(&page, n, sheets.count());
-            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &headers), Some(sheets)))
+            let vars = |n: u32| self.page_vars(&page, &sheets, n);
+            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
         } else {
             Some((draw::svg_document(&build, &framed, &theme, no_bg), None))
         }
@@ -1411,6 +1466,52 @@ impl Mindfrei {
         self.s.sel = id;
         self.edit = Some(Edit { id, text, focus: true, created });
         self.center_on = Some(id);
+    }
+
+    /// Schriftkopf einschalten und sein Kontext-Register zeigen; `field` gleich bearbeiten.
+    fn open_title_block(&mut self, field: Option<usize>) {
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        if !ps.title_block.visible() {
+            self.exec("style.paper", json!({"titleBlock": {"on": true}}));
+        }
+        self.tb_tools = true;
+        self.ribbon_tab = ribbon::TB_TAB;
+        self.ribbon_collapsed = false;
+        if let Some(f) = field {
+            self.start_tb_edit(f);
+        }
+    }
+
+    /// Kontext-Register schließen, offene Bearbeitung übernehmen.
+    fn close_title_block(&mut self) {
+        self.commit_tb_edit();
+        self.tb_tools = false;
+        self.tb_sel = None;
+        if self.ribbon_tab == ribbon::TB_TAB {
+            self.ribbon_tab = 2;
+        }
+    }
+
+    fn start_tb_edit(&mut self, field: usize) {
+        self.commit_tb_edit();
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        if let Some((l, v)) = ps.title_block.fields.get(field) {
+            self.commit_edit();
+            self.tb_sel = Some(field);
+            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true });
+        }
+    }
+
+    /// Bearbeitetes Feld übernehmen (ein Rückgängig-Schritt).
+    fn commit_tb_edit(&mut self) {
+        let Some(e) = self.tb_edit.take() else { return };
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        let Some((ol, ov)) = ps.title_block.fields.get(e.field) else { return };
+        // unveränderte Bezeichnung behält ihren deutschen Schlüssel (wird übersetzt gezeichnet)
+        let label = if crate::i18n::tr_dyn(ol) == e.label.as_str() { ol.clone() } else { e.label.trim().to_string() };
+        if label != *ol || e.value != *ov {
+            self.exec("style.paper", json!({"titleBlock": {"set": {"index": e.field, "label": label, "value": e.value}}}));
+        }
     }
 
     fn commit_edit(&mut self) {
@@ -1689,7 +1790,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
+        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -1850,7 +1951,9 @@ impl Mindfrei {
         } else if plain(Key::Space) {
             self.toggle_fold(self.s.sel);
         } else if plain(Key::Escape) {
-            if self.zen {
+            if self.tb_tools {
+                self.close_title_block();
+            } else if self.zen {
                 self.run("view.zen");
             } else if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
             } else if !self.multi.is_empty() {
@@ -2350,7 +2453,67 @@ impl Mindfrei {
         }
     }
 
+    /// Feld des Schriftkopfs direkt auf dem Blatt bearbeiten: kleines Fenster über dem Feld,
+    /// Enter übernimmt, Tab springt zum nächsten Feld, Esc bricht ab.
+    fn tb_editor(&mut self, ctx: &egui::Context) {
+        let Some(field) = self.tb_edit.as_ref().map(|e| e.field) else { return };
+        let Some(cell) = self.tb_cells.iter().find(|c| c.1 == field).map(|c| c.0) else {
+            // Feld nicht mehr sichtbar (Blatt aus, Feld gelöscht): übernehmen
+            self.commit_tb_edit();
+            return;
+        };
+        let k = ribbon::Tok::of(&self.view_theme());
+        let w = cell.width().max(300.0);
+        let (mut done, mut cancel, mut next) = (false, false, None);
+        let area = egui::Area::new(egui::Id::unique("pj_tb_editor")).order(egui::Order::Foreground).fixed_pos(cell.left_top() - vec2(4.0, 4.0)).show(ctx, |ui| {
+            egui::Frame::popup(ui.style()).stroke(Stroke::new(1.5, k.accent)).inner_margin(6.0).show(ui, |ui| {
+                ui.set_width(w);
+                let Some(e) = self.tb_edit.as_mut() else { return };
+                ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+                let l = ui.add(egui::TextEdit::singleline(&mut e.label).font(FontId::proportional(11.0)).text_color(k.dim).hint_text(crate::i18n::tr("Bezeichnung")).desired_width(w));
+                let mut out = egui::TextEdit::singleline(&mut e.value).font(FontId::proportional(if field == 0 { 17.0 } else { 14.0 })).hint_text(crate::i18n::tr("Inhalt, z. B. {datum}")).desired_width(w).show(ui);
+                if e.focus {
+                    // ganzen Inhalt markieren: Tippen ersetzt ihn, wie beim Springen mit Tab üblich
+                    out.response.request_focus();
+                    let n = e.value.chars().count();
+                    out.state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(n))));
+                    out.state.store(ui.ctx(), out.response.id);
+                    e.focus = false;
+                }
+                let v = out.response;
+                ui.label(egui::RichText::new(crate::i18n::tr("Enter übernimmt · Tab nächstes Feld · Esc bricht ab")).size(10.5).color(k.dim));
+                let (enter, tab, shift, esc) = ui.input(|i| (i.key_pressed(Key::Enter), i.key_pressed(Key::Tab), i.modifiers.shift, i.key_pressed(Key::Escape)));
+                if (l.lost_focus() || v.lost_focus()) && enter {
+                    done = true;
+                }
+                if tab && !shift && v.lost_focus() {
+                    next = Some(false);
+                } else if tab && shift && l.lost_focus() {
+                    next = Some(true);
+                }
+                if esc {
+                    cancel = true;
+                }
+            });
+        });
+        // Klick außerhalb übernimmt
+        let outside = ctx.input(|i| i.pointer.any_pressed() && i.pointer.interact_pos().is_some_and(|p| !area.response.rect.contains(p)));
+        if cancel {
+            self.tb_edit = None;
+        } else if let Some(back) = next {
+            self.commit_tb_edit();
+            let n = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default().title_block.fields.len();
+            if n > 0 {
+                self.start_tb_edit(if back { (field + n - 1) % n } else { (field + 1) % n });
+            }
+        } else if done || outside {
+            self.commit_tb_edit();
+        }
+    }
+
     fn canvas(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        self.tb_editor(&ctx);
         let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let area = resp.rect;
@@ -2387,6 +2550,16 @@ impl Mindfrei {
 
         // Blatt im gewählten Papierformat (nicht im Fokus auf einen Teilbaum)
         let sheet = self.sheet_for(&painter, &lines, &layout);
+        // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen
+        {
+            let key = egui::Id::unique("pj_sheet_shown");
+            let on = sheet.as_ref().map(|s| (s.sheets.cols, s.sheets.rows, (s.sheets.scale * 1000.0) as i32, (s.sheets.page.0 * 10.0) as i32));
+            let before: Option<Option<(u32, u32, i32, i32)>> = ui.ctx().data(|d| d.get_temp(key));
+            if before.is_some_and(|b| b != on) {
+                self.fit_next = true;
+            }
+            ui.ctx().data_mut(|d| d.insert_temp(key, on));
+        }
 
         // Ansicht anpassen
         if self.fit_next {
@@ -2460,6 +2633,8 @@ impl Mindfrei {
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
         // Blätter: Tisch außen, Papier mit Schatten, Seitenumbrüche und Rand gestrichelt, Kopfzeilen
+        let mut tb_cells: Vec<(Rect, usize)> = Vec::new();
+        let (tb_tools, tb_sel) = (self.tb_tools, self.tb_sel);
         let sheet_screen = sheet.as_ref().map(|sh| {
             let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
             let (paper, inner) = (to_s(sh.block), to_s(sh.inner));
@@ -2484,14 +2659,15 @@ impl Mindfrei {
             for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
                 painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
             }
-            if sh.setup.has_header() {
-                let k = z / sc;
-                let font = FontId::proportional(draw::HEADER_PT * k);
-                if draw::HEADER_PT * k >= 4.0 {
-                    for r in 0..sh.sheets.rows {
-                        for c in 0..sh.sheets.cols {
-                            let parts = self.header_parts(&sh.setup, r * sh.sheets.cols + c + 1, sh.sheets.count());
-                            let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
+            let k = z / sc;
+            if sh.setup.has_header() || sh.setup.title_block.visible() {
+                for r in 0..sh.sheets.rows {
+                    for c in 0..sh.sheets.cols {
+                        let n = r * sh.sheets.cols + c + 1;
+                        let vars = self.page_vars(&sh.setup, &sh.sheets, n);
+                        let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
+                        if sh.setup.has_header() && draw::HEADER_PT * k >= 4.0 {
+                            let font = FontId::proportional(draw::HEADER_PT * k);
                             for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
                                 let al = match anchor {
                                     "start" => Align2::LEFT_BOTTOM,
@@ -2499,8 +2675,24 @@ impl Mindfrei {
                                     _ => Align2::RIGHT_BOTTOM,
                                 };
                                 let pos = top + vec2(x, draw::header_baseline(&sh.setup) + draw::HEADER_PT * 0.22) * k;
-                                painter.text(pos, al, &parts[i], font.clone(), t.text.gamma_multiply(0.7));
+                                painter.text(pos, al, sh.setup.header_text(i, &vars), font.clone(), t.text.gamma_multiply(0.7));
                             }
+                        }
+                        if sh.setup.title_block.on_page(n, sh.sheets.count()) {
+                            draw::paint_title_block(&painter, &sh.setup, sh.sheets.page, top, k, &vars, t.background, t.text);
+                            let ((bx, by, bw, bh), cells) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+                            let at = |x: f32, y: f32, w: f32, h: f32| Rect::from_min_size(top + vec2(x, y) * k, vec2(w, h) * k);
+                            if tb_tools {
+                                // Kontext-Register offen: Kasten und gewähltes Feld hervorheben
+                                let acc = ribbon::Tok::of(&t).accent;
+                                painter.rect_stroke(at(bx, by, bw, bh).expand(3.0), 3.0, Stroke::new(1.5, acc), StrokeKind::Outside);
+                                if let Some(c) = cells.iter().find(|c| Some(c.field) == tb_sel) {
+                                    let r = at(c.x, c.y, c.w, c.h);
+                                    painter.rect_filled(r, 0.0, acc.gamma_multiply(0.12));
+                                    painter.rect_stroke(r, 0.0, Stroke::new(1.5, acc), StrokeKind::Inside);
+                                }
+                            }
+                            tb_cells.extend(cells.iter().map(|c| (at(c.x, c.y, c.w, c.h), c.field)));
                         }
                     }
                 }
@@ -2515,6 +2707,7 @@ impl Mindfrei {
             paper
         });
 
+        self.tb_cells = tb_cells;
         // Punktraster
         let step = 28.0 * z;
         self.canvas_rect = Some(area);
@@ -2525,7 +2718,10 @@ impl Mindfrei {
             while y < area.bottom() {
                 let mut x = start.x;
                 while x < area.right() {
-                    painter.circle_filled(pos2(x, y), 1.0, t.dots);
+                    // nicht in den Schriftkopf
+                    if !self.tb_cells.iter().any(|(r, _)| r.expand(1.5).contains(pos2(x, y))) {
+                        painter.circle_filled(pos2(x, y), 1.0, t.dots);
+                    }
                     x += step;
                 }
                 y += step;
@@ -2597,6 +2793,22 @@ impl Mindfrei {
             let (x, y) = to_world(pos);
             layout.hit(x, y)
         };
+        let tb_hit = |pos: Pos2| -> Option<usize> { if hit_node(pos).is_some() { None } else { self.tb_cells.iter().find(|(r, _)| r.contains(pos)).map(|c| c.1) } };
+        let tb_click = if resp.clicked() || resp.double_clicked() { pointer.and_then(tb_hit) } else { None };
+        if resp.clicked() && tb_click.is_none() && self.tb_tools && self.link_from.is_none() {
+            // woanders hingeklickt: Schriftkopf-Werkzeuge schließen (wie Bildtools in Office)
+            self.close_title_block();
+        }
+        if let Some(f) = tb_click {
+            if resp.double_clicked() {
+                self.open_title_block(Some(f));
+            } else if resp.clicked() {
+                self.commit_edit();
+                self.commit_tb_edit();
+                self.open_title_block(None);
+                self.tb_sel = Some(f);
+            }
+        }
         let fold_hit = |pos: Pos2| -> Option<NodeId> {
             layout.placed.iter().find_map(|p| {
                 let n = &self.s.map.nodes[p.id];
@@ -2608,7 +2820,7 @@ impl Mindfrei {
             })
         };
 
-        if resp.clicked() && over_handle.is_none() {
+        if tb_click.is_none() && resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
                     if let Some(to) = hit_node(pos).filter(|&to| to != from) {
@@ -2682,7 +2894,7 @@ impl Mindfrei {
                 }
                 None => {}
             }
-        } else if resp.double_clicked() {
+        } else if resp.double_clicked() && tb_click.is_none() {
             if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
             } else if let Some(pos) = pointer {
@@ -3444,6 +3656,12 @@ impl Mindfrei {
             self.applied_anim = None;
             self.style_dirty = false;
         }
+        // ab dem zweiten Bild, damit eframe sein Start-Icon schon gesetzt hat
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.icon_dark != Some(dark) && ctx.cumulative_frame_nr() > 1 {
+            crate::app_icon::set(ctx, dark);
+            self.icon_dark = Some(dark);
+        }
         let deciding = self.confirm || self.recovery.is_some() || self.show_help || self.show_about
             || self.formula_edit.is_some() || self.table_edit.is_some();
         if !deciding && ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
@@ -3533,7 +3751,7 @@ impl Mindfrei {
         let now = ctx.input(|i| i.time);
         if self.autosave && !deciding && !self.confirm && !self.allow_close && self.recovery_file.is_none()
             && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && self.board.edit.is_none()
-            && self.page_rename.is_none() && self.board.new_col.is_none() && self.date_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
+            && self.page_rename.is_none() && self.tb_edit.is_none() && self.board.new_col.is_none() && self.date_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
             && now >= self.autosave_pause_until && !self.save(false) {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
@@ -3936,6 +4154,75 @@ mod headless {
     }
 
     #[test]
+    fn page_copy_commits_pending_edits_to_original_page_only() {
+        let mut a = app(Map::new("Quelle"));
+        a.run_page("page.add", json!({"title":"Ziel"}));
+        a.run("paper.tb.compact");
+        a.start_tb_edit(1);
+        a.tb_edit.as_mut().unwrap().value = "Autor".into();
+        a.board.edit = Some((a.s.map.root, "Entwurf".into(), false));
+        a.run_page("page.add", json!({"copy":true,"source":0,"title":"Kopie"}));
+        assert_eq!(a.s.map.nodes[a.s.map.root].text, "Quelle");
+        assert!(!a.tb_tools && a.tb_edit.is_none());
+        assert_eq!(a.s.map.title_of_page(), "Kopie");
+        a.undo();
+        assert_eq!(a.s.map.title_of_page(), "Ziel");
+        assert_eq!(a.s.map.nodes[a.s.map.root].text, "Entwurf");
+        let fields = crate::page::PageSetup::decode(a.s.map.style.page.as_deref().unwrap()).title_block.fields;
+        assert_eq!(fields[1].1, "Autor");
+        a.redo();
+        assert_eq!(a.s.map.title_of_page(), "Kopie");
+    }
+
+    #[test]
+    fn page_name_keeps_focus_only_while_editing() {
+        let mut a = app(Map::new("Mitte"));
+        let ctx = a.ctx.clone().unwrap();
+        let frame = |a: &mut Mindfrei, events| {
+            let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(raw, |ui| chrome::status_bar(a, ui));
+            out.textures_delta.clear();
+        };
+        let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        for i in 0..12 {
+            a.run_page("page.add", json!({"title":format!("Langer Seitentitel mit Zusatz {i}")}));
+        }
+        for (text, end) in [("Überblick", Key::Enter), ("Verwerfen", Key::Escape)] {
+            a.page_rename = Some((12, a.s.map.title_of_page()));
+            a.focus_page_name = true;
+            frame(&mut a, vec![]);
+            frame(&mut a, vec![egui::Event::Text(text.into())]);
+            frame(&mut a, vec![key(end)]);
+            assert!(a.page_rename.is_none() && ctx.memory(|m| m.focused().is_none()));
+            assert_eq!(a.s.map.title_of_page(), "Überblick");
+        }
+        assert_eq!(a.s.undo.len(), 13);
+    }
+
+    #[test]
+    fn restart_commits_live_edits_and_preserves_recovered_original() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-restart-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let orig = dir.join("Original.mm");
+        let backup = dir.join("Sicherung.mm");
+        let mut a = app(Map::new("Alt"));
+        a.s.save_to(orig.clone()).unwrap();
+        a.start_edit(a.s.map.root, false, Some("Neu".into()));
+        assert!(!a.s.dirty);
+        assert!(a.keep_changes_for_restart());
+        assert_eq!(Session::open(&orig).unwrap().map.nodes[0].text, "Neu");
+        a.recovery_file = Some(backup.clone());
+        std::fs::write(backup.with_extension("txt"), orig.to_string_lossy().as_bytes()).unwrap();
+        a.page_rename = Some((0, "Wiederhergestellt".into()));
+        assert!(a.keep_changes_for_restart());
+        assert!(a.s.dirty);
+        assert_eq!(Session::open(&orig).unwrap().map.title_of_page(), "Seite 1");
+        assert_eq!(Session::open(&backup).unwrap().map.title_of_page(), "Wiederhergestellt");
+        assert_eq!(std::fs::read_to_string(backup.with_extension("txt")).unwrap(), orig.to_string_lossy());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn recovery_preserves_backup_until_successful_save() {
         let dir = std::env::temp_dir().join(format!("mindfrei-recovery-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
@@ -4212,8 +4499,36 @@ mod headless {
         app.exec("style.paper", json!({"header": ["{titel}", "", "Seite {seite} von {seiten}"]}));
         let (svg, sheets) = app.svg_paged().unwrap();
         assert!(svg.contains(&format!("Seite 1 von {}", sheets.count())));
+        // Schriftkopf: im PDF-SVG mit eingesetzten Platzhaltern, die Map rückt von ihm weg
+        app.exec("style.paper", json!({"scale": 100, "titleBlock": {"on": true}}));
+        let sh = app.sheet_for(&painter, &lines, &layout).unwrap();
+        let (svg, sheets) = app.svg_paged().unwrap();
+        assert!(svg.contains("ERSTELLT VON") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
+        if sheets.count() == 1 {
+            let ((x, y, w, h), _) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+            let z = sh.sheets.scale;
+            let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
+            assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
+        }
         app.run("paper.none");
         assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+    }
+
+    /// Schriftkopf: Vorlage wählen öffnet das Kontext-Register, ein Feld wird direkt bearbeitet.
+    #[test]
+    fn title_block_tools_edit_field() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        app.s = Session::new(Map::new("Mitte"));
+        app.run("paper.tb.compact");
+        assert!(app.tb_tools && app.ribbon_tab == ribbon::TB_TAB);
+        app.start_tb_edit(1);
+        app.tb_edit.as_mut().unwrap().value = "pj".into();
+        app.commit_tb_edit();
+        let tb = crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap()).title_block;
+        assert_eq!(tb.fields[1], ("Erstellt von".into(), "pj".into()));
+        app.close_title_block();
+        assert!(!app.tb_tools && app.ribbon_tab == 2);
     }
 
     /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
@@ -4223,14 +4538,21 @@ mod headless {
         let ctx = egui::Context::default();
         let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         app.s = Session::new(Map::new("Mitte"));
-        for tab in 0..ribbon::TABS.len() {
+        // auch das Kontext-Register „Schriftkopf“
+        app.tb_tools = true;
+        let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or("Schriftkopf");
+        for tab in 0..=ribbon::TB_TAB {
             app.ribbon_tab = tab;
+            ribbon::take_too_tall();
             ribbon_at(&mut app, &ctx, 4000.0);
+            // kein Inhalt ragt in die Gruppennamen darunter
+            let tall = ribbon::take_too_tall();
+            assert!(tall.is_empty(), "Register {}: Gruppen zu hoch: {tall:?}", name(tab));
             let w = ribbon::group_widths(&ctx, tab);
             let total: f32 = w.iter().sum();
-            eprintln!("Register {}: {:.0} px, Gruppen {:?}", ribbon::TABS[tab], total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
+            eprintln!("Register {}: {:.0} px, Gruppen {:?}", name(tab), total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
             // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für breitere Schriften
-            assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", ribbon::TABS[tab]);
+            assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", name(tab));
             assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
             // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
             let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);

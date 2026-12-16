@@ -2,11 +2,11 @@
 //! und losgelassen) oder F10 blendet Buchstaben über den Registern ein; ein Buchstabe öffnet das
 //! Register, die nächsten lösen den Knopf aus. Esc geht eine Stufe zurück.
 
-use super::ribbon::Tok;
+use super::ribbon::{Tok, TB_TAB};
 use super::*;
 
-/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Design, Ansicht, Hilfe.
-pub const TAB_KEYS: [(&str, Option<usize>); 8] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("H", Some(6))];
+/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Design, Ansicht, Hilfe und das Kontextregister Schriftkopf.
+pub const TAB_KEYS: [(&str, Option<usize>); 9] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("H", Some(6)), ("T", Some(TB_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -63,6 +63,12 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (4, "DN", "design.Nordisch", "Nordisch"),
     (4, "DI", "design.Minimal", "Minimal"),
     (4, "DW", "design.Wald", "Wald"),
+    (2, "S", "view.titleBlock", "Schriftkopf"),
+    (TB_TAB, "S", "paper.tb.standard", "Standard"),
+    (TB_TAB, "K", "paper.tb.compact", "Kompakt"),
+    (TB_TAB, "T", "paper.tb.technical", "Technisch"),
+    (TB_TAB, "P", "paper.tb.project", "Projekt"),
+    (TB_TAB, "N", "paper.tb.minimal", "Nur Titel"),
     (2, "A", "branch.auto", "Automatisch"),
     (2, "1", "node.bold", "Fett"),
     (5, "B", "view.kanban", "Kanban"),
@@ -152,10 +158,11 @@ impl KeyTips {
                 app.keytips.level = Some((None, String::new()));
             }
         }
+        let register = |name: &str| TAB_KEYS.iter().find(|(k, target)| *k == name && (*target != Some(TB_TAB) || app.tb_tools));
         // Auf dem Mac dient Option der Eingabe von Sonderzeichen.
         if !cfg!(target_os = "macos") && mods.alt && !mods.shift && !app.keytips.active()
             && ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key, pressed: true, repeat: false, .. }
-                if TAB_KEYS.iter().any(|(k, _)| *k == key.name())))) {
+                if register(key.name()).is_some()))) {
             app.keytips.level = Some((None, String::new()));
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };
@@ -200,7 +207,7 @@ impl KeyTips {
             }
             match tab {
                 None => {
-                    let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) else { continue };
+                    let Some((_, target)) = register(&t) else { continue };
                     match target {
                         None => {
                             app.keytips.level = None;
@@ -324,6 +331,28 @@ mod tests {
             ribbon::show(app, ui);
         });
         out.textures_delta.clear();
+    }
+
+    #[test]
+    fn title_block_keytips_follow_context() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let press = |app: &mut Mindfrei, k| {
+            let up = egui::Event::Key { key: k, physical_key: None, pressed: false, repeat: false, modifiers: Modifiers::NONE };
+            frame(&ctx, app, Modifiers::NONE, vec![key(k), up], true);
+        };
+        press(&mut app, Key::F10);
+        press(&mut app, Key::T);
+        assert_ne!(app.ribbon_tab, TB_TAB);
+        press(&mut app, Key::O);
+        press(&mut app, Key::S);
+        assert!(app.tb_tools && !app.keytips.active());
+        press(&mut app, Key::F10);
+        press(&mut app, Key::T);
+        assert_eq!(app.keytips.level, Some((Some(TB_TAB), String::new())));
+        press(&mut app, Key::N);
+        let ps = crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap());
+        assert_eq!(ps.title_block.fields.len(), 2);
     }
 
     #[test]

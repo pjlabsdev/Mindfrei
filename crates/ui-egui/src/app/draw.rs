@@ -578,6 +578,21 @@ pub fn mix(a: Color32, b: Color32, f: f32) -> Color32 {
 
 pub use crate::route::edge_points;
 
+/// Punkt auf halber Länge eines mehrteiligen Wegs.
+pub fn path_middle(path: &[[Pos2; 4]]) -> Pos2 {
+    let pts: Vec<Pos2> = path.iter().flat_map(|c| bezier_points(*c, 16)).collect();
+    let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
+    let mut acc = 0.0;
+    for w in pts.windows(2) {
+        let d = w[0].distance(w[1]);
+        if acc + d >= total / 2.0 && d > 0.0 {
+            return w[0] + (w[1] - w[0]) * ((total / 2.0 - acc) / d);
+        }
+        acc += d;
+    }
+    pts.first().copied().unwrap_or(Pos2::ZERO)
+}
+
 /// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BendTarget {
@@ -587,21 +602,53 @@ pub enum BendTarget {
 
 // ---------- Symbole ----------
 
-pub const ICON_GROUPS: [(&str, &[&str]); 6] = [
-    ("Priorität", &["full-1", "full-2", "full-3", "full-4", "full-5", "full-6"]),
-    ("Fortschritt", &["0%", "25%", "50%", "75%", "100%"]),
-    ("Flaggen", &["flag", "flag-orange", "flag-yellow", "flag-green", "flag-blue", "flag-pink"]),
-    ("Zeichen", &["yes", "help", "idea", "button_ok", "button_cancel", "messagebox_warning", "stop-sign", "bookmark"]),
-    ("Gesichter", &["smiley-good", "smiley-neutral", "smily_bad"]),
-    ("Sonstiges", &["calendar", "clock", "male1", "attach", "Mail", "list"]),
-];
-
-/// Symbole derselben Gruppe schließen sich aus (Priorität, Fortschritt).
-pub fn exclusive_group(icon: &str) -> Option<&'static [&'static str]> {
-    ICON_GROUPS.iter().take(2).find(|(_, v)| v.contains(&icon)).map(|(_, v)| *v)
+/// Bildet Punkte des 16er-Rasters, um `deg` Grad im Uhrzeigersinn um die Mitte gedreht, auf `c` ab.
+fn rotator(c: Pos2, s: f32, deg: f32) -> impl Fn(f32, f32) -> Pos2 {
+    let (sn, cs) = deg.to_radians().sin_cos();
+    move |x: f32, y: f32| {
+        let (dx, dy) = ((x - 8.0) * s / 16.0, (y - 8.0) * s / 16.0);
+        pos2(c.x + dx * cs - dy * sn, c.y + dx * sn + dy * cs)
+    }
 }
 
-const PRIO: [u32; 6] = [0xE5484D, 0xF2811D, 0xF2C230, 0x2BA471, 0x2F7DD1, 0x8E6BD8];
+/// Zacken eines fünfzackigen Sterns (außen, innen im Wechsel), Spitze oben.
+fn star_points(c: Pos2, r: f32) -> Vec<Pos2> {
+    (0..10)
+        .map(|k| {
+            let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * k as f32 / 10.0;
+            let rr = if k % 2 == 0 { r } else { r * 0.45 };
+            pos2(c.x + rr * a.cos(), c.y + rr * a.sin() + r * 0.08)
+        })
+        .collect()
+}
+
+/// Konvexe Teilstücke eines Sterns: das innere Fünfeck und die fünf Zacken.
+fn star_pieces(c: Pos2, r: f32) -> Vec<Vec<Pos2>> {
+    let p = star_points(c, r);
+    let mut v = vec![(0..5).map(|k| p[2 * k + 1]).collect::<Vec<_>>()];
+    for k in 0..5 {
+        v.push(vec![p[(2 * k + 9) % 10], p[2 * k], p[2 * k + 1]]);
+    }
+    v
+}
+
+/// Schneidet ein konvexes Vieleck an der Senkrechten `x = xmax` ab (behält die linke Seite).
+fn clip_left(pts: &[Pos2], xmax: f32) -> Vec<Pos2> {
+    let mut out = Vec::new();
+    for i in 0..pts.len() {
+        let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+        if a.x <= xmax {
+            out.push(a);
+        }
+        if (a.x <= xmax) != (b.x <= xmax) {
+            let t = (xmax - a.x) / (b.x - a.x);
+            out.push(pos2(xmax, a.y + (b.y - a.y) * t));
+        }
+    }
+    out
+}
+
+const PRIO: [u32; 9] = [0xE5484D, 0xF2811D, 0xF2C230, 0x2BA471, 0x2F7DD1, 0x8E6BD8, 0x16A3A3, 0x8D6E4C, 0x6B7785];
 
 fn hex(v: u32) -> Color32 {
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
@@ -647,11 +694,278 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
                 "flag-green" => hex(0x2BA471),
                 "flag-blue" => hex(0x2F7DD1),
                 "flag-pink" => hex(0xE0569B),
+                "flag-purple" => hex(0x8E6BD8),
+                "flag-black" => hex(0x333333),
                 _ => hex(0xE5484D),
             };
             pen.polyline(&[pt(4.0, 15.0), pt(4.0, 2.0)], w, hex(0x555555), false);
             pen.polygon(&[pt(4.0, 2.5), pt(13.5, 5.5), pt(4.0, 9.0)], col);
         }
+        n if n.starts_with("arrow-") => {
+            let gray = n.starts_with("arrow-gray-");
+            let dir = n.trim_start_matches("arrow-gray-").trim_start_matches("arrow-");
+            let (deg, col) = match dir {
+                "up" => (0.0, 0x2BA471),
+                "up-right" => (45.0, 0x8DBF3F),
+                "right" => (90.0, 0xE8B923),
+                "down-right" => (135.0, 0xF2811D),
+                _ => (180.0, 0xE5484D),
+            };
+            let col = if gray { hex(0x7D8790) } else { hex(col) };
+            let rot = rotator(c, s, deg);
+            pen.polygon(&[rot(8.0, 1.0), rot(14.5, 8.0), rot(1.5, 8.0)], col);
+            pen.polygon(&[rot(5.6, 7.5), rot(10.4, 7.5), rot(10.4, 15.0), rot(5.6, 15.0)], col);
+        }
+        "trend-up" => pen.polygon(&[pt(8.0, 2.5), pt(14.5, 13.0), pt(1.5, 13.0)], hex(0x2BA471)),
+        "trend-down" => pen.polygon(&[pt(1.5, 3.0), pt(14.5, 3.0), pt(8.0, 13.5)], hex(0xE5484D)),
+        "trend-flat" => pen.rect(Rect::from_min_max(pt(2.0, 6.0), pt(14.0, 10.0)), 1.0, hex(0xE8B923), None),
+        n if n.starts_with("light-") || n.starts_with("dot-") => {
+            let col = match n {
+                "light-green" => 0x2BA471,
+                "light-yellow" => 0xF2C230,
+                "light-red" | "dot-red" => 0xE5484D,
+                "dot-pink" => 0xF0959A,
+                "dot-gray" => 0x9AA3AD,
+                _ => 0x2E2E2E,
+            };
+            // Punkte etwas kleiner als Ampellichter, damit beide Sätze unterscheidbar bleiben
+            pen.circle(c, if n.starts_with("dot-") { r * 0.84 } else { r * 0.94 }, hex(col), None);
+        }
+        n if n.starts_with("lamp-") => {
+            let col = match n {
+                "lamp-green" => 0x2BA471,
+                "lamp-yellow" => 0xF2C230,
+                _ => 0xE5484D,
+            };
+            pen.circle(c, r, hex(0x2E2E2E), None);
+            pen.circle(c, r * 0.68, hex(col), None);
+        }
+        "sign-green" => pen.circle(c, r, hex(0x2BA471), None),
+        "sign-yellow" => pen.polygon(&[pt(8.0, 1.5), pt(15.0, 14.0), pt(1.0, 14.0)], hex(0xF2C230)),
+        "sign-red" => pen.polygon(&[pt(8.0, 0.8), pt(15.2, 8.0), pt(8.0, 15.2), pt(0.8, 8.0)], hex(0xE5484D)),
+        "circle-exclaim" | "info" => {
+            let (col, ch) = if name == "info" { (0x2F7DD1, "i") } else { (0xE8A317, "!") };
+            pen.circle(c, r, hex(col), None);
+            pen.text(c, Align2::CENTER_CENTER, ch, s * 0.72, true, white);
+        }
+        "mark-check" => pen.polyline(&[pt(2.0, 8.5), pt(6.0, 12.8), pt(14.0, 3.2)], w * 2.0, hex(0x2BA471), false),
+        "mark-cross" => {
+            pen.polyline(&[pt(3.0, 3.0), pt(13.0, 13.0)], w * 2.0, hex(0xE5484D), false);
+            pen.polyline(&[pt(13.0, 3.0), pt(3.0, 13.0)], w * 2.0, hex(0xE5484D), false);
+        }
+        "mark-exclaim" => {
+            let col = hex(0xE8A317);
+            pen.polygon(&[pt(6.2, 1.0), pt(9.8, 1.0), pt(9.0, 10.5), pt(7.0, 10.5)], col);
+            pen.circle(pt(8.0, 13.6), s * 0.12, col, None);
+        }
+        "star-empty" | "star-half" | "star-full" => {
+            let gold = hex(0xF2B01E);
+            let pts = star_points(c, r);
+            if name != "star-empty" {
+                for piece in star_pieces(c, r) {
+                    let piece = if name == "star-half" { clip_left(&piece, c.x) } else { piece };
+                    if piece.len() >= 3 {
+                        pen.polygon(&piece, gold);
+                    }
+                }
+            }
+            let mut ring = pts.clone();
+            ring.push(pts[0]);
+            pen.polyline(&ring, w * 0.8, gold, false);
+        }
+        n if n.starts_with("star-") => {
+            let col = match n {
+                "star-red" => 0xE5484D,
+                "star-orange" => 0xF2811D,
+                "star-green" => 0x2BA471,
+                "star-blue" => 0x2F7DD1,
+                _ => 0x8E6BD8,
+            };
+            for piece in star_pieces(c, r) {
+                pen.polygon(&piece, hex(col));
+            }
+        }
+        n if n.starts_with("bars-") => {
+            let k: usize = n[5..].parse().unwrap_or(0);
+            for i in 0..4 {
+                let x = 1.5 + i as f32 * 3.6;
+                let top = 11.0 - i as f32 * 3.0;
+                let col = if i < k { hex(0x2F7DD1) } else { hex(0xC5CCD4) };
+                pen.rect(Rect::from_min_max(pt(x, top), pt(x + 2.6, 15.0)), 0.5, col, None);
+            }
+        }
+        n if n.starts_with("quarter-") => {
+            let k: usize = n[8..].parse().unwrap_or(0);
+            let dark = hex(0x3F4A55);
+            pen.circle(c, r, white, Some((w, dark)));
+            if k >= 4 {
+                pen.circle(c, r, dark, None);
+            } else {
+                // je Viertel ein konvexes Tortenstück
+                let rr = r - w * 0.5;
+                for q in 0..k {
+                    let mut wedge = vec![c];
+                    for j in 0..=6 {
+                        let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::FRAC_PI_2 * (q as f32 + j as f32 / 6.0);
+                        wedge.push(pos2(c.x + rr * a.cos(), c.y + rr * a.sin()));
+                    }
+                    pen.polygon(&wedge, dark);
+                }
+            }
+        }
+        n if n.starts_with("boxes-") => {
+            let k: usize = n[6..].parse().unwrap_or(0);
+            for (i, (x, y)) in [(1.5, 1.5), (8.5, 1.5), (1.5, 8.5), (8.5, 8.5)].into_iter().enumerate() {
+                let r = Rect::from_min_max(pt(x, y), pt(x + 6.0, y + 6.0));
+                if i < k {
+                    pen.rect(r, 1.0, hex(0x2F7DD1), None);
+                } else {
+                    pen.rect(r, 1.0, white, Some((w * 0.7, hex(0x9AA3AD))));
+                }
+            }
+        }
+        "heart" => {
+            let col = hex(0xE5484D);
+            pen.circle(pt(5.0, 5.8), s * 0.24, col, None);
+            pen.circle(pt(11.0, 5.8), s * 0.24, col, None);
+            pen.polygon(&[pt(1.35, 7.0), pt(14.65, 7.0), pt(8.0, 14.5)], col);
+        }
+        "lightning" => {
+            let col = hex(0xF2A81D);
+            pen.polygon(&[pt(10.5, 0.8), pt(3.0, 9.2), pt(9.2, 9.2)], col);
+            pen.polygon(&[pt(6.8, 6.8), pt(13.0, 6.8), pt(5.5, 15.2)], col);
+        }
+        "thumb-up" | "thumb-down" => {
+            let (col, deg) = if name == "thumb-up" { (0x2BA471, 0.0) } else { (0xE5484D, 180.0) };
+            let rot = rotator(c, s, deg);
+            let col = hex(col);
+            pen.polygon(&[rot(1.5, 7.5), rot(4.5, 7.5), rot(4.5, 15.0), rot(1.5, 15.0)], col);
+            pen.polygon(&[rot(5.5, 7.5), rot(8.0, 1.2), rot(10.0, 1.8), rot(9.5, 7.0)], col);
+            pen.polygon(&[rot(5.5, 7.0), rot(14.0, 7.0), rot(13.0, 15.0), rot(5.5, 15.0)], col);
+        }
+        "smiley-laugh" | "smiley-surprise" | "smiley-angry" => {
+            let col = match name {
+                "smiley-laugh" => hex(0x2BA471),
+                "smiley-surprise" => hex(0x2F7DD1),
+                _ => hex(0xD9480F),
+            };
+            pen.circle(c, r, col, None);
+            pen.circle(pt(5.8, 6.0), s * 0.07, white, None);
+            pen.circle(pt(10.2, 6.0), s * 0.07, white, None);
+            match name {
+                "smiley-laugh" => {
+                    let mut m = vec![pt(4.0, 8.8)];
+                    for j in 0..=8 {
+                        let a = std::f32::consts::PI * j as f32 / 8.0;
+                        m.push(pt(8.0 + 4.0 * a.cos(), 8.8 + 3.6 * a.sin()));
+                    }
+                    pen.polygon(&m, white);
+                }
+                "smiley-surprise" => pen.circle(pt(8.0, 11.0), s * 0.14, white, None),
+                _ => {
+                    pen.polyline(&[pt(3.8, 3.6), pt(7.0, 5.0)], w, white, false);
+                    pen.polyline(&[pt(12.2, 3.6), pt(9.0, 5.0)], w, white, false);
+                    pen.polyline(&[pt(5.0, 12.0), pt(8.0, 10.0), pt(11.0, 12.0)], w, white, false);
+                }
+            }
+        }
+        "female1" => {
+            pen.circle(pt(8.0, 4.6), s * 0.19, hex(0xE0569B), None);
+            pen.polygon(&[pt(8.0, 7.5), pt(13.5, 15.0), pt(2.5, 15.0)], hex(0xE0569B));
+        }
+        "group" => {
+            let back = hex(0x8AA9CC);
+            pen.circle(pt(4.0, 4.5), s * 0.15, back, None);
+            pen.circle(pt(12.0, 4.5), s * 0.15, back, None);
+            pen.polygon(&[pt(0.5, 12.0), pt(1.5, 7.8), pt(6.5, 7.8), pt(7.5, 12.0)], back);
+            pen.polygon(&[pt(8.5, 12.0), pt(9.5, 7.8), pt(14.5, 7.8), pt(15.5, 12.0)], back);
+            pen.circle(pt(8.0, 6.6), s * 0.18, hex(0x2F7DD1), None);
+            pen.polygon(&[pt(3.5, 15.5), pt(5.0, 10.5), pt(11.0, 10.5), pt(12.5, 15.5)], hex(0x2F7DD1));
+        }
+        "phone" => {
+            let col = hex(0x5A6B7D);
+            pen.rect(Rect::from_min_max(pt(4.0, 1.0), pt(12.0, 15.0)), s * 0.1, col, None);
+            pen.rect(Rect::from_min_max(pt(5.3, 2.8), pt(10.7, 11.5)), 0.5, white, None);
+            pen.circle(pt(8.0, 13.2), s * 0.06, white, None);
+        }
+        "home" => {
+            let col = hex(0xD9480F);
+            pen.polygon(&[pt(8.0, 1.0), pt(15.5, 8.0), pt(0.5, 8.0)], col);
+            pen.rect(Rect::from_min_max(pt(2.8, 7.5), pt(13.2, 15.0)), 0.5, hex(0x5A6B7D), None);
+            pen.rect(Rect::from_min_max(pt(6.6, 10.0), pt(9.4, 15.0)), 0.5, white, None);
+        }
+        "pencil" => {
+            let rot = rotator(c, s, 45.0);
+            pen.polygon(&[rot(5.8, 4.0), rot(10.2, 4.0), rot(10.2, 12.0), rot(5.8, 12.0)], hex(0xF2B01E));
+            pen.polygon(&[rot(5.8, 1.0), rot(10.2, 1.0), rot(10.2, 3.6), rot(5.8, 3.6)], hex(0xE0569B));
+            pen.polygon(&[rot(5.8, 12.0), rot(10.2, 12.0), rot(8.0, 15.8)], hex(0x5A4632));
+        }
+        "password" => {
+            let col = hex(0xC99A1A);
+            pen.circle(pt(4.8, 8.0), s * 0.23, col, None);
+            pen.circle(pt(4.8, 8.0), s * 0.09, white, None);
+            pen.rect(Rect::from_min_max(pt(7.5, 7.0), pt(15.0, 9.0)), 0.3, col, None);
+            pen.rect(Rect::from_min_max(pt(11.0, 9.0), pt(12.5, 12.0)), 0.3, col, None);
+            pen.rect(Rect::from_min_max(pt(13.5, 9.0), pt(15.0, 11.0)), 0.3, col, None);
+        }
+        "encrypted" => {
+            let dark = hex(0x5A6B7D);
+            let mut arc = Vec::new();
+            for j in 0..=10 {
+                let a = std::f32::consts::PI + std::f32::consts::PI * j as f32 / 10.0;
+                arc.push(pt(8.0 + 3.6 * a.cos(), 6.8 + 4.6 * a.sin()));
+            }
+            arc.insert(0, pt(4.4, 7.5));
+            arc.push(pt(11.6, 7.5));
+            pen.polyline(&arc, w * 1.3, dark, false);
+            pen.rect(Rect::from_min_max(pt(2.0, 7.0), pt(14.0, 15.0)), s * 0.08, hex(0xF2B01E), None);
+            pen.circle(pt(8.0, 10.4), s * 0.08, dark, None);
+            pen.rect(Rect::from_min_max(pt(7.4, 10.4), pt(8.6, 13.0)), 0.2, dark, None);
+        }
+        "money" => {
+            let col = hex(0x2BA471);
+            pen.rect(Rect::from_min_max(pt(0.5, 3.5), pt(15.5, 12.5)), s * 0.06, col, None);
+            pen.circle(c, s * 0.17, white, None);
+            pen.circle(c, s * 0.09, col, None);
+        }
+        "bell" => {
+            let col = hex(0xF2B01E);
+            pen.circle(pt(8.0, 6.5), s * 0.28, col, None);
+            pen.polygon(&[pt(3.5, 6.5), pt(12.5, 6.5), pt(14.0, 12.5), pt(2.0, 12.5)], col);
+            pen.circle(pt(8.0, 14.0), s * 0.11, hex(0x8A6A10), None);
+        }
+        "pin" => {
+            let col = hex(0xE5484D);
+            pen.polygon(&[pt(3.2, 7.0), pt(12.8, 7.0), pt(8.0, 15.5)], col);
+            pen.circle(pt(8.0, 6.0), s * 0.31, col, None);
+            pen.circle(pt(8.0, 6.0), s * 0.12, white, None);
+        }
+        "target" => {
+            let col = hex(0xE5484D);
+            pen.circle(c, r, col, None);
+            pen.circle(c, r * 0.68, white, None);
+            pen.circle(c, r * 0.4, col, None);
+        }
+        "trophy" => {
+            let col = hex(0xF2B01E);
+            pen.circle(pt(3.2, 5.0), s * 0.15, Color32::TRANSPARENT, Some((w, col)));
+            pen.circle(pt(12.8, 5.0), s * 0.15, Color32::TRANSPARENT, Some((w, col)));
+            pen.polygon(&[pt(3.5, 1.5), pt(12.5, 1.5), pt(11.0, 8.5), pt(5.0, 8.5)], col);
+            pen.circle(pt(8.0, 7.5), s * 0.19, col, None);
+            pen.rect(Rect::from_min_max(pt(7.0, 9.0), pt(9.0, 12.5)), 0.2, col, None);
+            pen.rect(Rect::from_min_max(pt(4.0, 12.5), pt(12.0, 15.0)), 0.8, hex(0x8A6A10), None);
+        }
+        "launch" => {
+            let rot = rotator(c, s, 45.0);
+            pen.polygon(&[rot(6.0, 10.5), rot(3.0, 14.0), rot(6.0, 14.0)], hex(0xE5484D));
+            pen.polygon(&[rot(10.0, 10.5), rot(13.0, 14.0), rot(10.0, 14.0)], hex(0xE5484D));
+            pen.polygon(&[rot(6.5, 13.5), rot(9.5, 13.5), rot(8.0, 16.0)], hex(0xF2811D));
+            pen.polygon(&[rot(6.0, 4.5), rot(10.0, 4.5), rot(10.0, 13.5), rot(6.0, 13.5)], hex(0x9AA3AD));
+            pen.polygon(&[rot(8.0, 0.0), rot(10.0, 4.6), rot(6.0, 4.6)], hex(0xE5484D));
+            pen.circle(rot(8.0, 7.5), s * 0.09, hex(0x2F7DD1), None);
+        }
+        n if n.starts_with("ind-") => paint_industry(pen, n, c, s),
+        n if n.starts_with("safe-") => paint_safety(pen, n, c, s),
         "yes" => {
             pen.circle(c, r, hex(0xE5484D), None);
             pen.text(c, Align2::CENTER_CENTER, "!", s * 0.75, true, white);
@@ -688,15 +1002,8 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
             pen.polyline(&[pt(4.5, 8.0), pt(11.5, 8.0)], w * 1.4, white, false);
         }
         "bookmark" => {
-            let pts: Vec<Pos2> = (0..10)
-                .map(|k| {
-                    let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * k as f32 / 10.0;
-                    let rr = if k % 2 == 0 { r } else { r * 0.45 };
-                    pos2(c.x + rr * a.cos(), c.y + rr * a.sin())
-                })
-                .collect();
-            for k in 0..10 {
-                pen.polygon(&[c, pts[k], pts[(k + 1) % 10]], hex(0xF2C230));
+            for piece in star_pieces(c, r) {
+                pen.polygon(&piece, hex(0xF2C230));
             }
         }
         "smiley-good" | "smiley-neutral" | "smily_bad" => {
@@ -742,6 +1049,358 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
         }
         _ => {
             pen.circle(c, r * 0.8, Color32::TRANSPARENT, Some((w, hex(0x8A8A8A))));
+        }
+    }
+}
+
+/// Flamme auf dem 16er-Raster um (`x`, `y`) mit Größe `k` (1 = ganze Fläche).
+fn flame(pen: &mut dyn Pen, pt: &dyn Fn(f32, f32) -> Pos2, x: f32, y: f32, k: f32, s: f32, col: Color32) {
+    pen.circle(pt(x, y + 2.0 * k), s / 16.0 * 3.0 * k, col, None);
+    pen.polygon(&[pt(x - 2.9 * k, y + 1.6 * k), pt(x + 0.6 * k, y - 5.0 * k), pt(x + 2.9 * k, y + 1.6 * k)], col);
+    // seitliche Zunge, damit die Flamme nicht wie ein Tropfen aussieht
+    pen.polygon(&[pt(x - 3.0 * k, y + 2.4 * k), pt(x - 3.4 * k, y - 2.6 * k), pt(x - 0.8 * k, y + 0.4 * k)], col);
+    pen.polygon(&[pt(x + 1.2 * k, y + 0.6 * k), pt(x + 3.6 * k, y - 1.8 * k), pt(x + 3.0 * k, y + 2.4 * k)], col);
+}
+
+/// Kleine Person (Kopf und Körper) mit Mitte bei (`x`, `y`).
+fn person(pen: &mut dyn Pen, pt: &dyn Fn(f32, f32) -> Pos2, x: f32, y: f32, s: f32, col: Color32) {
+    pen.circle(pt(x, y - 3.0), s * 0.11, col, None);
+    pen.polygon(&[pt(x - 2.6, y + 4.0), pt(x - 1.8, y - 0.8), pt(x + 1.8, y - 0.8), pt(x + 2.6, y + 4.0)], col);
+}
+
+/// Symbole der Gruppe „Industrie“.
+fn paint_industry(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
+    let r = s / 2.0;
+    let white = Color32::WHITE;
+    let pt = |x: f32, y: f32| pos2(c.x + (x - 8.0) * s / 16.0, c.y + (y - 8.0) * s / 16.0);
+    let w = (s / 16.0 * 1.4).max(1.0);
+    let steel = hex(0x5A6B7D);
+    let orange = hex(0xF2811D);
+    match name {
+        "ind-gear" => {
+            for k in 0..8 {
+                let rot = rotator(c, s, k as f32 * 45.0);
+                pen.polygon(&[rot(6.6, 0.4), rot(9.4, 0.4), rot(9.8, 4.0), rot(6.2, 4.0)], steel);
+            }
+            pen.circle(c, r * 0.72, steel, None);
+            pen.circle(c, r * 0.3, white, None);
+        }
+        "ind-factory" => {
+            let col = hex(0x6B7785);
+            pen.rect(Rect::from_min_max(pt(11.0, 1.0), pt(13.5, 8.0)), 0.3, col, None);
+            for x in [0.5, 5.0] {
+                pen.polygon(&[pt(x, 9.0), pt(x, 5.0), pt(x + 4.5, 9.0)], col);
+            }
+            pen.rect(Rect::from_min_max(pt(0.5, 8.5), pt(15.5, 15.0)), 0.3, col, None);
+            for x in [2.0, 6.0, 10.0] {
+                pen.rect(Rect::from_min_max(pt(x, 10.5), pt(x + 2.0, 12.5)), 0.2, hex(0xF2C230), None);
+            }
+        }
+        "ind-wrench" => {
+            let rot = rotator(c, s, 45.0);
+            pen.polygon(&[rot(6.8, 6.0), rot(9.2, 6.0), rot(9.2, 15.5), rot(6.8, 15.5)], steel);
+            pen.circle(rot(8.0, 4.2), s * 0.24, steel, None);
+            pen.polygon(&[rot(6.6, 0.0), rot(9.4, 0.0), rot(9.4, 4.0), rot(6.6, 4.0)], white);
+        }
+        "ind-hammer" => {
+            let rot = rotator(c, s, 45.0);
+            pen.polygon(&[rot(7.0, 5.0), rot(9.0, 5.0), rot(9.0, 15.8), rot(7.0, 15.8)], hex(0x9C6B3C));
+            pen.polygon(&[rot(3.0, 1.2), rot(13.0, 1.2), rot(13.0, 5.6), rot(3.0, 5.6)], steel);
+        }
+        "ind-robot" => {
+            pen.rect(Rect::from_min_max(pt(1.5, 13.0), pt(8.5, 15.5)), 0.5, steel, None);
+            pen.polyline(&[pt(5.0, 13.0), pt(4.0, 6.0), pt(11.5, 3.5)], w * 2.0, orange, false);
+            pen.circle(pt(4.0, 6.0), s * 0.12, steel, None);
+            pen.circle(pt(5.0, 13.0), s * 0.12, steel, None);
+            pen.polyline(&[pt(12.0, 2.0), pt(12.0, 3.6), pt(14.5, 3.6)], w, steel, false);
+            pen.polyline(&[pt(12.0, 5.2), pt(12.0, 3.6)], w, steel, false);
+        }
+        "ind-conveyor" => {
+            pen.rect(Rect::from_min_max(pt(0.5, 9.5), pt(15.5, 14.5)), s * 0.15, steel, None);
+            for x in [3.0, 8.0, 13.0] {
+                pen.circle(pt(x, 12.0), s * 0.1, white, None);
+            }
+            pen.rect(Rect::from_min_max(pt(5.0, 3.5), pt(11.0, 9.0)), 0.5, hex(0xC8964E), None);
+        }
+        "ind-forklift" => {
+            let col = hex(0xF2B01E);
+            pen.polyline(&[pt(1.5, 1.0), pt(1.5, 13.5), pt(0.0, 13.5)], w, steel, false);
+            pen.polyline(&[pt(1.5, 13.5), pt(-0.2, 13.5)], w, steel, false);
+            pen.rect(Rect::from_min_max(pt(3.0, 7.0), pt(14.5, 12.5)), 0.8, col, None);
+            pen.polyline(&[pt(6.0, 7.0), pt(7.5, 2.0), pt(12.0, 2.0), pt(12.0, 7.0)], w, steel, false);
+            pen.circle(pt(5.5, 13.0), s * 0.15, hex(0x2E2E2E), None);
+            pen.circle(pt(12.0, 13.0), s * 0.15, hex(0x2E2E2E), None);
+        }
+        "ind-truck" => {
+            pen.rect(Rect::from_min_max(pt(0.5, 3.0), pt(10.5, 12.0)), 0.5, hex(0x2F7DD1), None);
+            pen.polygon(&[pt(11.0, 6.0), pt(13.5, 6.0), pt(15.5, 9.0), pt(15.5, 12.0), pt(11.0, 12.0)], hex(0x5A6B7D));
+            pen.circle(pt(4.0, 12.8), s * 0.14, hex(0x2E2E2E), None);
+            pen.circle(pt(12.8, 12.8), s * 0.14, hex(0x2E2E2E), None);
+        }
+        "ind-package" => {
+            let col = hex(0xC8964E);
+            pen.rect(Rect::from_min_max(pt(1.5, 2.5), pt(14.5, 14.5)), 0.8, col, None);
+            pen.rect(Rect::from_min_max(pt(6.5, 2.5), pt(9.5, 7.0)), 0.2, hex(0xF5E6C8), None);
+            pen.polyline(&[pt(1.5, 5.5), pt(14.5, 5.5)], w * 0.6, hex(0x9C6B3C), false);
+        }
+        "ind-crane" => {
+            let col = hex(0xF2B01E);
+            pen.polyline(&[pt(4.0, 15.5), pt(4.0, 1.5)], w * 1.8, col, false);
+            pen.polyline(&[pt(0.5, 2.5), pt(15.0, 2.5)], w * 1.5, col, false);
+            pen.polyline(&[pt(4.0, 6.0), pt(1.0, 2.5)], w, col, false);
+            pen.polyline(&[pt(12.5, 2.5), pt(12.5, 9.0)], w * 0.7, steel, false);
+            pen.rect(Rect::from_min_max(pt(10.5, 9.0), pt(14.5, 12.0)), 0.3, steel, None);
+            pen.rect(Rect::from_min_max(pt(1.5, 14.0), pt(6.5, 15.5)), 0.3, steel, None);
+        }
+        "ind-valve" => {
+            let col = hex(0xE5484D);
+            pen.rect(Rect::from_min_max(pt(0.5, 8.5), pt(15.5, 12.5)), 0.3, steel, None);
+            pen.polygon(&[pt(3.0, 6.5), pt(8.0, 10.5), pt(3.0, 14.5)], col);
+            pen.polygon(&[pt(13.0, 6.5), pt(13.0, 14.5), pt(8.0, 10.5)], col);
+            pen.polyline(&[pt(8.0, 10.5), pt(8.0, 3.0)], w, steel, false);
+            pen.rect(Rect::from_min_max(pt(4.5, 1.5), pt(11.5, 3.5)), 0.8, col, None);
+        }
+        "ind-gauge" => {
+            pen.circle(c, r, white, Some((w, steel)));
+            for k in 0..5 {
+                let a = std::f32::consts::PI * (0.75 + 0.375 * k as f32);
+                let p0 = pos2(c.x + r * 0.62 * a.cos(), c.y + r * 0.62 * a.sin());
+                let p1 = pos2(c.x + r * 0.82 * a.cos(), c.y + r * 0.82 * a.sin());
+                pen.polyline(&[p0, p1], w * 0.6, steel, false);
+            }
+            pen.polyline(&[c, pt(12.0, 4.5)], w * 1.1, hex(0xE5484D), false);
+            pen.circle(c, s * 0.08, steel, None);
+        }
+        "ind-thermometer" => {
+            pen.rect(Rect::from_min_max(pt(6.2, 0.8), pt(9.8, 11.0)), s * 0.11, white, Some((w * 0.8, steel)));
+            pen.rect(Rect::from_min_max(pt(7.2, 5.0), pt(8.8, 11.5)), 0.2, hex(0xE5484D), None);
+            pen.circle(pt(8.0, 12.6), s * 0.18, hex(0xE5484D), None);
+        }
+        "ind-oil" => {
+            let col = hex(0x3A3A3A);
+            pen.circle(pt(8.0, 10.2), s * 0.3, col, None);
+            pen.polygon(&[pt(3.6, 9.0), pt(8.0, 0.8), pt(12.4, 9.0)], col);
+            pen.circle(pt(6.3, 10.5), s * 0.07, white, None);
+        }
+        "ind-plug" => {
+            pen.polyline(&[pt(4.0, 1.0), pt(4.0, 4.5)], w * 1.2, steel, false);
+            pen.polyline(&[pt(12.0, 1.0), pt(12.0, 4.5)], w * 1.2, steel, false);
+            pen.rect(Rect::from_min_max(pt(1.5, 4.5), pt(14.5, 10.5)), s * 0.12, hex(0x2E2E2E), None);
+            pen.rect(Rect::from_min_max(pt(6.5, 10.5), pt(9.5, 15.5)), 0.3, hex(0x2E2E2E), None);
+        }
+        "ind-battery" => {
+            pen.rect(Rect::from_min_max(pt(0.5, 4.0), pt(14.0, 12.0)), 1.0, white, Some((w, steel)));
+            pen.rect(Rect::from_min_max(pt(14.0, 6.2), pt(15.6, 9.8)), 0.3, steel, None);
+            pen.rect(Rect::from_min_max(pt(2.3, 5.8), pt(9.5, 10.2)), 0.3, hex(0x2BA471), None);
+        }
+        "ind-sensor" => {
+            let col = hex(0x2F7DD1);
+            pen.circle(pt(8.0, 12.5), s * 0.12, col, None);
+            for rr in [4.0, 7.0] {
+                let arc: Vec<Pos2> = (0..=8)
+                    .map(|j| {
+                        let a = std::f32::consts::PI * (1.25 + 0.5 * j as f32 / 8.0);
+                        pt(8.0 + rr * a.cos(), 12.5 + rr * a.sin())
+                    })
+                    .collect();
+                pen.polyline(&arc, w * 1.2, col, false);
+            }
+        }
+        "ind-magnet" => {
+            let col = hex(0xE5484D);
+            let arc: Vec<Pos2> = (0..=10)
+                .map(|j| {
+                    let a = std::f32::consts::PI * j as f32 / 10.0;
+                    pt(8.0 + 4.5 * a.cos(), 7.5 + 4.5 * a.sin())
+                })
+                .collect();
+            pen.polyline(&arc, w * 2.6, col, false);
+            pen.rect(Rect::from_min_max(pt(1.6, 1.0), pt(5.4, 7.5)), 0.2, col, None);
+            pen.rect(Rect::from_min_max(pt(10.6, 1.0), pt(14.4, 7.5)), 0.2, col, None);
+            pen.rect(Rect::from_min_max(pt(1.6, 1.0), pt(5.4, 3.5)), 0.2, hex(0xC5CCD4), None);
+            pen.rect(Rect::from_min_max(pt(10.6, 1.0), pt(14.4, 3.5)), 0.2, hex(0xC5CCD4), None);
+        }
+        "ind-lab" => {
+            pen.rect(Rect::from_min_max(pt(6.3, 0.8), pt(9.7, 6.0)), 0.2, hex(0x9AA3AD), None);
+            pen.polygon(&[pt(6.3, 5.5), pt(9.7, 5.5), pt(15.0, 15.0), pt(1.0, 15.0)], hex(0x9AA3AD));
+            pen.polygon(&[pt(3.9, 10.0), pt(12.1, 10.0), pt(14.0, 14.2), pt(2.0, 14.2)], hex(0x2BA471));
+        }
+        "ind-recycle" => {
+            let col = hex(0x2BA471);
+            for k in 0..3 {
+                let a0 = -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * k as f32 / 3.0 + 0.35;
+                let arc: Vec<Pos2> = (0..=6)
+                    .map(|j| {
+                        let a = a0 + 1.35 * j as f32 / 6.0;
+                        pos2(c.x + r * 0.7 * a.cos(), c.y + r * 0.7 * a.sin())
+                    })
+                    .collect();
+                pen.polyline(&arc, w * 1.3, col, false);
+                let a = a0 + 1.35;
+                let tip = pos2(c.x + r * 0.7 * (a + 0.45).cos(), c.y + r * 0.7 * (a + 0.45).sin());
+                let o = pos2(c.x + r * 0.98 * a.cos(), c.y + r * 0.98 * a.sin());
+                let i = pos2(c.x + r * 0.42 * a.cos(), c.y + r * 0.42 * a.sin());
+                pen.polygon(&[o, tip, i], col);
+            }
+        }
+        "ind-quality" => {
+            let col = hex(0x2F7DD1);
+            let pts: Vec<Pos2> = (0..24)
+                .map(|k| {
+                    let a = std::f32::consts::TAU * k as f32 / 24.0;
+                    let rr = if k % 2 == 0 { r } else { r * 0.84 };
+                    pos2(c.x + rr * a.cos(), c.y + rr * a.sin())
+                })
+                .collect();
+            for k in 0..24 {
+                pen.polygon(&[c, pts[k], pts[(k + 1) % 24]], col);
+            }
+            pen.polyline(&[pt(4.8, 8.3), pt(7.2, 10.8), pt(11.4, 5.4)], w * 1.3, white, false);
+        }
+        _ => {
+            // ind-chart
+            pen.polyline(&[pt(1.0, 1.0), pt(1.0, 15.0), pt(15.0, 15.0)], w, steel, false);
+            for (i, h) in [5.0, 9.0, 7.0, 12.0].into_iter().enumerate() {
+                let x = 3.0 + i as f32 * 3.0;
+                pen.rect(Rect::from_min_max(pt(x, 14.0 - h), pt(x + 2.0, 14.0)), 0.2, hex(0x2F7DD1), None);
+            }
+        }
+    }
+}
+
+/// Symbole der Gruppe „Sicherheit“: Warn-, Gebots-, Verbots- und Rettungszeichen in eigener Zeichnung.
+fn paint_safety(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
+    let r = s / 2.0;
+    let white = Color32::WHITE;
+    let dark = hex(0x222222);
+    let pt = |x: f32, y: f32| pos2(c.x + (x - 8.0) * s / 16.0, c.y + (y - 8.0) * s / 16.0);
+    let w = (s / 16.0 * 1.4).max(1.0);
+    if name.starts_with("safe-no-") {
+        // Verbot: weißer Kreis, roter Ring, Bild darunter, Schrägstrich darüber
+        pen.circle(c, r, white, None);
+        match name {
+            "safe-no-entry" => person(pen, &pt, 8.0, 8.6, s, dark),
+            "safe-no-fire" => flame(pen, &pt, 8.0, 8.4, 0.95, s, dark),
+            _ => {
+                pen.rect(Rect::from_min_max(pt(2.5, 9.0), pt(11.5, 11.0)), 0.2, dark, None);
+                pen.rect(Rect::from_min_max(pt(12.0, 9.0), pt(13.5, 11.0)), 0.2, dark, None);
+                pen.polyline(&[pt(12.8, 7.5), pt(12.0, 5.5), pt(13.2, 3.5)], w * 0.7, dark, false);
+            }
+        }
+        let red = hex(0xD7262B);
+        pen.circle(c, r - w * 0.9, Color32::TRANSPARENT, Some((w * 1.8, red)));
+        pen.polyline(&[pt(3.0, 3.0), pt(13.0, 13.0)], w * 1.8, red, false);
+        return;
+    }
+    match name {
+        "safe-electric" | "safe-fire" | "safe-toxic" | "safe-hot" | "safe-radiation" => {
+            pen.polygon(&[pt(8.0, 0.6), pt(15.8, 14.6), pt(0.2, 14.6)], dark);
+            pen.polygon(&[pt(8.0, 2.9), pt(14.0, 13.5), pt(2.0, 13.5)], hex(0xF5C400));
+            match name {
+                "safe-electric" => {
+                    pen.polygon(&[pt(9.0, 5.0), pt(5.8, 10.2), pt(8.6, 10.2)], dark);
+                    pen.polygon(&[pt(7.4, 8.8), pt(10.2, 8.8), pt(7.0, 13.0)], dark);
+                }
+                "safe-fire" => flame(pen, &pt, 8.0, 9.3, 0.62, s, dark),
+                "safe-toxic" => {
+                    pen.circle(pt(8.0, 8.4), s * 0.15, dark, None);
+                    pen.rect(Rect::from_min_max(pt(6.8, 9.0), pt(9.2, 10.6)), 0.2, dark, None);
+                    pen.circle(pt(7.2, 8.2), s * 0.045, white, None);
+                    pen.circle(pt(8.8, 8.2), s * 0.045, white, None);
+                    pen.polyline(&[pt(5.0, 10.4), pt(11.0, 12.6)], w * 0.7, dark, false);
+                    pen.polyline(&[pt(11.0, 10.4), pt(5.0, 12.6)], w * 0.7, dark, false);
+                }
+                "safe-hot" => {
+                    for x in [6.0, 8.0, 10.0] {
+                        pen.polyline(&[pt(x, 11.0), pt(x - 0.7, 9.8), pt(x + 0.3, 8.6), pt(x - 0.5, 7.2)], w * 0.6, dark, false);
+                    }
+                    pen.rect(Rect::from_min_max(pt(4.6, 11.6), pt(11.4, 12.6)), 0.2, dark, None);
+                }
+                _ => {
+                    let m = pt(8.0, 9.6);
+                    pen.circle(m, s * 0.06, dark, None);
+                    for k in 0..3 {
+                        let a0 = -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * k as f32 / 3.0 - 0.5;
+                        let mut wedge = Vec::new();
+                        for j in 0..=4 {
+                            let a = a0 + 1.0 * j as f32 / 4.0;
+                            wedge.push(pos2(m.x + s * 0.09 * a.cos(), m.y + s * 0.09 * a.sin()));
+                        }
+                        for j in (0..=4).rev() {
+                            let a = a0 + 1.0 * j as f32 / 4.0;
+                            wedge.push(pos2(m.x + s * 0.24 * a.cos(), m.y + s * 0.24 * a.sin()));
+                        }
+                        // konvexe Teilstücke (Ringsegment in vier Vierecke)
+                        for j in 0..4 {
+                            pen.polygon(&[wedge[j], wedge[j + 1], wedge[8 - j], wedge[9 - j]], dark);
+                        }
+                    }
+                }
+            }
+        }
+        "safe-helmet" | "safe-goggles" | "safe-gloves" | "safe-ear" => {
+            pen.circle(c, r, hex(0x1E5BB8), None);
+            match name {
+                "safe-helmet" => {
+                    let mut dome: Vec<Pos2> = (0..=10)
+                        .map(|j| {
+                            let a = std::f32::consts::PI + std::f32::consts::PI * j as f32 / 10.0;
+                            pt(8.0 + 4.6 * a.cos(), 9.5 + 4.6 * a.sin())
+                        })
+                        .collect();
+                    dome.push(pt(12.6, 9.5));
+                    pen.polygon(&dome, white);
+                    pen.rect(Rect::from_min_max(pt(2.5, 9.6), pt(13.5, 11.2)), 0.5, white, None);
+                }
+                "safe-goggles" => {
+                    pen.polyline(&[pt(2.0, 7.0), pt(14.0, 7.0)], w * 0.8, white, false);
+                    pen.circle(pt(5.3, 8.6), s * 0.17, white, None);
+                    pen.circle(pt(10.7, 8.6), s * 0.17, white, None);
+                    pen.circle(pt(5.3, 8.6), s * 0.08, hex(0x1E5BB8), None);
+                    pen.circle(pt(10.7, 8.6), s * 0.08, hex(0x1E5BB8), None);
+                }
+                "safe-gloves" => {
+                    pen.rect(Rect::from_min_max(pt(5.0, 7.0), pt(10.8, 13.5)), 1.0, white, None);
+                    for x in [5.0, 6.5, 8.0, 9.5] {
+                        pen.rect(Rect::from_min_max(pt(x, 3.0), pt(x + 1.3, 7.5)), 0.6, white, None);
+                    }
+                    pen.polygon(&[pt(10.5, 9.5), pt(12.8, 6.6), pt(13.6, 7.4), pt(10.8, 11.5)], white);
+                }
+                _ => {
+                    let arc: Vec<Pos2> = (0..=10)
+                        .map(|j| {
+                            let a = std::f32::consts::PI + std::f32::consts::PI * j as f32 / 10.0;
+                            pt(8.0 + 4.0 * a.cos(), 8.5 + 4.5 * a.sin())
+                        })
+                        .collect();
+                    pen.polyline(&arc, w, white, false);
+                    pen.rect(Rect::from_min_max(pt(2.3, 7.5), pt(5.3, 12.5)), 1.0, white, None);
+                    pen.rect(Rect::from_min_max(pt(10.7, 7.5), pt(13.7, 12.5)), 1.0, white, None);
+                }
+            }
+        }
+        "safe-first-aid" | "safe-exit" => {
+            pen.rect(Rect::from_min_max(pt(0.5, 0.5), pt(15.5, 15.5)), s * 0.08, hex(0x0E8A4A), None);
+            if name == "safe-first-aid" {
+                pen.rect(Rect::from_min_max(pt(6.3, 3.0), pt(9.7, 13.0)), 0.2, white, None);
+                pen.rect(Rect::from_min_max(pt(3.0, 6.3), pt(13.0, 9.7)), 0.2, white, None);
+            } else {
+                pen.rect(Rect::from_min_max(pt(9.5, 2.5), pt(13.5, 13.5)), 0.2, white, None);
+                pen.rect(Rect::from_min_max(pt(2.5, 7.0), pt(6.5, 9.0)), 0.2, white, None);
+                pen.polygon(&[pt(6.0, 5.0), pt(9.0, 8.0), pt(6.0, 11.0)], white);
+            }
+        }
+        "safe-fire-extinguisher" => {
+            pen.rect(Rect::from_min_max(pt(0.5, 0.5), pt(15.5, 15.5)), s * 0.08, hex(0xD7262B), None);
+            pen.rect(Rect::from_min_max(pt(5.5, 5.0), pt(10.5, 14.0)), 1.5, white, None);
+            pen.rect(Rect::from_min_max(pt(7.2, 2.8), pt(8.8, 5.0)), 0.2, white, None);
+            pen.polyline(&[pt(8.8, 3.4), pt(12.0, 3.4), pt(13.0, 6.0)], w * 0.8, white, false);
+        }
+        _ => {
+            // safe-stop: Not-Halt
+            pen.circle(c, r, hex(0xF5C400), None);
+            pen.circle(c, r * 0.68, hex(0xD7262B), None);
+            pen.circle(c, r * 0.4, hex(0xA81B1F), None);
         }
     }
 }
@@ -903,6 +1562,7 @@ impl Scene<'_> {
                 continue;
             }
             let bent = self.map.nodes[p.id].bend.is_some();
+            let path: Option<Vec<[Pos2; 4]>> = self.layout.path(p.id).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect());
             let curve = self.layout.curve(p.id);
             let Some((a, b)) = edge_points(pp, p, self.map.style.shape) else { continue };
             let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
@@ -922,8 +1582,9 @@ impl Scene<'_> {
                     });
                     match style {
                         // von Hand gebogene Äste sind immer Kurven
-                        LineStyle::Straight if !bent => pen.polyline(&[a, b], w, col, false),
-                        LineStyle::Elbow if !bent => {
+                        // Gerade bzw. Winkel, solange kein Umweg nötig ist
+                        LineStyle::Straight if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => pen.polyline(&[a, b], w, col, false),
+                        LineStyle::Elbow if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
                             // Knick dort, wo die ausweichende Kurve wendet
                             let pts = if vertical {
                                 let my = (curve[1].y + curve[2].y) / 2.0;
@@ -936,14 +1597,17 @@ impl Scene<'_> {
                             pen.polyline(&pts, w, col, false);
                         }
                         _ => {
+                            let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
                             if style == LineStyle::Taper && p.depth <= 2 {
-                                let sample = bezier_points(curve, 18);
+                                let sample: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 18).into_iter().skip(usize::from(k > 0))).collect();
                                 for k in 0..sample.len() - 1 {
                                     let f = 1.0 - k as f32 / sample.len() as f32;
                                     pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + 1.6 * f)).max(1.0), col, false);
                                 }
                             } else {
-                                pen.bezier(curve, w, col, false);
+                                for c in path {
+                                    pen.bezier(c, w, col, false);
+                                }
                             }
                         }
                     }
@@ -1351,6 +2015,12 @@ impl Scene<'_> {
         for sb in &self.layout.summaries {
             b = b.union(self.r(&sb.label));
         }
+        // Äste, die um Punkte herum geführt werden, können über die Punkte hinausragen
+        for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
+            for q in bezier_points(c.map(|(x, y)| self.s(x, y)), 12) {
+                b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
+            }
+        }
         // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
         if self.layout.kind == LayoutKind::Fishbone {
             if let Some(rp) = self.layout.get(self.layout.root) {
@@ -1360,16 +2030,15 @@ impl Scene<'_> {
             }
         }
         for i in 0..self.map.arrows.len() {
-            if let Some([p0, p1, p2, p3]) = self.arrow_curve(i) {
-                for k in 0..=24 {
-                    let t = k as f32 / 24.0;
-                    let u = 1.0 - t;
-                    let q = (p0.to_vec2() * (u * u * u) + p1.to_vec2() * (3.0 * u * u * t) + p2.to_vec2() * (3.0 * u * t * t) + p3.to_vec2() * (t * t * t)).to_pos2();
-                    b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
+            if let Some(path) = self.arrow_path(i) {
+                for c in &path {
+                    for q in bezier_points(*c, 24) {
+                        b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
+                    }
                 }
-                // Beschriftung in der Bogenmitte
+                // Beschriftung in der Wegmitte
                 if !self.map.arrows[i].label.is_empty() {
-                    let mid = ((p0.to_vec2() + p1.to_vec2() * 3.0 + p2.to_vec2() * 3.0 + p3.to_vec2()) / 8.0).to_pos2();
+                    let mid = path_middle(&path);
                     let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
                     b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
                 }
@@ -1414,23 +2083,36 @@ impl Scene<'_> {
         crate::route::arrow_curve(self.layout, self.map, i).map(|c| c.map(|(x, y)| self.s(x, y)))
     }
 
+    /// Weg einer Beziehung auf dem Bildschirm (eine oder mehrere Kurven).
+    pub fn arrow_path(&self, i: usize) -> Option<Vec<[Pos2; 4]>> {
+        crate::route::arrow_path(self.layout, i).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect())
+    }
+
     fn arrows(&self, pen: &mut dyn Pen) {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
-            let Some(c) = self.arrow_curve(i) else { continue };
+            let Some(path) = self.arrow_path(i) else { continue };
+            let Some(&last) = path.last() else { continue };
             let col = a.color.as_deref().and_then(parse_hex).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
             let w = if sel { 2.6 } else { 1.7 } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
-            pen.bezier(c, w, col, true);
+            if path.len() == 1 {
+                pen.bezier(last, w, col, true);
+            } else {
+                // mehrteilig als ein Linienzug, damit die Strichelung durchläuft
+                let pts: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 24).into_iter().skip(usize::from(k > 0))).collect();
+                pen.polyline(&pts, w, col, true);
+            }
             // Pfeilspitze
-            let dir = (c[3] - c[2]).normalized();
+            let back = if (last[3] - last[2]).length() > 0.5 { last[2] } else { last[0] };
+            let dir = (last[3] - back).normalized();
             let side = vec2(-dir.y, dir.x);
-            let tip = c[3];
+            let tip = last[3];
             let s = 9.0 * z.sqrt();
             pen.polygon(&[tip, tip - dir * s + side * s * 0.5, tip - dir * s - side * s * 0.5], col);
             if !a.label.is_empty() {
-                let m = bezier_points(c, 2)[1];
+                let m = path_middle(&path);
                 let fs = 12.0 * z;
                 let w = (self.text_w)(&a.label, 12.0, false) * z + 12.0 * z;
                 let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
@@ -1442,7 +2124,7 @@ impl Scene<'_> {
 
     /// Welche Beziehung liegt unter dem Zeiger?
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
-        (0..self.map.arrows.len()).find(|&i| self.arrow_curve(i).is_some_and(|c| bezier_points(c, 40).iter().any(|p| p.distance(pos) < 7.0)))
+        (0..self.map.arrows.len()).find(|&i| self.arrow_path(i).is_some_and(|v| v.iter().any(|c| bezier_points(*c, 40).iter().any(|p| p.distance(pos) < 7.0))))
     }
 }
 
@@ -1505,34 +2187,147 @@ pub fn header_slots(page: &crate::page::PageSetup, pw: f32) -> [(f32, &'static s
     [(m, "start"), (pw / 2.0, "middle"), (pw - m, "end")]
 }
 
+/// Text so setzen, dass er in `width` (pt) passt: erst kleiner (bis 70 %), dann mit „…“ gekürzt.
+/// Breite geschätzt, damit Bildschirm und PDF gleich kürzen.
+pub fn fit_text(text: &str, size: f32, width: f32, bold: bool) -> (String, f32) {
+    let per = if bold { 0.58 } else { 0.53 };
+    let est = |t: &str, sz: f32| t.chars().count() as f32 * sz * per;
+    let w = est(text, size);
+    if w <= width {
+        return (text.to_string(), size);
+    }
+    let small = (size * width / w).max(size * 0.7);
+    if est(text, small) <= width {
+        return (text.to_string(), small);
+    }
+    let keep = ((width / (small * per)) as usize).saturating_sub(1);
+    (text.chars().take(keep).collect::<String>().trim_end().to_string() + "…", small)
+}
+
+/// Bezeichnung, Inhalt und Lage eines Felds des Schriftkopfs, in pt relativ zum Blatt.
+pub struct TbText {
+    pub label: (String, f32, Pos2),
+    pub value: (String, f32, Pos2),
+    pub bold: bool,
+}
+
+/// Rahmen, Trennlinien (je Start, Ende in pt relativ zum Blatt) und Texte des Schriftkopfs.
+pub fn title_block_parts(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> (Rect, Vec<[Pos2; 2]>, Vec<TbText>) {
+    use crate::page::{MM_TO_PT, TB_LABEL_PT, TB_TITLE_PT, TB_VALUE_PT};
+    let tb = &page.title_block;
+    let ((x, y, w, h), cells) = tb.cells(sheet, page.margin_mm * MM_TO_PT);
+    let outer = Rect::from_min_size(pos2(x, y), vec2(w, h));
+    let mut lines = Vec::new();
+    let mut texts = Vec::new();
+    let pad = 1.6 * MM_TO_PT;
+    for c in &cells {
+        if c.y > y + 0.1 {
+            lines.push([pos2(c.x, c.y), pos2(c.x + c.w, c.y)]);
+        }
+        if c.x > x + 0.1 {
+            lines.push([pos2(c.x, c.y), pos2(c.x, c.y + c.h)]);
+        }
+        let Some((label, value)) = tb.fields.get(c.field) else { continue };
+        let inner = c.w - 2.0 * pad;
+        let (l, ls) = fit_text(&crate::i18n::tr_dyn(label).to_uppercase(), TB_LABEL_PT, inner, false);
+        let vsize = if c.big { TB_TITLE_PT } else { TB_VALUE_PT };
+        let (v, vs) = fit_text(&vars.fill(value), vsize, inner, c.big);
+        let vy = c.y + c.h - if c.big { 2.6 } else { 1.7 } * MM_TO_PT;
+        texts.push(TbText { label: (l, ls, pos2(c.x + pad, c.y + pad * 0.6 + ls)), value: (v, vs, pos2(c.x + pad, vy)), bold: c.big });
+    }
+    (outer, lines, texts)
+}
+
+/// Schriftkopf auf dem Bildschirm: Blatt links oben bei `top`, `k` Bildpunkte je pt.
+#[allow(clippy::too_many_arguments)]
+pub fn paint_title_block(painter: &egui::Painter, page: &crate::page::PageSetup, sheet: (f32, f32), top: Pos2, k: f32, vars: &crate::page::PageVars, paper: Color32, ink: Color32) {
+    let (outer, lines, texts) = title_block_parts(page, sheet, vars);
+    let at = |p: Pos2| top + p.to_vec2() * k;
+    let r = Rect::from_min_max(at(outer.min), at(outer.max));
+    painter.rect_filled(r, 0.0, paper);
+    let thin = egui::Stroke::new((0.35 * k).max(0.6), ink.gamma_multiply(0.55));
+    for [a, b] in lines {
+        painter.line_segment([at(a), at(b)], thin);
+    }
+    painter.rect_stroke(r, 0.0, egui::Stroke::new((0.8 * k).max(1.0), ink.gamma_multiply(0.85)), egui::StrokeKind::Middle);
+    if crate::page::TB_LABEL_PT * k < 3.0 {
+        return;
+    }
+    for t in texts {
+        painter.text(at(t.label.2) + vec2(0.0, t.label.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.label.0, egui::FontId::new(t.label.1 * k, family(false)), ink.gamma_multiply(0.55));
+        painter.text(at(t.value.2) + vec2(0.0, t.value.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.value.0, egui::FontId::new(t.value.1 * k, family(t.bold)), ink);
+    }
+}
+
+/// Schriftkopf als SVG, Blatt links oben bei `(x0, y0)` pt.
+#[allow(clippy::too_many_arguments)]
+fn svg_title_block(out: &mut String, page: &crate::page::PageSetup, sheet: (f32, f32), x0: f32, y0: f32, vars: &crate::page::PageVars, paper: &str, ink: Color32, font: &str) {
+    let (outer, lines, texts) = title_block_parts(page, sheet, vars);
+    let o = outer.translate(vec2(x0, y0));
+    out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"{paper}\"/>\n", o.min.x, o.min.y, o.width(), o.height()));
+    let thin = rgba(ink.gamma_multiply(0.55));
+    for [a, b] in lines {
+        out.push_str(&format!("<line x1=\"{:.2}\" y1=\"{:.2}\" x2=\"{:.2}\" y2=\"{:.2}\" stroke=\"{thin}\" stroke-width=\"0.35\"/>\n", a.x + x0, a.y + y0, b.x + x0, b.y + y0));
+    }
+    out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"none\" stroke=\"{}\" stroke-width=\"0.8\"/>\n", o.min.x, o.min.y, o.width(), o.height(), rgba(ink.gamma_multiply(0.85))));
+    let dim = rgba(ink.gamma_multiply(0.55));
+    for t in texts {
+        out.push_str(&format!(
+            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" letter-spacing=\"0.3\" fill=\"{dim}\">{}</text>\n",
+            t.label.2.x + x0,
+            t.label.2.y + y0,
+            t.label.1,
+            esc(&t.label.0)
+        ));
+        out.push_str(&format!(
+            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" font-weight=\"{}\" fill=\"{}\">{}</text>\n",
+            t.value.2.x + x0,
+            t.value.2.y + y0,
+            t.value.1,
+            if t.bold { "bold" } else { "normal" },
+            rgba(ink),
+            esc(&t.value.0)
+        ));
+    }
+}
+
 /// Map auf ihre Blätter gesetzt (Maße in Punkt), für PDF und Druck: ein SVG über alle Blätter,
-/// das `render_pdf_pages` in Seiten schneidet.
-pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, headers: &dyn Fn(u32) -> [String; 3]) -> String {
+/// das `render_pdf_pages` in Seiten schneidet. `vars(n)` liefert die Platzhalter für Blatt `n`.
+pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, vars: &dyn Fn(u32) -> crate::page::PageVars) -> String {
     let z = sheets.scale;
     let (pw, ph) = (sheets.cols as f32 * sheets.page.0, sheets.rows as f32 * sheets.page.1);
     let origin = pos2(-sheets.origin.0 * z, -sheets.origin.1 * z);
     let mut body = build(origin, z);
-    if page.has_header() {
+    let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
+    if page.has_header() || page.title_block.visible() {
         let font = current_font().unwrap_or(crate::fonts::DEFAULT);
+        let ink = if page.background { theme.text } else { Color32::from_gray(40) };
         let col = rgba(if page.background { theme.text.gamma_multiply(0.7) } else { Color32::from_gray(90) });
+        let paper = if page.background && !transparent { rgba(theme.background) } else { "#ffffff".into() };
         for r in 0..sheets.rows {
             for c in 0..sheets.cols {
                 let (x0, y0) = (c as f32 * sheets.page.0, r as f32 * sheets.page.1);
-                let parts = headers(r * sheets.cols + c + 1);
-                for (i, (x, anchor)) in header_slots(page, sheets.page.0).into_iter().enumerate() {
-                    if !parts[i].trim().is_empty() {
-                        body.push_str(&format!(
-                            "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
-                            x0 + x,
-                            y0 + header_baseline(page),
-                            esc(&parts[i])
-                        ));
+                let n = r * sheets.cols + c + 1;
+                let v = vars(n);
+                if page.has_header() {
+                    for (i, (x, anchor)) in header_slots(page, sheets.page.0).into_iter().enumerate() {
+                        let text = page.header_text(i, &v);
+                        if !text.trim().is_empty() {
+                            body.push_str(&format!(
+                                "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
+                                x0 + x,
+                                y0 + header_baseline(page),
+                                esc(&text)
+                            ));
+                        }
                     }
+                }
+                if page.title_block.on_page(n, sheets.count()) {
+                    svg_title_block(&mut body, page, sheets.page, x0, y0, &v, &paper, ink, font);
                 }
             }
         }
     }
-    let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"0 0 {pw:.2} {ph:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{body}</svg>\n"
     )
@@ -1908,5 +2703,39 @@ pub fn paint_formula(pen: &mut dyn Pen, fb: &crate::formula::Boxed, fx: f32, bas
                 pen.polyline(&pts, width * z, col, false);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod icon_tests {
+    use super::*;
+
+    struct NoImages;
+    impl Images for NoImages {
+        fn size(&self, _: &str) -> Option<(f32, f32)> {
+            None
+        }
+    }
+
+    fn svg(name: &str) -> String {
+        let mut pen = SvgPen { out: String::new(), images: &NoImages };
+        paint_icon(&mut pen, name, pos2(10.0, 10.0), 16.0);
+        pen.out
+    }
+
+    /// Jedes Symbol der Bibliothek hat eine eigene Zeichnung (nicht den Platzhalterkreis),
+    /// und keine zwei Symbole sehen gleich aus.
+    #[test]
+    fn every_icon_is_drawn() {
+        let fallback = svg("gibt-es-nicht");
+        let mut seen = std::collections::HashMap::new();
+        for name in mindfrei_core::model::icons() {
+            let out = svg(name);
+            assert_ne!(out, fallback, "{name} wird nicht gezeichnet");
+            if let Some(other) = seen.insert(out, name) {
+                panic!("{name} sieht aus wie {other}");
+            }
+        }
+        assert!(seen.len() >= 100);
     }
 }

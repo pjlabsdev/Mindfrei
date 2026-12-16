@@ -263,6 +263,11 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 ui.label(crate::i18n::tr("Hintergrund"));
                 ui.checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
                 ui.end_row();
+                ui.label(crate::i18n::tr("Schriftkopf"));
+                if ui.checkbox(&mut ps.title_block.on, crate::i18n::tr("Schriftkopf zeigen")).changed() && ps.title_block.on && ps.title_block.fields.is_empty() {
+                    ps.title_block.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                }
+                ui.end_row();
                 ui.label(crate::i18n::tr("Arbeitsfläche"));
                 ui.checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
                 ui.end_row();
@@ -302,6 +307,18 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         }
         let m = ps.margin_mm * crate::page::MM_TO_PT * s;
         p.rect_stroke(page.shrink(m), 0.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+        if ps.title_block.visible() {
+            let n = sheets.count();
+            for r in 0..sheets.rows {
+                for c in 0..sheets.cols {
+                    if ps.title_block.on_page(r * sheets.cols + c + 1, n) {
+                        let ((x, y, w, h), _) = ps.title_block.cells(sheets.page, ps.margin_mm * crate::page::MM_TO_PT);
+                        let o = page.min + vec2(c as f32 * sheets.page.0 + x, r as f32 * sheets.page.1 + y) * s;
+                        p.rect_stroke(Rect::from_min_size(o, vec2(w, h) * s), 0.0, Stroke::new(1.0, t.text.gamma_multiply(0.7)), StrokeKind::Inside);
+                    }
+                }
+            }
+        }
         let z = sheets.scale * s;
         if let Some(l) = &app.last_layout {
             let off = page.min - vec2(sheets.origin.0, sheets.origin.1) * z;

@@ -293,56 +293,71 @@ impl Mindfrei {
         let titles = self.s.map.page_titles();
         let cur = self.s.map.page_index;
         let mut action: Option<(&str, serde_json::Value)> = None;
+        let mut start_rename = None;
+        let mut finish = false;
         for (i, title) in titles.iter().enumerate() {
             if let Some((ri, name)) = &mut self.page_rename {
                 if *ri == i {
-                    let r = ui.add(egui::TextEdit::singleline(name).desired_width(110.0).font(FontId::proportional(12.5)));
-                    r.request_focus();
-                    let enter = ui.input(|inp| inp.key_pressed(Key::Enter));
-                    let esc = ui.input(|inp| inp.key_pressed(Key::Escape));
-                    if esc {
+                    let mut out = egui::TextEdit::singleline(name)
+                        .id(ui.make_persistent_id(("page_name", i)))
+                        .desired_width(140.0).margin(vec2(5.0, 2.0))
+                        .font(FontId::proportional(12.5)).show(ui);
+                    let r = out.response;
+                    if std::mem::take(&mut self.focus_page_name) {
+                        r.request_focus();
+                        r.scroll_to_me_animation(Some(egui::Align::Center), egui::style::ScrollAnimation::none());
+                        out.state.cursor.set_char_range(Some(egui::text::CCursorRange::two(
+                            egui::text::CCursor::new(0), egui::text::CCursor::new(name.chars().count()),
+                        )));
+                        out.state.store(ui.ctx(), r.id);
+                    }
+                    if ui.input_mut(|inp| inp.consume_key(Modifiers::NONE, Key::Escape)) {
+                        r.surrender_focus();
                         self.page_rename = None;
-                    } else if enter || r.lost_focus() {
-                        action = Some(("page.rename", json!({"index": i, "title": name.clone()})));
-                        self.page_rename = None;
+                    } else if r.lost_focus() || ui.input_mut(|inp| inp.consume_key(Modifiers::NONE, Key::Enter)) {
+                        r.surrender_focus();
+                        finish = true;
                     }
                     continue;
                 }
             }
             let on = i == cur;
-            let mut job = egui::text::LayoutJob::simple_singleline(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            // Eigene Seitennamen sind Dokumentinhalt, auch wenn sie wie ein Befehl heißen.
+            let shown = if title == &format!("Seite {}", i + 1) { crate::i18n::tr_dyn(title) } else { title.clone() };
+            let mut job = egui::text::LayoutJob::simple_singleline(shown, FontId::proportional(12.5), if on { k.text } else { k.dim });
             job.wrap = egui::text::TextWrapping::truncate_at_width(150.0);
             let g = ui.painter().layout_job(job);
             let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
             resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, title));
             if on {
                 let key = ui.scope_id().with("last_active_page");
-                if ui.data_mut(|d| d.get_temp::<usize>(key)) != Some(cur) {
-                    resp.scroll_to_me(Some(egui::Align::Center));
-                    ui.data_mut(|d| d.insert_temp(key, cur));
+                let geometry = (cur, r.width().round() as i32, ui.clip_rect().width().round() as i32, titles.len());
+                if ui.data(|d| d.get_temp(key)) != Some(geometry) {
+                    resp.scroll_to_me_animation(Some(egui::Align::Center), egui::style::ScrollAnimation::none());
+                    ui.data_mut(|d| d.insert_temp(key, geometry));
                 }
                 ui.painter().rect_filled(r, 4.0, k.card);
                 ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
                 ui.painter().line_segment([pos2(r.left() + 5.0, r.bottom() - 1.5), pos2(r.right() - 5.0, r.bottom() - 1.5)], Stroke::new(2.0, k.accent));
-            } else if resp.hovered() {
+            } else if resp.hovered() || resp.has_focus() {
                 ui.painter().rect_filled(r, 4.0, k.hover);
             }
             ui.painter().galley(pos2(r.left() + 9.0, r.center().y - g.size().y / 2.0), g, k.text);
-            if resp.double_clicked() {
-                self.page_rename = Some((i, title.clone()));
+            if resp.has_focus() {
+                ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.accent), StrokeKind::Inside);
+            }
+            if resp.double_clicked() || (resp.has_focus() && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F2))) {
+                start_rename = Some(i);
             } else if resp.clicked() && !on {
                 action = Some(("page.switch", json!({"index": i})));
             }
             resp.on_hover_text(format!("{title}\n{}", crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr"))).context_menu(|ui| {
                 if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
-                    self.page_rename = Some((i, title.clone()));
+                    start_rename = Some(i);
                     ui.close();
                 }
-                if ui.button(crate::i18n::tr("Seite kopieren")).clicked() {
-                    if i != cur {
-                        let _ = self.s.execute("page.switch", json!({"index": i}));
-                    }
-                    action = Some(("page.add", json!({"copy": true, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
+                if ui.add_enabled(titles.len() < 100, egui::Button::new(crate::i18n::tr("Seite kopieren"))).clicked() {
+                    action = Some(("page.add", json!({"copy": true, "source": i, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
                     ui.close();
                 }
                 if ui.add_enabled(i == cur && cur > 0, egui::Button::new(crate::i18n::tr("Nach links"))).clicked() {
@@ -360,13 +375,13 @@ impl Mindfrei {
                 }
             });
         }
-        let (r, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
-        if resp.hovered() {
-            ui.painter().rect_filled(r, 4.0, k.hover);
+        if finish && !self.commit_page_name() {
+            return;
         }
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, "+", FontId::proportional(15.0), k.dim);
-        if resp.on_hover_text(crate::i18n::tr("Neue Seite")).clicked() {
-            action = Some(("page.add", json!({})));
+        if let Some(i) = start_rename {
+            self.page_rename = Some((i, titles[i].clone()));
+            self.focus_page_name = true;
+            ui.ctx().request_repaint();
         }
         if let Some((cmd, p)) = action {
             self.run_page(cmd, p);
@@ -378,7 +393,8 @@ impl Mindfrei {
             return;
         }
         let before = self.s.map.page_index;
-        if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
+        if self.exec(cmd, p).is_some() && !matches!(cmd, "page.rename" | "page.move")
+            && (cmd != "page.switch" || before != self.s.map.page_index) {
             let view = self.view;
             self.after_document_change();
             self.view = view;

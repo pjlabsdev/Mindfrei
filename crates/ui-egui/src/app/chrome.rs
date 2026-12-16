@@ -558,13 +558,34 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.spacing_mut().item_spacing.x = if compact { 4.0 } else { 6.0 };
                 text(ui, crate::i18n::tr(mode).into());
                 ui.add_space(6.0);
-                // Die Seiten dürfen auch bei langen Namen nicht den Zoom verdrängen.
+                // Blättern und Hinzufügen bleiben außerhalb der scrollbaren Reiter.
+                let pages = app.s.map.page_count();
+                if pages > 1 {
+                    for (dir, label, cmd) in [(-1.0, "Vorige Seite", "page.prev"), (1.0, "Nächste Seite", "page.next")] {
+                        let (rect, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
+                        let label = crate::i18n::tr(label);
+                        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+                        super::ribbon::paint_fill(ui, rect, 4.0, &resp, &k, false, true);
+                        let c = rect.center();
+                        let chevron = vec![c + vec2(-2.0 * dir, -4.0), c + vec2(2.0 * dir, 0.0), c + vec2(-2.0 * dir, 4.0)];
+                        ui.painter().add(egui::Shape::line(chevron, Stroke::new(1.5, k.text)));
+                        if resp.on_hover_text(label).clicked() {
+                            app.run(cmd);
+                        }
+                    }
+                }
                 let pages_w = (ui.available_width() * 0.3).clamp(135.0, 400.0);
                 egui::ScrollArea::horizontal().id_salt("status_pages").max_width(pages_w)
                     .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                     .show(ui, |ui| {
                         ui.horizontal_centered(|ui| app.page_tabs(ui, &k));
                     });
+                let add = ui.add_enabled_ui(pages < 100, |ui| {
+                    icon_button(ui, &k, Icon::Plus, if pages < 100 { k.accent } else { k.disabled }, "Neue Seite", vec2(22.0, 22.0))
+                });
+                if add.inner.clicked() {
+                    app.run("page.add");
+                }
                 let status_w = (ui.available_width() - if compact { 340.0 } else { 650.0 }).max(0.0);
                 if !app.status.is_empty() && status_w > 24.0 {
                     let mut job = egui::text::LayoutJob::simple_singleline(crate::i18n::tr_dyn(&app.status), FontId::proportional(12.5), k.dim);
@@ -684,6 +705,14 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Papier hochkant", "paper.portrait"),
     ("Papier quer", "paper.landscape"),
     ("Papier hoch/quer automatisch", "paper.auto"),
+    ("Kopfzeile: Titel · Datum · Seite", "paper.headerDefault"),
+    ("Kopfzeile entfernen", "paper.headerNone"),
+    ("Schriftkopf bearbeiten", "view.titleBlock"),
+    ("Schriftkopf-Vorlage: Standard", "paper.tb.standard"),
+    ("Schriftkopf-Vorlage: Kompakt", "paper.tb.compact"),
+    ("Schriftkopf-Vorlage: Technisch", "paper.tb.technical"),
+    ("Schriftkopf-Vorlage: Projekt", "paper.tb.project"),
+    ("Schriftkopf-Vorlage: Nur Titel", "paper.tb.minimal"),
     ("Arbeitsfläche hell (Druckansicht)", "view.paperLight"),
     ("Arbeitsfläche dunkel", "view.paperDark"),
     ("Arbeitsfläche wie die Oberfläche", "view.paperUi"),

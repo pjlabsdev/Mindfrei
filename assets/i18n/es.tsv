@@ -226,7 +226,6 @@ Wie das Design	Como el diseño
 Wie die Map	Como el mapa
 Wiederherstellen	Restaurar
 Wiederholen	Rehacer
-Zeichen, Gesichter und mehr	Signos, caras y más
 Zeitachse	Línea de tiempo
 Zen-\nModus	Modo\nzen
 Zentriert	Centrado
@@ -1197,6 +1196,199 @@ Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben
 Ganze Map größer	Todo el mapa más grande
 Ganze Map kleiner	Todo el mapa más pequeño
 Schrift eine Stufe größer/kleiner	Letra un paso más grande/pequeña
+Hochformat	Vertical
+Querformat	Horizontal
+Hoch/quer automatisch	Vertical/horizontal automático
+Ausrichtung des Blatts	Orientación de la hoja
+Kopfzeile: Titel · Datum · Seite	Encabezado: título · fecha · página
+Kopfzeile entfernen	Quitar encabezado
+Schriftkopf	Cajetín
+Schriftkopf zeigen	Mostrar cajetín
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Cajetín con título, proyecto, autor, fecha, versión y hoja – en una esquina de cada hoja, también al imprimir y en PDF
+Ecke	Esquina
+Unten rechts	Abajo a la derecha
+Unten links	Abajo a la izquierda
+Oben rechts	Arriba a la derecha
+Oben links	Arriba a la izquierda
+Auf jedem Blatt	En cada hoja
+Nur auf dem ersten Blatt	Solo en la primera hoja
+Nur auf dem letzten Blatt	Solo en la última hoja
+Bezeichnung	Etiqueta
+Feld entfernen	Quitar campo
+Feld hinzufügen	Añadir campo
+Feld	Campo
+Standardfelder	Campos predeterminados
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	El primer campo aparece grande a todo el ancho. Marcadores en el contenido:
+Druckmaßstab	Escala de impresión
+Organisation	Organización
+Erstellt von	Creado por
+Geprüft von	Revisado por
+Datum	Fecha
+Version	Versión
+Blatt	Hoja
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientación de la hoja: vertical, horizontal o automática según el mapa
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Biblioteca de símbolos: flechas, semáforos, valoraciones, signos y más
+Symbolbibliothek	Biblioteca de símbolos
+Symbol suchen …	Buscar símbolo …
+Kein Symbol gefunden	No se encontró ningún símbolo
+Pfeile	Flechas
+Graue Pfeile	Flechas grises
+Tendenz	Tendencia
+Ampel	Semáforo
+Ampel mit Rahmen	Semáforo con marco
+Formen	Formas
+Rot bis Schwarz	Rojo a negro
+Kennzeichen	Indicadores
+Kennzeichen ohne Kreis	Indicadores sin círculo
+Bewertung	Valoración
+Balken	Barras
+Viertel	Cuartos
+Kästchen	Casillas
+Farbige Sterne	Estrellas de colores
+Personen	Personas
+Flagge lila	Bandera morada
+Flagge schwarz	Bandera negra
+Pfeil nach oben	Flecha hacia arriba
+Pfeil schräg nach oben	Flecha en diagonal hacia arriba
+Pfeil nach rechts	Flecha hacia la derecha
+Pfeil schräg nach unten	Flecha en diagonal hacia abajo
+Pfeil nach unten	Flecha hacia abajo
+Grauer Pfeil nach oben	Flecha gris hacia arriba
+Grauer Pfeil schräg nach oben	Flecha gris en diagonal hacia arriba
+Grauer Pfeil nach rechts	Flecha gris hacia la derecha
+Grauer Pfeil schräg nach unten	Flecha gris en diagonal hacia abajo
+Grauer Pfeil nach unten	Flecha gris hacia abajo
+Steigend	Ascendente
+Gleichbleibend	Sin cambios
+Fallend	Descendente
+Ampel grün	Semáforo verde
+Ampel gelb	Semáforo amarillo
+Ampel rot	Semáforo rojo
+Ampel aus	Semáforo apagado
+Ampel grün mit Rahmen	Semáforo verde con marco
+Ampel gelb mit Rahmen	Semáforo amarillo con marco
+Ampel rot mit Rahmen	Semáforo rojo con marco
+Kreis grün	Círculo verde
+Dreieck gelb	Triángulo amarillo
+Raute rot	Rombo rojo
+Punkt rot	Punto rojo
+Punkt rosa	Punto rosa
+Punkt grau	Punto gris
+Punkt schwarz	Punto negro
+Achtung	Atención
+Häkchen	Marca de verificación
+Ausrufezeichen	Signo de exclamación
+Kreuz	Cruz
+Stern leer	Estrella vacía
+Stern halb	Media estrella
+Stern voll	Estrella llena
+Balken {} von 4	{} de 4 barras
+Viertel {} von 4	{} de 4 cuartos
+Kästchen {} von 4	{} de 4 casillas
+Blitz	Rayo
+Daumen hoch	Pulgar arriba
+Daumen runter	Pulgar abajo
+Stern rot	Estrella roja
+Stern orange	Estrella naranja
+Stern grün	Estrella verde
+Stern blau	Estrella azul
+Stern lila	Estrella morada
+Lachend	Riendo
+Überrascht	Sorprendido
+Verärgert	Enfadado
+Frau	Mujer
+Stift	Lápiz
+Schloss	Candado
+Glocke	Campana
+Ort	Ubicación
+Pokal	Trofeo
+Rakete	Cohete
+Schriftkopf\nzeigen	Mostrar\ncajetín
+Feld\nhinzufügen	Añadir\ncampo
+Schriftkopf\nschließen	Cerrar\ncajetín
+Alle Felder	Todos los campos
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Intro aplica · Tab campo siguiente · Esc cancela
+Erstes Blatt	Primera hoja
+Jedes Blatt	Cada hoja
+Letztes Blatt	Última hoja
+Felder	Campos
+Inhalt, z. B. {datum}	Contenido, p. ej. {datum}
+Nach hinten	Mover atrás
+Nach vorne	Mover adelante
+Nur Titel	Solo título
+Platzhalter	Marcador
+Position	Posición
+Technisch	Técnico
+Zeichnungsnummer	N.º de plano
+Gezeichnet	Dibujado
+Geprüft	Revisado
+Freigegeben	Aprobado
+Revision	Revisión
+Kunde	Cliente
+Projektleitung	Dirección del proyecto
+Status	Estado
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Herramientas del cajetín: plantilla, posición y campos
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Cajetín con título, proyecto, autor, fecha, versión y hoja – plantilla, esquina y campos en su propia pestaña «Cajetín»
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Mostrar u ocultar el cajetín en la hoja – los campos se conservan
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	Campo nuevo tras el seleccionado (o al final), listo para rotular
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Editar el campo seleccionado en la hoja (o doble clic en un campo)
+Gewähltes Feld aus dem Schriftkopf entfernen	Quitar el campo seleccionado del cajetín
+Alle Felder als Liste bearbeiten	Editar todos los campos como lista
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Mover el campo seleccionado un puesto adelante (el primero es el título)
+Gewähltes Feld eine Stelle nach hinten	Mover el campo seleccionado un puesto atrás
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Insertar contenido automático en el campo seleccionado: título, fecha, página …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Volver al mapa (Esc o clic fuera del cajetín)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Título, proyecto, organización, autor, revisor, fecha, versión, escala, formato, hoja
+Titel, Ersteller, Datum und Blatt in einer Zeile	Título, autor, fecha y hoja en una fila
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	Como en planos técnicos: n.º de plano, dibujado, revisado, aprobado, revisión
+Für Projektpläne: Kunde, Projektleitung, Status, Version	Para planes de proyecto: cliente, dirección, estado, versión
+Nur Titel und Datum	Solo título y fecha
+Schriftkopf bearbeiten	Editar cajetín
+Schriftkopf-Vorlage: Standard	Plantilla de cajetín: Estándar
+Schriftkopf-Vorlage: Kompakt	Plantilla de cajetín: Compacta
+Schriftkopf-Vorlage: Technisch	Plantilla de cajetín: Técnica
+Schriftkopf-Vorlage: Projekt	Plantilla de cajetín: Proyecto
+Schriftkopf-Vorlage: Nur Titel	Plantilla de cajetín: Solo título
+Industrie	Industria
+Zahnrad	Engranaje
+Fabrik	Fábrica
+Schraubenschlüssel	Llave inglesa
+Hammer	Martillo
+Roboter	Robot
+Förderband	Cinta transportadora
+Stapler	Carretilla elevadora
+Lkw	Camión
+Paket	Paquete
+Kran	Grúa
+Ventil	Válvula
+Manometer	Manómetro
+Temperatur	Temperatura
+Öl	Aceite
+Stecker	Enchufe
+Batterie	Batería
+Sensor	Sensor
+Magnet	Imán
+Labor	Laboratorio
+Kreislauf	Ciclo
+Qualität	Calidad
+Kennzahl	Indicador
+Warnung vor elektrischer Spannung	Riesgo eléctrico
+Warnung vor Brandgefahr	Riesgo de incendio
+Warnung vor giftigen Stoffen	Sustancias tóxicas
+Warnung vor heißer Oberfläche	Superficie caliente
+Warnung vor Strahlung	Riesgo de radiación
+Schutzhelm tragen	Usar casco
+Schutzbrille tragen	Usar gafas de protección
+Schutzhandschuhe tragen	Usar guantes de protección
+Gehörschutz tragen	Usar protección auditiva
+Zutritt verboten	Prohibido el paso
+Feuer verboten	Prohibido el fuego
+Rauchen verboten	Prohibido fumar
+Erste Hilfe	Primeros auxilios
+Notausgang	Salida de emergencia
+Feuerlöscher	Extintor
+Not-Halt	Parada de emergencia
+Arbeitssicherheit	Seguridad laboral
 Möchtest du die Änderungen vor dem Fortfahren speichern?	¿Quieres guardar los cambios antes de continuar?
 AutoSpeichern pausiert. Bitte die wiederhergestellte Map zuerst speichern.	Guardado automático en pausa. Guarda primero el mapa recuperado.
 Wiederherstellung fehlgeschlagen: {}	Error al recuperar: {}

@@ -226,7 +226,6 @@ Wie das Design	Comme le design
 Wie die Map	Comme la carte
 Wiederherstellen	Restaurer
 Wiederholen	Rétablir
-Zeichen, Gesichter und mehr	Signes, visages et plus
 Zeitachse	Frise chronologique
 Zen-\nModus	Mode\nzen
 Zentriert	Centré
@@ -1197,6 +1196,199 @@ Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben
 Ganze Map größer	Toute la carte plus grande
 Ganze Map kleiner	Toute la carte plus petite
 Schrift eine Stufe größer/kleiner	Police d'un cran plus grande/petite
+Hochformat	Portrait
+Querformat	Paysage
+Hoch/quer automatisch	Portrait/paysage automatique
+Ausrichtung des Blatts	Orientation de la feuille
+Kopfzeile: Titel · Datum · Seite	En-tête : titre · date · page
+Kopfzeile entfernen	Supprimer l'en-tête
+Schriftkopf	Cartouche
+Schriftkopf zeigen	Afficher le cartouche
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Cartouche avec titre, projet, auteur, date, version et feuille – dans un coin de chaque feuille, aussi à l'impression et en PDF
+Ecke	Coin
+Unten rechts	En bas à droite
+Unten links	En bas à gauche
+Oben rechts	En haut à droite
+Oben links	En haut à gauche
+Auf jedem Blatt	Sur chaque feuille
+Nur auf dem ersten Blatt	Seulement sur la première feuille
+Nur auf dem letzten Blatt	Seulement sur la dernière feuille
+Bezeichnung	Libellé
+Feld entfernen	Supprimer le champ
+Feld hinzufügen	Ajouter un champ
+Feld	Champ
+Standardfelder	Champs par défaut
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	Le premier champ s'affiche en grand sur toute la largeur. Espaces réservés dans le contenu :
+Druckmaßstab	Échelle d'impression
+Organisation	Organisation
+Erstellt von	Créé par
+Geprüft von	Vérifié par
+Datum	Date
+Version	Version
+Blatt	Feuille
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientation de la feuille : portrait, paysage ou automatique selon la carte
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Bibliothèque de symboles : flèches, feux, évaluations, signes et plus
+Symbolbibliothek	Bibliothèque de symboles
+Symbol suchen …	Rechercher un symbole …
+Kein Symbol gefunden	Aucun symbole trouvé
+Pfeile	Flèches
+Graue Pfeile	Flèches grises
+Tendenz	Tendance
+Ampel	Feu tricolore
+Ampel mit Rahmen	Feu tricolore avec bordure
+Formen	Formes
+Rot bis Schwarz	Rouge à noir
+Kennzeichen	Indicateurs
+Kennzeichen ohne Kreis	Indicateurs sans cercle
+Bewertung	Évaluation
+Balken	Barres
+Viertel	Quarts
+Kästchen	Cases
+Farbige Sterne	Étoiles colorées
+Personen	Personnes
+Flagge lila	Drapeau violet
+Flagge schwarz	Drapeau noir
+Pfeil nach oben	Flèche vers le haut
+Pfeil schräg nach oben	Flèche en diagonale vers le haut
+Pfeil nach rechts	Flèche vers la droite
+Pfeil schräg nach unten	Flèche en diagonale vers le bas
+Pfeil nach unten	Flèche vers le bas
+Grauer Pfeil nach oben	Flèche grise vers le haut
+Grauer Pfeil schräg nach oben	Flèche grise en diagonale vers le haut
+Grauer Pfeil nach rechts	Flèche grise vers la droite
+Grauer Pfeil schräg nach unten	Flèche grise en diagonale vers le bas
+Grauer Pfeil nach unten	Flèche grise vers le bas
+Steigend	En hausse
+Gleichbleibend	Stable
+Fallend	En baisse
+Ampel grün	Feu vert
+Ampel gelb	Feu orange
+Ampel rot	Feu rouge
+Ampel aus	Feu éteint
+Ampel grün mit Rahmen	Feu vert avec bordure
+Ampel gelb mit Rahmen	Feu orange avec bordure
+Ampel rot mit Rahmen	Feu rouge avec bordure
+Kreis grün	Cercle vert
+Dreieck gelb	Triangle jaune
+Raute rot	Losange rouge
+Punkt rot	Point rouge
+Punkt rosa	Point rose
+Punkt grau	Point gris
+Punkt schwarz	Point noir
+Achtung	Attention
+Häkchen	Coche
+Ausrufezeichen	Point d’exclamation
+Kreuz	Croix
+Stern leer	Étoile vide
+Stern halb	Demi-étoile
+Stern voll	Étoile pleine
+Balken {} von 4	{} barres sur 4
+Viertel {} von 4	{} quarts sur 4
+Kästchen {} von 4	{} cases sur 4
+Blitz	Éclair
+Daumen hoch	Pouce levé
+Daumen runter	Pouce baissé
+Stern rot	Étoile rouge
+Stern orange	Étoile orange
+Stern grün	Étoile verte
+Stern blau	Étoile bleue
+Stern lila	Étoile violette
+Lachend	Rieur
+Überrascht	Surpris
+Verärgert	Fâché
+Frau	Femme
+Stift	Crayon
+Schloss	Cadenas
+Glocke	Cloche
+Ort	Lieu
+Pokal	Trophée
+Rakete	Fusée
+Schriftkopf\nzeigen	Afficher\ncartouche
+Feld\nhinzufügen	Ajouter\nchamp
+Schriftkopf\nschließen	Fermer\ncartouche
+Alle Felder	Tous les champs
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Entrée valide · Tab champ suivant · Échap annule
+Erstes Blatt	Première feuille
+Jedes Blatt	Chaque feuille
+Letztes Blatt	Dernière feuille
+Felder	Champs
+Inhalt, z. B. {datum}	Contenu, p. ex. {datum}
+Nach hinten	Reculer
+Nach vorne	Avancer
+Nur Titel	Titre seul
+Platzhalter	Champ auto
+Position	Position
+Technisch	Technique
+Zeichnungsnummer	N° de plan
+Gezeichnet	Dessiné
+Geprüft	Vérifié
+Freigegeben	Approuvé
+Revision	Révision
+Kunde	Client
+Projektleitung	Chef de projet
+Status	Statut
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Outils du cartouche : modèle, position et champs
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Cartouche avec titre, projet, auteur, date, version et feuille – modèle, coin et champs dans son propre onglet « Cartouche »
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Afficher ou masquer le cartouche sur la feuille – les champs sont conservés
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	Nouveau champ après celui sélectionné (ou à la fin), prêt à nommer
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Modifier le champ sélectionné sur la feuille (ou double-cliquer un champ)
+Gewähltes Feld aus dem Schriftkopf entfernen	Retirer le champ sélectionné du cartouche
+Alle Felder als Liste bearbeiten	Modifier tous les champs sous forme de liste
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Avancer le champ sélectionné d’une place (le premier champ est le titre)
+Gewähltes Feld eine Stelle nach hinten	Reculer le champ sélectionné d’une place
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Insérer un contenu automatique dans le champ sélectionné : titre, date, page …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Retour à la carte (Échap ou clic hors du cartouche)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Titre, projet, organisation, auteur, vérificateur, date, version, échelle, format, feuille
+Titel, Ersteller, Datum und Blatt in einer Zeile	Titre, auteur, date et feuille sur une ligne
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	Comme sur les plans techniques : n° de plan, dessiné, vérifié, approuvé, révision
+Für Projektpläne: Kunde, Projektleitung, Status, Version	Pour les plans de projet : client, chef de projet, statut, version
+Nur Titel und Datum	Titre et date seulement
+Schriftkopf bearbeiten	Modifier le cartouche
+Schriftkopf-Vorlage: Standard	Modèle de cartouche : Standard
+Schriftkopf-Vorlage: Kompakt	Modèle de cartouche : Compact
+Schriftkopf-Vorlage: Technisch	Modèle de cartouche : Technique
+Schriftkopf-Vorlage: Projekt	Modèle de cartouche : Projet
+Schriftkopf-Vorlage: Nur Titel	Modèle de cartouche : Titre seul
+Industrie	Industrie
+Zahnrad	Engrenage
+Fabrik	Usine
+Schraubenschlüssel	Clé à molette
+Hammer	Marteau
+Roboter	Robot
+Förderband	Convoyeur
+Stapler	Chariot élévateur
+Lkw	Camion
+Paket	Colis
+Kran	Grue
+Ventil	Vanne
+Manometer	Manomètre
+Temperatur	Température
+Öl	Huile
+Stecker	Fiche
+Batterie	Batterie
+Sensor	Capteur
+Magnet	Aimant
+Labor	Laboratoire
+Kreislauf	Cycle
+Qualität	Qualité
+Kennzahl	Indicateur
+Warnung vor elektrischer Spannung	Danger électrique
+Warnung vor Brandgefahr	Risque d’incendie
+Warnung vor giftigen Stoffen	Matières toxiques
+Warnung vor heißer Oberfläche	Surface chaude
+Warnung vor Strahlung	Danger de radiation
+Schutzhelm tragen	Port du casque obligatoire
+Schutzbrille tragen	Port de lunettes obligatoire
+Schutzhandschuhe tragen	Port de gants obligatoire
+Gehörschutz tragen	Port de protection auditive obligatoire
+Zutritt verboten	Accès interdit
+Feuer verboten	Flamme nue interdite
+Rauchen verboten	Interdiction de fumer
+Erste Hilfe	Premiers secours
+Notausgang	Sortie de secours
+Feuerlöscher	Extincteur
+Not-Halt	Arrêt d’urgence
+Arbeitssicherheit	Sécurité au travail
 Möchtest du die Änderungen vor dem Fortfahren speichern?	Enregistrer les modifications avant de continuer ?
 AutoSpeichern pausiert. Bitte die wiederhergestellte Map zuerst speichern.	Enregistrement automatique suspendu. Enregistrez d’abord la carte récupérée.
 Wiederherstellung fehlgeschlagen: {}	Échec de la restauration : {}

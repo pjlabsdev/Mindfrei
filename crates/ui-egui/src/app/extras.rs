@@ -285,17 +285,19 @@ impl Mindfrei {
             }
         });
         ui.menu_button(crate::i18n::tr("Symbol"), |ui| {
-            for (title, names) in draw::ICON_GROUPS.iter() {
-                ui.label(RichText::new(crate::i18n::tr(title)).size(11.5).color(k.dim));
-                ui.horizontal(|ui| {
-                    for name in *names {
-                        let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
-                        ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
-                        draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-                        if resp.on_hover_text(ribbon::icon_label(name)).clicked() {
-                            self.exec_sel("node.icon", json!({"icon": name}));
+            for g in mindfrei_core::model::ICON_GROUPS {
+                ui.menu_button(crate::i18n::tr(g.title), |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.set_max_width(9.0 * 23.0);
+                        for (name, _) in g.icons {
+                            let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
+                            ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
+                            draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
+                            if resp.on_hover_text(ribbon::icon_label(name)).clicked() {
+                                self.exec_sel("node.icon", json!({"icon": name}));
+                            }
                         }
-                    }
+                    });
                 });
             }
         });
@@ -479,6 +481,54 @@ impl Mindfrei {
             let _ = std::fs::write(&meta, orig);
             self.backup_written = true;
         }
+    }
+
+    /// Vor dem Neustart nach einem Update: Änderungen ohne Rückfrage sichern. Hat die Mindmap
+    /// eine Datei, wird sie dort gespeichert; sonst landet sie als Sicherung ohne Lebenszeichen
+    /// im Wiederherstellungsordner, und die neue Version bietet sie beim Start an.
+    pub(super) fn keep_changes_for_restart(&mut self) -> bool {
+        if !self.commit_document_edits() {
+            return false;
+        }
+        if !self.s.dirty {
+            return true;
+        }
+        // Eine wiederhergestellte Map darf vor dem ausdrücklichen Speichern
+        // auch bei einem Update die ursprüngliche Datei nicht überschreiben.
+        if self.s.path.is_some() && self.recovery_file.is_none() {
+            return self.save(false);
+        }
+        let mm = if let Some(backup) = self.recovery_file.clone() {
+            // Die bereits wiederhergestellte Sicherung aktualisieren. Ihre
+            // Begleitdatei verweist weiterhin auf das noch unberührte Original.
+            if self.s.path.as_ref() == Some(&backup) {
+                return false;
+            }
+            backup
+        } else {
+            let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
+            if std::fs::create_dir_all(&d).is_err() {
+                return false;
+            }
+            let backup = d.join(format!("nach-update-{}.mm", std::process::id()));
+            if std::fs::write(backup.with_extension("txt"), "").is_err() {
+                return false;
+            }
+            backup
+        };
+        // Eine Kopie schreiben, ohne Pfad oder Änderungsstatus des geöffneten
+        // Dokuments zu verändern, falls der Neustart anschließend scheitert.
+        if Session::new(self.s.map.clone()).save_to(mm.clone()).is_err() {
+            return false;
+        }
+        let _ = std::fs::remove_file(lock_path(&mm));
+        if self.backup_written {
+            if let Some((own, _)) = recovery_paths() {
+                Self::remove_backup(&own);
+            }
+            self.backup_written = false;
+        }
+        true
     }
 
     /// Beim Start: gibt es eine Sicherung aus einer abgebrochenen Sitzung?
