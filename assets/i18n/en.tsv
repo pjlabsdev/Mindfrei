@@ -32,12 +32,12 @@ Ausgleichen	Balance
 Ausrichtung	Alignment
 Ausschneiden	Cut
 Auswahl\nzeigen	Zoom to\nselection
-AutoSave	AutoSave
-AutoSave: Änderungen sofort in die geöffnete Datei schreiben	AutoSave: write changes to the open file immediately
+AutoSpeichern	AutoSave
+AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	AutoSave: write changes to the open file immediately
 Automatisch	Automatic
 Bearbeiten	Edit
 Beenden	Quit
-Beim Neustart werden ungespeicherte Änderungen vorher abgefragt.	Before restarting you will be asked about unsaved changes.
+Ungespeicherte Änderungen werden vor dem Neustart gespeichert.	Unsaved changes are saved before restarting.
 Beim Start nach Updates suchen (einmal täglich)	Check for updates at start (once a day)
 Beziehung	Relationship
 Bild	Picture
@@ -381,3 +381,4 @@ Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)	Find and run any c
 Vorlagen	Templates
 Neue Mindmap aus einer Vorlage anlegen	Create a new mind map from a template
 Erste Schritte	Getting started
+AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)	AutoSave: save after every change (maps with a file)

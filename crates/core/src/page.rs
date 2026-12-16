@@ -96,15 +96,16 @@ impl PageSetup {
             p.paper = v.to_string();
         }
         if let Some((a, b)) = parts.get(1).and_then(|v| v.split_once('x')) {
-            p.custom = (a.parse().unwrap_or(p.custom.0), b.parse().unwrap_or(p.custom.1));
+            let num = |v: &str, d: f32| v.parse::<f32>().ok().filter(|x| x.is_finite()).map_or(d, |x| x.clamp(20.0, 5000.0));
+            p.custom = (num(a, p.custom.0), num(b, p.custom.1));
         }
         p.orientation = match parts.get(2).copied() {
             Some("portrait") => Orientation::Portrait,
             Some("landscape") => Orientation::Landscape,
             _ => Orientation::Auto,
         };
-        if let Some(m) = parts.get(3).and_then(|v| v.parse().ok()) {
-            p.margin_mm = m;
+        if let Some(m) = parts.get(3).and_then(|v| v.parse::<f32>().ok()).filter(|m| m.is_finite()) {
+            p.margin_mm = m.clamp(0.0, 40.0);
         }
         if let Some(b) = parts.get(4) {
             p.background = *b != "false";

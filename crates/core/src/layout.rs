@@ -101,7 +101,7 @@ impl Layout {
         let mut r = self.get(id)?.rect;
         let mut stack = if map.nodes[id].folded { vec![] } else { map.nodes[id].children.clone() };
         while let Some(c) = stack.pop() {
-            if map.nodes[c].free.is_some() {
+            if map.nodes[c].free.is_some() && map.nodes[c].parent == Some(map.root) {
                 continue;
             }
             if let Some(p) = self.get(c) {
@@ -226,7 +226,7 @@ impl Ctx<'_> {
         if self.map.nodes[id].folded {
             Vec::new()
         } else {
-            self.map.nodes[id].children.iter().copied().filter(|&c| self.map.nodes[c].free.is_none()).collect()
+            self.map.nodes[id].children.iter().copied().filter(|&c| id != self.map.root || self.map.nodes[c].free.is_none()).collect()
         }
     }
     fn depth(&self, id: NodeId) -> usize {

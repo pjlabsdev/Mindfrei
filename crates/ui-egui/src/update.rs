@@ -166,6 +166,37 @@ pub fn download(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, Strin
     Ok(out)
 }
 
+/// Pfad ohne `.` und `..` (rein textuell, ohne das Dateisystem zu fragen); `None`, wenn `..` über die Wurzel hinausgeht.
+fn normalize(p: &Path) -> Option<PathBuf> {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for c in p.components() {
+        match c {
+            Component::ParentDir => {
+                if !out.pop() {
+                    return None;
+                }
+            }
+            Component::CurDir => {}
+            c => out.push(c),
+        }
+    }
+    Some(out)
+}
+
+/// Liegt zwischen `dest` und `out` ein symbolischer Link?
+fn through_link(dest: &Path, out: &Path) -> bool {
+    let Ok(rel) = out.strip_prefix(dest) else { return true };
+    let mut cur = dest.to_path_buf();
+    for c in rel.components() {
+        cur.push(c);
+        if std::fs::symlink_metadata(&cur).is_ok_and(|m| m.file_type().is_symlink()) {
+            return true;
+        }
+    }
+    false
+}
+
 /// ZIP in einen Ordner entpacken (Pfade außerhalb werden abgelehnt, Rechte bleiben erhalten).
 pub fn unzip(bytes: &[u8], dest: &Path) -> Result<(), String> {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
@@ -173,6 +204,10 @@ pub fn unzip(bytes: &[u8], dest: &Path) -> Result<(), String> {
         let mut f = z.by_index(i).map_err(|e| e.to_string())?;
         let Some(rel) = f.enclosed_name() else { return Err(format!("unsicherer Pfad im Paket: {}", f.name())) };
         let out = dest.join(rel);
+        // nie durch einen zuvor entpackten Link hindurch schreiben
+        if through_link(dest, &out) {
+            return Err(format!("unsicherer Pfad im Paket: {}", f.name()));
+        }
         if f.is_dir() {
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
             continue;
@@ -199,7 +234,8 @@ pub fn unzip(bytes: &[u8], dest: &Path) -> Result<(), String> {
                 use std::io::Read;
                 let mut target = String::new();
                 f.read_to_string(&mut target).map_err(|e| e.to_string())?;
-                if target.starts_with('/') || target.split('/').any(|c| c == "..") && !out.parent().is_some_and(|p| p.join(&target).starts_with(dest)) {
+                let inside = out.parent().and_then(|p| normalize(&p.join(&target))).is_some_and(|t| t.starts_with(dest) && t != dest);
+                if target.starts_with('/') || !inside {
                     return Err(format!("unsicherer Link im Paket: {}", f.name()));
                 }
                 std::os::unix::fs::symlink(&target, &out).map_err(|e| e.to_string())?;
@@ -267,6 +303,11 @@ pub fn install(bytes: &[u8]) -> Result<PathBuf, String> {
             }
             Install::Exe(exe) => {
                 let dir = exe.parent().ok_or("kein Ordner")?;
+                // ohne die laufende Datei im Paket wäre „installiert“ gelogen
+                let own = exe.file_name().ok_or("kein Dateiname")?;
+                if !stage.join(own).exists() {
+                    return Err(format!("im Paket fehlt {}", own.to_string_lossy()));
+                }
                 for name in ["pjmind", "pjmind-cli"] {
                     let file = if cfg!(windows) { format!("{name}.exe") } else { name.to_string() };
                     let new = stage.join(&file);

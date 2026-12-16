@@ -36,13 +36,15 @@ impl Updates {
     }
 
     pub fn check(&mut self, ctx: &egui::Context, quiet: bool) {
+        if !quiet {
+            // auch während einer stillen Prüfung oder eines Downloads das Fenster zeigen
+            self.show = true;
+            self.quiet = false;
+        }
         if matches!(self.get(), UpdState::Checking | UpdState::Downloading(..)) {
             return;
         }
         self.quiet = quiet;
-        if !quiet {
-            self.show = true;
-        }
         Self::set(&self.state, UpdState::Checking);
         let st = self.state.clone();
         let ctx = ctx.clone();
@@ -132,7 +134,7 @@ impl PjMind {
                 }
                 UpdState::Installed(_) => {
                     ui.label(RichText::new(crate::i18n::tr("Die neue Version ist installiert.")).strong());
-                    ui.label(crate::i18n::tr("Beim Neustart werden ungespeicherte Änderungen vorher abgefragt."));
+                    ui.label(crate::i18n::tr("Ungespeicherte Änderungen werden vor dem Neustart gespeichert."));
                     if ui.button(crate::i18n::tr("Jetzt neu starten")).clicked() {
                         action = Some(2);
                     }
@@ -174,6 +176,9 @@ impl PjMind {
 
     /// Beim Start: höchstens einmal am Tag still prüfen.
     pub(super) fn auto_update_tick(&mut self, ctx: &egui::Context) {
+        // Reste früherer Updates auch ohne automatische Prüfung entfernen
+        static CLEANUP: std::sync::Once = std::sync::Once::new();
+        CLEANUP.call_once(crate::update::cleanup);
         if !self.auto_update || self.update_checked {
             return;
         }
@@ -183,7 +188,6 @@ impl PjMind {
             return;
         }
         self.last_update_check = now;
-        crate::update::cleanup();
         self.updates.check(ctx, true);
     }
 }
