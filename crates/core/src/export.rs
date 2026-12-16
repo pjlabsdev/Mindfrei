@@ -39,7 +39,7 @@ pub fn pages(map: &Map, scope: Scope) -> Vec<(String, &Map)> {
 pub const RENDERED: [&str; 8] = ["png", "jpg", "bmp", "tiff", "webp", "svg", "pdf", "jpeg"];
 
 /// Alle Exportformate, die nicht gezeichnet werden.
-pub const DOCUMENTS: [&str; 14] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown", "json", "km", "ics"];
+pub const DOCUMENTS: [&str; 15] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown", "json", "km", "ics", "csv"];
 
 /// Inhalt einer Exportdatei für Text- und Office-Formate. `pngs`: Bild je Seite für PowerPoint.
 /// `mm` enthält immer alle Seiten (es ist das eigene Dateiformat).
@@ -55,6 +55,7 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
         "html" => html_pages(&maps).into_bytes(),
         "txt" | "outline" => join(&|m| crate::engine::outline_text(m, m.root)).into_bytes(),
         "mm" => crate::mm::write(map).into_bytes(),
+        "csv" => maps.iter().map(|m| crate::more::tasks_csv(m)).collect::<Vec<_>>().join("\n").into_bytes(),
         "json" => serde_json::to_string_pretty(&if maps.len() == 1 { crate::more::json_tree(maps[0]) } else { serde_json::json!({"format": "mindfrei-json", "version": 1, "pages": maps.iter().map(|m| crate::more::json_tree(m)).collect::<Vec<_>>()}) }).unwrap_or_default().into_bytes(),
         "km" => {
             if maps.len() > 1 {

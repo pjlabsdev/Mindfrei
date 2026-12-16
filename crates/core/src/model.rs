@@ -190,6 +190,8 @@ pub const P_LINE: &str = "PJMIND_LINE";
 pub const P_FILL: &str = "PJMIND_FILL";
 pub const P_ATTACH: &str = "PJMIND_ATTACH";
 pub const P_SHAPE: &str = "PJMIND_SHAPE";
+/// Aufgabe ist ein Meilenstein
+pub const P_MILESTONE: &str = "PJMIND_MILESTONE";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";

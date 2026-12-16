@@ -363,6 +363,7 @@ const FILE_TYPES: [(&str, &[FileType]); 3] = [
             ("txt", "Nur-Text", "Eingerückte Gliederung als reiner Text"),
             ("json", "JSON", "Baum mit Text, Notizen, Links, Symbolen und Attributen"),
             ("ics", "Kalender (.ics)", "Aufgaben mit Termin als Kalendereinträge mit Erinnerung"),
+            ("csv", "Tabelle (.csv)", "Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme"),
         ],
     ),
 ];

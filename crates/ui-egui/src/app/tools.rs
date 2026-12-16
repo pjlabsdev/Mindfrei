@@ -168,6 +168,22 @@ impl Mindfrei {
                 }
             }
             #[cfg(not(target_arch = "wasm32"))]
+            "file.exportTasks" => {
+                let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
+                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Tabelle (.csv)"), &["csv"]).set_file_name(format!("{name}.csv")).save_file() {
+                    if self.exec("file.export", json!({"format": "csv", "path": p.to_string_lossy(), "pages": "all"})).is_some() {
+                        self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), p.display());
+                    }
+                }
+            }
+            "task.milestone" => {
+                self.exec("task.milestone", json!({"id": self.s.sel}));
+            }
+            s if s.starts_with("kanban.sort.") => {
+                let by = &s["kanban.sort.".len()..];
+                self.exec("kanban.sort", json!({"by": by}));
+            }
+            #[cfg(not(target_arch = "wasm32"))]
             "file.exportBatch" => {
                 let Some(files) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_files() else { return true };
                 let Some(dir) = rfd::FileDialog::new().set_title(crate::i18n::tr("Zielordner für den Stapelexport (PDF)")).pick_folder() else { return true };

@@ -1659,3 +1659,27 @@ Vier Ecken	Quatre coins
 Sonnendiagramm	Diagramme en soleil
 Blasen	Bulles
 Zeitachse nach links	Frise vers la gauche
+Zeiger	Pointeur
+Laserpointer	Pointeur laser
+Marker	Surligneur
+Radierer	Gomme
+Leeren	Effacer tout
+Tabelle (.csv)	Tableau (.csv)
+Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tâches avec jours ouvrés en CSV pour tableurs
+Aufgaben als Tabelle exportieren (.csv)	Exporter les tâches en tableau (.csv)
+Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marquer la tâche sélectionnée comme jalon (losange)
+Als Tabelle exportieren …	Exporter en tableau …
+AT = Arbeitstage (Montag bis Freitag)	JO = jours ouvrés (lundi à vendredi)
+Kanban: nach Name sortieren	Kanban : trier par nom
+Kanban: nach Termin sortieren	Kanban : trier par échéance
+Kanban: nach Priorität sortieren	Kanban : trier par priorité
+Kanban: nach Fortschritt sortieren	Kanban : trier par avancement
+Nach Name	Par nom
+Nach Termin	Par échéance
+Nach Priorität	Par priorité
+Nach Fortschritt	Par avancement
+Karten filtern …	Filtrer les cartes …
+Sortieren	Trier
+Karten sortieren	Trier les cartes
+Aufgaben auflisten	Lister les tâches
+{} AT	{} JO

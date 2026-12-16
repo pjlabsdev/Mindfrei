@@ -3,7 +3,7 @@
 //! Sie stehen wie alle Befehle in der Registry ([`crate::engine::command_specs`]).
 
 use crate::engine::{always, cmd, color_param, graft, not_root, parse_outline, str_param, subtree, CommandSpec, Result, Session};
-use crate::model::{Map, NodeId, P_ATTACH, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LOCKED, P_PADDING, P_SHADOW, P_SHAPE, P_WIDTH, TAGS};
+use crate::model::{Map, NodeId, P_ATTACH, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LOCKED, P_MILESTONE, P_PADDING, P_SHADOW, P_SHAPE, P_WIDTH, TAGS};
 use serde_json::{json, Value as Json};
 
 /// Befehle, die ein gesperrtes Thema nicht ändern dürfen.
@@ -383,6 +383,64 @@ pub fn ics(map: &Map) -> String {
     out
 }
 
+/// Tage seit 1970-01-01 für JJJJ-MM-TT (proleptischer gregorianischer Kalender).
+pub fn day_number(iso: &str) -> Option<i64> {
+    let p: Vec<i64> = iso.split('-').filter_map(|x| x.parse().ok()).collect();
+    let [y, m, d] = p[..] else { return None };
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * ((m + 9) % 12) + 2) / 5 + d - 1;
+    Some(era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468)
+}
+
+/// Arbeitstage (Montag bis Freitag) von `a` bis `b` einschließlich; Tage wie [`day_number`].
+pub fn workdays(a: i64, b: i64) -> i64 {
+    let (a, b) = (a.min(b), a.max(b));
+    // 1970-01-01 war ein Donnerstag: Wochentag 0 = Montag
+    (a..=b).filter(|d| (d + 3).rem_euclid(7) < 5).count() as i64
+}
+
+/// Meilenstein: als solcher markiert oder Start gleich Ende.
+pub fn is_milestone(n: &crate::model::Node) -> bool {
+    if n.prop(P_MILESTONE).is_some() {
+        return true;
+    }
+    let s = n.attr(crate::model::TASK_START).and_then(crate::model::normalize_date);
+    let e = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date);
+    s.is_some() && s == e
+}
+
+/// Aufgabenliste als CSV (Semikolon, UTF-8 mit BOM für Tabellenprogramme).
+pub fn tasks_csv(map: &Map) -> String {
+    let q = |t: &str| format!("\"{}\"", t.replace('"', "\"\"").replace('\n', " "));
+    let mut out = String::from("\u{feff}Thema;Ebene;Start;Ende;Arbeitstage;Fortschritt;Verantwortlich;Meilenstein\n");
+    for id in map.preorder() {
+        let n = &map.nodes[id];
+        let start = n.attr(crate::model::TASK_START).and_then(crate::model::normalize_date);
+        let end = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date);
+        if start.is_none() && end.is_none() && n.attr(crate::model::TASK_PROGRESS).is_none() {
+            continue;
+        }
+        let wd = match (start.as_deref().and_then(day_number), end.as_deref().and_then(day_number)) {
+            (Some(a), Some(b)) => workdays(a, b).to_string(),
+            _ => String::new(),
+        };
+        out.push_str(&format!(
+            "{};{};{};{};{};{};{};{}\n",
+            q(&n.text),
+            map.depth(id),
+            start.unwrap_or_default(),
+            end.unwrap_or_default(),
+            wd,
+            n.attr(crate::model::TASK_PROGRESS).unwrap_or(""),
+            q(n.attr(crate::model::TASK_OWNER).unwrap_or("")),
+            if is_milestone(n) { "ja" } else { "" }
+        ));
+    }
+    out
+}
+
 /// Nächster Tag zu JJJJ-MM-TT.
 fn next_day(iso: &str) -> String {
     let p: Vec<i64> = iso.split('-').filter_map(|x| x.parse().ok()).collect();
@@ -683,6 +741,72 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
+        // ----- Kanban und Gantt -----
+        cmd!("kanban.sort", "Karten sortieren", ["Ansicht", "Kanban"], None, "{by: text|due|progress|priority, column?: Name|id (sonst alle Spalten), desc?: bool} – Karten jeder Spalte ordnen", always, |s, p| {
+            let by = str_param(p, "by").unwrap_or("text").to_string();
+            let desc = p.get("desc").and_then(Json::as_bool).unwrap_or(false);
+            let cols: Vec<NodeId> = match p.get("column") {
+                Some(v) if !v.is_null() => {
+                    let c = match v.as_str() {
+                        Some(name) => s.map.nodes[s.map.root].children.iter().copied().find(|&c| s.map.nodes[c].text == name).ok_or_else(|| format!("Spalte „{name}“ gibt es nicht"))?,
+                        None => s.node_ref(Some(v))?,
+                    };
+                    vec![c]
+                }
+                _ => s.map.attached_children(s.map.root),
+            };
+            let key = |m: &Map, id: NodeId| -> (i64, String) {
+                let n = &m.nodes[id];
+                let num = match by.as_str() {
+                    "due" => n.attr(crate::model::TASK_END).or(n.attr(crate::model::TASK_START)).and_then(crate::model::normalize_date).and_then(|d| day_number(&d)).unwrap_or(i64::MAX),
+                    "progress" => n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f64>().ok()).map_or(-1, |v| v as i64),
+                    "priority" => n.icons.iter().find_map(|i| i.strip_prefix("full-").and_then(|x| x.parse::<i64>().ok())).unwrap_or(99),
+                    _ => 0,
+                };
+                (num, n.text.to_lowercase())
+            };
+            if !matches!(by.as_str(), "text" | "due" | "progress" | "priority") {
+                return Err("by: text, due, progress oder priority".into());
+            }
+            let mut moved = 0;
+            for c in cols {
+                let mut kids = s.map.nodes[c].children.clone();
+                let before = kids.clone();
+                kids.sort_by(|&a, &b| {
+                    let o = key(&s.map, a).cmp(&key(&s.map, b));
+                    if desc { o.reverse() } else { o }
+                });
+                if kids != before {
+                    moved += 1;
+                    s.map.nodes[c].children = kids;
+                }
+            }
+            Ok(json!({"columns": moved}))
+        }),
+        cmd!("task.milestone", "Meilenstein", ["Einfügen", "Aufgabe"], None, "{id|path?, on?: bool} – Aufgabe als Meilenstein (Raute in der Gantt-Ansicht) markieren oder die Markierung entfernen", not_root, |s, p| {
+            let id = s.target(p)?;
+            let on = p.get("on").and_then(Json::as_bool).unwrap_or(s.map.nodes[id].prop(P_MILESTONE).is_none());
+            s.map.nodes[id].set_prop(P_MILESTONE, on.then_some("true"));
+            Ok(json!({"milestone": on}))
+        }),
+        cmd!(query "inspect.tasks", "Aufgaben auflisten", ["Ansicht", "Gantt"], None, "{} – Aufgaben mit Start, Ende, Arbeitstagen, Fortschritt, Meilenstein", always, |s, _p| {
+            let rows: Vec<Json> = s
+                .map
+                .preorder()
+                .into_iter()
+                .filter_map(|id| {
+                    let n = &s.map.nodes[id];
+                    let st = n.attr(crate::model::TASK_START).and_then(crate::model::normalize_date);
+                    let en = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date);
+                    if st.is_none() && en.is_none() {
+                        return None;
+                    }
+                    let wd = st.as_deref().and_then(day_number).zip(en.as_deref().and_then(day_number)).map(|(a, b)| workdays(a, b));
+                    Some(json!({"id": id, "path": s.path_of(id), "text": n.text, "start": st, "end": en, "workdays": wd, "progress": n.attr(crate::model::TASK_PROGRESS), "owner": n.attr(crate::model::TASK_OWNER), "milestone": is_milestone(n)}))
+                })
+                .collect();
+            Ok(json!({"tasks": rows}))
+        }),
         // ----- Auswählen -----
         cmd!(query "select.sameLevel", "Gleiche Ebene auswählen", ["Start", "Auswählen"], Some("Cmd+Shift+A"), "{id|path|find?} – alle Punkte auf derselben Ebene (ohne freie Themen); Ergebnis ids", always, |s, p| {
             let id = s.target(p)?;
@@ -1485,5 +1609,44 @@ mod tests {
             .unwrap();
         assert_eq!(std::fs::read_to_string(back).unwrap(), "Hallo");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod tests_tasks {
+    use super::*;
+
+    #[test]
+    fn kanban_sort_milestone_workdays_csv() {
+        let mut s = Session::new(Map::new("Board"));
+        let col = s.execute("node.addChild", json!({"id": 0, "text": "Offen"})).unwrap()["id"].as_u64().unwrap() as usize;
+        for (t, end, prio) in [("Zeta", "2026-03-10", "full-3"), ("Alpha", "2026-03-02", "full-1"), ("Mitte", "2026-03-05", "full-2")] {
+            let id = s.execute("node.addChild", json!({"id": col, "text": t})).unwrap()["id"].as_u64().unwrap() as usize;
+            s.map.nodes[id].set_attr(crate::model::TASK_START, Some("2026-03-02"));
+            s.map.nodes[id].set_attr(crate::model::TASK_END, Some(end));
+            s.map.nodes[id].icons.push(prio.into());
+        }
+        let names = |s: &Session| s.map.nodes[col].children.iter().map(|&c| s.map.nodes[c].text.clone()).collect::<Vec<_>>();
+        s.execute("kanban.sort", json!({"by": "text"})).unwrap();
+        assert_eq!(names(&s), ["Alpha", "Mitte", "Zeta"]);
+        s.execute("kanban.sort", json!({"by": "due", "desc": true})).unwrap();
+        assert_eq!(names(&s), ["Zeta", "Mitte", "Alpha"]);
+        s.execute("kanban.sort", json!({"by": "priority", "column": "Offen"})).unwrap();
+        assert_eq!(names(&s), ["Alpha", "Mitte", "Zeta"]);
+        assert!(s.execute("kanban.sort", json!({"by": "farbe"})).is_err());
+        // Alpha: Start = Ende → Meilenstein; 2.–10. März 2026 (Mo–Di der übernächsten Woche) = 7 Arbeitstage
+        let alpha = s.map.nodes[col].children[0];
+        assert!(is_milestone(&s.map.nodes[alpha]));
+        assert_eq!(workdays(day_number("2026-03-02").unwrap(), day_number("2026-03-10").unwrap()), 7);
+        assert_eq!(day_number("1970-01-01"), Some(0));
+        let zeta = s.map.nodes[col].children[2];
+        s.execute("task.milestone", json!({"id": zeta})).unwrap();
+        assert!(is_milestone(&s.map.nodes[zeta]));
+        let t = s.execute("inspect.tasks", json!({})).unwrap();
+        assert_eq!(t["tasks"].as_array().unwrap().len(), 3);
+        let csv = tasks_csv(&s.map);
+        assert!(csv.contains("\"Zeta\";2;2026-03-02;2026-03-10;7;;\"\";ja"), "{csv}");
+        let bytes = crate::export::document(&s.map, "csv", crate::export::Scope::Current, None).unwrap();
+        assert!(String::from_utf8(bytes).unwrap().starts_with('\u{feff}'));
     }
 }
