@@ -578,6 +578,21 @@ pub fn mix(a: Color32, b: Color32, f: f32) -> Color32 {
 
 pub use crate::route::edge_points;
 
+/// Punkt auf halber Länge eines mehrteiligen Wegs.
+pub fn path_middle(path: &[[Pos2; 4]]) -> Pos2 {
+    let pts: Vec<Pos2> = path.iter().flat_map(|c| bezier_points(*c, 16)).collect();
+    let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
+    let mut acc = 0.0;
+    for w in pts.windows(2) {
+        let d = w[0].distance(w[1]);
+        if acc + d >= total / 2.0 && d > 0.0 {
+            return w[0] + (w[1] - w[0]) * ((total / 2.0 - acc) / d);
+        }
+        acc += d;
+    }
+    pts.first().copied().unwrap_or(Pos2::ZERO)
+}
+
 /// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BendTarget {
@@ -903,6 +918,7 @@ impl Scene<'_> {
                 continue;
             }
             let bent = self.map.nodes[p.id].bend.is_some();
+            let path: Option<Vec<[Pos2; 4]>> = self.layout.path(p.id).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect());
             let curve = self.layout.curve(p.id);
             let Some((a, b)) = edge_points(pp, p, self.map.style.shape) else { continue };
             let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
@@ -922,8 +938,9 @@ impl Scene<'_> {
                     });
                     match style {
                         // von Hand gebogene Äste sind immer Kurven
-                        LineStyle::Straight if !bent => pen.polyline(&[a, b], w, col, false),
-                        LineStyle::Elbow if !bent => {
+                        // Gerade bzw. Winkel, solange kein Umweg nötig ist
+                        LineStyle::Straight if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => pen.polyline(&[a, b], w, col, false),
+                        LineStyle::Elbow if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
                             // Knick dort, wo die ausweichende Kurve wendet
                             let pts = if vertical {
                                 let my = (curve[1].y + curve[2].y) / 2.0;
@@ -936,14 +953,17 @@ impl Scene<'_> {
                             pen.polyline(&pts, w, col, false);
                         }
                         _ => {
+                            let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
                             if style == LineStyle::Taper && p.depth <= 2 {
-                                let sample = bezier_points(curve, 18);
+                                let sample: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 18).into_iter().skip(usize::from(k > 0))).collect();
                                 for k in 0..sample.len() - 1 {
                                     let f = 1.0 - k as f32 / sample.len() as f32;
                                     pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + 1.6 * f)).max(1.0), col, false);
                                 }
                             } else {
-                                pen.bezier(curve, w, col, false);
+                                for c in path {
+                                    pen.bezier(c, w, col, false);
+                                }
                             }
                         }
                     }
@@ -1351,6 +1371,12 @@ impl Scene<'_> {
         for sb in &self.layout.summaries {
             b = b.union(self.r(&sb.label));
         }
+        // Äste, die um Punkte herum geführt werden, können über die Punkte hinausragen
+        for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
+            for q in bezier_points(c.map(|(x, y)| self.s(x, y)), 12) {
+                b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
+            }
+        }
         // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
         if self.layout.kind == LayoutKind::Fishbone {
             if let Some(rp) = self.layout.get(self.layout.root) {
@@ -1360,16 +1386,15 @@ impl Scene<'_> {
             }
         }
         for i in 0..self.map.arrows.len() {
-            if let Some([p0, p1, p2, p3]) = self.arrow_curve(i) {
-                for k in 0..=24 {
-                    let t = k as f32 / 24.0;
-                    let u = 1.0 - t;
-                    let q = (p0.to_vec2() * (u * u * u) + p1.to_vec2() * (3.0 * u * u * t) + p2.to_vec2() * (3.0 * u * t * t) + p3.to_vec2() * (t * t * t)).to_pos2();
-                    b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
+            if let Some(path) = self.arrow_path(i) {
+                for c in &path {
+                    for q in bezier_points(*c, 24) {
+                        b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
+                    }
                 }
-                // Beschriftung in der Bogenmitte
+                // Beschriftung in der Wegmitte
                 if !self.map.arrows[i].label.is_empty() {
-                    let mid = ((p0.to_vec2() + p1.to_vec2() * 3.0 + p2.to_vec2() * 3.0 + p3.to_vec2()) / 8.0).to_pos2();
+                    let mid = path_middle(&path);
                     let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
                     b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
                 }
@@ -1414,23 +1439,36 @@ impl Scene<'_> {
         crate::route::arrow_curve(self.layout, self.map, i).map(|c| c.map(|(x, y)| self.s(x, y)))
     }
 
+    /// Weg einer Beziehung auf dem Bildschirm (eine oder mehrere Kurven).
+    pub fn arrow_path(&self, i: usize) -> Option<Vec<[Pos2; 4]>> {
+        crate::route::arrow_path(self.layout, i).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect())
+    }
+
     fn arrows(&self, pen: &mut dyn Pen) {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
-            let Some(c) = self.arrow_curve(i) else { continue };
+            let Some(path) = self.arrow_path(i) else { continue };
+            let Some(&last) = path.last() else { continue };
             let col = a.color.as_deref().and_then(parse_hex).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
             let w = if sel { 2.6 } else { 1.7 } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
-            pen.bezier(c, w, col, true);
+            if path.len() == 1 {
+                pen.bezier(last, w, col, true);
+            } else {
+                // mehrteilig als ein Linienzug, damit die Strichelung durchläuft
+                let pts: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 24).into_iter().skip(usize::from(k > 0))).collect();
+                pen.polyline(&pts, w, col, true);
+            }
             // Pfeilspitze
-            let dir = (c[3] - c[2]).normalized();
+            let back = if (last[3] - last[2]).length() > 0.5 { last[2] } else { last[0] };
+            let dir = (last[3] - back).normalized();
             let side = vec2(-dir.y, dir.x);
-            let tip = c[3];
+            let tip = last[3];
             let s = 9.0 * z.sqrt();
             pen.polygon(&[tip, tip - dir * s + side * s * 0.5, tip - dir * s - side * s * 0.5], col);
             if !a.label.is_empty() {
-                let m = bezier_points(c, 2)[1];
+                let m = path_middle(&path);
                 let fs = 12.0 * z;
                 let w = (self.text_w)(&a.label, 12.0, false) * z + 12.0 * z;
                 let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
@@ -1442,7 +1480,7 @@ impl Scene<'_> {
 
     /// Welche Beziehung liegt unter dem Zeiger?
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
-        (0..self.map.arrows.len()).find(|&i| self.arrow_curve(i).is_some_and(|c| bezier_points(c, 40).iter().any(|p| p.distance(pos) < 7.0)))
+        (0..self.map.arrows.len()).find(|&i| self.arrow_path(i).is_some_and(|v| v.iter().any(|c| bezier_points(*c, 40).iter().any(|p| p.distance(pos) < 7.0))))
     }
 }
 
