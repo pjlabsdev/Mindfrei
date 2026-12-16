@@ -36,10 +36,10 @@ pub fn pages(map: &Map, scope: Scope) -> Vec<(String, &Map)> {
 }
 
 /// Formate, die nur mit dem Zeichenkern der Oberfläche entstehen (Bild, Vektorgrafik, PDF).
-pub const RENDERED: [&str; 8] = ["png", "jpg", "bmp", "tiff", "webp", "svg", "pdf", "jpeg"];
+pub const RENDERED: [&str; 11] = ["png", "jpg", "bmp", "tiff", "webp", "svg", "pdf", "jpeg", "gif", "eps", "ps"];
 
 /// Alle Exportformate, die nicht gezeichnet werden.
-pub const DOCUMENTS: [&str; 15] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown", "json", "km", "ics", "csv"];
+pub const DOCUMENTS: [&str; 16] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown", "json", "km", "ics", "csv", "enex"];
 
 /// Inhalt einer Exportdatei für Text- und Office-Formate. `pngs`: Bild je Seite für PowerPoint.
 /// `mm` enthält immer alle Seiten (es ist das eigene Dateiformat).
@@ -64,6 +64,7 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
             crate::more::km(map).into_bytes()
         }
         "ics" => maps.iter().map(|m| crate::more::ics(m)).collect::<Vec<_>>().join("").into_bytes(),
+        "enex" => crate::formats::to_enex(maps[0]).into_bytes(),
         #[cfg(not(target_arch = "wasm32"))]
         "docx" => crate::office::docx_pages(&maps)?,
         #[cfg(not(target_arch = "wasm32"))]

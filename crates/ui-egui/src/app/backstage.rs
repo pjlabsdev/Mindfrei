@@ -323,13 +323,15 @@ pub enum ExportCat {
 }
 
 /// Bildformate: (Endung, Name, Beschreibung)
-const IMAGE_TYPES: [(&str, &str, &str); 6] = [
+const IMAGE_TYPES: [(&str, &str, &str); 8] = [
     ("png", "PNG-Bild", "Scharfes Bild in doppelter Auflösung, mit Transparenz"),
     ("jpg", "JPEG-Bild", "Kleiner als PNG, ohne Transparenz"),
     ("svg", "Vektorgrafik", "Beliebig vergrößerbar, für Webseiten und Grafikprogramme"),
     ("webp", "WebP-Bild", "Kompakt für Webseiten"),
     ("tiff", "TIFF-Bild", "Für Druckereien und Bildarchive"),
     ("bmp", "Bitmap", "Unkomprimiertes Bild"),
+    ("gif", "GIF-Bild", "Für ältere Programme und E-Mails"),
+    ("eps", "EPS", "Encapsulated PostScript für Satz- und Grafikprogramme"),
 ];
 
 /// Ein Dateityp: (Endung, Name, Beschreibung)
@@ -364,6 +366,8 @@ const FILE_TYPES: [(&str, &[FileType]); 3] = [
             ("json", "JSON", "Baum mit Text, Notizen, Links, Symbolen und Attributen"),
             ("ics", "Kalender (.ics)", "Aufgaben mit Termin als Kalendereinträge mit Erinnerung"),
             ("csv", "Tabelle (.csv)", "Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme"),
+            ("enex", "Evernote", "Notiz mit der Gliederung als Liste"),
+            ("ps", "PostScript", "Druckfertige Datei"),
         ],
     ),
 ];
@@ -521,7 +525,7 @@ fn file_icon(p: &egui::Painter, r: Rect, ext: &str, k: &Tok) {
         "pptx" => Color32::from_rgb(0xc4, 0x3e, 0x1c),
         "pdf" => Color32::from_rgb(0xd1, 0x34, 0x38),
         "xmind" | "mmap" | "mm" => k.accent,
-        "png" | "jpg" | "svg" | "webp" | "tiff" | "bmp" => Color32::from_rgb(0x88, 0x5a, 0xc2),
+        "png" | "jpg" | "svg" | "webp" | "tiff" | "bmp" | "gif" | "eps" | "ps" => Color32::from_rgb(0x88, 0x5a, 0xc2),
         _ => Color32::from_rgb(0x5a, 0x62, 0x70),
     };
     let fold = r.width() * 0.32;

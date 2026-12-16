@@ -46,7 +46,7 @@ pub fn locked_in(map: &Map, id: NodeId, subtree: bool) -> bool {
 }
 
 /// Punkte aus `ids` (Zahlen oder Pfade); fehlt der Parameter, der Zielpunkt des Befehls.
-fn ids_param(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
+pub(crate) fn ids_param(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
     match p.get("ids") {
         Some(Json::Array(a)) => {
             let mut out = Vec::new();
@@ -378,6 +378,19 @@ pub fn ics(map: &Map) -> String {
         }
         out.push_str("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT9H\r\nDESCRIPTION:Erinnerung\r\nEND:VALARM\r\n");
         out.push_str("END:VEVENT\r\n");
+    }
+    // Erinnerungen: Termin zur Uhrzeit mit Hinweis genau dann
+    for id in map.preorder() {
+        let n = &map.nodes[id];
+        let Some(at) = n.prop(crate::model::P_REMIND).and_then(crate::content::parse_when) else { continue };
+        let esc = |t: &str| t.replace('\\', "\\\\").replace(';', "\\;").replace(',', "\\,").replace('\n', "\\n");
+        let stamp = format!("{}T{}00", at[..10].replace('-', ""), at[11..].replace(':', ""));
+        let uid = if n.uid.is_empty() { format!("node-{id}") } else { n.uid.clone() };
+        out.push_str("BEGIN:VEVENT\r\n");
+        out.push_str(&format!("UID:{}-erinnerung@mindfrei\r\n", esc(&uid)));
+        out.push_str(&format!("DTSTART:{stamp}\r\nDTEND:{stamp}\r\n"));
+        out.push_str(&format!("SUMMARY:{}\r\n", esc(&n.text)));
+        out.push_str("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0M\r\nDESCRIPTION:Erinnerung\r\nEND:VALARM\r\nEND:VEVENT\r\n");
     }
     out.push_str("END:VCALENDAR\r\n");
     out

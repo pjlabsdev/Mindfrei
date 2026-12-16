@@ -1034,7 +1034,7 @@ mod tests {
         }
         for k in 0..6 {
             let (f, t) = (leaves[k * 3], leaves[k * 3 + 15]);
-            m.arrows.push(crate::model::Arrow { from: f, to: t, label: String::new(), color: None, bend: None });
+            m.arrows.push(crate::model::Arrow { from: f, to: t, label: String::new(), color: None, bend: None, look: None });
         }
         let measure = |_: NodeId, _d: usize| (80.0, 22.0);
         let full = |m: &Map| {
@@ -1097,8 +1097,8 @@ mod tests {
         let c = m.add_child(m.root, "Team");
         m.nodes[c].side = crate::model::Side::Left;
         let c1 = m.add_child(c, "Entwicklung");
-        m.arrows.push(crate::model::Arrow { from: b2, to: a1, label: String::new(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: c1, to: b2, label: String::new(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: b2, to: a1, label: String::new(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: c1, to: b2, label: String::new(), color: None, bend: None, look: None });
         let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
         let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
         let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);

@@ -7,7 +7,7 @@ use quick_xml::Reader;
 
 /// Liest eine Datei anhand ihrer Endung in eine Map.
 /// Alle lesbaren Endungen (für Dateidialoge und Startargumente).
-pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt", "km", "json", "html", "htm", "docx"];
+pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt", "km", "json", "html", "htm", "docx", "pdf"];
 
 pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
     // sehr tief verschachtelte Dateien: Einlesen (auch JSON-Bäume und ihr Abbau) auf großem Stapel
@@ -65,9 +65,11 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
         #[cfg(not(target_arch = "wasm32"))]
         "docx" => crate::more::from_docx(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
         #[cfg(not(target_arch = "wasm32"))]
+        "pdf" => crate::formats::pdf_bookmarks(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        #[cfg(not(target_arch = "wasm32"))]
         "" if path.is_dir() => crate::more::folder(path, 2000),
         other => Err(format!(
-            "Dateityp „.{other}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx)"
+            "Dateityp „.{other}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)"
         )),
     }
 }
@@ -566,7 +568,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     for sh in sheets {
         for rel in sh["relationships"].as_array().into_iter().flatten() {
             if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
-                m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None, bend: None });
+                m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None, bend: None, look: None });
             }
         }
     }
@@ -1059,7 +1061,7 @@ fn emmx_page(page: &serde_json::Value, title: &str, resource: &dyn Fn(u64) -> Op
                     // die vorgegebene Beschriftung („Label“) zeigt EdrawMind nur als Platzhalter
                     let label = o_text(o);
                     let label = if ["标签", "Label", "Etikett", "Beschriftung", "Étiquette", "Etiqueta", "Etichetta", "ラベル", "레이블"].contains(&label.as_str()) { String::new() } else { label };
-                    m.arrows.push(crate::model::Arrow { from, to, label, color: None, bend: None });
+                    m.arrows.push(crate::model::Arrow { from, to, label, color: None, bend: None, look: None });
                 }
             }
             _ => {}
@@ -1424,7 +1426,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
             .collect();
         if let [a, b] = ends[..] {
             let label = rel.child("Text").and_then(|x| x.attr("PlainText")).unwrap_or("").to_string();
-            m.arrows.push(crate::model::Arrow { from: a, to: b, label, color: None, bend: None });
+            m.arrows.push(crate::model::Arrow { from: a, to: b, label, color: None, bend: None, look: None });
         }
     }
     Ok(m)
@@ -1786,7 +1788,7 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
     for rel in all.iter().filter(|e| e.local() == "relationship") {
         if let (Some(a), Some(b)) = (rel.attr("end1").and_then(|x| ids.get(x)), rel.attr("end2").and_then(|x| ids.get(x))) {
             let label = rel.child("title").map(|x| x.all_text()).unwrap_or_default();
-            m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None, bend: None });
+            m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None, bend: None, look: None });
         }
     }
     Ok(m)
