@@ -1192,10 +1192,12 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.fit_next = true;
             }
         });
-        let hb = small(ui, k, Icon::Note, "Schriftkopf", "Schriftkopf (Kopfzeile) auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
+    });
+    column(ui, |ui| {
+        let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
         egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_min_width(320.0);
-            ui.label(RichText::new(crate::i18n::tr("Schriftkopf")).strong());
+            ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
             let id = egui::Id::unique("pj_header_edit");
             let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
             let mut commit = false;
@@ -1225,7 +1227,7 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
                 preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
             }
-            if ui.button(crate::i18n::tr("Kein Schriftkopf")).clicked() {
+            if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
                 preset = Some(["", "", ""]);
             }
             if let Some(p) = preset {
@@ -1240,7 +1242,99 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
             ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
         }
+        title_block_button(app, ui, k, &ps);
     });
+}
+
+/// Schriftkopf: Felder, Ecke und Blätter.
+fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    use crate::page::{Corner, TbPages, HEADER_FIELDS, TITLE_BLOCK_MAX};
+    let tb = &ps.title_block;
+    let b = small(ui, k, Icon::Table, "Schriftkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF", tb.visible(), true);
+    let id = egui::Id::unique("pj_title_block_edit");
+    egui::Popup::menu(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(420.0);
+        ui.label(RichText::new(crate::i18n::tr("Schriftkopf")).strong());
+        let mut on = tb.on;
+        if ui.checkbox(&mut on, crate::i18n::tr("Schriftkopf zeigen")).changed() {
+            app.exec("style.paper", serde_json::json!({"titleBlock": {"on": on}}));
+            ui.data_mut(|d| d.remove::<Vec<(String, String)>>(id));
+        }
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Ecke"));
+            for (c, cid, name) in Corner::ALL {
+                if ui.radio(tb.corner == c, crate::i18n::tr(name)).clicked() && tb.corner != c {
+                    app.exec("style.paper", serde_json::json!({"titleBlock": {"corner": cid}}));
+                }
+            }
+        });
+        ui.horizontal(|ui| {
+            for (pg, pid, name) in TbPages::ALL {
+                if ui.radio(tb.pages == pg, crate::i18n::tr(name)).clicked() && tb.pages != pg {
+                    app.exec("style.paper", serde_json::json!({"titleBlock": {"pages": pid}}));
+                }
+            }
+        });
+        ui.separator();
+        // Bearbeitung mit übersetzten Bezeichnungen; unverändert bleibt der Schlüssel erhalten
+        let shown = |f: &[(String, String)]| f.iter().map(|(l, v)| (crate::i18n::tr_dyn(l), v.clone())).collect::<Vec<_>>();
+        let mut rows: Vec<(String, String)> = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| shown(&tb.fields));
+        let mut commit = false;
+        let mut remove = None;
+        egui::Grid::new("pj_tb_grid").num_columns(3).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
+            ui.label(RichText::new(crate::i18n::tr("Bezeichnung")).small().color(k.dim));
+            ui.label(RichText::new(crate::i18n::tr("Inhalt")).small().color(k.dim));
+            ui.end_row();
+            for (i, (l, v)) in rows.iter_mut().enumerate() {
+                commit |= ui.add(egui::TextEdit::singleline(l).desired_width(130.0)).lost_focus();
+                commit |= ui.add(egui::TextEdit::singleline(v).desired_width(220.0).hint_text(if i == 0 { "{titel}" } else { "" })).lost_focus();
+                if ui.small_button("✕").on_hover_text(crate::i18n::tr("Feld entfernen")).clicked() {
+                    remove = Some(i);
+                }
+                ui.end_row();
+            }
+        });
+        if let Some(i) = remove {
+            rows.remove(i);
+            commit = true;
+        }
+        ui.horizontal(|ui| {
+            if ui.add_enabled(rows.len() < TITLE_BLOCK_MAX, egui::Button::new(crate::i18n::tr("Feld hinzufügen"))).clicked() {
+                rows.push((crate::i18n::tr("Feld").to_string(), String::new()));
+                commit = true;
+            }
+            if ui.button(crate::i18n::tr("Standardfelder")).clicked() {
+                app.exec("style.paper", serde_json::json!({"titleBlock": {"reset": true, "on": true}}));
+                ui.data_mut(|d| d.remove::<Vec<(String, String)>>(id));
+                rows.clear();
+            }
+        });
+        ui.label(RichText::new(crate::i18n::tr("Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:")).small().color(k.dim));
+        ui.horizontal_wrapped(|ui| {
+            for (f, tip) in HEADER_FIELDS {
+                ui.label(RichText::new(*f).small().monospace()).on_hover_text(crate::i18n::tr(tip));
+            }
+        });
+        if rows.is_empty() {
+            return;
+        }
+        let fields: Vec<(String, String)> = rows.iter().zip(tb.fields.iter().map(Some).chain(std::iter::repeat(None))).map(|((l, v), orig)| match orig {
+            Some((ol, _)) if crate::i18n::tr_dyn(ol) == *l => (ol.clone(), v.clone()),
+            _ => (l.clone(), v.clone()),
+        }).collect();
+        if commit && fields != tb.fields {
+            let json: Vec<[String; 2]> = fields.iter().map(|(l, v)| [l.clone(), v.clone()]).collect();
+            let mut arg = serde_json::json!({"fields": json});
+            if !tb.on {
+                arg["on"] = serde_json::json!(true);
+            }
+            app.exec("style.paper", serde_json::json!({"titleBlock": arg}));
+        }
+        ui.data_mut(|d| d.insert_temp(id, rows));
+    });
+    if !b.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&b)) {
+        ui.data_mut(|d| d.remove::<Vec<(String, String)>>(id));
+    }
 }
 
 /// Hoch, quer oder passend zur Map.
@@ -1250,9 +1344,9 @@ fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let (icon, label) = match ps.orientation {
         Orientation::Portrait => (Icon::Portrait, "Hochformat"),
         Orientation::Landscape => (Icon::Landscape, "Querformat"),
-        Orientation::Auto => (Icon::Fit, "Hoch/quer automatisch"),
+        Orientation::Auto => (Icon::Fit, "Automatisch"),
     };
-    let b = small(ui, k, icon, label, "Ausrichtung des Blatts", false, true);
+    let b = small(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
     egui::Popup::menu(&b).show(|ui| {
         for (o, id, name) in [(Orientation::Portrait, "portrait", "Hochformat"), (Orientation::Landscape, "landscape", "Querformat"), (Orientation::Auto, "auto", "Hoch/quer automatisch")] {
             if ui.selectable_label(ps.orientation == o, crate::i18n::tr(name)).clicked() {
