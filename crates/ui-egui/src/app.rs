@@ -4164,3 +4164,69 @@ mod perf {
         }
     }
 }
+
+#[cfg(test)]
+/// Jeder Befehl der Befehlssuche auf einer vollen Map, auch zweimal und rückgängig, in allen Ansichten:
+/// nichts darf abstürzen.
+mod smoke {
+    use super::headless::app;
+    use super::*;
+
+    fn full(app: &mut Mindfrei, w: f32) {
+        let ctx = app.ctx.clone().expect("ctx");
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, 800.0))), ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        out.textures_delta.clear();
+    }
+
+    fn sample() -> Map {
+        let mut m = Map::new("Mitte");
+        let a = m.add_child(m.root, "Ast A mit etwas längerem Text");
+        let b = m.add_child(m.root, "Ast B");
+        let a1 = m.add_child(a, "A1");
+        let a2 = m.add_child(a, "A2");
+        let b1 = m.add_child(b, "B1");
+        m.add_child(b1, "B1a");
+        m.nodes[a1].callout = Some("Sprechblase".into());
+        m.nodes[a].summary = Some("Zusammenfassung".into());
+        m.nodes[b].boundary = Some("#d8e7f8".into());
+        m.nodes[a2].bend = Some([(30.0, -40.0), (-20.0, 10.0)]);
+        m.nodes[b1].set_attr("Start", Some("2026-01-05"));
+        m.nodes[b1].set_attr("Ende", Some("2026-02-05"));
+        m.nodes[a2].icons.push("full-1".into());
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]) });
+        m
+    }
+
+    #[test]
+    fn every_command_every_view() {
+        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages"];
+        let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
+        let mut failed = Vec::new();
+        for (k, id) in ids.iter().enumerate() {
+            let mut app = app(sample());
+            full(&mut app, 1360.0);
+            // Auswahl wechselt: mal zentrales Thema, mal tiefer Punkt
+            app.s.sel = [app.s.map.root, 1, 3, 5][k % 4];
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                app.run(id);
+                for _ in 0..3 { full(&mut app, 1360.0); }
+                full(&mut app, 760.0);
+                app.run(id);
+                full(&mut app, 1360.0);
+                app.run("edit.undo");
+                full(&mut app, 1360.0);
+                let views: &[&str] = if k % 5 == 0 { &["view.outline", "view.gantt", "view.brainstorm", "view.kanban", "view.map"] } else { &[] };
+                for v in views {
+                    app.run(v);
+                    full(&mut app, 1360.0);
+                }
+            }));
+            if r.is_err() {
+                failed.push(*id);
+            }
+        }
+        assert!(failed.is_empty(), "Absturz bei: {failed:?}");
+    }
+}
