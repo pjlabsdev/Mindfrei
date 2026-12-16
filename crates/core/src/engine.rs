@@ -489,8 +489,8 @@ macro_rules! cmd {
 /// Überträgt das Aussehen von `from` auf `to` (Pinsel „Format übertragen“). Die Schriftgröße wird
 /// in Punkt übernommen, weil die Grundgröße je Ebene verschieden ist; die Astfarbe so, wie sie an
 /// der Quelle sichtbar ist (eigene oder die des Hauptasts).
-/// `auto`: Ausrichtung ohne eigene Angabe an Quelle und Ziel ("left" | "center"), hängt an der
-/// Anordnung; ohne Angabe: Mitte bis Ebene 1 und bei freien Themen, sonst links.
+/// `auto`: Ausrichtung ohne eigene Angabe an Quelle und Ziel ("left" | "center"); sie hängt an der
+/// Anordnung und kommt deshalb von der Oberfläche.
 fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto: [Option<&str>; 2]) {
     if from == to {
         return;
@@ -500,11 +500,14 @@ fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto
     let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
     // wie beim Lesen der Datei (PJMIND_SCALE) auf 0,4–6 begrenzt, damit Speichern nichts ändert
     let scale = (pt / crate::model::base_font_size(td)).clamp(0.4, 6.0);
-    let guess = |id: NodeId| if map.depth(id) <= 1 || map.nodes[id].free.is_some() { "center" } else { "left" };
-    let (auto_from, auto_to) = (auto[0].unwrap_or_else(|| guess(from)), auto[1].unwrap_or_else(|| guess(to)));
-    // sichtbare Ausrichtung der Quelle; nur fest setzen, wo das Ziel sie nicht ohnehin hätte
-    let want = src.align.clone().unwrap_or_else(|| auto_from.to_string());
-    let align = (want != auto_to).then_some(want);
+    // sichtbare Ausrichtung der Quelle; fest gesetzt nur, wo das Ziel sie nicht ohnehin hätte.
+    // Ohne Angabe der automatischen Ausrichtungen bleibt die gespeicherte Angabe unverändert.
+    let align = match (src.align.clone(), auto[0], auto[1]) {
+        (Some(a), _, Some(t)) if a == t => None,
+        (Some(a), _, _) => Some(a),
+        (None, Some(f), Some(t)) if f != t => Some(f.to_string()),
+        (None, _, _) => None,
+    };
     let (font, bold, italic, underline, strike, text_color, background) =
         (src.font.clone(), src.bold, src.italic, src.underline, src.strike, src.text_color.clone(), src.background.clone());
     // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
@@ -2089,11 +2092,15 @@ mod tests {
         s.execute("node.addChild", json!({"text": "C"})).unwrap();
         let c = s.resolve_path("2").unwrap();
         let pal = json!(["#000001", "#000002", "#000003"]);
-        s.execute("format.copyFrom", json!({"id": b1, "from": c, "palette": pal})).unwrap();
+        s.execute("format.copyFrom", json!({"id": b1, "from": c, "palette": pal, "fromAuto": "center", "toAuto": "left"})).unwrap();
         assert_eq!(s.map.nodes[b1].color.as_deref(), Some("#000003"));
         assert_eq!(s.map.nodes[b1].align.as_deref(), Some("center"), "Hauptthema ist von sich aus mittig");
         s.execute("format.copyFrom", json!({"id": b1, "from": c, "palette": pal, "fromAuto": "center", "toAuto": "center"})).unwrap();
         assert_eq!(s.map.nodes[b1].align, None, "Ziel wäre ohnehin mittig");
+        // ohne Angabe der automatischen Ausrichtung bleibt eine feste Angabe fest
+        s.execute("node.font", json!({"id": c, "align": "left"})).unwrap();
+        s.execute("format.copyFrom", json!({"id": b1, "from": c})).unwrap();
+        assert_eq!(s.map.nodes[b1].align.as_deref(), Some("left"));
         // sehr kleine Schrift auf das zentrale Thema: bleibt im Bereich, den die Datei kennt
         s.execute("node.font", json!({"id": b1, "size": 6})).unwrap();
         s.execute("format.copyFrom", json!({"id": s.map.root, "from": b1})).unwrap();
