@@ -1197,3 +1197,27 @@ Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben
 Ganze Map größer	Whole map larger
 Ganze Map kleiner	Whole map smaller
 Schrift eine Stufe größer/kleiner	Font one step larger/smaller
+Schriftkopf	Title block
+Schriftkopf zeigen	Show title block
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Title block with title, project, author, date, version and sheet – in a corner of every sheet, also in print and PDF
+Ecke	Corner
+Unten rechts	Bottom right
+Unten links	Bottom left
+Oben rechts	Top right
+Oben links	Top left
+Auf jedem Blatt	On every sheet
+Nur auf dem ersten Blatt	Only on the first sheet
+Nur auf dem letzten Blatt	Only on the last sheet
+Bezeichnung	Label
+Feld entfernen	Remove field
+Feld hinzufügen	Add field
+Feld	Field
+Standardfelder	Default fields
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	The first field is shown large across the full width. Placeholders in the content:
+Druckmaßstab	Print scale
+Organisation	Organisation
+Erstellt von	Created by
+Geprüft von	Checked by
+Datum	Date
+Version	Version
+Blatt	Sheet

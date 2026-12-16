@@ -55,12 +55,247 @@ pub struct PageSetup {
     pub fit_one: bool,
     /// Druckmaßstab in Prozent (100 = Schrift so groß wie eingestellt, in pt)
     pub scale_pct: f32,
-    /// Kopfzeile links, Mitte, rechts; Platzhalter siehe [`PageSetup::header_text`]
+    /// Kopfzeile links, Mitte, rechts; Platzhalter siehe [`PageVars::fill`]
     pub header: [String; 3],
+    /// Schriftkopf (Schriftfeld) in einer Ecke des Blatts
+    pub title_block: TitleBlock,
+}
+
+/// Ecke des Blatts, in der der Schriftkopf steht.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Corner {
+    BottomRight,
+    BottomLeft,
+    TopRight,
+    TopLeft,
+}
+
+impl Corner {
+    pub const ALL: [(Corner, &'static str, &'static str); 4] =
+        [(Corner::BottomRight, "br", "Unten rechts"), (Corner::BottomLeft, "bl", "Unten links"), (Corner::TopRight, "tr", "Oben rechts"), (Corner::TopLeft, "tl", "Oben links")];
+    pub fn id(self) -> &'static str {
+        Corner::ALL.iter().find(|c| c.0 == self).map_or("br", |c| c.1)
+    }
+    pub fn parse(s: &str) -> Option<Corner> {
+        Corner::ALL.iter().find(|c| c.1 == s).map(|c| c.0)
+    }
+    pub fn bottom(self) -> bool {
+        matches!(self, Corner::BottomRight | Corner::BottomLeft)
+    }
+    pub fn right(self) -> bool {
+        matches!(self, Corner::BottomRight | Corner::TopRight)
+    }
+}
+
+/// Auf welchen Blättern der Schriftkopf steht.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TbPages {
+    All,
+    First,
+    Last,
+}
+
+impl TbPages {
+    pub const ALL: [(TbPages, &'static str, &'static str); 3] = [(TbPages::All, "all", "Auf jedem Blatt"), (TbPages::First, "first", "Nur auf dem ersten Blatt"), (TbPages::Last, "last", "Nur auf dem letzten Blatt")];
+    pub fn id(self) -> &'static str {
+        TbPages::ALL.iter().find(|c| c.0 == self).map_or("all", |c| c.1)
+    }
+    pub fn parse(s: &str) -> Option<TbPages> {
+        TbPages::ALL.iter().find(|c| c.1 == s).map(|c| c.0)
+    }
+}
+
+/// Schriftkopf wie in technischen Zeichnungen: Kasten mit Feldern (Bezeichnung und Inhalt),
+/// das erste Feld groß über die ganze Breite.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TitleBlock {
+    pub on: bool,
+    pub corner: Corner,
+    pub pages: TbPages,
+    /// Bezeichnung und Inhalt; der Inhalt darf Platzhalter enthalten (siehe [`PageVars::fill`])
+    pub fields: Vec<(String, String)>,
+}
+
+impl Default for TitleBlock {
+    fn default() -> Self {
+        TitleBlock { on: false, corner: Corner::BottomRight, pages: TbPages::All, fields: Vec::new() }
+    }
+}
+
+/// Felder eines neuen Schriftkopfs. Die Bezeichnungen sind deutsche Texte der Oberfläche und
+/// werden beim Zeichnen übersetzt.
+pub const TITLE_BLOCK_DEFAULT: &[(&str, &str)] = &[
+    ("Titel", "{titel}"),
+    ("Projekt", ""),
+    ("Organisation", ""),
+    ("Erstellt von", ""),
+    ("Geprüft von", ""),
+    ("Datum", "{datum}"),
+    ("Version", "1.0"),
+    ("Maßstab", "{maßstab}"),
+    ("Format", "{format}"),
+    ("Blatt", "{seite} / {seiten}"),
+];
+
+/// Höchstzahl der Felder eines Schriftkopfs
+pub const TITLE_BLOCK_MAX: usize = 16;
+
+/// Ein Feld des Schriftkopfs, Maße in pt relativ zur linken oberen Ecke des Blatts.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TbCell {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    /// Index in [`TitleBlock::fields`]
+    pub field: usize,
+    /// Titelfeld: größere Schrift
+    pub big: bool,
+}
+
+/// Schriftgrößen des Schriftkopfs in pt: Bezeichnung, Inhalt, Titel
+pub const TB_LABEL_PT: f32 = 5.5;
+pub const TB_VALUE_PT: f32 = 8.5;
+pub const TB_TITLE_PT: f32 = 13.0;
+const TB_ROW_MM: f32 = 9.0;
+const TB_TITLE_MM: f32 = 14.0;
+const TB_GAP_MM: f32 = 4.0;
+
+impl TitleBlock {
+    pub fn visible(&self) -> bool {
+        self.on && !self.fields.is_empty()
+    }
+
+    /// Steht der Schriftkopf auf Blatt `n` (1-basiert) von `pages`?
+    pub fn on_page(&self, n: u32, pages: u32) -> bool {
+        self.visible()
+            && match self.pages {
+                TbPages::All => true,
+                TbPages::First => n == 1,
+                TbPages::Last => n == pages,
+            }
+    }
+
+    fn columns(width_pt: f32) -> usize {
+        if width_pt >= 120.0 * MM_TO_PT {
+            3
+        } else {
+            2
+        }
+    }
+
+    /// Breite und Höhe des Kastens in pt auf einem Blatt der Breite `page_w` (pt) mit Rand `margin` (pt).
+    pub fn size(&self, page_w: f32, margin: f32) -> (f32, f32) {
+        if !self.visible() {
+            return (0.0, 0.0);
+        }
+        let w = (180.0 * MM_TO_PT).min(page_w - 2.0 * margin).max(40.0 * MM_TO_PT);
+        let rest = self.fields.len().saturating_sub(1);
+        let rows = rest.div_ceil(Self::columns(w));
+        (w, (TB_TITLE_MM + rows as f32 * TB_ROW_MM) * MM_TO_PT)
+    }
+
+    /// Platz in pt, den der Schriftkopf oben oder unten auf dem Blatt belegt (mit Abstand zur Map).
+    pub fn reserve(&self, page_w: f32, margin: f32) -> f32 {
+        let (_, h) = self.size(page_w, margin);
+        if h > 0.0 {
+            h + TB_GAP_MM * MM_TO_PT
+        } else {
+            0.0
+        }
+    }
+
+    /// Äußerer Kasten (x, y, w, h) und Felder, alles in pt relativ zum Blatt.
+    pub fn cells(&self, page: (f32, f32), margin: f32) -> ((f32, f32, f32, f32), Vec<TbCell>) {
+        let (w, h) = self.size(page.0, margin);
+        if w <= 0.0 {
+            return ((0.0, 0.0, 0.0, 0.0), Vec::new());
+        }
+        let m = margin.max(4.0 * MM_TO_PT);
+        let x = if self.corner.right() { page.0 - m - w } else { m };
+        let y = if self.corner.bottom() { page.1 - m - h } else { m };
+        let title_h = TB_TITLE_MM * MM_TO_PT;
+        let mut out = vec![TbCell { x, y, w, h: title_h, field: 0, big: true }];
+        let cols = Self::columns(w);
+        let rest = self.fields.len() - 1;
+        let row_h = TB_ROW_MM * MM_TO_PT;
+        let cw = w / cols as f32;
+        for i in 0..rest {
+            let (r, c) = (i / cols, i % cols);
+            // letztes Feld füllt die Zeile
+            let span = if i == rest - 1 { cols - c } else { 1 };
+            out.push(TbCell { x: x + c as f32 * cw, y: y + title_h + r as f32 * row_h, w: cw * span as f32, h: row_h, field: i + 1, big: false });
+        }
+        ((x, y, w, h), out)
+    }
+
+    fn encode(&self) -> (String, String) {
+        let head = if self.on || !self.fields.is_empty() { format!("{}:{}:{}", if self.on { "on" } else { "off" }, self.corner.id(), self.pages.id()) } else { String::new() };
+        let fields = self.fields.iter().map(|(l, v)| format!("{}={}", esc(l), esc(v))).collect::<Vec<_>>().join(";");
+        (head, fields)
+    }
+
+    fn decode(head: &str, fields: &str) -> Self {
+        let mut tb = TitleBlock::default();
+        let mut it = head.split(':');
+        tb.on = it.next() == Some("on");
+        if let Some(c) = it.next().and_then(Corner::parse) {
+            tb.corner = c;
+        }
+        if let Some(p) = it.next().and_then(TbPages::parse) {
+            tb.pages = p;
+        }
+        tb.fields = fields
+            .split(';')
+            .filter(|f| !f.is_empty())
+            .take(TITLE_BLOCK_MAX)
+            .map(|f| {
+                let (l, v) = f.split_once('=').unwrap_or((f, ""));
+                (unesc(l), unesc(v))
+            })
+            .collect();
+        tb
+    }
+}
+
+/// Werte der Platzhalter für ein Blatt.
+#[derive(Clone, Debug, Default)]
+pub struct PageVars {
+    pub title: String,
+    pub file: String,
+    pub date: String,
+    pub page: u32,
+    pub pages: u32,
+    /// z. B. „100 %“
+    pub scale: String,
+    /// z. B. „A4 quer“
+    pub format: String,
+}
+
+impl PageVars {
+    /// Setzt die Platzhalter ein: {titel}, {datum}, {seite}, {seiten}, {datei}, {maßstab}, {format}.
+    pub fn fill(&self, s: &str) -> String {
+        s.replace("{titel}", &self.title)
+            .replace("{datum}", &self.date)
+            .replace("{seiten}", &self.pages.to_string())
+            .replace("{seite}", &self.page.to_string())
+            .replace("{datei}", &self.file)
+            .replace("{maßstab}", &self.scale)
+            .replace("{massstab}", &self.scale)
+            .replace("{format}", &self.format)
+    }
 }
 
 /// Platzhalter der Kopfzeile, wie sie in der Oberfläche angeboten werden.
-pub const HEADER_FIELDS: &[(&str, &str)] = &[("{titel}", "Titel der Map"), ("{datum}", "heutiges Datum"), ("{seite}", "Seitenzahl"), ("{seiten}", "Anzahl Seiten"), ("{datei}", "Dateiname")];
+pub const HEADER_FIELDS: &[(&str, &str)] = &[
+    ("{titel}", "Titel der Map"),
+    ("{datum}", "heutiges Datum"),
+    ("{seite}", "Seitenzahl"),
+    ("{seiten}", "Anzahl Seiten"),
+    ("{datei}", "Dateiname"),
+    ("{maßstab}", "Druckmaßstab"),
+    ("{format}", "Papierformat"),
+];
 
 /// Schreibt Trennzeichen der Seiteneinrichtung um (`|`, `;`, `=`, `%`).
 fn esc(s: &str) -> String {
@@ -97,7 +332,7 @@ impl Sheets {
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default() }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default() }
     }
 }
 
@@ -129,7 +364,8 @@ impl PageSetup {
     pub fn fit(&self, content_w: f32, content_h: f32) -> (f32, f32, f32) {
         let (pw, ph) = self.page_pt(content_w, content_h);
         let m = self.margin_mm * MM_TO_PT;
-        let z = ((pw - 2.0 * m) / content_w.max(1.0)).min((ph - 2.0 * m) / content_h.max(1.0)).clamp(0.01, 3.0);
+        let res = self.title_block.reserve(pw, m);
+        let z = ((pw - 2.0 * m) / content_w.max(1.0)).min((ph - 2.0 * m - res).max(10.0) / content_h.max(1.0)).clamp(0.01, 3.0);
         (pw, ph, z)
     }
 
@@ -141,19 +377,22 @@ impl PageSetup {
         let (x, y, w, h) = content;
         let (w, h) = (w.max(1.0), h.max(1.0));
         let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+        let m = self.margin_mm * MM_TO_PT;
+        // Platz für den Schriftkopf: die Map rückt von ihm weg
+        let reserve = |page: (f32, f32)| self.title_block.reserve(page.0, m);
         let make = |page: (f32, f32), cols: u32, rows: u32, scale: f32| {
             let (ww, wh) = (cols as f32 * page.0 / scale, rows as f32 * page.1 / scale);
-            Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0, cy - wh / 2.0) }
+            let shift = reserve(page) / 2.0 / scale * if self.title_block.corner.bottom() { 1.0 } else { -1.0 };
+            Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0, cy - wh / 2.0 + shift) }
         };
         if self.fit_one || !self.canvas {
             let (pw, ph, z) = self.fit(w, h);
             return make((pw, ph), 1, 1, z);
         }
         let z = self.scale();
-        let m = self.margin_mm * MM_TO_PT;
         let tiles = |(pw, ph): (f32, f32)| {
             let n = |len: f32, p: f32| (((len * z + 2.0 * m) / p).ceil() as u32).clamp(1, 400);
-            (n(w, pw), n(h, ph))
+            (n(w, pw), n(h + reserve((pw, ph)) / z, ph))
         };
         let pick = |landscape: bool| {
             let mut o = self.clone();
@@ -181,11 +420,9 @@ impl PageSetup {
         self.header.iter().any(|h| !h.trim().is_empty())
     }
 
-    /// Kopfzeile mit eingesetzten Platzhaltern: {titel}, {datum}, {seite}, {seiten}, {datei}.
-    pub fn header_text(&self, part: usize, title: &str, file: &str, date: &str, page: u32, pages: u32) -> String {
-        self.header.get(part).map_or_else(String::new, |h| {
-            h.replace("{titel}", title).replace("{datum}", date).replace("{seite}", &page.to_string()).replace("{seiten}", &pages.to_string()).replace("{datei}", file)
-        })
+    /// Kopfzeile mit eingesetzten Platzhaltern (siehe [`PageVars::fill`]).
+    pub fn header_text(&self, part: usize, vars: &PageVars) -> String {
+        self.header.get(part).map_or_else(String::new, |h| vars.fill(h))
     }
 
     /// Kurzer Name für Menüband und Statuszeile, z. B. „A4 quer“ oder „Unbegrenzt“.
@@ -220,10 +457,15 @@ impl PageSetup {
             Orientation::Portrait => "portrait",
             Orientation::Landscape => "landscape",
         };
-        format!(
+        let mut s = format!(
             "{}|{}x{}|{o}|{}|{}|{}|{}|{}|{}|{}|{}",
             self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
-        )
+        );
+        let (head, fields) = self.title_block.encode();
+        if !head.is_empty() {
+            s.push_str(&format!("|{head}|{fields}"));
+        }
+        s
     }
 
     pub fn decode(s: &str) -> Self {
@@ -254,6 +496,9 @@ impl PageSetup {
         }
         for (slot, h) in p.header.iter_mut().zip(parts.iter().skip(8)) {
             *slot = unesc(h);
+        }
+        if let Some(head) = parts.get(11) {
+            p.title_block = TitleBlock::decode(head, parts.get(12).copied().unwrap_or_default());
         }
         p
     }
@@ -335,7 +580,39 @@ mod tests {
         let q = PageSetup::decode(&p.encode());
         assert_eq!(q, p);
         assert!(!p.encode().contains(';') && !p.encode().contains('='));
-        assert_eq!(q.header_text(2, "Plan", "plan.mm", "2026-12-16", 2, 3), "Seite 2 von 3");
-        assert_eq!(q.header_text(0, "Plan", "plan.mm", "", 1, 1), "Plan");
+        let v = PageVars { title: "Plan".into(), file: "plan.mm".into(), date: "2026-12-16".into(), page: 2, pages: 3, scale: "100 %".into(), format: "A4 quer".into() };
+        assert_eq!(q.header_text(2, &v), "Seite 2 von 3");
+        assert_eq!(q.header_text(0, &v), "Plan");
+        assert_eq!(v.fill("{maßstab} · {format}"), "100 % · A4 quer");
+    }
+
+    #[test]
+    fn title_block_roundtrip_layout_and_reserve() {
+        let mut p = PageSetup { canvas: true, ..Default::default() };
+        // ältere Dateien ohne Schriftkopf
+        assert_eq!(PageSetup::decode(&p.encode()).title_block, TitleBlock::default());
+        p.title_block = TitleBlock { on: true, corner: Corner::TopLeft, pages: TbPages::Last, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect() };
+        p.title_block.fields[1].1 = "A=B; C|D 5%".into();
+        assert_eq!(PageSetup::decode(&p.encode()), p);
+        // Felder: Titel über die ganze Breite, dann 3 Spalten, das letzte füllt die Zeile
+        let page = p.page_pt(100.0, 100.0);
+        let m = p.margin_mm * MM_TO_PT;
+        let ((x, y, w, h), cells) = p.title_block.cells(page, m);
+        assert_eq!(cells.len(), TITLE_BLOCK_DEFAULT.len());
+        assert!((x - m).abs() < 0.01 && (y - m).abs() < 0.01);
+        assert!((cells[0].w - w).abs() < 0.01 && cells[0].big);
+        let last = cells.last().unwrap();
+        assert!((last.x + last.w - (x + w)).abs() < 0.01 && (last.y + last.h - (y + h)).abs() < 0.01);
+        assert!(p.title_block.on_page(3, 3) && !p.title_block.on_page(1, 3));
+        // die Map bekommt weniger Platz: eingepasst kleiner, im Maßstab eher eine Seite mehr
+        let fit = PageSetup { fit_one: true, ..p.clone() };
+        let plain = PageSetup { fit_one: true, title_block: TitleBlock::default(), ..p.clone() };
+        assert!(fit.fit(400.0, 600.0).2 < plain.fit(400.0, 600.0).2);
+        let tall = (0.0, 0.0, 400.0, 700.0);
+        assert!(p.sheets(tall).count() >= PageSetup { title_block: TitleBlock::default(), ..p.clone() }.sheets(tall).count());
+        // ausgeschaltet: kein Platzbedarf
+        p.title_block.on = false;
+        assert_eq!(p.title_block.reserve(page.0, m), 0.0);
+        assert_eq!(PageSetup::decode(&p.encode()), p);
     }
 }

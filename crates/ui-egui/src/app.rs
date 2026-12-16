@@ -1164,12 +1164,16 @@ impl Mindfrei {
         }
     }
 
-    /// Kopfzeile einer Seite mit eingesetzten Platzhaltern.
-    fn header_parts(&self, page: &crate::page::PageSetup, n: u32, pages: u32) -> [String; 3] {
+    /// Werte der Platzhalter (Kopfzeile, Schriftkopf) für Blatt `n` von allen `sheets`.
+    fn page_vars(&self, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, n: u32) -> crate::page::PageVars {
         let title = self.s.map.nodes[self.s.map.root].text.lines().next().unwrap_or_default().to_string();
         let file = self.s.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-        let date = crate::engine::today_string();
-        [0, 1, 2].map(|i| page.header_text(i, &title, &file, &date, n, pages))
+        let format = if page.canvas {
+            crate::i18n::tr_dyn(&page.short_label_for(sheets.page))
+        } else {
+            format!("{:.0} × {:.0} mm", sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT)
+        };
+        crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: format!("{:.0} %", sheets.scale * 100.0), format }
     }
 
     /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und
@@ -1287,8 +1291,8 @@ impl Mindfrei {
             let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             let b = framed.bounds;
             let sheets = page.sheets((b.x, b.y, b.w, b.h));
-            let headers = |n: u32| self.header_parts(&page, n, sheets.count());
-            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &headers), Some(sheets)))
+            let vars = |n: u32| self.page_vars(&page, &sheets, n);
+            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
         } else {
             Some((draw::svg_document(&build, &framed, &theme, no_bg), None))
         }
@@ -2372,14 +2376,15 @@ impl Mindfrei {
             for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
                 painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
             }
-            if sh.setup.has_header() {
-                let k = z / sc;
-                let font = FontId::proportional(draw::HEADER_PT * k);
-                if draw::HEADER_PT * k >= 4.0 {
-                    for r in 0..sh.sheets.rows {
-                        for c in 0..sh.sheets.cols {
-                            let parts = self.header_parts(&sh.setup, r * sh.sheets.cols + c + 1, sh.sheets.count());
-                            let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
+            let k = z / sc;
+            if sh.setup.has_header() || sh.setup.title_block.visible() {
+                for r in 0..sh.sheets.rows {
+                    for c in 0..sh.sheets.cols {
+                        let n = r * sh.sheets.cols + c + 1;
+                        let vars = self.page_vars(&sh.setup, &sh.sheets, n);
+                        let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
+                        if sh.setup.has_header() && draw::HEADER_PT * k >= 4.0 {
+                            let font = FontId::proportional(draw::HEADER_PT * k);
                             for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
                                 let al = match anchor {
                                     "start" => Align2::LEFT_BOTTOM,
@@ -2387,8 +2392,11 @@ impl Mindfrei {
                                     _ => Align2::RIGHT_BOTTOM,
                                 };
                                 let pos = top + vec2(x, draw::header_baseline(&sh.setup) + draw::HEADER_PT * 0.22) * k;
-                                painter.text(pos, al, &parts[i], font.clone(), t.text.gamma_multiply(0.7));
+                                painter.text(pos, al, sh.setup.header_text(i, &vars), font.clone(), t.text.gamma_multiply(0.7));
                             }
+                        }
+                        if sh.setup.title_block.on_page(n, sh.sheets.count()) {
+                            draw::paint_title_block(&painter, &sh.setup, sh.sheets.page, top, k, &vars, t.background, t.text);
                         }
                     }
                 }
@@ -3701,6 +3709,17 @@ mod headless {
         app.exec("style.paper", json!({"header": ["{titel}", "", "Seite {seite} von {seiten}"]}));
         let (svg, sheets) = app.svg_paged().unwrap();
         assert!(svg.contains(&format!("Seite 1 von {}", sheets.count())));
+        // Schriftkopf: im PDF-SVG mit eingesetzten Platzhaltern, die Map rückt von ihm weg
+        app.exec("style.paper", json!({"scale": 100, "titleBlock": {"on": true}}));
+        let sh = app.sheet_for(&painter, &lines, &layout).unwrap();
+        let (svg, sheets) = app.svg_paged().unwrap();
+        assert!(svg.contains("ERSTELLT VON") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
+        if sheets.count() == 1 {
+            let ((x, y, w, h), _) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+            let z = sh.sheets.scale;
+            let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
+            assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
+        }
         app.run("paper.none");
         assert!(app.sheet_for(&painter, &lines, &layout).is_none());
     }
