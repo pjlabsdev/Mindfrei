@@ -3745,7 +3745,11 @@ mod headless {
         app.s = Session::new(Map::new("Mitte"));
         for tab in 0..ribbon::TABS.len() {
             app.ribbon_tab = tab;
+            ribbon::take_too_tall();
             ribbon_at(&mut app, &ctx, 4000.0);
+            // kein Inhalt ragt in die Gruppennamen darunter
+            let tall = ribbon::take_too_tall();
+            assert!(tall.is_empty(), "Register {}: Gruppen zu hoch: {tall:?}", ribbon::TABS[tab]);
             let w = ribbon::group_widths(&ctx, tab);
             let total: f32 = w.iter().sum();
             eprintln!("Register {}: {:.0} px, Gruppen {:?}", ribbon::TABS[tab], total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
