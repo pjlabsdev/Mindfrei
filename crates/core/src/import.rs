@@ -10,6 +10,12 @@ use quick_xml::Reader;
 pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt"];
 
 pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
+    let m = import_file_inner(path)?;
+    m.check_depth()?;
+    Ok(m)
+}
+
+fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
     let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Import".into());
     match ext.as_str() {
@@ -18,7 +24,8 @@ pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
             crate::mm::parse(&t).map_err(|e| e.0)
         }
         "opml" => opml(&std::fs::read_to_string(path).map_err(|e| e.to_string())?),
-        "md" | "markdown" | "txt" => Ok(outline(&std::fs::read_to_string(path).map_err(|e| e.to_string())?, &name)),
+        "md" | "markdown" => Ok(markdown(&std::fs::read_to_string(path).map_err(|e| e.to_string())?, &name)),
+        "txt" => Ok(outline(&std::fs::read_to_string(path).map_err(|e| e.to_string())?, &name)),
         #[cfg(not(target_arch = "wasm32"))]
         "xmind" => xmind(&std::fs::read(path).map_err(|e| e.to_string())?),
         #[cfg(not(target_arch = "wasm32"))]
@@ -39,6 +46,171 @@ pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
 }
 
 /// Eingerückter Text oder Markdown; mehrere oberste Punkte bekommen ein gemeinsames Thema.
+/// Text eines Markdown-Punkts: Fett, Kursiv, Durchgestrichen und Link übernehmen, Maskierungen auflösen.
+fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>) {
+    let mut t = raw.trim().to_string();
+    let (mut bold, mut italic, mut strike, mut link) = (false, false, false, None);
+    // ganzer Text als Link: [Text](Ziel) oder [Text](<Ziel mit Leerzeichen>)
+    if t.starts_with('[') && t.ends_with(')') {
+        if let Some(mid) = t.find("](") {
+            let text = t[1..mid].to_string();
+            let target = t[mid + 2..t.len() - 1].trim().trim_start_matches('<').trim_end_matches('>').to_string();
+            if !text.contains("](") {
+                link = Some(target);
+                t = text;
+            }
+        }
+    }
+    loop {
+        if t.len() > 4 && ((t.starts_with("**") && t.ends_with("**")) || (t.starts_with("__") && t.ends_with("__"))) {
+            t = t[2..t.len() - 2].to_string();
+            bold = true;
+        } else if t.len() > 4 && t.starts_with("~~") && t.ends_with("~~") {
+            t = t[2..t.len() - 2].to_string();
+            strike = true;
+        } else if t.len() > 2 && ((t.starts_with('*') && t.ends_with('*')) || (t.starts_with('_') && t.ends_with('_'))) && !t[1..t.len() - 1].contains(['*', '_']) {
+            t = t[1..t.len() - 1].to_string();
+            italic = true;
+        } else {
+            break;
+        }
+    }
+    // Links mitten im Text: Text behalten, erstes Ziel merken
+    let mut out = String::new();
+    let mut rest = t.as_str();
+    while let Some(open) = rest.find('[') {
+        let Some(mid) = rest[open..].find("](").map(|m| open + m) else { break };
+        let Some(close) = rest[mid..].find(')').map(|c| mid + c) else { break };
+        out.push_str(&rest[..open]);
+        out.push_str(&rest[open + 1..mid]);
+        if link.is_none() {
+            link = Some(rest[mid + 2..close].trim_start_matches('<').trim_end_matches('>').to_string());
+        }
+        rest = &rest[close + 1..];
+    }
+    out.push_str(rest);
+    // Maskierungen \* \_ \[ … auflösen
+    let mut plain = String::with_capacity(out.len());
+    let mut esc = false;
+    for c in out.chars() {
+        if esc {
+            plain.push(c);
+            esc = false;
+        } else if c == '\\' {
+            esc = true;
+        } else {
+            plain.push(c);
+        }
+    }
+    (plain, bold, italic, strike, link)
+}
+
+/// Markdown: Überschriften bilden die Ebenen, Listen hängen unter der Überschrift, Absätze und Zitate
+/// werden zur Notiz des Punkts davor. Liest den eigenen Markdown-Export verlustfrei zurück.
+pub fn markdown(text: &str, title: &str) -> Map {
+    let lines: Vec<&str> = text.lines().collect();
+    let heading = |l: &str| -> Option<(usize, String)> {
+        let t = l.trim_start();
+        let n = t.chars().take_while(|&c| c == '#').count();
+        ((1..=6).contains(&n) && t[n..].starts_with(' ')).then(|| (n, t[n..].trim().trim_end_matches('#').trim().to_string()))
+    };
+    let min_level = lines.iter().filter_map(|l| heading(l)).map(|(n, _)| n).min();
+    let top_count = lines.iter().filter_map(|l| heading(l)).filter(|(n, _)| Some(*n) == min_level).count();
+    // genau eine oberste Überschrift: sie ist das zentrale Thema
+    let single_top = top_count == 1 && lines.iter().filter_map(|l| heading(l)).next().map(|(n, _)| n) == min_level;
+    let mut m = Map::new(title);
+    let root = m.root;
+    let mut headings: Vec<crate::model::NodeId> = vec![root]; // Index = Tiefe
+    let mut list: Vec<(usize, crate::model::NodeId)> = Vec::new(); // (Einrückung, Punkt)
+    let mut last = root;
+    let mut in_code = false;
+    let add_note = |m: &mut Map, id: crate::model::NodeId, l: &str| {
+        let n = &mut m.nodes[id].note;
+        if !n.is_empty() {
+            n.push('\n');
+        }
+        n.push_str(l);
+    };
+    let apply = |m: &mut Map, id: crate::model::NodeId, raw: &str| {
+        let (t, b, i, st, link) = md_inline(raw);
+        let n = &mut m.nodes[id];
+        n.text = t;
+        n.bold = b;
+        n.italic = i;
+        n.strike = st;
+        if link.is_some() {
+            n.link = link;
+        }
+    };
+    for raw in &lines {
+        let expanded = raw.replace('\t', "    ");
+        let t = expanded.trim();
+        if t.starts_with("```") || t.starts_with("~~~") {
+            in_code = !in_code;
+            continue;
+        }
+        if in_code {
+            add_note(&mut m, last, expanded.trim_end());
+            continue;
+        }
+        if t.is_empty() || t == "---" || t == "***" {
+            continue;
+        }
+        if let Some((n, h)) = heading(&expanded) {
+            let base = min_level.unwrap_or(1);
+            let depth = if single_top { n - base } else { n - base + 1 };
+            list.clear();
+            if depth == 0 {
+                apply(&mut m, root, &h);
+                last = root;
+                headings.truncate(1);
+                continue;
+            }
+            headings.truncate(depth.min(headings.len()));
+            let parent = *headings.last().unwrap_or(&root);
+            let id = m.add_child(parent, "");
+            apply(&mut m, id, &h);
+            headings.push(id);
+            last = id;
+            continue;
+        }
+        let indent = expanded.len() - expanded.trim_start().len();
+        if let Some(q) = t.strip_prefix('>') {
+            add_note(&mut m, last, q.strip_prefix(' ').unwrap_or(q));
+            continue;
+        }
+        // Listenpunkt: -, *, +, •, 1. oder 1)
+        let item = ["- ", "* ", "+ ", "• "].iter().find_map(|p| t.strip_prefix(p)).or_else(|| {
+            let digits = t.chars().take_while(|c| c.is_ascii_digit()).count();
+            (digits > 0 && digits < 10).then(|| t[digits..].strip_prefix(". ").or_else(|| t[digits..].strip_prefix(") "))).flatten()
+        });
+        if let Some(body) = item {
+            let (body, done) = match body.strip_prefix("[ ] ").map(|b| (b, false)).or_else(|| body.strip_prefix("[x] ").or_else(|| body.strip_prefix("[X] ")).map(|b| (b, true))) {
+                Some((b, d)) => (b, Some(d)),
+                None => (body, None),
+            };
+            while list.last().is_some_and(|&(i, _)| i >= indent) {
+                list.pop();
+            }
+            let parent = list.last().map(|&(_, id)| id).unwrap_or_else(|| *headings.last().unwrap_or(&root));
+            let id = m.add_child(parent, "");
+            apply(&mut m, id, body);
+            if let Some(d) = done {
+                m.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(if d { "100" } else { "0" }));
+            }
+            list.push((indent, id));
+            last = id;
+            continue;
+        }
+        // Absatz: Notiz des letzten Punkts
+        add_note(&mut m, last, t);
+    }
+    if m.nodes[root].text.is_empty() {
+        m.nodes[root].text = title.to_string();
+    }
+    m
+}
+
 pub fn outline(text: &str, title: &str) -> Map {
     let mut subs = parse_outline(text);
     if subs.len() == 1 {
@@ -90,11 +262,13 @@ pub fn opml(xml: &str) -> Result<Map, String> {
                 }
                 let mut text = String::new();
                 let mut note = String::new();
+                let mut link = None;
                 for a in e.attributes().flatten() {
                     let v = crate::mm::unescape(&a.value);
                     match a.key.as_ref() {
                         "text" | "title" if text.is_empty() => text = v,
                         "_note" => note = v,
+                        "url" | "htmlUrl" | "xmlUrl" if link.is_none() && !v.is_empty() => link = Some(v),
                         _ => {}
                     }
                 }
@@ -102,6 +276,7 @@ pub fn opml(xml: &str) -> Result<Map, String> {
                 let parent = stack.last().copied().unwrap_or(m.root);
                 let id = m.add_child(parent, &text);
                 m.nodes[id].note = note;
+                m.nodes[id].link = link;
                 if !empty {
                     stack.push(id);
                 }
@@ -170,10 +345,15 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         }
     };
     let v: serde_json::Value = serde_json::from_str(&s).map_err(|e| e.to_string())?;
-    let sheet = v.as_array().and_then(|a| a.first()).ok_or("leere XMind-Datei")?;
+    let sheets = v.as_array().ok_or("leere XMind-Datei")?;
+    let sheet = sheets.first().ok_or("leere XMind-Datei")?;
     let root = &sheet["rootTopic"];
     let mut m = Map::new(root["title"].as_str().unwrap_or("XMind"));
-    fn walk(m: &mut Map, parent: usize, t: &serde_json::Value) {
+    let mut ids: std::collections::HashMap<String, usize> = Default::default();
+    fn walk(m: &mut Map, parent: usize, t: &serde_json::Value, ids: &mut std::collections::HashMap<String, usize>) {
+        if let Some(i) = t["id"].as_str() {
+            ids.insert(i.to_string(), parent);
+        }
         if let Some(note) = t["notes"]["plain"]["content"].as_str() {
             m.nodes[parent].note = note.to_string();
         }
@@ -183,6 +363,44 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         if let Some(labels) = t["labels"].as_array() {
             let tags: Vec<&str> = labels.iter().filter_map(|l| l.as_str()).collect();
             m.nodes[parent].set_attr(crate::model::TAGS, Some(&tags.join(", ")));
+        }
+        if let Some(mk) = t["markers"].as_array() {
+            for x in mk.iter().filter_map(|x| x["markerId"].as_str()) {
+                if let Some(icon) = pj_icon(x) {
+                    m.nodes[parent].icons.push(icon.to_string());
+                }
+            }
+        }
+        if t["branch"].as_str() == Some("folded") && m.nodes[parent].parent.is_some() {
+            m.nodes[parent].folded = true;
+        }
+        if let Some(ext) = t["extensions"].as_array() {
+            for e in ext.iter().filter(|e| e["provider"].as_str() == Some("org.xmind.ui.task")) {
+                let c = &e["content"];
+                let n = &mut m.nodes[parent];
+                if let Some(v) = c["start"].as_str() {
+                    n.set_attr(crate::model::TASK_START, Some(v));
+                }
+                if let Some(v) = c["due"].as_str() {
+                    n.set_attr(crate::model::TASK_END, Some(v));
+                }
+                if let Some(v) = c["assignee"].as_str() {
+                    n.set_attr(crate::model::TASK_OWNER, Some(v));
+                }
+                if let Some(v) = c["progress"].as_f64() {
+                    n.set_attr(crate::model::TASK_PROGRESS, Some(&((v * 100.0).round() as i64).to_string()));
+                }
+            }
+        }
+        if let Some(c) = t["children"]["callout"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
+            m.nodes[parent].callout = Some(c.to_string());
+        }
+        // Zusammenfassung über alle Unterpunkte (XMind fasst Bereiche zusammen; PJmind den ganzen Ast)
+        if let Some(sm) = t["children"]["summary"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
+            m.nodes[parent].summary = Some(sm.to_string());
+        }
+        if let Some(bd) = t["boundaries"].as_array().and_then(|a| a.first()) {
+            m.nodes[parent].boundary = Some(bd["title"].as_str().unwrap_or("").to_string());
         }
         for key in ["attached", "detached"] {
             if let Some(kids) = t["children"][key].as_array() {
@@ -197,14 +415,62 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
                         };
                         m.nodes[id].free = Some(at);
                     }
-                    walk(m, id, k);
+                    walk(m, id, k, ids);
                 }
             }
         }
     }
     let r = m.root;
-    walk(&mut m, r, root);
+    walk(&mut m, r, root, &mut ids);
+    // weitere Blätter: je ein freies Thema mit dem ganzen Blatt darunter
+    for (i, sh) in sheets.iter().enumerate().skip(1) {
+        let t = &sh["rootTopic"];
+        let title = sh["title"].as_str().filter(|s| !s.is_empty()).or(t["title"].as_str()).unwrap_or("Blatt");
+        let id = m.add_child(r, title);
+        m.nodes[id].free = Some((0.0, 420.0 + 360.0 * (i - 1) as f32));
+        walk(&mut m, id, t, &mut ids);
+    }
+    for sh in sheets {
+        for rel in sh["relationships"].as_array().into_iter().flatten() {
+            if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
+                m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None });
+            }
+        }
+    }
     Ok(m)
+}
+
+/// XMind-Marker → PJmind-Symbol.
+fn pj_icon(marker: &str) -> Option<&'static str> {
+    Some(match marker {
+        "priority-1" => "full-1",
+        "priority-2" => "full-2",
+        "priority-3" => "full-3",
+        "priority-4" => "full-4",
+        "priority-5" => "full-5",
+        "priority-6" | "priority-7" | "priority-8" | "priority-9" => "full-6",
+        "task-start" => "0%",
+        "task-oct" | "task-quarter" => "25%",
+        "task-3oct" | "task-half" => "50%",
+        "task-5oct" | "task-3quar" | "task-7oct" => "75%",
+        "task-done" => "100%",
+        "flag-red" => "flag",
+        "flag-orange" => "flag-orange",
+        "flag-yellow" => "flag-yellow",
+        "flag-green" => "flag-green",
+        "flag-blue" => "flag-blue",
+        "flag-purple" => "flag-pink",
+        "symbol-right" => "yes",
+        "symbol-question" => "help",
+        "symbol-idea" => "idea",
+        "symbol-wrong" => "button_cancel",
+        "symbol-attention" => "messagebox_warning",
+        "symbol-exclam" => "stop-sign",
+        "smiley-smile" | "smiley-laugh" => "smiley-good",
+        "smiley-boring" | "smiley-surprise" => "smiley-neutral",
+        "smiley-cry" | "smiley-angry" => "smily_bad",
+        _ => return None,
+    })
 }
 
 // ---------- einfacher XML-Baum ----------
@@ -555,12 +821,33 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
     fn text(t: &El) -> String {
         t.child("Text").and_then(|x| x.attr("PlainText")).unwrap_or("").to_string()
     }
-    fn walk(t: &El, m: &mut Map, id: usize) {
+    fn walk(t: &El, m: &mut Map, id: usize, oids: &mut std::collections::HashMap<String, usize>) {
+        if let Some(o) = t.attr("OId") {
+            oids.insert(o.to_string(), id);
+        }
         if let Some(n) = t.child("NotesGroup").and_then(|g| g.child("NotesXhtmlData")) {
             m.nodes[id].note = n.attr("PreviewPlainText").map(String::from).unwrap_or_else(|| n.all_text());
         }
         if let Some(h) = t.child("Hyperlink").and_then(|h| h.attr("Url")) {
             m.nodes[id].link = Some(h.to_string());
+        }
+        if let Some(task) = t.child("Task") {
+            let date = |k: &str| task.attr(k).map(|d| d.split('T').next().unwrap_or(d).to_string());
+            if let Some(p) = task.attr("TaskPercentage") {
+                m.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(p));
+            }
+            if let Some(d) = date("StartDate") {
+                m.nodes[id].set_attr(crate::model::TASK_START, Some(&d));
+            }
+            if let Some(d) = date("DeadlineDate").or_else(|| date("DueDate")) {
+                m.nodes[id].set_attr(crate::model::TASK_END, Some(&d));
+            }
+        }
+        if let Some(r) = t.child("Resources").and_then(|r| r.child("Resource")).and_then(|r| r.attr("Name")) {
+            m.nodes[id].set_attr(crate::model::TASK_OWNER, Some(r));
+        }
+        if let Some(c) = t.child("Callouts").or_else(|| t.child("CalloutTopics")).and_then(|c| c.children.iter().find(|x| x.local() == "Topic")) {
+            m.nodes[id].callout = Some(text(c));
         }
         for sub in ["SubTopics", "FloatingTopics"] {
             if let Some(st) = t.child(sub) {
@@ -568,16 +855,38 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
                     let n = m.add_child(id, &text(c));
                     if sub == "FloatingTopics" {
                         let k = m.nodes[id].children.len() as f32;
-                        m.nodes[n].free = Some((300.0 + (k % 3.0) * 180.0, -240.0 + 70.0 * k));
+                        let at = match c.child("Offset").map(|o| (o.attr("CX").and_then(|v| v.parse::<f32>().ok()), o.attr("CY").and_then(|v| v.parse::<f32>().ok()))) {
+                            Some((Some(x), Some(y))) => (x * 2.835, y * 2.835),
+                            _ => (300.0 + (k % 3.0) * 180.0, -240.0 + 70.0 * k),
+                        };
+                        m.nodes[n].free = Some(at);
                     }
-                    walk(c, m, n);
+                    walk(c, m, n, oids);
                 }
             }
         }
     }
     let mut m = Map::new(&text(root));
     let r = m.root;
-    walk(root, &mut m, r);
+    let mut oids = std::collections::HashMap::new();
+    walk(root, &mut m, r, &mut oids);
+    // Beziehungen: zwei Verbindungsgruppen mit Verweis auf die Themen-OId
+    for rel in all.iter().filter(|e| e.local() == "Relationship") {
+        let ends: Vec<usize> = rel
+            .children
+            .iter()
+            .filter(|g| g.local() == "ConnectionGroup")
+            .filter_map(|g| {
+                let mut d = Vec::new();
+                g.descendants(&mut d);
+                d.into_iter().find(|x| x.local() == "ObjectReference").and_then(|o| o.attr("OIdRef")).and_then(|o| oids.get(o).copied())
+            })
+            .collect();
+        if let [a, b] = ends[..] {
+            let label = rel.child("Text").and_then(|x| x.attr("PlainText")).unwrap_or("").to_string();
+            m.arrows.push(crate::model::Arrow { from: a, to: b, label, color: None });
+        }
+    }
     Ok(m)
 }
 
@@ -998,6 +1307,41 @@ mod tests {
         let m = mindnode_value(&v).unwrap();
         assert_eq!(m.nodes[m.root].text, "M");
         assert_eq!(m.count(), 2);
+    }
+
+    #[test]
+    fn markdown_roundtrip_and_structure() {
+        let md = "# Titel\n\nEinleitung als Notiz.\n\n## Kapitel 1\n\n- Punkt **a**\n  - Unter\n1. Nummer\n+ Plus\n\n### Unterkapitel\n\n- [Link](https://x.org)\n- **fett**\n\n## Kapitel 2\n";
+        let m = markdown(md, "x");
+        assert_eq!(m.nodes[m.root].text, "Titel");
+        assert_eq!(m.nodes[m.root].note, "Einleitung als Notiz.");
+        let k: Vec<_> = m.nodes[m.root].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+        assert_eq!(k, vec!["Kapitel 1", "Kapitel 2"]);
+        let k1 = m.nodes[m.root].children[0];
+        let names: Vec<_> = m.nodes[k1].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+        assert_eq!(names, vec!["Punkt **a**", "Nummer", "Plus", "Unterkapitel"]);
+        let uk = *m.nodes[k1].children.last().unwrap();
+        let l = m.nodes[uk].children[0];
+        assert_eq!((m.nodes[l].text.as_str(), m.nodes[l].link.as_deref()), ("Link", Some("https://x.org")));
+        assert!(m.nodes[m.nodes[uk].children[1]].bold);
+
+        // eigener Export zurück
+        let mut src = Map::new("Plan");
+        let a = src.add_child(src.root, "A *wichtig*");
+        src.nodes[a].note = "Notiz A".into();
+        let a1 = src.add_child(a, "A1");
+        src.nodes[a1].link = Some("https://example.com/a b".into());
+        src.nodes[a1].note = "zwei\nZeilen".into();
+        src.add_child(a1, "A1a");
+        src.add_child(src.root, "B");
+        let back = markdown(&crate::export::markdown(&src), "x");
+        assert_eq!(back.count(), src.count());
+        let a = back.nodes[back.root].children[0];
+        assert_eq!(back.nodes[a].text, "A *wichtig*");
+        assert_eq!(back.nodes[a].note, "Notiz A");
+        let a1 = back.nodes[a].children[0];
+        assert_eq!(back.nodes[a1].link.as_deref(), Some("https://example.com/a b"));
+        assert_eq!(back.nodes[a1].note, "zwei\nZeilen");
     }
 
     #[test]

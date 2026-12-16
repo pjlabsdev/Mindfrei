@@ -306,6 +306,9 @@ pub struct MapStyle {
     /// Schriftart der ganzen Map (None = Standard)
     #[serde(default)]
     pub font: Option<String>,
+    /// Wasserzeichen (z. B. „Entwurf“, „Vertraulich“) über der ganzen Map
+    #[serde(default)]
+    pub watermark: Option<String>,
 }
 
 fn one() -> f32 {
@@ -317,7 +320,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None }
     }
 }
 
@@ -350,6 +353,9 @@ impl MapStyle {
         if let Some(f) = &self.font {
             s.push_str(&format!(";font={}", f.replace([';', '='], "")));
         }
+        if let Some(w) = &self.watermark {
+            s.push_str(&format!(";watermark={}", w.replace([';', '='], " ")));
+        }
         s
     }
     pub fn decode(s: &str) -> Self {
@@ -369,6 +375,7 @@ impl MapStyle {
                 "grid" => st.grid = v.trim() != "false",
                 "background" => st.background = Some(v.trim().to_string()).filter(|t| t.starts_with('#')),
                 "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
+                "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 _ => {}
             }
         }
@@ -403,6 +410,27 @@ impl Map {
 
     pub fn node_mut(&mut self, id: NodeId) -> &mut Node {
         &mut self.nodes[id]
+    }
+
+    /// Tiefste Ebene (ohne Rekursion).
+    pub fn max_depth(&self) -> usize {
+        let mut best = 0;
+        let mut stack = vec![(self.root, 0usize)];
+        while let Some((id, d)) = stack.pop() {
+            best = best.max(d);
+            stack.extend(self.nodes[id].children.iter().map(|&c| (c, d + 1)));
+        }
+        best
+    }
+
+    /// Fehler, wenn die Map tiefer verschachtelt ist, als Layout und Export sicher verarbeiten.
+    pub fn check_depth(&self) -> Result<(), String> {
+        let d = self.max_depth();
+        if d > MAX_DEPTH {
+            Err(format!("Die Map ist {d} Ebenen tief verschachtelt – PJmind verarbeitet höchstens {MAX_DEPTH} Ebenen."))
+        } else {
+            Ok(())
+        }
     }
 
     pub fn depth(&self, mut id: NodeId) -> usize {
@@ -638,6 +666,37 @@ impl Map {
 }
 
 
+
+/// Alle Symbole, die PJmind zeichnen kann (Freeplane-Namen).
+pub const ICONS: &[&str] = &[
+    "full-1", "full-2", "full-3", "full-4", "full-5", "full-6", "0%", "25%", "50%", "75%", "100%", "flag", "flag-orange", "flag-yellow", "flag-green", "flag-blue", "flag-pink", "yes", "help", "idea", "button_ok", "button_cancel", "messagebox_warning", "stop-sign", "bookmark", "smiley-good", "smiley-neutral", "smily_bad", "calendar", "clock", "male1", "attach", "Mail", "list",
+];
+
+/// Datum als JJJJ-MM-TT oder TT.MM.JJJJ prüfen und als JJJJ-MM-TT zurückgeben.
+pub fn normalize_date(s: &str) -> Option<String> {
+    let s = s.trim();
+    let (y, m, d): (i32, u32, u32) = if let Some((y, rest)) = s.split_once('-') {
+        let (m, d) = rest.split_once('-')?;
+        (y.parse().ok()?, m.parse().ok()?, d.parse().ok()?)
+    } else {
+        let mut it = s.split('.').filter(|x| !x.is_empty());
+        let d = it.next()?.parse().ok()?;
+        let m = it.next()?.parse().ok()?;
+        let y = it.next()?.parse().ok()?;
+        (y, m, d)
+    };
+    let days = match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
+        2 => 28,
+        _ => return None,
+    };
+    ((1900..=2200).contains(&y) && (1..=days).contains(&d)).then(|| format!("{y:04}-{m:02}-{d:02}"))
+}
+
+/// Höchste Verschachtelungstiefe (Layout und Exporte arbeiten rekursiv).
+pub const MAX_DEPTH: usize = 400;
 
 /// Grundschriftgröße je Ebene (Bildschirmpunkte); `font_scale` multipliziert sie.
 pub fn base_font_size(depth: usize) -> f32 {

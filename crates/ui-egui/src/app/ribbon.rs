@@ -362,6 +362,17 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                 app.add_child();
             }
         });
+        column(ui, |ui| {
+            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
+                app.run("node.before");
+            }
+            if small(ui, k, Icon::Child, "Elternthema", "Neuen Punkt zwischen dem ausgewählten und seinem Elternpunkt einfügen", false, !is_root).clicked() {
+                app.run("node.parent");
+            }
+            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
+                app.run("edit.selectAll");
+            }
+        });
     });
     group(ui, k, "Verlauf", |ui| {
         if big(ui, k, Icon::Undo, "Rück-\ngängig", &keys("Rückgängig (⌘Z)"), false, !app.s.undo.is_empty()).clicked() {
@@ -755,6 +766,26 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                 });
                 if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));
+                }
+            });
+            let wmb = small(ui, k, Icon::Strike, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
+            egui::Popup::menu(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+                ui.set_min_width(220.0);
+                for w in ["Entwurf", "Vertraulich", "Intern", "Muster"] {
+                    if ui.selectable_label(st.watermark.as_deref() == Some(crate::i18n::tr(w)), crate::i18n::tr(w)).clicked() {
+                        app.exec("style.set", serde_json::json!({"watermark": crate::i18n::tr(w)}));
+                    }
+                }
+                let id = ui.make_persistent_id("pj_wm_text");
+                let mut t = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| st.watermark.clone().unwrap_or_default());
+                let r = ui.add(egui::TextEdit::singleline(&mut t).hint_text(crate::i18n::tr("Eigener Text …")));
+                ui.data_mut(|d| d.insert_temp(id, t.clone()));
+                if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    app.exec("style.set", serde_json::json!({"watermark": t}));
+                }
+                if ui.button(crate::i18n::tr("Kein Wasserzeichen")).clicked() {
+                    app.exec("style.set", serde_json::json!({"watermark": null}));
+                    ui.data_mut(|d| d.remove::<String>(id));
                 }
             });
         });
