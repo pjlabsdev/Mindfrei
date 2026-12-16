@@ -1395,3 +1395,10 @@ Oben	Up
 Unten	Down
 Äste ausrichten	Orient branches
 Äste nach rechts, links, oben oder unten bzw. zu beiden Seiten ausrichten	Let branches grow to the right, left, up or down, or to both sides
+Ausrichtung: Beidseitig	Orientation: both sides
+Ausrichtung: Rechts	Orientation: right
+Ausrichtung: Links	Orientation: left
+Ausrichtung: Oben und unten	Orientation: top and bottom
+Ausrichtung: Unten	Orientation: down
+Ausrichtung: Oben	Orientation: up
+Freie Lage ein/aus	Free placement on/off

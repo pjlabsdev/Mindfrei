@@ -952,8 +952,7 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 });
             });
             if small(ui, k, Icon::Floating, "Freie Lage", "Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.", app.free_move, true).clicked() {
-                app.free_move = !app.free_move;
-                app.status = if app.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
+                app.run("layout.freeMove");
             }
         });
         // höchstens drei kleine Schaltflächen je Spalte, sonst liegt die vierte auf dem Gruppennamen
