@@ -355,7 +355,8 @@ const ROW2: f32 = 19.0;
 
 /// Schriftgröße eines Punkts (Ebene × eigener Faktor).
 pub fn node_font(map: &Map, id: NodeId, depth: usize) -> f32 {
-    font_size(depth) * map.nodes[id].font_scale.unwrap_or(1.0)
+    let script = if map.nodes[id].prop(crate::model::P_SCRIPT).is_some() { 0.72 } else { 1.0 };
+    font_size(depth) * map.nodes[id].font_scale.unwrap_or(1.0) * script
 }
 
 /// Größe eines Cliparts im Punkt.
@@ -523,7 +524,12 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
         .max(fb.as_ref().map(|b| b.w).unwrap_or(0.0))
         .max(tb.as_ref().map(|t| t.1).unwrap_or(0.0))
         .max(if depth == 0 { 80.0 } else { 24.0 });
-    let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 };
+    let look = mindfrei_core::look::NodeLook::of(n);
+    let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some()) {
+        0.0
+    } else {
+        lines.len().max(1) as f32 * fs * 1.3 * look.line_spacing + if look.script != 0 { fs * 0.4 } else { 0.0 }
+    };
     let h = text_h
         + if r2 > 0.0 { ROW2 } else { 0.0 }
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
@@ -1450,6 +1456,87 @@ impl Scene<'_> {
     }
 
     pub fn draw(&self, pen: &mut dyn Pen) {
+        if self.map.style.hand_drawn {
+            let mut sk = SketchPen { inner: pen };
+            self.draw_all(&mut sk);
+        } else {
+            self.draw_all(pen);
+        }
+    }
+
+    /// Hintergrundbild und -muster der Map.
+    fn backdrop(&self, pen: &mut dyn Pen) {
+        let z = self.z;
+        let area = self.clip.unwrap_or_else(|| self.r(&self.layout.bounds).expand(60.0 * z));
+        if let Some(key) = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE) {
+            // Bild deckt die Fläche, Seitenverhältnis bleibt
+            if let Some((iw, ih)) = self.images.size(key).filter(|s| s.0 > 0.0 && s.1 > 0.0) {
+                let s = (area.width() / iw).max(area.height() / ih);
+                pen.image(Rect::from_center_size(area.center(), vec2(iw, ih) * s), key);
+            }
+        }
+        let Some(tex) = self.map.style.texture.as_deref() else { return };
+        let c = self.theme.text.gamma_multiply(if self.theme.dark { 0.10 } else { 0.07 });
+        let step = (18.0 * z).max(10.0);
+        let max_lines = 1500.0;
+        let (nx, ny) = (area.width() / step, area.height() / step);
+        if nx > max_lines || ny > max_lines {
+            return;
+        }
+        // am Weltursprung verankert, damit das Muster beim Verschieben mitwandert
+        let o = self.s(0.0, 0.0);
+        let first = |lo: f32, o: f32| o + ((lo - o) / step).floor() * step;
+        let (x0, y0) = (first(area.left(), o.x), first(area.top(), o.y));
+        match tex {
+            "dots" | "paper" => {
+                let mut y = y0;
+                let mut k = 0usize;
+                while y < area.bottom() {
+                    let mut x = x0;
+                    while x < area.right() {
+                        if tex == "dots" {
+                            pen.circle(pos2(x, y), 1.1 * z.sqrt(), c, None);
+                        } else if nx * ny < 40000.0 {
+                            let p = wobble(pos2(x, y), k, step * 0.5);
+                            pen.circle(p, 0.7 * z.sqrt(), c, None);
+                        }
+                        x += step;
+                        k += 1;
+                    }
+                    y += step;
+                }
+            }
+            _ => {
+                let w = 0.8 * z.sqrt();
+                if matches!(tex, "lines" | "grid" | "linen") {
+                    let sy = if tex == "linen" { step / 3.0 } else { step };
+                    let mut y = first(area.top(), o.y);
+                    while y < area.bottom() {
+                        pen.polyline(&[pos2(area.left(), y), pos2(area.right(), y)], w, if tex == "linen" { c.gamma_multiply(0.5) } else { c }, false);
+                        y += sy;
+                    }
+                }
+                if matches!(tex, "grid" | "linen") {
+                    let sx = if tex == "linen" { step / 3.0 } else { step };
+                    let mut x = first(area.left(), o.x);
+                    while x < area.right() {
+                        pen.polyline(&[pos2(x, area.top()), pos2(x, area.bottom())], w, if tex == "linen" { c.gamma_multiply(0.5) } else { c }, false);
+                        x += sx;
+                    }
+                }
+                if tex == "diagonal" {
+                    let mut x = x0 - area.height();
+                    while x < area.right() {
+                        pen.polyline(&[pos2(x, area.bottom()), pos2(x + area.height(), area.top())], w, c, false);
+                        x += step;
+                    }
+                }
+            }
+        }
+    }
+
+    fn draw_all(&self, pen: &mut dyn Pen) {
+        self.backdrop(pen);
         self.watermark(pen);
         self.boundaries(pen);
         self.edges(pen);
@@ -1532,92 +1619,109 @@ impl Scene<'_> {
             self.brackets(pen);
         }
         for p in &self.layout.placed {
-            let Some(par) = self.map.nodes[p.id].parent else { continue };
-            let Some(pp) = self.layout.get(par) else { continue };
-            let col = self.line_color(p.id);
-            let w = match p.depth {
-                1 => 4.0,
-                2 => 2.2,
-                _ => 1.4,
-            } * z.sqrt();
-            if let Some(pts) = self.layout.link(p.id) {
-                let pts: Vec<Pos2> = pts.iter().map(|&(x, y)| self.s(x, y)).collect();
-                pen.polyline(&pts, w.min(3.0 * z.sqrt()), col, false);
+            let look = mindfrei_core::look::NodeLook::of(&self.map.nodes[p.id]);
+            if look.edge_width.is_none() && look.edge_dash == mindfrei_core::look::Dash::Solid && !look.edge_arrow {
+                self.edge(pen, p, kind, style, brackets);
                 continue;
             }
-            if brackets && matches!(p.dir, Dir::Right | Dir::Left) {
-                continue;
+            let mut ep = EdgePen { inner: &mut *pen, width: look.edge_width.map(|w| w * z.sqrt()), dash: look.edge_dash, end: None, buf: Vec::new(), buf_style: None };
+            self.edge(&mut ep, p, kind, style, brackets);
+            ep.flush();
+            if let (true, Some((a, b))) = (look.edge_arrow, ep.end) {
+                let w = look.edge_width.unwrap_or(2.0).max(1.5);
+                arrow_head(pen, a, b, (7.0 + w * 1.5) * z.sqrt(), self.line_color(p.id));
             }
-            if p.dir == Dir::Spine {
-                match kind {
-                    LayoutKind::Fishbone | LayoutKind::FishboneLeft => {
-                        // Gräte schräg von der Achse zum Hauptast
-                        let y = pp.rect.center().1;
-                        let below = p.rect.center().1 > y;
-                        let ex = if kind == LayoutKind::Fishbone { p.rect.right() - 10.0 } else { p.rect.x + 10.0 };
-                        let end = if below { (ex, p.rect.y) } else { (ex, p.rect.bottom()) };
-                        let start = (if kind == LayoutKind::Fishbone { end.0 + 34.0 } else { end.0 - 34.0 }, y);
-                        pen.polyline(&[self.s(start.0, start.1), self.s(end.0, end.1)], w, col, false);
-                    }
-                    LayoutKind::Timeline | LayoutKind::TimelineBelow => {
-                        // Zeitachse: waagrechte Linie; Pfeil am Ende
-                        let a = (pp.rect.right(), pp.rect.center().1);
-                        let b = (p.rect.x, p.rect.center().1);
-                        let prev = self.layout.placed.iter().filter(|q| q.dir == Dir::Spine && q.rect.x < p.rect.x).map(|q| q.rect.right()).fold(a.0, f32::max);
-                        pen.polyline(&[self.s(prev, a.1), self.s(b.0, b.1)], 3.0 * z.sqrt(), self.theme.root_fill, false);
-                    }
-                    // sonst trägt eine Achse den Punkt
-                    _ => {}
+        }
+    }
+
+    /// Ast eines Punkts zu seinem Elternpunkt.
+    fn edge(&self, pen: &mut dyn Pen, p: &Placed, kind: LayoutKind, style: LineStyle, brackets: bool) {
+        let z = self.z;
+        let Some(par) = self.map.nodes[p.id].parent else { return };
+        let Some(pp) = self.layout.get(par) else { return };
+        let col = self.line_color(p.id);
+        let w = match p.depth {
+            1 => 4.0,
+            2 => 2.2,
+            _ => 1.4,
+        } * z.sqrt();
+        if let Some(pts) = self.layout.link(p.id) {
+            let pts: Vec<Pos2> = pts.iter().map(|&(x, y)| self.s(x, y)).collect();
+            pen.polyline(&pts, w.min(3.0 * z.sqrt()), col, false);
+            return;
+        }
+        if brackets && matches!(p.dir, Dir::Right | Dir::Left) {
+            return;
+        }
+        if p.dir == Dir::Spine {
+            match kind {
+                LayoutKind::Fishbone | LayoutKind::FishboneLeft => {
+                    // Gräte schräg von der Achse zum Hauptast
+                    let y = pp.rect.center().1;
+                    let below = p.rect.center().1 > y;
+                    let ex = if kind == LayoutKind::Fishbone { p.rect.right() - 10.0 } else { p.rect.x + 10.0 };
+                    let end = if below { (ex, p.rect.y) } else { (ex, p.rect.bottom()) };
+                    let start = (if kind == LayoutKind::Fishbone { end.0 + 34.0 } else { end.0 - 34.0 }, y);
+                    pen.polyline(&[self.s(start.0, start.1), self.s(end.0, end.1)], w, col, false);
                 }
-                continue;
+                LayoutKind::Timeline | LayoutKind::TimelineBelow => {
+                    // Zeitachse: waagrechte Linie; Pfeil am Ende
+                    let a = (pp.rect.right(), pp.rect.center().1);
+                    let b = (p.rect.x, p.rect.center().1);
+                    let prev = self.layout.placed.iter().filter(|q| q.dir == Dir::Spine && q.rect.x < p.rect.x).map(|q| q.rect.right()).fold(a.0, f32::max);
+                    pen.polyline(&[self.s(prev, a.1), self.s(b.0, b.1)], 3.0 * z.sqrt(), self.theme.root_fill, false);
+                }
+                // sonst trägt eine Achse den Punkt
+                _ => {}
             }
-            let bent = self.map.nodes[p.id].bend.is_some();
-            let path: Option<Vec<[Pos2; 4]>> = self.layout.path(p.id).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect());
-            let curve = self.layout.curve(p.id);
-            let Some((a, b)) = edge_points(pp, p, self.map.style.shape) else { continue };
-            let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
-            let curve = curve.map(|c| c.map(|(x, y)| self.s(x, y)));
-            match p.dir {
-                Dir::List | Dir::ListUp => pen.polyline(&[a, pos2(a.x, b.y), b], w.min(2.0 * z.sqrt()), col, false),
-                _ => {
-                    let vertical = matches!(p.dir, Dir::Down | Dir::Up);
-                    let curve = curve.unwrap_or_else(|| {
-                        if vertical {
-                            let my = (a.y + b.y) / 2.0;
-                            [a, pos2(a.x, my), pos2(b.x, my), b]
+            return;
+        }
+        let bent = self.map.nodes[p.id].bend.is_some();
+        let path: Option<Vec<[Pos2; 4]>> = self.layout.path(p.id).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect());
+        let curve = self.layout.curve(p.id);
+        let Some((a, b)) = edge_points(pp, p, self.map.style.shape) else { return };
+        let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
+        let curve = curve.map(|c| c.map(|(x, y)| self.s(x, y)));
+        match p.dir {
+            Dir::List | Dir::ListUp => pen.polyline(&[a, pos2(a.x, b.y), b], w.min(2.0 * z.sqrt()), col, false),
+            _ => {
+                let vertical = matches!(p.dir, Dir::Down | Dir::Up);
+                let curve = curve.unwrap_or_else(|| {
+                    if vertical {
+                        let my = (a.y + b.y) / 2.0;
+                        [a, pos2(a.x, my), pos2(b.x, my), b]
+                    } else {
+                        let mx = (a.x + b.x) / 2.0;
+                        [a, pos2(mx, a.y), pos2(mx, b.y), b]
+                    }
+                });
+                match style {
+                    // von Hand gebogene Äste sind immer Kurven
+                    // Gerade bzw. Winkel, solange kein Umweg nötig ist
+                    LineStyle::Straight if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => pen.polyline(&[a, b], w, col, false),
+                    LineStyle::Elbow if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
+                        // Knick dort, wo die ausweichende Kurve wendet
+                        let pts = if vertical {
+                            let my = (curve[1].y + curve[2].y) / 2.0;
+                            vec![a, pos2(a.x, my), pos2(b.x, my), b]
                         } else {
-                            let mx = (a.x + b.x) / 2.0;
-                            [a, pos2(mx, a.y), pos2(mx, b.y), b]
-                        }
-                    });
-                    match style {
-                        // von Hand gebogene Äste sind immer Kurven
-                        // Gerade bzw. Winkel, solange kein Umweg nötig ist
-                        LineStyle::Straight if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => pen.polyline(&[a, b], w, col, false),
-                        LineStyle::Elbow if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
-                            // Knick dort, wo die ausweichende Kurve wendet
-                            let pts = if vertical {
-                                let my = (curve[1].y + curve[2].y) / 2.0;
-                                vec![a, pos2(a.x, my), pos2(b.x, my), b]
-                            } else {
-                                let mx = (curve[1].x + curve[2].x) / 2.0;
-                                let mx = if (mx - (a.x + b.x) / 2.0).abs() < 0.5 { a.x + (b.x - a.x) * 0.4 } else { mx };
-                                vec![a, pos2(mx, a.y), pos2(mx, b.y), b]
-                            };
-                            pen.polyline(&pts, w, col, false);
-                        }
-                        _ => {
-                            let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
-                            if style == LineStyle::Taper && p.depth <= 2 {
-                                let sample: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 18).into_iter().skip(usize::from(k > 0))).collect();
-                                for k in 0..sample.len() - 1 {
-                                    let f = 1.0 - k as f32 / sample.len() as f32;
-                                    pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + 1.6 * f)).max(1.0), col, false);
-                                }
-                            } else {
-                                for c in path {
-                                    pen.bezier(c, w, col, false);
-                                }
+                            let mx = (curve[1].x + curve[2].x) / 2.0;
+                            let mx = if (mx - (a.x + b.x) / 2.0).abs() < 0.5 { a.x + (b.x - a.x) * 0.4 } else { mx };
+                            vec![a, pos2(mx, a.y), pos2(mx, b.y), b]
+                        };
+                        pen.polyline(&pts, w, col, false);
+                    }
+                    _ => {
+                        let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
+                        if style == LineStyle::Taper && p.depth <= 2 {
+                            let sample: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 18).into_iter().skip(usize::from(k > 0))).collect();
+                            for k in 0..sample.len() - 1 {
+                                let f = 1.0 - k as f32 / sample.len() as f32;
+                                pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + 1.6 * f)).max(1.0), col, false);
+                            }
+                        } else {
+                            for c in path {
+                                pen.bezier(c, w, col, false);
                             }
                         }
                     }
@@ -1762,6 +1866,12 @@ impl Scene<'_> {
         let no_fill = crate::theme::is_no_color(n.background.as_deref());
         let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
         let plain_text = if n.link.is_some() { t.link } else { t.text };
+        let look = mindfrei_core::look::NodeLook::of(n);
+        let radius = node_radius(d, free, shape, r, z);
+        let filled = d <= 1 || free || bg.is_some() || matches!(shape, Shape::Rounded | Shape::Rect | Shape::Capsule);
+        if look.shadow && filled {
+            pen.rect(r.translate(vec2(3.0, 4.0) * z), radius, Color32::from_black_alpha(if t.dark { 110 } else { 55 }), None);
+        }
         let text_col = if d == 0 {
             let radius = (r.height() / 2.0).min(120.0);
             if no_fill {
@@ -1812,6 +1922,8 @@ impl Scene<'_> {
         };
 
         let text_col = n.text_color.as_deref().and_then(parse_hex).unwrap_or(text_col);
+        // Füllart, Rahmenfarbe und Strichart des Rahmens
+        node_overlay(pen, &look, n.prop(mindfrei_core::model::P_BORDER).and_then(parse_hex), r, radius, z, col, map.style.hand_drawn, p.id);
         // Inhalt: Bild, Symbole, Text, Marker
         let pad = padding(d, shape) * z;
         let mut img_h = 0.0;
@@ -1826,7 +1938,7 @@ impl Scene<'_> {
         }
         let no_text = n.text.trim().is_empty() && (n.formula.is_some() || n.table.is_some() || n.image.is_some());
         let lines = if no_text { Vec::new() } else { (self.lines)(p.id) };
-        let lh = fs * 1.3 * z;
+        let lh = fs * 1.3 * z * look.line_spacing;
         let icons = icons_of(map, p.id);
         let icons_w = icons.len() as f32 * ICON * z;
         let tw = lines.iter().map(|l| (self.text_w)(l, fs, bold)).fold(0.0f32, f32::max) * z;
@@ -1840,7 +1952,7 @@ impl Scene<'_> {
         } else {
             r.left() + pad.x
         };
-        let top = r.top() + pad.y + img_h;
+        let top = r.top() + pad.y + img_h + if look.script < 0 { fs * 0.4 * z } else { 0.0 };
         for (i, ic) in icons.iter().enumerate() {
             paint_icon(pen, ic, pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0), 15.0 * z);
         }
@@ -2111,22 +2223,36 @@ impl Scene<'_> {
             let Some(&last) = path.last() else { continue };
             let col = a.color.as_deref().and_then(parse_hex).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i) || self.sel_arrows.is_some_and(|m| m.contains(&i));
-            let w = if sel { 2.6 } else { 1.7 } * z.sqrt();
+            let lk = mindfrei_core::look::ArrowLook::of(a);
+            let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
-            if path.len() == 1 {
-                pen.bezier(last, w, col, true);
-            } else {
+            let first = path[0][0];
+            let end = last[3];
+            // Linienform: gerade, gewinkelt oder wie geführt
+            let pts: Vec<Pos2> = match lk.shape {
+                mindfrei_core::look::LineShape::Straight => vec![first, end],
+                mindfrei_core::look::LineShape::Elbow => {
+                    let mx = (first.x + end.x) / 2.0;
+                    vec![first, pos2(mx, first.y), pos2(mx, end.y), end]
+                }
                 // mehrteilig als ein Linienzug, damit die Strichelung durchläuft
-                let pts: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 24).into_iter().skip(usize::from(k > 0))).collect();
-                pen.polyline(&pts, w, col, true);
+                mindfrei_core::look::LineShape::Curve => path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 24).into_iter().skip(usize::from(k > 0))).collect(),
+            };
+            match lk.dash {
+                mindfrei_core::look::Dash::Dash => pen.polyline(&pts, w, col, true),
+                d => dashed_polyline(pen, &pts, w, col, d.pattern(w)),
             }
-            // Pfeilspitze
-            let back = if (last[3] - last[2]).length() > 0.5 { last[2] } else { last[0] };
-            let dir = (last[3] - back).normalized();
-            let side = vec2(-dir.y, dir.x);
-            let tip = last[3];
-            let s = 9.0 * z.sqrt();
-            pen.polygon(&[tip, tip - dir * s + side * s * 0.5, tip - dir * s - side * s * 0.5], col);
+            let s = (6.0 + 2.0 * lk.width) * z.sqrt();
+            let n = pts.len();
+            if lk.end && n >= 2 {
+                // Richtung aus einem Stück Abstand, damit kurze Endstücke der Kurve nicht kippen
+                let back = pts.iter().rev().find(|q| q.distance(end) > s * 0.8).copied().unwrap_or(pts[n - 2]);
+                arrow_head(pen, back, end, s, col);
+            }
+            if lk.start && n >= 2 {
+                let fwd = pts.iter().find(|q| q.distance(first) > s * 0.8).copied().unwrap_or(pts[1]);
+                arrow_head(pen, fwd, first, s, col);
+            }
             if !a.label.is_empty() {
                 let m = path_middle(&path);
                 let fs = 12.0 * z;
@@ -2141,6 +2267,266 @@ impl Scene<'_> {
     /// Welche Beziehung liegt unter dem Zeiger?
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
         (0..self.map.arrows.len()).find(|&i| self.arrow_path(i).is_some_and(|v| v.iter().any(|c| bezier_points(*c, 40).iter().any(|p| p.distance(pos) < 7.0))))
+    }
+}
+
+/// Rundung des Rahmens eines Punkts, wie `node_inner` ihn zeichnet.
+fn node_radius(d: usize, free: bool, shape: Shape, r: Rect, z: f32) -> f32 {
+    if d == 0 {
+        (r.height() / 2.0).min(120.0)
+    } else if d == 1 || free {
+        9.0 * z
+    } else {
+        match shape {
+            Shape::Rounded => 7.0 * z,
+            Shape::Rect => 1.5 * z,
+            Shape::Capsule => r.height() / 2.0,
+            Shape::Underline | Shape::Plain => 4.0 * z,
+        }
+    }
+}
+
+/// Umriss eines abgerundeten Rechtecks als geschlossener Linienzug.
+fn round_rect_points(r: Rect, radius: f32) -> Vec<Pos2> {
+    let rad = radius.min(r.width() / 2.0).min(r.height() / 2.0).max(0.0);
+    let mut out = Vec::with_capacity(40);
+    let corners = [(r.right() - rad, r.top() + rad, -90.0f32), (r.right() - rad, r.bottom() - rad, 0.0), (r.left() + rad, r.bottom() - rad, 90.0), (r.left() + rad, r.top() + rad, 180.0)];
+    for (cx, cy, a0) in corners {
+        for k in 0..=8 {
+            let a = (a0 + 90.0 * k as f32 / 8.0).to_radians();
+            out.push(pos2(cx + rad * a.cos(), cy + rad * a.sin()));
+        }
+    }
+    if let Some(&f) = out.first() {
+        out.push(f);
+    }
+    out
+}
+
+/// Linienzug gestrichelt bzw. gepunktet (Strich, Lücke in Bildpunkten).
+pub fn dashed_polyline(pen: &mut dyn Pen, pts: &[Pos2], w: f32, c: Color32, pattern: Option<(f32, f32)>) {
+    let Some((on, off)) = pattern else {
+        pen.polyline(pts, w, c, false);
+        return;
+    };
+    let mut drawing = true;
+    let mut left = on;
+    let mut seg: Vec<Pos2> = pts.first().copied().into_iter().collect();
+    for win in pts.windows(2) {
+        let (mut a, b) = (win[0], win[1]);
+        let mut len = a.distance(b);
+        while len > 1e-3 {
+            let step = left.min(len);
+            let p = a + (b - a).normalized() * step;
+            if drawing {
+                seg.push(p);
+            }
+            left -= step;
+            len -= step;
+            a = p;
+            if left <= 1e-3 {
+                if drawing && seg.len() > 1 {
+                    pen.polyline(&seg, w, c, false);
+                }
+                drawing = !drawing;
+                left = if drawing { on } else { off };
+                seg = vec![a];
+            }
+        }
+    }
+    if drawing && seg.len() > 1 {
+        pen.polyline(&seg, w, c, false);
+    }
+}
+
+/// Verlauf, Muster und eigener Rahmen eines Punkts über seiner Grundform.
+#[allow(clippy::too_many_arguments)]
+fn node_overlay(pen: &mut dyn Pen, look: &mindfrei_core::look::NodeLook, border: Option<Color32>, r: Rect, radius: f32, z: f32, col: Color32, _sketch: bool, _id: NodeId) {
+    match look.fill {
+        1 => {
+            // Verlauf: oben heller, unten dunkler
+            for k in 1..6 {
+                let f = k as f32 / 6.0;
+                let top = Rect::from_min_max(r.min, pos2(r.max.x, r.min.y + r.height() * (1.0 - f)));
+                pen.rect(top, radius, Color32::from_white_alpha(14), None);
+            }
+            let bottom = Rect::from_min_max(pos2(r.min.x, r.min.y + r.height() * 0.55), r.max);
+            pen.rect(bottom, radius, Color32::from_black_alpha(22), None);
+        }
+        2 => {
+            // Muster: feine Schraffur innerhalb des Rahmens
+            let inner = r.shrink((radius * 0.35).min(r.height() / 3.0));
+            let step = 7.0 * z.max(0.4);
+            let mut x = inner.left() - inner.height();
+            while x < inner.right() {
+                // Strecke unter 45° durch das Rechteck beschneiden
+                let (x0, y0) = (x.max(inner.left()), inner.bottom() - (x.max(inner.left()) - x));
+                let x1 = (x + inner.height()).min(inner.right());
+                let y1 = inner.bottom() - (x1 - x);
+                if x1 > x0 {
+                    pen.polyline(&[pos2(x0, y0), pos2(x1, y1)], 1.0 * z.sqrt(), col.gamma_multiply(0.35), false);
+                }
+                x += step;
+            }
+        }
+        _ => {}
+    }
+    let dash = look.border_dash.pattern(1.6 * z.sqrt());
+    if border.is_some() || dash.is_some() {
+        let c = border.unwrap_or(col);
+        if dash.is_none() {
+            pen.rect(r, radius, Color32::TRANSPARENT, Some((1.8 * z.sqrt(), c)));
+        } else {
+            dashed_polyline(pen, &round_rect_points(r, radius), 1.8 * z.sqrt(), c, dash);
+        }
+    }
+}
+
+/// Zeichenstift für einen Ast: eigene Stärke, Strichart und merkt sich das Ende für den Pfeil.
+struct EdgePen<'a> {
+    inner: &'a mut dyn Pen,
+    width: Option<f32>,
+    dash: mindfrei_core::look::Dash,
+    end: Option<(Pos2, Pos2)>,
+    /// anschließende Stücke als ein Linienzug, damit die Strichelung durchläuft
+    buf: Vec<Pos2>,
+    buf_style: Option<(f32, Color32)>,
+}
+
+impl EdgePen<'_> {
+    fn flush(&mut self) {
+        if let (Some((w, c)), true) = (self.buf_style, self.buf.len() > 1) {
+            dashed_polyline(self.inner, &self.buf, w, c, self.dash.pattern(w));
+        }
+        self.buf.clear();
+        self.buf_style = None;
+    }
+}
+
+impl Pen for EdgePen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        let pts = bezier_points(p, 24);
+        self.polyline(&pts, w, c, dashed);
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        let w = self.width.unwrap_or(w);
+        if let [.., a, b] = pts {
+            self.end = Some((*a, *b));
+        }
+        if dashed {
+            self.flush();
+            self.inner.polyline(pts, w, c, true);
+            return;
+        }
+        let joins = self.buf.last().zip(pts.first()).is_some_and(|(a, b)| a.distance(*b) < 0.5) && self.buf_style.is_some_and(|(_, bc)| bc == c);
+        if !joins {
+            self.flush();
+            self.buf.extend_from_slice(pts);
+        } else {
+            self.buf.extend_from_slice(&pts[1..]);
+        }
+        // Stärke: bei verjüngten Ästen die größte
+        self.buf_style = Some((self.buf_style.map_or(w, |(bw, _)| bw.max(w)), c));
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        self.flush();
+        self.inner.rect(r, radius, fill, stroke);
+    }
+    fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        self.flush();
+        self.inner.circle(c, r, fill, stroke);
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        self.flush();
+        self.inner.polygon(pts, fill);
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        self.flush();
+        self.inner.text(p, anchor, s, size, bold, c);
+    }
+}
+
+/// Pfeilspitze am Ende einer Linie von `a` nach `b`.
+fn arrow_head(pen: &mut dyn Pen, a: Pos2, b: Pos2, size: f32, c: Color32) {
+    if a.distance(b) < 0.01 {
+        return;
+    }
+    let dir = (b - a).normalized();
+    let side = vec2(-dir.y, dir.x);
+    pen.polygon(&[b, b - dir * size + side * size * 0.5, b - dir * size - side * size * 0.5], c);
+}
+
+/// Handgezeichneter Stil: Linien leicht zittrig und doppelt, Rahmen als freie Linien.
+struct SketchPen<'a> {
+    inner: &'a mut dyn Pen,
+}
+
+fn wobble(p: Pos2, k: usize, amp: f32) -> Pos2 {
+    // feste Pseudo-Zufallswerte: das Bild bleibt von Bild zu Bild gleich
+    let h = ((p.x * 12.9898 + p.y * 78.233 + k as f32 * 37.719).sin() * 43758.547).fract();
+    let g = ((p.x * 93.989 + p.y * 67.345 + k as f32 * 11.13).sin() * 24634.635).fract();
+    p + vec2(h - 0.5, g - 0.5) * 2.0 * amp
+}
+
+impl SketchPen<'_> {
+    fn sketch(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        // kurze Stücke (verjüngte Äste, Muster) bleiben glatt
+        if pts.len() == 2 && pts[0].distance(pts[1]) < 14.0 {
+            self.inner.polyline(pts, w, c, dashed);
+            return;
+        }
+        // unterteilen, damit lange Strecken leicht wellig werden
+        let mut fine = Vec::with_capacity(pts.len() * 4);
+        for win in pts.windows(2) {
+            let n = ((win[0].distance(win[1]) / 26.0).ceil() as usize).clamp(1, 40);
+            for k in 0..n {
+                fine.push(win[0] + (win[1] - win[0]) * (k as f32 / n as f32));
+            }
+        }
+        if let Some(&l) = pts.last() {
+            fine.push(l);
+        }
+        let amp = (w * 0.3).clamp(0.35, 1.1);
+        for pass in 0..2 {
+            let moved: Vec<Pos2> = fine.iter().enumerate().map(|(k, p)| if k == 0 || k + 1 == fine.len() { *p } else { wobble(*p, k + pass * 7, amp) }).collect();
+            self.inner.polyline(&moved, if pass == 0 { w } else { (w * 0.55).max(0.6) }, if pass == 0 { c } else { c.gamma_multiply(0.7) }, dashed);
+        }
+    }
+}
+
+impl Pen for SketchPen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        let pts = bezier_points(p, 20);
+        self.sketch(&pts, w, c, dashed);
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        self.sketch(pts, w, c, dashed);
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        self.inner.rect(r, radius, fill, None);
+        if let Some((w, c)) = stroke {
+            let pts = round_rect_points(r, radius);
+            self.sketch(&pts, w, c, false);
+        }
+    }
+    fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        self.inner.circle(c, r, fill, None);
+        if let Some((w, col)) = stroke {
+            let pts: Vec<Pos2> = (0..=24).map(|k| k as f32 / 24.0 * std::f32::consts::TAU).map(|a| c + vec2(a.cos(), a.sin()) * r).collect();
+            self.sketch(&pts, w, col, false);
+        }
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        self.inner.polygon(pts, fill);
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        self.inner.text(p, anchor, s, size, bold, c);
+    }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        self.inner.text_italic(p, anchor, s, size, bold, c);
+    }
+    fn image(&mut self, r: Rect, key: &str) {
+        self.inner.image(r, key);
     }
 }
 

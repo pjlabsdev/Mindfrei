@@ -29,6 +29,7 @@ mod protect;
 mod ribbon;
 mod views;
 mod tools_ui;
+mod look_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
 use ribbon::MARKERS;
@@ -156,6 +157,9 @@ struct Settings {
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     free_move: bool,
+    /// eigene Designs: Name und Gestaltung (`MapStyle::encode`)
+    #[serde(default)]
+    custom_designs: Vec<(String, String)>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -197,6 +201,7 @@ impl Default for Settings {
             ui_font: None,
             last_update_check: 0,
             free_move: true,
+            custom_designs: Vec::new(),
         }
     }
 }
@@ -358,6 +363,8 @@ pub struct Mindfrei {
     drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
+    /// eigene Designs: Name und Gestaltung
+    custom_designs: Vec<(String, String)>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
@@ -521,6 +528,7 @@ impl Mindfrei {
             drag_moving: false,
             drag_bend: None,
             free_move: settings.free_move,
+            custom_designs: settings.custom_designs.clone(),
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             opt_cat: Default::default(),
@@ -2236,6 +2244,7 @@ impl Mindfrei {
                     self.sel_arrow = None;
                 }
             });
+            ui.collapsing(crate::i18n::tr("Linie"), |ui| self.arrow_look_menu(ui));
         }
 
         // Aufgabe
@@ -3900,6 +3909,7 @@ impl Mindfrei {
             ui_font: self.ui_font.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
+            custom_designs: self.custom_designs.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }
@@ -4112,9 +4122,9 @@ mod headless {
         m.nodes[c1].callout = Some("Unten".into());
         m.nodes[c].callout = Some("Am Hauptast".into());
         m.nodes[r].callout = Some("An der Mitte\nzweizeilig".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None, look: None });
         m.style.layout = layout;
         m
     }
@@ -4583,8 +4593,8 @@ mod smoke {
         m.nodes[b1].set_attr("Start", Some("2026-01-05"));
         m.nodes[b1].set_attr("Ende", Some("2026-02-05"));
         m.nodes[a2].icons.push("full-1".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]) });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]), look: None });
         m
     }
 

@@ -216,6 +216,8 @@ pub const P_KIND: &str = "PJMIND_KIND";
 pub const P_CARD: &str = "PJMIND_CARD";
 /// Meilenstein ("true")
 pub const P_MILESTONE: &str = "PJMIND_MILESTONE";
+/// Hintergrundbild der Map (am zentralen Thema; data:-Adresse oder Pfad)
+pub const P_BG_IMAGE: &str = "PJMIND_BGIMAGE";
 /// Organigramm: Assistent seines Elternpunkts ("true")
 pub const P_ASSISTANT: &str = "PJMIND_ASSISTANT";
 
@@ -256,6 +258,9 @@ pub struct Arrow {
     /// von Hand gebogene Linie: Ziehpunkte relativ zur Mitte von Anfangs- bzw. Zielpunkt
     #[serde(default)]
     pub bend: Option<[(f32, f32); 2]>,
+    /// Aussehen der Linie (siehe `look::ArrowLook::encode`); None = Standard
+    #[serde(default)]
+    pub look: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -650,6 +655,12 @@ pub struct MapStyle {
     /// Wasserzeichen (z. B. „Entwurf“, „Vertraulich“) über der ganzen Map
     #[serde(default)]
     pub watermark: Option<String>,
+    /// handgezeichneter Stil (leicht zittrige Linien und Rahmen)
+    #[serde(default)]
+    pub hand_drawn: bool,
+    /// Hintergrundmuster: dots | lines | grid | paper | linen | diagonal
+    #[serde(default)]
+    pub texture: Option<String>,
 }
 
 fn one() -> f32 {
@@ -661,7 +672,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None }
     }
 }
 
@@ -697,6 +708,12 @@ impl MapStyle {
         if let Some(w) = &self.watermark {
             s.push_str(&format!(";watermark={}", w.replace([';', '='], " ")));
         }
+        if self.hand_drawn {
+            s.push_str(";handDrawn=true");
+        }
+        if let Some(t) = &self.texture {
+            s.push_str(&format!(";texture={t}"));
+        }
         s
     }
     pub fn decode(s: &str) -> Self {
@@ -717,6 +734,8 @@ impl MapStyle {
                 "background" => st.background = crate::theme::valid_color(v),
                 "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "handDrawn" => st.hand_drawn = v.trim() == "true",
+                "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
                 _ => {}
             }
         }

@@ -35,6 +35,10 @@ pub const ALIGN_MODES: &[(&str, &str)] = &[
 impl Mindfrei {
     /// Befehle dieser Werkzeuge; `true`, wenn `id` dazugehört.
     pub(super) fn run_tools(&mut self, id: &str) -> bool {
+        if id == "style.bgImage" {
+            self.pick_background_image();
+            return true;
+        }
         if let Some(mode) = id.strip_prefix("select.") {
             if mode == "arrows" {
                 self.select_all_arrows();
@@ -209,7 +213,9 @@ impl Mindfrei {
         let is_root = self.s.sel == self.s.map.root;
         let locked = self.s.map.nodes[self.s.sel].locked();
         let many = !self.multi.is_empty();
-        let items: [(&str, &str, bool); 11] = [
+        let items: [(&str, &str, bool); 13] = [
+            ("Mehrere Themen …", "node.multiple", true),
+            ("Inhalte einfügen …", "edit.pasteSpecialDlg", true),
             ("Thema aufteilen", "node.split", !many),
             ("Themen zusammenführen", "node.merge", many),
             (if locked { "Entsperren" } else { "Sperren" }, "node.lock", true),

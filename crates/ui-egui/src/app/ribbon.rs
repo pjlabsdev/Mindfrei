@@ -710,14 +710,6 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run(if free { "node.attach" } else { "node.detach" });
             }
         });
-        column(ui, |ui| {
-            if small(ui, k, Icon::Paste, "Mehrere Themen", &keys("Mehrere Themen auf einmal eingeben, eins je Zeile (⌥⌘M)"), false, true).clicked() {
-                app.run("node.multiple");
-            }
-            if small(ui, k, Icon::Paste, "Inhalte einfügen", &keys("Text als Gliederung, Zeilen, ein Thema, Tabelle, Markdown oder HTML einfügen (⌥⌘V)"), false, true).clicked() {
-                app.run("edit.pasteSpecialDlg");
-            }
-        });
     });
     group(ui, k, "Verbinden", |ui| {
         if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), true).clicked() {
@@ -857,6 +849,15 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
                 app.run("node.bold");
             }
+        });
+    });
+    group(ui, k, "Gestalten", |ui| {
+        let b = big(ui, k, Icon::Brush, "Thema\ngestalten", "Schatten, Verlauf oder Muster, Rahmen, Strichart und Stärke des Asts, Pfeil, Zeilenabstand, hoch- und tiefgestellt", false, true);
+        egui::Popup::menu(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.node_look_menu(ui));
+        column(ui, |ui| {
+            let has = !app.s.map.arrows.is_empty();
+            let r = small(ui, k, Icon::Relation, "Beziehung", "Linie der gewählten Beziehung (ohne Auswahl: aller): gerade, gewinkelt oder gebogen, Strichart, Pfeile, Stärke", false, has);
+            egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.arrow_look_menu(ui));
         });
     });
     group(ui, k, "Symbole", |ui| {
@@ -1089,6 +1090,8 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 });
             });
+            let own = small(ui, k, Icon::Save, "Eigene Designs", "Aussehen dieser Map als eigenes Design speichern, eigene Designs anwenden und löschen", false, true);
+            egui::Popup::menu(&own).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.custom_design_menu(ui));
             let colors = small(ui, k, Icon::Marker, "Farben", "Nur das Farbthema wechseln", false, true);
             egui::Popup::menu(&colors).show(|ui| {
                 let active = app.theme().name;
@@ -1195,6 +1198,11 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
                 app.run("view.paperUi");
             }
+        });
+        column(ui, |ui| {
+            let on = app.s.map.style.texture.is_some() || app.s.map.style.hand_drawn;
+            let t = small(ui, k, Icon::Brush, "Stil", "Handgezeichnet, Hintergrundmuster (Punkte, Linien, Papier, Leinen …) und Hintergrundbild", on, true);
+            egui::Popup::menu(&t).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.canvas_menu(ui));
         });
     });
 }

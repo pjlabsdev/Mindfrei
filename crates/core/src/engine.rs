@@ -821,7 +821,7 @@ fn column_ref(s: &mut Session, v: Option<&Json>, default: &str) -> Result<NodeId
 }
 
 /// Bilddatei einlesen (relativ zur Map-Datei) und als data:-Adresse zurückgeben.
-fn embed_image(s: &Session, file: &str) -> Result<String> {
+pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let path = std::path::Path::new(file.trim_start_matches("file:"));
@@ -1419,7 +1419,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
                     return Err("ungültige Punkte".into());
                 }
-                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None });
+                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None, look: None });
                 Ok(json!({"index": s.map.arrows.len() - 1}))
             }),
             cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch)}", always, |s, p| {
@@ -2231,7 +2231,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
         ]
         .into_iter()
-        .chain(crate::tools::specs())
+        .chain(crate::tools::specs()).chain(crate::look::specs())
         .collect()
     })
 }
@@ -2558,7 +2558,7 @@ mod tests {
         let a1 = s.map.add_child(a, "A1");
         let a2 = s.map.add_child(a, "A2");
         let b = s.map.add_child(s.map.root, "B");
-        let arrow = |from, to, label: &str| Arrow { from, to, label: label.into(), color: Some("#ff0000".into()), bend: Some([(1.0, 2.0), (3.0, 4.0)]) };
+        let arrow = |from, to, label: &str| Arrow { from, to, label: label.into(), color: Some("#ff0000".into()), bend: Some([(1.0, 2.0), (3.0, 4.0)]), look: None };
         s.map.arrows = vec![arrow(a1, a2, "innen"), arrow(a1, b, "raus"), arrow(b, a, "rein")];
         s.execute("node.linkTo", json!({"id": b, "target": a1})).unwrap();
         s.execute("node.linkTo", json!({"id": a2, "target": a1})).unwrap();
