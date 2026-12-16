@@ -484,6 +484,13 @@ fn not_root(s: &Session, t: NodeId) -> Result<()> {
 fn deep(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
 }
+/// Farbparameter: `#rrggbb`, `"none"` (keine Farbe) oder fehlend/null (automatisch).
+fn color_param(p: &Json, key: &str) -> Result<Option<String>> {
+    match p.get(key).and_then(Json::as_str) {
+        None => Ok(None),
+        Some(c) => crate::theme::valid_color(c).map(Some).ok_or_else(|| "Farbe als #rrggbb oder none".into()),
+    }
+}
 fn has_branch(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 1 { Ok(()) } else { Err("kein Ast ausgewählt".into()) }
 }
@@ -713,15 +720,15 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 n.bold = !n.bold;
                 Ok(json!({"bold": n.bold}))
             }),
-            cmd!("format.marker", "Markierung", ["Start", "Format"], None, "{color: \"#rrggbb\"|null}", deep, |s, p| {
+            cmd!("format.marker", "Markierung", ["Start", "Format"], None, "{color: \"#rrggbb\"|\"none\"|null} – none: keine Füllung, null: wie das Design", always, |s, p| {
                 let id = s.target(p)?;
-                s.map.nodes[id].background = str_param(p, "color").map(String::from);
+                s.map.nodes[id].background = color_param(p, "color")?;
                 Ok(json!({}))
             }),
-            cmd!("format.branchColor", "Astfarbe", ["Gestalten", "Astfarbe"], None, "{color: \"#rrggbb\"|null}", has_branch, |s, p| {
+            cmd!("format.branchColor", "Astfarbe", ["Gestalten", "Astfarbe"], None, "{color: \"#rrggbb\"|\"none\"|null} – none: keine Farbe (neutral, ohne Füllung), null: automatisch", has_branch, |s, p| {
                 let id = s.target(p)?;
                 let b = s.map.branch_of(id).ok_or("kein Ast")?;
-                s.map.nodes[b].color = str_param(p, "color").map(String::from);
+                s.map.nodes[b].color = color_param(p, "color")?;
                 Ok(json!({}))
             }),
             // ----- Verlauf und Zwischenablage -----
@@ -1450,7 +1457,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Gestalten und Ordnen -----
-            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
                 let st = &mut s.map.style;
                 if let Some(v) = str_param(p, "layout") {
                     st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -1492,7 +1499,10 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     st.grid = v;
                 }
                 if let Some(v) = p.get("background") {
-                    st.background = v.as_str().filter(|c| c.starts_with('#')).map(String::from);
+                    st.background = match v.as_str() {
+                        Some(c) => Some(crate::theme::valid_color(c).ok_or("Farbe als #rrggbb oder none")?),
+                        None => None,
+                    };
                 }
                 if let Some(v) = p.get("page") {
                     st.page = v.as_str().map(String::from);
@@ -1720,6 +1730,37 @@ mod tests {
         assert_eq!(s.map.count(), 4);
         assert!(s.execute("node.delete", json!({"path": ""})).is_err());
         assert_eq!(s.map.count(), 4, "fehlgeschlagener Befehl ändert nichts");
+    }
+
+    #[test]
+    fn no_color_option() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        s.execute("node.addChild", json!({"text": "A1"})).unwrap();
+        // Füllung „Keine Farbe“ geht auf jeder Ebene, auch am zentralen Thema
+        for path in ["", "0", "0/0"] {
+            s.execute("format.marker", json!({"path": path, "color": "none"})).unwrap();
+            assert_eq!(s.map.nodes[s.resolve_path(path).unwrap()].background.as_deref(), Some("none"));
+        }
+        s.execute("format.branchColor", json!({"path": "0/0", "color": "NONE"})).unwrap();
+        let a = s.resolve_path("0").unwrap();
+        assert_eq!(s.map.nodes[a].color.as_deref(), Some("none"));
+        s.execute("style.set", json!({"background": "none"})).unwrap();
+        assert_eq!(s.map.style.background.as_deref(), Some("none"));
+        assert!(s.execute("format.marker", json!({"path": "0", "color": "blau"})).is_err());
+        assert!(s.execute("style.set", json!({"background": "blau"})).is_err());
+        // Speichern und wieder öffnen; Freeplane-Farben bleiben gültig
+        let text = mm::write(&s.map);
+        assert!(!text.contains("BACKGROUND_COLOR=\"none\"") && !text.contains("COLOR=\"none\""));
+        let back = mm::parse(&text).unwrap();
+        assert_eq!(back.style.background.as_deref(), Some("none"));
+        assert_eq!(back.nodes[back.root].background.as_deref(), Some("none"));
+        let ba = back.nodes[back.root].children[0];
+        assert_eq!(back.nodes[ba].color.as_deref(), Some("none"));
+        assert_eq!(back.nodes[back.nodes[ba].children[0]].background.as_deref(), Some("none"));
+        // zurück auf automatisch
+        s.execute("format.marker", json!({"path": "0", "color": null})).unwrap();
+        assert!(s.map.nodes[a].background.is_none());
     }
 
     #[test]

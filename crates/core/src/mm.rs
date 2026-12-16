@@ -95,6 +95,9 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "POSITION" => n.side = if v == "left" { Side::Left } else { Side::Right },
             "FOLDED" => n.folded = v == "true",
             "BACKGROUND_COLOR" => n.background = Some(v),
+            // „Keine Farbe“ in eigenen Attributen, damit andere Programme keinen ungültigen Farbwert sehen
+            "PJMIND_BACKGROUND" if crate::theme::is_no_color(Some(&v)) => n.background = Some(crate::theme::NO_COLOR.into()),
+            "PJMIND_BRANCH" if crate::theme::is_no_color(Some(&v)) => n.color = Some(crate::theme::NO_COLOR.into()),
             "LINK" => n.link = Some(v),
             "ID" => n.uid = v,
             "FREE" if v == "true" => n.free = Some(n.free.unwrap_or((0.0, 0.0))),
@@ -586,8 +589,13 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     if n.folded && !n.children.is_empty() {
         s.push_str(" FOLDED=\"true\"");
     }
-    if let Some(b) = &n.background {
+    if crate::theme::is_no_color(n.background.as_deref()) {
+        s.push_str(" PJMIND_BACKGROUND=\"none\"");
+    } else if let Some(b) = &n.background {
         s.push_str(&format!(" BACKGROUND_COLOR=\"{}\"", escape(b)));
+    }
+    if crate::theme::is_no_color(n.color.as_deref()) {
+        s.push_str(" PJMIND_BRANCH=\"none\"");
     }
     if let Some(l) = &n.link {
         s.push_str(&format!(" LINK=\"{}\"", escape(l)));
@@ -600,9 +608,10 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     }
     s.push_str(">\n");
     let edge_extra: Vec<_> = n.extra_attrs.iter().filter_map(|(k, v)| k.strip_prefix("edge:").map(|k| (k, v))).collect();
-    if n.color.is_some() || !edge_extra.is_empty() {
+    let edge_color = n.color.as_deref().filter(|c| !crate::theme::is_no_color(Some(c)));
+    if edge_color.is_some() || !edge_extra.is_empty() {
         s.push_str(&format!("{ind}  <edge"));
-        if let Some(c) = &n.color {
+        if let Some(c) = edge_color {
             s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
         }
         for (k, v) in edge_extra {

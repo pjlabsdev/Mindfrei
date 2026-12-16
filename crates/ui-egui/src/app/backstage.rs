@@ -426,7 +426,7 @@ fn info(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     let notes = ids.iter().filter(|&&i| !m.nodes[i].note.is_empty()).count();
     let links = ids.iter().filter(|&&i| m.nodes[i].link.is_some()).count();
     let depth = ids.iter().map(|&i| m.depth(i)).max().unwrap_or(0);
-    let marked = ids.iter().filter(|&&i| m.nodes[i].background.is_some()).count();
+    let marked = ids.iter().filter(|&&i| m.nodes[i].background.is_some() && !crate::theme::is_no_color(m.nodes[i].background.as_deref())).count();
     let rows: Vec<(&str, String)> = vec![
         ("Titel", m.nodes[m.root].text.replace('\n', " ")),
         ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "noch nicht gespeichert".into())),
