@@ -35,6 +35,8 @@ pub struct Placed {
     pub depth: usize,
     /// Richtung, in die dieser Punkt an seinem Elternpunkt hängt
     pub dir: Dir,
+    /// Platz der Sprechblase, beim Anordnen freigehalten
+    pub callout: Option<Rect>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,6 +127,21 @@ const SIBLING_GAP: [f32; 3] = [28.0, 10.0, 6.0];
 const LIST_INDENT: f32 = 22.0;
 const LIST_GAP: f32 = 8.0;
 const SUMMARY_GAP: f32 = 18.0;
+/// Abstand der Sprechblase vom Punkt (Platz für die Spitze) und Zeilenhöhe darin
+pub const CALLOUT_GAP: f32 = 16.0;
+pub const CALLOUT_LINE: f32 = 17.0;
+
+/// Breite eines Textes in der Schrift der Sprechblasen (12,5 px).
+pub type TextWidth<'a> = dyn Fn(&str) -> f32 + 'a;
+
+/// Schätzung ohne Schriftmaße (Kommandozeile): etwas breiter als die mitgelieferten Schriften.
+pub fn estimate_text_width(s: &str) -> f32 {
+    s.chars().count() as f32 * 7.4
+}
+
+fn overlaps(a: &Rect, b: &Rect) -> bool {
+    a.x < b.right() && b.x < a.right() && a.y < b.bottom() && b.y < a.bottom()
+}
 
 fn g(arr: &[f32; 3], depth: usize) -> f32 {
     arr[depth.min(2)] * SPACING.with(|s| s.get())
@@ -141,6 +158,7 @@ thread_local! {
 struct Block {
     items: Vec<(NodeId, Rect, Dir, usize)>,
     summaries: Vec<SummaryBox>,
+    callouts: Vec<(NodeId, Rect)>,
     bbox: Rect,
 }
 
@@ -164,6 +182,10 @@ impl Block {
                 }
             }
         }
+        for c in &mut self.callouts {
+            c.1.x += dx;
+            c.1.y += dy;
+        }
         self.bbox.x += dx;
         self.bbox.y += dy;
     }
@@ -171,12 +193,22 @@ impl Block {
         self.bbox = union(self.bbox, other.bbox);
         self.items.extend(other.items);
         self.summaries.extend(other.summaries);
+        self.callouts.extend(other.callouts);
+    }
+    fn new(id: NodeId, node: Rect, dir: Dir, depth: usize) -> Block {
+        Block { items: vec![(id, node, dir, depth)], summaries: Vec::new(), callouts: Vec::new(), bbox: node }
+    }
+    /// Sprechblase festlegen und ihren Platz zum Block nehmen.
+    fn put_callout(&mut self, id: NodeId, r: Rect) {
+        self.bbox = union(self.bbox, r);
+        self.callouts.push((id, r));
     }
 }
 
 struct Ctx<'a> {
     map: &'a Map,
     measure: &'a Measure<'a>,
+    text_w: &'a TextWidth<'a>,
     root_depth: usize,
 }
 
@@ -194,21 +226,38 @@ impl Ctx<'_> {
     fn size(&self, id: NodeId) -> (f32, f32) {
         (self.measure)(id, self.depth(id))
     }
-    /// Ungefähre Lage der Sprechblase (wie beim Zeichnen: links bei Dir::Left, unten bei Blättern im Organigramm
-    /// und unter der Achse).
-    fn callout_rect(&self, id: NodeId, node: Rect, dir: Dir, leaf: bool) -> Option<Rect> {
-        let text = self.map.nodes[id].callout.as_deref()?;
-        let chars = text.lines().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
-        let w = chars * 7.2 + 20.0;
-        let h = text.lines().count().max(1) as f32 * 17.0 + 12.0;
-        let x = if dir == Dir::Left { node.x + 10.0 - w } else { node.right() - 10.0 };
-        let below = match dir {
-            Dir::Spine => node.y > 0.0,
-            Dir::Down => leaf,
-            _ => false,
-        };
-        let y = if below { node.bottom() + 16.0 } else { node.y - h - 16.0 };
-        Some(Rect { x, y, w, h })
+    /// Größe der Sprechblase (Schrift 12,5 px, Innenabstand wie beim Zeichnen).
+    fn callout_size(&self, id: NodeId) -> Option<(f32, f32)> {
+        let t = self.map.nodes[id].callout.as_deref()?;
+        let w = t.lines().map(|l| (self.text_w)(l)).fold(40.0f32, f32::max) + 20.0;
+        Some((w, t.lines().count().max(1) as f32 * CALLOUT_LINE + 12.0))
+    }
+
+    /// Sprechblase eines Punkts in einem Block, der in Richtung `dir` wächst. `kids` ist der Platz
+    /// der Unterpunkte, ihrer Sprechblasen und Zusammenfassungen: die Blase weicht ihnen aus.
+    fn callout_rect(&self, id: NodeId, node: Rect, dir: Dir, kids: &[Rect]) -> Option<Rect> {
+        let (w, h) = self.callout_size(id)?;
+        let x = if dir == Dir::Left { node.right() - 10.0 - w } else { node.x + 10.0 };
+        let above = Rect { x, y: node.y - CALLOUT_GAP - h, w, h };
+        let below = Rect { x, y: node.bottom() + CALLOUT_GAP, w, h };
+        let side = Rect { x: node.right() + CALLOUT_GAP, y: node.center().1 - h / 2.0, w, h };
+        Some(match dir {
+            // Organigramm: am Blatt darunter, sonst seitlich (darunter hängen die Unterpunkte)
+            Dir::Down if kids.is_empty() => below,
+            Dir::Up if kids.is_empty() => above,
+            Dir::Down | Dir::Up | Dir::List | Dir::ListUp => side,
+            _ => {
+                // darüber; liegen dort Unterpunkte, über sie hinweg heben
+                let mut r = above;
+                for _ in 0..64 {
+                    match kids.iter().filter(|k| overlaps(&r, k)).map(|k| k.y).reduce(f32::min) {
+                        Some(top) => r.y = top - CALLOUT_GAP - h,
+                        None => break,
+                    }
+                }
+                r
+            }
+        })
     }
 
     fn summary_size(&self, id: NodeId) -> Option<(f32, f32)> {
@@ -230,16 +279,15 @@ impl Ctx<'_> {
             Dir::ListUp => Rect { x: 0.0, y: -h, w, h },
             Dir::Free | Dir::Spine => Rect { x: 0.0, y: -h / 2.0, w, h },
         };
-        let mut b = Block { items: vec![(id, node, dir, d)], summaries: Vec::new(), bbox: node };
+        let mut b = Block::new(id, node, dir, d);
         let kids = self.kids(id);
-        // Platz für die Sprechblase freihalten, damit Nachbarpunkte nicht darunter liegen
-        if let Some(c) = self.callout_rect(id, node, dir, kids.is_empty()) {
-            b.bbox = union(b.bbox, c);
-        }
         if kids.is_empty() {
+            if let Some(r) = self.callout_rect(id, node, dir, &[]) {
+                b.put_callout(id, r);
+            }
             return b;
         }
-        let blocks: Vec<Block> = kids.iter().map(|&c| self.block(c, dir)).collect();
+        let blocks: Vec<Block> = kids.iter().map(|&c| crate::model::deep(|| self.block(c, dir))).collect();
         match dir {
             Dir::Right | Dir::Left => {
                 let gap = g(&SIBLING_GAP, d + 1);
@@ -272,7 +320,9 @@ impl Ctx<'_> {
                 for mut k in blocks {
                     let dx = cursor - k.bbox.x;
                     cursor += k.bbox.w + gap;
-                    k.shift(dx, y);
+                    // Sprechblasen über (bzw. unter) dem Unterpunkt brauchen Platz zwischen den Ebenen
+                    let dy = if dir == Dir::Down { y - k.bbox.y } else { y - k.bbox.bottom() };
+                    k.shift(dx, dy);
                     far = if dir == Dir::Down { far.max(k.bbox.bottom()) } else { far.min(k.bbox.y) };
                     b.absorb(k);
                 }
@@ -308,6 +358,10 @@ impl Ctx<'_> {
             }
             Dir::Free | Dir::Spine => {}
         }
+        let taken: Vec<Rect> = b.items.iter().skip(1).map(|it| it.1).chain(b.summaries.iter().map(|s| s.label)).chain(b.callouts.iter().map(|c| c.1)).collect();
+        if let Some(r) = self.callout_rect(id, node, dir, &taken) {
+            b.put_callout(id, r);
+        }
         b
     }
 }
@@ -317,13 +371,18 @@ pub fn compute(map: &Map, kind: LayoutKind, measure: &Measure) -> Layout {
     compute_from(map, map.root, kind, measure)
 }
 
-/// Ordnet den Teilbaum ab `root` an (Fokusansicht, Präsentation).
+/// Ordnet den Teilbaum ab `root` an; Sprechblasen mit geschätzter Textbreite.
 pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure) -> Layout {
+    compute_measured(map, root, kind, measure, &estimate_text_width)
+}
+
+/// Ordnet den Teilbaum ab `root` an (Fokusansicht, Präsentation); `text_w` misst Sprechblasentext.
+pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure, text_w: &TextWidth) -> Layout {
     SPACING.with(|s| s.set(map.style.spacing.clamp(0.4, 3.0)));
-    let cx = Ctx { map, measure, root_depth: map.depth(root) };
+    let cx = Ctx { map, measure, text_w, root_depth: map.depth(root) };
     let (rw, rh) = cx.size(root);
     let root_rect = Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh };
-    let mut all = Block { items: vec![(root, root_rect, Dir::Right, 0)], summaries: Vec::new(), bbox: root_rect };
+    let mut all = Block::new(root, root_rect, Dir::Right, 0);
     let kids = cx.kids(root);
 
     // Blöcke links/rechts bzw. oben/unten um die Mitte stapeln
@@ -353,7 +412,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 for mut k in blocks {
                     let dx = cursor - k.bbox.x;
                     cursor += k.bbox.w + gap;
-                    k.shift(dx, y);
+                    k.shift(dx, y - k.bbox.y);
                     all.absorb(k);
                 }
             }
@@ -388,7 +447,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
             for mut k in blocks {
                 let dx = cursor - k.bbox.x;
                 cursor += k.bbox.w + gap;
-                k.shift(dx, y);
+                k.shift(dx, y - k.bbox.y);
                 all.absorb(k);
             }
         }
@@ -404,10 +463,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 let off = if fish { if below { 46.0 + h / 2.0 } else { -46.0 - h / 2.0 } } else { 0.0 };
                 let node_x = if fish { cursor - w } else { cursor };
                 let node = Rect { x: node_x, y: off - h / 2.0, w, h };
-                let mut b = Block { items: vec![(c, node, Dir::Spine, 1)], summaries: Vec::new(), bbox: node };
-                if let Some(cr) = cx.callout_rect(c, node, Dir::Spine, cx.kids(c).is_empty()) {
-                    b.bbox = union(b.bbox, cr);
-                }
+                let mut b = Block::new(c, node, Dir::Spine, 1);
                 // Unterpunkte als Liste unter (bzw. über) dem Hauptast
                 let list_dir = if below { Dir::List } else { Dir::ListUp };
                 let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
@@ -429,11 +485,36 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                     b.bbox = union(b.bbox, label);
                     b.summaries.push(SummaryBox { id: c, span: (y0, y1), at, dir: Dir::Right, label });
                 }
+                // Sprechblase: Zeitachse auf der Seite ohne Unterpunkte, Fischgräte neben dem Hauptast
+                if let Some((cw, ch)) = cx.callout_size(c) {
+                    let r = if fish {
+                        Rect { x: node.x - cw - CALLOUT_GAP, y: node.center().1 - ch / 2.0, w: cw, h: ch }
+                    } else if below {
+                        Rect { x: node.x + 10.0, y: node.y - CALLOUT_GAP - ch, w: cw, h: ch }
+                    } else {
+                        Rect { x: node.x + 10.0, y: node.bottom() + CALLOUT_GAP, w: cw, h: ch }
+                    };
+                    b.put_callout(c, r);
+                }
+                // Zeitachse läuft nach rechts: Block an der Schreibmarke ausrichten
+                if !fish && b.bbox.x < cursor {
+                    let dx = cursor - b.bbox.x;
+                    b.shift(dx, 0.0);
+                } else if fish && b.bbox.right() > cursor {
+                    let dx = cursor - b.bbox.right();
+                    b.shift(dx, 0.0);
+                }
                 let width = b.bbox.w;
                 all.absorb(b);
                 cursor += sign * (width + 34.0);
             }
         }
+    }
+
+    // Sprechblase am zentralen Thema: darüber, notfalls über allen Ästen
+    let taken: Vec<Rect> = all.items.iter().skip(1).map(|it| it.1).chain(all.summaries.iter().map(|s| s.label)).chain(all.callouts.iter().map(|c| c.1)).collect();
+    if let Some(r) = cx.callout_rect(root, root_rect, Dir::Right, &taken) {
+        all.put_callout(root, r);
     }
 
     // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle
@@ -451,7 +532,12 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
     let mut placed = Vec::with_capacity(all.items.len());
     for (id, rect, dir, depth) in all.items {
         index[id] = Some(placed.len());
-        placed.push(Placed { id, rect, depth, dir });
+        placed.push(Placed { id, rect, depth, dir, callout: None });
+    }
+    for (id, r) in all.callouts {
+        if let Some(p) = index.get(id).copied().flatten().and_then(|i| placed.get_mut(i)) {
+            p.callout = Some(r);
+        }
     }
     let mut summaries = all.summaries;
     let mut bounds = all.bbox;
@@ -472,6 +558,10 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
             let (dx, dy) = acc[p.id];
             p.rect.x += dx;
             p.rect.y += dy;
+            if let Some(c) = p.callout.as_mut() {
+                c.x += dx;
+                c.y += dy;
+            }
         }
         for sb in summaries.iter_mut() {
             let (dx, dy) = acc.get(sb.id).copied().unwrap_or((0.0, 0.0));
@@ -488,7 +578,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 }
             }
         }
-        bounds = placed.iter().fold(placed[0].rect, |b, p| union(b, p.rect));
+        bounds = placed.iter().fold(placed[0].rect, |b, p| p.callout.map_or(union(b, p.rect), |c| union(union(b, p.rect), c)));
         for sb in &summaries {
             bounds = union(bounds, sb.label);
         }

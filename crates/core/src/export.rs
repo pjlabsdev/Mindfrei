@@ -44,7 +44,7 @@ pub fn markdown(map: &Map) -> String {
                     s.push_str(&format!("{pad}> {l}\n"));
                 }
             }
-            walk(map, c, level + 1, s);
+            crate::model::deep(|| walk(map, c, level + 1, s));
             if level == 0 {
                 s.push('\n');
             }
@@ -70,7 +70,7 @@ pub fn opml(map: &Map) -> String {
         } else {
             s.push_str(">\n");
             for &c in &n.children {
-                walk(map, c, d + 1, s);
+                crate::model::deep(|| walk(map, c, d + 1, s));
             }
             s.push_str(&"  ".repeat(d + 1));
             s.push_str("</outline>\n");
@@ -114,7 +114,7 @@ pub fn html(map: &Map) -> String {
                 s.push_str(&format!("<div class=\"leaf\"{anchor}>{}</div>{note}\n", label(map, c)));
             } else {
                 s.push_str(&format!("<details open{anchor}><summary>{}</summary>{note}\n", label(map, c)));
-                walk(map, c, s);
+                crate::model::deep(|| walk(map, c, s));
                 s.push_str("</details>\n");
             }
         }

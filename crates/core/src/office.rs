@@ -64,7 +64,7 @@ pub fn docx(map: &Map) -> R<Vec<u8>> {
             if let Some(l) = &n.link {
                 body.push_str(&para("Normal", l));
             }
-            walk(map, c, d + 1, body, para);
+            crate::model::deep(|| walk(map, c, d + 1, body, para));
         }
     }
     walk(map, map.root, 0, &mut body, &para);
@@ -243,7 +243,7 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
             for &c in &map.nodes[id].children {
                 out.push((one_line(&map.nodes[c].text), if d == 1 { 2000 } else { 1700 }, false, d));
                 if d < 4 {
-                    walk(map, c, d + 1, out);
+                    crate::model::deep(|| walk(map, c, d + 1, out));
                 }
             }
         }
@@ -315,6 +315,11 @@ const THEME_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"
 
 /// XMind (ab XMind 8 Zen/2020): content.json, metadata.json, manifest.json.
 pub fn xmind(map: &Map) -> R<Vec<u8>> {
+    // JSON-Baum: Aufbau, Ausgabe und Abbau sind rekursiv – bei tiefen Maps auf großem Stapel
+    crate::model::deep_stack(|| xmind_inner(map))
+}
+
+fn xmind_inner(map: &Map) -> R<Vec<u8>> {
     let mut counter = 0u32;
     let tid = |id: NodeId| format!("pjmind-{id}");
     fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
@@ -365,8 +370,8 @@ pub fn xmind(map: &Map) -> R<Vec<u8>> {
         if !tags.is_empty() {
             t["labels"] = serde_json::json!(tags);
         }
-        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| topic(map, c, counter)).collect();
-        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| topic(map, c, counter)).collect();
+        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
+        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
         if let Some(sm) = n.summary.as_deref().filter(|_| !attached.is_empty()) {
             let sid = format!("pjmind-summary-{id}");
             t["summaries"] = serde_json::json!([{"id": format!("pjmind-sum-{id}"), "range": format!("(0,{})", attached.len() - 1), "topicId": sid}]);
@@ -524,14 +529,14 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
         if !attached.is_empty() {
             out.push_str("<ap:SubTopics>");
             for c in attached {
-                topic(map, c, out);
+                crate::model::deep(|| topic(map, c, out));
             }
             out.push_str("</ap:SubTopics>");
         }
         if !free.is_empty() {
             out.push_str("<ap:FloatingTopics>");
             for c in free {
-                topic(map, c, out);
+                crate::model::deep(|| topic(map, c, out));
             }
             out.push_str("</ap:FloatingTopics>");
         }
