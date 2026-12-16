@@ -20,6 +20,7 @@ pub mod draw;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
 mod keytips;
+mod objects;
 mod ribbon;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
@@ -221,6 +222,8 @@ pub enum View {
     Map,
     Outline,
     Gantt,
+    Brainstorm,
+    Kanban,
 }
 
 pub struct PjMind {
@@ -319,6 +322,11 @@ pub struct PjMind {
     canvas_mode: CanvasMode,
     applied_dark: Option<bool>,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
+    formula_edit: Option<(NodeId, String)>,
+    table_edit: Option<(NodeId, Vec<Vec<String>>, String)>,
+    page_rename: Option<(usize, String)>,
+    board: objects::Board,
+    obj_focus: bool,
 }
 
 impl PjMind {
@@ -437,6 +445,11 @@ impl PjMind {
             canvas_mode: settings.canvas_mode,
             applied_dark: None,
             lines_cache: Default::default(),
+            formula_edit: None,
+            table_edit: None,
+            page_rename: None,
+            board: Default::default(),
+            obj_focus: false,
         };
         crate::i18n::set(app.language);
         app.apply_style(egui_ctx);
@@ -761,6 +774,36 @@ impl PjMind {
             "view.outline" => self.view = View::Outline,
             "view.map" => self.view = View::Map,
             "view.gantt" => self.view = View::Gantt,
+            "view.brainstorm" => {
+                self.commit_edit();
+                self.view = View::Brainstorm;
+                self.board.focus_idea = true;
+            }
+            "view.kanban" => {
+                self.commit_edit();
+                self.view = View::Kanban;
+            }
+            "node.formulaEdit" => {
+                self.commit_edit();
+                self.open_formula();
+            }
+            "node.tableEdit" => {
+                self.commit_edit();
+                self.open_table();
+            }
+            "file.embedImages" => {
+                if let Some(v) = self.exec("file.embedImages", json!({})) {
+                    self.status = format!("{} Bilder eingebettet", v.get("embedded").and_then(|x| x.as_u64()).unwrap_or(0));
+                }
+            }
+            "page.add" | "page.next" | "page.prev" | "page.delete" => {
+                let p = match id {
+                    "page.next" => ("page.switch", json!({"delta": 1})),
+                    "page.prev" => ("page.switch", json!({"delta": -1})),
+                    other => (other, json!({})),
+                };
+                self.run_page(p.0, p.1);
+            }
             "style.numbering" => {
                 let v = !self.s.map.style.numbering;
                 self.exec("style.set", json!({"numbering": v}));
@@ -1444,7 +1487,7 @@ impl PjMind {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some();
+        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
         if self.edit.is_some() || text_focus || modal {
             return;
         }
@@ -1476,6 +1519,12 @@ impl PjMind {
             Some(("edit.paste", t)) => self.paste_text(t),
             Some((id, _)) => self.clipboard(id, ctx),
             None => {}
+        }
+        if consume(cmd, Key::PageDown) {
+            self.run("page.next");
+        }
+        if consume(cmd, Key::PageUp) {
+            self.run("page.prev");
         }
         if consume(cmd, Key::D) {
             self.exec("edit.duplicate", json!({}));
@@ -1664,7 +1713,7 @@ impl PjMind {
                 }
             });
         }
-        if depth == 1 && self.s.map.style.layout == LayoutKind::Mindmap {
+        if depth == 1 && self.s.map.style.layout.two_sided() {
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Seite"));
                 let side = self.s.map.nodes[id].side;
@@ -2269,7 +2318,7 @@ impl PjMind {
                         self.exec("node.reparent", json!({"id": id, "parent": tid}));
                         self.status = "Punkt umgehängt".into();
                     }
-                } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout == LayoutKind::Mindmap {
+                } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout.two_sided() {
                     let (wx, _) = to_world(pos);
                     let side = if wx < 0.0 { Side::Left } else { Side::Right };
                     if self.s.map.nodes[id].side != side {
@@ -2290,7 +2339,7 @@ impl PjMind {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some();
+        let dialog_open = self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
         if self.mini_toolbar && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
@@ -2729,6 +2778,8 @@ impl eframe::App for PjMind {
                 View::Map => self.canvas(ui),
                 View::Outline => self.outline_view(ui),
                 View::Gantt => self.gantt_view(ui),
+                View::Brainstorm => self.brainstorm_view(ui),
+                View::Kanban => self.kanban_view(ui),
             });
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
                 self.run("view.zen");
@@ -2768,8 +2819,12 @@ impl eframe::App for PjMind {
                 View::Map => self.canvas(ui),
                 View::Outline => self.outline_view(ui),
                 View::Gantt => self.gantt_view(ui),
+                View::Brainstorm => self.brainstorm_view(ui),
+                View::Kanban => self.kanban_view(ui),
             });
         self.replace_window(ctx);
+        self.formula_window(ctx);
+        self.table_window(ctx);
         self.recovery_dialog(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -2826,6 +2881,82 @@ mod tests {
         assert_eq!(l, vec!["eins zwei", "drei vier"]);
         let l = draw::wrap_text("a\nb", 1000.0, &w);
         assert_eq!(l, vec!["a", "b"]);
+    }
+
+    /// Sichtprüfung: `PJMIND_RENDER_DIR=/tmp/x cargo test -p pjmind-ui-egui render_layouts`
+    #[test]
+    fn render_layouts() {
+        let theme = crate::theme::themes().into_iter().next().expect("Thema");
+        for kind in crate::model::LayoutKind::ALL {
+            let mut m = crate::model::Map::new("Projekt");
+            for (i, t) in ["Planung", "Umsetzung", "Prüfung", "Abschluss", "Risiken", "Team"].iter().enumerate() {
+                let b = m.add_child(m.root, t);
+                m.nodes[b].side = if i % 2 == 0 { crate::model::Side::Right } else { crate::model::Side::Left };
+                for j in 0..(1 + i % 3) {
+                    let c = m.add_child(b, &format!("{t} {}", j + 1));
+                    if j == 0 && i % 2 == 0 {
+                        m.add_child(c, "Detail");
+                    }
+                }
+            }
+            m.style.layout = kind;
+            let svg = draw::standalone_svg(&m, &theme, &draw::NoImages);
+            assert!(svg.starts_with("<svg"));
+            if let Ok(dir) = std::env::var("PJMIND_RENDER_DIR") {
+                let png = render_png(&svg).expect("PNG");
+                std::fs::write(format!("{dir}/{}.png", kind.id()), png).expect("schreiben");
+            }
+        }
+    }
+
+    /// Formeln, Tabellen, Cliparts und eingebettete Bilder in Bildschirm- und SVG-Ausgabe
+    #[test]
+    fn render_content() {
+        let theme = crate::theme::themes().into_iter().next().expect("Thema");
+        let mut s = crate::engine::Session::new(crate::model::Map::new("Inhalte"));
+        let r = s.map.root;
+        let a = s.map.add_child(r, "Formel");
+        s.execute("node.formula", serde_json::json!({"id": a, "tex": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"})).expect("Formel");
+        let b = s.map.add_child(r, "Tabelle");
+        s.execute("node.table", serde_json::json!({"id": b, "csv": "Monat;Umsatz;Ziel\nJänner;12.400;12.000\nFebruar;9.800;12.000"})).expect("Tabelle");
+        let c = s.map.add_child(r, "Cliparts");
+        for (i, (name, _)) in crate::media::CLIPARTS.iter().enumerate() {
+            let k = s.map.add_child(c, name);
+            s.execute("node.clipart", serde_json::json!({"id": k, "name": name})).expect("Clipart");
+            if i > 40 {
+                break;
+            }
+        }
+        let img = image::RgbImage::from_fn(64, 40, |x, y| image::Rgb([(x * 4) as u8, (y * 6) as u8, 160]));
+        let mut buf = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut buf, image::ImageFormat::Png).expect("PNG");
+        let d = s.map.add_child(r, "Bild");
+        s.map.nodes[d].image = Some(crate::media::embed_bytes(&buf.into_inner()).expect("einbetten"));
+        let f = s.map.add_child(r, "");
+        s.execute("node.formula", serde_json::json!({"id": f, "tex": "\\sqrt{a^2+b^2}"})).expect("Formel");
+        s.map.style.layout = crate::model::LayoutKind::Logic;
+        let images = draw::ImageCache::default();
+        let svg = draw::standalone_svg(&s.map, &theme, &images);
+        assert!(svg.contains("data:image/png;base64,"), "eingebettetes Bild im SVG");
+        assert!(svg.contains("Jänner") && svg.contains("∑"));
+        if let Ok(dir) = std::env::var("PJMIND_RENDER_DIR") {
+            std::fs::write(format!("{dir}/inhalte.png"), render_png(&svg).expect("PNG")).expect("schreiben");
+        }
+    }
+
+    /// Sichtprüfung einer Datei: `PJMIND_RENDER_FILE=x.emmx PJMIND_RENDER_DIR=/tmp/x cargo test -p pjmind-ui-egui render_file`
+    #[test]
+    fn render_file() {
+        let (Ok(file), Ok(dir)) = (std::env::var("PJMIND_RENDER_FILE"), std::env::var("PJMIND_RENDER_DIR")) else { return };
+        let theme = crate::theme::themes().into_iter().next().expect("Thema");
+        let s = crate::engine::Session::open(&file).expect("öffnen");
+        let images = draw::ImageCache::default();
+        let mut m = s.map.clone();
+        for p in 0..m.page_count() {
+            m.switch_page(p).expect("Seite");
+            let svg = draw::standalone_svg(&m, &theme, &images);
+            std::fs::write(format!("{dir}/datei-{p}.png"), render_png(&svg).expect("PNG")).expect("schreiben");
+        }
     }
 
     #[test]

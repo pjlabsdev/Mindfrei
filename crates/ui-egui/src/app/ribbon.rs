@@ -633,6 +633,42 @@ fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    group(ui, k, "Objekte", |ui| {
+        let n = app.s.map.nodes[app.s.sel].clone();
+        if big(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), true).clicked() {
+            app.run("node.formulaEdit");
+        }
+        if big(ui, k, Icon::Table, "Tabelle", "Tabelle im Punkt anlegen oder bearbeiten", n.table.is_some(), true).clicked() {
+            app.run("node.tableEdit");
+        }
+        let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
+        let cb = big(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
+        egui::Popup::menu(&cb).show(|ui| {
+            ui.label(RichText::new("Clipart").size(11.5).color(k.dim));
+            egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
+                for (i, (name, label)) in crate::media::CLIPARTS.iter().enumerate() {
+                    let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
+                    let on = n.image.as_deref() == Some(&format!("clip:{name}"));
+                    paint_fill(ui, r, 5.0, &resp, k, on, true);
+                    draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
+                    if resp.on_hover_text(*label).clicked() {
+                        app.exec_sel("node.clipart", serde_json::json!({"name": name}));
+                    }
+                    if i % 6 == 5 {
+                        ui.end_row();
+                    }
+                }
+            });
+            if is_clip && ui.button("Clipart entfernen").clicked() {
+                app.exec_sel("node.clipart", serde_json::json!({"name": null}));
+            }
+        });
+        let linked = app.s.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://")))
+            || app.s.map.pages.iter().any(|p| p.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://"))));
+        if big(ui, k, Icon::Embed, "Bilder\neinbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
+            app.run("file.embedImages");
+        }
+    });
     group(ui, k, "Symbole", |ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing = vec2(1.0, 2.0);
@@ -711,21 +747,28 @@ pub fn icon_label(name: &str) -> String {
 fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnung", |ui| {
         let cur = app.s.map.style.layout;
-        for (kind, icon, label) in [
-            (LayoutKind::Mindmap, Icon::LayoutMind, "Mindmap"),
-            (LayoutKind::Logic, Icon::LayoutLogic, "Rechts"),
-            (LayoutKind::Left, Icon::LayoutLeft, "Links"),
-            (LayoutKind::OrgChart, Icon::LayoutOrg, "Organi-\ngramm"),
-            (LayoutKind::Tree, Icon::LayoutTree, "Baum"),
-            (LayoutKind::Timeline, Icon::LayoutTimeline, "Zeitachse"),
-            (LayoutKind::Fishbone, Icon::LayoutFish, "Fisch-\ngräte"),
-        ] {
+        for (kind, icon, label) in [(LayoutKind::Mindmap, Icon::LayoutMind, "Mindmap"), (LayoutKind::Logic, Icon::LayoutLogic, "Rechts"), (LayoutKind::OrgChart, Icon::LayoutOrg, "Organi-\ngramm")] {
             if big(ui, k, icon, label, kind.label(), cur == kind, true).clicked() {
                 app.set_layout(kind);
             }
         }
+        let gallery = layout_button(ui, k, cur);
+        egui::Popup::menu(&gallery).show(|ui| {
+            ui.label(RichText::new(crate::i18n::tr("Anordnungen")).strong());
+            egui::Grid::new("layouts").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                for (i, kind) in LayoutKind::ALL.into_iter().enumerate() {
+                    if layout_card(ui, k, kind, cur == kind).clicked() {
+                        app.set_layout(kind);
+                        ui.close();
+                    }
+                    if i % 6 == 5 {
+                        ui.end_row();
+                    }
+                }
+            });
+        });
         column(ui, |ui| {
-            if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, cur == LayoutKind::Mindmap).clicked() {
+            if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, cur.two_sided()).clicked() {
                 app.exec("layout.balance", serde_json::json!({}));
             }
             if small(ui, k, Icon::Floating, "Freie Lage", "Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.", app.free_move, true).clicked() {
@@ -937,6 +980,81 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
+/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 22 Anordnungen.
+fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
+    let label = crate::i18n::tr("Weitere ▾");
+    let (rect, resp) = ui.allocate_exact_size(vec2(64.0, BIG_H), Sense::click());
+    keytips::register(ui.ctx(), label, rect);
+    paint_fill(ui, rect, 5.0, &resp, k, false, true);
+    let p = ui.painter();
+    layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
+    p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
+    resp.on_hover_text(crate::i18n::tr("Alle 22 Anordnungen zeigen"))
+}
+
+fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(96.0, 78.0), Sense::click());
+    paint_fill(ui, rect, 6.0, &resp, k, on, true);
+    let p = ui.painter();
+    p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
+    layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(kind.label()), FontId::proportional(11.0), k.text);
+    resp.on_hover_text(crate::i18n::tr(kind.label()))
+}
+
+/// Vorschau einer Anordnung: dieselbe Berechnung wie die Map, an einer kleinen Beispiel-Map.
+pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color32, line: Color32) {
+    use crate::layout::{self, Dir};
+    let mut m = crate::model::Map::new("");
+    for i in 0..4 {
+        let b = m.add_child(m.root, "");
+        if i % 2 == 1 {
+            m.nodes[b].side = crate::model::Side::Left;
+        }
+        for _ in 0..2 {
+            m.add_child(b, "");
+        }
+    }
+    let l = layout::compute(&m, kind, &|_, d| if d == 0 { (54.0, 22.0) } else if d == 1 { (40.0, 14.0) } else { (30.0, 10.0) });
+    let b = l.bounds;
+    let s = (r.width() / b.w.max(1.0)).min(r.height() / b.h.max(1.0));
+    let off = r.center() - vec2((b.x + b.w / 2.0) * s, (b.y + b.h / 2.0) * s);
+    let tp = |x: f32, y: f32| pos2(off.x + x * s, off.y + y * s);
+    let stroke = Stroke::new(1.0, line.gamma_multiply(0.7));
+    for a in &l.axes {
+        let pts: Vec<Pos2> = a.iter().map(|&(x, y)| tp(x, y)).collect();
+        p.add(egui::Shape::line(pts, Stroke::new(1.6, accent)));
+    }
+    for q in &l.placed {
+        let Some(par) = m.nodes[q.id].parent else { continue };
+        let Some(pp) = l.get(par) else { continue };
+        if let Some(pts) = l.link(q.id) {
+            p.add(egui::Shape::line(pts.iter().map(|&(x, y)| tp(x, y)).collect(), stroke));
+        } else if q.dir == Dir::Spine {
+            if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
+                p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
+            } else if l.axes.is_empty() {
+                let y = pp.rect.center().1;
+                let x = q.rect.center().0;
+                p.line_segment([tp(pp.rect.center().0.min(x).max(l.bounds.x), y), tp(pp.rect.center().0.max(x).min(l.bounds.right()), y)], Stroke::new(1.6, accent));
+                p.line_segment([tp(x, y), tp(x, q.rect.center().1)], stroke);
+            }
+        } else if let Some((a, c)) = draw::edge_points(pp, q, crate::model::Shape::Rect) {
+            let (a, c) = (tp(a.0, a.1), tp(c.0, c.1));
+            if matches!(q.dir, Dir::List | Dir::ListUp) {
+                p.add(egui::Shape::line(vec![a, pos2(a.x, c.y), c], stroke));
+            } else {
+                p.line_segment([a, c], stroke);
+            }
+        }
+    }
+    for q in &l.placed {
+        let rr = Rect::from_min_max(tp(q.rect.x, q.rect.y), tp(q.rect.right(), q.rect.bottom()));
+        let fill = if q.depth == 0 { accent } else if q.depth == 1 { accent.gamma_multiply(0.55) } else { line.gamma_multiply(0.35) };
+        p.rect_filled(rr, 1.5, fill);
+    }
+}
+
 fn design_card(app: &PjMind, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
     let t = app.themes.iter().find(|t| t.name == d.theme).cloned().unwrap_or_else(|| app.theme().clone());
     let (rect, resp) = ui.allocate_exact_size(vec2(76.0, BIG_H), Sense::click());
@@ -1001,6 +1119,12 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         }
         if big(ui, k, Icon::Gantt, "Gantt", "Aufgaben mit Start und Ende als Balken", app.view == View::Gantt, true).clicked() {
             app.view = View::Gantt;
+        }
+        if big(ui, k, Icon::Brainstorm, "Brain-\nstorming", "Ideen schnell sammeln und in Gruppen ziehen", app.view == View::Brainstorm, true).clicked() {
+            app.run("view.brainstorm");
+        }
+        if big(ui, k, Icon::Kanban, "Kanban", "Hauptäste als Spalten, Unterpunkte als Karten", app.view == View::Kanban, true).clicked() {
+            app.run("view.kanban");
         }
         if big(ui, k, Icon::Present, "Präsen-\ntation", "Vollbild: eine Folie je Hauptast (F5)", false, true).clicked() {
             app.run("view.present");
