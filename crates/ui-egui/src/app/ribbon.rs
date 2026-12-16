@@ -808,6 +808,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Seite", |ui| {
         paper_button(app, ui, k);
         orientation_column(app, ui, k);
+        page_extras(app, ui, k);
     });
 }
 
@@ -1074,7 +1075,6 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Arbeitsfläche", |ui| {
-        paper_button(app, ui, k);
         column(ui, |ui| {
             if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
                 app.run("view.paperLight");
@@ -1150,6 +1150,83 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
         if let Some(p) = pick {
             app.run(&format!("paper.{p}"));
+        }
+    });
+}
+
+/// Maßstab und Kopfzeile des Blatts.
+fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    use crate::page::{PageSetup, HEADER_FIELDS};
+    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    column(ui, |ui| {
+        let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {} %", &[&format!("{:.0}", ps.scale_pct)]) };
+        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, ps.canvas);
+        egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_min_width(200.0);
+            for v in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0] {
+                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, format!("{v:.0} %")).clicked() {
+                    app.exec("style.paper", serde_json::json!({"scale": v}));
+                    app.fit_next = true;
+                }
+            }
+            ui.horizontal(|ui| {
+                ui.label(crate::i18n::tr("Eigener:"));
+                let mut v = ps.scale_pct;
+                let r = ui.add(egui::DragValue::new(&mut v).range(10.0..=400.0).speed(1.0).suffix(" %"));
+                if (r.drag_stopped() || r.lost_focus()) && (v - ps.scale_pct).abs() > 0.1 {
+                    app.exec("style.paper", serde_json::json!({"scale": v}));
+                    app.fit_next = true;
+                }
+            });
+            ui.separator();
+            if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
+                app.exec("style.paper", serde_json::json!({"fitOne": !ps.fit_one}));
+                app.fit_next = true;
+            }
+        });
+        let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), ps.canvas);
+        egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_min_width(320.0);
+            ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
+            let id = egui::Id::unique("pj_header_edit");
+            let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
+            let mut commit = false;
+            egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+                for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
+                    ui.label(crate::i18n::tr(name));
+                    let r = ui.add(egui::TextEdit::singleline(&mut h[i]).desired_width(220.0));
+                    commit |= r.lost_focus();
+                    ui.end_row();
+                }
+            });
+            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+            ui.horizontal_wrapped(|ui| {
+                for (f, tip) in HEADER_FIELDS {
+                    if ui.small_button(*f).on_hover_text(crate::i18n::tr(tip)).clicked() {
+                        h[2].push_str(f);
+                        commit = true;
+                    }
+                }
+            });
+            ui.separator();
+            let mut preset: Option<[&str; 3]> = None;
+            if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
+                preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
+            }
+            if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
+                preset = Some(["", "", ""]);
+            }
+            if let Some(p) = preset {
+                h = p.map(String::from);
+                commit = true;
+            }
+            if commit && h != ps.header {
+                app.exec("style.paper", serde_json::json!({"header": h.clone()}));
+            }
+            ui.data_mut(|d| d.insert_temp(id, h));
+        });
+        if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
+            ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
         }
     });
 }

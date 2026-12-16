@@ -1487,6 +1487,7 @@ dependencies = [
  "egui",
  "image",
  "mindfrei-core",
+ "pdf-writer",
  "resvg",
  "rfd",
  "serde",

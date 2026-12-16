@@ -1615,7 +1615,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
                 let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
                 if let Some(v) = str_param(p, "paper") {
                     if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -1647,6 +1647,18 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 if let Some(m) = num("margin") {
                     ps.margin_mm = m.clamp(0.0, 40.0);
+                }
+                if let Some(f) = p.get("fitOne").and_then(Json::as_bool) {
+                    ps.fit_one = f;
+                }
+                if let Some(z) = num("scale") {
+                    ps.scale_pct = z.clamp(10.0, 400.0);
+                    ps.fit_one = false;
+                }
+                if let Some(h) = p.get("header").and_then(Json::as_array) {
+                    for (i, v) in h.iter().take(3).enumerate() {
+                        ps.header[i] = v.as_str().unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect();
+                    }
                 }
                 s.map.style.page = Some(ps.encode());
                 Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
@@ -2180,6 +2192,9 @@ mod object_tests {
         s.execute("style.paper", json!({"paper": "none"})).unwrap();
         assert!(!crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
         assert!(s.execute("style.paper", json!({"paper": "A9"})).is_err());
+        s.execute("style.paper", json!({"scale": 50, "header": ["{titel}", "", "Seite {seite}"]})).unwrap();
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert_eq!((ps.scale_pct, ps.header[2].as_str()), (50.0, "Seite {seite}"));
         s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
         assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
     }
