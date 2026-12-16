@@ -1065,6 +1065,37 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
             egui::Popup::menu(&all).show(|ui| {
                 ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
+                // eigene Designs: gespeicherte Gestaltung der ganzen Map
+                ui.label(RichText::new(crate::i18n::tr("Eigene Designs")).small().color(k.dim));
+                let mut apply = None;
+                let mut remove = None;
+                for (i, (name, st)) in app.designs.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        if ui.button(name).on_hover_text(crate::i18n::tr("Dieses Design auf die Map anwenden")).clicked() {
+                            apply = Some(st.clone());
+                        }
+                        if ui.small_button("✕").on_hover_text(crate::i18n::tr("Entfernen")).clicked() {
+                            remove = Some(i);
+                        }
+                    });
+                }
+                if let Some(st) = apply {
+                    app.exec("style.apply", serde_json::json!({"style": st}));
+                }
+                if let Some(i) = remove {
+                    app.designs.remove(i);
+                }
+                ui.horizontal(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0));
+                    let name = app.design_name.trim().to_string();
+                    if ui.add_enabled(!name.is_empty(), egui::Button::new(crate::i18n::tr("Aktuelles Design speichern"))).clicked() {
+                        let st = app.s.map.style.encode();
+                        app.designs.retain(|d| d.0 != name);
+                        app.designs.push((name, st));
+                        app.design_name.clear();
+                    }
+                });
+                ui.separator();
                 egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
                     let mut groups: Vec<&str> = Vec::new();
                     for d in &designs {

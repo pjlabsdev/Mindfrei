@@ -741,6 +741,14 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
+        cmd!("style.apply", "Eigenes Design übernehmen", ["Design", "Design"], None, "{style: Gestaltung wie in der Datei (layout=…;shape=…;line=…;theme=…)} – ein gespeichertes eigenes Design auf die Map anwenden", always, |s, p| {
+            let st = str_param(p, "style").ok_or("style fehlt")?;
+            if !st.contains('=') {
+                return Err("style: Einträge wie layout=mindmap;shape=rounded".into());
+            }
+            s.map.style = crate::model::MapStyle::decode(st);
+            Ok(json!({"style": s.map.style.encode()}))
+        }),
         // ----- Kanban und Gantt -----
         cmd!("kanban.sort", "Karten sortieren", ["Ansicht", "Kanban"], None, "{by: text|due|progress|priority, column?: Name|id (sonst alle Spalten), desc?: bool} – Karten jeder Spalte ordnen", always, |s, p| {
             let by = str_param(p, "by").unwrap_or("text").to_string();
@@ -1635,6 +1643,11 @@ mod tests_tasks {
         assert_eq!(names(&s), ["Alpha", "Mitte", "Zeta"]);
         assert!(s.execute("kanban.sort", json!({"by": "farbe"})).is_err());
         // Alpha: Start = Ende → Meilenstein; 2.–10. März 2026 (Mo–Di der übernächsten Woche) = 7 Arbeitstage
+        let enc = "layout=sunburst;shape=rect;line=straight;numbering=true;rainbow=false;coloredLines=true";
+        s.execute("style.apply", json!({"style": enc})).unwrap();
+        assert_eq!(s.map.style.layout, crate::model::LayoutKind::Sunburst);
+        assert!(s.map.style.numbering);
+        assert!(s.execute("style.apply", json!({"style": "quatsch"})).is_err());
         let alpha = s.map.nodes[col].children[0];
         assert!(is_milestone(&s.map.nodes[alpha]));
         assert_eq!(workdays(day_number("2026-03-02").unwrap(), day_number("2026-03-10").unwrap()), 7);

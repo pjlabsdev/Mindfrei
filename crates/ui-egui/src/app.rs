@@ -163,6 +163,12 @@ struct Settings {
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     free_move: bool,
+    /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
+    #[serde(default)]
+    custom_keys: Vec<(String, String)>,
+    /// eigene Designs: (Name, Gestaltung wie in der Datei)
+    #[serde(default)]
+    designs: Vec<(String, String)>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -204,6 +210,8 @@ impl Default for Settings {
             ui_font: None,
             last_update_check: 0,
             free_move: true,
+            custom_keys: Vec::new(),
+            designs: Vec::new(),
         }
     }
 }
@@ -401,6 +409,12 @@ pub struct Mindfrei {
     focus_link: bool,
     show_help: bool,
     show_about: bool,
+    /// eigene Tastenkürzel und das Feld, in dem gerade eins aufgenommen wird
+    custom_keys: Vec<(String, String)>,
+    key_rec: tools::KeyRec,
+    /// eigene Designs und der Name für das nächste
+    pub(crate) designs: Vec<(String, String)>,
+    pub(crate) design_name: String,
     backstage: Option<backstage::Page>,
     autosave: bool,
     palette: Option<String>,
@@ -469,6 +483,10 @@ impl Mindfrei {
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
+            custom_keys: settings.custom_keys.clone(),
+            key_rec: Default::default(),
+            designs: settings.designs.clone(),
+            design_name: String::new(),
             painter_from: None,
             painter_sticky: false,
             format_clip: None,
@@ -1839,6 +1857,16 @@ impl Mindfrei {
             }
             if consume(cmd, Key::Y) {
                 self.redo();
+            }
+        }
+        if self.edit.is_none() && !text_focus && !self.key_rec.recording {
+            // eigene Tastenkürzel gehen den eingebauten vor
+            for (combo, id) in self.custom_keys.clone() {
+                if let Some((m, k)) = tools::parse_combo(&combo) {
+                    if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                        self.run(&id);
+                    }
+                }
             }
         }
         if self.edit.is_none() && !text_focus {
@@ -3259,6 +3287,8 @@ impl Mindfrei {
                     ui.end_row();
                 }
             });
+            ui.separator();
+            self.custom_keys_ui(ui);
         });
         self.show_help = open;
         let mut open = self.show_about;
@@ -3884,6 +3914,8 @@ impl Mindfrei {
             ui_font: self.ui_font.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
+            custom_keys: self.custom_keys.clone(),
+            designs: self.designs.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }
