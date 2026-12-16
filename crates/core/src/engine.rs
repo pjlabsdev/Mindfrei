@@ -1277,9 +1277,22 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|png|jpg|bmp|tiff|webp|svg|pdf, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
+                params: "{format: md|opml|html|mm|txt|json|km|enex|ics|docx|xlsx|pptx|xmind|mmap|png|jpg|bmp|tiff|webp|gif|eps|ps|svg|pdf, path?: string, branch?: Punkt (nur diesen Ast exportieren), pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
                 enabled: always,
                 run: |s, p| {
+                    // nur ein Ast: als eigene Map mit der Gestaltung der Datei exportieren
+                    if let Some(b) = p.get("branch").filter(|b| !b.is_null()) {
+                        let id = s.node_ref(Some(b))?;
+                        let mut t = Session::new(subtree(&s.map, id));
+                        t.map.style = s.map.style.clone();
+                        t.map.style.page = s.map.style.page.clone();
+                        let mut q = p.clone();
+                        if let Some(o) = q.as_object_mut() {
+                            o.remove("branch");
+                            o.remove("pages");
+                        }
+                        return t.execute("file.export", q);
+                    }
                     let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
                     let fmt = if fmt == "jpeg" { "jpg".to_string() } else { fmt };
                     let scope = match str_param(p, "pages") {
@@ -1295,9 +1308,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
                         vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
                     } else {
-                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf)"));
+                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, json, km, enex, ics, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, gif, eps, ps, svg, pdf)"));
                     };
-                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg");
+                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg" | "json" | "km" | "enex" | "ics" | "eps" | "ps");
                     let Some(path) = path else {
                         return match parts.as_slice() {
                             [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
@@ -2157,7 +2170,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Importieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{path: string} – .mm, .emmx, .xmind, .mmap, .itmz, .smmx, .mindnode, .mup, .opml, .md, .txt",
+                params: "{path: string} – .mm, .emmx, .xmind, .mmap, .itmz, .smmx, .mindnode, .mup, .opml, .md, .txt, .json, .html, .km, .docx, .pdf (Lesezeichen) oder ein Ordner",
                 enabled: always,
                 run: |s, p| {
                     let path = str_param(p, "path").ok_or("`path` fehlt")?;

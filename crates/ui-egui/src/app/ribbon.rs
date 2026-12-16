@@ -494,9 +494,20 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Zwischenablage", |ui| {
-        if big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung"), false, true).clicked() {
+        let pr = big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung · Rechtsklick: Inhalte einfügen (⌥⌘V)"), false, true);
+        if pr.clicked() {
             app.run("edit.paste");
         }
+        pr.context_menu(|ui| {
+            if ui.button(crate::i18n::tr("Inhalte einfügen …")).clicked() {
+                app.run("edit.pasteSpecialDlg");
+                ui.close();
+            }
+            if ui.button(crate::i18n::tr("Mehrere Themen …")).clicked() {
+                app.run("node.multiple");
+                ui.close();
+            }
+        });
         column(ui, |ui| {
             if small(ui, k, Icon::Cut, "Ausschneiden", &keys("Ausschneiden (⌘X)"), false, !is_root).clicked() {
                 app.run("edit.cut");
@@ -697,6 +708,14 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let free = app.s.map.nodes[app.s.sel].free.is_some();
             if small(ui, k, Icon::Child, if free { "Anhängen" } else { "Lösen" }, "Freies Thema wieder anhängen oder Hauptast lösen", free, !is_root).clicked() {
                 app.run(if free { "node.attach" } else { "node.detach" });
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::Paste, "Mehrere Themen", &keys("Mehrere Themen auf einmal eingeben, eins je Zeile (⌥⌘M)"), false, true).clicked() {
+                app.run("node.multiple");
+            }
+            if small(ui, k, Icon::Paste, "Inhalte einfügen", &keys("Text als Gliederung, Zeilen, ein Thema, Tabelle, Markdown oder HTML einfügen (⌥⌘V)"), false, true).clicked() {
+                app.run("edit.pasteSpecialDlg");
             }
         });
     });

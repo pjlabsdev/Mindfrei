@@ -2,7 +2,7 @@
 //! zusammenführen, sperren, an Anfang/Ende verschieben, kopieren, Größe festlegen und freie
 //! Themen ausrichten und verteilen.
 
-use crate::engine::{always, not_root, str_param, CommandSpec, Result, Session};
+use crate::engine::{always, graft, not_root, parse_outline, str_param, CommandSpec, Result, Session};
 use crate::model::{Map, NodeId, P_HEIGHT, P_LOCKED, P_MARGIN, P_WIDTH};
 use serde_json::{json, Value as Json};
 
@@ -460,6 +460,50 @@ pub fn specs() -> Vec<CommandSpec> {
                 }
                 Ok(json!({"moved": rects.len()}))
             }),
+        cmd!("edit.pasteSpecial", "Inhalte einfügen", ["Start", "Zwischenablage"], Some("Cmd+Alt+V"),
+            "{text: string, as?: outline|lines|single|table|html|markdown (Standard outline), id|path?: Ziel} – Gliederung (Einrückung = Ebene), jede Zeile ein Unterpunkt, alles als ein Thema, als Tabelle (Tab, ; oder , getrennt), HTML oder Markdown",
+            always, |s, p| {
+                let parent = s.target(p)?;
+                let text = str_param(p, "text").ok_or("text fehlt")?;
+                if text.trim().is_empty() {
+                    return Err("nichts zum Einfügen".into());
+                }
+                let mode = str_param(p, "as").unwrap_or("outline");
+                let subs: Vec<Map> = match mode {
+                    "outline" => parse_outline(text),
+                    "lines" => text.lines().map(str::trim).filter(|l| !l.is_empty()).map(Map::new).collect(),
+                    "single" => vec![Map::new(text.trim())],
+                    "table" => {
+                        let sep = if text.contains('\t') { '\t' } else if text.contains(';') { ';' } else { ',' };
+                        let t: String = text.lines().filter(|l| !l.trim().is_empty()).map(|l| l.split(sep).map(str::trim).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n");
+                        let table = crate::model::decode_table(&t).ok_or("keine Tabelle erkannt")?;
+                        let mut m = Map::new("");
+                        m.nodes[0].table = Some(table);
+                        vec![m]
+                    }
+                    "html" => vec![crate::formats::html(text, "")],
+                    "markdown" => vec![crate::import::markdown(text, "")],
+                    other => return Err(format!("unbekannte Art „{other}“")),
+                };
+                let mut ids = Vec::new();
+                for sub in &subs {
+                    // Dokument ohne eigene Überschrift: seine Punkte direkt einhängen
+                    if matches!(mode, "html" | "markdown") && sub.nodes[sub.root].text.is_empty() {
+                        for &c in &sub.nodes[sub.root].children {
+                            let part = crate::engine::subtree(sub, c);
+                            ids.push(graft(&mut s.map, parent, &part, None));
+                        }
+                    } else {
+                        ids.push(graft(&mut s.map, parent, sub, None));
+                    }
+                }
+                if ids.is_empty() {
+                    return Err("nichts zum Einfügen".into());
+                }
+                s.map.nodes[parent].folded = false;
+                s.sel = *ids.last().unwrap_or(&parent);
+                Ok(json!({"inserted": ids.len(), "ids": ids}))
+            }),
     ]
 }
 
@@ -532,6 +576,23 @@ mod tests {
         let f2 = s.execute("node.addFloating", json!({"text": "f2", "x": 50, "y": 300})).unwrap()["id"].as_u64().unwrap();
         s.execute("node.alignFree", json!({"ids": [f1, f2], "mode": "left"})).unwrap();
         assert_eq!(s.map.nodes[f1 as usize].free.unwrap().0, s.map.nodes[f2 as usize].free.unwrap().0);
+    }
+
+    #[test]
+    fn paste_special_modes() {
+        let (mut s, a, _, _) = sample();
+        let before = s.map.count();
+        s.execute("edit.pasteSpecial", json!({"id": a, "text": "x\n  y\nz", "as": "outline"})).unwrap();
+        assert_eq!(s.map.count(), before + 3);
+        s.execute("edit.pasteSpecial", json!({"id": a, "text": "x\n  y\nz", "as": "lines"})).unwrap();
+        assert_eq!(s.map.count(), before + 6);
+        s.execute("edit.pasteSpecial", json!({"id": a, "text": "x\ny", "as": "single"})).unwrap();
+        assert_eq!(s.map.count(), before + 7);
+        let r = s.execute("edit.pasteSpecial", json!({"id": a, "text": "a;b\n1;2", "as": "table"})).unwrap();
+        let t = r["ids"][0].as_u64().unwrap() as usize;
+        assert_eq!(s.map.nodes[t].table.as_ref().unwrap()[1][1], "2");
+        s.execute("edit.pasteSpecial", json!({"id": a, "text": "<ul><li>h1</li><li>h2</li></ul>", "as": "html"})).unwrap();
+        assert_eq!(s.map.count(), before + 10);
     }
 
     #[test]

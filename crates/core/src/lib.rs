@@ -5,6 +5,7 @@ pub mod crypt;
 pub mod engine;
 pub mod export;
 pub mod fonts;
+pub mod formats;
 pub mod formula;
 pub mod import;
 pub mod kiwi;
