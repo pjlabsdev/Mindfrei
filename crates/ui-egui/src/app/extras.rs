@@ -248,23 +248,23 @@ impl Mindfrei {
             self.add_child();
             ui.close();
         }
-        if ui.add_enabled(one, egui::Button::new("Nachbarpunkt einfügen")).clicked() {
+        if ui.add_enabled(one, egui::Button::new(crate::i18n::tr("Nachbarpunkt einfügen"))).clicked() {
             self.add_sibling();
             ui.close();
         }
-        if ui.add_enabled(one, egui::Button::new("Text bearbeiten")).clicked() {
+        if ui.add_enabled(one, egui::Button::new(crate::i18n::tr("Text bearbeiten"))).clicked() {
             self.start_edit(self.s.sel, false, None);
             ui.close();
         }
         ui.separator();
         for (label, id) in [("Ausschneiden", "edit.cut"), ("Kopieren", "edit.copy"), ("Einfügen", "edit.paste"), ("Duplizieren", "edit.duplicate")] {
-            if ui.add_enabled(one || id == "edit.paste", egui::Button::new(label)).clicked() {
+            if ui.add_enabled(one || id == "edit.paste", egui::Button::new(crate::i18n::tr(label))).clicked() {
                 self.run(id);
                 ui.close();
             }
         }
         ui.separator();
-        ui.menu_button("Einfügen", |ui| {
+        ui.menu_button(crate::i18n::trc("Register", "Einfügen"), |ui| {
             for (label, id) in [
                 ("Notiz", "node.note"),
                 ("Link", "node.link"),
@@ -278,15 +278,15 @@ impl Mindfrei {
                 ("Umrandung", "node.boundary"),
                 ("Zusammenfassung", "node.summary"),
             ] {
-                if ui.button(label).clicked() {
+                if ui.button(crate::i18n::tr(label)).clicked() {
                     self.run(id);
                     ui.close();
                 }
             }
         });
-        ui.menu_button("Symbol", |ui| {
+        ui.menu_button(crate::i18n::tr("Symbol"), |ui| {
             for (title, names) in draw::ICON_GROUPS.iter() {
-                ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr(title)).size(11.5).color(k.dim));
                 ui.horizontal(|ui| {
                     for name in *names {
                         let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
@@ -299,9 +299,9 @@ impl Mindfrei {
                 });
             }
         });
-        ui.menu_button("Markierung", |ui| {
+        ui.menu_button(crate::i18n::tr("Markierung"), |ui| {
             for (name, col) in MARKERS {
-                if ui.button(name).clicked() {
+                if ui.button(crate::i18n::tr(name)).clicked() {
                     self.exec_sel("format.marker", json!({"color": col}));
                     ui.close();
                 }
@@ -321,18 +321,18 @@ impl Mindfrei {
             ui.close();
         }
         ui.separator();
-        if ui.add_enabled(one, egui::Button::new("Fokus auf diesen Teilbaum")).clicked() {
+        if ui.add_enabled(one, egui::Button::new(crate::i18n::tr("Fokus auf diesen Teilbaum"))).clicked() {
             self.view_root = Some(self.s.sel);
             self.fit_next = true;
             ui.close();
         }
-        if ui.add_enabled(one && self.s.sel != self.s.map.root, egui::Button::new("Als freies Thema lösen")).clicked() {
+        if ui.add_enabled(one && self.s.sel != self.s.map.root, egui::Button::new(crate::i18n::tr("Als freies Thema lösen"))).clicked() {
             self.run("node.detach");
             ui.close();
         }
         ui.separator();
         let n = self.targets().len();
-        let label = if n > 1 { format!("{n} Punkte löschen") } else { "Löschen".into() };
+        let label = if n > 1 { crate::i18n::trf("{} Punkte löschen", &[&n]) } else { crate::i18n::tr("Löschen").into() };
         if ui.add_enabled(self.s.sel != self.s.map.root || n > 1, egui::Button::new(RichText::new(label).color(Color32::from_rgb(0xC4, 0x2B, 0x1C)))).clicked() {
             self.delete_selected();
             ui.close();
@@ -354,23 +354,23 @@ impl Mindfrei {
         }
         ui.separator();
         for (label, id) in [("Einpassen", "view.fit"), ("Alles einklappen", "view.collapseAll"), ("Alles ausklappen", "view.expandAll"), ("Übersichtskarte ein/aus", "view.minimap"), ("Zen-Modus", "view.zen")] {
-            if ui.button(label).clicked() {
+            if ui.button(crate::i18n::tr(label)).clicked() {
                 self.run(id);
                 ui.close();
             }
         }
         ui.separator();
-        ui.menu_button("Anordnung", |ui| {
+        ui.menu_button(crate::i18n::tr("Anordnung"), |ui| {
             for k in LayoutKind::ALL {
-                if ui.radio(self.s.map.style.layout == k, k.label()).clicked() {
+                if ui.radio(self.s.map.style.layout == k, crate::i18n::tr(k.label())).clicked() {
                     self.set_layout(k);
                     ui.close();
                 }
             }
         });
-        ui.menu_button("Design", |ui| {
+        ui.menu_button(crate::i18n::tr("Design"), |ui| {
             for d in crate::theme::designs() {
-                if ui.button(d.name).clicked() {
+                if ui.button(crate::i18n::tr(d.name)).clicked() {
                     self.exec("style.design", json!({"name": d.name}));
                     ui.close();
                 }
@@ -504,7 +504,7 @@ impl Mindfrei {
         egui::Window::new(crate::i18n::tr("Wiederherstellen?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
             ui.label(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet."));
             if !orig.is_empty() {
-                ui.label(RichText::new(format!("Datei: {orig}")).small());
+                ui.label(RichText::new(crate::i18n::trf("Datei: {}", &[&orig])).small());
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
@@ -541,7 +541,7 @@ impl Mindfrei {
         let head = |ui: &mut Ui, t: &str| {
             ui.add_space(8.0);
             ui.separator();
-            ui.label(RichText::new(t).strong());
+            ui.label(RichText::new(crate::i18n::tr(t)).strong());
         };
         let n = self.s.map.nodes[id].clone();
 
@@ -584,7 +584,7 @@ impl Mindfrei {
                 self.run("node.imagePick");
             }
         });
-        ui.small("Tipp: Bilddatei einfach auf einen Punkt ziehen.");
+        ui.small(crate::i18n::tr("Tipp: Bilddatei einfach auf einen Punkt ziehen."));
 
         head(ui, "Callout");
         let mut co = n.callout.clone().unwrap_or_default();
@@ -612,23 +612,23 @@ impl Mindfrei {
             r.request_focus();
         }
         ui.horizontal(|ui| {
-            ui.small("Name");
+            ui.small(crate::i18n::tr("Name"));
             ui.add(egui::TextEdit::singleline(&mut self.author).desired_width(110.0));
             if ui.button(crate::i18n::tr("Hinzufügen")).clicked() && !self.comment_draft.trim().is_empty() {
                 let text = std::mem::take(&mut self.comment_draft);
-                let author = if self.author.trim().is_empty() { "Ich".to_string() } else { self.author.clone() };
+                let author = if self.author.trim().is_empty() { crate::i18n::tr("Ich").to_string() } else { self.author.clone() };
                 self.exec("node.comment", json!({"id": id, "text": text, "author": author}));
             }
         });
 
         head(ui, "Link zu Punkt");
         ui.horizontal(|ui| {
-            if ui.button(if self.link_pick.is_some() { "Ziel anklicken …" } else { "Ziel in der Map wählen" }).clicked() {
+            if ui.button(crate::i18n::tr(if self.link_pick.is_some() { "Ziel anklicken …" } else { "Ziel in der Map wählen" })).clicked() {
                 self.run("node.linkPick");
             }
             if let Some(l) = n.link.as_deref().filter(|l| l.starts_with('#')) {
                 let name = self.s.map.nodes.iter().find(|x| x.alive && x.uid == l[1..]).map(|x| x.text.lines().next().unwrap_or("").to_string());
-                ui.small(format!("→ {}", name.unwrap_or_else(|| "(fehlt)".into())));
+                ui.small(format!("→ {}", name.unwrap_or_else(|| crate::i18n::tr("(fehlt)").into())));
             }
         });
     }

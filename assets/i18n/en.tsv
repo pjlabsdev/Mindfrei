@@ -1,4 +1,5 @@
-# Deutsch	English  (\n = Zeilenumbruch)
+# Deutsch	English
+# Spalten: deutscher Text (Schlüssel im Code), Übersetzung. \n = Zeilenumbruch, {} = Platzhalter.
 Abbrechen	Cancel
 Ablenkungsfrei im Vollbild (F11, Esc beendet)	Distraction-free full screen (F11, Esc ends)
 Abstand zwischen den Punkten	Spacing between topics
@@ -22,7 +23,7 @@ Anordnen	Arrange
 Anordnung	Layout
 Ansicht	View
 Ansichten	Views
-Astfarbe	Branch colour
+Astfarbe	Branch color
 Auch in Notizen	Also in notes
 Auf GitHub nach einer neuen Version suchen und installieren	Look for a new version on GitHub and install it
 Auf die ausgewählten Punkte zoomen	Zoom to the selected topics
@@ -56,19 +57,19 @@ Drucken …	Print …
 Duplizieren	Duplicate
 Durchgestrichen	Strikethrough
 Durchsuchen …	Browse …
-Eigene Hintergrundfarbe	Custom background colour
+Eigene Hintergrundfarbe	Custom background color
 Eigenschaften	Properties
 Eine .mm-Datei von Freeplane, FreeMind oder Mindfrei öffnen	Open a .mm file from Freeplane, FreeMind or Mindfrei
-Einfügen	Insert
+Einfügen	Paste
 Einpassen	Fit
 Entfernen	Remove
 Erneut versuchen	Try again
 Ersetzen	Replace
 Ersetzen durch	Replace with
 Exportieren	Export
-Farbe aus dem Thema verwenden	Use the theme colour
-Farben	Colours
-Farbige Linien	Coloured lines
+Farbe aus dem Thema verwenden	Use the theme color
+Farben	Colors
+Farbige Linien	Colored lines
 Fenster	Window
 Fett	Bold
 Fisch-\ngräte	Fish-\nbone
@@ -94,17 +95,17 @@ Größe (mm)	Size (mm)
 Hauptast	Main branch
 Hauptäste gleichmäßig auf beide Seiten verteilen	Spread main branches evenly on both sides
 Hauptäste und Unterpunkte nummerieren (1., 1.1 …)	Number main branches and subtopics (1., 1.1 …)
-Hervorhebung (Markierungsfarbe)	Highlight (marker colour)
+Hervorhebung (Markierungsfarbe)	Highlight (marker color)
 Hilfe	Help
 Hintergrund	Background
-Hintergrundfarbe mitdrucken	Print background colour
+Hintergrundfarbe mitdrucken	Print background color
 Hinzufügen	Add
 Im ausgewählten Punkt	In the selected topic
 Importieren	Import
 Informationen	Info
 Inhalt	Content
 Interner Link: danach Zielpunkt anklicken	Internal link: then click the target topic
-Jeder Hauptast in eigener Farbe	Each main branch in its own colour
+Jeder Hauptast in eigener Farbe	Each main branch in its own color
 Jetzt aktualisieren	Update now
 Jetzt nach Updates suchen	Check for updates now
 Jetzt neu starten	Restart now
@@ -121,7 +122,7 @@ Kursiv	Italic
 Lade die neue Version …	Downloading the new version …
 Lage zurücksetzen	Reset position
 Linie	Line
-Linien in Astfarbe statt grau	Lines in branch colour instead of grey
+Linien in Astfarbe statt grau	Lines in branch color instead of gray
 Linienführung	Line style
 Link	Link
 Link oder Datei am Punkt hinterlegen	Attach a link or file to the topic
@@ -131,8 +132,8 @@ Linksbündig	Align left
 Löschen	Delete
 Map zeichnen	Draw the map
 Markierung	Marker
-Menüband minimieren	Minimise the ribbon
-Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)	Ribbon modelled on GridCraft (MIT/Apache-2.0)
+Menüband minimieren	Minimize the ribbon
+Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)	Ribbon modeled on GridCraft (MIT/Apache-2.0)
 Mindmap	Mind map
 Nach oben	Move up
 Nach unten	Move down
@@ -149,7 +150,7 @@ Noch keine Dateien geöffnet.	No files opened yet.
 Notiz	Note
 Notiz zum Punkt schreiben	Write a note for the topic
 Nummerierung	Numbering
-Nur das Farbthema wechseln	Change only the colour theme
+Nur das Farbthema wechseln	Change only the color theme
 Nur den ausgewählten Teilbaum zeigen	Show only the selected subtree
 Nur die Register zeigen (Doppelklick auf ein Register)	Show only the tabs (double-click a tab)
 Nächster Treffer	Next match
@@ -178,7 +179,7 @@ Schrift	Font
 Schrift der ganzen Map	Font of the whole map
 Schrift vergrößern (nächste Größe)	Increase font size (next size)
 Schrift verkleinern (vorige Größe)	Decrease font size (previous size)
-Schriftfarbe	Font colour
+Schriftfarbe	Font color
 Schriftgröße	Font size
 Seite	Page
 Seite einrichten	Page setup
@@ -217,7 +218,7 @@ Verbinden	Connect
 Vergrößern	Zoom in
 Verkleinern	Zoom out
 Verlauf	History
-Version und Lizenz	Version and licence
+Version und Lizenz	Version and license
 Verwerfen	Discard
 Vollbild: eine Folie je Hauptast (F5)	Full screen: one slide per main branch (F5)
 Weitere	More
@@ -228,7 +229,7 @@ Wiederholen	Redo
 Zeichen, Gesichter und mehr	Signs, faces and more
 Zeitachse	Timeline
 Zen-\nModus	Zen\nmode
-Zentriert	Centre
+Zentriert	Center
 Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Dragging moves topics freely (otherwise: Shift + drag); Alt on release re-attaches
 Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Dragging moves topics freely instead of re-attaching them (otherwise: Shift + drag). Alt on release re-attaches.
 Zoom	Zoom
@@ -242,9 +243,8 @@ Zwischenablage	Clipboard
 Übersichtskarte	Overview map
 Übersichtskarte unten rechts zeigen	Show the overview map at the bottom right
 Baum	Tree
-Fisch-\ngräte	Fish-\nbone
 Klassisch	Classic
-Bunt	Colourful
+Bunt	Colorful
 Sanft	Soft
 Business	Business
 Handschrift	Handwriting
@@ -292,7 +292,7 @@ Neue Maps	New maps
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Font sample: the mind map arranges thoughts.
 Einstellungen zurückgesetzt	Settings reset
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	Unsaved changes are backed up at this interval for recovery after a crash.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	More languages: add a catalogue assets/i18n/<code>.tsv (German, translation).
+Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	More languages: add a catalog assets/i18n/<code>.tsv (German, translation).
 Unterpunkt anlegen	Add subtopic
 Nachbarpunkt anlegen	Add sibling topic
 F2, Doppelklick, lostippen	F2, double-click, start typing
@@ -315,7 +315,6 @@ umhängen oder Seite wechseln	re-attach or change side
 Mehrfachauswahl	Multiple selection
 Link öffnen	Open link
 Befehlssuche	Command search
-Auswahlrahmen	Selection frame
 Einstel-\nlungen	Set-\ntings
 Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Language, appearance, fonts, editing, saving, updates …
 Teilen	Share
@@ -332,7 +331,6 @@ Suchen (⌘F)	Find (⌘F)
 Fett (⌘B)	Bold (⌘B)
 Kursiv (⌘I)	Italic (⌘I)
 Unterstrichen (⌘U)	Underline (⌘U)
-Sanft	Soft
 Zen-Modus	Zen mode
 Alles auswählen	Select all
 Punkte ausgewählt	topics selected
@@ -396,3 +394,776 @@ Umschalt+Tab / ⌘←	Shift+Tab / ⌘←
 Linienform zurücksetzen	Reset line shape
 Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.	Route hand-bent lines automatically again (Shift: whole map). To bend: select a topic or relationship and drag the round handles.
 Ast biegen	Bend branch
+Strg+	Ctrl+
+Tab	Tab
+Enter	Enter
+⌘Enter	⌘Enter
+Esc	Esc
+Leertaste	Space
+Pfeiltasten	Arrow keys
+⌘⌥Pfeiltasten	⌘⌥Arrow keys
+Entf	Delete
+⌘ + Mausrad	⌘ + mouse wheel
+Ziehen im Leeren	Drag on empty space
+Rechte Maustaste / Leertaste + Ziehen	Right mouse button / Space + drag
+Punkt ziehen	Drag topic
+Umschalt + Punkt ziehen	Shift + drag topic
+⌘-Klick / Umschalt-Klick	⌘-click / Shift-click
+Alt-Klick	Alt-click
+Alt, F10	Alt, F10
+KeyTips	KeyTips
+Umschalt	Shift
+Pfeil hoch	Up arrow
+Pfeil runter	Down arrow
+Willkommen bei Mindfrei	Welcome to Mindfrei
+Zentrales Thema und Hauptthemen sind immer fett	The central topic and main topics are always bold
+Bilder	Images
+{} Bilder eingebettet	{} images embedded
+Importiert: {} – beim Speichern als .mm	Imported: {} – saved as .mm
+Geöffnet: {} ({} Punkte)	Opened: {} ({} topics)
+Konnte die Datei nicht öffnen: {}	Could not open the file: {}
+Mindmap (Freeplane/FreeMind)	Mind map (Freeplane/FreeMind)
+Gespeichert: {}	Saved: {}
+Speichern fehlgeschlagen: {}	Saving failed: {}
+keine Ansicht	no view
+unbekanntes Format {}	unknown format {}
+Export fehlgeschlagen: {}	Export failed: {}
+Exportiert: {}	Exported: {}
+Drucken fehlgeschlagen: {}	Printing failed: {}
+Druckvorschau geöffnet – dort drucken	Print preview opened – print from there
+Rückgängig	Undo
+Wiederholt	Redone
+Text ändern	Edit text
+Ausgeschnitten	Cut
+Kopiert	Copied
+{} eingefügt	{} pasted
+Alle Mindmaps	All mind maps
+Mindfrei / Freeplane (.mm)	Mindfrei / Freeplane (.mm)
+EdrawMind (.emmx)	EdrawMind (.emmx)
+XMind (.xmind)	XMind (.xmind)
+MindManager (.mmap)	MindManager (.mmap)
+Mindmaps und Gliederungen	Mind maps and outlines
+Importiert: {} ({} Punkte)	Imported: {} ({} topics)
+Neue Mindmap	New mind map
+Link öffnen ↗	Open link ↗
+Füllung	Fill
+Änderung	Change
+Ebene {} · {} Unterpunkte · {} Punkte gesamt	Level {} · {} subtopics · {} topics in total
+Beziehung umkehren	Reverse relationship
+Ende	End
+Verantwortlich	Owner
+Aufgabe entfernen	Remove task
+{} – Klick entfernt	{} – click to remove
+Zusammenfassung	Summary
+Beziehungen	Relationships
+Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch	Line bent – double-click a handle to route it automatically again
+{} · {} × {} mm · Druck {} %	{} · {} × {} mm · print {} %
+Format übertragen: Zielpunkt anklicken – Esc beendet	Copy format: click the target topic – Esc ends
+Link von „{}“: Zielpunkt anklicken – Esc bricht ab	Link from “{}”: click the target topic – Esc cancels
+Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab	Relationship from “{}”: click the target topic – Esc cancels
+Fokus: „{}“ – Esc oder Ansicht › Fokus beendet	Focus: “{}” – Esc or View › Focus ends it
+{} Punkte ausgewählt	{} topics selected
+Frei verschieben	Move freely
+Frei verschoben – „Lage zurücksetzen“ holt ihn zurück	Moved freely – “Reset position” brings it back
+Punkt umgehängt	Topic moved
+Seite wechseln	Switch page
+(Alt-Klick öffnet den Link)	(Alt-click opens the link)
+Über Mindfrei	About Mindfrei
+Schriften: {} (SIL Open Font License)	Fonts: {} (SIL Open Font License)
+Ungespeicherte Änderungen	Unsaved changes
+Keine Farbe	No color
+Bild zu groß	Image too large
+Loslegen	Get started
+Tab – Unterpunkt anlegen	Tab – add subtopic
+Enter – Nachbarpunkt anlegen	Enter – add sibling topic
+Lostippen, F2 oder Doppelklick – Text ändern	Start typing, F2 or double-click – edit text
+Leertaste – ein- und ausklappen	Space – collapse and expand
+Entf – Punkt löschen	Delete – delete topic
+Dateien	Files
+.mm-Format, kompatibel mit Freeplane und FreeMind	.mm format, compatible with Freeplane and FreeMind
+Export als Markdown, OPML und SVG	Export as Markdown, OPML and SVG
+⌘S speichern, ⌘O öffnen	⌘S save, ⌘O open
+Mindmap, logisches Diagramm, Organigramm	Mind map, logic chart, org chart
+Themen: Papier, Nacht, Klar	Themes: Paper, Night, Clear
+⌘ + Mausrad zoomen, Fläche ziehen verschiebt	⌘ + mouse wheel zooms, dragging the canvas pans
+Markierungen in Farbe	Colored highlights
+Notizen an jedem Punkt	Notes on every topic
+Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Notes appear on hover and in the properties panel.
+Links mit ⌘-Klick öffnen	Open links with ⌘-click
+Punkte per Ziehen umhängen	Move topics by dragging
+noch nicht gespeichert	not saved yet
+Aktuell: {}	Current: {}
+Bild (.png)	Image (.png)
+Die ganze Map als Bild in doppelter Auflösung	The whole map as an image at double resolution
+Bild (.jpg)	Image (.jpg)
+Kleiner als PNG, ohne Transparenz	Smaller than PNG, no transparency
+Bild (.bmp)	Image (.bmp)
+Unkomprimiertes Bitmap	Uncompressed bitmap
+Bild (.tiff)	Image (.tiff)
+Für Druckereien und Bildarchive	For print shops and image archives
+Bild (.webp)	Image (.webp)
+Kompakt für Webseiten	Compact for websites
+Word (.docx)	Word (.docx)
+Gliederung mit Überschriften, Listen, Notizen und Aufgaben	Outline with headings, lists, notes and tasks
+Excel (.xlsx)	Excel (.xlsx)
+Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags	One row per topic with level, number, note, link, task, tags
+PowerPoint (.pptx)	PowerPoint (.pptx)
+Titelfolie, Bild der Map und eine Folie je Hauptast	Title slide, image of the map and one slide per main topic
+Für XMind 2020 und neuer	For XMind 2020 and newer
+Für MindManager	For MindManager
+FreeMind/Freeplane (.mm)	FreeMind/Freeplane (.mm)
+Kopie im offenen Mindmap-Format (auch EdrawMind kann es öffnen)	Copy in the open mind map format (EdrawMind can open it too)
+PDF (.pdf)	PDF (.pdf)
+Die ganze Map als Vektor-PDF zum Drucken und Weitergeben	The whole map as a vector PDF for printing and sharing
+Vektorgrafik (.svg)	Vector graphic (.svg)
+Für Präsentationen, Webseiten und Grafikprogramme	For presentations, websites and graphics software
+Webseite (.html)	Web page (.html)
+Aufklappbare Gliederung mit Notizen, Links, Aufgaben und Tags	Collapsible outline with notes, links, tasks and tags
+Markdown (.md)	Markdown (.md)
+Gliederung mit Überschriften und Listen, mit Notizen und Links	Outline with headings and lists, with notes and links
+OPML (.opml)	OPML (.opml)
+Gliederung für Outliner, Notiz-Apps und Freeplane	Outline for outliners, note apps and Freeplane
+Text (.txt)	Text (.txt)
+Eingerückte Gliederung als reiner Text	Indented outline as plain text
+DIN A	ISO A
+DIN B	ISO B
+Frei wählbar …	Custom …
+Hoch	Portrait
+Quer	Landscape
+Blatt auf der Arbeitsfläche zeigen	Show the sheet on the canvas
+Neue Mindmap: {}	New mind map: {}
+nicht gefunden	not found
+Titel	Title
+Zustand	Status
+ungespeicherte Änderungen	unsaved changes
+gespeichert	saved
+Hauptäste	Main topics
+Tiefste Ebene	Deepest level
+Notizen	Notes
+Markierte Punkte	Highlighted topics
+Speichern (⌘S)	Save (⌘S)
+Rückgängig (⌘Z)	Undo (⌘Z)
+Wiederholen (⇧⌘Z)	Redo (⇧⌘Z)
+AutoSpeichern ist an	AutoSave is on
+AutoSpeichern ist aus	AutoSave is off
+Rückgängig-Liste	Undo list
+{} rückgängig	Undo {}
+Weitere Befehle	More commands
+Öffnen …	Open …
+Speichern unter …	Save as …
+Alles einklappen	Collapse all
+Alles ausklappen	Expand all
+Importieren …	Import …
+Befehle suchen (Alt+Q)	Search commands (Alt+Q)
+Als Markdown exportieren (.md) …	Export as Markdown (.md) …
+Als OPML exportieren (.opml) …	Export as OPML (.opml) …
+Als Bild exportieren (.png) …	Export as image (.png) …
+Als PDF exportieren (.pdf) …	Export as PDF (.pdf) …
+Als Webseite exportieren (.html) …	Export as web page (.html) …
+Als Grafik exportieren (.svg) …	Export as graphic (.svg) …
+Kopie speichern (.mm) …	Save a copy (.mm) …
+Minimieren	Minimize
+Maximieren	Maximize
+Bereit	Ready
+Auf 100 % setzen	Set to 100 %
+Organigramm	Org chart
+Logisches Diagramm	Logic chart
+Ebene: {}	Level: {}
+Unterpunkte: {}	Subtopics: {}
+Punkte: {}	Topics: {}
+Treffer: {}	Matches: {}
+Hauptast anlegen	Add main topic
+Nach oben verschieben	Move up
+Nach unten verschieben	Move down
+Ein- oder ausklappen	Collapse or expand
+Notiz bearbeiten	Edit note
+Link bearbeiten	Edit link
+Anordnung: Mindmap	Layout: Mind map
+Anordnung: Logisches Diagramm	Layout: Logic chart
+Anordnung: Organigramm	Layout: Org chart
+Design: Klassisch	Design: Classic
+Design: Modern	Design: Modern
+Design: Ozean	Design: Ocean
+Design: Wald	Design: Forest
+Design: Sonnig	Design: Sunny
+Design: Pastell	Design: Pastel
+Design: Business	Design: Business
+Design: Minimal	Design: Minimal
+Design: Nacht	Design: Night
+Design: Graphit	Design: Graphite
+Design: Neon	Design: Neon
+Design: Mitternacht	Design: Midnight
+Dunkelmodus umschalten	Toggle dark mode
+Oberfläche hell	Light interface
+Oberfläche dunkel	Dark interface
+Oberfläche wie das System	Interface like the system
+Papierformat: unbegrenzt	Paper size: unlimited
+Papierformat: DIN A4	Paper size: A4
+Papierformat: DIN A3	Paper size: A3
+Papierformat: DIN A5	Paper size: A5
+Papierformat: US Letter	Paper size: US Letter
+Papierformat: US Legal	Paper size: US Legal
+Papier hochkant	Paper portrait
+Papier quer	Paper landscape
+Papier hoch/quer automatisch	Paper portrait/landscape automatically
+Zoom 100 %	Zoom 100 %
+Eigenschaften ein/aus	Properties on/off
+Menüband minimieren/anzeigen	Minimize/show ribbon
+Exportieren als Markdown	Export as Markdown
+Exportieren als OPML	Export as OPML
+Exportieren als SVG	Export as SVG
+Exportieren als PNG	Export as PNG
+Exportieren als PDF	Export as PDF
+Exportieren als HTML	Export as HTML
+Importieren (OPML, Markdown, XMind)	Import (OPML, Markdown, XMind)
+Freies Thema einfügen	Insert floating topic
+Nach Updates suchen	Check for updates
+Beziehung zeichnen	Draw relationship
+Umrandung ein/aus	Boundary on/off
+Zusammenfassung ein/aus	Summary on/off
+Aufgabe bearbeiten	Edit task
+Tags bearbeiten	Edit tags
+Anordnung: Rechts	Layout: Right
+Anordnung: Links	Layout: Left
+Anordnung: Baum	Layout: Tree
+Anordnung: Zeitachse	Layout: Timeline
+Anordnung: Fischgräte	Layout: Fishbone
+Ansicht: Gliederung	View: Outline
+Ansicht: Mindmap	View: Mind map
+Ansicht: Gantt	View: Gantt
+Ansicht: Brainstorming	View: Brainstorming
+Ansicht: Kanban	View: Kanban
+Formel einfügen	Insert formula
+Tabelle einfügen	Insert table
+Bilder einbetten	Embed images
+Neue Seite	New page
+Nächste Seite	Next page
+Vorige Seite	Previous page
+Seite löschen	Delete page
+Präsentation starten	Start presentation
+Suchen und Ersetzen	Find and replace
+Nummerierung ein/aus	Numbering on/off
+Bild einfügen	Insert image
+Kommentar schreiben	Write comment
+Callout ein/aus	Callout on/off
+Schrift größer	Larger font
+Schrift kleiner	Smaller font
+Übersichtskarte / Minimap	Overview map / minimap
+Zen-Modus (F11)	Zen mode (F11)
+Auswahl zeigen	Show selection
+Raster ein/aus	Grid on/off
+Abstand kompakt	Spacing compact
+Abstand normal	Spacing normal
+Abstand weit	Spacing wide
+Exportieren als Word	Export as Word
+Exportieren als Excel	Export as Excel
+Exportieren als PowerPoint	Export as PowerPoint
+Exportieren als XMind	Export as XMind
+Exportieren als MindManager	Export as MindManager
+Exportieren als JPG	Export as JPG
+AutoSpeichern ein/aus	AutoSave on/off
+Datei-Ansicht (Backstage)	File view (Backstage)
+Tastenkürzel anzeigen	Show keyboard shortcuts
+ab {}	from {}
+bis {}	until {}
+Priorität	Priority
+Flaggen	Flags
+Zeichen	Signs
+Gesichter	Faces
+Sonstiges	Other
+{} Punkte geändert	{} topics changed
+Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Link to topic set – ⌘/Ctrl-click jumps there
+Nachbarpunkt einfügen	Insert sibling topic
+Link zu Punkt …	Link to topic …
+Bild …	Image …
+Symbol	Icon
+Fokus auf diesen Teilbaum	Focus on this branch
+Als freies Thema lösen	Detach as floating topic
+{} Punkte löschen	Delete {} topics
+Übersichtskarte ein/aus	Overview map on/off
+Wiederherstellen?	Restore?
+Datei: {}	File: {}
+Wiederhergestellt – bitte speichern	Restored – please save
+Standard	Default
+Bild wählen …	Choose image …
+Kommentare	Comments
+Kommentar löschen	Delete comment
+Kommentar schreiben …	Write a comment …
+Ich	Me
+Ziel anklicken …	Click the target …
+Ziel in der Map wählen	Choose target in the map
+(fehlt)	(missing)
+Unterpunkt (Tab)	Subtopic (Tab)
+Nachbarpunkt (Enter)	Sibling topic (Enter)
+Modern	Modern
+Ozean	Ocean
+Wald	Forest
+Bruch	Fraction
+Wurzel	Root
+Potenz	Power
+Index	Subscript
+Summe	Sum
+Integral	Integral
+Pythagoras	Pythagoras
+Mitternacht	Midnight
+Griechisch	Greek
+Formel	Formula
+TeX-Schreibweise, z. B. \frac{a}{b}, x^2, \sqrt{2}, \sum_{i=1}^{n}	TeX notation, e.g. \frac{a}{b}, x^2, \sqrt{2}, \sum_{i=1}^{n}
+Vorschau	Preview
+Übernehmen	Apply
+Formel entfernen	Remove formula
+Tabelle	Table
+Die erste Zeile ist die Kopfzeile. Text aus einer Tabellenkalkulation lässt sich einfügen.	The first row is the header. You can paste text from a spreadsheet.
+Spalte löschen	Delete column
+Zeile löschen	Delete row
++ Zeile	+ Row
++ Spalte	+ Column
+Aus Tabellenkalkulation einfügen	Paste from spreadsheet
+Zellen hier einfügen (getrennt durch Tab, Semikolon oder Komma) – ersetzt die Tabelle.	Paste cells here (separated by tab, semicolon or comma) – replaces the table.
+Übernehmen in Tabelle	Apply to table
+Tabelle entfernen	Remove table
+Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr	Click: show page · Double-click: rename · Right-click: more
+Umbenennen	Rename
+Seite kopieren	Duplicate page
+{} (Kopie)	{} (copy)
+Nach links	Move left
+Nach rechts	Move right
+Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen.	Collect ideas: type text, press Enter. Drag cards into groups.
+Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen.	Columns = main topics, cards = their subtopics. Drag cards between columns.
+Neue Idee …	New idea …
+Ideen	Ideas
+Stopp	Stop
+Zeit ist um	Time is up
+Timer starten	Start timer
++ Idee	+ Idea
++ Karte	+ Card
+Neue Idee	New idea
+Neue Karte	New card
++ Gruppe	+ Group
+{} Unterpunkte	{} subtopics
+Auf der Map zeigen	Show on the map
+Format	Format
+Weitere Gruppen dieses Registers (Fenster zu schmal)	More groups of this tab (window too narrow)
+keine Treffer	no matches
+1 Treffer	1 match
+{} Treffer	{} matches
+Neu, Öffnen, Speichern, Exportieren	New, Open, Save, Export
+Einfügen (⌘V): Punkte oder Text als Gliederung	Paste (⌘V): topics or text as an outline
+Ausschneiden (⌘X)	Cut (⌘X)
+Kopieren (⌘C) – auch als Text für andere Programme	Copy (⌘C) – also as text for other programs
+Duplizieren (⌘D)	Duplicate (⌘D)
+Punkt nach oben verschieben (⌘↑)	Move topic up (⌘↑)
+Punkt nach unten verschieben (⌘↓)	Move topic down (⌘↓)
+Im Text suchen (⌘F)	Search in text (⌘F)
+Suchen und Ersetzen (⌘H)	Find and replace (⌘H)
+Markierung {}	Highlight {}
+Lösen	Detach
+Freies Thema wieder anhängen oder Hauptast lösen	Reattach floating topic or detach main topic
+Objekte	Objects
+Formel in TeX-Schreibweise mit Vorschau, z. B. \frac{a}{b}	Formula in TeX notation with preview, e.g. \frac{a}{b}
+Tabelle im Punkt anlegen oder bearbeiten	Create or edit a table in the topic
+Clipart	Clip art
+Eingebaute Bilder: Idee, Stern, Rakete, Team …	Built-in pictures: idea, star, rocket, team …
+Clipart entfernen	Remove clip art
+Bilder\neinbetten	Embed\nimages
+Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen	Copy linked image files into the file so they travel with it
+Hervorhebung bzw. Füllung (auch „Keine Farbe“)	Highlight or fill (also “No color”)
+Neutrale Linien, Hauptthema ohne Füllung	Neutral lines, main topic without fill
+Priorität {}	Priority {}
+Fortschritt {}	Progress {}
+Flagge rot	Red flag
+Flagge orange	Orange flag
+Flagge gelb	Yellow flag
+Flagge grün	Green flag
+Flagge blau	Blue flag
+Flagge rosa	Pink flag
+Wichtig	Important
+Frage	Question
+Idee	Idea
+Erledigt	Done
+Abgelehnt	Rejected
+Warnung	Warning
+Stern	Star
+Gut	Good
+Neutral	Neutral
+Schlecht	Bad
+Termin	Appointment
+Zeit	Time
+Person	Person
+Anhang	Attachment
+E-Mail	E-mail
+Liste	List
+Anordnungen	Layouts
+Freie Lage: Punkte per Ziehen frei verschieben	Free position: drag topics to move them freely
+Ziehen hängt Punkte um	Dragging moves topics to a new parent
+Kompakt	Compact
+Normal	Normal
+Weit	Wide
+Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparent: image export without background
+Papier	Paper
+Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Paper size of the canvas (A4, A3, Letter, portrait or landscape, unlimited) – also used for printing and PDF
+Unbegrenzt (ohne Blatt)	Unlimited (no sheet)
+Drucken und PDF nutzen dasselbe Blatt.	Printing and PDF use the same sheet.
+Blatt hochkant	Sheet in portrait
+Blatt im Querformat	Sheet in landscape
+Hoch oder quer, je nach Form der Map	Portrait or landscape, depending on the shape of the map
+Alle 22 Anordnungen zeigen	Show all 22 layouts
+Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – colors “{}”, {}, {}, font {}
+Brain-\nstorming	Brain-\nstorming
+Ideen schnell sammeln und in Gruppen ziehen	Quickly collect ideas and drag them into groups
+Kanban	Kanban
+Hauptäste als Spalten, Unterpunkte als Karten	Main topics as columns, subtopics as cards
+Ganze Map zeigen (⌘0)	Show the whole map (⌘0)
+Vergrößern (⌘+)	Zoom in (⌘+)
+Verkleinern (⌘-)	Zoom out (⌘-)
+Originalgröße	Actual size
+Ebene {}	Level {}
+Nur bis Ebene {} zeigen	Show only down to level {}
+Standard (wie das Design)	Default (like the design)
+Für dieses System gibt es in der neuen Version kein Paket – bitte von der Release-Seite laden.	The new version has no package for this system – please download it from the release page.
+Installiert: Mindfrei {}	Installed: Mindfrei {}
+Version {} ist verfügbar.	Version {} is available.
+Release-Seite	Release page
+Bitte zuerst speichern	Please save first
+{} / {}   ·   Pfeiltasten blättern, Esc beendet	{} / {}   ·   arrow keys to navigate, Esc to exit
+{} ersetzt	{} replaced
+Januar	January
+Februar	February
+März	March
+April	April
+Mai	May
+Juni	June
+Juli	July
+August	August
+September	September
+Oktober	October
+November	November
+Dezember	December
+Zentrales Thema	Central topic
+unbekannter Befehl: {}	unknown command: {}
+interner Fehler	internal error
+nichts zu tun	nothing to do
+ungültige id	invalid id
+kein Punkt mit id {}	no topic with id {}
+Punkt fehlt	topic missing
+ungültige id {}	invalid id {}
+ungültige id „{}“	invalid id “{}”
+kein Punkt mit Text „{}“	no topic with text “{}”
+ungültiger Pfad „{}“	invalid path “{}”
+Pfad „{}“ gibt es nicht	path “{}” does not exist
+eingebettet ({}, {} KB)	embedded ({}, {} KB)
+das zentrale Thema ist ausgewählt	the central topic is selected
+kein Nachbarpunkt davor	no sibling topic before it
+nur für Unterpunkte ab Ebene 2	only for subtopics from level 2
+Farbe als #rrggbb oder none	color as #rrggbb or none
+kein Ast ausgewählt	no branch selected
+keine Unterpunkte	no subtopics
+nichts rückgängig zu machen	nothing to undo
+nichts zu wiederholen	nothing to redo
+die Spalte muss ein Hauptast sein	the column must be a main topic
+Bilder einbetten geht hier nicht	embedding images is not possible here
+`{}` fehlt	`{}` missing
+`{}` muss [[x, y], [x, y]] oder null sein	`{}` must be [[x, y], [x, y]] or null
+kein Elternpunkt	no parent topic
+Punkt ändern	Change topic
+das zentrale Thema kann nicht gelöscht werden	the central topic cannot be deleted
+schon auf der obersten Ebene	already at the top level
+dorthin kann der Punkt nicht	the topic cannot go there
+Umhängen	Move to parent
+Ein-/Ausklappen	Collapse/expand
+Auswählen	Select
+kein Ast	no branch
+das zentrale Thema kann nicht ausgeschnitten werden	the central topic cannot be cut
+nichts zum Einfügen	nothing to paste
+Vorlage {} gibt es nicht (0–{})	template {} does not exist (0–{})
+„Speichern unter“ schreibt .mm-Dateien – für .{} bitte „Exportieren“ verwenden	“Save as” writes .mm files – for .{} please use “Export”
+`path` fehlt (Binärformat)	`path` missing (binary format)
+unbekanntes Format „{}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap; Bilder und PDF nur in der Oberfläche)	unknown format “{}” (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap; images and PDF only in the app)
+nicht möglich	not possible
+Freies Thema anhängen	Attach floating topic
+ungültige Punkte	invalid topics
+Beziehung ändern	Change relationship
+`index` fehlt	`index` missing
+keine solche Beziehung	no such relationship
+Beziehung löschen	Delete relationship
+der Punkt hat keine Unterpunkte	the topic has no subtopics
+unbekanntes Clipart „{}“ (inspect.cliparts)	unknown clip art “{}” (inspect.cliparts)
+unbekanntes Clipart „{}“	unknown clip art “{}”
+1–50 Zeilen und 1–20 Spalten	1–50 rows and 1–20 columns
+der Punkt hat keine Tabelle (rows/cols, cells oder csv angeben)	the topic has no table (give rows/cols, cells or csv)
+diese Zeile gibt es nicht (oder es ist die letzte)	this row does not exist (or it is the last one)
+diese Spalte gibt es nicht (oder es ist die letzte)	this column does not exist (or it is the last one)
+set.row fehlt	set.row missing
+set.col fehlt	set.col missing
+Zelle außerhalb der Tabelle	cell outside the table
+höchstens 50 Zeilen und 20 Spalten	at most 50 rows and 20 columns
+höchstens 100 Seiten	at most 100 pages
+Seite {}	Page {}
+keine Seite „{}“	no page “{}”
+index, title oder delta angeben	give index, title or delta
+Seite umbenennen	Rename page
+title fehlt	title missing
+Seite {} gibt es nicht	page {} does not exist
+die einzige Seite kann nicht gelöscht werden	the only page cannot be deleted
+Seite verschieben	Move page
+to fehlt	to missing
+Stelle {} gibt es nicht	position {} does not exist
+Idee festhalten	Capture idea
+Brainstorming	Brainstorming
+text fehlt	text missing
+Karte verschieben	Move card
+nur Karten (Unterpunkte der Spalten) lassen sich verschieben	only cards (subtopics of the columns) can be moved
+dorthin kann die Karte nicht	the card cannot go there
+`size` muss eine Zahl sein	`size` must be a number
+Schriftgröße von 6 bis 96	font size from 6 to 96
+unbekannte Ausrichtung „{}“	unknown alignment “{}”
+unbekannte Schrift „{}“	unknown font “{}”
+`text` fehlt	`text` missing
+kein solcher Kommentar	no such comment
+Hinweis	Note
+`icon` fehlt	`icon` missing
+unbekanntes Symbol „{}“ – bekannt: {}	unknown icon “{}” – known: {}
+Symbole entfernen	Remove icons
+`{}`: kein gültiges Datum „{}“ (JJJJ-MM-TT oder TT.MM.JJJJ)	`{}`: not a valid date “{}” (YYYY-MM-DD or DD.MM.YYYY)
+Ende liegt vor dem Start	end is before start
+Fortschritt „{}“ ist keine Zahl	progress “{}” is not a number
+Attribut	Attribute
+`name` fehlt	`name` missing
+Gestaltung	Styling
+unbekanntes Layout „{}“	unknown layout “{}”
+unbekannte Form „{}“	unknown shape “{}”
+unbekannte Linie „{}“	unknown line “{}”
+unbekanntes Farbthema „{}“	unknown color theme “{}”
+unbekanntes Papierformat „{}“	unknown paper size “{}”
+unbekannte Ausrichtung „{}“ (auto, portrait, landscape)	unknown orientation “{}” (auto, portrait, landscape)
+unbekanntes Design „{}“	unknown design “{}”
+Ebenen zeigen	Show levels
+`find` fehlt	`find` missing
+nichts gefunden	nothing found
+`path` fehlt	`path` missing
+Map lesen	Read map
+Punkt lesen	Read topic
+Designs	Designs
+Cliparts	Clip art
+Seiten	Pages
+Schriften	Fonts
+Befehle auflisten	List commands
+Formel zu tief verschachtelt	formula nested too deeply
+Argument fehlt	argument missing
+unerwartetes Ende	unexpected end
+„}“ ohne „{“	“}” without “{”
+„{“ ohne „}“	“{” without “}”
+Formel zu lang (höchstens 2000 Zeichen)	formula too long (at most 2000 characters)
+Formel: {}	Formula: {}
+Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)	file type “.{}” is not supported (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)
+Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	The outline is nested too deeply – Mindfrei handles at most {} levels.
+keine Gliederung gefunden	no outline found
+kein gültiges Archiv: {}	not a valid archive: {}
+{}: zu groß	{}: too large
+Archiv zu groß	archive too large
+keine XMind-Inhalte gefunden	no XMind content found
+Die Map ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	The map is nested too deeply – Mindfrei handles at most {} levels.
+leere XMind-Datei	empty XMind file
+XML-Fehler: {}	XML error: {}
+Die Datei ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	The file is nested too deeply – Mindfrei handles at most {} levels.
+keine Themen gefunden	no topics found
+EdrawMind-Datei (Binärformat): {}	EdrawMind file (binary format): {}
+Diese EdrawMind-Datei enthält kein lesbares Schema. Bitte in EdrawMind neu speichern oder als .xmind exportieren.	This EdrawMind file contains no readable schema. Please save it again in EdrawMind or export it as .xmind.
+in der EdrawMind-Datei wurden keine Themen erkannt – bitte in EdrawMind als .xmind, .mm oder .opml exportieren	no topics were recognized in the EdrawMind file – please export it from EdrawMind as .xmind, .mm or .opml
+Schema fehlt	schema missing
+Schema ohne Seitenobjekt	schema without page object
+Seite nicht lesbar	page not readable
+keine Seite gefunden	no page found
+keine Themen auf der Seite	no topics on the page
+keine Themen	no topics
+Document.xml fehlt	Document.xml missing
+kein Hauptthema	no main topic
+mapdata.xml fehlt	mapdata.xml missing
+mindmap.xml fehlt	mindmap.xml missing
+Dieses MindNode-Format (ab 2026) ist nicht offen beschrieben – bitte in MindNode als OPML oder FreeMind exportieren.	This MindNode format (2026 and later) is not openly documented – please export from MindNode as OPML or FreeMind.
+MindNode-Datei (Binär-Plist) konnte nicht gelesen werden	could not read the MindNode file (binary plist)
+keine Plist	not a plist
+keine Themen erkannt (MindNode 2019+ bitte als OPML oder FreeMind exportieren)	no topics recognized (please export MindNode 2019+ as OPML or FreeMind)
+kein Blatt	no sheet
+kein lesbares Bild	not a readable image
+Bild nicht lesbar: {}	image not readable: {}
+Herz	Heart
+Information	Information
+Ziel	Goal
+Erfolg	Success
+Meilenstein	Milestone
+Team	Team
+Haus	House
+Einstellung	Setting
+Post	Mail
+Telefon	Phone
+Buch	Book
+Geld	Money
+Diagramm	Chart
+Sicherheit	Security
+Schlüssel	Key
+Welt	World
+Wolke	Cloud
+Natur	Nature
+Baustein	Building block
+Fischgräte	Fishbone
+Uhrzeigersinn	Clockwise
+Oben und unten	Top and bottom
+Organigramm nach oben	Org chart upward
+Baum nach oben	Tree upward
+Klammer rechts	Bracket right
+Klammer links	Bracket left
+Klammer beidseitig	Bracket both sides
+Fischgräte links	Fishbone left
+Zeitachse senkrecht	Vertical timeline
+Zeitachse in Zeilen	Timeline in rows
+Zeitachse einseitig	One-sided timeline
+Rund	Radial
+Zeilen	Rows
+Abgerundet	Rounded
+Rechteck	Rectangle
+Kapsel	Capsule
+Nur Text	Text only
+Kurve	Curve
+Gerade	Straight
+Winkel	Elbow
+Spitz zulaufend	Tapered
+Seite {} gibt es nicht ({} Seiten)	page {} does not exist ({} pages)
+Die Map ist {} Ebenen tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	The map is nested {} levels deep – Mindfrei handles at most {} levels.
+DIN A0 (841 × 1189 mm)	A0 (841 × 1189 mm)
+DIN A1 (594 × 841 mm)	A1 (594 × 841 mm)
+DIN A2 (420 × 594 mm)	A2 (420 × 594 mm)
+DIN A3 (297 × 420 mm)	A3 (297 × 420 mm)
+DIN A4 (210 × 297 mm)	A4 (210 × 297 mm)
+DIN A5 (148 × 210 mm)	A5 (148 × 210 mm)
+DIN B0 (1000 × 1414 mm)	B0 (1000 × 1414 mm)
+DIN B1 (707 × 1000 mm)	B1 (707 × 1000 mm)
+DIN B2 (500 × 707 mm)	B2 (500 × 707 mm)
+DIN B3 (353 × 500 mm)	B3 (353 × 500 mm)
+DIN B4 (250 × 353 mm)	B4 (250 × 353 mm)
+DIN B5 (176 × 250 mm)	B5 (176 × 250 mm)
+US Letter (8,5 × 11 in)	US Letter (8.5 × 11 in)
+US Legal (8,5 × 14 in)	US Legal (8.5 × 14 in)
+US Tabloid / Ledger (11 × 17 in)	US Tabloid / Ledger (11 × 17 in)
+US Executive (7,25 × 10,5 in)	US Executive (7.25 × 10.5 in)
+ANSI C (17 × 22 in)	ANSI C (17 × 22 in)
+ANSI D (22 × 34 in)	ANSI D (22 × 34 in)
+ANSI E (34 × 44 in)	ANSI E (34 × 44 in)
+Frei ({} × {} mm)	Custom ({} × {} mm)
+Leere Mindmap	Blank mind map
+Nur das zentrale Thema	Only the central topic
+Projekt	Project
+Ziele, Aufgaben, Termine, Risiken	Goals, tasks, dates, risks
+Ziele	Goals
+Aufgaben	Tasks
+Termine	Dates
+Beteiligte	Stakeholders
+Risiken	Risks
+Offene Fragen	Open questions
+Besprechung	Meeting
+Tagesordnung, Beschlüsse, To-dos	Agenda, decisions, to-dos
+Teilnehmende	Attendees
+Tagesordnung	Agenda
+Beschlüsse	Decisions
+To-dos	To-dos
+Nächster Termin	Next meeting
+SWOT-Analyse	SWOT analysis
+Stärken, Schwächen, Chancen, Risiken	Strengths, weaknesses, opportunities, threats
+Stärken	Strengths
+Schwächen	Weaknesses
+Chancen	Opportunities
+Entscheidung	Decision
+Optionen mit Für und Wider	Options with pros and cons
+Ausgangslage	Starting point
+Option A	Option A
+Option B	Option B
+Kriterien	Criteria
+Wochenplan	Weekly plan
+Montag bis Sonntag	Monday to Sunday
+Montag	Monday
+Dienstag	Tuesday
+Mittwoch	Wednesday
+Donnerstag	Thursday
+Freitag	Friday
+Samstag	Saturday
+Sonntag	Sunday
+Buchzusammenfassung	Book summary
+Kernaussagen, Zitate, Umsetzung	Key ideas, quotes, action
+Autor und Thema	Author and topic
+Kernaussagen	Key ideas
+Zitate	Quotes
+Beispiele	Examples
+Was ich umsetze	What I will apply
+Ursachenanalyse	Root cause analysis
+Ishikawa: 6 M	Ishikawa: 6 M
+Mensch	Manpower
+Maschine	Machine
+Methode	Method
+Material	Material
+Messung	Measurement
+Mitwelt	Environment
+Projektzeitplan	Project schedule
+Phasen auf einer Zeitachse	Phases on a timeline
+Konzept	Concept
+Umsetzung	Implementation
+Test	Testing
+Abnahme	Acceptance
+Abschluss	Closing
+Leitung und Bereiche	Management and departments
+Geschäftsführung	Management
+Technik	Engineering
+Vertrieb	Sales
+Verwaltung	Administration
+Dafür	For
+Dagegen	Against
+Nacht	Night
+Klar	Clear
+Sonne	Sun
+Pastell	Pastel
+Mono	Mono
+Graphit	Graphite
+Neon	Neon
+Morandi	Morandi
+Frisch	Fresh
+Koralle	Coral
+Lavendel	Lavender
+Skizze	Sketch
+Tafel	Chalkboard
+Blaupause	Blueprint
+Retro	Retro
+Nordisch	Nordic
+Bonbon	Candy
+Kontrast	Contrast
+Espresso	Espresso
+Minimal	Minimal
+Sonnig	Sunny
+Bericht	Report
+Akademisch	Academic
+Notizbuch	Notebook
+Noch keine Version veröffentlicht (oder das Projekt ist privat).	No version published yet (or the project is private).
+GitHub begrenzt gerade die Abfragen – bitte später erneut versuchen.	GitHub is limiting requests right now – please try again later.
+Keine Verbindung zu GitHub: {}	No connection to GitHub: {}
+unerwartete Antwort von GitHub	unexpected response from GitHub
+Download fehlgeschlagen: {}	Download failed: {}
+Download unvollständig ({} von {} Bytes)	Download incomplete ({} of {} bytes)
+Download ist kein ZIP-Paket	download is not a ZIP package
+unsicherer Pfad im Paket: {}	unsafe path in package: {}
+unsicherer Link im Paket: {}	unsafe link in package: {}
+Installationsort nicht gefunden	installation folder not found
+im Paket fehlt die App	the app is missing from the package
+alte Version nicht verschiebbar: {}	cannot move the old version: {}
+neue Version nicht einsetzbar: {}	cannot install the new version: {}
+kein Ordner	no folder
+kein Dateiname	no file name
+im Paket fehlt {}	{} is missing from the package
+Info|Links	Links
+Unbegrenzt	Unlimited
+{} quer	{} landscape
+{} hoch	{} portrait
+links	left
+rechts	right
+in	in
+Register|Einfügen	Insert
+Register|Start	Home
+Aufgabe|Start	Start
+Aufgabe|Ende	End
