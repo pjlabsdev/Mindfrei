@@ -807,7 +807,7 @@ Drucken und PDF nutzen dasselbe Blatt.	Printing and PDF use the same sheet.
 Blatt hochkant	Sheet in portrait
 Blatt im Querformat	Sheet in landscape
 Hoch oder quer, je nach Form der Map	Portrait or landscape, depending on the shape of the map
-Alle 22 Anordnungen zeigen	Show all 22 layouts
+Alle 29 Anordnungen zeigen	Show all 29 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – colors “{}”, {}, {}, font {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Quickly collect ideas and drag them into groups
@@ -1652,3 +1652,10 @@ Zurücksetzen	Reset
 ⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Home / ⇧⌘End
 ⌘Einfg	⌘Insert
 ⌘M	⌘M
+Matrix (Zeilen)	Matrix (rows)
+Matrix (Spalten)	Matrix (columns)
+Baumtabelle	Tree table
+Vier Ecken	Four corners
+Sonnendiagramm	Sunburst
+Blasen	Bubbles
+Zeitachse nach links	Timeline to the left

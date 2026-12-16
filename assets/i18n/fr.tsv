@@ -807,7 +807,7 @@ Drucken und PDF nutzen dasselbe Blatt.	L’impression et le PDF utilisent la mê
 Blatt hochkant	Feuille en portrait
 Blatt im Querformat	Feuille en paysage
 Hoch oder quer, je nach Form der Map	Portrait ou paysage, selon la forme de la carte
-Alle 22 Anordnungen zeigen	Afficher les 22 dispositions
+Alle 29 Anordnungen zeigen	Afficher les 29 dispositions
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design « {} » – couleurs « {} », {}, {}, police {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Recueillir rapidement des idées et les glisser dans des groupes
@@ -1652,3 +1652,10 @@ Zurücksetzen	Réinitialiser
 ⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Début / ⇧⌘Fin
 ⌘Einfg	⌘Inser
 ⌘M	⌘M
+Matrix (Zeilen)	Matrice (lignes)
+Matrix (Spalten)	Matrice (colonnes)
+Baumtabelle	Tableau arborescent
+Vier Ecken	Quatre coins
+Sonnendiagramm	Diagramme en soleil
+Blasen	Bulles
+Zeitachse nach links	Frise vers la gauche

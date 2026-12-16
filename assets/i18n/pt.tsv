@@ -807,7 +807,7 @@ Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
-Alle 22 Anordnungen zeigen	Mostrar os 22 layouts
+Alle 29 Anordnungen zeigen	Mostrar os 29 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – cores “{}”, {}, {}, fonte {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Reunir ideias rapidamente e arrastá-las para grupos
@@ -1652,3 +1652,10 @@ Zurücksetzen	Redefinir
 ⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Home / ⇧⌘End
 ⌘Einfg	⌘Insert
 ⌘M	⌘M
+Matrix (Zeilen)	Matriz (linhas)
+Matrix (Spalten)	Matriz (colunas)
+Baumtabelle	Tabela em árvore
+Vier Ecken	Quatro cantos
+Sonnendiagramm	Diagrama solar
+Blasen	Bolhas
+Zeitachse nach links	Linha do tempo para a esquerda
