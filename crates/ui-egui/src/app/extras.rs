@@ -211,7 +211,9 @@ impl Mindfrei {
                 self.painter_from = None;
             }
             if from != id {
-                self.exec("format.copyFrom", json!({"id": id, "from": from}));
+                // automatische Astfarben so, wie sie gerade zu sehen sind
+                let palette: Vec<String> = self.theme().branches.iter().map(|&c| crate::theme::to_hex(c)).collect();
+                self.exec("format.copyFrom", json!({"id": id, "from": from, "palette": palette}));
             }
             return true;
         }

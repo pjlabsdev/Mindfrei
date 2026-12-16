@@ -735,6 +735,11 @@ impl Mindfrei {
                 self.painter_sticky = false;
                 self.view = View::Map;
             }
+            "format.painterMulti" => {
+                self.painter_from = Some(self.s.sel);
+                self.painter_sticky = true;
+                self.view = View::Map;
+            }
             "view.minimap" => self.minimap = !self.minimap,
             "view.zen" => {
                 self.zen = !self.zen;

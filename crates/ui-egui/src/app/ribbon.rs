@@ -710,9 +710,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let r = big(ui, k, Icon::Brush, "Format\nübertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
         if r.double_clicked() {
             // wie in Office: Doppelklick hält den Pinsel, bis Esc oder ein Klick ins Leere
-            app.painter_from = Some(app.s.sel);
-            app.painter_sticky = true;
-            app.view = View::Map;
+            app.run("format.painterMulti");
         } else if r.clicked() {
             app.run("format.painter");
         }

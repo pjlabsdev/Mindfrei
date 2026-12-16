@@ -489,7 +489,7 @@ macro_rules! cmd {
 /// Überträgt das Aussehen von `from` auf `to` (Pinsel „Format übertragen“). Die Schriftgröße wird
 /// in Punkt übernommen, weil die Grundgröße je Ebene verschieden ist; die Astfarbe so, wie sie an
 /// der Quelle sichtbar ist (eigene oder die des Hauptasts).
-fn copy_format(map: &mut Map, from: NodeId, to: NodeId) {
+fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String]) {
     if from == to {
         return;
     }
@@ -499,16 +499,23 @@ fn copy_format(map: &mut Map, from: NodeId, to: NodeId) {
     let scale = pt / crate::model::base_font_size(td);
     let (font, bold, italic, underline, strike, align, text_color, background) =
         (src.font.clone(), src.bold, src.italic, src.underline, src.strike, src.align.clone(), src.text_color.clone(), src.background.clone());
-    // sichtbare Astfarbe der Quelle (eigene ab Ebene 1, sonst die des Hauptasts)
-    let shown = |m: &Map, id: NodeId| -> Option<String> {
-        let own = (m.depth(id) >= 1).then(|| m.nodes[id].color.clone()).flatten();
-        own.or_else(|| m.branch_of(id).and_then(|b| m.nodes[b].color.clone()))
+    // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
+    let auto = |m: &Map, b: NodeId| -> Option<String> {
+        let idx = if m.style.rainbow { m.nodes[m.root].children.iter().position(|&c| c == b).unwrap_or(0) } else { 0 };
+        palette.get(idx % palette.len().max(1)).cloned()
+    };
+    // Farbe des Hauptasts: gespeichert oder automatisch
+    let branch = |m: &Map, id: NodeId| -> Option<String> {
+        let b = m.branch_of(id)?;
+        m.nodes[b].color.clone().or_else(|| auto(m, b))
     };
     let color = (fd >= 1 && td >= 1).then(|| {
-        let want = shown(map, from);
-        // was das Ziel ohne eigene Farbe von seinem Hauptast erbt
-        let inherited = if td >= 2 { map.branch_of(to).and_then(|b| map.nodes[b].color.clone()) } else { None };
-        if want == inherited { None } else { want }
+        // sichtbare Astfarbe der Quelle (eigene, sonst die ihres Hauptasts)
+        let want = map.nodes[from].color.clone().or_else(|| branch(map, from));
+        // was das Ziel ohne eigene Farbe zeigen würde
+        let inherited = if td >= 2 { branch(map, to) } else { auto(map, to) };
+        let same = want.as_deref().map(str::to_ascii_lowercase) == inherited.as_deref().map(str::to_ascii_lowercase);
+        if same { None } else { want }
     });
     let n = &mut map.nodes[to];
     n.font = font;
@@ -1521,10 +1528,19 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
-            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
+            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
                 let id = s.target(p)?;
                 let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
-                copy_format(&mut s.map, from, id);
+                let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {
+                    Some(a) => a.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
+                    None => {
+                        let all = crate::theme::themes();
+                        let name = s.map.style.theme.clone();
+                        let t = all.iter().find(|t| name.as_deref() == Some(t.name)).or(all.first());
+                        t.map(|t| t.branches.iter().map(|&c| crate::theme::to_hex(c)).collect()).unwrap_or_default()
+                    }
+                };
+                copy_format(&mut s.map, from, id, &palette);
                 Ok(json!({}))
             }),
             cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
@@ -2059,6 +2075,19 @@ mod tests {
         assert_eq!(s.map.nodes[a1].color, None);
         s.execute("edit.undo", json!({})).unwrap();
         assert_eq!(s.map.nodes[a1].font, None);
+        // automatische Farbe (Farbreihe des Designs) kommt so mit, wie sie zu sehen ist
+        s.sel = s.map.root;
+        s.execute("node.addChild", json!({"text": "C"})).unwrap();
+        let c = s.resolve_path("2").unwrap();
+        let pal = json!(["#000001", "#000002", "#000003"]);
+        s.execute("format.copyFrom", json!({"id": b1, "from": c, "palette": pal})).unwrap();
+        assert_eq!(s.map.nodes[b1].color.as_deref(), Some("#000003"));
+        // Hauptast zurück auf seine eigene automatische Farbe: keine feste Farbe nötig
+        s.execute("format.branchColor", json!({"id": b, "color": null})).unwrap();
+        s.execute("node.addChild", json!({"id": b, "text": "B2"})).unwrap();
+        let b2 = s.resolve_path("1/1").unwrap();
+        s.execute("format.copyFrom", json!({"id": b1, "from": b2, "palette": pal})).unwrap();
+        assert_eq!(s.map.nodes[b1].color, None);
     }
 
     #[test]
