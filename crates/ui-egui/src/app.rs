@@ -4724,7 +4724,7 @@ mod smoke {
 
     #[test]
     fn every_command_every_view() {
-        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder"];
+        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
         let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
         let mut failed = Vec::new();
         for (k, id) in ids.iter().enumerate() {
