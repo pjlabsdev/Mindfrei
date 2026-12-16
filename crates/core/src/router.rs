@@ -158,8 +158,14 @@ impl Field {
     }
 
     fn paint_line(&mut self, a: P, b: P) {
+        // ganz außerhalb des Felds (mehr als eine Zelle Abstand): keine Probe kann eine Zelle treffen
+        let (lo_x, hi_x) = (self.x0 - self.cell, self.x0 + self.w as f32 * self.cell);
+        let (lo_y, hi_y) = (self.y0 - self.cell, self.y0 + self.h as f32 * self.cell);
+        if a.0.max(b.0) < lo_x || a.0.min(b.0) > hi_x || a.1.max(b.1) < lo_y || a.1.min(b.1) > hi_y {
+            return;
+        }
         let len = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
-        let n = (len / (self.cell * 0.5)).ceil().max(1.0) as usize;
+        let n = ceil(len / (self.cell * 0.5)).max(1.0) as usize;
         for k in 0..=n {
             let t = k as f32 / n as f32;
             if let Some((x, y)) = self.cell_of((a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)) {
@@ -181,7 +187,7 @@ impl Field {
     /// Sperren und Linien entlang einer Strecke: (gesperrt?, Zahl der gekreuzten Linien)
     fn along(&self, a: P, b: P) -> (bool, usize) {
         let len = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
-        let n = (len / (self.cell * 0.4)).ceil().max(1.0) as usize;
+        let n = ceil(len / (self.cell * 0.4)).max(1.0) as usize;
         for k in 0..=n {
             let t = k as f32 / n as f32;
             let Some((x, y)) = self.cell_of((a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)) else { return (true, 0) };
@@ -205,7 +211,7 @@ fn union(a: Rect, b: Rect) -> Rect {
 
 #[derive(PartialEq)]
 /// Eintrag der Warteschlange: geschätzte Gesamtkosten, Zustand, Kosten bis hierher beim Eintragen.
-struct Open(f32, usize, f32);
+struct Open(f32, u32, f32);
 impl Eq for Open {}
 impl PartialOrd for Open {
     fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
@@ -227,10 +233,16 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
     let mut prev = vec![u32::MAX; n];
     let mut heap = BinaryHeap::new();
     let state = |x: usize, y: usize, d: usize| (y * f.w + x) * 9 + d;
-    let h = |x: usize, y: usize| {
-        let c = f.center(x, y);
-        // Abstand zum nächsten erlaubten Ziel (bei Beziehungen: die freien Seiten)
-        targets.iter().map(|t| ((c.0 - t.0).powi(2) + (c.1 - t.1).powi(2)).sqrt()).fold(f32::INFINITY, f32::min) / f.cell
+    // Schätzung je Zelle nur einmal rechnen (jede Zelle wird aus bis zu acht Richtungen erreicht)
+    let mut h_memo = vec![f32::NAN; f.w * f.h];
+    let mut h = |x: usize, y: usize| {
+        let m = &mut h_memo[y * f.w + x];
+        if m.is_nan() {
+            let c = f.center(x, y);
+            // Abstand zum nächsten erlaubten Ziel (bei Beziehungen: die freien Seiten)
+            *m = targets.iter().map(|t| ((c.0 - t.0).powi(2) + (c.1 - t.1).powi(2)).sqrt()).fold(f32::INFINITY, f32::min) / f.cell;
+        }
+        *m
     };
     for &(x, y, d) in starts {
         if !f.free(x, y) {
@@ -238,10 +250,11 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
         }
         let s = state(x, y, d.unwrap_or(8));
         g[s] = 0.0;
-        heap.push(Open(h(x, y), s, 0.0));
+        heap.push(Open(h(x, y), s as u32, 0.0));
     }
     let mut budget = f.w * f.h * effort;
     while let Some(Open(_, s, gs)) = heap.pop() {
+        let s = s as usize;
         let cell = s / 9;
         let d = s % 9;
         let (x, y) = (cell % f.w, cell / f.w);
@@ -289,7 +302,7 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
             if ng < g[ns] {
                 g[ns] = ng;
                 prev[ns] = s as u32;
-                heap.push(Open(ng + h(nx, ny), ns, ng));
+                heap.push(Open(ng + h(nx, ny), ns as u32, ng));
             }
         }
     }
