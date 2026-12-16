@@ -173,7 +173,7 @@ impl Ord for Open {
 const DIRS: [(i32, i32); 8] = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)];
 
 /// A* über das Raster. Zustand = Zelle × letzte Richtung, damit Knicke etwas kosten.
-fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usize, usize, usize) -> bool, target: P) -> Option<Vec<(usize, usize)>> {
+fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usize, usize, usize) -> bool, targets: &[P], effort: usize) -> Option<Vec<(usize, usize)>> {
     let n = f.w * f.h * 9;
     let mut g = vec![f32::INFINITY; n];
     let mut prev = vec![u32::MAX; n];
@@ -181,7 +181,8 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
     let state = |x: usize, y: usize, d: usize| (y * f.w + x) * 9 + d;
     let h = |x: usize, y: usize| {
         let c = f.center(x, y);
-        ((c.0 - target.0).powi(2) + (c.1 - target.1).powi(2)).sqrt() / f.cell
+        // Abstand zum nächsten erlaubten Ziel (bei Beziehungen: die freien Seiten)
+        targets.iter().map(|t| ((c.0 - t.0).powi(2) + (c.1 - t.1).powi(2)).sqrt()).fold(f32::INFINITY, f32::min) / f.cell
     };
     for &(x, y, d) in starts {
         if !f.free(x, y) {
@@ -191,7 +192,7 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
         g[s] = 0.0;
         heap.push(Open(h(x, y), s));
     }
-    let mut budget = f.w * f.h * 3;
+    let mut budget = f.w * f.h * effort;
     while let Some(Open(_, s)) = heap.pop() {
         let cell = s / 9;
         let d = s % 9;
@@ -335,7 +336,8 @@ pub fn smooth(pts: &[P], d0: Option<P>, d1: Option<P>, tension: f32, force_inner
 enum Goal {
     /// irgendwo auf der Strecke (nah, fern) – Anlauf vor einem festen Ende
     Ray(P, P),
-    Around(Rect),
+    /// irgendwo rund um das Rechteck, nur nicht vor den belegten Seiten
+    Around(Rect, [bool; 4]),
 }
 
 /// Abstand von `p` zur Strecke a–b und der nächste Punkt darauf.
@@ -389,7 +391,7 @@ fn find_points(scene: &Scene, area: Rect, start: &[P], d0: Option<P>, d1: Option
             open(&mut f, start_on);
             (start_on, None, Some((start_on, far)))
         }
-        Goal::Around(r) => (r.center(), Some(grow(r, CLEAR + f.cell * 1.6)), None),
+        Goal::Around(r, b) => (r.center(), Some((r, grow(r, CLEAR + f.cell * 1.6), b)), None),
     };
     let gc = f.cell_of(target);
     let (cell, fx0, fy0) = (f.cell, f.x0, f.y0);
@@ -397,7 +399,23 @@ fn find_points(scene: &Scene, area: Rect, start: &[P], d0: Option<P>, d1: Option
     let arrive = d1.map(|d| (d.0.round() as i32, d.1.round() as i32));
     let goal_fn = |x: usize, y: usize, dir: usize| -> bool {
         match around {
-            Some(r) => r.contains(fx0 + x as f32 * cell, fy0 + y as f32 * cell),
+            Some((to, r, busy)) => {
+                let p = (fx0 + x as f32 * cell, fy0 + y as f32 * cell);
+                if !r.contains(p.0, p.1) || busy[side_index(to, p)] {
+                    return false;
+                }
+                // Ankunft zur Seite hin (nicht an ihr entlang) und freier Anlauf vor der Spitze
+                let q = mid_port(to, attach(to, p, 4.0), 4.0, busy);
+                let n = side_normal(to, q);
+                let toward = dir == 8 || {
+                    let d = DIRS[dir];
+                    -(d.0 as f32 * n.0 + d.1 as f32 * n.1) > 0.0
+                };
+                toward && (1..=8).all(|k| {
+                    let t = add(q, mul(n, 3.5 * k as f32));
+                    !scene.rects.iter().any(|o| !same(*o, to) && o.contains(t.0, t.1))
+                })
+            }
             None => {
                 let on = match ray {
                     Some((n, fa)) => seg_near((fx0 + x as f32 * cell, fy0 + y as f32 * cell), n, fa).0 <= cell * 0.55,
@@ -407,7 +425,18 @@ fn find_points(scene: &Scene, area: Rect, start: &[P], d0: Option<P>, d1: Option
             }
         }
     };
-    let cells = search(&f, &starts, &goal_fn, target)?;
+    let targets: Vec<P> = match around {
+        Some((to, r, busy)) => {
+            let c = to.center();
+            let mids = [(r.x, c.1), (r.right(), c.1), (c.0, r.y), (c.0, r.bottom())];
+            let free: Vec<P> = (0..4).filter(|&k| !busy[k]).map(|k| mids[k]).collect();
+            if free.is_empty() { vec![target] } else { free }
+        }
+        None => vec![target],
+    };
+    // Beziehungen dürfen länger suchen: der Weg zu einer freien Seite führt oft weit herum
+    let effort = if around.is_some() { 10 } else { 3 };
+    let cells = search(&f, &starts, &goal_fn, &targets, effort)?;
     let mut pts: Vec<P> = cells.iter().map(|&(x, y)| f.center(x, y)).collect();
     // Startzelle auf die genaue Startstelle setzen
     if let Some(first) = pts.first_mut() {
@@ -472,9 +501,9 @@ fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, 
             }
             let own0 = unit(sub(pts[1], pts[0]));
             let own1 = unit(sub(pts[m - 1], pts[m - 2]));
-            // Äste: Richtungen fest. Beziehungen: senkrecht zur Seite oder in Wegrichtung – das Schönere gewinnt
-            let t0s: Vec<P> = match d0 { Some(d) if force_inner => vec![d], Some(d) => vec![d, own0], None => vec![own0] };
-            let t1s: Vec<P> = match d1 { Some(d) if force_inner => vec![d], Some(d) => vec![d, own1], None => vec![own1] };
+            // Richtung an den Enden fest: senkrecht aus der Seite heraus und senkrecht hinein
+            let t0s: Vec<P> = vec![d0.unwrap_or(own0)];
+            let t1s: Vec<P> = vec![d1.unwrap_or(own1)];
             for &t0 in &t0s {
                 for &t1 in &t1s {
                     // Beziehungen: gerades Endstück vor der Pfeilspitze, in das der Bogen ruhig einläuft
@@ -587,11 +616,23 @@ fn seg_dist(p: P, a: P, b: P) -> f32 {
     seg_near(p, a, b).0
 }
 
+/// Seite von `r`, an der `p` liegt: 0 links, 1 rechts, 2 oben, 3 unten.
+fn side_index(r: Rect, p: P) -> usize {
+    let c = r.center();
+    // außerhalb: Seite nach der Lage zur Mitte; innen: nächster Rand
+    let (dx, dy) = ((p.0 - c.0) / r.w.max(1.0), (p.1 - c.1) / r.h.max(1.0));
+    if !r.contains(p.0, p.1) {
+        return if dx.abs() >= dy.abs() { if dx < 0.0 { 0 } else { 1 } } else if dy < 0.0 { 2 } else { 3 };
+    }
+    let d = [(p.0 - r.x).abs(), (r.right() - p.0).abs(), (p.1 - r.y).abs(), (r.bottom() - p.1).abs()];
+    (0..4).min_by(|&a, &b| d[a].total_cmp(&d[b])).unwrap_or(0)
+}
+
+const NORMALS: [P; 4] = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)];
+
 /// Richtung senkrecht aus der Seite von `r`, an der `p` liegt (Anschluss wie an einem Port).
 fn side_normal(r: Rect, p: P) -> P {
-    let d = [(p.0 - r.x).abs(), (r.right() - p.0).abs(), (p.1 - r.y).abs(), (r.bottom() - p.1).abs()];
-    let k = (0..4).min_by(|&a, &b| d[a].total_cmp(&d[b])).unwrap_or(0);
-    [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)][k]
+    NORMALS[side_index(r, p)]
 }
 
 fn same(a: Rect, b: Rect) -> bool {
@@ -621,10 +662,31 @@ fn attach(r: Rect, p: P, gap: f32) -> P {
     border_point(r, p, gap)
 }
 
+/// Stelle `p` am Rand von `r` in den mittleren Teil ihrer Seite rücken (keine Ecken).
+fn mid_port(r: Rect, p: P, gap: f32, busy: [bool; 4]) -> P {
+    let mut k = side_index(r, p);
+    if busy[k] {
+        // nächste freie Seite (zuerst die quer liegenden)
+        let order: [usize; 3] = if k < 2 { [2, 3, 1 - k] } else { [0, 1, 5 - k] };
+        if let Some(&f) = order.iter().find(|&&o| !busy[o]) {
+            k = f;
+        }
+    }
+    let n = NORMALS[k];
+    let c = r.center();
+    if n.0 != 0.0 {
+        let zone = (r.h * 0.2).min(6.0);
+        (if n.0 < 0.0 { r.x - gap } else { r.right() + gap }, p.1.clamp(c.1 - zone, c.1 + zone))
+    } else {
+        let zone = r.w * 0.25;
+        (p.0.clamp(c.0 - zone, c.0 + zone), if n.1 < 0.0 { r.y - gap } else { r.bottom() + gap })
+    }
+}
+
 /// Linie zwischen zwei Punkten (Beziehung): beginnt an einer freien Stelle rund um `from`,
 /// endet am Rand von `to`, weicht allen `scene.rects` aus und meidet `scene.lines`.
 /// `from` und `to` dürfen in `scene.rects` stehen.
-pub fn connect(scene: &Scene, from: Rect, to: Rect) -> Option<Path> {
+pub fn connect(scene: &Scene, from: Rect, to: Rect, busy_from: [bool; 4], busy_to: [bool; 4]) -> Option<Path> {
     let others: Vec<Rect> = scene.rects.iter().copied().filter(|r| !same(*r, from) && !same(*r, to)).collect();
     let mut rects = others.clone();
     rects.push(from);
@@ -635,18 +697,21 @@ pub fn connect(scene: &Scene, from: Rect, to: Rect) -> Option<Path> {
     // Startstellen: ein Ring rund um den Anfangspunkt
     let ring = grow(from, CLEAR + 10.0);
     let mut start = Vec::new();
-    for k in 0..=12 {
+    // nur der mittlere Teil jeder Seite: Linien treten nicht an Ecken aus
+    for k in 3..=9 {
         let t = k as f32 / 12.0;
-        start.extend([(ring.x + ring.w * t, ring.y), (ring.x + ring.w * t, ring.bottom()), (ring.x, ring.y + ring.h * t), (ring.right(), ring.y + ring.h * t)]);
+        // Seiten, an denen Äste hängen, bleiben frei
+        let side = [(ring.x, ring.y + ring.h * t), (ring.right(), ring.y + ring.h * t), (ring.x + ring.w * t, ring.y), (ring.x + ring.w * t, ring.bottom())];
+        start.extend((0..4).filter(|&k| !busy_from[k]).map(|k| side[k]));
     }
     for grow_by in [margin, margin * 3.0] {
-        let Some(pts) = find_points(&sc, grow(span, grow_by), &start, None, None, Goal::Around(to)) else { continue };
+        let Some(pts) = find_points(&sc, grow(span, grow_by), &start, None, None, Goal::Around(to, busy_to)) else { continue };
         // Anschluss am Anfang zur gewählten Startstelle (auch wenn sie schon am Ziel liegt)
         let Some(&p0) = pts.first() else { continue };
-        let mut all = vec![attach(from, p0, 2.0)];
+        let mut all = vec![mid_port(from, attach(from, p0, 2.0), 2.0, busy_from)];
         all.extend(pts.iter().copied());
         let last = *all.last()?;
-        all.push(attach(to, last, 4.0));
+        all.push(mid_port(to, attach(to, last, 4.0), 4.0, busy_to));
         all.dedup_by(|a, b| len(sub(*a, *b)) < 1.0);
         // Wegmarken dicht am Rand machen Knicke: weglassen, wenn die Strecke ohne sie frei bleibt
         let free = |a: P, b: P| !others.iter().any(|r| crate::route::seg_hits(a, b, grow(*r, CLEAR))) && !scene.lines.iter().any(|&(c, d)| crate::route::seg_cross(a, b, c, d));
@@ -711,7 +776,7 @@ mod tests {
         let to = r(400.0, 0.0, 60.0, 30.0);
         let wall = r(180.0, -150.0, 40.0, 330.0);
         let scene = Scene { rects: &[from, to, wall], lines: &[] };
-        let p = connect(&scene, from, to).expect("Weg");
+        let p = connect(&scene, from, to, [false; 4], [false; 4]).expect("Weg");
         assert!(!hits(&p, &[wall]), "{p:?}");
         let end = p.last().unwrap()[3];
         let near = grow(to, 6.0).contains(end.0, end.1) && !to.contains(end.0, end.1);
@@ -725,7 +790,7 @@ mod tests {
         // kurze Linie quer zwischen beiden, Umweg ist billig
         let lines = [((180.0, -30.0), (180.0, 60.0))];
         let scene = Scene { rects: &[from, to], lines: &lines };
-        let p = connect(&scene, from, to).unwrap();
+        let p = connect(&scene, from, to, [false; 4], [false; 4]).unwrap();
         let crosses = p.iter().any(|c| crate::route::sample(c, 40).windows(2).any(|w| (w[0].0 - 180.0) * (w[1].0 - 180.0) <= 0.0 && w[0].1 > -30.0 && w[0].1 < 60.0));
         assert!(!crosses, "{p:?}");
     }
@@ -738,10 +803,10 @@ mod tests {
         let (from, to) = (r(0.0, 0.0, 80.0, 30.0), r(500.0, 0.0, 80.0, 30.0));
         let wall = r(220.0, -170.0, 40.0, 370.0);
         let seg = ((150.0, -89.0), (110.0, 42.0));
-        let p = connect(&Scene { rects: &[from, to, wall], lines: &[seg] }, from, to).unwrap();
+        let p = connect(&Scene { rects: &[from, to, wall], lines: &[seg] }, from, to, [false; 4], [false; 4]).unwrap();
         assert!(!cr(&p, seg.0, seg.1), "{p:?}");
         let (from, to) = (r(0.0, 0.0, 80.0, 30.0), r(-90.0, -5.0, 80.0, 30.0));
-        let p = connect(&Scene { rects: &[from, to], lines: &[((-5.0, 10.0), (-5.0, 15.0))] }, from, to).unwrap();
+        let p = connect(&Scene { rects: &[from, to], lines: &[((-5.0, 10.0), (-5.0, 15.0))] }, from, to, [false; 4], [false; 4]).unwrap();
         let inner = grow(to, -1.0);
         assert!(!hits(&p, &[inner]), "{p:?}");
     }
