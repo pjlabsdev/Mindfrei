@@ -42,6 +42,45 @@ const FORMULA_SAMPLES: &[(&str, &str)] = &[
     ("Griechisch", "\\alpha + \\beta \\leq \\pi"),
 ];
 
+/// Nur explizites Abbrechen oder Esc verwirft den Entwurf. Die Aktionen
+/// bleiben außerhalb des scrollbaren Inhalts auch im kleinen Fenster sichtbar.
+fn object_dialog(ctx: &egui::Context, k: &Tok, title: &str, width: f32, error: Option<&str>,
+    body: impl FnOnce(&mut Ui) -> bool, remove: Option<&str>) -> Option<Decision> {
+    if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        return Some(Decision::Cancel);
+    }
+    let screen = ctx.content_rect();
+    let mut choice = None;
+    egui::Modal::new(egui::Id::unique(("object_editor", title))).frame(dialog_frame(ctx, k)).show(ctx, |ui| {
+        ui.set_width((screen.width() - 80.0).clamp(240.0, width));
+        ui.label(RichText::new(crate::i18n::tr(title)).font(FontId::new(20.0, family(true))).color(k.text));
+        ui.separator();
+        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+        let height = (screen.height() - if error.is_some() { 222.0 } else { 180.0 }).max(64.0);
+        let valid = egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, body).inner;
+        if let Some(message) = error {
+            let color = if k.dark { Color32::from_rgb(255, 153, 153) } else { Color32::from_rgb(164, 38, 44) };
+            ui.add(egui::Label::new(RichText::new(message).color(color)).truncate()).on_hover_text(message);
+        }
+        ui.separator();
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            if ui.add_enabled(valid, primary_button("Übernehmen", k)).clicked() {
+                choice = Some(Decision::Accept);
+            }
+            if ui.add(egui::Button::new(crate::i18n::tr("Abbrechen")).min_size(vec2(112.0, 32.0))).clicked() {
+                choice = Some(Decision::Cancel);
+            }
+            if let Some(label) = remove {
+                if ui.button(crate::i18n::tr(label)).clicked() {
+                    choice = Some(Decision::Discard);
+                }
+            }
+        });
+    });
+    choice
+}
+
 impl Mindfrei {
     fn alive(&self, id: NodeId) -> bool {
         id < self.s.map.nodes.len() && self.s.map.nodes[id].alive
@@ -52,6 +91,7 @@ impl Mindfrei {
     pub(super) fn open_formula(&mut self) {
         let id = self.s.sel;
         let tex = self.s.map.nodes[id].formula.clone().unwrap_or_default();
+        self.dialog_error = None;
         self.formula_edit = Some((id, tex));
         self.obj_focus = true;
     }
@@ -59,22 +99,18 @@ impl Mindfrei {
     pub(super) fn formula_window(&mut self, ctx: &egui::Context) {
         let Some((id, mut tex)) = self.formula_edit.take() else { return };
         if !self.alive(id) {
+            self.dialog_error = None;
             return;
         }
         let k = Tok::of(self.theme());
-        let parsed = crate::formula::parse(&tex);
-        let mut done: Option<bool> = None;
-        let mut open = true;
-        egui::Window::new(crate::i18n::tr("Formel"))
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(false)
-            .default_width(460.0)
-            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
-            .show(ctx, |ui| {
+        let remove = self.s.map.nodes[id].formula.is_some().then_some("Formel entfernen");
+        let done = object_dialog(
+            ctx, &k, "Formel", 500.0, self.dialog_error.as_deref(), |ui| {
                 ui.label(RichText::new(crate::i18n::tr("TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}")).color(k.dim).size(12.0));
                 ui.add_space(4.0);
-                let r = ui.add(egui::TextEdit::multiline(&mut tex).font(egui::TextStyle::Monospace).desired_rows(3).desired_width(440.0));
+                let r = egui::ScrollArea::vertical().id_salt("formula_source").max_height(90.0).show(ui, |ui| {
+                    ui.add(egui::TextEdit::multiline(&mut tex).font(egui::TextStyle::Monospace).desired_rows(3).desired_width(f32::INFINITY))
+                }).inner;
                 if self.obj_focus {
                     r.request_focus();
                     self.obj_focus = false;
@@ -91,13 +127,13 @@ impl Mindfrei {
                     }
                 });
                 ui.add_space(8.0);
-                // Vorschau
-                let (rect, _) = ui.allocate_exact_size(vec2(440.0, 110.0), Sense::hover());
+                let parsed = crate::formula::parse(&tex);
+                let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 110.0), Sense::hover());
                 ui.painter().rect_filled(rect, 6.0, if k.dark { Color32::from_gray(30) } else { Color32::WHITE });
                 ui.painter().rect_stroke(rect, 6.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
                 match &parsed {
                     Ok(m) if !tex.trim().is_empty() => {
-                        let painter = ui.painter().clone();
+                        let painter = ui.painter().with_clip_rect(rect);
                         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
                         let fb = crate::formula::layout(m, 22.0, &tw);
                         let z = ((rect.width() - 24.0) / fb.w.max(1.0)).min((rect.height() - 16.0) / (fb.asc + fb.desc).max(1.0)).min(1.0);
@@ -110,32 +146,30 @@ impl Mindfrei {
                         ui.painter().text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr("Vorschau"), FontId::proportional(13.0), k.dim);
                     }
                     Err(e) => {
-                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, e, FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
+                        let color = if k.dark { Color32::from_rgb(255, 153, 153) } else { Color32::from_rgb(164, 38, 44) };
+                        let msg = ui.painter().layout(crate::i18n::tr_dyn(e), FontId::proportional(13.0), color, rect.width() - 16.0);
+                        ui.painter().with_clip_rect(rect).galley(rect.center() - msg.size() / 2.0, msg, color);
                     }
                 }
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(parsed.is_ok(), egui::Button::new(crate::i18n::tr("Übernehmen"))).clicked() {
-                        done = Some(true);
-                    }
-                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
-                        done = Some(false);
-                    }
-                    if self.s.map.nodes[id].formula.is_some() && ui.button(crate::i18n::tr("Formel entfernen")).clicked() {
-                        tex.clear();
-                        done = Some(true);
-                    }
-                });
-            });
+                parsed.is_ok()
+            }, remove,
+        );
         match done {
-            Some(true) => {
-                let v = if tex.trim().is_empty() { Json::Null } else { json!(tex) };
-                self.exec("node.formula", json!({"id": id, "tex": v}));
+            Some(Decision::Accept | Decision::Discard) => {
+                let v = if done == Some(Decision::Discard) || tex.trim().is_empty() { Json::Null } else { json!(tex) };
+                if self.exec("node.formula", json!({"id": id, "tex": v})).is_none() {
+                    self.dialog_error = Some(crate::i18n::tr_dyn(&self.status));
+                    self.formula_edit = Some((id, tex));
+                    return;
+                }
             }
-            Some(false) => {}
-            None if open => self.formula_edit = Some((id, tex)),
-            None => {}
+            Some(Decision::Cancel) => {}
+            None => {
+                self.formula_edit = Some((id, tex));
+                return;
+            }
         }
+        self.dialog_error = None;
     }
 
     // ---------- Tabelle ----------
@@ -143,41 +177,38 @@ impl Mindfrei {
     pub(super) fn open_table(&mut self) {
         let id = self.s.sel;
         let t = self.s.map.nodes[id].table.clone().unwrap_or_else(|| vec![vec![String::new(); 3]; 3]);
+        self.dialog_error = None;
         self.table_edit = Some((id, t, String::new()));
     }
 
     pub(super) fn table_window(&mut self, ctx: &egui::Context) {
         let Some((id, mut t, mut paste)) = self.table_edit.take() else { return };
         if !self.alive(id) || t.is_empty() {
+            self.dialog_error = None;
             return;
         }
         let k = Tok::of(self.theme());
-        let mut done: Option<bool> = None;
-        let mut open = true;
-        let had = self.s.map.nodes[id].table.is_some();
-        egui::Window::new(crate::i18n::tr("Tabelle"))
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(true)
-            .default_width(520.0)
-            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
-            .show(ctx, |ui| {
+        let remove = self.s.map.nodes[id].table.is_some().then_some("Tabelle entfernen");
+        let error = self.dialog_error.clone();
+        let done = object_dialog(
+            ctx, &k, "Tabelle", 620.0, error.as_deref(), |ui| {
                 ui.label(RichText::new(crate::i18n::tr("Die erste Zeile ist die Kopfzeile. Text aus einer Tabellenkalkulation lässt sich einfügen.")).color(k.dim).size(12.0));
                 ui.add_space(6.0);
                 let cols = t[0].len();
                 let mut del_row = None;
                 let mut del_col = None;
-                egui::ScrollArea::both().max_height(360.0).show(ui, |ui| {
+                egui::ScrollArea::both().id_salt("cells").max_height((ctx.content_rect().height() - 300.0).clamp(85.0, 360.0)).show(ui, |ui| {
                     egui::Grid::new("table_grid").spacing(vec2(4.0, 4.0)).show(ui, |ui| {
                         ui.label("");
                         for c in 0..cols {
-                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Spalte löschen")).clicked() && cols > 1 {
+                            if ui.add_enabled(cols > 1, egui::Button::new("×").small()).on_hover_text(crate::i18n::tr("Spalte löschen")).clicked() {
                                 del_col = Some(c);
                             }
                         }
                         ui.end_row();
+                        let can_delete = t.len() > 1;
                         for (r, row) in t.iter_mut().enumerate() {
-                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Zeile löschen")).clicked() {
+                            if ui.add_enabled(can_delete, egui::Button::new("×").small()).on_hover_text(crate::i18n::tr("Zeile löschen")).clicked() {
                                 del_row = Some(r);
                             }
                             for cell in row.iter_mut() {
@@ -215,40 +246,44 @@ impl Mindfrei {
                         }
                     }
                 });
-                ui.collapsing(crate::i18n::tr("Aus Tabellenkalkulation einfügen"), |ui| {
+                egui::CollapsingHeader::new(crate::i18n::tr("Aus Tabellenkalkulation einfügen"))
+                    .open((!paste.trim().is_empty()).then_some(true)).show(ui, |ui| {
                     ui.label(RichText::new(crate::i18n::tr("Zellen hier einfügen (getrennt durch Tab, Semikolon oder Komma) – ersetzt die Tabelle.")).color(k.dim).size(12.0));
-                    ui.add(egui::TextEdit::multiline(&mut paste).desired_rows(4).desired_width(480.0).font(egui::TextStyle::Monospace));
+                    egui::ScrollArea::vertical().id_salt("paste_source").max_height(86.0).show(ui, |ui| {
+                        if ui.add(egui::TextEdit::multiline(&mut paste).desired_rows(3).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace)).changed() {
+                            self.dialog_error = None;
+                        }
+                    });
                     if ui.add_enabled(!paste.trim().is_empty(), egui::Button::new(crate::i18n::tr("Übernehmen in Tabelle"))).clicked() {
-                        let sep = if paste.contains('\t') { '\t' } else if paste.contains(';') { ';' } else { ',' };
-                        let rows: Vec<Vec<String>> = paste.lines().filter(|l| !l.trim().is_empty()).take(50).map(|l| l.split(sep).take(20).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
-                        if let Some(norm) = crate::model::decode_table(&crate::model::encode_table(&rows)) {
-                            t = norm;
-                            paste.clear();
+                        match crate::model::parse_table(&paste) {
+                            Ok(rows) => {
+                                t = rows;
+                                paste.clear();
+                                self.dialog_error = None;
+                            }
+                            Err(e) => self.dialog_error = Some(crate::i18n::tr(&e).into()),
                         }
                     }
                 });
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.button(crate::i18n::tr("Übernehmen")).clicked() {
-                        done = Some(true);
-                    }
-                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
-                        done = Some(false);
-                    }
-                    if had && ui.button(crate::i18n::tr("Tabelle entfernen")).clicked() {
-                        self.exec("node.table", json!({"id": id, "remove": true}));
-                        done = Some(false);
-                    }
-                });
-            });
+                paste.trim().is_empty()
+            }, remove,
+        );
         match done {
-            Some(true) => {
-                self.exec("node.table", json!({"id": id, "cells": t}));
+            Some(Decision::Accept | Decision::Discard) => {
+                let params = if done == Some(Decision::Discard) { json!({"id": id, "remove": true}) } else { json!({"id": id, "cells": t}) };
+                if self.exec("node.table", params).is_none() {
+                    self.dialog_error = Some(crate::i18n::tr_dyn(&self.status));
+                    self.table_edit = Some((id, t, paste));
+                    return;
+                }
             }
-            Some(false) => {}
-            None if open => self.table_edit = Some((id, t, paste)),
-            None => {}
+            Some(Decision::Cancel) => {}
+            None => {
+                self.table_edit = Some((id, t, paste));
+                return;
+            }
         }
+        self.dialog_error = None;
     }
 
     // ---------- Seiten ----------

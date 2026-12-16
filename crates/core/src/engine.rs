@@ -1239,12 +1239,13 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     return Ok(json!({}));
                 }
                 if let Some(c) = p.get("cells").and_then(Json::as_array) {
+                    if c.is_empty() || c.iter().any(|r| !r.is_array()) || c.iter().all(|r| r.as_array().is_none_or(Vec::is_empty)) {
+                        return Err("Keine Tabellendaten".into());
+                    }
                     let rows: Vec<Vec<String>> = c.iter().map(|r| r.as_array().map(|r| r.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect()).unwrap_or_default()).collect();
                     t = crate::model::decode_table(&crate::model::encode_table(&rows));
                 } else if let Some(csv) = str_param(p, "csv") {
-                    let sep = if csv.contains('\t') { '\t' } else if csv.contains(';') { ';' } else { ',' };
-                    let rows: Vec<Vec<String>> = csv.lines().filter(|l| !l.trim().is_empty()).map(|l| l.split(sep).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
-                    t = crate::model::decode_table(&crate::model::encode_table(&rows));
+                    t = Some(crate::model::parse_table(csv)?);
                 } else if let (Some(r), Some(c)) = (p.get("rows").and_then(Json::as_u64), p.get("cols").and_then(Json::as_u64)) {
                     if !(1..=50).contains(&r) || !(1..=20).contains(&c) {
                         return Err("1–50 Zeilen und 1–20 Spalten".into());
@@ -1737,18 +1738,18 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
                 let case = p.get("matchCase").and_then(Json::as_bool).unwrap_or(false);
                 let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
-                let replace_in = |t: &str| -> Option<String> { replace_text(t, &find, &rep, all, case) };
+                let replace_in = |t: &str| replace_counted(t, &find, &rep, all, case);
                 let mut count = 0;
                 let ids = if all { s.map.preorder() } else { vec![s.sel] };
                 for id in ids {
-                    if let Some(t) = replace_in(&s.map.nodes[id].text) {
+                    if let Some((t, n)) = replace_in(&s.map.nodes[id].text) {
                         s.map.nodes[id].text = t;
-                        count += 1;
+                        count += n;
                     }
                     if notes {
-                        if let Some(t) = replace_in(&s.map.nodes[id].note) {
+                        if let Some((t, n)) = replace_in(&s.map.nodes[id].note) {
                             s.map.nodes[id].note = t;
-                            count += 1;
+                            count += n;
                         }
                     }
                 }
@@ -1828,11 +1829,16 @@ pub fn command_specs() -> &'static [CommandSpec] {
 /// Ersetzt `find` durch `rep` – ohne Groß-/Kleinschreibung über eine Zeichen-Zuordnung,
 /// damit Zeichen, die sich beim Kleinschreiben in der Länge ändern (İ, ẞ, K), nichts zerschneiden.
 pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<String> {
+    replace_counted(t, find, rep, all, case).map(|(text, _)| text)
+}
+
+fn replace_counted(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<(String, usize)> {
     if find.is_empty() {
         return None;
     }
     if case {
-        return t.contains(find).then(|| if all { t.replace(find, rep) } else { t.replacen(find, rep, 1) });
+        let n = t.matches(find).take(if all { usize::MAX } else { 1 }).count();
+        return (n != 0).then(|| (t.replacen(find, rep, n), n));
     }
     let fl: String = find.chars().flat_map(char::to_lowercase).collect();
     let mut low = String::new();
@@ -1848,7 +1854,7 @@ pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Op
     let mut out = String::new();
     let mut pos = 0usize; // Byte im Original
     let mut search = 0usize; // Byte in `low`
-    let mut done = false;
+    let mut count = 0;
     while let Some(rel) = low[search..].find(&fl) {
         let j = search + rel;
         let start = back[j];
@@ -1861,7 +1867,7 @@ pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Op
         out.push_str(&t[pos..start]);
         out.push_str(rep);
         pos = end;
-        done = true;
+        count += 1;
         search = j + fl.len();
         while search < low.len() && !low.is_char_boundary(search) {
             search += 1;
@@ -1870,11 +1876,11 @@ pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Op
             break;
         }
     }
-    if !done {
+    if count == 0 {
         return None;
     }
     out.push_str(&t[pos..]);
-    Some(out)
+    Some((out, count))
 }
 
 /// Heutiges Datum als TT.MM.JJJJ.
@@ -2011,6 +2017,39 @@ mod tests {
 #[cfg(test)]
 mod replace_tests {
     use super::*;
+
+    #[test]
+    fn replace_counts_occurrences_including_notes() {
+        let mut s = Session::new(Map::new("İ A a A"));
+        let id = s.map.root;
+        s.map.nodes[id].note = "a a".into();
+        let v = s.execute("edit.replace", json!({"find":"a", "replace":"aa", "notes":true})).unwrap();
+        assert_eq!(v["replaced"], 5);
+        assert_eq!(s.map.nodes[id].text, "İ aa aa aa");
+        assert_eq!(s.map.nodes[id].note, "aa aa");
+        assert_eq!(s.undo.len(), 1);
+        assert_eq!(replace_counted("AAa", "A", "A", true, true).unwrap().1, 2);
+    }
+
+    #[test]
+    fn table_paste_preserves_quotes_and_rolls_back_invalid_input() {
+        let mut s = Session::new(Map::new("T"));
+        s.execute("node.table", json!({"csv":"A,B\r\n\"x;y,z\",\"a\"\"b\"\r\n"})).unwrap();
+        let saved = s.map.clone();
+        let table = saved.nodes[saved.root].table.as_ref().unwrap();
+        assert_eq!(table[1], ["x;y,z", "a\"b"]);
+        for csv in ["\"offen".to_string(), "a;".repeat(20), "a\n".repeat(51)] {
+            assert!(s.execute("node.table", json!({"csv":csv})).is_err());
+            assert_eq!(s.map, saved);
+            assert_eq!(s.undo.len(), 1);
+        }
+        let rows = crate::model::parse_table("A\tB\r\n\"a\nb\"\tc\r\n").unwrap();
+        assert_eq!(rows[1], ["a b", "c"]);
+        s.execute("node.table", json!({"cells":[["A"],[""]]})).unwrap();
+        assert_eq!(s.map.nodes[s.map.root].table.as_ref().unwrap().len(), 2);
+        let saved = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+        assert_eq!(saved.nodes[saved.root].table, s.map.nodes[s.map.root].table);
+    }
 
     #[test]
     fn unicode_replace() {

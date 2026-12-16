@@ -414,37 +414,69 @@ impl Mindfrei {
 
     pub(super) fn replace_window(&mut self, ctx: &egui::Context) {
         let Some((mut find, mut rep)) = self.replace.take() else { return };
+        let k = Tok::of(self.theme());
         let mut open = true;
-        let mut action: Option<bool> = None;
-        egui::Window::new(crate::i18n::tr("Suchen und Ersetzen")).open(&mut open).collapsible(false).resizable(false).default_pos(ctx.content_rect().center() - vec2(180.0, 120.0)).show(ctx, |ui| {
-            egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
+        let mut action = None;
+        let mut close = false;
+        egui::Window::new(crate::i18n::tr("Suchen und Ersetzen"))
+            .id(egui::Id::unique("replace_window"))
+            .frame(dialog_frame(ctx, &k).inner_margin(16))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .default_pos(ctx.content_rect().center() - vec2(220.0, 155.0))
+            .show(ctx, |ui| {
+                ui.set_width(410.0);
+                let mut changed = false;
                 ui.label(crate::i18n::tr("Suchen"));
-                ui.add(egui::TextEdit::singleline(&mut find).desired_width(240.0));
-                ui.end_row();
+                let field = ui.add(egui::TextEdit::singleline(&mut find).desired_width(f32::INFINITY).margin(vec2(7.0, 5.0)));
+                if std::mem::take(&mut self.replace_focus) {
+                    field.request_focus();
+                }
+                changed |= field.changed();
                 ui.label(crate::i18n::tr("Ersetzen durch"));
-                ui.add(egui::TextEdit::singleline(&mut rep).desired_width(240.0));
-                ui.end_row();
-            });
-            ui.checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
-            ui.checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Im ausgewählten Punkt")).clicked() {
-                    action = Some(false);
+                let replacement = ui.add(egui::TextEdit::singleline(&mut rep).desired_width(f32::INFINITY).margin(vec2(7.0, 5.0)));
+                changed |= replacement.changed();
+                ui.add_space(4.0);
+                changed |= ui.checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten")).changed();
+                changed |= ui.checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen")).changed();
+                if changed {
+                    self.replace_result = None;
                 }
-                if ui.button(crate::i18n::tr("Alle ersetzen")).clicked() {
-                    action = Some(true);
+                if let Some(msg) = &self.replace_result {
+                    ui.label(RichText::new(msg).color(k.dim));
+                }
+                ui.separator();
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    let one = primary_button("Im ausgewählten Punkt", &k);
+                    if ui.add_enabled(!find.is_empty(), one).clicked() {
+                        action = Some(false);
+                    }
+                    let all = egui::Button::new(crate::i18n::tr("Alle ersetzen")).min_size(vec2(105.0, 32.0));
+                    if ui.add_enabled(!find.is_empty(), all).clicked() {
+                        action = Some(true);
+                    }
+                });
+                close = self.palette.is_none() && !self.show_help && !self.show_about && self.edit.is_none()
+                    && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                if close {
+                    field.surrender_focus();
+                    replacement.surrender_focus();
                 }
             });
-        });
+        if !open || close {
+            self.replace_result = None;
+            return;
+        }
         if let Some(all) = action {
+            self.commit_edit();
             if let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) {
-                self.status = format!("{} ersetzt", v["replaced"]);
+                self.status = crate::i18n::trf("{} ersetzt", &[&v["replaced"]]);
             }
+            self.replace_result = Some(crate::i18n::tr_dyn(&self.status));
         }
-        if open {
-            self.replace = Some((find, rep));
-        }
+        self.replace = Some((find, rep));
     }
 }
 

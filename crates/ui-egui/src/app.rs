@@ -310,6 +310,8 @@ pub struct Mindfrei {
     replace: Option<(String, String)>,
     focus_task: bool,
     date_draft: Option<(NodeId, &'static str, String)>,
+    replace_result: Option<String>,
+    replace_focus: bool,
     replace_case: bool,
     replace_notes: bool,
     focus_tags: bool,
@@ -450,6 +452,8 @@ impl Mindfrei {
             replace: None,
             focus_task: false,
             date_draft: None,
+            replace_result: None,
+            replace_focus: false,
             replace_case: false,
             replace_notes: false,
             focus_tags: false,
@@ -792,6 +796,9 @@ impl Mindfrei {
             }
             "find.replace" => {
                 if self.replace.is_none() {
+                    self.commit_edit();
+                    self.replace_focus = true;
+                    self.replace_result = None;
                     self.replace = Some((self.search.clone(), String::new()));
                 } else {
                     self.replace = None;
@@ -1013,6 +1020,8 @@ impl Mindfrei {
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;
         self.table_edit = None;
+        self.replace = None;
+        self.replace_result = None;
         self.page_rename = None;
         self.date_draft = None;
         self.panel_snapshot = false;
@@ -1108,6 +1117,10 @@ impl Mindfrei {
     /// Auch laufende Texteingaben gehören zu dem Dokument, das gleich
     /// gespeichert, geschlossen oder durch ein anderes ersetzt wird.
     fn commit_document_edits(&mut self) -> bool {
+        if self.formula_edit.is_some() || self.table_edit.is_some() {
+            self.dialog_error = Some(crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").into());
+            return false;
+        }
         self.commit_edit();
         if !self.commit_date() {
             return false;
@@ -2988,9 +3001,18 @@ fn shortcut_list(ui: &mut egui::Ui, k: &ribbon::Tok) {
     }
 }
 
+fn dialog_frame(ctx: &egui::Context, k: &ribbon::Tok) -> egui::Frame {
+    egui::Frame::popup(&ctx.global_style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(20)
+}
+
+fn primary_button<'a>(label: &'a str, k: &ribbon::Tok) -> egui::Button<'a> {
+    egui::Button::new(egui::RichText::new(crate::i18n::tr(label)).color(k.on_accent))
+        .fill(k.accent).stroke(Stroke::NONE).min_size(vec2(112.0, 32.0))
+}
+
 fn help_dialog(ctx: &egui::Context, shortcuts: bool) -> egui::ModalResponse<egui::scroll_area::ScrollAreaOutput<()>> {
     let k = ribbon::Tok::palette(ctx.global_style().visuals.dark_mode);
-    let frame = egui::Frame::popup(&ctx.global_style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(20);
+    let frame = dialog_frame(ctx, &k);
     let screen = ctx.content_rect();
     let title = if shortcuts { "Tastenkürzel" } else { "Über Mindfrei" };
     egui::Modal::new(egui::Id::unique(("help_dialog", shortcuts))).frame(frame).show(ctx, |ui| {
@@ -3025,8 +3047,7 @@ fn help_dialog(ctx: &egui::Context, shortcuts: bool) -> egui::ModalResponse<egui
         ui.separator();
         ui.add_space(4.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let close = egui::Button::new(egui::RichText::new(crate::i18n::tr("Schließen")).color(k.on_accent))
-                .fill(k.accent).stroke(Stroke::NONE).min_size(vec2(112.0, 32.0));
+            let close = primary_button("Schließen", &k);
             if ui.add(close).clicked() {
                 ui.close();
             }
@@ -3359,9 +3380,15 @@ impl Mindfrei {
             self.recovery_dialog(ctx);
             return;
         }
+        if self.formula_edit.is_some() {
+            self.formula_window(ctx);
+            return;
+        }
+        if self.table_edit.is_some() {
+            self.table_window(ctx);
+            return;
+        }
         self.replace_window(ctx);
-        self.formula_window(ctx);
-        self.table_window(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.auto_update_tick(ctx);
@@ -3417,7 +3444,8 @@ impl Mindfrei {
             self.applied_anim = None;
             self.style_dirty = false;
         }
-        let deciding = self.confirm || self.recovery.is_some() || self.show_help || self.show_about;
+        let deciding = self.confirm || self.recovery.is_some() || self.show_help || self.show_about
+            || self.formula_edit.is_some() || self.table_edit.is_some();
         if !deciding && ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
             self.run("find.command");
             // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
@@ -3936,6 +3964,116 @@ mod headless {
         let saved = Session::open(orig).unwrap();
         assert_eq!(saved.map.nodes[saved.map.root].text, "Gerettet");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// Reale Fenster im kleinsten unterstützten Format zeichnen und die
+    /// Schaltflächen anhand ihrer gerenderten Beschriftung anklicken.
+    fn editor_frame(app: &mut Mindfrei, events: Vec<egui::Event>) -> Vec<(String, Pos2)> {
+        let ctx = app.ctx.clone().unwrap();
+        let screen = Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0));
+        let input = egui::RawInput { screen_rect: Some(screen), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |_| app.dialogs(&ctx));
+        out.textures_delta.clear();
+        out.shapes.iter().filter_map(|s| {
+            let egui::Shape::Text(t) = &s.shape else { return None };
+            let pos = t.pos + t.galley.size() * 0.5;
+            (screen.contains(pos) && s.clip_rect.contains(pos)).then(|| (t.galley.text().to_string(), pos))
+        }).collect()
+    }
+
+    fn click_editor(app: &mut Mindfrei, label: &str) {
+        for _ in 0..3 {
+            editor_frame(app, vec![]);
+        }
+        let buttons = editor_frame(app, vec![]);
+        let pos = buttons.iter().find(|(t, _)| t == crate::i18n::tr(label)).expect("sichtbare Schaltfläche").1;
+        for pressed in [true, false] {
+            editor_frame(app, vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton {
+                pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            }]);
+        }
+    }
+
+    #[test]
+    fn object_editor_retains_drafts_and_edits_original_node() {
+        let mut map = Map::new("Mitte");
+        let child = map.add_child(map.root, "Kind");
+        let mut a = app(map);
+        let id = a.s.map.root;
+        a.run("node.formulaEdit");
+        a.formula_edit = Some((id, "\\frac{a".into()));
+        a.run_page("page.add", json!({}));
+        assert_eq!(a.s.map.page_count(), 1);
+        assert!(a.dialog_error.is_some());
+        click_editor(&mut a, "Übernehmen");
+        assert!(a.formula_edit.is_some() && a.s.undo.is_empty());
+        a.formula_edit = Some((id, "x^2".into()));
+        a.s.sel = child;
+        click_editor(&mut a, "Übernehmen");
+        assert!(a.formula_edit.is_none());
+        assert_eq!(a.s.map.nodes[id].formula.as_deref(), Some("x^2"));
+        assert!(a.s.map.nodes[child].formula.is_none());
+        a.undo();
+        assert!(a.s.map.nodes[id].formula.is_none());
+    }
+
+    #[test]
+    fn object_editor_keeps_table_on_error_and_cancel() {
+        let mut a = app(Map::new("Tabelle"));
+        let id = a.s.map.root;
+        a.table_edit = Some((id, vec![vec!["x".into(); 21]; 50], String::new()));
+        click_editor(&mut a, "Übernehmen");
+        assert!(a.dialog_error.is_some() && a.table_edit.is_some());
+        assert!(!a.commit_document_edits());
+        click_editor(&mut a, "Abbrechen");
+        assert!(a.table_edit.is_none() && a.s.map.nodes[id].table.is_none());
+        a.table_edit = Some((id, vec![vec!["x".into(); 20]; 50], String::new()));
+        click_editor(&mut a, "Übernehmen");
+        assert!(a.table_edit.is_none());
+        assert_eq!(a.s.map.nodes[id].table.as_ref().unwrap().len(), 50);
+        a.run("node.tableEdit");
+        editor_frame(&mut a, vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+        assert!(a.table_edit.is_none());
+        assert_eq!(a.s.undo.len(), 1);
+    }
+
+    #[test]
+    fn object_editor_stages_paste_before_applying() {
+        let mut a = app(Map::new("Tabelle"));
+        let id = a.s.map.root;
+        let old = vec![vec!["Alt".to_string()]];
+        a.table_edit = Some((id, old.clone(), "A;".repeat(20)));
+        click_editor(&mut a, "Übernehmen in Tabelle");
+        assert!(a.dialog_error.is_some());
+        assert_eq!(a.table_edit.as_ref().unwrap().1, old);
+        assert!(a.s.undo.is_empty());
+        a.table_edit.as_mut().unwrap().2 = "a;\"b;c\"".into();
+        click_editor(&mut a, "Übernehmen in Tabelle");
+        assert!(a.dialog_error.is_none());
+        assert_eq!(a.table_edit.as_ref().unwrap().1[0], ["a", "b;c"]);
+        assert!(a.s.undo.is_empty());
+        click_editor(&mut a, "Übernehmen");
+        assert_eq!(a.s.map.nodes[id].table.as_ref().unwrap()[0], ["a", "b;c"]);
+        assert_eq!(a.s.undo.len(), 1);
+    }
+
+    #[test]
+    fn replace_dialog_respects_selection_and_undo() {
+        let mut map = Map::new("a a");
+        let child = map.add_child(map.root, "a");
+        let mut a = app(map);
+        a.run("find.replace");
+        a.replace = Some(("a".into(), "b".into()));
+        a.s.sel = child;
+        click_editor(&mut a, "Im ausgewählten Punkt");
+        assert_eq!(a.s.map.nodes[child].text, "b");
+        assert_eq!(a.s.map.nodes[a.s.map.root].text, "a a");
+        click_editor(&mut a, "Alle ersetzen");
+        assert_eq!(a.s.map.nodes[a.s.map.root].text, "b b");
+        assert!(a.replace_result.as_ref().is_some_and(|msg| msg.contains('2')));
+        a.undo();
+        assert_eq!(a.s.map.nodes[a.s.map.root].text, "a a");
+        assert_eq!(a.s.map.nodes[child].text, "b");
     }
 
     #[test]
