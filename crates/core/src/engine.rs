@@ -489,16 +489,24 @@ macro_rules! cmd {
 /// Überträgt das Aussehen von `from` auf `to` (Pinsel „Format übertragen“). Die Schriftgröße wird
 /// in Punkt übernommen, weil die Grundgröße je Ebene verschieden ist; die Astfarbe so, wie sie an
 /// der Quelle sichtbar ist (eigene oder die des Hauptasts).
-fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String]) {
+/// `auto`: Ausrichtung ohne eigene Angabe an Quelle und Ziel ("left" | "center"), hängt an der
+/// Anordnung; ohne Angabe: Mitte bis Ebene 1 und bei freien Themen, sonst links.
+fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto: [Option<&str>; 2]) {
     if from == to {
         return;
     }
     let (fd, td) = (map.depth(from), map.depth(to));
     let src = &map.nodes[from];
     let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
-    let scale = pt / crate::model::base_font_size(td);
-    let (font, bold, italic, underline, strike, align, text_color, background) =
-        (src.font.clone(), src.bold, src.italic, src.underline, src.strike, src.align.clone(), src.text_color.clone(), src.background.clone());
+    // wie beim Lesen der Datei (PJMIND_SCALE) auf 0,4–6 begrenzt, damit Speichern nichts ändert
+    let scale = (pt / crate::model::base_font_size(td)).clamp(0.4, 6.0);
+    let guess = |id: NodeId| if map.depth(id) <= 1 || map.nodes[id].free.is_some() { "center" } else { "left" };
+    let (auto_from, auto_to) = (auto[0].unwrap_or_else(|| guess(from)), auto[1].unwrap_or_else(|| guess(to)));
+    // sichtbare Ausrichtung der Quelle; nur fest setzen, wo das Ziel sie nicht ohnehin hätte
+    let want = src.align.clone().unwrap_or_else(|| auto_from.to_string());
+    let align = (want != auto_to).then_some(want);
+    let (font, bold, italic, underline, strike, text_color, background) =
+        (src.font.clone(), src.bold, src.italic, src.underline, src.strike, src.text_color.clone(), src.background.clone());
     // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
     let auto = |m: &Map, b: NodeId| -> Option<String> {
         let idx = if m.style.rainbow { m.nodes[m.root].children.iter().position(|&c| c == b).unwrap_or(0) } else { 0 };
@@ -1528,7 +1536,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
-            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
+            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
                 let id = s.target(p)?;
                 let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
                 let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {
@@ -1540,7 +1548,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         t.map(|t| t.branches.iter().map(|&c| crate::theme::to_hex(c)).collect()).unwrap_or_default()
                     }
                 };
-                copy_format(&mut s.map, from, id, &palette);
+                let auto = [str_param(p, "fromAuto"), str_param(p, "toAuto")];
+                copy_format(&mut s.map, from, id, &palette, auto);
                 Ok(json!({}))
             }),
             cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
@@ -2044,7 +2053,7 @@ mod tests {
         let b = s.resolve_path("1").unwrap();
         let b1 = s.resolve_path("1/0").unwrap();
         s.execute("format.branchColor", json!({"id": a, "color": "#c00000"})).unwrap();
-        s.execute("node.font", json!({"id": a, "family": "Lato", "size": 20, "underline": true, "strike": true, "align": "left", "color": "#112233"})).unwrap();
+        s.execute("node.font", json!({"id": a, "family": "Lato", "size": 20, "underline": true, "strike": true, "align": "right", "color": "#112233"})).unwrap();
         s.execute("format.marker", json!({"id": a, "color": "#ffee00"})).unwrap();
         let icon = crate::model::icons().next().unwrap_or_default().to_string();
         s.execute("node.icon", json!({"id": b1, "icon": icon})).unwrap();
@@ -2058,7 +2067,7 @@ mod tests {
         let pt = |d: usize, sc: Option<f32>| crate::model::base_font_size(d) * sc.unwrap_or(1.0);
         assert!((pt(2, n.font_scale) - pt(1, src.font_scale)).abs() < 0.01, "gleiche Größe in Punkt");
         assert!(n.underline && n.strike);
-        assert_eq!(n.align.as_deref(), Some("left"));
+        assert_eq!(n.align.as_deref(), Some("right"));
         assert_eq!(n.text_color.as_deref(), Some("#112233"));
         assert_eq!(n.background.as_deref(), Some("#ffee00"));
         assert_eq!(n.color.as_deref(), Some("#c00000"), "Astfarbe wie an der Quelle sichtbar");
@@ -2082,6 +2091,14 @@ mod tests {
         let pal = json!(["#000001", "#000002", "#000003"]);
         s.execute("format.copyFrom", json!({"id": b1, "from": c, "palette": pal})).unwrap();
         assert_eq!(s.map.nodes[b1].color.as_deref(), Some("#000003"));
+        assert_eq!(s.map.nodes[b1].align.as_deref(), Some("center"), "Hauptthema ist von sich aus mittig");
+        s.execute("format.copyFrom", json!({"id": b1, "from": c, "palette": pal, "fromAuto": "center", "toAuto": "center"})).unwrap();
+        assert_eq!(s.map.nodes[b1].align, None, "Ziel wäre ohnehin mittig");
+        // sehr kleine Schrift auf das zentrale Thema: bleibt im Bereich, den die Datei kennt
+        s.execute("node.font", json!({"id": b1, "size": 6})).unwrap();
+        s.execute("format.copyFrom", json!({"id": s.map.root, "from": b1})).unwrap();
+        let sc = s.map.nodes[s.map.root].font_scale.unwrap_or(1.0);
+        assert!((0.4..=6.0).contains(&sc));
         // Hauptast zurück auf seine eigene automatische Farbe: keine feste Farbe nötig
         s.execute("format.branchColor", json!({"id": b, "color": null})).unwrap();
         s.execute("node.addChild", json!({"id": b, "text": "B2"})).unwrap();

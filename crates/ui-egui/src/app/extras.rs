@@ -204,6 +204,16 @@ impl Mindfrei {
         self.s.sel = id;
     }
 
+    /// Ausrichtung eines Punkts ohne eigene Angabe, wie sie gezeichnet wird (siehe `draw::node_inner`).
+    fn auto_align(&self, id: NodeId) -> &'static str {
+        use crate::layout::Dir;
+        let centered = match self.last_layout.as_ref().and_then(|l| l.get(id)) {
+            Some(p) => p.depth <= 1 || matches!(p.dir, Dir::Free | Dir::Down | Dir::Up | Dir::Spine),
+            None => self.s.map.depth(id) <= 1,
+        };
+        if centered { "center" } else { "left" }
+    }
+
     /// Klick bei aktivem Pinsel oder „Link zu Punkt“.
     pub(super) fn pick_click(&mut self, id: NodeId) -> bool {
         if let Some(from) = self.painter_from {
@@ -213,7 +223,8 @@ impl Mindfrei {
             if from != id {
                 // automatische Astfarben so, wie sie gerade zu sehen sind
                 let palette: Vec<String> = self.theme().branches.iter().map(|&c| crate::theme::to_hex(c)).collect();
-                self.exec("format.copyFrom", json!({"id": id, "from": from, "palette": palette}));
+                let (fa, ta) = (self.auto_align(from), self.auto_align(id));
+                self.exec("format.copyFrom", json!({"id": id, "from": from, "palette": palette, "fromAuto": fa, "toAuto": ta}));
             }
             return true;
         }
