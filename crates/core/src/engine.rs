@@ -5,7 +5,7 @@
 //! Kommandozeile und MCP-Server rufen dieselben Befehle über [`Session::execute`] auf, sodass
 //! alles, was ein Knopf im Menüband kann, auch per Skript oder KI-Agent geht.
 
-use crate::model::{Arrow, LayoutKind, LineStyle, Map, NodeId, Shape, Side, TAGS, TASK_END, TASK_OWNER, TASK_PROGRESS, TASK_START};
+use crate::model::{Arrow, Direction, LayoutKind, LineStyle, Map, NodeId, Shape, Side, TAGS, TASK_END, TASK_OWNER, TASK_PROGRESS, TASK_START};
 use crate::{export, mm};
 use serde::Serialize;
 use serde_json::{json, Value as Json};
@@ -1837,6 +1837,12 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.sort_children(id);
                 Ok(json!({}))
             }),
+            cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten", always, |s, p| {
+                let v = str_param(p, "dir").ok_or("`dir` fehlt")?;
+                let dir = Direction::parse(v).ok_or_else(|| format!("unbekannte Ausrichtung „{v}“ (both, right, left, vertical, down, up)"))?;
+                s.map.style.layout = s.map.style.layout.with_direction(dir);
+                Ok(json!({"layout": s.map.style.layout.id(), "dir": dir.id()}))
+            }),
             cmd!("layout.balance", "Ausgleichen", ["Gestalten", "Anordnung"], None, "{} – Hauptäste gleichmäßig links/rechts", always, |s, _| {
                 s.map.balance();
                 Ok(json!({}))
@@ -2319,6 +2325,12 @@ mod validation_tests {
     fn rejects_bad_input() {
         let mut s = Session::default();
         s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        assert!(s.execute("layout.direction", json!({"dir": "seitwärts"})).is_err());
+        s.execute("style.set", json!({"layout": "tree"})).unwrap();
+        s.execute("layout.direction", json!({"dir": "up"})).unwrap();
+        assert_eq!(s.map.style.layout, LayoutKind::TreeUp);
+        s.execute("layout.direction", json!({"dir": "left"})).unwrap();
+        assert_eq!(s.map.style.layout, LayoutKind::Left);
         assert!(s.execute("style.set", json!({"theme": "gibtsnicht"})).is_err());
         assert!(s.execute("style.set", json!({"theme": "nacht"})).is_ok());
         assert!(s.execute("node.task", json!({"path": "0", "start": "2026-13-45"})).is_err());

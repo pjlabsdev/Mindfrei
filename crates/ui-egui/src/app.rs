@@ -137,6 +137,9 @@ struct Settings {
     default_font: Option<String>,
     #[serde(default)]
     last_update_check: u64,
+    /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
+    #[serde(default = "yes")]
+    free_move: bool,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -176,6 +179,7 @@ impl Default for Settings {
             backup_secs: 60,
             default_font: None,
             last_update_check: 0,
+            free_move: true,
         }
     }
 }
@@ -197,7 +201,7 @@ impl Mindfrei {
         self.marquee_select = d.marquee_select;
         self.backup_secs = d.backup_secs;
         self.default_font = None;
-        self.free_move = false;
+        self.free_move = d.free_move;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }
@@ -469,7 +473,7 @@ impl Mindfrei {
             last_heartbeat: -100.0,
             drag_moving: false,
             drag_bend: None,
-            free_move: false,
+            free_move: settings.free_move,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             opt_cat: Default::default(),
@@ -804,6 +808,10 @@ impl Mindfrei {
                 };
                 self.set_layout(k);
             }
+            "layout.freeMove" => {
+                self.free_move = !self.free_move;
+                self.status = if self.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
+            }
             "view.darkMode" => {
                 self.ui_mode = if self.ui_dark() { UiMode::Light } else { UiMode::Dark };
                 self.style_dirty = true;
@@ -946,6 +954,11 @@ impl Mindfrei {
                 }
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
+                }
+                if let Some(d) = other.strip_prefix("direction.") {
+                    if self.exec("layout.direction", json!({"dir": d})).is_some() {
+                        self.fit_next = true;
+                    }
                 }
                 if other == "view.titleBlock" {
                     self.open_title_block(None);
@@ -3546,6 +3559,7 @@ impl Mindfrei {
             backup_secs: self.backup_secs,
             default_font: self.default_font.clone(),
             last_update_check: self.last_update_check,
+            free_move: self.free_move,
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }
