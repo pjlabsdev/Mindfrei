@@ -685,13 +685,7 @@ fn opt_updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
     section(ui, k, "Tastenkürzel");
-    egui::Grid::new("opt_keys").striped(true).num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
-        for (key, what) in super::SHORTCUTS {
-            ui.label(RichText::new(super::keys(key)).monospace());
-            ui.label(crate::i18n::tr(what));
-            ui.end_row();
-        }
-    });
+    super::shortcut_list(ui, k);
 }
 
 fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

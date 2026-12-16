@@ -66,6 +66,8 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("⌘D", "Duplizieren"),
     ("⌘A", "Alles auswählen"),
     ("⌘0", "Einpassen"),
+    ("⌘+", "Vergrößern"),
+    ("⌘-", "Verkleinern"),
     ("⌘ + Mausrad", "Zoomen"),
     ("Ziehen im Leeren", "Auswahlrahmen"),
     ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
@@ -74,6 +76,7 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("⌘-Klick / Umschalt-Klick", "Mehrfachauswahl"),
     ("Alt-Klick", "Link öffnen"),
     ("Alt, F10", "KeyTips"),
+    ("0", "Weitere Gruppen im Menüband bei aktiven KeyTips"),
     ("Alt+Q", "Befehlssuche"),
 ];
 
@@ -82,11 +85,19 @@ fn keys(s: &str) -> String {
     if cfg!(target_os = "macos") {
         return s.to_string();
     }
-    let cmd = crate::i18n::tr(CMD);
+    shortcut_text(s, crate::i18n::tr(CMD))
+}
+
+fn shortcut_text(s: &str, cmd: &str) -> String {
+    if s == "⌘-" {
+        return format!("{cmd}-");
+    }
     let shift = format!("{}+", crate::i18n::tr("Umschalt"));
     s.replace("⇧⌘", &format!("{cmd}{shift}"))
         .replace("⌘⌥", &format!("{cmd}Alt+"))
         .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))
+        // Bindestrich vor „Klick“ entfernen, die Minustaste dagegen erhalten.
+        .replace("⌘-)", &format!("{cmd}-)"))
         .replace("⌘-", cmd)
         .replace('⌘', cmd)
         .replace('⌥', "Alt+")
@@ -2911,32 +2922,14 @@ impl Mindfrei {
     }
 
     fn help_windows(&mut self, ctx: &egui::Context) {
-        if (self.show_help || self.show_about) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        if !self.show_help && !self.show_about {
+            return;
+        }
+        let modal = help_dialog(ctx, self.show_help);
+        if modal.should_close() {
             self.show_help = false;
             self.show_about = false;
         }
-        let mut open = self.show_help;
-        egui::Window::new(crate::i18n::tr("Tastenkürzel")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
-            egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
-                for (k, what) in SHORTCUTS {
-                    ui.label(egui::RichText::new(keys(k)).strong());
-                    ui.label(crate::i18n::tr(what));
-                    ui.end_row();
-                }
-            });
-        });
-        self.show_help = open;
-        let mut open = self.show_about;
-        egui::Window::new(crate::i18n::tr("Über Mindfrei")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
-            ui.heading(format!("Mindfrei {}", env!("CARGO_PKG_VERSION")));
-            ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
-            ui.add_space(6.0);
-            ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
-            ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
-            ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
-            ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/Mindfrei"), "https://github.com/pjlabsdev/Mindfrei");
-        });
-        self.show_about = open;
     }
 
     fn confirm_dialog(&mut self, ctx: &egui::Context) {
@@ -2965,6 +2958,81 @@ impl Mindfrei {
             self.do_pending(pending);
         }
     }
+}
+
+/// Dieselbe Liste in den Optionen und im Hilfefenster. Bei wenig Platz
+/// stehen Tastenkombination und Beschreibung untereinander.
+fn shortcut_list(ui: &mut egui::Ui, k: &ribbon::Tok) {
+    let width = (ui.available_width() - 12.0).max(1.0);
+    for &(key, what) in SHORTCUTS {
+        let shortcut = egui::RichText::new(keys(key)).font(FontId::new(13.0, family(true))).color(k.text);
+        let label = crate::i18n::tr(what);
+        let keycap = |ui: &mut egui::Ui| {
+            egui::Frame::new().fill(k.window).stroke(Stroke::new(1.0, k.border))
+                .corner_radius(4).inner_margin(egui::Margin::symmetric(7, 3))
+                .show(ui, |ui| ui.add(egui::Label::new(shortcut).wrap()));
+        };
+        if width < 410.0 {
+            keycap(ui);
+            ui.add(egui::Label::new(label).wrap());
+        } else {
+            ui.horizontal(|ui| {
+                ui.allocate_ui(vec2(width * 0.52, 24.0), |ui| {
+                    ui.set_min_width(width * 0.52);
+                    keycap(ui);
+                });
+                ui.add(egui::Label::new(label).wrap());
+            });
+        }
+        ui.add_space(3.0);
+    }
+}
+
+fn help_dialog(ctx: &egui::Context, shortcuts: bool) -> egui::ModalResponse<egui::scroll_area::ScrollAreaOutput<()>> {
+    let k = ribbon::Tok::palette(ctx.global_style().visuals.dark_mode);
+    let frame = egui::Frame::popup(&ctx.global_style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(20);
+    let screen = ctx.content_rect();
+    let title = if shortcuts { "Tastenkürzel" } else { "Über Mindfrei" };
+    egui::Modal::new(egui::Id::unique(("help_dialog", shortcuts))).frame(frame).show(ctx, |ui| {
+        ui.set_width((screen.width() - 80.0).clamp(180.0, if shortcuts { 590.0 } else { 460.0 }));
+        ui.label(egui::RichText::new(crate::i18n::tr(title)).font(FontId::new(20.0, family(true))).color(k.text));
+        ui.add_space(5.0);
+        ui.separator();
+        let height = (screen.height() - 180.0).clamp(64.0, 560.0);
+        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+        let area = egui::ScrollArea::vertical().max_height(height).min_scrolled_height(48.0)
+            .auto_shrink([false, true]).show(ui, |ui| {
+                let step = (height - 36.0).max(24.0);
+                for (key, delta) in [(Key::PageDown, -step), (Key::PageUp, step), (Key::ArrowDown, -32.0), (Key::ArrowUp, 32.0)] {
+                    if ui.input_mut(|i| i.consume_key(Modifiers::NONE, key)) {
+                        ui.scroll_with_delta_animation(vec2(0.0, delta), egui::style::ScrollAnimation::none());
+                    }
+                }
+                ui.add_space(4.0);
+                if shortcuts {
+                    shortcut_list(ui, &k);
+                } else {
+                    ui.label(egui::RichText::new(format!("Mindfrei {}", env!("CARGO_PKG_VERSION"))).font(FontId::new(16.0, family(true))).color(k.accent));
+                    ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
+                    ui.add_space(6.0);
+                    ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
+                    ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
+                    ui.add(egui::Label::new(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")])).wrap());
+                    ui.add_space(6.0);
+                    ui.hyperlink_to("github.com/pjlabsdev/Mindfrei", "https://github.com/pjlabsdev/Mindfrei");
+                }
+            });
+        ui.separator();
+        ui.add_space(4.0);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let close = egui::Button::new(egui::RichText::new(crate::i18n::tr("Schließen")).color(k.on_accent))
+                .fill(k.accent).stroke(Stroke::NONE).min_size(vec2(112.0, 32.0));
+            if ui.add(close).clicked() {
+                ui.close();
+            }
+        });
+        area
+    })
 }
 
 fn decision_dialog(ctx: &egui::Context, title: &str, file: &str, message: &str, accept: &str, error: Option<&str>) -> Option<Decision> {
@@ -3349,7 +3417,7 @@ impl Mindfrei {
             self.applied_anim = None;
             self.style_dirty = false;
         }
-        let deciding = self.confirm || self.recovery.is_some();
+        let deciding = self.confirm || self.recovery.is_some() || self.show_help || self.show_about;
         if !deciding && ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
             self.run("find.command");
             // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
@@ -3868,6 +3936,63 @@ mod headless {
         let saved = Session::open(orig).unwrap();
         assert_eq!(saved.map.nodes[saved.map.root].text, "Gerettet");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn zoom_minus_survives_platform_conversion() {
+        assert_eq!(shortcut_text("⌘-", "Strg+"), "Strg+-");
+        assert_eq!(shortcut_text("Zoom out (⌘-)", "Ctrl+"), "Zoom out (Ctrl+-)");
+        assert_eq!(shortcut_text("⌘-Klick", "Strg+"), "Strg+Klick");
+    }
+
+    #[test]
+    fn help_fits_and_scrolls_to_last_shortcut() {
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0));
+        let frame = |shortcuts, events| {
+            let input = egui::RawInput { screen_rect: Some(screen), events, ..Default::default() };
+            let mut result = None;
+            let mut out = ctx.run_ui(input, |_| {
+                let modal = help_dialog(&ctx, shortcuts);
+                let area = &modal.inner;
+                result = Some((modal.response.rect, area.state.clamped_offset().y, area.content_size.y - area.inner_rect.height(), modal.should_close()));
+            });
+            out.textures_delta.clear();
+            result.expect("Dialog")
+        };
+        let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        for shortcuts in [false, true] {
+            frame(shortcuts, vec![]);
+            let (rect, _, _, _) = frame(shortcuts, vec![]);
+            assert!(screen.contains_rect(rect), "{rect:?}");
+            if shortcuts {
+                for _ in 0..8 {
+                    frame(true, vec![key(Key::PageDown)]);
+                }
+                let (_, y, max, _) = frame(true, vec![]);
+                assert!(max > 0.0 && (y - max).abs() < 1.0, "{y} / {max}");
+                frame(true, vec![key(Key::PageUp)]);
+                assert!(frame(true, vec![]).1 < y);
+            }
+            let pos = rect.right_bottom() - vec2(76.0, 36.0);
+            let click = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+            frame(shortcuts, vec![egui::Event::PointerMoved(pos), click(true)]);
+            assert!(frame(shortcuts, vec![click(false)]).3, "Schließen");
+            assert!(frame(shortcuts, vec![key(Key::Escape)]).3);
+        }
+    }
+
+    #[test]
+    fn help_blocks_global_shortcuts() {
+        let mut app = app(Map::new("Hilfe"));
+        let ctx = app.ctx.clone().unwrap();
+        app.run("help.keys");
+        let press = |key, modifiers| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+        for events in [vec![], vec![press(Key::F10, Modifiers::NONE), press(Key::F11, Modifiers::NONE), press(Key::Q, Modifiers::ALT)]] {
+            let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| app.frame_ui(ui));
+            out.textures_delta.clear();
+        }
+        assert!(app.show_help && !app.zen && !app.keytips.active() && app.palette.is_none());
     }
 
     #[test]

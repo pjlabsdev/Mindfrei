@@ -1520,10 +1520,10 @@ fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Hilfe", |ui| {
         if big(ui, k, Icon::Keyboard, "Tasten-\nkürzel", "Alle Tastenkürzel anzeigen", app.show_help, true).clicked() {
-            app.show_help = !app.show_help;
+            app.run("help.keys");
         }
         if big(ui, k, Icon::Info, "Über\nMindfrei", "Version und Lizenz", app.show_about, true).clicked() {
-            app.show_about = !app.show_about;
+            app.run("help.about");
         }
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
             app.run("file.options");
