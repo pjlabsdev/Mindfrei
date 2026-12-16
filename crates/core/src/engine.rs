@@ -139,6 +139,11 @@ impl Session {
                         }
                     }
                 }
+                if let Some((map, _, _)) = &before {
+                    if STRUCTURE_CMDS.contains(&id) {
+                        drop_stale_bends(map, &mut self.map);
+                    }
+                }
                 if let Some((map, _, _)) = before {
                     // nur echte Änderungen kommen in den Verlauf
                     if map != self.map && !self.quiet {
@@ -498,8 +503,8 @@ fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto
     let (fd, td) = (map.depth(from), map.depth(to));
     let src = &map.nodes[from];
     let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
-    // wie beim Lesen der Datei (PJMIND_SCALE) auf 0,4–6 begrenzt, damit Speichern nichts ändert
-    let scale = (pt / crate::model::base_font_size(td)).clamp(0.4, 6.0);
+    // 6–96 pt wie bei „Schrift“; im Bereich, den die Datei kennt, damit Speichern nichts ändert
+    let scale = (pt.clamp(6.0, 96.0) / crate::model::base_font_size(td)).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX);
     // sichtbare Ausrichtung der Quelle; fest gesetzt nur, wo das Ziel sie nicht ohnehin hätte.
     // Ohne Angabe der automatischen Ausrichtungen bleibt die gespeicherte Angabe unverändert.
     let align = match (src.align.clone(), auto[0], auto[1]) {
@@ -549,6 +554,27 @@ pub fn always(_: &Session, _: NodeId) -> Result<()> {
 fn not_root(s: &Session, t: NodeId) -> Result<()> {
     if t == s.map.root { Err("das zentrale Thema ist ausgewählt".into()) } else { Ok(()) }
 }
+/// Befehle, die Punkte umhängen, die Seite wechseln oder die Anordnung ändern.
+const STRUCTURE_CMDS: &[&str] = &["node.reparent", "node.indent", "node.outdent", "node.set", "node.float", "layout.balance", "style.set", "style.design", "layout.direction"];
+
+/// Von Hand gebogene Äste sind als Versatz zu Anfang und Ende der Linie gespeichert. Hängt ein
+/// Punkt woanders, wechselt er die Seite oder ändert sich die Anordnung, zeigte die alte Biegung
+/// in die falsche Richtung (Schleife über den Elternpunkt): dann führt die Linie wieder automatisch.
+fn drop_stale_bends(before: &Map, after: &mut Map) {
+    let relayout = before.style.layout != after.style.layout;
+    let stale: Vec<NodeId> = (0..after.nodes.len())
+        .filter(|&i| after.nodes[i].alive && after.nodes[i].bend.is_some())
+        .filter(|&i| {
+            let n = &after.nodes[i];
+            // umgehängt, gelöst/eingefügt oder auf der anderen Seite (Seite des Hauptasts)
+            relayout || before.nodes.get(i).is_none_or(|o| !o.alive || o.parent != n.parent || o.free.is_some() != n.free.is_some() || before.side_of(i) != after.side_of(i))
+        })
+        .collect();
+    for i in stale {
+        after.nodes[i].bend = None;
+    }
+}
+
 fn prev_sibling(s: &Session, id: NodeId) -> Option<NodeId> {
     let parent = s.map.nodes[id].parent?;
     let kids = &s.map.nodes[parent].children;
@@ -1485,7 +1511,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     };
                 }
                 if let Some(v) = p.get("scale") {
-                    n.font_scale = v.as_f64().map(|x| (x as f32).clamp(0.4, 6.0)).filter(|x| (x - 1.0).abs() > 0.01);
+                    n.font_scale = v.as_f64().map(|x| (x as f32).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX)).filter(|x| (x - 1.0).abs() > 0.01);
                 }
                 if let Some(v) = p.get("italic").and_then(Json::as_bool) {
                     n.italic = v;
@@ -1543,7 +1569,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let id = s.target(p)?;
                 let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
                 let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {
-                    Some(a) => a.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
+                    Some(a) => a.iter().filter_map(|v| v.as_str().and_then(crate::theme::valid_color)).collect(),
                     None => {
                         let all = crate::theme::themes();
                         let name = s.map.style.theme.clone();
@@ -2107,17 +2133,48 @@ mod tests {
         s.execute("node.font", json!({"id": c, "align": "left"})).unwrap();
         s.execute("format.copyFrom", json!({"id": b1, "from": c})).unwrap();
         assert_eq!(s.map.nodes[b1].align.as_deref(), Some("left"));
-        // sehr kleine Schrift auf das zentrale Thema: bleibt im Bereich, den die Datei kennt
+        // sehr kleine Schrift auf das zentrale Thema: bleibt 6 pt, auch nach dem Speichern
         s.execute("node.font", json!({"id": b1, "size": 6})).unwrap();
         s.execute("format.copyFrom", json!({"id": s.map.root, "from": b1})).unwrap();
         let sc = s.map.nodes[s.map.root].font_scale.unwrap_or(1.0);
-        assert!((0.4..=6.0).contains(&sc));
+        assert!((crate::model::FONT_SCALE_MIN..=crate::model::FONT_SCALE_MAX).contains(&sc) && (sc * 22.0 - 6.0).abs() < 0.01, "6 pt wie die Quelle");
         // Hauptast zurück auf seine eigene automatische Farbe: keine feste Farbe nötig
         s.execute("format.branchColor", json!({"id": b, "color": null})).unwrap();
         s.execute("node.addChild", json!({"id": b, "text": "B2"})).unwrap();
         let b2 = s.resolve_path("1/1").unwrap();
         s.execute("format.copyFrom", json!({"id": b1, "from": b2, "palette": pal})).unwrap();
         assert_eq!(s.map.nodes[b1].color, None);
+    }
+
+    #[test]
+    fn bends_reset_when_the_line_changes_place() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        s.execute("node.addChild", json!({"text": "A1"})).unwrap();
+        s.execute("node.addSibling", json!({"text": "A2"})).unwrap();
+        let a = s.resolve_path("0").unwrap();
+        let a1 = s.resolve_path("0/0").unwrap();
+        let a2 = s.resolve_path("0/1").unwrap();
+        let bend = json!([[40, -30], [-20, 10]]);
+        for id in [a, a1, a2] {
+            s.execute("node.bend", json!({"id": id, "bend": bend})).unwrap();
+        }
+        // Farbe ändern: Biegung bleibt
+        s.execute("node.set", json!({"id": a1, "color": "#ff0000"})).unwrap();
+        assert!(s.map.nodes[a1].bend.is_some());
+        // eine Ebene tiefer: nur die Linie des umgehängten Punkts wird wieder automatisch
+        s.execute("node.indent", json!({"id": a2})).unwrap();
+        assert!(s.map.nodes[a2].bend.is_none() && s.map.nodes[a1].bend.is_some() && s.map.nodes[a].bend.is_some());
+        // Hauptast wechselt die Seite: alle Linien seines Asts
+        let other = if s.map.nodes[a].side == Side::Left { "right" } else { "left" };
+        s.execute("node.set", json!({"id": a, "side": other})).unwrap();
+        assert!(s.map.nodes[a].bend.is_none() && s.map.nodes[a1].bend.is_none());
+        // Rückgängig bringt die Biegungen zurück
+        s.execute("edit.undo", json!({})).unwrap();
+        assert!(s.map.nodes[a1].bend.is_some());
+        // andere Anordnung: alle Äste wieder automatisch
+        s.execute("layout.direction", json!({"dir": "down"})).unwrap();
+        assert!(s.map.nodes.iter().all(|n| n.bend.is_none()));
     }
 
     #[test]
