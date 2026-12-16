@@ -28,7 +28,17 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 rfd = "0.18"
 resvg = "0.45"
 svg2pdf = "0.13"
+# Kennwortschutz: Schlüssel aus dem Kennwort (Argon2id), verschlüsselt mit XChaCha20-Poly1305
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+getrandom = "0.2"
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip", "platform-verifier"] }
+
+# Schlüsselableitung ist absichtlich teuer: auch in Debug-Bauten (Tests) optimiert
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
 
 [profile.release]
 opt-level = 3

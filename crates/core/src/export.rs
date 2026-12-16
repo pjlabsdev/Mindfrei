@@ -3,6 +3,94 @@
 use crate::mm::escape;
 use crate::model::{Map, NodeId};
 
+/// Welche Seiten einer Datei exportiert werden.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Scope {
+    /// nur die gerade offene Seite
+    #[default]
+    Current,
+    /// alle Seiten der Datei in ihrer Reihenfolge
+    All,
+}
+
+impl Scope {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "current" | "aktuell" => Some(Scope::Current),
+            "all" | "alle" => Some(Scope::All),
+            _ => None,
+        }
+    }
+}
+
+/// Seiten in Dateireihenfolge mit Namen; die aktuelle ist `map` selbst.
+pub fn pages(map: &Map, scope: Scope) -> Vec<(String, &Map)> {
+    if scope == Scope::Current {
+        return vec![(map.title_of_page(), map)];
+    }
+    let titles = map.page_titles();
+    let at = map.page_index.min(map.pages.len());
+    let mut v: Vec<&Map> = map.pages.iter().map(|p| &p.map).collect();
+    v.insert(at, map);
+    titles.into_iter().zip(v).collect()
+}
+
+/// Formate, die nur mit dem Zeichenkern der Oberfläche entstehen (Bild, Vektorgrafik, PDF).
+pub const RENDERED: [&str; 8] = ["png", "jpg", "bmp", "tiff", "webp", "svg", "pdf", "jpeg"];
+
+/// Alle Exportformate, die nicht gezeichnet werden.
+pub const DOCUMENTS: [&str; 11] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown"];
+
+/// Inhalt einer Exportdatei für Text- und Office-Formate. `pngs`: Bild je Seite für PowerPoint.
+/// `mm` enthält immer alle Seiten (es ist das eigene Dateiformat).
+pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>) -> Result<Vec<u8>, String> {
+    #[cfg(target_arch = "wasm32")]
+    let _ = pngs;
+    let list = pages(map, scope);
+    let maps: Vec<&Map> = list.iter().map(|p| p.1).collect();
+    let join = |f: &dyn Fn(&Map) -> String| maps.iter().map(|m| f(m)).collect::<Vec<_>>().join("\n");
+    Ok(match format {
+        "md" | "markdown" => join(&markdown).into_bytes(),
+        "opml" => opml_pages(&maps).into_bytes(),
+        "html" => html_pages(&maps).into_bytes(),
+        "txt" | "outline" => join(&|m| crate::engine::outline_text(m, m.root)).into_bytes(),
+        "mm" => crate::mm::write(map).into_bytes(),
+        #[cfg(not(target_arch = "wasm32"))]
+        "docx" => crate::office::docx_pages(&maps)?,
+        #[cfg(not(target_arch = "wasm32"))]
+        "xlsx" => crate::office::xlsx_pages(&list)?,
+        #[cfg(not(target_arch = "wasm32"))]
+        "xmind" => crate::office::xmind_pages(&list)?,
+        #[cfg(not(target_arch = "wasm32"))]
+        "pptx" => {
+            let slides: Vec<(&Map, Option<&[u8]>)> = maps.iter().enumerate().map(|(i, m)| (*m, pngs.and_then(|p| p.get(i)).map(Vec::as_slice))).collect();
+            crate::office::pptx_pages(&slides)?
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        "mmap" => {
+            if maps.len() > 1 {
+                return Err("MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren".into());
+            }
+            crate::office::mmap(map)?
+        }
+        other if RENDERED.contains(&other) => return Err(format!("„{other}“ wird gezeichnet und braucht die Oberfläche bzw. mindfrei-cli")),
+        other => return Err(format!("unbekanntes Format „{other}“")),
+    })
+}
+
+/// Dateiname der Seite `i` von `total`: bei mehreren Dateien `name-1.png`, `name-2.png` …
+pub fn numbered_path(path: &std::path::Path, i: usize, total: usize) -> std::path::PathBuf {
+    if total <= 1 {
+        return path.to_path_buf();
+    }
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let name = match path.extension() {
+        Some(e) => format!("{stem}-{}.{}", i + 1, e.to_string_lossy()),
+        None => format!("{stem}-{}", i + 1),
+    };
+    path.with_file_name(name)
+}
+
 /// Nur ungefährliche Link-Schemata nach außen geben (kein javascript: o. Ä.).
 pub fn safe_link(l: &str) -> Option<&str> {
     let low = l.trim().to_ascii_lowercase();
@@ -70,8 +158,14 @@ pub fn markdown(map: &Map) -> String {
 }
 
 pub fn opml(map: &Map) -> String {
+    opml_pages(&[map])
+}
+
+/// OPML mit allen angegebenen Seiten: je Seite ein oberster Eintrag.
+pub fn opml_pages(maps: &[&Map]) -> String {
+    let Some(first) = maps.first() else { return String::new() };
     let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<opml version=\"2.0\">\n<head><title>");
-    s.push_str(&escape(&map.nodes[map.root].text));
+    s.push_str(&escape(&first.nodes[first.root].text));
     s.push_str("</title></head>\n<body>\n");
     fn walk(map: &Map, id: NodeId, d: usize, s: &mut String) {
         let n = &map.nodes[id];
@@ -91,7 +185,9 @@ pub fn opml(map: &Map) -> String {
             s.push_str("</outline>\n");
         }
     }
-    walk(map, map.root, 0, &mut s);
+    for map in maps {
+        walk(map, map.root, 0, &mut s);
+    }
     s.push_str("</body>\n</opml>\n");
     s
 }
@@ -122,6 +218,12 @@ fn objects_html(n: &crate::model::Node) -> String {
 }
 
 pub fn html(map: &Map) -> String {
+    html_pages(&[map])
+}
+
+/// HTML-Seite mit allen angegebenen Mindmap-Seiten untereinander.
+pub fn html_pages(maps: &[&Map]) -> String {
+    let Some(map) = maps.first().copied() else { return String::new() };
     let title = escape(&map.nodes[map.root].text.replace('\n', " "));
     let mut s = format!(
         "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{title}</title>\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{title}</h1>\n",
@@ -159,10 +261,16 @@ pub fn html(map: &Map) -> String {
             }
         }
     }
-    if !map.nodes[map.root].note.is_empty() {
-        s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&map.nodes[map.root].note)));
+    for (i, map) in maps.iter().enumerate() {
+        if i > 0 {
+            let anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) };
+            s.push_str(&format!("<h1{anchor}>{}</h1>\n", escape(&map.nodes[map.root].text.replace('\n', " "))));
+        }
+        if !map.nodes[map.root].note.is_empty() {
+            s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&map.nodes[map.root].note)));
+        }
+        walk(map, map.root, &mut s);
     }
-    walk(map, map.root, &mut s);
     s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit Mindfrei</p>\n</body></html>\n");
     s
 }
