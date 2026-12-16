@@ -499,40 +499,66 @@ impl Mindfrei {
     }
 
     pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
-        let Some(orig) = self.recovery.clone() else { return };
-        let mut choice = None;
-        egui::Window::new(crate::i18n::tr("Wiederherstellen?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet."));
-            if !orig.is_empty() {
-                ui.label(RichText::new(format!("Datei: {orig}")).small());
-            }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Wiederherstellen")).clicked() {
-                    choice = Some(true);
-                }
-                if ui.button(crate::i18n::tr("Verwerfen")).clicked() {
-                    choice = Some(false);
-                }
-            });
-        });
-        if let Some(restore) = choice {
-            self.recovery = None;
-            if let Some(mm) = self.recovery_file.take() {
-                let meta = mm.with_extension("txt");
-                if restore {
-                    if let Ok(s) = Session::open(&mm) {
-                        self.s = s;
-                        self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(&orig)) };
-                        self.s.dirty = true;
+        let Some(orig) = self.recovery.as_deref() else { return };
+        if let Some(choice) = decision_dialog(ctx, "Wiederherstellen?", orig,
+            "Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.", "Wiederherstellen", self.dialog_error.as_deref()) {
+            self.resolve_recovery(choice);
+        }
+    }
+
+    pub(super) fn resolve_recovery(&mut self, choice: Decision) {
+        let Some(orig) = self.recovery.as_deref() else { return };
+        let Some(mm) = self.recovery_file.as_ref() else { return };
+        match choice {
+            Decision::Accept => {
+                match Session::open(mm) {
+                    Ok(mut session) => {
+                        session.path = (!orig.is_empty()).then(|| PathBuf::from(orig));
+                        session.dirty = true;
+                        self.s = session;
                         self.after_document_change();
+                        // Die ursprüngliche Sicherung bleibt bis zur ausdrücklichen
+                        // Speicherung oder zum Verwerfen bestehen. Kein AutoSave aufs Original.
                         self.status = "Wiederhergestellt – bitte speichern".into();
                     }
+                    Err(e) => {
+                        self.dialog_error = Some(format!("Wiederherstellung fehlgeschlagen: {e}"));
+                        return;
+                    }
                 }
-                let _ = std::fs::remove_file(&mm);
-                let _ = std::fs::remove_file(&meta);
-                let _ = std::fs::remove_file(lock_path(&mm));
             }
+            Decision::Discard => {
+                Self::remove_backup(mm);
+                self.recovery_file = None;
+            }
+            Decision::Cancel => self.recovery_file = None,
+        }
+        self.recovery = None;
+        self.dialog_error = None;
+    }
+
+    fn remove_backup(mm: &std::path::Path) {
+        let _ = std::fs::remove_file(mm);
+        let _ = std::fs::remove_file(mm.with_extension("txt"));
+        let _ = std::fs::remove_file(lock_path(mm));
+    }
+
+    /// Nur nach erfolgreichem Speichern oder bestätigtem Dokumentwechsel aufrufen.
+    pub(super) fn clear_saved_backups(&mut self) {
+        if self.recovery.is_none() {
+            if let Some(mm) = self.recovery_file.take() {
+                if self.s.path.as_ref() != Some(&mm) {
+                    Self::remove_backup(&mm);
+                }
+            }
+        }
+        if self.backup_written {
+            if let Some((mm, _)) = recovery_paths() {
+                if self.s.path.as_ref() != Some(&mm) {
+                    Self::remove_backup(&mm);
+                }
+            }
+            self.backup_written = false;
         }
     }
 

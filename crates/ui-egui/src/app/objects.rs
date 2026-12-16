@@ -339,7 +339,9 @@ impl Mindfrei {
     }
 
     pub(super) fn run_page(&mut self, cmd: &str, p: serde_json::Value) {
-        self.commit_edit();
+        if !self.commit_document_edits() {
+            return;
+        }
         let before = self.s.map.page_index;
         if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
             let view = self.view;

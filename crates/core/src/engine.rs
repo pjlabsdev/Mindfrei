@@ -341,14 +341,41 @@ impl Session {
     }
 
     /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.
-    pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
-        // atomar speichern: erst Zwischendatei, dann umbenennen (wie craft-atomic)
-        let tmp = path.with_extension("mm.speichern");
-        std::fs::write(&tmp, mm::write(&self.map)).map_err(|e| format!("{}: {e}", tmp.display()))?;
-        std::fs::rename(&tmp, &path).map_err(|e| {
+    pub fn save_to(&mut self, mut path: PathBuf) -> Result<()> {
+        use std::io::Write;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+
+        // Gilt auch für direkte Aufrufe aus dem nativen Speicherdialog.
+        if path.extension().is_none() {
+            path.set_extension("mm");
+        }
+        if !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("mm")) {
+            return Err("„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden".into());
+        }
+
+        // Exklusiv im Zielverzeichnis anlegen. Parallele Speichervorgänge dürfen
+        // weder dieselbe Zwischendatei beschreiben noch fremde Dateien löschen.
+        let mut staging = None;
+        for _ in 0..64 {
+            let seq = NEXT.fetch_add(1, Ordering::Relaxed);
+            let tmp = path.with_file_name(format!(".mindfrei-{}-{seq}.tmp", std::process::id()));
+            match std::fs::File::create_new(&tmp) {
+                Ok(file) => {
+                    staging = Some((tmp, file));
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(format!("{}: {e}", path.display())),
+            }
+        }
+        let (tmp, mut file) = staging.ok_or("Keine freie Zwischendatei zum Speichern gefunden")?;
+        let result = file.write_all(mm::write(&self.map).as_bytes()).and_then(|_| file.sync_all());
+        drop(file);
+        if let Err(e) = result.and_then(|_| std::fs::rename(&tmp, &path)) {
             let _ = std::fs::remove_file(&tmp);
-            format!("{}: {e}", path.display())
-        })?;
+            return Err(format!("{}: {e}", path.display()));
+        }
         self.path = Some(path);
         self.dirty = false;
         Ok(())
@@ -956,16 +983,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         s.ui_requests.push(UiRequest::Dialog("saveAs"));
                         return Ok(json!({}));
                     };
-                    let mut path = PathBuf::from(path);
-                    match path.extension().map(|e| e.to_string_lossy().to_lowercase()) {
-                        None => {
-                            path.set_extension("mm");
-                        }
-                        Some(e) if e == "mm" => {}
-                        // sonst landete Mindmap-XML in einer Datei, die später als anderes Format gelesen wird
-                        Some(e) => return Err(format!("„Speichern unter“ schreibt .mm-Dateien – für .{e} bitte „Exportieren“ verwenden")),
-                    }
-                    s.save_to(path)?;
+                    s.save_to(PathBuf::from(path))?;
                     Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
                 },
                 undoable: false,
@@ -1994,6 +2012,31 @@ mod replace_tests {
 #[cfg(test)]
 mod path_param_tests {
     use super::*;
+
+    #[test]
+    fn save_preserves_siblings_and_session_on_failure() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-save-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let other = dir.join("plan.mm.speichern");
+        std::fs::write(&other, "bestehende Datei").unwrap();
+        let mut s = Session::new(Map::new("Plan"));
+        s.save_to(dir.join("plan")).unwrap();
+        let target = dir.join("plan.mm");
+        assert_eq!(s.path.as_ref(), Some(&target));
+        assert_eq!(std::fs::read_to_string(other).unwrap(), "bestehende Datei");
+        s.execute("node.addChild", json!({"text":"Neu"})).unwrap();
+        let blocked = dir.join("Ordner.mm");
+        std::fs::create_dir(&blocked).unwrap();
+        assert!(s.save_to(blocked).is_err());
+        assert!(s.save_to(dir.join("fremd.md")).is_err());
+        assert_eq!(s.path.as_ref(), Some(&target));
+        assert!(s.dirty);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 3);
+        assert_eq!(Session::open(&target).unwrap().map.count(), 1);
+        s.save_to(target.clone()).unwrap();
+        assert_eq!(Session::open(&target).unwrap().map.count(), 2);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn file_and_find_params_are_not_node_paths() {

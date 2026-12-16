@@ -194,7 +194,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         });
     });
 
-    if !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+    if !app.confirm && !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
         out.close = true;
     }
     if let Some(p) = out.page {

@@ -63,15 +63,23 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                 // AutoSave
                 ui.label(RichText::new(crate::i18n::tr("AutoSpeichern")).size(13.5).color(k.dim));
                 ui.add_space(3.0);
-                let on = app.autosave;
+                let paused = app.recovery_file.is_some();
+                let on = app.autosave && !paused;
                 let (r, resp) = ui.allocate_exact_size(vec2(36.0, 20.0), Sense::click());
                 ui.painter().rect_filled(r, 10.0, if on { k.accent } else { Color32::TRANSPARENT });
                 ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
                 let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
                 ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
-                if resp.on_hover_text(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
-                    app.autosave = !app.autosave;
-                    app.status = if app.autosave { "AutoSpeichern ist an".into() } else { "AutoSpeichern ist aus".into() };
+                let tip = if paused { "AutoSpeichern pausiert. Bitte die wiederhergestellte Map zuerst speichern." }
+                    else { "AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)" };
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, !paused, on, crate::i18n::tr("AutoSpeichern")));
+                if resp.on_hover_text(crate::i18n::tr(tip)).clicked() {
+                    if paused {
+                        app.status = crate::i18n::tr(tip).into();
+                    } else {
+                        app.run("file.autosave");
+                        app.status = if app.autosave { "AutoSpeichern ist an".into() } else { "AutoSpeichern ist aus".into() };
+                    }
                 }
                 ui.add_space(10.0);
                 if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(CW, CH)).clicked() {

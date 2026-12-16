@@ -158,7 +158,7 @@ impl Mindfrei {
             }
             Some(2) => {
                 if let UpdState::Installed(p) = &state {
-                    if self.s.dirty && !self.save(false) {
+                    if !self.commit_document_edits() || (self.s.dirty && !self.save(false)) {
                         self.status = "Bitte zuerst speichern".into();
                     } else if crate::update::relaunch(p).is_ok() {
                         self.allow_close = true;
