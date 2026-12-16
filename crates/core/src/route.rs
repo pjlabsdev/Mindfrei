@@ -1,0 +1,438 @@
+//! Linienführung: Äste und Beziehungen als kubische Kurven, die anderen Punkten und Linien
+//! ausweichen, und von Hand gebogene Linien (Ziehpunkte relativ zu Anfang und Ende).
+
+use crate::layout::{Dir, Layout, Placed, Rect};
+use crate::model::{Map, NodeId, Shape};
+use std::collections::HashMap;
+
+pub type P = (f32, f32);
+/// Kubische Kurve: Anfang, zwei Ziehpunkte, Ende (Weltkoordinaten).
+pub type Curve = [P; 4];
+/// Ziehpunkte einer gebogenen Linie, relativ gespeichert.
+pub type Bend = [P; 2];
+
+/// Punkt auf der Kurve bei `t` (0..=1).
+pub fn at(c: &Curve, t: f32) -> P {
+    let u = 1.0 - t;
+    let (a, b, cc, d) = (u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t);
+    (a * c[0].0 + b * c[1].0 + cc * c[2].0 + d * c[3].0, a * c[0].1 + b * c[1].1 + cc * c[2].1 + d * c[3].1)
+}
+
+/// `n + 1` Punkte entlang der Kurve.
+pub fn sample(c: &Curve, n: usize) -> Vec<P> {
+    let n = n.max(1);
+    (0..=n).map(|i| at(c, i as f32 / n as f32)).collect()
+}
+
+/// Ziehpunkte einer Kurve relativ zu ihrem Anfang bzw. Ende (so wie sie gespeichert werden).
+pub fn bend_of(c: &Curve) -> [P; 2] {
+    [(c[1].0 - c[0].0, c[1].1 - c[0].1), (c[2].0 - c[3].0, c[2].1 - c[3].1)]
+}
+
+/// Kurve aus Anfang, Ende und gespeicherten Ziehpunkten.
+pub fn with_bend(a: P, b: P, bend: [P; 2]) -> Curve {
+    [a, (a.0 + bend[0].0, a.1 + bend[0].1), (b.0 + bend[1].0, b.1 + bend[1].1), b]
+}
+
+/// Liegt die Kante am unteren Rand (unterstrichene Punkte) oder in der Mitte?
+fn anchor_y(p: &Placed, shape: Shape) -> f32 {
+    if p.depth >= 2 && shape == Shape::Underline {
+        p.rect.bottom()
+    } else {
+        p.rect.center().1
+    }
+}
+
+/// Anschlusspunkte einer Kante (Weltkoordinaten); `None` für freie Themen.
+pub fn edge_points(parent: &Placed, child: &Placed, shape: Shape) -> Option<(P, P)> {
+    let pr = parent.rect;
+    let cr = child.rect;
+    Some(match child.dir {
+        Dir::Right => ((pr.right(), anchor_y(parent, shape)), (cr.x, anchor_y(child, shape))),
+        Dir::Left => ((pr.x, anchor_y(parent, shape)), (cr.right(), anchor_y(child, shape))),
+        Dir::Down => ((pr.center().0, pr.bottom()), (cr.center().0, cr.y)),
+        Dir::Up => ((pr.center().0, pr.y), (cr.center().0, cr.bottom())),
+        Dir::List => ((pr.x + 12.0, pr.bottom()), (cr.x, cr.center().1)),
+        Dir::ListUp => ((pr.x + 12.0, pr.y), (cr.x, cr.center().1)),
+        Dir::Spine => ((pr.right(), pr.center().1), (cr.x, cr.center().1)),
+        Dir::Free => return None,
+    })
+}
+
+/// Übliche Kurve: waagrecht (bzw. senkrecht) aus dem Elternpunkt, Wendung auf halbem Weg.
+fn shaped(a: P, b: P, vertical: bool, t1: f32, t2: f32) -> Curve {
+    if vertical {
+        let (y1, y2) = (a.1 + (b.1 - a.1) * t1, a.1 + (b.1 - a.1) * t2);
+        [a, (a.0, y1), (b.0, y2), b]
+    } else {
+        let (x1, x2) = (a.0 + (b.0 - a.0) * t1, a.0 + (b.0 - a.0) * t2);
+        [a, (x1, a.1), (x2, b.1), b]
+    }
+}
+
+/// Standardkurve ohne Ausweichen.
+pub fn default_curve(a: P, b: P, vertical: bool) -> Curve {
+    shaped(a, b, vertical, 0.5, 0.5)
+}
+
+/// Raster über Hindernissen (Punkte und Linienstücke), damit die Prüfung auch bei
+/// tausenden Punkten schnell bleibt.
+struct Grid {
+    cell: f32,
+    cells: HashMap<(i32, i32), Vec<u32>>,
+}
+
+impl Grid {
+    fn new(cell: f32) -> Self {
+        Self { cell, cells: HashMap::new() }
+    }
+    fn key(&self, x: f32, y: f32) -> (i32, i32) {
+        ((x / self.cell).floor() as i32, (y / self.cell).floor() as i32)
+    }
+    fn insert(&mut self, r: Rect, v: u32) {
+        let (x0, y0) = self.key(r.x, r.y);
+        let (x1, y1) = self.key(r.right(), r.bottom());
+        // riesige Rechtecke (seltene Ausreißer) nicht in tausende Zellen eintragen
+        if (x1 - x0) as i64 * (y1 - y0) as i64 > 4096 {
+            return;
+        }
+        for gx in x0..=x1 {
+            for gy in y0..=y1 {
+                self.cells.entry((gx, gy)).or_default().push(v);
+            }
+        }
+    }
+}
+
+fn seg_rect(a: P, b: P) -> Rect {
+    Rect { x: a.0.min(b.0), y: a.1.min(b.1), w: (a.0 - b.0).abs(), h: (a.1 - b.1).abs() }
+}
+
+fn cross(a: P, b: P, c: P, d: P) -> bool {
+    let o = |p: P, q: P, r: P| (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0);
+    let (d1, d2, d3, d4) = (o(c, d, a), o(c, d, b), o(a, b, c), o(a, b, d));
+    ((d1 > 0.0) != (d2 > 0.0)) && ((d3 > 0.0) != (d4 > 0.0)) && d1 != 0.0 && d2 != 0.0 && d3 != 0.0 && d4 != 0.0
+}
+
+const SAMPLES: usize = 14;
+const PAD: f32 = 8.0;
+
+/// Hindernisse für die Linienführung: alle Punkte und alle Linienstücke der Standardkurven.
+struct Obstacles {
+    rects: Vec<(NodeId, Rect)>,
+    rect_grid: Grid,
+    /// (Elternpunkt, Kind, Anfang, Ende) je Linienstück
+    segs: Vec<(NodeId, NodeId, P, P)>,
+    seg_grid: Grid,
+}
+
+impl Obstacles {
+    fn new(layout: &Layout) -> Self {
+        let mut rects = Vec::with_capacity(layout.placed.len());
+        let mut rect_grid = Grid::new(120.0);
+        for p in &layout.placed {
+            let r = Rect { x: p.rect.x - PAD, y: p.rect.y - PAD, w: p.rect.w + 2.0 * PAD, h: p.rect.h + 2.0 * PAD };
+            rect_grid.insert(r, rects.len() as u32);
+            rects.push((p.id, r));
+            if let Some(c) = p.callout {
+                rect_grid.insert(c, rects.len() as u32);
+                rects.push((p.id, c));
+            }
+        }
+        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(120.0) }
+    }
+
+    fn add_curve(&mut self, parent: NodeId, child: NodeId, c: &Curve) {
+        let pts = sample(c, SAMPLES);
+        for w in pts.windows(2) {
+            self.seg_grid.insert(seg_rect(w[0], w[1]), self.segs.len() as u32);
+            self.segs.push((parent, child, w[0], w[1]));
+        }
+    }
+
+    /// Kosten einer Kurve: Punkte, die sie durchquert, und Linien, die sie kreuzt.
+    fn cost(&self, c: &Curve, parent: NodeId, child: NodeId, map: &Map) -> f32 {
+        let pts = sample(c, SAMPLES);
+        let mut hit_rects: Vec<u32> = Vec::new();
+        let mut hit_segs: Vec<u32> = Vec::new();
+        let mut cost = 0.0;
+        for w in pts.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            let (k0, k1) = (self.rect_grid.key(a.0.min(b.0), a.1.min(b.1)), self.rect_grid.key(a.0.max(b.0), a.1.max(b.1)));
+            for gx in k0.0..=k1.0 {
+                for gy in k0.1..=k1.1 {
+                    for &ri in self.rect_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
+                        let (id, r) = self.rects[ri as usize];
+                        if id == parent || id == child || hit_rects.contains(&ri) || !seg_hits_rect(a, b, r) {
+                            continue;
+                        }
+                        hit_rects.push(ri);
+                        cost += 5.0;
+                    }
+                    for &si in self.seg_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
+                        let (sp, sc, c0, c1) = self.segs[si as usize];
+                        // Linien desselben Elternpunkts beginnen gemeinsam; Kette Eltern–Kind berührt sich am Punkt
+                        if sp == parent || sc == child || sc == parent || sp == child || hit_segs.contains(&si) {
+                            continue;
+                        }
+                        // Unterpunkte des Kindes hängen am Kind – keine Kreuzung
+                        if map.nodes.get(sp).and_then(|n| n.parent) == Some(child) {
+                            continue;
+                        }
+                        if cross(a, b, c0, c1) {
+                            hit_segs.push(si);
+                            cost += 3.0;
+                        }
+                    }
+                }
+            }
+        }
+        cost
+    }
+}
+
+/// Schneidet oder berührt die Strecke a–b das Rechteck?
+fn seg_hits_rect(a: P, b: P, r: Rect) -> bool {
+    if r.contains(a.0, a.1) || r.contains(b.0, b.1) {
+        return true;
+    }
+    if a.0.max(b.0) < r.x || a.0.min(b.0) > r.right() || a.1.max(b.1) < r.y || a.1.min(b.1) > r.bottom() {
+        return false;
+    }
+    let (x0, y0, x1, y1) = (r.x, r.y, r.right(), r.bottom());
+    cross(a, b, (x0, y0), (x1, y0)) || cross(a, b, (x1, y0), (x1, y1)) || cross(a, b, (x1, y1), (x0, y1)) || cross(a, b, (x0, y1), (x0, y0))
+}
+
+const STEPS: [f32; 7] = [0.5, 0.35, 0.2, 0.06, 0.65, 0.8, 0.94];
+
+fn routable(dir: Dir) -> bool {
+    matches!(dir, Dir::Right | Dir::Left | Dir::Down | Dir::Up)
+}
+
+/// Kurve jedes Asts (Index wie `layout.placed`); `None` wo die Anordnung selbst führt
+/// (Listen, Achsen, freie Themen) oder kein Elternpunkt sichtbar ist.
+/// Von Hand gebogene Äste behalten ihre Form; alle anderen weichen Punkten und Linien aus.
+pub fn route_edges(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
+    // Die Oberfläche ordnet in jedem Bild neu an; unveränderte Lage nicht neu führen
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    (map.style.shape as u8).hash(&mut h);
+    for p in &layout.placed {
+        let n = &map.nodes[p.id];
+        (p.id, n.parent, p.dir as u8, layout.link(p.id).is_some()).hash(&mut h);
+        [p.rect.x, p.rect.y, p.rect.w, p.rect.h].map(f32::to_bits).hash(&mut h);
+        n.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut h);
+        p.callout.map(|c| [c.x, c.y, c.w, c.h].map(f32::to_bits)).hash(&mut h);
+    }
+    let key = h.finish();
+    thread_local!(static CACHE: std::cell::RefCell<Option<(u64, Vec<Option<Curve>>)>> = const { std::cell::RefCell::new(None) });
+    if let Some(hit) = CACHE.with(|c| c.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
+        return hit;
+    }
+    let out = route_uncached(layout, map);
+    CACHE.with(|c| *c.borrow_mut() = Some((key, out.clone())));
+    out
+}
+
+fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
+    let shape = map.style.shape;
+    let mut out: Vec<Option<Curve>> = vec![None; layout.placed.len()];
+    let mut ends: Vec<Option<(NodeId, P, P, bool)>> = vec![None; layout.placed.len()];
+    for (i, p) in layout.placed.iter().enumerate() {
+        if !routable(p.dir) || layout.link(p.id).is_some() {
+            continue;
+        }
+        let Some(par) = map.nodes[p.id].parent else { continue };
+        let Some(pp) = layout.get(par) else { continue };
+        let Some((a, b)) = edge_points(pp, p, shape) else { continue };
+        let vertical = matches!(p.dir, Dir::Down | Dir::Up);
+        out[i] = Some(match map.nodes[p.id].bend {
+            Some(bend) => with_bend(a, b, bend),
+            None => default_curve(a, b, vertical),
+        });
+        ends[i] = Some((par, a, b, vertical));
+    }
+    // Ausweichformen nach Abweichung von der üblichen Form sortiert (kleine Strafe, damit sie nur bei Nutzen gewählt werden)
+    let mut cands: Vec<(f32, f32, f32)> = STEPS.iter().flat_map(|&t1| STEPS.iter().map(move |&t2| (((t1 - 0.5f32).abs() + (t2 - 0.5f32).abs()) * 0.6, t1, t2))).filter(|c| c.0 > 0.0).collect();
+    cands.sort_by(|x, y| x.0.total_cmp(&y.0));
+    let mut obs = Obstacles::new(layout);
+    for (i, p) in layout.placed.iter().enumerate() {
+        if let (Some(c), Some((par, ..))) = (out[i], ends[i]) {
+            obs.add_curve(par, p.id, &c);
+        }
+    }
+    for (i, p) in layout.placed.iter().enumerate() {
+        let Some((par, a, b, vertical)) = ends[i] else { continue };
+        if map.nodes[p.id].bend.is_some() {
+            continue;
+        }
+        let Some(def) = out[i] else { continue };
+        let base = obs.cost(&def, par, p.id, map);
+        if base <= 0.0 {
+            continue;
+        }
+        let mut best = (base, def);
+        for &(pen, t1, t2) in cands.iter() {
+            if pen >= best.0 {
+                break;
+            }
+            let c = shaped(a, b, vertical, t1, t2);
+            let cost = obs.cost(&c, par, p.id, map) + pen;
+            if cost < best.0 - 0.01 {
+                best = (cost, c);
+            }
+        }
+        out[i] = Some(best.1);
+    }
+    out
+}
+
+/// Schnittpunkt der Linie von der Mitte von `r` nach `toward` mit dem Rand von `r`.
+fn border_point(r: Rect, toward: P) -> P {
+    let c = r.center();
+    let (dx, dy) = (toward.0 - c.0, toward.1 - c.1);
+    if dx.abs() < 1e-3 && dy.abs() < 1e-3 {
+        return c;
+    }
+    // 4 Einheiten Abstand, damit die Pfeilspitze nicht im Rahmen steckt
+    let sx = if dx.abs() > 1e-3 { (r.w / 2.0 + 4.0) / dx.abs() } else { f32::INFINITY };
+    let sy = if dy.abs() > 1e-3 { (r.h / 2.0 + 4.0) / dy.abs() } else { f32::INFINITY };
+    let s = sx.min(sy);
+    (c.0 + dx * s, c.1 + dy * s)
+}
+
+/// Kurve einer Beziehung (Weltkoordinaten). Ohne eigene Form wird die Wölbung so gewählt,
+/// dass die Linie möglichst keine anderen Punkte durchquert.
+pub fn arrow_curve(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
+    let a = map.arrows.get(i)?;
+    let pa = layout.get(a.from)?;
+    let pb = layout.get(a.to)?;
+    let (ca, cb) = (pa.rect.center(), pb.rect.center());
+    if let Some(bend) = a.bend {
+        // Endpunkte zeigen zum jeweiligen Ziehpunkt, damit die Linie sauber am Rand ansetzt
+        let c1 = (ca.0 + bend[0].0, ca.1 + bend[0].1);
+        let c2 = (cb.0 + bend[1].0, cb.1 + bend[1].1);
+        let s = border_point(pa.rect, c1);
+        let e = border_point(pb.rect, c2);
+        return Some([s, c1, c2, e]);
+    }
+    let start = border_point(pa.rect, cb);
+    let end = border_point(pb.rect, ca);
+    let d = (end.0 - start.0, end.1 - start.1);
+    let len = (d.0 * d.0 + d.1 * d.1).sqrt().max(1.0);
+    let n = (-d.1 / len, d.0 / len);
+    let make = |k: f32| {
+        let m = (len * k.abs()).min(160.0) * k.signum();
+        [start, (start.0 + d.0 * 0.25 + n.0 * m, start.1 + d.1 * 0.25 + n.1 * m), (start.0 + d.0 * 0.75 + n.0 * m, start.1 + d.1 * 0.75 + n.1 * m), end]
+    };
+    let def = make(0.28);
+    // nur Punkte in der Nähe prüfen
+    let reach = len * 0.6 + 40.0;
+    let bx = Rect { x: start.0.min(end.0) - reach, y: start.1.min(end.1) - reach, w: d.0.abs() + 2.0 * reach, h: d.1.abs() + 2.0 * reach };
+    let near: Vec<Rect> = layout
+        .placed
+        .iter()
+        .filter(|p| p.id != a.from && p.id != a.to && p.rect.x < bx.right() && p.rect.right() > bx.x && p.rect.y < bx.bottom() && p.rect.bottom() > bx.y)
+        .map(|p| p.rect)
+        .collect();
+    let cost = |c: &Curve| sample(c, 24).iter().filter(|&&(x, y)| near.iter().any(|r| r.contains(x, y))).count();
+    let base = cost(&def);
+    if base == 0 {
+        return Some(def);
+    }
+    let mut best = (base, def);
+    for k in [-0.28, 0.45, -0.45, 0.15, -0.15, 0.65, -0.65, 0.0] {
+        let c = make(k);
+        let v = cost(&c);
+        if v < best.0 {
+            best = (v, c);
+        }
+    }
+    Some(best.1)
+}
+
+/// Gespeicherte Ziehpunkte einer Beziehung aus einer Kurve (relativ zu den Punktmitten).
+pub fn arrow_bend_of(layout: &Layout, map: &Map, i: usize, c: &Curve) -> Option<[P; 2]> {
+    let a = map.arrows.get(i)?;
+    let ca = layout.get(a.from)?.rect.center();
+    let cb = layout.get(a.to)?.rect.center();
+    Some([(c[1].0 - ca.0, c[1].1 - ca.1), (c[2].0 - cb.0, c[2].1 - cb.1)])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
+        Rect { x, y, w, h }
+    }
+
+    /// Wie im Bild aus der Rückmeldung: ein weit nach unten rechts verschobener Unterpunkt
+    /// darf mit seinem Ast nicht durch die Geschwister laufen.
+    #[test]
+    fn moved_child_avoids_siblings() {
+        let mut m = Map::new("Mitte");
+        m.style.shape = Shape::Underline;
+        let hub = m.add_child(m.root, "Loslegen");
+        let mut kids = Vec::new();
+        for t in ["Tab – Unterpunkt anlegen", "Enter – Nachbarpunkt anlegen", "Lostippen, F2 oder Doppelklick – Text ändern", "Leertaste – ein- und ausklappen", "Entf – Punkt löschen"] {
+            kids.push(m.add_child(hub, t));
+        }
+        let last = *kids.last().unwrap();
+        m.nodes[last].offset = Some((130.0, 60.0));
+        let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
+        let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Logic, &measure);
+        let c = l.curve(last).unwrap();
+        let pts = sample(&c, 60);
+        for &k in &kids[..4] {
+            let r = l.get(k).unwrap().rect;
+            assert!(!pts.iter().any(|&(x, y)| r.contains(x, y)), "Ast kreuzt „{}“", m.nodes[k].text);
+        }
+        // ohne Ausweichen läge die Standardkurve durch die Geschwister
+        let def = default_curve(c[0], c[3], false);
+        assert!(kids[..4].iter().any(|&k| sample(&def, 60).iter().any(|&(x, y)| l.get(k).unwrap().rect.contains(x, y))));
+        // von Hand gebogen: genau diese Form
+        m.nodes[last].bend = Some([(5.0, 80.0), (-40.0, 0.0)]);
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Logic, &measure);
+        let c = l.curve(last).unwrap();
+        assert_eq!(bend_of(&c), [(5.0, 80.0), (-40.0, 0.0)]);
+    }
+
+    #[test]
+    fn many_nodes_route_fast() {
+        let mut m = Map::new("R");
+        for i in 0..60 {
+            let a = m.add_child(m.root, &format!("A{i}"));
+            for j in 0..50 {
+                let b = m.add_child(a, &format!("B{j}"));
+                if j % 7 == 0 {
+                    m.nodes[b].offset = Some((40.0, 90.0));
+                }
+            }
+        }
+        let measure = |_: NodeId, _d: usize| (80.0, 22.0);
+        let t = std::time::Instant::now();
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        assert_eq!(l.curves.iter().filter(|c| c.is_some()).count(), 3060);
+        assert!(t.elapsed().as_millis() < 5000, "{:?}", t.elapsed());
+    }
+
+    #[test]
+    fn bend_roundtrip() {
+        let c = with_bend((0.0, 0.0), (100.0, 50.0), [(10.0, 5.0), (-20.0, 3.0)]);
+        assert_eq!(bend_of(&c), [(10.0, 5.0), (-20.0, 3.0)]);
+    }
+
+    #[test]
+    fn crossing() {
+        assert!(cross((0.0, 0.0), (10.0, 10.0), (0.0, 10.0), (10.0, 0.0)));
+        assert!(!cross((0.0, 0.0), (10.0, 0.0), (0.0, 5.0), (10.0, 5.0)));
+    }
+
+    #[test]
+    fn border() {
+        let p = border_point(r(0.0, 0.0, 100.0, 20.0), (200.0, 10.0));
+        assert!((p.0 - 104.0).abs() < 0.01 && (p.1 - 10.0).abs() < 0.01);
+    }
+}
