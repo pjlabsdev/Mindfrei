@@ -78,6 +78,9 @@ pub struct Node {
     /// Tabelle im Punkt: Zeilen aus Zellen (erste Zeile = Kopf)
     #[serde(default)]
     pub table: Option<Vec<Vec<String>>>,
+    /// von Hand gebogener Ast zum Elternpunkt: Ziehpunkte relativ zu Anfang und Ende der Linie
+    #[serde(default)]
+    pub bend: Option<[(f32, f32); 2]>,
     pub alive: bool,
 }
 
@@ -114,6 +117,7 @@ impl Node {
             callout: None,
             formula: None,
             table: None,
+            bend: None,
             alive: true,
         }
     }
@@ -185,6 +189,9 @@ pub struct Arrow {
     pub to: NodeId,
     pub label: String,
     pub color: Option<String>,
+    /// von Hand gebogene Linie: Ziehpunkte relativ zur Mitte von Anfangs- bzw. Zielpunkt
+    #[serde(default)]
+    pub bend: Option<[(f32, f32); 2]>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
