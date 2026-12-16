@@ -934,6 +934,23 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, cur.two_sided()).clicked() {
                 app.exec("layout.balance", serde_json::json!({}));
             }
+            let dir = small(ui, k, Icon::LayoutLogic, crate::i18n::trc("Anordnung", "Ausrichtung"), "Äste nach rechts, links, oben oder unten bzw. zu beiden Seiten ausrichten", false, true);
+            egui::Popup::menu(&dir).show(|ui| {
+                ui.label(RichText::new(crate::i18n::trc("Anordnung", "Ausrichtung")).strong());
+                egui::Grid::new("directions").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                    for (i, d) in crate::model::Direction::ALL.into_iter().enumerate() {
+                        let kind = cur.with_direction(d);
+                        if direction_card(ui, k, d, kind, cur.direction() == Some(d)).clicked() {
+                            app.exec("layout.direction", serde_json::json!({"dir": d.id()}));
+                            app.fit_next = true;
+                            ui.close();
+                        }
+                        if i % 3 == 2 {
+                            ui.end_row();
+                        }
+                    }
+                });
+            });
             if small(ui, k, Icon::Floating, "Freie Lage", "Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.", app.free_move, true).clicked() {
                 app.free_move = !app.free_move;
                 app.status = if app.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
@@ -1586,6 +1603,16 @@ fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Respon
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
     layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(kind.label()), FontId::proportional(11.0), k.text);
+    resp.on_hover_text(crate::i18n::tr(kind.label()))
+}
+
+fn direction_card(ui: &mut Ui, k: &Tok, dir: crate::model::Direction, kind: LayoutKind, on: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(96.0, 78.0), Sense::click());
+    paint_fill(ui, rect, 6.0, &resp, k, on, true);
+    let p = ui.painter();
+    p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
+    layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(dir.label()), FontId::proportional(11.0), k.text);
     resp.on_hover_text(crate::i18n::tr(kind.label()))
 }
 
