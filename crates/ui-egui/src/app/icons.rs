@@ -1,6 +1,11 @@
-//! Vektor-Icons für das Menüband, auf einem 16×16-Raster gezeichnet.
-//! Die Technik (Icons als Linienzüge, skaliert auf jede Größe) folgt GridCraft (MIT/Apache-2.0);
-//! die Motive sind eigene.
+//! Symbole der Oberfläche (Menüband, Titelleiste, Datei-Seite).
+//!
+//! Die Symbole sind die von WordCraft (github.com/storytold/wordcraft, MIT OR Apache-2.0,
+//! `assets/ui-icons`), gezeichnet wie in Word: Umriss in der Textfarbe (`currentColor`),
+//! sparsame Farbakzente (Blau, Rot, Gelb …). Jedes Symbol ist dem Word-Befehl zugeordnet, der
+//! dasselbe tut (`svg_name`). resvg rastert sie in genau der Bildschirmgröße und speichert sie
+//! zwischen. Ohne Gegenstück (Vorschau von Punktform und Linienart) und auf wasm zeichnen eigene
+//! Vektor-Icons auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
 
 use egui::epaint::{PathShape, PathStroke};
 use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
@@ -178,6 +183,16 @@ impl G<'_> {
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
+    #[cfg(not(target_arch = "wasm32"))]
+    if svg::paint(p, r, icon, c, accent) {
+        return;
+    }
+    paint_own(p, r, icon, c, accent);
+}
+
+/// Eigene Zeichnung eines Symbols (Rückfall ohne Fluent-Gegenstück).
+fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) {
+    let side = r.width();
     let g = G { p, r, s: side / 16.0 };
     let soft = c.gamma_multiply(0.35);
     match icon {
@@ -818,6 +833,200 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.fill(&[(5.0, 10.5), (11.0, 2.5), (14.0, 5.0), (8.0, 13.0)], c);
             g.fill(&[(5.0, 10.5), (8.0, 13.0), (5.5, 14.0), (3.5, 12.0)], c);
             g.rect(1.0, 14.0, 14.0, 1.8, 0.5, Some(accent), None);
+        }
+    }
+}
+
+/// Name der Symboldatei in `assets/ui-icons`, die dem Word-Befehl entspricht.
+pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
+    Some(match icon {
+        Icon::Underline => "underline",
+        Icon::Strike => "strike",
+        Icon::AlignLeft => "alignLeft",
+        Icon::AlignCenter => "alignCenter",
+        Icon::AlignRight => "alignRight",
+        Icon::ClearFormat => "clear",
+        Icon::Highlight => "highlight",
+        Icon::Settings => "options",
+        Icon::New => "blankPage",
+        Icon::Open => "open",
+        Icon::Save => "save",
+        Icon::Export => "export",
+        Icon::Child => "outlineDemote",
+        Icon::Sibling => "insertBelow",
+        Icon::MainBranch => "outlinePromote",
+        Icon::Edit => "pencil",
+        Icon::Delete => "reject",
+        Icon::Undo => "undo",
+        Icon::Redo => "redo",
+        Icon::Up => "outlineUp",
+        Icon::Down => "outlineDown",
+        Icon::Fold => "outlineCollapse",
+        Icon::Bold => "bold",
+        Icon::Note => "addNote",
+        Icon::Link => "link",
+        Icon::LayoutMind => "smartArt",
+        Icon::LayoutLogic => "multilevel",
+        Icon::LayoutOrg => "smartArtLayouts",
+        Icon::Fit => "onePage",
+        Icon::ZoomIn => "zoomIn",
+        Icon::ZoomOut => "zoomOut",
+        Icon::Zoom100 => "zoom100",
+        Icon::CollapseAll => "outlineCollapse",
+        Icon::ExpandAll => "outlineExpand",
+        Icon::Panel => "navPane",
+        Icon::Ribbon => "chevronUp",
+        Icon::Search => "find",
+        Icon::Next => "chevronRight",
+        Icon::Keyboard => "launcher",
+        Icon::Info => "info",
+        Icon::Marker => "pageColor",
+        Icon::Back => "railBack",
+        Icon::Home => "railHome",
+        Icon::Close => "close",
+        Icon::Chevron => "chevronDown",
+        Icon::More => "more",
+        Icon::Plus => "plus",
+        Icon::Minus => "minus",
+        Icon::Share => "share",
+        Icon::Moon => "darkMode",
+        Icon::Command => "search",
+        Icon::Lock => "protect",
+        Icon::Paste => "paste",
+        Icon::Cut => "cut",
+        Icon::Copy => "copy",
+        Icon::Duplicate => "newWindow",
+        Icon::Floating => "textBox",
+        Icon::Relation => "shape.curvedArrowConnector",
+        Icon::Boundary => "pageBorders",
+        Icon::Summary => "enclose",
+        Icon::Task => "ccCheckBox",
+        Icon::Tag => "labels",
+        Icon::Smiley => "symbol",
+        Icon::Numbering => "numbering",
+        Icon::Rainbow => "colors",
+        Icon::Outline => "outline",
+        Icon::Gantt => "chart",
+        Icon::Present => "replayPlay",
+        Icon::Focus => "focus",
+        Icon::Sort => "sort",
+        Icon::Replace => "replace",
+        Icon::Import => "object",
+        Icon::Balance => "distributeCols",
+        Icon::Level => "outlineBody",
+        Icon::Image => "picture",
+        Icon::Comment => "newComment",
+        Icon::Callout => "comment",
+        Icon::Brush => "painter",
+        Icon::Italic => "italic",
+        Icon::FontBigger => "grow",
+        Icon::FontSmaller => "shrink",
+        Icon::TextColor => "fontcolor",
+        Icon::Spacing => "paraSpacing",
+        Icon::Grid => "gridlines",
+        Icon::Zen => "immersive",
+        Icon::Minimap => "multiplePages",
+        Icon::Selection => "select",
+        Icon::LinkNode => "crossRef",
+        Icon::Print => "print",
+        Icon::Formula => "equation",
+        Icon::Table => "table",
+        Icon::Clipart => "icons",
+        Icon::Brainstorm => "researcher",
+        Icon::Kanban => "columns",
+        Icon::Embed => "onlinePicture",
+        Icon::Update => "update",
+        Icon::Paper => "size",
+        Icon::Portrait => "orientation",
+        Icon::Landscape => "orientation",
+        Icon::ChangeCase => "case",
+        _ => return None,
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod svg {
+    use super::{svg_name, Icon};
+    use egui::{pos2, Color32, Painter, Rect, TextureHandle, TextureOptions};
+    use std::collections::HashMap;
+
+    include!("ui_svgs.rs");
+
+    type Key = (&'static str, u32, [u8; 4], bool);
+
+    #[derive(Default, Clone)]
+    struct Cache(HashMap<Key, Option<TextureHandle>>);
+
+    fn hex(c: Color32) -> String {
+        format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b())
+    }
+
+    /// Setzt die Textfarbe ein; `mono` färbt auch alle Akzente in der Textfarbe (deaktiviert).
+    fn colored(svg: &str, c: Color32, mono: bool) -> String {
+        let mut s = svg.replace("currentColor", &hex(c));
+        if mono {
+            for (i, _) in svg.match_indices("=\"#") {
+                if let Some(v) = svg.get(i + 2..i + 9) {
+                    s = s.replace(v, &hex(c));
+                }
+            }
+        }
+        if c.a() < 255 && !s.contains("opacity=\"0.") {
+            s = s.replacen("<svg ", &format!("<svg opacity=\"{:.3}\" ", c.a() as f32 / 255.0), 1);
+        }
+        s
+    }
+
+    fn raster(svg: &str, px: u32) -> Option<egui::ColorImage> {
+        let tree = resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default()).ok()?;
+        let mut pm = resvg::tiny_skia::Pixmap::new(px, px)?;
+        let sz = tree.size();
+        let t = resvg::tiny_skia::Transform::from_scale(px as f32 / sz.width(), px as f32 / sz.height());
+        resvg::render(&tree, t, &mut pm.as_mut());
+        Some(egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], pm.data()))
+    }
+
+    fn texture(p: &Painter, key: Key, c: Color32) -> Option<TextureHandle> {
+        let ctx = p.ctx();
+        let id = egui::Id::unique("ui-svg-icons");
+        if let Some(t) = ctx.data(|d| d.get_temp::<Cache>(id).and_then(|m| m.0.get(&key).cloned())) {
+            return t;
+        }
+        let (name, px, _, mono) = key;
+        let svg = SVGS.iter().find(|(n, _)| *n == name).map(|(_, d)| *d);
+        let tex = svg.and_then(|d| raster(&colored(d, c, mono), px)).map(|img| ctx.load_texture(format!("ui-{name}-{px}"), img, TextureOptions::LINEAR));
+        ctx.data_mut(|d| {
+            d.get_temp_mut_or_default::<Cache>(id).0.insert(key, tex.clone());
+        });
+        tex
+    }
+
+    /// Zeichnet das Symbol; `false`, wenn es keins gibt.
+    pub(super) fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) -> bool {
+        let Some(name) = svg_name(icon) else { return false };
+        let ppp = p.ctx().pixels_per_point();
+        let px = (r.width() * ppp).round().max(1.0) as u32;
+        // auf ganze Bildpunkte legen, damit die Linien scharf bleiben
+        let min = pos2((r.min.x * ppp).round() / ppp, (r.min.y * ppp).round() / ppp);
+        let rr = Rect::from_min_size(min, egui::vec2(px as f32 / ppp, px as f32 / ppp));
+        // deaktiviert: Aufrufer gibt Text- und Akzentfarbe gleich, dann ganz in dieser Farbe
+        let mono = c == accent;
+        let Some(t) = texture(p, (name, px, c.to_array(), mono), c) else { return false };
+        p.image(t.id(), rr, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+        true
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn every_icon_renders() {
+            for &(name, svg) in SVGS {
+                for mono in [false, true] {
+                    assert!(raster(&colored(svg, Color32::from_rgb(40, 40, 40), mono), 20).is_some(), "{name} lässt sich nicht rastern");
+                }
+            }
         }
     }
 }
