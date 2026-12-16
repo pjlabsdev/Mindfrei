@@ -78,7 +78,7 @@ Fokus	Enfoque
 Form	Forma
 Form der Unterpunkte	Forma de los subtemas
 Format übertragen	Copiar formato
-Format übertragen: danach Zielpunkt anklicken	Copiar formato: luego haga clic en el tema de destino
+Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele	Copiar formato: luego haga clic en el tema de destino – doble clic para varios destinos
 Format\nübertragen	Copiar\nformato
 Formatierung löschen	Borrar formato
 Fortschritt	Progreso
@@ -457,7 +457,8 @@ Zusammenfassung	Resumen
 Beziehungen	Relaciones
 Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch	Línea curvada – doble clic en un tirador para volver al trazado automático
 {} · {} × {} mm · Druck {} %	{} · {} × {} mm · impresión {} %
-Format übertragen: Zielpunkt anklicken – Esc beendet	Copiar formato: haga clic en el tema de destino – Esc termina
+Format übertragen: Zielpunkte anklicken – Esc beendet	Copiar formato: haga clic en los temas de destino – Esc termina
+Format übertragen: Zielpunkt anklicken – Esc bricht ab	Copiar formato: haga clic en el tema de destino – Esc cancela
 Link von „{}“: Zielpunkt anklicken – Esc bricht ab	Enlace desde «{}»: haga clic en el tema de destino – Esc cancela
 Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab	Relación desde «{}»: haga clic en el tema de destino – Esc cancela
 Fokus: „{}“ – Esc oder Ansicht › Fokus beendet	Enfoque: «{}» – Esc o Vista › Enfoque para salir
@@ -1389,6 +1390,7 @@ Notausgang	Salida de emergencia
 Feuerlöscher	Extintor
 Not-Halt	Parada de emergencia
 Arbeitssicherheit	Seguridad laboral
+Format übertragen auf mehrere Ziele	Copiar formato a varios destinos
 Anordnung|Ausrichtung	Orientación
 Beidseitig	Ambos lados
 Oben	Arriba
