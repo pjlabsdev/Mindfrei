@@ -99,6 +99,8 @@ struct Settings {
     #[serde(default)]
     ui_mode: UiMode,
     #[serde(default)]
+    canvas_mode: CanvasMode,
+    #[serde(default)]
     minimap: bool,
     #[serde(default)]
     author: Option<String>,
@@ -140,6 +142,7 @@ impl Default for Settings {
             autosave: false,
             last_light: 0,
             ui_mode: UiMode::default(),
+            canvas_mode: CanvasMode::default(),
             minimap: false,
             author: None,
             auto_update: true,
@@ -161,6 +164,7 @@ impl PjMind {
         let d = Settings::default();
         self.autosave = d.autosave;
         self.ui_mode = d.ui_mode;
+        self.canvas_mode = d.canvas_mode;
         self.minimap = d.minimap;
         self.auto_update = d.auto_update;
         self.mini_toolbar = d.mini_toolbar;
@@ -200,6 +204,16 @@ pub enum UiMode {
     System,
     Light,
     Dark,
+}
+
+/// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
+/// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben.
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum CanvasMode {
+    #[default]
+    Light,
+    Dark,
+    FollowUi,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -302,6 +316,7 @@ pub struct PjMind {
     last_title: String,
     last_light: usize,
     ui_mode: UiMode,
+    canvas_mode: CanvasMode,
     applied_dark: Option<bool>,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
 }
@@ -404,6 +419,7 @@ impl PjMind {
             last_title: String::new(),
             last_light: settings.last_light,
             ui_mode: settings.ui_mode,
+            canvas_mode: settings.canvas_mode,
             applied_dark: None,
             lines_cache: Default::default(),
         };
@@ -420,14 +436,14 @@ impl PjMind {
         app
     }
 
-    /// Farbthema der Map: das Design der Datei, sonst passend zur Oberfläche.
+    /// Farbthema der Map: das Design der Datei, sonst passend zur Arbeitsfläche (hell/dunkel).
     fn theme(&self) -> &Theme {
         if let Some(n) = &self.s.map.style.theme {
             if let Some(t) = self.themes.iter().find(|t| t.name == *n) {
                 return t;
             }
         }
-        let dark = self.ui_dark();
+        let dark = self.canvas_dark();
         let t = &self.themes[self.theme.min(self.themes.len() - 1)];
         if t.dark == dark {
             t
@@ -444,6 +460,15 @@ impl PjMind {
             t.dots = draw::mix(bg, t.text, 0.09);
         }
         t
+    }
+
+    /// Ob die Arbeitsfläche dunkel ist; eigene Einstellung, nur bei „Wie die Oberfläche“ gekoppelt.
+    fn canvas_dark(&self) -> bool {
+        match self.canvas_mode {
+            CanvasMode::Light => false,
+            CanvasMode::Dark => true,
+            CanvasMode::FollowUi => self.ui_dark(),
+        }
     }
 
     fn ui_dark(&self) -> bool {
@@ -674,6 +699,10 @@ impl PjMind {
             "view.uiLight" => self.ui_mode = UiMode::Light,
             "view.uiDark" => self.ui_mode = UiMode::Dark,
             "view.uiSystem" => self.ui_mode = UiMode::System,
+            "view.paperToggle" => self.canvas_mode = if self.canvas_dark() { CanvasMode::Light } else { CanvasMode::Dark },
+            "view.paperLight" => self.canvas_mode = CanvasMode::Light,
+            "view.paperDark" => self.canvas_mode = CanvasMode::Dark,
+            "view.paperUi" => self.canvas_mode = CanvasMode::FollowUi,
             "view.fit" => self.fit_next = true,
             "view.zoomIn" => self.zoom = (self.zoom * 1.2).min(4.0),
             "view.zoomOut" => self.zoom = (self.zoom / 1.2).max(0.15),
@@ -2722,6 +2751,7 @@ impl eframe::App for PjMind {
             autosave: self.autosave,
             last_light: self.last_light,
             ui_mode: self.ui_mode,
+            canvas_mode: self.canvas_mode,
             minimap: self.minimap,
             author: Some(self.author.clone()),
             auto_update: self.auto_update,
@@ -2755,5 +2785,14 @@ mod tests {
     fn sanitize_names() {
         assert_eq!(sanitize("NISG 2026 / Lactosan"), "NISG 2026 Lactosan");
         assert_eq!(sanitize(""), "Mindmap");
+    }
+    #[test]
+    fn canvas_mode_separate_from_ui() {
+        // ältere Einstellungen ohne Feld: Arbeitsfläche hell, Oberfläche unverändert
+        let s: Settings = serde_json::from_str(r#"{"ui_mode":"Dark"}"#).unwrap_or_default();
+        assert!(s.ui_mode == UiMode::Dark && s.canvas_mode == CanvasMode::Light);
+        let j = serde_json::to_string(&Settings { canvas_mode: CanvasMode::FollowUi, ..Settings::default() }).unwrap_or_default();
+        let back: Settings = serde_json::from_str(&j).unwrap_or_default();
+        assert!(back.canvas_mode == CanvasMode::FollowUi);
     }
 }

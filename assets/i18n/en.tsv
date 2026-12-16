@@ -223,7 +223,6 @@ Vollbild: eine Folie je Hauptast (F5)	Full screen: one slide per main branch (F5
 Weitere	More
 Wie das Design	As in the design
 Wie die Map	As the map
-Wie die Oberfläche (hell/dunkel)	Like the interface (light/dark)
 Wiederherstellen	Restore
 Wiederholen	Redo
 Zeichen, Gesichter und mehr	Signs, faces and more
@@ -352,3 +351,19 @@ Intern	Internal
 Muster	Sample
 Eigener Text …	Custom text …
 Kein Wasserzeichen	No watermark
+Arbeitsfläche	Canvas
+Arbeitsfläche:	Canvas:
+Arbeitsfläche (Papier)	Canvas (paper)
+Papier hell	Light paper
+Papier dunkel	Dark paper
+Wie die Oberfläche	Like the interface
+Map hell wie gedruckt, auch bei dunkler Oberfläche	Light map as printed, even with a dark interface
+Map auf dunklem Grund	Map on a dark background
+Arbeitsfläche folgt hell/dunkel der Oberfläche	Canvas follows the interface light/dark mode
+Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Light shows the map as printed, even with a dark interface.
+Automatisch (hell/dunkel wie die Arbeitsfläche)	Automatic (light/dark like the canvas)
+Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Interface dark mode (right-click: set interface and canvas separately)
+Arbeitsfläche hell/dunkel umschalten	Toggle canvas light/dark
+Arbeitsfläche hell (Druckansicht)	Canvas light (print view)
+Arbeitsfläche dunkel	Canvas dark
+Arbeitsfläche wie die Oberfläche	Canvas like the interface
