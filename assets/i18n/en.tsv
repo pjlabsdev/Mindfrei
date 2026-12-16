@@ -58,7 +58,7 @@ Durchgestrichen	Strikethrough
 Durchsuchen …	Browse …
 Eigene Hintergrundfarbe	Custom background colour
 Eigenschaften	Properties
-Eine .mm-Datei von Freeplane, FreeMind oder PJmind öffnen	Open a .mm file from Freeplane, FreeMind or PJmind
+Eine .mm-Datei von Freeplane, FreeMind oder Mindfrei öffnen	Open a .mm file from Freeplane, FreeMind or Mindfrei
 Einfügen	Insert
 Einpassen	Fit
 Entfernen	Remove
@@ -156,8 +156,8 @@ Nächster Treffer	Next match
 Optionen	Options
 Organi-\ngramm	Org\nchart
 Öffnen	Open
-PJmind ist auf dem neuesten Stand.	PJmind is up to date.
-PJmind wurde zuletzt mit ungespeicherten Änderungen beendet.	PJmind was last closed with unsaved changes.
+Mindfrei ist auf dem neuesten Stand.	Mindfrei is up to date.
+Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.	Mindfrei was last closed with unsaved changes.
 Papierformat	Paper size
 Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken	Arrow to another topic: then click the target topic
 Präsen-\ntation	Presen-\ntation
@@ -204,7 +204,7 @@ Tipp: Bilddatei einfach auf einen Punkt ziehen.	Tip: just drop a picture file on
 US und ANSI	US and ANSI
 Umkehren	Reverse
 Umrandung	Boundary
-Unabhängig davon sichert PJmind ungespeicherte Änderungen jede Minute zur Wiederherstellung nach einem Absturz.	Independently, PJmind backs up unsaved changes every minute for recovery after a crash.
+Unabhängig davon sichert Mindfrei ungespeicherte Änderungen jede Minute zur Wiederherstellung nach einem Absturz.	Independently, Mindfrei backs up unsaved changes every minute for recovery after a crash.
 Unterpunkt	Subtopic
 Unterpunkt anlegen (Tab)	Add a subtopic (Tab)
 Unterpunkt einfügen	Insert subtopic
@@ -238,7 +238,7 @@ Zurück	Back
 Zusammen-\nfassung	Sum-\nmary
 Zwischenablage	Clipboard
 Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Opens the system print preview with this page setup
-Über\nPJmind	About\nPJmind
+Über\nMindfrei	About\nMindfrei
 Übersichtskarte	Overview map
 Übersichtskarte unten rechts zeigen	Show the overview map at the bottom right
 Baum	Tree

@@ -66,7 +66,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (5, "PE", "view.panel", "Eigenschaften"),
     (5, "MB", "view.ribbon", "Menüband minimieren"),
     (6, "T", "help.keys", "Tasten-\nkürzel"),
-    (6, "Ü", "help.about", "Über\nPJmind"),
+    (6, "Ü", "help.about", "Über\nMindfrei"),
     (6, "U", "help.update", "Nach\nUpdates"),
     (6, "E", "file.options", "Einstel-\nlungen"),
 ];
@@ -103,7 +103,7 @@ impl KeyTips {
     }
 
     /// Verarbeitet Tasten, bevor die übrigen Kürzel sie sehen.
-    pub fn process(app: &mut PjMind, ctx: &egui::Context) {
+    pub fn process(app: &mut Mindfrei, ctx: &egui::Context) {
         let editing = app.edit.is_some() || ctx.memory(|m| m.focused().is_some());
         if !ctx.input(|i| i.focused) {
             app.keytips.focus_lost();
@@ -216,7 +216,7 @@ fn badge(painter: &egui::Painter, k: &Tok, text: &str, at: Pos2) {
 }
 
 /// Zeichnet die KeyTips über das Menüband.
-pub fn paint(app: &PjMind, ctx: &egui::Context, tab_rects: &[(usize, Rect)], file_rect: Option<Rect>) {
+pub fn paint(app: &Mindfrei, ctx: &egui::Context, tab_rects: &[(usize, Rect)], file_rect: Option<Rect>) {
     let Some((tab, prefix)) = &app.keytips.level else { return };
     let k = Tok::of(app.theme());
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("pj_keytips")));

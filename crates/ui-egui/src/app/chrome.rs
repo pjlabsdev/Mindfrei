@@ -39,7 +39,7 @@ fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size
     resp.on_hover_text(tip)
 }
 
-pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
+pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     egui::Panel::top("title_bar")
         .exact_size(TITLE_BAR_H)
@@ -214,7 +214,7 @@ fn paint_title(ui: &Ui, center: Pos2, title: &str, dirty: bool, max_w: f32, colo
 }
 
 /// Fensterknöpfe und Größenänderung am Rand für Fenster ohne Systemrahmen.
-pub fn window_frame(app: &mut PjMind, ctx: &egui::Context) {
+pub fn window_frame(app: &mut Mindfrei, ctx: &egui::Context) {
     if !WINDOW_CONTROLS {
         return;
     }
@@ -314,7 +314,7 @@ pub fn window_frame(app: &mut PjMind, ctx: &egui::Context) {
 }
 
 /// Statusleiste wie in GridCraft: Modus links, rechts Anordnungen, Zoom-Regler und Prozentwert.
-pub fn status_bar(app: &mut PjMind, root: &mut Ui) {
+pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     egui::Panel::bottom("status_bar")
         .exact_size(26.0)
@@ -509,10 +509,10 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("AutoSpeichern ein/aus", "file.autosave"),
     ("Datei-Ansicht (Backstage)", "file.backstage"),
     ("Tastenkürzel anzeigen", "help.keys"),
-    ("Über PJmind", "help.about"),
+    ("Über Mindfrei", "help.about"),
 ];
 
-pub fn palette(app: &mut PjMind, ctx: &egui::Context) {
+pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
     let Some(mut query) = app.palette.take() else { return };
     let k = Tok::of(app.theme());
     let mut run: Option<&'static str> = None;

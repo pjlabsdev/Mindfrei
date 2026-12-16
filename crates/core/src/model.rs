@@ -605,7 +605,7 @@ impl Map {
     pub fn check_depth(&self) -> Result<(), String> {
         let d = self.max_depth();
         if d > MAX_DEPTH {
-            Err(format!("Die Map ist {d} Ebenen tief verschachtelt – PJmind verarbeitet höchstens {MAX_DEPTH} Ebenen."))
+            Err(format!("Die Map ist {d} Ebenen tief verschachtelt – Mindfrei verarbeitet höchstens {MAX_DEPTH} Ebenen."))
         } else {
             Ok(())
         }
@@ -845,7 +845,7 @@ impl Map {
 
 
 
-/// Alle Symbole, die PJmind zeichnen kann (Freeplane-Namen).
+/// Alle Symbole, die Mindfrei zeichnen kann (Freeplane-Namen).
 pub const ICONS: &[&str] = &[
     "full-1", "full-2", "full-3", "full-4", "full-5", "full-6", "0%", "25%", "50%", "75%", "100%", "flag", "flag-orange", "flag-yellow", "flag-green", "flag-blue", "flag-pink", "yes", "help", "idea", "button_ok", "button_cancel", "messagebox_warning", "stop-sign", "bookmark", "smiley-good", "smiley-neutral", "smily_bad", "calendar", "clock", "male1", "attach", "Mail", "list",
 ];

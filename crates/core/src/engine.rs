@@ -1359,7 +1359,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string}", always, |s, p| {
                 let id = s.target(p)?;
                 let text = str_param(p, "text").filter(|t| !t.trim().is_empty()).ok_or("`text` fehlt")?;
-                let author = str_param(p, "author").unwrap_or("PJmind");
+                let author = str_param(p, "author").unwrap_or("Mindfrei");
                 let date = str_param(p, "date").map(String::from).unwrap_or_else(today_string);
                 s.map.nodes[id].attributes.push((crate::model::COMMENT.into(), format!("{author} ({date}): {text}")));
                 Ok(json!({"comments": s.map.nodes[id].comments().len()}))
@@ -1853,7 +1853,7 @@ mod path_param_tests {
 
     #[test]
     fn file_and_find_params_are_not_node_paths() {
-        let dir = std::env::temp_dir().join(format!("pjmind-path-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mindfrei-path-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = Session::default();
         s.execute("node.addChild", json!({"text": "Alpha"})).unwrap();
@@ -2007,7 +2007,7 @@ mod object_tests {
         s.execute("node.addChild", json!({"text": "Bild"})).unwrap();
         // 1×1-PNG
         let png = crate::media::base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==").unwrap();
-        let dir = std::env::temp_dir().join(format!("pjmind-embed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mindfrei-embed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("x.png");
         std::fs::write(&f, &png).unwrap();
@@ -2099,7 +2099,7 @@ mod audit_tests {
     #[test]
     fn save_as_refuses_foreign_extension_and_coords_stay_finite() {
         let mut s = Session::default();
-        assert!(s.execute("file.saveAs", json!({"path": "/tmp/pjmind-audit-plan.md"})).is_err());
+        assert!(s.execute("file.saveAs", json!({"path": "/tmp/mindfrei-audit-plan.md"})).is_err());
         let a = s.execute("node.addChild", json!({"path": "", "text": "A"})).unwrap()["id"].as_u64().unwrap();
         s.execute("node.move", json!({"id": a, "dx": 1e39, "dy": 0})).unwrap();
         s.execute("node.move", json!({"id": a, "dx": -1e39, "dy": 0})).unwrap();

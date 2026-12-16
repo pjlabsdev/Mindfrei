@@ -1,0 +1,17 @@
+[package]
+name = "mindfrei-cli"
+description = "Mindfrei-Kommandozeile: Befehle, Stapel, Export und MCP-Server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "mindfrei-cli"
+path = "src/main.rs"
+
+[dependencies]
+mindfrei-core.workspace = true
+mindfrei-mcp.workspace = true
+mindfrei-ui-egui.workspace = true
+serde_json.workspace = true

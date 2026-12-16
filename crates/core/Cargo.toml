@@ -1,6 +1,6 @@
 [package]
-name = "pjmind-core"
-description = "PJmind: Datenmodell, Layout, Befehls-Engine und Dateiformate (ohne Oberfläche)"
+name = "mindfrei-core"
+description = "Mindfrei: Datenmodell, Layout, Befehls-Engine und Dateiformate (ohne Oberfläche)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
