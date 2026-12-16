@@ -40,8 +40,13 @@ const CMD: &str = "Strg+";
 pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("Tab", "Unterpunkt anlegen"),
     ("Enter", "Nachbarpunkt anlegen"),
+    ("Umschalt+Enter", "Nachbarpunkt davor anlegen"),
+    ("⌘Enter", "Elternthema einfügen"),
+    ("⌘→", "eine Ebene tiefer"),
+    ("Umschalt+Tab / ⌘←", "eine Ebene höher"),
+    ("Pos1", "zum zentralen Thema"),
     ("F2, Doppelklick, lostippen", "Text bearbeiten"),
-    ("Umschalt+Enter", "neue Zeile im Text"),
+    ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
     ("Esc", "Bearbeiten abbrechen"),
     ("Leertaste", "ein- und ausklappen"),
     ("Pfeiltasten", "navigieren"),
@@ -324,7 +329,7 @@ pub struct Mindfrei {
     confirm: bool,
     allow_close: bool,
     panel_snapshot: bool,
-    last_layout: Option<Layout>,
+    last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,
     ribbon_collapsed: bool,
     focus_note: bool,
@@ -341,6 +346,8 @@ pub struct Mindfrei {
     canvas_mode: CanvasMode,
     applied_dark: Option<bool>,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
+    /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
+    layout_cache: Option<LayoutCache>,
     formula_edit: Option<(NodeId, String)>,
     table_edit: Option<(NodeId, Vec<Vec<String>>, String)>,
     page_rename: Option<(usize, String)>,
@@ -466,6 +473,7 @@ impl Mindfrei {
             canvas_mode: settings.canvas_mode,
             applied_dark: None,
             lines_cache: Default::default(),
+            layout_cache: None,
             formula_edit: None,
             table_edit: None,
             page_rename: None,
@@ -589,6 +597,19 @@ impl Mindfrei {
             "node.delete" => self.delete_selected(),
             "node.up" | "node.down" => {
                 self.exec(if id == "node.up" { "node.moveUp" } else { "node.moveDown" }, json!({}));
+            }
+            "node.indent" | "node.outdent" => {
+                self.commit_edit();
+                self.exec(id, json!({}));
+                self.center_on = Some(self.s.sel);
+            }
+            "node.home" => {
+                // zurück zum zentralen Thema (im Fokus: zum Fokuspunkt)
+                self.commit_edit();
+                self.multi.clear();
+                self.sel_arrow = None;
+                self.s.sel = self.view_root.unwrap_or(self.s.map.root);
+                self.center_on = Some(self.s.sel);
             }
             "node.fold" => self.toggle_fold(self.s.sel),
             "node.bold" if self.multi.is_empty() && self.s.map.depth(self.s.sel) < 2 => {
@@ -1639,6 +1660,18 @@ impl Mindfrei {
         if consume(cmd, Key::ArrowUp) {
             self.exec("node.moveUp", json!({}));
         }
+        // Gliedern wie in einer Textgliederung: eine Ebene tiefer / höher
+        if consume(cmd, Key::ArrowRight) {
+            self.run("node.indent");
+        }
+        if consume(cmd, Key::ArrowLeft) || consume(Modifiers::SHIFT, Key::Tab) {
+            // Umschalt+Tab würde sonst zugleich den Tastaturfokus auf ein Feld setzen
+            ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
+            self.run("node.outdent");
+        }
+        if plain(Key::Home) {
+            self.run("node.home");
+        }
         if consume(cmd, Key::ArrowDown) {
             self.exec("node.moveDown", json!({}));
         }
@@ -1653,6 +1686,10 @@ impl Mindfrei {
             self.add_child();
         } else if plain(Key::Enter) {
             self.add_sibling();
+        } else if consume(Modifiers::SHIFT, Key::Enter) {
+            self.run("node.before");
+        } else if consume(cmd, Key::Enter) {
+            self.run("node.parent");
         } else if plain(Key::F2) {
             self.start_edit(self.s.sel, false, None);
         } else if plain(Key::Delete) || plain(Key::Backspace) {
@@ -2027,13 +2064,17 @@ impl Mindfrei {
     fn compute_lines(&mut self, painter: &egui::Painter) -> std::collections::HashMap<NodeId, Vec<String>> {
         let mut out = std::collections::HashMap::new();
         let root = self.view_root.unwrap_or(self.s.map.root);
-        let mut stack = vec![root];
-        while let Some(id) = stack.pop() {
-            let d = self.depth_rel(id);
+        // Tiefe beim Absteigen mitzählen statt für jeden Punkt die Elternkette abzulaufen
+        let mut stack = vec![(root, self.depth_rel(root))];
+        while let Some((id, d)) = stack.pop() {
             let bold = draw::is_bold(&self.s.map, id, d);
             let fs = draw::node_font(&self.s.map, id, d);
             let wrap = draw::WRAP[d.min(2)];
-            let text = draw::display_text(&self.s.map, id);
+            // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
+            let text = match &self.edit {
+                Some(e) if e.id == id => draw::display_text_of(&self.s.map, id, &e.text),
+                _ => draw::display_text(&self.s.map, id),
+            };
             let fname = draw::node_font_family(&self.s.map, id);
             let key = (format!("{}\u{1}{text}", fname.unwrap_or("")), fs as u32, bold, wrap as u32);
             let ls = match self.lines_cache.get(&key) {
@@ -2048,13 +2089,45 @@ impl Mindfrei {
             };
             out.insert(id, ls);
             if !self.s.map.nodes[id].folded {
-                stack.extend(self.s.map.nodes[id].children.iter().copied());
+                stack.extend(self.s.map.nodes[id].children.iter().map(|&c| (c, d + 1)));
             }
         }
         if self.lines_cache.len() > 20_000 {
             self.lines_cache.clear();
         }
         out
+    }
+
+    /// Zeilen und Anordnung der Ansicht, aus dem Zwischenspeicher, solange sich nichts geändert hat.
+    /// Verschieben, Zoomen und Zeigen kosten so kein neues Anordnen der ganzen Map.
+    fn cached_layout(&mut self, painter: &egui::Painter, root: NodeId) -> (Rc<Lines>, Rc<Layout>) {
+        let ppp = painter.ctx().pixels_per_point();
+        let images = self.images.entries.borrow().len();
+        if let Some(c) = &self.layout_cache {
+            let m = &self.s.map;
+            let editing = self.edit.as_ref().map(|e| (e.id, e.text.as_str()));
+            if c.root == root
+                && c.view_root == self.view_root
+                && c.edit.as_ref().map(|(i, t)| (*i, t.as_str())) == editing
+                && c.ppp == ppp
+                && c.images == images
+                && c.map.root == m.root
+                && c.map.style == m.style
+                && c.map.nodes == m.nodes
+                && c.map.arrows == m.arrows
+            {
+                return (c.lines.clone(), c.layout.clone());
+            }
+        }
+        let lines = Rc::new(self.compute_lines(painter));
+        let layout = Rc::new(self.make_layout(painter, &lines, root));
+        // Bilder werden beim ersten Messen geladen; danach zählt der geladene Stand
+        let images = self.images.entries.borrow().len();
+        let m = &self.s.map;
+        let map = Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
+        let edit = self.edit.as_ref().map(|e| (e.id, e.text.clone()));
+        self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone() });
+        (lines, layout)
     }
 
     /// Layout der aktuellen Ansicht (ganze Map oder Fokus).
@@ -2149,13 +2222,12 @@ impl Mindfrei {
             }
         }
         let root = self.view_root.unwrap_or(self.s.map.root);
-        let lines = self.compute_lines(&painter);
-        let mut layout = self.make_layout(&painter, &lines, root);
+        let (mut lines, mut layout) = self.cached_layout(&painter, root);
         // bearbeiteter Punkt nicht sichtbar (eingeklappt o. Ä.): sichtbar machen statt blind zu tippen
         if let Some(id) = self.edit.as_ref().map(|e| e.id) {
             if layout.get(id).is_none() {
                 self.reveal(id);
-                layout = self.make_layout(&painter, &lines, root);
+                (lines, layout) = self.cached_layout(&painter, root);
                 if layout.get(id).is_none() {
                     self.commit_edit();
                 }
@@ -2195,6 +2267,22 @@ impl Mindfrei {
                     self.pan = -vec2(cx, cy) * self.zoom;
                 }
             }
+        }
+
+        // beim Tippen wächst der Punkt: Ansicht so weit nachziehen, dass er ganz sichtbar bleibt
+        if let Some(p) = self.edit.as_ref().and_then(|e| layout.get(e.id)) {
+            let r = &p.rect;
+            let min = area.center() + self.pan + vec2(r.x, r.y) * self.zoom;
+            let max = min + vec2(r.w.max(140.0), r.h) * self.zoom;
+            let inner = area.shrink(24.0);
+            let mut d = Vec2::ZERO;
+            if max.x - min.x <= inner.width() {
+                d.x = (inner.left() - min.x).max(0.0) + (inner.right() - max.x).min(0.0);
+            }
+            if max.y - min.y <= inner.height() {
+                d.y = (inner.top() - min.y).max(0.0) + (inner.bottom() - max.y).min(0.0);
+            }
+            self.pan += d;
         }
 
         // Zoom und Pan per Eingabe
@@ -3238,6 +3326,21 @@ mod tests {
 }
 
 /// Prüfungen, die die Oberfläche ohne Fenster brauchen: Export, Layout mit gemessenen Texten.
+type Lines = std::collections::HashMap<NodeId, Vec<String>>;
+use std::rc::Rc;
+
+/// Zwischengespeicherte Anordnung mit dem Stand, aus dem sie entstand.
+struct LayoutCache {
+    map: Map,
+    edit: Option<(NodeId, String)>,
+    root: NodeId,
+    view_root: Option<NodeId>,
+    ppp: f32,
+    images: usize,
+    lines: Rc<Lines>,
+    layout: Rc<Layout>,
+}
+
 #[cfg(test)]
 mod headless {
     use super::*;
@@ -3565,5 +3668,99 @@ mod headless {
             }
         }
         assert!(missing.is_empty(), "{} Zeichen ohne Glyphe:\n{}", missing.len(), missing.join("\n"));
+    }
+}
+
+#[cfg(test)]
+mod perf {
+    use super::headless::app;
+    use super::*;
+
+    fn frame(app: &mut Mindfrei) {
+        let ctx = app.ctx.clone().expect("ctx");
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| app.canvas(ui));
+        out.textures_delta.clear();
+    }
+
+    /// Der Zwischenspeicher der Anordnung folgt jeder Änderung, auch direkten Änderungen
+    /// ohne Befehl (Eigenschaften-Feld), und dem gerade getippten Text.
+    #[test]
+    fn layout_cache_follows_changes() {
+        let mut m = Map::new("Mitte");
+        let a = m.add_child(m.root, "A");
+        let a1 = m.add_child(a, "A1");
+        let mut app = app(m);
+        frame(&mut app);
+        assert!(app.last_layout.as_ref().and_then(|l| l.get(a1)).is_some());
+        // direkt einklappen: A1 verschwindet aus der Anordnung
+        app.s.map.nodes[a].folded = true;
+        frame(&mut app);
+        assert!(app.last_layout.as_ref().and_then(|l| l.get(a1)).is_none());
+        app.s.map.nodes[a].folded = false;
+        frame(&mut app);
+        let before = app.last_layout.as_ref().and_then(|l| l.get(a1)).map(|p| p.rect.w).expect("A1 sichtbar");
+        // beim Tippen wächst der Punkt mit
+        app.start_edit(a1, false, None);
+        if let Some(e) = app.edit.as_mut() {
+            e.text = "A1 mit deutlich längerem Text".into();
+        }
+        frame(&mut app);
+        let during = app.last_layout.as_ref().and_then(|l| l.get(a1)).map(|p| p.rect.w).expect("A1 sichtbar");
+        assert!(during > before + 40.0, "Punkt wächst beim Tippen: {before} → {during}");
+        // Esc: wieder die alte Größe
+        app.cancel_edit();
+        frame(&mut app);
+        let after = app.last_layout.as_ref().and_then(|l| l.get(a1)).map(|p| p.rect.w).expect("A1 sichtbar");
+        assert_eq!(after, before);
+    }
+
+    /// Zeit pro Bild bei einer großen Map (5 520 Punkte). Messung, kein Prüfstein:
+    /// `cargo test --release -p mindfrei-ui-egui perf -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn large_map_frame_times() {
+        let mut m = Map::new("Mitte");
+        let r = m.root;
+        for i in 0..20 {
+            let a = m.add_child(r, &format!("Hauptast {i} mit etwas Text"));
+            for j in 0..25 {
+                let b = m.add_child(a, &format!("Unterpunkt {i}.{j} der Map"));
+                for k in 0..10 {
+                    m.add_child(b, &format!("Blatt {i}.{j}.{k} mit längerem Text, der umbricht"));
+                }
+            }
+        }
+        let mut app = app(m);
+        let ctx = app.ctx.clone().expect("ctx");
+        let raw = || egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), ..Default::default() };
+        let frame = |app: &mut Mindfrei, label: &str| {
+            let t = std::time::Instant::now();
+            let mut out = ctx.run_ui(raw(), |ui| app.canvas(ui));
+            out.textures_delta.clear();
+            let t1 = t.elapsed();
+            ctx.tessellate(out.shapes, 1.0);
+            eprintln!("{label}: Aufbau {t1:?}, Zerlegen {:?}", t.elapsed() - t1);
+        };
+        for _ in 0..3 {
+            frame(&mut app, "Einlaufen");
+        }
+        for _ in 0..4 {
+            app.pan += vec2(7.0, 3.0);
+            frame(&mut app, "Verschieben (100 %)");
+        }
+        app.zoom = 0.3;
+        for _ in 0..4 {
+            app.pan += vec2(7.0, 3.0);
+            frame(&mut app, "Verschieben (30 %)");
+        }
+        let id = app.s.map.nodes[app.s.map.root].children[3];
+        app.start_edit(id, false, None);
+        for c in "abcd".chars() {
+            if let Some(e) = app.edit.as_mut() {
+                e.text.push(c);
+            }
+            frame(&mut app, "Tippen");
+        }
     }
 }

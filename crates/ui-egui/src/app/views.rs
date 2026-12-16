@@ -300,8 +300,7 @@ impl Mindfrei {
         } else {
             Vec::new()
         };
-        let lines = self.compute_lines(&painter);
-        let layout = self.make_layout(&painter, &lines, root);
+        let (lines, layout) = self.cached_layout(&painter, root);
         let b = layout.bounds;
         let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
         let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;

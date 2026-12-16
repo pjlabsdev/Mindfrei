@@ -152,6 +152,11 @@ impl Obstacles {
 
     /// Kosten einer Kurve: Punkte, die sie durchquert, und Linien, die sie kreuzt.
     fn cost(&self, c: &Curve, parent: NodeId, child: NodeId, map: &Map) -> f32 {
+        self.cost_below(c, parent, child, map, f32::INFINITY)
+    }
+
+    /// Wie `cost`, hört aber auf, sobald `limit` erreicht ist (die Form verliert dann ohnehin).
+    fn cost_below(&self, c: &Curve, parent: NodeId, child: NodeId, map: &Map, limit: f32) -> f32 {
         let pts = sample(c, SAMPLES);
         let mut hit_rects: Vec<u32> = Vec::new();
         let mut hit_segs: Vec<u32> = Vec::new();
@@ -165,6 +170,15 @@ impl Obstacles {
                         let (id, r) = self.rects[ri as usize];
                         if id == parent || id == child || hit_rects.contains(&ri) || !seg_hits_rect(a, b, r) {
                             continue;
+                        }
+                        // Nachbarpunkte am selben Elternpunkt liegen dicht an der Linie: nur der Punkt
+                        // selbst zählt, nicht sein Abstandsrand (sonst gälte fast jede Linie als verdeckt)
+                        // Gleiches gilt für Punkte direkt am festen Anfang oder Ende der Linie.
+                        if !seg_hits_rect(a, b, shrink(r, PAD)) {
+                            let inner = shrink(r, PAD);
+                            if map.nodes.get(id).and_then(|n| n.parent) == Some(parent) || near(inner, c[0], 2.0 * PAD) || near(inner, c[3], 2.0 * PAD) {
+                                continue;
+                            }
                         }
                         hit_rects.push(ri);
                         cost += 5.0;
@@ -186,9 +200,23 @@ impl Obstacles {
                     }
                 }
             }
+            if cost >= limit {
+                return cost;
+            }
         }
         cost
     }
+}
+
+/// Liegt `p` höchstens `d` vom Rechteck entfernt?
+fn near(r: Rect, p: P, d: f32) -> bool {
+    let dx = (r.x - p.0).max(p.0 - r.right()).max(0.0);
+    let dy = (r.y - p.1).max(p.1 - r.bottom()).max(0.0);
+    dx * dx + dy * dy <= d * d
+}
+
+fn shrink(r: Rect, d: f32) -> Rect {
+    Rect { x: r.x + d, y: r.y + d, w: (r.w - 2.0 * d).max(0.0), h: (r.h - 2.0 * d).max(0.0) }
 }
 
 /// Schneidet oder berührt die Strecke a–b das Rechteck?
@@ -277,7 +305,7 @@ fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
                 break;
             }
             let c = shaped(a, b, vertical, t1, t2);
-            let cost = obs.cost(&c, par, p.id, map) + pen;
+            let cost = obs.cost_below(&c, par, p.id, map, best.0 - pen) + pen;
             if cost < best.0 - 0.01 {
                 best = (cost, c);
             }
@@ -415,7 +443,39 @@ mod tests {
         let t = std::time::Instant::now();
         let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
         assert_eq!(l.curves.iter().filter(|c| c.is_some()).count(), 3060);
-        assert!(t.elapsed().as_millis() < 5000, "{:?}", t.elapsed());
+        assert!(t.elapsed().as_millis() < 3000, "{:?}", t.elapsed());
+    }
+
+    /// Ein gewöhnlicher Baum hat nichts zum Ausweichen: Nachbarpunkte dicht an der Linie und
+    /// Punkte am Linienende sind kein Hindernis (sonst würde jede Linie teuer neu geführt).
+    #[test]
+    fn plain_tree_keeps_default_curves() {
+        let mut m = Map::new("R");
+        for i in 0..6 {
+            let a = m.add_child(m.root, &format!("A{i}"));
+            for j in 0..8 {
+                let b = m.add_child(a, &format!("B{j}"));
+                for k in 0..6 {
+                    m.add_child(b, &format!("C{k}"));
+                }
+            }
+        }
+        let measure = |_: NodeId, d: usize| if d < 2 { (90.0, 30.0) } else { (110.0, 20.0) };
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        let obs = {
+            let mut o = Obstacles::new(&l);
+            for (i, p) in l.placed.iter().enumerate() {
+                if let (Some(c), Some(par)) = (l.curves[i], m.nodes[p.id].parent) {
+                    o.add_curve(par, p.id, &c);
+                }
+            }
+            o
+        };
+        let busy = l.placed.iter().enumerate().filter(|(i, p)| match (l.curves[*i], m.nodes[p.id].parent) {
+            (Some(c), Some(par)) => obs.cost(&c, par, p.id, &m) > 0.0,
+            _ => false,
+        });
+        assert_eq!(busy.count(), 0);
     }
 
     #[test]
