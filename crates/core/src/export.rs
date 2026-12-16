@@ -163,7 +163,7 @@ pub fn html(map: &Map) -> String {
         s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&map.nodes[map.root].note)));
     }
     walk(map, map.root, &mut s);
-    s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit PJmind</p>\n</body></html>\n");
+    s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit Mindfrei</p>\n</body></html>\n");
     s
 }
 

@@ -1,4 +1,4 @@
-# PJmind-App-Icon
+# Mindfrei-App-Icon
 
 Eine zentrale Idee, die sich in fünf farbige Gedanken verzweigt: die Mindmap selbst als Zeichen.
 Vollflächige 512er-Kachel mit `rx=112`, Türkis-Verlauf mit weichem Leuchten hinter dem Mittelpunkt,
@@ -12,6 +12,6 @@ spitz zulaufende Äste wie in der Arbeitsfläche („Spitz zulaufend“). Eigene
 | Tinte | `#0b2f2d` | Textzeilen im Mittelpunkt |
 | Koralle, Gelb, Himmel, Grün, Lila | `#ff7a5c` `#ffc53d` `#6cc6ff` `#7ee08a` `#b48cff` | Gedanken |
 
-`python3 packaging/icon_svg.py` schreibt `pjmind.svg` (hell) und `pjmind-dark.svg` (dunkel);
+`python3 packaging/icon_svg.py` schreibt `mindfrei.svg` (hell) und `mindfrei-dark.svg` (dunkel);
 `python3 packaging/icons.py` erzeugt daraus 1024-PNG, das macOS-Icon auf Apples Raster (824/1024),
 `.icns`, `.ico` und die hicolor-Größen für Linux.

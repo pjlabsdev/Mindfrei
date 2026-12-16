@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt alle App-Icons aus assets/app-icon/pjmind.svg (hell) und pjmind-dark.svg (dunkel).
+"""Erzeugt alle App-Icons aus assets/app-icon/mindfrei.svg (hell) und mindfrei-dark.svg (dunkel).
 
 Wie bei den Crafting Apps: Windows und Linux nutzen die vollflächige Kachel, macOS die Kachel auf
 Apples Raster (824/1024 Körper mit transparentem Rand). Jede Größe wird einzeln gerendert, nichts
@@ -12,11 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "assets/app-icon"
-ID = "dev.pjlabs.pjmind"
+ID = "dev.pjlabs.mindfrei"
 
 def render(svg: Path, size: int, out: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["cargo", "run", "-q", "--release", "-p", "pjmind", "--example", "render_icon", "--", str(svg), str(out), str(size)],
+    subprocess.run(["cargo", "run", "-q", "--release", "-p", "mindfrei", "--example", "render_icon", "--", str(svg), str(out), str(size)],
                    cwd=ROOT, check=True)
 
 def mac_svg(svg: Path, tmp: Path) -> Path:
@@ -52,11 +52,11 @@ def build(stem: str):
         render(svg, 1024, DIR / f"{stem}-1024.png")
         render(mac, 512, DIR / f"{stem}-macos-512.png")
         for s in (16, 24, 32, 48, 64, 128, 256, 512):
-            name = ID if stem == "pjmind" else ID + "-dark"
+            name = ID if stem == "mindfrei" else ID + "-dark"
             render(svg, s, DIR / f"hicolor/{s}x{s}/apps/{name}.png")
         sc = DIR / "hicolor/scalable/apps"
         sc.mkdir(parents=True, exist_ok=True)
-        (sc / (f"{ID}.svg" if stem == "pjmind" else f"{ID}-dark.svg")).write_text(svg.read_text())
+        (sc / (f"{ID}.svg" if stem == "mindfrei" else f"{ID}-dark.svg")).write_text(svg.read_text())
         ico = []
         for s in (16, 20, 24, 32, 40, 48, 64, 128, 256):
             p = tmp / f"ico-{s}.png"; render(svg, s, p); ico.append((s, p))
@@ -68,6 +68,6 @@ def build(stem: str):
         write_icns(slots, DIR / f"{stem}.icns")
 
 if __name__ == "__main__":
-    for stem in ("pjmind", "pjmind-dark"):
+    for stem in ("mindfrei", "mindfrei-dark"):
         build(stem)
         print("fertig:", stem)

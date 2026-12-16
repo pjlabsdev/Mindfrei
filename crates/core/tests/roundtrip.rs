@@ -1,4 +1,4 @@
-use pjmind_core::mm;
+use mindfrei_core::mm;
 
 #[test]
 fn freeplane_roundtrip_keeps_everything() {

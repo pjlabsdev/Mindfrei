@@ -3,16 +3,16 @@
 //! bequeme Werkzeuge plus `execute_command`, das jeden Engine-Befehl ausführt, und Ressourcen
 //! für Map und Befehlsliste.
 
-use pjmind_core::engine::Session;
+use mindfrei_core::engine::Session;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 
 pub const PROTOCOL_VERSION: &str = "2025-06-18";
 const SUPPORTED: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
-pub const MAP_URI: &str = "pjmind://map";
-pub const COMMANDS_URI: &str = "pjmind://commands";
+pub const MAP_URI: &str = "mindfrei://map";
+pub const COMMANDS_URI: &str = "mindfrei://commands";
 
-const INSTRUCTIONS: &str = "PJmind ist ein Mindmap-Editor (Freeplane/FreeMind-.mm-Dateien). Punkte werden über \
+const INSTRUCTIONS: &str = "Mindfrei ist ein Mindmap-Editor (Freeplane/FreeMind-.mm-Dateien). Punkte werden über \
 `id` (Zahl), `path` (\"2/0\" = 3. Hauptast, dessen 1. Unterpunkt; \"\" = zentrales Thema) oder `find` (exakter Text) \
 angesprochen. Jede Aktion ist ein Befehl: list_commands zeigt alle, execute_command führt jeden aus. Bequeme Werkzeuge: \
 open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update_node, delete_node, move_node, \
@@ -56,7 +56,7 @@ pub fn tool_definitions() -> Vec<Value> {
     let mut v = Vec::new();
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Pfad zur .mm-Datei"));
-    v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, PJmind).", p, &["path"], false));
+    v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, Mindfrei).", p, &["path"], false));
     let mut p = serde_json::Map::new();
     p.insert("title".into(), s("Text des zentralen Themas"));
     p.insert("template".into(), n("Vorlage 0–9 (0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung, 5 Wochenplan, 6 Buch, 7 Ursachenanalyse, 8 Zeitplan, 9 Organigramm)"));
@@ -207,7 +207,7 @@ impl Server {
                 ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {"listChanged": false}, "resources": {"listChanged": false}},
-                    "serverInfo": {"name": "pjmind", "title": "PJmind", "version": env!("CARGO_PKG_VERSION")},
+                    "serverInfo": {"name": "mindfrei", "title": "Mindfrei", "version": env!("CARGO_PKG_VERSION")},
                     "instructions": INSTRUCTIONS,
                 }))
             }
@@ -289,7 +289,7 @@ mod tests {
     fn tools_build_a_map() {
         let mut srv = Server::new(Session::default());
         let init = srv.handle(json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})).unwrap();
-        assert_eq!(init["result"]["serverInfo"]["name"], "pjmind");
+        assert_eq!(init["result"]["serverInfo"]["name"], "mindfrei");
         srv.call_tool("add_node", &json!({"text": "Ziele"})).unwrap();
         srv.call_tool("paste_outline", &json!({"path": "0", "text": "Umsatz\n  +10 %\nKunden"})).unwrap();
         srv.call_tool("update_node", &json!({"find": "Kunden", "note": "Bestandskunden zuerst"})).unwrap();

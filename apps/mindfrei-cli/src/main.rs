@@ -1,27 +1,27 @@
-//! Kommandozeile für PJmind – dieselben Befehle wie in der Oberfläche, ohne Fenster.
+//! Kommandozeile für Mindfrei – dieselben Befehle wie in der Oberfläche, ohne Fenster.
 //! Nach dem Vorbild von `gridcraft-cli` (MIT/Apache-2.0).
 
-use pjmind_core::engine::{command_specs, Session};
-use pjmind_mcp as mcp;
+use mindfrei_core::engine::{command_specs, Session};
+use mindfrei_mcp as mcp;
 use serde_json::{json, Value};
 use std::io::{BufRead, Read};
 use std::process::ExitCode;
 
-const HELP: &str = "PJmind-Kommandozeile
+const HELP: &str = "Mindfrei-Kommandozeile
 
 Verwendung:
-  pjmind-cli commands                         alle Befehle mit Parametern
-  pjmind-cli show <datei.mm>                  Gliederung ausgeben
-  pjmind-cli info <datei.mm>                  Kennzahlen als JSON
-  pjmind-cli run <datei.mm> <befehl> [json]   einen Befehl ausführen; Änderungen werden gespeichert
-  pjmind-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
-  pjmind-cli export <datei.mm> <md|opml|txt|mm|html|docx|xlsx|pptx|xmind|mmap> [ziel]
-  pjmind-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
-  pjmind-cli update-check                     auf GitHub nach einer neuen Version suchen
-  pjmind-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
+  mindfrei-cli commands                         alle Befehle mit Parametern
+  mindfrei-cli show <datei.mm>                  Gliederung ausgeben
+  mindfrei-cli info <datei.mm>                  Kennzahlen als JSON
+  mindfrei-cli run <datei.mm> <befehl> [json]   einen Befehl ausführen; Änderungen werden gespeichert
+  mindfrei-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
+  mindfrei-cli export <datei.mm> <md|opml|txt|mm|html|docx|xlsx|pptx|xmind|mmap> [ziel]
+  mindfrei-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
+  mindfrei-cli update-check                     auf GitHub nach einer neuen Version suchen
+  mindfrei-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
 
 Punkte werden mit id, path (\"2/0\") oder find (exakter Text) angesprochen, z. B.:
-  pjmind-cli run plan.mm node.addChild '{\"path\":\"1\",\"text\":\"Neue Aufgabe\"}'";
+  mindfrei-cli run plan.mm node.addChild '{\"path\":\"1\",\"text\":\"Neue Aufgabe\"}'";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -79,10 +79,10 @@ fn run(args: &[String]) -> Result<(), String> {
     let need_file = || file.ok_or_else(|| "Datei fehlt".to_string());
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
-        "-V" | "--version" => println!("pjmind-cli {}", env!("CARGO_PKG_VERSION")),
-        "update-check" => match pjmind_ui_egui::update::check()? {
+        "-V" | "--version" => println!("mindfrei-cli {}", env!("CARGO_PKG_VERSION")),
+        "update-check" => match mindfrei_ui_egui::update::check()? {
             Some(r) => println!("Neue Version {} verfügbar: {}", r.version, r.page),
-            None => println!("PJmind {} ist aktuell", env!("CARGO_PKG_VERSION")),
+            None => println!("Mindfrei {} ist aktuell", env!("CARGO_PKG_VERSION")),
         },
         "commands" => {
             for c in command_specs() {

@@ -548,7 +548,7 @@ pub fn write(map: &Map) -> String {
     }
     let map = &map;
     let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
-    s.push_str("<!--Erstellt mit PJmind. Zum Ansehen in Freeplane oder PJmind öffnen.-->\n");
+    s.push_str("<!--Erstellt mit Mindfrei. Zum Ansehen in Freeplane oder Mindfrei öffnen.-->\n");
     write_node(map, map.root, 0, &mut s);
     // weitere Seiten: eigene Bäume in einem Element, das Freeplane überspringt
     for p in &map.pages {
@@ -664,7 +664,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         if let Some(f) = n.font_scale {
             s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
-            // genaue Größe für PJmind (Freeplane kennt nur ganze Punkte)
+            // genaue Größe für Mindfrei (Freeplane kennt nur ganze Punkte)
             s.push_str(&format!(" PJMIND_SCALE=\"{f:.4}\""));
         }
         s.push_str("/>\n");

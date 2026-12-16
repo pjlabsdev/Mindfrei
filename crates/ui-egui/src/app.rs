@@ -1,4 +1,4 @@
-//! Die PJmind-Oberfläche.
+//! Die Mindfrei-Oberfläche.
 
 use crate::layout::{self, Layout, LayoutKind};
 use crate::model::{Map, NodeId, Side};
@@ -17,6 +17,7 @@ mod backstage;
 mod chrome;
 mod extras;
 pub mod draw;
+pub use extras::migrate_from_pjmind;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
 mod keytips;
@@ -159,7 +160,7 @@ impl Default for Settings {
     }
 }
 
-impl PjMind {
+impl Mindfrei {
     /// Alle Einstellungen auf Standard (Datei und zuletzt verwendet bleiben).
     pub(crate) fn reset_settings(&mut self) {
         let d = Settings::default();
@@ -225,7 +226,7 @@ pub enum View {
     Kanban,
 }
 
-pub struct PjMind {
+pub struct Mindfrei {
     s: Session,
     last_copy: String,
     images: draw::ImageCache,
@@ -330,7 +331,7 @@ pub struct PjMind {
     obj_focus: bool,
 }
 
-impl PjMind {
+impl Mindfrei {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let settings: Settings = cc
             .storage
@@ -424,7 +425,7 @@ impl PjMind {
             default_font: settings.default_font.clone(),
             drag_pos: None,
             show_panel: true,
-            status: "Willkommen bei PJmind".into(),
+            status: "Willkommen bei Mindfrei".into(),
             recent: settings.recent,
             pending: Pending::None,
             confirm: false,
@@ -1401,7 +1402,7 @@ impl PjMind {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
                     .add_filter("Alle Mindmaps", crate::import::IMPORT_EXT)
-                    .add_filter("PJmind / Freeplane (.mm)", &["mm"])
+                    .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
                     .add_filter("EdrawMind (.emmx)", &["emmx"])
                     .add_filter("XMind (.xmind)", &["xmind"])
                     .add_filter("MindManager (.mmap)", &["mmap"])
@@ -2499,8 +2500,8 @@ impl PjMind {
         });
         self.show_help = open;
         let mut open = self.show_about;
-        egui::Window::new(crate::i18n::tr("Über PJmind")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
-            ui.heading(format!("PJmind {}", env!("CARGO_PKG_VERSION")));
+        egui::Window::new(crate::i18n::tr("Über Mindfrei")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
+            ui.heading(format!("Mindfrei {}", env!("CARGO_PKG_VERSION")));
             ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
             ui.add_space(6.0);
             ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
@@ -2754,7 +2755,7 @@ fn install_fonts(ctx: &egui::Context) {
 }
 
 fn welcome_map() -> Map {
-    let mut m = Map::new("PJmind");
+    let mut m = Map::new("Mindfrei");
     let a = m.add_child(m.root, "Loslegen");
     for t in [
         "Tab – Unterpunkt anlegen",
@@ -2792,7 +2793,7 @@ fn welcome_map() -> Map {
     m
 }
 
-impl PjMind {
+impl Mindfrei {
     /// Fenster und Rückfragen über der Arbeitsfläche (auch im Zen-Modus).
     fn dialogs(&mut self, ctx: &egui::Context) {
         self.replace_window(ctx);
@@ -2810,7 +2811,7 @@ impl PjMind {
     }
 }
 
-impl eframe::App for PjMind {
+impl eframe::App for Mindfrei {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
@@ -2822,7 +2823,7 @@ impl eframe::App for PjMind {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.request(Pending::Close);
         }
-        let title = format!("{}{} – PJmind", if self.s.dirty { "● " } else { "" }, self.title_text());
+        let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
         if self.last_title != title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.last_title = title;
@@ -2969,7 +2970,7 @@ mod tests {
         assert_eq!(l, vec!["a", "b"]);
     }
 
-    /// Sichtprüfung: `PJMIND_RENDER_DIR=/tmp/x cargo test -p pjmind-ui-egui render_layouts`
+    /// Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_layouts`
     #[test]
     fn render_layouts() {
         let theme = crate::theme::themes().into_iter().next().expect("Thema");
@@ -2988,7 +2989,7 @@ mod tests {
             m.style.layout = kind;
             let svg = draw::standalone_svg(&m, &theme, &draw::NoImages);
             assert!(svg.starts_with("<svg"));
-            if let Ok(dir) = std::env::var("PJMIND_RENDER_DIR") {
+            if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
                 let png = render_png(&svg).expect("PNG");
                 std::fs::write(format!("{dir}/{}.png", kind.id()), png).expect("schreiben");
             }
@@ -3025,15 +3026,15 @@ mod tests {
         let svg = draw::standalone_svg(&s.map, &theme, &images);
         assert!(svg.contains("data:image/png;base64,"), "eingebettetes Bild im SVG");
         assert!(svg.contains("Jänner") && svg.contains("∑"));
-        if let Ok(dir) = std::env::var("PJMIND_RENDER_DIR") {
+        if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
             std::fs::write(format!("{dir}/inhalte.png"), render_png(&svg).expect("PNG")).expect("schreiben");
         }
     }
 
-    /// Sichtprüfung einer Datei: `PJMIND_RENDER_FILE=x.emmx PJMIND_RENDER_DIR=/tmp/x cargo test -p pjmind-ui-egui render_file`
+    /// Sichtprüfung einer Datei: `MINDFREI_RENDER_FILE=x.emmx MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_file`
     #[test]
     fn render_file() {
-        let (Ok(file), Ok(dir)) = (std::env::var("PJMIND_RENDER_FILE"), std::env::var("PJMIND_RENDER_DIR")) else { return };
+        let (Ok(file), Ok(dir)) = (std::env::var("MINDFREI_RENDER_FILE"), std::env::var("MINDFREI_RENDER_DIR")) else { return };
         let theme = crate::theme::themes().into_iter().next().expect("Thema");
         let s = crate::engine::Session::open(&file).expect("öffnen");
         let images = draw::ImageCache::default();
@@ -3066,9 +3067,9 @@ mod tests {
 mod headless {
     use super::*;
 
-    pub(super) fn app(map: Map) -> PjMind {
+    pub(super) fn app(map: Map) -> Mindfrei {
         let ctx = egui::Context::default();
-        let mut app = PjMind::with_settings(&ctx, Settings::default());
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = Session::new(map);
@@ -3245,7 +3246,7 @@ mod headless {
     }
 
     /// Menüband bei gegebener Fensterbreite zeichnen (zwei Bilder: messen, dann aufteilen).
-    fn ribbon_at(app: &mut PjMind, ctx: &egui::Context, width: f32) {
+    fn ribbon_at(app: &mut Mindfrei, ctx: &egui::Context, width: f32) {
         for _ in 0..3 {
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 800.0))), ..Default::default() };
             let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
@@ -3258,7 +3259,7 @@ mod headless {
     #[test]
     fn ribbon_fits_without_scrolling() {
         let ctx = egui::Context::default();
-        let mut app = PjMind::with_settings(&ctx, Settings::default());
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         app.s = Session::new(Map::new("Mitte"));
         for tab in 0..ribbon::TABS.len() {
             app.ribbon_tab = tab;

@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="assets/app-icon/pjmind-1024.png" width="128" alt="PJmind-App-Icon">
+  <img src="assets/app-icon/mindfrei-1024.png" width="128" alt="Mindfrei-App-Icon">
 </p>
 
-<h1 align="center">PJmind</h1>
+<h1 align="center">Mindfrei</h1>
 
 <p align="center">
 Ein schneller, nativer Mindmap-Editor in Rust – eine Datei, kein Electron, kein Konto.<br>
 Läuft auf macOS, Windows und Linux und öffnet <code>.mm</code>-Dateien von Freeplane und FreeMind direkt.
 </p>
 
-![PJmind mit heller Oberfläche: Mindmap „PJmind 1.0 Launch“ mit Menüband, Aufgaben, Callout, Zusammenfassung und Beziehung](docs/screenshots/mindmap-hell.png)
+![Mindfrei mit heller Oberfläche: Mindmap „Mindfrei 1.0 Launch“ mit Menüband, Aufgaben, Callout, Zusammenfassung und Beziehung](docs/screenshots/mindmap-hell.png)
 
 <table>
   <tr>
@@ -22,7 +22,7 @@ Läuft auf macOS, Windows und Linux und öffnet <code>.mm</code>-Dateien von Fre
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/gliederung.png" alt="Gliederungsansicht mit Symbolen, Aufgaben und Tags"></td>
-    <td width="50%" align="center"><img src="assets/app-icon/pjmind-dark-1024.png" width="160" alt="Dunkle Icon-Variante"><br><br>Eine Map, viele Ansichten: Mindmap, Gliederung, Gantt, Kanban, Brainstorming, Präsentation</td>
+    <td width="50%" align="center"><img src="assets/app-icon/mindfrei-dark-1024.png" width="160" alt="Dunkle Icon-Variante"><br><br>Eine Map, viele Ansichten: Mindmap, Gliederung, Gantt, Kanban, Brainstorming, Präsentation</td>
   </tr>
   <tr>
     <td align="center"><b>Gliederung</b> – Aufgaben, Symbole und Tags im Überblick</td>
@@ -61,20 +61,20 @@ mit JSON-Parametern. Menüband, Tastenkürzel, KeyTips, Befehlssuche, Kommandoze
 rufen dieselbe Engine auf.
 
 ```sh
-pjmind-cli commands                                   # alle Befehle
-pjmind-cli new plan.mm "Projekt" 1                    # aus Vorlage „Projekt“
-pjmind-cli run plan.mm node.addChild '{"path":"1","text":"Gap-Analyse"}'
-pjmind-cli run plan.mm edit.paste '{"path":"4","text":"Lieferkette\n  Fernwartung"}'
-pjmind-cli show plan.mm                               # Gliederung
-pjmind-cli export plan.mm md plan.md
-pjmind-cli mcp plan.mm                                # MCP-Server über stdio
+mindfrei-cli commands                                   # alle Befehle
+mindfrei-cli new plan.mm "Projekt" 1                    # aus Vorlage „Projekt“
+mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap-Analyse"}'
+mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Lieferkette\n  Fernwartung"}'
+mindfrei-cli show plan.mm                               # Gliederung
+mindfrei-cli export plan.mm md plan.md
+mindfrei-cli mcp plan.mm                                # MCP-Server über stdio
 ```
 
 Punkte werden mit `id`, `path` (`"2/0"` = 3. Hauptast, dessen 1. Unterpunkt) oder `find`
 (exakter Text) angesprochen. Für Claude Desktop o. Ä.:
 
 ```json
-{ "mcpServers": { "pjmind": { "command": "pjmind-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }
+{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }
 ```
 
 ## Installieren
@@ -89,6 +89,10 @@ cargo run --release -- datei.mm  # Datei direkt öffnen
 
 Unter Linux werden `libxkbcommon-dev` und `libgtk-3-dev` benötigt.
 
+Bis Version 0.4.0 hieß die App **PJmind**. Mindfrei übernimmt beim ersten Start Einstellungen und
+Wiederherstellungsdateien aus dem alten Ordner, und installierte PJmind-Versionen finden das Update
+weiterhin. Mit PJmind gespeicherte Dateien öffnen sich unverändert.
+
 ## Aufbau
 
 Aufgebaut wie die Crafting Apps (GridCraft): ein Cargo-Workspace mit Kern ohne Oberfläche,
@@ -99,8 +103,8 @@ eigenem MCP-Crate, egui-Oberfläche und schlanken Programmen.
 | `crates/core` | Datenmodell, Layout, Befehls-Engine (`engine.rs`), Dateiformate (`mm`, `import`, `export`, `office`), Seiten, Themen, Vorlagen, Schriften |
 | `crates/mcp` | MCP-Server (JSON-RPC über stdio) auf der Engine |
 | `crates/ui-egui` | Oberfläche: Menüband, Titelleiste, Backstage, KeyTips, Zeichenfläche, Ansichten, Updates |
-| `apps/pjmind` | Programm (Fenster, App-Icon) |
-| `apps/pjmind-cli` | Kommandozeile und MCP-Einstieg |
+| `apps/mindfrei` | Programm (Fenster, App-Icon) |
+| `apps/mindfrei-cli` | Kommandozeile und MCP-Einstieg |
 | `assets/app-icon` | App-Icons hell/dunkel (SVG, ICO, ICNS, hicolor) – `packaging/icons.py` |
 | `assets/fonts` | mitgelieferte Schriften mit Lizenzen |
 
