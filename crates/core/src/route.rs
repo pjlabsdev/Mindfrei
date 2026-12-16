@@ -8,6 +8,8 @@ use std::collections::HashMap;
 pub type P = (f32, f32);
 /// Kubische Kurve: Anfang, zwei Ziehpunkte, Ende (Weltkoordinaten).
 pub type Curve = [P; 4];
+/// Mehrteilige Linie aus kubischen Kurven.
+pub use crate::router::Path;
 /// Ziehpunkte einer gebogenen Linie, relativ gespeichert.
 pub type Bend = [P; 2];
 
@@ -118,7 +120,7 @@ const SAMPLES: usize = 14;
 const PAD: f32 = 8.0;
 
 /// Hindernisse für die Linienführung: alle Punkte und alle Linienstücke der Standardkurven.
-struct Obstacles {
+pub(crate) struct Obstacles {
     rects: Vec<(NodeId, Rect)>,
     rect_grid: Grid,
     /// (Elternpunkt, Kind, Anfang, Ende) je Linienstück
@@ -219,6 +221,16 @@ fn shrink(r: Rect, d: f32) -> Rect {
     Rect { x: r.x + d, y: r.y + d, w: (r.w - 2.0 * d).max(0.0), h: (r.h - 2.0 * d).max(0.0) }
 }
 
+/// Kreuzen sich die Strecken a–b und c–d? (für die Routing-Engine)
+pub(crate) fn seg_cross(a: P, b: P, c: P, d: P) -> bool {
+    cross(a, b, c, d)
+}
+
+/// Schneidet oder berührt die Strecke a–b das Rechteck? (für die Routing-Engine)
+pub(crate) fn seg_hits(a: P, b: P, r: Rect) -> bool {
+    seg_hits_rect(a, b, r)
+}
+
 /// Schneidet oder berührt die Strecke a–b das Rechteck?
 fn seg_hits_rect(a: P, b: P, r: Rect) -> bool {
     if r.contains(a.0, a.1) || r.contains(b.0, b.1) {
@@ -237,10 +249,10 @@ fn routable(dir: Dir) -> bool {
     matches!(dir, Dir::Right | Dir::Left | Dir::Down | Dir::Up)
 }
 
-/// Kurve jedes Asts (Index wie `layout.placed`); `None` wo die Anordnung selbst führt
-/// (Listen, Achsen, freie Themen) oder kein Elternpunkt sichtbar ist.
-/// Von Hand gebogene Äste behalten ihre Form; alle anderen weichen Punkten und Linien aus.
-pub fn route_edges(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
+/// Wege aller Äste (Index wie `layout.placed`) und aller Beziehungen (Index wie `map.arrows`).
+/// `None` wo die Anordnung selbst führt (Listen, Achsen, freie Themen) oder ein Ende unsichtbar ist.
+/// Von Hand gebogene Linien behalten ihre Form; alle anderen weichen Punkten und Linien aus.
+pub fn route_all(layout: &Layout, map: &Map) -> (Vec<Option<Path>>, Vec<Option<Path>>) {
     // Die Oberfläche ordnet in jedem Bild neu an; unveränderte Lage nicht neu führen
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -252,19 +264,42 @@ pub fn route_edges(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
         n.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut h);
         p.callout.map(|c| [c.x, c.y, c.w, c.h].map(f32::to_bits)).hash(&mut h);
     }
+    for a in &map.arrows {
+        (a.from, a.to).hash(&mut h);
+        a.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut h);
+    }
     let key = h.finish();
-    thread_local!(static CACHE: std::cell::RefCell<Option<(u64, Vec<Option<Curve>>)>> = const { std::cell::RefCell::new(None) });
+    type Routes = (Vec<Option<Path>>, Vec<Option<Path>>);
+    thread_local!(static CACHE: std::cell::RefCell<Option<(u64, Routes)>> = const { std::cell::RefCell::new(None) });
     if let Some(hit) = CACHE.with(|c| c.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
         return hit;
     }
-    let out = route_uncached(layout, map);
+    let edges = route_uncached(layout, map);
+    let arrows = route_arrows(layout, map, &edges);
+    let out = (edges, arrows);
     CACHE.with(|c| *c.borrow_mut() = Some((key, out.clone())));
     out
 }
 
-fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
+/// Höchstens so viele Äste je Anordnung gehen durch die Wegsuche (der Rest nimmt die beste einfache Kurve).
+const ENGINE_BUDGET: usize = 60;
+
+fn dir_vec(dir: Dir) -> P {
+    match dir {
+        Dir::Left => (-1.0, 0.0),
+        Dir::Down => (0.0, 1.0),
+        Dir::Up => (0.0, -1.0),
+        _ => (1.0, 0.0),
+    }
+}
+
+fn path_cost(obs: &Obstacles, path: &Path, parent: NodeId, child: NodeId, map: &Map) -> f32 {
+    path.iter().map(|c| obs.cost(c, parent, child, map)).sum()
+}
+
+fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Path>> {
     let shape = map.style.shape;
-    let mut out: Vec<Option<Curve>> = vec![None; layout.placed.len()];
+    let mut out: Vec<Option<Path>> = vec![None; layout.placed.len()];
     let mut ends: Vec<Option<(NodeId, P, P, bool)>> = vec![None; layout.placed.len()];
     for (i, p) in layout.placed.iter().enumerate() {
         if !routable(p.dir) || layout.link(p.id).is_some() {
@@ -274,10 +309,10 @@ fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
         let Some(pp) = layout.get(par) else { continue };
         let Some((a, b)) = edge_points(pp, p, shape) else { continue };
         let vertical = matches!(p.dir, Dir::Down | Dir::Up);
-        out[i] = Some(match map.nodes[p.id].bend {
+        out[i] = Some(vec![match map.nodes[p.id].bend {
             Some(bend) => with_bend(a, b, bend),
             None => default_curve(a, b, vertical),
-        });
+        }]);
         ends[i] = Some((par, a, b, vertical));
     }
     // Ausweichformen nach Abweichung von der üblichen Form sortiert (kleine Strafe, damit sie nur bei Nutzen gewählt werden)
@@ -285,16 +320,17 @@ fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
     cands.sort_by(|x, y| x.0.total_cmp(&y.0));
     let mut obs = Obstacles::new(layout);
     for (i, p) in layout.placed.iter().enumerate() {
-        if let (Some(c), Some((par, ..))) = (out[i], ends[i]) {
-            obs.add_curve(par, p.id, &c);
+        if let (Some(path), Some((par, ..))) = (&out[i], ends[i]) {
+            obs.add_curve(par, p.id, &path[0]);
         }
     }
+    let mut budget = ENGINE_BUDGET;
     for (i, p) in layout.placed.iter().enumerate() {
         let Some((par, a, b, vertical)) = ends[i] else { continue };
         if map.nodes[p.id].bend.is_some() {
             continue;
         }
-        let Some(def) = out[i] else { continue };
+        let Some(def) = out[i].as_ref().map(|v| v[0]) else { continue };
         let base = obs.cost(&def, par, p.id, map);
         if base <= 0.0 {
             continue;
@@ -310,7 +346,88 @@ fn route_uncached(layout: &Layout, map: &Map) -> Vec<Option<Curve>> {
                 best = (cost, c);
             }
         }
-        out[i] = Some(best.1);
+        let mut chosen = vec![best.1];
+        // läuft auch die beste einfache Kurve noch durch einen Punkt: Weg mit der Engine suchen
+        if best.0 >= 5.0 && budget > 0 {
+            budget -= 1;
+            if let Some(path) = engine_branch(layout, map, &obs, par, p, a, b) {
+                let cost = path_cost(&obs, &path, par, p.id, map) + 0.5;
+                if cost < best.0 {
+                    chosen = path;
+                }
+            }
+        }
+        out[i] = Some(chosen);
+    }
+    out
+}
+
+/// Punkte und Linienstücke rund um einen Bereich für die Engine.
+fn scene_near(layout: &Layout, obs: &Obstacles, area: Rect, skip_line: &dyn Fn(NodeId, NodeId) -> bool) -> (Vec<Rect>, Vec<(P, P)>) {
+    let inside = |r: &Rect| r.x < area.right() && r.right() > area.x && r.y < area.bottom() && r.bottom() > area.y;
+    let mut rects: Vec<Rect> = layout.placed.iter().map(|p| p.rect).filter(inside).collect();
+    rects.extend(layout.placed.iter().filter_map(|p| p.callout).filter(inside));
+    let lines = obs.segs.iter().filter(|(sp, sc, a, b)| !skip_line(*sp, *sc) && inside(&seg_rect(*a, *b))).map(|&(_, _, a, b)| (a, b)).collect();
+    (rects, lines)
+}
+
+fn engine_branch(layout: &Layout, map: &Map, obs: &Obstacles, par: NodeId, p: &crate::layout::Placed, a: P, b: P) -> Option<Path> {
+    let pr = layout.get(par)?.rect;
+    let span = Rect { x: a.0.min(b.0), y: a.1.min(b.1), w: (a.0 - b.0).abs(), h: (a.1 - b.1).abs() };
+    let m = 160.0 + 0.5 * span.w.max(span.h);
+    let area = Rect { x: span.x - m, y: span.y - m, w: span.w + 2.0 * m, h: span.h + 2.0 * m };
+    let child = p.id;
+    let (rects, lines) = scene_near(layout, obs, area, &|sp, sc| sp == par || sc == par || sc == child || sp == child || map.nodes.get(sp).and_then(|n| n.parent) == Some(child));
+    let d = dir_vec(p.dir);
+    crate::router::branch(&crate::router::Scene { rects: &rects, lines: &lines }, a, d, pr, b, d, p.rect)
+}
+
+/// Wege der Beziehungen: von Hand gebogen als eine Kurve, sonst ein einfacher Bogen, wenn er frei
+/// ist, und andernfalls ein Weg der Engine um Punkte und Linien herum.
+fn route_arrows(layout: &Layout, map: &Map, edges: &[Option<Path>]) -> Vec<Option<Path>> {
+    // alle Astlinien als Hindernisse (Linienstücke)
+    let mut obs = Obstacles::new(layout);
+    for (i, p) in layout.placed.iter().enumerate() {
+        if let (Some(path), Some(par)) = (&edges[i], map.nodes[p.id].parent) {
+            for c in path {
+                obs.add_curve(par, p.id, c);
+            }
+        }
+    }
+    let mut out = Vec::with_capacity(map.arrows.len());
+    for (i, a) in map.arrows.iter().enumerate() {
+        let (Some(pa), Some(pb)) = (layout.get(a.from), layout.get(a.to)) else {
+            out.push(None);
+            continue;
+        };
+        let path = if a.bend.is_some() {
+            simple_arrow(layout, map, i).map(|c| vec![c])
+        } else {
+            let simple = simple_arrow(layout, map, i);
+            // Bewertung: Punkte zählen stark, gekreuzte Linien weniger
+            let (from, to) = (a.from, a.to);
+            let score = |path: &Path| path.iter().map(|c| obs.cost(c, from, to, map)).sum::<f32>();
+            let s_cost = simple.map(|c| score(&vec![c])).unwrap_or(f32::INFINITY);
+            if s_cost <= 0.0 {
+                simple.map(|c| vec![c])
+            } else {
+                let span = crate::layout::union(pa.rect, pb.rect);
+                let m = 300.0 + 0.6 * span.w.max(span.h);
+                let area = Rect { x: span.x - m, y: span.y - m, w: span.w + 2.0 * m, h: span.h + 2.0 * m };
+                let (rects, lines) = scene_near(layout, &obs, area, &|sp, sc| sp == from || sc == from || sp == to || sc == to);
+                let eng = crate::router::connect(&crate::router::Scene { rects: &rects, lines: &lines }, pa.rect, pb.rect);
+                match eng {
+                    Some(e) if score(&e) + 0.5 < s_cost => Some(e),
+                    _ => simple.map(|c| vec![c]),
+                }
+            }
+        };
+        if let Some(p) = &path {
+            for c in p {
+                obs.add_curve(a.from, a.to, c);
+            }
+        }
+        out.push(path);
     }
     out
 }
@@ -329,9 +446,24 @@ fn border_point(r: Rect, toward: P) -> P {
     (c.0 + dx * s, c.1 + dy * s)
 }
 
-/// Kurve einer Beziehung (Weltkoordinaten). Ohne eigene Form wird die Wölbung so gewählt,
-/// dass die Linie möglichst keine anderen Punkte durchquert.
-pub fn arrow_curve(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
+/// Weg einer Beziehung (Weltkoordinaten), wie ihn die Anordnung berechnet hat.
+pub fn arrow_path(layout: &Layout, i: usize) -> Option<&Path> {
+    layout.arrow_paths.get(i)?.as_ref()
+}
+
+/// Ziehpunkte einer Beziehung als eine Kurve: Anfang, erster und letzter Ziehpunkt, Ende.
+pub fn arrow_curve(layout: &Layout, _map: &Map, i: usize) -> Option<Curve> {
+    arrow_path(layout, i).and_then(handle_of)
+}
+
+/// Eine Kurve aus Anfang und Ende eines mehrteiligen Wegs (für die Ziehpunkte).
+pub fn handle_of(p: &Path) -> Option<Curve> {
+    let (f, l) = (p.first()?, p.last()?);
+    Some([f[0], f[1], l[2], l[3]])
+}
+
+/// Einfacher Bogen einer Beziehung: eigene Form oder die Wölbung, die am wenigsten Punkte durchquert.
+fn simple_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
     let a = map.arrows.get(i)?;
     let pa = layout.get(a.from)?;
     let pb = layout.get(a.to)?;
@@ -465,17 +597,50 @@ mod tests {
         let obs = {
             let mut o = Obstacles::new(&l);
             for (i, p) in l.placed.iter().enumerate() {
-                if let (Some(c), Some(par)) = (l.curves[i], m.nodes[p.id].parent) {
-                    o.add_curve(par, p.id, &c);
+                if let (Some(path), Some(par)) = (&l.curves[i], m.nodes[p.id].parent) {
+                    for c in path {
+                        o.add_curve(par, p.id, c);
+                    }
                 }
             }
             o
         };
-        let busy = l.placed.iter().enumerate().filter(|(i, p)| match (l.curves[*i], m.nodes[p.id].parent) {
-            (Some(c), Some(par)) => obs.cost(&c, par, p.id, &m) > 0.0,
+        let busy = l.placed.iter().enumerate().filter(|(i, p)| match (&l.curves[*i], m.nodes[p.id].parent) {
+            (Some(path), Some(par)) => path_cost(&obs, path, par, p.id, &m) > 0.0,
             _ => false,
         });
         assert_eq!(busy.count(), 0);
+    }
+
+    /// Beziehung zwischen Unterpunkten zweier Äste läuft um alle Punkte herum.
+    #[test]
+    fn relationship_avoids_topics() {
+        let mut m = Map::new("Projekt");
+        let a = m.add_child(m.root, "Planung");
+        let a1 = m.add_child(a, "Ziele festlegen");
+        m.add_child(a, "Budget klären");
+        let b = m.add_child(m.root, "Umsetzung");
+        m.add_child(b, "Tests");
+        let b2 = m.add_child(b, "Rückmeldung einholen");
+        let c = m.add_child(m.root, "Team");
+        m.nodes[c].side = crate::model::Side::Left;
+        let c1 = m.add_child(c, "Entwicklung");
+        m.arrows.push(crate::model::Arrow { from: b2, to: a1, label: String::new(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: c1, to: b2, label: String::new(), color: None, bend: None });
+        let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
+        let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        for (i, ar) in m.arrows.iter().enumerate() {
+            let path = arrow_path(&l, i).expect("Weg");
+            for p in &l.placed {
+                if p.id == ar.from || p.id == ar.to {
+                    continue;
+                }
+                let r = p.rect;
+                let hit = path.iter().any(|c| sample(c, 40).iter().any(|&(x, y)| r.contains(x, y)));
+                assert!(!hit, "Beziehung {i} läuft durch „{}“", m.nodes[p.id].text);
+            }
+        }
     }
 
     #[test]
