@@ -173,7 +173,7 @@ fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
     super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     let s = (size.x.min(size.y) - 10.0).clamp(10.0, ICON);
-    icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, k.accent);
+    icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, color);
     resp.on_hover_text(crate::i18n::tr(tip))
 }
 
@@ -355,7 +355,7 @@ fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 50.0, CH), Sense::click());
     super::ribbon::paint_fill(ui, r, 5.0, &resp, k, false, true);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON - 1.0, ICON - 1.0)), icon, k.text, k.accent);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON - 1.0, ICON - 1.0)), icon, k.text, k.text);
     ui.painter().text(pos2(r.left() + 29.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
     icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(11.0, 11.0)), Icon::Chevron, k.dim, k.dim);
     resp.on_hover_text(tip)
