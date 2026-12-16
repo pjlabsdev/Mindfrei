@@ -852,10 +852,60 @@ impl Map {
 
 
 
-/// Alle Symbole, die Mindfrei zeichnen kann (Freeplane-Namen).
-pub const ICONS: &[&str] = &[
-    "full-1", "full-2", "full-3", "full-4", "full-5", "full-6", "0%", "25%", "50%", "75%", "100%", "flag", "flag-orange", "flag-yellow", "flag-green", "flag-blue", "flag-pink", "yes", "help", "idea", "button_ok", "button_cancel", "messagebox_warning", "stop-sign", "bookmark", "smiley-good", "smiley-neutral", "smily_bad", "calendar", "clock", "male1", "attach", "Mail", "list",
+/// Eine Gruppe der Symbolbibliothek. In einer ausschließenden Gruppe (Skalen wie Priorität,
+/// Ampel oder Bewertung) trägt ein Punkt höchstens ein Symbol.
+pub struct IconGroup {
+    pub title: &'static str,
+    pub exclusive: bool,
+    /// (Name in der Datei, deutsche Bezeichnung)
+    pub icons: &'static [(&'static str, &'static str)],
+}
+
+const fn g(title: &'static str, exclusive: bool, icons: &'static [(&'static str, &'static str)]) -> IconGroup {
+    IconGroup { title, exclusive, icons }
+}
+
+/// Die Symbolbibliothek: alle Symbole, die Mindfrei zeichnen kann. Namen bekannter Symbole folgen
+/// Freeplane, die Skalen (Pfeile, Ampeln, Formen, Kennzeichen, Bewertungen) den Symbolsätzen
+/// einer Tabellenkalkulation.
+pub const ICON_GROUPS: &[IconGroup] = &[
+    g("Priorität", true, &[("full-1", "Priorität 1"), ("full-2", "Priorität 2"), ("full-3", "Priorität 3"), ("full-4", "Priorität 4"), ("full-5", "Priorität 5"), ("full-6", "Priorität 6"), ("full-7", "Priorität 7"), ("full-8", "Priorität 8"), ("full-9", "Priorität 9")]),
+    g("Fortschritt", true, &[("0%", "Fortschritt 0%"), ("25%", "Fortschritt 25%"), ("50%", "Fortschritt 50%"), ("75%", "Fortschritt 75%"), ("100%", "Fortschritt 100%")]),
+    g("Flaggen", false, &[("flag", "Flagge rot"), ("flag-orange", "Flagge orange"), ("flag-yellow", "Flagge gelb"), ("flag-green", "Flagge grün"), ("flag-blue", "Flagge blau"), ("flag-pink", "Flagge rosa"), ("flag-purple", "Flagge lila"), ("flag-black", "Flagge schwarz")]),
+    g("Pfeile", true, &[("arrow-up", "Pfeil nach oben"), ("arrow-up-right", "Pfeil schräg nach oben"), ("arrow-right", "Pfeil nach rechts"), ("arrow-down-right", "Pfeil schräg nach unten"), ("arrow-down", "Pfeil nach unten")]),
+    g("Graue Pfeile", true, &[("arrow-gray-up", "Grauer Pfeil nach oben"), ("arrow-gray-up-right", "Grauer Pfeil schräg nach oben"), ("arrow-gray-right", "Grauer Pfeil nach rechts"), ("arrow-gray-down-right", "Grauer Pfeil schräg nach unten"), ("arrow-gray-down", "Grauer Pfeil nach unten")]),
+    g("Tendenz", true, &[("trend-up", "Steigend"), ("trend-flat", "Gleichbleibend"), ("trend-down", "Fallend")]),
+    g("Ampel", true, &[("light-green", "Ampel grün"), ("light-yellow", "Ampel gelb"), ("light-red", "Ampel rot"), ("light-black", "Ampel aus")]),
+    g("Ampel mit Rahmen", true, &[("lamp-green", "Ampel grün mit Rahmen"), ("lamp-yellow", "Ampel gelb mit Rahmen"), ("lamp-red", "Ampel rot mit Rahmen")]),
+    g("Formen", true, &[("sign-green", "Kreis grün"), ("sign-yellow", "Dreieck gelb"), ("sign-red", "Raute rot")]),
+    g("Rot bis Schwarz", true, &[("dot-red", "Punkt rot"), ("dot-pink", "Punkt rosa"), ("dot-gray", "Punkt grau"), ("dot-black", "Punkt schwarz")]),
+    g("Kennzeichen", true, &[("button_ok", "Erledigt"), ("circle-exclaim", "Achtung"), ("button_cancel", "Abgelehnt")]),
+    g("Kennzeichen ohne Kreis", true, &[("mark-check", "Häkchen"), ("mark-exclaim", "Ausrufezeichen"), ("mark-cross", "Kreuz")]),
+    g("Bewertung", true, &[("star-empty", "Stern leer"), ("star-half", "Stern halb"), ("star-full", "Stern voll")]),
+    g("Balken", true, &[("bars-0", "Balken 0 von 4"), ("bars-1", "Balken 1 von 4"), ("bars-2", "Balken 2 von 4"), ("bars-3", "Balken 3 von 4"), ("bars-4", "Balken 4 von 4")]),
+    g("Viertel", true, &[("quarter-0", "Viertel 0 von 4"), ("quarter-1", "Viertel 1 von 4"), ("quarter-2", "Viertel 2 von 4"), ("quarter-3", "Viertel 3 von 4"), ("quarter-4", "Viertel 4 von 4")]),
+    g("Kästchen", true, &[("boxes-0", "Kästchen 0 von 4"), ("boxes-1", "Kästchen 1 von 4"), ("boxes-2", "Kästchen 2 von 4"), ("boxes-3", "Kästchen 3 von 4"), ("boxes-4", "Kästchen 4 von 4")]),
+    g("Zeichen", false, &[("yes", "Wichtig"), ("help", "Frage"), ("info", "Information"), ("idea", "Idee"), ("messagebox_warning", "Warnung"), ("stop-sign", "Stopp"), ("bookmark", "Stern"), ("heart", "Herz"), ("lightning", "Blitz"), ("thumb-up", "Daumen hoch"), ("thumb-down", "Daumen runter")]),
+    g("Farbige Sterne", false, &[("star-red", "Stern rot"), ("star-orange", "Stern orange"), ("star-green", "Stern grün"), ("star-blue", "Stern blau"), ("star-purple", "Stern lila")]),
+    g("Gesichter", false, &[("smiley-good", "Gut"), ("smiley-neutral", "Neutral"), ("smily_bad", "Schlecht"), ("smiley-laugh", "Lachend"), ("smiley-surprise", "Überrascht"), ("smiley-angry", "Verärgert")]),
+    g("Personen", false, &[("male1", "Person"), ("female1", "Frau"), ("group", "Gruppe")]),
+    g("Sonstiges", false, &[("calendar", "Termin"), ("clock", "Zeit"), ("attach", "Anhang"), ("Mail", "E-Mail"), ("list", "Liste"), ("phone", "Telefon"), ("home", "Haus"), ("pencil", "Stift"), ("password", "Schlüssel"), ("encrypted", "Schloss"), ("money", "Geld"), ("bell", "Glocke"), ("pin", "Ort"), ("target", "Ziel"), ("trophy", "Pokal"), ("launch", "Rakete")]),
 ];
+
+/// Alle Symbolnamen der Bibliothek.
+pub fn icons() -> impl Iterator<Item = &'static str> {
+    ICON_GROUPS.iter().flat_map(|g| g.icons.iter().map(|(n, _)| *n))
+}
+
+/// Gruppe eines Symbols.
+pub fn icon_group(name: &str) -> Option<&'static IconGroup> {
+    ICON_GROUPS.iter().find(|g| g.icons.iter().any(|(n, _)| *n == name))
+}
+
+/// Deutsche Bezeichnung eines Symbols.
+pub fn icon_label(name: &str) -> Option<&'static str> {
+    ICON_GROUPS.iter().flat_map(|g| g.icons.iter()).find(|(n, _)| *n == name).map(|(_, l)| *l)
+}
 
 /// Datum als JJJJ-MM-TT oder TT.MM.JJJJ prüfen und als JJJJ-MM-TT zurückgeben.
 pub fn normalize_date(s: &str) -> Option<String> {

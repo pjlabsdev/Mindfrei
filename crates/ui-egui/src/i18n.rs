@@ -304,6 +304,24 @@ mod tests {
 
     /// Jede Sprache hat alle Texte des englischen Katalogs, mit denselben Platzhaltern.
     #[test]
+    fn icon_library_translated() {
+        let mut missing = Vec::new();
+        for l in languages().iter().filter(|l| l.code != "de") {
+            for g in mindfrei_core::model::ICON_GROUPS {
+                if !l.texts.contains_key(g.title) {
+                    missing.push(format!("{}: {}", l.code, g.title));
+                }
+                for (_, label) in g.icons {
+                    if !l.texts.contains_key(*label) && lookup_dyn(l, label).is_none() {
+                        missing.push(format!("{}: {label}", l.code));
+                    }
+                }
+            }
+        }
+        assert!(missing.is_empty(), "{missing:#?}");
+    }
+
+    #[test]
     fn catalogs_complete() {
         let en = english().expect("en");
         let mut problems = Vec::new();

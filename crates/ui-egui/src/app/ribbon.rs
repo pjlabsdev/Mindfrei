@@ -798,24 +798,15 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.spacing_mut().item_spacing = vec2(1.0, 2.0);
             for row in [0usize, 1, 2] {
                 ui.horizontal(|ui| {
-                    for name in draw::ICON_GROUPS[row].1 {
+                    for (name, _) in mindfrei_core::model::ICON_GROUPS[row].icons.iter().take(6) {
                         icon_cell(app, ui, k, name);
                     }
                 });
             }
         });
         column(ui, |ui| {
-            let more = small(ui, k, Icon::Smiley, "Weitere", "Zeichen, Gesichter und mehr", false, true);
-            egui::Popup::menu(&more).show(|ui| {
-                for (title, names) in draw::ICON_GROUPS.iter().skip(3) {
-                    ui.label(RichText::new(crate::i18n::tr(title)).size(11.5).color(k.dim));
-                    ui.horizontal(|ui| {
-                        for name in *names {
-                            icon_cell(app, ui, k, name);
-                        }
-                    });
-                }
-            });
+            let more = small(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, true);
+            egui::Popup::menu(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
             if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, !app.s.map.nodes[app.s.sel].icons.is_empty()).clicked() {
                 app.exec("node.clearIcons", serde_json::json!({}));
             }
@@ -839,41 +830,52 @@ fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
 }
 
 pub fn icon_label(name: &str) -> String {
-    crate::i18n::tr_dyn(&icon_label_de(name))
+    crate::i18n::tr_dyn(mindfrei_core::model::icon_label(name).unwrap_or(name))
 }
 
-fn icon_label_de(name: &str) -> String {
-    match name {
-        n if n.starts_with("full-") => format!("Priorität {}", &n[5..]),
-        n if n.ends_with('%') => format!("Fortschritt {n}"),
-        "flag" => "Flagge rot".into(),
-        n if n.starts_with("flag-") => format!("Flagge {}", match &n[5..] {
-            "orange" => "orange",
-            "yellow" => "gelb",
-            "green" => "grün",
-            "blue" => "blau",
-            "pink" => "rosa",
-            o => o,
-        }),
-        "yes" => "Wichtig".into(),
-        "help" => "Frage".into(),
-        "idea" => "Idee".into(),
-        "button_ok" => "Erledigt".into(),
-        "button_cancel" => "Abgelehnt".into(),
-        "messagebox_warning" => "Warnung".into(),
-        "stop-sign" => "Stopp".into(),
-        "bookmark" => "Stern".into(),
-        "smiley-good" => "Gut".into(),
-        "smiley-neutral" => "Neutral".into(),
-        "smily_bad" => "Schlecht".into(),
-        "calendar" => "Termin".into(),
-        "clock" => "Zeit".into(),
-        "male1" => "Person".into(),
-        "attach" => "Anhang".into(),
-        "Mail" => "E-Mail".into(),
-        "list" => "Liste".into(),
-        o => o.into(),
+/// Die ganze Symbolbibliothek mit Suchfeld, Gruppen in drei Spalten.
+pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let id = egui::Id::unique("icon_library_search");
+    let mut q: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(crate::i18n::tr("Symbolbibliothek")).strong());
+        ui.add_space(12.0);
+        ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0));
+    });
+    ui.data_mut(|d| d.insert_temp(id, q.clone()));
+    let q = q.trim().to_lowercase();
+    let groups: Vec<(&str, Vec<&'static str>)> = mindfrei_core::model::ICON_GROUPS
+        .iter()
+        .filter_map(|g| {
+            let title = crate::i18n::tr(g.title);
+            let hit_group = q.is_empty() || title.to_lowercase().contains(&q);
+            let names: Vec<&'static str> = g.icons.iter().map(|(n, _)| *n).filter(|n| hit_group || icon_label(n).to_lowercase().contains(&q)).collect();
+            (!names.is_empty()).then_some((title, names))
+        })
+        .collect();
+    if groups.is_empty() {
+        ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim));
+        return;
     }
+    egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
+        egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
+            for (i, (title, names)) in groups.iter().enumerate() {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                    ui.horizontal_wrapped(|ui| {
+                        ui.set_max_width(9.0 * 22.0);
+                        ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
+                        for name in names {
+                            icon_cell(app, ui, k, name);
+                        }
+                    });
+                });
+                if i % 3 == 2 {
+                    ui.end_row();
+                }
+            }
+        });
+    });
 }
 
 fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
