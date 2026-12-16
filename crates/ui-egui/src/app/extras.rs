@@ -483,6 +483,38 @@ impl Mindfrei {
         }
     }
 
+    /// Vor dem Neustart nach einem Update: Änderungen ohne Rückfrage sichern. Hat die Mindmap
+    /// eine Datei, wird sie dort gespeichert; sonst landet sie als Sicherung ohne Lebenszeichen
+    /// im Wiederherstellungsordner, und die neue Version bietet sie beim Start an.
+    pub(super) fn keep_changes_for_restart(&mut self) -> bool {
+        if !self.s.dirty {
+            return true;
+        }
+        if self.s.path.is_some() {
+            return self.save(false);
+        }
+        self.commit_edit();
+        let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
+        let _ = std::fs::create_dir_all(&d);
+        // eigener Name je Prozess (zwei Fenster können gleichzeitig neu starten); ohne „sitzung-<pid>“
+        // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
+        let mm = d.join(format!("nach-update-{}.mm", std::process::id()));
+        let tmp = mm.with_extension("tmp");
+        if std::fs::write(&tmp, crate::mm::write(&self.s.map)).is_err() || std::fs::rename(&tmp, &mm).is_err() {
+            return false;
+        }
+        let _ = std::fs::write(mm.with_extension("txt"), "");
+        let _ = std::fs::remove_file(lock_path(&mm));
+        // die eigene minütliche Sicherung wäre doppelt
+        if let Some((own, meta)) = recovery_paths() {
+            let _ = std::fs::remove_file(lock_path(&own));
+            let _ = std::fs::remove_file(&own);
+            let _ = std::fs::remove_file(&meta);
+        }
+        self.backup_written = false;
+        true
+    }
+
     /// Beim Start: gibt es eine Sicherung aus einer abgebrochenen Sitzung?
     pub(super) fn check_recovery(&mut self) {
         // auch die Datei älterer Versionen berücksichtigen
