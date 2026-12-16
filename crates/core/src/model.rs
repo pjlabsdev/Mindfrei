@@ -333,6 +333,91 @@ impl LayoutKind {
     }
 }
 
+/// Ausrichtung einer Anordnung: wohin die Äste von der Mitte aus wachsen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Direction {
+    /// links und rechts der Mitte
+    Both,
+    Right,
+    Left,
+    /// über und unter der Mitte
+    Vertical,
+    Down,
+    Up,
+}
+
+impl Direction {
+    pub const ALL: [Direction; 6] = [Direction::Both, Direction::Right, Direction::Left, Direction::Vertical, Direction::Down, Direction::Up];
+    pub fn label(self) -> &'static str {
+        match self {
+            Direction::Both => "Beidseitig",
+            Direction::Right => "Rechts",
+            Direction::Left => "Links",
+            Direction::Vertical => "Oben und unten",
+            Direction::Down => "Unten",
+            Direction::Up => "Oben",
+        }
+    }
+    pub fn id(self) -> &'static str {
+        match self {
+            Direction::Both => "both",
+            Direction::Right => "right",
+            Direction::Left => "left",
+            Direction::Vertical => "vertical",
+            Direction::Down => "down",
+            Direction::Up => "up",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Self> {
+        let s = s.trim().to_lowercase();
+        Self::ALL.into_iter().find(|d| d.id() == s || d.label().to_lowercase() == s)
+    }
+}
+
+impl LayoutKind {
+    /// Ausrichtung der Anordnung; `None`, wenn sie keine eindeutige hat (Raster, Zeilen …).
+    pub fn direction(self) -> Option<Direction> {
+        use LayoutKind as L;
+        Some(match self {
+            L::Mindmap | L::Clockwise | L::Radial | L::Bracket => Direction::Both,
+            L::Logic | L::BracketRight | L::Timeline | L::TimelineBelow | L::TimelineWave | L::FishboneLeft => Direction::Right,
+            L::Left | L::BracketLeft | L::Fishbone => Direction::Left,
+            L::UpDown => Direction::Vertical,
+            L::OrgChart | L::Tree | L::TimelineVertical => Direction::Down,
+            L::OrgUp | L::TreeUp => Direction::Up,
+            L::Rows | L::Grid | L::Outline => return None,
+        })
+    }
+    /// Dieselbe Art von Anordnung in der gewünschten Ausrichtung. Hat die Art keine solche
+    /// Spielart, wird die Mindmap-Anordnung dieser Ausrichtung gewählt.
+    pub fn with_direction(self, dir: Direction) -> LayoutKind {
+        use Direction as D;
+        use LayoutKind as L;
+        let same = match (self, dir) {
+            (L::BracketRight | L::BracketLeft | L::Bracket, D::Right) => Some(L::BracketRight),
+            (L::BracketRight | L::BracketLeft | L::Bracket, D::Left) => Some(L::BracketLeft),
+            (L::BracketRight | L::BracketLeft | L::Bracket, D::Both) => Some(L::Bracket),
+            (L::Tree | L::TreeUp, D::Down) => Some(L::Tree),
+            (L::Tree | L::TreeUp, D::Up) => Some(L::TreeUp),
+            // Fischgräte: Kopf rechts heißt Gräten nach links
+            (L::Fishbone | L::FishboneLeft, D::Left) => Some(L::Fishbone),
+            (L::Fishbone | L::FishboneLeft, D::Right) => Some(L::FishboneLeft),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Right) => Some(if self == L::TimelineVertical { L::Timeline } else { self }),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Down) => Some(L::TimelineVertical),
+            (L::Clockwise | L::Radial, D::Both) => Some(self),
+            _ => None,
+        };
+        same.unwrap_or(match dir {
+            D::Both => L::Mindmap,
+            D::Right => L::Logic,
+            D::Left => L::Left,
+            D::Vertical => L::UpDown,
+            D::Down => L::OrgChart,
+            D::Up => L::OrgUp,
+        })
+    }
+}
+
 /// Form der Unterpunkte (ab Ebene 2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Shape {
@@ -994,6 +1079,20 @@ pub fn clean_text(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_direction_reaches_its_direction() {
+        for kind in LayoutKind::ALL {
+            for dir in Direction::ALL {
+                assert_eq!(kind.with_direction(dir).direction(), Some(dir), "{kind:?} → {dir:?}");
+            }
+            if let Some(d) = kind.direction() {
+                assert_eq!(kind.with_direction(d), kind, "{kind:?} bleibt");
+            }
+        }
+        assert_eq!(LayoutKind::TreeUp.with_direction(Direction::Down), LayoutKind::Tree);
+        assert_eq!(LayoutKind::Mindmap.with_direction(Direction::Up), LayoutKind::OrgUp);
+    }
 
     #[test]
     fn add_remove_and_compact() {
