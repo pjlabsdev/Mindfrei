@@ -3220,6 +3220,38 @@ mod headless {
         assert!(draw::branch_uncolored(&app.s.map, a1));
     }
 
+    /// Menüband bei gegebener Fensterbreite zeichnen (zwei Bilder: messen, dann aufteilen).
+    fn ribbon_at(app: &mut PjMind, ctx: &egui::Context, width: f32) {
+        for _ in 0..3 {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 800.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
+            out.textures_delta.clear();
+        }
+    }
+
+    /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
+    /// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
+    #[test]
+    fn ribbon_fits_without_scrolling() {
+        let ctx = egui::Context::default();
+        let mut app = PjMind::with_settings(&ctx, Settings::default());
+        app.s = Session::new(Map::new("Mitte"));
+        for tab in 0..ribbon::TABS.len() {
+            app.ribbon_tab = tab;
+            ribbon_at(&mut app, &ctx, 4000.0);
+            let w = ribbon::group_widths(&ctx, tab);
+            let total: f32 = w.iter().sum();
+            eprintln!("Register {}: {:.0} px, Gruppen {:?}", ribbon::TABS[tab], total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
+            // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für breitere Schriften
+            assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", ribbon::TABS[tab]);
+            assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
+            // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
+            let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
+            assert!(cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
+            ribbon_at(&mut app, &ctx, 760.0);
+        }
+    }
+
     /// Dunkles Farbthema auf eigenem hellem Hintergrund (und umgekehrt): Schrift bleibt lesbar.
     #[test]
     fn text_readable_on_custom_background() {
