@@ -426,7 +426,12 @@ pub struct Mindfrei {
     applied_dark: Option<bool>,
     /// Programm-Icon zuletzt für diese Oberfläche gesetzt (hell/dunkel)
     icon_dark: Option<bool>,
-    lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
+    /// Umbrochene Zeilen je Punkt mit allem, wovon sie abhängen (Index = Punkt-Kennung)
+    lines_memo: Vec<Option<LineMemo>>,
+    /// Bildpunktdichte, für die `lines_memo` gilt
+    lines_ppp: f32,
+    /// gemessene Textbreiten der Map-Schriften
+    widths: draw::WidthCache,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
     formula_edit: Option<(NodeId, String)>,
@@ -585,7 +590,9 @@ impl Mindfrei {
             canvas_mode: settings.canvas_mode,
             applied_dark: None,
             icon_dark: None,
-            lines_cache: Default::default(),
+            lines_memo: Vec::new(),
+            lines_ppp: 0.0,
+            widths: Default::default(),
             layout_cache: None,
             formula_edit: None,
             table_edit: None,
@@ -2428,38 +2435,46 @@ impl Mindfrei {
 
     /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
     fn compute_lines(&mut self, painter: &egui::Painter) -> std::collections::HashMap<NodeId, Vec<String>> {
-        let mut out = std::collections::HashMap::new();
-        let root = self.view_root.unwrap_or(self.s.map.root);
+        let ppp = painter.ctx().pixels_per_point();
+        if ppp != self.lines_ppp {
+            self.lines_ppp = ppp;
+            self.lines_memo.clear();
+        }
+        let map = &self.s.map;
+        if self.lines_memo.len() < map.nodes.len() {
+            self.lines_memo.resize_with(map.nodes.len(), || None);
+        }
+        let mut out = std::collections::HashMap::with_capacity(map.nodes.len());
+        let root = self.view_root.unwrap_or(map.root);
         // Tiefe beim Absteigen mitzählen statt für jeden Punkt die Elternkette abzulaufen
         let mut stack = vec![(root, self.depth_rel(root))];
         while let Some((id, d)) = stack.pop() {
-            let bold = draw::is_bold(&self.s.map, id, d);
-            let fs = draw::node_font(&self.s.map, id, d);
-            let wrap = draw::wrap_width(&self.s.map, id, d);
+            let bold = draw::is_bold(map, id, d);
+            let fs = draw::node_font(map, id, d);
+            let wrap = draw::wrap_width(map, id, d);
             // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
-            let text = match &self.edit {
-                Some(e) if e.id == id => draw::display_text_of(&self.s.map, id, &e.text),
-                _ => draw::display_text(&self.s.map, id),
+            let raw = match &self.edit {
+                Some(e) if e.id == id => e.text.as_str(),
+                _ => map.nodes[id].text.as_str(),
             };
-            let fname = draw::node_font_family(&self.s.map, id);
-            let key = (format!("{}\u{1}{text}", fname.unwrap_or("")), fs as u32, bold, wrap as u32);
-            let ls = match self.lines_cache.get(&key) {
-                Some(c) => c.clone(),
-                None => {
-                    let font = draw::with_node_font(&self.s.map, id, || FontId::new(fs, family(bold)));
-                    let width = |s: &str| painter.layout_no_wrap(s.to_string(), font.clone(), Color32::WHITE).size().x;
-                    let ls = draw::wrap_text(&text, wrap, &width);
-                    self.lines_cache.insert(key, ls.clone());
-                    ls
-                }
-            };
-            out.insert(id, ls);
-            if !self.s.map.nodes[id].folded {
-                stack.extend(self.s.map.nodes[id].children.iter().map(|&c| (c, d + 1)));
+            // Nummerierung setzt etwas vor den Text; sonst ohne Kopie vergleichen
+            let numbered = if map.style.numbering { map.number(id).map(|n| format!("{n}  {raw}")) } else { None };
+            let text = numbered.as_deref().unwrap_or(raw);
+            let font = draw::node_font_family(map, id);
+            let memo = &mut self.lines_memo[id];
+            let fresh = memo.as_ref().is_some_and(|m| m.text == text && m.font == font && m.size == fs.to_bits() && m.bold == bold && m.wrap == wrap.to_bits());
+            if !fresh {
+                let widths = &self.widths;
+                let width = |s: &str| widths.width_in(painter, font, s, fs, bold);
+                let lines = draw::wrap_text(text, wrap, &width);
+                *memo = Some(LineMemo { text: text.to_string(), font, size: fs.to_bits(), bold, wrap: wrap.to_bits(), lines });
             }
-        }
-        if self.lines_cache.len() > 20_000 {
-            self.lines_cache.clear();
+            if let Some(m) = memo {
+                out.insert(id, m.lines.clone());
+            }
+            if !map.nodes[id].folded {
+                stack.extend(map.nodes[id].children.iter().map(|&c| (c, d + 1)));
+            }
         }
         out
     }
@@ -2469,8 +2484,11 @@ impl Mindfrei {
     fn cached_layout(&mut self, painter: &egui::Painter, root: NodeId) -> (Rc<Lines>, Rc<Layout>) {
         let ppp = painter.ctx().pixels_per_point();
         let images = self.images.entries.borrow().len();
+        // Map unverändert (z. B. beim Tippen ändert sich nur der Bearbeitungstext): Kopie behalten
+        let mut same_map = false;
         if let Some(c) = &mut self.layout_cache {
             let m = &self.s.map;
+            same_map = c.map.root == m.root && c.map.style == m.style && c.map.nodes == m.nodes && c.map.arrows == m.arrows;
             let editing = self.edit.as_ref().map(|e| (e.id, e.text.as_str()));
             if c.root == root
                 && c.view_root == self.view_root
@@ -2480,7 +2498,7 @@ impl Mindfrei {
                 && c.map.root == m.root
                 && c.map.style == m.style
             {
-                if c.map.nodes == m.nodes && c.map.arrows == m.arrows {
+                if same_map {
                     return (c.lines.clone(), c.layout.clone());
                 }
                 // nur Linien gebogen (Ziehpunkt ziehen): Anordnung behalten, nur Linien neu führen
@@ -2500,12 +2518,13 @@ impl Mindfrei {
                 }
             }
         }
+        let kept = if same_map { self.layout_cache.take().map(|c| c.map) } else { None };
         let lines = Rc::new(self.compute_lines(painter));
         let layout = Rc::new(self.make_layout(painter, &lines, root));
         // Bilder werden beim ersten Messen geladen; danach zählt der geladene Stand
         let images = self.images.entries.borrow().len();
         let m = &self.s.map;
-        let map = Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
+        let map = kept.unwrap_or_else(|| Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 });
         let edit = self.edit.as_ref().map(|e| (e.id, e.text.clone()));
         self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone() });
         (lines, layout)
@@ -2514,7 +2533,7 @@ impl Mindfrei {
     /// Layout der aktuellen Ansicht (ganze Map oder Fokus).
     fn make_layout(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, root: NodeId) -> Layout {
         let map = &self.s.map;
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| self.widths.width(painter, s, size, bold);
         let empty = Vec::new();
         let measure = |id: NodeId, d: usize| draw::measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw, &self.images);
         let callout_w = |s: &str| tw(s, 12.5, false);
@@ -3608,6 +3627,8 @@ impl Mindfrei {
         if font != self.ui_font {
             self.ui_font = font;
             install_fonts(&self.fonts_ctx, self.ui_font.as_deref());
+            self.widths.clear();
+            self.lines_memo.clear();
         }
     }
 
@@ -4028,6 +4049,16 @@ mod tests {
 
 /// Prüfungen, die die Oberfläche ohne Fenster brauchen: Export, Layout mit gemessenen Texten.
 type Lines = std::collections::HashMap<NodeId, Vec<String>>;
+
+/// Umbruch eines Punkts und wovon er abhängt.
+struct LineMemo {
+    text: String,
+    font: Option<&'static str>,
+    size: u32,
+    bold: bool,
+    wrap: u32,
+    lines: Vec<String>,
+}
 use std::rc::Rc;
 
 /// Zwischengespeicherte Anordnung mit dem Stand, aus dem sie entstand.

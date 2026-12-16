@@ -80,16 +80,60 @@ pub fn default_curve(a: P, b: P, vertical: bool) -> Curve {
 /// Raster über Hindernissen (Punkte und Linienstücke), damit die Prüfung auch bei
 /// tausenden Punkten schnell bleibt.
 struct Grid {
-    cell: f32,
-    cells: HashMap<(i32, i32), Vec<u32>>,
+    /// Kehrwert der Zellgröße (Multiplizieren statt Teilen)
+    inv: f32,
+    cells: HashMap<(i32, i32), Vec<u32>, BuildCellHash>,
+}
+
+/// Schneller Hash für Zellkoordinaten: das Raster wird bei jeder Änderung neu gefüllt und
+/// tausendfach abgefragt; der übliche, gegen Angriffe gehärtete Hash kostet dabei spürbar Zeit.
+#[derive(Default, Clone, Copy)]
+struct BuildCellHash;
+
+#[derive(Default)]
+struct CellHash(u64);
+
+impl std::hash::BuildHasher for BuildCellHash {
+    type Hasher = CellHash;
+    fn build_hasher(&self) -> CellHash {
+        CellHash(0)
+    }
+}
+
+impl std::hash::Hasher for CellHash {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.write_u64(b as u64);
+        }
+    }
+    fn write_i32(&mut self, v: i32) {
+        self.write_u64(v as u32 as u64);
+    }
+    fn write_u64(&mut self, v: u64) {
+        // wie FxHash: drehen, mischen, mit einer ungeraden Konstante malnehmen
+        self.0 = (self.0.rotate_left(5) ^ v).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
+    }
+}
+
+/// Abrunden ohne Bibliotheksaufruf (auch für negative Werte).
+fn floor_i32(v: f32) -> i32 {
+    let t = v as i32;
+    if (t as f32) > v {
+        t - 1
+    } else {
+        t
+    }
 }
 
 impl Grid {
     fn new(cell: f32) -> Self {
-        Self { cell, cells: HashMap::new() }
+        Self { inv: 1.0 / cell, cells: HashMap::with_hasher(BuildCellHash) }
     }
     fn key(&self, x: f32, y: f32) -> (i32, i32) {
-        ((x / self.cell).floor() as i32, (y / self.cell).floor() as i32)
+        (floor_i32(x * self.inv), floor_i32(y * self.inv))
     }
     fn insert(&mut self, r: Rect, v: u32) {
         let (x0, y0) = self.key(r.x, r.y);
@@ -118,6 +162,8 @@ fn cross(a: P, b: P, c: P, d: P) -> bool {
 
 const SAMPLES: usize = 14;
 const PAD: f32 = 8.0;
+/// Zellgröße des Rasters der Linienstücke (Stücke sind kurz, das Raster daher feiner als das der Punkte)
+const SEG_CELL: f32 = 40.0;
 
 /// Hindernisse für die Linienführung: alle Punkte und alle Linienstücke der Standardkurven.
 pub(crate) struct Obstacles {
@@ -141,7 +187,7 @@ impl Obstacles {
                 rects.push((p.id, c));
             }
         }
-        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(120.0) }
+        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(SEG_CELL) }
     }
 
     fn add_curve(&mut self, parent: NodeId, child: NodeId, c: &Curve) {
@@ -170,7 +216,7 @@ impl Obstacles {
                 for gy in k0.1..=k1.1 {
                     for &ri in self.rect_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
                         let (id, r) = self.rects[ri as usize];
-                        if id == parent || id == child || hit_rects.contains(&ri) || !seg_hits_rect(a, b, r) {
+                        if id == parent || id == child || !seg_hits_rect(a, b, r) || hit_rects.contains(&ri) {
                             continue;
                         }
                         // Nachbarpunkte am selben Elternpunkt liegen dicht an der Linie: nur der Punkt
@@ -185,20 +231,24 @@ impl Obstacles {
                         hit_rects.push(ri);
                         cost += 5.0;
                     }
+                }
+            }
+            // Linienstücke im eigenen, feineren Raster (dort liegen viel mehr Einträge je Fläche)
+            let (s0, s1) = (self.seg_grid.key(a.0.min(b.0), a.1.min(b.1)), self.seg_grid.key(a.0.max(b.0), a.1.max(b.1)));
+            for gx in s0.0..=s1.0 {
+                for gy in s0.1..=s1.1 {
                     for &si in self.seg_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
                         let (sp, sc, c0, c1) = self.segs[si as usize];
                         // Linien desselben Elternpunkts beginnen gemeinsam; Kette Eltern–Kind berührt sich am Punkt
-                        if sp == parent || sc == child || sc == parent || sp == child || hit_segs.contains(&si) {
+                        if sp == parent || sc == child || sc == parent || sp == child || !cross(a, b, c0, c1) || hit_segs.contains(&si) {
                             continue;
                         }
                         // Unterpunkte des Kindes hängen am Kind – keine Kreuzung
                         if map.nodes.get(sp).and_then(|n| n.parent) == Some(child) {
                             continue;
                         }
-                        if cross(a, b, c0, c1) {
-                            hit_segs.push(si);
-                            cost += 3.0;
-                        }
+                        hit_segs.push(si);
+                        cost += 3.0;
                     }
                 }
             }
@@ -358,8 +408,56 @@ fn overlaps(a: Rect, b: Rect) -> bool {
     a.x <= b.right() && b.x <= a.right() && a.y <= b.bottom() && b.y <= a.bottom()
 }
 
-fn hits_any(area: Rect, changed: &[Rect]) -> bool {
-    changed.iter().any(|&c| overlaps(area, c))
+/// Geänderte Stellen mit Raster: „Berührt dieser Bereich etwas Geändertes?“ ohne jede Stelle zu
+/// prüfen (beim Tippen ändern sich Tausende Stellen, gefragt wird für jeden Ast).
+#[derive(Default)]
+struct Changed {
+    rects: Vec<Rect>,
+    grid: HashMap<(i32, i32), Vec<u32>, BuildCellHash>,
+    /// Stellen über sehr viele Zellen: werden einzeln geprüft
+    big: Vec<u32>,
+}
+
+impl Changed {
+    const CELL: f32 = 200.0;
+
+    fn cells(r: Rect) -> ((i32, i32), (i32, i32)) {
+        let k = |v: f32| floor_i32(v * (1.0 / Self::CELL));
+        ((k(r.x), k(r.y)), (k(r.right()), k(r.bottom())))
+    }
+
+    fn len(&self) -> usize {
+        self.rects.len()
+    }
+
+    fn extend(&mut self, rs: impl IntoIterator<Item = Rect>) {
+        for r in rs {
+            let i = self.rects.len() as u32;
+            self.rects.push(r);
+            let ((x0, y0), (x1, y1)) = Self::cells(r);
+            if (x1 as i64 - x0 as i64 + 1) * (y1 as i64 - y0 as i64 + 1) > 64 {
+                self.big.push(i);
+                continue;
+            }
+            for gx in x0..=x1 {
+                for gy in y0..=y1 {
+                    self.grid.entry((gx, gy)).or_default().push(i);
+                }
+            }
+        }
+    }
+
+    /// Überschneidet `area` eine der Stellen? (gleiches Ergebnis wie alle durchzugehen)
+    fn hits(&self, area: Rect) -> bool {
+        if self.big.iter().any(|&i| overlaps(area, self.rects[i as usize])) {
+            return true;
+        }
+        let ((x0, y0), (x1, y1)) = Self::cells(area);
+        if (x1 as i64 - x0 as i64 + 1) * (y1 as i64 - y0 as i64 + 1) > self.grid.len() as i64 {
+            return self.rects.iter().any(|&c| overlaps(area, c));
+        }
+        (x0..=x1).any(|gx| (y0..=y1).any(|gy| self.grid.get(&(gx, gy)).is_some_and(|v| v.iter().any(|&i| overlaps(area, self.rects[i as usize])))))
+    }
 }
 
 /// Bereich, in dem sich etwas ändern muss, damit sich der Weg eines Asts ändert:
@@ -400,7 +498,7 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
         });
     }
     // Was hat sich gegenüber dem letzten Mal geändert? (Rechtecke und Hindernis-Formen, alt und neu)
-    let mut changed: Vec<Rect> = Vec::new();
+    let mut changed = Changed::default();
     let mut dirty = vec![true; n];
     if let Some(pm) = prev {
         for i in 0..n {
@@ -421,7 +519,7 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
             for (i, e) in edges.iter().enumerate() {
                 if !dirty[i] {
                     if let Some((_, a, b, _)) = e.ends {
-                        dirty[i] = hits_any(edge_area(a, b, pm.edges[i].path.as_ref()), &changed);
+                        dirty[i] = changed.hits(edge_area(a, b, pm.edges[i].path.as_ref()));
                     }
                 }
             }
@@ -553,7 +651,7 @@ type ArrowIn = Option<(Rect, Rect, Option<Bend>)>;
 /// Wege der Beziehungen: von Hand gebogen als eine Kurve, sonst ein einfacher Bogen, wenn er frei
 /// ist, und andernfalls ein Weg der Engine um Punkte und Linien herum. Mit `prev` werden nur
 /// Beziehungen neu geführt, deren Enden, Biegung oder Umgebung (`changed`) sich geändert haben.
-fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Vec<Rect>) -> (Vec<ArrowIn>, Vec<Option<Path>>) {
+fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Changed) -> (Vec<ArrowIn>, Vec<Option<Path>>) {
     let inputs: Vec<ArrowIn> = map.arrows.iter().map(|a| Some((layout.get(a.from)?.rect, layout.get(a.to)?.rect, a.bend))).collect();
     if map.arrows.is_empty() {
         return (inputs, Vec::new());
@@ -586,7 +684,7 @@ fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Me
         let reuse = prev.and_then(|pm| {
             let (old_in, old) = (pm.arrow_in.get(i)?, pm.arrows.get(i)?);
             let same = old_in.is_some_and(|(oa, ob, obend)| same_rect(oa, ra) && same_rect(ob, rb) && obend == a.bend);
-            (same && !hits_any(arrow_area(ra, rb, old.as_ref()), changed)).then(|| old.clone())
+            (same && !changed.hits(arrow_area(ra, rb, old.as_ref()))).then(|| old.clone())
         });
         let path = match reuse {
             Some(p) => p,
