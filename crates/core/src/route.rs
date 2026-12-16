@@ -532,11 +532,15 @@ fn port_arc(s: P, n0: P, e: P, n1: P) -> Curve {
 /// Alle Seitenpaare als Bögen, mit ihrem Formmaß (kurz, nicht rückwärts aus einer Seite).
 fn port_arcs(ra: Rect, rb: Rect, busy_a: [bool; 4], busy_b: [bool; 4], near: &[Rect]) -> Vec<(f32, Curve)> {
     let (ca, cb) = (ra.center(), rb.center());
-    let mut out = Vec::with_capacity(16);
+    // Anschlüsse leicht zur rechten Seite der Laufrichtung: A→B und B→A liegen so nie aufeinander
+    let v = (cb.0 - ca.0, cb.1 - ca.1);
+    let vl = (v.0 * v.0 + v.1 * v.1).sqrt().max(1.0);
+    let side = (-v.1 / vl * 40.0, v.0 / vl * 40.0);
+    let mut out: Vec<(bool, f32, Curve)> = Vec::with_capacity(16);
     for (i0, n0) in SIDES.into_iter().enumerate() {
         for (i1, n1) in SIDES.into_iter().enumerate() {
-            let s = port(ra, n0, cb, 0.0);
-            let e = port(rb, n1, ca, 4.0);
+            let s = port(ra, n0, (cb.0 + side.0, cb.1 + side.1), 0.0);
+            let e = port(rb, n1, (ca.0 + side.0, ca.1 + side.1), 4.0);
             let d = (e.0 - s.0, e.1 - s.1);
             let c = port_arc(s, n0, e, n1);
             let pts = sample(&c, 24);
@@ -547,7 +551,8 @@ fn port_arcs(ra: Rect, rb: Rect, busy_a: [bool; 4], busy_b: [bool; 4], near: &[R
             // läuft der Bogen durch einen der beiden Punkte selbst, ist er unbrauchbar
             let inner = pts[2..pts.len() - 2].iter().filter(|&&(x, y)| ra.contains(x, y) || rb.contains(x, y)).count();
             form += inner as f32 * 400.0;
-            // Seite, an der schon ein Ast hängt: Linie würde auf dem Ast laufen
+            // Seite, an der schon ein Ast hängt: Linie würde auf dem Ast laufen (unten ausgeschlossen)
+            let busy = busy_a[i0] || busy_b[i1];
             form += 450.0 * (busy_a[i0] as u8 + busy_b[i1] as u8) as f32;
             // vor der Seite muss Platz sein: das gerade Anlaufstück trifft keinen anderen Punkt
             let stub = |p: P, n: P| (1..=6).any(|k| {
@@ -555,9 +560,14 @@ fn port_arcs(ra: Rect, rb: Rect, busy_a: [bool; 4], busy_b: [bool; 4], near: &[R
                 near.iter().any(|r| r.contains(q.0, q.1))
             });
             form += 2000.0 * (stub(s, n0) as u8 + stub(e, n1) as u8) as f32;
-            out.push((form, c));
+            out.push((busy, form, c));
         }
     }
+    // belegte Seiten nur, wenn es gar keine freie Paarung gibt
+    if out.iter().any(|o| !o.0) {
+        out.retain(|o| !o.0);
+    }
+    let mut out: Vec<(f32, Curve)> = out.into_iter().map(|(_, f, c)| (f, c)).collect();
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
     out
 }
@@ -764,6 +774,13 @@ mod tests {
             }
         }
         // nicht an der Ecke: oben/unten im mittleren Bereich
+        // belegte Seite wird gemieden, auch wenn sie die kürzeste wäre
+        let c = default_arrow(a, b, [false, true, false, false], f);
+        assert!(c[0].0 < 120.0 - 0.01 || c[0].1 < 0.0 || c[0].1 > 30.0, "{c:?}");
+        // Hin und zurück liegen nicht aufeinander
+        let (ab, ba) = (default_arrow(a, r(400.0, 0.0, 120.0, 30.0), f, f), default_arrow(r(400.0, 0.0, 120.0, 30.0), a, f, f));
+        let mid = |c: &Curve| sample(c, 2)[1];
+        assert!((mid(&ab).1 - mid(&ba).1).abs() > 6.0, "{ab:?} {ba:?}");
         let c = default_arrow(a, r(0.0, 300.0, 120.0, 30.0), f, f);
         assert!((c[0].0 - 60.0).abs() <= 30.0 && (c[3].0 - 60.0).abs() <= 30.0, "{c:?}");
         assert!(c[0].1 >= 30.0 - 0.01 && c[3].1 <= 300.0, "{c:?}");
