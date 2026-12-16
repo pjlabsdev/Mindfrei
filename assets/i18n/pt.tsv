@@ -1167,3 +1167,24 @@ Register|Einfügen	Inserir
 Register|Start	Página Inicial
 Aufgabe|Start	Início
 Aufgabe|Ende	Término
+Maßstab	Escala
+Auf ein Blatt verkleinern	Reduzir a uma folha
+Kopfzeile	Cabeçalho
+Maßstab {} %	Escala {} %
+Maßstab: 1 Blatt	Escala: 1 folha
+Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Escala de impressão: 100 % = texto do tamanho definido; maior precisa de mais páginas
+Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Cabeçalho em cada folha: esquerda, centro, direita – também na impressão e no PDF
+Eigener:	Próprio:
+Mitte	Centro
+Platzhalter (anklicken fügt in „Rechts“ ein):	Marcadores (clique para inserir em «Direita»):
+Titel der Map	Título do mapa
+heutiges Datum	data de hoje
+Seitenzahl	número da página
+Anzahl Seiten	número de páginas
+Dateiname	nome do arquivo
+Titel · Datum · Seite x von y	Título · data · página x de y
+Keine Kopfzeile	Sem cabeçalho
+{} × {} mm · Maßstab {} %	{} × {} mm · escala {} %
+{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} páginas · escala {} %
+ · {} × {} = {} Seiten	 · {} × {} = {} páginas
+auf ein Blatt verkleinert ({} %)	reduzido a uma folha ({} %)

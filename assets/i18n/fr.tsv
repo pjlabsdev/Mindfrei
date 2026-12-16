@@ -1167,3 +1167,24 @@ Register|Einfügen	Insertion
 Register|Start	Accueil
 Aufgabe|Start	Début
 Aufgabe|Ende	Fin
+Maßstab	Échelle
+Auf ein Blatt verkleinern	Réduire à une feuille
+Kopfzeile	En-tête
+Maßstab {} %	Échelle {} %
+Maßstab: 1 Blatt	Échelle : 1 feuille
+Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Échelle d'impression : 100 % = texte à la taille réglée ; plus grand demande plus de pages
+Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	En-tête sur chaque feuille : gauche, centre, droite – aussi à l'impression et en PDF
+Eigener:	Personnalisé :
+Mitte	Centre
+Platzhalter (anklicken fügt in „Rechts“ ein):	Champs (cliquer pour ajouter à « Droite ») :
+Titel der Map	Titre de la carte
+heutiges Datum	date du jour
+Seitenzahl	numéro de page
+Anzahl Seiten	nombre de pages
+Dateiname	nom du fichier
+Titel · Datum · Seite x von y	Titre · date · page x sur y
+Keine Kopfzeile	Pas d'en-tête
+{} × {} mm · Maßstab {} %	{} × {} mm · échelle {} %
+{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} pages · échelle {} %
+ · {} × {} = {} Seiten	 · {} × {} = {} pages
+auf ein Blatt verkleinert ({} %)	réduit à une feuille ({} %)

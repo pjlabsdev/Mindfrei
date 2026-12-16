@@ -1167,3 +1167,24 @@ Register|Einfügen	Insert
 Register|Start	Home
 Aufgabe|Start	Start
 Aufgabe|Ende	End
+Maßstab	Scale
+Auf ein Blatt verkleinern	Shrink to one sheet
+Kopfzeile	Header
+Maßstab {} %	Scale {} %
+Maßstab: 1 Blatt	Scale: 1 sheet
+Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Print scale: 100 % = text as large as set; larger needs more pages
+Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, centre, right – also in print and PDF
+Eigener:	Custom:
+Mitte	Centre
+Platzhalter (anklicken fügt in „Rechts“ ein):	Placeholders (click to add to “Right”):
+Titel der Map	Map title
+heutiges Datum	today's date
+Seitenzahl	page number
+Anzahl Seiten	number of pages
+Dateiname	file name
+Titel · Datum · Seite x von y	Title · date · page x of y
+Keine Kopfzeile	No header
+{} × {} mm · Maßstab {} %	{} × {} mm · scale {} %
+{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} pages · scale {} %
+ · {} × {} = {} Seiten	 · {} × {} = {} pages
+auf ein Blatt verkleinert ({} %)	shrunk to one sheet ({} %)
