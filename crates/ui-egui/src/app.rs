@@ -2342,7 +2342,7 @@ impl Mindfrei {
     fn cached_layout(&mut self, painter: &egui::Painter, root: NodeId) -> (Rc<Lines>, Rc<Layout>) {
         let ppp = painter.ctx().pixels_per_point();
         let images = self.images.entries.borrow().len();
-        if let Some(c) = &self.layout_cache {
+        if let Some(c) = &mut self.layout_cache {
             let m = &self.s.map;
             let editing = self.edit.as_ref().map(|e| (e.id, e.text.as_str()));
             if c.root == root
@@ -2352,10 +2352,25 @@ impl Mindfrei {
                 && c.images == images
                 && c.map.root == m.root
                 && c.map.style == m.style
-                && c.map.nodes == m.nodes
-                && c.map.arrows == m.arrows
             {
-                return (c.lines.clone(), c.layout.clone());
+                if c.map.nodes == m.nodes && c.map.arrows == m.arrows {
+                    return (c.lines.clone(), c.layout.clone());
+                }
+                // nur Linien gebogen (Ziehpunkt ziehen): Anordnung behalten, nur Linien neu führen
+                if c.map.nodes.len() == m.nodes.len() && c.map.arrows.len() == m.arrows.len() {
+                    for (old, new) in c.map.nodes.iter_mut().zip(&m.nodes) {
+                        old.bend = new.bend;
+                    }
+                    for (old, new) in c.map.arrows.iter_mut().zip(&m.arrows) {
+                        old.bend = new.bend;
+                    }
+                    if c.map.nodes == m.nodes && c.map.arrows == m.arrows {
+                        let mut layout = (*c.layout).clone();
+                        layout::reroute(&mut layout, m);
+                        c.layout = Rc::new(layout);
+                        return (c.lines.clone(), c.layout.clone());
+                    }
+                }
             }
         }
         let lines = Rc::new(self.compute_lines(painter));
@@ -4305,6 +4320,11 @@ mod perf {
                 }
             }
         }
+        // Beziehungen quer über die Map
+        let firsts: Vec<NodeId> = m.nodes[r].children.iter().map(|&a| m.nodes[a].children[0]).collect();
+        for w in firsts.windows(2) {
+            m.arrows.push(crate::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None });
+        }
         let mut app = app(m);
         let ctx = app.ctx.clone().expect("ctx");
         let raw = || egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), ..Default::default() };
@@ -4327,6 +4347,18 @@ mod perf {
         for _ in 0..4 {
             app.pan += vec2(7.0, 3.0);
             frame(&mut app, "Verschieben (30 %)");
+        }
+        app.zoom = 1.0;
+        // Linie biegen wie beim Ziehen eines Ziehpunkts: jede Bewegung ändert nur die Biegung
+        let leaf = app.s.map.nodes[app.s.map.nodes[app.s.map.nodes[app.s.map.root].children[2]].children[4]].children[3];
+        for k in 0..6 {
+            app.s.map.nodes[leaf].bend = Some([(20.0 + 4.0 * k as f32, -30.0), (-20.0, 10.0 + 3.0 * k as f32)]);
+            frame(&mut app, "Ast biegen");
+        }
+        let n = app.s.map.arrows.len();
+        for k in 0..6 {
+            app.s.map.arrows[n / 2].bend = Some([(60.0 + 5.0 * k as f32, -80.0), (-40.0, 30.0 + 4.0 * k as f32)]);
+            frame(&mut app, "Beziehung biegen");
         }
         let id = app.s.map.nodes[app.s.map.root].children[3];
         app.start_edit(id, false, None);
