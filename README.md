@@ -42,7 +42,8 @@ Oberfläche auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch (<a 
 - **27 Designvorlagen** in sechs Gruppen (Klassisch, Bunt, Sanft, Business, Handschrift, Dunkel),
   24 Farbthemen, 5 Formen, 4 Linienstile, Regenbogen, Nummerierung, Hintergrund, Raster
 - **20 Schriftarten** (Serifenlos, Serif, Festbreite, Handschrift) je Punkt oder für die ganze Map
-- **Inhalte:** Notizen, Links (auch auf Punkte), Bilder, Symbole, Markierungen, Tags, Aufgaben mit
+- **Inhalte:** Notizen, Links (auch auf Punkte), Bilder, Symbolbibliothek mit über 110 Symbolen (Priorität, Fortschritt, Pfeile, Ampeln,
+  Bewertungen, Balken, Kennzeichen …), Markierungen, Tags, Aufgaben mit
   Start/Ende/Verantwortlich/Fortschritt, Kommentare, Callouts, Umrandungen, Zusammenfassungen,
   Beziehungen mit Beschriftung
 - **Ansichten:** Gliederung, Gantt, Präsentation (F5), Fokus auf einen Ast, Zen-Modus, Übersichtskarte
