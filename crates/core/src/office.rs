@@ -228,7 +228,10 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
         );
         slides.push((slide_xml(&pic), true));
     }
-    for &b in &map.attached_children(map.root) {
+    // Hauptäste, danach freie Themen – jede eine Folie
+    let mut branches = map.attached_children(map.root);
+    branches.extend(map.nodes[map.root].children.iter().copied().filter(|&c| map.nodes[c].free.is_some()));
+    for &b in &branches {
         let mut paras = Vec::new();
         fn walk(map: &Map, id: NodeId, d: u32, out: &mut Vec<(String, u32, bool, u32)>) {
             for &c in &map.nodes[id].children {
@@ -307,10 +310,36 @@ const THEME_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"
 /// XMind (ab XMind 8 Zen/2020): content.json, metadata.json, manifest.json.
 pub fn xmind(map: &Map) -> R<Vec<u8>> {
     let mut counter = 0u32;
+    let tid = |id: NodeId| format!("pjmind-{id}");
     fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
         *counter += 1;
         let n = &map.nodes[id];
-        let mut t = serde_json::json!({"id": format!("pjmind-{counter}"), "class": "topic", "title": n.text});
+        let mut t = serde_json::json!({"id": format!("pjmind-{id}"), "class": "topic", "title": n.text});
+        // Symbole als Marker (Priorität/Fortschritt nach XMind-Namen, sonst eigener Name)
+        let markers: Vec<serde_json::Value> = n.icons.iter().map(|i| serde_json::json!({"markerId": xmind_marker(i)})).collect();
+        if !markers.is_empty() {
+            t["markers"] = serde_json::json!(markers);
+        }
+        // Aufgabe als XMind-Aufgabeninformation
+        let task: Vec<(&str, &str)> = [crate::model::TASK_START, crate::model::TASK_END, crate::model::TASK_OWNER, crate::model::TASK_PROGRESS]
+            .iter()
+            .filter_map(|k| n.attr(k).map(|v| (*k, v)))
+            .collect();
+        if !task.is_empty() {
+            let mut info = serde_json::json!({});
+            for (k, v) in &task {
+                match *k {
+                    crate::model::TASK_START => info["start"] = serde_json::json!(v),
+                    crate::model::TASK_END => info["due"] = serde_json::json!(v),
+                    crate::model::TASK_OWNER => info["assignee"] = serde_json::json!(v),
+                    _ => info["progress"] = serde_json::json!(v.parse::<f64>().map(|p| p / 100.0).unwrap_or(0.0)),
+                }
+            }
+            t["extensions"] = serde_json::json!([{"provider": "org.xmind.ui.task", "content": info}]);
+        }
+        if let Some(c) = &n.callout {
+            t["children"] = serde_json::json!({"callout": [{"id": format!("pjmind-callout-{id}"), "title": c}]});
+        }
         if !n.note.is_empty() {
             t["notes"] = serde_json::json!({"plain": {"content": n.note}});
         }
@@ -324,7 +353,7 @@ pub fn xmind(map: &Map) -> R<Vec<u8>> {
         let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| topic(map, c, counter)).collect();
         let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| topic(map, c, counter)).collect();
         if !attached.is_empty() || !detached.is_empty() {
-            let mut ch = serde_json::json!({});
+            let mut ch = t.get("children").cloned().unwrap_or_else(|| serde_json::json!({}));
             if !attached.is_empty() {
                 ch["attached"] = serde_json::json!(attached);
             }
@@ -336,21 +365,92 @@ pub fn xmind(map: &Map) -> R<Vec<u8>> {
         t
     }
     let root = topic(map, map.root, &mut counter);
-    let content = serde_json::json!([{ "id": "pjmind-sheet", "class": "sheet", "title": "Blatt 1", "rootTopic": root }]);
+    let rels: Vec<serde_json::Value> = map
+        .arrows
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| map.nodes.get(a.from).is_some_and(|n| n.alive) && map.nodes.get(a.to).is_some_and(|n| n.alive))
+        .map(|(i, a)| serde_json::json!({"id": format!("pjmind-rel-{i}"), "end1Id": tid(a.from), "end2Id": tid(a.to), "title": a.label}))
+        .collect();
+    let mut sheet = serde_json::json!({ "id": "pjmind-sheet", "class": "sheet", "title": "Blatt 1", "rootTopic": root });
+    if !rels.is_empty() {
+        sheet["relationships"] = serde_json::json!(rels);
+    }
+    let content = serde_json::json!([sheet]);
     let mut z = Zip::new();
     z.add("content.json", serde_json::to_string(&content).map_err(|e| e.to_string())?.as_bytes())?;
-    z.add("metadata.json", br#"{"creator":{"name":"PJmind","version":"0.2"}}"#)?;
+    z.add("metadata.json", format!(r#"{{"creator":{{"name":"PJmind","version":"{}"}}}}"#, env!("CARGO_PKG_VERSION")).as_bytes())?;
     z.add("manifest.json", br#"{"file-entries":{"content.json":{},"metadata.json":{}}}"#)?;
     z.finish()
+}
+
+/// PJmind-Symbol → XMind-Marker (bekannte Namen übersetzen, sonst unverändert).
+fn xmind_marker(icon: &str) -> String {
+    match icon {
+        "full-1" | "prio1" => "priority-1",
+        "full-2" | "prio2" => "priority-2",
+        "full-3" | "prio3" => "priority-3",
+        "full-4" => "priority-4",
+        "full-5" => "priority-5",
+        "full-6" => "priority-6",
+        "0%" => "task-start",
+        "25%" => "task-quarter",
+        "50%" => "task-half",
+        "75%" => "task-3quar",
+        "100%" | "button_ok" => "task-done",
+        "flag" => "flag-red",
+        "flag-orange" => "flag-orange",
+        "flag-yellow" => "flag-yellow",
+        "flag-green" => "flag-green",
+        "flag-blue" => "flag-blue",
+        "flag-pink" => "flag-purple",
+        "yes" => "symbol-right",
+        "help" => "symbol-question",
+        "idea" => "symbol-idea",
+        "button_cancel" => "symbol-wrong",
+        "messagebox_warning" => "symbol-attention",
+        "stop-sign" => "symbol-exclam",
+        "smiley-good" => "smiley-smile",
+        "smiley-neutral" => "smiley-boring",
+        "smily_bad" => "smiley-cry",
+        other => other,
+    }
+    .to_string()
 }
 
 // ---------- MindManager ----------
 
 /// MindManager (.mmap): ZIP mit Document.xml im ap-Schema.
 pub fn mmap(map: &Map) -> R<Vec<u8>> {
+    fn oid(id: NodeId) -> String {
+        // MindManager erwartet 22 Zeichen (Base64 einer GUID); eindeutig genügt
+        format!("{:0>22}", format!("PJ{id}"))
+    }
     fn topic(map: &Map, id: NodeId, out: &mut String) {
         let n = &map.nodes[id];
-        out.push_str(&format!("<ap:Topic><ap:Text PlainText=\"{}\"/>", x(&n.text)));
+        out.push_str(&format!("<ap:Topic OId=\"{}\"><ap:Text PlainText=\"{}\"/>", oid(id), x(&n.text)));
+        if let Some((fx, fy)) = n.free {
+            out.push_str(&format!("<ap:Offset CX=\"{:.1}\" CY=\"{:.1}\"/>", fx / 2.835, fy / 2.835));
+        }
+        let start = n.attr(crate::model::TASK_START);
+        let due = n.attr(crate::model::TASK_END);
+        let pct = n.attr(crate::model::TASK_PROGRESS);
+        if start.is_some() || due.is_some() || pct.is_some() {
+            out.push_str("<ap:Task");
+            if let Some(p) = pct {
+                out.push_str(&format!(" TaskPercentage=\"{}\"", x(p)));
+            }
+            if let Some(d) = start {
+                out.push_str(&format!(" StartDate=\"{}T00:00:00\"", x(d)));
+            }
+            if let Some(d) = due {
+                out.push_str(&format!(" DeadlineDate=\"{}T00:00:00\"", x(d)));
+            }
+            out.push_str("/>");
+        }
+        if let Some(o) = n.attr(crate::model::TASK_OWNER) {
+            out.push_str(&format!("<ap:Resources><ap:Resource Name=\"{}\"/></ap:Resources>", x(o)));
+        }
         if let Some(l) = &n.link {
             out.push_str(&format!("<ap:Hyperlink Url=\"{}\"/>", x(l)));
         }
@@ -361,20 +461,40 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
                 x(&n.note)
             ));
         }
-        if !n.children.is_empty() {
+        let (free, attached): (Vec<NodeId>, Vec<NodeId>) = n.children.iter().partition(|&&c| map.nodes[c].free.is_some());
+        if !attached.is_empty() {
             out.push_str("<ap:SubTopics>");
-            for &c in &n.children {
+            for c in attached {
                 topic(map, c, out);
             }
             out.push_str("</ap:SubTopics>");
+        }
+        if !free.is_empty() {
+            out.push_str("<ap:FloatingTopics>");
+            for c in free {
+                topic(map, c, out);
+            }
+            out.push_str("</ap:FloatingTopics>");
         }
         out.push_str("</ap:Topic>");
     }
     let mut t = String::new();
     topic(map, map.root, &mut t);
+    let mut rel = String::new();
+    for a in &map.arrows {
+        if map.nodes.get(a.from).is_some_and(|n| n.alive) && map.nodes.get(a.to).is_some_and(|n| n.alive) {
+            rel.push_str(&format!(
+                "<ap:Relationship><ap:ConnectionGroup Index=\"0\"><ap:Connection><ap:ObjectReference OIdRef=\"{}\"/></ap:Connection></ap:ConnectionGroup><ap:ConnectionGroup Index=\"1\"><ap:Connection><ap:ObjectReference OIdRef=\"{}\"/></ap:Connection></ap:ConnectionGroup>{}</ap:Relationship>",
+                oid(a.from),
+                oid(a.to),
+                if a.label.is_empty() { String::new() } else { format!("<ap:Text PlainText=\"{}\"/>", x(&a.label)) }
+            ));
+        }
+    }
+    let rels = if rel.is_empty() { String::new() } else { format!("<ap:Relationships>{rel}</ap:Relationships>") };
     let doc = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<ap:Map xmlns:ap="http://schemas.mindjet.com/MindManager/Application/2003" xmlns:cor="http://schemas.mindjet.com/MindManager/Core/2003" Dirty="0000000000000000"><ap:OneTopic>{t}</ap:OneTopic></ap:Map>"#
+<ap:Map xmlns:ap="http://schemas.mindjet.com/MindManager/Application/2003" xmlns:cor="http://schemas.mindjet.com/MindManager/Core/2003" Dirty="0000000000000000"><ap:OneTopic>{t}</ap:OneTopic>{rels}</ap:Map>"#
     );
     let mut z = Zip::new();
     z.add("Document.xml", doc.as_bytes())?;
@@ -404,6 +524,45 @@ mod tests {
         // XMind lässt sich wieder einlesen
         let back = crate::import::xmind(&xmind(&m).unwrap()).unwrap();
         assert_eq!(back.count(), m.count());
+    }
+
+    #[test]
+    fn exports_carry_relationships_and_tasks() {
+        let mut m = sample();
+        let a = m.nodes[m.root].children[0];
+        let b = m.nodes[m.root].children[1];
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "bedingt".into(), color: None });
+        m.nodes[a].set_attr(crate::model::TASK_PROGRESS, Some("50"));
+        m.nodes[a].icons.push("full-1".into());
+        let fr = m.add_child(m.root, "Frei");
+        m.nodes[fr].free = Some((300.0, -200.0));
+        let xm = xmind(&m).unwrap();
+        let mut z = zip::ZipArchive::new(std::io::Cursor::new(xm)).unwrap();
+        let mut c = String::new();
+        std::io::Read::read_to_string(&mut z.by_name("content.json").unwrap(), &mut c).unwrap();
+        assert!(c.contains("relationships") && c.contains("bedingt") && c.contains("priority-1") && c.contains("org.xmind.ui.task") && c.contains("detached"));
+        // und verlustarm zurück
+        let back = crate::import::xmind(&xmind(&m).unwrap()).unwrap();
+        assert_eq!(back.arrows.len(), 1);
+        assert_eq!(back.arrows[0].label, "bedingt");
+        let ba = back.nodes[back.root].children[0];
+        assert_eq!(back.nodes[ba].icons, vec!["full-1".to_string()]);
+        assert_eq!(back.nodes[ba].attr(crate::model::TASK_PROGRESS), Some("50"));
+        let mm = mmap(&m).unwrap();
+        let mut z = zip::ZipArchive::new(std::io::Cursor::new(mm)).unwrap();
+        let mut d = String::new();
+        std::io::Read::read_to_string(&mut z.by_name("Document.xml").unwrap(), &mut d).unwrap();
+        assert!(d.contains("<ap:Relationship>") && d.contains("TaskPercentage=\"50\"") && d.contains("<ap:Offset"));
+        let back = crate::import::mmap(&mmap(&m).unwrap()).unwrap();
+        assert_eq!(back.arrows.len(), 1);
+        assert_eq!(back.count(), m.count());
+        let ba = back.nodes[back.root].children[0];
+        assert_eq!(back.nodes[ba].attr(crate::model::TASK_PROGRESS), Some("50"));
+        let fr = *back.nodes[back.root].children.last().unwrap();
+        assert!(back.nodes[fr].free.is_some_and(|(x, _)| (x - 300.0).abs() < 1.0));
+        let pp = pptx(&m, None).unwrap();
+        let z = zip::ZipArchive::new(std::io::Cursor::new(pp)).unwrap();
+        assert_eq!(z.file_names().filter(|f| f.starts_with("ppt/slides/slide") && f.ends_with(".xml")).count(), 4);
     }
 
     #[test]

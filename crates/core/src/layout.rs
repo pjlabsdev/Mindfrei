@@ -65,6 +65,7 @@ pub struct SummaryBox {
     pub label: Rect,
 }
 
+#[derive(Clone)]
 pub struct Layout {
     pub placed: Vec<Placed>,
     /// Index in `placed` je NodeId (None = unsichtbar)
@@ -386,12 +387,23 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 // Unterpunkte als Liste unter (bzw. über) dem Hauptast
                 let list_dir = if below { Dir::List } else { Dir::ListUp };
                 let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
+                let (mut y0, mut y1, mut right) = (f32::MAX, f32::MIN, node.right());
                 for k in cx.kids(c) {
                     let mut kb = cx.block(k, list_dir);
                     let dy = if below { ly - kb.bbox.y } else { ly - kb.bbox.bottom() };
                     kb.shift(node.x + LIST_INDENT, dy);
                     ly = if below { kb.bbox.bottom() + LIST_GAP } else { kb.bbox.y - LIST_GAP };
+                    y0 = y0.min(kb.bbox.y);
+                    y1 = y1.max(kb.bbox.bottom());
+                    right = right.max(kb.bbox.right());
                     b.absorb(kb);
+                }
+                // Zusammenfassung eines Hauptasts: Klammer rechts neben seinen Unterpunkten
+                if let (Some((sw, sh)), true) = (cx.summary_size(c), y1 > y0) {
+                    let at = right + SUMMARY_GAP / 2.0;
+                    let label = Rect { x: at + SUMMARY_GAP, y: (y0 + y1) / 2.0 - sh / 2.0, w: sw, h: sh };
+                    b.bbox = union(b.bbox, label);
+                    b.summaries.push(SummaryBox { id: c, span: (y0, y1), at, dir: Dir::Right, label });
                 }
                 let width = b.bbox.w;
                 all.absorb(b);

@@ -180,7 +180,7 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                     }
                     skip = None;
                 }
-                Event::Eof => break,
+                Event::Eof => return Err(MmError("Die Datei ist unvollständig (abgeschnitten) – bitte eine Sicherung öffnen.".into())),
                 _ => {}
             }
             continue;
@@ -266,8 +266,10 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                             map.nodes.push(n);
                             map.root = id;
                         } else {
-                            // weitere Wurzeln werden an die erste gehängt
+                            // weitere Wurzeln: als freies Thema neben die erste
                             n.parent = Some(map.root);
+                            let k = map.nodes[map.root].children.iter().filter(|&&c| map.nodes[c].free.is_some()).count() as f32;
+                            n.free = Some((0.0, 360.0 + 240.0 * k));
                             map.nodes.push(n);
                             map.nodes[map.root].children.push(id);
                         }
@@ -401,7 +403,12 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
                     stack.pop();
                 }
             }
-            Event::Eof => break,
+            Event::Eof => {
+                if !stack.is_empty() {
+                    return Err(MmError("Die Datei ist unvollständig (abgeschnitten) – bitte eine Sicherung öffnen.".into()));
+                }
+                break;
+            }
             _ => {}
         }
     }
@@ -436,6 +443,7 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
         raw.append(&mut map.nodes[r].raw_xml);
         map.nodes[r].raw_xml = raw;
     }
+    map.check_depth().map_err(MmError)?;
     // eingeklapptes zentrales Thema ergibt keinen Sinn
     let r = map.root;
     map.nodes[r].folded = false;
@@ -614,6 +622,15 @@ mod tests {
         assert!(out.contains("<map_styles>") && out.contains("TYPE=\"DETAILS\"") && out.contains("CREATED=\"1\""));
         let m2 = parse(&out).unwrap();
         assert_eq!(m2.nodes[m2.root].raw_xml.len(), 2);
+    }
+
+    #[test]
+    fn truncated_and_two_roots() {
+        assert!(parse(r#"<map version="1.0.1"><node TEXT="A"><node TEXT="B">"#).is_err());
+        let m = parse(r#"<map><node TEXT="A"/><node TEXT="B"/></map>"#).unwrap();
+        assert_eq!(m.nodes[m.root].text, "A");
+        let b = m.nodes[m.root].children[0];
+        assert!(m.nodes[b].free.is_some());
     }
 
     #[test]

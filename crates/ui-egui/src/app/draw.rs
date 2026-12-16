@@ -710,6 +710,7 @@ impl Scene<'_> {
     }
 
     pub fn draw(&self, pen: &mut dyn Pen) {
+        self.watermark(pen);
         self.boundaries(pen);
         self.edges(pen);
         self.summaries(pen);
@@ -1066,17 +1067,93 @@ impl Scene<'_> {
     }
 
     /// Sprechblase oberhalb rechts des Punkts.
+    fn callout_below(&self, p: &Placed) -> bool {
+        let leaf = !self.map.nodes[p.id].children.iter().any(|&c| self.layout.get(c).is_some());
+        callout_below(p) && (p.dir != crate::layout::Dir::Down || leaf)
+    }
+
+    /// Wasserzeichen: der Text schwach und versetzt über die ganze Map verteilt.
+    fn watermark(&self, pen: &mut dyn Pen) {
+        let Some(w) = self.map.style.watermark.as_deref() else { return };
+        let b = self.layout.bounds;
+        let area = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
+        let area = Rect::from_min_max(self.origin + area.min.to_vec2() * self.z, self.origin + area.max.to_vec2() * self.z).expand(40.0 * self.z);
+        let size = 40.0 * self.z;
+        let col = self.theme.text.gamma_multiply(0.07);
+        let step_x = ((self.text_w)(w, 40.0, true) + 120.0) * self.z;
+        let step_y = 150.0 * self.z;
+        let mut y = area.top() + step_y / 2.0;
+        let mut row = 0;
+        while y < area.bottom() && row < 60 {
+            let mut x = area.left() + if row % 2 == 0 { 0.0 } else { step_x / 2.0 };
+            while x < area.right() {
+                pen.text(pos2(x, y), Align2::LEFT_CENTER, w, size, true, col);
+                x += step_x.max(40.0);
+            }
+            y += step_y;
+            row += 1;
+        }
+    }
+
+    /// Lage der Sprechblase: auf der linken Seite nach links, sonst nach rechts oben.
+    pub fn callout_rect(&self, p: &Placed) -> Option<Rect> {
+        let z = self.z;
+        let text = self.map.nodes[p.id].callout.as_deref()?;
+        let r = self.r(&p.rect);
+        let lines: Vec<&str> = text.lines().collect();
+        let w = lines.iter().map(|l| (self.text_w)(l, 12.5, false)).fold(40.0f32, f32::max) * z + 20.0 * z;
+        let h = (lines.len().max(1) as f32 * 17.0 + 12.0) * z;
+        let x = if matches!(p.dir, crate::layout::Dir::Left) { r.left() + 10.0 * z - w } else { r.right() - 10.0 * z };
+        let y = if self.callout_below(p) { r.bottom() + 16.0 * z } else { r.top() - h - 16.0 * z };
+        Some(Rect::from_min_size(pos2(x, y), vec2(w, h)))
+    }
+
+    /// Alles, was gezeichnet wird (Punkte, Beziehungsbögen mit Beschriftung, Sprechblasen), in Bildschirmkoordinaten.
+    pub fn extent(&self) -> Rect {
+        let mut b = Rect::NOTHING;
+        for p in &self.layout.placed {
+            b = b.union(self.r(&p.rect));
+            if let Some(c) = self.callout_rect(p) {
+                b = b.union(c);
+            }
+        }
+        for sb in &self.layout.summaries {
+            b = b.union(self.r(&sb.label));
+        }
+        for i in 0..self.map.arrows.len() {
+            if let Some([p0, p1, p2, p3]) = self.arrow_curve(i) {
+                for k in 0..=24 {
+                    let t = k as f32 / 24.0;
+                    let u = 1.0 - t;
+                    let q = (p0.to_vec2() * (u * u * u) + p1.to_vec2() * (3.0 * u * u * t) + p2.to_vec2() * (3.0 * u * t * t) + p3.to_vec2() * (t * t * t)).to_pos2();
+                    b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
+                }
+                // Beschriftung in der Bogenmitte
+                if !self.map.arrows[i].label.is_empty() {
+                    let mid = ((p0.to_vec2() + p1.to_vec2() * 3.0 + p2.to_vec2() * 3.0 + p3.to_vec2()) / 8.0).to_pos2();
+                    let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
+                    b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
+                }
+            }
+        }
+        b
+    }
+
     fn callout(&self, pen: &mut dyn Pen, p: &Placed) {
         let z = self.z;
         let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
         let r = self.r(&p.rect);
         let col = branch_color(self.map, self.theme, p.id);
         let lines: Vec<&str> = text.lines().collect();
-        let w = lines.iter().map(|l| (self.text_w)(l, 12.5, false)).fold(40.0f32, f32::max) * z + 20.0 * z;
-        let h = (lines.len().max(1) as f32 * 17.0 + 12.0) * z;
-        let b = Rect::from_min_size(pos2(r.right() - 10.0 * z, r.top() - h - 16.0 * z), vec2(w, h));
+        let Some(b) = self.callout_rect(p) else { return };
         let fill = mix(self.theme.background, col, 0.14);
-        pen.polygon(&[pos2(b.left() + 10.0 * z, b.bottom() - 1.0), pos2(b.left() + 24.0 * z, b.bottom() - 1.0), pos2(r.right() - 16.0 * z, r.top())], col);
+        let below = self.callout_below(p);
+        let (edge, tip_y) = if below { (b.top() + 1.0, r.bottom()) } else { (b.bottom() - 1.0, r.top()) };
+        if matches!(p.dir, crate::layout::Dir::Left) {
+            pen.polygon(&[pos2(b.right() - 24.0 * z, edge), pos2(b.right() - 10.0 * z, edge), pos2(r.left() + 16.0 * z, tip_y)], col);
+        } else {
+            pen.polygon(&[pos2(b.left() + 10.0 * z, edge), pos2(b.left() + 24.0 * z, edge), pos2(r.right() - 16.0 * z, tip_y)], col);
+        }
         pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
         let mut y = b.top() + 6.0 * z;
         for l in lines {
@@ -1130,6 +1207,16 @@ impl Scene<'_> {
     /// Welche Beziehung liegt unter dem Zeiger?
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
         (0..self.map.arrows.len()).find(|&i| self.arrow_curve(i).is_some_and(|c| bezier_points(c, 40).iter().any(|p| p.distance(pos) < 7.0)))
+    }
+}
+
+/// Sprechblase unter dem Punkt: Hauptäste unterhalb der Achse (Zeitachse, Fischgräte) und Organigramm-Punkte,
+/// damit sie weder Achse noch Verbindungslinie zum Elternpunkt verdecken.
+fn callout_below(p: &Placed) -> bool {
+    match p.dir {
+        crate::layout::Dir::Spine => p.rect.y > 0.0,
+        crate::layout::Dir::Down => true,
+        _ => false,
     }
 }
 

@@ -43,7 +43,7 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("Leertaste", "ein- und ausklappen"),
     ("Pfeiltasten", "navigieren"),
     ("⌘↑ / ⌘↓", "Punkt verschieben"),
-    ("⌘⌥ + Pfeiltasten", "Punkt frei verschieben"),
+    ("⌘⌥Pfeiltasten", "Punkt frei verschieben"),
     ("Entf", "Punkt löschen"),
     ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
     ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
@@ -52,6 +52,9 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("⌘H", "Ersetzen"),
     ("⇧⌘F", "Fokus auf Teilbaum"),
     ("F5", "Präsentation"),
+    ("F11", "Zen-Modus"),
+    ("⌘D", "Duplizieren"),
+    ("⌘A", "Alles auswählen"),
     ("⌘0", "Einpassen"),
     ("⌘ + Mausrad", "Zoomen"),
     ("Ziehen im Leeren", "Auswahlrahmen"),
@@ -66,7 +69,18 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
 
 fn keys(s: &str) -> String {
     let s = crate::i18n::tr(s);
-    s.replace("⇧⌘", &format!("{CMD}Umschalt+")).replace('⌘', CMD).replace('↑', "Pfeil hoch").replace('↓', "Pfeil runter")
+    if cfg!(target_os = "macos") {
+        return s.to_string();
+    }
+    let shift = if crate::i18n::get() == crate::i18n::Language::En { "Shift+" } else { "Umschalt+" };
+    s.replace("⇧⌘", &format!("{CMD}{shift}"))
+        .replace("⌘⌥", &format!("{CMD}Alt+"))
+        .replace("⌘ +", &format!("{} +", CMD.trim_end_matches('+')))
+        .replace("⌘-", CMD)
+        .replace('⌘', CMD)
+        .replace('⌥', "Alt+")
+        .replace('↑', "Pfeil hoch")
+        .replace('↓', "Pfeil runter")
 }
 
 #[derive(Serialize, Deserialize)]
@@ -722,6 +736,29 @@ impl PjMind {
                 self.backstage = Some(backstage::Page::Options);
             }
             "help.keys" => self.show_help = true,
+            "node.before" | "node.parent" => {
+                self.commit_edit();
+                let cmd = if id == "node.before" { "node.addBefore" } else { "node.addParent" };
+                if let Some(v) = self.exec(cmd, json!({})) {
+                    let nid = v["id"].as_u64().unwrap_or(0) as usize;
+                    self.start_edit(nid, true, None);
+                }
+            }
+            "edit.selectAll" => {
+                // alle sichtbaren Punkte (im Fokus nur den Teilbaum)
+                let root = self.view_root.unwrap_or(self.s.map.root);
+                let mut stack = vec![root];
+                self.multi.clear();
+                while let Some(id) = stack.pop() {
+                    if id != self.s.sel {
+                        self.multi.insert(id);
+                    }
+                    if !self.s.map.nodes[id].folded || id == root {
+                        stack.extend(self.s.map.nodes[id].children.iter().copied());
+                    }
+                }
+                self.status = format!("{} {}", self.multi.len() + 1, crate::i18n::tr("Punkte ausgewählt"));
+            }
             "help.about" => self.show_about = true,
             #[cfg(not(target_arch = "wasm32"))]
             "help.update" => {
@@ -1002,11 +1039,36 @@ impl PjMind {
             scene.draw(&mut pen);
             pen.out
         };
+        // Rahmen aus allem, was gezeichnet wird – Beziehungsbögen und Sprechblasen ragen über die Punkte hinaus
+        let mut framed = layout.clone();
+        {
+            let probe = draw::Scene {
+                map,
+                layout: &layout,
+                theme: &theme,
+                lines: &lines_fn,
+                text_w: &tw,
+                z: 1.0,
+                origin: Pos2::ZERO,
+                selected: None,
+                multi: &empty_set,
+                images: &self.images,
+                clip: None,
+                hits: &hits,
+                sel_arrow: None,
+                hover: None,
+                ui: false,
+            };
+            let e = probe.extent();
+            if e.is_positive() {
+                framed.bounds = crate::layout::Rect { x: e.min.x, y: e.min.y, w: e.width(), h: e.height() };
+            }
+        }
         if paged {
             let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
-            Some(draw::svg_page(&build, &layout, &theme, &page))
+            Some(draw::svg_page(&build, &framed, &theme, &page))
         } else {
-            Some(draw::svg_document(&build, &layout, &theme))
+            Some(draw::svg_document(&build, &framed, &theme))
         }
     }
 
@@ -1054,14 +1116,22 @@ impl PjMind {
     fn cancel_edit(&mut self) {
         if let Some(e) = self.edit.take() {
             let n = &self.s.map.nodes[e.id];
-            if e.created && n.text.is_empty() && n.children.is_empty() {
-                // eben angelegt und nichts eingegeben: Anlegen zurücknehmen
-                if let Some(next) = self.s.map.remove(e.id) {
-                    self.s.sel = next;
+            if e.created && n.text.is_empty() {
+                // eben angelegt und nichts eingegeben: den Schritt „Anlegen“ ganz zurücknehmen
+                let was_new = self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive);
+                // zurück zum Punkt, von dem aus angelegt wurde: eingerahmter Unterpunkt, sonst Elternpunkt
+                let back_to = n.children.first().copied().or(n.parent).unwrap_or(self.s.map.root);
+                if was_new {
+                    if let Some((_, m)) = self.s.undo.pop() {
+                        self.s.map = m;
+                        self.s.sel = back_to;
+                    }
+                } else if n.children.is_empty() {
+                    if let Some(next) = self.s.map.remove(e.id) {
+                        self.s.sel = next;
+                    }
                 }
-                if self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive) {
-                    self.s.undo.pop();
-                }
+                self.s.fix_selection();
                 self.sanitize_ids();
             }
         }
@@ -1373,6 +1443,9 @@ impl PjMind {
         }
         if consume(cmd, Key::B) {
             self.run("node.bold");
+        }
+        if consume(cmd, Key::A) {
+            self.run("edit.selectAll");
         }
         if consume(cmd, Key::I) {
             self.run("node.italic");
@@ -1851,7 +1924,7 @@ impl PjMind {
                 self.zoom = 1.0;
                 let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
                 self.pan = -vec2(cx, cy);
-            } else if fit >= 0.55 {
+            } else if fit >= 0.35 {
                 self.zoom = fit.min(1.4);
                 self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
             } else {
@@ -2284,7 +2357,7 @@ impl PjMind {
             self.show_about = false;
         }
         let mut open = self.show_help;
-        egui::Window::new(crate::i18n::tr("Tastenkürzel")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        egui::Window::new(crate::i18n::tr("Tastenkürzel")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
             egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
                 for (k, what) in SHORTCUTS {
                     ui.label(egui::RichText::new(keys(k)).strong());
@@ -2295,7 +2368,7 @@ impl PjMind {
         });
         self.show_help = open;
         let mut open = self.show_about;
-        egui::Window::new(crate::i18n::tr("Über PJmind")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        egui::Window::new(crate::i18n::tr("Über PJmind")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
             ui.heading(format!("PJmind {}", env!("CARGO_PKG_VERSION")));
             ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
             ui.add_space(6.0);

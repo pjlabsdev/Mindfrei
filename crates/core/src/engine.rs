@@ -123,6 +123,15 @@ impl Session {
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         match (spec.run)(self, &params) {
             Ok(v) => {
+                if let Some((map, sel, _)) = &before {
+                    if self.map.nodes.len() > map.nodes.len() || id == "node.reparent" || id.starts_with("edit.") {
+                        if let Err(e) = self.map.check_depth() {
+                            self.map = map.clone();
+                            self.sel = *sel;
+                            return Err(format!("{id}: {e}"));
+                        }
+                    }
+                }
                 if let Some((map, _, _)) = before {
                     // nur echte Änderungen kommen in den Verlauf
                     if map != self.map && !self.quiet {
@@ -519,6 +528,40 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.sel = id;
                 Ok(json!({"id": id, "path": s.path_of(id)}))
             }),
+            cmd!("node.addBefore", "Thema davor", ["Start", "Punkte"], None, "{id|path|find?: Bezugspunkt, text?: string} – neuer Nachbarpunkt vor dem Bezugspunkt", not_root, |s, p| {
+                let at = s.target(p)?;
+                let parent = s.map.nodes[at].parent.ok_or("kein Elternpunkt")?;
+                let id = s.map.add_child(parent, "");
+                // an die Stelle vor `at` rücken
+                let kids = &mut s.map.nodes[parent].children;
+                kids.retain(|&c| c != id);
+                let pos = kids.iter().position(|&c| c == at).unwrap_or(0);
+                kids.insert(pos, id);
+                s.map.nodes[id].side = s.map.nodes[at].side;
+                set_text(s, id, p);
+                set_extras(s, id, p);
+                s.sel = id;
+                Ok(json!({"id": id, "path": s.path_of(id)}))
+            }),
+            cmd!("node.addParent", "Elternthema einfügen", ["Start", "Punkte"], None, "{id|path|find?, text?: string} – neuer Punkt zwischen dem Punkt und seinem Elternpunkt", not_root, |s, p| {
+                let at = s.target(p)?;
+                let parent = s.map.nodes[at].parent.ok_or("kein Elternpunkt")?;
+                let id = s.map.add_child(parent, "");
+                let kids = &mut s.map.nodes[parent].children;
+                kids.retain(|&c| c != id);
+                let pos = kids.iter().position(|&c| c == at).unwrap_or(0);
+                kids[pos] = id;
+                s.map.nodes[id].side = s.map.nodes[at].side;
+                // freie Lage und Verschiebung wandern zum neuen Elternpunkt
+                s.map.nodes[id].free = s.map.nodes[at].free.take();
+                s.map.nodes[id].offset = s.map.nodes[at].offset.take();
+                s.map.nodes[at].parent = Some(id);
+                s.map.nodes[id].children.push(at);
+                set_text(s, id, p);
+                set_extras(s, id, p);
+                s.sel = id;
+                Ok(json!({"id": id, "path": s.path_of(id)}))
+            }),
             cmd!("node.addMain", "Hauptast anlegen", ["Start", "Punkte"], None, "{text?: string, side?: \"left\"|\"right\"}", always, |s, p| {
                 let root = s.map.root;
                 let id = s.map.add_child(root, str_param(p, "text").unwrap_or(""));
@@ -727,7 +770,11 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 params: "{title?: string, template?: 0..9}",
                 enabled: always,
                 run: |s, p| {
-                    let mut map = crate::templates::template(p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize);
+                    let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
+                    if t >= crate::templates::TEMPLATES.len() {
+                        return Err(format!("Vorlage {t} gibt es nicht (0–{})", crate::templates::TEMPLATES.len() - 1));
+                    }
+                    let mut map = crate::templates::template(t);
                     if let Some(t) = str_param(p, "title") {
                         map.nodes[map.root].text = t.into();
                     }
@@ -1059,6 +1106,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let id = s.target(p)?;
                 let icon = str_param(p, "icon").ok_or("`icon` fehlt")?.to_string();
                 let n = &mut s.map.nodes[id];
+                if !n.icons.contains(&icon) && !crate::model::ICONS.contains(&icon.as_str()) {
+                    return Err(format!("unbekanntes Symbol „{icon}“ – bekannt: {}", crate::model::ICONS.join(", ")));
+                }
                 if n.icons.contains(&icon) {
                     n.icons.retain(|i| i != &icon);
                 } else {
@@ -1077,15 +1127,32 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT, owner?: string, progress?: 0-100} – leere Werte löschen", always, |s, p| {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
-                for (key, attr) in [("start", TASK_START), ("end", TASK_END), ("owner", TASK_OWNER)] {
+                for (key, attr) in [("start", TASK_START), ("end", TASK_END)] {
                     if let Some(v) = p.get(key) {
-                        n.set_attr(attr, v.as_str());
+                        match v.as_str().map(str::trim).filter(|t| !t.is_empty()) {
+                            None => n.set_attr(attr, None),
+                            Some(t) => {
+                                let d = crate::model::normalize_date(t).ok_or_else(|| format!("`{key}`: kein gültiges Datum „{t}“ (JJJJ-MM-TT oder TT.MM.JJJJ)"))?;
+                                n.set_attr(attr, Some(&d));
+                            }
+                        }
                     }
+                }
+                if let (Some(a), Some(b)) = (n.attr(TASK_START), n.attr(TASK_END)) {
+                    if a > b {
+                        return Err("Ende liegt vor dem Start".into());
+                    }
+                }
+                if let Some(v) = p.get("owner") {
+                    n.set_attr(TASK_OWNER, v.as_str());
                 }
                 if let Some(v) = p.get("progress") {
                     let t = match v {
                         Json::Number(x) => Some((x.as_f64().unwrap_or(0.0).round().clamp(0.0, 100.0) as u32).to_string()),
-                        Json::String(x) if !x.trim().is_empty() => Some(x.trim_end_matches('%').trim().to_string()),
+                        Json::String(x) if !x.trim().is_empty() => {
+                            let v: f64 = x.trim_end_matches('%').trim().replace(',', ".").parse().map_err(|_| format!("Fortschritt „{x}“ ist keine Zahl"))?;
+                            Some((v.round().clamp(0.0, 100.0) as u32).to_string())
+                        }
                         _ => None,
                     };
                     n.set_attr(TASK_PROGRESS, t.as_deref());
@@ -1109,7 +1176,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Gestalten und Ordnen -----
-            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+            cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
                 let st = &mut s.map.style;
                 if let Some(v) = str_param(p, "layout") {
                     st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -1130,10 +1197,16 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     st.colored_lines = v;
                 }
                 if let Some(v) = p.get("theme") {
-                    st.theme = v.as_str().map(String::from);
+                    st.theme = match v.as_str() {
+                        None | Some("") => None,
+                        Some(t) => Some(crate::theme::themes().into_iter().find(|x| x.name.eq_ignore_ascii_case(t)).map(|x| x.name.to_string()).ok_or_else(|| format!("unbekanntes Farbthema „{t}“"))?),
+                    };
                 }
                 if let Some(v) = p.get("spacing").and_then(Json::as_f64) {
                     st.spacing = (v as f32).clamp(0.4, 3.0);
+                }
+                if let Some(v) = p.get("watermark") {
+                    st.watermark = v.as_str().map(|t| t.trim().replace([';', '='], " ")).filter(|t| !t.is_empty());
                 }
                 if let Some(v) = p.get("font") {
                     st.font = match v.as_str() {
@@ -1445,5 +1518,108 @@ mod path_param_tests {
         s.execute("edit.replace", json!({"find": "Alpha", "replace": "Beta", "all": true})).unwrap();
         assert!(s.map.nodes.iter().any(|n| n.alive && n.text == "Beta"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod depth_tests {
+    use super::*;
+
+    fn chain(n: usize) -> Map {
+        let mut m = Map::new("Wurzel");
+        let mut cur = m.root;
+        for i in 0..n {
+            cur = m.add_child(cur, &format!("Ebene {i}"));
+        }
+        m
+    }
+
+    #[test]
+    fn deep_maps_are_safe_on_a_normal_stack() {
+        // Hauptthread-Stack auf Linux: 8 MB; Debug-Build verbraucht am meisten
+        std::thread::Builder::new()
+            .stack_size(8 << 20)
+            .spawn(|| {
+                let m = chain(crate::model::MAX_DEPTH);
+                let meas = |_: NodeId, _: usize| (80.0, 20.0);
+                for k in [crate::model::LayoutKind::Mindmap, crate::model::LayoutKind::OrgChart, crate::model::LayoutKind::Tree, crate::model::LayoutKind::Fishbone, crate::model::LayoutKind::Timeline] {
+                    let l = crate::layout::compute(&m, k, &meas);
+                    assert_eq!(l.placed.len(), m.count());
+                }
+                let xml = crate::mm::write(&m);
+                crate::mm::parse(&xml).unwrap();
+                let _ = crate::export::markdown(&m);
+                let _ = crate::export::html(&m);
+                let _ = crate::export::opml(&m);
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    crate::office::docx(&m).unwrap();
+                    crate::office::xmind(&m).unwrap();
+                    crate::office::mmap(&m).unwrap();
+                    crate::office::pptx(&m, None).unwrap();
+                    crate::office::xlsx(&m).unwrap();
+                }
+            })
+            .unwrap()
+            .join()
+            .unwrap();
+    }
+
+    #[test]
+    fn too_deep_is_refused() {
+        std::thread::Builder::new().stack_size(8 << 20).spawn(too_deep_inner).unwrap().join().unwrap();
+    }
+
+    fn too_deep_inner() {
+        let m = chain(crate::model::MAX_DEPTH + 5);
+        assert!(crate::mm::parse(&crate::mm::write(&m)).is_err());
+        let mut s = Session { map: chain(crate::model::MAX_DEPTH), ..Default::default() };
+        let leaf = s.map.nodes.len() - 1;
+        s.sel = leaf;
+        assert!(s.execute("node.addChild", json!({"text": "zu tief"})).is_err());
+        assert_eq!(s.map.max_depth(), crate::model::MAX_DEPTH);
+    }
+}
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_bad_input() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        assert!(s.execute("style.set", json!({"theme": "gibtsnicht"})).is_err());
+        assert!(s.execute("style.set", json!({"theme": "nacht"})).is_ok());
+        assert!(s.execute("node.task", json!({"path": "0", "start": "2026-13-45"})).is_err());
+        assert!(s.execute("node.task", json!({"path": "0", "start": "gestern"})).is_err());
+        s.execute("node.task", json!({"path": "0", "start": "1.3.2026", "end": "2026-03-05"})).unwrap();
+        assert_eq!(s.map.nodes[s.resolve_path("0").unwrap()].attr(TASK_START), Some("2026-03-01"));
+        assert!(s.execute("node.task", json!({"path": "0", "end": "2026-02-01"})).is_err());
+        assert!(s.execute("node.icon", json!({"path": "0", "icon": "quatsch"})).is_err());
+        assert!(s.execute("node.icon", json!({"path": "0", "icon": "idea"})).is_ok());
+        assert!(s.execute("file.new", json!({"template": 10})).is_err());
+    }
+}
+
+#[cfg(test)]
+mod insert_tests {
+    use super::*;
+
+    #[test]
+    fn before_and_parent() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        s.execute("node.addChild", json!({"path": "0", "text": "A1"})).unwrap();
+        s.execute("node.addBefore", json!({"path": "0/0", "text": "A0"})).unwrap();
+        let a = s.resolve_path("0").unwrap();
+        let names: Vec<_> = s.map.nodes[a].children.iter().map(|&c| s.map.nodes[c].text.clone()).collect();
+        assert_eq!(names, vec!["A0", "A1"]);
+        s.execute("node.addParent", json!({"path": "0/1", "text": "Gruppe"})).unwrap();
+        let g = s.resolve_path("0/1").unwrap();
+        assert_eq!(s.map.nodes[g].text, "Gruppe");
+        assert_eq!(s.map.nodes[s.map.nodes[g].children[0]].text, "A1");
+        assert!(s.execute("node.addParent", json!({"path": ""})).is_err());
+        assert_eq!(s.map.count(), 5);
     }
 }

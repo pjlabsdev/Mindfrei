@@ -25,7 +25,14 @@ Punkte werden mit id, path (\"2/0\") oder find (exakter Text) angesprochen, z. B
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    match run(&args) {
+    // eigener Thread mit 32 MB Stack: tief verschachtelte Maps sicher verarbeiten
+    let res = std::thread::Builder::new()
+        .stack_size(32 << 20)
+        .spawn(move || run(&args))
+        .map_err(|e| e.to_string())
+        .and_then(|h| h.join().map_err(|_| "interner Fehler".to_string()))
+        .and_then(|r| r);
+    match res {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("Fehler: {e}");

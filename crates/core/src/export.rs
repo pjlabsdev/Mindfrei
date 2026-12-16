@@ -85,7 +85,8 @@ pub fn opml(map: &Map) -> String {
 pub fn html(map: &Map) -> String {
     let title = escape(&map.nodes[map.root].text.replace('\n', " "));
     let mut s = format!(
-        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{title}</title>\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1>{title}</h1>\n"
+        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{title}</title>\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{title}</h1>\n",
+        root_anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) }
     );
     fn label(map: &Map, id: NodeId) -> String {
         let n = &map.nodes[id];
@@ -107,10 +108,12 @@ pub fn html(map: &Map) -> String {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
+            // Sprungziel für Themenlinks (#ID_…)
+            let anchor = if n.uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&n.uid)) };
             if n.children.is_empty() {
-                s.push_str(&format!("<div class=\"leaf\">{}</div>{note}\n", label(map, c)));
+                s.push_str(&format!("<div class=\"leaf\"{anchor}>{}</div>{note}\n", label(map, c)));
             } else {
-                s.push_str(&format!("<details open><summary>{}</summary>{note}\n", label(map, c)));
+                s.push_str(&format!("<details open{anchor}><summary>{}</summary>{note}\n", label(map, c)));
                 walk(map, c, s);
                 s.push_str("</details>\n");
             }
