@@ -1,7 +1,7 @@
 //! Mindfrei-Oberfläche mit egui: Menüband nach GridCraft, Zeichenfläche, Gliederung, Gantt, Präsentation.
 
 // Kernmodule unter ihren gewohnten Namen, damit `crate::model` usw. hier weiter gelten
-pub use mindfrei_core::{engine, export, fonts, formula, import, layout, media, mm, model, office, page, route, router, templates, theme};
+pub use mindfrei_core::{crypt, engine, export, fonts, formula, import, layout, media, mm, model, office, page, route, router, templates, theme};
 
 pub mod app;
 #[cfg(not(target_arch = "wasm32"))]
@@ -13,3 +13,5 @@ pub mod ui_font;
 pub mod update;
 
 pub use app::{migrate_from_pjmind, Mindfrei};
+#[cfg(not(target_arch = "wasm32"))]
+pub use app::register_renderer;

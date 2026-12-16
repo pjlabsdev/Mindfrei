@@ -1445,3 +1445,69 @@ Wie Office ({})	Como Office ({})
 Mitgelieferte Schrift:	Fuente incluida:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Cinta, menús y diálogos; el mapa conserva su propia fuente. Se aplica al instante.
 Oberfläche	Interfaz
+Mit Kennwort schützen	Proteger con contraseña
+Kennwort eingeben	Introducir contraseña
+Kennwort ändern	Cambiar contraseña
+„{}“ ist mit einem Kennwort geschützt.	«{}» está protegido con contraseña.
+Die Sicherung ist mit dem Kennwort der Datei geschützt.	La copia de seguridad está protegida con la contraseña del archivo.
+Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	El archivo se cifra al guardarlo. Sin la contraseña no se podrá abrir; nadie puede recuperar una contraseña olvidada.
+Kennwort	Contraseña
+Kennwort bestätigen	Confirmar contraseña
+Die Kennwörter stimmen nicht überein.	Las contraseñas no coinciden.
+Schützen	Proteger
+Schutz aufheben	Quitar protección
+Schutz	Protección
+mit Kennwort verschlüsselt	cifrado con contraseña
+kein Kennwort	sin contraseña
+Kennwort ändern oder aufheben …	Cambiar o quitar contraseña …
+Die Datei wird beim Speichern mit dem Kennwort verschlüsselt	El archivo se cifra con la contraseña al guardarlo
+Mit Kennwort schützen …	Proteger con contraseña …
+Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort	Cifrar el archivo al guardar: solo se abre con la contraseña
+Seiten:	Páginas:
+Nur aktuelle Seite	Solo la página actual
+Alle Seiten	Todas las páginas
+Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei	Imágenes y SVG: un archivo por página; PDF, Word, Excel, PowerPoint, XMind y formatos de texto: todas las páginas en un archivo
+Kennwortschutz aufgehoben – wird beim Speichern wirksam	Protección con contraseña quitada: se aplica al guardar
+Kennwort gesetzt – wird beim Speichern wirksam	Contraseña establecida: se aplica al guardar
+Exportiert: {} Dateien ({})	Exportado: {} archivos ({})
+Diese Datei ist mit einem Kennwort geschützt	Este archivo está protegido con contraseña
+Das Kennwort ist falsch oder die Datei ist beschädigt	La contraseña es incorrecta o el archivo está dañado
+Das Kennwort darf nicht leer sein	La contraseña no puede estar vacía
+MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Los archivos de MindManager solo tienen una página: exporte solo la página actual
+PDF-Dokument erstellen	Crear documento PDF
+Bild erstellen	Crear imagen
+Dateityp ändern	Cambiar el tipo de archivo
+Layout, Farben, Schriften und Bilder bleiben erhalten	Se conservan el diseño, los colores, las fuentes y las imágenes
+Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Tamaño de papel, escala y cajetín según lo ajustado en «Imprimir»
+Der Inhalt lässt sich nicht einfach ändern	El contenido no se puede modificar fácilmente
+Kostenlose PDF-Viewer gibt es für jedes System	Hay visores de PDF gratuitos para todos los sistemas
+PDF-Dokument\nerstellen	Crear\ndocumento PDF
+Bildformate	Formatos de imagen
+Bild\nerstellen	Crear\nimagen
+Office-Dateitypen	Tipos de archivo de Office
+Mindmap-Dateitypen	Tipos de archivo de mapa mental
+Andere Dateitypen	Otros tipos de archivo
+Speichern\nunter	Guardar\ncomo
+PNG-Bild	Imagen PNG
+Scharfes Bild in doppelter Auflösung, mit Transparenz	Imagen nítida a doble resolución, con transparencia
+JPEG-Bild	Imagen JPEG
+Vektorgrafik	Gráfico vectorial
+Beliebig vergrößerbar, für Webseiten und Grafikprogramme	Escalable a cualquier tamaño, para sitios web y programas gráficos
+WebP-Bild	Imagen WebP
+TIFF-Bild	Imagen TIFF
+Bitmap	Mapa de bits
+Unkomprimiertes Bild	Imagen sin comprimir
+Word-Dokument	Documento de Word
+Excel-Arbeitsmappe	Libro de Excel
+PowerPoint-Präsentation	Presentación de PowerPoint
+XMind	XMind
+MindManager	MindManager
+FreeMind/Freeplane	FreeMind/Freeplane
+Kopie im offenen Mindmap-Format	Copia en el formato abierto de mapas mentales
+Webseite	Página web
+Markdown	Markdown
+Überschriften und Listen, mit Notizen und Links	Títulos y listas, con notas y enlaces
+OPML	OPML
+Gliederung für Outliner und Notiz-Apps	Esquema para editores de esquemas y apps de notas
+Nur-Text	Solo texto
+PDF	PDF
