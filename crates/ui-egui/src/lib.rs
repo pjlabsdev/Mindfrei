@@ -4,6 +4,8 @@
 pub use mindfrei_core::{engine, export, fonts, formula, import, layout, media, mm, model, office, page, route, router, templates, theme};
 
 pub mod app;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod app_icon;
 pub mod i18n;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod update;
