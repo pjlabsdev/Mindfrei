@@ -182,7 +182,7 @@ impl Mindfrei {
                             for cell in row.iter_mut() {
                                 let mut te = egui::TextEdit::singleline(cell).desired_width(110.0);
                                 if r == 0 {
-                                    te = te.font(FontId::new(14.0, family(true)));
+                                    te = te.font(FontId::new(14.0, draw::ui_bold()));
                                 }
                                 ui.add_sized([110.0, 22.0], te);
                             }
@@ -452,7 +452,7 @@ impl Mindfrei {
                             let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
                             if !editing_head {
                                 let title = self.s.map.nodes[c].text.clone();
-                                ui.painter().text(pos2(hr.left() + 12.0, hr.center().y), Align2::LEFT_CENTER, &title, FontId::new(15.0, family(true)), k.text);
+                                ui.painter().text(pos2(hr.left() + 12.0, hr.center().y), Align2::LEFT_CENTER, &title, FontId::new(15.0, draw::ui_bold()), k.text);
                                 ui.painter().text(pos2(hr.right() - 4.0, hr.center().y), Align2::RIGHT_CENTER, cards.len().to_string(), FontId::proportional(12.5), k.dim);
                             }
                             if hresp.clicked() {

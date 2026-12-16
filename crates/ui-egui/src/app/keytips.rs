@@ -208,7 +208,7 @@ impl KeyTips {
 
 
 fn badge(painter: &egui::Painter, k: &Tok, text: &str, at: Pos2) {
-    let g = painter.layout_no_wrap(text.into(), FontId::new(10.5, family(true)), k.text);
+    let g = painter.layout_no_wrap(text.into(), FontId::new(10.5, draw::ui_bold()), k.text);
     let r = Rect::from_center_size(at, g.size() + vec2(7.0, 3.0));
     painter.rect_filled(r, 2.0, k.input_bg);
     painter.rect_stroke(r, 2.0, Stroke::new(1.0, k.dim), StrokeKind::Inside);

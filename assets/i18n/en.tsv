@@ -1437,3 +1437,5 @@ Ersten Buchstaben Groß	Capitalize Each Word
 gROSS/kLEIN umkehren	tOGGLE cASE
 Alle Formatierungen löschen	Clear all formatting
 Groß-/Kleinschreibung	Change case
+Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface: {} (system font, not bundled)
+eigene Schrift	custom font
