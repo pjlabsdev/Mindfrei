@@ -79,10 +79,43 @@ pub fn default_curve(a: P, b: P, vertical: bool) -> Curve {
 
 /// Raster über Hindernissen (Punkte und Linienstücke), damit die Prüfung auch bei
 /// tausenden Punkten schnell bleibt.
+/// Innerhalb eines bekannten Bereichs liegen die Zellen dicht in einer Tabelle, jede als Kette
+/// von Einträgen in zwei flachen Listen (kein eigener Speicher je Zelle); außerhalb hilft eine
+/// Streutabelle. Die Reihenfolge der Einträge einer Zelle spielt für die Prüfungen keine Rolle.
 struct Grid {
     /// Kehrwert der Zellgröße (Multiplizieren statt Teilen)
     inv: f32,
+    /// erste Zelle und Größe des dichten Bereichs (in Zellen)
+    origin: (i32, i32),
+    cols: i32,
+    rows: i32,
+    /// erster Eintrag je Zelle (`NONE` = leer)
+    head: Vec<u32>,
+    /// je Eintrag: Wert und nächster Eintrag derselben Zelle
+    entries: Vec<(u32, u32)>,
     cells: HashMap<(i32, i32), Vec<u32>, BuildCellHash>,
+}
+
+const NONE: u32 = u32::MAX;
+
+/// Einträge einer Zelle.
+enum CellIter<'a> {
+    Chain(&'a [(u32, u32)], u32),
+    Slice(std::slice::Iter<'a, u32>),
+}
+
+impl Iterator for CellIter<'_> {
+    type Item = u32;
+    fn next(&mut self) -> Option<u32> {
+        match self {
+            CellIter::Chain(e, at) => {
+                let (v, n) = *e.get(*at as usize)?;
+                *at = n;
+                Some(v)
+            }
+            CellIter::Slice(it) => it.next().copied(),
+        }
+    }
 }
 
 /// Schneller Hash für Zellkoordinaten: das Raster wird bei jeder Änderung neu gefüllt und
@@ -129,8 +162,26 @@ fn floor_i32(v: f32) -> i32 {
 }
 
 impl Grid {
-    fn new(cell: f32) -> Self {
-        Self { inv: 1.0 / cell, cells: HashMap::with_hasher(BuildCellHash) }
+    /// Raster mit dichter Tabelle über `area` (Zellen außerhalb in der Streutabelle).
+    fn new(cell: f32, area: Rect) -> Self {
+        let inv = 1.0 / cell;
+        let k = |v: f32| floor_i32(v * inv);
+        let (x0, y0, x1, y1) = (k(area.x), k(area.y), k(area.right()), k(area.bottom()));
+        let (cols, rows) = (x1 as i64 - x0 as i64 + 1, y1 as i64 - y0 as i64 + 1);
+        // nur sinnvolle Größen dicht anlegen (NaN, riesige Bereiche: alles in die Streutabelle)
+        let dense = area.w.is_finite() && area.h.is_finite() && cols > 0 && rows > 0 && cols * rows <= 1 << 20;
+        let (cols, rows) = if dense { (cols as i32, rows as i32) } else { (0, 0) };
+        Self { inv, origin: (x0, y0), cols, rows, head: vec![NONE; (cols * rows) as usize], entries: Vec::new(), cells: HashMap::with_hasher(BuildCellHash) }
+    }
+    fn slot(&self, gx: i32, gy: i32) -> Option<usize> {
+        let (dx, dy) = (gx.wrapping_sub(self.origin.0), gy.wrapping_sub(self.origin.1));
+        (dx >= 0 && dy >= 0 && dx < self.cols && dy < self.rows).then(|| (dy * self.cols + dx) as usize)
+    }
+    fn cell(&self, gx: i32, gy: i32) -> CellIter<'_> {
+        match self.slot(gx, gy) {
+            Some(i) => CellIter::Chain(&self.entries, self.head[i]),
+            None => CellIter::Slice(self.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice).iter()),
+        }
     }
     fn key(&self, x: f32, y: f32) -> (i32, i32) {
         (floor_i32(x * self.inv), floor_i32(y * self.inv))
@@ -144,7 +195,13 @@ impl Grid {
         }
         for gx in x0..=x1 {
             for gy in y0..=y1 {
-                self.cells.entry((gx, gy)).or_default().push(v);
+                match self.slot(gx, gy) {
+                    Some(i) => {
+                        self.entries.push((v, self.head[i]));
+                        self.head[i] = (self.entries.len() - 1) as u32;
+                    }
+                    None => self.cells.entry((gx, gy)).or_default().push(v),
+                }
             }
         }
     }
@@ -177,7 +234,9 @@ pub(crate) struct Obstacles {
 impl Obstacles {
     fn new(placed: &[Placed]) -> Self {
         let mut rects = Vec::with_capacity(placed.len());
-        let mut rect_grid = Grid::new(120.0);
+        // Bereich der Punkte (mit Rand für Linien und Sprechblasen): dort liegt fast alles
+        let area = placed.iter().fold(None, |b: Option<Rect>, p| Some(b.map_or(p.rect, |b| crate::layout::union(b, p.rect)))).map_or(Rect { x: 0.0, y: 0.0, w: 0.0, h: 0.0 }, |b| grow(b, 400.0));
+        let mut rect_grid = Grid::new(120.0, area);
         for p in placed {
             let r = Rect { x: p.rect.x - PAD, y: p.rect.y - PAD, w: p.rect.w + 2.0 * PAD, h: p.rect.h + 2.0 * PAD };
             rect_grid.insert(r, rects.len() as u32);
@@ -187,7 +246,7 @@ impl Obstacles {
                 rects.push((p.id, c));
             }
         }
-        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(SEG_CELL) }
+        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(SEG_CELL, area) }
     }
 
     fn add_curve(&mut self, parent: NodeId, child: NodeId, c: &Curve) {
@@ -214,7 +273,7 @@ impl Obstacles {
             let (k0, k1) = (self.rect_grid.key(a.0.min(b.0), a.1.min(b.1)), self.rect_grid.key(a.0.max(b.0), a.1.max(b.1)));
             for gx in k0.0..=k1.0 {
                 for gy in k0.1..=k1.1 {
-                    for &ri in self.rect_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
+                    for ri in self.rect_grid.cell(gx, gy) {
                         let (id, r) = self.rects[ri as usize];
                         if id == parent || id == child || !seg_hits_rect(a, b, r) || hit_rects.contains(&ri) {
                             continue;
@@ -237,7 +296,7 @@ impl Obstacles {
             let (s0, s1) = (self.seg_grid.key(a.0.min(b.0), a.1.min(b.1)), self.seg_grid.key(a.0.max(b.0), a.1.max(b.1)));
             for gx in s0.0..=s1.0 {
                 for gy in s0.1..=s1.1 {
-                    for &si in self.seg_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
+                    for si in self.seg_grid.cell(gx, gy) {
                         let (sp, sc, c0, c1) = self.segs[si as usize];
                         // Linien desselben Elternpunkts beginnen gemeinsam; Kette Eltern–Kind berührt sich am Punkt
                         if sp == parent || sc == child || sc == parent || sp == child || !cross(a, b, c0, c1) || hit_segs.contains(&si) {
@@ -904,7 +963,16 @@ fn simple_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
         .collect();
     // dicht abtasten: auch das kurze Stück vor der Spitze darf durch keinen Punkt laufen
     let arcs = port_arcs(pa.rect, pb.rect, busy_a, busy_b, &near);
-    let cost = |c: &Curve| sample(c, 80).iter().filter(|&&(x, y)| near.iter().any(|r| r.contains(x, y))).count() as f32;
+    let cost = |c: &Curve| {
+        let pts = sample(c, 80);
+        // nur Punkte, die die Kurve überhaupt erreichen kann
+        let (mut x0, mut y0, mut x1, mut y1) = (f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
+        for &(x, y) in &pts {
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+        }
+        let reach: Vec<&Rect> = near.iter().filter(|r| r.x <= x1 && r.right() >= x0 && r.y <= y1 && r.bottom() >= y0).collect();
+        pts.iter().filter(|&&(x, y)| reach.iter().any(|r| r.contains(x, y))).count() as f32
+    };
     arcs.into_iter().map(|(form, c)| (cost(&c) * 300.0 + form, c)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, c)| c)
 }
 
