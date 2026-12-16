@@ -535,6 +535,18 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, true).clicked() {
                     app.run("font.smaller");
                 }
+                // wie Word: Groß-/Kleinschreibung und Alle Formatierungen löschen in Zeile 1
+                let cc = small(ui, k, Icon::ChangeCase, "", "Groß-/Kleinschreibung ändern", false, true);
+                egui::Popup::menu(&cc).show(|ui| {
+                    for (mode, label) in [("sentence", "Satzanfang groß."), ("lower", "kleinbuchstaben"), ("upper", "GROSSBUCHSTABEN"), ("title", "Ersten Buchstaben Groß"), ("toggle", "gROSS/kLEIN umkehren")] {
+                        if ui.button(crate::i18n::tr(label)).clicked() {
+                            app.exec_sel("node.changeCase", serde_json::json!({"mode": mode}));
+                        }
+                    }
+                });
+                if small(ui, k, Icon::ClearFormat, "", "Alle Formatierungen löschen", false, true).clicked() {
+                    app.exec_sel("format.clear", serde_json::json!({}));
+                }
             });
             // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
@@ -570,10 +582,6 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.exec_sel("node.font", serde_json::json!({"color": null}));
                     }
                 });
-                ui.add_space(4.0);
-                if small(ui, k, Icon::ClearFormat, "", "Formatierung löschen", false, true).clicked() {
-                    app.exec_sel("format.clear", serde_json::json!({}));
-                }
             });
         });
     });
