@@ -364,7 +364,7 @@ pub fn opml(xml: &str) -> Result<Map, String> {
                 if !empty {
                     stack.push(id);
                     if stack.len() > crate::model::MAX_DEPTH + 2 {
-                        return Err(format!("Die Gliederung ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+                        return Err(format!("Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
                     }
                 }
             }
@@ -458,7 +458,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         }
     }
     if max > 4 * crate::model::MAX_DEPTH + 16 {
-        return Err(format!("Die Map ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+        return Err(format!("Die Map ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
     }
     let v = json_value(&s)?;
     let sheets = v.as_array().ok_or("leere XMind-Datei")?;
@@ -508,11 +508,11 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         if let Some(c) = t["children"]["callout"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
             m.nodes[parent].callout = Some(c.to_string());
         }
-        // Zusammenfassung über alle Unterpunkte (XMind fasst Bereiche zusammen; PJmind den ganzen Ast)
+        // Zusammenfassung über alle Unterpunkte (XMind fasst Bereiche zusammen; Mindfrei den ganzen Ast)
         if let Some(sm) = t["children"]["summary"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
             m.nodes[parent].summary = Some(sm.to_string());
         }
-        // Umrandung: PJmind speichert nur die Farbe – Standardfarbe, der Titel kommt in die Notiz-freie Zusammenfassung nicht hinein
+        // Umrandung: Mindfrei speichert nur die Farbe – Standardfarbe, der Titel kommt in die Notiz-freie Zusammenfassung nicht hinein
         if t["boundaries"].as_array().is_some_and(|a| !a.is_empty()) {
             m.nodes[parent].boundary = Some("#d8e7f8".into());
         }
@@ -557,7 +557,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     Ok(m)
 }
 
-/// XMind-Marker → PJmind-Symbol.
+/// XMind-Marker → Mindfrei-Symbol.
 fn pj_icon(marker: &str) -> Option<&'static str> {
     Some(match marker {
         "priority-1" => "full-1",
@@ -658,7 +658,7 @@ pub fn parse_xml(xml: &str) -> Result<El, String> {
                 stack.push(el);
                 // Schutz vor extrem tiefen Dateien (Rekursion beim Auswerten und Aufräumen)
                 if stack.len() > 8 * crate::model::MAX_DEPTH + 64 {
-                    return Err(format!("Die Datei ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+                    return Err(format!("Die Datei ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
                 }
             }
             Event::Empty(e) => {

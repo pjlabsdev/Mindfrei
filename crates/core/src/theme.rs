@@ -1,4 +1,4 @@
-//! Farbschemata. PJmind setzt auf eine ruhige, handwerkliche Optik:
+//! Farbschemata. Mindfrei setzt auf eine ruhige, handwerkliche Optik:
 //! Papiergrund, kräftige Hauptäste, feine Unterstreichungen darunter.
 
 use ecolor::Color32;

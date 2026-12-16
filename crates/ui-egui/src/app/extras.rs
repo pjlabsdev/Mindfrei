@@ -7,24 +7,48 @@ use egui::{RichText, Ui};
 
 /// Ordner für Wiederherstellungsdateien (wie die Craft-Apps: plattformüblicher Datenordner).
 pub fn data_dir() -> Option<PathBuf> {
+    data_dir_named("Mindfrei")
+}
+
+fn data_dir_named(name: &str) -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/PJmind"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support").join(name))
     }
     #[cfg(target_os = "windows")]
     {
-        std::env::var_os("APPDATA").map(|h| PathBuf::from(h).join("PJmind"))
+        std::env::var_os("APPDATA").map(|h| PathBuf::from(h).join(name))
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
-            .map(|d| d.join("PJmind"))
+            .map(|d| d.join(name))
     }
     #[cfg(target_arch = "wasm32")]
     {
+        let _ = name;
         None
+    }
+}
+
+/// Bis 0.4.0 hieß die App PJmind: Einstellungen und Wiederherstellung einmalig in den neuen Ordner umziehen.
+/// Vor dem Start von eframe aufrufen, damit es die Einstellungen schon am neuen Ort findet.
+pub fn migrate_from_pjmind() {
+    #[allow(unused_mut)]
+    let mut pairs = vec![(data_dir_named("PJmind"), data_dir())];
+    #[cfg(not(target_arch = "wasm32"))]
+    pairs.push((eframe::storage_dir("PJmind"), eframe::storage_dir("Mindfrei")));
+    for (old, new) in pairs {
+        if let (Some(old), Some(new)) = (old, new) {
+            if old != new && old.is_dir() && !new.exists() {
+                if let Some(parent) = new.parent() {
+                    let _ = std::fs::create_dir_all(parent);
+                }
+                let _ = std::fs::rename(&old, &new);
+            }
+        }
     }
 }
 
@@ -100,7 +124,7 @@ fn orphaned_backups() -> Vec<PathBuf> {
 const IMAGE_EXT: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif"];
 const MAP_EXT: [&str; 11] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt"];
 
-impl PjMind {
+impl Mindfrei {
     /// Ausgewählter Punkt plus Mehrfachauswahl.
     pub(super) fn targets(&self) -> Vec<NodeId> {
         let mut v = vec![self.s.sel];
@@ -474,7 +498,7 @@ impl PjMind {
         let Some(orig) = self.recovery.clone() else { return };
         let mut choice = None;
         egui::Window::new(crate::i18n::tr("Wiederherstellen?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(crate::i18n::tr("PJmind wurde zuletzt mit ungespeicherten Änderungen beendet."));
+            ui.label(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet."));
             if !orig.is_empty() {
                 ui.label(RichText::new(format!("Datei: {orig}")).small());
             }
@@ -606,7 +630,7 @@ impl PjMind {
     }
 }
 
-impl PjMind {
+impl Mindfrei {
     /// Kleine Formatleiste über dem ausgewählten Punkt (Muster: Minileiste aus WordCraft).
     pub(super) fn mini_bar(&mut self, ctx: &egui::Context, node: Rect, area: Rect) {
         let k = super::ribbon::Tok::of(self.theme());

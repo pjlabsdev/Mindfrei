@@ -1,4 +1,4 @@
-//! PJmind-Kern: Datenmodell, Layout, Befehls-Engine und alle Dateiformate.
+//! Mindfrei-Kern: Datenmodell, Layout, Befehls-Engine und alle Dateiformate.
 //! Keine Oberfläche – genutzt von der App, der Kommandozeile und dem MCP-Server.
 
 pub mod engine;

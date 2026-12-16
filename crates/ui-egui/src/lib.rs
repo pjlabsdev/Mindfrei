@@ -1,11 +1,11 @@
-//! PJmind-Oberfläche mit egui: Menüband nach GridCraft, Zeichenfläche, Gliederung, Gantt, Präsentation.
+//! Mindfrei-Oberfläche mit egui: Menüband nach GridCraft, Zeichenfläche, Gliederung, Gantt, Präsentation.
 
 // Kernmodule unter ihren gewohnten Namen, damit `crate::model` usw. hier weiter gelten
-pub use pjmind_core::{engine, export, fonts, formula, import, layout, media, mm, model, office, page, templates, theme};
+pub use mindfrei_core::{engine, export, fonts, formula, import, layout, media, mm, model, office, page, templates, theme};
 
 pub mod app;
 pub mod i18n;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod update;
 
-pub use app::PjMind;
+pub use app::{migrate_from_pjmind, Mindfrei};

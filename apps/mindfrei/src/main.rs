@@ -2,17 +2,18 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
+    mindfrei_ui_egui::migrate_from_pjmind();
     // Wie GridCraft: eigene Titelleiste. macOS zeichnet die Ampel-Knöpfe in die Leiste,
     // Windows und Linux bekommen ein Fenster ohne Systemrahmen mit eigenen Knöpfen.
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("PJmind")
+        .with_title("Mindfrei")
         .with_inner_size([1360.0, 860.0])
         .with_min_inner_size([760.0, 500.0]);
     // App-Icon (Fenster, Taskleiste, Dock) – auf macOS die Kachel auf Apples Raster
     let png: &[u8] = if cfg!(target_os = "macos") {
-        include_bytes!("../../../assets/app-icon/pjmind-macos-512.png")
+        include_bytes!("../../../assets/app-icon/mindfrei-macos-512.png")
     } else {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.pjmind.png")
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.mindfrei.png")
     };
     if let Ok(icon) = eframe::icon_data::from_png_bytes(png) {
         viewport = viewport.with_icon(std::sync::Arc::new(icon));
@@ -23,7 +24,7 @@ fn main() -> eframe::Result {
         viewport = viewport.with_decorations(false);
     }
     let options = eframe::NativeOptions { viewport, ..Default::default() };
-    eframe::run_native("PJmind", options, Box::new(|cc| Ok(Box::new(pjmind_ui_egui::PjMind::new(cc)))))
+    eframe::run_native("Mindfrei", options, Box::new(|cc| Ok(Box::new(mindfrei_ui_egui::Mindfrei::new(cc)))))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -32,12 +33,12 @@ fn main() {
     wasm_bindgen_futures::spawn_local(async {
         let document = web_sys::window().expect("kein Fenster").document().expect("kein Dokument");
         let canvas = document
-            .get_element_by_id("pjmind_canvas")
+            .get_element_by_id("mindfrei_canvas")
             .expect("Canvas fehlt")
             .dyn_into::<web_sys::HtmlCanvasElement>()
             .expect("kein Canvas");
         let _ = eframe::WebRunner::new()
-            .start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(pjmind_ui_egui::PjMind::new(cc)))))
+            .start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(mindfrei_ui_egui::Mindfrei::new(cc)))))
             .await;
     });
 }
