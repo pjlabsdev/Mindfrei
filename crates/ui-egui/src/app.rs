@@ -208,6 +208,20 @@ pub enum UiMode {
     Dark,
 }
 
+/// Blatt um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).
+struct Sheet {
+    setup: crate::page::PageSetup,
+    /// Breite und Höhe der Map, nach denen „Automatisch“ hoch oder quer wählt
+    content: (f32, f32),
+    sheet: Rect,
+    /// innerhalb der Ränder
+    inner: Rect,
+    /// Maßstab im Druck (Punkt pro Punkt der Arbeitsfläche)
+    scale: f32,
+    /// Blattgröße in mm
+    mm: (f32, f32),
+}
+
 /// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
 /// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben.
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -871,6 +885,15 @@ impl Mindfrei {
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
                 }
+                if let Some(v) = other.strip_prefix("paper.") {
+                    let p = match v {
+                        "auto" | "portrait" | "landscape" => json!({"orientation": v}),
+                        paper => json!({"paper": paper}),
+                    };
+                    if self.exec("style.paper", p).is_some() {
+                        self.fit_next = true;
+                    }
+                }
                 if let Some(v) = other.strip_prefix("style.spacing.").and_then(|v| v.parse::<f32>().ok()) {
                     self.exec("style.set", json!({"spacing": v}));
                     self.fit_next = true;
@@ -1102,6 +1125,45 @@ impl Mindfrei {
             }
             Err(e) => self.status = format!("Drucken fehlgeschlagen: {e}"),
         }
+    }
+
+    /// Blatt des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und PDF
+    /// die Map auf die Seite setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
+    fn sheet_for(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, layout: &Layout) -> Option<Sheet> {
+        let setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
+        if !setup.canvas || self.view_root.is_some() {
+            return None;
+        }
+        let theme = self.view_theme();
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let none = std::collections::HashSet::new();
+        let probe = draw::Scene {
+            map: &self.s.map,
+            layout,
+            theme: &theme,
+            lines: &lines_fn,
+            text_w: &tw,
+            z: 1.0,
+            origin: Pos2::ZERO,
+            selected: None,
+            multi: &none,
+            images: &self.images,
+            clip: None,
+            hits: &none,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+        };
+        let e = probe.extent();
+        let b = layout.bounds;
+        let content = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
+        let (pw, ph, scale) = setup.fit(content.width(), content.height());
+        let sheet = Rect::from_center_size(content.center(), vec2(pw, ph) / scale);
+        let inner = sheet.shrink(setup.margin_mm * crate::page::MM_TO_PT / scale);
+        let mm = (pw / crate::page::MM_TO_PT, ph / crate::page::MM_TO_PT);
+        Some(Sheet { content: (content.width(), content.height()), setup, sheet, inner, scale, mm })
     }
 
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
@@ -2100,9 +2162,12 @@ impl Mindfrei {
             }
         }
 
+        // Blatt im gewählten Papierformat (nicht im Fokus auf einen Teilbaum)
+        let sheet = self.sheet_for(&painter, &lines, &layout);
+
         // Ansicht anpassen
         if self.fit_next {
-            let b = layout.bounds;
+            let b = sheet.as_ref().map_or(layout.bounds, |s| layout::Rect { x: s.sheet.min.x, y: s.sheet.min.y, w: s.sheet.width(), h: s.sheet.height() });
             let zx = (area.width() - 80.0) / b.w.max(1.0);
             let zy = (area.height() - 80.0) / b.h.max(1.0);
             let fit = zx.min(zy);
@@ -2155,10 +2220,30 @@ impl Mindfrei {
         };
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
+        // Blatt: Tisch außen, Papier mit Schatten, Satzspiegel gestrichelt
+        let sheet_screen = sheet.as_ref().map(|sh| {
+            let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
+            let (paper, inner) = (to_s(sh.sheet), to_s(sh.inner));
+            let lum = 0.299 * t.background.r() as f32 + 0.587 * t.background.g() as f32 + 0.114 * t.background.b() as f32;
+            let desk = if lum > 128.0 { draw::mix(t.background, Color32::from_gray(120), 0.22) } else { draw::mix(t.background, Color32::BLACK, 0.45) };
+            painter.rect_filled(area, 0.0, desk);
+            painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if lum > 128.0 { 45 } else { 110 }));
+            painter.rect_filled(paper, 2.0, t.background);
+            painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
+            let dash = Stroke::new(1.0, t.dots.gamma_multiply(0.9));
+            for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
+                painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+            }
+            let label = format!("{} · {:.0} × {:.0} mm · Druck {:.0} %", sh.setup.short_label(sh.content.0, sh.content.1), sh.mm.0, sh.mm.1, sh.scale * 100.0);
+            painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), t.text.gamma_multiply(0.6));
+            paper
+        });
+
         // Punktraster
         let step = 28.0 * z;
         self.canvas_rect = Some(area);
         if step > 8.0 && self.s.map.style.grid {
+            let painter = sheet_screen.map_or_else(|| painter.clone(), |r| painter.with_clip_rect(r.intersect(area)));
             let start = pos2(area.left() + (origin.x - area.left()).rem_euclid(step), area.top() + (origin.y - area.top()).rem_euclid(step));
             let mut y = start.y;
             while y < area.bottom() {
@@ -3342,6 +3427,31 @@ mod headless {
             let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
             out.textures_delta.clear();
         }
+    }
+
+    /// Gewähltes Papierformat: Blatt auf der Arbeitsfläche umschließt die Map im selben
+    /// Seitenverhältnis wie die PDF-Seite; „Unbegrenzt“ zeigt kein Blatt.
+    #[test]
+    fn paper_sheet_matches_print() {
+        let mut app = app(sample_map(LayoutKind::Mindmap));
+        let ctx = app.ctx.clone().unwrap();
+        let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+        let lines = app.compute_lines(&painter);
+        let layout = app.make_layout(&painter, &lines, app.s.map.root);
+        assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+        app.run("paper.A4");
+        app.run("paper.portrait");
+        let sh = app.sheet_for(&painter, &lines, &layout).expect("Blatt");
+        assert!(sh.sheet.height() > sh.sheet.width());
+        let b = layout.bounds;
+        let map = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
+        assert!(sh.inner.expand(0.5).contains_rect(map), "Map ragt über den Rand: {map:?} in {:?}", sh.inner);
+        let svg = app.svg_string(true).unwrap();
+        let ((pw, ph), _) = coords(&svg);
+        assert!((pw / ph - sh.sheet.width() / sh.sheet.height()).abs() < 0.01, "Seite {pw}×{ph}, Blatt {:?}", sh.sheet);
+        assert!((pw - 210.0 * crate::page::MM_TO_PT).abs() < 0.5);
+        app.run("paper.none");
+        assert!(app.sheet_for(&painter, &lines, &layout).is_none());
     }
 
     /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,

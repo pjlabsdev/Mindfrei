@@ -49,11 +49,13 @@ pub struct PageSetup {
     pub margin_mm: f32,
     /// Hintergrundfarbe des Themas mitdrucken (sonst weiß)
     pub background: bool,
+    /// Arbeitsfläche zeigt das Blatt in diesem Format (sonst unbegrenzt)
+    pub canvas: bool,
 }
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false }
     }
 }
 
@@ -80,13 +82,40 @@ impl PageSetup {
         (pw * MM_TO_PT, ph * MM_TO_PT)
     }
 
+    /// Blatt in Punkt und Maßstab, mit dem eine Map der Größe `content_w × content_h` (Punkte der
+    /// Arbeitsfläche) innerhalb der Ränder eingepasst wird – für Druck, PDF und Seitenansicht gleich.
+    pub fn fit(&self, content_w: f32, content_h: f32) -> (f32, f32, f32) {
+        let (pw, ph) = self.page_pt(content_w, content_h);
+        let m = self.margin_mm * MM_TO_PT;
+        let z = ((pw - 2.0 * m) / content_w.max(1.0)).min((ph - 2.0 * m) / content_h.max(1.0)).clamp(0.01, 3.0);
+        (pw, ph, z)
+    }
+
+    /// Kurzer Name für Menüband und Statuszeile, z. B. „A4 quer“ oder „Unbegrenzt“.
+    pub fn short_label(&self, content_w: f32, content_h: f32) -> String {
+        if !self.canvas {
+            return "Unbegrenzt".into();
+        }
+        let (pw, ph) = self.page_pt(content_w, content_h);
+        let name = if self.paper == "custom" {
+            format!("{:.0} × {:.0} mm", self.custom.0, self.custom.1)
+        } else {
+            PAPERS.iter().find(|p| p.id.eq_ignore_ascii_case(&self.paper)).map_or_else(|| self.paper.clone(), |p| p.id.to_string())
+        };
+        if self.paper == "custom" {
+            name
+        } else {
+            format!("{name} {}", if pw > ph { "quer" } else { "hoch" })
+        }
+    }
+
     pub fn encode(&self) -> String {
         let o = match self.orientation {
             Orientation::Auto => "auto",
             Orientation::Portrait => "portrait",
             Orientation::Landscape => "landscape",
         };
-        format!("{}|{}x{}|{o}|{}|{}", self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background)
+        format!("{}|{}x{}|{o}|{}|{}|{}", self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas)
     }
 
     pub fn decode(s: &str) -> Self {
@@ -110,6 +139,7 @@ impl PageSetup {
         if let Some(b) = parts.get(4) {
             p.background = *b != "false";
         }
+        p.canvas = parts.get(5).is_some_and(|c| *c == "true");
         p
     }
 
@@ -135,5 +165,22 @@ mod tests {
         p.custom = (420.0, 200.0);
         p.orientation = Orientation::Portrait;
         assert_eq!(PageSetup::decode(&p.encode()), p);
+        p.canvas = true;
+        assert_eq!(PageSetup::decode(&p.encode()), p);
+        // ältere Dateien ohne Feld: Arbeitsfläche unbegrenzt
+        assert!(!PageSetup::decode("A3|500x300|auto|10|true").canvas);
+    }
+
+    #[test]
+    fn fit_and_labels() {
+        let mut p = PageSetup { canvas: true, ..Default::default() };
+        let (pw, ph, z) = p.fit(1000.0, 400.0);
+        assert!(pw > ph);
+        assert!((1000.0 * z - (pw - 2.0 * 10.0 * MM_TO_PT)).abs() < 0.5);
+        assert_eq!(p.short_label(1000.0, 400.0), "A4 quer");
+        p.orientation = Orientation::Portrait;
+        assert_eq!(p.short_label(1000.0, 400.0), "A4 hoch");
+        p.canvas = false;
+        assert_eq!(p.short_label(1.0, 1.0), "Unbegrenzt");
     }
 }
