@@ -1532,6 +1532,13 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({}))
             }),
+            cmd!("node.changeCase", "Groß-/Kleinschreibung", ["Start", "Schriftart"], None, "{id|path|find?, mode: sentence|lower|upper|title|toggle} – Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben groß, gROSS/kLEIN umkehren", always, |s, p| {
+                let id = s.target(p)?;
+                let mode = p.get("mode").and_then(Json::as_str).ok_or("`mode` fehlt: sentence, lower, upper, title oder toggle")?;
+                let t = change_case(&s.map.nodes[id].text, mode).ok_or_else(|| format!("unbekannte Schreibweise „{mode}“"))?;
+                s.map.nodes[id].text = t.clone();
+                Ok(json!({"text": t}))
+            }),
             cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung und Ausrichtung auf Standard", always, |s, p| {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
@@ -1987,6 +1994,36 @@ pub fn command_specs() -> &'static [CommandSpec] {
 
 /// Ersetzt `find` durch `rep` – ohne Groß-/Kleinschreibung über eine Zeichen-Zuordnung,
 /// damit Zeichen, die sich beim Kleinschreiben in der Länge ändern (İ, ẞ, K), nichts zerschneiden.
+/// Groß-/Kleinschreibung wie in Textverarbeitungen: Satzanfang groß, klein, GROSS, Wortanfänge groß, umkehren.
+pub fn change_case(t: &str, mode: &str) -> Option<String> {
+    Some(match mode {
+        "lower" => t.to_lowercase(),
+        "upper" => t.to_uppercase(),
+        "toggle" => t.chars().flat_map(|c| if c.is_lowercase() { c.to_uppercase().collect::<Vec<_>>() } else { c.to_lowercase().collect() }).collect(),
+        "title" | "sentence" => {
+            let mut out = String::with_capacity(t.len());
+            let mut start = true;
+            for c in t.chars() {
+                if start && c.is_alphabetic() {
+                    out.extend(c.to_uppercase());
+                    start = false;
+                } else {
+                    if c.is_alphabetic() {
+                        out.extend(c.to_lowercase());
+                    } else {
+                        out.push(c);
+                    }
+                    if mode == "title" && c.is_whitespace() || matches!(c, '.' | '!' | '?' | '\n') {
+                        start = true;
+                    }
+                }
+            }
+            out
+        }
+        _ => return None,
+    })
+}
+
 pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<String> {
     if find.is_empty() {
         return None;
@@ -2066,6 +2103,22 @@ pub fn find_command(id: &str) -> Option<&'static CommandSpec> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn change_case_modes() {
+        assert_eq!(change_case("hallo WELT. noch was", "sentence").as_deref(), Some("Hallo welt. Noch was"));
+        assert_eq!(change_case("hallo welt", "title").as_deref(), Some("Hallo Welt"));
+        assert_eq!(change_case("Straße", "upper").as_deref(), Some("STRASSE"));
+        assert_eq!(change_case("AbC", "toggle").as_deref(), Some("aBc"));
+        assert_eq!(change_case("ÄÖÜ", "lower").as_deref(), Some("äöü"));
+        assert!(change_case("x", "quer").is_none());
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "neues thema"})).unwrap();
+        let id = s.sel;
+        s.execute("node.changeCase", json!({"id": id, "mode": "upper"})).unwrap();
+        assert_eq!(s.map.nodes[id].text, "NEUES THEMA");
+        assert!(s.execute("node.changeCase", json!({"id": id, "mode": "quer"})).is_err());
+    }
 
     #[test]
     fn commands_build_and_undo() {
