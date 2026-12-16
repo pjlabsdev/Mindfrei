@@ -91,11 +91,15 @@ impl Grid {
     fn key(&self, x: f32, y: f32) -> (i32, i32) {
         ((x / self.cell).floor() as i32, (y / self.cell).floor() as i32)
     }
+    // Auch eine einzige Zeile oder Spalte kann Milliarden Zellen umfassen.
+    fn bounded((x0, y0): (i32, i32), (x1, y1): (i32, i32)) -> bool {
+        (u64::from(x0.abs_diff(x1)) + 1).saturating_mul(u64::from(y0.abs_diff(y1)) + 1) <= 4096
+    }
     fn insert(&mut self, r: Rect, v: u32) {
         let (x0, y0) = self.key(r.x, r.y);
         let (x1, y1) = self.key(r.right(), r.bottom());
         // riesige Rechtecke (seltene Ausreißer) nicht in tausende Zellen eintragen
-        if (x1 - x0) as i64 * (y1 - y0) as i64 > 4096 {
+        if !Self::bounded((x0, y0), (x1, y1)) {
             return;
         }
         for gx in x0..=x1 {
@@ -131,7 +135,7 @@ pub(crate) struct Obstacles {
 impl Obstacles {
     fn new(layout: &Layout) -> Self {
         let mut rects = Vec::with_capacity(layout.placed.len());
-        let mut rect_grid = Grid::new(120.0);
+        let mut rect_grid = Grid::new(60.0);
         for p in &layout.placed {
             let r = Rect { x: p.rect.x - PAD, y: p.rect.y - PAD, w: p.rect.w + 2.0 * PAD, h: p.rect.h + 2.0 * PAD };
             rect_grid.insert(r, rects.len() as u32);
@@ -141,7 +145,7 @@ impl Obstacles {
                 rects.push((p.id, c));
             }
         }
-        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(120.0) }
+        Self { rects, rect_grid, segs: Vec::new(), seg_grid: Grid::new(60.0) }
     }
 
     fn add_curve(&mut self, parent: NodeId, child: NodeId, c: &Curve) {
@@ -166,6 +170,12 @@ impl Obstacles {
         for w in pts.windows(2) {
             let (a, b) = (w[0], w[1]);
             let (k0, k1) = (self.rect_grid.key(a.0.min(b.0), a.1.min(b.1)), self.rect_grid.key(a.0.max(b.0), a.1.max(b.1)));
+            // Bei extremen Koordinaten die Standardkurve ohne Umweg beibehalten.
+            if !Grid::bounded(k0, k1) {
+                return if limit.is_infinite() { 0.0 } else { limit };
+            }
+            let (xmin, xmax) = (a.0.min(b.0), a.0.max(b.0));
+            let (ymin, ymax) = (a.1.min(b.1), a.1.max(b.1));
             for gx in k0.0..=k1.0 {
                 for gy in k0.1..=k1.1 {
                     for &ri in self.rect_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
@@ -184,11 +194,19 @@ impl Obstacles {
                         }
                         hit_rects.push(ri);
                         cost += 5.0;
+                        if cost >= limit {
+                            return cost;
+                        }
                     }
                     for &si in self.seg_grid.cells.get(&(gx, gy)).map_or(&[][..], Vec::as_slice) {
                         let (sp, sc, c0, c1) = self.segs[si as usize];
                         // Linien desselben Elternpunkts beginnen gemeinsam; Kette Eltern–Kind berührt sich am Punkt
-                        if sp == parent || sc == child || sc == parent || sp == child || hit_segs.contains(&si) {
+                        if sp == parent || sc == child || sc == parent || sp == child {
+                            continue;
+                        }
+                        if (c0.0 < xmin && c1.0 < xmin) || (c0.0 > xmax && c1.0 > xmax)
+                            || (c0.1 < ymin && c1.1 < ymin) || (c0.1 > ymax && c1.1 > ymax)
+                            || hit_segs.contains(&si) {
                             continue;
                         }
                         // Unterpunkte des Kindes hängen am Kind – keine Kreuzung
@@ -198,12 +216,12 @@ impl Obstacles {
                         if cross(a, b, c0, c1) {
                             hit_segs.push(si);
                             cost += 3.0;
+                            if cost >= limit {
+                                return cost;
+                            }
                         }
                     }
                 }
-            }
-            if cost >= limit {
-                return cost;
             }
         }
         cost
@@ -621,6 +639,17 @@ pub fn arrow_bend_of(layout: &Layout, map: &Map, i: usize, c: &Curve) -> Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn extreme_grid_spans_are_bounded_on_both_axes() {
+        assert!(Grid::bounded((0, 0), (63, 63)));
+        assert!(!Grid::bounded((i32::MIN, 0), (i32::MAX, 0)));
+        assert!(!Grid::bounded((0, i32::MIN), (0, i32::MAX)));
+        assert!(!Grid::bounded((i32::MIN, i32::MIN), (i32::MAX, i32::MAX)));
+        let mut grid = Grid::new(60.0);
+        grid.insert(r(-1e15, 0.0, 2e15, 1.0), 0);
+        assert!(grid.cells.is_empty());
+    }
 
     fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
         Rect { x, y, w, h }

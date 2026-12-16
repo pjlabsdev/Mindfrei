@@ -766,8 +766,16 @@ fn from_flat(items: Vec<FlatItem>, title: &str) -> Result<Map, String> {
 
 // ---------- EdrawMind ----------
 
-/// EdrawMind / MindMaster (.emmx): ZIP mit XML-Seiten. Das Schema ist nicht veröffentlicht;
-/// gelesen werden Themen-Elemente mit ID und Elternverweis bzw. ihre Verschachtelung.
+#[cfg(not(target_arch = "wasm32"))]
+fn page_order(xml: &str) -> Vec<String> {
+    let Ok(doc) = parse_xml(xml) else { return Vec::new() };
+    let mut all = vec![&doc];
+    doc.descendants(&mut all);
+    all.iter().find(|e| e.local() == "Pages").and_then(|e| e.attr("V")).unwrap_or_default()
+        .split([';', ',']).map(str::trim).filter(|s| !s.is_empty()).map(String::from).collect()
+}
+
+/// EdrawMind / MindMaster (.emmx) mit Binär- oder XML-Seiten.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn emmx(bytes: &[u8], title: &str) -> Result<Map, String> {
     let names = zip_names(bytes);
@@ -785,7 +793,9 @@ pub fn emmx(bytes: &[u8], title: &str) -> Result<Map, String> {
         return Err("Diese EdrawMind-Datei enthält kein lesbares Schema. Bitte in EdrawMind neu speichern oder als .xmind exportieren.".into());
     }
     let files = zip_read(bytes, &|n| n.to_lowercase().ends_with(".xml"))?;
-    let mut pages: Vec<(String, Map)> = Vec::new();
+    let order = files.iter().find(|(n, _)| n.eq_ignore_ascii_case("document.xml"))
+        .map(|(_, xml)| page_order(xml)).unwrap_or_default();
+    let mut pages = Vec::new();
     let mut best: Option<Map> = None;
     for (name, xml) in &files {
         let lname = name.to_lowercase();
@@ -796,16 +806,23 @@ pub fn emmx(bytes: &[u8], title: &str) -> Result<Map, String> {
         if let Ok(m) = edraw_from_doc(&doc, title) {
             if lname.starts_with("page/") {
                 let pt = doc.attr("Name").or_else(|| doc.child("Page").and_then(|p| p.attr("Name"))).map(String::from).unwrap_or_default();
-                pages.push((pt, m.clone()));
+                let file = lname.trim_start_matches("page/");
+                let stem = file.strip_suffix(".xml").unwrap_or(file);
+                let rank = order.iter().position(|v| {
+                    v.eq_ignore_ascii_case(stem) || v.eq_ignore_ascii_case(file) || v.eq_ignore_ascii_case(name)
+                });
+                pages.push((rank.unwrap_or(usize::MAX), (pt, m)));
+                continue;
             }
             if best.as_ref().is_none_or(|b| m.count() > b.count()) {
                 best = Some(m);
             }
         }
     }
-    if pages.len() > 1 {
-        pages.sort_by(|a, b| a.0.cmp(&b.0));
-        return Ok(join_pages(pages));
+    if !pages.is_empty() {
+        // Stabile Sortierung erhält bei fehlendem Eintrag die Archivfolge.
+        pages.sort_by_key(|(rank, _)| *rank);
+        return Ok(join_pages(pages.into_iter().map(|(_, page)| page).collect()));
     }
     best.ok_or_else(|| "in der EdrawMind-Datei wurden keine Themen erkannt – bitte in EdrawMind als .xmind, .mm oder .opml exportieren".into())
 }
@@ -857,16 +874,7 @@ fn emmx_binary(bytes: &[u8], names: &[String], title: &str) -> Result<Map, Strin
         }
     }
     // Reihenfolge der Seiten aus document.xml, sonst alphabetisch
-    let mut order: Vec<String> = Vec::new();
-    if let Some(x) = zip_bytes(bytes, "document.xml") {
-        if let Ok(doc) = parse_xml(&String::from_utf8_lossy(&x)) {
-            let mut all = Vec::new();
-            doc.descendants(&mut all);
-            if let Some(v) = all.iter().find(|e| e.local() == "Pages").and_then(|e| e.attr("V")) {
-                order = v.split([';', ',']).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
-            }
-        }
-    }
+    let order = zip_bytes(bytes, "document.xml").map(|x| page_order(&String::from_utf8_lossy(&x))).unwrap_or_default();
     let mut bins: Vec<&String> = names.iter().filter(|n| n.starts_with("mmpage/") && n.ends_with(".bin")).collect();
     bins.sort_by_key(|n| {
         let stem = n.trim_start_matches("mmpage/").trim_end_matches(".bin");
@@ -1064,10 +1072,9 @@ fn fill_node(m: &mut Map, n: NodeId, o: &serde_json::Value, resource: &dyn Fn(u6
     if let Some(t) = o.get("note").and_then(|x| x.get("text")) {
         node.note = kw_text(t);
     }
-    if let Some(h) = o.get("Hyper").and_then(|x| x.get("hypers")).and_then(Value::as_array).and_then(|a| a.first()) {
-        if let Some(addr) = h.get("addr").and_then(Value::as_str).filter(|a| !a.is_empty()) {
-            node.link = Some(addr.to_string());
-        }
+    if let Some(links) = o.get("Hyper").and_then(|x| x.get("hypers")).and_then(Value::as_array) {
+        node.link = links.iter().filter_map(|h| h.get("addr")?.as_str()).map(str::trim)
+            .find(|addr| !addr.is_empty()).map(String::from);
     }
     if let Some(cs) = o.get("comment").and_then(|x| x.get("comments")).and_then(Value::as_array) {
         for c in cs {
@@ -1786,6 +1793,33 @@ mod tests {
         assert_eq!(m.nodes[m.root].text, "T");
         assert_eq!(m.count(), 4);
         assert_eq!(m.nodes[m.nodes[m.root].children[0]].note, "n");
+    }
+
+    #[test]
+    fn emmx_xml_uses_document_order_then_archive_order() {
+        use std::io::Write;
+        for (order, expected) in [("2;1", vec!["Z", "B", "A"]), ("", vec!["B", "A", "Z"])] {
+            let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+            let opts = zip::write::SimpleFileOptions::default();
+            z.start_file("document.xml", opts).unwrap();
+            write!(z, r#"<Document><Pages V="{order}"/></Document>"#).unwrap();
+            for (id, name) in [(1, "B"), (3, "A"), (2, "Z")] {
+                z.start_file(format!("Page/{id}.xml"), opts).unwrap();
+                write!(z, r#"<Page Name="{name}"><Topic Text="Mitte"><Topic Text="Ast"/></Topic></Page>"#).unwrap();
+            }
+            let m = emmx(&z.finish().unwrap().into_inner(), "Test").unwrap();
+            let titles: Vec<_> = std::iter::once(m.page_title.as_str()).chain(m.pages.iter().map(|p| p.title.as_str())).collect();
+            assert_eq!(titles, expected);
+        }
+    }
+
+    #[test]
+    fn emmx_keeps_first_nonempty_link() {
+        let mut m = Map::new("Test");
+        let root = m.root;
+        let obj = serde_json::json!({"Hyper":{"hypers":[{"addr":" "},{"addr":"https://example.org"}]}});
+        fill_node(&mut m, root, &obj, &|_| None);
+        assert_eq!(m.nodes[root].link.as_deref(), Some("https://example.org"));
     }
 
     #[test]

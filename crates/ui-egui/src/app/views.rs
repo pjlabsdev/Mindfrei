@@ -5,6 +5,24 @@ use super::ribbon::Tok;
 use super::*;
 use egui::{RichText, Ui};
 
+/// Eine Zeile in der verfügbaren Breite, auch für mehrzeilige Knotentexte.
+pub(super) fn fit_line(p: &egui::Painter, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple_singleline(text.replace(['\r', '\n'], " "), font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(1.0));
+    p.layout_job(job)
+}
+
+fn indent(depth: usize, step: f32, width: f32) -> f32 {
+    (depth as f32 * step).min(width * 0.35)
+}
+
+fn visible_days(origin: f32, step: f32, days: i64, clip: Rect) -> std::ops::Range<i64> {
+    // Den Monatsanfang vor dem sichtbaren Bereich für die Überschrift mitnehmen.
+    let first = ((clip.left() - origin) / step).floor() as i64;
+    let end = ((clip.right() - origin) / step).ceil() as i64;
+    (first - 31).max(0)..end.min(days)
+}
+
 impl Mindfrei {
     // ---------- Gliederung ----------
 
@@ -12,7 +30,7 @@ impl Mindfrei {
     /// Schrift, Links und Astfarben passend zur hellen oder dunklen Oberfläche, nicht zum Papier.
     fn ui_theme(&self) -> (Theme, Tok) {
         let mut t = self.theme().clone();
-        let k = Tok::of(&t);
+        let k = Tok::palette(self.ui_dark());
         t.background = k.card;
         readable_on(&mut t, k.card);
         t.text = k.text;
@@ -55,7 +73,9 @@ impl Mindfrei {
                     } else if resp.hovered() {
                         p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.hover);
                     }
-                    let x0 = row.left() + 36.0 + d as f32 * 26.0;
+                    let x0 = row.left() + 36.0 + indent(d, 26.0, row.width());
+                    let right = row.right() - 22.0;
+                    let prefix_end = x0 + ((right - x0) * 0.32).max(0.0);
                     let cy = row.top() + fs * 0.78;
                     let col = legible(draw::branch_color(&self.s.map, &t, id), k.card);
                     // Aufklapp-Dreieck
@@ -73,19 +93,22 @@ impl Mindfrei {
                     let mut x = x0;
                     if self.s.map.style.numbering {
                         if let Some(num) = self.s.map.number(id) {
-                            let g = p.layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim);
+                            let g = fit_line(p, &num, FontId::new(fs * 0.9, family(false)), k.dim, prefix_end - x0);
                             let w = g.size().x;
                             p.galley(pos2(x, cy - g.size().y / 2.0), g, k.dim);
                             x += w + 8.0;
                         }
                     }
                     for ic in draw::icons_of(&self.s.map, id) {
+                        if x + 18.0 > prefix_end {
+                            break;
+                        }
                         draw::paint_icon(&mut draw::EguiPen { painter: p }, &ic, pos2(x + 8.0, cy), 14.0);
                         x += 18.0;
                     }
                     let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
                     if editing {
-                        let r = Rect::from_min_max(pos2(x - 4.0, row.top() + 1.0), pos2(row.right() - 40.0, row.top() + fs * 1.5));
+                        let r = Rect::from_min_max(pos2(x - 4.0, row.top() + 1.0), pos2(right.max(x + 1.0), row.top() + fs * 1.5));
                         let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
                         let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
@@ -106,18 +129,34 @@ impl Mindfrei {
                             finish = Some(false);
                         }
                     } else {
-                        let color = if d == 1 { col } else { t.text };
-                        let text = n.text.replace('\n', " ");
-                        let g = p.layout_no_wrap(text, FontId::new(fs, family(draw::is_bold(&self.s.map, id, d))), color);
-                        let w = g.size().x;
-                        p.galley(pos2(x, cy - g.size().y / 2.0), g, color);
-                        let mut mx = x + w + 10.0;
+                        // Die Schrift folgt der Oberfläche, die Astfarbe bleibt als Markierung.
+                        if d == 1 {
+                            p.rect_filled(Rect::from_center_size(pos2(row.left() + 25.0, cy), vec2(3.0, 16.0)), 1.5, col);
+                        }
+                        let font = FontId::new(fs, family(draw::is_bold(&self.s.map, id, d)));
+                        let g = fit_line(p, &n.text, font, k.text, right - x);
+                        let mut mx = x + g.size().x + 10.0;
+                        let mut details = Vec::new();
+                        if g.elided {
+                            details.push(n.text.as_str());
+                        }
+                        p.galley(pos2(x, cy - g.size().y / 2.0), g, k.text);
                         if !n.note.is_empty() {
-                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
-                            mx += 40.0;
+                            details.push(n.note.as_str());
+                            if right - mx > 40.0 {
+                                p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
+                                mx += 40.0;
+                            }
                         }
                         if let Some(l) = &n.link {
-                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                            details.push(l);
+                            if right - mx > 20.0 {
+                                let link = fit_line(p, l, FontId::proportional(11.0), k.accent, right - mx);
+                                p.galley(pos2(mx, cy - link.size().y / 2.0), link, k.accent);
+                            }
+                        }
+                        if !details.is_empty() {
+                            resp.clone().on_hover_text(details.join("\n"));
                         }
                     }
                     if n.has_task() || !n.tags().is_empty() {
@@ -125,11 +164,16 @@ impl Mindfrei {
                         if let Some(tl) = draw::task_line(&self.s.map, id) {
                             parts.push(tl);
                         }
-                        p.text(pos2(x, row.top() + fs * 1.45), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim);
+                        let meta = parts.join("   ");
+                        let g = fit_line(p, &meta, FontId::proportional(11.5), k.dim, right - x);
+                        if g.elided {
+                            resp.clone().on_hover_text(meta);
+                        }
+                        p.galley(pos2(x, row.top() + fs * 1.45), g, k.dim);
                     }
                     if resp.clicked() {
                         if let Some(pos) = resp.interact_pointer_pos() {
-                            if tri.expand(4.0).contains(pos) && !n.children.is_empty() {
+                            if d > 0 && tri.expand(4.0).contains(pos) && !n.children.is_empty() {
                                 self.toggle_fold(id);
                                 continue;
                             }
@@ -162,7 +206,7 @@ impl Mindfrei {
             let e = n.attr(crate::model::TASK_END).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
             if s.is_some() || e.is_some() {
                 let p = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok()).unwrap_or(0.0);
-                rows.push((id, s, e, p / 100.0));
+                rows.push((id, s, e, if p.is_finite() { p / 100.0 } else { 0.0 }));
             }
         }
         let frame = egui::Frame::NONE.fill(k.card).inner_margin(egui::Margin::same(16));
@@ -176,15 +220,16 @@ impl Mindfrei {
                 });
                 return;
             }
-            let min = rows.iter().filter_map(|r| r.1.or(r.2)).min().unwrap_or(0) - 2;
-            let max = (rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3).min(min + 3650);
-            let days = (max - min).max(7) as f32;
-            let name_w = 280.0;
+            let dates = rows.iter().flat_map(|r| [r.1, r.2]).flatten();
+            let min = dates.clone().min().unwrap_or(0) - 2;
+            let max = dates.max().unwrap_or(min + 30) + 3;
+            let days = (max - min).max(7);
+            let name_w = (ui.available_width() * 0.42).clamp(128.0, 280.0);
             let avail = ui.available_width() - name_w - 10.0;
-            let day_w = (avail / days).clamp(6.0, 40.0);
-            let row_h = 30.0;
+            let day_w = (avail / days as f32).clamp(6.0, 40.0);
+            let row_h = if rows.iter().any(|r| self.s.map.nodes[r.0].attr(crate::model::TASK_OWNER).is_some()) { 42.0 } else { 30.0 };
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-                let total = vec2(name_w + days * day_w + 20.0, 46.0 + rows.len() as f32 * row_h + 20.0);
+                let total = vec2(name_w + days as f32 * day_w + 10.0, 46.0 + rows.len() as f32 * row_h + 20.0);
                 let (area, _) = ui.allocate_exact_size(total, Sense::hover());
                 let painter = ui.painter().clone();
                 let p = &painter;
@@ -192,17 +237,19 @@ impl Mindfrei {
                 let top = area.top() + 46.0;
                 // Kopf: Monate und Tage
                 let mut last_month = 0;
-                for dd in 0..=days as i64 {
+                p.text(pos2(area.left() + 6.0, area.top() + 21.0), Align2::LEFT_CENTER, crate::i18n::tr("Aufgabe"), FontId::new(13.0, family(true)), k.text);
+                p.line_segment([pos2(area.left(), top), pos2(area.right(), top)], Stroke::new(1.0, k.border));
+                for dd in visible_days(x0, day_w, days, p.clip_rect()) {
                     let day = min + dd;
                     let (y, m, d) = civil(day);
                     let x = x0 + dd as f32 * day_w;
                     let weekend = (day + 3).rem_euclid(7) >= 5; // 1970-01-01 war ein Donnerstag (Montag = 0)
-                    if weekend && dd < days as i64 {
+                    if weekend {
                         p.rect_filled(Rect::from_min_size(pos2(x, top), vec2(day_w, rows.len() as f32 * row_h)), 0.0, k.window);
                     }
                     if m != last_month {
                         // Platz bis zum nächsten Monatsanfang (oder Ende der Zeitachse)
-                        let left = days as i64 - dd;
+                        let left = days - dd;
                         let in_month = (month_len(y, m) as i64 - d as i64 + 1).min(left.max(1));
                         let room = in_month as f32 * day_w - 6.0;
                         let font = FontId::proportional(12.5);
@@ -219,16 +266,12 @@ impl Mindfrei {
                         p.text(pos2(x + day_w / 2.0, area.top() + 26.0), Align2::CENTER_TOP, d.to_string(), FontId::proportional(10.5), k.dim);
                     }
                 }
-                // heute
-                if let Some(today) = today_days() {
-                    if today >= min && today <= max {
-                        let x = x0 + (today - min) as f32 * day_w + day_w / 2.0;
-                        p.line_segment([pos2(x, top - 4.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.5, Color32::from_rgb(0xE5, 0x48, 0x4D)));
-                    }
-                }
                 for (i, (id, s, e, prog)) in rows.iter().enumerate() {
                     let y = top + i as f32 * row_h;
                     let row = Rect::from_min_size(pos2(area.left(), y), vec2(total.x, row_h));
+                    if !p.clip_rect().intersects(row) {
+                        continue;
+                    }
                     let resp = ui.interact(row, ui.scope_id().with(("gantt", *id)), Sense::click());
                     if self.s.sel == *id {
                         p.rect_filled(row, 4.0, k.accent_soft);
@@ -237,28 +280,52 @@ impl Mindfrei {
                     }
                     p.line_segment([pos2(area.left(), y + row_h), pos2(area.right(), y + row_h)], Stroke::new(0.5, k.border));
                     let d = self.s.map.depth(*id);
-                    let name = self.s.map.nodes[*id].text.replace('\n', " ");
-                    let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(d <= 1)), t.text);
-                    job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - 20.0 - d as f32 * 14.0);
-                    let g = p.layout_job(job);
-                    p.galley(pos2(area.left() + 6.0 + d as f32 * 14.0, y + row_h / 2.0 - g.size().y / 2.0), g, t.text);
+                    let node = &self.s.map.nodes[*id];
+                    let offset = indent(d.saturating_sub(1), 14.0, name_w);
+                    let width = name_w - 16.0 - offset;
+                    let x = area.left() + 6.0 + offset;
+                    let owner = node.attr(crate::model::TASK_OWNER).filter(|s| !s.is_empty());
+                    let g = fit_line(p, &node.text, FontId::new(13.0, family(d <= 1)), k.text, width);
+                    let mid = y + row_h / 2.0;
+                    p.galley(pos2(x, mid - g.size().y / 2.0 - if owner.is_some() { 8.0 } else { 0.0 }), g, k.text);
+                    if let Some(o) = owner {
+                        let g = fit_line(p, o, FontId::proportional(11.5), k.dim, width);
+                        p.galley(pos2(x, mid + 1.0), g, k.dim);
+                    }
+                    let resp = resp.on_hover_ui(|ui| {
+                        ui.strong(&node.text);
+                        if let Some(owner) = owner {
+                            ui.label(owner);
+                        }
+                        let start = node.attr(crate::model::TASK_START).unwrap_or("–");
+                        let end = node.attr(crate::model::TASK_END).unwrap_or("–");
+                        ui.label(format!("{start} – {end}"));
+                        if let Some(progress) = node.attr(crate::model::TASK_PROGRESS) {
+                            ui.label(format!("{} %", progress.trim_end_matches('%')));
+                        }
+                    });
                     let sd = s.or(*e).unwrap_or(min);
                     let ed = e.or(*s).unwrap_or(sd);
                     let bx = x0 + (sd - min) as f32 * day_w;
                     let bw = ((ed - sd + 1) as f32 * day_w).max(day_w);
-                    let bar = Rect::from_min_size(pos2(bx, y + 7.0), vec2(bw, row_h - 14.0));
+                    let bar = Rect::from_min_size(pos2(bx, mid - 8.0), vec2(bw, 16.0));
                     let col = draw::branch_color(&self.s.map, &t, *id);
-                    p.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
+                    p.rect_filled(bar, 4.0, draw::mix(k.card, col, 0.28));
                     p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())), 4.0, col);
-                    if let Some(o) = self.s.map.nodes[*id].attr(crate::model::TASK_OWNER) {
-                        p.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
-                    }
+                    p.rect_stroke(bar, 4.0, Stroke::new(1.0, col), StrokeKind::Inside);
                     if resp.clicked() {
                         self.s.sel = *id;
                     }
                     if resp.double_clicked() {
                         self.s.sel = *id;
                         self.run("node.taskEdit");
+                    }
+                }
+                // Heute-Linie auch in der ausgewählten Zeile sichtbar halten
+                if let Some(today) = today_days() {
+                    if today >= min && today < min + days {
+                        let x = x0 + (today - min) as f32 * day_w + day_w / 2.0;
+                        p.line_segment([pos2(x, top - 4.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.5, Color32::from_rgb(0xE5, 0x48, 0x4D)));
                     }
                 }
             });
@@ -361,37 +428,69 @@ impl Mindfrei {
 
     pub(super) fn replace_window(&mut self, ctx: &egui::Context) {
         let Some((mut find, mut rep)) = self.replace.take() else { return };
+        let k = Tok::of(self.theme());
         let mut open = true;
-        let mut action: Option<bool> = None;
-        egui::Window::new(crate::i18n::tr("Suchen und Ersetzen")).open(&mut open).collapsible(false).resizable(false).default_pos(ctx.content_rect().center() - vec2(180.0, 120.0)).show(ctx, |ui| {
-            egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
+        let mut action = None;
+        let mut close = false;
+        egui::Window::new(crate::i18n::tr("Suchen und Ersetzen"))
+            .id(egui::Id::unique("replace_window"))
+            .frame(dialog_frame(ctx, &k).inner_margin(16))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .default_pos(ctx.content_rect().center() - vec2(220.0, 155.0))
+            .show(ctx, |ui| {
+                ui.set_width(410.0);
+                let mut changed = false;
                 ui.label(crate::i18n::tr("Suchen"));
-                ui.add(egui::TextEdit::singleline(&mut find).desired_width(240.0));
-                ui.end_row();
+                let field = ui.add(egui::TextEdit::singleline(&mut find).desired_width(f32::INFINITY).margin(vec2(7.0, 5.0)));
+                if std::mem::take(&mut self.replace_focus) {
+                    field.request_focus();
+                }
+                changed |= field.changed();
                 ui.label(crate::i18n::tr("Ersetzen durch"));
-                ui.add(egui::TextEdit::singleline(&mut rep).desired_width(240.0));
-                ui.end_row();
-            });
-            ui.checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
-            ui.checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Im ausgewählten Punkt")).clicked() {
-                    action = Some(false);
+                let replacement = ui.add(egui::TextEdit::singleline(&mut rep).desired_width(f32::INFINITY).margin(vec2(7.0, 5.0)));
+                changed |= replacement.changed();
+                ui.add_space(4.0);
+                changed |= ui.checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten")).changed();
+                changed |= ui.checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen")).changed();
+                if changed {
+                    self.replace_result = None;
                 }
-                if ui.button(crate::i18n::tr("Alle ersetzen")).clicked() {
-                    action = Some(true);
+                if let Some(msg) = &self.replace_result {
+                    ui.label(RichText::new(msg).color(k.dim));
+                }
+                ui.separator();
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    let one = primary_button("Im ausgewählten Punkt", &k);
+                    if ui.add_enabled(!find.is_empty(), one).clicked() {
+                        action = Some(false);
+                    }
+                    let all = egui::Button::new(crate::i18n::tr("Alle ersetzen")).min_size(vec2(105.0, 32.0));
+                    if ui.add_enabled(!find.is_empty(), all).clicked() {
+                        action = Some(true);
+                    }
+                });
+                close = self.palette.is_none() && !self.show_help && !self.show_about && self.edit.is_none()
+                    && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                if close {
+                    field.surrender_focus();
+                    replacement.surrender_focus();
                 }
             });
-        });
+        if !open || close {
+            self.replace_result = None;
+            return;
+        }
         if let Some(all) = action {
+            self.commit_edit();
             if let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) {
-                self.status = format!("{} ersetzt", v["replaced"]);
+                self.status = crate::i18n::trf("{} ersetzt", &[&v["replaced"]]);
             }
+            self.replace_result = Some(crate::i18n::tr_dyn(&self.status));
         }
-        if open {
-            self.replace = Some((find, rep));
-        }
+        self.replace = Some((find, rep));
     }
 }
 
@@ -470,6 +569,49 @@ fn today_days() -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn timeline_includes_distant_tasks_without_drawing_every_day() {
+        let days = draw::day_number(2200, 12, 31) - draw::day_number(1900, 1, 1);
+        let clip = Rect::from_min_size(Pos2::ZERO, vec2(600.0, 300.0));
+        let range = visible_days(600.0 - days as f32 * 6.0, 6.0, days, clip);
+        assert!(range.contains(&(days - 1)));
+        assert!(range.count() <= 132);
+        assert_eq!(visible_days(100.0, 20.0, 7, clip), 0..7);
+    }
+
+    #[test]
+    fn task_names_use_interface_color_and_fit_the_column() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let mut map = Map::new("Projekt");
+        let mut id = map.root;
+        for _ in 0..25 {
+            id = map.add_child(id, "Ebene");
+        }
+        let name = "Testaufgabe mit sehr langem Text ".repeat(5);
+        let task = map.add_child(id, &name);
+        map.nodes[task].set_attr(crate::model::TASK_START, Some("2028-03-01"));
+        app.s = Session::new(map);
+        for dark in [false, true] {
+            app.ui_mode = if dark { UiMode::Dark } else { UiMode::Light };
+            app.canvas_mode = if dark { CanvasMode::Light } else { CanvasMode::Dark };
+            for gantt in [false, true] {
+                let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(460.0, 1200.0))), ..Default::default() };
+                let mut out = ctx.run_ui(input, |ui| {
+                    if gantt { app.gantt_view(ui); } else { app.outline_view(ui); }
+                });
+                out.textures_delta.clear();
+                let text = out.shapes.iter().find_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text() == name => Some(t),
+                    _ => None,
+                }).expect("Aufgabe gezeichnet");
+                assert!(text.galley.elided);
+                assert_eq!(text.galley.job.sections[0].format.color, Tok::palette(dark).text);
+                assert!(text.pos.x + text.galley.size().x <= if gantt { 200.0 } else { 460.0 });
+            }
+        }
+    }
 
     #[test]
     fn outline_colors_readable_on_dark_ui() {

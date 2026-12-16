@@ -172,6 +172,7 @@ fn density_for(width: f32, ins: Insets, autosave_w: f32, share_w: f32) -> Densit
 fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
     super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, crate::i18n::tr(tip)));
     let s = (size.x.min(size.y) - 10.0).clamp(10.0, ICON);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, k.accent);
     resp.on_hover_text(crate::i18n::tr(tip))
@@ -222,15 +223,23 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                     ui.label(RichText::new(autosave_label).size(13.5).color(k.dim));
                     ui.add_space(3.0);
                 }
-                let on = app.autosave;
+                let paused = app.recovery_file.is_some();
+                let on = app.autosave && !paused;
                 let (r, resp) = ui.allocate_exact_size(vec2(36.0, 20.0), Sense::click());
                 ui.painter().rect_filled(r, 10.0, if on { k.accent } else { Color32::TRANSPARENT });
                 ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
                 let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
                 ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
-                if resp.on_hover_text(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
-                    app.autosave = !app.autosave;
-                    app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
+                let tip = if paused { "AutoSpeichern pausiert. Bitte die wiederhergestellte Map zuerst speichern." }
+                    else { "AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)" };
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, !paused, on, crate::i18n::tr("AutoSpeichern")));
+                if resp.on_hover_text(crate::i18n::tr(tip)).clicked() {
+                    if paused {
+                        app.status = crate::i18n::tr(tip).into();
+                    } else {
+                        app.run("file.autosave");
+                        app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
+                    }
                 }
                 ui.add_space(10.0);
                 if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(CW, CH)).clicked() {
@@ -291,10 +300,11 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
 /// Rechte Seite der Titelleiste (Befehlssuche, Teilen, Dunkelmodus) und der Titel in der Mitte.
 fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, ins: Insets, density: Density) {
     let left_end = ui.min_rect().right();
+    let wide = rect.width() >= 1100.0 && density == Density::Full;
     let right = ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.add_space(ins.right);
-        if icon_button(ui, k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(CW, CH)).clicked() {
-            app.palette = Some(String::new());
+        if !wide && icon_button(ui, k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(CW, CH)).clicked() {
+            app.run("find.command");
         }
         let share = small_text_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Teilen") } else { "" }, crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
         egui::Popup::menu(&share).show(|ui| {
@@ -339,34 +349,56 @@ fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, ins: Insets
         ui.min_rect().left()
     });
     let title = app.title_text();
-    // mittig im Fenster, solange der Titel dort Platz hat, sonst mittig in der freien Lücke
-    let gap = right.inner - left_end - 2.0 * TITLE_GAP;
-    let centered = title_max_width(rect.center().x, left_end, right.inner);
-    let font = FontId::new(14.0, family(true));
-    let need = ui.painter().layout_no_wrap(format!("{title} •"), font, k.text).size().x;
-    let (center, max_w) = if centered >= need.min(gap) { (rect.center(), centered) } else { (pos2((left_end + right.inner) / 2.0, rect.center().y), gap) };
-    if max_w >= 40.0 {
-        paint_title(ui, center, &title, app.s.dirty, max_w, k.text);
+    let (mut center, width) = title_slot(rect.center(), left_end, right.inner);
+    if wide && width >= 340.0 {
+        let search_w = (width * 0.53).clamp(230.0, 360.0);
+        let search = Rect::from_center_size(pos2(right.inner - TITLE_GAP - search_w / 2.0, center.y), vec2(search_w, CH));
+        let resp = ui.interact(search, ui.scope_id().with("command_search"), Sense::click());
+        let label = crate::i18n::tr("Befehle suchen (Alt+Q)");
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+        let active = resp.hovered() || resp.has_focus();
+        ui.painter().rect_filled(search, 5.0, k.card);
+        ui.painter().rect_stroke(search, 5.0, Stroke::new(1.0, if active { k.accent } else { k.input_border }), StrokeKind::Inside);
+        icons::paint(ui.painter(), Rect::from_center_size(search.left_center() + vec2(17.0, 0.0), vec2(16.0, 16.0)), Icon::Command, k.dim, k.accent);
+        ui.painter().text(search.left_center() + vec2(33.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(13.0), k.dim);
+        if resp.clicked() {
+            app.run("find.command");
+        }
+        let w = (search.left() - left_end - 2.0 * TITLE_GAP).max(0.0);
+        center.x = left_end + TITLE_GAP + w / 2.0;
+        paint_title(ui, center, &title, app.s.dirty, w, k.text);
+    } else {
+        paint_title(ui, center, &title, app.s.dirty, width, k.text);
     }
+
 }
 
 fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -> egui::Response {
     let font = FontId::proportional(13.5);
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 50.0, CH), Sense::click());
-    super::ribbon::paint_fill(ui, r, 5.0, &resp, k, false, true);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON - 1.0, ICON - 1.0)), icon, k.text, k.accent);
-    ui.painter().text(pos2(r.left() + 29.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(11.0, 11.0)), Icon::Chevron, k.dim, k.dim);
-    resp.on_hover_text(tip)
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    let fill = if resp.is_pointer_button_down_on() { k.accent.gamma_multiply(0.8) } else { k.accent };
+    ui.painter().rect_filled(r, 5.0, fill);
+    if resp.hovered() || resp.has_focus() {
+        ui.painter().rect_stroke(r, 5.0, Stroke::new(1.5, k.text), StrokeKind::Inside);
+    }
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON - 1.0, ICON - 1.0)), icon, k.on_accent, k.on_accent);
+    ui.painter().text(pos2(r.left() + 29.0, r.center().y), Align2::LEFT_CENTER, label, font, k.on_accent);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(11.0, 11.0)), Icon::Chevron, k.on_accent, k.on_accent);
+    resp.on_hover_text(crate::i18n::tr(tip))
 }
 
-fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {
-    let half = (center_x - left_end).min(right_start - center_x) - TITLE_GAP;
-    (2.0 * half).max(0.0)
+fn title_slot(mut center: Pos2, left_end: f32, right_start: f32) -> (Pos2, f32) {
+    let width = (right_start - left_end - 2.0 * TITLE_GAP).max(0.0);
+    center.x = (left_end + right_start) / 2.0;
+    (center, width)
 }
 
 fn paint_title(ui: &Ui, center: Pos2, title: &str, dirty: bool, max_w: f32, color: Color32) {
+    if max_w < 24.0 {
+        return;
+    }
     let font = FontId::new(14.0, family(true));
     let p = ui.painter();
     let dot = dirty.then(|| p.layout_no_wrap(" •".to_string(), font.clone(), color));
@@ -522,12 +554,46 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
             };
             ui.horizontal_centered(|ui| {
                 let mode = if app.edit.is_some() { "Bearbeiten" } else { "Bereit" };
+                let compact = ui.available_width() < 1040.0;
+                ui.spacing_mut().item_spacing.x = if compact { 4.0 } else { 6.0 };
                 text(ui, crate::i18n::tr(mode).into());
-                ui.add_space(12.0);
-                app.page_tabs(ui, &k);
-                if !app.status.is_empty() {
-                    ui.add_space(14.0);
-                    text(ui, crate::i18n::tr_dyn(&app.status));
+                ui.add_space(6.0);
+                // Blättern und Hinzufügen bleiben außerhalb der scrollbaren Reiter.
+                let pages = app.s.map.page_count();
+                if pages > 1 {
+                    for (dir, label, cmd) in [(-1.0, "Vorige Seite", "page.prev"), (1.0, "Nächste Seite", "page.next")] {
+                        let (rect, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
+                        let label = crate::i18n::tr(label);
+                        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+                        super::ribbon::paint_fill(ui, rect, 4.0, &resp, &k, false, true);
+                        let c = rect.center();
+                        let chevron = vec![c + vec2(-2.0 * dir, -4.0), c + vec2(2.0 * dir, 0.0), c + vec2(-2.0 * dir, 4.0)];
+                        ui.painter().add(egui::Shape::line(chevron, Stroke::new(1.5, k.text)));
+                        if resp.on_hover_text(label).clicked() {
+                            app.run(cmd);
+                        }
+                    }
+                }
+                let pages_w = (ui.available_width() * 0.3).clamp(135.0, 400.0);
+                egui::ScrollArea::horizontal().id_salt("status_pages").max_width(pages_w)
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| {
+                        ui.horizontal_centered(|ui| app.page_tabs(ui, &k));
+                    });
+                let add = ui.add_enabled_ui(pages < 100, |ui| {
+                    icon_button(ui, &k, Icon::Plus, if pages < 100 { k.accent } else { k.disabled }, "Neue Seite", vec2(22.0, 22.0))
+                });
+                if add.inner.clicked() {
+                    app.run("page.add");
+                }
+                let status_w = (ui.available_width() - if compact { 340.0 } else { 650.0 }).max(0.0);
+                if !app.status.is_empty() && status_w > 24.0 {
+                    let mut job = egui::text::LayoutJob::simple_singleline(crate::i18n::tr_dyn(&app.status), FontId::proportional(12.5), k.dim);
+                    job.wrap = egui::text::TextWrapping::truncate_at_width(status_w);
+                    let g = ui.painter().layout_job(job);
+                    let (r, resp) = ui.allocate_exact_size(g.size(), Sense::hover());
+                    ui.painter().galley(r.min, g, k.dim);
+                    resp.on_hover_text(crate::i18n::tr_dyn(&app.status));
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
@@ -541,7 +607,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         app.zoom = ((zoom / 10.0).floor() * 10.0 + 10.0).min(400.0) / 100.0;
                     }
                     let mut z = zoom;
-                    ui.spacing_mut().slider_width = 110.0;
+                    ui.spacing_mut().slider_width = if compact { 76.0 } else { 110.0 };
                     if ui.add(egui::Slider::new(&mut z, 15.0..=400.0).show_value(false).logarithmic(true)).changed() {
                         app.zoom = z / 100.0;
                     }
@@ -555,17 +621,16 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         (Icon::LayoutMind, "Mindmap", LayoutKind::Mindmap),
                     ] {
                         let (r, resp) = ui.allocate_exact_size(vec2(26.0, 20.0), Sense::click());
-                        if app.s.map.style.layout == kind {
-                            ui.painter().rect_filled(r, 3.0, k.pressed);
-                        } else if resp.hovered() {
-                            ui.painter().rect_filled(r, 3.0, k.hover);
-                        }
+                        let selected = app.s.map.style.layout == kind;
+                        super::ribbon::paint_fill(ui, r, 3.0, &resp, &k, selected, true);
+                        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, tip));
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, k.dim, k.dim);
                         if resp.on_hover_text(crate::i18n::tr(tip)).clicked() && app.s.map.style.layout != kind {
                             app.set_layout(kind);
                         }
                     }
-                    ui.add_space(16.0);
+                    if compact { return; }
+                    ui.add_space(10.0);
                     let id = app.s.sel;
                     let d = app.s.map.depth(id);
                     let n = &app.s.map.nodes[id];
@@ -575,6 +640,10 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         parts.insert(0, trf("Treffer: {}", &[&app.hits.len()]));
                     }
                     for p in parts.into_iter().rev() {
+                        let w = ui.painter().layout_no_wrap(p.clone(), FontId::proportional(12.5), k.dim).size().x;
+                        if ui.available_width() < w + 16.0 {
+                            break;
+                        }
                         text(ui, p);
                         ui.add_space(10.0);
                     }
@@ -736,48 +805,64 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
     let mut run: Option<&'static str> = None;
     let mut close = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
     let screen = ctx.content_rect();
-    egui::Area::new(egui::Id::unique("pj_palette"))
+    let search_id = egui::Id::unique("mindfrei_command_input");
+    let was_open = ctx.read_response(search_id).is_some();
+    let area = egui::Area::new(egui::Id::unique("pj_palette"))
         .order(egui::Order::Foreground)
         .fixed_pos(pos2(screen.center().x - 260.0, screen.top() + 70.0))
         .show(ctx, |ui| {
             egui::Frame::popup(ui.style()).fill(k.menu_bg).corner_radius(8).inner_margin(10).show(ui, |ui| {
                 ui.set_width(520.0);
-                let r = ui.add(egui::TextEdit::singleline(&mut query).hint_text(crate::i18n::tr("Befehl suchen …")).desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)));
-                if r.lost_focus() && !ui.input(|i| i.key_pressed(Key::Enter)) {
-                    close = true;
-                } else {
-                    r.request_focus();
-                }
+                ctx.memory_mut(|m| m.request_focus(search_id));
+                let down = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::ArrowDown));
+                let up = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::ArrowUp));
+                let r = ui.add(egui::TextEdit::singleline(&mut query).id(search_id).hint_text(crate::i18n::tr("Befehl suchen …")).desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)));
+                r.request_focus();
                 let q = query.to_lowercase();
-                // gesucht wird in der eingestellten Sprache und auf Deutsch
-                let hits: Vec<&(&str, &str)> = COMMANDS
-                    .iter()
-                    .filter(|(l, _)| {
-                        let (de, local) = (l.to_lowercase(), crate::i18n::tr(l).to_lowercase());
-                        q.split_whitespace().all(|w| local.contains(w) || de.contains(w))
-                    })
-                    .take(12)
-                    .collect();
+                let hits: Vec<_> = COMMANDS.iter().filter(|(label, _)| {
+                    let translated = crate::i18n::tr(label).to_lowercase();
+                    let original = label.to_lowercase();
+                    q.split_whitespace().all(|word| translated.contains(word) || original.contains(word))
+                }).collect();
+                if r.changed() {
+                    app.palette_selection = 0;
+                }
+                let last = hits.len().saturating_sub(1);
+                let selected = &mut app.palette_selection;
+                *selected = (*selected + usize::from(down)).saturating_sub(usize::from(up)).min(last);
                 ui.add_space(6.0);
                 if hits.is_empty() {
                     ui.label(RichText::new(crate::i18n::tr("Kein passender Befehl")).color(k.dim));
                 }
-                for (i, (label, id)) in hits.iter().enumerate() {
-                    let (rr, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
-                    if resp.hovered() || i == 0 {
-                        ui.painter().rect_filled(rr, 4.0, if i == 0 { k.accent_soft } else { k.hover });
+                egui::ScrollArea::vertical().max_height((screen.height() - 160.0).clamp(100.0, 408.0)).show(ui, |ui| {
+                    for (i, (label, id)) in hits.iter().enumerate() {
+                        let label = crate::i18n::tr(label);
+                        let (rr, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+                        let active = i == *selected;
+                        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, label));
+                        if active && (down || up || r.changed() || r.gained_focus()) {
+                            resp.scroll_to_me(None);
+                        }
+                        if resp.hovered() || active {
+                            ui.painter().rect_filled(rr, 4.0, if active { k.accent_soft } else { k.hover });
+                        }
+                        ui.painter().text(pos2(rr.left() + 10.0, rr.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.5), k.text);
+                        if resp.clicked() {
+                            run = Some(*id);
+                        }
                     }
-                    ui.painter().text(pos2(rr.left() + 10.0, rr.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(13.5), k.text);
-                    if resp.clicked() {
-                        run = Some(id);
-                    }
-                }
+                });
                 if ui.input(|i| i.key_pressed(Key::Enter)) {
-                    run = hits.first().map(|(_, id)| *id);
+                    run = hits.get(*selected).map(|(_, id)| *id);
+                }
+                if close || run.is_some() {
+                    r.surrender_focus();
                 }
             });
         });
-    if ctx.input(|i| i.pointer.any_click()) && !ctx.is_pointer_over_egui() {
+    // Der Klick auf die öffnende Schaltfläche gehört noch nicht zum Popup.
+    if was_open && area.response.clicked_elsewhere() {
+        ctx.memory_mut(|m| m.surrender_focus(search_id));
         close = true;
     }
     if let Some(id) = run {
@@ -792,6 +877,37 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn title_uses_free_space_with_asymmetric_controls() {
+        let (c, w) = title_slot(pos2(380.0, 19.0), 420.0, 590.0);
+        assert!(w > 120.0);
+        assert!(c.x - w / 2.0 >= 420.0 && c.x + w / 2.0 <= 590.0);
+        assert_eq!(title_slot(c, 430.0, 440.0).1, 0.0);
+    }
+
+    #[test]
+    fn command_search_from_file_menu_supports_keyboard() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        app.backstage = Some(super::super::backstage::Page::Home);
+        app.run("find.command");
+        assert!(app.backstage.is_none());
+        let frame = |app: &mut Mindfrei, events| {
+            let input = egui::RawInput { events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |_| palette(app, &ctx));
+            out.textures_delta.clear();
+        };
+        let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        frame(&mut app, vec![]);
+        frame(&mut app, vec![key(Key::ArrowDown)]);
+        assert_eq!(app.palette_selection, 1);
+        frame(&mut app, vec![egui::Event::Text("Menüband".into())]);
+        assert_eq!(app.palette_selection, 0);
+        frame(&mut app, vec![key(Key::Enter)]);
+        assert!(app.palette.is_none());
+        assert!(app.ribbon_collapsed);
+    }
 
     #[test]
     fn knopf_anordnung_lesen() {

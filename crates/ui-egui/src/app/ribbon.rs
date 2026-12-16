@@ -26,7 +26,7 @@ const BIG_H: f32 = 70.0;
 const SMALL_H: f32 = 23.0;
 
 /// Farben der Bedienoberfläche – die Palette von GridCraft (MIT/Apache-2.0), hell und dunkel,
-/// mit Türkis statt Grün als Akzent.
+/// mit blauer Akzentfarbe für die Bedienelemente.
 #[derive(Clone, Copy)]
 pub struct Tok {
     pub dark: bool,
@@ -60,20 +60,20 @@ impl Tok {
         };
         Tok {
             dark,
-            window: p(0xF3F3F3, 0x292929),
-            card: p(0xFFFFFF, 0x333333),
-            border: p(0xE3E3E3, 0x404040),
+            window: p(0xF3F5F8, 0x202020),
+            card: p(0xFFFFFF, 0x2D2D2D),
+            border: p(0xE0E0E0, 0x454545),
             hover: p(0xEBEBEB, 0x424242),
             pressed: p(0xDDDDDD, 0x4D4D4D),
             separator: p(0xE0E0E0, 0x484848),
             text: p(0x242424, 0xEEEEEE),
             dim: p(0x616161, 0xB0B0B0),
-            disabled: p(0xB0B0B0, 0x707070),
-            accent: p(0x00838A, 0x4FD1C5),
-            accent_soft: p(0xDDF4F3, 0x1D3D3B),
-            on_accent: p(0xFFFFFF, 0x062523),
+            disabled: p(0x929292, 0x858585),
+            accent: p(0x0F6CBD, 0x75B6E7),
+            accent_soft: p(0xEBF3FC, 0x0C3B5E),
+            on_accent: p(0xFFFFFF, 0x061724),
             input_bg: p(0xFFFFFF, 0x1F1F1F),
-            input_border: p(0xD1D1D1, 0x505050),
+            input_border: p(0xC5C5C5, 0x646464),
             menu_bg: p(0xFFFFFF, 0x303030),
         }
     }
@@ -87,8 +87,8 @@ pub fn button_fill(ui: &Ui, resp: &egui::Response, k: &Tok, on: bool, enabled: b
     let ctx = ui.ctx();
     let hov = ctx.animate_bool_with_time(resp.id.with("pj_hover"), enabled && (resp.hovered() || resp.has_focus()), 0.08);
     let prs = ctx.animate_bool_with_time(resp.id.with("pj_press"), enabled && resp.is_pointer_button_down_on(), 0.06);
-    let base = if on { k.pressed } else { Color32::TRANSPARENT };
-    let hover = if on { mix_c(k.pressed, k.text, 0.06) } else { k.hover };
+    let base = if on { k.accent_soft } else { Color32::TRANSPARENT };
+    let hover = if on { mix_c(k.accent_soft, k.accent, 0.15) } else { k.hover };
     let press = mix_c(k.pressed, k.text, 0.08);
     let c = lerp_c(base, hover, hov);
     lerp_c(c, press, prs)
@@ -115,10 +115,15 @@ pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &T
     if c.a() > 0 {
         ui.painter().rect_filled(rect, radius, c);
     }
+    if enabled && (on || resp.has_focus()) {
+        let width = if resp.has_focus() { 2.0 } else { 1.0 };
+        ui.painter().rect_stroke(rect, radius, Stroke::new(width, k.accent), StrokeKind::Inside);
+    }
 }
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
 fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let source = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
@@ -129,12 +134,12 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
     let w = (tw + 14.0).max(54.0);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, BIG_H), sense);
-    keytips::register(ui.ctx(), label, rect);
+    if ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), source, rect);
+    }
     paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
-    if on {
-        p.rect_stroke(rect, 5.0, Stroke::new(1.0, k.accent.gamma_multiply(0.6)), StrokeKind::Inside);
-    }
+
     let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
     icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(28.0, 28.0)), icon, c, a);
     let mut y = rect.top() + 39.0;
@@ -142,18 +147,20 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
         p.text(pos2(rect.center().x, y), Align2::CENTER_TOP, *l, font.clone(), c);
         y += 14.0;
     }
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, on, if label.is_empty() { tip } else { label }));
     resp.on_hover_text(tip)
 }
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
 pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let source = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 8.0 };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(26.0 + tw, SMALL_H), sense);
-    if !label.is_empty() {
-        keytips::register(ui.ctx(), label, rect);
+    if !label.is_empty() && ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), source, rect);
     }
     paint_fill(ui, rect, 4.0, &resp, k, on, enabled);
     let p = ui.painter();
@@ -162,6 +169,7 @@ pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on
     if !label.is_empty() {
         p.text(pos2(rect.left() + 27.0, rect.center().y), Align2::LEFT_CENTER, label, font, c);
     }
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, on, if label.is_empty() { tip } else { label }));
     resp.on_hover_text(tip)
 }
 
@@ -258,6 +266,8 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.allocate_ui_with_layout(vec2(0.0, BIG_H), Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         add(ui);
+        #[cfg(test)]
+        assert!(ui.min_rect().height() <= BIG_H + 5.0, "Menübandspalte zu hoch: {}", ui.min_rect().height());
     });
 }
 
@@ -265,23 +275,28 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
+    app.keytips.overflow = None;
     let k = Tok::of(app.theme());
-    let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { TAB_ROW + CARD + 8.0 };
+    let h = if app.ribbon_collapsed { TAB_ROW + 8.0 } else { TAB_ROW + CARD + 12.0 };
     egui::Panel::top("ribbon")
         .exact_size(h)
         .resizable(false)
         .show_separator_line(false)
         .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 8, right: 8, top: 2, bottom: 6 }))
         .show(root, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
             let (tab_rects, file_rect) = tab_row(app, ui, &k);
             let ctx = ui.ctx().clone();
             if app.ribbon_collapsed {
+                app.keytips.mouse_menu = None;
+                app.keytips.more = false;
                 keytips::paint(app, &ctx, &tab_rects, file_rect);
                 return;
             }
             let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), CARD));
-            ui.painter().rect_filled(card, 10.0, k.card);
-            ui.painter().rect_stroke(card, 10.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+            ui.painter().rect_filled(card.translate(vec2(0.0, 1.5)), 8.0, Color32::from_black_alpha(16));
+            ui.painter().rect_filled(card, 8.0, k.card);
+            ui.painter().rect_stroke(card, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
@@ -289,9 +304,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     app.ribbon_tab = 2;
                 }
                 let tab = app.ribbon_tab;
-                let key = egui::Id::unique(("pj_ribbon_widths", tab));
+                let key = egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::current().code));
                 let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
-                let cut = overflow_cut(&widths, inner.width());
+                let cut = if widths.is_empty() { usize::MAX } else { overflow_cut(&widths, inner.width()) };
                 let (_, mut measured) = with_flow(&widths, 0, cut, || {
                     ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
                 });
@@ -299,35 +314,64 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     measured.resize(widths.len(), 0.0);
                     measured[cut..].copy_from_slice(&widths[cut..]);
                     let more = ui.scope_builder(egui::UiBuilder::new().max_rect(Rect::from_min_max(pos2(inner.right() - MORE_W, inner.top()), inner.max)), |ui| {
-                        big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", false, true)
+                        big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", app.keytips.more || app.keytips.mouse_menu == Some(tab), true)
                     });
-                    let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
-                    egui::Popup::menu(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-                        // die übrigen Gruppen in Zeilen, so breit wie das Fenster
-                        let mut start = cut;
-                        while start < widths.len() {
-                            let mut end = start + 1;
-                            let mut used = measured[start];
-                            while end < widths.len() && used + measured[end] <= max_w {
-                                used += measured[end];
-                                end += 1;
-                            }
-                            let (_, got) = with_flow(&measured, start, end, || {
-                                ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
+                    let max_w = (ui.ctx().content_rect().width() - 64.0).max(300.0);
+                    app.keytips.overflow = Some(more.inner.rect);
+                    // Ein eigener Öffnungszustand lässt das egui-Popup für die Untermenüs frei.
+                    let mut open = app.keytips.more || app.keytips.mouse_menu == Some(tab);
+                    if more.inner.clicked() {
+                        open = !open;
+                    }
+                    let close = if egui::Popup::is_any_open(ui.ctx()) {
+                        egui::PopupCloseBehavior::IgnoreClicks
+                    } else {
+                        egui::PopupCloseBehavior::CloseOnClickOutside
+                    };
+                    egui::Popup::menu(&more.inner).open_bool(&mut open).close_behavior(close)
+                        .width(max_w + 20.0).gap(card.bottom() - more.inner.rect.bottom() + 4.0)
+                        .frame(egui::Frame::popup(ui.style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(8).inner_margin(9))
+                        .show(|ui| {
+                            // Auch bei geringer Fensterhöhe müssen die letzten Gruppen erreichbar sein.
+                            egui::ScrollArea::both().max_width(max_w).max_height((ui.ctx().content_rect().height() - 210.0).max(CARD)).show(ui, |ui| {
+                                // die übrigen Gruppen in Zeilen, so breit wie das Fenster
+                                let mut start = cut;
+                                while start < widths.len() {
+                                    let mut end = start + 1;
+                                    let mut used = measured[start];
+                                    while end < widths.len() && used + measured[end] <= max_w {
+                                        used += measured[end];
+                                        end += 1;
+                                    }
+                                    let (_, got) = with_flow(&measured, start, end, || {
+                                        // Die Gruppennamen werden unter den Schaltflächen gemalt.
+                                        ui.allocate_ui_with_layout(vec2(used, CARD - 6.0), Layout::left_to_right(Align::Min), |ui| {
+                                            ui.set_min_height(CARD - 6.0);
+                                            draw_tab(app, ui, &k, tab);
+                                        });
+                                    });
+                                    let e = end.min(got.len());
+                                    if start < e {
+                                        measured[start..e].copy_from_slice(&got[start..e]);
+                                    }
+                                    start = end;
+                                }
                             });
-                            let e = end.min(got.len());
-                            if start < e {
-                                measured[start..e].copy_from_slice(&got[start..e]);
-                            }
-                            start = end;
-                        }
-                    });
+                        });
+                    app.keytips.mouse_menu = (open && !app.keytips.more).then_some(tab);
                 }
                 if measured != widths {
                     ui.ctx().data_mut(|d| d.insert_temp(key, measured));
+                    if widths.is_empty() {
+                        ui.ctx().request_discard("Menüband ausmessen");
+                    }
                     ui.ctx().request_repaint();
                 }
             });
+            if app.keytips.overflow.is_none() {
+                app.keytips.mouse_menu = None;
+                app.keytips.more = false;
+            }
             keytips::paint(app, &ctx, &tab_rects, file_rect);
         });
 }
@@ -344,7 +388,7 @@ pub fn overflow_cut(widths: &[f32], avail: f32) -> usize {
     let mut x = 0.0;
     for (i, w) in widths.iter().enumerate() {
         if x + w > avail - MORE_W {
-            return i.max(1);
+            return i;
         }
         x += w;
     }
@@ -367,7 +411,7 @@ fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
 /// Breite jeder Gruppe eines Registers, wie im letzten Bild gemessen (für Tests).
 #[cfg(test)]
 pub fn group_widths(ctx: &egui::Context, tab: usize) -> Vec<f32> {
-    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab)))).unwrap_or_default()
+    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::current().code)))).unwrap_or_default()
 }
 
 fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
@@ -380,32 +424,45 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
             ui.add_space(4.0);
             file_rect = Some(file_menu(app, ui, k));
 
+            // Für jedes Register die breitere Schrift reservieren. Beim Wechsel
+            // bleiben alle Klickziele stehen und rechts bleibt Platz für die Suche.
+            let widths = TABS.map(|name| {
+                let name = crate::i18n::trc("Register", name);
+                [family(true), FontFamily::Proportional].into_iter().map(|font| {
+                    ui.painter().layout_no_wrap(name.into(), FontId::new(13.5, font), k.text).size().x
+                }).fold(0.0, f32::max)
+            });
+            let reserved = if app.tb_tools {
+                let name = crate::i18n::tr("Schriftkopf");
+                let w = ui.painter().layout_no_wrap(name.into(), FontId::new(13.5, family(true)), k.text).size().x;
+                184.0 + w
+            } else {
+                240.0
+            };
+            let padding = ((ui.available_width() - widths.iter().sum::<f32>() - reserved) / TABS.len() as f32).clamp(6.0, 22.0);
             for (i, name) in TABS.iter().enumerate() {
                 let name = &crate::i18n::trc("Register", name);
                 let active = app.ribbon_tab == i;
                 let font = FontId::new(13.5, if active { family(true) } else { FontFamily::Proportional });
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
-                let (r, resp) = ui.allocate_exact_size(vec2(tw + 22.0, 30.0), Sense::click());
+                let (r, resp) = ui.allocate_exact_size(vec2(widths[i] + padding, 30.0), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, active, name));
                 tab_rects.push((i, r));
-                paint_fill(ui, r.shrink2(vec2(2.0, 4.0)), 5.0, &resp, k, false, !active);
+                paint_fill(ui, r.shrink2(vec2(2.0, 4.0)), 5.0, &resp, k, false, true);
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, *name, font, if active { k.text } else { k.dim });
                 if active && !app.ribbon_collapsed {
                     // Unterstrich gleitet zum neuen Register (wie in Office)
                     let ctx = ui.ctx().clone();
                     let x = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_x"), r.center().x, 0.16);
-                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw.clamp(20.0, 40.0), 0.16);
+                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw.max(20.0), 0.16);
                     let ul = Rect::from_center_size(pos2(x, r.bottom() - 3.0), vec2(w, 3.0));
                     ui.painter().rect_filled(ul, 1.5, k.accent);
                 }
                 if resp.double_clicked() {
-                    app.ribbon_collapsed = !app.ribbon_collapsed;
+                    app.run("view.ribbon");
                 } else if resp.clicked() {
-                    if active && !app.ribbon_collapsed {
-                        app.ribbon_collapsed = true;
-                    } else {
-                        app.ribbon_tab = i;
-                        app.ribbon_collapsed = false;
-                    }
+                    app.ribbon_tab = i;
+                    app.ribbon_collapsed = false;
                 }
             }
 
@@ -417,6 +474,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
                 let font = FontId::new(13.5, family(true));
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.accent).size().x;
                 let (r, resp) = ui.allocate_exact_size(vec2(tw + 26.0, 30.0), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, active, name));
                 tab_rects.push((TB_TAB, r));
                 let bg = r.shrink2(vec2(1.0, 3.0));
                 ui.painter().rect_filled(bg, 5.0, if resp.hovered() { mix_c(k.accent_soft, k.accent, 0.12) } else { k.accent_soft });
@@ -424,7 +482,10 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
                 if active && !app.ribbon_collapsed {
                     ui.painter().rect_filled(Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0)), 1.5, k.accent);
                 }
-                if resp.on_hover_text(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder")).clicked() {
+                let resp = resp.on_hover_text(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder"));
+                if resp.double_clicked() {
+                    app.run("view.ribbon");
+                } else if resp.clicked() {
                     app.ribbon_tab = TB_TAB;
                     app.ribbon_collapsed = false;
                 }
@@ -432,15 +493,25 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(4.0);
-                let label = match app.hits.len() {
-                    0 if app.search.is_empty() => String::new(),
-                    0 => crate::i18n::tr("keine Treffer").into(),
-                    1 => crate::i18n::tr("1 Treffer").into(),
-                    n => crate::i18n::trf("{} Treffer", &[&n]),
-                };
-                ui.label(RichText::new(label).size(12.0).color(k.dim));
+                let (r, toggle) = ui.allocate_exact_size(vec2(26.0, 26.0), Sense::click());
+                paint_fill(ui, r, 4.0, &toggle, k, false, true);
+                let dy = if app.ribbon_collapsed { 2.0 } else { -2.0 };
+                let c = r.center();
+                ui.painter().add(egui::Shape::line(vec![c + vec2(-4.5, -dy), c + vec2(0.0, dy), c + vec2(4.5, -dy)], Stroke::new(1.5, k.text)));
+                let tip = crate::i18n::tr("Menüband minimieren/anzeigen");
+                toggle.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
+                if toggle.on_hover_text(tip).clicked() {
+                    app.run("view.ribbon");
+                }
+                if !app.search.is_empty() {
+                    let count = app.hits.len();
+                    let compact = ui.available_width() < 280.0;
+                    let label = if compact { count.to_string() } else { match count { 0 => crate::i18n::tr("keine Treffer").into(), 1 => crate::i18n::tr("1 Treffer").into(), n => crate::i18n::trf("{} Treffer", &[&n]) } };
+                    ui.label(RichText::new(label).size(12.0).color(k.dim));
+                }
                 let r = ui.add(
                     egui::TextEdit::singleline(&mut app.search)
+                        .id_salt("ribbon_search")
                         .hint_text(keys("Suchen (⌘F)"))
                         .desired_width(210.0)
                         .margin(vec2(8.0, 4.0)),
@@ -467,11 +538,9 @@ fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     let font = FontId::new(13.5, family(true));
     let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
-    if resp.hovered() {
-        ui.painter().rect_filled(r.shrink2(vec2(2.0, 2.0)), 5.0, k.hover);
-    }
-    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), FontId::proportional(13.5), k.accent);
-    let _ = font;
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, crate::i18n::tr("Datei")));
+    paint_fill(ui, r.shrink2(vec2(2.0, 2.0)), 5.0, &resp, k, false, true);
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), font, k.accent);
     if resp.on_hover_text(crate::i18n::tr("Neu, Öffnen, Speichern, Exportieren")).clicked() {
         app.commit_edit();
         app.backstage = Some(super::backstage::Page::Home);
@@ -579,7 +648,7 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("find.replace");
             }
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-                app.palette = Some(String::new());
+                app.run("find.command");
             }
         });
     });
@@ -835,7 +904,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             let more = small(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, true);
-            egui::Popup::menu(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
+            egui::Popup::menu(&more).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
             if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, !app.s.map.nodes[app.s.sel].icons.is_empty()).clicked() {
                 app.exec("node.clearIcons", serde_json::json!({}));
             }
@@ -853,7 +922,13 @@ fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
     let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
     paint_fill(ui, r, 4.0, &resp, k, on, true);
     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-    if resp.on_hover_text(icon_label(name)).clicked() {
+    #[cfg(test)]
+    if ui.clip_rect().contains_rect(r) {
+        ui.data_mut(|d| d.insert_temp(egui::Id::unique(("visible_icon", name)), r));
+    }
+    let label = icon_label(name);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &label));
+    if resp.on_hover_text(label).clicked() {
         app.exec("node.icon", serde_json::json!({"icon": name}));
     }
 }
@@ -862,14 +937,31 @@ pub fn icon_label(name: &str) -> String {
     crate::i18n::tr_dyn(mindfrei_core::model::icon_label(name).unwrap_or(name))
 }
 
-/// Die ganze Symbolbibliothek mit Suchfeld, Gruppen in vier Spalten.
+fn gallery_frame(ui: &Ui, k: &Tok) -> egui::Frame {
+    egui::Frame::popup(ui.style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(8).inner_margin(10)
+}
+
+/// Breite für Karten, Abstände und eine feste Scrollleiste reservieren.
+fn gallery_columns(width: f32, cell: f32, gap: f32, limit: usize) -> usize {
+    (((width - 72.0 + gap) / (cell + gap)).floor() as usize).clamp(1, limit)
+}
+
+fn gallery_scroll(ui: &mut Ui, reserve: f32, max: f32) -> egui::ScrollArea {
+    ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+    egui::ScrollArea::vertical().max_height((ui.ctx().content_rect().height() - reserve).clamp(90.0, max))
+}
+
+/// Die ganze Symbolbibliothek mit Suchfeld und an das Fenster angepassten Spalten.
 pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let cols = gallery_columns(ui.ctx().content_rect().width(), 198.0, 18.0, 4);
+    ui.set_width((cols as f32 * 216.0).max(340.0));
     let id = egui::Id::unique("icon_library_search");
     let mut q: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
     ui.horizontal(|ui| {
         ui.label(RichText::new(crate::i18n::tr("Symbolbibliothek")).strong());
         ui.add_space(12.0);
-        ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0));
+        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+        ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(ui.available_width()));
     });
     ui.data_mut(|d| d.insert_temp(id, q.clone()));
     let q = q.trim().to_lowercase();
@@ -886,11 +978,13 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim));
         return;
     }
-    egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
+    ui.separator();
+    gallery_scroll(ui, 110.0, 520.0).show(ui, |ui| {
         egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
             for (i, (title, names)) in groups.iter().enumerate() {
                 ui.vertical(|ui| {
-                    ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                    ui.set_width(198.0);
+                    ui.label(RichText::new(*title).size(12.0).strong().color(k.text));
                     ui.horizontal_wrapped(|ui| {
                         ui.set_max_width(9.0 * 22.0);
                         ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
@@ -899,7 +993,7 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         }
                     });
                 });
-                if i % 4 == 3 {
+                if (i + 1) % cols == 0 {
                     ui.end_row();
                 }
             }
@@ -916,18 +1010,23 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         let gallery = layout_button(ui, k, cur);
-        egui::Popup::menu(&gallery).show(|ui| {
+        egui::Popup::menu(&gallery).frame(gallery_frame(ui, k)).show(|ui| {
+            let cols = gallery_columns(ui.ctx().content_rect().width(), LAYOUT_W, 6.0, 6);
+            ui.set_width(cols as f32 * (LAYOUT_W + 6.0) + 10.0);
             ui.label(RichText::new(crate::i18n::tr("Anordnungen")).strong());
-            egui::Grid::new("layouts").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                for (i, kind) in LayoutKind::ALL.into_iter().enumerate() {
-                    if layout_card(ui, k, kind, cur == kind).clicked() {
-                        app.set_layout(kind);
-                        ui.close();
+            ui.separator();
+            gallery_scroll(ui, 100.0, 600.0).show(ui, |ui| {
+                egui::Grid::new("layouts").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                    for (i, kind) in LayoutKind::ALL.into_iter().enumerate() {
+                        if layout_card(ui, k, kind, cur == kind).clicked() {
+                            app.set_layout(kind);
+                            ui.close();
+                        }
+                        if (i + 1) % cols == 0 {
+                            ui.end_row();
+                        }
                     }
-                    if i % 6 == 5 {
-                        ui.end_row();
-                    }
-                }
+                });
             });
         });
         column(ui, |ui| {
@@ -998,6 +1097,25 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
+/// Farben der Map als Hintergrund, Mittelpunkt und erste fünf Äste.
+fn theme_choice(ui: &mut Ui, k: &Tok, theme: &Theme, on: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(218.0, 27.0), Sense::click());
+    let name = crate::i18n::tr(theme.name);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, name));
+    if ui.is_rect_visible(rect) {
+        paint_fill(ui, rect, 4.0, &resp, k, on, true);
+        let p = ui.painter();
+        let swatches = [theme.background, theme.root_fill].into_iter().chain(theme.branches.iter().copied().take(5));
+        for (i, color) in swatches.enumerate() {
+            let square = Rect::from_center_size(rect.left_center() + vec2(12.0 + 14.0 * i as f32, 0.0), vec2(13.0, 15.0));
+            p.rect_filled(square, 1.0, color);
+            p.rect_stroke(square, 1.0, Stroke::new(0.5, k.text.gamma_multiply(0.25)), StrokeKind::Inside);
+        }
+        p.text(rect.left_center() + vec2(110.0, 0.0), Align2::LEFT_CENTER, name, FontId::proportional(12.5), k.text);
+    }
+    resp.on_hover_text(name)
+}
+
 /// Aussehen der ganzen Map: Designvorlage, Text, Fläche, Arbeitsfläche.
 fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
@@ -1011,9 +1129,11 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
-            egui::Popup::menu(&all).show(|ui| {
+            egui::Popup::menu(&all).frame(gallery_frame(ui, k)).show(|ui| {
+                ui.set_width(424.0);
                 ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
-                egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
+                ui.separator();
+                gallery_scroll(ui, 100.0, 560.0).show(ui, |ui| {
                     let mut groups: Vec<&str> = Vec::new();
                     for d in &designs {
                         if !groups.contains(&d.group) {
@@ -1022,7 +1142,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                     for g in groups {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
+                        ui.label(RichText::new(crate::i18n::tr(g)).size(12.0).strong().color(k.text));
                         egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
                             for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
                                 if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
@@ -1037,17 +1157,33 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 });
             });
             let colors = small(ui, k, Icon::Marker, "Farben", "Nur das Farbthema wechseln", false, true);
-            egui::Popup::menu(&colors).show(|ui| {
-                let active = app.theme().name;
-                let names: Vec<&'static str> = app.themes.iter().map(|t| t.name).collect();
-                for n in names {
-                    if ui.radio(active == n, n).clicked() {
-                        app.exec("style.set", serde_json::json!({"theme": n}));
-                    }
-                }
+            egui::Popup::menu(&colors).frame(gallery_frame(ui, k)).show(|ui| {
+                ui.set_width(462.0);
+                ui.label(RichText::new(crate::i18n::tr("Farben")).strong());
                 ui.separator();
-                if ui.button(crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
-                    app.exec("style.set", serde_json::json!({"theme": null}));
+                let active = app.s.map.style.theme.as_deref();
+                let mut choice = None;
+                gallery_scroll(ui, 140.0, 480.0).show(ui, |ui| {
+                    egui::Grid::new("theme_colors").spacing(vec2(6.0, 3.0)).show(ui, |ui| {
+                        for (i, theme) in app.themes.iter().enumerate() {
+                            if theme_choice(ui, k, theme, active == Some(theme.name)).clicked() {
+                                choice = Some(Some(theme.name));
+                            }
+                            if i % 2 == 1 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+                });
+                ui.separator();
+                if ui.selectable_label(active.is_none(), crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
+                    choice = Some(None);
+                }
+                if let Some(name) = choice {
+                    if name != active {
+                        app.exec("style.set", serde_json::json!({"theme": name}));
+                    }
+                    ui.close();
                 }
             });
         });
@@ -1146,6 +1282,18 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
+/// Eine Zahl erst am Ende der Eingabe als einzelnen Befehl übernehmen.
+fn finish_paper_number(app: &mut Mindfrei, ui: &Ui, id: egui::Id, finished: bool) {
+    if !matches!(app.paper_draft, Some((owner, _)) if owner == id) {
+        return;
+    }
+    if ui.input(|i| i.key_pressed(Key::Escape)) {
+        app.paper_draft = None;
+    } else if finished {
+        app.commit_paper_draft();
+    }
+}
+
 /// Papierformat der Arbeitsfläche: Blatt in der Ansicht, gilt auch für Drucken und PDF.
 fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{Orientation, PageSetup, PAPERS};
@@ -1154,39 +1302,46 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let short = ps.short_label(bw, bh);
     let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
     let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
-    egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.set_min_width(250.0);
+    egui::Popup::menu(&btn).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        let id = egui::Popup::default_response_id(&btn);
+        ui.set_width(344.0);
+        ui.label(RichText::new(crate::i18n::tr("Papierformat")).strong().color(k.text));
+        ui.separator();
         let mut pick: Option<String> = None;
         if ui.selectable_label(!ps.canvas, crate::i18n::tr("Unbegrenzt (ohne Blatt)")).clicked() {
             pick = Some("none".into());
         }
-        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
+            pick = Some("custom".into());
+        }
+        if ps.paper == "custom" && ps.canvas {
+            let (mut w, mut h) = match &app.paper_draft {
+                Some((owner, PaperDraft::Size(w, h))) if *owner == id => (*w, *h),
+                _ => ps.custom,
+            };
+            ui.horizontal(|ui| {
+                ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+                let a = ui.add_sized([108.0, 25.0], egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
+                ui.label("×");
+                let b = ui.add_sized([108.0, 25.0], egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
+                if a.changed() || b.changed() {
+                    app.paper_draft = ((w, h) != ps.custom).then_some((id, PaperDraft::Size(w, h)));
+                }
+                finish_paper_number(app, ui, id, a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus());
+            });
+        }
+        ui.separator();
+        gallery_scroll(ui, 300.0, 420.0).show(ui, |ui| {
             for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
                 ui.add_space(4.0);
-                ui.label(RichText::new(crate::i18n::tr(title)).small().color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr(title)).strong().size(12.0).color(k.dim));
                 for p in PAPERS.iter().filter(|p| f(p.id)) {
                     if ui.selectable_label(ps.canvas && ps.paper == p.id, p.label).clicked() {
                         pick = Some(p.id.to_string());
                     }
                 }
             }
-            ui.add_space(4.0);
-            if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
-                pick = Some("custom".into());
-            }
         });
-        if ps.paper == "custom" && ps.canvas {
-            let (mut w, mut h) = ps.custom;
-            ui.horizontal(|ui| {
-                let a = ui.add(egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
-                ui.label("×");
-                let b = ui.add(egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
-                if (a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus()) && (w, h) != ps.custom {
-                    app.exec("style.paper", serde_json::json!({"width": w, "height": h}));
-                    app.fit_next = true;
-                }
-            });
-        }
         ui.separator();
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Ausrichtung"));
@@ -1196,16 +1351,23 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
-        let mut m = ps.margin_mm;
+        let mut m = match &app.paper_draft {
+            Some((owner, PaperDraft::Margin(v))) if *owner == id => *v,
+            _ => ps.margin_mm,
+        };
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Rand"));
-            let r = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
-            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (m - ps.margin_mm).abs() > 0.1 {
-                app.exec("style.paper", serde_json::json!({"margin": m}));
+            let slider = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).show_value(false).fixed_decimals(0));
+            ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+            let number = ui.add_sized([85.0, 25.0], egui::DragValue::new(&mut m).range(0.0..=40.0).suffix(" mm"));
+            if slider.changed() || number.changed() {
+                app.paper_draft = (m != ps.margin_mm).then_some((id, PaperDraft::Margin(m)));
             }
+            finish_paper_number(app, ui, id, slider.drag_stopped() || (slider.changed() && !slider.dragged()) || number.drag_stopped() || number.lost_focus());
         });
         ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
-        if let Some(p) = pick {
+        if let Some(p) = pick.filter(|p| if p == "none" { ps.canvas } else { !ps.canvas || *p != ps.paper }) {
+            app.commit_paper_draft();
             app.run(&format!("paper.{p}"));
         }
     });
@@ -1219,22 +1381,38 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         orientation_button(app, ui, k);
         let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {} %", &[&format!("{:.0}", ps.scale_pct)]) };
         let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, true);
-        egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            ui.set_min_width(200.0);
-            for v in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0] {
-                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, format!("{v:.0} %")).clicked() {
-                    app.exec("style.paper", serde_json::json!({"scale": v}));
-                    app.fit_next = true;
+        egui::Popup::menu(&sb).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_width(278.0);
+            ui.label(RichText::new(crate::i18n::tr("Druckmaßstab")).strong().color(k.text));
+            ui.separator();
+            let id = egui::Popup::default_response_id(&sb);
+            let mut value = match &app.paper_draft {
+                Some((owner, PaperDraft::Scale(v))) if *owner == id => *v,
+                _ => ps.scale_pct,
+            };
+            let mut preset = None;
+            egui::Grid::new("paper_scale").spacing(vec2(5.0, 5.0)).show(ui, |ui| {
+                for (i, v) in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0].into_iter().enumerate() {
+                    let active = !ps.fit_one && (value - v).abs() < 0.5;
+                    if ui.add_sized([65.0, 28.0], egui::Button::selectable(active, format!("{v:.0} %"))).clicked() {
+                        preset = Some(v);
+                    }
+                    if i % 4 == 3 {
+                        ui.end_row();
+                    }
                 }
-            }
+            });
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Eigener:"));
-                let mut v = ps.scale_pct;
-                let r = ui.add(egui::DragValue::new(&mut v).range(10.0..=400.0).speed(1.0).suffix(" %"));
-                if (r.drag_stopped() || r.lost_focus()) && (v - ps.scale_pct).abs() > 0.1 {
-                    app.exec("style.paper", serde_json::json!({"scale": v}));
-                    app.fit_next = true;
+                ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+                let r = ui.add_sized([92.0, 25.0], egui::DragValue::new(&mut value).range(10.0..=400.0).speed(1.0).suffix(" %"));
+                if let Some(v) = preset {
+                    value = v;
                 }
+                if preset.is_some() || r.changed() {
+                    app.paper_draft = (ps.fit_one || !ps.canvas || value != ps.scale_pct).then_some((id, PaperDraft::Scale(value)));
+                }
+                finish_paper_number(app, ui, id, preset.is_some() || r.drag_stopped() || r.lost_focus());
             });
             ui.separator();
             if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
@@ -1248,8 +1426,11 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_min_width(320.0);
             ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
-            let id = egui::Id::unique("pj_header_edit");
-            let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
+            let id = egui::Popup::default_response_id(&hb);
+            let mut h = match &app.paper_draft {
+                Some((_, PaperDraft::Header(h))) => h.clone(),
+                _ => ps.header.clone(),
+            };
             let mut commit = false;
             // Eingabefelder im Menü sichtbar umranden
             ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
@@ -1284,14 +1465,11 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 h = p.map(String::from);
                 commit = true;
             }
-            if commit && h != ps.header {
-                app.exec("style.paper", serde_json::json!({"header": h.clone()}));
+            app.paper_draft = (h != ps.header).then_some((id, PaperDraft::Header(h)));
+            if commit {
+                app.commit_paper_draft();
             }
-            ui.data_mut(|d| d.insert_temp(id, h));
         });
-        if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
-            ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
-        }
         title_block_button(app, ui, k, &ps);
     });
 }
@@ -1324,9 +1502,7 @@ fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         for p in TITLE_BLOCK_PRESETS {
             let active = tb.on && p.matches(&tb.fields);
             if preset_tile(ui, k, p, active).clicked() {
-                app.commit_tb_edit();
-                app.tb_sel = None;
-                app.exec("style.paper", serde_json::json!({"titleBlock": {"preset": p.id}}));
+                app.run(&format!("paper.tb.{}", p.id));
             }
         }
     });
@@ -1381,7 +1557,7 @@ fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
             let all = small(ui, k, Icon::Outline, "Alle Felder", "Alle Felder als Liste bearbeiten", false, true);
-            all_fields_popup(app, ui, k, &all, &tb);
+            all_fields_popup(app, k, &all, &tb);
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Up, "Nach vorne", "Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)", false, sel.is_some_and(|i| i > 0)).clicked() {
@@ -1427,7 +1603,10 @@ fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 fn preset_tile(ui: &mut Ui, k: &Tok, p: &crate::page::TbPreset, active: bool) -> egui::Response {
     let name = crate::i18n::tr(p.name);
     let (rect, resp) = ui.allocate_exact_size(vec2(66.0, BIG_H), Sense::click());
-    keytips::register(ui.ctx(), name, rect);
+    if ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), p.name, rect);
+    }
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, name));
     paint_fill(ui, rect, 5.0, &resp, k, active, true);
     let pt = ui.painter();
     if active {
@@ -1483,37 +1662,52 @@ fn corner_button(ui: &mut Ui, k: &Tok, c: crate::page::Corner, on: bool, tip: &s
 }
 
 /// Alle Felder als Liste: Bezeichnung und Inhalt nebeneinander.
-fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response, tb: &crate::page::TitleBlock) {
+fn all_fields_popup(app: &mut Mindfrei, k: &Tok, b: &egui::Response, tb: &crate::page::TitleBlock) {
     use crate::page::{HEADER_FIELDS, TITLE_BLOCK_MAX};
-    let id = egui::Id::unique("pj_title_block_edit");
+    let id = egui::Popup::default_response_id(b);
+    if b.clicked() {
+        app.commit_tb_edit();
+    }
     egui::Popup::menu(b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(420.0);
         ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
         ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
         // Bearbeitung mit übersetzten Bezeichnungen; unverändert bleibt der Schlüssel erhalten
-        let shown = |f: &[(String, String)]| f.iter().map(|(l, v)| (crate::i18n::tr_dyn(l), v.clone())).collect::<Vec<_>>();
-        let mut rows: Vec<(String, String)> = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| shown(&tb.fields));
+        let mut rows = match &app.paper_draft {
+            Some((_, PaperDraft::Fields(fields))) => fields.clone(),
+            _ => tb.fields.clone(),
+        };
         let mut commit = false;
         let mut remove = None;
-        egui::Grid::new("pj_tb_grid").num_columns(3).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
-            ui.label(RichText::new(crate::i18n::tr("Bezeichnung")).small().color(k.dim));
-            ui.label(RichText::new(crate::i18n::tr("Inhalt")).small().color(k.dim));
-            ui.end_row();
-            for (i, (l, v)) in rows.iter_mut().enumerate() {
-                commit |= ui.add(egui::TextEdit::singleline(l).desired_width(130.0)).lost_focus();
-                commit |= ui.add(egui::TextEdit::singleline(v).desired_width(220.0).hint_text(if i == 0 { "{titel}" } else { "" })).lost_focus();
-                if ui.small_button("✕").on_hover_text(crate::i18n::tr("Feld entfernen")).clicked() {
-                    remove = Some(i);
-                }
+        let height = (ui.ctx().content_rect().height() - 320.0).clamp(100.0, 480.0);
+        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+        egui::ScrollArea::vertical().id_salt("title_fields").max_height(height).show(ui, |ui| {
+            egui::Grid::new("pj_tb_grid").num_columns(3).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
+                ui.label(RichText::new(crate::i18n::tr("Bezeichnung")).small().color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr("Inhalt")).small().color(k.dim));
                 ui.end_row();
-            }
+                let can_remove = rows.len() > 1;
+                for (i, (l, v)) in rows.iter_mut().enumerate() {
+                    let mut label = crate::i18n::tr_dyn(l);
+                    let response = ui.add(egui::TextEdit::singleline(&mut label).desired_width(130.0));
+                    if response.changed() {
+                        *l = label;
+                    }
+                    commit |= response.lost_focus();
+                    commit |= ui.add(egui::TextEdit::singleline(v).desired_width(220.0).hint_text(if i == 0 { "{titel}" } else { "" })).lost_focus();
+                    if ui.add_enabled(can_remove, egui::Button::new("×").small()).on_hover_text(crate::i18n::tr("Feld entfernen")).clicked() {
+                        remove = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
         });
         if let Some(i) = remove {
             rows.remove(i);
             commit = true;
         }
         if ui.add_enabled(rows.len() < TITLE_BLOCK_MAX, egui::Button::new(crate::i18n::tr("Feld hinzufügen"))).clicked() {
-            rows.push((crate::i18n::tr("Feld").to_string(), String::new()));
+            rows.push(("Feld".to_string(), String::new()));
             commit = true;
         }
         ui.label(RichText::new(crate::i18n::tr("Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:")).small().color(k.dim));
@@ -1525,24 +1719,11 @@ fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response
         if rows.is_empty() {
             return;
         }
-        let fields: Vec<(String, String)> = rows
-            .iter()
-            .zip(tb.fields.iter().map(Some).chain(std::iter::repeat(None)))
-            .map(|((l, v), orig)| match orig {
-                Some((ol, _)) if crate::i18n::tr_dyn(ol) == *l => (ol.clone(), v.clone()),
-                _ => (l.clone(), v.clone()),
-            })
-            .collect();
-        if commit && fields != tb.fields {
-            app.tb_edit = None;
-            let json: Vec<[String; 2]> = fields.iter().map(|(l, v)| [l.clone(), v.clone()]).collect();
-            app.exec("style.paper", serde_json::json!({"titleBlock": {"fields": json, "on": true}}));
+        app.paper_draft = (rows != tb.fields).then_some((id, PaperDraft::Fields(rows)));
+        if commit {
+            app.commit_paper_draft();
         }
-        ui.data_mut(|d| d.insert_temp(id, rows));
     });
-    if !b.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(b)) {
-        ui.data_mut(|d| d.remove::<Vec<(String, String)>>(id));
-    }
 }
 
 /// Hoch, quer oder passend zur Map.
@@ -1579,13 +1760,21 @@ fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     resp.on_hover_text(crate::i18n::tr("Alle 22 Anordnungen zeigen"))
 }
 
+const LAYOUT_W: f32 = 108.0;
+
 fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(96.0, 78.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(LAYOUT_W, 79.0), Sense::click());
     paint_fill(ui, rect, 6.0, &resp, k, on, true);
     let p = ui.painter();
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
-    layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(kind.label()), FontId::proportional(11.0), k.text);
+    layout_thumb(p, Rect::from_center_size(rect.center_top() + vec2(0.0, 24.0), vec2(84.0, 40.0)), kind, k.accent, k.text);
+    let label = crate::i18n::tr(kind.label());
+    let mut job = egui::text::LayoutJob::simple(label.to_owned(), FontId::proportional(11.5), k.text, LAYOUT_W - 6.0);
+    job.wrap.max_rows = 2;
+    job.halign = Align::Center;
+    let galley = p.layout_job(job);
+    p.galley(rect.center_bottom() - vec2(0.0, 17.0 + galley.size().y * 0.5), galley, k.text);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, label));
     resp.on_hover_text(crate::i18n::tr(kind.label()))
 }
 
@@ -1645,7 +1834,9 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
 fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
     let t = app.themes.iter().find(|t| t.name == d.theme).cloned().unwrap_or_else(|| app.theme().clone());
     let (rect, resp) = ui.allocate_exact_size(vec2(76.0, BIG_H), Sense::click());
-    keytips::register(ui.ctx(), d.name, rect);
+    if ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), d.name, rect);
+    }
     let p = ui.painter();
     if on || resp.hovered() {
         p.rect_filled(rect, 5.0, if on { k.pressed } else { k.hover });
@@ -1691,7 +1882,11 @@ fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, o
     p.rect_filled(Rect::from_center_size(c, vec2(20.0, 9.0)), 4.5, t.root_fill);
     // Name in der Schrift des Designs
     let fam = egui::FontFamily::Name(d.font.unwrap_or(crate::fonts::DEFAULT).into());
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(d.name), FontId::new(12.5, fam), k.text);
+    let mut job = egui::text::LayoutJob::simple(crate::i18n::tr(d.name).to_owned(), FontId::new(12.5, fam), k.text, rect.width() - 4.0);
+    job.wrap.max_rows = 1;
+    let galley = p.layout_job(job);
+    p.galley(rect.center_bottom() - vec2(galley.size().x * 0.5, 11.0 + galley.size().y * 0.5), galley, k.text);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, crate::i18n::tr(d.name)));
     use crate::i18n::tr;
     resp.on_hover_text(crate::i18n::trf("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", &[&tr(d.name), &tr(d.theme), &tr(d.shape.label()), &tr(d.line.label()), &d.font.unwrap_or(crate::fonts::DEFAULT)]))
 }
@@ -1778,7 +1973,7 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Erste Schritte", |ui| {
         if big(ui, k, Icon::Command, "Befehl\nsuchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-            app.palette = Some(String::new());
+            app.run("find.command");
         }
         if big(ui, k, Icon::Home, "Vorlagen", "Neue Mindmap aus einer Vorlage anlegen", false, true).clicked() {
             app.commit_edit();
@@ -1787,10 +1982,10 @@ fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Hilfe", |ui| {
         if big(ui, k, Icon::Keyboard, "Tasten-\nkürzel", "Alle Tastenkürzel anzeigen", app.show_help, true).clicked() {
-            app.show_help = !app.show_help;
+            app.run("help.keys");
         }
         if big(ui, k, Icon::Info, "Über\nMindfrei", "Version und Lizenz", app.show_about, true).clicked() {
-            app.show_about = !app.show_about;
+            app.run("help.about");
         }
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
             app.run("file.options");
@@ -1891,4 +2086,46 @@ fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
         }
     });
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oversized_first_group_leaves_room_for_more() {
+        assert_eq!(overflow_cut(&[700.0, 100.0], 724.0), 0);
+        assert_eq!(overflow_cut(&[658.0, 100.0], 724.0), 1);
+    }
+
+    #[test]
+    fn tabs_stay_put_and_only_double_click_collapses() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let mut frame = |events| {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))),
+                events,
+                ..Default::default()
+            };
+            let mut tabs = Vec::new();
+            let mut out = ctx.run_ui(input, |ui| {
+                tabs = tab_row(&mut app, ui, &Tok::palette(false)).0;
+            });
+            out.textures_delta.clear();
+            (tabs, app.ribbon_tab, app.ribbon_collapsed)
+        };
+        let (tabs, _, _) = frame(vec![]);
+        assert!(tabs.last().unwrap().1.right() < 600.0);
+        let pos = tabs[2].1.center();
+        let mut click = || {
+            let button = |pressed| egui::Event::PointerButton {
+                pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            };
+            frame(vec![egui::Event::PointerMoved(pos), button(true)]);
+            frame(vec![button(false)])
+        };
+        assert_eq!(click(), (tabs.clone(), 2, false));
+        assert_eq!(click(), (tabs, 2, true));
+    }
 }

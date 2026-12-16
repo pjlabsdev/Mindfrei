@@ -487,31 +487,47 @@ impl Mindfrei {
     /// eine Datei, wird sie dort gespeichert; sonst landet sie als Sicherung ohne Lebenszeichen
     /// im Wiederherstellungsordner, und die neue Version bietet sie beim Start an.
     pub(super) fn keep_changes_for_restart(&mut self) -> bool {
+        if !self.commit_document_edits() {
+            return false;
+        }
         if !self.s.dirty {
             return true;
         }
-        if self.s.path.is_some() {
+        // Eine wiederhergestellte Map darf vor dem ausdrücklichen Speichern
+        // auch bei einem Update die ursprüngliche Datei nicht überschreiben.
+        if self.s.path.is_some() && self.recovery_file.is_none() {
             return self.save(false);
         }
-        self.commit_edit();
-        let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
-        let _ = std::fs::create_dir_all(&d);
-        // eigener Name je Prozess (zwei Fenster können gleichzeitig neu starten); ohne „sitzung-<pid>“
-        // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
-        let mm = d.join(format!("nach-update-{}.mm", std::process::id()));
-        let tmp = mm.with_extension("tmp");
-        if std::fs::write(&tmp, crate::mm::write(&self.s.map)).is_err() || std::fs::rename(&tmp, &mm).is_err() {
+        let mm = if let Some(backup) = self.recovery_file.clone() {
+            // Die bereits wiederhergestellte Sicherung aktualisieren. Ihre
+            // Begleitdatei verweist weiterhin auf das noch unberührte Original.
+            if self.s.path.as_ref() == Some(&backup) {
+                return false;
+            }
+            backup
+        } else {
+            let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
+            if std::fs::create_dir_all(&d).is_err() {
+                return false;
+            }
+            let backup = d.join(format!("nach-update-{}.mm", std::process::id()));
+            if std::fs::write(backup.with_extension("txt"), "").is_err() {
+                return false;
+            }
+            backup
+        };
+        // Eine Kopie schreiben, ohne Pfad oder Änderungsstatus des geöffneten
+        // Dokuments zu verändern, falls der Neustart anschließend scheitert.
+        if Session::new(self.s.map.clone()).save_to(mm.clone()).is_err() {
             return false;
         }
-        let _ = std::fs::write(mm.with_extension("txt"), "");
         let _ = std::fs::remove_file(lock_path(&mm));
-        // die eigene minütliche Sicherung wäre doppelt
-        if let Some((own, meta)) = recovery_paths() {
-            let _ = std::fs::remove_file(lock_path(&own));
-            let _ = std::fs::remove_file(&own);
-            let _ = std::fs::remove_file(&meta);
+        if self.backup_written {
+            if let Some((own, _)) = recovery_paths() {
+                Self::remove_backup(&own);
+            }
+            self.backup_written = false;
         }
-        self.backup_written = false;
         true
     }
 
@@ -533,40 +549,66 @@ impl Mindfrei {
     }
 
     pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
-        let Some(orig) = self.recovery.clone() else { return };
-        let mut choice = None;
-        egui::Window::new(crate::i18n::tr("Wiederherstellen?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet."));
-            if !orig.is_empty() {
-                ui.label(RichText::new(crate::i18n::trf("Datei: {}", &[&orig])).small());
-            }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Wiederherstellen")).clicked() {
-                    choice = Some(true);
-                }
-                if ui.button(crate::i18n::tr("Verwerfen")).clicked() {
-                    choice = Some(false);
-                }
-            });
-        });
-        if let Some(restore) = choice {
-            self.recovery = None;
-            if let Some(mm) = self.recovery_file.take() {
-                let meta = mm.with_extension("txt");
-                if restore {
-                    if let Ok(s) = Session::open(&mm) {
-                        self.s = s;
-                        self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(&orig)) };
-                        self.s.dirty = true;
+        let Some(orig) = self.recovery.as_deref() else { return };
+        if let Some(choice) = decision_dialog(ctx, "Wiederherstellen?", orig,
+            "Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.", "Wiederherstellen", self.dialog_error.as_deref()) {
+            self.resolve_recovery(choice);
+        }
+    }
+
+    pub(super) fn resolve_recovery(&mut self, choice: Decision) {
+        let Some(orig) = self.recovery.as_deref() else { return };
+        let Some(mm) = self.recovery_file.as_ref() else { return };
+        match choice {
+            Decision::Accept => {
+                match Session::open(mm) {
+                    Ok(mut session) => {
+                        session.path = (!orig.is_empty()).then(|| PathBuf::from(orig));
+                        session.dirty = true;
+                        self.s = session;
                         self.after_document_change();
+                        // Die ursprüngliche Sicherung bleibt bis zur ausdrücklichen
+                        // Speicherung oder zum Verwerfen bestehen. Kein AutoSave aufs Original.
                         self.status = "Wiederhergestellt – bitte speichern".into();
                     }
+                    Err(e) => {
+                        self.dialog_error = Some(crate::i18n::trf("Wiederherstellung fehlgeschlagen: {}", &[&e]));
+                        return;
+                    }
                 }
-                let _ = std::fs::remove_file(&mm);
-                let _ = std::fs::remove_file(&meta);
-                let _ = std::fs::remove_file(lock_path(&mm));
             }
+            Decision::Discard => {
+                Self::remove_backup(mm);
+                self.recovery_file = None;
+            }
+            Decision::Cancel => self.recovery_file = None,
+        }
+        self.recovery = None;
+        self.dialog_error = None;
+    }
+
+    fn remove_backup(mm: &std::path::Path) {
+        let _ = std::fs::remove_file(mm);
+        let _ = std::fs::remove_file(mm.with_extension("txt"));
+        let _ = std::fs::remove_file(lock_path(mm));
+    }
+
+    /// Nur nach erfolgreichem Speichern oder bestätigtem Dokumentwechsel aufrufen.
+    pub(super) fn clear_saved_backups(&mut self) {
+        if self.recovery.is_none() {
+            if let Some(mm) = self.recovery_file.take() {
+                if self.s.path.as_ref() != Some(&mm) {
+                    Self::remove_backup(&mm);
+                }
+            }
+        }
+        if self.backup_written {
+            if let Some((mm, _)) = recovery_paths() {
+                if self.s.path.as_ref() != Some(&mm) {
+                    Self::remove_backup(&mm);
+                }
+            }
+            self.backup_written = false;
         }
     }
 
