@@ -581,12 +581,17 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
     // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
     let w = n.prop_f32(crate::model::P_WIDTH).map_or(w, |fw| w.max(fw));
     let h = n.prop_f32(crate::model::P_HEIGHT).map_or(h, |fh| h.max(fh));
-    match n.prop(crate::model::P_SHAPE) {
+    match node_shape(map, n) {
         Some("diamond") => (w * 1.5, h * 1.6),
         Some("ellipse" | "cloud") => (w * 1.2, h * 1.3),
         Some("hexagon") => (w + h * 0.8, h),
         _ => (w, h),
     }
+}
+
+/// Eigene Form eines Punkts; in der Blasen-Anordnung sind alle Punkte ohne eigene Form Ellipsen.
+pub fn node_shape<'a>(map: &Map, n: &'a crate::model::Node) -> Option<&'a str> {
+    n.prop(crate::model::P_SHAPE).or(if map.style.layout == LayoutKind::Bubble { Some("ellipse") } else { None })
 }
 
 fn markers_w(n: &crate::model::Node) -> f32 {
@@ -1568,6 +1573,11 @@ impl Scene<'_> {
         // Achsen der Anordnung (Zeitachse in Zeilen, senkrechte Zeitachse, Zeilen)
         for (i, axis) in self.layout.axes.iter().enumerate() {
             let pts: Vec<Pos2> = axis.iter().map(|&(x, y)| self.s(x, y)).collect();
+            if kind.plain_axes() {
+                // Gitter und Ringe: feine Linien ohne Pfeil
+                pen.polyline(&pts, 1.2 * z.sqrt(), self.theme.root_fill.gamma_multiply(0.45), false);
+                continue;
+            }
             let main = !matches!(kind, LayoutKind::Rows);
             let col = if main { self.theme.root_fill } else { self.line_color(self.map.nodes[self.layout.root].children.get(i).copied().unwrap_or(self.layout.root)) };
             pen.polyline(&pts, if main { 3.0 } else { 2.0 } * z.sqrt(), col, false);
@@ -1631,6 +1641,12 @@ impl Scene<'_> {
                         let b = (p.rect.x, p.rect.center().1);
                         let prev = self.layout.placed.iter().filter(|q| q.dir == Dir::Spine && q.rect.x < p.rect.x).map(|q| q.rect.right()).fold(a.0, f32::max);
                         pen.polyline(&[self.s(prev, a.1), self.s(b.0, b.1)], 3.0 * z.sqrt(), self.theme.root_fill, false);
+                    }
+                    LayoutKind::TimelineLeft => {
+                        // Zeitachse nach links: Linie vom nächsten Punkt rechts davon
+                        let a = (pp.rect.x, pp.rect.center().1);
+                        let next = self.layout.placed.iter().filter(|q| q.dir == Dir::Spine && q.rect.x > p.rect.x).map(|q| q.rect.x).fold(a.0, f32::min);
+                        pen.polyline(&[self.s(next, a.1), self.s(p.rect.right(), p.rect.center().1)], 3.0 * z.sqrt(), self.theme.root_fill, false);
                     }
                     // sonst trägt eine Achse den Punkt
                     _ => {}
@@ -1838,7 +1854,7 @@ impl Scene<'_> {
         let no_fill = crate::theme::is_no_color(n.background.as_deref());
         let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
         let plain_text = if n.link.is_some() { t.link } else { t.text };
-        let own_shape = n.prop(crate::model::P_SHAPE);
+        let own_shape = node_shape(self.map, n);
         let outline = own_shape.and_then(|k| shape_outline(k, r));
         let corner = if d == 0 { (r.height() / 2.0).min(120.0) } else if own_shape == Some("sticky") { 2.0 * z } else { 8.0 * z };
         if n.prop(crate::model::P_SHADOW) == Some("true") {
@@ -2253,6 +2269,12 @@ impl Scene<'_> {
         for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
             for q in bezier_points(c.map(|(x, y)| self.s(x, y)), 12) {
                 b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
+            }
+        }
+        // Gitter der Tabellen und Ringe des Sonnendiagramms
+        if self.layout.kind.plain_axes() {
+            for &(x, y) in self.layout.axes.iter().flatten() {
+                b = b.union(Rect::from_center_size(self.s(x, y), vec2(4.0, 4.0) * self.z));
             }
         }
         // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus

@@ -1619,7 +1619,7 @@ fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
-/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 22 Anordnungen.
+/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 29 Anordnungen.
 fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     // „▾“ fehlt in der Oberflächenschrift; der Pfeil wird deshalb als Symbol gezeichnet
     let label = crate::i18n::tr("Weitere");
@@ -1630,7 +1630,7 @@ fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
     icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 61.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
-    resp.on_hover_text(crate::i18n::tr("Alle 22 Anordnungen zeigen"))
+    resp.on_hover_text(crate::i18n::tr("Alle 29 Anordnungen zeigen"))
 }
 
 fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
@@ -1674,7 +1674,7 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
     let stroke = Stroke::new(1.0, line.gamma_multiply(0.7));
     for a in &l.axes {
         let pts: Vec<Pos2> = a.iter().map(|&(x, y)| tp(x, y)).collect();
-        p.add(egui::Shape::line(pts, Stroke::new(1.6, accent)));
+        p.add(egui::Shape::line(pts, Stroke::new(if kind.plain_axes() { 0.8 } else { 1.6 }, if kind.plain_axes() { line.gamma_multiply(0.5) } else { accent })));
     }
     for q in &l.placed {
         let Some(par) = m.nodes[q.id].parent else { continue };
@@ -1682,7 +1682,9 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
         if let Some(pts) = l.link(q.id) {
             p.add(egui::Shape::line(pts.iter().map(|&(x, y)| tp(x, y)).collect(), stroke));
         } else if q.dir == Dir::Spine {
-            if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
+            if kind == LayoutKind::TimelineLeft {
+                p.line_segment([tp(q.rect.right(), q.rect.center().1), tp(pp.rect.x, pp.rect.center().1)], Stroke::new(1.6, accent));
+            } else if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
                 p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
             } else if l.axes.is_empty() {
                 let y = pp.rect.center().1;
