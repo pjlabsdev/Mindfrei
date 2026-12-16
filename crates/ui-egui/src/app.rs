@@ -386,8 +386,9 @@ pub struct Mindfrei {
     paper_draft: Option<(egui::Id, PaperDraft)>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
     tb_edit: Option<TbEdit>,
-    /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
-    tb_cells: Vec<(Rect, usize)>,
+    /// Blattnummer als Anker, wenn derselbe Schriftkopf mehrfach angezeigt wird.
+    tb_sheet: Option<u32>,
+    tb_cells: Vec<(Rect, usize, u32)>,
     focus_note: bool,
     focus_link: bool,
     show_help: bool,
@@ -531,6 +532,7 @@ impl Mindfrei {
             tb_sel: None,
             paper_draft: None,
             tb_edit: None,
+            tb_sheet: None,
             tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,
@@ -1494,6 +1496,7 @@ impl Mindfrei {
     /// Kontext-Register schließen, offene Bearbeitung übernehmen.
     fn close_title_block(&mut self) {
         self.commit_tb_edit();
+        self.tb_sheet = None;
         self.tb_tools = false;
         self.tb_sel = None;
         if self.ribbon_tab == ribbon::TB_TAB {
@@ -1511,7 +1514,6 @@ impl Mindfrei {
         }
     }
 
-    /// Bearbeitetes Feld übernehmen (ein Rückgängig-Schritt).
     fn commit_paper_draft(&mut self) -> bool {
         let Some((id, draft)) = self.paper_draft.take() else { return true };
         let params = match &draft {
@@ -2483,23 +2485,40 @@ impl Mindfrei {
 
     /// Feld des Schriftkopfs direkt auf dem Blatt bearbeiten: kleines Fenster über dem Feld,
     /// Enter übernimmt, Tab springt zum nächsten Feld, Esc bricht ab.
-    fn tb_editor(&mut self, ctx: &egui::Context) {
+    fn tb_editor(&mut self, ctx: &egui::Context, bounds: Rect) {
         let Some(field) = self.tb_edit.as_ref().map(|e| e.field) else { return };
-        let Some(cell) = self.tb_cells.iter().find(|c| c.1 == field).map(|c| c.0) else {
+        let Some(&(cell, _, sheet)) = self.tb_cells.iter().filter(|c| c.1 == field)
+            .max_by_key(|c| (Some(c.2) == self.tb_sheet, c.0.intersects(bounds), std::cmp::Reverse(c.2))) else {
             // Feld nicht mehr sichtbar (Blatt aus, Feld gelöscht): übernehmen
             self.commit_tb_edit();
             return;
         };
-        let k = ribbon::Tok::of(&self.view_theme());
-        let w = cell.width().max(300.0);
+        self.tb_sheet = Some(sheet);
+        let k = ribbon::Tok::palette(ctx.global_style().visuals.dark_mode);
+        let bounds = if bounds.width() < 310.0 || bounds.height() < 210.0 { ctx.content_rect() } else { bounds }.shrink(8.0);
+        let w = cell.width().clamp(340.0, 460.0).min(bounds.width() - 32.0);
         let (mut done, mut cancel, mut next) = (false, false, None);
-        let area = egui::Area::new(egui::Id::unique("pj_tb_editor")).order(egui::Order::Foreground).fixed_pos(cell.left_top() - vec2(4.0, 4.0)).show(ctx, |ui| {
-            egui::Frame::popup(ui.style()).stroke(Stroke::new(1.5, k.accent)).inner_margin(6.0).show(ui, |ui| {
+        let anchor = if cell.top() - bounds.top() >= 180.0 {
+            pos2(cell.left(), cell.top() - 180.0)
+        } else {
+            cell.left_bottom() + vec2(0.0, 5.0)
+        };
+        let area = egui::Area::new(egui::Id::unique("pj_tb_editor"))
+            .order(egui::Order::Foreground).fixed_pos(anchor).constrain_to(bounds).show(ctx, |ui| {
+            dialog_frame(ctx, &k).inner_margin(12).show(ui, |ui| {
                 ui.set_width(w);
                 let Some(e) = self.tb_edit.as_mut() else { return };
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(crate::i18n::tr("Schriftkopf bearbeiten")).font(FontId::new(15.0, family(true))).color(k.text));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.label(egui::RichText::new(format!("{} / {}", field + 1, self.tb_cells.iter().filter(|c| c.2 == sheet).count())).color(k.dim));
+                    });
+                });
+                ui.add_space(3.0);
                 ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
-                let l = ui.add(egui::TextEdit::singleline(&mut e.label).font(FontId::proportional(11.0)).text_color(k.dim).hint_text(crate::i18n::tr("Bezeichnung")).desired_width(w));
-                let mut out = egui::TextEdit::singleline(&mut e.value).font(FontId::proportional(if field == 0 { 17.0 } else { 14.0 })).hint_text(crate::i18n::tr("Inhalt, z. B. {datum}")).desired_width(w).show(ui);
+                ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
+                let l = ui.add(egui::TextEdit::singleline(&mut e.label).id_salt(("tb_label", field)).font(FontId::proportional(13.0)).text_color(k.text).hint_text(crate::i18n::tr("Bezeichnung")).desired_width(w));
+                let mut out = egui::TextEdit::singleline(&mut e.value).id_salt(("tb_value", field)).font(FontId::proportional(15.0)).hint_text(crate::i18n::tr("Inhalt, z. B. {datum}")).desired_width(w).show(ui);
                 if e.focus {
                     // ganzen Inhalt markieren: Tippen ersetzt ihn, wie beim Springen mit Tab üblich
                     out.response.request_focus();
@@ -2510,6 +2529,11 @@ impl Mindfrei {
                 }
                 let v = out.response;
                 ui.label(egui::RichText::new(crate::i18n::tr("Enter übernimmt · Tab nächstes Feld · Esc bricht ab")).size(10.5).color(k.dim));
+                ui.add_space(3.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    cancel = ui.add_sized([100.0, 32.0], egui::Button::new(crate::i18n::tr("Abbrechen"))).clicked();
+                    done = ui.add(primary_button("Übernehmen", &k)).clicked();
+                });
                 let (enter, tab, shift, esc) = ui.input(|i| (i.key_pressed(Key::Enter), i.key_pressed(Key::Tab), i.modifiers.shift, i.key_pressed(Key::Escape)));
                 if (l.lost_focus() || v.lost_focus()) && enter {
                     done = true;
@@ -2541,7 +2565,12 @@ impl Mindfrei {
 
     fn canvas(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        self.tb_editor(&ctx);
+        let bounds = ui.available_rect_before_wrap();
+        self.map_canvas(ui);
+        self.tb_editor(&ctx, bounds);
+    }
+
+    fn map_canvas(&mut self, ui: &mut egui::Ui) {
         let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let area = resp.rect;
@@ -2661,7 +2690,7 @@ impl Mindfrei {
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
         // Blätter: Tisch außen, Papier mit Schatten, Seitenumbrüche und Rand gestrichelt, Kopfzeilen
-        let mut tb_cells: Vec<(Rect, usize)> = Vec::new();
+        let mut tb_cells: Vec<(Rect, usize, u32)> = Vec::new();
         let (tb_tools, tb_sel) = (self.tb_tools, self.tb_sel);
         let sheet_screen = sheet.as_ref().map(|sh| {
             let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
@@ -2720,7 +2749,7 @@ impl Mindfrei {
                                     painter.rect_stroke(r, 0.0, Stroke::new(1.5, acc), StrokeKind::Inside);
                                 }
                             }
-                            tb_cells.extend(cells.iter().map(|c| (at(c.x, c.y, c.w, c.h), c.field)));
+                            tb_cells.extend(cells.iter().map(|c| (at(c.x, c.y, c.w, c.h), c.field, n)));
                         }
                     }
                 }
@@ -2747,7 +2776,7 @@ impl Mindfrei {
                 let mut x = start.x;
                 while x < area.right() {
                     // nicht in den Schriftkopf
-                    if !self.tb_cells.iter().any(|(r, _)| r.expand(1.5).contains(pos2(x, y))) {
+                    if !self.tb_cells.iter().any(|(r, _, _)| r.expand(1.5).contains(pos2(x, y))) {
                         painter.circle_filled(pos2(x, y), 1.0, t.dots);
                     }
                     x += step;
@@ -2821,13 +2850,14 @@ impl Mindfrei {
             let (x, y) = to_world(pos);
             layout.hit(x, y)
         };
-        let tb_hit = |pos: Pos2| -> Option<usize> { if hit_node(pos).is_some() { None } else { self.tb_cells.iter().find(|(r, _)| r.contains(pos)).map(|c| c.1) } };
+        let tb_hit = |pos: Pos2| -> Option<(usize, u32)> { if hit_node(pos).is_some() { None } else { self.tb_cells.iter().find(|(r, _, _)| r.contains(pos)).map(|c| (c.1, c.2)) } };
         let tb_click = if resp.clicked() || resp.double_clicked() { pointer.and_then(tb_hit) } else { None };
         if resp.clicked() && tb_click.is_none() && self.tb_tools && self.link_from.is_none() {
             // woanders hingeklickt: Schriftkopf-Werkzeuge schließen (wie Bildtools in Office)
             self.close_title_block();
         }
-        if let Some(f) = tb_click {
+        if let Some((f, sheet)) = tb_click {
+            self.tb_sheet = Some(sheet);
             if resp.double_clicked() {
                 self.open_title_block(Some(f));
             } else if resp.clicked() {
@@ -4195,6 +4225,77 @@ mod headless {
         a.run_page("page.switch", json!({"index":1}));
         assert_eq!(a.s.undo.len(), before + 1);
         assert_eq!(crate::page::PageSetup::decode(a.s.map.style.page.as_deref().unwrap()).header, header);
+    }
+
+    fn title_editor_frame(a: &mut Mindfrei, ctx: &egui::Context, events: Vec<egui::Event>) {
+        let bounds = Rect::from_min_size(pos2(0.0, 180.0), vec2(470.0, 290.0));
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))), events, ..Default::default() };
+        ctx.run_ui(input, |_| a.tb_editor(ctx, bounds)).textures_delta.clear();
+    }
+
+    #[test]
+    fn title_editor_stays_on_selected_sheet_and_fits() {
+        let mut a = app(Map::new("Quelle"));
+        let ctx = egui::Context::default();
+        a.run("paper.tb.compact");
+        a.start_tb_edit(1);
+        a.tb_sheet = Some(2);
+        let cell = Rect::from_min_size(pos2(450.0, 460.0), vec2(1500.0, 70.0));
+        a.tb_cells = vec![(cell, 1, 1), (cell, 1, 2)];
+        for _ in 0..4 {
+            title_editor_frame(&mut a, &ctx, vec![]);
+        }
+        assert_eq!(a.tb_sheet, Some(2));
+        let rect = ctx.memory(|m| m.area_rect(egui::Id::unique("pj_tb_editor"))).unwrap();
+        assert!(Rect::from_min_size(pos2(0.0, 180.0), vec2(470.0, 290.0)).contains_rect(rect), "{rect:?}");
+    }
+
+    #[test]
+    fn title_editor_uses_new_field_geometry_immediately() {
+        let mut a = app(Map::new("Quelle"));
+        let ctx = egui::Context::default();
+        a.run("paper.tb.compact");
+        a.exec("style.paper", json!({"titleBlock":{"add":["Feld",""]}}));
+        a.start_tb_edit(4);
+        assert!(a.tb_cells.is_empty());
+        ctx.run_ui(egui::RawInput::default(), |ui| a.canvas(ui)).textures_delta.clear();
+        assert_eq!(a.tb_edit.as_ref().map(|e| e.field), Some(4));
+        assert!(a.tb_cells.iter().any(|c| c.1 == 4));
+    }
+
+    #[test]
+    fn title_editor_keyboard_navigation() {
+        let mut a = app(Map::new("Quelle"));
+        let ctx = egui::Context::default();
+        a.run("paper.tb.compact");
+        a.start_tb_edit(1);
+        let cell = Rect::from_min_size(pos2(150.0, 200.0), vec2(100.0, 30.0));
+        a.tb_cells = (0..4).map(|i| (cell, i, 1)).collect();
+        let press = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        for _ in 0..3 {
+            title_editor_frame(&mut a, &ctx, vec![]);
+        }
+        let before = a.s.undo.len();
+        title_editor_frame(&mut a, &ctx, vec![egui::Event::Text("Autor".into())]);
+        title_editor_frame(&mut a, &ctx, vec![press(Key::Tab)]);
+        assert_eq!(a.tb_sel, Some(2));
+        assert_eq!(a.s.undo.len(), before + 1);
+        title_editor_frame(&mut a, &ctx, vec![]);
+        title_editor_frame(&mut a, &ctx, vec![egui::Event::Text("verwerfen".into())]);
+        assert_eq!(a.tb_edit.as_ref().unwrap().value, "verwerfen");
+        title_editor_frame(&mut a, &ctx, vec![press(Key::Escape)]);
+        assert!(a.tb_edit.is_none());
+        assert_eq!(a.s.undo.len(), before + 1);
+        let fields = crate::page::PageSetup::decode(a.s.map.style.page.as_deref().unwrap()).title_block.fields;
+        assert_eq!(fields[1].1, "Autor");
+        assert_ne!(fields[2].1, "verwerfen");
+        a.start_tb_edit(1);
+        title_editor_frame(&mut a, &ctx, vec![]);
+        title_editor_frame(&mut a, &ctx, vec![egui::Event::Text("PJ".into())]);
+        title_editor_frame(&mut a, &ctx, vec![press(Key::Enter)]);
+        assert!(a.tb_edit.is_none());
+        let fields = crate::page::PageSetup::decode(a.s.map.style.page.as_deref().unwrap()).title_block.fields;
+        assert_eq!(fields[1].1, "PJ");
     }
 
     #[test]
