@@ -2231,7 +2231,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
         ]
         .into_iter()
-        .chain(crate::tools::specs()).chain(crate::look::specs())
+        .chain(crate::tools::specs()).chain(crate::look::specs()).chain(crate::content::specs())
         .collect()
     })
 }

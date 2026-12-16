@@ -758,6 +758,24 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("node.callout");
             }
         });
+        column(ui, |ui| {
+            let has_att = n.prop(crate::model::P_ATTACH).is_some();
+            if small(ui, k, Icon::Embed, "Anhang", "Datei in die Map einbetten (Word, PDF, Bilder …); im Seitenbereich öffnen oder speichern", has_att, true).clicked() {
+                app.run("node.attachPick");
+            }
+            if small(ui, k, Icon::Task, "Erinnerung", "Zu einer Zeit an den Punkt erinnern; kommt auch in den Kalender-Export", n.prop(crate::model::P_REMIND).is_some(), true).clicked() {
+                app.run("node.remindEdit");
+            }
+            let st = small(ui, k, Icon::Note, "Klebezettel", "Freier Klebezettel oder freie Form (Ellipse, Raute, Sechseck, Wolke)", false, true);
+            egui::Popup::menu(&st).show(|ui| {
+                for (kind, label) in super::content_ui::KIND_LABELS {
+                    if ui.button(crate::i18n::tr(label)).clicked() {
+                        app.run(&format!("sticky.{kind}"));
+                        ui.close();
+                    }
+                }
+            });
+        });
     });
     group(ui, k, "Objekte", |ui| {
         let n = app.s.map.nodes[app.s.sel].clone();
@@ -792,7 +810,7 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         let linked = app.s.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://")))
             || app.s.map.pages.iter().any(|p| p.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://"))));
-        if small(ui, k, Icon::Embed, "Bilder einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
+        if small(ui, k, Icon::Embed, "Einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
             app.run("file.embedImages");
         }
         });

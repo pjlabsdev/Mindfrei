@@ -235,9 +235,10 @@ impl Mindfrei {
             return true;
         }
         if let Some(src) = self.link_pick.take() {
+            let mutual = std::mem::take(&mut self.link_mutual);
             if src != id {
-                self.exec("node.linkTo", json!({"id": src, "target": id}));
-                self.status = "Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin".into();
+                self.exec(if mutual { "node.linkMutual" } else { "node.linkTo" }, json!({"id": src, "target": id}));
+                self.status = if mutual { "Beidseitiger Link gesetzt – ⌘/Strg-Klick springt hin" } else { "Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin" }.into();
             }
             self.s.sel = src;
             return true;
@@ -334,6 +335,22 @@ impl Mindfrei {
         });
         ui.menu_button(crate::i18n::tr("Thema"), |ui| self.topic_tools_menu(ui));
         ui.menu_button(crate::i18n::tr("Gestalten"), |ui| self.node_look_menu(ui));
+        ui.menu_button(crate::i18n::tr("Form"), |ui| {
+            for (kind, label) in std::iter::once(("none", "Standard")).chain(super::content_ui::KIND_LABELS) {
+                if ui.button(crate::i18n::tr(label)).clicked() {
+                    self.run(&format!("kind.{kind}"));
+                    ui.close();
+                }
+            }
+        });
+        if ui.button(crate::i18n::tr("Datei anhängen …")).clicked() {
+            ui.close();
+            self.run("node.attachPick");
+        }
+        if ui.button(crate::i18n::tr("Erinnerung …")).clicked() {
+            ui.close();
+            self.run("node.remindEdit");
+        }
         ui.menu_button(crate::i18n::tr("Auswählen"), |ui| self.select_menu(ui));
         if ui.button(crate::i18n::tr("Format übertragen")).clicked() {
             self.painter_from = Some(self.s.sel);
@@ -694,11 +711,15 @@ impl Mindfrei {
             if ui.button(crate::i18n::tr(if self.link_pick.is_some() { "Ziel anklicken …" } else { "Ziel in der Map wählen" })).clicked() {
                 self.run("node.linkPick");
             }
+            if ui.button(crate::i18n::tr("Beidseitig")).on_hover_text(crate::i18n::tr("Link in beide Richtungen: danach Zielpunkt anklicken")).clicked() {
+                self.run("node.linkMutualPick");
+            }
             if let Some(l) = n.link.as_deref().filter(|l| l.starts_with('#')) {
                 let name = self.s.map.nodes.iter().find(|x| x.alive && x.uid == l[1..]).map(|x| x.text.lines().next().unwrap_or("").to_string());
                 ui.small(format!("→ {}", name.unwrap_or_else(|| crate::i18n::tr("(fehlt)").into())));
             }
         });
+        self.inspector_content(ui, id);
     }
 }
 
