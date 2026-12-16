@@ -380,8 +380,8 @@ impl LayoutKind {
         use LayoutKind as L;
         Some(match self {
             L::Mindmap | L::Clockwise | L::Radial | L::Bracket => Direction::Both,
-            L::Logic | L::BracketRight | L::Timeline | L::TimelineBelow | L::TimelineWave | L::Fishbone => Direction::Right,
-            L::Left | L::BracketLeft | L::FishboneLeft => Direction::Left,
+            L::Logic | L::BracketRight | L::Timeline | L::TimelineBelow | L::TimelineWave | L::FishboneLeft => Direction::Right,
+            L::Left | L::BracketLeft | L::Fishbone => Direction::Left,
             L::UpDown => Direction::Vertical,
             L::OrgChart | L::Tree | L::TimelineVertical => Direction::Down,
             L::OrgUp | L::TreeUp => Direction::Up,
@@ -399,8 +399,9 @@ impl LayoutKind {
             (L::BracketRight | L::BracketLeft | L::Bracket, D::Both) => Some(L::Bracket),
             (L::Tree | L::TreeUp, D::Down) => Some(L::Tree),
             (L::Tree | L::TreeUp, D::Up) => Some(L::TreeUp),
-            (L::Fishbone | L::FishboneLeft, D::Right) => Some(L::Fishbone),
-            (L::Fishbone | L::FishboneLeft, D::Left) => Some(L::FishboneLeft),
+            // Fischgräte: Kopf rechts heißt Gräten nach links
+            (L::Fishbone | L::FishboneLeft, D::Left) => Some(L::Fishbone),
+            (L::Fishbone | L::FishboneLeft, D::Right) => Some(L::FishboneLeft),
             (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Right) => Some(if self == L::TimelineVertical { L::Timeline } else { self }),
             (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Down) => Some(L::TimelineVertical),
             (L::Clockwise | L::Radial, D::Both) => Some(self),

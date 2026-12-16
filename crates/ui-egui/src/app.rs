@@ -803,6 +803,10 @@ impl Mindfrei {
                 };
                 self.set_layout(k);
             }
+            "layout.freeMove" => {
+                self.free_move = !self.free_move;
+                self.status = if self.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
+            }
             "view.darkMode" => {
                 self.ui_mode = if self.ui_dark() { UiMode::Light } else { UiMode::Dark };
                 self.style_dirty = true;
@@ -945,6 +949,11 @@ impl Mindfrei {
                 }
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
+                }
+                if let Some(d) = other.strip_prefix("direction.") {
+                    if self.exec("layout.direction", json!({"dir": d})).is_some() {
+                        self.fit_next = true;
+                    }
                 }
                 if other == "view.titleBlock" {
                     self.open_title_block(None);
