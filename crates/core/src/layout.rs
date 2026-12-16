@@ -84,6 +84,8 @@ pub struct Layout {
     pub curves: Vec<Option<crate::route::Path>>,
     /// Weg jeder Beziehung (Index wie `map.arrows`)
     pub arrow_paths: Vec<Option<crate::route::Path>>,
+    /// Umriss ohne die Linienwege (für `reroute`)
+    plain_bounds: Rect,
 }
 
 impl Layout {
@@ -855,15 +857,22 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Vec::new(), arrow_paths: Vec::new() };
-    (l.curves, l.arrow_paths) = crate::route::route_all(&l, map);
+    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Vec::new(), arrow_paths: Vec::new(), plain_bounds: bounds };
+    reroute(&mut l, map);
+    l
+}
+
+/// Linien einer fertigen Anordnung neu führen, etwa wenn sich nur Biegungen geändert haben:
+/// Lage und Größe der Punkte bleiben, nur betroffene Linien werden neu berechnet.
+pub fn reroute(l: &mut Layout, map: &Map) {
+    (l.curves, l.arrow_paths) = crate::route::route_all(l, map);
+    l.bounds = l.plain_bounds;
     // umgeleitete Äste können über die Punkte hinausragen
     for c in l.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
         for (x, y) in crate::route::sample(c, 12) {
             l.bounds = union(l.bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    l
 }
 
 #[cfg(test)]
