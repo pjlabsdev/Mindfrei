@@ -323,16 +323,31 @@ pub struct PjMind {
 
 impl PjMind {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        install_fonts(&cc.egui_ctx);
         let settings: Settings = cc
             .storage
             .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
             .unwrap_or_default();
+        let last_file = settings.last_file.clone();
+        let mut app = Self::with_settings(&cc.egui_ctx, settings);
+        let arg = std::env::args().nth(1).filter(|a| {
+            let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+            crate::import::IMPORT_EXT.contains(&ext.as_str())
+        });
+        if let Some(p) = arg.or(last_file) {
+            app.load(PathBuf::from(p));
+        }
+        app.check_recovery();
+        app
+    }
+
+    /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
+    fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+        install_fonts(egui_ctx);
         let themes = theme::themes();
-        let mut app = Self {
+        let app = Self {
             s: Session::new(welcome_map()),
             last_copy: String::new(),
-            images: draw::ImageCache { ctx: Some(cc.egui_ctx.clone()), ..Default::default() },
+            images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             painter_from: None,
             painter_sticky: false,
@@ -356,7 +371,7 @@ impl PjMind {
             fit_next: true,
             center_on: None,
             view_root: None,
-            ctx: Some(cc.egui_ctx.clone()),
+            ctx: Some(egui_ctx.clone()),
             sel_arrow: None,
             link_from: None,
             drag_free_start: None,
@@ -423,16 +438,8 @@ impl PjMind {
             applied_dark: None,
             lines_cache: Default::default(),
         };
-        let arg = std::env::args().nth(1).filter(|a| {
-            let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-            crate::import::IMPORT_EXT.contains(&ext.as_str())
-        });
-        if let Some(p) = arg.or(settings.last_file) {
-            app.load(PathBuf::from(p));
-        }
         crate::i18n::set(app.language);
-        app.apply_style(&cc.egui_ctx);
-        app.check_recovery();
+        app.apply_style(egui_ctx);
         app
     }
 
@@ -457,6 +464,7 @@ impl PjMind {
         let mut t = self.theme().clone();
         if let Some(bg) = self.s.map.style.background.as_deref().and_then(parse_hex) {
             t.background = bg;
+            readable_on(&mut t, bg);
             t.dots = draw::mix(bg, t.text, 0.09);
         }
         t
@@ -1903,7 +1911,8 @@ impl PjMind {
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let empty = Vec::new();
         let measure = |id: NodeId, d: usize| draw::measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw, &self.images);
-        layout::compute_from(map, root, map.style.layout, &measure)
+        let callout_w = |s: &str| tw(s, 12.5, false);
+        layout::compute_measured(map, root, map.style.layout, &measure, &callout_w)
     }
 
     fn canvas(&mut self, ui: &mut egui::Ui) {
@@ -2531,6 +2540,25 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
 
 /// PNG in doppelter Auflösung (scharf auf Retina-Bildschirmen und im Druck).
 #[cfg(not(target_arch = "wasm32"))]
+/// Eigene Hintergrundfarbe der Map: Schrift, Hinweise und Links passend hell oder dunkel machen,
+/// sonst stünde z. B. die helle Schrift eines dunklen Themas auf hellem Papier.
+fn readable_on(t: &mut Theme, bg: Color32) {
+    let lum = |c: Color32| 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
+    let light_bg = lum(bg) > 140.0;
+    if light_bg == !t.dark {
+        return;
+    }
+    if light_bg {
+        t.text = Color32::from_rgb(0x24, 0x24, 0x24);
+        t.link = Color32::from_rgb(0x1f, 0x5f, 0xbf);
+    } else {
+        t.text = Color32::from_rgb(0xf2, 0xf2, 0xf2);
+        t.link = Color32::from_rgb(0x8a, 0xb8, 0xff);
+    }
+    t.muted = draw::mix(bg, t.text, 0.6);
+    t.dark = !light_bg;
+}
+
 pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
     let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
     let size = tree.size();
@@ -2794,5 +2822,191 @@ mod tests {
         let j = serde_json::to_string(&Settings { canvas_mode: CanvasMode::FollowUi, ..Settings::default() }).unwrap_or_default();
         let back: Settings = serde_json::from_str(&j).unwrap_or_default();
         assert!(back.canvas_mode == CanvasMode::FollowUi);
+    }
+}
+
+/// Prüfungen, die die Oberfläche ohne Fenster brauchen: Export, Layout mit gemessenen Texten.
+#[cfg(test)]
+mod headless {
+    use super::*;
+
+    pub(super) fn app(map: Map) -> PjMind {
+        let ctx = egui::Context::default();
+        let mut app = PjMind::with_settings(&ctx, Settings::default());
+        let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+        out.textures_delta.clear();
+        app.s = Session::new(map);
+        app
+    }
+
+    /// Alle Koordinaten der SVG-Elemente (ohne den Hintergrund) und die Größe des Dokuments.
+    pub(super) fn coords(svg: &str) -> ((f32, f32), Vec<(f32, f32)>) {
+        let num = |s: &str| s.trim().parse::<f32>().unwrap_or(f32::NAN);
+        let attr = |tag: &str, k: &str| -> Option<f32> {
+            let i = tag.find(&format!(" {k}=\""))? + k.len() + 3;
+            let j = tag[i..].find('"')? + i;
+            Some(num(&tag[i..j]))
+        };
+        let head = svg.lines().next().unwrap_or_default();
+        let size = (attr(head, "width").unwrap_or(0.0), attr(head, "height").unwrap_or(0.0));
+        let mut pts = Vec::new();
+        for tag in svg.lines().skip(2) {
+            if tag.starts_with("<rect") {
+                let (x, y, w, h) = (attr(tag, "x"), attr(tag, "y"), attr(tag, "width"), attr(tag, "height"));
+                if let (Some(x), Some(y), Some(w), Some(h)) = (x, y, w, h) {
+                    pts.push((x, y));
+                    pts.push((x + w, y + h));
+                }
+            } else if tag.starts_with("<circle") {
+                if let (Some(x), Some(y), Some(r)) = (attr(tag, "cx"), attr(tag, "cy"), attr(tag, "r")) {
+                    pts.push((x - r, y - r));
+                    pts.push((x + r, y + r));
+                }
+            } else if tag.starts_with("<text") {
+                if let (Some(x), Some(y)) = (attr(tag, "x"), attr(tag, "y")) {
+                    pts.push((x, y));
+                }
+            } else if let Some(i) = tag.find(" points=\"").map(|i| i + 9).or_else(|| tag.find(" d=\"").map(|i| i + 4)) {
+                let j = tag[i..].find('"').map(|j| j + i).unwrap_or(i);
+                let ns: Vec<f32> = tag[i..j]
+                    .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+                    .filter(|s| !s.is_empty())
+                    .map(num)
+                    .collect();
+                // bei Kurven liegen die Stützpunkte außerhalb – nur Anfangs- und Endpunkt zählen sicher
+                if tag.starts_with("<path") && ns.len() == 8 {
+                    let [x0, y0, x1, y1, x2, y2, x3, y3] = [ns[0], ns[1], ns[2], ns[3], ns[4], ns[5], ns[6], ns[7]];
+                    for k in 0..=20 {
+                        let t = k as f32 / 20.0;
+                        let u = 1.0 - t;
+                        let b = |a: f32, b: f32, c: f32, d: f32| a * u * u * u + 3.0 * b * u * u * t + 3.0 * c * u * t * t + d * t * t * t;
+                        pts.push((b(x0, x1, x2, x3), b(y0, y1, y2, y3)));
+                    }
+                } else {
+                    for c in ns.chunks(2) {
+                        if let [x, y] = c {
+                            pts.push((*x, *y));
+                        }
+                    }
+                }
+            }
+        }
+        (size, pts)
+    }
+
+    fn sample_map(layout: LayoutKind) -> Map {
+        let mut m = Map::new("Mitte");
+        let r = m.root;
+        let a = m.add_child(r, "Rechts oben");
+        let a1 = m.add_child(a, "Rechts unten tief");
+        let b = m.add_child(r, "Links");
+        m.nodes[b].side = Side::Left;
+        let b1 = m.add_child(b, "Links tief");
+        let c = m.add_child(r, "Dritter Ast");
+        let c1 = m.add_child(c, "Ganz unten");
+        m.nodes[a].boundary = Some("#3366ff".into());
+        m.nodes[c].summary = Some("Zusammenfassung".into());
+        m.nodes[b].summary = Some("Summe links".into());
+        m.nodes[b1].callout = Some("Sprechblase links".into());
+        m.nodes[a1].callout = Some("Sprechblase rechts".into());
+        m.nodes[c1].callout = Some("Unten".into());
+        m.nodes[c].callout = Some("Am Hauptast".into());
+        m.nodes[r].callout = Some("An der Mitte\nzweizeilig".into());
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None });
+        m.style.layout = layout;
+        m
+    }
+
+    /// Punkte, Sprechblasen und Beschriftungen der Zusammenfassungen dürfen sich nicht überdecken.
+    #[test]
+    fn callouts_and_summaries_do_not_overlap() {
+        for layout in LayoutKind::ALL {
+            let mut app = app(sample_map(layout));
+            let ctx = app.ctx.clone().expect("ctx");
+            let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+            let lines = app.compute_lines(&painter);
+            let l = app.make_layout(&painter, &lines, app.s.map.root);
+            let mut boxes: Vec<(String, layout::Rect)> = Vec::new();
+            for p in &l.placed {
+                boxes.push((format!("Punkt {}", app.s.map.nodes[p.id].text), p.rect));
+                if let Some(c) = p.callout {
+                    boxes.push((format!("Sprechblase an {}", app.s.map.nodes[p.id].text), c));
+                }
+            }
+            for sb in &l.summaries {
+                boxes.push((format!("Zusammenfassung an {}", app.s.map.nodes[sb.id].text), sb.label));
+            }
+            for (i, (na, a)) in boxes.iter().enumerate() {
+                for (nb, b) in &boxes[i + 1..] {
+                    let hit = a.x < b.right() - 0.5 && b.x < a.right() - 0.5 && a.y < b.bottom() - 0.5 && b.y < a.bottom() - 0.5;
+                    assert!(!hit, "{layout:?}: {na} überdeckt {nb}");
+                }
+            }
+        }
+    }
+
+    /// 3000 Ebenen: Anordnen, Zeichnen und Export laufen auf dem kleinen Test-Stapel (2 MB) ohne Absturz.
+    #[test]
+    fn three_thousand_levels() {
+        let mut m = Map::new("Mitte");
+        let mut id = m.root;
+        for i in 0..3000 {
+            id = m.add_child(id, &format!("Ebene {i}"));
+        }
+        m.nodes[id].callout = Some("ganz unten".into());
+        if let Some(&c) = m.nodes[m.root].children.first() {
+            m.nodes[c].summary = Some("Summe".into());
+        }
+        let mut app = app(m);
+        app.s.map.check_depth().expect("3000 Ebenen erlaubt");
+        for layout in [LayoutKind::Mindmap, LayoutKind::OrgChart, LayoutKind::Fishbone] {
+            app.s.map.style.layout = layout;
+            let svg = app.svg_string(false).expect("svg");
+            assert!(svg.matches("<text").count() >= 3000, "{layout:?}");
+        }
+        let png = render_png(&app.svg_string(false).expect("svg")).expect("png");
+        assert!(png.starts_with(b"\x89PNG"));
+        // Speichern und wieder öffnen
+        let text = crate::mm::write(&app.s.map);
+        let back = crate::mm::parse(&text).expect("mm");
+        assert_eq!(back.max_depth(), 3000);
+        assert!(crate::office::docx(&back).is_ok() && crate::office::xmind(&back).is_ok());
+    }
+
+    /// Dunkles Farbthema auf eigenem hellem Hintergrund (und umgekehrt): Schrift bleibt lesbar.
+    #[test]
+    fn text_readable_on_custom_background() {
+        let lum = |c: Color32| 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
+        for (theme, bg) in [(Some("Nacht"), "#fafafa"), (None, "#1e1e24")] {
+            let mut m = sample_map(LayoutKind::Mindmap);
+            m.style.theme = theme.map(String::from);
+            m.style.background = Some(bg.into());
+            let app = app(m);
+            let t = app.view_theme();
+            let contrast = (lum(t.text) - lum(t.background)).abs();
+            assert!(contrast > 120.0, "{theme:?} auf {bg}: Schrift {:?}", t.text);
+            assert!((lum(t.muted) - lum(t.background)).abs() > 60.0);
+        }
+    }
+
+    #[test]
+    fn export_keeps_relationship_arcs_inside() {
+        for layout in LayoutKind::ALL {
+            let mut app = app(sample_map(layout));
+            // Bild/SVG und Seite für PDF und Druck
+            for paged in [false, true] {
+                let svg = app.svg_string(paged).expect("svg");
+                if std::env::var("DUMP").is_ok() && !paged {
+                    std::fs::write(format!("/tmp/dump_{layout:?}.png"), render_png(&svg).unwrap_or_default()).ok();
+                }
+                let ((w, h), pts) = coords(&svg);
+                assert!(w > 0.0 && h > 0.0);
+                for (x, y) in pts {
+                    assert!(x >= -0.5 && y >= -0.5 && x <= w + 0.5 && y <= h + 0.5, "{layout:?} (Seite: {paged}): Punkt {x},{y} außerhalb {w}×{h}");
+                }
+            }
+        }
     }
 }
