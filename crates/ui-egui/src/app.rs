@@ -1317,10 +1317,10 @@ impl Mindfrei {
                 .iter()
                 .map(|(s, _)| {
                     let png = render_png(s)?;
-                    if kind == "png" {
-                        Ok(png)
-                    } else {
-                        convert_image(&png, kind)
+                    match kind {
+                        "png" => Ok(png),
+                        "eps" | "ps" => postscript(&png, kind == "eps"),
+                        _ => convert_image(&png, kind),
                     }
                 })
                 .collect(),
@@ -3458,6 +3458,40 @@ fn open_with_system(path: &std::path::Path) {
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
 }
 
+/// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn postscript(png: &[u8], eps: bool) -> Result<Vec<u8>, String> {
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?.to_rgba8();
+    let (w, h) = img.dimensions();
+    // 2 Pixel je Punkt wie beim PNG-Export
+    let (pw, ph) = ((w as f32 / 2.0).ceil() as u32, (h as f32 / 2.0).ceil() as u32);
+    let mut s = String::with_capacity((w * h * 6 + 2000) as usize);
+    if eps {
+        s.push_str("%!PS-Adobe-3.0 EPSF-3.0\n");
+    } else {
+        s.push_str("%!PS-Adobe-3.0\n");
+    }
+    s.push_str(&format!("%%BoundingBox: 0 0 {pw} {ph}\n%%Creator: Mindfrei\n%%Pages: 1\n%%EndComments\n"));
+    if !eps {
+        s.push_str(&format!("%%Page: 1 1\n<< /PageSize [{pw} {ph}] >> setpagedevice\n"));
+    }
+    s.push_str(&format!("gsave\n{pw} {ph} scale\n/line {} string def\n{w} {h} 8 [{w} 0 0 -{h} 0 {h}]\n{{currentfile line readhexstring pop}} false 3 colorimage\n", w * 3));
+    let hex = b"0123456789abcdef";
+    for (i, px) in img.pixels().enumerate() {
+        let a = px[3] as u16;
+        for c in 0..3 {
+            let v = ((px[c] as u16 * a + 255 * (255 - a)) / 255) as u8;
+            s.push(hex[(v >> 4) as usize] as char);
+            s.push(hex[(v & 15) as usize] as char);
+        }
+        if (i + 1) % 13 == 0 {
+            s.push('\n');
+        }
+    }
+    s.push_str("\ngrestore\nshowpage\n%%EOF\n");
+    Ok(s.into_bytes())
+}
+
 /// PNG in JPG, BMP, TIFF oder WebP umwandeln.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
@@ -3466,9 +3500,10 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
         "jpg" => image::ImageFormat::Jpeg,
         "bmp" => image::ImageFormat::Bmp,
         "tiff" => image::ImageFormat::Tiff,
+        "gif" => image::ImageFormat::Gif,
         _ => image::ImageFormat::WebP,
     };
-    let img = if kind == "jpg" {
+    let img = if kind == "jpg" || kind == "gif" {
         // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
         let mut rgba = img.to_rgba8();
         for px in rgba.pixels_mut() {
@@ -4159,9 +4194,9 @@ mod headless {
         m.nodes[c1].callout = Some("Unten".into());
         m.nodes[c].callout = Some("Am Hauptast".into());
         m.nodes[r].callout = Some("An der Mitte\nzweizeilig".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None, look: None });
         m.style.layout = layout;
         m
     }
@@ -4570,7 +4605,7 @@ mod perf {
         // Beziehungen quer über die Map
         let firsts: Vec<NodeId> = m.nodes[r].children.iter().map(|&a| m.nodes[a].children[0]).collect();
         for w in firsts.windows(2) {
-            m.arrows.push(crate::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None });
+            m.arrows.push(crate::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None, look: None });
         }
         let mut app = app(m);
         let ctx = app.ctx.clone().expect("ctx");
@@ -4647,8 +4682,8 @@ mod smoke {
         m.nodes[b1].set_attr("Start", Some("2026-01-05"));
         m.nodes[b1].set_attr("Ende", Some("2026-02-05"));
         m.nodes[a2].icons.push("full-1".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]) });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]), look: None });
         m
     }
 

@@ -1278,7 +1278,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|png|jpg|bmp|tiff|webp|svg|pdf, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
+                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
                 enabled: always,
                 run: |s, p| {
                     let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
@@ -1296,9 +1296,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
                         vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
                     } else {
-                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, json, km, ics, png, jpg, bmp, tiff, webp, svg, pdf)"));
+                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, json, km, ics, csv, enex, png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps)"));
                     };
-                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg" | "json" | "km" | "ics");
+                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg" | "json" | "km" | "ics" | "csv" | "enex" | "eps" | "ps");
                     let Some(path) = path else {
                         return match parts.as_slice() {
                             [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
@@ -1407,7 +1407,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
                     return Err("ungültige Punkte".into());
                 }
-                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None });
+                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None, look: None });
                 Ok(json!({"index": s.map.arrows.len() - 1}))
             }),
             cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch)}", always, |s, p| {
@@ -2220,6 +2220,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 ]
         .into_iter()
         .chain(crate::more::specs())
+        .chain(crate::look::specs())
+        .chain(crate::content::specs())
         .collect()
     })
 }
@@ -2546,7 +2548,7 @@ mod tests {
         let a1 = s.map.add_child(a, "A1");
         let a2 = s.map.add_child(a, "A2");
         let b = s.map.add_child(s.map.root, "B");
-        let arrow = |from, to, label: &str| Arrow { from, to, label: label.into(), color: Some("#ff0000".into()), bend: Some([(1.0, 2.0), (3.0, 4.0)]) };
+        let arrow = |from, to, label: &str| Arrow { from, to, label: label.into(), color: Some("#ff0000".into()), bend: Some([(1.0, 2.0), (3.0, 4.0)]), look: None };
         s.map.arrows = vec![arrow(a1, a2, "innen"), arrow(a1, b, "raus"), arrow(b, a, "rein")];
         s.execute("node.linkTo", json!({"id": b, "target": a1})).unwrap();
         s.execute("node.linkTo", json!({"id": a2, "target": a1})).unwrap();
