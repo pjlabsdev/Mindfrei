@@ -347,6 +347,9 @@ pub fn opml(xml: &str) -> Result<Map, String> {
                 m.nodes[id].link = link;
                 if !empty {
                     stack.push(id);
+                    if stack.len() > crate::model::MAX_DEPTH + 2 {
+                        return Err(format!("Die Gliederung ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+                    }
                 }
             }
             Event::End(e) if e.name().as_ref() == "outline" => {
@@ -412,6 +415,35 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
             return xmind_xml(&xml);
         }
     };
+    // XMind verschachtelt je Ebene vier JSON-Stufen: Tiefe vorab prüfen, dann ohne Grenze einlesen
+    let mut depth = 0usize;
+    let mut max = 0usize;
+    let mut in_str = false;
+    let mut esc = false;
+    for b in s.bytes() {
+        if in_str {
+            if esc {
+                esc = false;
+            } else if b == b'\\' {
+                esc = true;
+            } else if b == b'"' {
+                in_str = false;
+            }
+            continue;
+        }
+        match b {
+            b'"' => in_str = true,
+            b'{' | b'[' => {
+                depth += 1;
+                max = max.max(depth);
+            }
+            b'}' | b']' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    if max > 4 * crate::model::MAX_DEPTH + 16 {
+        return Err(format!("Die Map ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+    }
     let v = json_value(&s)?;
     let sheets = v.as_array().ok_or("leere XMind-Datei")?;
     let sheet = sheets.first().ok_or("leere XMind-Datei")?;
@@ -439,9 +471,6 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
                 }
             }
         }
-        if t["branch"].as_str() == Some("folded") && m.nodes[parent].parent.is_some() {
-            m.nodes[parent].folded = true;
-        }
         if let Some(ext) = t["extensions"].as_array() {
             for e in ext.iter().filter(|e| e["provider"].as_str() == Some("org.xmind.ui.task")) {
                 let c = &e["content"];
@@ -467,8 +496,9 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         if let Some(sm) = t["children"]["summary"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
             m.nodes[parent].summary = Some(sm.to_string());
         }
-        if let Some(bd) = t["boundaries"].as_array().and_then(|a| a.first()) {
-            m.nodes[parent].boundary = Some(bd["title"].as_str().unwrap_or("").to_string());
+        // Umrandung: PJmind speichert nur die Farbe – Standardfarbe, der Titel kommt in die Notiz-freie Zusammenfassung nicht hinein
+        if t["boundaries"].as_array().is_some_and(|a| !a.is_empty()) {
+            m.nodes[parent].boundary = Some("#d8e7f8".into());
         }
         for key in ["attached", "detached"] {
             if let Some(kids) = t["children"][key].as_array() {
@@ -486,6 +516,9 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
                     crate::model::deep(|| walk(m, id, k, ids));
                 }
             }
+        }
+        if t["branch"].as_str() == Some("folded") && m.nodes[parent].parent.is_some() && !m.nodes[parent].children.is_empty() {
+            m.nodes[parent].folded = true;
         }
     }
     let r = m.root;
@@ -551,7 +584,20 @@ pub struct El {
     pub text: String,
 }
 
+/// Abbau ohne Rekursion: sehr tief verschachtelte Dateien würden sonst den Stapel sprengen.
+impl Drop for El {
+    fn drop(&mut self) {
+        let mut stack = std::mem::take(&mut self.children);
+        while let Some(mut e) = stack.pop() {
+            stack.append(&mut e.children);
+        }
+    }
+}
+
 impl El {
+    fn named(name: String) -> El {
+        El { name, attrs: Vec::new(), children: Vec::new(), text: String::new() }
+    }
     /// Name ohne Namensraum-Präfix
     pub fn local(&self) -> &str {
         self.name.rsplit(':').next().unwrap_or(&self.name)
@@ -565,7 +611,7 @@ impl El {
     pub fn all_text(&self) -> String {
         let mut s = self.text.clone();
         for c in &self.children {
-            let t = c.all_text();
+            let t = crate::model::deep(|| c.all_text());
             if !t.is_empty() {
                 if !s.is_empty() && matches!(c.local(), "p" | "P" | "br" | "div" | "pp" | "Para" | "TextBlock") {
                     s.push('\n');
@@ -578,25 +624,29 @@ impl El {
     pub fn descendants<'a>(&'a self, out: &mut Vec<&'a El>) {
         for c in &self.children {
             out.push(c);
-            c.descendants(out);
+            crate::model::deep(|| c.descendants(out));
         }
     }
 }
 
 pub fn parse_xml(xml: &str) -> Result<El, String> {
     let mut r = Reader::from_str(xml);
-    let mut stack: Vec<El> = vec![El { name: "#doc".into(), ..Default::default() }];
+    let mut stack: Vec<El> = vec![El::named("#doc".into())];
     loop {
         match r.read_event().map_err(|e| format!("XML-Fehler: {e}"))? {
             Event::Start(e) => {
-                let mut el = El { name: e.name().as_ref().to_string(), ..Default::default() };
+                let mut el = El::named(e.name().as_ref().to_string());
                 for a in e.attributes().flatten() {
                     el.attrs.push((a.key.as_ref().to_string(), crate::mm::unescape(&a.value)));
                 }
                 stack.push(el);
+                // Schutz vor extrem tiefen Dateien (Rekursion beim Auswerten und Aufräumen)
+                if stack.len() > 8 * crate::model::MAX_DEPTH + 64 {
+                    return Err(format!("Die Datei ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+                }
             }
             Event::Empty(e) => {
-                let mut el = El { name: e.name().as_ref().to_string(), ..Default::default() };
+                let mut el = El::named(e.name().as_ref().to_string());
                 for a in e.attributes().flatten() {
                     el.attrs.push((a.key.as_ref().to_string(), crate::mm::unescape(&a.value)));
                 }
@@ -909,6 +959,15 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
             }
             if let Some(d) = date("DeadlineDate").or_else(|| date("DueDate")) {
                 m.nodes[id].set_attr(crate::model::TASK_END, Some(&d));
+            }
+        }
+        if let Some(ig) = t.child("IconsGroup").and_then(|g| g.child("Icons")) {
+            for ic in ig.children.iter().filter_map(|c| c.attr("IconType")) {
+                if let Some(pj) = crate::model::ICONS.iter().find(|i| crate::office::mm_icon(i) == Some(ic)) {
+                    if !m.nodes[id].icons.iter().any(|x| x == pj) {
+                        m.nodes[id].icons.push(pj.to_string());
+                    }
+                }
             }
         }
         if let Some(r) = t.child("Resources").and_then(|r| r.child("Resource")).and_then(|r| r.attr("Name")) {
@@ -1243,17 +1302,34 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
     let doc = parse_xml(xml)?;
     let mut all = Vec::new();
     doc.descendants(&mut all);
-    let sheet = all.iter().find(|e| e.local() == "sheet").ok_or("kein Blatt")?;
+    let sheets: Vec<&&El> = all.iter().filter(|e| e.local() == "sheet").collect();
+    let sheet = *sheets.first().ok_or("kein Blatt")?;
     let root = sheet.child("topic").ok_or("kein Hauptthema")?;
     fn title(t: &El) -> String {
         t.child("title").map(|x| x.all_text()).unwrap_or_default()
     }
-    fn walk(t: &El, m: &mut Map, id: usize) {
+    fn walk(t: &El, m: &mut Map, id: usize, ids: &mut std::collections::HashMap<String, usize>) {
+        if let Some(i) = t.attr("id") {
+            ids.insert(i.to_string(), id);
+        }
         if let Some(n) = t.child("notes").and_then(|n| n.child("plain")) {
             m.nodes[id].note = n.all_text();
         }
         if let Some(h) = t.attr("href") {
             m.nodes[id].link = Some(h.into());
+        }
+        if let Some(mr) = t.child("marker-refs") {
+            for x in mr.children.iter().filter_map(|c| c.attr("marker-id")) {
+                if let Some(icon) = pj_icon(x) {
+                    m.nodes[id].icons.push(icon.to_string());
+                }
+            }
+        }
+        if let Some(l) = t.child("labels") {
+            let tags: Vec<String> = l.children.iter().map(|c| c.all_text()).filter(|t| !t.is_empty()).collect();
+            if !tags.is_empty() {
+                m.nodes[id].set_attr(crate::model::TAGS, Some(&tags.join(", ")));
+            }
         }
         if let Some(ch) = t.child("children") {
             for tops in ch.children.iter().filter(|c| c.local() == "topics") {
@@ -1262,16 +1338,42 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
                     let k = m.add_child(id, &title(c));
                     if detached {
                         let n = m.nodes[id].children.len() as f32;
-                        m.nodes[k].free = Some((300.0 + (n % 3.0) * 180.0, -240.0 + 70.0 * n));
+                        let pos = c.child("position");
+                        let at = match pos.map(|p| (p.attr("svg:x").or(p.attr("x")).and_then(|v| v.parse::<f32>().ok()), p.attr("svg:y").or(p.attr("y")).and_then(|v| v.parse::<f32>().ok()))) {
+                            Some((Some(x), Some(y))) => (x, y),
+                            _ => (300.0 + (n % 3.0) * 180.0, -240.0 + 70.0 * n),
+                        };
+                        m.nodes[k].free = Some(at);
                     }
-                    crate::model::deep(|| walk(c, m, k));
+                    crate::model::deep(|| walk(c, m, k, ids));
                 }
             }
+        }
+        // erst nach den Unterpunkten: Anlegen klappt den Elternpunkt sonst wieder auf
+        if t.attr("branch") == Some("folded") && m.nodes[id].parent.is_some() && !m.nodes[id].children.is_empty() {
+            m.nodes[id].folded = true;
         }
     }
     let mut m = Map::new(&title(root));
     let r = m.root;
-    walk(root, &mut m, r);
+    let mut ids = std::collections::HashMap::new();
+    walk(root, &mut m, r, &mut ids);
+    // weitere Blätter als freie Themen
+    for (i, sh) in sheets.iter().enumerate().skip(1) {
+        if let Some(t) = sh.child("topic") {
+            let name = sh.child("title").map(|x| x.all_text()).filter(|s| !s.is_empty()).unwrap_or_else(|| title(t));
+            let id = m.add_child(r, &name);
+            m.nodes[id].free = Some((0.0, 420.0 + 360.0 * (i - 1) as f32));
+            walk(t, &mut m, id, &mut ids);
+        }
+    }
+    // Beziehungen
+    for rel in all.iter().filter(|e| e.local() == "relationship") {
+        if let (Some(a), Some(b)) = (rel.attr("end1").and_then(|x| ids.get(x)), rel.attr("end2").and_then(|x| ids.get(x))) {
+            let label = rel.child("title").map(|x| x.all_text()).unwrap_or_default();
+            m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None });
+        }
+    }
     Ok(m)
 }
 
@@ -1332,6 +1434,33 @@ mod tests {
         let m = itmz(&z.finish().unwrap().into_inner()).unwrap();
         assert_eq!(m.nodes[m.root].text, "Mitte");
         assert_eq!(m.count(), 3);
+    }
+
+    #[test]
+    fn extremely_deep_files_are_refused() {
+        // tiefer als jede Grenze (Gliederung: MAX_DEPTH, XML-Elemente: 8 je Ebene)
+        let n = 8 * crate::model::MAX_DEPTH + 100;
+        let opml = format!("<opml><body>{}{}</body></opml>", "<outline text=\"x\">".repeat(n), "</outline>".repeat(n));
+        assert!(opml_text_guard(&opml));
+        let xml = format!("<a>{}{}</a>", "<b>".repeat(n), "</b>".repeat(n));
+        assert!(parse_xml(&xml).is_err());
+    }
+
+    fn opml_text_guard(t: &str) -> bool {
+        opml(t).is_err()
+    }
+
+    #[test]
+    fn xmind8_xml_details() {
+        let xml = r#"<xmap-content><sheet id="s1"><topic id="r"><title>Mitte</title><children><topics type="attached"><topic id="a" branch="folded"><title>A</title><marker-refs><marker-ref marker-id="priority-2"/></marker-refs><children><topics type="attached"><topic id="a1"><title>A1</title></topic></topics></children></topic><topic id="b"><title>B</title></topic></topics></children></topic><relationships><relationship end1="a" end2="b"><title>hängt ab</title></relationship></relationships></sheet><sheet id="s2"><title>Zweites</title><topic id="z"><title>Z</title></topic></sheet></xmap-content>"#;
+        let m = xmind_xml(xml).unwrap();
+        let a = m.nodes[m.root].children[0];
+        assert!(m.nodes[a].folded);
+        assert_eq!(m.nodes[a].icons, vec!["full-2".to_string()]);
+        assert_eq!(m.arrows.len(), 1);
+        let z = *m.nodes[m.root].children.last().unwrap();
+        assert_eq!(m.nodes[z].text, "Zweites");
+        assert!(m.nodes[z].free.is_some());
     }
 
     #[test]

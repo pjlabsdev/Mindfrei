@@ -556,7 +556,9 @@ impl PjMind {
             }
             "node.fold" => self.toggle_fold(self.s.sel),
             "node.bold" => {
-                self.exec_sel("format.bold", json!({}));
+                // gemischte Auswahl: alle fett, sonst alle umschalten (wie Word)
+                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.nodes[i].bold);
+                self.exec_sel("node.font", json!({"bold": !all_bold}));
             }
             "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
                 self.commit_edit();
@@ -1442,7 +1444,7 @@ impl PjMind {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.confirm || self.show_help || self.replace.is_some();
+        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some();
         if self.edit.is_some() || text_focus || modal {
             return;
         }
@@ -1746,12 +1748,28 @@ impl PjMind {
                 if r.gained_focus() {
                     self.s.checkpoint("Aufgabe");
                 }
-                if r.changed() {
+                let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
+                if r.changed() && !is_date {
                     self.s.map.nodes[id].set_attr(attr, Some(&v));
                     if v.is_empty() {
                         self.s.map.nodes[id].set_attr(attr, None);
                     }
                     self.s.dirty = true;
+                }
+                // Datum erst beim Verlassen prüfen und übernehmen (TT.MM.JJJJ oder JJJJ-MM-TT)
+                if is_date {
+                    let key = ui.make_persistent_id(("pj_task_date", attr));
+                    if r.changed() {
+                        ui.data_mut(|d| d.insert_temp(key, v.clone()));
+                    }
+                    if r.lost_focus() {
+                        if let Some(t) = ui.data_mut(|d| d.remove_temp::<String>(key)) {
+                            let k = if attr == crate::model::TASK_START { "start" } else { "end" };
+                            if self.exec("node.task", json!({"id": id, k: t})).is_none() {
+                                self.status = format!("{}: {t}", crate::i18n::tr("Kein gültiges Datum"));
+                            }
+                        }
+                    }
                 }
                 ui.end_row();
             }
@@ -2272,7 +2290,8 @@ impl PjMind {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        if self.mini_toolbar && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        let dialog_open = self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some();
+        if self.mini_toolbar && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {
