@@ -1,11 +1,11 @@
 //! Symbole der Oberfläche (Menüband, Titelleiste, Datei-Seite).
 //!
-//! Wie in Word kommen die Symbole aus den Fluent UI System Icons von Microsoft (MIT-Lizenz,
-//! `assets/fluent-icons/LICENSE`), dem Symbolstil von Office. Jedes Symbol ist dem Befehl in
-//! Word zugeordnet, der dasselbe tut (`fluent_name`). Die SVGs werden mit resvg in genau der
-//! Bildschirmgröße gerastert, zwischengespeichert und in der Textfarbe eingefärbt.
-//! Ohne Fluent-Gegenstück (Vorschau von Punktform und Linienart) und auf wasm zeichnen
-//! eigene Vektor-Icons auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
+//! Die Symbole sind die von WordCraft (github.com/storytold/wordcraft, MIT OR Apache-2.0,
+//! `assets/ui-icons`), gezeichnet wie in Word: Umriss in der Textfarbe (`currentColor`),
+//! sparsame Farbakzente (Blau, Rot, Gelb …). Jedes Symbol ist dem Word-Befehl zugeordnet, der
+//! dasselbe tut (`svg_name`). resvg rastert sie in genau der Bildschirmgröße und speichert sie
+//! zwischen. Ohne Gegenstück (Vorschau von Punktform und Linienart) und auf wasm zeichnen eigene
+//! Vektor-Icons auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
 
 use egui::epaint::{PathShape, PathStroke};
 use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
@@ -184,7 +184,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
     #[cfg(not(target_arch = "wasm32"))]
-    if fluent::paint(p, r, icon, c, accent) {
+    if svg::paint(p, r, icon, c, accent) {
         return;
     }
     paint_own(p, r, icon, c, accent);
@@ -837,211 +837,182 @@ fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) {
     }
 }
 
-/// Name des Fluent-Symbols, das dem Word-Befehl entspricht, und die Farbebene darüber
-/// (Schriftfarbe, Texthervorhebung: farbiger Balken wie in Word).
-pub(super) fn fluent_name(icon: Icon) -> Option<(&'static str, Option<&'static str>)> {
+/// Name der Symboldatei in `assets/ui-icons`, die dem Word-Befehl entspricht.
+pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
     Some(match icon {
-        Icon::Underline => ("text_underline", None),
-        Icon::Strike => ("text_strikethrough", None),
-        Icon::AlignLeft => ("text_align_left", None),
-        Icon::AlignCenter => ("text_align_center", None),
-        Icon::AlignRight => ("text_align_right", None),
-        Icon::ClearFormat => ("text_clear_formatting", None),
-        Icon::Highlight => ("highlight", Some("highlight_accent")),
-        Icon::Settings => ("settings", None),
-        Icon::New => ("document_add", None),
-        Icon::Open => ("folder_open", None),
-        Icon::Save => ("save", None),
-        Icon::Export => ("arrow_export_ltr", None),
-        Icon::Child => ("text_indent_increase_ltr", None),
-        Icon::Sibling => ("text_bullet_list_add", None),
-        Icon::MainBranch => ("branch_fork", None),
-        Icon::Edit => ("edit", None),
-        Icon::Delete => ("delete", None),
-        Icon::Undo => ("arrow_undo", None),
-        Icon::Redo => ("arrow_redo", None),
-        Icon::Up => ("arrow_up", None),
-        Icon::Down => ("arrow_down", None),
-        Icon::Fold => ("chevron_up_down", None),
-        Icon::Bold => ("text_bold", None),
-        Icon::Note => ("note", None),
-        Icon::Link => ("link", None),
-        Icon::LayoutMind => ("organization_horizontal", None),
-        Icon::LayoutLogic => ("text_bullet_list_tree", None),
-        Icon::LayoutOrg => ("organization", None),
-        Icon::Fit => ("zoom_fit", None),
-        Icon::ZoomIn => ("zoom_in", None),
-        Icon::ZoomOut => ("zoom_out", None),
-        Icon::Zoom100 => ("ratio_one_to_one", None),
-        Icon::CollapseAll => ("arrow_collapse_all", None),
-        Icon::ExpandAll => ("arrow_expand_all", None),
-        Icon::Panel => ("panel_right", None),
-        Icon::Ribbon => ("chevron_up", None),
-        Icon::Search => ("search", None),
-        Icon::Next => ("chevron_right", None),
-        Icon::Keyboard => ("keyboard", None),
-        Icon::Info => ("info", None),
-        Icon::Marker => ("paint_bucket", None),
-        Icon::Back => ("arrow_left", None),
-        Icon::Home => ("home", None),
-        Icon::Close => ("dismiss", None),
-        Icon::Chevron => ("chevron_down", None),
-        Icon::More => ("more_horizontal", None),
-        Icon::Plus => ("add", None),
-        Icon::Minus => ("subtract", None),
-        Icon::Share => ("share", None),
-        Icon::Moon => ("dark_theme", None),
-        Icon::Command => ("search", None),
-        Icon::Lock => ("lock_closed", None),
-        Icon::Paste => ("clipboard_paste", None),
-        Icon::Cut => ("cut", None),
-        Icon::Copy => ("copy", None),
-        Icon::Duplicate => ("copy_add", None),
-        Icon::Floating => ("textbox", None),
-        Icon::Relation => ("connector", None),
-        Icon::Boundary => ("border_outside", None),
-        Icon::Summary => ("braces", None),
-        Icon::Task => ("task_list_ltr", None),
-        Icon::Tag => ("tag", None),
-        Icon::Smiley => ("emoji", None),
-        Icon::Numbering => ("text_number_list_ltr", None),
-        Icon::Rainbow => ("color", None),
-        Icon::Outline => ("document_bullet_list", None),
-        Icon::Gantt => ("gantt_chart", None),
-        Icon::Present => ("slide_play", None),
-        Icon::Focus => ("target", None),
-        Icon::Sort => ("text_sort_ascending", None),
-        Icon::Replace => ("text_replace", None),
-        Icon::Import => ("arrow_import", None),
-        Icon::Balance => ("scales", None),
-        Icon::Level => ("layer", None),
-        Icon::Image => ("image", None),
-        Icon::Comment => ("comment", None),
-        Icon::Callout => ("chat", None),
-        Icon::Brush => ("paint_brush", None),
-        Icon::Italic => ("text_italic", None),
-        Icon::FontBigger => ("font_increase", None),
-        Icon::FontSmaller => ("font_decrease", None),
-        Icon::TextColor => ("text_color", Some("text_color_accent")),
-        Icon::Spacing => ("auto_fit_width", None),
-        Icon::Grid => ("grid_dots", None),
-        Icon::Zen => ("full_screen_maximize", None),
-        Icon::Minimap => ("map", None),
-        Icon::Selection => ("select_all_on", None),
-        Icon::LinkNode => ("link_square", None),
-        Icon::Print => ("print", None),
-        Icon::Formula => ("math_formula", None),
-        Icon::Table => ("table", None),
-        Icon::Clipart => ("icons", None),
-        Icon::Brainstorm => ("lightbulb", None),
-        Icon::Kanban => ("board", None),
-        Icon::Embed => ("image_add", None),
-        Icon::Update => ("arrow_sync", None),
-        Icon::Paper => ("document_one_page", None),
-        Icon::Portrait => ("document", None),
-        Icon::Landscape => ("document_landscape", None),
-        Icon::ChangeCase => ("text_change_case", None),
-        _ => return None,
-    })
-}
-
-/// Farbe der gefüllten Fläche, wie bei den farbigen Symbolen in Word (Office-Farben).
-/// Text- und Steuersymbole (Fett, Ausrichten, Pfeile, Schließen …) bleiben einfarbig wie dort.
-pub(super) fn office_tint(icon: Icon) -> Option<Color32> {
-    const B: Color32 = Color32::from_rgb(0x2b, 0x7c, 0xd3);
-    const Y: Color32 = Color32::from_rgb(0xf2, 0xb5, 0x2e);
-    const G: Color32 = Color32::from_rgb(0x3a, 0x9b, 0x4c);
-    const R: Color32 = Color32::from_rgb(0xd9, 0x46, 0x3b);
-    const O: Color32 = Color32::from_rgb(0xe8, 0x84, 0x2c);
-    const P: Color32 = Color32::from_rgb(0x8a, 0x5c, 0xd1);
-    const T: Color32 = Color32::from_rgb(0x1f, 0x9e, 0x99);
-    Some(match icon {
-        Icon::New | Icon::Save | Icon::Export | Icon::Import | Icon::Print | Icon::Home | Icon::Undo | Icon::Redo | Icon::Cut | Icon::Copy | Icon::Duplicate | Icon::Child | Icon::Sibling | Icon::Edit | Icon::Replace | Icon::Selection | Icon::Link | Icon::LinkNode | Icon::Callout | Icon::Table | Icon::Formula | Icon::Floating | Icon::LayoutMind | Icon::Level | Icon::Outline | Icon::Zen | Icon::Panel | Icon::Fit | Icon::ZoomIn | Icon::ZoomOut | Icon::Zoom100 | Icon::CollapseAll | Icon::ExpandAll | Icon::Sort | Icon::Info | Icon::Share | Icon::Paper | Icon::Portrait | Icon::Landscape | Icon::Moon => B,
-        Icon::Open | Icon::Paste | Icon::Brush | Icon::Note | Icon::Comment | Icon::Smiley | Icon::Marker | Icon::Brainstorm | Icon::Lock => Y,
-        Icon::Task | Icon::Image | Icon::Embed | Icon::LayoutOrg | Icon::Gantt | Icon::Minimap | Icon::Update => G,
-        Icon::ClearFormat | Icon::Delete | Icon::Focus => R,
-        Icon::Tag | Icon::Relation | Icon::Present => O,
-        Icon::Clipart | Icon::Boundary | Icon::Summary | Icon::Rainbow => P,
-        Icon::MainBranch | Icon::Spacing | Icon::Balance | Icon::LayoutLogic | Icon::Kanban | Icon::Settings => T,
+        Icon::Underline => "underline",
+        Icon::Strike => "strike",
+        Icon::AlignLeft => "alignLeft",
+        Icon::AlignCenter => "alignCenter",
+        Icon::AlignRight => "alignRight",
+        Icon::ClearFormat => "clear",
+        Icon::Highlight => "highlight",
+        Icon::Settings => "options",
+        Icon::New => "blankPage",
+        Icon::Open => "open",
+        Icon::Save => "save",
+        Icon::Export => "export",
+        Icon::Child => "outlineDemote",
+        Icon::Sibling => "insertBelow",
+        Icon::MainBranch => "outlinePromote",
+        Icon::Edit => "pencil",
+        Icon::Delete => "reject",
+        Icon::Undo => "undo",
+        Icon::Redo => "redo",
+        Icon::Up => "outlineUp",
+        Icon::Down => "outlineDown",
+        Icon::Fold => "outlineCollapse",
+        Icon::Bold => "bold",
+        Icon::Note => "addNote",
+        Icon::Link => "link",
+        Icon::LayoutMind => "smartArt",
+        Icon::LayoutLogic => "multilevel",
+        Icon::LayoutOrg => "smartArtLayouts",
+        Icon::Fit => "onePage",
+        Icon::ZoomIn => "zoomIn",
+        Icon::ZoomOut => "zoomOut",
+        Icon::Zoom100 => "zoom100",
+        Icon::CollapseAll => "outlineCollapse",
+        Icon::ExpandAll => "outlineExpand",
+        Icon::Panel => "navPane",
+        Icon::Ribbon => "chevronUp",
+        Icon::Search => "find",
+        Icon::Next => "chevronRight",
+        Icon::Keyboard => "launcher",
+        Icon::Info => "info",
+        Icon::Marker => "pageColor",
+        Icon::Back => "railBack",
+        Icon::Home => "railHome",
+        Icon::Close => "close",
+        Icon::Chevron => "chevronDown",
+        Icon::More => "more",
+        Icon::Plus => "plus",
+        Icon::Minus => "minus",
+        Icon::Share => "share",
+        Icon::Moon => "darkMode",
+        Icon::Command => "search",
+        Icon::Lock => "protect",
+        Icon::Paste => "paste",
+        Icon::Cut => "cut",
+        Icon::Copy => "copy",
+        Icon::Duplicate => "newWindow",
+        Icon::Floating => "textBox",
+        Icon::Relation => "shape.curvedArrowConnector",
+        Icon::Boundary => "pageBorders",
+        Icon::Summary => "enclose",
+        Icon::Task => "ccCheckBox",
+        Icon::Tag => "labels",
+        Icon::Smiley => "symbol",
+        Icon::Numbering => "numbering",
+        Icon::Rainbow => "colors",
+        Icon::Outline => "outline",
+        Icon::Gantt => "chart",
+        Icon::Present => "replayPlay",
+        Icon::Focus => "focus",
+        Icon::Sort => "sort",
+        Icon::Replace => "replace",
+        Icon::Import => "object",
+        Icon::Balance => "distributeCols",
+        Icon::Level => "outlineBody",
+        Icon::Image => "picture",
+        Icon::Comment => "newComment",
+        Icon::Callout => "comment",
+        Icon::Brush => "painter",
+        Icon::Italic => "italic",
+        Icon::FontBigger => "grow",
+        Icon::FontSmaller => "shrink",
+        Icon::TextColor => "fontcolor",
+        Icon::Spacing => "paraSpacing",
+        Icon::Grid => "gridlines",
+        Icon::Zen => "immersive",
+        Icon::Minimap => "multiplePages",
+        Icon::Selection => "select",
+        Icon::LinkNode => "crossRef",
+        Icon::Print => "print",
+        Icon::Formula => "equation",
+        Icon::Table => "table",
+        Icon::Clipart => "icons",
+        Icon::Brainstorm => "researcher",
+        Icon::Kanban => "columns",
+        Icon::Embed => "onlinePicture",
+        Icon::Update => "update",
+        Icon::Paper => "size",
+        Icon::Portrait => "orientation",
+        Icon::Landscape => "orientation",
+        Icon::ChangeCase => "case",
         _ => return None,
     })
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-mod fluent {
-    use super::{fluent_name, office_tint, Icon};
+mod svg {
+    use super::{svg_name, Icon};
     use egui::{pos2, Color32, Painter, Rect, TextureHandle, TextureOptions};
     use std::collections::HashMap;
 
-    include!("fluent_svgs.rs");
+    include!("ui_svgs.rs");
 
-    /// Gelb der Texthervorhebung (wie in Word).
-    const HIGHLIGHT: Color32 = Color32::from_rgb(0xf2, 0xc9, 0x4c);
+    type Key = (&'static str, u32, [u8; 4], bool);
 
     #[derive(Default, Clone)]
-    struct Cache(HashMap<(&'static str, u32), Option<TextureHandle>>);
+    struct Cache(HashMap<Key, Option<TextureHandle>>);
 
-    /// Passende Entwurfsgröße (16, 20 oder 24) für eine Anzeige von `side` Punkten.
-    fn source(name: &str, side: f32) -> Option<&'static str> {
-        let want = if side <= 18.0 { 16 } else if side <= 22.0 { 20 } else { 24 };
-        let all: Vec<(u32, &'static str)> = SVGS.iter().filter(|(n, _, _)| *n == name).map(|&(_, s, d)| (s, d)).collect();
-        all.iter().find(|(s, _)| *s == want).or_else(|| all.iter().filter(|(s, _)| *s > want).min_by_key(|(s, _)| *s)).or_else(|| all.iter().max_by_key(|(s, _)| *s)).map(|&(_, d)| d)
+    fn hex(c: Color32) -> String {
+        format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b())
     }
 
-    /// Rastert das SVG als weiße Maske (Deckkraft = Form) in `px`×`px` Bildpunkten.
+    /// Setzt die Textfarbe ein; `mono` färbt auch alle Akzente in der Textfarbe (deaktiviert).
+    fn colored(svg: &str, c: Color32, mono: bool) -> String {
+        let mut s = svg.replace("currentColor", &hex(c));
+        if mono {
+            for (i, _) in svg.match_indices("=\"#") {
+                if let Some(v) = svg.get(i + 2..i + 9) {
+                    s = s.replace(v, &hex(c));
+                }
+            }
+        }
+        if c.a() < 255 && !s.contains("opacity=\"0.") {
+            s = s.replacen("<svg ", &format!("<svg opacity=\"{:.3}\" ", c.a() as f32 / 255.0), 1);
+        }
+        s
+    }
+
     fn raster(svg: &str, px: u32) -> Option<egui::ColorImage> {
         let tree = resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default()).ok()?;
         let mut pm = resvg::tiny_skia::Pixmap::new(px, px)?;
         let sz = tree.size();
         let t = resvg::tiny_skia::Transform::from_scale(px as f32 / sz.width(), px as f32 / sz.height());
         resvg::render(&tree, t, &mut pm.as_mut());
-        let rgba: Vec<u8> = pm.pixels().iter().flat_map(|q| {
-            let a = q.alpha();
-            [a, a, a, a]
-        }).collect();
-        Some(egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], &rgba))
+        Some(egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], pm.data()))
     }
 
-    fn texture(p: &Painter, name: &'static str, side: f32, px: u32) -> Option<TextureHandle> {
+    fn texture(p: &Painter, key: Key, c: Color32) -> Option<TextureHandle> {
         let ctx = p.ctx();
-        let id = egui::Id::unique("fluent-icons");
-        if let Some(t) = ctx.data(|d| d.get_temp::<Cache>(id).and_then(|c| c.0.get(&(name, px)).cloned())) {
+        let id = egui::Id::unique("ui-svg-icons");
+        if let Some(t) = ctx.data(|d| d.get_temp::<Cache>(id).and_then(|m| m.0.get(&key).cloned())) {
             return t;
         }
-        let tex = source(name, side).and_then(|svg| raster(svg, px)).map(|img| ctx.load_texture(format!("fluent-{name}-{px}"), img, TextureOptions::LINEAR));
+        let (name, px, _, mono) = key;
+        let svg = SVGS.iter().find(|(n, _)| *n == name).map(|(_, d)| *d);
+        let tex = svg.and_then(|d| raster(&colored(d, c, mono), px)).map(|img| ctx.load_texture(format!("ui-{name}-{px}"), img, TextureOptions::LINEAR));
         ctx.data_mut(|d| {
-            d.get_temp_mut_or_default::<Cache>(id).0.insert((name, px), tex.clone());
+            d.get_temp_mut_or_default::<Cache>(id).0.insert(key, tex.clone());
         });
         tex
     }
 
-    /// Zeichnet das Fluent-Symbol; `false`, wenn es keins gibt.
+    /// Zeichnet das Symbol; `false`, wenn es keins gibt.
     pub(super) fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) -> bool {
-        let Some((name, layer)) = fluent_name(icon) else { return false };
+        let Some(name) = svg_name(icon) else { return false };
         let ppp = p.ctx().pixels_per_point();
         let px = (r.width() * ppp).round().max(1.0) as u32;
         // auf ganze Bildpunkte legen, damit die Linien scharf bleiben
         let min = pos2((r.min.x * ppp).round() / ppp, (r.min.y * ppp).round() / ppp);
         let rr = Rect::from_min_size(min, egui::vec2(px as f32 / ppp, px as f32 / ppp));
-        let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
-        let Some(base) = texture(p, name, r.width(), px) else { return false };
-        // farbig wie in Word: gefüllte Form in der Office-Farbe, Umriss in der Textfarbe darüber
-        // (deaktiviert: Aufrufer gibt Text- und Akzentfarbe gleich, dann einfarbig blass)
-        if let Some(tint) = office_tint(icon).filter(|_| c != accent) {
-            let filled: &'static str = SVGS.iter().map(|(n, _, _)| *n).find(|n| n.strip_suffix("_filled") == Some(name)).unwrap_or("");
-            if let Some(f) = texture(p, filled, r.width(), px) {
-                p.image(f.id(), rr, uv, tint);
-            }
-        }
-        p.image(base.id(), rr, uv, c);
-        if let Some(l) = layer {
-            if let Some(t) = texture(p, l, r.width(), px) {
-                let lc = if icon == Icon::Highlight { HIGHLIGHT } else { accent };
-                // deaktiviert: Balken so blass wie das Symbol
-                let lc = if c == accent { c } else { lc };
-                p.image(t.id(), rr, uv, lc);
-            }
-        }
+        // deaktiviert: Aufrufer gibt Text- und Akzentfarbe gleich, dann ganz in dieser Farbe
+        let mono = c == accent;
+        let Some(t) = texture(p, (name, px, c.to_array(), mono), c) else { return false };
+        p.image(t.id(), rr, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         true
     }
 
@@ -1050,13 +1021,10 @@ mod fluent {
         use super::*;
 
         #[test]
-        fn every_mapped_icon_has_svgs() {
-            for &(name, size, svg) in SVGS {
-                assert!(raster(svg, size).is_some(), "{name}_{size} lässt sich nicht rastern");
-            }
-            for name in SVGS.iter().map(|(n, _, _)| *n) {
-                for side in [14.0, 16.0, 20.0, 28.0] {
-                    assert!(source(name, side).is_some());
+        fn every_icon_renders() {
+            for &(name, svg) in SVGS {
+                for mono in [false, true] {
+                    assert!(raster(&colored(svg, Color32::from_rgb(40, 40, 40), mono), 20).is_some(), "{name} lässt sich nicht rastern");
                 }
             }
         }
