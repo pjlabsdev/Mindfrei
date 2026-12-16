@@ -80,9 +80,16 @@ pub struct Layout {
     pub axes: Vec<Vec<(f32, f32)>>,
     /// eigene Kantenführung zu einem Punkt (Linienzug vom Elternpunkt zum Punkt)
     pub links: Vec<(NodeId, Vec<(f32, f32)>)>,
+    /// Kurve jedes Asts zum Elternpunkt (Index wie `placed`), ausweichend oder von Hand gebogen
+    pub curves: Vec<Option<crate::route::Curve>>,
 }
 
 impl Layout {
+    /// Kurve des Asts zu `id` (Weltkoordinaten).
+    pub fn curve(&self, id: NodeId) -> Option<crate::route::Curve> {
+        self.index.get(id).copied().flatten().and_then(|i| self.curves.get(i).copied().flatten())
+    }
+
     /// Eigene Kantenführung zu `id`, falls die Anordnung eine vorgibt.
     pub fn link(&self, id: NodeId) -> Option<&[(f32, f32)]> {
         self.links.iter().find(|(i, _)| *i == id).map(|(_, p)| p.as_slice())
@@ -841,7 +848,9 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    Layout { placed, index, bounds, kind, root, summaries, axes, links }
+    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Vec::new() };
+    l.curves = crate::route::route_edges(&l, map);
+    l
 }
 
 #[cfg(test)]

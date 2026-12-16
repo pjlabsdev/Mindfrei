@@ -331,7 +331,7 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
 }
 
 const THEME_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="PJmind"><a:themeElements><a:clrScheme name="PJmind"><a:dk1><a:srgbClr val="242424"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F2A44"/></a:dk2><a:lt2><a:srgbClr val="F3F3F3"/></a:lt2><a:accent1><a:srgbClr val="00838A"/></a:accent1><a:accent2><a:srgbClr val="2F6DB5"/></a:accent2><a:accent3><a:srgbClr val="2F8F6B"/></a:accent3><a:accent4><a:srgbClr val="8A5CC2"/></a:accent4><a:accent5><a:srgbClr val="D08A1F"/></a:accent5><a:accent6><a:srgbClr val="C8463D"/></a:accent6><a:hlink><a:srgbClr val="0B62B5"/></a:hlink><a:folHlink><a:srgbClr val="8A5CC2"/></a:folHlink></a:clrScheme><a:fontScheme name="PJmind"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="PJmind"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>"#;
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Mindfrei"><a:themeElements><a:clrScheme name="Mindfrei"><a:dk1><a:srgbClr val="242424"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F2A44"/></a:dk2><a:lt2><a:srgbClr val="F3F3F3"/></a:lt2><a:accent1><a:srgbClr val="00838A"/></a:accent1><a:accent2><a:srgbClr val="2F6DB5"/></a:accent2><a:accent3><a:srgbClr val="2F8F6B"/></a:accent3><a:accent4><a:srgbClr val="8A5CC2"/></a:accent4><a:accent5><a:srgbClr val="D08A1F"/></a:accent5><a:accent6><a:srgbClr val="C8463D"/></a:accent6><a:hlink><a:srgbClr val="0B62B5"/></a:hlink><a:folHlink><a:srgbClr val="8A5CC2"/></a:folHlink></a:clrScheme><a:fontScheme name="Mindfrei"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="Mindfrei"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>"#;
 
 // ---------- XMind ----------
 
@@ -343,11 +343,11 @@ pub fn xmind(map: &Map) -> R<Vec<u8>> {
 
 fn xmind_inner(map: &Map) -> R<Vec<u8>> {
     let mut counter = 0u32;
-    let tid = |id: NodeId| format!("pjmind-{id}");
+    let tid = |id: NodeId| format!("mindfrei-{id}");
     fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
         *counter += 1;
         let n = &map.nodes[id];
-        let mut t = serde_json::json!({"id": format!("pjmind-{id}"), "class": "topic", "title": n.text});
+        let mut t = serde_json::json!({"id": format!("mindfrei-{id}"), "class": "topic", "title": n.text});
         // Symbole als Marker (Priorität/Fortschritt nach XMind-Namen, sonst eigener Name)
         let markers: Vec<serde_json::Value> = n.icons.iter().map(|i| serde_json::json!({"markerId": xmind_marker(i)})).collect();
         if !markers.is_empty() {
@@ -371,7 +371,7 @@ fn xmind_inner(map: &Map) -> R<Vec<u8>> {
             t["extensions"] = serde_json::json!([{"provider": "org.xmind.ui.task", "content": info}]);
         }
         if let Some(c) = &n.callout {
-            t["children"] = serde_json::json!({"callout": [{"id": format!("pjmind-callout-{id}"), "title": c}]});
+            t["children"] = serde_json::json!({"callout": [{"id": format!("mindfrei-callout-{id}"), "title": c}]});
         }
         if let Some((x, y)) = n.free {
             t["position"] = serde_json::json!({"x": x, "y": y});
@@ -380,7 +380,7 @@ fn xmind_inner(map: &Map) -> R<Vec<u8>> {
             t["branch"] = serde_json::json!("folded");
         }
         if n.boundary.is_some() {
-            t["boundaries"] = serde_json::json!([{"id": format!("pjmind-boundary-{id}"), "range": "master"}]);
+            t["boundaries"] = serde_json::json!([{"id": format!("mindfrei-boundary-{id}"), "range": "master"}]);
         }
         if !n.note.is_empty() {
             t["notes"] = serde_json::json!({"plain": {"content": n.note}});
@@ -395,8 +395,8 @@ fn xmind_inner(map: &Map) -> R<Vec<u8>> {
         let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
         let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
         if let Some(sm) = n.summary.as_deref().filter(|_| !attached.is_empty()) {
-            let sid = format!("pjmind-summary-{id}");
-            t["summaries"] = serde_json::json!([{"id": format!("pjmind-sum-{id}"), "range": format!("(0,{})", attached.len() - 1), "topicId": sid}]);
+            let sid = format!("mindfrei-summary-{id}");
+            t["summaries"] = serde_json::json!([{"id": format!("mindfrei-sum-{id}"), "range": format!("(0,{})", attached.len() - 1), "topicId": sid}]);
             let mut ch = t.get("children").cloned().unwrap_or_else(|| serde_json::json!({}));
             ch["summary"] = serde_json::json!([{"id": sid, "title": sm}]);
             t["children"] = ch;
@@ -419,21 +419,21 @@ fn xmind_inner(map: &Map) -> R<Vec<u8>> {
         .iter()
         .enumerate()
         .filter(|(_, a)| map.nodes.get(a.from).is_some_and(|n| n.alive) && map.nodes.get(a.to).is_some_and(|n| n.alive))
-        .map(|(i, a)| serde_json::json!({"id": format!("pjmind-rel-{i}"), "end1Id": tid(a.from), "end2Id": tid(a.to), "title": a.label}))
+        .map(|(i, a)| serde_json::json!({"id": format!("mindfrei-rel-{i}"), "end1Id": tid(a.from), "end2Id": tid(a.to), "title": a.label}))
         .collect();
-    let mut sheet = serde_json::json!({ "id": "pjmind-sheet", "class": "sheet", "title": "Blatt 1", "rootTopic": root });
+    let mut sheet = serde_json::json!({ "id": "mindfrei-sheet", "class": "sheet", "title": "Blatt 1", "rootTopic": root });
     if !rels.is_empty() {
         sheet["relationships"] = serde_json::json!(rels);
     }
     let content = serde_json::json!([sheet]);
     let mut z = Zip::new();
     z.add("content.json", serde_json::to_string(&content).map_err(|e| e.to_string())?.as_bytes())?;
-    z.add("metadata.json", format!(r#"{{"creator":{{"name":"PJmind","version":"{}"}}}}"#, env!("CARGO_PKG_VERSION")).as_bytes())?;
+    z.add("metadata.json", format!(r#"{{"creator":{{"name":"Mindfrei","version":"{}"}}}}"#, env!("CARGO_PKG_VERSION")).as_bytes())?;
     z.add("manifest.json", br#"{"file-entries":{"content.json":{},"metadata.json":{}}}"#)?;
     z.finish()
 }
 
-/// PJmind-Symbol → XMind-Marker (bekannte Namen übersetzen, sonst unverändert).
+/// Mindfrei-Symbol → XMind-Marker (bekannte Namen übersetzen, sonst unverändert).
 fn xmind_marker(icon: &str) -> String {
     match icon {
         "full-1" | "prio1" => "priority-1",
@@ -469,7 +469,7 @@ fn xmind_marker(icon: &str) -> String {
 
 // ---------- MindManager ----------
 
-/// PJmind-Symbol → MindManager-Standardsymbol.
+/// Mindfrei-Symbol → MindManager-Standardsymbol.
 pub(crate) fn mm_icon(icon: &str) -> Option<&'static str> {
     Some(match icon {
         "full-1" => "urn:mindjet:Prio1",
@@ -617,7 +617,7 @@ mod tests {
         let mut m = sample();
         let a = m.nodes[m.root].children[0];
         let b = m.nodes[m.root].children[1];
-        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "bedingt".into(), color: None });
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "bedingt".into(), color: None, bend: None });
         m.nodes[a].set_attr(crate::model::TASK_PROGRESS, Some("50"));
         m.nodes[a].icons.push("full-1".into());
         let fr = m.add_child(m.root, "Frei");

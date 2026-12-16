@@ -15,8 +15,21 @@ impl std::fmt::Display for MmError {
 
 const KNOWN: &[&str] = &[
     "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "FREE", "HGAP_QUANTITY",
-    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT", "PJMIND_ALIGN",
+    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT", "PJMIND_ALIGN", "PJMIND_BEND",
 ];
+
+/// Ziehpunkte einer gebogenen Linie als „x1;y1;x2;y2“.
+fn encode_bend(b: [(f32, f32); 2]) -> String {
+    format!("{:.1};{:.1};{:.1};{:.1}", b[0].0, b[0].1, b[1].0, b[1].1)
+}
+
+fn decode_bend(s: &str) -> Option<[(f32, f32); 2]> {
+    let v: Vec<f32> = s.split(';').filter(|x| !x.trim().is_empty()).map(|x| x.trim().parse::<f32>().ok().filter(|f| f.is_finite() && f.abs() < 1.0e6)).collect::<Option<_>>()?;
+    match v.as_slice() {
+        [a, b, c, d] => Some([(*a, *b), (*c, *d)]),
+        _ => None,
+    }
+}
 
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
     e.attributes()
@@ -121,6 +134,7 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "PJMIND_CALLOUT" => n.callout = Some(v),
             "PJMIND_FORMULA" => n.formula = Some(v).filter(|f| !f.trim().is_empty()),
             "PJMIND_TABLE" => n.table = crate::model::decode_table(&v),
+            "PJMIND_BEND" => n.bend = decode_bend(&v),
             "PJMIND_ALIGN" => n.align = Some(v.to_lowercase()).filter(|a| matches!(a.as_str(), "left" | "center" | "right")),
             _ if KNOWN.contains(&k.as_str()) => {}
             _ => n.extra_attrs.push((k, v)),
@@ -206,7 +220,8 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
     let mut reader = Reader::from_str(xml);
     let mut map = Map { nodes: Vec::new(), root: 0, arrows: Vec::new(), style: Default::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
     // Beziehungen: (Quelle, Ziel-ID, Beschriftung, Farbe)
-    let mut pending_arrows: Vec<(NodeId, String, String, Option<String>)> = Vec::new();
+    #[allow(clippy::type_complexity)]
+    let mut pending_arrows: Vec<(NodeId, String, String, Option<String>, Option<[(f32, f32); 2]>)> = Vec::new();
     let mut stack: Vec<NodeId> = Vec::new();
     // Für richcontent: Rohtext sammeln
     let mut rich: Option<(String, usize, String)> = None; // (TYPE, depth, html)
@@ -399,7 +414,7 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                             let get = |k: &str| a.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone());
                             if let Some(dest) = get("DESTINATION") {
                                 let label = get("MIDDLE_LABEL").or_else(|| get("SOURCE_LABEL")).unwrap_or_default();
-                                pending_arrows.push((cur, dest, label, get("COLOR")));
+                                pending_arrows.push((cur, dest, label, get("COLOR"), get("PJMIND_BEND").and_then(|b| decode_bend(&b))));
                             }
                         }
                     }
@@ -523,9 +538,9 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
     // eingeklapptes zentrales Thema ergibt keinen Sinn
     let r = map.root;
     map.nodes[r].folded = false;
-    for (from, dest, label, color) in pending_arrows {
+    for (from, dest, label, color, bend) in pending_arrows {
         if let Some(to) = map.nodes.iter().position(|n| n.uid == dest) {
-            map.arrows.push(crate::model::Arrow { from, to, label, color });
+            map.arrows.push(crate::model::Arrow { from, to, label, color, bend });
         }
     }
     // Seiten der Hauptäste: fehlt POSITION, abwechselnd verteilen
@@ -548,7 +563,7 @@ pub fn write(map: &Map) -> String {
     }
     let map = &map;
     let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
-    s.push_str("<!--Erstellt mit PJmind. Zum Ansehen in Freeplane oder PJmind öffnen.-->\n");
+    s.push_str("<!--Erstellt mit Mindfrei. Zum Ansehen in Freeplane oder Mindfrei öffnen.-->\n");
     write_node(map, map.root, 0, &mut s);
     // weitere Seiten: eigene Bäume in einem Element, das Freeplane überspringt
     for p in &map.pages {
@@ -584,6 +599,9 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     }
     if let (None, Some((x, y))) = (n.free, n.offset) {
         s.push_str(&format!(" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+    }
+    if let Some(b) = n.bend {
+        s.push_str(&format!(" PJMIND_BEND=\"{}\"", encode_bend(b)));
     }
     if let Some(sm) = &n.summary {
         s.push_str(&format!(" PJMIND_SUMMARY=\"{}\"", escape(sm)));
@@ -664,7 +682,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         if let Some(f) = n.font_scale {
             s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
-            // genaue Größe für PJmind (Freeplane kennt nur ganze Punkte)
+            // genaue Größe für Mindfrei (Freeplane kennt nur ganze Punkte)
             s.push_str(&format!(" PJMIND_SCALE=\"{f:.4}\""));
         }
         s.push_str("/>\n");
@@ -689,6 +707,9 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         if let Some(c) = &a.color {
             s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+        }
+        if let Some(b) = a.bend {
+            s.push_str(&format!(" PJMIND_BEND=\"{}\"", encode_bend(b)));
         }
         s.push_str("/>\n");
     }
@@ -730,6 +751,22 @@ mod tests {
         assert!(out.contains("<map_styles>") && out.contains("TYPE=\"DETAILS\"") && out.contains("CREATED=\"1\""));
         let m2 = parse(&out).unwrap();
         assert_eq!(m2.nodes[m2.root].raw_xml.len(), 2);
+    }
+
+    #[test]
+    fn bent_lines_kept() {
+        let mut m = Map::new("R");
+        let a = m.add_child(m.root, "A");
+        let b = m.add_child(a, "B");
+        m.nodes[b].bend = Some([(12.0, -4.5), (-30.0, 8.0)]);
+        m.nodes[b].uid = "b".into();
+        m.nodes[a].uid = "a".into();
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: String::new(), color: None, bend: Some([(1.0, 2.0), (3.0, 4.0)]) });
+        let back = parse(&write(&m)).unwrap();
+        let bb = back.nodes.iter().position(|n| n.text == "B").unwrap();
+        assert_eq!(back.nodes[bb].bend, Some([(12.0, -4.5), (-30.0, 8.0)]));
+        assert_eq!(back.arrows[0].bend, Some([(1.0, 2.0), (3.0, 4.0)]));
+        assert!(decode_bend("1;2;x;4").is_none() && decode_bend("NaN;1;2;3").is_none());
     }
 
     #[test]
@@ -833,7 +870,7 @@ mod tests {
         m.nodes[a].summary = Some("Kurz".into());
         m.nodes[b].set_attr("Start", Some("2026-01-05"));
         m.nodes[b].icons.push("full-1".into());
-        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None });
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None, bend: None });
         m.style.layout = crate::model::LayoutKind::Timeline;
         m.style.numbering = true;
         let m2 = parse(&write(&m)).unwrap();

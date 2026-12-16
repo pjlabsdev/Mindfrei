@@ -60,7 +60,7 @@ struct Out {
     quit: bool,
 }
 
-pub fn show(app: &mut PjMind, root: &mut Ui) {
+pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let Some(page) = app.backstage else { return };
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
@@ -140,7 +140,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
                     Page::New => templates(app, ui, &k, &t, &mut out, TEMPLATES.len()),
                     Page::Open => {
                         #[cfg(not(target_arch = "wasm32"))]
-                        if tile_row(ui, &k, Icon::Open, "Durchsuchen …", "Eine .mm-Datei von Freeplane, FreeMind oder PJmind öffnen").clicked() {
+                        if tile_row(ui, &k, Icon::Open, "Durchsuchen …", "Eine .mm-Datei von Freeplane, FreeMind oder Mindfrei öffnen").clicked() {
                             app.request(Pending::Open);
                             out.close = true;
                         }
@@ -209,7 +209,7 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
     }
 }
 
-fn print_page(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
+fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     use crate::page::{Orientation, PageSetup, PAPERS};
     let mut ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let before = ps.clone();
@@ -256,6 +256,9 @@ fn print_page(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 ui.end_row();
                 ui.label(crate::i18n::tr("Hintergrund"));
                 ui.checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
+                ui.end_row();
+                ui.label(crate::i18n::tr("Arbeitsfläche"));
+                ui.checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
                 ui.end_row();
             });
             ui.add_space(16.0);
@@ -350,7 +353,7 @@ fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::
     resp
 }
 
-fn templates(app: &mut PjMind, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out, n: usize) {
+fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out, n: usize) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
         for (i, (name, desc, branches)) in TEMPLATES.iter().enumerate().take(n) {
@@ -391,7 +394,7 @@ fn templates(app: &mut PjMind, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out, n
     });
 }
 
-fn recent(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
+fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     if app.recent.is_empty() {
         ui.label(RichText::new(crate::i18n::tr("Noch keine Dateien geöffnet.")).color(k.dim));
         return;
@@ -420,7 +423,7 @@ fn recent(app: &mut PjMind, ui: &mut Ui, k: &Tok, out: &mut Out) {
     }
 }
 
-fn info(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let m = &app.s.map;
     let ids = m.preorder();
     let notes = ids.iter().filter(|&&i| !m.nodes[i].note.is_empty()).count();
@@ -479,7 +482,7 @@ impl OptCat {
 }
 
 /// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
-fn options_page(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
             ui.spacing_mut().button_padding = vec2(10.0, 7.0);
@@ -511,7 +514,7 @@ fn hint(ui: &mut Ui, k: &Tok, t: &str) {
     ui.label(RichText::new(crate::i18n::tr(t)).small().color(k.dim));
 }
 
-fn opt_general(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Allgemein");
     egui::Grid::new("opt_general").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Name für Kommentare:"));
@@ -559,7 +562,7 @@ fn opt_general(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     ui.checkbox(&mut app.show_panel, crate::i18n::tr("Seitenleiste mit Text, Notiz, Aufgabe …"));
 }
 
-fn opt_language(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Sprache der Oberfläche");
     for l in crate::i18n::Language::ALL {
         if ui.radio(app.language == l, l.name()).clicked() {
@@ -572,7 +575,7 @@ fn opt_language(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).");
 }
 
-fn opt_fonts(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Neue Maps");
     egui::Grid::new("opt_fonts").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Standardschrift neuer Maps"));
@@ -600,7 +603,7 @@ fn opt_fonts(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn opt_editing(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Bearbeiten und Auswahl");
     ui.checkbox(&mut app.marquee_select, crate::i18n::tr("Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)"));
     hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
@@ -608,7 +611,7 @@ fn opt_editing(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     ui.checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
 }
 
-fn opt_saving(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Speichern und Wiederherstellung");
     ui.checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
     ui.add_space(6.0);
@@ -620,7 +623,7 @@ fn opt_saving(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.");
 }
 
-fn opt_updates(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Updates");
     ui.checkbox(&mut app.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
     #[cfg(not(target_arch = "wasm32"))]
@@ -641,10 +644,10 @@ fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn opt_advanced(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Optionen für Agenten (MCP)");
     hint(ui, k, "Zeigt die Einstellung für Agenten wie Claude Desktop:");
-    let snippet = r#"{ "mcpServers": { "pjmind": { "command": "pjmind-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;
+    let snippet = r#"{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;
     let mut s = snippet.to_string();
     ui.add(egui::TextEdit::multiline(&mut s).code_editor().desired_rows(2).desired_width(f32::INFINITY));
     if ui.button(crate::i18n::tr("Kopieren")).clicked() {

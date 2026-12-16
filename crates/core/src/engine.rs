@@ -572,6 +572,24 @@ fn coord(p: &Json, key: &str, default: f64) -> f32 {
     p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(default).clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32
 }
 
+/// Ziehpunkte `[[x1, y1], [x2, y2]]`; `null` hebt die eigene Form auf.
+fn bend_param(p: &Json, key: &str) -> std::result::Result<Option<[(f32, f32); 2]>, String> {
+    let v = p.get(key).ok_or(format!("`{key}` fehlt"))?;
+    if v.is_null() {
+        return Ok(None);
+    }
+    let pt = |q: Option<&Json>| -> Option<(f32, f32)> {
+        let a = q?.as_array()?;
+        let f = |i: usize| a.get(i)?.as_f64().filter(|x| x.is_finite()).map(|x| x.clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32);
+        Some((f(0)?, f(1)?))
+    };
+    let arr = v.as_array().ok_or(format!("`{key}` muss [[x, y], [x, y]] oder null sein"))?;
+    match (arr.len(), pt(arr.first()), pt(arr.get(1))) {
+        (2, Some(a), Some(b)) => Ok(Some([a, b])),
+        _ => Err(format!("`{key}` muss [[x, y], [x, y]] oder null sein")),
+    }
+}
+
 fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Json::as_str)
 }
@@ -1041,6 +1059,31 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"reset": count}))
             }),
+            cmd!("node.bend", "Ast biegen", [], None, "{id|path|find?, bend: [[x1, y1], [x2, y2]]|null} – Ziehpunkte der Linie zum Elternpunkt relativ zu ihrem Anfang bzw. Ende; null = automatische Führung", not_root, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].bend = bend_param(p, "bend")?;
+                Ok(json!({}))
+            }),
+            cmd!("line.reset", "Linienform zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt von Hand gebogene Äste (Teilbaum oder ganze Map) und Beziehungen auf", always, |s, p| {
+                let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
+                let start = if all { s.map.root } else { s.target(p)? };
+                let mut stack = vec![start];
+                let mut inside = Vec::new();
+                let mut count = 0;
+                while let Some(id) = stack.pop() {
+                    if s.map.nodes[id].bend.take().is_some() {
+                        count += 1;
+                    }
+                    inside.push(id);
+                    stack.extend(s.map.nodes[id].children.iter().copied());
+                }
+                for a in s.map.arrows.iter_mut().filter(|a| all || inside.contains(&a.from) || inside.contains(&a.to)) {
+                    if a.bend.take().is_some() {
+                        count += 1;
+                    }
+                }
+                Ok(json!({"reset": count}))
+            }),
             cmd!("node.attach", "Freies Thema anhängen", [], None, "{id|path|find?}", always, |s, p| {
                 let id = s.target(p)?;
                 s.map.nodes[id].free = None;
@@ -1052,12 +1095,16 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
                     return Err("ungültige Punkte".into());
                 }
-                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None });
+                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None });
                 Ok(json!({"index": s.map.arrows.len() - 1}))
             }),
-            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null}", always, |s, p| {
+            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch)}", always, |s, p| {
                 let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+                let bend = if p.get("bend").is_some() { Some(bend_param(p, "bend")?) } else { None };
                 let a = s.map.arrows.get_mut(i).ok_or("keine solche Beziehung")?;
+                if let Some(b) = bend {
+                    a.bend = b;
+                }
                 if let Some(l) = str_param(p, "label") {
                     a.label = l.into();
                 }
@@ -1394,7 +1441,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string}", always, |s, p| {
                 let id = s.target(p)?;
                 let text = str_param(p, "text").filter(|t| !t.trim().is_empty()).ok_or("`text` fehlt")?;
-                let author = str_param(p, "author").unwrap_or("PJmind");
+                let author = str_param(p, "author").unwrap_or("Mindfrei");
                 let date = str_param(p, "date").map(String::from).unwrap_or_else(today_string);
                 s.map.nodes[id].attributes.push((crate::model::COMMENT.into(), format!("{author} ({date}): {text}")));
                 Ok(json!({"comments": s.map.nodes[id].comments().len()}))
@@ -1567,6 +1614,42 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     st.page = v.as_str().map(String::from);
                 }
                 Ok(json!({"style": st.encode()}))
+            }),
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+                let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+                if let Some(v) = str_param(p, "paper") {
+                    if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
+                        ps.canvas = false;
+                    } else if v.eq_ignore_ascii_case("custom") {
+                        ps.paper = "custom".into();
+                        ps.canvas = true;
+                    } else {
+                        let paper = crate::page::PAPERS.iter().find(|x| x.id.eq_ignore_ascii_case(v)).ok_or_else(|| format!("unbekanntes Papierformat „{v}“"))?;
+                        ps.paper = paper.id.to_string();
+                        ps.canvas = true;
+                    }
+                }
+                if let Some(v) = str_param(p, "orientation") {
+                    ps.orientation = match v {
+                        "auto" => crate::page::Orientation::Auto,
+                        "portrait" | "hoch" => crate::page::Orientation::Portrait,
+                        "landscape" | "quer" => crate::page::Orientation::Landscape,
+                        _ => return Err(format!("unbekannte Ausrichtung „{v}“ (auto, portrait, landscape)")),
+                    };
+                    ps.canvas = true;
+                }
+                let num = |k: &str| p.get(k).and_then(Json::as_f64).map(|x| x as f32).filter(|x| x.is_finite());
+                if let Some(w) = num("width") {
+                    ps.custom.0 = w.clamp(20.0, 5000.0);
+                }
+                if let Some(h) = num("height") {
+                    ps.custom.1 = h.clamp(20.0, 5000.0);
+                }
+                if let Some(m) = num("margin") {
+                    ps.margin_mm = m.clamp(0.0, 40.0);
+                }
+                s.map.style.page = Some(ps.encode());
+                Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
             }),
             cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname (inspect.designs)}", always, |s, p| {
                 let name = str_param(p, "name").ok_or("`name` fehlt")?;
@@ -1912,7 +1995,7 @@ mod path_param_tests {
 
     #[test]
     fn file_and_find_params_are_not_node_paths() {
-        let dir = std::env::temp_dir().join(format!("pjmind-path-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mindfrei-path-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = Session::default();
         s.execute("node.addChild", json!({"text": "Alpha"})).unwrap();
@@ -2066,7 +2149,7 @@ mod object_tests {
         s.execute("node.addChild", json!({"text": "Bild"})).unwrap();
         // 1×1-PNG
         let png = crate::media::base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==").unwrap();
-        let dir = std::env::temp_dir().join(format!("pjmind-embed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mindfrei-embed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("x.png");
         std::fs::write(&f, &png).unwrap();
@@ -2079,6 +2162,26 @@ mod object_tests {
         let v = s.execute("file.embedImages", json!({})).unwrap();
         assert_eq!(v["embedded"], 1);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn paper_format_command() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let r = s.execute("style.paper", json!({"paper": "a3", "orientation": "landscape"})).unwrap();
+        assert_eq!(r["canvas"], true);
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert_eq!(ps.paper, "A3");
+        assert_eq!(ps.orientation, crate::page::Orientation::Landscape);
+        // bleibt beim Speichern erhalten
+        let st = crate::model::MapStyle::decode(&s.map.style.encode());
+        assert_eq!(st.page, s.map.style.page);
+        s.execute("edit.undo", json!({})).unwrap();
+        assert!(s.map.style.page.is_none());
+        s.execute("style.paper", json!({"paper": "none"})).unwrap();
+        assert!(!crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
+        assert!(s.execute("style.paper", json!({"paper": "A9"})).is_err());
+        s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
+        assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
     }
 
     #[test]
@@ -2158,7 +2261,7 @@ mod audit_tests {
     #[test]
     fn save_as_refuses_foreign_extension_and_coords_stay_finite() {
         let mut s = Session::default();
-        assert!(s.execute("file.saveAs", json!({"path": "/tmp/pjmind-audit-plan.md"})).is_err());
+        assert!(s.execute("file.saveAs", json!({"path": "/tmp/mindfrei-audit-plan.md"})).is_err());
         let a = s.execute("node.addChild", json!({"path": "", "text": "A"})).unwrap()["id"].as_u64().unwrap();
         s.execute("node.move", json!({"id": a, "dx": 1e39, "dy": 0})).unwrap();
         s.execute("node.move", json!({"id": a, "dx": -1e39, "dy": 0})).unwrap();

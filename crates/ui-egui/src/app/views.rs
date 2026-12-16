@@ -5,7 +5,7 @@ use super::ribbon::Tok;
 use super::*;
 use egui::{RichText, Ui};
 
-impl PjMind {
+impl Mindfrei {
     // ---------- Gliederung ----------
 
     pub(super) fn outline_view(&mut self, ui: &mut Ui) {
