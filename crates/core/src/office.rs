@@ -45,9 +45,13 @@ fn one_line(s: &str) -> String {
 
 /// Word: zentrales Thema als Titel, Hauptäste als Überschrift 1, darunter Überschriften bzw. Listen.
 pub fn docx(map: &Map) -> R<Vec<u8>> {
+    docx_pages(&[map])
+}
+
+/// Word mit mehreren Seiten: jede Seite beginnt auf einer neuen Druckseite mit ihrem Titel.
+pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let mut body = String::new();
     let para = |style: &str, text: &str| format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", x(text));
-    body.push_str(&para("Title", &one_line(&map.nodes[map.root].text)));
     fn walk(map: &Map, id: NodeId, d: usize, body: &mut String, para: &dyn Fn(&str, &str) -> String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
@@ -89,7 +93,13 @@ pub fn docx(map: &Map) -> R<Vec<u8>> {
             crate::model::deep(|| walk(map, c, d + 1, body, para));
         }
     }
-    walk(map, map.root, 0, &mut body, &para);
+    for (i, map) in maps.iter().enumerate() {
+        if i > 0 {
+            body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
+        }
+        body.push_str(&para("Title", &one_line(&map.nodes[map.root].text)));
+        walk(map, map.root, 0, &mut body, &para);
+    }
     let doc = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>"#
@@ -140,6 +150,63 @@ fn col_name(mut i: usize) -> String {
 
 /// Excel: eine Zeile je Punkt – Ebene, Nummer, Text eingerückt in Spalten, Notiz, Link, Aufgabe, Tags.
 pub fn xlsx(map: &Map) -> R<Vec<u8>> {
+    xlsx_pages(&[("Mindmap".to_string(), map)])
+}
+
+/// Gültiger, eindeutiger Name eines Excel-Arbeitsblatts (höchstens 31 Zeichen, ohne : \\ / ? * [ ]).
+fn sheet_name(title: &str, used: &mut Vec<String>) -> String {
+    let clean: String = title.chars().filter(|c| !matches!(c, ':' | '\\' | '/' | '?' | '*' | '[' | ']') && !c.is_control()).collect();
+    let clean = clean.trim().trim_matches('\'').to_string();
+    let base: String = if clean.is_empty() { "Seite".into() } else { clean.chars().take(31).collect() };
+    let mut name = base.clone();
+    let mut k = 2;
+    while used.iter().any(|u| u.to_lowercase() == name.to_lowercase()) {
+        let suffix = format!(" ({k})");
+        name = format!("{}{suffix}", base.chars().take(31 - suffix.chars().count()).collect::<String>());
+        k += 1;
+    }
+    used.push(name.clone());
+    name
+}
+
+/// Excel mit einem Arbeitsblatt je Seite.
+pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
+    let sheets: Vec<String> = pages.iter().map(|(_, m)| xlsx_sheet(m)).collect();
+    let mut used = Vec::new();
+    let names: Vec<String> = pages.iter().map(|(t, _)| sheet_name(t, &mut used)).collect();
+    let mut ct = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>"#);
+    let mut wb = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>"#);
+    let mut rels = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>"#);
+    for (i, name) in names.iter().enumerate() {
+        let n = i + 1;
+        ct.push_str(&format!("<Override PartName=\"/xl/worksheets/sheet{n}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"));
+        wb.push_str(&format!("<sheet name=\"{}\" sheetId=\"{n}\" r:id=\"rId{}\"/>", xa(name), n + 1));
+        rels.push_str(&format!("<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{n}.xml\"/>", n + 1));
+    }
+    ct.push_str("</Types>");
+    wb.push_str("</sheets></workbook>");
+    rels.push_str("</Relationships>");
+    let mut z = Zip::new();
+    z.add("[Content_Types].xml", ct.as_bytes())?;
+    z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#)?;
+    z.add("xl/workbook.xml", wb.as_bytes())?;
+    z.add("xl/_rels/workbook.xml.rels", rels.as_bytes())?;
+    z.add("xl/styles.xml", XLSX_STYLES)?;
+    for (i, sheet) in sheets.iter().enumerate() {
+        z.add(&format!("xl/worksheets/sheet{}.xml", i + 1), sheet.as_bytes())?;
+    }
+    z.finish()
+}
+
+const XLSX_STYLES: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>"#;
+
+/// Ein Arbeitsblatt: eine Zeile je Punkt.
+fn xlsx_sheet(map: &Map) -> String {
     let ids = map.preorder();
     let maxd = ids.iter().map(|&i| map.depth(i)).max().unwrap_or(0);
     let mut header: Vec<String> = vec!["Ebene".into(), "Nr.".into()];
@@ -191,24 +258,11 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
         }
         rows.push_str("</row>");
     }
-    let sheet = format!(
+    format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="2" width="8" customWidth="1"/><col min="3" max="{}" width="28" customWidth="1"/></cols><sheetData>{rows}</sheetData></worksheet>"#,
         header.len()
-    );
-    let mut z = Zip::new();
-    z.add("[Content_Types].xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>"#)?;
-    z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#)?;
-    z.add("xl/workbook.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Mindmap" sheetId="1" r:id="rId1"/></sheets></workbook>"#)?;
-    z.add("xl/_rels/workbook.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>"#)?;
-    z.add("xl/styles.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>"#)?;
-    z.add("xl/worksheets/sheet1.xml", sheet.as_bytes())?;
-    z.finish()
+    )
 }
 
 // ---------- PowerPoint ----------
@@ -240,10 +294,17 @@ fn slide_xml(shapes: &str) -> String {
 
 /// PowerPoint (16:9): Titelfolie, Folie mit dem Bild der Map, dann je Hauptast eine Folie mit Stichpunkten.
 pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
+    pptx_pages(&[(map, png)])
+}
+
+/// PowerPoint mit mehreren Seiten: je Seite Titelfolie, Bild und Hauptast-Folien.
+pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
     let (sw, sh) = (960 * EMU, 540 * EMU);
-    let mut slides: Vec<(String, bool)> = Vec::new(); // (XML, hat Bild)
+    let mut slides: Vec<(String, Option<usize>)> = Vec::new(); // (XML, Nummer des Bilds)
+    let mut images: Vec<&[u8]> = Vec::new();
+    for &(map, png) in pages {
     let title = one_line(&map.nodes[map.root].text);
-    slides.push((slide_xml(&sp_text(2, "Titel", 60 * EMU, 200 * EMU, 840 * EMU, 140 * EMU, &[(title.clone(), 4400, true, 0)])), false));
+    slides.push((slide_xml(&sp_text(2, "Titel", 60 * EMU, 200 * EMU, 840 * EMU, 140 * EMU, &[(title.clone(), 4400, true, 0)])), None));
     if let Some(png) = png {
         let img = image::load_from_memory(png).map_err(|e| e.to_string())?;
         let (iw, ih) = (img.width() as f64, img.height() as f64);
@@ -254,7 +315,8 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
             (sw - w) / 2,
             (sh - h) / 2
         );
-        slides.push((slide_xml(&pic), true));
+        images.push(png);
+        slides.push((slide_xml(&pic), Some(images.len())));
     }
     // Hauptäste, danach freie Themen – jede eine Folie
     let mut branches = map.attached_children(map.root);
@@ -274,7 +336,8 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
         if !paras.is_empty() {
             shapes.push_str(&sp_text(3, "Inhalt", 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, &paras));
         }
-        slides.push((slide_xml(&shapes), false));
+        slides.push((slide_xml(&shapes), None));
+    }
     }
 
     let mut z = Zip::new();
@@ -313,19 +376,19 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
     z.add("ppt/slideLayouts/_rels/slideLayout1.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>"#)?;
     z.add("ppt/theme/theme1.xml", THEME_XML.as_bytes())?;
-    for (i, (xml, has_img)) in slides.iter().enumerate() {
+    for (i, (xml, img)) in slides.iter().enumerate() {
         let n = i + 1;
         z.add(&format!("ppt/slides/slide{n}.xml"), xml.as_bytes())?;
         let mut r = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>"#);
-        if *has_img {
-            r.push_str(r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>"#);
+        if let Some(k) = img {
+            r.push_str(&format!(r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image{k}.png"/>"#));
         }
         r.push_str("</Relationships>");
         z.add(&format!("ppt/slides/_rels/slide{n}.xml.rels"), r.as_bytes())?;
     }
-    if let Some(png) = png {
-        z.add("ppt/media/image1.png", png)?;
+    for (k, png) in images.iter().enumerate() {
+        z.add(&format!("ppt/media/image{}.png", k + 1), png)?;
     }
     z.finish()
 }
@@ -337,13 +400,33 @@ const THEME_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"
 
 /// XMind (ab XMind 8 Zen/2020): content.json, metadata.json, manifest.json.
 pub fn xmind(map: &Map) -> R<Vec<u8>> {
-    // JSON-Baum: Aufbau, Ausgabe und Abbau sind rekursiv – bei tiefen Maps auf großem Stapel
-    crate::model::deep_stack(|| xmind_inner(map))
+    xmind_pages(&[("Blatt 1".to_string(), map)])
 }
 
-fn xmind_inner(map: &Map) -> R<Vec<u8>> {
+/// XMind mit einem Blatt je Seite.
+pub fn xmind_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
+    // JSON-Baum: Aufbau, Ausgabe und Abbau sind rekursiv – bei tiefen Maps auf großem Stapel
+    crate::model::deep_stack(|| xmind_inner(pages))
+}
+
+fn xmind_inner(pages: &[(String, &Map)]) -> R<Vec<u8>> {
+    let mut sheets = Vec::new();
+    for (k, (title, map)) in pages.iter().enumerate() {
+        sheets.push(xmind_sheet(map, title, k));
+    }
+    let content = serde_json::Value::Array(sheets);
+    let mut z = Zip::new();
+    z.add("content.json", serde_json::to_string(&content).map_err(|e| e.to_string())?.as_bytes())?;
+    z.add("metadata.json", format!(r#"{{"creator":{{"name":"Mindfrei","version":"{}"}}}}"#, env!("CARGO_PKG_VERSION")).as_bytes())?;
+    z.add("manifest.json", br#"{"file-entries":{"content.json":{},"metadata.json":{}}}"#)?;
+    z.finish()
+}
+
+/// Ein XMind-Blatt; `k` macht die Kennungen über alle Blätter eindeutig.
+fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value {
     let mut counter = 0u32;
-    let tid = |id: NodeId| format!("mindfrei-{id}");
+    let pre = if k == 0 { String::new() } else { format!("p{k}-") };
+    let tid = |id: NodeId| format!("mindfrei-{pre}{id}");
     fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
         *counter += 1;
         let n = &map.nodes[id];
@@ -413,7 +496,10 @@ fn xmind_inner(map: &Map) -> R<Vec<u8>> {
         }
         t
     }
-    let root = topic(map, map.root, &mut counter);
+    let mut root = topic(map, map.root, &mut counter);
+    if k > 0 {
+        prefix_ids(&mut root, &pre);
+    }
     let rels: Vec<serde_json::Value> = map
         .arrows
         .iter()
@@ -421,16 +507,40 @@ fn xmind_inner(map: &Map) -> R<Vec<u8>> {
         .filter(|(_, a)| map.nodes.get(a.from).is_some_and(|n| n.alive) && map.nodes.get(a.to).is_some_and(|n| n.alive))
         .map(|(i, a)| serde_json::json!({"id": format!("mindfrei-rel-{i}"), "end1Id": tid(a.from), "end2Id": tid(a.to), "title": a.label}))
         .collect();
-    let mut sheet = serde_json::json!({ "id": "mindfrei-sheet", "class": "sheet", "title": "Blatt 1", "rootTopic": root });
+    let rels: Vec<serde_json::Value> = rels
+        .into_iter()
+        .map(|mut r| {
+            if let Some(id) = r["id"].as_str().map(|i| i.replacen("mindfrei-", &format!("mindfrei-{pre}"), 1)) {
+                r["id"] = serde_json::json!(id);
+            }
+            r
+        })
+        .collect();
+    let sid = if k == 0 { "mindfrei-sheet".to_string() } else { format!("mindfrei-sheet-{k}") };
+    let mut sheet = serde_json::json!({ "id": sid, "class": "sheet", "title": title, "rootTopic": root });
     if !rels.is_empty() {
         sheet["relationships"] = serde_json::json!(rels);
     }
-    let content = serde_json::json!([sheet]);
-    let mut z = Zip::new();
-    z.add("content.json", serde_json::to_string(&content).map_err(|e| e.to_string())?.as_bytes())?;
-    z.add("metadata.json", format!(r#"{{"creator":{{"name":"Mindfrei","version":"{}"}}}}"#, env!("CARGO_PKG_VERSION")).as_bytes())?;
-    z.add("manifest.json", br#"{"file-entries":{"content.json":{},"metadata.json":{}}}"#)?;
-    z.finish()
+    sheet
+}
+
+/// Alle Kennungen eines Themenbaums (`id`, `topicId`) mit einem Präfix versehen.
+fn prefix_ids(v: &mut serde_json::Value, pre: &str) {
+    let mut stack = vec![v];
+    while let Some(v) = stack.pop() {
+        match v {
+            serde_json::Value::Object(o) => {
+                for key in ["id", "topicId"] {
+                    if let Some(s) = o.get(key).and_then(|x| x.as_str()).and_then(|s| s.strip_prefix("mindfrei-")).map(|r| format!("mindfrei-{pre}{r}")) {
+                        o.insert(key.into(), serde_json::json!(s));
+                    }
+                }
+                stack.extend(o.values_mut());
+            }
+            serde_json::Value::Array(a) => stack.extend(a.iter_mut()),
+            _ => {}
+        }
+    }
 }
 
 /// Mindfrei-Symbol → XMind-Marker (bekannte Namen übersetzen, sonst unverändert).

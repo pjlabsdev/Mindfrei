@@ -25,6 +25,7 @@ mod icons;
 mod i18n_check;
 mod keytips;
 mod objects;
+mod protect;
 mod ribbon;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
@@ -408,6 +409,14 @@ pub struct Mindfrei {
     page_rename: Option<(usize, String)>,
     board: objects::Board,
     obj_focus: bool,
+    /// Exportieren: alle Seiten statt nur der aktuellen
+    export_all_pages: bool,
+    /// Exportieren: gewählter Bereich und Dateityp (wie in Word)
+    export_cat: backstage::ExportCat,
+    export_image: &'static str,
+    export_doc: &'static str,
+    /// Kennwort abfragen oder setzen
+    password_dlg: Option<protect::PasswordDlg>,
 }
 
 impl Mindfrei {
@@ -431,6 +440,8 @@ impl Mindfrei {
 
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
     fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        register_renderer();
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -546,6 +557,11 @@ impl Mindfrei {
             page_rename: None,
             board: Default::default(),
             obj_focus: false,
+            export_all_pages: false,
+            export_cat: Default::default(),
+            export_image: "png",
+            export_doc: "docx",
+            password_dlg: None,
         };
         // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
         app.mini_hidden_for = Some(app.s.sel);
@@ -1049,14 +1065,18 @@ impl Mindfrei {
             return;
         }
         match Session::open(&path) {
-            Ok(sess) => {
-                self.s = sess;
-                self.after_document_change();
-                self.status = format!("Geöffnet: {} ({} Punkte)", path.display(), self.s.map.count());
-                self.remember(&path);
-            }
+            Ok(sess) => self.opened(sess, &path),
+            // geschützte Datei: nach dem Kennwort fragen
+            Err(e) if e == crate::crypt::NEEDS_PASSWORD => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Open(path))),
             Err(e) => self.status = format!("Konnte die Datei nicht öffnen: {e}"),
         }
+    }
+
+    fn opened(&mut self, sess: Session, path: &std::path::Path) {
+        self.s = sess;
+        self.after_document_change();
+        self.status = format!("Geöffnet: {} ({} Punkte)", path.display(), self.s.map.count());
+        self.remember(path);
     }
 
     fn after_document_change(&mut self) {
@@ -1152,6 +1172,7 @@ impl Mindfrei {
         for r in std::mem::take(&mut self.s.ui_requests) {
             match r {
                 engine::UiRequest::Dialog("open") => self.do_pending(Pending::Open),
+                engine::UiRequest::Dialog("password") => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Set)),
                 engine::UiRequest::Dialog(_) => {
                     self.save(true);
                 }
@@ -1193,46 +1214,74 @@ impl Mindfrei {
         }
     }
 
-    /// Inhalt einer Exportdatei erzeugen (ohne Dialog).
+    /// Inhalt einer Exportdatei erzeugen (ohne Dialog), nur aktuelle Seite.
     #[cfg(not(target_arch = "wasm32"))]
     fn export_bytes(&mut self, kind: &str) -> Result<Vec<u8>, String> {
-        let m = &self.s.map;
-        Ok(match kind {
-            "md" => export::markdown(m).into_bytes(),
-            "opml" => export::opml(m).into_bytes(),
-            "html" => export::html(m).into_bytes(),
-            "txt" => engine::outline_text(m, m.root).into_bytes(),
-            "mm" => crate::mm::write(m).into_bytes(),
-            "docx" => crate::office::docx(m)?,
-            "xlsx" => crate::office::xlsx(m)?,
-            "xmind" => crate::office::xmind(m)?,
-            "mmap" => crate::office::mmap(m)?,
-            "pptx" => {
-                let png = self.svg_string(false).map(|s| render_png(&s)).transpose()?;
-                crate::office::pptx(&self.s.map, png.as_deref())?
-            }
-            "svg" => self.svg_string(false).ok_or("keine Ansicht")?.into_bytes(),
-            "pdf" => {
-                let (svg, sheets) = self.svg_paged().ok_or("keine Ansicht")?;
-                render_pdf_pages(&svg, &sheets)?
-            }
-            "png" | "jpg" | "bmp" | "tiff" | "webp" => {
-                let png = render_png(&self.svg_string(false).ok_or("keine Ansicht")?)?;
-                if kind == "png" {
-                    png
-                } else {
-                    convert_image(&png, kind)?
+        self.export_pages(kind, export::Scope::Current)?.into_iter().next().ok_or_else(|| "nichts zu exportieren".to_string())
+    }
+
+    /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn export_pages(&mut self, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+        let kind = if kind == "jpeg" { "jpg" } else { kind };
+        if !export::RENDERED.contains(&kind) {
+            let pngs = if kind == "pptx" { Some(self.export_pages("png", scope)?) } else { None };
+            return Ok(vec![export::document(&self.s.map, kind, scope, pngs.as_deref())?]);
+        }
+        // jede Seite kurz zur aktuellen machen und mit demselben Zeichenkern wie der Bildschirm setzen
+        let all = scope == export::Scope::All && self.s.map.page_count() > 1;
+        let n = if all { self.s.map.page_count() } else { 1 };
+        let back = self.s.map.page_index.min(self.s.map.pages.len());
+        let mut svgs: Vec<(String, Option<crate::page::Sheets>)> = Vec::new();
+        let mut err = None;
+        for j in 0..n {
+            if all {
+                if let Err(e) = self.s.map.switch_page(j) {
+                    err = Some(e);
+                    break;
                 }
             }
-            other => return Err(format!("unbekanntes Format {other}")),
-        })
+            let r = if kind == "pdf" { self.svg_paged().map(|(s, sh)| (s, Some(sh))) } else { self.svg_string(false).map(|s| (s, None)) };
+            match r {
+                Some(v) => svgs.push(v),
+                None => {
+                    err = Some("keine Ansicht".to_string());
+                    break;
+                }
+            }
+        }
+        if all {
+            let _ = self.s.map.switch_page(back);
+        }
+        if let Some(e) = err {
+            return Err(e);
+        }
+        match kind {
+            "pdf" => {
+                let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
+                Ok(vec![render_pdf_multi(&parts)?])
+            }
+            "svg" => Ok(svgs.into_iter().map(|(s, _)| s.into_bytes()).collect()),
+            _ => svgs
+                .iter()
+                .map(|(s, _)| {
+                    let png = render_png(s)?;
+                    if kind == "png" {
+                        Ok(png)
+                    } else {
+                        convert_image(&png, kind)
+                    }
+                })
+                .collect(),
+        }
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn export(&mut self, kind: &str) {
+    pub(crate) fn export(&mut self, kind: &str) {
         self.commit_edit();
         let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
-        let content = match self.export_bytes(kind) {
+        let scope = if self.export_all_pages { export::Scope::All } else { export::Scope::Current };
+        let parts = match self.export_pages(kind, scope) {
             Ok(b) => b,
             Err(e) => {
                 self.status = format!("Export fehlgeschlagen: {e}");
@@ -1240,10 +1289,15 @@ impl Mindfrei {
             }
         };
         if let Some(p) = rfd::FileDialog::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
-            match std::fs::write(&p, content) {
-                Ok(()) => self.status = format!("Exportiert: {}", p.display()),
-                Err(e) => self.status = format!("Export fehlgeschlagen: {e}"),
+            let total = parts.len();
+            for (i, content) in parts.iter().enumerate() {
+                let target = export::numbered_path(&p, i, total);
+                if let Err(e) = std::fs::write(&target, content) {
+                    self.status = format!("Export fehlgeschlagen: {e}");
+                    return;
+                }
             }
+            self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
         }
     }
 
@@ -1734,7 +1788,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -3007,7 +3061,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -3355,43 +3409,95 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// Meldet den Zeichenkern beim Kern an: `file.export` kann dann auch Bilder, SVG und PDF
+/// (Kommandozeile, MCP, Befehlssuche).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn register_renderer() {
+    engine::set_renderer(render_headless);
+}
+
+/// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
+#[cfg(not(target_arch = "wasm32"))]
+fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+    let lang = crate::i18n::current().code;
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+    out.textures_delta.clear();
+    app.s = s.clone();
+    let r = app.export_pages(kind, scope);
+    // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
+    crate::i18n::set(Some(lang));
+    r
+}
+
 /// PDF mit einer Seite je Blatt: das SVG über alle Blätter wird einmal eingebettet und auf jeder
 /// Seite passend verschoben gezeigt.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn render_pdf_pages(svg: &str, sheets: &crate::page::Sheets) -> Result<Vec<u8>, String> {
+    render_pdf_multi(&[(svg.to_string(), *sheets)])
+}
+
+/// Ein PDF aus mehreren Mindmap-Seiten, jede auf ihren Blättern.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u8>, String> {
     use pdf_writer::{Content, Finish, Name, Pdf, Rect as PRect, Ref};
-    if sheets.count() <= 1 {
-        return render_pdf(svg);
+    match parts {
+        [] => return Err("nichts zu exportieren".into()),
+        [(svg, sheets)] if sheets.count() <= 1 => return render_pdf(svg),
+        _ => {}
     }
-    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
-    let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
     let mut alloc = Ref::new(1);
     let catalog = alloc.bump();
     let tree_id = alloc.bump();
-    let mut map = std::collections::HashMap::new();
-    let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
-    let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
-    let (pw, ph) = sheets.page;
-    let (w, h) = (sheets.cols as f32 * pw, sheets.rows as f32 * ph);
-    let pages: Vec<(Ref, Ref, u32, u32)> = (0..sheets.rows).flat_map(|r| (0..sheets.cols).map(move |c| (r, c))).map(|(r, c)| (alloc.bump(), alloc.bump(), c, r)).collect();
+    /// (Seite, Inhalt, Name des SVG, Transformation, Seitengröße)
+    type PdfPage = (Ref, Ref, String, [f32; 6], (f32, f32));
+    let mut pages: Vec<PdfPage> = Vec::new();
+    let mut chunks = Vec::new();
+    let mut names: Vec<(String, Ref)> = Vec::new();
+    for (k, (svg, sheets)) in parts.iter().enumerate() {
+        let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+        let size = tree.size();
+        let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
+        let mut map = std::collections::HashMap::new();
+        let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
+        let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
+        let name = format!("S{}", k + 1);
+        names.push((name.clone(), svg_id));
+        chunks.push(chunk);
+        if sheets.count() <= 1 {
+            let (w, h) = (size.width(), size.height());
+            pages.push((alloc.bump(), alloc.bump(), name, [w, 0.0, 0.0, h, 0.0, 0.0], (w, h)));
+            continue;
+        }
+        let (pw, ph) = sheets.page;
+        let (w, h) = (sheets.cols as f32 * pw, sheets.rows as f32 * ph);
+        for r in 0..sheets.rows {
+            for c in 0..sheets.cols {
+                // PDF zählt von unten: Zeile 0 ist die oberste
+                let dy = -((sheets.rows - 1 - r) as f32) * ph;
+                pages.push((alloc.bump(), alloc.bump(), name.clone(), [w, 0.0, 0.0, h, -(c as f32) * pw, dy], (pw, ph)));
+            }
+        }
+    }
     let mut pdf = Pdf::new();
     pdf.catalog(catalog).pages(tree_id);
     pdf.pages(tree_id).kids(pages.iter().map(|p| p.0)).count(pages.len() as i32);
-    let name = Name(b"S1");
-    for &(page_id, content_id, c, r) in &pages {
-        let mut page = pdf.page(page_id);
-        page.media_box(PRect::new(0.0, 0.0, pw, ph));
+    for (page_id, content_id, name, tf, (pw, ph)) in &pages {
+        let svg_id = names.iter().find(|(n, _)| n == name).map(|x| x.1).ok_or("SVG fehlt im PDF")?;
+        let mut page = pdf.page(*page_id);
+        page.media_box(PRect::new(0.0, 0.0, *pw, *ph));
         page.parent(tree_id);
-        page.contents(content_id);
-        page.resources().x_objects().pair(name, svg_id);
+        page.contents(*content_id);
+        page.resources().x_objects().pair(Name(name.as_bytes()), svg_id);
         page.finish();
         let mut content = Content::new();
-        // PDF zählt von unten: Zeile 0 ist die oberste
-        let dy = -((sheets.rows - 1 - r) as f32) * ph;
-        content.transform([w, 0.0, 0.0, h, -(c as f32) * pw, dy]).x_object(name);
-        pdf.stream(content_id, &content.finish());
+        content.transform(*tf).x_object(Name(name.as_bytes()));
+        pdf.stream(*content_id, &content.finish());
     }
-    pdf.extend(&chunk);
+    for chunk in &chunks {
+        pdf.extend(chunk);
+    }
     Ok(pdf.finish())
 }
 
@@ -3542,6 +3648,7 @@ impl Mindfrei {
         self.formula_window(ctx);
         self.table_window(ctx);
         self.recovery_dialog(ctx);
+        self.password_dialog(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.auto_update_tick(ctx);
@@ -3643,6 +3750,8 @@ impl Mindfrei {
         }
         chrome::title_bar(self, root);
         if self.backstage.is_some() {
+            // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
+            self.password_dialog(ctx);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
             // „Nach Updates suchen“ in den Optionen öffnet sein Fenster auch hier
@@ -4168,6 +4277,35 @@ mod headless {
             assert!(contrast > 120.0, "{theme:?} auf {bg}: Schrift {:?}", t.text);
             assert!((lum(t.muted) - lum(t.background)).abs() > 60.0);
         }
+    }
+
+    #[test]
+    fn export_all_pages_and_engine_renderer() {
+        let mut m = Map::new("Erste");
+        m.add_child(m.root, "A");
+        let mut app = headless::app(m);
+        app.s.execute("page.add", json!({"title": "Zweite"})).unwrap();
+        app.s.execute("node.addChild", json!({"text": "B"})).unwrap();
+        let before = app.s.map.clone();
+        let pngs = app.export_pages("png", export::Scope::All).unwrap();
+        assert_eq!(pngs.len(), 2);
+        assert_eq!(app.s.map, before, "Export darf die Seiten nicht umstellen");
+        let pdf = app.export_pages("pdf", export::Scope::All).unwrap();
+        assert_eq!(pdf.len(), 1);
+        let count = |b: &[u8]| String::from_utf8_lossy(b).matches("/Type /Page\n").count() + String::from_utf8_lossy(b).matches("/Type /Page ").count() + String::from_utf8_lossy(b).matches("/Type /Page/").count();
+        assert!(count(&pdf[0]) >= 2 || String::from_utf8_lossy(&pdf[0]).contains("/Count 2"), "zwei PDF-Seiten");
+        assert_eq!(app.export_pages("svg", export::Scope::Current).unwrap().len(), 1);
+        // derselbe Zeichenkern über den Engine-Befehl (Kommandozeile, MCP)
+        register_renderer();
+        let dir = std::env::temp_dir().join(format!("mindfrei-render-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let f = dir.join("karte.png");
+        let r = app.s.execute("file.export", json!({"format": "png", "pages": "all", "path": f.to_string_lossy()})).unwrap();
+        assert_eq!(r["paths"].as_array().map(|a| a.len()), Some(2));
+        assert!(std::fs::read(dir.join("karte-2.png")).unwrap().starts_with(b"\x89PNG"));
+        let svg = app.s.execute("file.export", json!({"format": "svg"})).unwrap();
+        assert!(svg["content"].as_str().unwrap().starts_with("<svg"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

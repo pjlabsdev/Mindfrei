@@ -13,6 +13,21 @@ use std::path::PathBuf;
 
 pub const MAX_UNDO: usize = 200;
 
+/// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Seiten)` → Dateiinhalte (PDF: eins für
+/// alle Seiten; Bilder und SVG: eins je Seite). Der Kern hat keinen Zeichenkern; die Oberfläche
+/// meldet ihren mit [`set_renderer`] an (App und `mindfrei-cli` tun das beim Start).
+pub type Renderer = fn(&Session, &str, crate::export::Scope) -> Result<Vec<Vec<u8>>>;
+
+static RENDERER: std::sync::OnceLock<Renderer> = std::sync::OnceLock::new();
+
+pub fn set_renderer(r: Renderer) {
+    let _ = RENDERER.set(r);
+}
+
+pub fn renderer() -> Option<Renderer> {
+    RENDERER.get().copied()
+}
+
 pub type Result<T> = std::result::Result<T, String>;
 pub type Run = fn(&mut Session, &Json) -> Result<Json>;
 pub type Enabled = fn(&Session, NodeId) -> Result<()>;
@@ -66,6 +81,8 @@ pub struct Session {
     pub ui_requests: Vec<UiRequest>,
     /// während `execute_many`: Einzelschritte nicht in den Verlauf
     pub quiet: bool,
+    /// Kennwort, mit dem die Datei verschlüsselt gespeichert wird (`None` = ungeschützt)
+    pub password: Option<String>,
 }
 
 impl Default for Session {
@@ -78,7 +95,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false }
+        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -87,11 +104,43 @@ impl Session {
             // fremde Formate einlesen; gespeichert wird dann als neue .mm-Datei
             return Ok(Session::new(crate::import::import_file(&path)?));
         }
-        let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let map = mm::parse(&text).map_err(|e| e.0)?;
-        let mut s = Session::new(map);
+        Self::open_with(path, None)
+    }
+
+    /// Öffnet eine .mm-Datei, auch eine mit Kennwort geschützte.
+    pub fn open_with(path: impl Into<PathBuf>, password: Option<&str>) -> Result<Self> {
+        let path = path.into();
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+            return Self::open(path);
+        }
+        let data = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut s = Self::from_bytes(&data, password)?;
         s.path = Some(path);
         Ok(s)
+    }
+
+    /// Sitzung aus dem Inhalt einer .mm-Datei (geschützt oder nicht).
+    pub fn from_bytes(data: &[u8], password: Option<&str>) -> Result<Self> {
+        let (text, password) = if crate::crypt::is_encrypted(data) {
+            let pw = password.filter(|p| !p.is_empty()).ok_or(crate::crypt::NEEDS_PASSWORD)?;
+            (crate::crypt::decrypt(data, pw)?, Some(pw.to_string()))
+        } else {
+            (data.to_vec(), None)
+        };
+        let text = String::from_utf8(text).map_err(|_| "Die Datei ist kein gültiges UTF-8".to_string())?;
+        let map = mm::parse(&text).map_err(|e| e.0)?;
+        let mut s = Session::new(map);
+        s.password = password;
+        Ok(s)
+    }
+
+    /// Inhalt der .mm-Datei, wie er gespeichert wird – mit Kennwort verschlüsselt.
+    pub fn file_bytes(&self) -> Result<Vec<u8>> {
+        let xml = mm::write(&self.map);
+        match self.password.as_deref() {
+            Some(pw) => crate::crypt::encrypt(xml.as_bytes(), pw),
+            None => Ok(xml.into_bytes()),
+        }
     }
 
     /// Legt einen Verlaufsschritt an, bevor die Map direkt geändert wird.
@@ -349,7 +398,7 @@ impl Session {
     pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
         // atomar speichern: erst Zwischendatei, dann umbenennen (wie craft-atomic)
         let tmp = path.with_extension("mm.speichern");
-        std::fs::write(&tmp, mm::write(&self.map)).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        std::fs::write(&tmp, self.file_bytes()?).map_err(|e| format!("{}: {e}", tmp.display()))?;
         std::fs::rename(&tmp, &path).map_err(|e| {
             let _ = std::fs::remove_file(&tmp);
             format!("{}: {e}", path.display())
@@ -1138,14 +1187,14 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Öffnen",
                 menu: &["Datei"],
                 shortcut: Some("Cmd+O"),
-                params: "{path: string}",
+                params: "{path: string, password?: string (bei geschützten Dateien)}",
                 enabled: always,
                 run: |s, p| {
                     let Some(path) = str_param(p, "path") else {
                         s.ui_requests.push(UiRequest::Dialog("open"));
                         return Ok(json!({}));
                     };
-                    *s = Session::open(path)?;
+                    *s = Session::open_with(path, str_param(p, "password"))?;
                     Ok(json!({"nodes": s.map.count()}))
                 },
                 undoable: false,
@@ -1194,41 +1243,77 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 undoable: false,
             },
             CommandSpec {
+                id: "file.protect",
+                label: "Mit Kennwort schützen",
+                menu: &["Datei"],
+                shortcut: None,
+                params: "{password?: string, remove?: bool} – verschlüsselt die Datei beim nächsten Speichern (Argon2id + XChaCha20-Poly1305); remove: Schutz aufheben; ohne Angaben fragt die Oberfläche",
+                enabled: always,
+                run: |s, p| {
+                    if p.get("remove").and_then(Json::as_bool).unwrap_or(false) {
+                        if s.password.take().is_some() {
+                            s.dirty = true;
+                        }
+                        return Ok(json!({"protected": false}));
+                    }
+                    let Some(pw) = str_param(p, "password") else {
+                        s.ui_requests.push(UiRequest::Dialog("password"));
+                        return Ok(json!({"protected": s.password.is_some()}));
+                    };
+                    if pw.is_empty() {
+                        return Err("Das Kennwort darf nicht leer sein – zum Aufheben `remove: true`".into());
+                    }
+                    s.password = Some(pw.to_string());
+                    s.dirty = true;
+                    Ok(json!({"protected": true}))
+                },
+                undoable: false,
+            },
+            CommandSpec {
                 id: "file.export",
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap, path?: string} – ohne path kommt der Inhalt zurück",
+                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|png|jpg|bmp|tiff|webp|svg|pdf, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
                 enabled: always,
                 run: |s, p| {
-                    let fmt = str_param(p, "format").unwrap_or("md");
-                    #[cfg(not(target_arch = "wasm32"))]
-                    if matches!(fmt, "docx" | "xlsx" | "pptx" | "xmind" | "mmap") {
-                        let bytes = match fmt {
-                            "docx" => crate::office::docx(&s.map)?,
-                            "xlsx" => crate::office::xlsx(&s.map)?,
-                            "pptx" => crate::office::pptx(&s.map, None)?,
-                            "xmind" => crate::office::xmind(&s.map)?,
-                            _ => crate::office::mmap(&s.map)?,
-                        };
-                        let path = str_param(p, "path").ok_or("`path` fehlt (Binärformat)")?;
-                        std::fs::write(path, &bytes).map_err(|e| format!("{path}: {e}"))?;
-                        return Ok(json!({"path": path, "bytes": bytes.len()}));
-                    }
-                    let content = match fmt {
-                        "md" | "markdown" => export::markdown(&s.map),
-                        "opml" => export::opml(&s.map),
-                        "mm" => mm::write(&s.map),
-                        "txt" | "outline" => outline_text(&s.map, s.map.root),
-                        "html" => export::html(&s.map),
-                        other => return Err(format!("unbekanntes Format „{other}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap; Bilder und PDF nur in der Oberfläche)")),
+                    let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
+                    let fmt = if fmt == "jpeg" { "jpg".to_string() } else { fmt };
+                    let scope = match str_param(p, "pages") {
+                        None => export::Scope::Current,
+                        Some(v) => export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
                     };
-                    match str_param(p, "path") {
-                        Some(path) => {
-                            std::fs::write(path, &content).map_err(|e| format!("{path}: {e}"))?;
-                            Ok(json!({"path": path, "bytes": content.len()}))
-                        }
-                        None => Ok(json!({"content": content})),
+                    let path = str_param(p, "path");
+                    let parts: Vec<Vec<u8>> = if export::RENDERED.contains(&fmt.as_str()) {
+                        let r = renderer().ok_or("Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli")?;
+                        r(s, &fmt, scope)?
+                    } else if export::DOCUMENTS.contains(&fmt.as_str()) {
+                        // PowerPoint zeigt ein Bild der Map, wenn ein Zeichenkern da ist
+                        let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
+                        vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
+                    } else {
+                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf)"));
+                    };
+                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg");
+                    let Some(path) = path else {
+                        return match parts.as_slice() {
+                            [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
+                            _ if text => Ok(json!({"content": parts.iter().map(|b| String::from_utf8_lossy(b).into_owned()).collect::<Vec<_>>()})),
+                            _ => Err("`path` fehlt (Binärformat)".into()),
+                        };
+                    };
+                    let total = parts.len();
+                    let mut written = Vec::new();
+                    for (i, bytes) in parts.iter().enumerate() {
+                        let target = export::numbered_path(std::path::Path::new(path), i, total);
+                        std::fs::write(&target, bytes).map_err(|e| format!("{}: {e}", target.display()))?;
+                        written.push(target.display().to_string());
+                    }
+                    let bytes: usize = parts.iter().map(Vec::len).sum();
+                    if total == 1 {
+                        Ok(json!({"path": path, "bytes": bytes}))
+                    } else {
+                        Ok(json!({"paths": written, "bytes": bytes}))
                     }
                 },
                 undoable: false,
@@ -2873,6 +2958,66 @@ mod object_tests {
         assert!(s.execute("style.paper", json!({"titleBlock": {"corner": "mitte"}})).is_err());
         s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
         assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
+    }
+
+    #[test]
+    fn password_protects_file_and_backup_bytes() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-pw-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let f = dir.join("geheim.mm");
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "Vertraulich"})).unwrap();
+        assert!(s.execute("file.protect", json!({"password": ""})).is_err());
+        s.execute("file.protect", json!({"password": "sesam"})).unwrap();
+        s.execute("file.saveAs", json!({"path": f.to_string_lossy()})).unwrap();
+        let raw = std::fs::read(&f).unwrap();
+        assert!(crate::crypt::is_encrypted(&raw));
+        assert!(!raw.windows(11).any(|w| w == b"Vertraulich"));
+        assert_eq!(Session::open(&f).err().as_deref(), Some(crate::crypt::NEEDS_PASSWORD));
+        assert_eq!(Session::open_with(&f, Some("falsch")).err().as_deref(), Some(crate::crypt::WRONG_PASSWORD));
+        // über den Befehl öffnen; das Kennwort bleibt für das nächste Speichern
+        let mut t = Session::default();
+        t.execute("file.open", json!({"path": f.to_string_lossy(), "password": "sesam"})).unwrap();
+        assert_eq!(t.password.as_deref(), Some("sesam"));
+        assert_eq!(t.map.nodes[t.map.nodes[t.map.root].children[0]].text, "Vertraulich");
+        assert!(crate::crypt::is_encrypted(&t.file_bytes().unwrap()));
+        // Schutz aufheben: wieder lesbares XML
+        t.execute("file.protect", json!({"remove": true})).unwrap();
+        assert!(t.dirty);
+        t.execute("file.save", json!({})).unwrap();
+        assert!(std::fs::read_to_string(&f).unwrap().contains("Vertraulich"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn export_current_or_all_pages() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "Eins"})).unwrap();
+        s.execute("page.add", json!({"title": "Zweite"})).unwrap();
+        s.execute("node.addChild", json!({"text": "Zwei"})).unwrap();
+        let content = |s: &mut Session, p: Json| s.execute("file.export", p).unwrap()["content"].as_str().unwrap().to_string();
+        let cur = content(&mut s, json!({"format": "md"}));
+        assert!(cur.contains("Zwei") && !cur.contains("Eins"));
+        let all = content(&mut s, json!({"format": "md", "pages": "all"}));
+        assert!(all.find("Eins").unwrap() < all.find("Zwei").unwrap(), "Seiten in Dateireihenfolge");
+        for f in ["txt", "html", "opml"] {
+            let t = content(&mut s, json!({"format": f, "pages": "all"}));
+            assert!(t.contains("Eins") && t.contains("Zwei"), "{f}");
+        }
+        assert!(s.execute("file.export", json!({"format": "md", "pages": "beide"})).is_err());
+        // aktuelle Seite bleibt die aktuelle
+        assert_eq!(s.map.page_index, 1);
+        let dir = std::env::temp_dir().join(format!("mindfrei-pages-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        for f in ["docx", "xlsx", "xmind", "pptx"] {
+            let path = dir.join(format!("x.{f}"));
+            s.execute("file.export", json!({"format": f, "pages": "all", "path": path.to_string_lossy()})).unwrap();
+            assert!(std::fs::metadata(&path).unwrap().len() > 100, "{f}");
+        }
+        assert!(s.execute("file.export", json!({"format": "mmap", "pages": "all", "path": dir.join("x.mmap").to_string_lossy()})).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(crate::export::numbered_path(std::path::Path::new("/a/b.png"), 1, 3), std::path::PathBuf::from("/a/b-2.png"));
+        assert_eq!(crate::export::numbered_path(std::path::Path::new("/a/b.png"), 0, 1), std::path::PathBuf::from("/a/b.png"));
     }
 
     #[test]
