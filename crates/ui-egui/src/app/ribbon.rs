@@ -836,7 +836,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                     }
                 }
                 ui.separator();
-                if ui.button(crate::i18n::tr("Wie die Oberfläche (hell/dunkel)")).clicked() {
+                if ui.button(crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
                     app.exec("style.set", serde_json::json!({"theme": null}));
                 }
             });
@@ -986,6 +986,19 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                     app.exec("view.showLevel", serde_json::json!({"level": lv}));
                     app.fit_next = true;
                 }
+            }
+        });
+    });
+    group(ui, k, "Arbeitsfläche", |ui| {
+        column(ui, |ui| {
+            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
+                app.run("view.paperLight");
+            }
+            if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {
+                app.run("view.paperDark");
+            }
+            if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
+                app.run("view.paperUi");
             }
         });
     });
