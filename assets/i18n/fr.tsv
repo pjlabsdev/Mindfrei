@@ -1511,3 +1511,144 @@ OPML	OPML
 Gliederung für Outliner und Notiz-Apps	Plan pour les outils de plan et les applis de notes
 Nur-Text	Texte brut
 PDF	PDF
+{} exportiert, {} fehlgeschlagen	{} exportés, {} en échec
+Alle Aufgaben	Toutes les tâches
+Alle Callouts	Toutes les bulles
+Alle Themen mit Beziehung	Tous les sujets avec relation
+Alle Themen mit Notiz	Tous les sujets avec note
+Alle Themen mit Tags auswählen	Sélectionner tous les sujets avec étiquettes
+Alle Umrandungen	Tous les contours
+Alle Zusammenfassungen	Tous les résumés
+Alle freien Themen	Tous les sujets libres
+Alle gesperrten Themen	Tous les sujets verrouillés
+Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …	Tout, même niveau, niveau suivant, même type, branche, inverser, sujets avec contour, note …
+Als Gliederung	Comme plan
+Als Tabelle	Comme tableau
+Als ein Thema	Comme un seul sujet
+An das Ende	À la fin
+An den Anfang	Au début
+An den Anfang / an das Ende	Au début / à la fin
+Anhang …	Pièce jointe …
+Anhänge	Pièces jointes
+Ast auswählen	Sélectionner la branche
+Ast exportieren	Exporter la branche
+Ast exportieren …	Exporter la branche …
+Astlinie	Ligne de branche
+Aufgaben mit Termin als Kalendereinträge mit Erinnerung	Tâches avec échéance en événements d’agenda avec rappel
+Auswahl umkehren	Inverser la sélection
+Baum mit Text, Notizen, Links, Symbolen und Attributen	Arbre avec texte, notes, liens, icônes et attributs
+Datei anhängen …	Joindre un fichier …
+Dateien zusammenführen	Fusionner des fichiers
+Dateien zusammenführen (als Ast)	Fusionner des fichiers (comme branche)
+Dateien zusammenführen (als Seiten)	Fusionner des fichiers (comme pages)
+Dateien zusammenführen …	Fusionner des fichiers …
+Die Map hat noch keine Tags.	La carte n’a pas encore d’étiquettes.
+Dieses Thema hat keine Anhänge.	Ce sujet n’a pas de pièces jointes.
+Durchgezogen	Continu
+Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …	Forme propre de ce sujet : ellipse, losange, hexagone, nuage, note …
+Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen.	Une ligne par sujet ; les lignes en retrait deviennent des sous-sujets.
+Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Reprendre une autre carte comme branche principale ou comme pages
+Ellipse	Ellipse
+Exportiert:	Exporté :
+Farbe	Couleur
+Farbe, Stärke und Strichart des Rahmens	Couleur, épaisseur et trait de la bordure
+Farbverlauf und Muster	Dégradé et motif
+Feste Textbreite, Mindesthöhe und Innenrand	Largeur de texte fixe, hauteur minimale et marge intérieure
+Form des Themas	Forme du sujet
+Form wie das Design	Forme du design
+Form: Ellipse	Forme : ellipse
+Form: Raute	Forme : losange
+Form: Sechseck	Forme : hexagone
+Form: Wolke	Forme : nuage
+Freie Themen ausrichten	Aligner les sujets libres
+Freies Thema als Notizzettel	Sujet libre comme note adhésive
+Frühere gespeicherte Fassungen ansehen und wiederherstellen	Voir et restaurer des versions enregistrées antérieures
+Für Mindmap-Webanwendungen im .km-Format	Pour les applications web de cartes au format .km
+Genau zwei Themen auswählen (⌘-Klick)	Sélectionnez exactement deux sujets (⌘-clic)
+Gepunktet	Pointillé
+Gestrichelt	Tirets
+Gitter	Grille
+Gleiche Ebene auswählen	Sélectionner le même niveau
+Gleichen Typ auswählen	Sélectionner le même type
+Größe	Taille
+Größe des Themas	Taille du sujet
+Hoch-/Tiefgestellt	Exposant/indice
+Hochgestellt	Exposant
+In Unterthema kopieren	Copier en sous-sujet
+Inhalte einfügen	Collage spécial
+Inhalte einfügen …	Collage spécial …
+Inhalte einfügen, Anhang, Links in beide Richtungen, Tags verwalten	Collage spécial, pièce jointe, liens dans les deux sens, gérer les étiquettes
+Innenrand	Marge intérieure
+Jede Zeile ein Thema	Un sujet par ligne
+Kalender	Agenda
+Kalender (.ics)	Agenda (.ics)
+KityMinder (.km)	KityMinder (.km)
+Klebezettel	Note adhésive
+Kreis	Cercle
+Links beidseitig	Lien dans les deux sens
+Links in beide Richtungen	Liens dans les deux sens
+Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exporter plusieurs cartes en PDF en une fois
+Mehrere Themen	Plusieurs sujets
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Plusieurs sous-sujets à la fois : une ligne par sujet (⌘M)
+Mindesthöhe	Hauteur minimale
+Mindmap (.mm)	Carte mentale (.mm)
+Mittig	Au milieu
+Noch keine Versionen.	Pas encore de versions.
+Nur Text in das Thema	Seulement le texte dans le sujet
+Nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei	Seulement le sujet sélectionné avec ses sous-sujets dans un fichier
+Nächste Ebene auswählen	Sélectionner le niveau suivant
+Ohne	Aucun
+Ordner und Dateien als Ast einfügen	Insérer dossiers et fichiers comme branche
+Ordnerstruktur importieren	Importer une arborescence
+Ordnerstruktur importieren …	Importer une arborescence …
+Pfeil am Ende	Flèche à la fin
+Punkte mit … auswählen	Sélectionner les sujets avec …
+Rahmen	Bordure
+Raute	Losange
+Schatten	Ombre
+Schatten unter dem Thema	Ombre sous le sujet
+Sechseck	Hexagone
+Senkrecht	Vertical
+Senkrecht verteilen	Répartir verticalement
+Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Sauvegardes du fichier enregistré (les plus récentes d’abord). Une est créée à chaque enregistrement.
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Trier, au début ou à la fin, diviser, fusionner, verrouiller, aligner
+Sperren	Verrouiller
+Sperren / Entsperren	Verrouiller / déverrouiller
+Stapelexport	Export par lot
+Stapelexport (PDF)	Export par lot (PDF)
+Stapelexport …	Export par lot …
+Streifen	Rayures
+Strichart	Type de trait
+Stärke	Épaisseur
+Stärke, Strichart und Pfeil der Linie zu diesem Thema	Épaisseur, trait et flèche de la ligne vers ce sujet
+Tag umbenennen	Renommer l’étiquette
+Tags auflisten	Lister les étiquettes
+Tags verwalten	Gérer les étiquettes
+Tags verwalten …	Gérer les étiquettes …
+Termine als Kalender exportieren (.ics)	Exporter les échéances en agenda (.ics)
+Text hier einfügen (⌘V) und die Art wählen:	Collez le texte ici (⌘V) et choisissez comment :
+Textbreite	Largeur du texte
+Thema gegen Bearbeiten, Verschieben und Löschen sperren	Verrouiller le sujet contre la modification, le déplacement et la suppression
+Thema teilen	Diviser le sujet
+Thema teilen (je Zeile)	Diviser le sujet (par ligne)
+Themen zusammenführen	Fusionner les sujets
+Tiefgestellt	Indice
+Unterpunkte A–Z sortieren	Trier les sous-sujets A–Z
+Version geladen – mit ⌘Z rückgängig	Version chargée – annuler avec ⌘Z
+Version gesichert:	Version sauvegardée :
+Version sichern	Sauvegarder une version
+Version wiederherstellen	Restaurer la version
+Versionen	Versions
+Versionen …	Versions …
+Waagrecht	Horizontal
+Waagrecht verteilen	Répartir horizontalement
+Weitere Exporte	Autres exports
+Word	Word
+Zettel	Fiche
+Zielordner für den Stapelexport (PDF)	Dossier cible de l’export par lot (PDF)
+Ziffern und + − = ( ) hoch- oder tiefstellen	Mettre chiffres et + − = ( ) en exposant ou en indice
+Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Sélectionnez plusieurs sujets à fusionner (⌘-clic)
+Zurücksetzen	Réinitialiser
+⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Début / ⇧⌘Fin
+⌘Einfg	⌘Inser
+⌘M	⌘M

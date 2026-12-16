@@ -174,6 +174,9 @@ impl Session {
         }
         let target = self.target(&params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
+        if crate::more::LOCK_GUARDED.contains(&id) && crate::more::locked_in(&self.map, target, matches!(id, "node.delete" | "edit.cut")) {
+            return Err(format!("{id}: das Thema ist gesperrt (Start → Sperren hebt es auf)"));
+        }
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
@@ -678,6 +681,7 @@ macro_rules! cmd {
         CommandSpec { id: $id, label: $label, menu: &[$($m),*], shortcut: $sc, params: $params, enabled: $en, run: $run, undoable: false }
     };
 }
+pub(crate) use cmd;
 
 /// Überträgt das Aussehen von `from` auf `to` (Pinsel „Format übertragen“). Die Schriftgröße wird
 /// in Punkt übernommen, weil die Grundgröße je Ebene verschieden ist; die Astfarbe so, wie sie an
@@ -739,7 +743,7 @@ fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto
 pub fn always(_: &Session, _: NodeId) -> Result<()> {
     Ok(())
 }
-fn not_root(s: &Session, t: NodeId) -> Result<()> {
+pub(crate) fn not_root(s: &Session, t: NodeId) -> Result<()> {
     if t == s.map.root { Err("das zentrale Thema ist ausgewählt".into()) } else { Ok(()) }
 }
 /// Befehle, die Punkte umhängen, die Seite wechseln oder die Anordnung ändern.
@@ -777,13 +781,13 @@ fn deep(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
 }
 /// Farbparameter: `#rrggbb`, `"none"` (keine Farbe) oder fehlend/null (automatisch).
-fn color_param(p: &Json, key: &str) -> Result<Option<String>> {
+pub(crate) fn color_param(p: &Json, key: &str) -> Result<Option<String>> {
     match p.get(key).and_then(Json::as_str) {
         None => Ok(None),
         Some(c) => crate::theme::valid_color(c).map(Some).ok_or_else(|| "Farbe als #rrggbb oder none".into()),
     }
 }
-fn has_branch(s: &Session, t: NodeId) -> Result<()> {
+pub(crate) fn has_branch(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 1 { Ok(()) } else { Err("kein Ast ausgewählt".into()) }
 }
 fn foldable(s: &Session, t: NodeId) -> Result<()> {
@@ -818,7 +822,7 @@ fn column_ref(s: &mut Session, v: Option<&Json>, default: &str) -> Result<NodeId
 }
 
 /// Bilddatei einlesen (relativ zur Map-Datei) und als data:-Adresse zurückgeben.
-fn embed_image(s: &Session, file: &str) -> Result<String> {
+pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let path = std::path::Path::new(file.trim_start_matches("file:"));
@@ -839,7 +843,7 @@ fn embed_image(s: &Session, file: &str) -> Result<String> {
 const COORD_MAX: f32 = 1.0e6;
 
 /// Koordinate aus den Parametern: endlich und begrenzt, sonst der Vorgabewert.
-fn coord(p: &Json, key: &str, default: f64) -> f32 {
+pub(crate) fn coord(p: &Json, key: &str, default: f64) -> f32 {
     p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(default).clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32
 }
 
@@ -861,7 +865,7 @@ fn bend_param(p: &Json, key: &str) -> std::result::Result<Option<[(f32, f32); 2]
     }
 }
 
-fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
+pub(crate) fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Json::as_str)
 }
 
@@ -1274,7 +1278,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|png|jpg|bmp|tiff|webp|svg|pdf, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
+                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|png|jpg|bmp|tiff|webp|svg|pdf, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
                 enabled: always,
                 run: |s, p| {
                     let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
@@ -1292,9 +1296,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
                         vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
                     } else {
-                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf)"));
+                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, json, km, ics, png, jpg, bmp, tiff, webp, svg, pdf)"));
                     };
-                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg");
+                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg" | "json" | "km" | "ics");
                     let Some(path) = path else {
                         return match parts.as_slice() {
                             [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
@@ -2213,7 +2217,10 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!(query "inspect.commands", "Befehle auflisten", [], None, "{}", always, |s, _| {
                 Ok(serde_json::to_value(s.commands()).unwrap_or(Json::Null))
             }),
-        ]
+                ]
+        .into_iter()
+        .chain(crate::more::specs())
+        .collect()
     })
 }
 

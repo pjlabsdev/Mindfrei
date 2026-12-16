@@ -7,7 +7,7 @@ use quick_xml::Reader;
 
 /// Liest eine Datei anhand ihrer Endung in eine Map.
 /// Alle lesbaren Endungen (für Dateidialoge und Startargumente).
-pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt"];
+pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt", "km", "json", "html", "htm", "docx"];
 
 pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
     // sehr tief verschachtelte Dateien: Einlesen (auch JSON-Bäume und ihr Abbau) auf großem Stapel
@@ -49,9 +49,25 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
         "smmx" => smmx(&std::fs::read(path).map_err(|e| e.to_string())?),
         "mup" | "mindmup" => mup(&read_text(path)?),
         "mindnode" => mindnode(path),
-        "json" => mup(&std::fs::read_to_string(path).map_err(|e| e.to_string())?),
+        "json" | "km" => {
+            let t = read_text(path)?;
+            let v = json_value(&t)?;
+            // eigenes JSON, .km (root.data) oder MindMup
+            if v["format"].as_str() == Some("mindfrei-json") {
+                crate::more::from_json_tree(&v)
+            } else if v["root"]["data"].is_object() {
+                crate::more::from_km(&v)
+            } else {
+                mup(&t)
+            }
+        }
+        "html" | "htm" => Ok(crate::more::from_html(&read_text(path)?, &name)),
+        #[cfg(not(target_arch = "wasm32"))]
+        "docx" => crate::more::from_docx(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        #[cfg(not(target_arch = "wasm32"))]
+        "" if path.is_dir() => crate::more::folder(path, 2000),
         other => Err(format!(
-            "Dateityp „.{other}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)"
+            "Dateityp „.{other}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx)"
         )),
     }
 }

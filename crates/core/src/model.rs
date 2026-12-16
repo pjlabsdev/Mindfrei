@@ -133,6 +133,29 @@ impl Node {
         }
     }
 
+    /// Eigene Eigenschaft (in der .mm-Datei als Attribut `PJMIND_…` am Punkt gespeichert).
+    pub fn prop(&self, key: &str) -> Option<&str> {
+        self.extra_attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    }
+
+    /// Setzt oder löscht (`None` bzw. leer) eine eigene Eigenschaft.
+    pub fn set_prop(&mut self, key: &str, value: Option<&str>) {
+        self.extra_attrs.retain(|(k, _)| k != key);
+        if let Some(v) = value.filter(|v| !v.trim().is_empty()) {
+            self.extra_attrs.push((key.to_string(), v.to_string()));
+        }
+    }
+
+    /// Zahl aus einer eigenen Eigenschaft (endlich, sonst `None`).
+    pub fn prop_f32(&self, key: &str) -> Option<f32> {
+        self.prop(key)?.trim().parse::<f32>().ok().filter(|x| x.is_finite())
+    }
+
+    /// Thema gesperrt: Text, Lage und Unterpunkte lassen sich nicht ändern.
+    pub fn locked(&self) -> bool {
+        self.prop(P_LOCKED) == Some("true")
+    }
+
     pub fn tags(&self) -> Vec<String> {
         self.attr(TAGS).map(|t| t.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
     }
@@ -156,6 +179,17 @@ impl Node {
 }
 
 pub const TAGS: &str = "Tags";
+/// Eigene Eigenschaften der Punkte (Attribute in der .mm-Datei)
+pub const P_LOCKED: &str = "PJMIND_LOCKED";
+pub const P_WIDTH: &str = "PJMIND_WIDTH";
+pub const P_HEIGHT: &str = "PJMIND_HEIGHT";
+pub const P_PADDING: &str = "PJMIND_PADDING";
+pub const P_SHADOW: &str = "PJMIND_SHADOW";
+pub const P_BORDER: &str = "PJMIND_BORDER";
+pub const P_LINE: &str = "PJMIND_LINE";
+pub const P_FILL: &str = "PJMIND_FILL";
+pub const P_ATTACH: &str = "PJMIND_ATTACH";
+pub const P_SHAPE: &str = "PJMIND_SHAPE";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";

@@ -27,6 +27,7 @@ mod keytips;
 mod objects;
 mod protect;
 mod ribbon;
+mod tools;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
@@ -75,6 +76,13 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("F11", "Zen-Modus"),
     ("⌘D", "Duplizieren"),
     ("⌘A", "Alles auswählen"),
+    ("⇧⌘A", "Gleiche Ebene auswählen"),
+    ("⌘⌥A", "Nächste Ebene auswählen"),
+    ("⌥A", "Gleichen Typ auswählen"),
+    ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
+    ("⌘M", "Mehrere Themen"),
+    ("⌘⌥V", "Inhalte einfügen"),
+    ("⌘Einfg", "In Unterthema kopieren"),
     ("⌘0", "Einpassen"),
     ("⌘ + Mausrad", "Zoomen"),
     ("Ziehen im Leeren", "Auswahlrahmen"),
@@ -306,6 +314,7 @@ pub struct Mindfrei {
     ctx_world: (f32, f32),
     ctx_on_node: bool,
     multi: std::collections::HashSet<NodeId>,
+    tools: tools::Tools,
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
@@ -421,6 +430,10 @@ pub struct Mindfrei {
 
 impl Mindfrei {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = extras::data_dir() {
+            let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+        }
         let settings: Settings = cc
             .storage
             .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
@@ -453,6 +466,7 @@ impl Mindfrei {
             last_copy: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
+            tools: Default::default(),
             painter_from: None,
             painter_sticky: false,
             format_clip: None,
@@ -1011,6 +1025,7 @@ impl Mindfrei {
                     self.updates.check(&c, false);
                 }
             }
+            other if self.run_tool(other) => {}
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -1205,6 +1220,14 @@ impl Mindfrei {
             Ok(()) => {
                 self.status = format!("Gespeichert: {}", path.display());
                 self.remember(&path);
+                // Versionsverlauf: jede gespeicherte Fassung (ohne Kennwortschutz) im Datenordner
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.s.password.is_none() {
+                    if let Some(dir) = extras::data_dir() {
+                        let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+                        let _ = crate::more::backup(&path, 50);
+                    }
+                }
                 true
             }
             Err(e) => {
@@ -1815,6 +1838,25 @@ impl Mindfrei {
                 self.redo();
             }
         }
+        if self.edit.is_none() && !text_focus {
+            // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
+            let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
+            let keys: [(Modifiers, Key, &str); 8] = [
+                (cmd_alt, Key::A, "select.nextLevel"),
+                (shift_cmd, Key::A, "select.sameLevel"),
+                (Modifiers::ALT, Key::A, "select.sameType"),
+                (shift_cmd, Key::Home, "node.moveTop"),
+                (shift_cmd, Key::End, "node.moveBottom"),
+                (cmd_alt, Key::V, "edit.pasteSpecial"),
+                (cmd, Key::M, "edit.addMultiple"),
+                (cmd, Key::Insert, "node.copyInto"),
+            ];
+            for (m, k, id) in keys {
+                if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                    self.run(id);
+                }
+            }
+        }
         if consume(cmd, Key::O) {
             self.request(Pending::Open);
         }
@@ -2362,7 +2404,7 @@ impl Mindfrei {
         while let Some((id, d)) = stack.pop() {
             let bold = draw::is_bold(&self.s.map, id, d);
             let fs = draw::node_font(&self.s.map, id, d);
-            let wrap = draw::WRAP[d.min(2)];
+            let wrap = draw::wrap_width(&self.s.map, id, d);
             // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
             let text = match &self.edit {
                 Some(e) if e.id == id => draw::display_text_of(&self.s.map, id, &e.text),
@@ -3671,6 +3713,7 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
+        self.tools_window(ctx);
         chrome::palette(self, ctx);
     }
 }
@@ -4571,7 +4614,7 @@ mod smoke {
 
     #[test]
     fn every_command_every_view() {
-        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages"];
+        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder"];
         let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
         let mut failed = Vec::new();
         for (k, id) in ids.iter().enumerate() {
