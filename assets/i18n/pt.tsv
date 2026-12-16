@@ -1511,3 +1511,144 @@ OPML	OPML
 Gliederung für Outliner und Notiz-Apps	Estrutura para outliners e apps de notas
 Nur-Text	Somente texto
 PDF	PDF
+{} exportiert, {} fehlgeschlagen	{} exportados, {} com falha
+Alle Aufgaben	Todas as tarefas
+Alle Callouts	Todos os balões
+Alle Themen mit Beziehung	Todos os tópicos com relação
+Alle Themen mit Notiz	Todos os tópicos com nota
+Alle Themen mit Tags auswählen	Selecionar todos os tópicos com etiquetas
+Alle Umrandungen	Todos os contornos
+Alle Zusammenfassungen	Todos os resumos
+Alle freien Themen	Todos os tópicos livres
+Alle gesperrten Themen	Todos os tópicos bloqueados
+Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …	Tudo, mesmo nível, nível seguinte, mesmo tipo, ramo, inverter, tópicos com contorno, nota …
+Als Gliederung	Como estrutura
+Als Tabelle	Como tabela
+Als ein Thema	Como um tópico
+An das Ende	Para o fim
+An den Anfang	Para o início
+An den Anfang / an das Ende	Para o início / para o fim
+Anhang …	Anexo …
+Anhänge	Anexos
+Ast auswählen	Selecionar ramo
+Ast exportieren	Exportar ramo
+Ast exportieren …	Exportar ramo …
+Astlinie	Linha do ramo
+Aufgaben mit Termin als Kalendereinträge mit Erinnerung	Tarefas com prazo como eventos de calendário com lembrete
+Auswahl umkehren	Inverter seleção
+Baum mit Text, Notizen, Links, Symbolen und Attributen	Árvore com texto, notas, links, ícones e atributos
+Datei anhängen …	Anexar arquivo …
+Dateien zusammenführen	Mesclar arquivos
+Dateien zusammenführen (als Ast)	Mesclar arquivos (como ramo)
+Dateien zusammenführen (als Seiten)	Mesclar arquivos (como páginas)
+Dateien zusammenführen …	Mesclar arquivos …
+Die Map hat noch keine Tags.	O mapa ainda não tem etiquetas.
+Dieses Thema hat keine Anhänge.	Este tópico não tem anexos.
+Durchgezogen	Contínua
+Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …	Forma própria deste tópico: elipse, losango, hexágono, nuvem, nota …
+Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen.	Uma linha por tópico; linhas recuadas viram subtópicos.
+Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Incluir outro mapa como ramo principal ou como mais páginas
+Ellipse	Elipse
+Exportiert:	Exportado:
+Farbe	Cor
+Farbe, Stärke und Strichart des Rahmens	Cor, espessura e traço da borda
+Farbverlauf und Muster	Gradiente e padrão
+Feste Textbreite, Mindesthöhe und Innenrand	Largura de texto fixa, altura mínima e margem interna
+Form des Themas	Forma do tópico
+Form wie das Design	Forma do design
+Form: Ellipse	Forma: elipse
+Form: Raute	Forma: losango
+Form: Sechseck	Forma: hexágono
+Form: Wolke	Forma: nuvem
+Freie Themen ausrichten	Alinhar tópicos livres
+Freies Thema als Notizzettel	Tópico livre como nota adesiva
+Frühere gespeicherte Fassungen ansehen und wiederherstellen	Ver e restaurar versões salvas anteriores
+Für Mindmap-Webanwendungen im .km-Format	Para aplicativos web de mapas no formato .km
+Genau zwei Themen auswählen (⌘-Klick)	Selecione exatamente dois tópicos (⌘-clique)
+Gepunktet	Pontilhada
+Gestrichelt	Tracejada
+Gitter	Grade
+Gleiche Ebene auswählen	Selecionar mesmo nível
+Gleichen Typ auswählen	Selecionar mesmo tipo
+Größe	Tamanho
+Größe des Themas	Tamanho do tópico
+Hoch-/Tiefgestellt	Sobrescrito/subscrito
+Hochgestellt	Sobrescrito
+In Unterthema kopieren	Copiar como subtópico
+Inhalte einfügen	Colar especial
+Inhalte einfügen …	Colar especial …
+Inhalte einfügen, Anhang, Links in beide Richtungen, Tags verwalten	Colar especial, anexo, links nos dois sentidos, gerenciar etiquetas
+Innenrand	Margem interna
+Jede Zeile ein Thema	Um tópico por linha
+Kalender	Calendário
+Kalender (.ics)	Calendário (.ics)
+KityMinder (.km)	KityMinder (.km)
+Klebezettel	Nota adesiva
+Kreis	Círculo
+Links beidseitig	Link nos dois sentidos
+Links in beide Richtungen	Links nos dois sentidos
+Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exportar vários mapas para PDF de uma vez
+Mehrere Themen	Vários tópicos
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Vários subtópicos de uma vez: uma linha por tópico (⌘M)
+Mindesthöhe	Altura mínima
+Mindmap (.mm)	Mapa mental (.mm)
+Mittig	Ao meio
+Noch keine Versionen.	Ainda não há versões.
+Nur Text in das Thema	Só texto no tópico
+Nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei	Só o tópico selecionado com seus subtópicos como arquivo próprio
+Nächste Ebene auswählen	Selecionar nível seguinte
+Ohne	Nenhum
+Ordner und Dateien als Ast einfügen	Inserir pastas e arquivos como ramo
+Ordnerstruktur importieren	Importar estrutura de pastas
+Ordnerstruktur importieren …	Importar estrutura de pastas …
+Pfeil am Ende	Seta no fim
+Punkte mit … auswählen	Selecionar tópicos com …
+Rahmen	Borda
+Raute	Losango
+Schatten	Sombra
+Schatten unter dem Thema	Sombra sob o tópico
+Sechseck	Hexágono
+Senkrecht	Vertical
+Senkrecht verteilen	Distribuir verticalmente
+Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Cópias do arquivo salvo (mais recentes primeiro). Uma é criada a cada salvamento.
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Ordenar, para o início ou fim, dividir, mesclar, bloquear, alinhar
+Sperren	Bloquear
+Sperren / Entsperren	Bloquear / desbloquear
+Stapelexport	Exportação em lote
+Stapelexport (PDF)	Exportação em lote (PDF)
+Stapelexport …	Exportação em lote …
+Streifen	Listras
+Strichart	Tipo de traço
+Stärke	Espessura
+Stärke, Strichart und Pfeil der Linie zu diesem Thema	Espessura, traço e seta da linha até este tópico
+Tag umbenennen	Renomear etiqueta
+Tags auflisten	Listar etiquetas
+Tags verwalten	Gerenciar etiquetas
+Tags verwalten …	Gerenciar etiquetas …
+Termine als Kalender exportieren (.ics)	Exportar prazos como calendário (.ics)
+Text hier einfügen (⌘V) und die Art wählen:	Cole o texto aqui (⌘V) e escolha como:
+Textbreite	Largura do texto
+Thema gegen Bearbeiten, Verschieben und Löschen sperren	Bloquear o tópico contra edição, movimento e exclusão
+Thema teilen	Dividir tópico
+Thema teilen (je Zeile)	Dividir tópico (por linha)
+Themen zusammenführen	Mesclar tópicos
+Tiefgestellt	Subscrito
+Unterpunkte A–Z sortieren	Ordenar subtópicos A–Z
+Version geladen – mit ⌘Z rückgängig	Versão carregada – desfazer com ⌘Z
+Version gesichert:	Versão salva:
+Version sichern	Salvar versão
+Version wiederherstellen	Restaurar versão
+Versionen	Versões
+Versionen …	Versões …
+Waagrecht	Horizontal
+Waagrecht verteilen	Distribuir horizontalmente
+Weitere Exporte	Mais exportações
+Word	Word
+Zettel	Cartão
+Zielordner für den Stapelexport (PDF)	Pasta de destino da exportação em lote (PDF)
+Ziffern und + − = ( ) hoch- oder tiefstellen	Elevar ou rebaixar dígitos e + − = ( )
+Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecione vários tópicos para mesclar (⌘-clique)
+Zurücksetzen	Redefinir
+⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Home / ⇧⌘End
+⌘Einfg	⌘Insert
+⌘M	⌘M
