@@ -214,18 +214,24 @@ impl Mindfrei {
         if centered { "center" } else { "left" }
     }
 
+    /// Aussehen von `from` auf `id` übertragen (Pinsel, „Format einfügen“).
+    pub(super) fn apply_format(&mut self, from: NodeId, id: NodeId) {
+        if from == id {
+            return;
+        }
+        // automatische Astfarben so, wie sie gerade zu sehen sind
+        let palette: Vec<String> = self.theme().branches.iter().map(|&c| crate::theme::to_hex(c)).collect();
+        let (fa, ta) = (self.auto_align(from), self.auto_align(id));
+        self.exec("format.copyFrom", json!({"id": id, "from": from, "palette": palette, "fromAuto": fa, "toAuto": ta}));
+    }
+
     /// Klick bei aktivem Pinsel oder „Link zu Punkt“.
     pub(super) fn pick_click(&mut self, id: NodeId) -> bool {
         if let Some(from) = self.painter_from {
             if !self.painter_sticky {
                 self.painter_from = None;
             }
-            if from != id {
-                // automatische Astfarben so, wie sie gerade zu sehen sind
-                let palette: Vec<String> = self.theme().branches.iter().map(|&c| crate::theme::to_hex(c)).collect();
-                let (fa, ta) = (self.auto_align(from), self.auto_align(id));
-                self.exec("format.copyFrom", json!({"id": id, "from": from, "palette": palette, "fromAuto": fa, "toAuto": ta}));
-            }
+            self.apply_format(from, id);
             return true;
         }
         if let Some(src) = self.link_pick.take() {

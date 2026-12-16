@@ -1462,15 +1462,23 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
-            cmd!("node.fontStep", "Schrift eine Stufe größer/kleiner", ["Format", "Schrift"], None, "{id|path|find?, delta: 1|-1 (Stufen der Größenliste), all?: bool (ganze Map)} – jeder Punkt behält sein Verhältnis zu den anderen", always, |s, p| {
+            cmd!("node.fontStep", "Schrift eine Stufe größer/kleiner", ["Format", "Schrift"], None, "{id|path|find?, delta: 1|-1 (Stufen der Größenliste), points?: bool (um delta Punkt statt Stufen), all?: bool (ganze Map)} – jeder Punkt behält sein Verhältnis zu den anderen", always, |s, p| {
                 let delta = p.get("delta").and_then(Json::as_i64).ok_or("`delta` fehlt (1 oder -1)")?;
+                let points = p.get("points").and_then(Json::as_bool) == Some(true);
                 let ids = if p.get("all").and_then(Json::as_bool) == Some(true) { s.map.preorder() } else { vec![s.target(p)?] };
                 let mut changed = 0;
                 for id in ids {
                     let base = crate::model::base_font_size(s.map.depth(id));
                     let n = &mut s.map.nodes[id];
                     let cur = base * n.font_scale.unwrap_or(1.0);
-                    let next = crate::model::font_step(cur, delta);
+                    // um einen Punkt wie Strg+] / Strg+[, sonst zur nächsten Größe der Liste; 6–96 pt
+                    let next = if !points {
+                        crate::model::font_step(cur, delta)
+                    } else {
+                        // nie über die Grenzen hinaus und nie in die falsche Richtung
+                        let t = cur.round() + delta.clamp(-100, 100) as f32;
+                        if delta > 0 { t.min(96.0).max(cur) } else { t.max(6.0).min(cur) }
+                    };
                     if (next - cur).abs() > 0.01 {
                         let f = next / base;
                         n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
@@ -2500,6 +2508,14 @@ mod object_tests {
             s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
         }
         assert_eq!(size(&s, a), 6.0);
+        // um einen Punkt (Strg+] / Strg+[)
+        s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
+        assert_eq!(size(&s, a), 7.0);
+        s.execute("node.font", json!({"id": a, "size": 96})).unwrap();
+        s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
+        assert_eq!(size(&s, a), 96.0);
+        s.execute("node.fontStep", json!({"id": a, "delta": -1, "points": true})).unwrap();
+        assert_eq!(size(&s, a), 95.0);
     }
 
     #[test]
