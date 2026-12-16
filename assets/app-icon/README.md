@@ -1,16 +1,17 @@
 # PJmind-App-Icon
 
-Ein Blatt mit einer kleinen Mindmap auf PJmind-Türkis, nach den Icon-Regeln der Crafting Apps:
-vollflächige 512er-Kachel mit `rx=112`, genau drei Farben, das Blatt um −6° gedreht, gleiche
-Strichstärken wie beim GridCraft-Icon. Eigene Geometrie, nichts übernommen.
+Eine zentrale Idee, die sich in fünf farbige Gedanken verzweigt: die Mindmap selbst als Zeichen.
+Vollflächige 512er-Kachel mit `rx=112`, Türkis-Verlauf mit weichem Leuchten hinter dem Mittelpunkt,
+spitz zulaufende Äste wie in der Arbeitsfläche („Spitz zulaufend“). Eigene Geometrie, nichts übernommen.
 
 | Farbe | Hex | Verwendung |
 |---|---|---|
-| Tinte | `#0b0b0c` | Linien und Umrisse |
-| Papier | `#efe9dc` | Blatt |
-| PJmind-Türkis (hell) | `#13a39b` | Fläche, Themen |
-| PJmind-Türkis (dunkel) | `#0b4a47` | Fläche der dunklen Variante |
+| Türkis hell → tief | `#1fc2b6` → `#0a6660` | Fläche (hell) |
+| Nachtgrün | `#12423f` → `#04100f` | Fläche (dunkel) |
+| Papier | `#fdf8ee` | Äste, Ringe, Mittelpunkt |
+| Tinte | `#0b2f2d` | Textzeilen im Mittelpunkt |
+| Koralle, Gelb, Himmel, Grün, Lila | `#ff7a5c` `#ffc53d` `#6cc6ff` `#7ee08a` `#b48cff` | Gedanken |
 
-`pjmind.svg` (hell) und `pjmind-dark.svg` (dunkel) sind die Vorlagen; `python3 packaging/icons.py`
-erzeugt daraus 1024-PNG, das macOS-Icon auf Apples Raster (824/1024), `.icns`, `.ico` und die
-hicolor-Größen für Linux.
+`python3 packaging/icon_svg.py` schreibt `pjmind.svg` (hell) und `pjmind-dark.svg` (dunkel);
+`python3 packaging/icons.py` erzeugt daraus 1024-PNG, das macOS-Icon auf Apples Raster (824/1024),
+`.icns`, `.ico` und die hicolor-Größen für Linux.

@@ -6,7 +6,8 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
 |---|---|---|---|---|
-| `assets/app-icon/pjmind.svg`, `pjmind-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | PJmind | eigene Gestaltung (`packaging/icons.py`) | MIT OR Apache-2.0 | Bildsprache nach den Icon-Regeln der Crafting Apps (GridCraft, MIT/Apache-2.0); keine Grafik übernommen |
+| `assets/app-icon/pjmind.svg`, `pjmind-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | PJmind | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
+| `docs/screenshots/*.png` | PJmind | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
 | `assets/fonts/FiraSans-*.ttf` | Mozilla Foundation, Carrois Corporate | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/Lato-*.ttf` | Łukasz Dziedzic | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/Poppins-*.ttf` | Indian Type Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
