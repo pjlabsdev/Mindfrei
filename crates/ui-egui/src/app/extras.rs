@@ -495,7 +495,7 @@ impl Mindfrei {
             let _ = std::fs::create_dir_all(dir);
         }
         let tmp = mm.with_extension("tmp");
-        if std::fs::write(&tmp, crate::mm::write(&self.s.map)).is_ok() && std::fs::rename(&tmp, &mm).is_ok() {
+        if self.s.file_bytes().is_ok_and(|b| std::fs::write(&tmp, b).is_ok()) && std::fs::rename(&tmp, &mm).is_ok() {
             let orig = self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
             let _ = std::fs::write(&meta, orig);
             self.backup_written = true;
@@ -519,7 +519,7 @@ impl Mindfrei {
         // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
         let mm = d.join(format!("nach-update-{}.mm", std::process::id()));
         let tmp = mm.with_extension("tmp");
-        if std::fs::write(&tmp, crate::mm::write(&self.s.map)).is_err() || std::fs::rename(&tmp, &mm).is_err() {
+        if !self.s.file_bytes().is_ok_and(|b| std::fs::write(&tmp, b).is_ok()) || std::fs::rename(&tmp, &mm).is_err() {
             return false;
         }
         let _ = std::fs::write(mm.with_extension("txt"), "");
@@ -574,12 +574,12 @@ impl Mindfrei {
             if let Some(mm) = self.recovery_file.take() {
                 let meta = mm.with_extension("txt");
                 if restore {
-                    if let Ok(s) = Session::open(&mm) {
-                        self.s = s;
-                        self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(&orig)) };
-                        self.s.dirty = true;
-                        self.after_document_change();
-                        self.status = "Wiederhergestellt – bitte speichern".into();
+                    let bytes = std::fs::read(&mm).unwrap_or_default();
+                    match Session::from_bytes(&bytes, None) {
+                        Ok(s) => self.restored(s, &orig),
+                        // Sicherung einer geschützten Datei: nach dem Kennwort fragen (Inhalt bleibt im Speicher)
+                        Err(e) if e == crate::crypt::NEEDS_PASSWORD => self.password_dlg = Some(super::protect::PasswordDlg::new(super::protect::PwKind::Recover { bytes, orig: orig.clone() })),
+                        Err(_) => {}
                     }
                 }
                 let _ = std::fs::remove_file(&mm);
@@ -587,6 +587,14 @@ impl Mindfrei {
                 let _ = std::fs::remove_file(lock_path(&mm));
             }
         }
+    }
+
+    pub(super) fn restored(&mut self, s: Session, orig: &str) {
+        self.s = s;
+        self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(orig)) };
+        self.s.dirty = true;
+        self.after_document_change();
+        self.status = "Wiederhergestellt – bitte speichern".into();
     }
 
     /// Schrift, Bild, Callout, Kommentare, interner Link – in der Seitenleiste.
