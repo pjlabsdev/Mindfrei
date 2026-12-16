@@ -333,6 +333,7 @@ impl Mindfrei {
             }
         });
         ui.menu_button(crate::i18n::tr("Thema"), |ui| self.topic_tools_menu(ui));
+        ui.menu_button(crate::i18n::tr("Gestalten"), |ui| self.node_look_menu(ui));
         ui.menu_button(crate::i18n::tr("Auswählen"), |ui| self.select_menu(ui));
         if ui.button(crate::i18n::tr("Format übertragen")).clicked() {
             self.painter_from = Some(self.s.sel);
