@@ -15,8 +15,8 @@ pjmind-core = { path = "crates/core" }
 pjmind-mcp = { path = "crates/mcp" }
 pjmind-ui-egui = { path = "crates/ui-egui" }
 # extern
-eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "persistence"] }
-egui = "0.38"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "persistence", "system_fonts"] }
+egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
 ecolor = "0.38"
 quick-xml = "0.42"
 serde = { version = "1", features = ["derive"] }
