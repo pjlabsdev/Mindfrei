@@ -252,10 +252,8 @@ impl PageSetup {
         if let Some(z) = parts.get(7).and_then(|v| v.parse::<f32>().ok()).filter(|z| z.is_finite()) {
             p.scale_pct = z.clamp(10.0, 400.0);
         }
-        for i in 0..3 {
-            if let Some(h) = parts.get(8 + i) {
-                p.header[i] = unesc(h);
-            }
+        for (slot, h) in p.header.iter_mut().zip(parts.iter().skip(8)) {
+            *slot = unesc(h);
         }
         p
     }
