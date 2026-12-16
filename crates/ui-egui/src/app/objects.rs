@@ -274,9 +274,17 @@ impl Mindfrei {
                 }
             }
             let on = i == cur;
-            let g = ui.painter().layout_no_wrap(title.clone(), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            let mut job = egui::text::LayoutJob::simple_singleline(title.clone(), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            job.wrap = egui::text::TextWrapping::truncate_at_width(150.0);
+            let g = ui.painter().layout_job(job);
             let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
+            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, title));
             if on {
+                let key = ui.scope_id().with("last_active_page");
+                if ui.data_mut(|d| d.get_temp::<usize>(key)) != Some(cur) {
+                    resp.scroll_to_me(Some(egui::Align::Center));
+                    ui.data_mut(|d| d.insert_temp(key, cur));
+                }
                 ui.painter().rect_filled(r, 4.0, k.card);
                 ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
                 ui.painter().line_segment([pos2(r.left() + 5.0, r.bottom() - 1.5), pos2(r.right() - 5.0, r.bottom() - 1.5)], Stroke::new(2.0, k.accent));
@@ -289,7 +297,7 @@ impl Mindfrei {
             } else if resp.clicked() && !on {
                 action = Some(("page.switch", json!({"index": i})));
             }
-            resp.on_hover_text(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+            resp.on_hover_text(format!("{title}\n{}", crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr"))).context_menu(|ui| {
                 if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
                     self.page_rename = Some((i, title.clone()));
                     ui.close();

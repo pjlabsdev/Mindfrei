@@ -65,8 +65,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
     let mut out = Out::default();
-    let (nav_bg, nav_text, nav_sel) = if t.dark {
-        (Color32::from_rgb(0x12, 0x3d, 0x3f), k.text, Color32::from_white_alpha(30))
+    let (nav_bg, nav_text, nav_sel) = if k.dark {
+        (Color32::from_rgb(0x0C, 0x3B, 0x5E), k.text, Color32::from_white_alpha(30))
     } else {
         (k.accent, Color32::WHITE, Color32::from_black_alpha(46))
     };
@@ -125,7 +125,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
-                ui.set_max_width(CONTENT_W);
+                ui.set_max_width(ui.available_width().min(CONTENT_W));
                 let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };
                 ui.label(RichText::new(heading).size(28.0).color(k.text));
                 ui.add_space(18.0);
@@ -322,10 +322,13 @@ fn section(ui: &mut Ui, k: &Tok, title: &str) {
 
 fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
     let label = crate::i18n::tr(label);
-    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
+    let h = if ui.ctx().content_rect().height() < 610.0 { 32.0 } else { 40.0 };
+    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, h), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
     if selected {
         ui.painter().rect_filled(r, 0.0, sel);
-    } else if resp.hovered() {
+        ui.painter().rect_filled(Rect::from_center_size(pos2(r.left() + 5.0, r.center().y), vec2(3.0, 18.0)), 1.5, text);
+    } else if resp.hovered() || resp.has_focus() {
         ui.painter().rect_filled(r, 0.0, sel.gamma_multiply(0.6));
     }
     icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(18.0, 18.0)), icon, text, text);
@@ -385,8 +388,12 @@ fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out,
             }
             p.rect_filled(Rect::from_center_size(c, vec2(44.0, 16.0)), 8.0, t.root_fill);
             p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, *name, FontId::new(13.5, family(true)), k.text);
-            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, *desc, FontId::proportional(11.5), k.dim);
-            if resp.on_hover_text(format!("Neue Mindmap: {name}")).clicked() {
+            let mut job = egui::text::LayoutJob::simple_singleline(desc.to_string(), FontId::proportional(11.5), k.dim);
+            job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 4.0);
+            let g = p.layout_job(job);
+            p.galley(pos2(r.left() + 2.0, r.top() + 138.0 - g.size().y / 2.0), g, k.dim);
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+            if resp.on_hover_text(format!("{name}\n{desc}")).clicked() {
                 app.request(Pending::Template(i));
                 out.close = true;
             }
@@ -483,6 +490,18 @@ impl OptCat {
 
 /// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
 fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    if ui.available_width() < 690.0 {
+        egui::ComboBox::from_id_salt("option_category")
+            .selected_text(crate::i18n::tr(app.opt_cat.label()))
+            .width(ui.available_width())
+            .show_ui(ui, |ui| {
+                for c in OptCat::ALL {
+                    ui.selectable_value(&mut app.opt_cat, c, crate::i18n::tr(c.label()));
+                }
+            });
+        option_content(app, ui, k);
+        return;
+    }
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
             ui.spacing_mut().button_padding = vec2(10.0, 7.0);
@@ -495,19 +514,24 @@ fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         ui.separator();
         ui.vertical(|ui| {
-            ui.set_max_width(CONTENT_W - 240.0);
-            match app.opt_cat {
-                OptCat::General => opt_general(app, ui, k),
-                OptCat::Language => opt_language(app, ui, k),
-                OptCat::Fonts => opt_fonts(app, ui, k),
-                OptCat::Editing => opt_editing(app, ui, k),
-                OptCat::Saving => opt_saving(app, ui, k),
-                OptCat::Updates => opt_updates(app, ui, k),
-                OptCat::Shortcuts => opt_shortcuts(ui, k),
-                OptCat::Advanced => opt_advanced(app, ui, k),
-            }
+            ui.set_max_width(ui.available_width().min(CONTENT_W - 240.0));
+            option_content(app, ui, k);
         });
     });
+}
+
+fn option_content(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    match app.opt_cat {
+        OptCat::General => opt_general(app, ui, k),
+        OptCat::Language => opt_language(app, ui, k),
+        OptCat::Fonts => opt_fonts(app, ui, k),
+        OptCat::Editing => opt_editing(app, ui, k),
+        OptCat::Saving => opt_saving(app, ui, k),
+        OptCat::Updates => opt_updates(app, ui, k),
+        OptCat::Shortcuts => opt_shortcuts(ui, k),
+        OptCat::Advanced => opt_advanced(app, ui, k),
+    }
+
 }
 
 fn hint(ui: &mut Ui, k: &Tok, t: &str) {

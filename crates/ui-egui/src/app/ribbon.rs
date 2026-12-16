@@ -22,7 +22,7 @@ const BIG_H: f32 = 70.0;
 const SMALL_H: f32 = 23.0;
 
 /// Farben der Bedienoberfläche – die Palette von GridCraft (MIT/Apache-2.0), hell und dunkel,
-/// mit Türkis statt Grün als Akzent.
+/// mit blauer Akzentfarbe für die Bedienelemente.
 #[derive(Clone, Copy)]
 pub struct Tok {
     pub dark: bool,
@@ -56,20 +56,20 @@ impl Tok {
         };
         Tok {
             dark,
-            window: p(0xF3F3F3, 0x292929),
-            card: p(0xFFFFFF, 0x333333),
-            border: p(0xE3E3E3, 0x404040),
+            window: p(0xF3F5F8, 0x202020),
+            card: p(0xFFFFFF, 0x2D2D2D),
+            border: p(0xE0E0E0, 0x454545),
             hover: p(0xEBEBEB, 0x424242),
             pressed: p(0xDDDDDD, 0x4D4D4D),
             separator: p(0xE0E0E0, 0x484848),
             text: p(0x242424, 0xEEEEEE),
             dim: p(0x616161, 0xB0B0B0),
-            disabled: p(0xB0B0B0, 0x707070),
-            accent: p(0x00838A, 0x4FD1C5),
-            accent_soft: p(0xDDF4F3, 0x1D3D3B),
-            on_accent: p(0xFFFFFF, 0x062523),
+            disabled: p(0x929292, 0x858585),
+            accent: p(0x0F6CBD, 0x75B6E7),
+            accent_soft: p(0xEBF3FC, 0x0C3B5E),
+            on_accent: p(0xFFFFFF, 0x061724),
             input_bg: p(0xFFFFFF, 0x1F1F1F),
-            input_border: p(0xD1D1D1, 0x505050),
+            input_border: p(0xC5C5C5, 0x646464),
             menu_bg: p(0xFFFFFF, 0x303030),
         }
     }
@@ -250,13 +250,14 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
     let k = Tok::of(app.theme());
-    let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { TAB_ROW + CARD + 8.0 };
+    let h = if app.ribbon_collapsed { TAB_ROW + 8.0 } else { TAB_ROW + CARD + 12.0 };
     egui::Panel::top("ribbon")
         .exact_size(h)
         .resizable(false)
         .show_separator_line(false)
         .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 8, right: 8, top: 2, bottom: 6 }))
         .show(root, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
             let (tab_rects, file_rect) = tab_row(app, ui, &k);
             let ctx = ui.ctx().clone();
             if app.ribbon_collapsed {
@@ -264,15 +265,16 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                 return;
             }
             let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), CARD));
-            ui.painter().rect_filled(card, 10.0, k.card);
-            ui.painter().rect_stroke(card, 10.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+            ui.painter().rect_filled(card.translate(vec2(0.0, 1.5)), 8.0, Color32::from_black_alpha(16));
+            ui.painter().rect_filled(card, 8.0, k.card);
+            ui.painter().rect_stroke(card, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
                 let tab = app.ribbon_tab;
                 let key = egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::get().code()));
                 let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
-                let cut = overflow_cut(&widths, inner.width());
+                let cut = if widths.is_empty() { usize::MAX } else { overflow_cut(&widths, inner.width()) };
                 let (_, mut measured) = with_flow(&widths, 0, cut, || {
                     ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
                 });
@@ -403,14 +405,20 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(4.0);
-                let icon = if app.ribbon_collapsed { Icon::Down } else { Icon::Up };
-                if small(ui, k, icon, "", "Menüband minimieren/anzeigen", false, true).clicked() {
+                let (r, toggle) = ui.allocate_exact_size(vec2(26.0, 26.0), Sense::click());
+                paint_fill(ui, r, 4.0, &toggle, k, false, true);
+                let dy = if app.ribbon_collapsed { 2.0 } else { -2.0 };
+                let c = r.center();
+                ui.painter().add(egui::Shape::line(vec![c + vec2(-4.5, -dy), c + vec2(0.0, dy), c + vec2(4.5, -dy)], Stroke::new(1.5, k.text)));
+                let tip = crate::i18n::tr("Menüband minimieren/anzeigen");
+                toggle.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
+                if toggle.on_hover_text(tip).clicked() {
                     app.run("view.ribbon");
                 }
                 if !app.search.is_empty() {
                     let count = app.hits.len();
                     let compact = ui.available_width() < 280.0;
-                    let label = if compact { count.to_string() } else { format!("{count} Treffer") };
+                    let label = if compact { count.to_string() } else { format!("{count} {}", crate::i18n::tr("Treffer")) };
                     ui.label(RichText::new(label).size(12.0).color(k.dim));
                 }
                 let r = ui.add(
@@ -552,7 +560,7 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("find.replace");
             }
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-                app.palette = Some(String::new());
+                app.run("find.command");
             }
         });
     });
@@ -1398,7 +1406,7 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Erste Schritte", |ui| {
         if big(ui, k, Icon::Command, "Befehl\nsuchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-            app.palette = Some(String::new());
+            app.run("find.command");
         }
         if big(ui, k, Icon::Home, "Vorlagen", "Neue Mindmap aus einer Vorlage anlegen", false, true).clicked() {
             app.commit_edit();

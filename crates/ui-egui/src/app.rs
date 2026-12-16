@@ -339,6 +339,7 @@ pub struct Mindfrei {
     backstage: Option<backstage::Page>,
     autosave: bool,
     palette: Option<String>,
+    palette_selection: usize,
     style_dirty: bool,
     last_title: String,
     last_light: usize,
@@ -466,6 +467,7 @@ impl Mindfrei {
             backstage: None,
             autosave: settings.autosave,
             palette: None,
+            palette_selection: 0,
             style_dirty: false,
             last_title: String::new(),
             last_light: settings.last_light,
@@ -559,11 +561,13 @@ impl Mindfrei {
         v.widgets.hovered.weak_bg_fill = k.hover;
         v.widgets.hovered.bg_fill = k.hover;
         v.widgets.hovered.bg_stroke = Stroke::new(1.0, k.input_border);
+        v.widgets.active.bg_stroke = Stroke::new(1.5, k.accent);
+        v.widgets.open.bg_stroke = Stroke::new(1.0, k.accent);
         v.widgets.active.weak_bg_fill = k.pressed;
         v.widgets.active.bg_fill = k.pressed;
         v.widgets.open.weak_bg_fill = k.pressed;
         for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
-            w.corner_radius = CornerRadius::same(3);
+            w.corner_radius = CornerRadius::same(4);
         }
         v.menu_corner_radius = CornerRadius::same(6);
         v.window_corner_radius = CornerRadius::same(8);
@@ -586,6 +590,12 @@ impl Mindfrei {
     /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
     fn run(&mut self, id: &str) {
         match id {
+            "find.command" => {
+                self.backstage = None;
+                self.keytips.clear();
+                self.palette_selection = 0;
+                self.palette = Some(String::new());
+            }
             "node.child" => self.add_child(),
             "node.sibling" => self.add_sibling(),
             "node.main" => {
@@ -1753,10 +1763,8 @@ impl Mindfrei {
     fn inspector(&mut self, ui: &mut egui::Ui) {
         let id = self.s.sel;
         let depth = self.s.map.depth(id);
-        ui.add_space(6.0);
-        ui.heading(crate::i18n::tr("Eigenschaften"));
-        ui.add_space(4.0);
-
+        ui.label(egui::RichText::new(crate::i18n::tr("Eigenschaften")).font(FontId::new(18.0, family(true))));
+        ui.separator();
 
         ui.label(crate::i18n::tr("Text"));
         let mut text = self.s.map.nodes[id].text.clone();
@@ -1874,7 +1882,7 @@ impl Mindfrei {
         let head = |ui: &mut egui::Ui, t: &str| {
             ui.add_space(8.0);
             ui.separator();
-            ui.label(egui::RichText::new(t).strong());
+            ui.label(egui::RichText::new(crate::i18n::tr(t)).font(FontId::new(14.0, family(true))));
         };
 
         // Beziehung (ausgewählter Pfeil)
@@ -1916,34 +1924,27 @@ impl Mindfrei {
                 ("Ende", crate::model::TASK_END, "JJJJ-MM-TT"),
                 ("Verantwortlich", crate::model::TASK_OWNER, "Name"),
             ] {
-                ui.label(label);
-                let mut v = n.attr(attr).unwrap_or("").to_string();
-                let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(hint).desired_width(150.0));
+                ui.label(crate::i18n::tr(label));
+                let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
+                let key = ui.make_persistent_id(("task_field", self.s.map.page_index, id, attr));
+                let mut v = ui.data_mut(|d| d.remove_temp::<String>(key)).unwrap_or_else(|| n.attr(attr).unwrap_or("").to_string());
+                let r = ui.add(egui::TextEdit::singleline(&mut v).id(key).hint_text(crate::i18n::tr(hint)).desired_width(138.0));
                 if open_task && attr == crate::model::TASK_START {
                     r.request_focus();
                 }
-                self.panel_snap(&r);
-                let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
-                if r.changed() && !is_date {
-                    self.s.map.nodes[id].set_attr(attr, Some(&v));
-                    if v.is_empty() {
-                        self.s.map.nodes[id].set_attr(attr, None);
-                    }
-                    self.s.dirty = true;
-                }
-                // Datum erst beim Verlassen prüfen und übernehmen (TT.MM.JJJJ oder JJJJ-MM-TT)
                 if is_date {
-                    let key = ui.make_persistent_id(("pj_task_date", attr));
-                    if r.changed() {
-                        ui.data_mut(|d| d.insert_temp(key, v.clone()));
+                    // Entwurf über mehrere Bilder erhalten. Nur der bestätigte Wert
+                    // geht über node.task in den Verlauf, Escape verwirft die Eingabe.
+                    if r.lost_focus() && !ui.input(|i| i.key_pressed(Key::Escape)) && v != n.attr(attr).unwrap_or("") {
+                        let field = if attr == crate::model::TASK_START { "start" } else { "end" };
+                        self.exec("node.task", json!({"id": id, (field): v}));
+                    } else if r.has_focus() {
+                        ui.data_mut(|d| d.insert_temp(key, v));
                     }
-                    if r.lost_focus() {
-                        if let Some(t) = ui.data_mut(|d| d.remove_temp::<String>(key)) {
-                            let k = if attr == crate::model::TASK_START { "start" } else { "end" };
-                            if self.exec("node.task", json!({"id": id, k: t})).is_none() {
-                                self.status = format!("{}: {t}", crate::i18n::tr("Kein gültiges Datum"));
-                            }
-                        }
+                } else {
+                    self.panel_snap(&r);
+                    if r.changed() {
+                        self.s.map.nodes[id].set_attr(attr, (!v.is_empty()).then_some(v.as_str()));
                     }
                 }
                 ui.end_row();
@@ -1952,7 +1953,7 @@ impl Mindfrei {
             let mut p: f32 = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse().ok()).unwrap_or(0.0);
             let had = n.attr(crate::model::TASK_PROGRESS).is_some();
             let r = ui.add(egui::Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
-            if r.drag_started() || (r.changed() && !r.dragged()) {
+            if r.drag_started() || (r.changed() && !r.dragged()) || (r.clicked() && !had) {
                 self.s.checkpoint("Fortschritt");
             }
             if r.changed() || (r.clicked() && !had) {
@@ -3105,8 +3106,7 @@ impl eframe::App for Mindfrei {
             self.style_dirty = false;
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
-            self.palette = Some(String::new());
-            self.keytips.clear();
+            self.run("find.command");
             // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
             ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
         }
@@ -3166,7 +3166,7 @@ impl eframe::App for Mindfrei {
                     egui::Frame::new()
                         .fill(k.card)
                         .stroke(Stroke::new(1.0, k.border))
-                        .corner_radius(10)
+                        .corner_radius(8)
                         .inner_margin(egui::Margin::same(14))
                         .show(ui, |ui| {
                             ui.set_min_height(ui.available_height());
@@ -3521,6 +3521,35 @@ mod headless {
         let t = app.view_theme();
         assert_eq!(draw::branch_color(&app.s.map, &t, a1), draw::mix(t.muted, t.text, 0.3));
         assert!(draw::branch_uncolored(&app.s.map, a1));
+    }
+
+    #[test]
+    fn task_date_survives_frames_and_uses_one_undo_step() {
+        let mut app = app(Map::new("Termin"));
+        let ctx = app.ctx.clone().unwrap();
+        app.focus_task = true;
+        let frame = |app: &mut Mindfrei, events| {
+            let input = egui::RawInput { events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| app.inspector_extras(ui, app.s.sel));
+            out.textures_delta.clear();
+        };
+        let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        frame(&mut app, vec![]);
+        for part in ["12.", "05.", "2027"] {
+            frame(&mut app, vec![egui::Event::Text(part.into())]);
+        }
+        assert!(app.s.undo.is_empty());
+        frame(&mut app, vec![key(Key::Enter)]);
+        assert_eq!(app.s.map.nodes[app.s.sel].attr(crate::model::TASK_START), Some("2027-05-12"));
+        assert_eq!(app.s.undo.len(), 1);
+        app.undo();
+        assert_eq!(app.s.map.nodes[app.s.sel].attr(crate::model::TASK_START), None);
+        app.focus_task = true;
+        frame(&mut app, vec![]);
+        frame(&mut app, vec![egui::Event::Text("2027-08-20".into())]);
+        frame(&mut app, vec![key(Key::Escape)]);
+        assert!(app.s.undo.is_empty());
+        assert_eq!(app.s.map.nodes[app.s.sel].attr(crate::model::TASK_START), None);
     }
 
     /// Menüband bei gegebener Fensterbreite zeichnen (zwei Bilder: messen, dann aufteilen).
