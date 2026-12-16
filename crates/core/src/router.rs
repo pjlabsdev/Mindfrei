@@ -443,13 +443,17 @@ fn find_points(scene: &Scene, area: Rect, start: &[P], d0: Option<P>, d1: Option
 /// Glättet die Wegmarken (Catmull-Rom). Berührt ein Teilstück einen Punkt, werden nur dessen
 /// Ziehpunkte zu den Enden hin gestrafft (Richtung bleibt, die Linie bleibt also glatt) – so wie
 /// Spline-Anpassung zwischen Hindernissen in Diagramm-Werkzeugen arbeitet.
-fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], force_inner: bool) -> Path {
+fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, P)], force_inner: bool) -> Path {
     let hit = |c: &Curve| crate::route::sample(c, 16).iter().any(|&(x, y)| rects.iter().any(|r| grow(*r, 2.0).contains(x, y)));
+    // Kreuzungen eines Teilstücks mit vorhandenen Linien – die Glättung darf keine neuen erzeugen
+    let crossings = |pts: &[P]| pts.windows(2).map(|w| lines.iter().filter(|&&(c, d)| crate::route::seg_cross(w[0], w[1], c, d)).count()).sum::<usize>();
     let mut path = smooth(all, d0, d1, 1.0, force_inner);
     for c in path.iter_mut() {
         let base = *c;
+        let allowed = crossings(&[base[0], base[3]]);
+        let bad = |c: &Curve| hit(c) || crossings(&crate::route::sample(c, 16)) > allowed;
         for k in [0.6, 0.3, 0.12, 0.0] {
-            if !hit(c) {
+            if !bad(c) {
                 break;
             }
             *c = [base[0], add(base[0], mul(sub(base[1], base[0]), k)), add(base[3], mul(sub(base[2], base[3]), k)), base[3]];
@@ -512,8 +516,9 @@ pub fn connect(scene: &Scene, from: Rect, to: Rect) -> Option<Path> {
     }
     for grow_by in [margin, margin * 3.0] {
         let Some(pts) = find_points(&sc, grow(span, grow_by), &start, None, None, Goal::Around(to)) else { continue };
-        let next = pts.get(1).copied().unwrap_or(to.center());
-        let mut all = vec![attach(from, if pts.len() > 1 { pts[0] } else { next }, 2.0)];
+        // Anschluss am Anfang zur gewählten Startstelle (auch wenn sie schon am Ziel liegt)
+        let Some(&p0) = pts.first() else { continue };
+        let mut all = vec![attach(from, p0, 2.0)];
         all.extend(pts.iter().copied());
         let last = *all.last()?;
         all.push(attach(to, last, 4.0));
@@ -531,7 +536,7 @@ pub fn connect(scene: &Scene, from: Rect, to: Rect) -> Option<Path> {
         let (first, last) = (all[0], *all.last()?);
         let d0 = side_normal(from, first);
         let n1 = side_normal(to, last);
-        return Some(finish(&all, Some(d0), Some(mul(n1, -1.0)), &others, false));
+        return Some(finish(&all, Some(d0), Some(mul(n1, -1.0)), &others, scene.lines, false));
     }
     None
 }
@@ -558,7 +563,7 @@ pub fn branch(scene: &Scene, a: P, da: P, parent: Rect, b: P, db: P, child: Rect
         all.extend(pts);
         all.push(b);
         all.dedup_by(|x, y| len(sub(*x, *y)) < 1.0);
-        return Some(finish(&all, Some(da), Some(db), &others, true));
+        return Some(finish(&all, Some(da), Some(db), &others, scene.lines, true));
     }
     None
 }
@@ -598,6 +603,22 @@ mod tests {
         let p = connect(&scene, from, to).unwrap();
         let crosses = p.iter().any(|c| crate::route::sample(c, 40).windows(2).any(|w| (w[0].0 - 180.0) * (w[1].0 - 180.0) <= 0.0 && w[0].1 > -30.0 && w[0].1 < 60.0));
         assert!(!crosses, "{p:?}");
+    }
+
+    /// Fälle aus der Prüfung: Glättung darf keine neue Kreuzung erzeugen; nahe Punkte
+    /// schließen an der gewählten Startstelle an, nicht quer durch das Ziel.
+    #[test]
+    fn smoothing_keeps_crossings_and_near_ports() {
+        let cr = |p: &Path, a: P, b: P| p.iter().any(|c| crate::route::sample(c, 40).windows(2).any(|w| crate::route::seg_cross(w[0], w[1], a, b)));
+        let (from, to) = (r(0.0, 0.0, 80.0, 30.0), r(500.0, 0.0, 80.0, 30.0));
+        let wall = r(220.0, -170.0, 40.0, 370.0);
+        let seg = ((150.0, -89.0), (110.0, 42.0));
+        let p = connect(&Scene { rects: &[from, to, wall], lines: &[seg] }, from, to).unwrap();
+        assert!(!cr(&p, seg.0, seg.1), "{p:?}");
+        let (from, to) = (r(0.0, 0.0, 80.0, 30.0), r(-90.0, -5.0, 80.0, 30.0));
+        let p = connect(&Scene { rects: &[from, to], lines: &[((-5.0, 10.0), (-5.0, 15.0))] }, from, to).unwrap();
+        let inner = grow(to, -1.0);
+        assert!(!hits(&p, &[inner]), "{p:?}");
     }
 
     #[test]
