@@ -60,7 +60,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                 ui.spacing_mut().item_spacing.x = 3.0;
                 ui.add_space(TITLE_LEFT_PAD);
                 // AutoSave
-                ui.label(RichText::new(crate::i18n::tr("AutoSave")).size(13.5).color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr("AutoSpeichern")).size(13.5).color(k.dim));
                 ui.add_space(3.0);
                 let on = app.autosave;
                 let (r, resp) = ui.allocate_exact_size(vec2(36.0, 20.0), Sense::click());
@@ -68,9 +68,9 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                 ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
                 let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
                 ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
-                if resp.on_hover_text(crate::i18n::tr("AutoSave: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
+                if resp.on_hover_text(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
                     app.autosave = !app.autosave;
-                    app.status = if app.autosave { "AutoSave ist an".into() } else { "AutoSave ist aus".into() };
+                    app.status = if app.autosave { "AutoSpeichern ist an".into() } else { "AutoSpeichern ist aus".into() };
                 }
                 ui.add_space(10.0);
                 if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(CW, CH)).clicked() {
@@ -118,7 +118,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         ("Importieren …", "file.import"),
                         ("Präsentation", "view.present"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(crate::i18n::tr(label)).clicked() {
                             app.run(id);
                         }
                     }
@@ -143,7 +143,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                             ("Als Grafik exportieren (.svg) …", "file.export.svg"),
                             ("Kopie speichern (.mm) …", "file.saveAs"),
                         ] {
-                            if ui.button(label).clicked() {
+                            if ui.button(crate::i18n::tr(label)).clicked() {
                                 app.run(id);
                             }
                         }
@@ -492,7 +492,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Kursiv", "node.italic"),
     ("Schrift größer", "font.bigger"),
     ("Schrift kleiner", "font.smaller"),
-    ("Uebersichtskarte / Minimap", "view.minimap"),
+    ("Übersichtskarte / Minimap", "view.minimap"),
     ("Zen-Modus (F11)", "view.zen"),
     ("Auswahl zeigen", "view.selection"),
     ("Raster ein/aus", "style.grid"),
@@ -506,7 +506,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Exportieren als XMind", "file.export.xmind"),
     ("Exportieren als MindManager", "file.export.mmap"),
     ("Exportieren als JPG", "file.export.jpg"),
-    ("AutoSave ein/aus", "file.autosave"),
+    ("AutoSpeichern ein/aus", "file.autosave"),
     ("Datei-Ansicht (Backstage)", "file.backstage"),
     ("Tastenkürzel anzeigen", "help.keys"),
     ("Über PJmind", "help.about"),
@@ -541,7 +541,7 @@ pub fn palette(app: &mut PjMind, ctx: &egui::Context) {
                     if resp.hovered() || i == 0 {
                         ui.painter().rect_filled(rr, 4.0, if i == 0 { k.accent_soft } else { k.hover });
                     }
-                    ui.painter().text(pos2(rr.left() + 10.0, rr.center().y), Align2::LEFT_CENTER, *label, FontId::proportional(13.5), k.text);
+                    ui.painter().text(pos2(rr.left() + 10.0, rr.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(13.5), k.text);
                     if resp.clicked() {
                         run = Some(id);
                     }

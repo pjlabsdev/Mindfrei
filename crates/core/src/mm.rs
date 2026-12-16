@@ -39,7 +39,9 @@ pub fn unescape(s: &str) -> String {
     while let Some(i) = rest.find('&') {
         out.push_str(&rest[..i]);
         rest = &rest[i..];
-        if let Some(j) = rest.find(';') {
+        // Entitäten sind kurz: nur in den nächsten Zeichen nach „;“ suchen (sonst quadratische Laufzeit)
+        let window = rest.get(..rest.len().min(16)).unwrap_or(rest);
+        if let Some(j) = window.find(';') {
             let ent = &rest[1..j];
             if let Some(c) = entity(ent) {
                 out.push_str(&c);
@@ -102,7 +104,7 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "ID" => n.uid = v,
             "FREE" if v == "true" => n.free = Some(n.free.unwrap_or((0.0, 0.0))),
             "HGAP_QUANTITY" | "VSHIFT_QUANTITY" => {
-                let num: f32 = v.trim_end_matches("pt").trim().parse().unwrap_or(0.0);
+                let num: f32 = v.trim_end_matches("pt").trim().parse().ok().filter(|x: &f32| x.is_finite()).unwrap_or(0.0);
                 let mut f = n.free.unwrap_or((0.0, 0.0));
                 if k == "HGAP_QUANTITY" {
                     f.0 = num;
@@ -131,8 +133,15 @@ fn html_to_text(html: &str) -> String {
     let mut out = String::new();
     let mut in_tag = false;
     let mut tag = String::new();
+    // Zeilenumbrüche im HTML sind nur Formatierung: samt folgender Einrückung überspringen
+    let mut skip_ws = false;
     for c in html.chars() {
+        if skip_ws && !in_tag && (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+            continue;
+        }
+        skip_ws = false;
         match c {
+            '\n' | '\r' if !in_tag => skip_ws = true,
             '<' => {
                 in_tag = true;
                 tag.clear();
@@ -149,7 +158,11 @@ fn html_to_text(html: &str) -> String {
         }
     }
     let text = unescape(&out);
-    text.lines().map(|l| l.trim()).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n")
+    // Leerzeilen und Einrückung innerhalb der Notiz bleiben erhalten, nur Ränder fallen weg
+    let lines: Vec<&str> = text.lines().map(|l| l.trim_end()).collect();
+    let first = lines.iter().position(|l| !l.trim().is_empty()).unwrap_or(lines.len());
+    let last = lines.iter().rposition(|l| !l.trim().is_empty()).map_or(first, |i| i + 1);
+    lines[first..last.max(first)].join("\n")
 }
 
 pub fn parse(xml: &str) -> Result<Map, MmError> {
@@ -157,7 +170,10 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
     const OPEN: &str = "<pjmind_page";
     const CLOSE: &str = "</pjmind_page>";
     if !xml.contains(OPEN) {
-        return parse_page(xml);
+        let mut m = parse_page(xml)?;
+        // Seitenindex aus der Datei ohne weitere Seiten ist bedeutungslos
+        m.page_index = 0;
+        return Ok(m);
     }
     let mut main = String::with_capacity(xml.len());
     let mut pages = Vec::new();
@@ -165,12 +181,14 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
     while let Some(a) = rest.find(OPEN) {
         main.push_str(&rest[..a]);
         let after = &rest[a..];
-        let Some(gt) = after.find('>') else { break };
-        let head = &after[..gt + 1];
-        let title = head.split("TITLE=\"").nth(1).and_then(|t| t.split('"').next()).map(unescape).unwrap_or_default();
         let Some(end) = after.find(CLOSE) else {
             return Err(MmError("Eine Seite der Datei ist unvollständig.".into()));
         };
+        let Some(gt) = after[..end].find('>') else {
+            return Err(MmError("Eine Seite der Datei ist beschädigt.".into()));
+        };
+        let head = &after[..gt + 1];
+        let title = head.split("TITLE=\"").nth(1).and_then(|t| t.split('"').next()).map(unescape).unwrap_or_default();
         let inner = &after[gt + 1..end];
         let mut pm = parse_page(&format!("<map>{inner}</map>"))?;
         pm.pages.clear();
@@ -269,7 +287,7 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                     buf.push('>');
                     continue;
                 }
-                Event::Eof => break,
+                Event::Eof => return Err(MmError("Die Datei ist unvollständig (abgeschnitten) – bitte eine Sicherung öffnen.".into())),
                 _ => {
                     // Entitätsreferenzen u. Ä. als Text übernehmen
                     if let Event::GeneralRef(r) = &ev {
@@ -476,6 +494,14 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
         }
     }
     let root = map.root;
+    // frei liegen nur Hauptthemen; tiefer liegende „freie“ Punkte (z. B. aus Freeplane) als Verschiebung behandeln
+    for n in map.nodes.iter_mut() {
+        if n.parent.is_some_and(|p| p != root) {
+            if let Some(f) = n.free.take() {
+                n.offset = Some(f).filter(|&(x, y)| x != 0.0 || y != 0.0);
+            }
+        }
+    }
     if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_STYLE") {
         let (_, v) = map.nodes[root].extra_attrs.remove(pos);
         map.style = crate::model::MapStyle::decode(&v);
@@ -726,6 +752,31 @@ mod tests {
         assert_eq!(m.nodes[m.root].text, "A");
         let b = m.nodes[m.root].children[0];
         assert!(m.nodes[b].free.is_some_and(|(_, y)| y > 100.0));
+    }
+
+    #[test]
+    fn malformed_files_do_not_panic_or_lose_data() {
+        assert!(parse("<map><node TEXT=\"a\"/><pjmind_page</pjmind_page></map>").is_err());
+        assert!(parse("<map><node TEXT=\"A\"><node TEXT=\"B\"><richcontent TYPE=\"NOTE\"><html><body><p>x").is_err());
+        let m = parse("<map><node TEXT=\"A\" HGAP_QUANTITY=\"NaN pt\"><node TEXT=\"B\" FREE=\"true\"><node TEXT=\"C\" FREE=\"true\" HGAP_QUANTITY=\"30\"/></node></node></map>").unwrap();
+        let c = m.nodes.iter().position(|n| n.text == "C").unwrap();
+        assert!(m.nodes[c].free.is_none());
+        assert_eq!(m.nodes[c].offset, Some((30.0, 0.0)));
+        // lange Folgen von „&“ ohne Entität sind schnell
+        let t = std::time::Instant::now();
+        let _ = unescape(&format!("{};", "&".repeat(200_000)));
+        assert!(t.elapsed().as_secs() < 2);
+    }
+
+    #[test]
+    fn note_keeps_blank_lines_and_indent() {
+        let mut m = Map::new("A");
+        m.nodes[0].note = "a\n\n    code".into();
+        let back = parse(&write(&m)).unwrap();
+        assert_eq!(back.nodes[back.root].note, "a\n\n    code");
+        // Freeplane-HTML mit Einrückung bleibt sauber
+        let f = parse("<map><node TEXT=\"A\"><richcontent TYPE=\"NOTE\"><html>\n  <body>\n    <p>\n      eins\n    </p>\n    <p>\n      zwei\n    </p>\n  </body>\n</html></richcontent></node></map>").unwrap();
+        assert_eq!(f.nodes[f.root].note, "eins\nzwei");
     }
 
     #[test]

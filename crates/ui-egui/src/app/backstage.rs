@@ -610,7 +610,7 @@ fn opt_editing(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 
 fn opt_saving(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Speichern und Wiederherstellung");
-    ui.checkbox(&mut app.autosave, crate::i18n::tr("AutoSave: Änderungen sofort in die geöffnete Datei schreiben"));
+    ui.checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         ui.label(crate::i18n::tr("Absturzsicherung alle"));

@@ -279,7 +279,8 @@ impl PjMind {
         }
         if esc || slide >= slides.len() {
             self.present = None;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
+            // aus dem Zen-Modus gestartet: dort bleibt das Vollbild
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
             return;
         }
         self.present = Some(slide);

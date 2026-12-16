@@ -13,7 +13,7 @@ pub fn safe_link(l: &str) -> Option<&str> {
 fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
     for c in t.chars() {
-        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>') {
+        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#') {
             o.push('\\');
         }
         o.push(c);
@@ -22,7 +22,7 @@ fn md_escape(t: &str) -> String {
 }
 
 pub fn markdown(map: &Map) -> String {
-    let mut s = format!("# {}\n\n", map.nodes[map.root].text.replace('\n', " "));
+    let mut s = format!("# {}\n\n", md_escape(&map.nodes[map.root].text.replace('\n', " ")));
     fn walk(map: &Map, id: NodeId, level: usize, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
@@ -184,5 +184,18 @@ mod tests {
         assert!(md.contains("- [A1](https://x.y)"));
         assert!(md.contains("  - A1a"));
         assert!(opml(&m).contains("<outline text=\"A1a\"/>"));
+    }
+}
+
+#[cfg(test)]
+mod md_roundtrip {
+    #[test]
+    fn hash_and_root_survive() {
+        let mut m = crate::model::Map::new("*Wurzel* a\\b");
+        m.add_child(0, "C#");
+        let back = crate::import::markdown(&super::markdown(&m), "x");
+        assert_eq!(back.nodes[back.root].text, "*Wurzel* a\\b");
+        let c = back.nodes[back.root].children[0];
+        assert_eq!(back.nodes[c].text, "C#");
     }
 }
