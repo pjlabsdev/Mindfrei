@@ -1445,3 +1445,69 @@ Wie Office ({})	Como o Office ({})
 Mitgelieferte Schrift:	Fonte incluída:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Faixa de opções, menus e diálogos; o mapa mantém sua própria fonte. Aplicado imediatamente.
 Oberfläche	Interface
+Mit Kennwort schützen	Proteger com senha
+Kennwort eingeben	Digite a senha
+Kennwort ändern	Alterar senha
+„{}“ ist mit einem Kennwort geschützt.	“{}” está protegido por senha.
+Die Sicherung ist mit dem Kennwort der Datei geschützt.	O backup está protegido pela senha do arquivo.
+Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	O arquivo é criptografado ao salvar. Sem a senha ele não poderá ser aberto – ninguém consegue recuperar uma senha esquecida.
+Kennwort	Senha
+Kennwort bestätigen	Confirmar senha
+Die Kennwörter stimmen nicht überein.	As senhas não coincidem.
+Schützen	Proteger
+Schutz aufheben	Remover proteção
+Schutz	Proteção
+mit Kennwort verschlüsselt	criptografado com senha
+kein Kennwort	sem senha
+Kennwort ändern oder aufheben …	Alterar ou remover senha …
+Die Datei wird beim Speichern mit dem Kennwort verschlüsselt	O arquivo é criptografado com a senha ao salvar
+Mit Kennwort schützen …	Proteger com senha …
+Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort	Criptografar o arquivo ao salvar – abre somente com a senha
+Seiten:	Páginas:
+Nur aktuelle Seite	Somente a página atual
+Alle Seiten	Todas as páginas
+Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei	Imagens e SVG: um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto: todas as páginas em um arquivo
+Kennwortschutz aufgehoben – wird beim Speichern wirksam	Proteção por senha removida – vale ao salvar
+Kennwort gesetzt – wird beim Speichern wirksam	Senha definida – vale ao salvar
+Exportiert: {} Dateien ({})	Exportado: {} arquivos ({})
+Diese Datei ist mit einem Kennwort geschützt	Este arquivo está protegido por senha
+Das Kennwort ist falsch oder die Datei ist beschädigt	A senha está errada ou o arquivo está danificado
+Das Kennwort darf nicht leer sein	A senha não pode ficar vazia
+MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Arquivos do MindManager têm só uma página – exporte somente a página atual
+PDF-Dokument erstellen	Criar documento PDF
+Bild erstellen	Criar imagem
+Dateityp ändern	Alterar tipo de arquivo
+Layout, Farben, Schriften und Bilder bleiben erhalten	Layout, cores, fontes e imagens são preservados
+Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Tamanho do papel, escala e carimbo conforme definido em “Imprimir”
+Der Inhalt lässt sich nicht einfach ändern	O conteúdo não pode ser alterado facilmente
+Kostenlose PDF-Viewer gibt es für jedes System	Há visualizadores de PDF gratuitos para todos os sistemas
+PDF-Dokument\nerstellen	Criar\ndocumento PDF
+Bildformate	Formatos de imagem
+Bild\nerstellen	Criar\nimagem
+Office-Dateitypen	Tipos de arquivo do Office
+Mindmap-Dateitypen	Tipos de arquivo de mapa mental
+Andere Dateitypen	Outros tipos de arquivo
+Speichern\nunter	Salvar\ncomo
+PNG-Bild	Imagem PNG
+Scharfes Bild in doppelter Auflösung, mit Transparenz	Imagem nítida em resolução dupla, com transparência
+JPEG-Bild	Imagem JPEG
+Vektorgrafik	Gráfico vetorial
+Beliebig vergrößerbar, für Webseiten und Grafikprogramme	Escalável para qualquer tamanho, para sites e programas gráficos
+WebP-Bild	Imagem WebP
+TIFF-Bild	Imagem TIFF
+Bitmap	Bitmap
+Unkomprimiertes Bild	Imagem sem compressão
+Word-Dokument	Documento do Word
+Excel-Arbeitsmappe	Pasta de trabalho do Excel
+PowerPoint-Präsentation	Apresentação do PowerPoint
+XMind	XMind
+MindManager	MindManager
+FreeMind/Freeplane	FreeMind/Freeplane
+Kopie im offenen Mindmap-Format	Cópia no formato aberto de mapa mental
+Webseite	Página da web
+Markdown	Markdown
+Überschriften und Listen, mit Notizen und Links	Títulos e listas, com notas e links
+OPML	OPML
+Gliederung für Outliner und Notiz-Apps	Estrutura para outliners e apps de notas
+Nur-Text	Somente texto
+PDF	PDF

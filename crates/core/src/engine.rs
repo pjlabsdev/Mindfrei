@@ -13,6 +13,21 @@ use std::path::PathBuf;
 
 pub const MAX_UNDO: usize = 200;
 
+/// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Seiten)` → Dateiinhalte (PDF: eins für
+/// alle Seiten; Bilder und SVG: eins je Seite). Der Kern hat keinen Zeichenkern; die Oberfläche
+/// meldet ihren mit [`set_renderer`] an (App und `mindfrei-cli` tun das beim Start).
+pub type Renderer = fn(&Session, &str, crate::export::Scope) -> Result<Vec<Vec<u8>>>;
+
+static RENDERER: std::sync::OnceLock<Renderer> = std::sync::OnceLock::new();
+
+pub fn set_renderer(r: Renderer) {
+    let _ = RENDERER.set(r);
+}
+
+pub fn renderer() -> Option<Renderer> {
+    RENDERER.get().copied()
+}
+
 pub type Result<T> = std::result::Result<T, String>;
 pub type Run = fn(&mut Session, &Json) -> Result<Json>;
 pub type Enabled = fn(&Session, NodeId) -> Result<()>;
@@ -62,10 +77,12 @@ pub struct Session {
     pub undo: Vec<(String, Map)>,
     pub redo: Vec<(String, Map)>,
     /// Ausgeschnittener oder kopierter Teilbaum (Wurzel = kopierter Punkt).
-    pub clipboard: Option<Map>,
+    pub clipboard: Option<Clip>,
     pub ui_requests: Vec<UiRequest>,
     /// während `execute_many`: Einzelschritte nicht in den Verlauf
     pub quiet: bool,
+    /// Kennwort, mit dem die Datei verschlüsselt gespeichert wird (`None` = ungeschützt)
+    pub password: Option<String>,
 }
 
 impl Default for Session {
@@ -78,7 +95,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false }
+        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -87,11 +104,43 @@ impl Session {
             // fremde Formate einlesen; gespeichert wird dann als neue .mm-Datei
             return Ok(Session::new(crate::import::import_file(&path)?));
         }
-        let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let map = mm::parse(&text).map_err(|e| e.0)?;
-        let mut s = Session::new(map);
+        Self::open_with(path, None)
+    }
+
+    /// Öffnet eine .mm-Datei, auch eine mit Kennwort geschützte.
+    pub fn open_with(path: impl Into<PathBuf>, password: Option<&str>) -> Result<Self> {
+        let path = path.into();
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+            return Self::open(path);
+        }
+        let data = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut s = Self::from_bytes(&data, password)?;
         s.path = Some(path);
         Ok(s)
+    }
+
+    /// Sitzung aus dem Inhalt einer .mm-Datei (geschützt oder nicht).
+    pub fn from_bytes(data: &[u8], password: Option<&str>) -> Result<Self> {
+        let (text, password) = if crate::crypt::is_encrypted(data) {
+            let pw = password.filter(|p| !p.is_empty()).ok_or(crate::crypt::NEEDS_PASSWORD)?;
+            (crate::crypt::decrypt(data, pw)?, Some(pw.to_string()))
+        } else {
+            (data.to_vec(), None)
+        };
+        let text = String::from_utf8(text).map_err(|_| "Die Datei ist kein gültiges UTF-8".to_string())?;
+        let map = mm::parse(&text).map_err(|e| e.0)?;
+        let mut s = Session::new(map);
+        s.password = password;
+        Ok(s)
+    }
+
+    /// Inhalt der .mm-Datei, wie er gespeichert wird – mit Kennwort verschlüsselt.
+    pub fn file_bytes(&self) -> Result<Vec<u8>> {
+        let xml = mm::write(&self.map);
+        match self.password.as_deref() {
+            Some(pw) => crate::crypt::encrypt(xml.as_bytes(), pw),
+            None => Ok(xml.into_bytes()),
+        }
     }
 
     /// Legt einen Verlaufsschritt an, bevor die Map direkt geändert wird.
@@ -349,7 +398,7 @@ impl Session {
     pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
         // atomar speichern: erst Zwischendatei, dann umbenennen (wie craft-atomic)
         let tmp = path.with_extension("mm.speichern");
-        std::fs::write(&tmp, mm::write(&self.map)).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        std::fs::write(&tmp, self.file_bytes()?).map_err(|e| format!("{}: {e}", tmp.display()))?;
         std::fs::rename(&tmp, &path).map_err(|e| {
             let _ = std::fs::remove_file(&tmp);
             format!("{}: {e}", path.display())
@@ -362,13 +411,50 @@ impl Session {
 
 // ---------- Teilbäume ----------
 
-/// Kopiert den Teilbaum ab `id` in eine eigene Map.
+/// Inhalt der Zwischenablage: der Teilbaum samt Beziehungen in ihm, beim Ausschneiden
+/// auch die Beziehungen nach draußen, damit Ausschneiden + Einfügen nichts verliert.
+#[derive(Clone, Debug)]
+pub struct Clip {
+    pub map: Map,
+    /// Beziehungen zwischen Punkten im Teilbaum und Punkten außerhalb (nur beim Ausschneiden)
+    pub outer: Vec<OuterArrow>,
+    /// ausgeschnitten statt kopiert: das erste Einfügen verschiebt (Kennungen bleiben)
+    pub cut: bool,
+}
+
+impl Clip {
+    pub fn copy(map: Map) -> Self {
+        Clip { map, outer: Vec::new(), cut: false }
+    }
+}
+
+/// Eine Beziehung zwischen dem Teilbaum in der Zwischenablage und einem Punkt außerhalb.
+#[derive(Clone, Debug)]
+pub struct OuterArrow {
+    /// Beschriftung, Farbe und Biegung; `from`/`to` werden beim Einfügen neu gesetzt
+    pub arrow: Arrow,
+    /// Punkt im Teilbaum (Index in `Clip::map`)
+    pub inner: NodeId,
+    /// Kennung (`uid`) des Punkts außerhalb
+    pub other: String,
+    /// die Beziehung geht vom Teilbaum aus
+    pub outgoing: bool,
+}
+
+/// Kopiert den Teilbaum ab `id` in eine eigene Map, mit den Beziehungen, die ganz in ihm liegen.
 pub fn subtree(map: &Map, id: NodeId) -> Map {
+    subtree_ids(map, id).0
+}
+
+/// Wie [`subtree`], liefert zusätzlich die Zuordnung alter Index → Index in der Kopie.
+fn subtree_ids(map: &Map, id: NodeId) -> (Map, Vec<Option<NodeId>>) {
     let mut out = Map::new("");
+    let mut ids = vec![None; map.nodes.len()];
     out.nodes[0] = map.nodes[id].clone();
     out.nodes[0].parent = None;
     out.nodes[0].children.clear();
-    fn copy(map: &Map, from: NodeId, out: &mut Map, to: NodeId) {
+    ids[id] = Some(0);
+    fn copy(map: &Map, from: NodeId, out: &mut Map, to: NodeId, ids: &mut Vec<Option<NodeId>>) {
         for &c in &map.nodes[from].children {
             let mut n = map.nodes[c].clone();
             n.parent = Some(to);
@@ -376,38 +462,140 @@ pub fn subtree(map: &Map, id: NodeId) -> Map {
             out.nodes.push(n);
             let nid = out.nodes.len() - 1;
             out.nodes[to].children.push(nid);
-            crate::model::deep(|| copy(map, c, out, nid));
+            if let Some(slot) = ids.get_mut(c) {
+                *slot = Some(nid);
+            }
+            crate::model::deep(|| copy(map, c, out, nid, ids));
         }
     }
-    copy(map, id, &mut out, 0);
-    out
+    copy(map, id, &mut out, 0, &mut ids);
+    let at = |n: NodeId| ids.get(n).copied().flatten();
+    for a in &map.arrows {
+        if let (Some(from), Some(to)) = (at(a.from), at(a.to)) {
+            out.arrows.push(Arrow { from, to, ..a.clone() });
+        }
+    }
+    (out, ids)
+}
+
+/// Schneidet den Teilbaum ab `id` aus: entfernt ihn aus der Map und gibt ihn mit allen
+/// Beziehungen zurück, auch denen nach draußen. Gibt außerdem den neu zu wählenden Punkt zurück.
+pub fn cut_subtree(map: &mut Map, id: NodeId) -> Option<(Clip, NodeId)> {
+    map.nodes[id].parent?;
+    // Kennungen sichern: die Wurzel (erkennt beim Einfügen das Verschieben) und die Punkte
+    // außerhalb, mit denen Beziehungen bestehen
+    map.ensure_uid(id);
+    let (_, ids) = subtree_ids(map, id);
+    let inside = |n: NodeId| ids.get(n).copied().flatten();
+    let crossing: Vec<(Arrow, NodeId, NodeId, bool)> = map
+        .arrows
+        .iter()
+        .filter_map(|a| match (inside(a.from), inside(a.to)) {
+            (Some(i), None) => Some((a.clone(), i, a.to, true)),
+            (None, Some(i)) => Some((a.clone(), i, a.from, false)),
+            _ => None,
+        })
+        .collect();
+    let mut outer = Vec::with_capacity(crossing.len());
+    for (arrow, inner, other, outgoing) in crossing {
+        let other = map.ensure_uid(other);
+        outer.push(OuterArrow { arrow, inner, other, outgoing });
+    }
+    let sub = subtree(map, id);
+    let next = map.remove(id)?;
+    Some((Clip { map: sub, outer, cut: true }, next))
+}
+
+/// Fügt die Zwischenablage unter `parent` ein. Das erste Einfügen nach dem Ausschneiden
+/// verschiebt: Kennungen (Ziele von Links) bleiben, Beziehungen nach draußen kommen zurück.
+/// Sonst entsteht eine Kopie mit eigenen Kennungen; Links und Beziehungen innerhalb der
+/// Kopie zeigen auf die kopierten Punkte.
+pub fn paste_clip(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usize>) -> NodeId {
+    let root_uid = &clip.map.nodes[clip.map.root].uid;
+    let alive = |map: &Map, uid: &str| map.nodes.iter().position(|n| n.alive && n.uid == uid);
+    let moving = clip.cut && !root_uid.is_empty() && alive(map, root_uid).is_none();
+    let ids = graft_ids(map, parent, &clip.map, index, moving);
+    if moving {
+        for o in &clip.outer {
+            let (Some(other), Some(&inner)) = (alive(map, &o.other), ids.get(o.inner)) else { continue };
+            let (from, to) = if o.outgoing { (inner, other) } else { (other, inner) };
+            if !map.arrows.iter().any(|a| a.from == from && a.to == to) {
+                map.arrows.push(Arrow { from, to, ..o.arrow.clone() });
+            }
+        }
+    }
+    ids[clip.map.root]
 }
 
 /// Hängt `sub` als letztes Kind unter `parent` ein und gibt die neue Wurzel zurück.
+/// Beziehungen und Links innerhalb von `sub` zeigen danach auf die eingefügten Punkte.
 pub fn graft(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>) -> NodeId {
-    fn put(map: &mut Map, parent: NodeId, sub: &Map, sid: NodeId, index: Option<usize>) -> NodeId {
+    graft_ids(map, parent, sub, index, false)[sub.root]
+}
+
+/// Wie [`graft`], liefert die Zuordnung Index in `sub` → neuer Index. Mit `keep_uids` behalten
+/// die Punkte ihre Kennung, sofern kein lebender Punkt sie schon trägt (Verschieben).
+fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>, keep_uids: bool) -> Vec<NodeId> {
+    fn put(map: &mut Map, parent: NodeId, sub: &Map, sid: NodeId, index: Option<usize>, ids: &mut Vec<NodeId>) -> NodeId {
         let mut n = sub.nodes[sid].clone();
         n.parent = Some(parent);
         n.children.clear();
         n.alive = true;
-        // Kopien bekommen eine eigene Kennung; frei schweben nur Hauptpunkte
+        // Kopien bekommen eine eigene Kennung (wird unten bei Bedarf vergeben)
         n.uid.clear();
+        // frei schweben nur Hauptpunkte
         if parent != map.root || sid != sub.root {
             n.free = None;
         }
         map.nodes.push(n);
         let id = map.nodes.len() - 1;
+        if let Some(slot) = ids.get_mut(sid) {
+            *slot = id;
+        }
         let ch = &mut map.nodes[parent].children;
         match index {
             Some(i) if i <= ch.len() => ch.insert(i, id),
             _ => ch.push(id),
         }
         for &c in &sub.nodes[sid].children {
-            crate::model::deep(|| put(map, id, sub, c, None));
+            crate::model::deep(|| put(map, id, sub, c, None, ids));
         }
         id
     }
-    let id = put(map, parent, sub, sub.root, index);
+    let mut ids = vec![usize::MAX; sub.nodes.len()];
+    let id = put(map, parent, sub, sub.root, index, &mut ids);
+    if keep_uids {
+        for (sid, &nid) in ids.iter().enumerate() {
+            let uid = &sub.nodes[sid].uid;
+            if nid != usize::MAX && !uid.is_empty() && !map.nodes.iter().any(|n| n.alive && n.uid == *uid) {
+                map.nodes[nid].uid = uid.clone();
+            }
+        }
+    }
+    // Links innerhalb des Teilbaums auf die eingefügten Punkte umbiegen
+    let targets: Vec<(NodeId, String)> = ids
+        .iter()
+        .enumerate()
+        .filter(|&(sid, &nid)| nid != usize::MAX && !sub.nodes[sid].uid.is_empty() && map.nodes[nid].uid != sub.nodes[sid].uid)
+        .map(|(sid, &nid)| (nid, format!("#{}", sub.nodes[sid].uid)))
+        .collect();
+    for (nid, old) in targets {
+        let users: Vec<NodeId> = ids.iter().copied().filter(|&u| u != usize::MAX && map.nodes[u].link.as_deref() == Some(old.as_str())).collect();
+        if users.is_empty() {
+            continue;
+        }
+        let new = format!("#{}", map.ensure_uid(nid));
+        for u in users {
+            map.nodes[u].link = Some(new.clone());
+        }
+    }
+    // Beziehungen innerhalb des Teilbaums
+    let at = |n: NodeId| ids.get(n).copied().filter(|&x| x != usize::MAX);
+    for a in &sub.arrows {
+        if let (Some(from), Some(to)) = (at(a.from), at(a.to)) {
+            map.arrows.push(Arrow { from, to, ..a.clone() });
+        }
+    }
     if parent == map.root {
         // Seiten ohne den neuen Punkt zählen
         let others = || map.nodes[map.root].children.iter().filter(|&&c| c != id);
@@ -415,7 +603,7 @@ pub fn graft(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>) -> 
         let right = others().count() - left;
         map.nodes[id].side = if left < right { Side::Left } else { Side::Right };
     }
-    id
+    ids
 }
 
 /// Liest eine eingerückte Gliederung (Tabs, Leerzeichen, „- “, „* “, „# “) als Teilbäume.
@@ -911,7 +1099,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!(query "edit.copy", "Kopieren", ["Start", "Zwischenablage"], Some("Cmd+C"), "{id|path?}", always, |s, p| {
                 let id = s.target(p)?;
-                s.clipboard = Some(subtree(&s.map, id));
+                s.clipboard = Some(Clip::copy(subtree(&s.map, id)));
                 Ok(json!({"text": outline_text(&s.map, id)}))
             }),
             cmd!("edit.cut", "Ausschneiden", ["Start", "Zwischenablage"], Some("Cmd+X"), "{id|path?}", not_root, |s, p| {
@@ -919,15 +1107,16 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if id == s.map.root {
                     return Err("das zentrale Thema kann nicht ausgeschnitten werden".into());
                 }
-                s.clipboard = Some(subtree(&s.map, id));
                 let text = outline_text(&s.map, id);
-                s.sel = s.map.remove(id).unwrap_or(s.map.root);
+                let (clip, next) = cut_subtree(&mut s.map, id).ok_or("kein Elternpunkt")?;
+                s.clipboard = Some(clip);
+                s.sel = next;
                 Ok(json!({"text": text}))
             }),
             cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, text?: Gliederung}", always, |s, p| {
                 let parent = s.target(p)?;
-                let subs: Vec<Map> = match str_param(p, "text") {
-                    Some(t) => parse_outline(t),
+                let subs: Vec<Clip> = match str_param(p, "text") {
+                    Some(t) => parse_outline(t).into_iter().map(Clip::copy).collect(),
                     None => s.clipboard.clone().into_iter().collect(),
                 };
                 if subs.is_empty() {
@@ -935,7 +1124,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 let mut last = parent;
                 for sub in &subs {
-                    last = graft(&mut s.map, parent, sub, None);
+                    last = paste_clip(&mut s.map, parent, sub, None);
                 }
                 s.map.nodes[parent].folded = false;
                 s.sel = last;
@@ -998,14 +1187,14 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Öffnen",
                 menu: &["Datei"],
                 shortcut: Some("Cmd+O"),
-                params: "{path: string}",
+                params: "{path: string, password?: string (bei geschützten Dateien)}",
                 enabled: always,
                 run: |s, p| {
                     let Some(path) = str_param(p, "path") else {
                         s.ui_requests.push(UiRequest::Dialog("open"));
                         return Ok(json!({}));
                     };
-                    *s = Session::open(path)?;
+                    *s = Session::open_with(path, str_param(p, "password"))?;
                     Ok(json!({"nodes": s.map.count()}))
                 },
                 undoable: false,
@@ -1054,41 +1243,77 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 undoable: false,
             },
             CommandSpec {
+                id: "file.protect",
+                label: "Mit Kennwort schützen",
+                menu: &["Datei"],
+                shortcut: None,
+                params: "{password?: string, remove?: bool} – verschlüsselt die Datei beim nächsten Speichern (Argon2id + XChaCha20-Poly1305); remove: Schutz aufheben; ohne Angaben fragt die Oberfläche",
+                enabled: always,
+                run: |s, p| {
+                    if p.get("remove").and_then(Json::as_bool).unwrap_or(false) {
+                        if s.password.take().is_some() {
+                            s.dirty = true;
+                        }
+                        return Ok(json!({"protected": false}));
+                    }
+                    let Some(pw) = str_param(p, "password") else {
+                        s.ui_requests.push(UiRequest::Dialog("password"));
+                        return Ok(json!({"protected": s.password.is_some()}));
+                    };
+                    if pw.is_empty() {
+                        return Err("Das Kennwort darf nicht leer sein – zum Aufheben `remove: true`".into());
+                    }
+                    s.password = Some(pw.to_string());
+                    s.dirty = true;
+                    Ok(json!({"protected": true}))
+                },
+                undoable: false,
+            },
+            CommandSpec {
                 id: "file.export",
                 label: "Exportieren",
                 menu: &["Datei"],
                 shortcut: None,
-                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap, path?: string} – ohne path kommt der Inhalt zurück",
+                params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|png|jpg|bmp|tiff|webp|svg|pdf, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
                 enabled: always,
                 run: |s, p| {
-                    let fmt = str_param(p, "format").unwrap_or("md");
-                    #[cfg(not(target_arch = "wasm32"))]
-                    if matches!(fmt, "docx" | "xlsx" | "pptx" | "xmind" | "mmap") {
-                        let bytes = match fmt {
-                            "docx" => crate::office::docx(&s.map)?,
-                            "xlsx" => crate::office::xlsx(&s.map)?,
-                            "pptx" => crate::office::pptx(&s.map, None)?,
-                            "xmind" => crate::office::xmind(&s.map)?,
-                            _ => crate::office::mmap(&s.map)?,
-                        };
-                        let path = str_param(p, "path").ok_or("`path` fehlt (Binärformat)")?;
-                        std::fs::write(path, &bytes).map_err(|e| format!("{path}: {e}"))?;
-                        return Ok(json!({"path": path, "bytes": bytes.len()}));
-                    }
-                    let content = match fmt {
-                        "md" | "markdown" => export::markdown(&s.map),
-                        "opml" => export::opml(&s.map),
-                        "mm" => mm::write(&s.map),
-                        "txt" | "outline" => outline_text(&s.map, s.map.root),
-                        "html" => export::html(&s.map),
-                        other => return Err(format!("unbekanntes Format „{other}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap; Bilder und PDF nur in der Oberfläche)")),
+                    let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
+                    let fmt = if fmt == "jpeg" { "jpg".to_string() } else { fmt };
+                    let scope = match str_param(p, "pages") {
+                        None => export::Scope::Current,
+                        Some(v) => export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
                     };
-                    match str_param(p, "path") {
-                        Some(path) => {
-                            std::fs::write(path, &content).map_err(|e| format!("{path}: {e}"))?;
-                            Ok(json!({"path": path, "bytes": content.len()}))
-                        }
-                        None => Ok(json!({"content": content})),
+                    let path = str_param(p, "path");
+                    let parts: Vec<Vec<u8>> = if export::RENDERED.contains(&fmt.as_str()) {
+                        let r = renderer().ok_or("Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli")?;
+                        r(s, &fmt, scope)?
+                    } else if export::DOCUMENTS.contains(&fmt.as_str()) {
+                        // PowerPoint zeigt ein Bild der Map, wenn ein Zeichenkern da ist
+                        let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
+                        vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
+                    } else {
+                        return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf)"));
+                    };
+                    let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg");
+                    let Some(path) = path else {
+                        return match parts.as_slice() {
+                            [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
+                            _ if text => Ok(json!({"content": parts.iter().map(|b| String::from_utf8_lossy(b).into_owned()).collect::<Vec<_>>()})),
+                            _ => Err("`path` fehlt (Binärformat)".into()),
+                        };
+                    };
+                    let total = parts.len();
+                    let mut written = Vec::new();
+                    for (i, bytes) in parts.iter().enumerate() {
+                        let target = export::numbered_path(std::path::Path::new(path), i, total);
+                        std::fs::write(&target, bytes).map_err(|e| format!("{}: {e}", target.display()))?;
+                        written.push(target.display().to_string());
+                    }
+                    let bytes: usize = parts.iter().map(Vec::len).sum();
+                    if total == 1 {
+                        Ok(json!({"path": path, "bytes": bytes}))
+                    } else {
+                        Ok(json!({"paths": written, "bytes": bytes}))
                     }
                 },
                 undoable: false,
@@ -2306,6 +2531,113 @@ mod tests {
         assert_eq!(s.map.nodes[s.resolve_path("1").unwrap()].text, "A");
     }
 
+    /// Map: Mitte → A (A1, A2), B. Beziehungen A1→A2 (innen), A1→B und B→A (nach draußen),
+    /// Link von B auf A1, Link von A2 auf A1.
+    fn linked_session() -> (Session, [NodeId; 4]) {
+        let mut s = Session::default();
+        let a = s.map.add_child(s.map.root, "A");
+        let a1 = s.map.add_child(a, "A1");
+        let a2 = s.map.add_child(a, "A2");
+        let b = s.map.add_child(s.map.root, "B");
+        let arrow = |from, to, label: &str| Arrow { from, to, label: label.into(), color: Some("#ff0000".into()), bend: Some([(1.0, 2.0), (3.0, 4.0)]) };
+        s.map.arrows = vec![arrow(a1, a2, "innen"), arrow(a1, b, "raus"), arrow(b, a, "rein")];
+        s.execute("node.linkTo", json!({"id": b, "target": a1})).unwrap();
+        s.execute("node.linkTo", json!({"id": a2, "target": a1})).unwrap();
+        (s, [a, a1, a2, b])
+    }
+
+    fn find(s: &Session, text: &str) -> Vec<NodeId> {
+        s.map.preorder().into_iter().filter(|&i| s.map.nodes[i].text == text).collect()
+    }
+
+    fn arrows_by_text(s: &Session) -> Vec<(String, String, String)> {
+        let mut v: Vec<_> = s.map.arrows.iter().map(|a| (s.map.nodes[a.from].text.clone(), s.map.nodes[a.to].text.clone(), a.label.clone())).collect();
+        v.sort();
+        v
+    }
+
+    fn link_target(s: &Session, id: NodeId) -> Option<NodeId> {
+        let l = s.map.nodes[id].link.clone()?;
+        s.map.nodes.iter().position(|n| n.alive && Some(n.uid.as_str()) == l.strip_prefix('#'))
+    }
+
+    #[test]
+    fn cut_paste_keeps_relations_and_links() {
+        let (mut s, [a, _, _, b]) = linked_session();
+        let before = arrows_by_text(&s);
+        s.execute("edit.cut", json!({"id": a})).unwrap();
+        // Ausgeschnitten: alle drei Beziehungen hängen am Teilbaum und sind weg
+        assert!(s.map.arrows.is_empty());
+        assert!(link_target(&s, b).is_none());
+        s.execute("edit.paste", json!({"id": b})).unwrap();
+        assert_eq!(arrows_by_text(&s), before);
+        // Biegung, Farbe und Beschriftung bleiben
+        assert!(s.map.arrows.iter().all(|x| x.color.as_deref() == Some("#ff0000") && x.bend == Some([(1.0, 2.0), (3.0, 4.0)])));
+        let a1 = find(&s, "A1");
+        assert_eq!(a1.len(), 1);
+        // Link von draußen (B) und von drinnen (A2) zeigen auf das verschobene A1
+        assert_eq!(link_target(&s, b), Some(a1[0]));
+        assert_eq!(link_target(&s, find(&s, "A2")[0]), Some(a1[0]));
+        // neues A hängt unter B
+        assert_eq!(s.map.nodes[find(&s, "A")[0]].parent, Some(b));
+        // Rückgängig und wieder einfügen: noch einmal ein Verschieben
+        s.execute("edit.undo", json!({})).unwrap();
+        assert!(s.map.arrows.is_empty());
+        s.execute("edit.paste", json!({"path": ""})).unwrap();
+        assert_eq!(arrows_by_text(&s), before);
+        assert_eq!(link_target(&s, b), Some(find(&s, "A1")[0]));
+    }
+
+    #[test]
+    fn second_paste_after_cut_is_a_copy() {
+        let (mut s, [a, _, _, b]) = linked_session();
+        s.execute("edit.cut", json!({"id": a})).unwrap();
+        s.execute("edit.paste", json!({"path": ""})).unwrap();
+        s.execute("edit.paste", json!({"path": ""})).unwrap();
+        let a1 = find(&s, "A1");
+        let a2 = find(&s, "A2");
+        assert_eq!((a1.len(), a2.len()), (2, 2));
+        // die Kopie hat eigene Kennungen
+        assert_ne!(s.map.nodes[a1[0]].uid, s.map.nodes[a1[1]].uid);
+        // B zeigt weiter auf das verschobene Original
+        assert_eq!(link_target(&s, b), Some(a1[0]));
+        // die Kopie nimmt nur die innere Beziehung mit; ihr Link zeigt auf die eigene Kopie
+        let inner = s.map.arrows.iter().filter(|x| x.label == "innen").count();
+        assert_eq!((inner, s.map.arrows.len()), (2, 4));
+        assert_eq!(link_target(&s, a2[1]), Some(a1[1]));
+        assert_eq!(link_target(&s, a2[0]), Some(a1[0]));
+    }
+
+    #[test]
+    fn copy_and_duplicate_keep_inner_relations() {
+        let (mut s, [a, a1, a2, b]) = linked_session();
+        s.execute("edit.copy", json!({"id": a})).unwrap();
+        s.execute("edit.paste", json!({"id": b})).unwrap();
+        let copies = find(&s, "A1");
+        assert_eq!(copies.len(), 2);
+        let (c1, c2) = (copies[1], find(&s, "A2")[1]);
+        assert!(s.map.arrows.iter().any(|x| x.from == c1 && x.to == c2 && x.label == "innen"));
+        // Original bleibt unverändert verlinkt, die Kopie zeigt auf sich selbst
+        assert_eq!(link_target(&s, b), Some(a1));
+        assert_eq!(link_target(&s, a2), Some(a1));
+        assert_eq!(link_target(&s, c2), Some(c1));
+        // Beziehungen nach draußen werden beim Kopieren nicht verdoppelt
+        assert_eq!(s.map.arrows.len(), 4);
+        s.execute("edit.duplicate", json!({"id": a})).unwrap();
+        assert_eq!(s.map.arrows.iter().filter(|x| x.label == "innen").count(), 3);
+        assert_eq!(s.map.arrows.len(), 5);
+    }
+
+    #[test]
+    fn cut_paste_drops_relation_to_deleted_partner() {
+        // Partner außerhalb wurde in der Zwischenzeit gelöscht: Beziehung entfällt, kein Fehler
+        let (mut s, [a, _, _, b]) = linked_session();
+        s.execute("edit.cut", json!({"id": a})).unwrap();
+        s.execute("node.delete", json!({"id": b})).unwrap();
+        s.execute("edit.paste", json!({"path": ""})).unwrap();
+        assert_eq!(arrows_by_text(&s), vec![("A1".into(), "A2".into(), "innen".into())]);
+    }
+
     #[test]
     fn outline_roundtrip() {
         let subs = parse_outline("Ziele\n  Umsatz\n  Kunden\n    neu\nRisiken\n");
@@ -2626,6 +2958,66 @@ mod object_tests {
         assert!(s.execute("style.paper", json!({"titleBlock": {"corner": "mitte"}})).is_err());
         s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
         assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
+    }
+
+    #[test]
+    fn password_protects_file_and_backup_bytes() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-pw-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let f = dir.join("geheim.mm");
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "Vertraulich"})).unwrap();
+        assert!(s.execute("file.protect", json!({"password": ""})).is_err());
+        s.execute("file.protect", json!({"password": "sesam"})).unwrap();
+        s.execute("file.saveAs", json!({"path": f.to_string_lossy()})).unwrap();
+        let raw = std::fs::read(&f).unwrap();
+        assert!(crate::crypt::is_encrypted(&raw));
+        assert!(!raw.windows(11).any(|w| w == b"Vertraulich"));
+        assert_eq!(Session::open(&f).err().as_deref(), Some(crate::crypt::NEEDS_PASSWORD));
+        assert_eq!(Session::open_with(&f, Some("falsch")).err().as_deref(), Some(crate::crypt::WRONG_PASSWORD));
+        // über den Befehl öffnen; das Kennwort bleibt für das nächste Speichern
+        let mut t = Session::default();
+        t.execute("file.open", json!({"path": f.to_string_lossy(), "password": "sesam"})).unwrap();
+        assert_eq!(t.password.as_deref(), Some("sesam"));
+        assert_eq!(t.map.nodes[t.map.nodes[t.map.root].children[0]].text, "Vertraulich");
+        assert!(crate::crypt::is_encrypted(&t.file_bytes().unwrap()));
+        // Schutz aufheben: wieder lesbares XML
+        t.execute("file.protect", json!({"remove": true})).unwrap();
+        assert!(t.dirty);
+        t.execute("file.save", json!({})).unwrap();
+        assert!(std::fs::read_to_string(&f).unwrap().contains("Vertraulich"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn export_current_or_all_pages() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "Eins"})).unwrap();
+        s.execute("page.add", json!({"title": "Zweite"})).unwrap();
+        s.execute("node.addChild", json!({"text": "Zwei"})).unwrap();
+        let content = |s: &mut Session, p: Json| s.execute("file.export", p).unwrap()["content"].as_str().unwrap().to_string();
+        let cur = content(&mut s, json!({"format": "md"}));
+        assert!(cur.contains("Zwei") && !cur.contains("Eins"));
+        let all = content(&mut s, json!({"format": "md", "pages": "all"}));
+        assert!(all.find("Eins").unwrap() < all.find("Zwei").unwrap(), "Seiten in Dateireihenfolge");
+        for f in ["txt", "html", "opml"] {
+            let t = content(&mut s, json!({"format": f, "pages": "all"}));
+            assert!(t.contains("Eins") && t.contains("Zwei"), "{f}");
+        }
+        assert!(s.execute("file.export", json!({"format": "md", "pages": "beide"})).is_err());
+        // aktuelle Seite bleibt die aktuelle
+        assert_eq!(s.map.page_index, 1);
+        let dir = std::env::temp_dir().join(format!("mindfrei-pages-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        for f in ["docx", "xlsx", "xmind", "pptx"] {
+            let path = dir.join(format!("x.{f}"));
+            s.execute("file.export", json!({"format": f, "pages": "all", "path": path.to_string_lossy()})).unwrap();
+            assert!(std::fs::metadata(&path).unwrap().len() > 100, "{f}");
+        }
+        assert!(s.execute("file.export", json!({"format": "mmap", "pages": "all", "path": dir.join("x.mmap").to_string_lossy()})).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(crate::export::numbered_path(std::path::Path::new("/a/b.png"), 1, 3), std::path::PathBuf::from("/a/b-2.png"));
+        assert_eq!(crate::export::numbered_path(std::path::Path::new("/a/b.png"), 0, 1), std::path::PathBuf::from("/a/b.png"));
     }
 
     #[test]
