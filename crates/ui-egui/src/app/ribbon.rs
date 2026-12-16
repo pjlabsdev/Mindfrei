@@ -689,25 +689,19 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("node.floating");
             }
             let free = app.s.map.nodes[app.s.sel].free.is_some();
-            if small(ui, k, Icon::Child, if free { "Anhängen" } else { "Lösen" }, "Freies Thema wieder anhängen oder Hauptast lösen", free, !is_root).clicked() {
-                app.run(if free { "node.attach" } else { "node.detach" });
-            }
-        });
-        column(ui, |ui| {
-            if small(ui, k, Icon::Plus, "Mehrere Themen", &keys("Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)"), false, true).clicked() {
-                app.run("edit.addMultiple");
-            }
-            if small(ui, k, Icon::Note, "Klebezettel", "Freies Thema als Notizzettel", false, true).clicked() {
-                app.run("node.sticky");
-            }
-            let more = small(ui, k, Icon::More, "Weitere", "Inhalte einfügen, Anhang, Links in beide Richtungen, Tags verwalten", false, true);
+            let more = small(ui, k, Icon::More, "Weitere", "Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung", false, true);
             egui::Popup::menu(&more).show(|ui| {
                 let two = app.multi.len() == 1;
                 for (label, id, ok) in [
+                    (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }, !is_root),
+                    ("Mehrere Themen …", "edit.addMultiple", true),
+                    ("Klebezettel", "node.sticky", true),
                     ("Inhalte einfügen …", "edit.pasteSpecial", true),
                     ("Anhang …", "node.attachment", true),
                     ("Links beidseitig", "node.linkBoth", two),
                     ("Tags verwalten …", "tags.manage", true),
+                    ("Tag-Gruppen …", "tags.groupsEdit", true),
+                    ("Erinnerung …", "node.remindEdit", true),
                 ] {
                     if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
                         app.run(id);
@@ -1172,7 +1166,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Grid, "Raster", "Punktraster im Hintergrund", st.grid, true).clicked() {
                 app.run("style.grid");
             }
-            let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Eigene Hintergrundfarbe", st.background.is_some(), true);
+            let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
             egui::Popup::menu(&bgb).show(|ui| {
                 ui.horizontal(|ui| {
                     for c in ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"] {
@@ -1191,6 +1185,8 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));
                 }
+                ui.separator();
+                app.canvas_menu(ui);
             });
             let wmb = small(ui, k, Icon::Strike, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
             egui::Popup::menu(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
@@ -2031,6 +2027,8 @@ fn select_menu(app: &mut Mindfrei, ui: &mut Ui) {
             ui.close();
         }
     }
+    ui.separator();
+    ui.menu_button(crate::i18n::tr("Nach Tag"), |ui| app.select_by_tag_menu(ui));
 }
 
 /// Menü zum Ordnen (Start → Absatz).
@@ -2231,4 +2229,14 @@ fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node) {
             }
         });
     }
+    ui.separator();
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Zeilenabstand"));
+        let cur = mindfrei_core::look::line_spacing(n);
+        for v in [1.0f32, 1.15, 1.5, 2.0] {
+            if ui.selectable_label((cur - v).abs() < 0.01, format!("{v}")).clicked() {
+                app.exec_sel("node.lineSpacing", serde_json::json!({"value": v}));
+            }
+        }
+    });
 }
