@@ -20,7 +20,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (0, "L", "node.delete", "Löschen"),
     (0, "HA", "node.main", "Hauptast"),
     (0, "Z", "edit.undo", "Rück-\ngängig"),
-    (0, "Y", "edit.redo", "Wiederholen"),
+    (0, "Y", "edit.redo", "Wieder-\nholen"),
     (0, "O", "node.up", "Nach oben"),
     (0, "T", "node.down", "Nach unten"),
     (0, "K", "node.fold", "Einklappen"),
@@ -184,10 +184,8 @@ impl KeyTips {
                         app.keytips.level = None;
                         let cmd = *cmd;
                         if cmd == "branch.auto" {
-                            app.s.checkpoint("Astfarbe");
-                            if let Some(b) = app.s.map.branch_of(app.s.sel) {
-                                app.s.map.nodes[b].color = None;
-                            }
+                            // über den Befehl: kein leerer Verlaufsschritt, wenn kein Ast gewählt ist
+                            app.exec("format.branchColor", serde_json::json!({"color": null}));
                         } else {
                             app.run(cmd);
                         }

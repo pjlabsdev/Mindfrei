@@ -24,11 +24,13 @@ pub struct Def {
 pub struct Reader<'a> {
     b: &'a [u8],
     i: usize,
+    /// höchstens so viele Werte pro Nachricht (Schutz vor leeren Strukturen in riesigen Listen)
+    left: usize,
 }
 
 impl<'a> Reader<'a> {
     pub fn new(b: &'a [u8]) -> Self {
-        Reader { b, i: 0 }
+        Reader { b, i: 0, left: b.len().saturating_mul(4).max(1 << 16) }
     }
     pub fn pos(&self) -> usize {
         self.i
@@ -123,6 +125,7 @@ fn value(defs: &[Def], r: &mut Reader, ty: i64, depth: usize) -> Result<Value, S
     if depth > 200 {
         return Err("zu tief verschachtelt".into());
     }
+    r.left = r.left.checked_sub(1).ok_or("Nachricht zu groß")?;
     Ok(match ty {
         -1 => Value::Bool(r.byte()? != 0),
         -2 => Value::from(r.byte()?),

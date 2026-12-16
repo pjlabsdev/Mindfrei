@@ -191,7 +191,6 @@ struct Edit {
 #[derive(PartialEq)]
 enum Pending {
     None,
-    New,
     Open,
     OpenPath(String),
     Close,
@@ -573,6 +572,10 @@ impl PjMind {
                 self.exec(if id == "node.up" { "node.moveUp" } else { "node.moveDown" }, json!({}));
             }
             "node.fold" => self.toggle_fold(self.s.sel),
+            "node.bold" if self.multi.is_empty() && self.s.map.depth(self.s.sel) < 2 => {
+                // wie „format.bold“ und die Schaltfläche: zentrales Thema und Hauptthemen sind immer fett
+                self.status = "Zentrales Thema und Hauptthemen sind immer fett".into();
+            }
             "node.bold" => {
                 // gemischte Auswahl: alle fett, sonst alle umschalten (wie Word)
                 let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.nodes[i].bold);
@@ -910,6 +913,12 @@ impl PjMind {
         self.drag_pos = None;
         self.last_layout = None;
         self.center_on = None;
+        // Fenster, die sich auf Punkte der alten Map beziehen, schließen
+        self.formula_edit = None;
+        self.table_edit = None;
+        self.page_rename = None;
+        self.comment_draft.clear();
+        self.board = Default::default();
         if self.view == View::Gantt {
             self.view = View::Map;
         }
@@ -1388,11 +1397,6 @@ impl PjMind {
 
     fn do_pending(&mut self, p: Pending) {
         match p {
-            Pending::New => {
-                let _ = self.s.execute("file.new", json!({}));
-                self.after_document_change();
-                self.start_edit(0, false, None);
-            }
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
@@ -1445,26 +1449,41 @@ impl PjMind {
         let shift_cmd = Modifiers::COMMAND | Modifiers::SHIFT;
         let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
 
-        if consume(shift_cmd, Key::Z) {
-            self.redo();
-        }
-        if consume(cmd, Key::Z) {
-            self.undo();
-        }
-        if consume(cmd, Key::Y) {
-            self.redo();
-        }
+        let text_focus = ctx.memory(|m| m.focused().is_some());
+        // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
+        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
+
+        // Speichern geht immer
         if consume(shift_cmd, Key::S) {
             self.save(true);
         }
         if consume(cmd, Key::S) {
             self.save(false);
         }
+        if let Some(t) = self.pending_copy.take() {
+            ctx.copy_text(t);
+        }
+        if modal {
+            return;
+        }
+        // in einem Textfeld gehört Rückgängig dem Feld, nicht der Map
+        if self.edit.is_none() && !text_focus {
+            if consume(shift_cmd, Key::Z) {
+                self.redo();
+            }
+            if consume(cmd, Key::Z) {
+                self.undo();
+            }
+            if consume(cmd, Key::Y) {
+                self.redo();
+            }
+        }
         if consume(cmd, Key::O) {
             self.request(Pending::Open);
         }
         if consume(cmd, Key::N) {
-            self.request(Pending::New);
+            // wie „Datei › Neu“: leere Vorlage mit der eingestellten Standardschrift
+            self.request(Pending::Template(0));
         }
         if consume(cmd | Modifiers::SHIFT, Key::F) {
             self.run("view.focus");
@@ -1478,9 +1497,6 @@ impl PjMind {
         if consume(Modifiers::NONE, Key::F5) {
             self.run("view.present");
         }
-        if let Some(t) = self.pending_copy.take() {
-            ctx.copy_text(t);
-        }
         if consume(cmd, Key::Num0) {
             self.fit_next = true;
         }
@@ -1491,10 +1507,7 @@ impl PjMind {
             self.zoom = (self.zoom / 1.2).max(0.15);
         }
 
-        let text_focus = ctx.memory(|m| m.focused().is_some());
-        // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
-        if self.edit.is_some() || text_focus || modal {
+        if self.edit.is_some() || text_focus {
             return;
         }
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen
@@ -1548,17 +1561,18 @@ impl PjMind {
             let u = self.s.map.nodes[self.s.sel].underline;
             self.exec_sel("node.font", json!({"underline": !u}));
         }
+        // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px) – vor Strg+Pfeil prüfen,
+        // denn egui übersieht beim Vergleich zusätzliche Alt-Tasten
+        for (k, dx, dy) in [(Key::ArrowUp, 0.0, -10.0), (Key::ArrowDown, 0.0, 10.0), (Key::ArrowLeft, -10.0, 0.0), (Key::ArrowRight, 10.0, 0.0)] {
+            if ctx.input(|i| i.modifiers.alt) && consume(Modifiers::COMMAND | Modifiers::ALT, k) && self.s.sel != self.s.map.root {
+                self.exec("node.move", json!({"dx": dx, "dy": dy}));
+            }
+        }
         if consume(cmd, Key::ArrowUp) {
             self.exec("node.moveUp", json!({}));
         }
         if consume(cmd, Key::ArrowDown) {
             self.exec("node.moveDown", json!({}));
-        }
-        // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px)
-        for (k, dx, dy) in [(Key::ArrowUp, 0.0, -10.0), (Key::ArrowDown, 0.0, 10.0), (Key::ArrowLeft, -10.0, 0.0), (Key::ArrowRight, 10.0, 0.0)] {
-            if consume(Modifiers::COMMAND | Modifiers::ALT, k) && self.s.sel != self.s.map.root {
-                self.exec("node.move", json!({"dx": dx, "dy": dy}));
-            }
         }
         for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
             if plain(k) {
@@ -1617,6 +1631,20 @@ impl PjMind {
 
     // ---------- Oberfläche ----------
 
+    /// Verlaufsschritt erst bei der ersten echten Änderung, nicht schon beim Hineinklicken.
+    fn panel_snap(&mut self, resp: &egui::Response) {
+        if resp.changed() {
+            if !self.panel_snapshot {
+                self.s.checkpoint("Eigenschaften");
+                self.panel_snapshot = true;
+            }
+            self.s.dirty = true;
+        }
+        if resp.lost_focus() || resp.drag_stopped() || (!resp.has_focus() && !resp.dragged() && resp.changed()) {
+            self.panel_snapshot = false;
+        }
+    }
+
     fn inspector(&mut self, ui: &mut egui::Ui) {
         let id = self.s.sel;
         let depth = self.s.map.depth(id);
@@ -1624,24 +1652,11 @@ impl PjMind {
         ui.heading(crate::i18n::tr("Eigenschaften"));
         ui.add_space(4.0);
 
-        // Verlaufsschritt erst bei der ersten echten Änderung, nicht schon beim Hineinklicken
-        let snap = |s: &mut Self, resp: &egui::Response| {
-            if resp.changed() {
-                if !s.panel_snapshot {
-                    s.s.checkpoint("Eigenschaften");
-                    s.panel_snapshot = true;
-                }
-                s.s.dirty = true;
-            }
-            if resp.lost_focus() || resp.drag_stopped() || (!resp.has_focus() && !resp.dragged() && resp.changed()) {
-                s.panel_snapshot = false;
-            }
-        };
 
         ui.label(crate::i18n::tr("Text"));
         let mut text = self.s.map.nodes[id].text.clone();
         let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
-        snap(self, &r);
+        self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].text = text;
             self.run_search();
@@ -1660,7 +1675,7 @@ impl PjMind {
             r.request_focus();
             self.focus_note = false;
         }
-        snap(self, &r);
+        self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].note = note;
         }
@@ -1673,7 +1688,7 @@ impl PjMind {
             r.request_focus();
             self.focus_link = false;
         }
-        snap(self, &r);
+        self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
         }
@@ -1768,9 +1783,7 @@ impl PjMind {
             ));
             let mut label = a.label.clone();
             let r = ui.add(egui::TextEdit::singleline(&mut label).hint_text(crate::i18n::tr("Beschriftung")).desired_width(f32::INFINITY));
-            if r.gained_focus() {
-                self.s.checkpoint("Beziehung");
-            }
+            self.panel_snap(&r);
             if r.changed() {
                 self.s.map.arrows[i].label = label;
                 self.s.dirty = true;
@@ -1804,9 +1817,7 @@ impl PjMind {
                 if open_task && attr == crate::model::TASK_START {
                     r.request_focus();
                 }
-                if r.gained_focus() {
-                    self.s.checkpoint("Aufgabe");
-                }
+                self.panel_snap(&r);
                 let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
                 if r.changed() && !is_date {
                     self.s.map.nodes[id].set_attr(attr, Some(&v));
@@ -1856,9 +1867,7 @@ impl PjMind {
         if std::mem::take(&mut self.focus_tags) {
             r.request_focus();
         }
-        if r.gained_focus() {
-            self.s.checkpoint("Tags");
-        }
+        self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));
             self.s.dirty = true;
@@ -1886,9 +1895,7 @@ impl PjMind {
             head(ui, "Zusammenfassung");
             let mut t = sm;
             let r = ui.add(egui::TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY));
-            if r.gained_focus() {
-                self.s.checkpoint("Zusammenfassung");
-            }
+            self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].summary = Some(t);
                 self.s.dirty = true;
@@ -2395,6 +2402,8 @@ impl PjMind {
 
         // Textfeld beim Bearbeiten
         let edit_bg = if t.dark { Color32::from_gray(30) } else { Color32::WHITE };
+        // Schriftfarbe passend zum Feld, nicht zur Oberfläche (dunkle UI auf hellem Papier)
+        let edit_fg = if t.dark { Color32::from_gray(235) } else { Color32::from_gray(20) };
         let mut finish: Option<bool> = None;
         let mut then_child = false;
         if let Some(e) = &mut self.edit {
@@ -2419,6 +2428,7 @@ impl PjMind {
                     r,
                     egui::TextEdit::multiline(&mut e.text)
                         .font(font)
+                        .text_color(edit_fg)
                         .desired_width(r.width())
                         .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
@@ -2782,12 +2792,33 @@ fn welcome_map() -> Map {
     m
 }
 
+impl PjMind {
+    /// Fenster und Rückfragen über der Arbeitsfläche (auch im Zen-Modus).
+    fn dialogs(&mut self, ctx: &egui::Context) {
+        self.replace_window(ctx);
+        self.formula_window(ctx);
+        self.table_window(ctx);
+        self.recovery_dialog(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.auto_update_tick(ctx);
+            self.update_window(ctx);
+        }
+        self.confirm_dialog(ctx);
+        self.help_windows(ctx);
+        chrome::palette(self, ctx);
+    }
+}
+
 impl eframe::App for PjMind {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         if ctx.input(|i| i.viewport().close_requested()) && self.s.dirty && !self.allow_close {
-            self.present = None;
+            if self.present.take().is_some() {
+                // Präsentation beenden: Vollbild nur behalten, wenn der Zen-Modus es will
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+            }
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.request(Pending::Close);
         }
@@ -2843,16 +2874,20 @@ impl eframe::App for PjMind {
                 View::Brainstorm => self.brainstorm_view(ui),
                 View::Kanban => self.kanban_view(ui),
             });
+            // Rückfragen und Fenster auch hier zeigen, sonst blockieren sie unsichtbar die Tasten
+            self.dialogs(ctx);
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
                 self.run("view.zen");
             }
-            self.recovery_dialog(ctx);
             return;
         }
         chrome::title_bar(self, root);
         if self.backstage.is_some() {
             backstage::show(self, root);
             self.confirm_dialog(ctx);
+            // „Nach Updates suchen“ in den Optionen öffnet sein Fenster auch hier
+            #[cfg(not(target_arch = "wasm32"))]
+            self.update_window(ctx);
             chrome::window_frame(self, ctx);
             return;
         }
@@ -2884,18 +2919,7 @@ impl eframe::App for PjMind {
                 View::Brainstorm => self.brainstorm_view(ui),
                 View::Kanban => self.kanban_view(ui),
             });
-        self.replace_window(ctx);
-        self.formula_window(ctx);
-        self.table_window(ctx);
-        self.recovery_dialog(ctx);
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.auto_update_tick(ctx);
-            self.update_window(ctx);
-        }
-        self.confirm_dialog(ctx);
-        self.help_windows(ctx);
-        chrome::palette(self, ctx);
+        self.dialogs(ctx);
         chrome::window_frame(self, ctx);
         // AutoSave: speichert, sobald eine Änderung abgeschlossen ist
         let now = ctx.input(|i| i.time);
