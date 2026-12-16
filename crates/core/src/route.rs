@@ -409,7 +409,8 @@ fn route_arrows(layout: &Layout, map: &Map, edges: &[Option<Path>]) -> Vec<Optio
             let score = |path: &Path| path.iter().map(|c| obs.cost(c, from, to, map)).sum::<f32>();
             let s_cost = simple.map(|c| score(&vec![c])).unwrap_or(f32::INFINITY);
             // der übliche flache Bogen, wenn er frei ist; sonst zählen Berührungen und Schönheit
-            let flat = default_arrow(pa.rect, pb.rect);
+            let (busy_a, busy_b) = (busy_sides(layout, map, a.from), busy_sides(layout, map, a.to));
+            let flat = default_arrow(pa.rect, pb.rect, busy_a, busy_b);
             if s_cost <= 0.0 && simple == Some(flat) {
                 simple.map(|c| vec![c])
             } else {
@@ -417,10 +418,16 @@ fn route_arrows(layout: &Layout, map: &Map, edges: &[Option<Path>]) -> Vec<Optio
                 let m = 300.0 + 0.6 * span.w.max(span.h);
                 let area = Rect { x: span.x - m, y: span.y - m, w: span.w + 2.0 * m, h: span.h + 2.0 * m };
                 let (rects, lines) = scene_near(layout, &obs, area, &|sp, sc| sp == from || sc == from || sp == to || sc == to);
-                let eng = crate::router::connect(&crate::router::Scene { rects: &rects, lines: &lines }, pa.rect, pb.rect);
+                let eng = crate::router::connect(&crate::router::Scene { rects: &rects, lines: &lines }, pa.rect, pb.rect, busy_a, busy_b);
                 let total = |p: &Path| score(p) * 8.0 + crate::router::ugliness(p);
+                // durch einen Punkt hindurch ist immer schlechter als außen herum
+                let through = |p: &Path| p.iter().flat_map(|c| sample(c, 60)).filter(|&(x, y)| rects.iter().any(|r| !same_rect(*r, pa.rect) && !same_rect(*r, pb.rect) && r.contains(x, y))).count();
                 match (eng, simple) {
-                    (Some(e), Some(c)) => Some(if total(&e) < total(&vec![c]) { e } else { vec![c] }),
+                    (Some(e), Some(c)) => {
+                        let c = vec![c];
+                        let (te, tc) = (through(&e), through(&c));
+                        Some(if te < tc || (te == tc && total(&e) < total(&c)) { e } else { c })
+                    }
                     (Some(e), None) => Some(e),
                     (None, c) => c.map(|c| vec![c]),
                 }
@@ -434,20 +441,6 @@ fn route_arrows(layout: &Layout, map: &Map, edges: &[Option<Path>]) -> Vec<Optio
         out.push(path);
     }
     out
-}
-
-/// Schnittpunkt der Linie von der Mitte von `r` nach `toward` mit dem Rand von `r`.
-fn border_point(r: Rect, toward: P) -> P {
-    let c = r.center();
-    let (dx, dy) = (toward.0 - c.0, toward.1 - c.1);
-    if dx.abs() < 1e-3 && dy.abs() < 1e-3 {
-        return c;
-    }
-    // 4 Einheiten Abstand, damit die Pfeilspitze nicht im Rahmen steckt
-    let sx = if dx.abs() > 1e-3 { (r.w / 2.0 + 4.0) / dx.abs() } else { f32::INFINITY };
-    let sy = if dy.abs() > 1e-3 { (r.h / 2.0 + 4.0) / dy.abs() } else { f32::INFINITY };
-    let s = sx.min(sy);
-    (c.0 + dx * s, c.1 + dy * s)
 }
 
 /// Weg einer Beziehung (Weltkoordinaten), wie ihn die Anordnung berechnet hat.
@@ -466,65 +459,145 @@ pub fn handle_of(p: &Path) -> Option<Curve> {
     Some([f[0], f[1], l[2], l[3]])
 }
 
-/// Einfacher Bogen einer Beziehung: eigene Form oder die Wölbung, die am wenigsten Punkte durchquert.
+fn same_rect(a: Rect, b: Rect) -> bool {
+    (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() < 0.01 && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01
+}
+
+/// Seiten eines Punkts, an denen schon Äste ansetzen (links, rechts, oben, unten) –
+/// dort soll keine Beziehung aus- oder eintreten.
+pub(crate) fn busy_sides(layout: &Layout, map: &Map, id: NodeId) -> [bool; 4] {
+    let mut busy = [false; 4];
+    let Some(me) = layout.get(id) else { return busy };
+    // eigener Ast vom Elternpunkt
+    if map.nodes.get(id).and_then(|n| n.parent).is_some() {
+        match me.dir {
+            Dir::Right | Dir::List | Dir::ListUp | Dir::Spine => busy[0] = true,
+            Dir::Left => busy[1] = true,
+            Dir::Down => busy[2] = true,
+            Dir::Up => busy[3] = true,
+            Dir::Free => {}
+        }
+    }
+    // Äste zu sichtbaren Unterpunkten
+    for &c in map.nodes.get(id).map(|n| n.children.as_slice()).unwrap_or(&[]) {
+        let Some(pc) = layout.get(c) else { continue };
+        match pc.dir {
+            Dir::Right | Dir::Spine => busy[1] = true,
+            Dir::Left => busy[0] = true,
+            Dir::Down | Dir::List => busy[3] = true,
+            Dir::Up | Dir::ListUp => busy[2] = true,
+            Dir::Free => {}
+        }
+    }
+    busy
+}
+
+/// Seiten eines Punkts: Außenrichtung je Seite (links, rechts, oben, unten).
+const SIDES: [P; 4] = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)];
+
+/// Anschlussstelle auf einer Seite von `r` (um `gap` außerhalb): möglichst gegenüber von
+/// `toward`, aber nie an einer Ecke – die Linie tritt in der Mitte der Seite senkrecht aus.
+fn port(r: Rect, side: P, toward: P, gap: f32) -> P {
+    let c = r.center();
+    if side.0 != 0.0 {
+        let x = if side.0 < 0.0 { r.x - gap } else { r.right() + gap };
+        let zone = (r.h * 0.2).min(6.0);
+        (x, toward.1.clamp(c.1 - zone, c.1 + zone))
+    } else {
+        let y = if side.1 < 0.0 { r.y - gap } else { r.bottom() + gap };
+        let zone = r.w * 0.25;
+        (toward.0.clamp(c.0 - zone, c.0 + zone), y)
+    }
+}
+
+/// Seite von `r`, auf die `p` zeigt (wie bei einem Strahl aus der Mitte).
+fn side_toward(r: Rect, p: P) -> P {
+    let c = r.center();
+    let (dx, dy) = ((p.0 - c.0) / r.w.max(1.0), (p.1 - c.1) / r.h.max(1.0));
+    if dx.abs() >= dy.abs() {
+        (dx.signum(), 0.0)
+    } else {
+        (0.0, dy.signum())
+    }
+}
+
+/// Bogen zwischen zwei Anschlussstellen: senkrecht aus der Seite heraus und senkrecht in die
+/// Zielseite hinein – so laufen Linien ruhig aus einem Punkt und ruhig in die Pfeilspitze.
+fn port_arc(s: P, n0: P, e: P, n1: P) -> Curve {
+    let dist = ((e.0 - s.0).powi(2) + (e.1 - s.1).powi(2)).sqrt();
+    let k = (dist * 0.42).clamp(28.0, 180.0);
+    [s, (s.0 + n0.0 * k, s.1 + n0.1 * k), (e.0 + n1.0 * k, e.1 + n1.1 * k), e]
+}
+
+/// Alle Seitenpaare als Bögen, mit ihrem Formmaß (kurz, nicht rückwärts aus einer Seite).
+fn port_arcs(ra: Rect, rb: Rect, busy_a: [bool; 4], busy_b: [bool; 4], near: &[Rect]) -> Vec<(f32, Curve)> {
+    let (ca, cb) = (ra.center(), rb.center());
+    let mut out = Vec::with_capacity(16);
+    for (i0, n0) in SIDES.into_iter().enumerate() {
+        for (i1, n1) in SIDES.into_iter().enumerate() {
+            let s = port(ra, n0, cb, 0.0);
+            let e = port(rb, n1, ca, 4.0);
+            let d = (e.0 - s.0, e.1 - s.1);
+            let c = port_arc(s, n0, e, n1);
+            let pts = sample(&c, 24);
+            let length: f32 = pts.windows(2).map(|w| ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt()).sum();
+            // Seite zeigt vom Gegenüber weg: nur im Notfall
+            let back = |n: P, v: P| if n.0 * v.0 + n.1 * v.1 <= 0.0 { 1.0 } else { 0.0 };
+            let mut form = length + 600.0 * (back(n0, d) + back(n1, (-d.0, -d.1)));
+            // läuft der Bogen durch einen der beiden Punkte selbst, ist er unbrauchbar
+            let inner = pts[2..pts.len() - 2].iter().filter(|&&(x, y)| ra.contains(x, y) || rb.contains(x, y)).count();
+            form += inner as f32 * 400.0;
+            // Seite, an der schon ein Ast hängt: Linie würde auf dem Ast laufen
+            form += 450.0 * (busy_a[i0] as u8 + busy_b[i1] as u8) as f32;
+            // vor der Seite muss Platz sein: das gerade Anlaufstück trifft keinen anderen Punkt
+            let stub = |p: P, n: P| (1..=6).any(|k| {
+                let q = (p.0 + n.0 * 3.0 * k as f32, p.1 + n.1 * 3.0 * k as f32);
+                near.iter().any(|r| r.contains(q.0, q.1))
+            });
+            form += 2000.0 * (stub(s, n0) as u8 + stub(e, n1) as u8) as f32;
+            out.push((form, c));
+        }
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
+}
+
+/// Einfacher Bogen einer Beziehung: eigene Form oder der schönste Bogen zwischen zwei Seiten,
+/// der am wenigsten Punkte durchquert.
 fn simple_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
     let a = map.arrows.get(i)?;
     let pa = layout.get(a.from)?;
     let pb = layout.get(a.to)?;
     let (ca, cb) = (pa.rect.center(), pb.rect.center());
     if let Some(bend) = a.bend {
-        // Endpunkte zeigen zum jeweiligen Ziehpunkt, damit die Linie sauber am Rand ansetzt
+        // Endpunkte auf der Seite, zu der der Ziehpunkt zeigt – in deren Mitte, nicht an der Ecke
         let c1 = (ca.0 + bend[0].0, ca.1 + bend[0].1);
         let c2 = (cb.0 + bend[1].0, cb.1 + bend[1].1);
-        let s = border_point(pa.rect, c1);
-        let e = border_point(pb.rect, c2);
+        let s = port(pa.rect, side_toward(pa.rect, c1), c1, 0.0);
+        let e = port(pb.rect, side_toward(pb.rect, c2), c2, 4.0);
         return Some([s, c1, c2, e]);
     }
-    let start = border_point(pa.rect, cb);
-    let end = border_point(pb.rect, ca);
-    let d = (end.0 - start.0, end.1 - start.1);
-    let len = (d.0 * d.0 + d.1 * d.1).sqrt().max(1.0);
-    let n = (-d.1 / len, d.0 / len);
-    let make = |k: f32| {
-        let m = (len * k.abs()).min(160.0) * k.signum();
-        [start, (start.0 + d.0 * 0.25 + n.0 * m, start.1 + d.1 * 0.25 + n.1 * m), (start.0 + d.0 * 0.75 + n.0 * m, start.1 + d.1 * 0.75 + n.1 * m), end]
-    };
-    let def = make(0.28);
+    let (busy_a, busy_b) = (busy_sides(layout, map, a.from), busy_sides(layout, map, a.to));
+    let (start, end) = (ca, cb);
     // nur Punkte in der Nähe prüfen
-    let reach = len * 0.6 + 40.0;
-    let bx = Rect { x: start.0.min(end.0) - reach, y: start.1.min(end.1) - reach, w: d.0.abs() + 2.0 * reach, h: d.1.abs() + 2.0 * reach };
+    let len = ((end.0 - start.0).powi(2) + (end.1 - start.1).powi(2)).sqrt();
+    let reach = len * 0.6 + 200.0;
+    let bx = Rect { x: start.0.min(end.0) - reach, y: start.1.min(end.1) - reach, w: (end.0 - start.0).abs() + 2.0 * reach, h: (end.1 - start.1).abs() + 2.0 * reach };
     let near: Vec<Rect> = layout
         .placed
         .iter()
         .filter(|p| p.id != a.from && p.id != a.to && p.rect.x < bx.right() && p.rect.right() > bx.x && p.rect.y < bx.bottom() && p.rect.bottom() > bx.y)
         .map(|p| p.rect)
         .collect();
-    let cost = |c: &Curve| sample(c, 24).iter().filter(|&&(x, y)| near.iter().any(|r| r.contains(x, y))).count();
-    let base = cost(&def);
-    if base == 0 {
-        return Some(def);
-    }
-    let mut best = (base, def);
-    for k in [-0.28, 0.45, -0.45, 0.15, -0.15, 0.65, -0.65, 0.0] {
-        let c = make(k);
-        let v = cost(&c);
-        if v < best.0 {
-            best = (v, c);
-        }
-    }
-    Some(best.1)
+    // dicht abtasten: auch das kurze Stück vor der Spitze darf durch keinen Punkt laufen
+    let arcs = port_arcs(pa.rect, pb.rect, busy_a, busy_b, &near);
+    let cost = |c: &Curve| sample(c, 80).iter().filter(|&&(x, y)| near.iter().any(|r| r.contains(x, y))).count() as f32;
+    arcs.into_iter().map(|(form, c)| (cost(&c) * 300.0 + form, c)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, c)| c)
 }
 
-/// Der übliche flache Bogen einer Beziehung (ohne Ausweichen).
-fn default_arrow(ra: Rect, rb: Rect) -> Curve {
-    let (ca, cb) = (ra.center(), rb.center());
-    let start = border_point(ra, cb);
-    let end = border_point(rb, ca);
-    let d = (end.0 - start.0, end.1 - start.1);
-    let len = (d.0 * d.0 + d.1 * d.1).sqrt().max(1.0);
-    let n = (-d.1 / len, d.0 / len);
-    let m = (len * 0.28).min(160.0);
-    [start, (start.0 + d.0 * 0.25 + n.0 * m, start.1 + d.1 * 0.25 + n.1 * m), (start.0 + d.0 * 0.75 + n.0 * m, start.1 + d.1 * 0.75 + n.1 * m), end]
+/// Der übliche Bogen einer Beziehung (ohne Ausweichen): kürzestes Seitenpaar.
+fn default_arrow(ra: Rect, rb: Rect, busy_a: [bool; 4], busy_b: [bool; 4]) -> Curve {
+    port_arcs(ra, rb, busy_a, busy_b, &[])[0].1
 }
 
 /// Gespeicherte Ziehpunkte einer Beziehung aus einer Kurve (relativ zu den Punktmitten).
@@ -674,7 +747,25 @@ mod tests {
 
     #[test]
     fn border() {
-        let p = border_point(r(0.0, 0.0, 100.0, 20.0), (200.0, 10.0));
+        let p = port(r(0.0, 0.0, 100.0, 20.0), (1.0, 0.0), (200.0, 10.0), 4.0);
         assert!((p.0 - 104.0).abs() < 0.01 && (p.1 - 10.0).abs() < 0.01);
+    }
+
+    /// Beziehungen treten in der Seitenmitte senkrecht aus und senkrecht wieder ein,
+    /// nie an einer Ecke.
+    #[test]
+    fn arrows_leave_and_enter_square() {
+        let (a, b) = (r(0.0, 0.0, 120.0, 30.0), r(400.0, 200.0, 120.0, 30.0));
+        let f = [false; 4];
+        for c in [default_arrow(a, b, f, f), default_arrow(b, a, f, f), default_arrow(a, r(30.0, 300.0, 80.0, 26.0), f, f)] {
+            // Ziehpunkte liegen senkrecht vor den Anschlussstellen
+            for (p, q) in [(c[0], c[1]), (c[3], c[2])] {
+                assert!((q.0 - p.0).abs() < 0.01 || (q.1 - p.1).abs() < 0.01, "{c:?}");
+            }
+        }
+        // nicht an der Ecke: oben/unten im mittleren Bereich
+        let c = default_arrow(a, r(0.0, 300.0, 120.0, 30.0), f, f);
+        assert!((c[0].0 - 60.0).abs() <= 30.0 && (c[3].0 - 60.0).abs() <= 30.0, "{c:?}");
+        assert!(c[0].1 >= 30.0 - 0.01 && c[3].1 <= 300.0, "{c:?}");
     }
 }
