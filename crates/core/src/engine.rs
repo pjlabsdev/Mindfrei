@@ -1379,6 +1379,23 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
+            cmd!("node.fontStep", "Schrift eine Stufe größer/kleiner", ["Format", "Schrift"], None, "{id|path|find?, delta: 1|-1 (Stufen der Größenliste), all?: bool (ganze Map)} – jeder Punkt behält sein Verhältnis zu den anderen", always, |s, p| {
+                let delta = p.get("delta").and_then(Json::as_i64).ok_or("`delta` fehlt (1 oder -1)")?;
+                let ids = if p.get("all").and_then(Json::as_bool) == Some(true) { s.map.preorder() } else { vec![s.target(p)?] };
+                let mut changed = 0;
+                for id in ids {
+                    let base = crate::model::base_font_size(s.map.depth(id));
+                    let n = &mut s.map.nodes[id];
+                    let cur = base * n.font_scale.unwrap_or(1.0);
+                    let next = crate::model::font_step(cur, delta);
+                    if (next - cur).abs() > 0.01 {
+                        let f = next / base;
+                        n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
+                        changed += 1;
+                    }
+                }
+                Ok(json!({"changed": changed}))
+            }),
             cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.4–6 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
                 let id = s.target(p)?;
                 let depth = s.map.depth(id);
@@ -2174,6 +2191,29 @@ mod object_tests {
         let v = s.execute("file.embedImages", json!({})).unwrap();
         assert_eq!(v["embedded"], 1);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn font_step_keeps_proportions() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let a = s.execute("node.addChild", json!({"text": "A"})).unwrap()["id"].as_u64().unwrap() as usize;
+        s.execute("node.addChild", json!({"id": a, "text": "a1"})).unwrap();
+        let size = |s: &Session, id: usize| crate::model::base_font_size(s.map.depth(id)) * s.map.nodes[id].font_scale.unwrap_or(1.0);
+        let before: Vec<f32> = s.map.preorder().iter().map(|&i| size(&s, i)).collect();
+        s.execute("node.fontStep", json!({"all": true, "delta": 1})).unwrap();
+        let after: Vec<f32> = s.map.preorder().iter().map(|&i| size(&s, i)).collect();
+        assert_eq!(after, vec![24.0, 18.0, 16.0]);
+        assert!(after.iter().zip(&before).all(|(a, b)| a > b));
+        s.execute("edit.undo", json!({})).unwrap();
+        let undone: Vec<f32> = s.map.preorder().iter().map(|&i| size(&s, i)).collect();
+        assert_eq!(undone, before);
+        s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
+        assert_eq!(size(&s, a), 14.0);
+        // am Ende der Liste bleibt es stehen
+        for _ in 0..30 {
+            s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
+        }
+        assert_eq!(size(&s, a), 6.0);
     }
 
     #[test]
