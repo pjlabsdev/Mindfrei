@@ -34,6 +34,53 @@ pub struct Scene<'a> {
     pub lines: &'a [(P, P)],
 }
 
+// Runden ohne Bibliotheksaufruf (das Kostenfeld rundet sehr oft); gleiche Werte wie `f32::round`,
+// `floor` und `ceil`, große Zahlen und NaN gehen an die Bibliothek.
+const EXACT: f32 = 8_388_608.0;
+
+fn small(x: f32) -> bool {
+    x.abs() < EXACT
+}
+
+fn round(x: f32) -> f32 {
+    if !small(x) {
+        return x.round();
+    }
+    let t = x as i32 as f32;
+    let d = x - t;
+    if d >= 0.5 {
+        t + 1.0
+    } else if d <= -0.5 {
+        t - 1.0
+    } else {
+        t
+    }
+}
+
+fn floor(x: f32) -> f32 {
+    if !small(x) {
+        return x.floor();
+    }
+    let t = x as i32 as f32;
+    if t > x {
+        t - 1.0
+    } else {
+        t
+    }
+}
+
+fn ceil(x: f32) -> f32 {
+    if !small(x) {
+        return x.ceil();
+    }
+    let t = x as i32 as f32;
+    if t < x {
+        t + 1.0
+    } else {
+        t
+    }
+}
+
 struct Field {
     x0: f32,
     y0: f32,
@@ -73,8 +120,8 @@ impl Field {
     }
 
     fn cell_of(&self, p: P) -> Option<(usize, usize)> {
-        let x = ((p.0 - self.x0) / self.cell).round();
-        let y = ((p.1 - self.y0) / self.cell).round();
+        let x = round((p.0 - self.x0) / self.cell);
+        let y = round((p.1 - self.y0) / self.cell);
         (x >= 0.0 && y >= 0.0 && (x as usize) < self.w && (y as usize) < self.h).then_some((x as usize, y as usize))
     }
 
@@ -84,8 +131,8 @@ impl Field {
 
     /// Zellen von `lo` bis `hi` auf einer Achse; leer, wenn `.1 < .0`.
     fn range(&self, lo: f32, hi: f32, o: f32, n: usize) -> (usize, usize) {
-        let a = ((lo - o) / self.cell).ceil().max(0.0);
-        let b = ((hi - o) / self.cell).floor();
+        let a = ceil((lo - o) / self.cell).max(0.0);
+        let b = floor((hi - o) / self.cell);
         if b < 0.0 || a >= n as f32 || b < a {
             return (1, 0);
         }
@@ -157,7 +204,8 @@ fn union(a: Rect, b: Rect) -> Rect {
 }
 
 #[derive(PartialEq)]
-struct Open(f32, usize);
+/// Eintrag der Warteschlange: geschätzte Gesamtkosten, Zustand, Kosten bis hierher beim Eintragen.
+struct Open(f32, usize, f32);
 impl Eq for Open {}
 impl PartialOrd for Open {
     fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
@@ -190,10 +238,10 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
         }
         let s = state(x, y, d.unwrap_or(8));
         g[s] = 0.0;
-        heap.push(Open(h(x, y), s));
+        heap.push(Open(h(x, y), s, 0.0));
     }
     let mut budget = f.w * f.h * effort;
-    while let Some(Open(_, s)) = heap.pop() {
+    while let Some(Open(_, s, gs)) = heap.pop() {
         let cell = s / 9;
         let d = s % 9;
         let (x, y) = (cell % f.w, cell / f.w);
@@ -209,6 +257,11 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
             return Some(out);
         }
         budget = budget.checked_sub(1)?;
+        // veralteter Eintrag (der Zustand wurde seitdem billiger erreicht und schon von dort
+        // aus erweitert): erneutes Erweitern änderte nichts
+        if gs > g[s] {
+            continue;
+        }
         for (k, &(dx, dy)) in DIRS.iter().enumerate() {
             let (nx, ny) = (x as i32 + dx, y as i32 + dy);
             if nx < 0 || ny < 0 || nx as usize >= f.w || ny as usize >= f.h {
@@ -236,7 +289,7 @@ fn search(f: &Field, starts: &[(usize, usize, Option<usize>)], goal: &dyn Fn(usi
             if ng < g[ns] {
                 g[ns] = ng;
                 prev[ns] = s as u32;
-                heap.push(Open(ng + h(nx, ny), ns));
+                heap.push(Open(ng + h(nx, ny), ns, ng));
             }
         }
     }
@@ -476,9 +529,28 @@ const ARROW_LEAD: f32 = 26.0;
 /// Ziehpunkte zu den Enden hin gestrafft (Richtung bleibt, die Linie bleibt also glatt) – so wie
 /// Spline-Anpassung zwischen Hindernissen in Diagramm-Werkzeugen arbeitet.
 fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, P)], force_inner: bool) -> Path {
-    let hit = |c: &Curve| crate::route::sample(c, 20).iter().any(|&(x, y)| rects.iter().any(|r| grow(*r, 2.0).contains(x, y)));
+    let grown: Vec<Rect> = rects.iter().map(|r| grow(*r, 2.0)).collect();
+    let hit = |c: &Curve| {
+        let pts = crate::route::sample(c, 20);
+        let bb = bounds_of(&pts);
+        // nur Punkte, die die Kurve überhaupt erreichen kann
+        grown.iter().filter(|r| r.x <= bb.right() && r.right() >= bb.x && r.y <= bb.bottom() && r.bottom() >= bb.y).any(|r| pts.iter().any(|&(x, y)| r.contains(x, y)))
+    };
     // Kreuzungen mit vorhandenen Linien – die Kurve darf keine neuen erzeugen
-    let crossings = |pts: &[P]| pts.windows(2).map(|w| lines.iter().filter(|&&(c, d)| crate::route::seg_cross(w[0], w[1], c, d)).count()).sum::<usize>();
+    let index = LineIndex::new(lines);
+    let crossings = |pts: &[P]| index.crossings(pts);
+    // Kreuzungen des gefundenen Wegs: für alle Bögen einer Anpassung dieselben, nur einmal zählen
+    let poly_memo: std::cell::Cell<(usize, usize, usize)> = std::cell::Cell::new((0, 0, 0));
+    let poly_crossings = |poly: &[P]| {
+        let key = (poly.as_ptr() as usize, poly.len());
+        let (p, l, n) = poly_memo.get();
+        if (p, l) == key && l > 0 {
+            return n;
+        }
+        let n = crossings(poly);
+        poly_memo.set((key.0, key.1, n));
+        n
+    };
     // 1. Wahl: wenige weite Bögen, die nur so oft geteilt werden, wie die Hindernisse es verlangen
     let n = all.len();
     if n >= 2 {
@@ -491,7 +563,7 @@ fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, 
             let tube = (24.0 + chord * 0.12).min(70.0);
             crate::route::sample(c, 20).iter().all(|&q| poly.windows(2).map(|w| seg_dist(q, w[0], w[1])).fold(f32::INFINITY, f32::min) <= tube)
         };
-        let ok = |c: &Curve, poly: &[P]| !hit(c) && near_poly(c, poly) && crossings(&crate::route::sample(c, 20)) <= crossings(poly);
+        let ok = |c: &Curve, poly: &[P]| !hit(c) && near_poly(c, poly) && crossings(&crate::route::sample(c, 20)) <= poly_crossings(poly);
         let allowed_total = crossings(all);
         let mut best: Option<(f32, Path)> = None;
         for pts in [&core[..], all] {
@@ -521,6 +593,8 @@ fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, 
                     if let Some((e, _)) = lead {
                         body[m - 1] = e;
                     }
+                    // neuer Weg: gemerkte Kreuzungszahl gilt nicht mehr (Speicher kann wiederverwendet sein)
+                    poly_memo.set((0, 0, 0));
                     if let Some(mut p) = fit(&body, 0, m - 1, t0, t1, &ok, 0) {
                         if let Some((_, straight)) = lead {
                             p.push(straight);
@@ -558,6 +632,104 @@ fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, 
         }
     }
     path
+}
+
+/// Umgebendes Rechteck einiger Punkte.
+fn bounds_of(pts: &[P]) -> Rect {
+    let (mut x0, mut y0, mut x1, mut y1) = (f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
+    for &(x, y) in pts {
+        x0 = x0.min(x);
+        y0 = y0.min(y);
+        x1 = x1.max(x);
+        y1 = y1.max(y);
+    }
+    Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
+/// Raster über den vorhandenen Linienstücken: zählt Kreuzungen, ohne jedes Stück jedes Mal zu prüfen.
+/// Gleiches Ergebnis wie der Vergleich mit allen Stücken (jedes Stück zählt je Strecke höchstens einmal).
+struct LineIndex<'a> {
+    lines: &'a [(P, P)],
+    x0: f32,
+    y0: f32,
+    inv: f32,
+    cols: usize,
+    rows: usize,
+    cells: Vec<Vec<u32>>,
+    /// zuletzt gezählte Strecke je Linienstück (gegen doppeltes Zählen über mehrere Zellen)
+    seen: std::cell::RefCell<(u32, Vec<u32>)>,
+}
+
+impl<'a> LineIndex<'a> {
+    const CELLS: usize = 64;
+
+    fn new(lines: &'a [(P, P)]) -> Self {
+        let bb = bounds_of(&lines.iter().flat_map(|&(a, b)| [a, b]).collect::<Vec<P>>());
+        let size = (bb.w.max(bb.h) / Self::CELLS as f32).max(8.0);
+        let ok = lines.len() >= 32 && bb.w.is_finite() && bb.h.is_finite();
+        let (cols, rows) = if ok { ((bb.w / size) as usize + 1, (bb.h / size) as usize + 1) } else { (0, 0) };
+        let mut index = Self { lines, x0: bb.x, y0: bb.y, inv: 1.0 / size, cols, rows, cells: vec![Vec::new(); cols * rows], seen: Default::default() };
+        if ok {
+            for (k, &(a, b)) in lines.iter().enumerate() {
+                if let Some((c0, c1, r0, r1)) = index.span(a, b) {
+                    for r in r0..=r1 {
+                        for c in c0..=c1 {
+                            index.cells[r * cols + c].push(k as u32);
+                        }
+                    }
+                }
+            }
+            index.seen.borrow_mut().1 = vec![0; lines.len()];
+        }
+        index
+    }
+
+    /// Zellbereich (Spalten, Zeilen) der Strecke a–b, auf das Raster beschnitten.
+    fn span(&self, a: P, b: P) -> Option<(usize, usize, usize, usize)> {
+        let key = |v: f32, o: f32| floor((v - o) * self.inv);
+        let (c0, c1) = (key(a.0.min(b.0), self.x0), key(a.0.max(b.0), self.x0));
+        let (r0, r1) = (key(a.1.min(b.1), self.y0), key(a.1.max(b.1), self.y0));
+        let (cols, rows) = (self.cols as f32, self.rows as f32);
+        if !(c1 >= 0.0 && r1 >= 0.0 && c0 < cols && r0 < rows) {
+            return None;
+        }
+        let clamp = |v: f32, n: f32| v.clamp(0.0, n - 1.0) as usize;
+        Some((clamp(c0, cols), clamp(c1, cols), clamp(r0, rows), clamp(r1, rows)))
+    }
+
+    /// Zahl der Kreuzungen der Streckenzüge durch `pts` mit allen Linienstücken.
+    fn crossings(&self, pts: &[P]) -> usize {
+        if self.cells.is_empty() {
+            return pts.windows(2).map(|w| self.lines.iter().filter(|&&(c, d)| crate::route::seg_cross(w[0], w[1], c, d)).count()).sum();
+        }
+        let mut seen = self.seen.borrow_mut();
+        let (stamp, marks) = &mut *seen;
+        let mut n = 0;
+        for w in pts.windows(2) {
+            let Some((c0, c1, r0, r1)) = self.span(w[0], w[1]) else { continue };
+            *stamp = stamp.wrapping_add(1);
+            if *stamp == 0 {
+                marks.iter_mut().for_each(|m| *m = 0);
+                *stamp = 1;
+            }
+            for r in r0..=r1 {
+                for c in c0..=c1 {
+                    for &k in &self.cells[r * self.cols + c] {
+                        let m = &mut marks[k as usize];
+                        if *m == *stamp {
+                            continue;
+                        }
+                        *m = *stamp;
+                        let (p, q) = self.lines[k as usize];
+                        if crate::route::seg_cross(w[0], w[1], p, q) {
+                            n += 1;
+                        }
+                    }
+                }
+            }
+        }
+        n
+    }
 }
 
 /// Kurvenanpassung zwischen den Wegmarken `i` und `j` mit festen Richtungen an beiden Enden:
