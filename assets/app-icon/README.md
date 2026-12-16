@@ -13,5 +13,5 @@ spitz zulaufende Äste wie in der Arbeitsfläche („Spitz zulaufend“). Eigene
 | Koralle, Gelb, Himmel, Grün, Lila | `#ff7a5c` `#ffc53d` `#6cc6ff` `#7ee08a` `#b48cff` | Gedanken |
 
 `python3 packaging/icon_svg.py` schreibt `mindfrei.svg` (hell) und `mindfrei-dark.svg` (dunkel);
-`python3 packaging/icons.py` erzeugt daraus 1024-PNG, das macOS-Icon auf Apples Raster (824/1024),
+`python3 packaging/icons.py` erzeugt daraus 1024-PNG, das macOS-Icon (Körper 784/1024 mit Schatten, damit es im Dock nicht zu groß wirkt),
 `.icns`, `.ico` und die hicolor-Größen für Linux.
