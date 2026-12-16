@@ -695,8 +695,22 @@ pub fn normalize_date(s: &str) -> Option<String> {
     ((1900..=2200).contains(&y) && (1..=days).contains(&d)).then(|| format!("{y:04}-{m:02}-{d:02}"))
 }
 
-/// Höchste Verschachtelungstiefe (Layout und Exporte arbeiten rekursiv).
-pub const MAX_DEPTH: usize = 400;
+/// Höchste Verschachtelungstiefe. Layout, Dateiformate und Exporte arbeiten rekursiv und holen sich
+/// über [`deep`] bei Bedarf mehr Stapel – die Grenze schützt nur vor unsinnig tiefen Dateien.
+pub const MAX_DEPTH: usize = 10_000;
+
+/// Führt einen rekursiven Schritt aus und vergrößert vorher den Stapel, wenn er knapp wird
+/// (Hauptthread unter Windows: 1 MB). So bleiben Maps mit Tausenden Ebenen ohne Absturz.
+/// Führt eine Arbeit, deren Rekursion nicht in eigener Hand liegt (JSON-Bäume), auf einem eigenen
+/// großen Stapel aus – nur bei tiefen Maps; der Speicher wird lediglich reserviert.
+pub fn deep_stack<R>(f: impl FnOnce() -> R) -> R {
+    stacker::grow(512 * 1024 * 1024, f)
+}
+
+#[inline]
+pub fn deep<R>(f: impl FnOnce() -> R) -> R {
+    stacker::maybe_grow(256 * 1024, 4 * 1024 * 1024, f)
+}
 
 /// Grundschriftgröße je Ebene (Bildschirmpunkte); `font_scale` multipliziert sie.
 pub fn base_font_size(depth: usize) -> f32 {

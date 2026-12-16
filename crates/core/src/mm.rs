@@ -600,7 +600,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push('\n');
     }
     for &c in &n.children {
-        write_node(map, c, depth + 1, s);
+        crate::model::deep(|| write_node(map, c, depth + 1, s));
     }
     s.push_str(&ind);
     s.push_str("</node>\n");
