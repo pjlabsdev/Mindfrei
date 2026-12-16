@@ -382,3 +382,6 @@ Vorlagen	Templates
 Neue Mindmap aus einer Vorlage anlegen	Create a new mind map from a template
 Erste Schritte	Getting started
 AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)	AutoSave: save after every change (maps with a file)
+Linienform zurücksetzen	Reset line shape
+Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.	Route hand-bent lines automatically again (Shift: whole map). To bend: select a topic or relationship and drag the round handles.
+Ast biegen	Bend branch
