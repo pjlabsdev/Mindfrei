@@ -288,6 +288,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let (tab_rects, file_rect) = tab_row(app, ui, &k);
             let ctx = ui.ctx().clone();
             if app.ribbon_collapsed {
+                app.keytips.mouse_menu = None;
+                app.keytips.more = false;
                 keytips::paint(app, &ctx, &tab_rects, file_rect);
                 return;
             }
@@ -312,35 +314,51 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     measured.resize(widths.len(), 0.0);
                     measured[cut..].copy_from_slice(&widths[cut..]);
                     let more = ui.scope_builder(egui::UiBuilder::new().max_rect(Rect::from_min_max(pos2(inner.right() - MORE_W, inner.top()), inner.max)), |ui| {
-                        big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", false, true)
+                        big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", app.keytips.more || app.keytips.mouse_menu == Some(tab), true)
                     });
-                    let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
-                    app.keytips.overflow = Some((more.inner.rect, egui::Popup::default_response_id(&more.inner)));
-                    let popup = egui::Popup::menu(&more.inner);
-                    let popup = if app.keytips.more { popup.open(true) } else { popup };
-                    popup.close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-                        // Auch bei geringer Fensterhöhe müssen die letzten Gruppen erreichbar sein.
-                        egui::ScrollArea::both().max_width(max_w).max_height((ui.ctx().content_rect().height() - 210.0).max(CARD)).show(ui, |ui| {
-                            // die übrigen Gruppen in Zeilen, so breit wie das Fenster
-                            let mut start = cut;
-                            while start < widths.len() {
-                                let mut end = start + 1;
-                                let mut used = measured[start];
-                                while end < widths.len() && used + measured[end] <= max_w {
-                                    used += measured[end];
-                                    end += 1;
+                    let max_w = (ui.ctx().content_rect().width() - 64.0).max(300.0);
+                    app.keytips.overflow = Some(more.inner.rect);
+                    // Ein eigener Öffnungszustand lässt das egui-Popup für die Untermenüs frei.
+                    let mut open = app.keytips.more || app.keytips.mouse_menu == Some(tab);
+                    if more.inner.clicked() {
+                        open = !open;
+                    }
+                    let close = if egui::Popup::is_any_open(ui.ctx()) {
+                        egui::PopupCloseBehavior::IgnoreClicks
+                    } else {
+                        egui::PopupCloseBehavior::CloseOnClickOutside
+                    };
+                    egui::Popup::menu(&more.inner).open_bool(&mut open).close_behavior(close)
+                        .width(max_w + 20.0).gap(card.bottom() - more.inner.rect.bottom() + 4.0)
+                        .frame(egui::Frame::popup(ui.style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(8).inner_margin(9))
+                        .show(|ui| {
+                            // Auch bei geringer Fensterhöhe müssen die letzten Gruppen erreichbar sein.
+                            egui::ScrollArea::both().max_width(max_w).max_height((ui.ctx().content_rect().height() - 210.0).max(CARD)).show(ui, |ui| {
+                                // die übrigen Gruppen in Zeilen, so breit wie das Fenster
+                                let mut start = cut;
+                                while start < widths.len() {
+                                    let mut end = start + 1;
+                                    let mut used = measured[start];
+                                    while end < widths.len() && used + measured[end] <= max_w {
+                                        used += measured[end];
+                                        end += 1;
+                                    }
+                                    let (_, got) = with_flow(&measured, start, end, || {
+                                        // Die Gruppennamen werden unter den Schaltflächen gemalt.
+                                        ui.allocate_ui_with_layout(vec2(used, CARD - 6.0), Layout::left_to_right(Align::Min), |ui| {
+                                            ui.set_min_height(CARD - 6.0);
+                                            draw_tab(app, ui, &k, tab);
+                                        });
+                                    });
+                                    let e = end.min(got.len());
+                                    if start < e {
+                                        measured[start..e].copy_from_slice(&got[start..e]);
+                                    }
+                                    start = end;
                                 }
-                                let (_, got) = with_flow(&measured, start, end, || {
-                                    ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
-                                });
-                                let e = end.min(got.len());
-                                if start < e {
-                                    measured[start..e].copy_from_slice(&got[start..e]);
-                                }
-                                start = end;
-                            }
+                            });
                         });
-                    });
+                    app.keytips.mouse_menu = (open && !app.keytips.more).then_some(tab);
                 }
                 if measured != widths {
                     ui.ctx().data_mut(|d| d.insert_temp(key, measured));
@@ -351,6 +369,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                 }
             });
             if app.keytips.overflow.is_none() {
+                app.keytips.mouse_menu = None;
                 app.keytips.more = false;
             }
             keytips::paint(app, &ctx, &tab_rects, file_rect);

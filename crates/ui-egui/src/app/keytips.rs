@@ -102,7 +102,8 @@ pub struct KeyTips {
     pub level: Option<(Option<usize>, String)>,
     alt_armed: bool,
     alt_down: bool,
-    pub(super) overflow: Option<(Rect, egui::Id)>,
+    pub(super) overflow: Option<Rect>,
+    pub(super) mouse_menu: Option<usize>,
     pub(super) more: bool,
 }
 
@@ -139,11 +140,12 @@ impl KeyTips {
             i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::Text(_))),
         ));
         let was_alt = std::mem::replace(&mut app.keytips.alt_down, mods.alt);
-        // Bei Wechsel zur Maus das offene Menü an egui übergeben, damit der Klick ankommt.
+        // Beim Wechsel von KeyTips zur Maus den angezeigten Inhalt beibehalten.
         if click && focused && app.keytips.more {
-            if let Some((_, id)) = app.keytips.overflow {
-                egui::Popup::open_id(ctx, id);
-            }
+            app.keytips.mouse_menu = Some(app.ribbon_tab);
+        }
+        if !focused || app.backstage.is_some() || app.zen {
+            app.keytips.mouse_menu = None;
         }
         if !focused || click || editing || app.backstage.is_some() || app.zen || mods.command || mods.ctrl {
             app.keytips.clear();
@@ -155,6 +157,7 @@ impl KeyTips {
             let open = !app.keytips.active();
             app.keytips.clear();
             if open {
+                app.keytips.mouse_menu = None;
                 app.keytips.level = Some((None, String::new()));
             }
         }
@@ -296,7 +299,7 @@ pub fn paint(app: &Mindfrei, ctx: &egui::Context, tab_rects: &[(usize, Rect)], f
         }
         Some(t) => {
             let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
-            if let Some((rect, _)) = app.keytips.overflow.filter(|_| prefix.is_empty() && !app.keytips.more) {
+            if let Some(rect) = app.keytips.overflow.filter(|_| prefix.is_empty() && !app.keytips.more) {
                 badge(&painter, &k, "0", rect.right_top() + vec2(-10.0, 29.0));
             }
             for (ti, seq, cmd, label) in TABLE {
@@ -331,6 +334,96 @@ mod tests {
             ribbon::show(app, ui);
         });
         out.textures_delta.clear();
+    }
+
+    fn command_rect(ctx: &egui::Context, label: &str) -> Rect {
+        let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
+        rects.iter().find(|(l, _)| l == label).unwrap_or_else(|| panic!("Fehlt: {label}")).1
+    }
+
+    fn click(ctx: &egui::Context, app: &mut Mindfrei, pos: Pos2) {
+        for pressed in [true, false] {
+            let button = egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+            frame(ctx, app, Modifiers::NONE, vec![egui::Event::PointerMoved(pos), button], true);
+        }
+        for _ in 0..3 {
+            frame(ctx, app, Modifiers::NONE, vec![], true);
+        }
+    }
+
+    fn overflow_format() -> (egui::Context, Mindfrei) {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        app.ribbon_tab = 2;
+        for _ in 0..3 {
+            frame(&ctx, &mut app, Modifiers::NONE, vec![], true);
+        }
+        let pos = app.keytips.overflow.unwrap().center();
+        click(&ctx, &mut app, pos);
+        (ctx, app)
+    }
+
+    #[test]
+    fn overflow_keeps_all_ribbon_buttons_reachable() {
+        for tab in 0..=ribbon::TB_TAB {
+            let buttons = |width| {
+                let ctx = egui::Context::default();
+                let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+                if tab == ribbon::TB_TAB {
+                    app.run("paper.tb.compact");
+                }
+                app.ribbon_tab = tab;
+                for _ in 0..4 {
+                    let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 500.0))), ..Default::default() };
+                    ctx.run_ui(input, |ui| ribbon::show(&mut app, ui)).textures_delta.clear();
+                }
+                if let Some(rect) = app.keytips.overflow {
+                    click(&ctx, &mut app, rect.center());
+                }
+                let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
+                let mut labels: Vec<_> = rects.into_iter().map(|(label, rect)| {
+                    assert!(rect.left() >= 0.0 && rect.right() <= width && rect.bottom() <= 500.0, "{tab} {label} {rect:?}");
+                    label
+                }).collect();
+                if app.keytips.overflow.is_some() {
+                    let more = labels.iter().position(|l| l == "Weitere").unwrap();
+                    labels.remove(more);
+                }
+                labels.sort();
+                labels
+            };
+            assert_eq!(buttons(760.0), buttons(2400.0), "Register {tab}");
+        }
+    }
+
+    #[test]
+    fn overflow_preserves_group_label_space() {
+        let (ctx, _app) = overflow_format();
+        let top = command_rect(&ctx, "Entfernen");
+        let lower = command_rect(&ctx, "Kopfzeile");
+        assert!(lower.top() - top.top() >= 70.0, "{top:?}, {lower:?}");
+    }
+
+    #[test]
+    fn overflow_keeps_header_menu_open() {
+        let (ctx, mut app) = overflow_format();
+        let header = command_rect(&ctx, "Kopfzeile");
+        click(&ctx, &mut app, header.center());
+        assert!(egui::Popup::is_any_open(&ctx));
+        assert_eq!(command_rect(&ctx, "Kopfzeile"), header);
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| ribbon::show(&mut app, ui));
+        out.textures_delta.clear();
+        let preset = out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == crate::i18n::tr("Titel · Datum · Seite x von y") => Some(t.pos + t.galley.size() * 0.5),
+            _ => None,
+        }).expect("Vorlage im Untermenü");
+        click(&ctx, &mut app, preset);
+        let page = app.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        assert_eq!(page.header[0], "{titel}");
+        assert_eq!(page.header[1], "{datum}");
+        frame(&ctx, &mut app, Modifiers::NONE, vec![key(Key::Escape)], true);
+        assert!(app.keytips.mouse_menu.is_none());
     }
 
     #[test]
