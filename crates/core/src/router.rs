@@ -128,7 +128,7 @@ impl Field {
 
     /// Kosten einer Zelle für die Suche
     fn step_cost(&self, i: usize) -> f32 {
-        self.cost[i] + if self.line[i] { 12.0 } else { 0.0 }
+        self.cost[i] + if self.line[i] { 8.0 } else { 0.0 }
     }
 
     /// Sperren und Linien entlang einer Strecke: (gesperrt?, Zahl der gekreuzten Linien)
@@ -444,9 +444,55 @@ fn find_points(scene: &Scene, area: Rect, start: &[P], d0: Option<P>, d1: Option
 /// Ziehpunkte zu den Enden hin gestrafft (Richtung bleibt, die Linie bleibt also glatt) – so wie
 /// Spline-Anpassung zwischen Hindernissen in Diagramm-Werkzeugen arbeitet.
 fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, P)], force_inner: bool) -> Path {
-    let hit = |c: &Curve| crate::route::sample(c, 16).iter().any(|&(x, y)| rects.iter().any(|r| grow(*r, 2.0).contains(x, y)));
-    // Kreuzungen eines Teilstücks mit vorhandenen Linien – die Glättung darf keine neuen erzeugen
+    let hit = |c: &Curve| crate::route::sample(c, 20).iter().any(|&(x, y)| rects.iter().any(|r| grow(*r, 2.0).contains(x, y)));
+    // Kreuzungen mit vorhandenen Linien – die Kurve darf keine neuen erzeugen
     let crossings = |pts: &[P]| pts.windows(2).map(|w| lines.iter().filter(|&&(c, d)| crate::route::seg_cross(w[0], w[1], c, d)).count()).sum::<usize>();
+    // 1. Wahl: wenige weite Bögen, die nur so oft geteilt werden, wie die Hindernisse es verlangen
+    let n = all.len();
+    if n >= 2 {
+        // Anlaufpunkte der Äste nur für die Suche – die Richtungen tragen sie schon
+        // (bei Beziehungen sind es die Ring-Stellen rund um Anfang und Ziel)
+        let core: Vec<P> = if n >= 4 { [&all[..1], &all[2..n - 2], &all[n - 1..]].concat() } else { all.to_vec() };
+        // Kurve bleibt in einem Schlauch um den gefundenen Weg: keine weit ausholenden Bögen
+        let near_poly = |c: &Curve, poly: &[P]| {
+            let chord = len(sub(poly[poly.len() - 1], poly[0]));
+            let tube = (24.0 + chord * 0.12).min(70.0);
+            crate::route::sample(c, 20).iter().all(|&q| poly.windows(2).map(|w| seg_dist(q, w[0], w[1])).fold(f32::INFINITY, f32::min) <= tube)
+        };
+        let ok = |c: &Curve, poly: &[P]| !hit(c) && near_poly(c, poly) && crossings(&crate::route::sample(c, 20)) <= crossings(poly);
+        let allowed_total = crossings(all);
+        let mut best: Option<(f32, Path)> = None;
+        for pts in [&core[..], all] {
+            let m = pts.len();
+            if m < 2 {
+                continue;
+            }
+            let own0 = unit(sub(pts[1], pts[0]));
+            let own1 = unit(sub(pts[m - 1], pts[m - 2]));
+            // Äste: Richtungen fest. Beziehungen: senkrecht zur Seite oder in Wegrichtung – das Schönere gewinnt
+            let t0s: Vec<P> = match d0 { Some(d) if force_inner => vec![d], Some(d) => vec![d, own0], None => vec![own0] };
+            let t1s: Vec<P> = match d1 { Some(d) if force_inner => vec![d], Some(d) => vec![d, own1], None => vec![own1] };
+            for &t0 in &t0s {
+                for &t1 in &t1s {
+                    if let Some(p) = fit(pts, 0, m - 1, t0, t1, &ok, 0) {
+                        // insgesamt nicht mehr Kreuzungen als der gefundene Weg
+                        let sampled: Vec<P> = p.iter().flat_map(|c| crate::route::sample(c, 20)).collect();
+                        if crossings(&sampled) > allowed_total {
+                            continue;
+                        }
+                        let score = ugliness(&p);
+                        if best.as_ref().is_none_or(|(b, _)| score < *b) {
+                            best = Some((score, p));
+                        }
+                    }
+                }
+            }
+        }
+        if let Some((_, p)) = best {
+            return p;
+        }
+    }
+    // Rückfall: Catmull-Rom durch alle Wegmarken, berührende Teilstücke gestrafft
     let mut path = smooth(all, d0, d1, 1.0, force_inner);
     for c in path.iter_mut() {
         let base = *c;
@@ -460,6 +506,62 @@ fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, 
         }
     }
     path
+}
+
+/// Kurvenanpassung zwischen den Wegmarken `i` und `j` mit festen Richtungen an beiden Enden:
+/// erst ein einziger Bogen; passt er nicht, wird an der Wegmarke geteilt, die am weitesten von der
+/// Sehne abliegt, mit glattem Übergang (gleiche Richtung auf beiden Seiten).
+fn fit(pts: &[P], i: usize, j: usize, ti: P, tj: P, ok: &dyn Fn(&Curve, &[P]) -> bool, depth: usize) -> Option<Path> {
+    let (a, b) = (pts[i], pts[j]);
+    let l = len(sub(b, a));
+    let poly = &pts[i..=j];
+    // alle Bogenweiten (auch ungleich an beiden Enden) prüfen, den ruhigsten freien Bogen nehmen
+    const LAMS: [f32; 6] = [0.18, 0.25, 0.33, 0.42, 0.52, 0.65];
+    let best = LAMS
+        .iter()
+        .flat_map(|&p| LAMS.iter().map(move |&q| (p, q)))
+        .map(|(p, q)| [a, add(a, mul(ti, l * p)), sub(b, mul(tj, l * q)), b])
+        .filter(|c| ok(c, poly))
+        .map(|c| (ugliness(&vec![c]), c))
+        .min_by(|x, y| x.0.total_cmp(&y.0));
+    if let Some((_, c)) = best {
+        return Some(vec![c]);
+    }
+    if j <= i + 1 || depth > 8 {
+        return None;
+    }
+    // Teilungspunkt: am weitesten von der Sehne entfernt
+    let k = (i + 1..j).max_by(|&x, &y| seg_dist(pts[x], a, b).total_cmp(&seg_dist(pts[y], a, b)))?;
+    let tk = unit(sub(pts[k + 1], pts[k - 1]));
+    let mut left = fit(pts, i, k, ti, tk, ok, depth + 1)?;
+    let right = fit(pts, k, j, tk, tj, ok, depth + 1)?;
+    left.extend(right);
+    Some(left)
+}
+
+/// Wie unruhig eine Linie wirkt: Summe der Richtungsänderungen (scharfe Knicke zählen
+/// überproportional), dazu etwas Länge und je Teilstück ein Aufschlag.
+pub(crate) fn ugliness(p: &Path) -> f32 {
+    let pts: Vec<P> = p.iter().enumerate().flat_map(|(k, c)| crate::route::sample(c, 16).into_iter().skip(usize::from(k > 0))).collect();
+    let mut turn = 0.0;
+    let mut length = 0.0;
+    for w in pts.windows(3) {
+        let (u, v) = (sub(w[1], w[0]), sub(w[2], w[1]));
+        let (lu, lv) = (len(u), len(v));
+        length += lu;
+        if lu < 1e-3 || lv < 1e-3 {
+            continue;
+        }
+        let cos = ((u.0 * v.0 + u.1 * v.1) / (lu * lv)).clamp(-1.0, 1.0);
+        let a = cos.acos();
+        // Krümmung je Länge: enge Bögen auf kurzer Strecke sind Haken
+        turn += a * a / (lu.min(lv) / 10.0).max(0.2);
+    }
+    turn * 20.0 + length * 0.12 + p.len() as f32 * 2.0
+}
+
+fn seg_dist(p: P, a: P, b: P) -> f32 {
+    seg_near(p, a, b).0
 }
 
 /// Richtung senkrecht aus der Seite von `r`, an der `p` liegt (Anschluss wie an einem Port).
