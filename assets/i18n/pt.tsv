@@ -1228,3 +1228,49 @@ Datum	Data
 Version	Versão
 Blatt	Folha
 Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientação da folha: retrato, paisagem ou automática conforme o mapa
+Schriftkopf\nzeigen	Mostrar\ncarimbo
+Feld\nhinzufügen	Adicionar\ncampo
+Schriftkopf\nschließen	Fechar\ncarimbo
+Alle Felder	Todos os campos
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Enter aplica · Tab próximo campo · Esc cancela
+Erstes Blatt	Primeira folha
+Jedes Blatt	Cada folha
+Letztes Blatt	Última folha
+Felder	Campos
+Inhalt, z. B. {datum}	Conteúdo, p. ex. {datum}
+Nach hinten	Mover para trás
+Nach vorne	Mover para frente
+Nur Titel	Só título
+Platzhalter	Marcador
+Position	Posição
+Technisch	Técnico
+Zeichnungsnummer	N.º do desenho
+Gezeichnet	Desenhado
+Geprüft	Verificado
+Freigegeben	Aprovado
+Revision	Revisão
+Kunde	Cliente
+Projektleitung	Gerência do projeto
+Status	Status
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Ferramentas do carimbo: modelo, posição e campos
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Carimbo com título, projeto, autor, data, versão e folha – modelo, canto e campos na própria guia “Carimbo”
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Mostrar ou ocultar o carimbo na folha – os campos são mantidos
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	Novo campo após o selecionado (ou no fim), pronto para rotular
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Editar o campo selecionado na folha (ou clique duplo num campo)
+Gewähltes Feld aus dem Schriftkopf entfernen	Remover o campo selecionado do carimbo
+Alle Felder als Liste bearbeiten	Editar todos os campos como lista
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Mover o campo selecionado uma posição para frente (o primeiro é o título)
+Gewähltes Feld eine Stelle nach hinten	Mover o campo selecionado uma posição para trás
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Inserir conteúdo automático no campo selecionado: título, data, página …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Voltar ao mapa (Esc ou clique fora do carimbo)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Título, projeto, organização, autor, revisor, data, versão, escala, formato, folha
+Titel, Ersteller, Datum und Blatt in einer Zeile	Título, autor, data e folha numa linha
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	Como em desenhos técnicos: n.º do desenho, desenhado, verificado, aprovado, revisão
+Für Projektpläne: Kunde, Projektleitung, Status, Version	Para planos de projeto: cliente, gerência, status, versão
+Nur Titel und Datum	Só título e data
+Schriftkopf bearbeiten	Editar carimbo
+Schriftkopf-Vorlage: Standard	Modelo de carimbo: Padrão
+Schriftkopf-Vorlage: Kompakt	Modelo de carimbo: Compacto
+Schriftkopf-Vorlage: Technisch	Modelo de carimbo: Técnico
+Schriftkopf-Vorlage: Projekt	Modelo de carimbo: Projeto
+Schriftkopf-Vorlage: Nur Titel	Modelo de carimbo: Só título
