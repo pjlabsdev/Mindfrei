@@ -698,16 +698,14 @@ impl Mindfrei {
                 self.exec_sel("node.font", json!({"italic": v}));
             }
             "font.bigger" | "font.smaller" => {
-                // wie „Schrift vergrößern/verkleinern“ in Office: zur nächsten Größe der Liste
-                let d = self.s.map.depth(self.s.sel);
-                let cur = crate::model::base_font_size(d) * self.s.map.nodes[self.s.sel].font_scale.unwrap_or(1.0);
-                let sizes = crate::model::FONT_SIZES;
-                let v = if id == "font.bigger" {
-                    sizes.iter().copied().find(|&x| x > cur + 0.25).unwrap_or(96.0)
-                } else {
-                    sizes.iter().rev().copied().find(|&x| x < cur - 0.25).unwrap_or(6.0)
-                };
-                self.exec_sel("node.font", json!({"size": v}));
+                // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
+                let delta = if id == "font.bigger" { 1 } else { -1 };
+                self.exec_sel("node.fontStep", json!({"delta": delta}));
+            }
+            "font.allBigger" | "font.allSmaller" => {
+                let delta = if id == "font.allBigger" { 1 } else { -1 };
+                self.commit_edit();
+                self.exec("node.fontStep", json!({"all": true, "delta": delta}));
             }
             "format.painter" => {
                 self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };

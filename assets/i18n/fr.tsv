@@ -1188,3 +1188,12 @@ Keine Kopfzeile	Pas d'en-tête
 {} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} pages · échelle {} %
  · {} × {} = {} Seiten	 · {} × {} = {} pages
 auf ein Blatt verkleinert ({} %)	réduit à une feuille ({} %)
+Markierte Punkte je eine Größe größer (Verhältnisse bleiben)	Chaque sujet sélectionné une taille plus grande (les proportions restent)
+Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)	Chaque sujet sélectionné une taille plus petite (les proportions restent)
+Alles größer	Tout agrandir
+Alles kleiner	Tout réduire
+Alle Punkte der Map je eine Schriftgröße größer – die Verhältnisse bleiben	Tous les sujets de la carte une taille de police plus grande – les proportions restent
+Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben	Tous les sujets de la carte une taille de police plus petite – les proportions restent
+Ganze Map größer	Toute la carte plus grande
+Ganze Map kleiner	Toute la carte plus petite
+Schrift eine Stufe größer/kleiner	Police d'un cran plus grande/petite
