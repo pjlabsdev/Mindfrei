@@ -15,10 +15,16 @@ Verwendung:
   mindfrei-cli info <datei.mm>                  Kennzahlen als JSON
   mindfrei-cli run <datei.mm> <befehl> [json]   einen Befehl ausführen; Änderungen werden gespeichert
   mindfrei-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
-  mindfrei-cli export <datei.mm> <md|opml|txt|mm|html|docx|xlsx|pptx|xmind|mmap> [ziel]
+  mindfrei-cli export <datei.mm> <format> [ziel] [--pages all]
+                                                Format: md, opml, txt, mm, html, docx, xlsx, pptx,
+                                                xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf;
+                                                --pages all: alle Seiten (Bilder/SVG: Datei je Seite)
   mindfrei-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
   mindfrei-cli update-check                     auf GitHub nach einer neuen Version suchen
   mindfrei-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
+
+Geschützte Dateien: Kennwort in der Umgebungsvariable MINDFREI_PASSWORD übergeben;
+schützen mit  mindfrei-cli run plan.mm file.protect '{\"password\":\"…\"}'
 
 Punkte werden mit id, path (\"2/0\") oder find (exakter Text) angesprochen, z. B.:
   mindfrei-cli run plan.mm node.addChild '{\"path\":\"1\",\"text\":\"Neue Aufgabe\"}'";
@@ -39,6 +45,18 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Öffnet eine Datei; geschützte mit dem Kennwort aus `MINDFREI_PASSWORD`.
+fn open(f: &str) -> Result<Session, String> {
+    let pw = std::env::var("MINDFREI_PASSWORD").ok();
+    Session::open_with(f, pw.as_deref()).map_err(|e| {
+        if e == mindfrei_core::crypt::NEEDS_PASSWORD {
+            format!("{e} – Kennwort in MINDFREI_PASSWORD angeben")
+        } else {
+            e
+        }
+    })
 }
 
 fn params(s: Option<&String>) -> Result<Value, String> {
@@ -74,6 +92,8 @@ fn replaces_session(id: &str) -> bool {
 }
 
 fn run(args: &[String]) -> Result<(), String> {
+    // Bilder, SVG und PDF mit dem Zeichenkern der App
+    mindfrei_ui_egui::register_renderer();
     let cmd = args.first().map(String::as_str).unwrap_or("help");
     let file = args.get(1);
     let need_file = || file.ok_or_else(|| "Datei fehlt".to_string());
@@ -91,15 +111,15 @@ fn run(args: &[String]) -> Result<(), String> {
             }
         }
         "show" => {
-            let mut s = Session::open(need_file()?)?;
+            let mut s = open(need_file()?)?;
             print(&s.execute_headless("file.export", json!({"format": "txt"}))?);
         }
         "info" => {
-            let mut s = Session::open(need_file()?)?;
+            let mut s = open(need_file()?)?;
             print(&s.execute_headless("inspect.stats", json!({}))?);
         }
         "run" => {
-            let mut s = Session::open(need_file()?)?;
+            let mut s = open(need_file()?)?;
             let id = args.get(2).ok_or("Befehl fehlt")?;
             let r = s.execute_headless(id, params(args.get(3))?)?;
             print(&r);
@@ -109,7 +129,7 @@ fn run(args: &[String]) -> Result<(), String> {
             }
         }
         "batch" => {
-            let mut s = Session::open(need_file()?)?;
+            let mut s = open(need_file()?)?;
             let mut replaced = false;
             let stdin = std::io::stdin();
             for (n, line) in stdin.lock().lines().enumerate() {
@@ -129,10 +149,22 @@ fn run(args: &[String]) -> Result<(), String> {
             println!("{} Punkte", s.map.count());
         }
         "export" => {
-            let mut s = Session::open(need_file()?)?;
-            let fmt = args.get(2).ok_or("Format fehlt (md, opml, txt, mm, html, docx, xlsx, pptx, xmind, mmap)")?;
-            let mut p = json!({"format": fmt});
-            if let Some(t) = args.get(3) {
+            let mut s = open(need_file()?)?;
+            let mut rest: Vec<&String> = Vec::new();
+            let mut pages = "current".to_string();
+            let mut it = args.iter().skip(2);
+            while let Some(a) = it.next() {
+                if a == "--pages" {
+                    pages = it.next().ok_or("--pages braucht current oder all")?.clone();
+                } else if let Some(v) = a.strip_prefix("--pages=") {
+                    pages = v.to_string();
+                } else {
+                    rest.push(a);
+                }
+            }
+            let fmt = rest.first().ok_or("Format fehlt (md, opml, txt, mm, html, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf)")?;
+            let mut p = json!({"format": fmt, "pages": pages});
+            if let Some(t) = rest.get(1) {
                 p["path"] = json!(t);
             }
             print(&s.execute_headless("file.export", p)?);
@@ -156,7 +188,7 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         "mcp" => {
             let session = match file {
-                Some(f) => Session::open(f)?,
+                Some(f) => open(f)?,
                 None => Session::default(),
             };
             let mut srv = mcp::Server::new(session);

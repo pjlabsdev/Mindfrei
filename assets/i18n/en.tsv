@@ -1445,3 +1445,32 @@ Wie Office ({})	Like Office ({})
 Mitgelieferte Schrift:	Bundled font:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ribbon, menus and dialogs; the map keeps its own font. Applied immediately.
 Oberfläche	Interface
+Mit Kennwort schützen	Protect with password
+Kennwort eingeben	Enter password
+Kennwort ändern	Change password
+„{}“ ist mit einem Kennwort geschützt.	“{}” is protected with a password.
+Die Sicherung ist mit dem Kennwort der Datei geschützt.	The backup is protected with the file's password.
+Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	The file is encrypted when saved. It cannot be opened without the password – nobody can recover a forgotten password.
+Kennwort	Password
+Kennwort bestätigen	Confirm password
+Die Kennwörter stimmen nicht überein.	The passwords do not match.
+Schützen	Protect
+Schutz aufheben	Remove protection
+Schutz	Protection
+mit Kennwort verschlüsselt	encrypted with password
+kein Kennwort	no password
+Kennwort ändern oder aufheben …	Change or remove password …
+Die Datei wird beim Speichern mit dem Kennwort verschlüsselt	The file is encrypted with the password when saved
+Mit Kennwort schützen …	Protect with password …
+Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort	Encrypt the file when saving – opens only with the password
+Seiten:	Pages:
+Nur aktuelle Seite	Current page only
+Alle Seiten	All pages
+Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei	Images and SVG: one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats: all pages in one file
+Kennwortschutz aufgehoben – wird beim Speichern wirksam	Password protection removed – takes effect when saved
+Kennwort gesetzt – wird beim Speichern wirksam	Password set – takes effect when saved
+Exportiert: {} Dateien ({})	Exported: {} files ({})
+Diese Datei ist mit einem Kennwort geschützt	This file is protected with a password
+Das Kennwort ist falsch oder die Datei ist beschädigt	The password is wrong or the file is damaged
+Das Kennwort darf nicht leer sein	The password must not be empty
+MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	MindManager files have only one page – please export the current page only

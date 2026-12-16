@@ -1445,3 +1445,32 @@ Wie Office ({})	Comme Office ({})
 Mitgelieferte Schrift:	Police fournie :
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ruban, menus et boîtes de dialogue ; la carte garde sa propre police. Appliqué immédiatement.
 Oberfläche	Interface
+Mit Kennwort schützen	Protéger par mot de passe
+Kennwort eingeben	Saisir le mot de passe
+Kennwort ändern	Modifier le mot de passe
+„{}“ ist mit einem Kennwort geschützt.	« {} » est protégé par un mot de passe.
+Die Sicherung ist mit dem Kennwort der Datei geschützt.	La sauvegarde est protégée par le mot de passe du fichier.
+Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	Le fichier est chiffré à l'enregistrement. Sans le mot de passe, il ne peut plus être ouvert – personne ne peut récupérer un mot de passe oublié.
+Kennwort	Mot de passe
+Kennwort bestätigen	Confirmer le mot de passe
+Die Kennwörter stimmen nicht überein.	Les mots de passe ne correspondent pas.
+Schützen	Protéger
+Schutz aufheben	Supprimer la protection
+Schutz	Protection
+mit Kennwort verschlüsselt	chiffré par mot de passe
+kein Kennwort	aucun mot de passe
+Kennwort ändern oder aufheben …	Modifier ou supprimer le mot de passe …
+Die Datei wird beim Speichern mit dem Kennwort verschlüsselt	Le fichier est chiffré avec le mot de passe à l'enregistrement
+Mit Kennwort schützen …	Protéger par mot de passe …
+Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort	Chiffrer le fichier à l'enregistrement – ouverture uniquement avec le mot de passe
+Seiten:	Pages :
+Nur aktuelle Seite	Page actuelle uniquement
+Alle Seiten	Toutes les pages
+Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei	Images et SVG : un fichier par page ; PDF, Word, Excel, PowerPoint, XMind et formats texte : toutes les pages dans un fichier
+Kennwortschutz aufgehoben – wird beim Speichern wirksam	Protection par mot de passe supprimée – effective à l'enregistrement
+Kennwort gesetzt – wird beim Speichern wirksam	Mot de passe défini – effectif à l'enregistrement
+Exportiert: {} Dateien ({})	Exporté : {} fichiers ({})
+Diese Datei ist mit einem Kennwort geschützt	Ce fichier est protégé par un mot de passe
+Das Kennwort ist falsch oder die Datei ist beschädigt	Le mot de passe est incorrect ou le fichier est endommagé
+Das Kennwort darf nicht leer sein	Le mot de passe ne doit pas être vide
+MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Les fichiers MindManager n'ont qu'une page – veuillez exporter uniquement la page actuelle
