@@ -1975,7 +1975,7 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pjmind"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "eframe",
  "egui",
@@ -1989,7 +1989,7 @@ dependencies = [
 
 [[package]]
 name = "pjmind-cli"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "pjmind-core",
  "pjmind-mcp",
@@ -1999,7 +1999,7 @@ dependencies = [
 
 [[package]]
 name = "pjmind-core"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "ecolor",
  "image",
@@ -2012,7 +2012,7 @@ dependencies = [
 
 [[package]]
 name = "pjmind-mcp"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "pjmind-core",
  "serde_json",
@@ -2020,7 +2020,7 @@ dependencies = [
 
 [[package]]
 name = "pjmind-ui-egui"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "eframe",
  "egui",
