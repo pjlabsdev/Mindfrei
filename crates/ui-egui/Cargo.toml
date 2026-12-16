@@ -1,13 +1,13 @@
 [package]
-name = "pjmind-ui-egui"
-description = "PJmind: Oberfläche (Menüband, Zeichenfläche, Ansichten) mit egui"
+name = "mindfrei-ui-egui"
+description = "Mindfrei: Oberfläche (Menüband, Zeichenfläche, Ansichten) mit egui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
-pjmind-core.workspace = true
+mindfrei-core.workspace = true
 eframe.workspace = true
 egui.workspace = true
 serde.workspace = true

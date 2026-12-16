@@ -9,14 +9,14 @@ fn main() {
         ("macos", _) => println!("cargo:rustc-link-arg-bins=-Wl,-stack_size,0x2000000"),
         _ => {}
     }
-    println!("cargo:rerun-if-changed=../../assets/app-icon/pjmind.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/mindfrei.ico");
     #[cfg(windows)]
     {
         if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
             let mut r = winresource::WindowsResource::new();
-            r.set_icon("../../assets/app-icon/pjmind.ico");
-            r.set("ProductName", "PJmind");
-            r.set("FileDescription", "PJmind – Mindmaps");
+            r.set_icon("../../assets/app-icon/mindfrei.ico");
+            r.set("ProductName", "Mindfrei");
+            r.set("FileDescription", "Mindfrei – Mindmaps");
             let _ = r.compile();
         }
     }

@@ -364,7 +364,7 @@ pub fn opml(xml: &str) -> Result<Map, String> {
                 if !empty {
                     stack.push(id);
                     if stack.len() > crate::model::MAX_DEPTH + 2 {
-                        return Err(format!("Die Gliederung ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+                        return Err(format!("Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
                     }
                 }
             }
@@ -458,7 +458,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         }
     }
     if max > 4 * crate::model::MAX_DEPTH + 16 {
-        return Err(format!("Die Map ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+        return Err(format!("Die Map ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
     }
     let v = json_value(&s)?;
     let sheets = v.as_array().ok_or("leere XMind-Datei")?;
@@ -508,11 +508,11 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         if let Some(c) = t["children"]["callout"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
             m.nodes[parent].callout = Some(c.to_string());
         }
-        // Zusammenfassung über alle Unterpunkte (XMind fasst Bereiche zusammen; PJmind den ganzen Ast)
+        // Zusammenfassung über alle Unterpunkte (XMind fasst Bereiche zusammen; Mindfrei den ganzen Ast)
         if let Some(sm) = t["children"]["summary"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
             m.nodes[parent].summary = Some(sm.to_string());
         }
-        // Umrandung: PJmind speichert nur die Farbe – Standardfarbe, der Titel kommt in die Notiz-freie Zusammenfassung nicht hinein
+        // Umrandung: Mindfrei speichert nur die Farbe – Standardfarbe, der Titel kommt in die Notiz-freie Zusammenfassung nicht hinein
         if t["boundaries"].as_array().is_some_and(|a| !a.is_empty()) {
             m.nodes[parent].boundary = Some("#d8e7f8".into());
         }
@@ -550,14 +550,14 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     for sh in sheets {
         for rel in sh["relationships"].as_array().into_iter().flatten() {
             if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
-                m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None });
+                m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None, bend: None });
             }
         }
     }
     Ok(m)
 }
 
-/// XMind-Marker → PJmind-Symbol.
+/// XMind-Marker → Mindfrei-Symbol.
 fn pj_icon(marker: &str) -> Option<&'static str> {
     Some(match marker {
         "priority-1" => "full-1",
@@ -658,7 +658,7 @@ pub fn parse_xml(xml: &str) -> Result<El, String> {
                 stack.push(el);
                 // Schutz vor extrem tiefen Dateien (Rekursion beim Auswerten und Aufräumen)
                 if stack.len() > 8 * crate::model::MAX_DEPTH + 64 {
-                    return Err(format!("Die Datei ist zu tief verschachtelt – PJmind verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
+                    return Err(format!("Die Datei ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
                 }
             }
             Event::Empty(e) => {
@@ -1024,7 +1024,7 @@ fn emmx_page(page: &serde_json::Value, title: &str, resource: &dyn Fn(u64) -> Op
                     // die vorgegebene Beschriftung („Label“) zeigt EdrawMind nur als Platzhalter
                     let label = o_text(o);
                     let label = if ["标签", "Label", "Etikett", "Beschriftung", "Étiquette", "Etiqueta", "Etichetta", "ラベル", "레이블"].contains(&label.as_str()) { String::new() } else { label };
-                    m.arrows.push(crate::model::Arrow { from, to, label, color: None });
+                    m.arrows.push(crate::model::Arrow { from, to, label, color: None, bend: None });
                 }
             }
             _ => {}
@@ -1389,7 +1389,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
             .collect();
         if let [a, b] = ends[..] {
             let label = rel.child("Text").and_then(|x| x.attr("PlainText")).unwrap_or("").to_string();
-            m.arrows.push(crate::model::Arrow { from: a, to: b, label, color: None });
+            m.arrows.push(crate::model::Arrow { from: a, to: b, label, color: None, bend: None });
         }
     }
     Ok(m)
@@ -1751,7 +1751,7 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
     for rel in all.iter().filter(|e| e.local() == "relationship") {
         if let (Some(a), Some(b)) = (rel.attr("end1").and_then(|x| ids.get(x)), rel.attr("end2").and_then(|x| ids.get(x))) {
             let label = rel.child("title").map(|x| x.all_text()).unwrap_or_default();
-            m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None });
+            m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None, bend: None });
         }
     }
     Ok(m)

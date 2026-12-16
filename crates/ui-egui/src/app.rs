@@ -1,6 +1,7 @@
-//! Die PJmind-Oberfläche.
+//! Die Mindfrei-Oberfläche.
 
 use crate::layout::{self, Layout, LayoutKind};
+use crate::route;
 use crate::model::{Map, NodeId, Side};
 use crate::theme::{self, parse_hex, to_hex, Theme};
 use crate::engine::{self, Session};
@@ -17,6 +18,7 @@ mod backstage;
 mod chrome;
 mod extras;
 pub mod draw;
+pub use extras::migrate_from_pjmind;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
 mod keytips;
@@ -164,7 +166,7 @@ impl Default for Settings {
     }
 }
 
-impl PjMind {
+impl Mindfrei {
     /// Alle Einstellungen auf Standard (Datei und zuletzt verwendet bleiben).
     pub(crate) fn reset_settings(&mut self) {
         let d = Settings::default();
@@ -211,6 +213,20 @@ pub enum UiMode {
     Dark,
 }
 
+/// Blatt um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).
+struct Sheet {
+    setup: crate::page::PageSetup,
+    /// Breite und Höhe der Map, nach denen „Automatisch“ hoch oder quer wählt
+    content: (f32, f32),
+    sheet: Rect,
+    /// innerhalb der Ränder
+    inner: Rect,
+    /// Maßstab im Druck (Punkt pro Punkt der Arbeitsfläche)
+    scale: f32,
+    /// Blattgröße in mm
+    mm: (f32, f32),
+}
+
 /// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
 /// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben.
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -230,7 +246,7 @@ pub enum View {
     Kanban,
 }
 
-pub struct PjMind {
+pub struct Mindfrei {
     s: Session,
     last_copy: String,
     images: draw::ImageCache,
@@ -288,6 +304,8 @@ pub struct PjMind {
     autosave_pause_until: f64,
     last_heartbeat: f64,
     drag_moving: bool,
+    /// gezogener Ziehpunkt einer Linie: Ziel, welcher der beiden, gespeicherte Form vorher
+    drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
@@ -337,7 +355,7 @@ pub struct PjMind {
     obj_focus: bool,
 }
 
-impl PjMind {
+impl Mindfrei {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let settings: Settings = cc
             .storage
@@ -417,6 +435,7 @@ impl PjMind {
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
             drag_moving: false,
+            drag_bend: None,
             free_move: false,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
@@ -431,7 +450,7 @@ impl PjMind {
             default_font: settings.default_font.clone(),
             drag_pos: None,
             show_panel: true,
-            status: "Willkommen bei PJmind".into(),
+            status: "Willkommen bei Mindfrei".into(),
             recent: settings.recent,
             pending: Pending::None,
             confirm: false,
@@ -887,6 +906,15 @@ impl PjMind {
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
                 }
+                if let Some(v) = other.strip_prefix("paper.") {
+                    let p = match v {
+                        "auto" | "portrait" | "landscape" => json!({"orientation": v}),
+                        paper => json!({"paper": paper}),
+                    };
+                    if self.exec("style.paper", p).is_some() {
+                        self.fit_next = true;
+                    }
+                }
                 if let Some(v) = other.strip_prefix("style.spacing.").and_then(|v| v.parse::<f32>().ok()) {
                     self.exec("style.set", json!({"spacing": v}));
                     self.fit_next = true;
@@ -932,6 +960,7 @@ impl PjMind {
         self.present = None;
         self.drag_node = None;
         self.drag_pos = None;
+        self.drag_bend = None;
         self.last_layout = None;
         self.center_on = None;
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
@@ -1117,6 +1146,45 @@ impl PjMind {
             }
             Err(e) => self.status = format!("Drucken fehlgeschlagen: {e}"),
         }
+    }
+
+    /// Blatt des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und PDF
+    /// die Map auf die Seite setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
+    fn sheet_for(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, layout: &Layout) -> Option<Sheet> {
+        let setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
+        if !setup.canvas || self.view_root.is_some() {
+            return None;
+        }
+        let theme = self.view_theme();
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let none = std::collections::HashSet::new();
+        let probe = draw::Scene {
+            map: &self.s.map,
+            layout,
+            theme: &theme,
+            lines: &lines_fn,
+            text_w: &tw,
+            z: 1.0,
+            origin: Pos2::ZERO,
+            selected: None,
+            multi: &none,
+            images: &self.images,
+            clip: None,
+            hits: &none,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+        };
+        let e = probe.extent();
+        let b = layout.bounds;
+        let content = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
+        let (pw, ph, scale) = setup.fit(content.width(), content.height());
+        let sheet = Rect::from_center_size(content.center(), vec2(pw, ph) / scale);
+        let inner = sheet.shrink(setup.margin_mm * crate::page::MM_TO_PT / scale);
+        let mm = (pw / crate::page::MM_TO_PT, ph / crate::page::MM_TO_PT);
+        Some(Sheet { content: (content.width(), content.height()), setup, sheet, inner, scale, mm })
     }
 
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
@@ -1422,7 +1490,7 @@ impl PjMind {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
                     .add_filter("Alle Mindmaps", crate::import::IMPORT_EXT)
-                    .add_filter("PJmind / Freeplane (.mm)", &["mm"])
+                    .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
                     .add_filter("EdrawMind (.emmx)", &["emmx"])
                     .add_filter("XMind (.xmind)", &["xmind"])
                     .add_filter("MindManager (.mmap)", &["mmap"])
@@ -2072,6 +2140,65 @@ impl PjMind {
         layout::compute_measured(map, root, map.style.layout, &measure, &callout_w)
     }
 
+    /// Ziehpunkt einer Linie ziehen: Form live zeigen, beim Loslassen als ein Schritt
+    /// über `node.bend` bzw. `arrow.set` speichern.
+    fn bend_drag(&mut self, resp: &egui::Response, layout: &Layout, over: Option<(draw::BendTarget, usize)>, world: (f32, f32)) {
+        let primary = resp.ctx.input(|i| i.pointer.button_down(egui::PointerButton::Primary) || i.pointer.button_released(egui::PointerButton::Primary));
+        if resp.drag_started() && primary && self.link_from.is_none() {
+            if let Some((tg, k)) = over {
+                let start = match tg {
+                    draw::BendTarget::Node(id) => self.s.map.nodes.get(id).map(|n| n.bend),
+                    draw::BendTarget::Arrow(i) => self.s.map.arrows.get(i).map(|a| a.bend),
+                };
+                if let Some(start) = start {
+                    self.commit_edit();
+                    self.drag_bend = Some((tg, k, start));
+                }
+            }
+        }
+        let Some((tg, k, start)) = self.drag_bend else { return };
+        if resp.dragged() {
+            // aktuelle Form (auch die automatische) als Ausgang nehmen und einen Ziehpunkt versetzen
+            match tg {
+                draw::BendTarget::Node(id) => {
+                    if let Some(c) = layout.curve(id) {
+                        let mut b = route::bend_of(&c);
+                        let end = if k == 0 { c[0] } else { c[3] };
+                        b[k] = (world.0 - end.0, world.1 - end.1);
+                        self.s.map.nodes[id].bend = Some(b);
+                    }
+                }
+                draw::BendTarget::Arrow(i) => {
+                    if let Some(c) = route::arrow_curve(layout, &self.s.map, i) {
+                        if let Some(mut b) = route::arrow_bend_of(layout, &self.s.map, i, &c) {
+                            let a = &self.s.map.arrows[i];
+                            let anchor = layout.get(if k == 0 { a.from } else { a.to }).map(|p| p.rect.center());
+                            if let Some(m) = anchor {
+                                b[k] = (world.0 - m.0, world.1 - m.1);
+                                self.s.map.arrows[i].bend = Some(b);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if resp.drag_stopped() || !resp.ctx.input(|i| i.pointer.any_down()) {
+            self.drag_bend = None;
+            let now = match tg {
+                draw::BendTarget::Node(id) => self.s.map.nodes.get_mut(id).map(|n| std::mem::replace(&mut n.bend, start)),
+                draw::BendTarget::Arrow(i) => self.s.map.arrows.get_mut(i).map(|a| std::mem::replace(&mut a.bend, start)),
+            };
+            if let Some(now) = now.filter(|&n| n != start) {
+                let v = now.map(|b| json!([[b[0].0, b[0].1], [b[1].0, b[1].1]])).unwrap_or(serde_json::Value::Null);
+                match tg {
+                    draw::BendTarget::Node(id) => self.exec("node.bend", json!({"id": id, "bend": v})),
+                    draw::BendTarget::Arrow(i) => self.exec("arrow.set", json!({"index": i, "bend": v})),
+                };
+                self.status = "Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch".into();
+            }
+        }
+    }
+
     fn canvas(&mut self, ui: &mut egui::Ui) {
         let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
@@ -2107,9 +2234,12 @@ impl PjMind {
             }
         }
 
+        // Blatt im gewählten Papierformat (nicht im Fokus auf einen Teilbaum)
+        let sheet = self.sheet_for(&painter, &lines, &layout);
+
         // Ansicht anpassen
         if self.fit_next {
-            let b = layout.bounds;
+            let b = sheet.as_ref().map_or(layout.bounds, |s| layout::Rect { x: s.sheet.min.x, y: s.sheet.min.y, w: s.sheet.width(), h: s.sheet.height() });
             let zx = (area.width() - 80.0) / b.w.max(1.0);
             let zy = (area.height() - 80.0) / b.h.max(1.0);
             let fit = zx.min(zy);
@@ -2178,10 +2308,30 @@ impl PjMind {
         };
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
+        // Blatt: Tisch außen, Papier mit Schatten, Satzspiegel gestrichelt
+        let sheet_screen = sheet.as_ref().map(|sh| {
+            let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
+            let (paper, inner) = (to_s(sh.sheet), to_s(sh.inner));
+            let lum = 0.299 * t.background.r() as f32 + 0.587 * t.background.g() as f32 + 0.114 * t.background.b() as f32;
+            let desk = if lum > 128.0 { draw::mix(t.background, Color32::from_gray(120), 0.22) } else { draw::mix(t.background, Color32::BLACK, 0.45) };
+            painter.rect_filled(area, 0.0, desk);
+            painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if lum > 128.0 { 45 } else { 110 }));
+            painter.rect_filled(paper, 2.0, t.background);
+            painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
+            let dash = Stroke::new(1.0, t.dots.gamma_multiply(0.9));
+            for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
+                painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+            }
+            let label = format!("{} · {:.0} × {:.0} mm · Druck {:.0} %", sh.setup.short_label(sh.content.0, sh.content.1), sh.mm.0, sh.mm.1, sh.scale * 100.0);
+            painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), t.text.gamma_multiply(0.6));
+            paper
+        });
+
         // Punktraster
         let step = 28.0 * z;
         self.canvas_rect = Some(area);
         if step > 8.0 && self.s.map.style.grid {
+            let painter = sheet_screen.map_or_else(|| painter.clone(), |r| painter.with_clip_rect(r.intersect(area)));
             let start = pos2(area.left() + (origin.x - area.left()).rem_euclid(step), area.top() + (origin.y - area.top()).rem_euclid(step));
             let mut y = start.y;
             while y < area.bottom() {
@@ -2219,6 +2369,21 @@ impl PjMind {
         scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
         let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
+        // Ziehpunkte der ausgewählten Linie (Ast oder Beziehung)
+        let handles = scene.handle_curve();
+        let handle_under = |pos: Pos2| -> Option<(draw::BendTarget, usize)> {
+            let (tg, c) = handles?;
+            [1usize, 2].into_iter().filter(|&k| c[k].distance(pos) <= 8.0).min_by(|&a, &b| c[a].distance(pos).total_cmp(&c[b].distance(pos))).map(|k| (tg, k - 1))
+        };
+        let over_handle = pointer.and_then(handle_under);
+        // Ziehen beginnt erst nach ein paar Pixeln: dort prüfen, wo die Taste gedrückt wurde
+        let press_handle = if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(handle_under) } else { over_handle };
+        if over_handle.is_some() || self.drag_bend.is_some() {
+            ui.ctx().set_cursor_icon(if self.drag_bend.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
+        }
+        if let Some(pos) = pointer {
+            self.bend_drag(&resp, &layout, press_handle, to_world(pos));
+        }
 
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
@@ -2255,7 +2420,7 @@ impl PjMind {
             })
         };
 
-        if resp.clicked() {
+        if resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
                     if let Some(to) = hit_node(pos).filter(|&to| to != from) {
@@ -2318,7 +2483,18 @@ impl PjMind {
                 self.context_menu_canvas(ui, w);
             }
         });
-        if resp.double_clicked() {
+        if resp.double_clicked() && over_handle.is_some() {
+            // Doppelklick auf einen Ziehpunkt: Linie wieder automatisch führen
+            match over_handle.map(|h| h.0) {
+                Some(draw::BendTarget::Node(id)) => {
+                    self.exec("node.bend", json!({"id": id, "bend": null}));
+                }
+                Some(draw::BendTarget::Arrow(i)) => {
+                    self.exec("arrow.set", json!({"index": i, "bend": null}));
+                }
+                None => {}
+            }
+        } else if resp.double_clicked() {
             if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
             } else if let Some(pos) = pointer {
@@ -2334,10 +2510,10 @@ impl PjMind {
         }
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
         let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
-        if self.marquee_select && resp.drag_started() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
+        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
             self.marquee = pointer;
         }
-        if resp.drag_started() && self.marquee.is_none() {
+        if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() {
             if let Some(id) = pointer.and_then(hit_node).filter(|_| primary && !space) {
                 if id != self.s.map.root {
                     self.commit_edit();
@@ -2360,7 +2536,7 @@ impl PjMind {
                     let (ox, oy) = self.s.map.nodes[id].offset.unwrap_or((0.0, 0.0));
                     self.s.map.nodes[id].offset = Some((ox + d.x, oy + d.y));
                 }
-            } else if self.marquee.is_none() {
+            } else if self.marquee.is_none() && self.drag_bend.is_none() {
                 self.pan += resp.drag_delta();
             }
         }
@@ -2587,8 +2763,8 @@ impl PjMind {
         });
         self.show_help = open;
         let mut open = self.show_about;
-        egui::Window::new(crate::i18n::tr("Über PJmind")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
-            ui.heading(format!("PJmind {}", env!("CARGO_PKG_VERSION")));
+        egui::Window::new(crate::i18n::tr("Über Mindfrei")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
+            ui.heading(format!("Mindfrei {}", env!("CARGO_PKG_VERSION")));
             ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
             ui.add_space(6.0);
             ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
@@ -2842,7 +3018,7 @@ fn install_fonts(ctx: &egui::Context) {
 }
 
 fn welcome_map() -> Map {
-    let mut m = Map::new("PJmind");
+    let mut m = Map::new("Mindfrei");
     let a = m.add_child(m.root, "Loslegen");
     for t in [
         "Tab – Unterpunkt anlegen",
@@ -2880,7 +3056,7 @@ fn welcome_map() -> Map {
     m
 }
 
-impl PjMind {
+impl Mindfrei {
     /// Fenster und Rückfragen über der Arbeitsfläche (auch im Zen-Modus).
     fn dialogs(&mut self, ctx: &egui::Context) {
         self.replace_window(ctx);
@@ -2898,7 +3074,7 @@ impl PjMind {
     }
 }
 
-impl eframe::App for PjMind {
+impl eframe::App for Mindfrei {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
@@ -2910,7 +3086,7 @@ impl eframe::App for PjMind {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.request(Pending::Close);
         }
-        let title = format!("{}{} – PJmind", if self.s.dirty { "● " } else { "" }, self.title_text());
+        let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
         if self.last_title != title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.last_title = title;
@@ -3057,7 +3233,7 @@ mod tests {
         assert_eq!(l, vec!["a", "b"]);
     }
 
-    /// Sichtprüfung: `PJMIND_RENDER_DIR=/tmp/x cargo test -p pjmind-ui-egui render_layouts`
+    /// Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_layouts`
     #[test]
     fn render_layouts() {
         let theme = crate::theme::themes().into_iter().next().expect("Thema");
@@ -3076,7 +3252,7 @@ mod tests {
             m.style.layout = kind;
             let svg = draw::standalone_svg(&m, &theme, &draw::NoImages);
             assert!(svg.starts_with("<svg"));
-            if let Ok(dir) = std::env::var("PJMIND_RENDER_DIR") {
+            if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
                 let png = render_png(&svg).expect("PNG");
                 std::fs::write(format!("{dir}/{}.png", kind.id()), png).expect("schreiben");
             }
@@ -3113,15 +3289,15 @@ mod tests {
         let svg = draw::standalone_svg(&s.map, &theme, &images);
         assert!(svg.contains("data:image/png;base64,"), "eingebettetes Bild im SVG");
         assert!(svg.contains("Jänner") && svg.contains("∑"));
-        if let Ok(dir) = std::env::var("PJMIND_RENDER_DIR") {
+        if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
             std::fs::write(format!("{dir}/inhalte.png"), render_png(&svg).expect("PNG")).expect("schreiben");
         }
     }
 
-    /// Sichtprüfung einer Datei: `PJMIND_RENDER_FILE=x.emmx PJMIND_RENDER_DIR=/tmp/x cargo test -p pjmind-ui-egui render_file`
+    /// Sichtprüfung einer Datei: `MINDFREI_RENDER_FILE=x.emmx MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_file`
     #[test]
     fn render_file() {
-        let (Ok(file), Ok(dir)) = (std::env::var("PJMIND_RENDER_FILE"), std::env::var("PJMIND_RENDER_DIR")) else { return };
+        let (Ok(file), Ok(dir)) = (std::env::var("MINDFREI_RENDER_FILE"), std::env::var("MINDFREI_RENDER_DIR")) else { return };
         let theme = crate::theme::themes().into_iter().next().expect("Thema");
         let s = crate::engine::Session::open(&file).expect("öffnen");
         let images = draw::ImageCache::default();
@@ -3169,9 +3345,9 @@ struct LayoutCache {
 mod headless {
     use super::*;
 
-    pub(super) fn app(map: Map) -> PjMind {
+    pub(super) fn app(map: Map) -> Mindfrei {
         let ctx = egui::Context::default();
-        let mut app = PjMind::with_settings(&ctx, Settings::default());
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = Session::new(map);
@@ -3251,9 +3427,9 @@ mod headless {
         m.nodes[c1].callout = Some("Unten".into());
         m.nodes[c].callout = Some("Am Hauptast".into());
         m.nodes[r].callout = Some("An der Mitte\nzweizeilig".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None });
-        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None });
         m.style.layout = layout;
         m
     }
@@ -3348,7 +3524,7 @@ mod headless {
     }
 
     /// Menüband bei gegebener Fensterbreite zeichnen (zwei Bilder: messen, dann aufteilen).
-    fn ribbon_at(app: &mut PjMind, ctx: &egui::Context, width: f32) {
+    fn ribbon_at(app: &mut Mindfrei, ctx: &egui::Context, width: f32) {
         for _ in 0..3 {
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 800.0))), ..Default::default() };
             let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
@@ -3356,12 +3532,37 @@ mod headless {
         }
     }
 
+    /// Gewähltes Papierformat: Blatt auf der Arbeitsfläche umschließt die Map im selben
+    /// Seitenverhältnis wie die PDF-Seite; „Unbegrenzt“ zeigt kein Blatt.
+    #[test]
+    fn paper_sheet_matches_print() {
+        let mut app = app(sample_map(LayoutKind::Mindmap));
+        let ctx = app.ctx.clone().unwrap();
+        let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+        let lines = app.compute_lines(&painter);
+        let layout = app.make_layout(&painter, &lines, app.s.map.root);
+        assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+        app.run("paper.A4");
+        app.run("paper.portrait");
+        let sh = app.sheet_for(&painter, &lines, &layout).expect("Blatt");
+        assert!(sh.sheet.height() > sh.sheet.width());
+        let b = layout.bounds;
+        let map = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
+        assert!(sh.inner.expand(0.5).contains_rect(map), "Map ragt über den Rand: {map:?} in {:?}", sh.inner);
+        let svg = app.svg_string(true).unwrap();
+        let ((pw, ph), _) = coords(&svg);
+        assert!((pw / ph - sh.sheet.width() / sh.sheet.height()).abs() < 0.01, "Seite {pw}×{ph}, Blatt {:?}", sh.sheet);
+        assert!((pw - 210.0 * crate::page::MM_TO_PT).abs() < 0.5);
+        app.run("paper.none");
+        assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+    }
+
     /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
     /// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
     #[test]
     fn ribbon_fits_without_scrolling() {
         let ctx = egui::Context::default();
-        let mut app = PjMind::with_settings(&ctx, Settings::default());
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         app.s = Session::new(Map::new("Mitte"));
         for tab in 0..ribbon::TABS.len() {
             app.ribbon_tab = tab;
@@ -3475,7 +3676,7 @@ mod perf {
     use super::headless::app;
     use super::*;
 
-    fn frame(app: &mut PjMind) {
+    fn frame(app: &mut Mindfrei) {
         let ctx = app.ctx.clone().expect("ctx");
         let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
         let mut out = ctx.run_ui(raw, |ui| app.canvas(ui));
@@ -3515,7 +3716,7 @@ mod perf {
     }
 
     /// Zeit pro Bild bei einer großen Map (5 520 Punkte). Messung, kein Prüfstein:
-    /// `cargo test --release -p pjmind-ui-egui perf -- --ignored --nocapture`
+    /// `cargo test --release -p mindfrei-ui-egui perf -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn large_map_frame_times() {
@@ -3533,7 +3734,7 @@ mod perf {
         let mut app = app(m);
         let ctx = app.ctx.clone().expect("ctx");
         let raw = || egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), ..Default::default() };
-        let frame = |app: &mut PjMind, label: &str| {
+        let frame = |app: &mut Mindfrei, label: &str| {
             let t = std::time::Instant::now();
             let mut out = ctx.run_ui(raw(), |ui| app.canvas(ui));
             out.textures_delta.clear();

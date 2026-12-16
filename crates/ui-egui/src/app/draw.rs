@@ -576,29 +576,13 @@ pub fn mix(a: Color32, b: Color32, f: f32) -> Color32 {
 
 // ---------- Kanten ----------
 
-/// Liegt die Kante am unteren Rand (unterstrichene Punkte) oder in der Mitte?
-fn anchor_y(p: &Placed, shape: Shape) -> f32 {
-    if p.depth >= 2 && shape == Shape::Underline {
-        p.rect.bottom()
-    } else {
-        p.rect.center().1
-    }
-}
+pub use crate::route::edge_points;
 
-/// Anschlusspunkte einer Kante (Weltkoordinaten); `None` für freie Themen.
-pub fn edge_points(parent: &Placed, child: &Placed, shape: Shape) -> Option<((f32, f32), (f32, f32))> {
-    let pr = parent.rect;
-    let cr = child.rect;
-    Some(match child.dir {
-        Dir::Right => ((pr.right(), anchor_y(parent, shape)), (cr.x, anchor_y(child, shape))),
-        Dir::Left => ((pr.x, anchor_y(parent, shape)), (cr.right(), anchor_y(child, shape))),
-        Dir::Down => ((pr.center().0, pr.bottom()), (cr.center().0, cr.y)),
-        Dir::Up => ((pr.center().0, pr.y), (cr.center().0, cr.bottom())),
-        Dir::List => ((pr.x + 12.0, pr.bottom()), (cr.x, cr.center().1)),
-        Dir::ListUp => ((pr.x + 12.0, pr.y), (cr.x, cr.center().1)),
-        Dir::Spine => ((pr.right(), pr.center().1), (cr.x, cr.center().1)),
-        Dir::Free => return None,
-    })
+/// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BendTarget {
+    Node(NodeId),
+    Arrow(usize),
 }
 
 // ---------- Symbole ----------
@@ -822,6 +806,9 @@ impl Scene<'_> {
             }
         }
         self.arrows(pen);
+        if self.ui {
+            self.bend_handles(pen);
+        }
     }
 
     fn boundaries(&self, pen: &mut dyn Pen) {
@@ -915,45 +902,79 @@ impl Scene<'_> {
                 }
                 continue;
             }
+            let bent = self.map.nodes[p.id].bend.is_some();
+            let curve = self.layout.curve(p.id);
             let Some((a, b)) = edge_points(pp, p, self.map.style.shape) else { continue };
             let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
+            let curve = curve.map(|c| c.map(|(x, y)| self.s(x, y)));
             match p.dir {
                 Dir::List | Dir::ListUp => pen.polyline(&[a, pos2(a.x, b.y), b], w.min(2.0 * z.sqrt()), col, false),
                 _ => {
                     let vertical = matches!(p.dir, Dir::Down | Dir::Up);
+                    let curve = curve.unwrap_or_else(|| {
+                        if vertical {
+                            let my = (a.y + b.y) / 2.0;
+                            [a, pos2(a.x, my), pos2(b.x, my), b]
+                        } else {
+                            let mx = (a.x + b.x) / 2.0;
+                            [a, pos2(mx, a.y), pos2(mx, b.y), b]
+                        }
+                    });
                     match style {
-                        LineStyle::Straight => pen.polyline(&[a, b], w, col, false),
-                        LineStyle::Elbow => {
+                        // von Hand gebogene Äste sind immer Kurven
+                        LineStyle::Straight if !bent => pen.polyline(&[a, b], w, col, false),
+                        LineStyle::Elbow if !bent => {
+                            // Knick dort, wo die ausweichende Kurve wendet
                             let pts = if vertical {
-                                let my = (a.y + b.y) / 2.0;
+                                let my = (curve[1].y + curve[2].y) / 2.0;
                                 vec![a, pos2(a.x, my), pos2(b.x, my), b]
                             } else {
-                                let mx = a.x + (b.x - a.x) * 0.4;
+                                let mx = (curve[1].x + curve[2].x) / 2.0;
+                                let mx = if (mx - (a.x + b.x) / 2.0).abs() < 0.5 { a.x + (b.x - a.x) * 0.4 } else { mx };
                                 vec![a, pos2(mx, a.y), pos2(mx, b.y), b]
                             };
                             pen.polyline(&pts, w, col, false);
                         }
-                        LineStyle::Curve | LineStyle::Taper => {
-                            let pts = if vertical {
-                                let my = (a.y + b.y) / 2.0;
-                                [a, pos2(a.x, my), pos2(b.x, my), b]
-                            } else {
-                                let mx = (a.x + b.x) / 2.0;
-                                [a, pos2(mx, a.y), pos2(mx, b.y), b]
-                            };
+                        _ => {
                             if style == LineStyle::Taper && p.depth <= 2 {
-                                let sample = bezier_points(pts, 18);
+                                let sample = bezier_points(curve, 18);
                                 for k in 0..sample.len() - 1 {
                                     let f = 1.0 - k as f32 / sample.len() as f32;
                                     pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + 1.6 * f)).max(1.0), col, false);
                                 }
                             } else {
-                                pen.bezier(pts, w, col, false);
+                                pen.bezier(curve, w, col, false);
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// Ziehpunkte zum Biegen: an der Linie des ausgewählten Punkts bzw. der ausgewählten Beziehung.
+    pub fn handle_curve(&self) -> Option<(BendTarget, [Pos2; 4])> {
+        if let Some(i) = self.sel_arrow {
+            return self.arrow_curve(i).map(|c| (BendTarget::Arrow(i), c));
+        }
+        let id = self.selected?;
+        if !self.multi.is_empty() {
+            return None;
+        }
+        let p = self.layout.get(id)?;
+        if !matches!(p.dir, Dir::Right | Dir::Left | Dir::Down | Dir::Up) || (self.layout.kind.brackets() && matches!(p.dir, Dir::Right | Dir::Left)) {
+            return None;
+        }
+        let c = self.layout.curve(id)?;
+        Some((BendTarget::Node(id), c.map(|(x, y)| self.s(x, y))))
+    }
+
+    fn bend_handles(&self, pen: &mut dyn Pen) {
+        let Some((_, c)) = self.handle_curve() else { return };
+        let col = self.theme.select;
+        for (end, h) in [(c[0], c[1]), (c[3], c[2])] {
+            pen.polyline(&[end, h], 1.0, col.gamma_multiply(0.6), true);
+            pen.circle(h, 5.0, self.theme.background, Some((1.8, col)));
         }
     }
 
@@ -1390,18 +1411,7 @@ impl Scene<'_> {
 
     /// Punkte einer Beziehung (Bildschirm), für Zeichnen und Treffertest.
     pub fn arrow_curve(&self, i: usize) -> Option<[Pos2; 4]> {
-        let a = &self.map.arrows[i];
-        let pa = self.layout.get(a.from)?;
-        let pb = self.layout.get(a.to)?;
-        let ra = self.r(&pa.rect);
-        let rb = self.r(&pb.rect);
-        let (ca, cb) = (ra.center(), rb.center());
-        let start = border_point(ra, cb);
-        let end = border_point(rb, ca);
-        let dvec = end - start;
-        let len = dvec.length().max(1.0);
-        let nrm = vec2(-dvec.y, dvec.x) / len * (len * 0.28).min(160.0 * self.z);
-        Some([start, start + dvec * 0.25 + nrm, start + dvec * 0.75 + nrm, end])
+        crate::route::arrow_curve(self.layout, self.map, i).map(|c| c.map(|(x, y)| self.s(x, y)))
     }
 
     fn arrows(&self, pen: &mut dyn Pen) {
@@ -1434,19 +1444,6 @@ impl Scene<'_> {
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
         (0..self.map.arrows.len()).find(|&i| self.arrow_curve(i).is_some_and(|c| bezier_points(c, 40).iter().any(|p| p.distance(pos) < 7.0)))
     }
-}
-
-/// Sprechblase unter dem Punkt: Hauptäste unterhalb der Achse (Zeitachse, Fischgräte) und Organigramm-Punkte,
-/// damit sie weder Achse noch Verbindungslinie zum Elternpunkt verdecken.
-fn border_point(r: Rect, toward: Pos2) -> Pos2 {
-    let c = r.center();
-    let d = toward - c;
-    if d.length() < 1.0 {
-        return c;
-    }
-    let sx = if d.x.abs() > 0.0 { (r.width() / 2.0 + 4.0) / d.x.abs() } else { f32::MAX };
-    let sy = if d.y.abs() > 0.0 { (r.height() / 2.0 + 4.0) / d.y.abs() } else { f32::MAX };
-    c + d * sx.min(sy)
 }
 
 pub fn fold_button_pos(p: &Placed, r: Rect, shape: Shape) -> Pos2 {
@@ -1497,9 +1494,7 @@ pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme:
 /// Map auf eine Seite eingepasst (Maße in Punkt), für PDF und Druck.
 pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, page: &crate::page::PageSetup, transparent: bool) -> String {
     let b = layout.bounds;
-    let (pw, ph) = page.page_pt(b.w, b.h);
-    let m = page.margin_mm * crate::page::MM_TO_PT;
-    let z = ((pw - 2.0 * m) / b.w.max(1.0)).min((ph - 2.0 * m) / b.h.max(1.0)).min(3.0);
+    let (pw, ph, z) = page.fit(b.w, b.h);
     let origin = pos2(pw / 2.0 - (b.x + b.w / 2.0) * z, ph / 2.0 - (b.y + b.h / 2.0) * z);
     let body = build(origin, z);
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };

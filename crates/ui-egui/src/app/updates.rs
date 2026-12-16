@@ -1,7 +1,7 @@
 //! Oberfläche der Aktualisierung (Hilfe › Nach Updates suchen, automatische Prüfung beim Start).
 //! Netzwerk und Austausch laufen in einem Hintergrund-Thread; siehe `crate::update`.
 
-use super::PjMind;
+use super::Mindfrei;
 use egui::{RichText, Vec2};
 use std::sync::{Arc, Mutex};
 
@@ -84,7 +84,7 @@ impl Updates {
     }
 }
 
-impl PjMind {
+impl Mindfrei {
     pub(super) fn update_window(&mut self, ctx: &egui::Context) {
         let state = self.updates.get();
         // stille Prüfung: Fenster nur, wenn es etwas Neues gibt
@@ -98,7 +98,7 @@ impl PjMind {
         let mut open = true;
         let mut action: Option<u8> = None;
         egui::Window::new(crate::i18n::tr("Updates")).open(&mut open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(format!("Installiert: PJmind {}", crate::update::CURRENT));
+            ui.label(format!("Installiert: Mindfrei {}", crate::update::CURRENT));
             ui.add_space(6.0);
             match &state {
                 UpdState::Idle | UpdState::Checking => {
@@ -108,7 +108,7 @@ impl PjMind {
                     });
                 }
                 UpdState::UpToDate => {
-                    ui.label(RichText::new(crate::i18n::tr("PJmind ist auf dem neuesten Stand.")).strong());
+                    ui.label(RichText::new(crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.")).strong());
                 }
                 UpdState::Available(rel) => {
                     ui.label(RichText::new(format!("Version {} ist verfügbar.", rel.version)).strong());

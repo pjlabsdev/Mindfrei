@@ -41,7 +41,7 @@ const FORMULA_SAMPLES: &[(&str, &str)] = &[
     ("Griechisch", "\\alpha + \\beta \\leq \\pi"),
 ];
 
-impl PjMind {
+impl Mindfrei {
     fn alive(&self, id: NodeId) -> bool {
         id < self.s.map.nodes.len() && self.s.map.nodes[id].alive
     }

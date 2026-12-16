@@ -243,7 +243,7 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 
 // ---------- Menüband ----------
 
-pub fn show(app: &mut PjMind, root: &mut Ui) {
+pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
     let k = Tok::of(app.theme());
     let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { TAB_ROW + CARD + 8.0 };
@@ -328,7 +328,7 @@ pub fn overflow_cut(widths: &[f32], avail: f32) -> usize {
     widths.len()
 }
 
-fn draw_tab(app: &mut PjMind, ui: &mut Ui, k: &Tok, tab: usize) {
+fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
     match tab {
         0 => tab_start(app, ui, k),
         1 => tab_insert(app, ui, k),
@@ -346,7 +346,7 @@ pub fn group_widths(ctx: &egui::Context, tab: usize) -> Vec<f32> {
     ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab)))).unwrap_or_default()
 }
 
-fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
+fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
     let mut tab_rects = Vec::new();
     let mut file_rect = None;
     let row = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), TAB_ROW));
@@ -418,7 +418,7 @@ fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Optio
     (tab_rects, file_rect)
 }
 
-fn file_menu(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> Rect {
+fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     let font = FontId::new(13.5, family(true));
     let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
@@ -437,7 +437,7 @@ fn file_menu(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> Rect {
 
 // ---------- Register ----------
 
-fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let is_root = app.s.sel == app.s.map.root;
     group(ui, k, "Zwischenablage", |ui| {
         if big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung"), false, true).clicked() {
@@ -540,7 +540,7 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn marker_row(app: &mut PjMind, ui: &mut Ui) {
+fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
     let id = app.s.sel;
     for (name, col) in MARKERS {
         let current = app.s.map.nodes[id].background.as_deref() == col;
@@ -550,7 +550,7 @@ fn marker_row(app: &mut PjMind, ui: &mut Ui) {
     }
 }
 
-fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let is_root = app.s.sel == app.s.map.root;
     let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty();
     group(ui, k, "Thema", |ui| {
@@ -658,7 +658,7 @@ fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 /// Format des ausgewählten Themas: Schrift, Farben, Markierung, Symbole.
-fn tab_format(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let depth = app.s.map.depth(app.s.sel);
     group(ui, k, "Schrift", |ui| {
         let n = app.s.map.nodes[app.s.sel].clone();
@@ -805,10 +805,14 @@ fn tab_format(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    group(ui, k, "Seite", |ui| {
+        paper_button(app, ui, k);
+        orientation_column(app, ui, k);
+    });
 }
 
 /// Ein Symbol im Menüband; Klick schaltet es am ausgewählten Punkt um.
-fn icon_cell(app: &mut PjMind, ui: &mut Ui, k: &Tok, name: &str) {
+fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
     let (r, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
     let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
     paint_fill(ui, r, 4.0, &resp, k, on, true);
@@ -852,7 +856,7 @@ pub fn icon_label(name: &str) -> String {
     }
 }
 
-fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnung", |ui| {
         let cur = app.s.map.style.layout;
         for (kind, icon, label) in [(LayoutKind::Mindmap, Icon::LayoutMind, "Mindmap"), (LayoutKind::Logic, Icon::LayoutLogic, "Rechts"), (LayoutKind::OrgChart, Icon::LayoutOrg, "Organi-\ngramm")] {
@@ -887,6 +891,11 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
                 app.exec("node.resetPosition", serde_json::json!({"all": all}));
+            }
+            let bent = app.s.map.nodes.iter().any(|n| n.alive && n.bend.is_some()) || app.s.map.arrows.iter().any(|a| a.bend.is_some());
+            if small(ui, k, Icon::Balance, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, bent).clicked() {
+                let all = ui.input(|i| i.modifiers.shift);
+                app.exec("line.reset", serde_json::json!({"all": all}));
             }
         });
     });
@@ -936,7 +945,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 /// Aussehen der ganzen Map: Designvorlage, Text, Fläche, Arbeitsfläche.
-fn tab_style(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
         let designs = crate::theme::designs();
         let cur = app.current_design();
@@ -1061,6 +1070,7 @@ fn tab_style(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Arbeitsfläche", |ui| {
+        paper_button(app, ui, k);
         column(ui, |ui| {
             if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
                 app.run("view.paperLight");
@@ -1072,6 +1082,88 @@ fn tab_style(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                 app.run("view.paperUi");
             }
         });
+    });
+}
+
+/// Papierformat der Arbeitsfläche: Blatt in der Ansicht, gilt auch für Drucken und PDF.
+fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    use crate::page::{Orientation, PageSetup, PAPERS};
+    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    let (bw, bh) = app.last_layout.as_ref().map_or((400.0, 250.0), |l| (l.bounds.w, l.bounds.h));
+    let short = ps.short_label(bw, bh);
+    let label = format!("Papier\n{short}");
+    let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
+    egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(250.0);
+        let mut pick: Option<String> = None;
+        if ui.selectable_label(!ps.canvas, crate::i18n::tr("Unbegrenzt (ohne Blatt)")).clicked() {
+            pick = Some("none".into());
+        }
+        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+            for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
+                ui.add_space(4.0);
+                ui.label(RichText::new(crate::i18n::tr(title)).small().color(k.dim));
+                for p in PAPERS.iter().filter(|p| f(p.id)) {
+                    if ui.selectable_label(ps.canvas && ps.paper == p.id, p.label).clicked() {
+                        pick = Some(p.id.to_string());
+                    }
+                }
+            }
+            ui.add_space(4.0);
+            if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
+                pick = Some("custom".into());
+            }
+        });
+        if ps.paper == "custom" && ps.canvas {
+            let (mut w, mut h) = ps.custom;
+            ui.horizontal(|ui| {
+                let a = ui.add(egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
+                ui.label("×");
+                let b = ui.add(egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
+                if (a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus()) && (w, h) != ps.custom {
+                    app.exec("style.paper", serde_json::json!({"width": w, "height": h}));
+                    app.fit_next = true;
+                }
+            });
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Ausrichtung"));
+            for (o, id, name) in [(Orientation::Auto, "auto", "Automatisch"), (Orientation::Portrait, "portrait", "Hoch"), (Orientation::Landscape, "landscape", "Quer")] {
+                if ui.radio(ps.orientation == o, crate::i18n::tr(name)).clicked() {
+                    app.run(&format!("paper.{id}"));
+                }
+            }
+        });
+        let mut m = ps.margin_mm;
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Rand"));
+            let r = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
+            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (m - ps.margin_mm).abs() > 0.1 {
+                app.exec("style.paper", serde_json::json!({"margin": m}));
+            }
+        });
+        ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
+        if let Some(p) = pick {
+            app.run(&format!("paper.{p}"));
+        }
+    });
+}
+
+/// Hoch, quer oder passend zur Map.
+fn orientation_column(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    use crate::page::{Orientation, PageSetup};
+    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    column(ui, |ui| {
+        for (o, id, icon, name, tip) in [
+            (Orientation::Portrait, "portrait", Icon::Portrait, "Hoch", "Blatt hochkant"),
+            (Orientation::Landscape, "landscape", Icon::Landscape, "Quer", "Blatt im Querformat"),
+            (Orientation::Auto, "auto", Icon::Fit, "Automatisch", "Hoch oder quer, je nach Form der Map"),
+        ] {
+            if small(ui, k, icon, name, tip, ps.canvas && ps.orientation == o, true).clicked() {
+                app.run(&format!("paper.{id}"));
+            }
+        }
     });
 }
 
@@ -1153,7 +1245,7 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
     }
 }
 
-fn design_card(app: &PjMind, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
+fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
     let t = app.themes.iter().find(|t| t.name == d.theme).cloned().unwrap_or_else(|| app.theme().clone());
     let (rect, resp) = ui.allocate_exact_size(vec2(76.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), d.name, rect);
@@ -1207,7 +1299,7 @@ fn design_card(app: &PjMind, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on:
 }
 
 
-fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Ansichten", |ui| {
         if big(ui, k, Icon::LayoutMind, "Mindmap", "Map zeichnen", app.view == View::Map, true).clicked() {
             app.view = View::Map;
@@ -1285,7 +1377,7 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Erste Schritte", |ui| {
         if big(ui, k, Icon::Command, "Befehl\nsuchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
             app.palette = Some(String::new());
@@ -1299,7 +1391,7 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Keyboard, "Tasten-\nkürzel", "Alle Tastenkürzel anzeigen", app.show_help, true).clicked() {
             app.show_help = !app.show_help;
         }
-        if big(ui, k, Icon::Info, "Über\nPJmind", "Version und Lizenz", app.show_about, true).clicked() {
+        if big(ui, k, Icon::Info, "Über\nMindfrei", "Version und Lizenz", app.show_about, true).clicked() {
             app.show_about = !app.show_about;
         }
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
