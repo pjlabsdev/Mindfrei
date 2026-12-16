@@ -1474,3 +1474,40 @@ Diese Datei ist mit einem Kennwort geschützt	Ce fichier est protégé par un mo
 Das Kennwort ist falsch oder die Datei ist beschädigt	Le mot de passe est incorrect ou le fichier est endommagé
 Das Kennwort darf nicht leer sein	Le mot de passe ne doit pas être vide
 MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Les fichiers MindManager n'ont qu'une page – veuillez exporter uniquement la page actuelle
+PDF-Dokument erstellen	Créer un document PDF
+Bild erstellen	Créer une image
+Dateityp ändern	Modifier le type de fichier
+Layout, Farben, Schriften und Bilder bleiben erhalten	La mise en page, les couleurs, les polices et les images sont conservées
+Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Format de papier, échelle et cartouche tels que définis dans « Imprimer »
+Der Inhalt lässt sich nicht einfach ändern	Le contenu ne peut pas être modifié facilement
+Kostenlose PDF-Viewer gibt es für jedes System	Des lecteurs PDF gratuits existent pour tous les systèmes
+PDF-Dokument\nerstellen	Créer un\ndocument PDF
+Bildformate	Formats d'image
+Bild\nerstellen	Créer\nune image
+Office-Dateitypen	Types de fichiers Office
+Mindmap-Dateitypen	Types de fichiers de carte mentale
+Andere Dateitypen	Autres types de fichiers
+Speichern\nunter	Enregistrer\nsous
+PNG-Bild	Image PNG
+Scharfes Bild in doppelter Auflösung, mit Transparenz	Image nette en double résolution, avec transparence
+JPEG-Bild	Image JPEG
+Vektorgrafik	Graphique vectoriel
+Beliebig vergrößerbar, für Webseiten und Grafikprogramme	Agrandissable à volonté, pour sites web et logiciels graphiques
+WebP-Bild	Image WebP
+TIFF-Bild	Image TIFF
+Bitmap	Bitmap
+Unkomprimiertes Bild	Image non compressée
+Word-Dokument	Document Word
+Excel-Arbeitsmappe	Classeur Excel
+PowerPoint-Präsentation	Présentation PowerPoint
+XMind	XMind
+MindManager	MindManager
+FreeMind/Freeplane	FreeMind/Freeplane
+Kopie im offenen Mindmap-Format	Copie au format ouvert de carte mentale
+Webseite	Page web
+Markdown	Markdown
+Überschriften und Listen, mit Notizen und Links	Titres et listes, avec notes et liens
+OPML	OPML
+Gliederung für Outliner und Notiz-Apps	Plan pour les outils de plan et les applis de notes
+Nur-Text	Texte brut
+PDF	PDF

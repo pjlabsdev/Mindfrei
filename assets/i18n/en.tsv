@@ -1474,3 +1474,40 @@ Diese Datei ist mit einem Kennwort geschützt	This file is protected with a pass
 Das Kennwort ist falsch oder die Datei ist beschädigt	The password is wrong or the file is damaged
 Das Kennwort darf nicht leer sein	The password must not be empty
 MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	MindManager files have only one page – please export the current page only
+PDF-Dokument erstellen	Create PDF document
+Bild erstellen	Create image
+Dateityp ändern	Change file type
+Layout, Farben, Schriften und Bilder bleiben erhalten	Layout, colors, fonts and images are preserved
+Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Paper size, scale and title block as set under “Print”
+Der Inhalt lässt sich nicht einfach ändern	The content cannot easily be changed
+Kostenlose PDF-Viewer gibt es für jedes System	Free PDF viewers are available for every system
+PDF-Dokument\nerstellen	Create PDF\ndocument
+Bildformate	Image formats
+Bild\nerstellen	Create\nimage
+Office-Dateitypen	Office file types
+Mindmap-Dateitypen	Mind map file types
+Andere Dateitypen	Other file types
+Speichern\nunter	Save\nas
+PNG-Bild	PNG image
+Scharfes Bild in doppelter Auflösung, mit Transparenz	Sharp image at double resolution, with transparency
+JPEG-Bild	JPEG image
+Vektorgrafik	Vector graphic
+Beliebig vergrößerbar, für Webseiten und Grafikprogramme	Scales to any size, for websites and graphics programs
+WebP-Bild	WebP image
+TIFF-Bild	TIFF image
+Bitmap	Bitmap
+Unkomprimiertes Bild	Uncompressed image
+Word-Dokument	Word document
+Excel-Arbeitsmappe	Excel workbook
+PowerPoint-Präsentation	PowerPoint presentation
+XMind	XMind
+MindManager	MindManager
+FreeMind/Freeplane	FreeMind/Freeplane
+Kopie im offenen Mindmap-Format	Copy in the open mind map format
+Webseite	Web page
+Markdown	Markdown
+Überschriften und Listen, mit Notizen und Links	Headings and lists, with notes and links
+OPML	OPML
+Gliederung für Outliner und Notiz-Apps	Outline for outliners and note apps
+Nur-Text	Plain text
+PDF	PDF
