@@ -1230,7 +1230,7 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
             app.run("file.options");
         }
-        if big(ui, k, Icon::Rainbow, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
+        if big(ui, k, Icon::Update, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
             app.run("help.update");
         }
     });
