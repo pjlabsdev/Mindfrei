@@ -175,6 +175,17 @@ thread_local! {
     static FLOW: std::cell::RefCell<Flow> = std::cell::RefCell::new(Flow { to: usize::MAX, ..Default::default() });
 }
 
+thread_local! {
+    /// Gruppen, deren Inhalt in den Gruppennamen darunter ragt (für Tests).
+    static TOO_TALL: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Namen der Gruppen, die seit dem letzten Aufruf zu hoch gezeichnet wurden.
+#[cfg(test)]
+pub fn take_too_tall() -> Vec<String> {
+    TOO_TALL.with(|t| std::mem::take(&mut *t.borrow_mut()))
+}
+
 /// Gruppen `from..to` des Registers zeichnen, Breiten aller gezeichneten Gruppen merken.
 fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -> (R, Vec<f32>) {
     FLOW.with(|fl| {
@@ -213,11 +224,16 @@ fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     let font = FontId::proportional(11.5);
     let lw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.dim).size().x;
     let mut r = inner.response.rect;
+    let label_y = top + BIG_H + 13.0;
+    let galley = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.dim);
+    // der Inhalt muss über dem Gruppennamen enden
+    if r.bottom() > label_y - galley.size().y / 2.0 - 1.0 {
+        TOO_TALL.with(|t| t.borrow_mut().push(name.to_string()));
+    }
     if r.width() < lw + 8.0 {
         ui.add_space(lw + 8.0 - r.width());
         r.max.x = r.min.x + lw + 8.0;
     }
-    let label_y = top + BIG_H + 13.0;
     ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
     ui.add_space(8.0);
     let x = ui.cursor().min.x;
@@ -891,6 +907,9 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.free_move = !app.free_move;
                 app.status = if app.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
             }
+        });
+        // höchstens drei kleine Schaltflächen je Spalte, sonst liegt die vierte auf dem Gruppennamen
+        column(ui, |ui| {
             let any = app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
             if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
