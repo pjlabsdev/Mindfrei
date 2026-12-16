@@ -496,7 +496,9 @@ impl Mindfrei {
         self.commit_edit();
         let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
         let _ = std::fs::create_dir_all(&d);
-        let mm = d.join("sitzung-0.mm");
+        // eigener Name je Prozess (zwei Fenster können gleichzeitig neu starten); ohne „sitzung-<pid>“
+        // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
+        let mm = d.join(format!("nach-update-{}.mm", std::process::id()));
         let tmp = mm.with_extension("tmp");
         if std::fs::write(&tmp, crate::mm::write(&self.s.map)).is_err() || std::fs::rename(&tmp, &mm).is_err() {
             return false;
