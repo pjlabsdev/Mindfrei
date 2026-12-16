@@ -11,7 +11,7 @@
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
-pub const REPO: &str = "pjlabsdev/PJmind";
+pub const REPO: &str = "pjlabsdev/Mindfrei";
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
 const MAX_DOWNLOAD: u64 = 400 << 20;
 
