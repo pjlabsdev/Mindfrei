@@ -257,6 +257,9 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 ui.label(crate::i18n::tr("Hintergrund"));
                 ui.checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
                 ui.end_row();
+                ui.label(crate::i18n::tr("Arbeitsfläche"));
+                ui.checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
+                ui.end_row();
             });
             ui.add_space(16.0);
             #[cfg(not(target_arch = "wasm32"))]

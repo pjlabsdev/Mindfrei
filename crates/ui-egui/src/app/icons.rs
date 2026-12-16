@@ -111,6 +111,9 @@ pub enum Icon {
     Kanban,
     Embed,
     Update,
+    Paper,
+    Portrait,
+    Landscape,
 }
 
 struct G<'a> {
@@ -776,6 +779,25 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.rect(1.5, 5.5, 13.0, 6.0, 1.5, Some(c.gamma_multiply(0.15)), Some(c));
             g.rect(4.0, 9.5, 8.0, 5.0, 0.5, Some(Color32::WHITE), Some(c));
             g.circle(12.5, 7.5, 0.8, Some(accent), None);
+        }
+        Icon::Paper => {
+            // Blatt mit gestricheltem Rand und kleiner Map
+            g.closed(&[(2.5, 1.5), (13.5, 1.5), (13.5, 14.5), (2.5, 14.5)], c, 1.1);
+            for (a, b) in [((4.5, 3.5), (11.5, 3.5)), ((4.5, 12.5), (11.5, 12.5))] {
+                g.line(&[a, (a.0 + 2.0, a.1)], soft, 0.9);
+                g.line(&[(b.0 - 2.0, b.1), b], soft, 0.9);
+            }
+            g.rect(6.0, 7.0, 4.0, 2.4, 0.8, Some(accent), None);
+            g.line(&[(10.0, 8.2), (11.8, 6.0)], c, 0.9);
+            g.line(&[(6.0, 8.2), (4.2, 10.2)], c, 0.9);
+        }
+        Icon::Portrait => {
+            g.rect(4.0, 1.5, 8.0, 13.0, 1.0, Some(accent.gamma_multiply(0.18)), Some(c));
+            g.line(&[(6.0, 5.0), (10.0, 5.0)], accent, 1.2);
+        }
+        Icon::Landscape => {
+            g.rect(1.5, 4.0, 13.0, 8.0, 1.0, Some(accent.gamma_multiply(0.18)), Some(c));
+            g.line(&[(4.0, 6.5), (9.0, 6.5)], accent, 1.2);
         }
         Icon::Marker => {
             g.fill(&[(5.0, 10.5), (11.0, 2.5), (14.0, 5.0), (8.0, 13.0)], c);

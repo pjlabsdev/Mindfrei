@@ -1533,6 +1533,42 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+                let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+                if let Some(v) = str_param(p, "paper") {
+                    if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
+                        ps.canvas = false;
+                    } else if v.eq_ignore_ascii_case("custom") {
+                        ps.paper = "custom".into();
+                        ps.canvas = true;
+                    } else {
+                        let paper = crate::page::PAPERS.iter().find(|x| x.id.eq_ignore_ascii_case(v)).ok_or_else(|| format!("unbekanntes Papierformat „{v}“"))?;
+                        ps.paper = paper.id.to_string();
+                        ps.canvas = true;
+                    }
+                }
+                if let Some(v) = str_param(p, "orientation") {
+                    ps.orientation = match v {
+                        "auto" => crate::page::Orientation::Auto,
+                        "portrait" | "hoch" => crate::page::Orientation::Portrait,
+                        "landscape" | "quer" => crate::page::Orientation::Landscape,
+                        _ => return Err(format!("unbekannte Ausrichtung „{v}“ (auto, portrait, landscape)")),
+                    };
+                    ps.canvas = true;
+                }
+                let num = |k: &str| p.get(k).and_then(Json::as_f64).map(|x| x as f32).filter(|x| x.is_finite());
+                if let Some(w) = num("width") {
+                    ps.custom.0 = w.clamp(20.0, 5000.0);
+                }
+                if let Some(h) = num("height") {
+                    ps.custom.1 = h.clamp(20.0, 5000.0);
+                }
+                if let Some(m) = num("margin") {
+                    ps.margin_mm = m.clamp(0.0, 40.0);
+                }
+                s.map.style.page = Some(ps.encode());
+                Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
+            }),
             cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname (inspect.designs)}", always, |s, p| {
                 let name = str_param(p, "name").ok_or("`name` fehlt")?;
                 let d = crate::theme::designs().into_iter().find(|d| d.name.eq_ignore_ascii_case(name)).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
@@ -2020,6 +2056,26 @@ mod object_tests {
         let v = s.execute("file.embedImages", json!({})).unwrap();
         assert_eq!(v["embedded"], 1);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn paper_format_command() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let r = s.execute("style.paper", json!({"paper": "a3", "orientation": "landscape"})).unwrap();
+        assert_eq!(r["canvas"], true);
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert_eq!(ps.paper, "A3");
+        assert_eq!(ps.orientation, crate::page::Orientation::Landscape);
+        // bleibt beim Speichern erhalten
+        let st = crate::model::MapStyle::decode(&s.map.style.encode());
+        assert_eq!(st.page, s.map.style.page);
+        s.execute("edit.undo", json!({})).unwrap();
+        assert!(s.map.style.page.is_none());
+        s.execute("style.paper", json!({"paper": "none"})).unwrap();
+        assert!(!crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
+        assert!(s.execute("style.paper", json!({"paper": "A9"})).is_err());
+        s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
+        assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
     }
 
     #[test]

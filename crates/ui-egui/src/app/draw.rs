@@ -1470,9 +1470,7 @@ pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme:
 /// Map auf eine Seite eingepasst (Maße in Punkt), für PDF und Druck.
 pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, page: &crate::page::PageSetup, transparent: bool) -> String {
     let b = layout.bounds;
-    let (pw, ph) = page.page_pt(b.w, b.h);
-    let m = page.margin_mm * crate::page::MM_TO_PT;
-    let z = ((pw - 2.0 * m) / b.w.max(1.0)).min((ph - 2.0 * m) / b.h.max(1.0)).min(3.0);
+    let (pw, ph, z) = page.fit(b.w, b.h);
     let origin = pos2(pw / 2.0 - (b.x + b.w / 2.0) * z, ph / 2.0 - (b.y + b.h / 2.0) * z);
     let body = build(origin, z);
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };

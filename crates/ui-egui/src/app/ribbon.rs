@@ -805,6 +805,10 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    group(ui, k, "Seite", |ui| {
+        paper_button(app, ui, k);
+        orientation_column(app, ui, k);
+    });
 }
 
 /// Ein Symbol im Menüband; Klick schaltet es am ausgewählten Punkt um.
@@ -1061,6 +1065,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Arbeitsfläche", |ui| {
+        paper_button(app, ui, k);
         column(ui, |ui| {
             if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
                 app.run("view.paperLight");
@@ -1072,6 +1077,88 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("view.paperUi");
             }
         });
+    });
+}
+
+/// Papierformat der Arbeitsfläche: Blatt in der Ansicht, gilt auch für Drucken und PDF.
+fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    use crate::page::{Orientation, PageSetup, PAPERS};
+    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    let (bw, bh) = app.last_layout.as_ref().map_or((400.0, 250.0), |l| (l.bounds.w, l.bounds.h));
+    let short = ps.short_label(bw, bh);
+    let label = format!("Papier\n{short}");
+    let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
+    egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(250.0);
+        let mut pick: Option<String> = None;
+        if ui.selectable_label(!ps.canvas, crate::i18n::tr("Unbegrenzt (ohne Blatt)")).clicked() {
+            pick = Some("none".into());
+        }
+        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+            for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
+                ui.add_space(4.0);
+                ui.label(RichText::new(crate::i18n::tr(title)).small().color(k.dim));
+                for p in PAPERS.iter().filter(|p| f(p.id)) {
+                    if ui.selectable_label(ps.canvas && ps.paper == p.id, p.label).clicked() {
+                        pick = Some(p.id.to_string());
+                    }
+                }
+            }
+            ui.add_space(4.0);
+            if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
+                pick = Some("custom".into());
+            }
+        });
+        if ps.paper == "custom" && ps.canvas {
+            let (mut w, mut h) = ps.custom;
+            ui.horizontal(|ui| {
+                let a = ui.add(egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
+                ui.label("×");
+                let b = ui.add(egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
+                if (a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus()) && (w, h) != ps.custom {
+                    app.exec("style.paper", serde_json::json!({"width": w, "height": h}));
+                    app.fit_next = true;
+                }
+            });
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Ausrichtung"));
+            for (o, id, name) in [(Orientation::Auto, "auto", "Automatisch"), (Orientation::Portrait, "portrait", "Hoch"), (Orientation::Landscape, "landscape", "Quer")] {
+                if ui.radio(ps.orientation == o, crate::i18n::tr(name)).clicked() {
+                    app.run(&format!("paper.{id}"));
+                }
+            }
+        });
+        let mut m = ps.margin_mm;
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Rand"));
+            let r = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
+            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (m - ps.margin_mm).abs() > 0.1 {
+                app.exec("style.paper", serde_json::json!({"margin": m}));
+            }
+        });
+        ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
+        if let Some(p) = pick {
+            app.run(&format!("paper.{p}"));
+        }
+    });
+}
+
+/// Hoch, quer oder passend zur Map.
+fn orientation_column(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    use crate::page::{Orientation, PageSetup};
+    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    column(ui, |ui| {
+        for (o, id, icon, name, tip) in [
+            (Orientation::Portrait, "portrait", Icon::Portrait, "Hoch", "Blatt hochkant"),
+            (Orientation::Landscape, "landscape", Icon::Landscape, "Quer", "Blatt im Querformat"),
+            (Orientation::Auto, "auto", Icon::Fit, "Automatisch", "Hoch oder quer, je nach Form der Map"),
+        ] {
+            if small(ui, k, icon, name, tip, ps.canvas && ps.orientation == o, true).clicked() {
+                app.run(&format!("paper.{id}"));
+            }
+        }
     });
 }
 
