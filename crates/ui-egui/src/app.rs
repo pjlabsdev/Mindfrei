@@ -921,6 +921,8 @@ impl Mindfrei {
                 }
                 if let Some(v) = other.strip_prefix("paper.") {
                     let p = match v {
+                        "headerDefault" => json!({"header": ["{titel}", "{datum}", "Seite {seite} von {seiten}"]}),
+                        "headerNone" => json!({"header": ["", "", ""]}),
                         "auto" | "portrait" | "landscape" => json!({"orientation": v}),
                         paper => json!({"paper": paper}),
                     };
@@ -2275,6 +2277,16 @@ impl Mindfrei {
 
         // Blatt im gewählten Papierformat (nicht im Fokus auf einen Teilbaum)
         let sheet = self.sheet_for(&painter, &lines, &layout);
+        // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen
+        {
+            let key = egui::Id::unique("pj_sheet_shown");
+            let on = sheet.as_ref().map(|s| (s.sheets.cols, s.sheets.rows, (s.sheets.scale * 1000.0) as i32, (s.sheets.page.0 * 10.0) as i32));
+            let before: Option<Option<(u32, u32, i32, i32)>> = ui.ctx().data(|d| d.get_temp(key));
+            if before.is_some_and(|b| b != on) {
+                self.fit_next = true;
+            }
+            ui.ctx().data_mut(|d| d.insert_temp(key, on));
+        }
 
         // Ansicht anpassen
         if self.fit_next {

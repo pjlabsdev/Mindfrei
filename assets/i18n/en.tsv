@@ -1197,3 +1197,12 @@ Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben
 Ganze Map größer	Whole map larger
 Ganze Map kleiner	Whole map smaller
 Schrift eine Stufe größer/kleiner	Font one step larger/smaller
+Hochformat	Portrait
+Querformat	Landscape
+Hoch/quer automatisch	Portrait/landscape automatically
+Ausrichtung des Blatts	Sheet orientation
+Schriftkopf	Header
+Schriftkopf (Kopfzeile) auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, centre, right – also in print and PDF
+Kein Schriftkopf	No header
+Schriftkopf: Titel · Datum · Seite	Header: title · date · page
+Schriftkopf entfernen	Remove header

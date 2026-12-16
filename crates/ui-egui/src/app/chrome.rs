@@ -636,6 +636,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Papier hochkant", "paper.portrait"),
     ("Papier quer", "paper.landscape"),
     ("Papier hoch/quer automatisch", "paper.auto"),
+    ("Schriftkopf: Titel · Datum · Seite", "paper.headerDefault"),
+    ("Schriftkopf entfernen", "paper.headerNone"),
     ("Arbeitsfläche hell (Druckansicht)", "view.paperLight"),
     ("Arbeitsfläche dunkel", "view.paperDark"),
     ("Arbeitsfläche wie die Oberfläche", "view.paperUi"),
