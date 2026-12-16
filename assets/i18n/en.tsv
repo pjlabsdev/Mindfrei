@@ -1659,3 +1659,27 @@ Vier Ecken	Four corners
 Sonnendiagramm	Sunburst
 Blasen	Bubbles
 Zeitachse nach links	Timeline to the left
+Zeiger	Pointer
+Laserpointer	Laser pointer
+Marker	Highlighter
+Radierer	Eraser
+Leeren	Clear
+Tabelle (.csv)	Table (.csv)
+Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tasks with workdays as CSV for spreadsheet apps
+Aufgaben als Tabelle exportieren (.csv)	Export tasks as table (.csv)
+Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Mark the selected task as a milestone (diamond)
+Als Tabelle exportieren …	Export as table …
+AT = Arbeitstage (Montag bis Freitag)	WD = workdays (Monday to Friday)
+Kanban: nach Name sortieren	Kanban: sort by name
+Kanban: nach Termin sortieren	Kanban: sort by due date
+Kanban: nach Priorität sortieren	Kanban: sort by priority
+Kanban: nach Fortschritt sortieren	Kanban: sort by progress
+Nach Name	By name
+Nach Termin	By due date
+Nach Priorität	By priority
+Nach Fortschritt	By progress
+Karten filtern …	Filter cards …
+Sortieren	Sort
+Karten sortieren	Sort cards
+Aufgaben auflisten	List tasks
+{} AT	{} WD

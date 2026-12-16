@@ -329,6 +329,8 @@ pub struct Mindfrei {
     drag_free_start: Option<(f32, f32)>,
     view: View,
     present: Option<usize>,
+    /// Zeichenwerkzeuge der Präsentation (Laserpointer, Stift, Marker, Radierer)
+    ink: views::Ink,
     replace: Option<(String, String)>,
     focus_task: bool,
     replace_case: bool,
@@ -496,6 +498,7 @@ impl Mindfrei {
             drag_free_start: None,
             view: View::Map,
             present: None,
+            ink: Default::default(),
             replace: None,
             focus_task: false,
             replace_case: false,
