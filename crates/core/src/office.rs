@@ -64,6 +64,23 @@ pub fn docx(map: &Map) -> R<Vec<u8>> {
             if let Some(l) = &n.link {
                 body.push_str(&para("Normal", l));
             }
+            if let Some(f) = &n.formula {
+                body.push_str(&para("Normal", &crate::formula::to_text(f)));
+            }
+            if let Some(t) = &n.table {
+                // Word-Tabelle mit einfachem Rahmen
+                body.push_str("<w:tbl><w:tblPr><w:tblBorders><w:top w:val=\"single\" w:sz=\"4\"/><w:left w:val=\"single\" w:sz=\"4\"/><w:bottom w:val=\"single\" w:sz=\"4\"/><w:right w:val=\"single\" w:sz=\"4\"/><w:insideH w:val=\"single\" w:sz=\"4\"/><w:insideV w:val=\"single\" w:sz=\"4\"/></w:tblBorders></w:tblPr>");
+                for (i, row) in t.iter().enumerate() {
+                    body.push_str("<w:tr>");
+                    for cell in row {
+                        let b = if i == 0 { "<w:rPr><w:b/></w:rPr>" } else { "" };
+                        body.push_str(&format!("<w:tc><w:p><w:r>{b}<w:t xml:space=\"preserve\">{}</w:t></w:r></w:p></w:tc>", x(cell)));
+                    }
+                    body.push_str("</w:tr>");
+                }
+                body.push_str("</w:tbl>");
+                body.push_str(&para("Normal", ""));
+            }
             crate::model::deep(|| walk(map, c, d + 1, body, para));
         }
     }

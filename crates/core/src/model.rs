@@ -72,6 +72,12 @@ pub struct Node {
     /// Sprechblase am Punkt
     #[serde(default)]
     pub callout: Option<String>,
+    /// Formel in TeX-Schreibweise (z. B. `\\frac{a}{b} + x^2`)
+    #[serde(default)]
+    pub formula: Option<String>,
+    /// Tabelle im Punkt: Zeilen aus Zellen (erste Zeile = Kopf)
+    #[serde(default)]
+    pub table: Option<Vec<Vec<String>>>,
     pub alive: bool,
 }
 
@@ -106,6 +112,8 @@ impl Node {
             raw_xml: Vec::new(),
             text_color: None,
             callout: None,
+            formula: None,
+            table: None,
             alive: true,
         }
     }
@@ -151,6 +159,24 @@ pub const TASK_OWNER: &str = "Verantwortlich";
 pub const TASK_PROGRESS: &str = "Fortschritt";
 pub const TASK_KEYS: [&str; 4] = [TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS];
 
+/// Tabelle als Text: Zellen durch Tabulator, Zeilen durch Zeilenumbruch getrennt.
+pub fn encode_table(t: &[Vec<String>]) -> String {
+    t.iter().map(|r| r.iter().map(|c| c.replace(['\t', '\n', '\r'], " ")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n")
+}
+
+/// Gegenstück zu [`encode_table`]; alle Zeilen werden auf gleiche Breite gebracht.
+pub fn decode_table(s: &str) -> Option<Vec<Vec<String>>> {
+    let mut rows: Vec<Vec<String>> = s.lines().map(|l| l.split('\t').map(|c| c.trim().to_string()).collect()).collect();
+    let cols = rows.iter().map(Vec::len).max()?;
+    if cols == 0 || rows.is_empty() {
+        return None;
+    }
+    for r in &mut rows {
+        r.resize(cols, String::new());
+    }
+    Some(rows)
+}
+
 /// Beziehungspfeil zwischen zwei beliebigen Punkten.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Arrow {
@@ -176,11 +202,63 @@ pub enum LayoutKind {
     Timeline,
     /// Fischgräte (Ishikawa): Kopf rechts, Gräten nach links
     Fishbone,
+    /// Mindmap, Hauptäste der Reihe nach im Uhrzeigersinn verteilt
+    Clockwise,
+    /// Hauptäste über und unter der Mitte
+    UpDown,
+    /// Organigramm von unten nach oben
+    OrgUp,
+    /// Gliederung: alles als eingerückte Liste unter der Mitte
+    Outline,
+    /// Baum nach oben: Hauptäste über der Mitte, Listen darüber
+    TreeUp,
+    /// Klammerdiagramm nach rechts
+    BracketRight,
+    /// Klammerdiagramm nach links
+    BracketLeft,
+    /// Klammerdiagramm zu beiden Seiten
+    Bracket,
+    /// Fischgräte mit Kopf links
+    FishboneLeft,
+    /// Zeitachse von oben nach unten, Hauptäste abwechselnd links und rechts
+    TimelineVertical,
+    /// Zeitachse in Zeilen (Schlangenlinie)
+    TimelineWave,
+    /// Zeitachse mit allen Unterpunkten unter der Achse
+    TimelineBelow,
+    /// Runde Mindmap: Hauptäste auf einem Bogen um die Mitte
+    Radial,
+    /// Zeilen: Hauptäste untereinander, ihre Unterpunkte nebeneinander
+    Rows,
+    /// Raster: Hauptäste als Kacheln in Zeilen und Spalten
+    Grid,
 }
 
 impl LayoutKind {
-    pub const ALL: [LayoutKind; 7] =
-        [LayoutKind::Mindmap, LayoutKind::Logic, LayoutKind::Left, LayoutKind::OrgChart, LayoutKind::Tree, LayoutKind::Timeline, LayoutKind::Fishbone];
+    pub const ALL: [LayoutKind; 22] = [
+        LayoutKind::Mindmap,
+        LayoutKind::Clockwise,
+        LayoutKind::Radial,
+        LayoutKind::UpDown,
+        LayoutKind::Logic,
+        LayoutKind::Left,
+        LayoutKind::BracketRight,
+        LayoutKind::BracketLeft,
+        LayoutKind::Bracket,
+        LayoutKind::OrgChart,
+        LayoutKind::OrgUp,
+        LayoutKind::Tree,
+        LayoutKind::TreeUp,
+        LayoutKind::Outline,
+        LayoutKind::Rows,
+        LayoutKind::Grid,
+        LayoutKind::Timeline,
+        LayoutKind::TimelineBelow,
+        LayoutKind::TimelineVertical,
+        LayoutKind::TimelineWave,
+        LayoutKind::Fishbone,
+        LayoutKind::FishboneLeft,
+    ];
     pub fn label(self) -> &'static str {
         match self {
             LayoutKind::Mindmap => "Mindmap",
@@ -190,6 +268,21 @@ impl LayoutKind {
             LayoutKind::Tree => "Baum",
             LayoutKind::Timeline => "Zeitachse",
             LayoutKind::Fishbone => "Fischgräte",
+            LayoutKind::Clockwise => "Uhrzeigersinn",
+            LayoutKind::UpDown => "Oben und unten",
+            LayoutKind::OrgUp => "Organigramm nach oben",
+            LayoutKind::Outline => "Gliederung",
+            LayoutKind::TreeUp => "Baum nach oben",
+            LayoutKind::BracketRight => "Klammer rechts",
+            LayoutKind::BracketLeft => "Klammer links",
+            LayoutKind::Bracket => "Klammer beidseitig",
+            LayoutKind::FishboneLeft => "Fischgräte links",
+            LayoutKind::TimelineVertical => "Zeitachse senkrecht",
+            LayoutKind::TimelineWave => "Zeitachse in Zeilen",
+            LayoutKind::TimelineBelow => "Zeitachse einseitig",
+            LayoutKind::Radial => "Rund",
+            LayoutKind::Rows => "Zeilen",
+            LayoutKind::Grid => "Raster",
         }
     }
     pub fn id(self) -> &'static str {
@@ -201,11 +294,34 @@ impl LayoutKind {
             LayoutKind::Tree => "tree",
             LayoutKind::Timeline => "timeline",
             LayoutKind::Fishbone => "fishbone",
+            LayoutKind::Clockwise => "clockwise",
+            LayoutKind::UpDown => "updown",
+            LayoutKind::OrgUp => "orgUp",
+            LayoutKind::Outline => "outline",
+            LayoutKind::TreeUp => "treeUp",
+            LayoutKind::BracketRight => "bracketRight",
+            LayoutKind::BracketLeft => "bracketLeft",
+            LayoutKind::Bracket => "bracket",
+            LayoutKind::FishboneLeft => "fishboneLeft",
+            LayoutKind::TimelineVertical => "timelineVertical",
+            LayoutKind::TimelineWave => "timelineWave",
+            LayoutKind::TimelineBelow => "timelineBelow",
+            LayoutKind::Radial => "radial",
+            LayoutKind::Rows => "rows",
+            LayoutKind::Grid => "grid",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
         let s = s.trim().to_lowercase();
-        Self::ALL.into_iter().find(|k| k.id() == s || k.label().to_lowercase() == s || (s == "logic" && *k == LayoutKind::Logic))
+        Self::ALL.into_iter().find(|k| k.id().to_lowercase() == s || k.label().to_lowercase() == s || (s == "logic" && *k == LayoutKind::Logic))
+    }
+    /// Klammern statt Linien zu den Unterpunkten
+    pub fn brackets(self) -> bool {
+        matches!(self, LayoutKind::BracketRight | LayoutKind::BracketLeft | LayoutKind::Bracket)
+    }
+    /// Hauptäste links und rechts der Mitte frei wählbar (Seite des Punkts zählt)
+    pub fn two_sided(self) -> bool {
+        matches!(self, LayoutKind::Mindmap | LayoutKind::Bracket)
     }
 }
 
@@ -391,6 +507,22 @@ pub struct Map {
     pub arrows: Vec<Arrow>,
     #[serde(default)]
     pub style: MapStyle,
+    /// Name dieser Seite (leer = „Seite 1“)
+    #[serde(default)]
+    pub page_title: String,
+    /// weitere Seiten derselben Datei (ohne eigene Unterseiten)
+    #[serde(default)]
+    pub pages: Vec<Page>,
+    /// Platz dieser Seite unter allen Seiten
+    #[serde(default)]
+    pub page_index: usize,
+}
+
+/// Eine weitere Seite einer Datei: eigene Map mit Namen.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Page {
+    pub title: String,
+    pub map: Map,
 }
 
 impl Default for Map {
@@ -401,7 +533,52 @@ impl Default for Map {
 
 impl Map {
     pub fn new(root_text: &str) -> Self {
-        Self { nodes: vec![Node::new(root_text)], root: 0, arrows: Vec::new(), style: MapStyle::default() }
+        Self { nodes: vec![Node::new(root_text)], root: 0, arrows: Vec::new(), style: MapStyle::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 }
+    }
+
+    /// Anzahl der Seiten (diese eingeschlossen).
+    pub fn page_count(&self) -> usize {
+        self.pages.len() + 1
+    }
+
+    /// Name der aktuellen Seite.
+    pub fn title_of_page(&self) -> String {
+        if self.page_title.trim().is_empty() { format!("Seite {}", self.page_index.min(self.pages.len()) + 1) } else { self.page_title.clone() }
+    }
+
+    /// Alle Seitennamen in Reihenfolge (die aktuelle an ihrer Stelle).
+    pub fn page_titles(&self) -> Vec<String> {
+        let mut v: Vec<String> = self.pages.iter().map(|p| p.title.clone()).collect();
+        v.insert(self.page_index.min(v.len()), self.title_of_page());
+        for (i, t) in v.iter_mut().enumerate() {
+            if t.trim().is_empty() {
+                *t = format!("Seite {}", i + 1);
+            }
+        }
+        v
+    }
+
+    /// Wechselt zur Seite `j` (0-basiert, in Dateireihenfolge).
+    pub fn switch_page(&mut self, j: usize) -> Result<(), String> {
+        let n = self.page_count();
+        if j >= n {
+            return Err(format!("Seite {} gibt es nicht ({n} Seiten)", j + 1));
+        }
+        let at = self.page_index.min(self.pages.len());
+        if j == at {
+            return Ok(());
+        }
+        let mut pages = std::mem::take(&mut self.pages);
+        let title = self.title_of_page();
+        self.page_title.clear();
+        let target = if j < at { j } else { j - 1 };
+        let next = pages.remove(target);
+        let old = std::mem::replace(self, next.map);
+        pages.insert(if j < at { at - 1 } else { at }, Page { title, map: old });
+        self.page_title = next.title;
+        self.pages = pages;
+        self.page_index = j;
+        Ok(())
     }
 
     pub fn node(&self, id: NodeId) -> &Node {

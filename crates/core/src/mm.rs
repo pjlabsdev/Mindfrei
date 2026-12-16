@@ -114,6 +114,8 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "PJMIND_STYLE" => n.extra_attrs.push((k, v)),
             "COLOR" => n.text_color = Some(v),
             "PJMIND_CALLOUT" => n.callout = Some(v),
+            "PJMIND_FORMULA" => n.formula = Some(v).filter(|f| !f.trim().is_empty()),
+            "PJMIND_TABLE" => n.table = crate::model::decode_table(&v),
             "PJMIND_ALIGN" => n.align = Some(v.to_lowercase()).filter(|a| matches!(a.as_str(), "left" | "center" | "right")),
             _ if KNOWN.contains(&k.as_str()) => {}
             _ => n.extra_attrs.push((k, v)),
@@ -148,8 +150,40 @@ fn html_to_text(html: &str) -> String {
 }
 
 pub fn parse(xml: &str) -> Result<Map, MmError> {
+    // weitere Seiten herauslösen und einzeln lesen
+    const OPEN: &str = "<pjmind_page";
+    const CLOSE: &str = "</pjmind_page>";
+    if !xml.contains(OPEN) {
+        return parse_page(xml);
+    }
+    let mut main = String::with_capacity(xml.len());
+    let mut pages = Vec::new();
+    let mut rest = xml;
+    while let Some(a) = rest.find(OPEN) {
+        main.push_str(&rest[..a]);
+        let after = &rest[a..];
+        let Some(gt) = after.find('>') else { break };
+        let head = &after[..gt + 1];
+        let title = head.split("TITLE=\"").nth(1).and_then(|t| t.split('"').next()).map(unescape).unwrap_or_default();
+        let Some(end) = after.find(CLOSE) else {
+            return Err(MmError("Eine Seite der Datei ist unvollständig.".into()));
+        };
+        let inner = &after[gt + 1..end];
+        let mut pm = parse_page(&format!("<map>{inner}</map>"))?;
+        pm.pages.clear();
+        pages.push(crate::model::Page { title, map: pm });
+        rest = &after[end + CLOSE.len()..];
+    }
+    main.push_str(rest);
+    let mut m = parse_page(&main)?;
+    m.page_index = m.page_index.min(pages.len());
+    m.pages = pages;
+    Ok(m)
+}
+
+fn parse_page(xml: &str) -> Result<Map, MmError> {
     let mut reader = Reader::from_str(xml);
-    let mut map = Map { nodes: Vec::new(), root: 0, arrows: Vec::new(), style: Default::default() };
+    let mut map = Map { nodes: Vec::new(), root: 0, arrows: Vec::new(), style: Default::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
     // Beziehungen: (Quelle, Ziel-ID, Beschriftung, Farbe)
     let mut pending_arrows: Vec<(NodeId, String, String, Option<String>)> = Vec::new();
     let mut stack: Vec<NodeId> = Vec::new();
@@ -443,6 +477,12 @@ pub fn parse(xml: &str) -> Result<Map, MmError> {
         let (_, v) = map.nodes[root].extra_attrs.remove(pos);
         map.style = crate::model::MapStyle::decode(&v);
     }
+    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_PAGE") {
+        map.page_title = map.nodes[root].extra_attrs.remove(pos).1;
+    }
+    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_PAGE_INDEX") {
+        map.page_index = map.nodes[root].extra_attrs.remove(pos).1.parse().unwrap_or(0);
+    }
     // Elemente außerhalb des zentralen Themas (z. B. Stilvorlagen vor dem ersten Knoten) beim Wurzelknoten merken
     if !map_raw.is_empty() {
         let r = map.root;
@@ -481,6 +521,18 @@ pub fn write(map: &Map) -> String {
     let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
     s.push_str("<!--Erstellt mit PJmind. Zum Ansehen in Freeplane oder PJmind öffnen.-->\n");
     write_node(map, map.root, 0, &mut s);
+    // weitere Seiten: eigene Bäume in einem Element, das Freeplane überspringt
+    for p in &map.pages {
+        let mut pm = p.map.clone();
+        pm.pages.clear();
+        for a in pm.arrows.clone() {
+            pm.ensure_uid(a.to);
+            pm.ensure_uid(a.from);
+        }
+        s.push_str(&format!("<pjmind_page TITLE=\"{}\">\n", escape(&p.title)));
+        write_node(&pm, pm.root, 0, &mut s);
+        s.push_str("</pjmind_page>\n");
+    }
     s.push_str("</map>\n");
     s
 }
@@ -512,6 +564,18 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     }
     if let Some(a) = &n.align {
         s.push_str(&format!(" PJMIND_ALIGN=\"{}\"", escape(a)));
+    }
+    if let Some(f) = &n.formula {
+        s.push_str(&format!(" PJMIND_FORMULA=\"{}\"", escape(f)));
+    }
+    if let Some(t) = &n.table {
+        s.push_str(&format!(" PJMIND_TABLE=\"{}\"", escape(&crate::model::encode_table(t))));
+    }
+    if depth == 0 && (!map.page_title.is_empty() || !map.pages.is_empty()) {
+        s.push_str(&format!(" PJMIND_PAGE=\"{}\"", escape(&map.page_title)));
+        if map.page_index > 0 {
+            s.push_str(&format!(" PJMIND_PAGE_INDEX=\"{}\"", map.page_index));
+        }
     }
     if let Some(c) = &n.text_color {
         s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
@@ -571,7 +635,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str("/>\n");
     }
     if let Some(img) = &n.image {
-        let uri = if img.contains("://") { img.clone() } else { format!("file:{img}") };
+        let uri = if img.contains("://") || crate::media::is_embedded(img) || crate::media::is_clipart(img) { img.clone() } else { format!("file:{img}") };
         s.push_str(&format!("{ind}  <hook NAME=\"ExternalObject\" URI=\"{}\" SIZE=\"1.0\"/>\n", escape(&uri)));
     }
     for i in &n.icons {

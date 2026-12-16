@@ -38,11 +38,26 @@ pub fn markdown(map: &Map) -> String {
                 s.push_str(&"  ".repeat(level - 1));
                 s.push_str(&format!("- {text}\n"));
             }
+            let pad = if level == 0 { String::new() } else { "  ".repeat(level) };
             if !n.note.is_empty() {
-                let pad = if level == 0 { String::new() } else { "  ".repeat(level) };
                 for l in n.note.lines() {
                     s.push_str(&format!("{pad}> {l}\n"));
                 }
+            }
+            if let Some(f) = &n.formula {
+                s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
+            }
+            if let Some(t) = &n.table {
+                let cell = |c: &String| md_escape(c).replace('|', "\\|");
+                for (i, row) in t.iter().enumerate() {
+                    s.push_str(&format!("{pad}| {} |\n", row.iter().map(cell).collect::<Vec<_>>().join(" | ")));
+                    if i == 0 {
+                        s.push_str(&format!("{pad}|{}\n", " --- |".repeat(row.len())));
+                    }
+                }
+            }
+            if level == 0 && (n.formula.is_some() || n.table.is_some()) {
+                s.push('\n');
             }
             crate::model::deep(|| walk(map, c, level + 1, s));
             if level == 0 {
@@ -82,6 +97,30 @@ pub fn opml(map: &Map) -> String {
 }
 
 /// Eigenständige HTML-Seite: aufklappbare Gliederung mit Notizen, Links, Aufgaben und Tags.
+/// Bild, Formel und Tabelle eines Punkts als HTML (für den HTML-Export).
+fn objects_html(n: &crate::model::Node) -> String {
+    let mut s = String::new();
+    if let Some(img) = n.image.as_deref().filter(|i| crate::media::is_embedded(i) || i.starts_with("https://")) {
+        s.push_str(&format!("<div class=\"leaf\"><img src=\"{}\" alt=\"\" style=\"max-width:320px;max-height:240px\"></div>", escape(img)));
+    }
+    if let Some(f) = &n.formula {
+        s.push_str(&format!("<div class=\"leaf\" title=\"{}\"><i>{}</i></div>", escape(f), escape(&crate::formula::to_text(f))));
+    }
+    if let Some(t) = &n.table {
+        s.push_str("<table class=\"leaf\" style=\"border-collapse:collapse\">");
+        for (i, row) in t.iter().enumerate() {
+            s.push_str("<tr>");
+            for c in row {
+                let tag = if i == 0 { "th" } else { "td" };
+                s.push_str(&format!("<{tag} style=\"border:1px solid #ccc;padding:2px 8px\">{}</{tag}>", escape(c)));
+            }
+            s.push_str("</tr>");
+        }
+        s.push_str("</table>");
+    }
+    s
+}
+
 pub fn html(map: &Map) -> String {
     let title = escape(&map.nodes[map.root].text.replace('\n', " "));
     let mut s = format!(
@@ -107,7 +146,8 @@ pub fn html(map: &Map) -> String {
     fn walk(map: &Map, id: NodeId, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
+            let mut note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
+            note.push_str(&objects_html(n));
             // Sprungziel für Themenlinks (#ID_…)
             let anchor = if n.uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&n.uid)) };
             if n.children.is_empty() {

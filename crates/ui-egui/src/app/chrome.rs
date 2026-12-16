@@ -319,6 +319,8 @@ pub fn status_bar(app: &mut PjMind, root: &mut Ui) {
             ui.horizontal_centered(|ui| {
                 let mode = if app.edit.is_some() { "Bearbeiten" } else { "Bereit" };
                 text(ui, mode.into());
+                ui.add_space(12.0);
+                app.page_tabs(ui, &k);
                 if !app.status.is_empty() {
                     ui.add_space(14.0);
                     text(ui, app.status.clone());
@@ -460,6 +462,15 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Ansicht: Gliederung", "view.outline"),
     ("Ansicht: Mindmap", "view.map"),
     ("Ansicht: Gantt", "view.gantt"),
+    ("Ansicht: Brainstorming", "view.brainstorm"),
+    ("Ansicht: Kanban", "view.kanban"),
+    ("Formel einfügen", "node.formulaEdit"),
+    ("Tabelle einfügen", "node.tableEdit"),
+    ("Bilder einbetten", "file.embedImages"),
+    ("Neue Seite", "page.add"),
+    ("Nächste Seite", "page.next"),
+    ("Vorige Seite", "page.prev"),
+    ("Seite löschen", "page.delete"),
     ("Präsentation starten", "view.present"),
     ("Fokus auf Teilbaum", "view.focus"),
     ("Suchen und Ersetzen", "find.replace"),

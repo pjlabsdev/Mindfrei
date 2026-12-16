@@ -31,3 +31,10 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 Übernommene Ideen und Code-Muster: Menüband, Titelleiste, KeyTips, Farbpalette, Befehls-Engine und
 Update-Ablauf nach [GridCraft](https://github.com/storytold/gridcraft) und
 [craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0).
+
+Die 30 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.rs`) und der
+Formelsatz (`crates/core/src/formula.rs`) sind eigene Arbeit im Code, ohne fremde Grafiken.
+Der Import des binären .emmx-Formats (`crates/core/src/kiwi.rs`, `import.rs`) liest das offene
+Kiwi-Schemaformat von Evan Wallace (MIT); der dort hinterlegte Schlüssel zum Lesen des
+Dateischemas dient nur dem Öffnen vorhandener Dateien (Interoperabilität), es werden keine
+Inhalte oder Beispieldateien des Herstellers mitgeliefert.
