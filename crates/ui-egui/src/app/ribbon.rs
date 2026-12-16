@@ -634,9 +634,8 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
                 app.run("find.replace");
             }
-            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
-                app.run("edit.selectAll");
-            }
+            let sr = small(ui, k, Icon::Floating, "Auswählen", &keys("Alle sichtbaren Punkte (⌘A), dieselbe Ebene, denselben Typ, Auswahl umkehren …"), false, true);
+            egui::Popup::menu(&sr).show(|ui| app.select_menu(ui));
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
                 app.palette = Some(String::new());
             }
@@ -648,9 +647,14 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
                 app.run("edit.duplicate");
             }
+
             if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, !is_root).clicked() {
                 app.delete_selected();
             }
+        });
+        column(ui, |ui| {
+            let tr = small(ui, k, Icon::Edit, "Thema", "Thema aufteilen, zusammenführen, sperren, verschieben, kopieren, Größe, freie Themen ausrichten", app.s.map.nodes[app.s.sel].locked(), true);
+            egui::Popup::menu(&tr).show(|ui| app.topic_tools_menu(ui));
         });
     });
 }

@@ -1511,3 +1511,68 @@ OPML	OPML
 Gliederung für Outliner und Notiz-Apps	Outline for outliners and note apps
 Nur-Text	Plain text
 PDF	PDF
+Alle Beziehungen auswählen	Select all relationships
+An Anfang/Ende verschieben	Move to start/end
+Auswählen nach Art	Select by kind
+Freie Themen ausrichten	Align floating topics
+Gesamten Text löschen	Clear all text
+Größe des Themas	Topic size
+Sperren	Lock
+Entsperren	Unlock
+Thema aufteilen	Split topic
+Thema kopieren nach	Copy topic to
+Themen zusammenführen	Merge topics
+Dieselbe Ebene	Same level
+Nächste Ebene	Next level
+Denselben Typ	Same type
+Aktuelle Äste	Current branches
+Auswahl umkehren	Invert selection
+Alle übergeordneten Themen	All parent topics
+Alle freien Themen	All floating topics
+Alle Umrandungen	All boundaries
+Alle Zusammenfassungen	All summaries
+Alle Callouts	All callouts
+Alle Punkte mit Tags	All tagged topics
+Alle Aufgaben	All tasks
+Alle Beziehungen	All relationships
+Horizontal zentrieren	Center horizontally
+Oben ausrichten	Align top
+Vertikal zentrieren	Center vertically
+Unten ausrichten	Align bottom
+Horizontal verteilen	Distribute horizontally
+Vertikal verteilen	Distribute vertically
+In {} Themen aufgeteilt	Split into {} topics
+Zum Zusammenführen mindestens zwei Themen auswählen (⌘-Klick)	Select at least two topics to merge (⌘-click)
+Gesperrt: Text, Format und Lage bleiben unverändert	Locked: text, format and position stay as they are
+Entsperrt	Unlocked
+Nichts gefunden	Nothing found
+Keine Beziehungen in der Map	No relationships in the map
+{} Beziehungen ausgewählt	{} relationships selected
+Beziehungen löschen	Delete relationships
+An den Anfang verschieben	Move to start
+Ans Ende verschieben	Move to end
+Nach oben kopieren	Copy above
+Nach unten kopieren	Copy below
+In Unterthema kopieren	Copy as subtopic
+Größe des Themas …	Topic size …
+Text löschen	Clear text
+Textbreite	Text width
+Mindesthöhe	Minimum height
+Innenrand	Inner margin
+Zurücksetzen	Reset
+Alle sichtbaren Punkte (⌘A), dieselbe Ebene, denselben Typ, Auswahl umkehren …	All visible topics (⌘A), same level, same type, invert selection …
+Thema aufteilen, zusammenführen, sperren, verschieben, kopieren, Größe, freie Themen ausrichten	Split, merge, lock, move, copy, size topics, align floating topics
+Dieselbe Ebene auswählen	Select same level
+Nächste Ebene auswählen	Select next level
+Denselben Typ auswählen	Select same type
+Aktuelle Äste auswählen	Select current branches
+Alle übergeordneten Themen auswählen	Select all parent topics
+Alle freien Themen auswählen	Select all floating topics
+Alle Umrandungen auswählen	Select all boundaries
+Alle Zusammenfassungen auswählen	Select all summaries
+Alle Callouts auswählen	Select all callouts
+Sperren/Entsperren	Lock/unlock
+Freie Themen links ausrichten	Align floating topics left
+Freie Themen oben ausrichten	Align floating topics top
+Freie Themen horizontal verteilen	Distribute floating topics horizontally
+Freie Themen vertikal verteilen	Distribute floating topics vertically

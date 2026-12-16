@@ -153,7 +153,71 @@ impl Node {
     pub fn has_task(&self) -> bool {
         TASK_KEYS.iter().any(|k| self.attr(k).is_some())
     }
+
+    /// Eigene Eigenschaft von Mindfrei (in der .mm-Datei als Attribut `PJMIND_<NAME>` am Knoten).
+    pub fn prop(&self, key: &str) -> Option<&str> {
+        self.extra_attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    }
+
+    /// Setzt oder löscht (`None`/leer) eine eigene Eigenschaft.
+    pub fn set_prop(&mut self, key: &str, value: Option<&str>) {
+        self.extra_attrs.retain(|(k, _)| k != key);
+        if let Some(v) = value.filter(|v| !v.trim().is_empty()) {
+            self.extra_attrs.push((key.to_string(), v.to_string()));
+        }
+    }
+
+    /// Zahl aus einer eigenen Eigenschaft (nur endliche Werte).
+    pub fn prop_f32(&self, key: &str) -> Option<f32> {
+        self.prop(key).and_then(|v| v.trim().parse::<f32>().ok()).filter(|x| x.is_finite())
+    }
+
+    /// Gesperrt: Text, Format und Lage lassen sich nicht ändern, der Punkt nicht löschen.
+    pub fn locked(&self) -> bool {
+        self.prop(P_LOCKED) == Some("true")
+    }
 }
+
+/// Eigene Eigenschaften der Punkte (Schlüssel in `extra_attrs`).
+pub const P_LOCKED: &str = "PJMIND_LOCKED";
+/// feste Textbreite in px (Umbruch)
+pub const P_WIDTH: &str = "PJMIND_WIDTH";
+/// Mindesthöhe in px
+pub const P_HEIGHT: &str = "PJMIND_HEIGHT";
+/// zusätzlicher Innenabstand in px
+pub const P_MARGIN: &str = "PJMIND_MARGIN";
+/// Schatten unter dem Punkt ("true")
+pub const P_SHADOW: &str = "PJMIND_SHADOW";
+/// Füllart: "gradient" | "pattern"
+pub const P_FILL: &str = "PJMIND_FILL";
+/// Hoch- oder tiefgestellter Text: "sup" | "sub"
+pub const P_SCRIPT: &str = "PJMIND_SCRIPT";
+/// Strichart des Rahmens: "dash" | "dot"
+pub const P_BORDER_DASH: &str = "PJMIND_BORDER_DASH";
+/// Rahmenfarbe #rrggbb
+pub const P_BORDER: &str = "PJMIND_BORDER";
+/// Strichart des Asts zum Elternpunkt (Freeplane `edge DASH`)
+pub const P_EDGE_DASH: &str = "edge:DASH";
+/// Stärke des Asts in px (Freeplane `edge WIDTH`)
+pub const P_EDGE_WIDTH: &str = "edge:WIDTH";
+/// Pfeilspitze am Ast: "end"
+pub const P_EDGE_ARROW: &str = "PJMIND_EDGE_ARROW";
+/// Zeilenabstand (Faktor, 1 = normal)
+pub const P_LINE_SPACING: &str = "PJMIND_LINE_SPACING";
+/// Eingebettete Anhänge: Name und Daten (Base64), mit `\u{1}` getrennt, mehrere mit `\u{2}`
+pub const P_ATTACH: &str = "PJMIND_ATTACH";
+/// Erinnerung (JJJJ-MM-TT HH:MM)
+pub const P_REMIND: &str = "PJMIND_REMIND";
+/// Folie: Punkt beginnt eine eigene Folie ("true")
+pub const P_SLIDE: &str = "PJMIND_SLIDE";
+/// Klebezettel / Form: "note" | "rect" | "ellipse" | "diamond" | "hexagon" | "cloud"
+pub const P_KIND: &str = "PJMIND_KIND";
+/// Kanban-Kartenfarbe #rrggbb
+pub const P_CARD: &str = "PJMIND_CARD";
+/// Meilenstein ("true")
+pub const P_MILESTONE: &str = "PJMIND_MILESTONE";
+/// Organigramm: Assistent seines Elternpunkts ("true")
+pub const P_ASSISTANT: &str = "PJMIND_ASSISTANT";
 
 pub const TAGS: &str = "Tags";
 pub const COMMENT: &str = "Kommentar";

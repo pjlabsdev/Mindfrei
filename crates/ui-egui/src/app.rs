@@ -28,6 +28,7 @@ mod objects;
 mod protect;
 mod ribbon;
 mod views;
+mod tools_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
 use ribbon::MARKERS;
@@ -306,6 +307,10 @@ pub struct Mindfrei {
     ctx_world: (f32, f32),
     ctx_on_node: bool,
     multi: std::collections::HashSet<NodeId>,
+    /// weitere markierte Beziehungen (neben `sel_arrow`)
+    multi_arrows: std::collections::HashSet<usize>,
+    /// offenes Fenster „Größe des Themas“: Breite, Höhe, Rand
+    size_edit: Option<[Option<f32>; 3]>,
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
@@ -453,6 +458,8 @@ impl Mindfrei {
             last_copy: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
+            multi_arrows: Default::default(),
+            size_edit: None,
             painter_from: None,
             painter_sticky: false,
             format_clip: None,
@@ -1012,6 +1019,9 @@ impl Mindfrei {
                 }
             }
             other => {
+                if self.run_tools(other) {
+                    return;
+                }
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
                         let n = t.name;
@@ -1132,6 +1142,8 @@ impl Mindfrei {
         if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
             self.edit = None;
         }
+        let arrows = m.arrows.len();
+        self.multi_arrows.retain(|&i| i < arrows);
         if self.sel_arrow.is_some_and(|i| i >= m.arrows.len()) {
             self.sel_arrow = None;
         }
@@ -1155,6 +1167,7 @@ impl Mindfrei {
                 // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
                 if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
                     self.sel_arrow = None;
+                    self.multi_arrows.clear();
                 }
                 self.sanitize_ids();
                 self.handle_requests();
@@ -1357,6 +1370,7 @@ impl Mindfrei {
             clip: None,
             hits: &none,
             sel_arrow: None,
+            sel_arrows: None,
             hover: None,
             ui: false,
         };
@@ -1409,6 +1423,7 @@ impl Mindfrei {
                 clip: None,
                 hits: &hits,
                 sel_arrow: None,
+                sel_arrows: None,
                 hover: None,
                 ui: false,
             };
@@ -1433,6 +1448,7 @@ impl Mindfrei {
                 clip: None,
                 hits: &hits,
                 sel_arrow: None,
+                sel_arrows: None,
                 hover: None,
                 ui: false,
             };
@@ -1988,7 +2004,9 @@ impl Mindfrei {
         } else if plain(Key::F2) {
             self.start_edit(self.s.sel, false, None);
         } else if plain(Key::Delete) || plain(Key::Backspace) {
-            if let Some(i) = self.sel_arrow.take() {
+            if !self.multi_arrows.is_empty() {
+                self.delete_arrows();
+            } else if let Some(i) = self.sel_arrow.take() {
                 self.exec("arrow.remove", json!({"index": i}));
             } else {
                 self.delete_selected();
@@ -2004,6 +2022,7 @@ impl Mindfrei {
             } else if !self.multi.is_empty() {
                 self.multi.clear();
             } else if self.sel_arrow.take().is_some() {
+                self.multi_arrows.clear();
             } else if self.view_root.take().is_some() {
                 self.fit_next = true;
             } else {
@@ -2362,7 +2381,7 @@ impl Mindfrei {
         while let Some((id, d)) = stack.pop() {
             let bold = draw::is_bold(&self.s.map, id, d);
             let fs = draw::node_font(&self.s.map, id, d);
-            let wrap = draw::WRAP[d.min(2)];
+            let wrap = self.s.map.nodes[id].prop_f32(crate::model::P_WIDTH).unwrap_or(draw::WRAP[d.min(2)]);
             // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
             let text = match &self.edit {
                 Some(e) if e.id == id => draw::display_text_of(&self.s.map, id, &e.text),
@@ -2786,6 +2805,7 @@ impl Mindfrei {
             clip: Some(area),
             hits: &hits,
             sel_arrow: self.sel_arrow,
+            sel_arrows: Some(&self.multi_arrows),
             hover: resp.hover_pos(),
             ui: true,
         };
@@ -3656,6 +3676,7 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
+        self.size_window(ctx);
         chrome::palette(self, ctx);
     }
 }

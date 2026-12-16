@@ -18,3 +18,4 @@ pub mod route;
 pub mod router;
 pub mod templates;
 pub mod theme;
+pub mod tools;
