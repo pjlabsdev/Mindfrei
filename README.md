@@ -1,7 +1,34 @@
-# PJmind
+<p align="center">
+  <img src="assets/app-icon/pjmind-1024.png" width="128" alt="PJmind-App-Icon">
+</p>
 
-Ein schneller, nativer Mindmap-Editor in Rust – eine Datei, kein Electron, kein Konto.
-Läuft auf macOS, Windows und Linux und öffnet `.mm`-Dateien von Freeplane und FreeMind direkt.
+<h1 align="center">PJmind</h1>
+
+<p align="center">
+Ein schneller, nativer Mindmap-Editor in Rust – eine Datei, kein Electron, kein Konto.<br>
+Läuft auf macOS, Windows und Linux und öffnet <code>.mm</code>-Dateien von Freeplane und FreeMind direkt.
+</p>
+
+![PJmind mit heller Oberfläche: Mindmap „PJmind 1.0 Launch“ mit Menüband, Aufgaben, Callout, Zusammenfassung und Beziehung](docs/screenshots/mindmap-hell.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/mindmap-dunkel.png" alt="Dunkle Oberfläche mit dem Design „Neon“"></td>
+    <td width="50%"><img src="docs/screenshots/kanban.png" alt="Dieselbe Map als Kanban-Tafel mit Fortschrittsbalken"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Dunkel</b> – helle und dunkle Oberfläche, 27 Designvorlagen</td>
+    <td align="center"><b>Kanban</b> – Hauptäste als Spalten, Karten ziehen</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/gliederung.png" alt="Gliederungsansicht mit Symbolen, Aufgaben und Tags"></td>
+    <td width="50%" align="center"><img src="assets/app-icon/pjmind-dark-1024.png" width="160" alt="Dunkle Icon-Variante"><br><br>Eine Map, viele Ansichten: Mindmap, Gliederung, Gantt, Kanban, Brainstorming, Präsentation</td>
+  </tr>
+  <tr>
+    <td align="center"><b>Gliederung</b> – Aufgaben, Symbole und Tags im Überblick</td>
+    <td></td>
+  </tr>
+</table>
 
 ## Funktionen
 
