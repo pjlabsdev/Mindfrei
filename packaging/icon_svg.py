@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 def svg(dark):
-    bg1,bg2 = ("#1fc2b6","#0a6660") if not dark else ("#12423f","#04100f")
+    bg1,bg2 = ("#1fc2b6","#0a6660") if not dark else ("#2a2a2c","#050505")
     glow = "#7ff5e8" if not dark else "#2fd3c4"
+    glow_r, glow_o = (230, .55) if not dark else (150, .22)
     paper = "#fdf8ee"
-    ink = "#0b2f2d" if not dark else "#06201f"
+    ink = "#0b2f2d" if not dark else "#111112"
     leaves = [  # (x,y,r,color, sub)
      (112,154,38,"#ff7a5c",[(70,96,13)]),
      (112,362,38,"#ffc53d",[]),
@@ -45,7 +46,7 @@ def svg(dark):
   <defs>
     <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{bg1}"/><stop offset="1" stop-color="{bg2}"/></linearGradient>
-    <radialGradient id="glow" cx="{cx}" cy="{cy}" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{glow}" stop-opacity=".55"/><stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow" cx="{cx}" cy="{cy}" r="{glow_r}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{glow}" stop-opacity="{glow_o}"/><stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{.22 if not dark else .10}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe7d6"/></linearGradient>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#00231f" flood-opacity=".38"/></filter>
