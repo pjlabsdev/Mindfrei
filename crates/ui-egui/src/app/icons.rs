@@ -1,6 +1,11 @@
-//! Vektor-Icons für das Menüband, auf einem 16×16-Raster gezeichnet.
-//! Die Technik (Icons als Linienzüge, skaliert auf jede Größe) folgt GridCraft (MIT/Apache-2.0);
-//! die Motive sind eigene.
+//! Symbole der Oberfläche (Menüband, Titelleiste, Datei-Seite).
+//!
+//! Wie in Word kommen die Symbole aus den Fluent UI System Icons von Microsoft (MIT-Lizenz,
+//! `assets/fluent-icons/LICENSE`), dem Symbolstil von Office. Jedes Symbol ist dem Befehl in
+//! Word zugeordnet, der dasselbe tut (`fluent_name`). Die SVGs werden mit resvg in genau der
+//! Bildschirmgröße gerastert, zwischengespeichert und in der Textfarbe eingefärbt.
+//! Ohne Fluent-Gegenstück (Vorschau von Punktform und Linienart) und auf wasm zeichnen
+//! eigene Vektor-Icons auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
 
 use egui::epaint::{PathShape, PathStroke};
 use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
@@ -178,6 +183,16 @@ impl G<'_> {
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
+    #[cfg(not(target_arch = "wasm32"))]
+    if fluent::paint(p, r, icon, c, accent) {
+        return;
+    }
+    paint_own(p, r, icon, c, accent);
+}
+
+/// Eigene Zeichnung eines Symbols (Rückfall ohne Fluent-Gegenstück).
+fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) {
+    let side = r.width();
     let g = G { p, r, s: side / 16.0 };
     let soft = c.gamma_multiply(0.35);
     match icon {
@@ -818,6 +833,202 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.fill(&[(5.0, 10.5), (11.0, 2.5), (14.0, 5.0), (8.0, 13.0)], c);
             g.fill(&[(5.0, 10.5), (8.0, 13.0), (5.5, 14.0), (3.5, 12.0)], c);
             g.rect(1.0, 14.0, 14.0, 1.8, 0.5, Some(accent), None);
+        }
+    }
+}
+
+/// Name des Fluent-Symbols, das dem Word-Befehl entspricht, und die Farbebene darüber
+/// (Schriftfarbe, Texthervorhebung: farbiger Balken wie in Word).
+pub(super) fn fluent_name(icon: Icon) -> Option<(&'static str, Option<&'static str>)> {
+    Some(match icon {
+        Icon::Underline => ("text_underline", None),
+        Icon::Strike => ("text_strikethrough", None),
+        Icon::AlignLeft => ("text_align_left", None),
+        Icon::AlignCenter => ("text_align_center", None),
+        Icon::AlignRight => ("text_align_right", None),
+        Icon::ClearFormat => ("text_clear_formatting", None),
+        Icon::Highlight => ("highlight", Some("highlight_accent")),
+        Icon::Settings => ("settings", None),
+        Icon::New => ("document_add", None),
+        Icon::Open => ("folder_open", None),
+        Icon::Save => ("save", None),
+        Icon::Export => ("arrow_export_ltr", None),
+        Icon::Child => ("text_indent_increase_ltr", None),
+        Icon::Sibling => ("text_bullet_list_add", None),
+        Icon::MainBranch => ("branch_fork", None),
+        Icon::Edit => ("edit", None),
+        Icon::Delete => ("delete", None),
+        Icon::Undo => ("arrow_undo", None),
+        Icon::Redo => ("arrow_redo", None),
+        Icon::Up => ("arrow_up", None),
+        Icon::Down => ("arrow_down", None),
+        Icon::Fold => ("chevron_up_down", None),
+        Icon::Bold => ("text_bold", None),
+        Icon::Note => ("note", None),
+        Icon::Link => ("link", None),
+        Icon::LayoutMind => ("organization_horizontal", None),
+        Icon::LayoutLogic => ("text_bullet_list_tree", None),
+        Icon::LayoutOrg => ("organization", None),
+        Icon::Fit => ("zoom_fit", None),
+        Icon::ZoomIn => ("zoom_in", None),
+        Icon::ZoomOut => ("zoom_out", None),
+        Icon::Zoom100 => ("ratio_one_to_one", None),
+        Icon::CollapseAll => ("arrow_collapse_all", None),
+        Icon::ExpandAll => ("arrow_expand_all", None),
+        Icon::Panel => ("panel_right", None),
+        Icon::Ribbon => ("chevron_up", None),
+        Icon::Search => ("search", None),
+        Icon::Next => ("chevron_right", None),
+        Icon::Keyboard => ("keyboard", None),
+        Icon::Info => ("info", None),
+        Icon::Marker => ("paint_bucket", None),
+        Icon::Back => ("arrow_left", None),
+        Icon::Home => ("home", None),
+        Icon::Close => ("dismiss", None),
+        Icon::Chevron => ("chevron_down", None),
+        Icon::More => ("more_horizontal", None),
+        Icon::Plus => ("add", None),
+        Icon::Minus => ("subtract", None),
+        Icon::Share => ("share", None),
+        Icon::Moon => ("dark_theme", None),
+        Icon::Command => ("search", None),
+        Icon::Lock => ("lock_closed", None),
+        Icon::Paste => ("clipboard_paste", None),
+        Icon::Cut => ("cut", None),
+        Icon::Copy => ("copy", None),
+        Icon::Duplicate => ("copy_add", None),
+        Icon::Floating => ("textbox", None),
+        Icon::Relation => ("connector", None),
+        Icon::Boundary => ("border_outside", None),
+        Icon::Summary => ("braces", None),
+        Icon::Task => ("task_list_ltr", None),
+        Icon::Tag => ("tag", None),
+        Icon::Smiley => ("emoji", None),
+        Icon::Numbering => ("text_number_list_ltr", None),
+        Icon::Rainbow => ("color", None),
+        Icon::Outline => ("document_bullet_list", None),
+        Icon::Gantt => ("gantt_chart", None),
+        Icon::Present => ("slide_play", None),
+        Icon::Focus => ("target", None),
+        Icon::Sort => ("text_sort_ascending", None),
+        Icon::Replace => ("text_replace", None),
+        Icon::Import => ("arrow_import", None),
+        Icon::Balance => ("scales", None),
+        Icon::Level => ("layer", None),
+        Icon::Image => ("image", None),
+        Icon::Comment => ("comment", None),
+        Icon::Callout => ("chat", None),
+        Icon::Brush => ("paint_brush", None),
+        Icon::Italic => ("text_italic", None),
+        Icon::FontBigger => ("font_increase", None),
+        Icon::FontSmaller => ("font_decrease", None),
+        Icon::TextColor => ("text_color", Some("text_color_accent")),
+        Icon::Spacing => ("auto_fit_width", None),
+        Icon::Grid => ("grid_dots", None),
+        Icon::Zen => ("full_screen_maximize", None),
+        Icon::Minimap => ("map", None),
+        Icon::Selection => ("select_all_on", None),
+        Icon::LinkNode => ("link_square", None),
+        Icon::Print => ("print", None),
+        Icon::Formula => ("math_formula", None),
+        Icon::Table => ("table", None),
+        Icon::Clipart => ("icons", None),
+        Icon::Brainstorm => ("lightbulb", None),
+        Icon::Kanban => ("board", None),
+        Icon::Embed => ("image_add", None),
+        Icon::Update => ("arrow_sync", None),
+        Icon::Paper => ("document_one_page", None),
+        Icon::Portrait => ("document", None),
+        Icon::Landscape => ("document_landscape", None),
+        Icon::ChangeCase => ("text_change_case", None),
+        _ => return None,
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod fluent {
+    use super::{fluent_name, Icon};
+    use egui::{pos2, Color32, Painter, Rect, TextureHandle, TextureOptions};
+    use std::collections::HashMap;
+
+    include!("fluent_svgs.rs");
+
+    /// Gelb der Texthervorhebung (wie in Word).
+    const HIGHLIGHT: Color32 = Color32::from_rgb(0xf2, 0xc9, 0x4c);
+
+    #[derive(Default, Clone)]
+    struct Cache(HashMap<(&'static str, u32), Option<TextureHandle>>);
+
+    /// Passende Entwurfsgröße (16, 20 oder 24) für eine Anzeige von `side` Punkten.
+    fn source(name: &str, side: f32) -> Option<&'static str> {
+        let want = if side <= 18.0 { 16 } else if side <= 22.0 { 20 } else { 24 };
+        let all: Vec<(u32, &'static str)> = SVGS.iter().filter(|(n, _, _)| *n == name).map(|&(_, s, d)| (s, d)).collect();
+        all.iter().find(|(s, _)| *s == want).or_else(|| all.iter().filter(|(s, _)| *s > want).min_by_key(|(s, _)| *s)).or_else(|| all.iter().max_by_key(|(s, _)| *s)).map(|&(_, d)| d)
+    }
+
+    /// Rastert das SVG als weiße Maske (Deckkraft = Form) in `px`×`px` Bildpunkten.
+    fn raster(svg: &str, px: u32) -> Option<egui::ColorImage> {
+        let tree = resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default()).ok()?;
+        let mut pm = resvg::tiny_skia::Pixmap::new(px, px)?;
+        let sz = tree.size();
+        let t = resvg::tiny_skia::Transform::from_scale(px as f32 / sz.width(), px as f32 / sz.height());
+        resvg::render(&tree, t, &mut pm.as_mut());
+        let rgba: Vec<u8> = pm.pixels().iter().flat_map(|q| {
+            let a = q.alpha();
+            [a, a, a, a]
+        }).collect();
+        Some(egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], &rgba))
+    }
+
+    fn texture(p: &Painter, name: &'static str, side: f32, px: u32) -> Option<TextureHandle> {
+        let ctx = p.ctx();
+        let id = egui::Id::unique("fluent-icons");
+        if let Some(t) = ctx.data(|d| d.get_temp::<Cache>(id).and_then(|c| c.0.get(&(name, px)).cloned())) {
+            return t;
+        }
+        let tex = source(name, side).and_then(|svg| raster(svg, px)).map(|img| ctx.load_texture(format!("fluent-{name}-{px}"), img, TextureOptions::LINEAR));
+        ctx.data_mut(|d| {
+            d.get_temp_mut_or_default::<Cache>(id).0.insert((name, px), tex.clone());
+        });
+        tex
+    }
+
+    /// Zeichnet das Fluent-Symbol; `false`, wenn es keins gibt.
+    pub(super) fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) -> bool {
+        let Some((name, layer)) = fluent_name(icon) else { return false };
+        let ppp = p.ctx().pixels_per_point();
+        let px = (r.width() * ppp).round().max(1.0) as u32;
+        // auf ganze Bildpunkte legen, damit die Linien scharf bleiben
+        let min = pos2((r.min.x * ppp).round() / ppp, (r.min.y * ppp).round() / ppp);
+        let rr = Rect::from_min_size(min, egui::vec2(px as f32 / ppp, px as f32 / ppp));
+        let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+        let Some(base) = texture(p, name, r.width(), px) else { return false };
+        p.image(base.id(), rr, uv, c);
+        if let Some(l) = layer {
+            if let Some(t) = texture(p, l, r.width(), px) {
+                let lc = if icon == Icon::Highlight { HIGHLIGHT } else { accent };
+                // deaktiviert: Balken so blass wie das Symbol
+                let lc = if c == accent { c } else { lc };
+                p.image(t.id(), rr, uv, lc);
+            }
+        }
+        true
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn every_mapped_icon_has_svgs() {
+            for &(name, size, svg) in SVGS {
+                assert!(raster(svg, size).is_some(), "{name}_{size} lässt sich nicht rastern");
+            }
+            for name in SVGS.iter().map(|(n, _, _)| *n) {
+                for side in [14.0, 16.0, 20.0, 28.0] {
+                    assert!(source(name, side).is_some());
+                }
+            }
         }
     }
 }
