@@ -1632,7 +1632,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder)}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|technical|project|minimal (Vorlage), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
                 let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
                 if let Some(v) = str_param(p, "paper") {
                     if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -1689,6 +1689,59 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     }
                     if tb.get("reset").and_then(Json::as_bool) == Some(true) {
                         t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                    }
+                    if let Some(id) = tb.get("preset").and_then(Json::as_str) {
+                        let pr = crate::page::TbPreset::find(id).ok_or_else(|| format!("unbekannte Vorlage „{id}“ ({})", crate::page::TITLE_BLOCK_PRESETS.iter().map(|p| p.id).collect::<Vec<_>>().join(", ")))?;
+                        // schon eingetragene Inhalte gleicher Felder bleiben erhalten
+                        let old = std::mem::take(&mut t.fields);
+                        t.fields = pr
+                            .fields_owned()
+                            .into_iter()
+                            .map(|(l, v)| match old.iter().find(|(ol, ov)| *ol == l && !ov.is_empty()) {
+                                Some((_, ov)) => (l, ov.clone()),
+                                None => (l, v),
+                            })
+                            .collect();
+                        t.on = true;
+                        ps.canvas = true;
+                    }
+                    let index = |v: &Json, n: usize| -> std::result::Result<usize, String> {
+                        let i = v.as_u64().ok_or("Feldnummer fehlt")? as usize;
+                        if i < n {
+                            Ok(i)
+                        } else {
+                            Err(format!("Feld {i} gibt es nicht (0–{})", n.saturating_sub(1)))
+                        }
+                    };
+                    if let Some(set) = tb.get("set") {
+                        let i = index(set.get("index").unwrap_or(&Json::Null), t.fields.len())?;
+                        if set.get("label").is_some() {
+                            t.fields[i].0 = clean(set.get("label"));
+                        }
+                        if set.get("value").is_some() {
+                            t.fields[i].1 = clean(set.get("value"));
+                        }
+                    }
+                    if let Some(i) = tb.get("remove") {
+                        let i = index(i, t.fields.len())?;
+                        t.fields.remove(i);
+                    }
+                    if let Some(m) = tb.get("move") {
+                        let n = t.fields.len();
+                        let from = index(m.get("from").unwrap_or(&Json::Null), n)?;
+                        let to = index(m.get("to").unwrap_or(&Json::Null), n)?;
+                        let f = t.fields.remove(from);
+                        t.fields.insert(to, f);
+                    }
+                    if let Some(a) = tb.get("add") {
+                        if t.fields.len() >= crate::page::TITLE_BLOCK_MAX {
+                            return Err(format!("höchstens {} Felder", crate::page::TITLE_BLOCK_MAX));
+                        }
+                        let (l, v) = if a.is_array() { (clean(a.get(0)), clean(a.get(1))) } else { ("Feld".to_string(), String::new()) };
+                        let at = tb.get("at").and_then(Json::as_u64).map_or(t.fields.len(), |i| (i as usize).min(t.fields.len()));
+                        t.fields.insert(at, (l, v));
+                        t.on = true;
+                        ps.canvas = true;
                     }
                     if let Some(on) = tb.get("on").and_then(Json::as_bool) {
                         t.on = on;
@@ -2242,6 +2295,29 @@ mod object_tests {
             s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
         }
         assert_eq!(size(&s, a), 6.0);
+    }
+
+    #[test]
+    fn title_block_presets_and_fields() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let tb = |s: &Session| crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).title_block;
+        s.execute("style.paper", json!({"titleBlock": {"preset": "compact"}})).unwrap();
+        assert!(tb(&s).on);
+        assert!(crate::page::TbPreset::find("compact").unwrap().matches(&tb(&s).fields));
+        s.execute("style.paper", json!({"titleBlock": {"set": {"index": 1, "value": "pj"}}})).unwrap();
+        assert_eq!(tb(&s).fields[1], ("Erstellt von".into(), "pj".into()));
+        // Vorlage wechseln behält eingetragene Inhalte gleicher Felder
+        s.execute("style.paper", json!({"titleBlock": {"preset": "standard"}})).unwrap();
+        assert!(tb(&s).fields.contains(&("Erstellt von".into(), "pj".into())));
+        s.execute("style.paper", json!({"titleBlock": {"preset": "compact"}})).unwrap();
+        s.execute("style.paper", json!({"titleBlock": {"add": ["Kunde", "ACME"], "at": 1}})).unwrap();
+        assert_eq!(tb(&s).fields[1].0, "Kunde");
+        s.execute("style.paper", json!({"titleBlock": {"move": {"from": 1, "to": 4}}})).unwrap();
+        assert_eq!(tb(&s).fields[4].0, "Kunde");
+        s.execute("style.paper", json!({"titleBlock": {"remove": 4}})).unwrap();
+        assert_eq!(tb(&s).fields.len(), 4);
+        assert!(s.execute("style.paper", json!({"titleBlock": {"remove": 9}})).is_err());
+        assert!(s.execute("style.paper", json!({"titleBlock": {"preset": "xyz"}})).is_err());
     }
 
     #[test]
