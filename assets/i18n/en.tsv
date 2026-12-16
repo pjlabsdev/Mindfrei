@@ -1228,3 +1228,49 @@ Datum	Date
 Version	Version
 Blatt	Sheet
 Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Sheet orientation: portrait, landscape or automatic by map shape
+Schriftkopf\nzeigen	Show\ntitle block
+Feld\nhinzufügen	Add\nfield
+Schriftkopf\nschließen	Close\ntitle block
+Alle Felder	All fields
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Enter applies · Tab next field · Esc cancels
+Erstes Blatt	First sheet
+Jedes Blatt	Every sheet
+Letztes Blatt	Last sheet
+Felder	Fields
+Inhalt, z. B. {datum}	Content, e.g. {datum}
+Nach hinten	Move back
+Nach vorne	Move forward
+Nur Titel	Title only
+Platzhalter	Placeholder
+Position	Position
+Technisch	Technical
+Zeichnungsnummer	Drawing no.
+Gezeichnet	Drawn
+Geprüft	Checked
+Freigegeben	Approved
+Revision	Revision
+Kunde	Client
+Projektleitung	Project lead
+Status	Status
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Title block tools: template, position and fields
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Title block with title, project, author, date, version and sheet – template, corner and fields in its own “Title block” tab
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Show or hide the title block on the sheet – the fields are kept
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	New field after the selected one (or at the end), ready to label
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Edit the selected field on the sheet (or double-click a field)
+Gewähltes Feld aus dem Schriftkopf entfernen	Remove the selected field from the title block
+Alle Felder als Liste bearbeiten	Edit all fields as a list
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Move the selected field one place forward (the first field is the title)
+Gewähltes Feld eine Stelle nach hinten	Move the selected field one place back
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Insert automatic content into the selected field: title, date, page …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Back to the map (Esc or click outside the title block)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Title, project, organisation, author, checker, date, version, scale, format, sheet
+Titel, Ersteller, Datum und Blatt in einer Zeile	Title, author, date and sheet in one row
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	As on technical drawings: drawing no., drawn, checked, approved, revision
+Für Projektpläne: Kunde, Projektleitung, Status, Version	For project plans: client, project lead, status, version
+Nur Titel und Datum	Title and date only
+Schriftkopf bearbeiten	Edit title block
+Schriftkopf-Vorlage: Standard	Title block template: Default
+Schriftkopf-Vorlage: Kompakt	Title block template: Compact
+Schriftkopf-Vorlage: Technisch	Title block template: Technical
+Schriftkopf-Vorlage: Projekt	Title block template: Project
+Schriftkopf-Vorlage: Nur Titel	Title block template: Title only
