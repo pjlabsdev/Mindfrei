@@ -146,6 +146,9 @@ struct Settings {
     backup_secs: u32,
     #[serde(default)]
     default_font: Option<String>,
+    /// Schrift der Oberfläche: `None` = wie Office (Systemschrift), sonst eine mitgelieferte Schrift
+    #[serde(default)]
+    ui_font: Option<String>,
     #[serde(default)]
     last_update_check: u64,
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
@@ -189,6 +192,7 @@ impl Default for Settings {
             marquee_select: true,
             backup_secs: 60,
             default_font: None,
+            ui_font: None,
             last_update_check: 0,
             free_move: true,
         }
@@ -212,6 +216,7 @@ impl Mindfrei {
         self.marquee_select = d.marquee_select;
         self.backup_secs = d.backup_secs;
         self.default_font = None;
+        self.set_ui_font(None);
         self.free_move = d.free_move;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
@@ -357,6 +362,10 @@ pub struct Mindfrei {
     marquee_select: bool,
     backup_secs: u32,
     default_font: Option<String>,
+    /// Schrift der Oberfläche (siehe Settings::ui_font)
+    pub(crate) ui_font: Option<String>,
+    /// zum Neuladen der Schriften, wenn sich die Oberflächenschrift ändert
+    fonts_ctx: egui::Context,
     drag_pos: Option<Pos2>,
     show_panel: bool,
     status: String,
@@ -422,7 +431,7 @@ impl Mindfrei {
 
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
     fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
-        install_fonts(egui_ctx);
+        install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
         // vor der Willkommens-Map, damit sie schon in der richtigen Sprache entsteht
@@ -499,6 +508,8 @@ impl Mindfrei {
             marquee_select: settings.marquee_select,
             backup_secs: settings.backup_secs.clamp(15, 900),
             default_font: settings.default_font.clone(),
+            ui_font: settings.ui_font.clone(),
+            fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
             show_panel: true,
             status: "Willkommen bei Mindfrei".into(),
@@ -3144,7 +3155,7 @@ impl Mindfrei {
             ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
             ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
             ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
-            if let Some(name) = UI_FONT.with(|c| c.get()) {
+            if let Some(name) = Self::system_ui_font() {
                 ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
             }
             ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
@@ -3394,7 +3405,32 @@ thread_local! {
     static UI_FONT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
 }
 
-fn install_fonts(ctx: &egui::Context) {
+impl Mindfrei {
+    /// Oberflächenschrift wechseln: `None` = wie Office, sonst eine mitgelieferte Schrift. Gilt sofort.
+    pub(crate) fn set_ui_font(&mut self, font: Option<String>) {
+        let font = font.and_then(|f| crate::fonts::canonical(&f).map(String::from));
+        if font != self.ui_font {
+            self.ui_font = font;
+            install_fonts(&self.fonts_ctx, self.ui_font.as_deref());
+        }
+    }
+
+    /// Name der Systemschrift, falls die Oberfläche sie nutzt.
+    pub(crate) fn system_ui_font() -> Option<&'static str> {
+        UI_FONT.with(|c| c.get())
+    }
+
+    /// Name der Systemschrift, falls es sie auf diesem Rechner gibt (auch wenn gerade eine andere gewählt ist).
+    pub(crate) fn system_ui_font_available() -> Option<&'static str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        return crate::ui_font::system_name();
+        #[cfg(target_arch = "wasm32")]
+        None
+    }
+}
+
+/// Lädt alle Schriften. `ui`: Oberflächenschrift (`None` = Systemschrift wie Office, sonst mitgelieferte Schrift).
+fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
     use std::sync::Arc;
     let mut fonts = egui::FontDefinitions::default();
     fonts.font_data.insert(
@@ -3436,9 +3472,18 @@ fn install_fonts(ctx: &egui::Context) {
     // Fira selbst als benannte Familie: Standardschrift der Map (und Vorschau in Auswahllisten)
     fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback);
     fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", true).into()), bold);
-    // Oberfläche wie Office: Systemschrift (Segoe UI bzw. San Francisco), sonst Fira
+    UI_FONT.with(|c| c.set(None));
+    // Oberfläche: gewählte mitgelieferte Schrift …
+    if let Some(name) = ui.and_then(crate::fonts::canonical).filter(|n| *n != crate::fonts::DEFAULT) {
+        for (fam, data) in [(FontFamily::Proportional, format!("pj:{name}")), (FontFamily::Name("bold".into()), format!("pj:{name}:bold"))] {
+            if let Some(list) = fonts.families.get_mut(&fam) {
+                list.insert(0, data);
+            }
+        }
+    }
+    // … oder wie Office: Systemschrift (Segoe UI bzw. San Francisco), sonst Fira
     #[cfg(not(target_arch = "wasm32"))]
-    if let Some(f) = crate::ui_font::system() {
+    if let Some(f) = ui.is_none().then(crate::ui_font::system).flatten() {
         fonts.font_data.insert("ui-system".into(), Arc::new(f.regular));
         fonts.font_data.insert("ui-system-bold".into(), Arc::new(f.bold));
         for (fam, name) in [(FontFamily::Proportional, "ui-system"), (FontFamily::Name("bold".into()), "ui-system-bold")] {
@@ -3666,6 +3711,7 @@ impl Mindfrei {
             marquee_select: self.marquee_select,
             backup_secs: self.backup_secs,
             default_font: self.default_font.clone(),
+            ui_font: self.ui_font.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
         };
@@ -4060,6 +4106,26 @@ mod headless {
 
     /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
     /// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
+    /// Oberflächenschrift lässt sich umschalten; die Map bleibt bei ihrer Schrift.
+    #[test]
+    fn ui_font_switch() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        app.s = Session::new(Map::new("Mitte"));
+        let first = |ctx: &egui::Context| ctx.fonts_mut(|f| f.definitions().families[&FontFamily::Proportional][0].clone());
+        app.set_ui_font(Some("lato".into()));
+        assert_eq!(app.ui_font.as_deref(), Some("Lato"));
+        ribbon_at(&mut app, &ctx, 1360.0);
+        assert_eq!(first(&ctx), "pj:Lato");
+        // Map-Text weiter in Fira Sans
+        assert_eq!(draw::family(false), FontFamily::Name(crate::fonts::family_name(crate::fonts::DEFAULT, false).into()));
+        app.set_ui_font(Some("keine Schrift".into()));
+        assert_eq!(app.ui_font, None);
+        app.set_ui_font(Some("Fira Sans".into()));
+        ribbon_at(&mut app, &ctx, 1360.0);
+        assert_eq!(first(&ctx), "fira");
+    }
+
     #[test]
     fn ribbon_fits_without_scrolling() {
         let ctx = egui::Context::default();
@@ -4163,7 +4229,7 @@ mod headless {
         let cjk = |c: char| matches!(c as u32, 0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF);
         chars.retain(|&c| !cjk(c));
         let ctx = egui::Context::default();
-        install_fonts(&ctx);
+        install_fonts(&ctx, None);
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         let mut missing = Vec::new();

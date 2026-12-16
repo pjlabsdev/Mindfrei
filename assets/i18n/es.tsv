@@ -1439,3 +1439,9 @@ Alle Formatierungen löschen	Borrar todo el formato
 Groß-/Kleinschreibung	Mayúsculas y minúsculas
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interfaz: {} (fuente del sistema, no incluida)
 eigene Schrift	fuente propia
+Schrift der Oberfläche	Fuente de la interfaz
+auf diesem System nicht vorhanden	no disponible en este sistema
+Wie Office ({})	Como Office ({})
+Mitgelieferte Schrift:	Fuente incluida:
+Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Cinta, menús y diálogos; el mapa conserva su propia fuente. Se aplica al instante.
+Oberfläche	Interfaz
