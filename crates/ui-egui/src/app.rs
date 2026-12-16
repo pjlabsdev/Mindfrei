@@ -411,6 +411,10 @@ pub struct Mindfrei {
     obj_focus: bool,
     /// Exportieren: alle Seiten statt nur der aktuellen
     export_all_pages: bool,
+    /// Exportieren: gewählter Bereich und Dateityp (wie in Word)
+    export_cat: backstage::ExportCat,
+    export_image: &'static str,
+    export_doc: &'static str,
     /// Kennwort abfragen oder setzen
     password_dlg: Option<protect::PasswordDlg>,
 }
@@ -554,6 +558,9 @@ impl Mindfrei {
             board: Default::default(),
             obj_focus: false,
             export_all_pages: false,
+            export_cat: Default::default(),
+            export_image: "png",
+            export_doc: "docx",
             password_dlg: None,
         };
         // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
