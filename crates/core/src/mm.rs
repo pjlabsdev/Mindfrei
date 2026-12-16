@@ -371,13 +371,13 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                                         if let Ok(sz) = v.parse::<f32>() {
                                             // Freeplane-Standard 12 pt → Faktor
                                             if (sz - 12.0).abs() > 0.5 {
-                                                map.nodes[cur].font_scale = Some((sz / 12.0).clamp(0.4, 6.0));
+                                                map.nodes[cur].font_scale = Some((sz / 12.0).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX));
                                             }
                                         }
                                     }
                                     "PJMIND_SCALE" => {
                                         if let Ok(f) = v.parse::<f32>() {
-                                            map.nodes[cur].font_scale = ((f - 1.0).abs() > 0.001).then_some(f.clamp(0.4, 6.0));
+                                            map.nodes[cur].font_scale = ((f - 1.0).abs() > 0.001).then_some(f.clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX));
                                         }
                                     }
                                     _ => {}
@@ -767,6 +767,27 @@ mod tests {
         assert_eq!(back.nodes[bb].bend, Some([(12.0, -4.5), (-30.0, 8.0)]));
         assert_eq!(back.arrows[0].bend, Some([(1.0, 2.0), (3.0, 4.0)]));
         assert!(decode_bend("1;2;x;4").is_none() && decode_bend("NaN;1;2;3").is_none());
+    }
+
+    #[test]
+    fn extreme_font_sizes_survive_saving() {
+        // 6 und 96 pt auf jeder Ebene: nach Speichern und Öffnen dieselbe Größe
+        let mut s = crate::engine::Session::default();
+        s.execute("node.addChild", serde_json::json!({"text": "A"})).unwrap();
+        s.execute("node.addChild", serde_json::json!({"text": "A1"})).unwrap();
+        let ids = [s.map.root, s.resolve_path("0").unwrap(), s.resolve_path("0/0").unwrap()];
+        for pt in [6.0f32, 96.0] {
+            for &id in &ids {
+                s.execute("node.font", serde_json::json!({"id": id, "size": pt})).unwrap();
+            }
+            let back = parse(&write(&s.map)).unwrap();
+            for (d, &id) in ids.iter().enumerate() {
+                let got = back.nodes[id].font_scale.unwrap_or(1.0) * crate::model::base_font_size(d);
+                assert!((got - pt).abs() < 0.05, "Ebene {d}: {got} statt {pt}");
+            }
+        }
+        // „größer“ macht nie kleiner, „kleiner“ nie größer
+        assert!(crate::model::font_step(120.0, 1) >= 120.0 && crate::model::font_step(5.0, -1) <= 5.0);
     }
 
     #[test]

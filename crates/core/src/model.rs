@@ -1050,13 +1050,19 @@ pub fn font_step(cur: f32, delta: i64) -> f32 {
     let mut v = cur;
     for _ in 0..delta.unsigned_abs().min(20) {
         v = if delta > 0 {
-            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or(96.0)
+            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or(v.max(96.0))
         } else {
-            FONT_SIZES.iter().rev().copied().find(|&x| x < v - 0.25).unwrap_or(6.0)
+            FONT_SIZES.iter().rev().copied().find(|&x| x < v - 0.25).unwrap_or(v.min(6.0))
         };
     }
     v
 }
+
+/// Bereich des Schriftfaktors: alles, was 6–96 pt auf irgendeiner Ebene ergeben (6 pt am
+/// zentralen Thema bis 96 pt an einem Unterpunkt). Lesen und Setzen nutzen denselben Bereich,
+/// sonst änderte Speichern und Öffnen die Größe.
+pub const FONT_SCALE_MIN: f32 = 6.0 / 22.0;
+pub const FONT_SCALE_MAX: f32 = 96.0 / 14.0;
 
 pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
 
