@@ -1266,12 +1266,36 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
 
 
 /// Größenfeld wie in GridCraft: Zahl eintippen und Enter, oder aus der Liste wählen.
+/// Gleicher Rahmen, gleiche Höhe und Schrift wie die Schriftart-Auswahl daneben, Pfeil im Feld.
 fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
     let mut out = None;
     let current = format!("{}", (pt * 2.0).round() / 2.0);
     let id = ui.make_persistent_id("pj_size_box");
     let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
-    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(28.0).margin(egui::Margin::symmetric(3, 2)).align(egui::Align2::CENTER_CENTER).id(id.with("edit")));
+    let pad = ui.spacing().button_padding;
+    let h = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Button) + 2.0 * pad.y);
+    let (rect, frame) = ui.allocate_exact_size(vec2(50.0, h), Sense::hover());
+    let arrow_w = ui.spacing().icon_width + pad.x;
+    let text_rect = Rect::from_min_max(rect.min + vec2(pad.x, 0.0), pos2(rect.right() - arrow_w, rect.bottom()));
+    let arrow_rect = Rect::from_min_max(pos2(rect.right() - arrow_w, rect.top()), rect.max);
+    let edit = egui::TextEdit::singleline(&mut text)
+        .frame(egui::Frame::NONE)
+        .font(egui::TextStyle::Button)
+        .margin(egui::Margin::ZERO)
+        .align(egui::Align2::LEFT_CENTER)
+        .id(id.with("edit"));
+    let r = ui.put(text_rect, edit);
+    ui.advance_cursor_after_rect(rect);
+    let arrow = ui.interact(arrow_rect, id.with("arrow"), Sense::click());
+    // Rahmen wie bei der Auswahlliste: Zustand aus Feld und Pfeil zusammen
+    let hovered = frame.hovered() || r.hovered() || arrow.hovered();
+    let w = ui.visuals().widgets.clone();
+    let style = if r.has_focus() || arrow.is_pointer_button_down_on() { &w.active } else if hovered { &w.hovered } else { &w.inactive };
+    let painter = ui.painter();
+    painter.rect(rect, style.corner_radius, egui::Color32::TRANSPARENT, if r.has_focus() { ui.visuals().selection.stroke } else { style.bg_stroke }, StrokeKind::Inside);
+    let c = arrow_rect.center() - vec2(pad.x * 0.5, 0.0);
+    let s = ui.spacing().icon_width * 0.32;
+    painter.add(egui::Shape::convex_polygon(vec![c + vec2(-s, -s * 0.5), c + vec2(s, -s * 0.5), c + vec2(0.0, s * 0.6)], style.fg_stroke.color, Stroke::NONE));
     if r.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text.clone()));
     }
@@ -1284,13 +1308,9 @@ fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
         }
     }
     r.on_hover_text(crate::i18n::tr("Schriftgröße"));
-    let (ar, arrow) = ui.allocate_exact_size(vec2(14.0, 22.0), Sense::click());
-    let col = if arrow.hovered() { ui.visuals().strong_text_color() } else { ui.visuals().text_color() };
-    let c = ar.center();
-    ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -1.5), c + vec2(3.5, -1.5), c + vec2(0.0, 2.5)], col, Stroke::NONE));
     let arrow = arrow.on_hover_text(crate::i18n::tr("Schriftgröße"));
     egui::Popup::menu(&arrow).show(|ui| {
-        ui.set_min_width(48.0);
+        ui.set_min_width(46.0);
         for v in crate::model::FONT_SIZES {
             if ui.selectable_label((v - pt).abs() < 0.25, format!("{}", v as i32)).clicked() {
                 out = Some(v);
