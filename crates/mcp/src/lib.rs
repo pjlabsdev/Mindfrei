@@ -56,6 +56,7 @@ pub fn tool_definitions() -> Vec<Value> {
     let mut v = Vec::new();
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Pfad zur .mm-Datei"));
+    p.insert("password".into(), s("Kennwort, falls die Datei geschützt ist"));
     v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, Mindfrei).", p, &["path"], false));
     let mut p = serde_json::Map::new();
     p.insert("title".into(), s("Text des zentralen Themas"));
@@ -92,9 +93,10 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("query".into(), s("Suchtext (Teilwort, ohne Groß-/Kleinschreibung)"));
     v.push(tool("find_nodes", "Suchen", "Findet Punkte nach Text oder Notiz.", p, &["query"], true));
     let mut p = serde_json::Map::new();
-    p.insert("format".into(), json!({"type": "string", "enum": ["md", "opml", "mm", "txt"]}));
-    p.insert("path".into(), s("Zieldatei; ohne Angabe kommt der Inhalt zurück"));
-    v.push(tool("export_map", "Exportieren", "Exportiert als Markdown, OPML, .mm oder Gliederungstext.", p, &["format"], true));
+    p.insert("format".into(), json!({"type": "string", "enum": ["md", "opml", "mm", "txt", "html", "docx", "xlsx", "pptx", "xmind", "mmap", "png", "jpg", "bmp", "tiff", "webp", "svg", "pdf"]}));
+    p.insert("path".into(), s("Zieldatei; ohne Angabe kommt der Inhalt zurück (nur Textformate und SVG)"));
+    p.insert("pages".into(), json!({"type": "string", "enum": ["current", "all"], "description": "Nur die aktuelle Seite (Standard) oder alle Seiten; Bilder und SVG bei all: eine Datei je Seite"}));
+    v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
     v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel, Parametern und ob sie gerade gehen.", serde_json::Map::new(), &[], true));
@@ -127,7 +129,7 @@ impl Server {
     pub fn call_tool(&mut self, name: &str, a: &Value) -> Result<Value, String> {
         const T: [&str; 3] = ["id", "path", "find"];
         match name {
-            "open_map" => self.exec("file.open", pick(a, &["path"])),
+            "open_map" => self.exec("file.open", pick(a, &["path", "password"])),
             "new_map" => self.exec("file.new", pick(a, &["title", "template"])),
             "save_map" => match a.get("path") {
                 Some(_) => self.exec("file.saveAs", pick(a, &["path"])),
@@ -172,7 +174,7 @@ impl Server {
                 self.exec("edit.paste", p)
             }
             "find_nodes" => self.exec("inspect.find", pick(a, &["query"])),
-            "export_map" => self.exec("file.export", pick(a, &["format", "path"])),
+            "export_map" => self.exec("file.export", pick(a, &["format", "path", "pages"])),
             "undo" => self.exec("edit.undo", json!({})),
             "redo" => self.exec("edit.redo", json!({})),
             "list_commands" => self.exec("inspect.commands", json!({})),

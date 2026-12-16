@@ -590,7 +590,9 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let n = app.s.map.nodes[app.s.sel].clone();
         let has_kids = !n.children.is_empty();
         ui.vertical(|ui| {
-            ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+            // drei Reihen à SMALL_H passen mit 1 px Abstand in BIG_H (mit 3 px ragten sie unter
+            // Windows mit Segoe UI in den Gruppennamen)
+            ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
             ui.horizontal(|ui| {
                 for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig (⌘L)"), (Icon::AlignCenter, "center", "Zentriert (⌘E)"), (Icon::AlignRight, "right", "Rechtsbündig (⌘R)")] {
                     let on = n.align.as_deref() == Some(a);
