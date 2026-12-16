@@ -66,12 +66,14 @@ pub fn current_font() -> Option<&'static str> {
     CUR_FONT.with(|c| c.get())
 }
 
+/// Schriftfamilie der Map: Schrift des Punkts oder Fira Sans (nie die Oberflächenschrift, damit Bildschirm und Export gleich sind).
 pub fn family(bold: bool) -> egui::FontFamily {
-    match current_font() {
-        Some(name) => egui::FontFamily::Name(crate::fonts::family_name(name, bold).into()),
-        None if bold => egui::FontFamily::Name("bold".into()),
-        None => egui::FontFamily::Proportional,
-    }
+    egui::FontFamily::Name(crate::fonts::family_name(current_font().unwrap_or(crate::fonts::DEFAULT), bold).into())
+}
+
+/// Fette Oberflächenschrift (Menüband, Titelleiste, Dialoge).
+pub fn ui_bold() -> egui::FontFamily {
+    egui::FontFamily::Name("bold".into())
 }
 
 pub struct EguiPen<'a> {

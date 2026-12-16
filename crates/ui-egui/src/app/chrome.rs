@@ -342,7 +342,7 @@ fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, ins: Insets
     // mittig im Fenster, solange der Titel dort Platz hat, sonst mittig in der freien Lücke
     let gap = right.inner - left_end - 2.0 * TITLE_GAP;
     let centered = title_max_width(rect.center().x, left_end, right.inner);
-    let font = FontId::new(14.0, family(true));
+    let font = FontId::new(14.0, draw::ui_bold());
     let need = ui.painter().layout_no_wrap(format!("{title} •"), font, k.text).size().x;
     let (center, max_w) = if centered >= need.min(gap) { (rect.center(), centered) } else { (pos2((left_end + right.inner) / 2.0, rect.center().y), gap) };
     if max_w >= 40.0 {
@@ -367,7 +367,7 @@ fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {
 }
 
 fn paint_title(ui: &Ui, center: Pos2, title: &str, dirty: bool, max_w: f32, color: Color32) {
-    let font = FontId::new(14.0, family(true));
+    let font = FontId::new(14.0, draw::ui_bold());
     let p = ui.painter();
     let dot = dirty.then(|| p.layout_no_wrap(" •".to_string(), font.clone(), color));
     let dot_w = dot.as_ref().map_or(0.0, |g| g.size().x);

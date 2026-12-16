@@ -381,7 +381,7 @@ fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::
     p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });
     p.rect_stroke(r, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
     icons::paint(p, Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(26.0, 26.0)), icon, k.text, k.accent);
-    p.text(pos2(r.left() + 58.0, r.top() + 19.0), Align2::LEFT_CENTER, title, FontId::new(14.0, family(true)), k.text);
+    p.text(pos2(r.left() + 58.0, r.top() + 19.0), Align2::LEFT_CENTER, title, FontId::new(14.0, draw::ui_bold()), k.text);
     p.text(pos2(r.left() + 58.0, r.top() + 39.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.5), k.dim);
     resp
 }
@@ -417,7 +417,7 @@ fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out,
                 p.rect_filled(pill, 4.0, col);
             }
             p.rect_filled(Rect::from_center_size(c, vec2(44.0, 16.0)), 8.0, t.root_fill);
-            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(name), FontId::new(13.5, family(true)), k.text);
+            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(name), FontId::new(13.5, draw::ui_bold()), k.text);
             p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(desc), FontId::proportional(11.5), k.dim);
             if resp.on_hover_text(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(name)])).clicked() {
                 app.request(Pending::Template(i));
@@ -446,7 +446,7 @@ fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
             p.rect_filled(r, 6.0, k.hover);
         }
         icons::paint(p, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), Icon::LayoutMind, k.text, k.accent);
-        p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, family(true)), if exists { k.text } else { k.dim });
+        p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
         let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
         p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
         if resp.on_hover_text(&path).clicked() && exists {

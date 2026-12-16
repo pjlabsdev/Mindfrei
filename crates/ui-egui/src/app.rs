@@ -2444,8 +2444,8 @@ impl Mindfrei {
                 ui.set_width(w);
                 let Some(e) = self.tb_edit.as_mut() else { return };
                 ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
-                let l = ui.add(egui::TextEdit::singleline(&mut e.label).font(FontId::proportional(11.0)).text_color(k.dim).hint_text(crate::i18n::tr("Bezeichnung")).desired_width(w));
-                let mut out = egui::TextEdit::singleline(&mut e.value).font(FontId::proportional(if field == 0 { 17.0 } else { 14.0 })).hint_text(crate::i18n::tr("Inhalt, z. B. {datum}")).desired_width(w).show(ui);
+                let l = ui.add(egui::TextEdit::singleline(&mut e.label).font(FontId::new(11.0, draw::family(false))).text_color(k.dim).hint_text(crate::i18n::tr("Bezeichnung")).desired_width(w));
+                let mut out = egui::TextEdit::singleline(&mut e.value).font(FontId::new(if field == 0 { 17.0 } else { 14.0 }, draw::family(false))).hint_text(crate::i18n::tr("Inhalt, z. B. {datum}")).desired_width(w).show(ui);
                 if e.focus {
                     // ganzen Inhalt markieren: Tippen ersetzt ihn, wie beim Springen mit Tab üblich
                     out.response.request_focus();
@@ -2641,7 +2641,7 @@ impl Mindfrei {
                         let vars = self.page_vars(&sh.setup, &sh.sheets, n);
                         let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
                         if sh.setup.has_header() && draw::HEADER_PT * k >= 4.0 {
-                            let font = FontId::proportional(draw::HEADER_PT * k);
+                            let font = FontId::new(draw::HEADER_PT * k, draw::family(false));
                             for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
                                 let al = match anchor {
                                     "start" => Align2::LEFT_BOTTOM,
@@ -3144,6 +3144,9 @@ impl Mindfrei {
             ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
             ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
             ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
+            if let Some(name) = UI_FONT.with(|c| c.get()) {
+                ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
+            }
             ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
         });
         self.show_about = open;
@@ -3386,6 +3389,11 @@ pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
     svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
 }
 
+thread_local! {
+    /// Name der Systemschrift der Oberfläche, falls geladen
+    static UI_FONT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+}
+
 fn install_fonts(ctx: &egui::Context) {
     use std::sync::Arc;
     let mut fonts = egui::FontDefinitions::default();
@@ -3425,9 +3433,21 @@ fn install_fonts(ctx: &egui::Context) {
         famb.extend(bold.iter().cloned());
         fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, true).into()), famb);
     }
-    // Fira selbst als benannte Familie (für Vorschau in Auswahllisten)
-    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback.clone());
+    // Fira selbst als benannte Familie: Standardschrift der Map (und Vorschau in Auswahllisten)
+    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback);
     fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", true).into()), bold);
+    // Oberfläche wie Office: Systemschrift (Segoe UI bzw. San Francisco), sonst Fira
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(f) = crate::ui_font::system() {
+        fonts.font_data.insert("ui-system".into(), Arc::new(f.regular));
+        fonts.font_data.insert("ui-system-bold".into(), Arc::new(f.bold));
+        for (fam, name) in [(FontFamily::Proportional, "ui-system"), (FontFamily::Name("bold".into()), "ui-system-bold")] {
+            if let Some(list) = fonts.families.get_mut(&fam) {
+                list.insert(0, name.into());
+            }
+        }
+        UI_FONT.with(|c| c.set(Some(f.name)));
+    }
     ctx.set_fonts(fonts);
 }
 
