@@ -245,6 +245,12 @@ pub enum UiMode {
     Dark,
 }
 
+/// Noch nicht bestätigte Eingaben aus dem Menüband gehören zum aktuellen Dokument.
+enum PaperDraft {
+    Header([String; 3]),
+    Fields(Vec<(String, String)>),
+}
+
 /// Ein Feld des Schriftkopfs in Bearbeitung (Bezeichnung so, wie sie angezeigt wird).
 struct TbEdit {
     field: usize,
@@ -377,6 +383,7 @@ pub struct Mindfrei {
     tb_tools: bool,
     /// gewähltes Feld des Schriftkopfs
     tb_sel: Option<usize>,
+    paper_draft: Option<(egui::Id, PaperDraft)>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
     tb_edit: Option<TbEdit>,
     /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
@@ -522,6 +529,7 @@ impl Mindfrei {
             ribbon_collapsed: settings.ribbon_collapsed,
             tb_tools: false,
             tb_sel: None,
+            paper_draft: None,
             tb_edit: None,
             tb_cells: Vec::new(),
             focus_note: false,
@@ -1059,6 +1067,7 @@ impl Mindfrei {
         self.replace_result = None;
         self.page_rename = None;
         self.focus_page_name = false;
+        self.paper_draft = None;
         self.tb_edit = None;
         self.close_title_block();
         self.date_draft = None;
@@ -1168,7 +1177,7 @@ impl Mindfrei {
         }
         self.commit_edit();
         self.commit_tb_edit();
-        if !self.commit_date() {
+        if !self.commit_paper_draft() || !self.commit_date() {
             return false;
         }
         if let Some((id, text, _)) = self.board.edit.take() {
@@ -1503,6 +1512,25 @@ impl Mindfrei {
     }
 
     /// Bearbeitetes Feld übernehmen (ein Rückgängig-Schritt).
+    fn commit_paper_draft(&mut self) -> bool {
+        let Some((id, draft)) = self.paper_draft.take() else { return true };
+        let params = match &draft {
+            PaperDraft::Header(header) => json!({"header": header}),
+            PaperDraft::Fields(rows) => json!({"titleBlock": {"fields": rows, "on": true}}),
+        };
+        if self.exec("style.paper", params).is_none() {
+            self.paper_draft = Some((id, draft));
+            return false;
+        }
+        true
+    }
+
+    fn finish_closed_paper_menu(&mut self, ctx: &egui::Context) {
+        if self.paper_draft.as_ref().is_some_and(|(id, _)| !egui::Popup::is_id_open(ctx, *id)) {
+            self.commit_paper_draft();
+        }
+    }
+
     fn commit_tb_edit(&mut self) {
         let Some(e) = self.tb_edit.take() else { return };
         let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
@@ -3718,6 +3746,7 @@ impl Mindfrei {
             return;
         }
         ribbon::show(self, root);
+        self.finish_closed_paper_menu(ctx);
         chrome::status_bar(self, root);
         if self.show_panel {
             egui::Panel::right("inspector")
@@ -4151,6 +4180,48 @@ mod headless {
         assert_eq!(item.attr(crate::model::TASK_START), Some("2027-03-01"));
         assert_eq!(saved.map.title_of_page(), "Zeitplan");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn header_draft_is_saved_once_before_leaving_page() {
+        let mut a = app(Map::new("Quelle"));
+        a.run_page("page.add", json!({"title":"Ziel"}));
+        let header = ["Projekt".to_string(), String::new(), "{seite}".into()];
+        a.paper_draft = Some((egui::Id::unique("header"), PaperDraft::Header(header.clone())));
+        let before = a.s.undo.len();
+        assert!(a.commit_document_edits());
+        a.run_page("page.switch", json!({"index":0}));
+        assert!(a.s.map.style.page.is_none());
+        a.run_page("page.switch", json!({"index":1}));
+        assert_eq!(a.s.undo.len(), before + 1);
+        assert_eq!(crate::page::PageSetup::decode(a.s.map.style.page.as_deref().unwrap()).header, header);
+    }
+
+    #[test]
+    fn save_roundtrips_open_header_menu() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-header-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("Map.mm");
+        let mut a = app(Map::new("Quelle"));
+        a.s.path = Some(path.clone());
+        let header = ["A & B".to_string(), "{titel}".into(), "{datum}".into()];
+        a.paper_draft = Some((egui::Id::unique("header"), PaperDraft::Header(header.clone())));
+        assert!(a.save(false));
+        let map = Session::open(&path).unwrap().map;
+        std::fs::remove_dir_all(dir).unwrap();
+        assert_eq!(crate::page::PageSetup::decode(map.style.page.as_deref().unwrap()).header, header);
+    }
+
+    #[test]
+    fn closing_field_menu_commits_one_undo_step() {
+        let mut a = app(Map::new("Quelle"));
+        let fields = vec![("Erstellt von".to_string(), "PJ".to_string())];
+        a.paper_draft = Some((egui::Id::unique("fields"), PaperDraft::Fields(fields.clone())));
+        a.finish_closed_paper_menu(&egui::Context::default());
+        assert!(a.paper_draft.is_none());
+        assert_eq!(crate::page::PageSetup::decode(a.s.map.style.page.as_deref().unwrap()).title_block.fields, fields);
+        a.undo();
+        assert!(a.s.map.style.page.is_none());
     }
 
     #[test]

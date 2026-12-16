@@ -1298,8 +1298,11 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_min_width(320.0);
             ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
-            let id = egui::Id::unique("pj_header_edit");
-            let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
+            let id = egui::Popup::default_response_id(&hb);
+            let mut h = match &app.paper_draft {
+                Some((_, PaperDraft::Header(h))) => h.clone(),
+                _ => ps.header.clone(),
+            };
             let mut commit = false;
             // Eingabefelder im Menü sichtbar umranden
             ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
@@ -1334,14 +1337,11 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 h = p.map(String::from);
                 commit = true;
             }
-            if commit && h != ps.header {
-                app.exec("style.paper", serde_json::json!({"header": h.clone()}));
+            app.paper_draft = (h != ps.header).then_some((id, PaperDraft::Header(h)));
+            if commit {
+                app.commit_paper_draft();
             }
-            ui.data_mut(|d| d.insert_temp(id, h));
         });
-        if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
-            ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
-        }
         title_block_button(app, ui, k, &ps);
     });
 }
@@ -1429,7 +1429,7 @@ fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
             let all = small(ui, k, Icon::Outline, "Alle Felder", "Alle Felder als Liste bearbeiten", false, true);
-            all_fields_popup(app, ui, k, &all, &tb);
+            all_fields_popup(app, k, &all, &tb);
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Up, "Nach vorne", "Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)", false, sel.is_some_and(|i| i > 0)).clicked() {
@@ -1534,16 +1534,21 @@ fn corner_button(ui: &mut Ui, k: &Tok, c: crate::page::Corner, on: bool, tip: &s
 }
 
 /// Alle Felder als Liste: Bezeichnung und Inhalt nebeneinander.
-fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response, tb: &crate::page::TitleBlock) {
+fn all_fields_popup(app: &mut Mindfrei, k: &Tok, b: &egui::Response, tb: &crate::page::TitleBlock) {
     use crate::page::{HEADER_FIELDS, TITLE_BLOCK_MAX};
-    let id = egui::Id::unique("pj_title_block_edit");
+    let id = egui::Popup::default_response_id(b);
+    if b.clicked() {
+        app.commit_tb_edit();
+    }
     egui::Popup::menu(b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(420.0);
         ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
         ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
         // Bearbeitung mit übersetzten Bezeichnungen; unverändert bleibt der Schlüssel erhalten
-        let shown = |f: &[(String, String)]| f.iter().map(|(l, v)| (crate::i18n::tr_dyn(l), v.clone())).collect::<Vec<_>>();
-        let mut rows: Vec<(String, String)> = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| shown(&tb.fields));
+        let mut rows = match &app.paper_draft {
+            Some((_, PaperDraft::Fields(fields))) => fields.clone(),
+            _ => tb.fields.clone(),
+        };
         let mut commit = false;
         let mut remove = None;
         let height = (ui.ctx().content_rect().height() - 320.0).clamp(100.0, 480.0);
@@ -1555,7 +1560,12 @@ fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response
                 ui.end_row();
                 let can_remove = rows.len() > 1;
                 for (i, (l, v)) in rows.iter_mut().enumerate() {
-                    commit |= ui.add(egui::TextEdit::singleline(l).desired_width(130.0)).lost_focus();
+                    let mut label = crate::i18n::tr_dyn(l);
+                    let response = ui.add(egui::TextEdit::singleline(&mut label).desired_width(130.0));
+                    if response.changed() {
+                        *l = label;
+                    }
+                    commit |= response.lost_focus();
                     commit |= ui.add(egui::TextEdit::singleline(v).desired_width(220.0).hint_text(if i == 0 { "{titel}" } else { "" })).lost_focus();
                     if ui.add_enabled(can_remove, egui::Button::new("×").small()).on_hover_text(crate::i18n::tr("Feld entfernen")).clicked() {
                         remove = Some(i);
@@ -1569,7 +1579,7 @@ fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response
             commit = true;
         }
         if ui.add_enabled(rows.len() < TITLE_BLOCK_MAX, egui::Button::new(crate::i18n::tr("Feld hinzufügen"))).clicked() {
-            rows.push((crate::i18n::tr("Feld").to_string(), String::new()));
+            rows.push(("Feld".to_string(), String::new()));
             commit = true;
         }
         ui.label(RichText::new(crate::i18n::tr("Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:")).small().color(k.dim));
@@ -1581,24 +1591,11 @@ fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response
         if rows.is_empty() {
             return;
         }
-        let fields: Vec<(String, String)> = rows
-            .iter()
-            .zip(tb.fields.iter().map(Some).chain(std::iter::repeat(None)))
-            .map(|((l, v), orig)| match orig {
-                Some((ol, _)) if crate::i18n::tr_dyn(ol) == *l => (ol.clone(), v.clone()),
-                _ => (l.clone(), v.clone()),
-            })
-            .collect();
-        if commit && fields != tb.fields {
-            app.tb_edit = None;
-            let json: Vec<[String; 2]> = fields.iter().map(|(l, v)| [l.clone(), v.clone()]).collect();
-            app.exec("style.paper", serde_json::json!({"titleBlock": {"fields": json, "on": true}}));
+        app.paper_draft = (rows != tb.fields).then_some((id, PaperDraft::Fields(rows)));
+        if commit {
+            app.commit_paper_draft();
         }
-        ui.data_mut(|d| d.insert_temp(id, rows));
     });
-    if !b.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(b)) {
-        ui.data_mut(|d| d.remove::<Vec<(String, String)>>(id));
-    }
 }
 
 /// Hoch, quer oder passend zur Map.
