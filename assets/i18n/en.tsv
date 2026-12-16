@@ -226,7 +226,6 @@ Wie das Design	As in the design
 Wie die Map	As the map
 Wiederherstellen	Restore
 Wiederholen	Redo
-Zeichen, Gesichter und mehr	Signs, faces and more
 Zeitachse	Timeline
 Zen-\nModus	Zen\nmode
 Zentriert	Center
@@ -1228,6 +1227,82 @@ Datum	Date
 Version	Version
 Blatt	Sheet
 Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Sheet orientation: portrait, landscape or automatic by map shape
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Symbol library: arrows, traffic lights, ratings, signs and more
+Symbolbibliothek	Symbol library
+Symbol suchen …	Search symbol …
+Kein Symbol gefunden	No symbol found
+Pfeile	Arrows
+Graue Pfeile	Gray arrows
+Tendenz	Trend
+Ampel	Traffic light
+Ampel mit Rahmen	Traffic light with rim
+Formen	Shapes
+Rot bis Schwarz	Red to black
+Kennzeichen	Indicators
+Kennzeichen ohne Kreis	Indicators without circle
+Bewertung	Rating
+Balken	Bars
+Viertel	Quarters
+Kästchen	Boxes
+Farbige Sterne	Colored stars
+Personen	People
+Flagge lila	Purple flag
+Flagge schwarz	Black flag
+Pfeil nach oben	Arrow up
+Pfeil schräg nach oben	Arrow diagonally up
+Pfeil nach rechts	Arrow right
+Pfeil schräg nach unten	Arrow diagonally down
+Pfeil nach unten	Arrow down
+Grauer Pfeil nach oben	Gray arrow up
+Grauer Pfeil schräg nach oben	Gray arrow diagonally up
+Grauer Pfeil nach rechts	Gray arrow right
+Grauer Pfeil schräg nach unten	Gray arrow diagonally down
+Grauer Pfeil nach unten	Gray arrow down
+Steigend	Rising
+Gleichbleibend	Unchanged
+Fallend	Falling
+Ampel grün	Green light
+Ampel gelb	Yellow light
+Ampel rot	Red light
+Ampel aus	Light off
+Ampel grün mit Rahmen	Green light with rim
+Ampel gelb mit Rahmen	Yellow light with rim
+Ampel rot mit Rahmen	Red light with rim
+Kreis grün	Green circle
+Dreieck gelb	Yellow triangle
+Raute rot	Red diamond
+Punkt rot	Red dot
+Punkt rosa	Pink dot
+Punkt grau	Gray dot
+Punkt schwarz	Black dot
+Achtung	Attention
+Häkchen	Check mark
+Ausrufezeichen	Exclamation mark
+Kreuz	Cross
+Stern leer	Empty star
+Stern halb	Half star
+Stern voll	Full star
+Balken {} von 4	{} of 4 bars
+Viertel {} von 4	{} of 4 quarters
+Kästchen {} von 4	{} of 4 boxes
+Blitz	Lightning
+Daumen hoch	Thumbs up
+Daumen runter	Thumbs down
+Stern rot	Red star
+Stern orange	Orange star
+Stern grün	Green star
+Stern blau	Blue star
+Stern lila	Purple star
+Lachend	Laughing
+Überrascht	Surprised
+Verärgert	Angry
+Frau	Woman
+Stift	Pencil
+Schloss	Lock
+Glocke	Bell
+Ort	Location
+Pokal	Trophy
+Rakete	Rocket
 Schriftkopf\nzeigen	Show\ntitle block
 Feld\nhinzufügen	Add\nfield
 Schriftkopf\nschließen	Close\ntitle block

@@ -226,7 +226,6 @@ Wie das Design	Como o design
 Wie die Map	Como o mapa
 Wiederherstellen	Restaurar
 Wiederholen	Refazer
-Zeichen, Gesichter und mehr	Sinais, rostos e mais
 Zeitachse	Linha do tempo
 Zen-\nModus	Modo\nzen
 Zentriert	Centralizado
@@ -1228,6 +1227,82 @@ Datum	Data
 Version	Versão
 Blatt	Folha
 Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientação da folha: retrato, paisagem ou automática conforme o mapa
+Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr	Biblioteca de símbolos: setas, semáforos, avaliações, sinais e mais
+Symbolbibliothek	Biblioteca de símbolos
+Symbol suchen …	Buscar símbolo …
+Kein Symbol gefunden	Nenhum símbolo encontrado
+Pfeile	Setas
+Graue Pfeile	Setas cinza
+Tendenz	Tendência
+Ampel	Semáforo
+Ampel mit Rahmen	Semáforo com moldura
+Formen	Formas
+Rot bis Schwarz	Vermelho a preto
+Kennzeichen	Indicadores
+Kennzeichen ohne Kreis	Indicadores sem círculo
+Bewertung	Avaliação
+Balken	Barras
+Viertel	Quartos
+Kästchen	Caixas
+Farbige Sterne	Estrelas coloridas
+Personen	Pessoas
+Flagge lila	Bandeira roxa
+Flagge schwarz	Bandeira preta
+Pfeil nach oben	Seta para cima
+Pfeil schräg nach oben	Seta na diagonal para cima
+Pfeil nach rechts	Seta para a direita
+Pfeil schräg nach unten	Seta na diagonal para baixo
+Pfeil nach unten	Seta para baixo
+Grauer Pfeil nach oben	Seta cinza para cima
+Grauer Pfeil schräg nach oben	Seta cinza na diagonal para cima
+Grauer Pfeil nach rechts	Seta cinza para a direita
+Grauer Pfeil schräg nach unten	Seta cinza na diagonal para baixo
+Grauer Pfeil nach unten	Seta cinza para baixo
+Steigend	Em alta
+Gleichbleibend	Estável
+Fallend	Em queda
+Ampel grün	Semáforo verde
+Ampel gelb	Semáforo amarelo
+Ampel rot	Semáforo vermelho
+Ampel aus	Semáforo apagado
+Ampel grün mit Rahmen	Semáforo verde com moldura
+Ampel gelb mit Rahmen	Semáforo amarelo com moldura
+Ampel rot mit Rahmen	Semáforo vermelho com moldura
+Kreis grün	Círculo verde
+Dreieck gelb	Triângulo amarelo
+Raute rot	Losango vermelho
+Punkt rot	Ponto vermelho
+Punkt rosa	Ponto rosa
+Punkt grau	Ponto cinza
+Punkt schwarz	Ponto preto
+Achtung	Atenção
+Häkchen	Marca de verificação
+Ausrufezeichen	Ponto de exclamação
+Kreuz	Cruz
+Stern leer	Estrela vazia
+Stern halb	Meia estrela
+Stern voll	Estrela cheia
+Balken {} von 4	{} de 4 barras
+Viertel {} von 4	{} de 4 quartos
+Kästchen {} von 4	{} de 4 caixas
+Blitz	Raio
+Daumen hoch	Polegar para cima
+Daumen runter	Polegar para baixo
+Stern rot	Estrela vermelha
+Stern orange	Estrela laranja
+Stern grün	Estrela verde
+Stern blau	Estrela azul
+Stern lila	Estrela roxa
+Lachend	Rindo
+Überrascht	Surpreso
+Verärgert	Irritado
+Frau	Mulher
+Stift	Lápis
+Schloss	Cadeado
+Glocke	Sino
+Ort	Local
+Pokal	Troféu
+Rakete	Foguete
 Schriftkopf\nzeigen	Mostrar\ncarimbo
 Feld\nhinzufügen	Adicionar\ncampo
 Schriftkopf\nschließen	Fechar\ncarimbo
