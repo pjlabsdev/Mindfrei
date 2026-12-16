@@ -131,7 +131,7 @@ impl Session {
         match ran {
             Ok(v) => {
                 if let Some((map, sel, _)) = &before {
-                    if self.map.nodes.len() > map.nodes.len() || id == "node.reparent" || id.starts_with("edit.") {
+                    if self.map.nodes.len() > map.nodes.len() || matches!(id, "node.reparent" | "node.indent") || id.starts_with("edit.") {
                         if let Err(e) = self.map.check_depth() {
                             self.map = map.clone();
                             self.sel = *sel;
@@ -492,6 +492,16 @@ pub fn always(_: &Session, _: NodeId) -> Result<()> {
 fn not_root(s: &Session, t: NodeId) -> Result<()> {
     if t == s.map.root { Err("das zentrale Thema ist ausgewählt".into()) } else { Ok(()) }
 }
+fn prev_sibling(s: &Session, id: NodeId) -> Option<NodeId> {
+    let parent = s.map.nodes[id].parent?;
+    let kids = &s.map.nodes[parent].children;
+    let pos = kids.iter().position(|&c| c == id)?;
+    let prev = kids[..pos].iter().rev().copied().find(|&c| s.map.nodes[c].side == s.map.nodes[id].side || parent != s.map.root)?;
+    Some(prev)
+}
+fn has_prev_sibling(s: &Session, t: NodeId) -> Result<()> {
+    if prev_sibling(s, t).is_some() { Ok(()) } else { Err("kein Nachbarpunkt davor".into()) }
+}
 fn deep(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
 }
@@ -720,6 +730,31 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!("node.moveDown", "Nach unten", ["Start", "Anordnen"], Some("Cmd+Down"), "{id|path?}", not_root, |s, p| {
                 let id = s.target(p)?;
                 s.map.move_within(id, 1);
+                Ok(json!({"path": s.path_of(id)}))
+            }),
+            cmd!("node.outdent", "Eine Ebene höher", ["Start", "Anordnen"], Some("Shift+Tab"), "{id|path?} – Punkt wird Nachbar seines Elternpunkts (direkt dahinter)", deep, |s, p| {
+                let id = s.target(p)?;
+                let parent = s.map.nodes[id].parent.ok_or("kein Elternpunkt")?;
+                let grand = s.map.nodes[parent].parent.ok_or("schon auf der obersten Ebene")?;
+                s.map.nodes[parent].children.retain(|&c| c != id);
+                let pos = s.map.nodes[grand].children.iter().position(|&c| c == parent).map_or(s.map.nodes[grand].children.len(), |i| i + 1);
+                s.map.nodes[grand].children.insert(pos, id);
+                s.map.nodes[id].parent = Some(grand);
+                s.map.nodes[id].side = s.map.nodes[parent].side;
+                s.map.nodes[id].free = None;
+                s.map.nodes[id].offset = None;
+                s.sel = id;
+                Ok(json!({"path": s.path_of(id)}))
+            }),
+            cmd!("node.indent", "Eine Ebene tiefer", ["Start", "Anordnen"], Some("Cmd+Right"), "{id|path?} – Punkt wird letzter Unterpunkt des Nachbarn davor", has_prev_sibling, |s, p| {
+                let id = s.target(p)?;
+                let prev = prev_sibling(s, id).ok_or("kein Nachbarpunkt davor")?;
+                if !s.map.reparent(id, prev) {
+                    return Err("dorthin kann der Punkt nicht".into());
+                }
+                s.map.nodes[id].free = None;
+                s.map.nodes[id].offset = None;
+                s.sel = id;
                 Ok(json!({"path": s.path_of(id)}))
             }),
             cmd!("node.reparent", "Umhängen", [], None, "{id|path: Punkt, parent: id|path}", always, |s, p| {
@@ -1837,6 +1872,30 @@ mod tests {
         assert_eq!(s.map.count(), 4);
         assert!(s.execute("node.delete", json!({"path": ""})).is_err());
         assert_eq!(s.map.count(), 4, "fehlgeschlagener Befehl ändert nichts");
+    }
+
+    #[test]
+    fn indent_and_outdent() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        s.execute("node.addChild", json!({"text": "A1"})).unwrap();
+        s.execute("node.addSibling", json!({"text": "A2"})).unwrap();
+        s.execute("node.addSibling", json!({"text": "A3"})).unwrap();
+        let a2 = s.resolve_path("0/1").unwrap();
+        // eine Ebene tiefer: wird letzter Unterpunkt von A1
+        s.execute("node.indent", json!({"id": a2})).unwrap();
+        assert_eq!(s.path_of(a2), "0/0/0");
+        assert!(s.execute("node.indent", json!({"path": "0/0"})).is_err(), "erster Punkt hat keinen Nachbarn davor");
+        // eine Ebene höher: direkt hinter den bisherigen Elternpunkt
+        s.execute("node.outdent", json!({"id": a2})).unwrap();
+        assert_eq!(s.path_of(a2), "0/1");
+        assert_eq!(s.map.nodes[s.resolve_path("0/2").unwrap()].text, "A3");
+        assert!(s.execute("node.outdent", json!({"path": "0"})).is_err(), "Hauptast bleibt am zentralen Thema");
+        s.execute("node.outdent", json!({"id": a2})).unwrap();
+        assert_eq!(s.path_of(a2), "1", "wird Hauptast direkt hinter A");
+        assert_eq!(s.map.nodes[a2].side, s.map.nodes[s.resolve_path("0").unwrap()].side);
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.path_of(a2), "0/1");
     }
 
     #[test]
