@@ -892,6 +892,11 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 let all = ui.input(|i| i.modifiers.shift);
                 app.exec("node.resetPosition", serde_json::json!({"all": all}));
             }
+            let bent = app.s.map.nodes.iter().any(|n| n.alive && n.bend.is_some()) || app.s.map.arrows.iter().any(|a| a.bend.is_some());
+            if small(ui, k, Icon::Balance, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, bent).clicked() {
+                let all = ui.input(|i| i.modifiers.shift);
+                app.exec("line.reset", serde_json::json!({"all": all}));
+            }
         });
     });
     group(ui, k, "Form", |ui| {
