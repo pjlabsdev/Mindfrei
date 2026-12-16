@@ -62,10 +62,6 @@ pub enum Icon {
     Cut,
     Copy,
     Duplicate,
-    LayoutLeft,
-    LayoutTree,
-    LayoutTimeline,
-    LayoutFish,
     Floating,
     Relation,
     Boundary,
@@ -108,6 +104,12 @@ pub enum Icon {
     Selection,
     LinkNode,
     Print,
+    Formula,
+    Table,
+    Clipart,
+    Brainstorm,
+    Kanban,
+    Embed,
 }
 
 struct G<'a> {
@@ -449,40 +451,6 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.line(&[(10.5, 4.0), (15.0, 4.0)], c, 1.4);
             g.line(&[(10.5, 12.0), (15.0, 12.0)], accent, 1.4);
         }
-        Icon::LayoutLeft => {
-            g.rect(10.5, 6.5, 5.0, 3.0, 1.5, Some(accent), None);
-            for y in [2.5, 8.0, 13.5] {
-                g.branch((10.5, 8.0), (6.0, y), c, 1.2);
-                g.line(&[(6.0, y), (1.0, y)], c, 1.2);
-            }
-        }
-        Icon::LayoutTree => {
-            g.rect(5.5, 0.8, 5.0, 3.0, 1.5, Some(accent), None);
-            g.line(&[(8.0, 3.8), (8.0, 5.5), (3.0, 5.5), (3.0, 7.0)], c, 1.1);
-            g.line(&[(8.0, 5.5), (12.5, 5.5), (12.5, 7.0)], c, 1.1);
-            for x in [1.0, 10.5] {
-                g.rect(x, 7.0, 4.5, 2.5, 0.8, Some(c), None);
-                g.line(&[(x + 1.2, 9.5), (x + 1.2, 13.5), (x + 3.5, 13.5)], c, 1.0);
-                g.line(&[(x + 1.2, 11.5), (x + 3.5, 11.5)], c, 1.0);
-            }
-        }
-        Icon::LayoutTimeline => {
-            g.line(&[(0.5, 8.0), (15.5, 8.0)], accent, 1.6);
-            for (i, x) in [3.0, 8.0, 13.0].iter().enumerate() {
-                g.circle(*x, 8.0, 1.6, Some(accent), None);
-                let y = if i % 2 == 0 { 12.5 } else { 3.5 };
-                g.line(&[(*x, 8.0), (*x, y)], c, 1.0);
-                g.line(&[(*x, y), (*x + 2.5, y)], c, 1.2);
-            }
-        }
-        Icon::LayoutFish => {
-            g.line(&[(0.5, 8.0), (12.5, 8.0)], c, 1.4);
-            g.fill(&[(15.5, 8.0), (12.0, 5.0), (12.0, 11.0)], accent);
-            for x in [3.0, 8.0] {
-                g.line(&[(x + 2.5, 8.0), (x, 3.0)], c, 1.1);
-                g.line(&[(x + 2.5, 8.0), (x, 13.0)], c, 1.1);
-            }
-        }
         Icon::Floating => {
             g.rect(1.0, 9.0, 5.5, 3.5, 1.5, Some(c), None);
             g.rect(8.5, 2.0, 6.5, 4.0, 2.0, None, Some(accent));
@@ -596,6 +564,50 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.line(&[(9.5, 2.5), (12.0, 5.0), (9.5, 7.5)], c, 1.3);
             g.line(&[(14.0, 11.0), (4.0, 11.0)], accent, 1.3);
             g.line(&[(6.5, 8.5), (4.0, 11.0), (6.5, 13.5)], accent, 1.3);
+        }
+        Icon::Formula => {
+            // Wurzelzeichen mit Strich und x
+            g.line(&[(1.0, 9.0), (3.0, 8.0), (5.5, 14.0), (8.5, 2.0), (15.0, 2.0)], c, 1.3);
+            g.line(&[(9.5, 6.5), (14.0, 12.5)], accent, 1.4);
+            g.line(&[(14.0, 6.5), (9.5, 12.5)], accent, 1.4);
+        }
+        Icon::Table => {
+            g.rect(1.5, 2.5, 13.0, 11.0, 1.5, None, Some(c));
+            g.rect(1.5, 2.5, 13.0, 3.5, 1.5, Some(accent), None);
+            g.line(&[(1.5, 9.5), (14.5, 9.5)], c, 1.0);
+            g.line(&[(6.0, 2.5), (6.0, 13.5)], c, 1.0);
+            g.line(&[(10.5, 2.5), (10.5, 13.5)], c, 1.0);
+        }
+        Icon::Clipart => {
+            g.circle(6.0, 6.0, 4.5, Some(accent), None);
+            g.fill(&[(8.0, 15.0), (11.5, 7.5), (15.0, 15.0)], c);
+            g.rect(1.0, 10.5, 5.5, 4.5, 1.0, None, Some(c));
+        }
+        Icon::Brainstorm => {
+            // Glühbirne mit Strahlen
+            g.circle(8.0, 7.0, 4.2, None, Some(accent));
+            g.line(&[(6.3, 11.5), (6.3, 13.5), (9.7, 13.5), (9.7, 11.5)], c, 1.1);
+            g.line(&[(8.0, 0.5), (8.0, 1.8)], c, 1.1);
+            g.line(&[(1.5, 7.0), (2.8, 7.0)], c, 1.1);
+            g.line(&[(13.2, 7.0), (14.5, 7.0)], c, 1.1);
+            g.line(&[(3.2, 2.2), (4.1, 3.1)], c, 1.1);
+            g.line(&[(12.8, 2.2), (11.9, 3.1)], c, 1.1);
+        }
+        Icon::Kanban => {
+            g.rect(1.0, 1.5, 4.0, 13.0, 1.0, None, Some(c));
+            g.rect(6.0, 1.5, 4.0, 13.0, 1.0, None, Some(c));
+            g.rect(11.0, 1.5, 4.0, 13.0, 1.0, None, Some(c));
+            g.rect(1.8, 3.0, 2.4, 2.5, 0.5, Some(accent), None);
+            g.rect(1.8, 6.5, 2.4, 2.5, 0.5, Some(accent), None);
+            g.rect(6.8, 3.0, 2.4, 2.5, 0.5, Some(accent), None);
+            g.rect(11.8, 3.0, 2.4, 2.5, 0.5, Some(accent), None);
+        }
+        Icon::Embed => {
+            g.rect(1.0, 3.0, 10.0, 9.0, 1.0, None, Some(c));
+            g.fill(&[(2.5, 10.5), (5.0, 7.0), (7.5, 10.5)], c);
+            g.circle(8.0, 6.0, 1.2, Some(c), None);
+            g.line(&[(15.0, 6.0), (15.0, 14.0), (8.0, 14.0)], accent, 1.4);
+            g.line(&[(10.0, 12.0), (8.0, 14.0), (10.0, 16.0)], accent, 1.4);
         }
         Icon::Import => {
             g.closed(&[(5.5, 2.0), (11.5, 2.0), (14.0, 4.5), (14.0, 14.0), (5.5, 14.0)], c, 1.1);

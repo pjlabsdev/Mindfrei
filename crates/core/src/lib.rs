@@ -4,8 +4,11 @@
 pub mod engine;
 pub mod export;
 pub mod fonts;
+pub mod formula;
 pub mod import;
+pub mod kiwi;
 pub mod layout;
+pub mod media;
 pub mod mm;
 pub mod model;
 pub mod office;

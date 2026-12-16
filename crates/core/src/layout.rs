@@ -74,9 +74,18 @@ pub struct Layout {
     pub kind: LayoutKind,
     pub root: NodeId,
     pub summaries: Vec<SummaryBox>,
+    /// Achsen (Zeitachse in Zeilen, Zeilen, senkrechte Zeitachse) als Linienzüge
+    pub axes: Vec<Vec<(f32, f32)>>,
+    /// eigene Kantenführung zu einem Punkt (Linienzug vom Elternpunkt zum Punkt)
+    pub links: Vec<(NodeId, Vec<(f32, f32)>)>,
 }
 
 impl Layout {
+    /// Eigene Kantenführung zu `id`, falls die Anordnung eine vorgibt.
+    pub fn link(&self, id: NodeId) -> Option<&[(f32, f32)]> {
+        self.links.iter().find(|(i, _)| *i == id).map(|(_, p)| p.as_slice())
+    }
+
     pub fn get(&self, id: NodeId) -> Option<&Placed> {
         self.index.get(id).copied().flatten().map(|i| &self.placed[i])
     }
@@ -291,6 +300,59 @@ impl Ctx<'_> {
     }
 }
 
+/// Hauptast auf einer Achse mit seiner Liste darunter (darüber); Hauptast links bei `x`.
+fn spine_column(cx: &Ctx, c: NodeId, x: f32, off: f32, below: bool) -> Block {
+    let (w, h) = cx.size(c);
+    let node = Rect { x, y: off - h / 2.0, w, h };
+    let mut b = Block { items: vec![(c, node, Dir::Spine, 1)], summaries: Vec::new(), bbox: node };
+    let list_dir = if below { Dir::List } else { Dir::ListUp };
+    let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
+    let (mut y0, mut y1, mut right) = (f32::MAX, f32::MIN, node.right());
+    for k in cx.kids(c) {
+        let mut kb = cx.block(k, list_dir);
+        let dy = if below { ly - kb.bbox.y } else { ly - kb.bbox.bottom() };
+        kb.shift(node.x + LIST_INDENT, dy);
+        ly = if below { kb.bbox.bottom() + LIST_GAP } else { kb.bbox.y - LIST_GAP };
+        y0 = y0.min(kb.bbox.y);
+        y1 = y1.max(kb.bbox.bottom());
+        right = right.max(kb.bbox.right());
+        b.absorb(kb);
+    }
+    // Zusammenfassung eines Hauptasts: Klammer rechts neben seinen Unterpunkten
+    if let (Some((sw, sh)), true) = (cx.summary_size(c), y1 > y0) {
+        let at = right + SUMMARY_GAP / 2.0;
+        let label = Rect { x: at + SUMMARY_GAP, y: (y0 + y1) / 2.0 - sh / 2.0, w: sw, h: sh };
+        b.bbox = union(b.bbox, label);
+        b.summaries.push(SummaryBox { id: c, span: (y0, y1), at, dir: Dir::Right, label });
+    }
+    b
+}
+
+/// Zerlegt einen Block aus mehreren Hauptästen wieder in je einen Block pro Hauptast.
+fn split_by_branch(side: Block, group: &[NodeId]) -> Vec<Block> {
+    let mut out: Vec<Block> = Vec::new();
+    let mut cur: Option<Block> = None;
+    for it in side.items {
+        if group.contains(&it.0) {
+            if let Some(b) = cur.take() {
+                out.push(b);
+            }
+            cur = Some(Block { bbox: it.1, items: vec![it], summaries: Vec::new() });
+        } else if let Some(b) = cur.as_mut() {
+            b.bbox = union(b.bbox, it.1);
+            b.items.push(it);
+        }
+    }
+    out.extend(cur);
+    for s in side.summaries {
+        if let Some(b) = out.iter_mut().find(|b| b.items.iter().any(|i| i.0 == s.id)) {
+            b.bbox = union(b.bbox, s.label);
+            b.summaries.push(s);
+        }
+    }
+    out
+}
+
 /// Ordnet die ganze Map an.
 pub fn compute(map: &Map, kind: LayoutKind, measure: &Measure) -> Layout {
     compute_from(map, map.root, kind, measure)
@@ -328,7 +390,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 let gap = SIBLING_GAP[0] * map.style.spacing;
                 let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * (blocks.len() - 1) as f32;
                 let mut cursor = -total / 2.0;
-                let y = rh / 2.0 + 60.0;
+                let y = if dir == Dir::Up { -rh / 2.0 - 60.0 } else { rh / 2.0 + 60.0 };
                 for mut k in blocks {
                     let dx = cursor - k.bbox.x;
                     cursor += k.bbox.w + gap;
@@ -338,32 +400,79 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
             }
         }
     };
+    let mut axes: Vec<Vec<(f32, f32)>> = Vec::new();
+    let mut links: Vec<(NodeId, Vec<(f32, f32)>)> = Vec::new();
+    // Hauptäste der Reihe nach auf zwei Seiten (erste Hälfte rechts bzw. unten)
+    let halves = |kids: &[NodeId]| -> (Vec<NodeId>, Vec<NodeId>) {
+        let n = kids.len().div_ceil(2);
+        (kids[..n].to_vec(), kids[n..].to_vec())
+    };
 
     match kind {
-        LayoutKind::Mindmap => {
+        LayoutKind::Mindmap | LayoutKind::Bracket => {
             let r: Vec<_> = kids.iter().copied().filter(|&c| map.nodes[c].side == Side::Right).collect();
             let l: Vec<_> = kids.iter().copied().filter(|&c| map.nodes[c].side == Side::Left).collect();
             stack_side(r, Dir::Right, &mut all);
             stack_side(l, Dir::Left, &mut all);
         }
-        LayoutKind::Logic => stack_side(kids.clone(), Dir::Right, &mut all),
-        LayoutKind::Left => stack_side(kids.clone(), Dir::Left, &mut all),
+        LayoutKind::Clockwise => {
+            // rechts von oben nach unten, dann links von unten nach oben
+            let (r, mut l) = halves(&kids);
+            l.reverse();
+            stack_side(r, Dir::Right, &mut all);
+            stack_side(l, Dir::Left, &mut all);
+        }
+        LayoutKind::Radial => {
+            let (r, mut l) = halves(&kids);
+            l.reverse();
+            for (group, dir) in [(r, Dir::Right), (l, Dir::Left)] {
+                if group.is_empty() {
+                    continue;
+                }
+                let mut side = Block { items: Vec::new(), summaries: Vec::new(), bbox: root_rect };
+                stack_side(group.clone(), dir, &mut side);
+                // Hauptäste auf einem Bogen: Mitte weit außen, oben und unten nah an der Mitte
+                let blocks = split_by_branch(side, &group);
+                let half = blocks.iter().map(|b| b.bbox.y.abs().max(b.bbox.bottom().abs())).fold(0.0f32, f32::max) + 40.0;
+                for mut b in blocks {
+                    let cy = b.items[0].1.center().1;
+                    let bulge = (half * half - cy * cy).max(0.0).sqrt() * 0.55;
+                    b.shift(if dir == Dir::Right { bulge } else { -bulge }, 0.0);
+                    all.absorb(b);
+                }
+            }
+        }
+        LayoutKind::UpDown => {
+            let (d, u) = halves(&kids);
+            stack_side(d, Dir::Down, &mut all);
+            stack_side(u, Dir::Up, &mut all);
+        }
+        LayoutKind::Logic | LayoutKind::BracketRight => stack_side(kids.clone(), Dir::Right, &mut all),
+        LayoutKind::Left | LayoutKind::BracketLeft => stack_side(kids.clone(), Dir::Left, &mut all),
         LayoutKind::OrgChart => stack_side(kids.clone(), Dir::Down, &mut all),
-        LayoutKind::Tree => {
-            // Hauptäste in einer Reihe unter der Mitte, darunter Listen
+        LayoutKind::OrgUp => stack_side(kids.clone(), Dir::Up, &mut all),
+        LayoutKind::Outline => {
+            // die Mitte oben links, alles darunter als eingerückte Liste
+            let mut b = cx.block(root, Dir::List);
+            b.items[0].2 = Dir::Right;
+            b.shift(-rw / 2.0, -rh / 2.0);
+            all = b;
+        }
+        LayoutKind::Tree | LayoutKind::TreeUp => {
+            // Hauptäste in einer Reihe unter (über) der Mitte, darunter (darüber) Listen
+            let up = kind == LayoutKind::TreeUp;
             let gap = 36.0;
             let blocks: Vec<Block> = kids
                 .iter()
                 .map(|&c| {
-                    let mut b = cx.block(c, Dir::List);
-                    // Hauptast mittig über seiner Liste ausrichten: Bezug linke obere Ecke
-                    b.items[0].2 = Dir::Down;
+                    let mut b = cx.block(c, if up { Dir::ListUp } else { Dir::List });
+                    b.items[0].2 = if up { Dir::Up } else { Dir::Down };
                     b
                 })
                 .collect();
             let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * blocks.len().saturating_sub(1) as f32;
             let mut cursor = -total / 2.0;
-            let y = rh / 2.0 + 56.0;
+            let y = if up { -rh / 2.0 - 56.0 } else { rh / 2.0 + 56.0 };
             for mut k in blocks {
                 let dx = cursor - k.bbox.x;
                 cursor += k.bbox.w + gap;
@@ -371,43 +480,175 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 all.absorb(k);
             }
         }
-        LayoutKind::Timeline | LayoutKind::Fishbone => {
+        LayoutKind::Timeline | LayoutKind::TimelineBelow | LayoutKind::Fishbone | LayoutKind::FishboneLeft => {
             // Achse durch die Mitte; Hauptäste nebeneinander, Unterpunkte abwechselnd unten/oben
-            let fish = kind == LayoutKind::Fishbone;
-            let sign = if fish { -1.0 } else { 1.0 };
-            let mut cursor = if fish { -rw / 2.0 - 60.0 } else { rw / 2.0 + 60.0 };
+            let fish = matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft);
+            let leftward = kind == LayoutKind::Fishbone;
+            let sign = if leftward { -1.0 } else { 1.0 };
+            let mut cursor = if leftward { -rw / 2.0 - 60.0 } else { rw / 2.0 + 60.0 };
             for (i, &c) in kids.iter().enumerate() {
-                let below = i % 2 == 0;
+                let below = i % 2 == 0 || kind == LayoutKind::TimelineBelow;
                 let (w, h) = cx.size(c);
                 // Fischgräte: Hauptast versetzt über/unter der Achse; Zeitachse: auf der Achse
                 let off = if fish { if below { 46.0 + h / 2.0 } else { -46.0 - h / 2.0 } } else { 0.0 };
-                let node_x = if fish { cursor - w } else { cursor };
-                let node = Rect { x: node_x, y: off - h / 2.0, w, h };
-                let mut b = Block { items: vec![(c, node, Dir::Spine, 1)], summaries: Vec::new(), bbox: node };
-                // Unterpunkte als Liste unter (bzw. über) dem Hauptast
-                let list_dir = if below { Dir::List } else { Dir::ListUp };
-                let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
-                let (mut y0, mut y1, mut right) = (f32::MAX, f32::MIN, node.right());
-                for k in cx.kids(c) {
-                    let mut kb = cx.block(k, list_dir);
-                    let dy = if below { ly - kb.bbox.y } else { ly - kb.bbox.bottom() };
-                    kb.shift(node.x + LIST_INDENT, dy);
-                    ly = if below { kb.bbox.bottom() + LIST_GAP } else { kb.bbox.y - LIST_GAP };
-                    y0 = y0.min(kb.bbox.y);
-                    y1 = y1.max(kb.bbox.bottom());
-                    right = right.max(kb.bbox.right());
-                    b.absorb(kb);
-                }
-                // Zusammenfassung eines Hauptasts: Klammer rechts neben seinen Unterpunkten
-                if let (Some((sw, sh)), true) = (cx.summary_size(c), y1 > y0) {
-                    let at = right + SUMMARY_GAP / 2.0;
-                    let label = Rect { x: at + SUMMARY_GAP, y: (y0 + y1) / 2.0 - sh / 2.0, w: sw, h: sh };
-                    b.bbox = union(b.bbox, label);
-                    b.summaries.push(SummaryBox { id: c, span: (y0, y1), at, dir: Dir::Right, label });
+                let node_x = if leftward { cursor - w } else { cursor };
+                let mut b = spine_column(&cx, c, node_x, off, below);
+                // Fischgräte nach links: die Spalte endet am Hauptast
+                if leftward {
+                    let dx = node_x + w - b.bbox.right();
+                    b.shift(dx, 0.0);
                 }
                 let width = b.bbox.w;
                 all.absorb(b);
                 cursor += sign * (width + 34.0);
+            }
+        }
+        LayoutKind::TimelineWave => {
+            // Zeitachse in Zeilen zu je vier Hauptästen, abwechselnd nach rechts und nach links
+            const PER: usize = 4;
+            let cols: Vec<Block> = kids.iter().map(|&c| spine_column(&cx, c, 0.0, 0.0, true)).collect();
+            let colw = cols.iter().map(|b| b.bbox.w).fold(0.0f32, f32::max);
+            let x0 = rw / 2.0 + 60.0;
+            let step = colw + 34.0;
+            let mut axis = vec![(rw / 2.0, 0.0)];
+            let mut y = 0.0f32;
+            let mut it = cols.into_iter().peekable();
+            let mut row = 0usize;
+            while it.peek().is_some() {
+                let chunk: Vec<Block> = it.by_ref().take(PER).collect();
+                let n = chunk.len();
+                let mut below = 0.0f32;
+                let mut above = 0.0f32;
+                for (j, mut b) in chunk.into_iter().enumerate() {
+                    let col = if row.is_multiple_of(2) { j } else { PER - 1 - j };
+                    b.shift(x0 + col as f32 * step, y);
+                    below = below.max(b.bbox.bottom() - y);
+                    above = above.max(y - b.bbox.y);
+                    all.absorb(b);
+                }
+                let (first, last) = if row.is_multiple_of(2) { (0, n - 1) } else { (PER - 1, PER - n) };
+                let xs = |c: usize| x0 + c as f32 * step;
+                if row > 0 {
+                    axis.push((xs(first) + if row.is_multiple_of(2) { -20.0 } else { colw + 20.0 }, y));
+                }
+                let end = if row.is_multiple_of(2) { xs(last) + colw + 20.0 } else { xs(last) - 20.0 };
+                axis.push((end, y));
+                if it.peek().is_some() {
+                    let next_y = y + below + 60.0 + above.max(20.0);
+                    let turn = if row.is_multiple_of(2) { xs(PER - 1) + colw + 20.0 } else { x0 - 20.0 };
+                    axis.pop();
+                    axis.push((turn, y));
+                    axis.push((turn, next_y));
+                    y = next_y;
+                }
+                row += 1;
+            }
+            axes.push(axis);
+        }
+        LayoutKind::TimelineVertical => {
+            // senkrechte Achse unter der Mitte, Hauptäste abwechselnd rechts und links
+            let top = rh / 2.0 + 30.0;
+            let (mut cur_r, mut cur_l, mut last) = (top, top, top - 34.0);
+            let mut bottom = top;
+            for (i, &c) in kids.iter().enumerate() {
+                let right = i % 2 == 0;
+                let dir = if right { Dir::Right } else { Dir::Left };
+                let mut b = cx.block(c, dir);
+                let ty = (if right { cur_r } else { cur_l }).max(last + 34.0);
+                let dy = ty - b.bbox.y;
+                b.shift(if right { 40.0 } else { -40.0 }, dy);
+                let node = b.items[0].1;
+                last = node.y;
+                if right {
+                    cur_r = b.bbox.bottom() + 14.0;
+                } else {
+                    cur_l = b.bbox.bottom() + 14.0;
+                }
+                bottom = bottom.max(node.center().1);
+                let cy = node.center().1;
+                links.push((c, vec![(0.0, cy), (if right { node.x } else { node.right() }, cy)]));
+                all.absorb(b);
+            }
+            if !kids.is_empty() {
+                axes.push(vec![(0.0, rh / 2.0), (0.0, bottom + 24.0)]);
+            }
+        }
+        LayoutKind::Rows => {
+            // Mitte oben links; Hauptäste untereinander, ihre Unterpunkte als Spalten daneben
+            let shift_root = (-rw / 2.0, -rh / 2.0);
+            let mut b = Block { items: vec![(root, Rect { x: 0.0, y: 0.0, w: rw, h: rh }, Dir::Right, 0)], summaries: Vec::new(), bbox: Rect { x: 0.0, y: 0.0, w: rw, h: rh } };
+            let mut y = rh + 18.0;
+            for &c in &kids {
+                let (w, h) = cx.size(c);
+                let node = Rect { x: LIST_INDENT, y, w, h };
+                let mut row = Block { items: vec![(c, node, Dir::List, 1)], summaries: Vec::new(), bbox: node };
+                let mut x = node.right() + 40.0;
+                for k in cx.kids(c) {
+                    let mut kb = cx.block(k, Dir::List);
+                    kb.items[0].2 = Dir::Spine;
+                    // Unterpunkt steht auf der Achse der Zeile (Unterstrich = Achse)
+                    let kh = kb.items[0].1.h;
+                    kb.shift(x, node.center().1 - kh);
+                    x = kb.bbox.right() + 28.0;
+                    row.absorb(kb);
+                }
+                if row.items.len() > 1 {
+                    axes.push(vec![(node.right() + shift_root.0, node.center().1 + shift_root.1), (x - 28.0 + shift_root.0, node.center().1 + shift_root.1)]);
+                }
+                y = row.bbox.bottom() + 22.0;
+                b.absorb(row);
+            }
+            b.shift(shift_root.0, shift_root.1);
+            all = b;
+        }
+        LayoutKind::Grid => {
+            // Hauptäste als Kacheln (mit Liste) in einem Raster unter der Mitte
+            let n = kids.len();
+            if n > 0 {
+                let ncols = (n as f32).sqrt().ceil() as usize;
+                let blocks: Vec<Block> = kids
+                    .iter()
+                    .map(|&c| {
+                        let mut b = cx.block(c, Dir::List);
+                        b.items[0].2 = Dir::Down;
+                        b
+                    })
+                    .collect();
+                let mut colw = vec![0.0f32; ncols];
+                let mut rowh = vec![0.0f32; n.div_ceil(ncols)];
+                for (i, b) in blocks.iter().enumerate() {
+                    colw[i % ncols] = colw[i % ncols].max(b.bbox.w);
+                    rowh[i / ncols] = rowh[i / ncols].max(b.bbox.h);
+                }
+                const CG: f32 = 40.0;
+                const RG: f32 = 50.0;
+                let total_w = colw.iter().sum::<f32>() + CG * (ncols - 1) as f32;
+                let left = -total_w / 2.0;
+                let trunk = left - 22.0;
+                let mut row_top = vec![rh / 2.0 + RG];
+                for h in &rowh {
+                    let last = *row_top.last().unwrap_or(&0.0);
+                    row_top.push(last + h + RG);
+                }
+                for (i, mut b) in blocks.into_iter().enumerate() {
+                    let (r, c) = (i / ncols, i % ncols);
+                    let x = left + colw[..c].iter().sum::<f32>() + CG * c as f32;
+                    let top = row_top[r];
+                    let dx = x - b.bbox.x;
+                    let dy = top - b.bbox.y;
+                    b.shift(dx, dy);
+                    let node = b.items[0].1;
+                    let cxn = node.x + node.w.min(40.0) / 2.0 + 6.0;
+                    let bus = top - RG / 2.0;
+                    let g0 = row_top[0] - RG / 2.0;
+                    let pts = if r == 0 {
+                        vec![(0.0, rh / 2.0), (0.0, bus), (cxn, bus), (cxn, node.y)]
+                    } else {
+                        vec![(0.0, rh / 2.0), (0.0, g0), (trunk, g0), (trunk, bus), (cxn, bus), (cxn, node.y)]
+                    };
+                    links.push((kids[i], pts));
+                    all.absorb(b);
+                }
             }
         }
     }
@@ -433,6 +674,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
     let mut bounds = all.bbox;
     // Frei verschobene Punkte: Teilbaum um die gespeicherte Verschiebung versetzen.
     // Verschachtelte Verschiebungen addieren sich, weil jeder Nachfahre mitwandert.
+    let mut offsets: Option<Vec<(f32, f32)>> = None;
     if placed.iter().any(|p| p.id != root && map.nodes[p.id].offset.is_some()) {
         let mut acc = vec![(0.0f32, 0.0f32); n];
         // `placed` ist in Vorordnung (Eltern vor Kindern) – Verschiebung von oben nach unten aufsummieren
@@ -468,8 +710,20 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
         for sb in &summaries {
             bounds = union(bounds, sb.label);
         }
+        offsets = Some(acc);
     }
-    Layout { placed, index, bounds, kind, root, summaries }
+    for (id, pts) in links.iter_mut() {
+        if let (Some(last), Some(&(dx, dy))) = (pts.last_mut(), offsets.as_ref().and_then(|a| a.get(*id))) {
+            last.0 += dx;
+            last.1 += dy;
+        }
+    }
+    for a in &axes {
+        for &(x, y) in a {
+            bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
+        }
+    }
+    Layout { placed, index, bounds, kind, root, summaries, axes, links }
 }
 
 #[cfg(test)]
@@ -521,6 +775,63 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn assert_no_overlap(l: &Layout, what: &str) {
+        for (i, a) in l.placed.iter().enumerate() {
+            for b in &l.placed[i + 1..] {
+                let overlap = a.rect.x < b.rect.right() - 0.5 && b.rect.x < a.rect.right() - 0.5 && a.rect.y < b.rect.bottom() - 0.5 && b.rect.y < a.rect.bottom() - 0.5;
+                assert!(!overlap, "{what}: {} überlappt {}", a.id, b.id);
+            }
+        }
+    }
+
+    #[test]
+    fn all_layouts_without_overlap_for_uneven_maps() {
+        for n in [0usize, 1, 2, 3, 5, 7, 9, 13] {
+            let mut m = Map::new("Mitte");
+            for i in 0..n {
+                let b = m.add_child(m.root, &format!("Hauptast {i}"));
+                for j in 0..(i * 3 % 7) {
+                    let c = m.add_child(b, &format!("Punkt {i}.{j} mit längerem Text"));
+                    if j % 2 == 0 {
+                        for k in 0..3 {
+                            m.add_child(c, &format!("Tiefer {k}"));
+                        }
+                    }
+                }
+                if i % 3 == 1 {
+                    m.nodes[b].summary = Some("Zusammenfassung".into());
+                }
+                if i % 2 == 1 {
+                    m.nodes[b].side = Side::Left;
+                }
+            }
+            let meas = |id: NodeId, d: usize| (if d == 0 { 150.0 } else { 70.0 + (id % 5) as f32 * 17.0 }, if id.is_multiple_of(4) { 40.0 } else { 22.0 });
+            for kind in LayoutKind::ALL {
+                let l = compute(&m, kind, &meas);
+                assert_eq!(l.placed.len(), m.count(), "{kind:?}");
+                assert_no_overlap(&l, &format!("{kind:?} mit {n} Hauptästen"));
+                for p in &l.placed {
+                    assert!(p.rect.x.is_finite() && p.rect.y.is_finite(), "{kind:?}");
+                }
+                // jeder Hauptast mit eigener Kantenführung endet an seinem Punkt
+                for (id, pts) in &l.links {
+                    let r = l.get(*id).unwrap().rect;
+                    let (x, y) = *pts.last().unwrap();
+                    assert!(x >= r.x - 1.0 && x <= r.right() + 1.0 && y >= r.y - 1.0 && y <= r.bottom() + 1.0, "{kind:?}: Kante zu {id} endet daneben");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn layout_ids_roundtrip() {
+        for kind in LayoutKind::ALL {
+            assert_eq!(LayoutKind::parse(kind.id()), Some(kind));
+            assert_eq!(LayoutKind::parse(kind.label()), Some(kind));
+        }
+        assert_eq!(LayoutKind::ALL.len(), 22);
     }
 
     #[test]
