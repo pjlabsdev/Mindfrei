@@ -507,7 +507,7 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                     app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
                 }
                 ui.add_space(4.0);
-                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung (Markierungsfarbe)", n.background.is_some(), depth >= 2);
+                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
                 egui::Popup::menu(&hl).show(|ui| {
                     ui.horizontal(|ui| marker_row(app, ui));
                 });
@@ -563,9 +563,8 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 fn marker_row(app: &mut PjMind, ui: &mut Ui) {
     let id = app.s.sel;
     for (name, col) in MARKERS {
-        let c = col.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
         let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch(ui, c, current, &format!("Markierung {name}")).clicked() {
+        if swatch_value(ui, col, current, &format!("Markierung {name}")).clicked() {
             app.exec_sel("format.marker", serde_json::json!({"color": col}));
         }
     }
@@ -870,6 +869,12 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                             app.exec("style.set", serde_json::json!({"background": c}));
                         }
                     }
+                    if swatch_none(ui, crate::theme::is_no_color(st.background.as_deref()))
+                        .on_hover_text(crate::i18n::tr("Durchsichtig: Bild-Export ohne Hintergrundfläche"))
+                        .clicked()
+                    {
+                        app.exec("style.set", serde_json::json!({"background": crate::theme::NO_COLOR}));
+                    }
                 });
                 if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));
@@ -967,22 +972,28 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                         }
                     });
                 }
-                if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
-                    app.exec("format.branchColor", serde_json::json!({"color": null}));
-                }
+                ui.horizontal(|ui| {
+                    if swatch_none(ui, crate::theme::is_no_color(app.s.map.nodes[branch].color.as_deref()))
+                        .on_hover_text(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
+                        .clicked()
+                    {
+                        app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
+                    }
+                    if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
+                        app.exec("format.branchColor", serde_json::json!({"color": null}));
+                    }
+                });
             });
         });
     });
     group(ui, k, "Markierung", |ui| {
-        ui.add_enabled_ui(depth >= 2, |ui| {
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
-                ui.horizontal(|ui| marker_row(app, ui));
-                let bold = app.s.map.nodes[app.s.sel].bold;
-                if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
-                    app.run("node.bold");
-                }
-            });
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+            ui.horizontal(|ui| marker_row(app, ui));
+            let bold = app.s.map.nodes[app.s.sel].bold;
+            if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
+                app.run("node.bold");
+            }
         });
     });
 }
@@ -1236,13 +1247,15 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-pub const MARKERS: [(&str, Option<&str>); 6] = [
-    ("keine", None),
+/// Markierungs- bzw. Füllfarben: `None` wie das Design, „none“ keine Füllung.
+pub const MARKERS: [(&str, Option<&str>); 7] = [
+    ("Standard (wie das Design)", None),
     ("rosa", Some("#f7dcdc")),
     ("gelb", Some("#fbefb3")),
     ("grün", Some("#d6f0dc")),
     ("blau", Some("#d8e7f8")),
     ("lila", Some("#e6dcf5")),
+    ("Keine Farbe", Some(crate::theme::NO_COLOR)),
 ];
 
 
@@ -1272,12 +1285,36 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
 
 
 /// Größenfeld wie in GridCraft: Zahl eintippen und Enter, oder aus der Liste wählen.
+/// Gleicher Rahmen, gleiche Höhe und Schrift wie die Schriftart-Auswahl daneben, Pfeil im Feld.
 fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
     let mut out = None;
     let current = format!("{}", (pt * 2.0).round() / 2.0);
     let id = ui.make_persistent_id("pj_size_box");
     let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
-    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(28.0).margin(egui::Margin::symmetric(3, 2)).align(egui::Align2::CENTER_CENTER).id(id.with("edit")));
+    let pad = ui.spacing().button_padding;
+    let h = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Button) + 2.0 * pad.y);
+    let (rect, frame) = ui.allocate_exact_size(vec2(50.0, h), Sense::hover());
+    let arrow_w = ui.spacing().icon_width + pad.x;
+    let text_rect = Rect::from_min_max(rect.min + vec2(pad.x, 0.0), pos2(rect.right() - arrow_w, rect.bottom()));
+    let arrow_rect = Rect::from_min_max(pos2(rect.right() - arrow_w, rect.top()), rect.max);
+    let edit = egui::TextEdit::singleline(&mut text)
+        .frame(egui::Frame::NONE)
+        .font(egui::TextStyle::Button)
+        .margin(egui::Margin::ZERO)
+        .align(egui::Align2::LEFT_CENTER)
+        .id(id.with("edit"));
+    let r = ui.put(text_rect, edit);
+    ui.advance_cursor_after_rect(rect);
+    let arrow = ui.interact(arrow_rect, id.with("arrow"), Sense::click());
+    // Rahmen wie bei der Auswahlliste: Zustand aus Feld und Pfeil zusammen
+    let hovered = frame.hovered() || r.hovered() || arrow.hovered();
+    let w = ui.visuals().widgets.clone();
+    let style = if r.has_focus() || arrow.is_pointer_button_down_on() { &w.active } else if hovered { &w.hovered } else { &w.inactive };
+    let painter = ui.painter();
+    painter.rect(rect, style.corner_radius, egui::Color32::TRANSPARENT, if r.has_focus() { ui.visuals().selection.stroke } else { style.bg_stroke }, StrokeKind::Inside);
+    let c = arrow_rect.center() - vec2(pad.x * 0.5, 0.0);
+    let s = ui.spacing().icon_width * 0.32;
+    painter.add(egui::Shape::convex_polygon(vec![c + vec2(-s, -s * 0.5), c + vec2(s, -s * 0.5), c + vec2(0.0, s * 0.6)], style.fg_stroke.color, Stroke::NONE));
     if r.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text.clone()));
     }
@@ -1290,13 +1327,9 @@ fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
         }
     }
     r.on_hover_text(crate::i18n::tr("Schriftgröße"));
-    let (ar, arrow) = ui.allocate_exact_size(vec2(14.0, 22.0), Sense::click());
-    let col = if arrow.hovered() { ui.visuals().strong_text_color() } else { ui.visuals().text_color() };
-    let c = ar.center();
-    ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -1.5), c + vec2(3.5, -1.5), c + vec2(0.0, 2.5)], col, Stroke::NONE));
     let arrow = arrow.on_hover_text(crate::i18n::tr("Schriftgröße"));
     egui::Popup::menu(&arrow).show(|ui| {
-        ui.set_min_width(48.0);
+        ui.set_min_width(46.0);
         for v in crate::model::FONT_SIZES {
             if ui.selectable_label((v - pt).abs() < 0.25, format!("{}", v as i32)).clicked() {
                 out = Some(v);

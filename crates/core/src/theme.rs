@@ -25,6 +25,24 @@ fn hex(s: &str) -> Color32 {
     parse_hex(s).unwrap_or(Color32::GRAY)
 }
 
+/// Gespeicherter Wert für „Keine Farbe“: keine Füllung bzw. transparenter Hintergrund.
+/// Anders als `None` (automatisch, Farbe aus dem Design) wird dann gar nichts gefüllt.
+pub const NO_COLOR: &str = "none";
+
+/// Ist der gespeicherte Farbwert „Keine Farbe“?
+pub fn is_no_color(s: Option<&str>) -> bool {
+    s.is_some_and(|s| s.trim().eq_ignore_ascii_case(NO_COLOR))
+}
+
+/// Gültiger Farbwert für Befehle: `#rrggbb` oder „none“.
+pub fn valid_color(s: &str) -> Option<String> {
+    if is_no_color(Some(s)) {
+        Some(NO_COLOR.into())
+    } else {
+        parse_hex(s).map(|_| s.trim().to_string())
+    }
+}
+
 pub fn parse_hex(s: &str) -> Option<Color32> {
     let s = s.trim().trim_start_matches('#');
     if s.len() != 6 {

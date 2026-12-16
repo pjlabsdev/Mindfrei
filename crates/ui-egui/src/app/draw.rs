@@ -509,16 +509,32 @@ fn markers_w(n: &crate::model::Node) -> f32 {
 
 // ---------- Farben ----------
 
-pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
-    if let Some(c) = map.nodes[id].color.as_deref().and_then(parse_hex) {
-        if map.depth(id) >= 1 {
-            return c;
+/// Gespeicherte Astfarbe eines Punkts: eigene Farbe (ab Ebene 1) oder die seines Hauptasts.
+fn branch_raw(map: &Map, id: NodeId) -> Option<&str> {
+    if map.depth(id) >= 1 {
+        if let Some(c) = map.nodes[id].color.as_deref() {
+            return Some(c);
         }
     }
-    let Some(b) = map.branch_of(id) else { return t.root_fill };
-    if let Some(c) = map.nodes[b].color.as_deref().and_then(parse_hex) {
-        return c;
+    map.nodes[map.branch_of(id)?].color.as_deref()
+}
+
+/// Hat der Ast „Keine Farbe“? Dann neutrale Linien und Hauptthemen ohne Füllung.
+pub fn branch_uncolored(map: &Map, id: NodeId) -> bool {
+    crate::theme::is_no_color(branch_raw(map, id))
+}
+
+pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
+    match branch_raw(map, id) {
+        Some(c) if crate::theme::is_no_color(Some(c)) => return mix(t.muted, t.text, 0.3),
+        Some(c) => {
+            if let Some(c) = parse_hex(c) {
+                return c;
+            }
+        }
+        None => {}
     }
+    let Some(b) = map.branch_of(id) else { return t.root_fill };
     if !map.style.rainbow {
         return t.branches[0];
     }
@@ -1020,20 +1036,35 @@ impl Scene<'_> {
         if self.hits.contains(&p.id) {
             pen.rect(r.expand(4.0 * z), 8.0 * z, t.search.gamma_multiply(0.7), None);
         }
-        let bg = n.background.as_deref().and_then(parse_hex);
+        // „Keine Farbe“: keine Füllung, nur der Umriss bleibt sichtbar
+        let no_fill = crate::theme::is_no_color(n.background.as_deref());
+        let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
+        let plain_text = if n.link.is_some() { t.link } else { t.text };
         let text_col = if d == 0 {
-            pen.rect(r, (r.height() / 2.0).min(120.0), t.root_fill, None);
-            t.root_text
-        } else if d == 1 || free {
-            let fill = bg.unwrap_or(col);
-            pen.rect(r, 9.0 * z, fill, None);
-            if bg.is_none() {
-                pen.polyline(&[r.left_bottom() + vec2(6.0 * z, 1.5 * z), r.right_bottom() + vec2(-6.0 * z, 1.5 * z)], 2.0 * z, col.gamma_multiply(0.45), false);
+            let radius = (r.height() / 2.0).min(120.0);
+            if no_fill {
+                pen.rect(r, radius, Color32::TRANSPARENT, Some((2.0 * z.sqrt(), t.root_fill)));
+                plain_text
+            } else {
+                let fill = bg.unwrap_or(t.root_fill);
+                pen.rect(r, radius, fill, None);
+                if bg.is_some() { on(fill) } else { t.root_text }
             }
-            on(fill)
+        } else if d == 1 || free {
+            if no_fill || (bg.is_none() && branch_uncolored(map, p.id)) {
+                pen.rect(r, 9.0 * z, Color32::TRANSPARENT, Some((1.6 * z.sqrt(), col)));
+                plain_text
+            } else {
+                let fill = bg.unwrap_or(col);
+                pen.rect(r, 9.0 * z, fill, None);
+                if bg.is_none() {
+                    pen.polyline(&[r.left_bottom() + vec2(6.0 * z, 1.5 * z), r.right_bottom() + vec2(-6.0 * z, 1.5 * z)], 2.0 * z, col.gamma_multiply(0.45), false);
+                }
+                on(fill)
+            }
         } else {
             let tint = mix(t.background, col, if t.dark { 0.22 } else { 0.12 });
-            let fill = bg.unwrap_or(tint);
+            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(tint) };
             let lw = (if d == 2 { 2.0 } else { 1.4 }) * z.sqrt();
             match shape {
                 Shape::Underline => {
@@ -1053,10 +1084,8 @@ impl Scene<'_> {
             }
             if let Some(b) = bg {
                 on(b)
-            } else if n.link.is_some() {
-                t.link
             } else {
-                t.text
+                plain_text
             }
         };
 
@@ -1426,26 +1455,27 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
 }
 
 /// Ganze Map als SVG-Dokument in natürlicher Größe.
-pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme) -> String {
+/// `transparent`: Hintergrund der Map auf „Keine Farbe“ – das Bild bekommt keine Hintergrundfläche.
+pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, transparent: bool) -> String {
     let b = layout.bounds;
     let m = 40.0;
     let (w, h) = (b.w + 2.0 * m, b.h + 2.0 * m);
     let body = build(pos2(-b.x + m, -b.y + m), 1.0);
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.0} {h:.0}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{}\"/>\n{body}</svg>\n",
-        rgba(theme.background)
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.0} {h:.0}\">\n{}{body}</svg>\n",
+        if transparent { String::new() } else { format!("<rect width=\"100%\" height=\"100%\" fill=\"{}\"/>\n", rgba(theme.background)) }
     )
 }
 
 /// Map auf eine Seite eingepasst (Maße in Punkt), für PDF und Druck.
-pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, page: &crate::page::PageSetup) -> String {
+pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, page: &crate::page::PageSetup, transparent: bool) -> String {
     let b = layout.bounds;
     let (pw, ph) = page.page_pt(b.w, b.h);
     let m = page.margin_mm * crate::page::MM_TO_PT;
     let z = ((pw - 2.0 * m) / b.w.max(1.0)).min((ph - 2.0 * m) / b.h.max(1.0)).min(3.0);
     let origin = pos2(pw / 2.0 - (b.x + b.w / 2.0) * z, ph / 2.0 - (b.y + b.h / 2.0) * z);
     let body = build(origin, z);
-    let bg = if page.background { rgba(theme.background) } else { "#ffffff".into() };
+    let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"0 0 {pw:.2} {ph:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{body}</svg>\n"
     )
@@ -1595,7 +1625,7 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         scene(origin, z).draw(&mut pen);
         pen.out
     };
-    svg_document(&build, &framed, theme)
+    svg_document(&build, &framed, theme, crate::theme::is_no_color(map.style.background.as_deref()))
 }
 
 /// Eingebaute Cliparts: eigene Vektorzeichnungen in einem 16 × 16-Raster.

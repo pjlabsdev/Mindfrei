@@ -1151,11 +1151,12 @@ impl PjMind {
                 framed.bounds = crate::layout::Rect { x: e.min.x, y: e.min.y, w: e.width(), h: e.height() };
             }
         }
+        let no_bg = crate::theme::is_no_color(self.s.map.style.background.as_deref());
         if paged {
             let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
-            Some(draw::svg_page(&build, &framed, &theme, &page))
+            Some(draw::svg_page(&build, &framed, &theme, &page, no_bg))
         } else {
-            Some(draw::svg_document(&build, &framed, &theme))
+            Some(draw::svg_document(&build, &framed, &theme, no_bg))
         }
     }
 
@@ -1682,18 +1683,17 @@ impl PjMind {
 
         ui.add_space(8.0);
         ui.separator();
-        if depth >= 2 {
-            ui.label(crate::i18n::tr("Markierung"));
-            ui.horizontal_wrapped(|ui| {
-                for (name, col) in MARKERS {
-                    let c = col.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
-                    let current = self.s.map.nodes[id].background.as_deref() == col;
-                    if swatch(ui, c, current, name).clicked() {
-                        self.s.checkpoint("Änderung");
-                        self.s.map.nodes[id].background = col.map(String::from);
-                    }
+        ui.label(crate::i18n::tr(if depth >= 2 { "Markierung" } else { "Füllung" }));
+        ui.horizontal_wrapped(|ui| {
+            for (name, col) in MARKERS {
+                let current = self.s.map.nodes[id].background.as_deref() == col;
+                if swatch_value(ui, col, current, name).clicked() {
+                    self.s.checkpoint("Änderung");
+                    self.s.map.nodes[id].background = col.map(String::from);
                 }
-            });
+            }
+        });
+        if depth >= 2 {
             let mut bold = self.s.map.nodes[id].bold;
             if ui.checkbox(&mut bold, crate::i18n::tr("Fett")).changed() {
                 self.s.checkpoint("Änderung");
@@ -1708,6 +1708,10 @@ impl PjMind {
                 if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
                     self.s.checkpoint("Änderung");
                     self.s.map.nodes[branch].color = None;
+                }
+                if swatch_none(ui, theme::is_no_color(self.s.map.nodes[branch].color.as_deref())).clicked() {
+                    self.s.checkpoint("Änderung");
+                    self.s.map.nodes[branch].color = Some(theme::NO_COLOR.into());
                 }
                 for c in palette {
                     let hex = to_hex(c);
@@ -2547,8 +2551,9 @@ fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Res
     let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
     let p = ui.painter();
     if c == Color32::TRANSPARENT {
+        // automatisch: Farbe aus dem Design
         p.circle_stroke(rect.center(), 8.0, Stroke::new(1.0, ui.visuals().weak_text_color()));
-        p.line_segment([rect.left_bottom() + vec2(5.0, -5.0), rect.right_top() + vec2(-5.0, 5.0)], Stroke::new(1.0, ui.visuals().weak_text_color()));
+        p.text(rect.center(), egui::Align2::CENTER_CENTER, "A", egui::FontId::proportional(10.0), ui.visuals().weak_text_color());
     } else {
         p.circle_filled(rect.center(), 8.0, c);
     }
@@ -2556,6 +2561,29 @@ fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Res
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
     resp.on_hover_text(tip)
+}
+
+/// Feld „Keine Farbe“: weißer Kreis mit roter Diagonale.
+fn swatch_none(ui: &mut egui::Ui, selected: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
+    let p = ui.painter();
+    p.circle_filled(rect.center(), 8.0, Color32::WHITE);
+    p.circle_stroke(rect.center(), 8.0, Stroke::new(1.0, ui.visuals().weak_text_color()));
+    let d = vec2(5.6, 5.6);
+    p.line_segment([rect.center() + vec2(-d.x, d.y), rect.center() + vec2(d.x, -d.y)], Stroke::new(1.6, Color32::from_rgb(0xd1, 0x34, 0x38)));
+    if selected {
+        p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
+    }
+    resp.on_hover_text(crate::i18n::tr("Keine Farbe"))
+}
+
+/// Farbfeld zu einem gespeicherten Wert: `None` automatisch, „none“ keine Farbe, sonst die Farbe.
+fn swatch_value(ui: &mut egui::Ui, value: Option<&str>, selected: bool, tip: &str) -> egui::Response {
+    if theme::is_no_color(value) {
+        return swatch_none(ui, selected);
+    }
+    let c = value.and_then(parse_hex).unwrap_or(Color32::TRANSPARENT);
+    swatch(ui, c, selected, tip)
 }
 
 fn sanitize(s: &str) -> String {
@@ -2615,7 +2643,20 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
         "tiff" => image::ImageFormat::Tiff,
         _ => image::ImageFormat::WebP,
     };
-    let img = if kind == "jpg" { image::DynamicImage::ImageRgb8(img.to_rgb8()) } else { img };
+    let img = if kind == "jpg" {
+        // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
+        let mut rgba = img.to_rgba8();
+        for px in rgba.pixels_mut() {
+            let a = px[3] as u16;
+            for i in 0..3 {
+                px[i] = ((px[i] as u16 * a + 255 * (255 - a)) / 255) as u8;
+            }
+            px[3] = 255;
+        }
+        image::DynamicImage::ImageRgb8(image::DynamicImage::ImageRgba8(rgba).to_rgb8())
+    } else {
+        img
+    };
     let mut out = std::io::Cursor::new(Vec::new());
     img.write_to(&mut out, fmt).map_err(|e| e.to_string())?;
     Ok(out.into_inner())
@@ -3144,6 +3185,39 @@ mod headless {
         let back = crate::mm::parse(&text).expect("mm");
         assert_eq!(back.max_depth(), 3000);
         assert!(crate::office::docx(&back).is_ok() && crate::office::xmind(&back).is_ok());
+    }
+
+    /// „Keine Farbe“: Themen ohne Füllung, Bild-Export ohne Hintergrundfläche.
+    #[test]
+    fn no_color_fills_and_background() {
+        let mut m = Map::new("Mitte");
+        let a = m.add_child(m.root, "Ast");
+        let a1 = m.add_child(a, "Blatt");
+        let mut app = app(m);
+        let normal = app.svg_string(false).expect("svg");
+        assert!(normal.lines().nth(1).is_some_and(|l| l.starts_with("<rect width=\"100%\"")));
+        app.s.map.style.background = Some("none".into());
+        app.s.map.style.shape = crate::model::Shape::Rounded;
+        for id in [app.s.map.root, a, a1] {
+            app.s.map.nodes[id].background = Some("none".into());
+        }
+        let svg = app.svg_string(false).expect("svg");
+        assert!(!svg.contains("<rect width=\"100%\""), "kein Hintergrund");
+        // jedes Thema nur als Umriss: keine gefüllten Rechtecke mehr
+        let filled = svg.lines().filter(|l| l.starts_with("<rect") && !l.contains("fill=\"none\"")).count();
+        assert_eq!(filled, 0, "{svg}");
+        let png = render_png(&svg).expect("png");
+        let img = image::load_from_memory(&png).expect("png lesbar").to_rgba8();
+        assert_eq!(img.get_pixel(0, 0)[3], 0, "Ecke durchsichtig");
+        let jpg = convert_image(&png, "jpg").expect("jpg");
+        let img = image::load_from_memory(&jpg).expect("jpg lesbar").to_rgb8();
+        assert!(img.get_pixel(0, 0)[0] > 240, "JPEG auf Weiß");
+        // Ast ohne Farbe: Hauptthema ohne Füllung, neutrale Linie
+        app.s.map.nodes[a].background = None;
+        app.s.map.nodes[a].color = Some("none".into());
+        let t = app.view_theme();
+        assert_eq!(draw::branch_color(&app.s.map, &t, a1), draw::mix(t.muted, t.text, 0.3));
+        assert!(draw::branch_uncolored(&app.s.map, a1));
     }
 
     /// Dunkles Farbthema auf eigenem hellem Hintergrund (und umgekehrt): Schrift bleibt lesbar.

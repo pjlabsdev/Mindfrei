@@ -489,7 +489,7 @@ impl MapStyle {
                 "page" => st.page = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "spacing" => st.spacing = v.trim().parse::<f32>().unwrap_or(1.0).clamp(0.4, 3.0),
                 "grid" => st.grid = v.trim() != "false",
-                "background" => st.background = Some(v.trim().to_string()).filter(|t| t.starts_with('#')),
+                "background" => st.background = crate::theme::valid_color(v),
                 "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 _ => {}
