@@ -14,5 +14,6 @@ pub mod model;
 pub mod office;
 pub mod page;
 pub mod route;
+pub mod router;
 pub mod templates;
 pub mod theme;
