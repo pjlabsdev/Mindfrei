@@ -8,6 +8,8 @@ pub mod app;
 pub mod app_icon;
 pub mod i18n;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod ui_font;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod update;
 
 pub use app::{migrate_from_pjmind, Mindfrei};

@@ -383,7 +383,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
             for (i, name) in TABS.iter().enumerate() {
                 let name = &crate::i18n::trc("Register", name);
                 let active = app.ribbon_tab == i;
-                let font = FontId::new(13.5, if active { family(true) } else { FontFamily::Proportional });
+                let font = FontId::new(13.5, if active { draw::ui_bold() } else { FontFamily::Proportional });
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
                 let (r, resp) = ui.allocate_exact_size(vec2(tw + 22.0, 30.0), Sense::click());
                 tab_rects.push((i, r));
@@ -414,7 +414,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
                 ui.add_space(6.0);
                 let name = crate::i18n::tr("Schriftkopf");
                 let active = app.ribbon_tab == TB_TAB;
-                let font = FontId::new(13.5, family(true));
+                let font = FontId::new(13.5, draw::ui_bold());
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.accent).size().x;
                 let (r, resp) = ui.allocate_exact_size(vec2(tw + 26.0, 30.0), Sense::click());
                 tab_rects.push((TB_TAB, r));
@@ -464,7 +464,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
 }
 
 fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
-    let font = FontId::new(13.5, family(true));
+    let font = FontId::new(13.5, draw::ui_bold());
     let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
     if resp.hovered() {
