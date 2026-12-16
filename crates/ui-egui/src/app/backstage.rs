@@ -526,6 +526,18 @@ fn opt_general(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             }
         });
         ui.end_row();
+        ui.label(crate::i18n::tr("Arbeitsfläche:"));
+        ui.horizontal(|ui| {
+            for (m, l) in [(CanvasMode::Light, "Hell"), (CanvasMode::Dark, "Dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
+                if ui.radio(app.canvas_mode == m, crate::i18n::tr(l)).clicked() {
+                    app.canvas_mode = m;
+                }
+            }
+        });
+        ui.end_row();
+        ui.label("");
+        hint(ui, k, "Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.");
+        ui.end_row();
         ui.label(crate::i18n::tr("Zoom beim Öffnen"));
         ui.horizontal(|ui| {
             if ui.radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {

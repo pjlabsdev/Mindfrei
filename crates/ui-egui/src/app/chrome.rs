@@ -140,15 +140,23 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         }
                     });
                     let dark = app.theme().dark;
-                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus (Rechtsklick: Hell, Dunkel, wie das System)", vec2(28.0, CH));
+                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(28.0, CH));
                     if theme.clicked() {
                         app.run("view.darkMode");
                     }
                     let _ = dark;
                     theme.context_menu(|ui| {
                         for (mode, label) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
-                            if ui.radio(app.ui_mode == mode, label).clicked() {
+                            if ui.radio(app.ui_mode == mode, crate::i18n::tr(label)).clicked() {
                                 app.ui_mode = mode;
+                                ui.close();
+                            }
+                        }
+                        ui.separator();
+                        ui.label(RichText::new(crate::i18n::tr("Arbeitsfläche (Papier)")).small().color(k.dim));
+                        for (mode, label) in [(CanvasMode::Light, "Papier hell"), (CanvasMode::Dark, "Papier dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
+                            if ui.radio(app.canvas_mode == mode, crate::i18n::tr(label)).clicked() {
+                                app.canvas_mode = mode;
                                 ui.close();
                             }
                         }
@@ -408,6 +416,10 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Oberfläche hell", "view.uiLight"),
     ("Oberfläche dunkel", "view.uiDark"),
     ("Oberfläche wie das System", "view.uiSystem"),
+    ("Arbeitsfläche hell/dunkel umschalten", "view.paperToggle"),
+    ("Arbeitsfläche hell (Druckansicht)", "view.paperLight"),
+    ("Arbeitsfläche dunkel", "view.paperDark"),
+    ("Arbeitsfläche wie die Oberfläche", "view.paperUi"),
     ("Einpassen", "view.fit"),
     ("Vergrößern", "view.zoomIn"),
     ("Verkleinern", "view.zoomOut"),
