@@ -807,7 +807,6 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Seite", |ui| {
         paper_button(app, ui, k);
-        orientation_column(app, ui, k);
         page_extras(app, ui, k);
     });
 }
@@ -1167,8 +1166,9 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{PageSetup, HEADER_FIELDS};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     column(ui, |ui| {
+        orientation_button(app, ui, k);
         let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {} %", &[&format!("{:.0}", ps.scale_pct)]) };
-        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, ps.canvas);
+        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, true);
         egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_min_width(200.0);
             for v in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0] {
@@ -1192,17 +1192,21 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.fit_next = true;
             }
         });
-        let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), ps.canvas);
+        let hb = small(ui, k, Icon::Note, "Schriftkopf", "Schriftkopf (Kopfzeile) auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
         egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_min_width(320.0);
-            ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
+            ui.label(RichText::new(crate::i18n::tr("Schriftkopf")).strong());
             let id = egui::Id::unique("pj_header_edit");
             let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
             let mut commit = false;
+            // Eingabefelder im Menü sichtbar umranden
+            ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+            ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
             egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
                 for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
                     ui.label(crate::i18n::tr(name));
-                    let r = ui.add(egui::TextEdit::singleline(&mut h[i]).desired_width(220.0));
+                    let hint = ["{titel}", "{datum}", "Seite {seite} von {seiten}"][i];
+                    let r = ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0));
                     commit |= r.lost_focus();
                     ui.end_row();
                 }
@@ -1221,7 +1225,7 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
                 preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
             }
-            if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
+            if ui.button(crate::i18n::tr("Kein Schriftkopf")).clicked() {
                 preset = Some(["", "", ""]);
             }
             if let Some(p) = preset {
@@ -1240,16 +1244,18 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Hoch, quer oder passend zur Map.
-fn orientation_column(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{Orientation, PageSetup};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-    column(ui, |ui| {
-        for (o, id, icon, name, tip) in [
-            (Orientation::Portrait, "portrait", Icon::Portrait, "Hoch", "Blatt hochkant"),
-            (Orientation::Landscape, "landscape", Icon::Landscape, "Quer", "Blatt im Querformat"),
-            (Orientation::Auto, "auto", Icon::Fit, "Automatisch", "Hoch oder quer, je nach Form der Map"),
-        ] {
-            if small(ui, k, icon, name, tip, ps.canvas && ps.orientation == o, true).clicked() {
+    let (icon, label) = match ps.orientation {
+        Orientation::Portrait => (Icon::Portrait, "Hochformat"),
+        Orientation::Landscape => (Icon::Landscape, "Querformat"),
+        Orientation::Auto => (Icon::Fit, "Hoch/quer automatisch"),
+    };
+    let b = small(ui, k, icon, label, "Ausrichtung des Blatts", false, true);
+    egui::Popup::menu(&b).show(|ui| {
+        for (o, id, name) in [(Orientation::Portrait, "portrait", "Hochformat"), (Orientation::Landscape, "landscape", "Querformat"), (Orientation::Auto, "auto", "Hoch/quer automatisch")] {
+            if ui.selectable_label(ps.orientation == o, crate::i18n::tr(name)).clicked() {
                 app.run(&format!("paper.{id}"));
             }
         }

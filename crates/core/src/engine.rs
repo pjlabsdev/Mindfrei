@@ -1677,6 +1677,10 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         ps.header[i] = v.as_str().unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect();
                     }
                 }
+                // Maßstab und Schriftkopf gelten fürs Blatt: dann auch das Blatt zeigen
+                if num("scale").is_some() || p.get("fitOne").is_some() || (p.get("header").is_some() && ps.has_header()) {
+                    ps.canvas = true;
+                }
                 s.map.style.page = Some(ps.encode());
                 Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
             }),
@@ -2231,6 +2235,10 @@ mod object_tests {
         assert!(s.map.style.page.is_none());
         s.execute("style.paper", json!({"paper": "none"})).unwrap();
         assert!(!crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
+        // Schriftkopf ohne Blatt schaltet das Blatt ein
+        s.execute("style.paper", json!({"header": ["{titel}", "", ""]})).unwrap();
+        assert!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
+        s.execute("style.paper", json!({"paper": "none"})).unwrap();
         assert!(s.execute("style.paper", json!({"paper": "A9"})).is_err());
         s.execute("style.paper", json!({"scale": 50, "header": ["{titel}", "", "Seite {seite}"]})).unwrap();
         let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
