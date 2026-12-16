@@ -739,6 +739,11 @@ impl Mindfrei {
                 self.painter_sticky = false;
                 self.view = View::Map;
             }
+            "format.painterMulti" => {
+                self.painter_from = Some(self.s.sel);
+                self.painter_sticky = true;
+                self.view = View::Map;
+            }
             "view.minimap" => self.minimap = !self.minimap,
             "view.zen" => {
                 self.zen = !self.zen;
@@ -2652,7 +2657,7 @@ impl Mindfrei {
 
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
-            Some(crate::i18n::tr("Format übertragen: Zielpunkt anklicken – Esc beendet").to_string())
+            Some(crate::i18n::tr(if self.painter_sticky { "Format übertragen: Zielpunkte anklicken – Esc beendet" } else { "Format übertragen: Zielpunkt anklicken – Esc bricht ab" }).to_string())
         } else if let Some(src) = self.link_pick {
             Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[src].text.lines().next().unwrap_or("")]))
         } else if let Some(from) = self.link_from {

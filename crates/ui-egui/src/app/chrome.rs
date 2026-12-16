@@ -712,6 +712,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Callout ein/aus", "node.callout"),
     ("Link zu Punkt", "node.linkPick"),
     ("Format übertragen", "format.painter"),
+    ("Format übertragen auf mehrere Ziele", "format.painterMulti"),
     ("Kursiv", "node.italic"),
     ("Schrift größer", "font.bigger"),
     ("Schrift kleiner", "font.smaller"),

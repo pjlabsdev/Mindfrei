@@ -78,7 +78,7 @@ Fokus	Focus
 Form	Shape
 Form der Unterpunkte	Shape of subtopics
 Format übertragen	Format painter
-Format übertragen: danach Zielpunkt anklicken	Format painter: then click the target topic
+Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele	Format painter: then click the target topic – double-click for several targets
 Format\nübertragen	Format\npainter
 Formatierung löschen	Clear formatting
 Fortschritt	Progress
@@ -457,7 +457,8 @@ Zusammenfassung	Summary
 Beziehungen	Relationships
 Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch	Line bent – double-click a handle to route it automatically again
 {} · {} × {} mm · Druck {} %	{} · {} × {} mm · print {} %
-Format übertragen: Zielpunkt anklicken – Esc beendet	Copy format: click the target topic – Esc ends
+Format übertragen: Zielpunkte anklicken – Esc beendet	Copy format: click the target topics – Esc ends
+Format übertragen: Zielpunkt anklicken – Esc bricht ab	Copy format: click the target topic – Esc cancels
 Link von „{}“: Zielpunkt anklicken – Esc bricht ab	Link from “{}”: click the target topic – Esc cancels
 Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab	Relationship from “{}”: click the target topic – Esc cancels
 Fokus: „{}“ – Esc oder Ansicht › Fokus beendet	Focus: “{}” – Esc or View › Focus ends it
@@ -1389,6 +1390,7 @@ Notausgang	Emergency exit
 Feuerlöscher	Fire extinguisher
 Not-Halt	Emergency stop
 Arbeitssicherheit	Workplace safety
+Format übertragen auf mehrere Ziele	Copy format to several targets
 Anordnung|Ausrichtung	Orientation
 Beidseitig	Both sides
 Oben	Up
