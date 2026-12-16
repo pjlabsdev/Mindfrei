@@ -513,213 +513,9 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Punkte", |ui| {
-        if big(ui, k, Icon::Child, "Unterpunkt", "Unterpunkt anlegen (Tab)", false, true).clicked() {
-            app.add_child();
-        }
-        if big(ui, k, Icon::Sibling, "Nachbar-\npunkt", "Nachbarpunkt anlegen (Enter)", false, true).clicked() {
-            app.add_sibling();
-        }
-        column(ui, |ui| {
-            if small(ui, k, Icon::Edit, "Bearbeiten", "Text ändern (F2)", false, true).clicked() {
-                app.start_edit(app.s.sel, false, None);
-            }
-            if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, !is_root).clicked() {
-                app.delete_selected();
-            }
-            if small(ui, k, Icon::MainBranch, "Hauptast", "Neuen Hauptast am zentralen Thema anlegen", false, true).clicked() {
-                app.commit_edit();
-                app.s.sel = app.s.map.root;
-                app.add_child();
-            }
-        });
-        column(ui, |ui| {
-            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
-                app.run("node.before");
-            }
-            if small(ui, k, Icon::Child, "Elternthema", "Neuen Punkt zwischen dem ausgewählten und seinem Elternpunkt einfügen", false, !is_root).clicked() {
-                app.run("node.parent");
-            }
-            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
-                app.run("edit.duplicate");
-            }
-        });
-    });
-    group(ui, k, "Anordnen", |ui| {
-        let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty() && !is_root;
-        column(ui, |ui| {
-            if small(ui, k, Icon::Up, "Nach oben", &keys("Punkt nach oben verschieben (⌘↑)"), false, !is_root).clicked() {
-                app.run("node.up");
-            }
-            if small(ui, k, Icon::Down, "Nach unten", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root).clicked() {
-                app.run("node.down");
-            }
-            let folded = app.s.map.nodes[app.s.sel].folded;
-            let label = if folded { "Ausklappen" } else { "Einklappen" };
-            if small(ui, k, Icon::Fold, label, "Unterpunkte ein- oder ausblenden (Leertaste)", folded, has_kids).clicked() {
-                app.toggle_fold(app.s.sel);
-            }
-        });
-        column(ui, |ui| {
-            if small(ui, k, Icon::Sort, "Sortieren A–Z", "Unterpunkte alphabetisch sortieren", false, !app.s.map.nodes[app.s.sel].children.is_empty()).clicked() {
-                app.exec("node.sortChildren", serde_json::json!({}));
-            }
-            if small(ui, k, Icon::CollapseAll, "Alle einklappen", "Alle Äste der Map einklappen", false, true).clicked() {
-                app.set_fold_all(true);
-            }
-            if small(ui, k, Icon::ExpandAll, "Alle ausklappen", "Alle Äste der Map ausklappen", false, true).clicked() {
-                app.set_fold_all(false);
-            }
-        });
-    });
-    // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
-    group(ui, k, "Bearbeiten", |ui| {
-        if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {
-            app.focus_search = true;
-        }
-        column(ui, |ui| {
-            if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
-                app.run("find.replace");
-            }
-            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
-                app.run("edit.selectAll");
-            }
-            if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-                app.palette = Some(String::new());
-            }
-        });
-    });
-}
-
-fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
-    let id = app.s.sel;
-    for (name, col) in MARKERS {
-        let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)])).clicked() {
-            app.exec_sel("format.marker", serde_json::json!({"color": col}));
-        }
-    }
-}
-
-fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let is_root = app.s.sel == app.s.map.root;
-    let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty();
-    group(ui, k, "Thema", |ui| {
-        if big(ui, k, Icon::Child, "Unterpunkt", "Unterpunkt anlegen (Tab)", false, true).clicked() {
-            app.add_child();
-        }
-        if big(ui, k, Icon::Sibling, "Nachbar-\npunkt", "Nachbarpunkt anlegen (Enter)", false, true).clicked() {
-            app.add_sibling();
-        }
-        column(ui, |ui| {
-            if small(ui, k, Icon::MainBranch, "Hauptast", "Neuen Hauptast am zentralen Thema anlegen", false, true).clicked() {
-                app.run("node.main");
-            }
-            if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {
-                app.run("node.floating");
-            }
-            let free = app.s.map.nodes[app.s.sel].free.is_some();
-            if small(ui, k, Icon::Child, if free { "Anhängen" } else { "Lösen" }, "Freies Thema wieder anhängen oder Hauptast lösen", free, !is_root).clicked() {
-                app.run(if free { "node.attach" } else { "node.detach" });
-            }
-        });
-    });
-    group(ui, k, "Verbinden", |ui| {
-        if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), true).clicked() {
-            app.run("arrow.start");
-        }
-        let b = app.s.map.nodes[app.s.sel].boundary.is_some();
-        if big(ui, k, Icon::Boundary, "Umrandung", "Rahmen um den Punkt und seine Unterpunkte", b, true).clicked() {
-            app.run("node.boundary");
-        }
-        let sm = app.s.map.nodes[app.s.sel].summary.is_some();
-        if big(ui, k, Icon::Summary, "Zusammen-\nfassung", "Klammer mit Zusammenfassung neben den Unterpunkten", sm, has_kids).clicked() {
-            app.run("node.summary");
-        }
-    });
-    group(ui, k, "Inhalt", |ui| {
-        let n = &app.s.map.nodes[app.s.sel];
-        let (has_note, has_link, has_task, has_tags) = (!n.note.is_empty(), n.link.is_some(), n.has_task(), !n.tags().is_empty());
-        if big(ui, k, Icon::Note, "Notiz", "Notiz zum Punkt schreiben", has_note, true).clicked() {
-            app.run("node.note");
-        }
-        column(ui, |ui| {
-            if small(ui, k, Icon::Link, "Link", "Link oder Datei am Punkt hinterlegen", has_link, true).clicked() {
-                app.run("node.link");
-            }
-            if small(ui, k, Icon::Task, "Aufgabe", "Start, Ende, Verantwortlich, Fortschritt", has_task, true).clicked() {
-                app.run("node.taskEdit");
-            }
-            if small(ui, k, Icon::Tag, "Tags", "Schlagwörter am Punkt", has_tags, true).clicked() {
-                app.run("node.tagsEdit");
-            }
-        });
+    group(ui, k, "Schriftart", |ui| {
+        let depth = app.s.map.depth(app.s.sel);
         let n = app.s.map.nodes[app.s.sel].clone();
-        if big(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)", n.image.is_some(), true).clicked() {
-            app.run("node.imagePick");
-        }
-        column(ui, |ui| {
-            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
-                app.run("node.commentEdit");
-            }
-            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", n.callout.is_some(), true).clicked() {
-                app.run("node.callout");
-            }
-            if small(ui, k, Icon::LinkNode, "Link zu Punkt", "Interner Link: danach Zielpunkt anklicken", app.link_pick.is_some(), true).clicked() {
-                app.run("node.linkPick");
-            }
-        });
-    });
-    group(ui, k, "Objekte", |ui| {
-        let n = app.s.map.nodes[app.s.sel].clone();
-        if big(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), true).clicked() {
-            app.run("node.formulaEdit");
-        }
-        if big(ui, k, Icon::Table, "Tabelle", "Tabelle im Punkt anlegen oder bearbeiten", n.table.is_some(), true).clicked() {
-            app.run("node.tableEdit");
-        }
-        let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
-        let cb = big(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
-        egui::Popup::menu(&cb).show(|ui| {
-            ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
-            egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
-                for (i, (name, label)) in crate::media::CLIPARTS.iter().enumerate() {
-                    let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
-                    let on = n.image.as_deref() == Some(&format!("clip:{name}"));
-                    paint_fill(ui, r, 5.0, &resp, k, on, true);
-                    draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
-                    if resp.on_hover_text(crate::i18n::tr(label)).clicked() {
-                        app.exec_sel("node.clipart", serde_json::json!({"name": name}));
-                    }
-                    if i % 6 == 5 {
-                        ui.end_row();
-                    }
-                }
-            });
-            if is_clip && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
-                app.exec_sel("node.clipart", serde_json::json!({"name": null}));
-            }
-        });
-        let linked = app.s.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://")))
-            || app.s.map.pages.iter().any(|p| p.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://"))));
-        if big(ui, k, Icon::Embed, "Bilder\neinbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
-            app.run("file.embedImages");
-        }
-    });
-}
-
-/// Format des ausgewählten Themas: Schrift, Farben, Markierung, Symbole.
-fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let depth = app.s.map.depth(app.s.sel);
-    group(ui, k, "Schrift", |ui| {
-        let n = app.s.map.nodes[app.s.sel].clone();
-        let r = big(ui, k, Icon::Brush, "Format\nübertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
-        if r.double_clicked() {
-            // wie in Office: Doppelklick hält den Pinsel, bis Esc oder ein Klick ins Leere
-            app.run("format.painterMulti");
-        } else if r.clicked() {
-            app.run("format.painter");
-        }
         column(ui, |ui| {
             // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
             ui.horizontal(|ui| {
@@ -774,16 +570,6 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.exec_sel("node.font", serde_json::json!({"color": null}));
                     }
                 });
-            });
-            // Zeile 3: Ausrichtung und Formatierung löschen
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 1.0;
-                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig"), (Icon::AlignCenter, "center", "Zentriert"), (Icon::AlignRight, "right", "Rechtsbündig")] {
-                    let on = n.align.as_deref() == Some(a);
-                    if small(ui, k, icon, "", tip, on, true).clicked() {
-                        app.exec_sel("node.font", serde_json::json!({"align": if on { None } else { Some(a) }}));
-                    }
-                }
                 ui.add_space(4.0);
                 if small(ui, k, Icon::ClearFormat, "", "Formatierung löschen", false, true).clicked() {
                     app.exec_sel("format.clear", serde_json::json!({}));
@@ -791,6 +577,214 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
     });
+    // wie „Absatz“ in Word: Ausrichtung, Reihenfolge, Sortieren, Gliederung
+    group(ui, k, "Absatz", |ui| {
+        let n = app.s.map.nodes[app.s.sel].clone();
+        let has_kids = !n.children.is_empty();
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+            ui.horizontal(|ui| {
+                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig (⌘L)"), (Icon::AlignCenter, "center", "Zentriert (⌘E)"), (Icon::AlignRight, "right", "Rechtsbündig (⌘R)")] {
+                    let on = n.align.as_deref() == Some(a);
+                    if small(ui, k, icon, "", &keys(tip), on, true).clicked() {
+                        app.run(&format!("align.{a}"));
+                    }
+                }
+            });
+            ui.horizontal(|ui| {
+                if small(ui, k, Icon::Up, "", &keys("Punkt nach oben verschieben (⌘↑)"), false, !is_root).clicked() {
+                    app.run("node.up");
+                }
+                if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root).clicked() {
+                    app.run("node.down");
+                }
+                if small(ui, k, Icon::Sort, "", "Unterpunkte alphabetisch sortieren", false, has_kids).clicked() {
+                    app.exec("node.sortChildren", serde_json::json!({}));
+                }
+            });
+            ui.horizontal(|ui| {
+                if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, has_kids && !is_root).clicked() {
+                    app.toggle_fold(app.s.sel);
+                }
+                if small(ui, k, Icon::CollapseAll, "", "Alle Äste der Map einklappen", false, true).clicked() {
+                    app.set_fold_all(true);
+                }
+                if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, true).clicked() {
+                    app.set_fold_all(false);
+                }
+            });
+        });
+    });
+    // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
+    group(ui, k, "Bearbeiten", |ui| {
+        if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {
+            app.focus_search = true;
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
+                app.run("find.replace");
+            }
+            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
+                app.run("edit.selectAll");
+            }
+            if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
+                app.palette = Some(String::new());
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::Edit, "Text ändern", "Text ändern (F2)", false, true).clicked() {
+                app.start_edit(app.s.sel, false, None);
+            }
+            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
+                app.run("edit.duplicate");
+            }
+            if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, !is_root).clicked() {
+                app.delete_selected();
+            }
+        });
+    });
+}
+
+fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
+    let id = app.s.sel;
+    for (name, col) in MARKERS {
+        let current = app.s.map.nodes[id].background.as_deref() == col;
+        if swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)])).clicked() {
+            app.exec_sel("format.marker", serde_json::json!({"color": col}));
+        }
+    }
+}
+
+fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let is_root = app.s.sel == app.s.map.root;
+    let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty();
+    group(ui, k, "Thema", |ui| {
+        if big(ui, k, Icon::Child, "Unterpunkt", "Unterpunkt anlegen (Tab)", false, true).clicked() {
+            app.add_child();
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, true).clicked() {
+                app.add_sibling();
+            }
+            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
+                app.run("node.before");
+            }
+            if small(ui, k, Icon::Child, "Elternthema", "Neuen Punkt zwischen dem ausgewählten und seinem Elternpunkt einfügen", false, !is_root).clicked() {
+                app.run("node.parent");
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::MainBranch, "Hauptast", "Neuen Hauptast am zentralen Thema anlegen", false, true).clicked() {
+                app.run("node.main");
+            }
+            if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {
+                app.run("node.floating");
+            }
+            let free = app.s.map.nodes[app.s.sel].free.is_some();
+            if small(ui, k, Icon::Child, if free { "Anhängen" } else { "Lösen" }, "Freies Thema wieder anhängen oder Hauptast lösen", free, !is_root).clicked() {
+                app.run(if free { "node.attach" } else { "node.detach" });
+            }
+        });
+    });
+    group(ui, k, "Verbinden", |ui| {
+        if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), true).clicked() {
+            app.run("arrow.start");
+        }
+        column(ui, |ui| {
+            let b = app.s.map.nodes[app.s.sel].boundary.is_some();
+            if small(ui, k, Icon::Boundary, "Umrandung", "Rahmen um den Punkt und seine Unterpunkte", b, true).clicked() {
+                app.run("node.boundary");
+            }
+            let sm = app.s.map.nodes[app.s.sel].summary.is_some();
+            if small(ui, k, Icon::Summary, "Zusammenfassung", "Klammer mit Zusammenfassung neben den Unterpunkten", sm, has_kids).clicked() {
+                app.run("node.summary");
+            }
+            if small(ui, k, Icon::LinkNode, "Link zu Punkt", "Interner Link: danach Zielpunkt anklicken", app.link_pick.is_some(), true).clicked() {
+                app.run("node.linkPick");
+            }
+        });
+    });
+    group(ui, k, "Inhalt", |ui| {
+        let n = &app.s.map.nodes[app.s.sel];
+        let (has_note, has_link, has_task, has_tags) = (!n.note.is_empty(), n.link.is_some(), n.has_task(), !n.tags().is_empty());
+        if big(ui, k, Icon::Note, "Notiz", "Notiz zum Punkt schreiben", has_note, true).clicked() {
+            app.run("node.note");
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Link, "Link", "Link oder Datei am Punkt hinterlegen", has_link, true).clicked() {
+                app.run("node.link");
+            }
+            if small(ui, k, Icon::Task, "Aufgabe", "Start, Ende, Verantwortlich, Fortschritt", has_task, true).clicked() {
+                app.run("node.taskEdit");
+            }
+            if small(ui, k, Icon::Tag, "Tags", "Schlagwörter am Punkt", has_tags, true).clicked() {
+                app.run("node.tagsEdit");
+            }
+        });
+        let n = app.s.map.nodes[app.s.sel].clone();
+        column(ui, |ui| {
+            if small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)", n.image.is_some(), true).clicked() {
+                app.run("node.imagePick");
+            }
+            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
+                app.run("node.commentEdit");
+            }
+            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", n.callout.is_some(), true).clicked() {
+                app.run("node.callout");
+            }
+        });
+    });
+    group(ui, k, "Objekte", |ui| {
+        let n = app.s.map.nodes[app.s.sel].clone();
+        if big(ui, k, Icon::Table, "Tabelle", "Tabelle im Punkt anlegen oder bearbeiten", n.table.is_some(), true).clicked() {
+            app.run("node.tableEdit");
+        }
+        column(ui, |ui| {
+        if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), true).clicked() {
+            app.run("node.formulaEdit");
+        }
+        let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
+        let cb = small(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
+        egui::Popup::menu(&cb).show(|ui| {
+            ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
+            egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
+                for (i, (name, label)) in crate::media::CLIPARTS.iter().enumerate() {
+                    let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
+                    let on = n.image.as_deref() == Some(&format!("clip:{name}"));
+                    paint_fill(ui, r, 5.0, &resp, k, on, true);
+                    draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
+                    if resp.on_hover_text(crate::i18n::tr(label)).clicked() {
+                        app.exec_sel("node.clipart", serde_json::json!({"name": name}));
+                    }
+                    if i % 6 == 5 {
+                        ui.end_row();
+                    }
+                }
+            });
+            if is_clip && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
+                app.exec_sel("node.clipart", serde_json::json!({"name": null}));
+            }
+        });
+        let linked = app.s.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://")))
+            || app.s.map.pages.iter().any(|p| p.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://"))));
+        if small(ui, k, Icon::Embed, "Bilder einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
+            app.run("file.embedImages");
+        }
+        });
+    });
+    // wie „Kopf- und Fußzeile“ im Register Einfügen von Word
+    group(ui, k, "Kopf- und Fußzeile", |ui| {
+        let ps = app.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        column(ui, |ui| {
+            header_button(app, ui, k, &ps);
+            title_block_button(app, ui, k, &ps);
+        });
+    });
+}
+
+/// Format des ausgewählten Themas: Astfarbe, Markierung, Symbole (Schrift liegt wie in Word unter Start).
+fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let depth = app.s.map.depth(app.s.sel);
     group(ui, k, "Astfarbe", |ui| {
         ui.add_enabled_ui(depth >= 1, |ui| {
             let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
@@ -850,10 +844,6 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.exec("node.clearIcons", serde_json::json!({}));
             }
         });
-    });
-    group(ui, k, "Seite", |ui| {
-        paper_button(app, ui, k);
-        page_extras(app, ui, k);
     });
 }
 
@@ -1021,6 +1011,10 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.exec("style.set", serde_json::json!({"rainbow": !st.rainbow}));
             }
         });
+    });
+    group(ui, k, "Seite", |ui| {
+        paper_button(app, ui, k);
+        page_extras(app, ui, k);
     });
 }
 
@@ -1239,7 +1233,7 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Maßstab und Kopfzeile des Blatts.
 fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use crate::page::{PageSetup, HEADER_FIELDS};
+    use crate::page::PageSetup;
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     column(ui, |ui| {
         orientation_button(app, ui, k);
@@ -1269,60 +1263,62 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    column(ui, |ui| {
-        let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
-        egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            ui.set_min_width(320.0);
-            ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
-            let id = egui::Id::unique("pj_header_edit");
-            let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
-            let mut commit = false;
-            // Eingabefelder im Menü sichtbar umranden
-            ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
-            ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
-            egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-                for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
-                    ui.label(crate::i18n::tr(name));
-                    let hint = ["{titel}", "{datum}", "Seite {seite} von {seiten}"][i];
-                    let r = ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0));
-                    commit |= r.lost_focus();
-                    ui.end_row();
-                }
-            });
-            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
-            ui.horizontal_wrapped(|ui| {
-                for (f, tip) in HEADER_FIELDS {
-                    if ui.small_button(*f).on_hover_text(crate::i18n::tr(tip)).clicked() {
-                        h[2].push_str(f);
-                        commit = true;
-                    }
-                }
-            });
-            ui.separator();
-            let mut preset: Option<[&str; 3]> = None;
-            if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
-                preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
-            }
-            if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
-                preset = Some(["", "", ""]);
-            }
-            if let Some(p) = preset {
-                h = p.map(String::from);
-                commit = true;
-            }
-            if commit && h != ps.header {
-                app.exec("style.paper", serde_json::json!({"header": h.clone()}));
-            }
-            ui.data_mut(|d| d.insert_temp(id, h));
-        });
-        if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
-            ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
-        }
-        title_block_button(app, ui, k, &ps);
-    });
 }
 
-/// Schriftkopf im Register Format › Seite: öffnet das Kontext-Register „Schriftkopf“.
+/// Kopfzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
+fn header_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    use crate::page::HEADER_FIELDS;
+    let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
+    egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(320.0);
+        ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
+        let id = egui::Id::unique("pj_header_edit");
+        let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
+        let mut commit = false;
+        // Eingabefelder im Menü sichtbar umranden
+        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+        ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
+        egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+            for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
+                ui.label(crate::i18n::tr(name));
+                let hint = ["{titel}", "{datum}", "Seite {seite} von {seiten}"][i];
+                let r = ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0));
+                commit |= r.lost_focus();
+                ui.end_row();
+            }
+        });
+        ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+        ui.horizontal_wrapped(|ui| {
+            for (f, tip) in HEADER_FIELDS {
+                if ui.small_button(*f).on_hover_text(crate::i18n::tr(tip)).clicked() {
+                    h[2].push_str(f);
+                    commit = true;
+                }
+            }
+        });
+        ui.separator();
+        let mut preset: Option<[&str; 3]> = None;
+        if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
+            preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
+        }
+        if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
+            preset = Some(["", "", ""]);
+        }
+        if let Some(p) = preset {
+            h = p.map(String::from);
+            commit = true;
+        }
+        if commit && h != ps.header {
+            app.exec("style.paper", serde_json::json!({"header": h.clone()}));
+        }
+        ui.data_mut(|d| d.insert_temp(id, h));
+    });
+    if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
+        ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
+    }
+}
+
+/// Schriftkopf im Register Einfügen › Kopf- und Fußzeile: öffnet das Kontext-Register „Schriftkopf“.
 fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let on = ps.title_block.visible();
     let b = small(ui, k, Icon::Table, "Schriftkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“", on || app.tb_tools, true);
@@ -1734,6 +1730,7 @@ fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, o
 
 
 fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    // Gruppen wie im Register Ansicht von Word: Ansichten, Fokus, Dunkler Modus, Anzeigen, Zoom
     group(ui, k, "Ansichten", |ui| {
         if big(ui, k, Icon::LayoutMind, "Mindmap", "Map zeichnen", app.view == View::Map, true).clicked() {
             app.view = View::Map;
@@ -1750,40 +1747,65 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Kanban, "Kanban", "Hauptäste als Spalten, Unterpunkte als Karten", app.view == View::Kanban, true).clicked() {
             app.run("view.kanban");
         }
-        if big(ui, k, Icon::Present, "Präsen-\ntation", "Vollbild: eine Folie je Hauptast (F5)", false, true).clicked() {
-            app.run("view.present");
-        }
+    });
+    group(ui, k, "Fokus", |ui| {
         if big(ui, k, Icon::Focus, "Fokus", "Nur den ausgewählten Teilbaum zeigen", app.view_root.is_some(), true).clicked() {
             app.run("view.focus");
         }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Present, "Präsentation", "Vollbild: eine Folie je Hauptast (F5)", false, true).clicked() {
+                app.run("view.present");
+            }
+            if small(ui, k, Icon::Zen, "Zen-Modus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
+                app.run("view.zen");
+            }
+            if small(ui, k, Icon::Ribbon, "Menüband minimieren", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
+                app.ribbon_collapsed = true;
+            }
+        });
+    });
+    group(ui, k, "Dunkler Modus", |ui| {
+        let dark = app.canvas_dark();
+        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Arbeitsfläche zwischen hell und dunkel umschalten", dark, true).clicked() {
+            app.run("view.paperToggle");
+        }
+    });
+    group(ui, k, "Anzeigen", |ui| {
+        column(ui, |ui| {
+            let grid = app.s.map.style.grid;
+            if small(ui, k, Icon::Grid, "Raster", "Punktraster im Hintergrund", grid, true).clicked() {
+                app.run("style.grid");
+            }
+            if small(ui, k, Icon::Minimap, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, true).clicked() {
+                app.run("view.minimap");
+            }
+            if small(ui, k, Icon::Panel, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel, true).clicked() {
+                app.show_panel = !app.show_panel;
+            }
+        });
     });
     group(ui, k, "Zoom", |ui| {
+        if big(ui, k, Icon::Zoom100, "Zoom auf\n100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", app.zoom * 100.0)]), false, true).clicked() {
+            app.zoom = 1.0;
+            app.center_on = Some(app.s.sel);
+        }
         if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, true).clicked() {
             app.fit_next = true;
         }
-        if big(ui, k, Icon::Selection, "Auswahl\nzeigen", "Auf die ausgewählten Punkte zoomen", false, true).clicked() {
-            app.run("view.selection");
-        }
         column(ui, |ui| {
+            if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, true).clicked() {
+                app.run("view.selection");
+            }
             if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, true).clicked() {
                 app.zoom = (app.zoom * 1.2).min(4.0);
             }
             if small(ui, k, Icon::ZoomOut, "Verkleinern", &keys("Verkleinern (⌘-)"), false, true).clicked() {
                 app.zoom = (app.zoom / 1.2).max(0.15);
             }
-            if small(ui, k, Icon::Zoom100, &format!("100 %  ({:.0} %)", app.zoom * 100.0), "Originalgröße", false, true).clicked() {
-                app.zoom = 1.0;
-                app.center_on = Some(app.s.sel);
-            }
         });
     });
+    // Alles ein-/ausklappen steht im Register Start (Anordnen)
     group(ui, k, "Gliederung", |ui| {
-        if big(ui, k, Icon::CollapseAll, "Alles\neinklappen", "Alle Äste einklappen", false, true).clicked() {
-            app.set_fold_all(true);
-        }
-        if big(ui, k, Icon::ExpandAll, "Alles\nausklappen", "Alle Äste ausklappen", false, true).clicked() {
-            app.set_fold_all(false);
-        }
         column(ui, |ui| {
             for lv in 1..=3 {
                 if small(ui, k, Icon::Level, &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, true).clicked() {
@@ -1792,22 +1814,6 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
-    });
-    group(ui, k, "Fenster", |ui| {
-        column(ui, |ui| {
-            if small(ui, k, Icon::Panel, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel, true).clicked() {
-                app.show_panel = !app.show_panel;
-            }
-            if small(ui, k, Icon::Ribbon, "Menüband minimieren", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
-                app.ribbon_collapsed = true;
-            }
-            if small(ui, k, Icon::Minimap, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, true).clicked() {
-                app.run("view.minimap");
-            }
-        });
-        if big(ui, k, Icon::Zen, "Zen-\nModus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
-            app.run("view.zen");
-        }
     });
 }
 
