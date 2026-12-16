@@ -440,6 +440,9 @@ fn find_points(scene: &Scene, area: Rect, start: &[P], d0: Option<P>, d1: Option
 }
 
 
+/// Länge des geraden Endstücks vor einer Pfeilspitze.
+const ARROW_LEAD: f32 = 26.0;
+
 /// Glättet die Wegmarken (Catmull-Rom). Berührt ein Teilstück einen Punkt, werden nur dessen
 /// Ziehpunkte zu den Enden hin gestrafft (Richtung bleibt, die Linie bleibt also glatt) – so wie
 /// Spline-Anpassung zwischen Hindernissen in Diagramm-Werkzeugen arbeitet.
@@ -474,13 +477,33 @@ fn finish(all: &[P], d0: Option<P>, d1: Option<P>, rects: &[Rect], lines: &[(P, 
             let t1s: Vec<P> = match d1 { Some(d) if force_inner => vec![d], Some(d) => vec![d, own1], None => vec![own1] };
             for &t0 in &t0s {
                 for &t1 in &t1s {
-                    if let Some(p) = fit(pts, 0, m - 1, t0, t1, &ok, 0) {
+                    // Beziehungen: gerades Endstück vor der Pfeilspitze, in das der Bogen ruhig einläuft
+                    let b = pts[m - 1];
+                    let lead = if force_inner {
+                        None
+                    } else {
+                        [ARROW_LEAD, ARROW_LEAD * 0.6].into_iter().find_map(|l| {
+                            let e = sub(b, mul(t1, l));
+                            let straight = [e, sub(b, mul(t1, l * 2.0 / 3.0)), sub(b, mul(t1, l / 3.0)), b];
+                            (!hit(&straight) && len(sub(e, pts[0])) > l * 1.5).then_some((e, straight))
+                        })
+                    };
+                    let mut body = pts.to_vec();
+                    if let Some((e, _)) = lead {
+                        body[m - 1] = e;
+                    }
+                    if let Some(mut p) = fit(&body, 0, m - 1, t0, t1, &ok, 0) {
+                        if let Some((_, straight)) = lead {
+                            p.push(straight);
+                        }
                         // insgesamt nicht mehr Kreuzungen als der gefundene Weg
                         let sampled: Vec<P> = p.iter().flat_map(|c| crate::route::sample(c, 20)).collect();
                         if crossings(&sampled) > allowed_total {
                             continue;
                         }
-                        let score = ugliness(&p);
+                        // knapp an Linienenden vorbeischrammen wirkt wie eine Berührung
+                        let graze = lines.iter().flat_map(|&(c, d)| [c, d]).filter(|&q| sampled.windows(2).any(|w| seg_dist(q, w[0], w[1]) < 8.0)).count();
+                        let score = ugliness(&p) + graze as f32 * 20.0;
                         if best.as_ref().is_none_or(|(b, _)| score < *b) {
                             best = Some((score, p));
                         }
