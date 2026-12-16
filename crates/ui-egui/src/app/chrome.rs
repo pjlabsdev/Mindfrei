@@ -8,14 +8,22 @@ use super::*;
 use egui::{Align, Layout, RichText, Ui};
 
 const MAC: bool = cfg!(target_os = "macos");
-pub const MAC_TITLE_BAR: f32 = 28.0;
-const MAC_LIGHT: f32 = 12.0;
-const MAC_LIGHT_PITCH: f32 = 20.0;
-const MAC_LIGHTS_LEFT: f32 = 10.0;
-const MAC_CONTENT_LEFT: f32 = MAC_LIGHTS_LEFT + 2.0 * MAC_LIGHT_PITCH + MAC_LIGHT + (MAC_TITLE_BAR - MAC_LIGHT) / 2.0;
-const TITLE_LEFT_PAD: f32 = if MAC { MAC_CONTENT_LEFT } else { 8.0 };
-const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 38.0 };
-const CH: f32 = if MAC { 22.0 } else { 26.0 };
+/// Höhe der eigenen Titelleiste auf macOS. Seit macOS 26 sind die Ampel-Knöpfe größer und
+/// weiter auseinander (14 pt Knopf, 23 pt Abstand, erster Knopf um 20 pt vom Rand); die Leiste
+/// ist deshalb so hoch wie eine Fenster-Werkzeugleiste.
+pub const MAC_TITLE_BAR: f32 = 38.0;
+/// Bereich der Ampel-Knöpfe (rechter Rand des grünen Knopfs auf macOS 26 bei etwa 73 pt) plus Abstand.
+/// Ältere macOS-Versionen brauchen weniger, der Abstand ist dort nur etwas größer.
+const MAC_LIGHTS_END: f32 = 76.0;
+const MAC_CONTENT_LEFT: f32 = MAC_LIGHTS_END + 16.0;
+const TITLE_LEFT_PAD: f32 = if MAC { MAC_CONTENT_LEFT } else { 10.0 };
+const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 40.0 };
+/// Höhe der Knöpfe in der Titelleiste
+const CH: f32 = 30.0;
+/// Breite eines Symbolknopfs in der Titelleiste
+const CW: f32 = 32.0;
+/// Symbolgröße in der Titelleiste
+const ICON: f32 = 19.0;
 pub const CONTROL_W: f32 = 46.0;
 const RESIZE_BAND: f32 = 5.0;
 const TITLE_GAP: f32 = 12.0;
@@ -26,7 +34,7 @@ pub const WINDOW_CONTROLS: bool = cfg!(not(any(target_os = "macos", target_arch 
 fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
     super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
-    let s = (size.y - 10.0).clamp(12.0, 16.0);
+    let s = (size.x.min(size.y) - 10.0).clamp(10.0, ICON);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, k.accent);
     resp.on_hover_text(tip)
 }
@@ -49,36 +57,37 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
             }
             ui.horizontal_centered(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
+                ui.spacing_mut().item_spacing.x = 3.0;
                 ui.add_space(TITLE_LEFT_PAD);
                 // AutoSave
-                ui.label(RichText::new(crate::i18n::tr("AutoSave")).size(12.5).color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr("AutoSave")).size(13.5).color(k.dim));
+                ui.add_space(3.0);
                 let on = app.autosave;
-                let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
-                ui.painter().rect_filled(r, 8.0, if on { k.accent } else { Color32::TRANSPARENT });
-                ui.painter().rect_stroke(r, 8.0, Stroke::new(1.0, if on { k.accent } else { k.dim }), StrokeKind::Inside);
-                let knob = if on { pos2(r.right() - 8.0, r.center().y) } else { pos2(r.left() + 8.0, r.center().y) };
-                ui.painter().circle_filled(knob, 5.0, if on { k.on_accent } else { k.dim });
+                let (r, resp) = ui.allocate_exact_size(vec2(36.0, 20.0), Sense::click());
+                ui.painter().rect_filled(r, 10.0, if on { k.accent } else { Color32::TRANSPARENT });
+                ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
+                let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
+                ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
                 if resp.on_hover_text(crate::i18n::tr("AutoSave: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
                     app.autosave = !app.autosave;
                     app.status = if app.autosave { "AutoSave ist an".into() } else { "AutoSave ist aus".into() };
                 }
-                ui.add_space(6.0);
-                if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(26.0, CH)).clicked() {
+                ui.add_space(10.0);
+                if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(CW, CH)).clicked() {
                     app.commit_edit();
                     app.backstage = Some(super::backstage::Page::Home);
                 }
-                if icon_button(ui, &k, Icon::Save, k.dim, &keys("Speichern (⌘S)"), vec2(26.0, CH)).clicked() {
+                if icon_button(ui, &k, Icon::Save, k.dim, &keys("Speichern (⌘S)"), vec2(CW, CH)).clicked() {
                     app.save(false);
                 }
                 let can_undo = !app.s.undo.is_empty();
                 let can_redo = !app.s.redo.is_empty();
-                if icon_button(ui, &k, Icon::Undo, if can_undo { k.dim } else { k.disabled }, &keys("Rückgängig (⌘Z)"), vec2(26.0, CH)).clicked()
+                if icon_button(ui, &k, Icon::Undo, if can_undo { k.dim } else { k.disabled }, &keys("Rückgängig (⌘Z)"), vec2(CW, CH)).clicked()
                     && can_undo
                 {
                     app.undo();
                 }
-                let list = icon_button(ui, &k, Icon::Chevron, k.dim, "Rückgängig-Liste", vec2(14.0, CH));
+                let list = icon_button(ui, &k, Icon::Chevron, k.dim, "Rückgängig-Liste", vec2(18.0, CH));
                 egui::Popup::menu(&list).show(|ui| {
                     if app.s.undo.is_empty() {
                         ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
@@ -92,12 +101,12 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         }
                     }
                 });
-                if icon_button(ui, &k, Icon::Redo, if can_redo { k.dim } else { k.disabled }, &keys("Wiederholen (⇧⌘Z)"), vec2(26.0, CH)).clicked()
+                if icon_button(ui, &k, Icon::Redo, if can_redo { k.dim } else { k.disabled }, &keys("Wiederholen (⇧⌘Z)"), vec2(CW, CH)).clicked()
                     && can_redo
                 {
                     app.redo();
                 }
-                let more = icon_button(ui, &k, Icon::More, k.dim, "Weitere Befehle", vec2(26.0, CH));
+                let more = icon_button(ui, &k, Icon::More, k.dim, "Weitere Befehle", vec2(CW, CH));
                 egui::Popup::menu(&more).show(|ui| {
                     for (label, id) in [
                         ("Neue Mindmap", "file.new"),
@@ -120,7 +129,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         ui.add_space(3.0 * CONTROL_W);
                     }
                     ui.add_space(8.0);
-                    if icon_button(ui, &k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(28.0, CH)).clicked() {
+                    if icon_button(ui, &k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(CW, CH)).clicked() {
                         app.palette = Some(String::new());
                     }
                     let share = small_text_button(ui, &k, Icon::Share, crate::i18n::tr("Teilen"), crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
@@ -140,7 +149,7 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
                         }
                     });
                     let dark = app.theme().dark;
-                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(28.0, CH));
+                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(CW, CH));
                     if theme.clicked() {
                         app.run("view.darkMode");
                     }
@@ -171,13 +180,13 @@ pub fn title_bar(app: &mut PjMind, root: &mut Ui) {
 }
 
 fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -> egui::Response {
-    let font = FontId::proportional(12.5);
+    let font = FontId::proportional(13.5);
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x;
-    let (r, resp) = ui.allocate_exact_size(vec2(tw + 40.0, 23.0), Sense::click());
-    super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 12.0, r.center().y), vec2(16.0, 16.0)), icon, k.text, k.accent);
-    ui.painter().text(pos2(r.left() + 24.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 7.0, r.center().y + 1.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
+    let (r, resp) = ui.allocate_exact_size(vec2(tw + 50.0, CH), Sense::click());
+    super::ribbon::paint_fill(ui, r, 5.0, &resp, k, false, true);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON - 1.0, ICON - 1.0)), icon, k.text, k.accent);
+    ui.painter().text(pos2(r.left() + 29.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(11.0, 11.0)), Icon::Chevron, k.dim, k.dim);
     resp.on_hover_text(tip)
 }
 
@@ -187,7 +196,7 @@ fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {
 }
 
 fn paint_title(ui: &Ui, center: Pos2, title: &str, dirty: bool, max_w: f32, color: Color32) {
-    let font = FontId::new(13.0, family(true));
+    let font = FontId::new(14.0, family(true));
     let p = ui.painter();
     let dot = dirty.then(|| p.layout_no_wrap(" •".to_string(), font.clone(), color));
     let dot_w = dot.as_ref().map_or(0.0, |g| g.size().x);
