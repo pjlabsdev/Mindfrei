@@ -122,7 +122,7 @@ fn orphaned_backups() -> Vec<PathBuf> {
 }
 
 const IMAGE_EXT: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif"];
-const MAP_EXT: [&str; 11] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt"];
+const MAP_EXT: [&str; 15] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt", "html", "km", "docx", "json"];
 
 impl Mindfrei {
     /// Ausgewählter Punkt plus Mehrfachauswahl.
@@ -281,6 +281,10 @@ impl Mindfrei {
                 self.run(id);
                 ui.close();
             }
+        }
+        if ui.button(crate::i18n::tr("Inhalte einfügen …")).clicked() {
+            self.run("edit.pasteSpecialDlg");
+            ui.close();
         }
         ui.separator();
         ui.menu_button(crate::i18n::trc("Register", "Einfügen"), |ui| {

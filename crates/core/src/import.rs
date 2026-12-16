@@ -7,7 +7,10 @@ use quick_xml::Reader;
 
 /// Liest eine Datei anhand ihrer Endung in eine Map.
 /// Alle lesbaren Endungen (für Dateidialoge und Startargumente).
-pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt"];
+pub const IMPORT_EXT: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "markdown", "txt", "json", "html", "htm", "km", "docx", "pdf"];
+
+/// Dateiendungen, die sich importieren lassen (dazu Ordner).
+pub const IMPORT_TYPES: &[&str] = &["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt", "json", "html", "km", "docx", "pdf"];
 
 pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
     // sehr tief verschachtelte Dateien: Einlesen (auch JSON-Bäume und ihr Abbau) auf großem Stapel
@@ -49,9 +52,25 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
         "smmx" => smmx(&std::fs::read(path).map_err(|e| e.to_string())?),
         "mup" | "mindmup" => mup(&read_text(path)?),
         "mindnode" => mindnode(path),
-        "json" => mup(&std::fs::read_to_string(path).map_err(|e| e.to_string())?),
+        "json" => {
+            let t = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+            // eigene JSON-Gliederung (Export „JSON“), sonst MindMup
+            match serde_json::from_str::<serde_json::Value>(&t).ok().and_then(|v| crate::formats::from_json(&v)) {
+                Some(m) => Ok(m),
+                None => mup(&t),
+            }
+        }
+        "html" | "htm" | "xhtml" => Ok(crate::formats::html(&read_text(path)?, &name)),
+        "km" => crate::formats::km(&read_text(path)?),
+        #[cfg(not(target_arch = "wasm32"))]
+        "docx" => crate::formats::docx(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        #[cfg(not(target_arch = "wasm32"))]
+        "pdf" => crate::formats::pdf_bookmarks(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        #[cfg(not(target_arch = "wasm32"))]
+        "" if path.is_dir() => crate::formats::folder(path, false, 5000),
         other => Err(format!(
-            "Dateityp „.{other}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)"
+            "Dateityp „.{other}“ wird nicht unterstützt ({})",
+            IMPORT_TYPES.join(", ")
         )),
     }
 }
@@ -387,7 +406,7 @@ pub fn opml(xml: &str) -> Result<Map, String> {
 
 /// Datei aus einem ZIP lesen (Name ohne Groß-/Kleinschreibung).
 #[cfg(not(target_arch = "wasm32"))]
-fn zip_read(bytes: &[u8], want: &dyn Fn(&str) -> bool) -> Result<Vec<(String, String)>, String> {
+pub(crate) fn zip_read(bytes: &[u8], want: &dyn Fn(&str) -> bool) -> Result<Vec<(String, String)>, String> {
     use std::io::Read;
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| format!("kein gültiges Archiv: {e}"))?;
     const PER_FILE: u64 = 64 << 20;

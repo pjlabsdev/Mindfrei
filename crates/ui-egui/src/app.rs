@@ -311,6 +311,10 @@ pub struct Mindfrei {
     multi_arrows: std::collections::HashSet<usize>,
     /// offenes Fenster „Größe des Themas“: Breite, Höhe, Rand
     size_edit: Option<[Option<f32>; 3]>,
+    /// Fenster „Inhalte einfügen“: Text und Art
+    paste_dlg: Option<(String, String)>,
+    /// zuletzt aus dem System eingefügter Text
+    last_paste: String,
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
@@ -460,6 +464,8 @@ impl Mindfrei {
             multi: Default::default(),
             multi_arrows: Default::default(),
             size_edit: None,
+            paste_dlg: None,
+            last_paste: String::new(),
             painter_from: None,
             painter_sticky: false,
             format_clip: None,
@@ -1279,10 +1285,10 @@ impl Mindfrei {
                 .iter()
                 .map(|(s, _)| {
                     let png = render_png(s)?;
-                    if kind == "png" {
-                        Ok(png)
-                    } else {
-                        convert_image(&png, kind)
+                    match kind {
+                        "png" => Ok(png),
+                        "eps" | "ps" => postscript(&png, kind == "eps"),
+                        _ => convert_image(&png, kind),
                     }
                 })
                 .collect(),
@@ -1804,7 +1810,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.paste_dlg.is_some() || self.size_edit.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -1878,6 +1884,16 @@ impl Mindfrei {
         // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
         let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
         // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
+        // Inhalte einfügen (⌥⌘V) und Mehrere Themen (⌥⌘M) vor dem normalen Einfügen
+        if consume(cmd | Modifiers::ALT, Key::V) {
+            self.run("edit.pasteSpecialDlg");
+            return;
+        }
+        if consume(cmd | Modifiers::ALT, Key::M) {
+            self.run("node.multiple");
+            return;
+        }
+        let mut paste_seen = None;
         let clip = ctx.input_mut(|i| {
             let mut out = None;
             i.events.retain(|e| match e {
@@ -1890,6 +1906,7 @@ impl Mindfrei {
                     false
                 }
                 egui::Event::Paste(t) => {
+                    paste_seen = Some(t.clone());
                     out = Some(("edit.paste", Some(t.clone())));
                     false
                 }
@@ -1897,6 +1914,9 @@ impl Mindfrei {
             });
             out
         });
+        if let Some(t) = paste_seen {
+            self.last_paste = t;
+        }
         match clip {
             Some(("edit.paste", t)) => self.paste_text(t),
             Some((id, _)) => self.clipboard(id, ctx),
@@ -3081,7 +3101,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.paste_dlg.is_some() || self.size_edit.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -3369,17 +3389,52 @@ fn open_with_system(path: &std::path::Path) {
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
 }
 
-/// PNG in JPG, BMP, TIFF oder WebP umwandeln.
+/// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn postscript(png: &[u8], eps: bool) -> Result<Vec<u8>, String> {
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?.to_rgba8();
+    let (w, h) = img.dimensions();
+    // 2 Pixel je Punkt wie beim PNG-Export
+    let (pw, ph) = ((w as f32 / 2.0).ceil() as u32, (h as f32 / 2.0).ceil() as u32);
+    let mut s = String::with_capacity((w * h * 6 + 2000) as usize);
+    if eps {
+        s.push_str("%!PS-Adobe-3.0 EPSF-3.0\n");
+    } else {
+        s.push_str("%!PS-Adobe-3.0\n");
+    }
+    s.push_str(&format!("%%BoundingBox: 0 0 {pw} {ph}\n%%Creator: Mindfrei\n%%Pages: 1\n%%EndComments\n"));
+    if !eps {
+        s.push_str(&format!("%%Page: 1 1\n<< /PageSize [{pw} {ph}] >> setpagedevice\n"));
+    }
+    s.push_str(&format!("gsave\n{pw} {ph} scale\n/line {} string def\n{w} {h} 8 [{w} 0 0 -{h} 0 {h}]\n{{currentfile line readhexstring pop}} false 3 colorimage\n", w * 3));
+    let hex = b"0123456789abcdef";
+    for (i, px) in img.pixels().enumerate() {
+        let a = px[3] as u16;
+        for c in 0..3 {
+            let v = ((px[c] as u16 * a + 255 * (255 - a)) / 255) as u8;
+            s.push(hex[(v >> 4) as usize] as char);
+            s.push(hex[(v & 15) as usize] as char);
+        }
+        if (i + 1) % 13 == 0 {
+            s.push('\n');
+        }
+    }
+    s.push_str("\ngrestore\nshowpage\n%%EOF\n");
+    Ok(s.into_bytes())
+}
+
+/// PNG in JPG, BMP, TIFF, GIF oder WebP umwandeln.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
     let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?;
     let fmt = match kind {
         "jpg" => image::ImageFormat::Jpeg,
         "bmp" => image::ImageFormat::Bmp,
+        "gif" => image::ImageFormat::Gif,
         "tiff" => image::ImageFormat::Tiff,
         _ => image::ImageFormat::WebP,
     };
-    let img = if kind == "jpg" {
+    let img = if kind == "jpg" || kind == "gif" {
         // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
         let mut rgba = img.to_rgba8();
         for px in rgba.pixels_mut() {
@@ -3677,6 +3732,7 @@ impl Mindfrei {
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
         self.size_window(ctx);
+        self.paste_window(ctx);
         chrome::palette(self, ctx);
     }
 }
@@ -4560,7 +4616,7 @@ mod smoke {
 
     #[test]
     fn every_command_every_view() {
-        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages"];
+        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.importFolder"];
         let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
         let mut failed = Vec::new();
         for (k, id) in ids.iter().enumerate() {

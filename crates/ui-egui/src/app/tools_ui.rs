@@ -81,6 +81,23 @@ impl Mindfrei {
                 let p = if self.multi.is_empty() { json!({}) } else { json!({"ids": self.targets()}) };
                 self.exec("node.clearText", p);
             }
+            "edit.pasteSpecialDlg" => {
+                let t = if self.last_paste.is_empty() { self.last_copy.clone() } else { self.last_paste.clone() };
+                self.paste_dlg = Some((t, "outline".into()));
+            }
+            "node.multiple" => self.paste_dlg = Some((String::new(), "lines".into())),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.importFolder" => {
+                if let Some(dir) = rfd::FileDialog::new().pick_folder() {
+                    match self.s.execute("file.import", json!({"path": dir.to_string_lossy()})) {
+                        Ok(_) => {
+                            self.after_document_change();
+                            self.status = crate::i18n::trf("Ordner importiert: {} Punkte", &[&self.s.map.count()]);
+                        }
+                        Err(e) => self.status = e,
+                    }
+                }
+            }
             "node.sizeEdit" => {
                 let n = &self.s.map.nodes[self.s.sel];
                 self.size_edit = Some([n.prop_f32(crate::model::P_WIDTH), n.prop_f32(crate::model::P_HEIGHT), n.prop_f32(crate::model::P_MARGIN)]);
@@ -267,6 +284,43 @@ impl Mindfrei {
         }
         if open {
             self.size_edit = Some(vals);
+        }
+    }
+
+    /// Fenster „Inhalte einfügen“ / „Mehrere Themen“: Text eingeben oder einfügen, Art wählen.
+    pub(super) fn paste_window(&mut self, ctx: &egui::Context) {
+        let Some((mut text, mut mode)) = self.paste_dlg.take() else { return };
+        let mut open = true;
+        let mut apply = false;
+        let title = if mode == "lines" && text.is_empty() { "Mehrere Themen" } else { "Inhalte einfügen" };
+        egui::Window::new(crate::i18n::tr(title)).collapsible(false).default_width(460.0).open(&mut open).show(ctx, |ui| {
+            ui.label(crate::i18n::tr("Text eingeben oder mit ⌘V einfügen; die neuen Themen kommen unter das ausgewählte."));
+            ui.add(egui::TextEdit::multiline(&mut text).desired_rows(10).desired_width(f32::INFINITY));
+            ui.add_space(4.0);
+            for (m, label) in [
+                ("outline", "Als Gliederung (Einrückung = Ebene)"),
+                ("lines", "Jede Zeile ein Thema"),
+                ("single", "Alles als ein Thema"),
+                ("table", "Als Tabelle"),
+                ("markdown", "Markdown"),
+                ("html", "HTML"),
+            ] {
+                ui.radio_value(&mut mode, m.to_string(), crate::i18n::tr(label));
+            }
+            ui.add_space(6.0);
+            if ui.add_enabled(!text.trim().is_empty(), egui::Button::new(crate::i18n::tr("Einfügen"))).clicked() {
+                apply = true;
+            }
+        });
+        if apply {
+            self.commit_edit();
+            if let Some(v) = self.exec("edit.pasteSpecial", json!({"text": text, "as": mode})) {
+                self.status = crate::i18n::trf("{} eingefügt", &[&v["inserted"]]);
+            }
+            return;
+        }
+        if open {
+            self.paste_dlg = Some((text, mode));
         }
     }
 }

@@ -36,10 +36,10 @@ pub fn pages(map: &Map, scope: Scope) -> Vec<(String, &Map)> {
 }
 
 /// Formate, die nur mit dem Zeichenkern der Oberfläche entstehen (Bild, Vektorgrafik, PDF).
-pub const RENDERED: [&str; 8] = ["png", "jpg", "bmp", "tiff", "webp", "svg", "pdf", "jpeg"];
+pub const RENDERED: [&str; 11] = ["png", "jpg", "bmp", "tiff", "webp", "svg", "pdf", "jpeg", "gif", "eps", "ps"];
 
 /// Alle Exportformate, die nicht gezeichnet werden.
-pub const DOCUMENTS: [&str; 11] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown"];
+pub const DOCUMENTS: [&str; 15] = ["md", "opml", "html", "txt", "mm", "docx", "xlsx", "pptx", "xmind", "mmap", "markdown", "json", "km", "enex", "ics"];
 
 /// Inhalt einer Exportdatei für Text- und Office-Formate. `pngs`: Bild je Seite für PowerPoint.
 /// `mm` enthält immer alle Seiten (es ist das eigene Dateiformat).
@@ -55,6 +55,15 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
         "html" => html_pages(&maps).into_bytes(),
         "txt" | "outline" => join(&|m| crate::engine::outline_text(m, m.root)).into_bytes(),
         "mm" => crate::mm::write(map).into_bytes(),
+        "json" => join(&crate::formats::to_json).into_bytes(),
+        "km" => {
+            if maps.len() > 1 {
+                return Err("Baidu-Mindmaps haben nur eine Seite – bitte nur die aktuelle Seite exportieren".into());
+            }
+            crate::formats::to_km(maps[0]).into_bytes()
+        }
+        "enex" => crate::formats::to_enex(maps[0]).into_bytes(),
+        "ics" => join(&crate::formats::to_ics).into_bytes(),
         #[cfg(not(target_arch = "wasm32"))]
         "docx" => crate::office::docx_pages(&maps)?,
         #[cfg(not(target_arch = "wasm32"))]
