@@ -396,6 +396,97 @@ mod tests {
         }
     }
 
+    fn gallery(app: &mut Mindfrei, ctx: &egui::Context, tab: usize, button: &str) -> Vec<(String, Pos2)> {
+        app.ribbon_tab = tab;
+        for _ in 0..3 {
+            frame(ctx, app, Modifiers::NONE, vec![], true);
+        }
+        click(ctx, app, command_rect(ctx, button).center());
+        let screen = Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0));
+        let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
+        out.textures_delta.clear();
+        out.shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) => {
+                let rect = t.galley.rect.translate(t.pos.to_vec2());
+                (screen.contains_rect(rect) && s.clip_rect.contains_rect(rect)).then(|| (t.galley.text().to_owned(), rect.center()))
+            }
+            _ => None,
+        }).collect()
+    }
+
+    fn scroll_gallery(ctx: &egui::Context, app: &mut Mindfrei) {
+        let wheel = egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Unknown, unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -900.0), modifiers: Modifiers::NONE };
+        frame(ctx, app, Modifiers::NONE, vec![egui::Event::PointerMoved(pos2(440.0, 340.0)), wheel], true);
+        for _ in 0..15 {
+            frame(ctx, app, Modifiers::NONE, vec![], true);
+        }
+    }
+
+    #[test]
+    fn gallery_scrolls_to_last_design() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        gallery(&mut app, &ctx, 4, "Alle Designs");
+        scroll_gallery(&ctx, &mut app);
+        let last = crate::theme::designs().last().unwrap().name;
+        let rect = command_rect(&ctx, last);
+        assert!(rect.bottom() < 500.0 && rect.right() < 760.0, "{rect:?}");
+        click(&ctx, &mut app, rect.center());
+        assert_eq!(app.current_design().as_deref(), Some(last));
+    }
+
+    #[test]
+    fn gallery_scrolls_to_last_symbol_in_nested_menu() {
+        let (ctx, mut app) = overflow_format();
+        let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
+        let more = rects.iter().find(|(l, r)| l == "Weitere" && Some(*r) != app.keytips.overflow).unwrap().1;
+        click(&ctx, &mut app, more.center());
+        let last = mindfrei_core::model::icons().last().unwrap();
+        let id = egui::Id::unique(("visible_icon", last));
+        scroll_gallery(&ctx, &mut app);
+        let rect = ctx.data(|d| d.get_temp::<Rect>(id)).expect("Letztes Symbol sichtbar");
+        assert!(rect.right() < 760.0 && rect.bottom() < 500.0);
+        click(&ctx, &mut app, rect.center());
+        assert!(app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == last));
+    }
+
+    #[test]
+    fn gallery_last_layout_can_be_applied() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let labels = gallery(&mut app, &ctx, 3, "Weitere");
+        for kind in LayoutKind::ALL {
+            assert!(labels.iter().any(|(l, _)| l == crate::i18n::tr(kind.label())), "{}", kind.label());
+        }
+        let last = *LayoutKind::ALL.last().unwrap();
+        let pos = labels.iter().find(|(l, _)| l == crate::i18n::tr(last.label())).unwrap().1;
+        click(&ctx, &mut app, pos);
+        assert_eq!(app.s.map.style.layout, last);
+        assert!(!egui::Popup::is_any_open(&ctx));
+    }
+
+    #[test]
+    fn gallery_color_selection_and_automatic_reset() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let labels = gallery(&mut app, &ctx, 4, "Farben");
+        for theme in &app.themes {
+            assert!(labels.iter().any(|(l, _)| l == crate::i18n::tr(theme.name)), "{}", theme.name);
+        }
+        let last = app.themes.last().unwrap().name;
+        let pos = labels.iter().find(|(l, _)| l == crate::i18n::tr(last)).unwrap().1;
+        click(&ctx, &mut app, pos);
+        assert_eq!(app.s.map.style.theme.as_deref(), Some(last));
+        let labels = gallery(&mut app, &ctx, 4, "Farben");
+        let automatic = crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)");
+        let pos = labels.iter().find(|(l, _)| l == automatic).unwrap().1;
+        click(&ctx, &mut app, pos);
+        assert!(app.s.map.style.theme.is_none());
+        app.undo();
+        assert_eq!(app.s.map.style.theme.as_deref(), Some(last));
+    }
+
     #[test]
     fn overflow_preserves_group_label_space() {
         let (ctx, _app) = overflow_format();

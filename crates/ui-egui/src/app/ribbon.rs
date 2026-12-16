@@ -904,7 +904,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             let more = small(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, true);
-            egui::Popup::menu(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
+            egui::Popup::menu(&more).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
             if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, !app.s.map.nodes[app.s.sel].icons.is_empty()).clicked() {
                 app.exec("node.clearIcons", serde_json::json!({}));
             }
@@ -922,7 +922,13 @@ fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
     let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
     paint_fill(ui, r, 4.0, &resp, k, on, true);
     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-    if resp.on_hover_text(icon_label(name)).clicked() {
+    #[cfg(test)]
+    if ui.clip_rect().contains_rect(r) {
+        ui.data_mut(|d| d.insert_temp(egui::Id::unique(("visible_icon", name)), r));
+    }
+    let label = icon_label(name);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &label));
+    if resp.on_hover_text(label).clicked() {
         app.exec("node.icon", serde_json::json!({"icon": name}));
     }
 }
@@ -931,14 +937,31 @@ pub fn icon_label(name: &str) -> String {
     crate::i18n::tr_dyn(mindfrei_core::model::icon_label(name).unwrap_or(name))
 }
 
-/// Die ganze Symbolbibliothek mit Suchfeld, Gruppen in vier Spalten.
+fn gallery_frame(ui: &Ui, k: &Tok) -> egui::Frame {
+    egui::Frame::popup(ui.style()).fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(8).inner_margin(10)
+}
+
+/// Breite für Karten, Abstände und eine feste Scrollleiste reservieren.
+fn gallery_columns(width: f32, cell: f32, gap: f32, limit: usize) -> usize {
+    (((width - 72.0 + gap) / (cell + gap)).floor() as usize).clamp(1, limit)
+}
+
+fn gallery_scroll(ui: &mut Ui, reserve: f32, max: f32) -> egui::ScrollArea {
+    ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+    egui::ScrollArea::vertical().max_height((ui.ctx().content_rect().height() - reserve).clamp(90.0, max))
+}
+
+/// Die ganze Symbolbibliothek mit Suchfeld und an das Fenster angepassten Spalten.
 pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let cols = gallery_columns(ui.ctx().content_rect().width(), 198.0, 18.0, 4);
+    ui.set_width((cols as f32 * 216.0).max(340.0));
     let id = egui::Id::unique("icon_library_search");
     let mut q: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
     ui.horizontal(|ui| {
         ui.label(RichText::new(crate::i18n::tr("Symbolbibliothek")).strong());
         ui.add_space(12.0);
-        ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0));
+        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+        ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(ui.available_width()));
     });
     ui.data_mut(|d| d.insert_temp(id, q.clone()));
     let q = q.trim().to_lowercase();
@@ -955,11 +978,13 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim));
         return;
     }
-    egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
+    ui.separator();
+    gallery_scroll(ui, 110.0, 520.0).show(ui, |ui| {
         egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
             for (i, (title, names)) in groups.iter().enumerate() {
                 ui.vertical(|ui| {
-                    ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                    ui.set_width(198.0);
+                    ui.label(RichText::new(*title).size(12.0).strong().color(k.text));
                     ui.horizontal_wrapped(|ui| {
                         ui.set_max_width(9.0 * 22.0);
                         ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
@@ -968,7 +993,7 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         }
                     });
                 });
-                if i % 4 == 3 {
+                if (i + 1) % cols == 0 {
                     ui.end_row();
                 }
             }
@@ -985,18 +1010,23 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         let gallery = layout_button(ui, k, cur);
-        egui::Popup::menu(&gallery).show(|ui| {
+        egui::Popup::menu(&gallery).frame(gallery_frame(ui, k)).show(|ui| {
+            let cols = gallery_columns(ui.ctx().content_rect().width(), LAYOUT_W, 6.0, 6);
+            ui.set_width(cols as f32 * (LAYOUT_W + 6.0) + 10.0);
             ui.label(RichText::new(crate::i18n::tr("Anordnungen")).strong());
-            egui::Grid::new("layouts").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                for (i, kind) in LayoutKind::ALL.into_iter().enumerate() {
-                    if layout_card(ui, k, kind, cur == kind).clicked() {
-                        app.set_layout(kind);
-                        ui.close();
+            ui.separator();
+            gallery_scroll(ui, 100.0, 600.0).show(ui, |ui| {
+                egui::Grid::new("layouts").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                    for (i, kind) in LayoutKind::ALL.into_iter().enumerate() {
+                        if layout_card(ui, k, kind, cur == kind).clicked() {
+                            app.set_layout(kind);
+                            ui.close();
+                        }
+                        if (i + 1) % cols == 0 {
+                            ui.end_row();
+                        }
                     }
-                    if i % 6 == 5 {
-                        ui.end_row();
-                    }
-                }
+                });
             });
         });
         column(ui, |ui| {
@@ -1067,6 +1097,25 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
+/// Farben der Map als Hintergrund, Mittelpunkt und erste fünf Äste.
+fn theme_choice(ui: &mut Ui, k: &Tok, theme: &Theme, on: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(218.0, 27.0), Sense::click());
+    let name = crate::i18n::tr(theme.name);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, name));
+    if ui.is_rect_visible(rect) {
+        paint_fill(ui, rect, 4.0, &resp, k, on, true);
+        let p = ui.painter();
+        let swatches = [theme.background, theme.root_fill].into_iter().chain(theme.branches.iter().copied().take(5));
+        for (i, color) in swatches.enumerate() {
+            let square = Rect::from_center_size(rect.left_center() + vec2(12.0 + 14.0 * i as f32, 0.0), vec2(13.0, 15.0));
+            p.rect_filled(square, 1.0, color);
+            p.rect_stroke(square, 1.0, Stroke::new(0.5, k.text.gamma_multiply(0.25)), StrokeKind::Inside);
+        }
+        p.text(rect.left_center() + vec2(110.0, 0.0), Align2::LEFT_CENTER, name, FontId::proportional(12.5), k.text);
+    }
+    resp.on_hover_text(name)
+}
+
 /// Aussehen der ganzen Map: Designvorlage, Text, Fläche, Arbeitsfläche.
 fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
@@ -1080,9 +1129,11 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
-            egui::Popup::menu(&all).show(|ui| {
+            egui::Popup::menu(&all).frame(gallery_frame(ui, k)).show(|ui| {
+                ui.set_width(424.0);
                 ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
-                egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
+                ui.separator();
+                gallery_scroll(ui, 100.0, 560.0).show(ui, |ui| {
                     let mut groups: Vec<&str> = Vec::new();
                     for d in &designs {
                         if !groups.contains(&d.group) {
@@ -1091,7 +1142,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                     for g in groups {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
+                        ui.label(RichText::new(crate::i18n::tr(g)).size(12.0).strong().color(k.text));
                         egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
                             for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
                                 if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
@@ -1106,17 +1157,33 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 });
             });
             let colors = small(ui, k, Icon::Marker, "Farben", "Nur das Farbthema wechseln", false, true);
-            egui::Popup::menu(&colors).show(|ui| {
-                let active = app.theme().name;
-                let names: Vec<&'static str> = app.themes.iter().map(|t| t.name).collect();
-                for n in names {
-                    if ui.radio(active == n, n).clicked() {
-                        app.exec("style.set", serde_json::json!({"theme": n}));
-                    }
-                }
+            egui::Popup::menu(&colors).frame(gallery_frame(ui, k)).show(|ui| {
+                ui.set_width(462.0);
+                ui.label(RichText::new(crate::i18n::tr("Farben")).strong());
                 ui.separator();
-                if ui.button(crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
-                    app.exec("style.set", serde_json::json!({"theme": null}));
+                let active = app.s.map.style.theme.as_deref();
+                let mut choice = None;
+                gallery_scroll(ui, 140.0, 480.0).show(ui, |ui| {
+                    egui::Grid::new("theme_colors").spacing(vec2(6.0, 3.0)).show(ui, |ui| {
+                        for (i, theme) in app.themes.iter().enumerate() {
+                            if theme_choice(ui, k, theme, active == Some(theme.name)).clicked() {
+                                choice = Some(Some(theme.name));
+                            }
+                            if i % 2 == 1 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+                });
+                ui.separator();
+                if ui.selectable_label(active.is_none(), crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
+                    choice = Some(None);
+                }
+                if let Some(name) = choice {
+                    if name != active {
+                        app.exec("style.set", serde_json::json!({"theme": name}));
+                    }
+                    ui.close();
                 }
             });
         });
@@ -1223,13 +1290,13 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let short = ps.short_label(bw, bh);
     let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
     let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
-    egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+    egui::Popup::menu(&btn).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(250.0);
         let mut pick: Option<String> = None;
         if ui.selectable_label(!ps.canvas, crate::i18n::tr("Unbegrenzt (ohne Blatt)")).clicked() {
             pick = Some("none".into());
         }
-        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        gallery_scroll(ui, 220.0, 420.0).show(ui, |ui| {
             for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
                 ui.add_space(4.0);
                 ui.label(RichText::new(crate::i18n::tr(title)).small().color(k.dim));
@@ -1651,13 +1718,21 @@ fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     resp.on_hover_text(crate::i18n::tr("Alle 22 Anordnungen zeigen"))
 }
 
+const LAYOUT_W: f32 = 108.0;
+
 fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(96.0, 78.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(LAYOUT_W, 79.0), Sense::click());
     paint_fill(ui, rect, 6.0, &resp, k, on, true);
     let p = ui.painter();
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
-    layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(kind.label()), FontId::proportional(11.0), k.text);
+    layout_thumb(p, Rect::from_center_size(rect.center_top() + vec2(0.0, 24.0), vec2(84.0, 40.0)), kind, k.accent, k.text);
+    let label = crate::i18n::tr(kind.label());
+    let mut job = egui::text::LayoutJob::simple(label.to_owned(), FontId::proportional(11.5), k.text, LAYOUT_W - 6.0);
+    job.wrap.max_rows = 2;
+    job.halign = Align::Center;
+    let galley = p.layout_job(job);
+    p.galley(rect.center_bottom() - vec2(0.0, 17.0 + galley.size().y * 0.5), galley, k.text);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, label));
     resp.on_hover_text(crate::i18n::tr(kind.label()))
 }
 
@@ -1717,7 +1792,9 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
 fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
     let t = app.themes.iter().find(|t| t.name == d.theme).cloned().unwrap_or_else(|| app.theme().clone());
     let (rect, resp) = ui.allocate_exact_size(vec2(76.0, BIG_H), Sense::click());
-    keytips::register(ui.ctx(), d.name, rect);
+    if ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), d.name, rect);
+    }
     let p = ui.painter();
     if on || resp.hovered() {
         p.rect_filled(rect, 5.0, if on { k.pressed } else { k.hover });
@@ -1763,7 +1840,11 @@ fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, o
     p.rect_filled(Rect::from_center_size(c, vec2(20.0, 9.0)), 4.5, t.root_fill);
     // Name in der Schrift des Designs
     let fam = egui::FontFamily::Name(d.font.unwrap_or(crate::fonts::DEFAULT).into());
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(d.name), FontId::new(12.5, fam), k.text);
+    let mut job = egui::text::LayoutJob::simple(crate::i18n::tr(d.name).to_owned(), FontId::new(12.5, fam), k.text, rect.width() - 4.0);
+    job.wrap.max_rows = 1;
+    let galley = p.layout_job(job);
+    p.galley(rect.center_bottom() - vec2(galley.size().x * 0.5, 11.0 + galley.size().y * 0.5), galley, k.text);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, crate::i18n::tr(d.name)));
     use crate::i18n::tr;
     resp.on_hover_text(crate::i18n::trf("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", &[&tr(d.name), &tr(d.theme), &tr(d.shape.label()), &tr(d.line.label()), &d.font.unwrap_or(crate::fonts::DEFAULT)]))
 }
