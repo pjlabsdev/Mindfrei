@@ -725,7 +725,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.nodes[id].background = color_param(p, "color")?;
                 Ok(json!({}))
             }),
-            cmd!("format.branchColor", "Astfarbe", ["Gestalten", "Astfarbe"], None, "{color: \"#rrggbb\"|\"none\"|null} – none: keine Farbe (neutral, ohne Füllung), null: automatisch", has_branch, |s, p| {
+            cmd!("format.branchColor", "Astfarbe", ["Format", "Astfarbe"], None, "{color: \"#rrggbb\"|\"none\"|null} – none: keine Farbe (neutral, ohne Füllung), null: automatisch", has_branch, |s, p| {
                 let id = s.target(p)?;
                 let b = s.map.branch_of(id).ok_or("kein Ast")?;
                 s.map.nodes[b].color = color_param(p, "color")?;
@@ -1273,7 +1273,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
-            cmd!("node.font", "Schrift", ["Start", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.5–3 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
+            cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.5–3 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
                 let id = s.target(p)?;
                 let depth = s.map.depth(id);
                 let n = &mut s.map.nodes[id];
@@ -1318,7 +1318,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({}))
             }),
-            cmd!("format.clear", "Formatierung löschen", ["Start", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung und Ausrichtung auf Standard", always, |s, p| {
+            cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung und Ausrichtung auf Standard", always, |s, p| {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
                 n.bold = false;
@@ -1509,7 +1509,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.design", "Design", ["Gestalten", "Design"], None, "{name: Designname (inspect.designs)}", always, |s, p| {
+            cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname (inspect.designs)}", always, |s, p| {
                 let name = str_param(p, "name").ok_or("`name` fehlt")?;
                 let d = crate::theme::designs().into_iter().find(|d| d.name.eq_ignore_ascii_case(name)).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
                 let st = &mut s.map.style;
