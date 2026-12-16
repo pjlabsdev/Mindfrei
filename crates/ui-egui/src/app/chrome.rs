@@ -700,6 +700,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Kursiv", "node.italic"),
     ("Schrift größer", "font.bigger"),
     ("Schrift kleiner", "font.smaller"),
+    ("Ganze Map größer", "font.allBigger"),
+    ("Ganze Map kleiner", "font.allSmaller"),
     ("Übersichtskarte / Minimap", "view.minimap"),
     ("Zen-Modus (F11)", "view.zen"),
     ("Auswahl zeigen", "view.selection"),
