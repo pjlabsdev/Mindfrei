@@ -247,6 +247,9 @@ pub enum UiMode {
 
 /// Noch nicht bestätigte Eingaben aus dem Menüband gehören zum aktuellen Dokument.
 enum PaperDraft {
+    Size(f32, f32),
+    Margin(f32),
+    Scale(f32),
     Header([String; 3]),
     Fields(Vec<(String, String)>),
 }
@@ -1517,12 +1520,18 @@ impl Mindfrei {
     fn commit_paper_draft(&mut self) -> bool {
         let Some((id, draft)) = self.paper_draft.take() else { return true };
         let params = match &draft {
+            PaperDraft::Size(w, h) => json!({"width": w, "height": h}),
+            PaperDraft::Margin(margin) => json!({"margin": margin}),
+            PaperDraft::Scale(scale) => json!({"scale": scale}),
             PaperDraft::Header(header) => json!({"header": header}),
             PaperDraft::Fields(rows) => json!({"titleBlock": {"fields": rows, "on": true}}),
         };
         if self.exec("style.paper", params).is_none() {
             self.paper_draft = Some((id, draft));
             return false;
+        }
+        if matches!(draft, PaperDraft::Size(..) | PaperDraft::Margin(_) | PaperDraft::Scale(_)) {
+            self.fit_next = true;
         }
         true
     }

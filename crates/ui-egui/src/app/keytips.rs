@@ -451,6 +451,143 @@ mod tests {
         assert!(app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == last));
     }
 
+    fn paper_menu(scale: bool) -> (egui::Context, Mindfrei) {
+        let (ctx, mut app) = overflow_format();
+        app.run("paper.custom");
+        for _ in 0..4 {
+            frame(&ctx, &mut app, Modifiers::NONE, vec![], true);
+        }
+        let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
+        let label = if scale { "Maßstab" } else { "Papier" };
+        let pos = rects.iter().find(|(l, _)| l.starts_with(label)).unwrap().1.center();
+        click(&ctx, &mut app, pos);
+        (ctx, app)
+    }
+
+    fn label_center(ctx: &egui::Context, app: &mut Mindfrei, label: &str) -> Pos2 {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
+        out.textures_delta.clear();
+        out.shapes.iter().rev().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == label => Some(t.galley.rect.center() + t.pos.to_vec2()),
+            _ => None,
+        }).unwrap_or_else(|| panic!("Fehlt: {label}"))
+    }
+
+    fn drag_label(ctx: &egui::Context, app: &mut Mindfrei, label: &str, offset: f32) {
+        let start = label_center(ctx, app, label) + vec2(offset, 0.0);
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        frame(ctx, app, Modifiers::NONE, vec![egui::Event::PointerMoved(start), button(start, true)], true);
+        let before = app.s.undo.len();
+        for dx in [9.0, 18.0, 24.0] {
+            frame(ctx, app, Modifiers::NONE, vec![egui::Event::PointerMoved(start + vec2(dx, 0.0))], true);
+        }
+        assert_eq!(app.s.undo.len(), before);
+        frame(ctx, app, Modifiers::NONE, vec![button(start + vec2(24.0, 0.0), false)], true);
+        assert_eq!(app.s.undo.len(), before + 1, "{label}");
+    }
+
+    fn paper_roundtrip(app: &mut Mindfrei, name: &str) -> crate::page::PageSetup {
+        let dir = std::env::temp_dir().join(format!("mindfrei-paper-{name}-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("Map.mm");
+        app.s.path = Some(path.clone());
+        assert!(app.save(false));
+        let map = Session::open(&path).unwrap().map;
+        std::fs::remove_dir_all(dir).unwrap();
+        assert_eq!(map.style.page, app.s.map.style.page);
+        crate::page::PageSetup::decode(map.style.page.as_deref().unwrap())
+    }
+
+    #[test]
+    fn paper_drag_escape_discards_typed_scale() {
+        let (ctx, mut app) = paper_menu(true);
+        let before = app.s.undo.len();
+        let pos = label_center(&ctx, &mut app, "100");
+        click(&ctx, &mut app, pos);
+        frame(&ctx, &mut app, Modifiers::NONE, vec![egui::Event::Text("133".into())], true);
+        assert!(matches!(app.paper_draft, Some((_, PaperDraft::Scale(133.0)))));
+        frame(&ctx, &mut app, Modifiers::NONE, vec![key(Key::Escape)], true);
+        app.finish_closed_paper_menu(&ctx);
+        assert!(app.paper_draft.is_none());
+        assert_eq!(app.s.undo.len(), before);
+    }
+
+    #[test]
+    fn paper_drag_save_while_typing_width() {
+        let (ctx, mut app) = paper_menu(false);
+        let pos = label_center(&ctx, &mut app, "500");
+        click(&ctx, &mut app, pos);
+        for digit in ["6", "2", "5"] {
+            frame(&ctx, &mut app, Modifiers::NONE, vec![egui::Event::Text(digit.into())], true);
+        }
+        let ps = paper_roundtrip(&mut app, "typing");
+        assert_eq!(ps.custom, (625.0, 300.0));
+    }
+
+    #[test]
+    fn paper_drag_custom_size() {
+        let (ctx, mut app) = paper_menu(false);
+        drag_label(&ctx, &mut app, "500", 0.0);
+        drag_label(&ctx, &mut app, "300", 0.0);
+        let ps = paper_roundtrip(&mut app, "size");
+        assert!(ps.custom.0 > 500.0 && ps.custom.1 > 300.0);
+    }
+
+    #[test]
+    fn paper_drag_margin() {
+        let (ctx, mut app) = paper_menu(false);
+        drag_label(&ctx, &mut app, "Rand", 48.0);
+        let ps = paper_roundtrip(&mut app, "margin");
+        assert!(ps.margin_mm > 10.0);
+    }
+
+    #[test]
+    fn paper_drag_margin_typed_then_adjusted() {
+        let (ctx, mut app) = paper_menu(false);
+        let before = app.s.undo.len();
+        let pos = label_center(&ctx, &mut app, "10");
+        click(&ctx, &mut app, pos);
+        for digit in ["1", "5"] {
+            frame(&ctx, &mut app, Modifiers::NONE, vec![egui::Event::Text(digit.into())], true);
+        }
+        assert_eq!(app.s.undo.len(), before);
+        frame(&ctx, &mut app, Modifiers::NONE, vec![key(Key::Enter)], true);
+        assert_eq!(app.s.undo.len(), before + 1);
+        drag_label(&ctx, &mut app, "Rand", 57.0);
+        let ps = paper_roundtrip(&mut app, "margin-typed");
+        assert!(ps.margin_mm > 15.0);
+        app.undo();
+        let ps = crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap());
+        assert_eq!(ps.margin_mm, 15.0);
+    }
+
+    #[test]
+    fn paper_drag_scale_preset_exits_fit_and_avoids_duplicate_undo() {
+        let (ctx, mut app) = paper_menu(true);
+        let fit = label_center(&ctx, &mut app, "Auf ein Blatt verkleinern");
+        click(&ctx, &mut app, fit);
+        let before = app.s.undo.len();
+        let pos = label_center(&ctx, &mut app, "125 %");
+        click(&ctx, &mut app, pos);
+        let pos = label_center(&ctx, &mut app, "125 %");
+        click(&ctx, &mut app, pos);
+        assert_eq!(app.s.undo.len(), before + 1);
+        let ps = paper_roundtrip(&mut app, "preset");
+        assert_eq!(ps.scale_pct, 125.0);
+        assert!(!ps.fit_one);
+        app.undo();
+        assert!(crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap()).fit_one);
+    }
+
+    #[test]
+    fn paper_drag_scale() {
+        let (ctx, mut app) = paper_menu(true);
+        drag_label(&ctx, &mut app, "100", 0.0);
+        let ps = paper_roundtrip(&mut app, "scale");
+        assert!(ps.scale_pct > 100.0);
+    }
+
     #[test]
     fn gallery_last_layout_can_be_applied() {
         let ctx = egui::Context::default();

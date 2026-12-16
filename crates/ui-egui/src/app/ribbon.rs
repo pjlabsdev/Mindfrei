@@ -1282,6 +1282,18 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
+/// Eine Zahl erst am Ende der Eingabe als einzelnen Befehl übernehmen.
+fn finish_paper_number(app: &mut Mindfrei, ui: &Ui, id: egui::Id, finished: bool) {
+    if !matches!(app.paper_draft, Some((owner, _)) if owner == id) {
+        return;
+    }
+    if ui.input(|i| i.key_pressed(Key::Escape)) {
+        app.paper_draft = None;
+    } else if finished {
+        app.commit_paper_draft();
+    }
+}
+
 /// Papierformat der Arbeitsfläche: Blatt in der Ansicht, gilt auch für Drucken und PDF.
 fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{Orientation, PageSetup, PAPERS};
@@ -1291,38 +1303,45 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
     let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
     egui::Popup::menu(&btn).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.set_min_width(250.0);
+        let id = egui::Popup::default_response_id(&btn);
+        ui.set_width(344.0);
+        ui.label(RichText::new(crate::i18n::tr("Papierformat")).strong().color(k.text));
+        ui.separator();
         let mut pick: Option<String> = None;
         if ui.selectable_label(!ps.canvas, crate::i18n::tr("Unbegrenzt (ohne Blatt)")).clicked() {
             pick = Some("none".into());
         }
-        gallery_scroll(ui, 220.0, 420.0).show(ui, |ui| {
+        if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
+            pick = Some("custom".into());
+        }
+        if ps.paper == "custom" && ps.canvas {
+            let (mut w, mut h) = match &app.paper_draft {
+                Some((owner, PaperDraft::Size(w, h))) if *owner == id => (*w, *h),
+                _ => ps.custom,
+            };
+            ui.horizontal(|ui| {
+                ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+                let a = ui.add_sized([108.0, 25.0], egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
+                ui.label("×");
+                let b = ui.add_sized([108.0, 25.0], egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
+                if a.changed() || b.changed() {
+                    app.paper_draft = ((w, h) != ps.custom).then_some((id, PaperDraft::Size(w, h)));
+                }
+                finish_paper_number(app, ui, id, a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus());
+            });
+        }
+        ui.separator();
+        gallery_scroll(ui, 300.0, 420.0).show(ui, |ui| {
             for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
                 ui.add_space(4.0);
-                ui.label(RichText::new(crate::i18n::tr(title)).small().color(k.dim));
+                ui.label(RichText::new(crate::i18n::tr(title)).strong().size(12.0).color(k.dim));
                 for p in PAPERS.iter().filter(|p| f(p.id)) {
                     if ui.selectable_label(ps.canvas && ps.paper == p.id, p.label).clicked() {
                         pick = Some(p.id.to_string());
                     }
                 }
             }
-            ui.add_space(4.0);
-            if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
-                pick = Some("custom".into());
-            }
         });
-        if ps.paper == "custom" && ps.canvas {
-            let (mut w, mut h) = ps.custom;
-            ui.horizontal(|ui| {
-                let a = ui.add(egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
-                ui.label("×");
-                let b = ui.add(egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
-                if (a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus()) && (w, h) != ps.custom {
-                    app.exec("style.paper", serde_json::json!({"width": w, "height": h}));
-                    app.fit_next = true;
-                }
-            });
-        }
         ui.separator();
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Ausrichtung"));
@@ -1332,16 +1351,23 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
-        let mut m = ps.margin_mm;
+        let mut m = match &app.paper_draft {
+            Some((owner, PaperDraft::Margin(v))) if *owner == id => *v,
+            _ => ps.margin_mm,
+        };
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Rand"));
-            let r = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
-            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (m - ps.margin_mm).abs() > 0.1 {
-                app.exec("style.paper", serde_json::json!({"margin": m}));
+            let slider = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).show_value(false).fixed_decimals(0));
+            ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+            let number = ui.add_sized([85.0, 25.0], egui::DragValue::new(&mut m).range(0.0..=40.0).suffix(" mm"));
+            if slider.changed() || number.changed() {
+                app.paper_draft = (m != ps.margin_mm).then_some((id, PaperDraft::Margin(m)));
             }
+            finish_paper_number(app, ui, id, slider.drag_stopped() || (slider.changed() && !slider.dragged()) || number.drag_stopped() || number.lost_focus());
         });
         ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
-        if let Some(p) = pick {
+        if let Some(p) = pick.filter(|p| if p == "none" { ps.canvas } else { !ps.canvas || *p != ps.paper }) {
+            app.commit_paper_draft();
             app.run(&format!("paper.{p}"));
         }
     });
@@ -1355,22 +1381,38 @@ fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         orientation_button(app, ui, k);
         let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {} %", &[&format!("{:.0}", ps.scale_pct)]) };
         let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, true);
-        egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            ui.set_min_width(200.0);
-            for v in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0] {
-                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, format!("{v:.0} %")).clicked() {
-                    app.exec("style.paper", serde_json::json!({"scale": v}));
-                    app.fit_next = true;
+        egui::Popup::menu(&sb).frame(gallery_frame(ui, k)).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_width(278.0);
+            ui.label(RichText::new(crate::i18n::tr("Druckmaßstab")).strong().color(k.text));
+            ui.separator();
+            let id = egui::Popup::default_response_id(&sb);
+            let mut value = match &app.paper_draft {
+                Some((owner, PaperDraft::Scale(v))) if *owner == id => *v,
+                _ => ps.scale_pct,
+            };
+            let mut preset = None;
+            egui::Grid::new("paper_scale").spacing(vec2(5.0, 5.0)).show(ui, |ui| {
+                for (i, v) in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0].into_iter().enumerate() {
+                    let active = !ps.fit_one && (value - v).abs() < 0.5;
+                    if ui.add_sized([65.0, 28.0], egui::Button::selectable(active, format!("{v:.0} %"))).clicked() {
+                        preset = Some(v);
+                    }
+                    if i % 4 == 3 {
+                        ui.end_row();
+                    }
                 }
-            }
+            });
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Eigener:"));
-                let mut v = ps.scale_pct;
-                let r = ui.add(egui::DragValue::new(&mut v).range(10.0..=400.0).speed(1.0).suffix(" %"));
-                if (r.drag_stopped() || r.lost_focus()) && (v - ps.scale_pct).abs() > 0.1 {
-                    app.exec("style.paper", serde_json::json!({"scale": v}));
-                    app.fit_next = true;
+                ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+                let r = ui.add_sized([92.0, 25.0], egui::DragValue::new(&mut value).range(10.0..=400.0).speed(1.0).suffix(" %"));
+                if let Some(v) = preset {
+                    value = v;
                 }
+                if preset.is_some() || r.changed() {
+                    app.paper_draft = (ps.fit_one || !ps.canvas || value != ps.scale_pct).then_some((id, PaperDraft::Scale(value)));
+                }
+                finish_paper_number(app, ui, id, preset.is_some() || r.drag_stopped() || r.lost_focus());
             });
             ui.separator();
             if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
