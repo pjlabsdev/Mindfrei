@@ -324,7 +324,7 @@ impl Session {
             o.insert("side".into(), json!(if n.side == Side::Left { "left" } else { "right" }));
         }
         if deep {
-            o.insert("children".into(), Json::Array(n.children.iter().map(|&c| self.node_json(c, true)).collect()));
+            o.insert("children".into(), Json::Array(n.children.iter().map(|&c| crate::model::deep(|| self.node_json(c, true))).collect()));
         } else {
             o.insert("children".into(), json!(n.children.len()));
         }
@@ -362,7 +362,7 @@ pub fn subtree(map: &Map, id: NodeId) -> Map {
             out.nodes.push(n);
             let nid = out.nodes.len() - 1;
             out.nodes[to].children.push(nid);
-            copy(map, c, out, nid);
+            crate::model::deep(|| copy(map, c, out, nid));
         }
     }
     copy(map, id, &mut out, 0);
@@ -389,7 +389,7 @@ pub fn graft(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>) -> 
             _ => ch.push(id),
         }
         for &c in &sub.nodes[sid].children {
-            put(map, id, sub, c, None);
+            crate::model::deep(|| put(map, id, sub, c, None));
         }
         id
     }
@@ -456,7 +456,7 @@ pub fn outline_text(map: &Map, id: NodeId) -> String {
         out.push_str(&map.nodes[id].text.replace('\n', " "));
         out.push('\n');
         for &c in &map.nodes[id].children {
-            walk(map, c, d + 1, out);
+            crate::model::deep(|| walk(map, c, d + 1, out));
         }
     }
     let mut s = String::new();
@@ -1818,12 +1818,12 @@ mod depth_tests {
     }
 
     #[test]
-    fn deep_maps_are_safe_on_a_normal_stack() {
-        // Hauptthread-Stack auf Linux: 8 MB; Debug-Build verbraucht am meisten
+    fn deep_maps_are_safe_on_a_small_stack() {
+        // 3000 Ebenen auf 1 MB Stapel (Hauptthread unter Windows); Debug-Build verbraucht am meisten
         std::thread::Builder::new()
-            .stack_size(8 << 20)
+            .stack_size(1 << 20)
             .spawn(|| {
-                let m = chain(crate::model::MAX_DEPTH);
+                let m = chain(3000);
                 let meas = |_: NodeId, _: usize| (80.0, 20.0);
                 for k in [crate::model::LayoutKind::Mindmap, crate::model::LayoutKind::OrgChart, crate::model::LayoutKind::Tree, crate::model::LayoutKind::Fishbone, crate::model::LayoutKind::Timeline] {
                     let l = crate::layout::compute(&m, k, &meas);

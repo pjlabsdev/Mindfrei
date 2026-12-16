@@ -1232,12 +1232,6 @@ impl Scene<'_> {
         }
     }
 
-    /// Sprechblase oberhalb rechts des Punkts.
-    fn callout_below(&self, p: &Placed) -> bool {
-        let leaf = !self.map.nodes[p.id].children.iter().any(|&c| self.layout.get(c).is_some());
-        callout_below(p) && (p.dir != crate::layout::Dir::Down || leaf)
-    }
-
     /// Wasserzeichen: der Text schwach und versetzt über die ganze Map verteilt.
     fn watermark(&self, pen: &mut dyn Pen) {
         let Some(w) = self.map.style.watermark.as_deref() else { return };
@@ -1262,16 +1256,10 @@ impl Scene<'_> {
     }
 
     /// Lage der Sprechblase: auf der linken Seite nach links, sonst nach rechts oben.
+    /// Sprechblase: Platz aus der Anordnung (dort freigehalten), in Bildschirmkoordinaten.
     pub fn callout_rect(&self, p: &Placed) -> Option<Rect> {
-        let z = self.z;
-        let text = self.map.nodes[p.id].callout.as_deref()?;
-        let r = self.r(&p.rect);
-        let lines: Vec<&str> = text.lines().collect();
-        let w = lines.iter().map(|l| (self.text_w)(l, 12.5, false)).fold(40.0f32, f32::max) * z + 20.0 * z;
-        let h = (lines.len().max(1) as f32 * 17.0 + 12.0) * z;
-        let x = if matches!(p.dir, crate::layout::Dir::Left) { r.left() + 10.0 * z - w } else { r.right() - 10.0 * z };
-        let y = if self.callout_below(p) { r.bottom() + 16.0 * z } else { r.top() - h - 16.0 * z };
-        Some(Rect::from_min_size(pos2(x, y), vec2(w, h)))
+        self.map.nodes[p.id].callout.as_ref()?;
+        p.callout.as_ref().map(|c| self.r(c))
     }
 
     /// Alles, was gezeichnet wird (Punkte, Beziehungsbögen mit Beschriftung, Sprechblasen), in Bildschirmkoordinaten.
@@ -1285,6 +1273,14 @@ impl Scene<'_> {
         }
         for sb in &self.layout.summaries {
             b = b.union(self.r(&sb.label));
+        }
+        // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
+        if self.layout.kind == LayoutKind::Fishbone {
+            if let Some(rp) = self.layout.get(self.layout.root) {
+                let min_x = self.layout.placed.iter().filter(|p| p.dir == Dir::Spine).map(|p| p.rect.x).fold(rp.rect.x, f32::min);
+                let y = rp.rect.center().1;
+                b = b.union(Rect::from_two_pos(self.s(min_x - 30.0, y - 4.0), self.s(rp.rect.x, y + 4.0)));
+            }
         }
         for i in 0..self.map.arrows.len() {
             if let Some([p0, p1, p2, p3]) = self.arrow_curve(i) {
@@ -1310,21 +1306,29 @@ impl Scene<'_> {
         let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
         let r = self.r(&p.rect);
         let col = branch_color(self.map, self.theme, p.id);
-        let lines: Vec<&str> = text.lines().collect();
         let Some(b) = self.callout_rect(p) else { return };
         let fill = mix(self.theme.background, col, 0.14);
-        let below = self.callout_below(p);
-        let (edge, tip_y) = if below { (b.top() + 1.0, r.bottom()) } else { (b.bottom() - 1.0, r.top()) };
-        if matches!(p.dir, crate::layout::Dir::Left) {
-            pen.polygon(&[pos2(b.right() - 24.0 * z, edge), pos2(b.right() - 10.0 * z, edge), pos2(r.left() + 16.0 * z, tip_y)], col);
+        // Spitze von der Kante der Blase, die dem Punkt zugewandt ist, zum Punkt
+        let near_x = |x: f32| x.clamp(b.left() + 10.0 * z, b.right() - 24.0 * z);
+        if b.bottom() <= r.top() || b.top() >= r.bottom() {
+            let above = b.bottom() <= r.top();
+            let edge = if above { b.bottom() - 1.0 } else { b.top() + 1.0 };
+            let tip_y = if above { r.top() } else { r.bottom() };
+            let tip_x = r.center().x.clamp(r.left() + 12.0 * z, r.right() - 12.0 * z).clamp(b.left() - 40.0 * z, b.right() + 40.0 * z);
+            let bx = near_x(tip_x - 7.0 * z);
+            pen.polygon(&[pos2(bx, edge), pos2(bx + 14.0 * z, edge), pos2(tip_x, tip_y)], col);
         } else {
-            pen.polygon(&[pos2(b.left() + 10.0 * z, edge), pos2(b.left() + 24.0 * z, edge), pos2(r.right() - 16.0 * z, tip_y)], col);
+            let left = b.right() <= r.left();
+            let edge = if left { b.right() - 1.0 } else { b.left() + 1.0 };
+            let tip_x = if left { r.left() } else { r.right() };
+            let cy = b.center().y;
+            pen.polygon(&[pos2(edge, cy - 7.0 * z), pos2(edge, cy + 7.0 * z), pos2(tip_x, r.center().y)], col);
         }
         pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
         let mut y = b.top() + 6.0 * z;
-        for l in lines {
+        for l in text.lines() {
             pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, self.theme.text);
-            y += 17.0 * z;
+            y += crate::layout::CALLOUT_LINE * z;
         }
     }
 
@@ -1378,14 +1382,6 @@ impl Scene<'_> {
 
 /// Sprechblase unter dem Punkt: Hauptäste unterhalb der Achse (Zeitachse, Fischgräte) und Organigramm-Punkte,
 /// damit sie weder Achse noch Verbindungslinie zum Elternpunkt verdecken.
-fn callout_below(p: &Placed) -> bool {
-    match p.dir {
-        crate::layout::Dir::Spine => p.rect.y > 0.0,
-        crate::layout::Dir::Down => true,
-        _ => false,
-    }
-}
-
 fn border_point(r: Rect, toward: Pos2) -> Pos2 {
     let c = r.center();
     let d = toward - c;

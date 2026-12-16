@@ -81,7 +81,7 @@ pub fn docx(map: &Map) -> R<Vec<u8>> {
                 body.push_str("</w:tbl>");
                 body.push_str(&para("Normal", ""));
             }
-            walk(map, c, d + 1, body, para);
+            crate::model::deep(|| walk(map, c, d + 1, body, para));
         }
     }
     walk(map, map.root, 0, &mut body, &para);
@@ -173,9 +173,15 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
             n.attr(TASK_PROGRESS).unwrap_or("").into(),
             n.tags().join(", "),
         ];
+        let progress_col = extras.len() - 2;
         for (k, v) in extras.iter().enumerate() {
-            if !v.is_empty() {
-                rows.push_str(&cell(r, base + k, v, false));
+            if v.is_empty() {
+                continue;
+            }
+            // Fortschritt als Zahl, damit Excel damit rechnen kann
+            match (k == progress_col).then(|| v.trim_end_matches('%').trim().parse::<f64>().ok()).flatten() {
+                Some(p) => rows.push_str(&num(r, base + k, p)),
+                None => rows.push_str(&cell(r, base + k, v, false)),
             }
         }
         rows.push_str("</row>");
@@ -254,7 +260,7 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
             for &c in &map.nodes[id].children {
                 out.push((one_line(&map.nodes[c].text), if d == 1 { 2000 } else { 1700 }, false, d));
                 if d < 4 {
-                    walk(map, c, d + 1, out);
+                    crate::model::deep(|| walk(map, c, d + 1, out));
                 }
             }
         }
@@ -326,6 +332,11 @@ const THEME_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"
 
 /// XMind (ab XMind 8 Zen/2020): content.json, metadata.json, manifest.json.
 pub fn xmind(map: &Map) -> R<Vec<u8>> {
+    // JSON-Baum: Aufbau, Ausgabe und Abbau sind rekursiv – bei tiefen Maps auf großem Stapel
+    crate::model::deep_stack(|| xmind_inner(map))
+}
+
+fn xmind_inner(map: &Map) -> R<Vec<u8>> {
     let mut counter = 0u32;
     let tid = |id: NodeId| format!("pjmind-{id}");
     fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
@@ -357,6 +368,15 @@ pub fn xmind(map: &Map) -> R<Vec<u8>> {
         if let Some(c) = &n.callout {
             t["children"] = serde_json::json!({"callout": [{"id": format!("pjmind-callout-{id}"), "title": c}]});
         }
+        if let Some((x, y)) = n.free {
+            t["position"] = serde_json::json!({"x": x, "y": y});
+        }
+        if n.folded && !n.children.is_empty() {
+            t["branch"] = serde_json::json!("folded");
+        }
+        if n.boundary.is_some() {
+            t["boundaries"] = serde_json::json!([{"id": format!("pjmind-boundary-{id}"), "range": "master"}]);
+        }
         if !n.note.is_empty() {
             t["notes"] = serde_json::json!({"plain": {"content": n.note}});
         }
@@ -367,8 +387,15 @@ pub fn xmind(map: &Map) -> R<Vec<u8>> {
         if !tags.is_empty() {
             t["labels"] = serde_json::json!(tags);
         }
-        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| topic(map, c, counter)).collect();
-        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| topic(map, c, counter)).collect();
+        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
+        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
+        if let Some(sm) = n.summary.as_deref().filter(|_| !attached.is_empty()) {
+            let sid = format!("pjmind-summary-{id}");
+            t["summaries"] = serde_json::json!([{"id": format!("pjmind-sum-{id}"), "range": format!("(0,{})", attached.len() - 1), "topicId": sid}]);
+            let mut ch = t.get("children").cloned().unwrap_or_else(|| serde_json::json!({}));
+            ch["summary"] = serde_json::json!([{"id": sid, "title": sm}]);
+            t["children"] = ch;
+        }
         if !attached.is_empty() || !detached.is_empty() {
             let mut ch = t.get("children").cloned().unwrap_or_else(|| serde_json::json!({}));
             if !attached.is_empty() {
@@ -437,6 +464,35 @@ fn xmind_marker(icon: &str) -> String {
 
 // ---------- MindManager ----------
 
+/// PJmind-Symbol → MindManager-Standardsymbol.
+pub(crate) fn mm_icon(icon: &str) -> Option<&'static str> {
+    Some(match icon {
+        "full-1" => "urn:mindjet:Prio1",
+        "full-2" => "urn:mindjet:Prio2",
+        "full-3" => "urn:mindjet:Prio3",
+        "full-4" => "urn:mindjet:Prio4",
+        "full-5" => "urn:mindjet:Prio5",
+        "0%" => "urn:mindjet:Prc0",
+        "25%" => "urn:mindjet:Prc25",
+        "50%" => "urn:mindjet:Prc50",
+        "75%" => "urn:mindjet:Prc75",
+        "100%" | "button_ok" => "urn:mindjet:Prc100",
+        "flag" => "urn:mindjet:FlagRed",
+        "flag-orange" => "urn:mindjet:FlagOrange",
+        "flag-yellow" => "urn:mindjet:FlagYellow",
+        "flag-green" => "urn:mindjet:FlagGreen",
+        "flag-blue" => "urn:mindjet:FlagBlue",
+        "flag-pink" => "urn:mindjet:FlagPurple",
+        "help" => "urn:mindjet:QuestionMark",
+        "messagebox_warning" | "stop-sign" => "urn:mindjet:ExclamationMark",
+        "smiley-good" => "urn:mindjet:SmileyHappy",
+        "smiley-neutral" => "urn:mindjet:SmileyNeutral",
+        "smily_bad" => "urn:mindjet:SmileySad",
+        "idea" => "urn:mindjet:LightBulb",
+        _ => return None,
+    })
+}
+
 /// MindManager (.mmap): ZIP mit Document.xml im ap-Schema.
 pub fn mmap(map: &Map) -> R<Vec<u8>> {
     fn oid(id: NodeId) -> String {
@@ -468,6 +524,14 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
         if let Some(o) = n.attr(crate::model::TASK_OWNER) {
             out.push_str(&format!("<ap:Resources><ap:Resource Name=\"{}\"/></ap:Resources>", x(o)));
         }
+        let icons: Vec<&str> = n.icons.iter().filter_map(|i| mm_icon(i)).collect();
+        if !icons.is_empty() {
+            out.push_str("<ap:IconsGroup><ap:Icons>");
+            for i in icons {
+                out.push_str(&format!("<ap:Icon xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"ap:StockIcon\" IconType=\"{i}\"/>"));
+            }
+            out.push_str("</ap:Icons></ap:IconsGroup>");
+        }
         if let Some(l) = &n.link {
             out.push_str(&format!("<ap:Hyperlink Url=\"{}\"/>", x(l)));
         }
@@ -482,14 +546,14 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
         if !attached.is_empty() {
             out.push_str("<ap:SubTopics>");
             for c in attached {
-                topic(map, c, out);
+                crate::model::deep(|| topic(map, c, out));
             }
             out.push_str("</ap:SubTopics>");
         }
         if !free.is_empty() {
             out.push_str("<ap:FloatingTopics>");
             for c in free {
-                topic(map, c, out);
+                crate::model::deep(|| topic(map, c, out));
             }
             out.push_str("</ap:FloatingTopics>");
         }
@@ -565,6 +629,8 @@ mod tests {
         let ba = back.nodes[back.root].children[0];
         assert_eq!(back.nodes[ba].icons, vec!["full-1".to_string()]);
         assert_eq!(back.nodes[ba].attr(crate::model::TASK_PROGRESS), Some("50"));
+        let bf = *back.nodes[back.root].children.last().unwrap();
+        assert_eq!(back.nodes[bf].free, Some((300.0, -200.0)));
         let mm = mmap(&m).unwrap();
         let mut z = zip::ZipArchive::new(std::io::Cursor::new(mm)).unwrap();
         let mut d = String::new();
@@ -580,6 +646,24 @@ mod tests {
         let pp = pptx(&m, None).unwrap();
         let z = zip::ZipArchive::new(std::io::Cursor::new(pp)).unwrap();
         assert_eq!(z.file_names().filter(|f| f.starts_with("ppt/slides/slide") && f.ends_with(".xml")).count(), 4);
+    }
+
+    #[test]
+    fn deep_xmind_roundtrip() {
+        std::thread::Builder::new()
+            .stack_size(8 << 20)
+            .spawn(|| {
+                let mut m = Map::new("R");
+                let mut cur = m.root;
+                for i in 0..120 {
+                    cur = m.add_child(cur, &format!("E{i}"));
+                }
+                let back = crate::import::xmind(&xmind(&m).unwrap()).unwrap();
+                assert_eq!(back.count(), m.count());
+            })
+            .unwrap()
+            .join()
+            .unwrap();
     }
 
     #[test]

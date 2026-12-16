@@ -335,8 +335,13 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                                         if let Ok(sz) = v.parse::<f32>() {
                                             // Freeplane-Standard 12 pt → Faktor
                                             if (sz - 12.0).abs() > 0.5 {
-                                                map.nodes[cur].font_scale = Some((sz / 12.0).clamp(0.5, 3.0));
+                                                map.nodes[cur].font_scale = Some((sz / 12.0).clamp(0.4, 6.0));
                                             }
+                                        }
+                                    }
+                                    "PJMIND_SCALE" => {
+                                        if let Ok(f) = v.parse::<f32>() {
+                                            map.nodes[cur].font_scale = ((f - 1.0).abs() > 0.001).then_some(f.clamp(0.4, 6.0));
                                         }
                                     }
                                     _ => {}
@@ -452,10 +457,12 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
     }
     // Freie Themen: Abstand aus HGAP/VSHIFT übernehmen; Map-Stil vom zentralen Thema
     for n in map.nodes.iter_mut() {
-        let h = n.extra_attrs.iter().find(|(k, _)| k == "__HGAP_QUANTITY").and_then(|(_, v)| v.parse().ok()).unwrap_or(0.0);
-        let v = n.extra_attrs.iter().find(|(k, _)| k == "__VSHIFT_QUANTITY").and_then(|(_, v)| v.parse().ok()).unwrap_or(0.0);
-        if n.free.is_some() {
-            n.free = Some((h, v));
+        let hv = n.extra_attrs.iter().find(|(k, _)| k == "__HGAP_QUANTITY").and_then(|(_, v)| v.parse::<f32>().ok());
+        let vv = n.extra_attrs.iter().find(|(k, _)| k == "__VSHIFT_QUANTITY").and_then(|(_, v)| v.parse::<f32>().ok());
+        let (h, v) = (hv.unwrap_or(0.0), vv.unwrap_or(0.0));
+        if let Some((fx, fy)) = n.free {
+            // ohne Angaben in der Datei bleibt die beim Lesen gesetzte Lage (z. B. zweite Wurzel)
+            n.free = Some((hv.unwrap_or(fx), vv.unwrap_or(fy)));
             n.extra_attrs.retain(|(k, _)| !k.starts_with("__"));
         } else {
             // nicht freie Punkte: Freeplane-Verschiebung = freie Lage im Layout
@@ -622,6 +629,8 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         if let Some(f) = n.font_scale {
             s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
+            // genaue Größe für PJmind (Freeplane kennt nur ganze Punkte)
+            s.push_str(&format!(" PJMIND_SCALE=\"{f:.4}\""));
         }
         s.push_str("/>\n");
     }
@@ -664,7 +673,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push('\n');
     }
     for &c in &n.children {
-        write_node(map, c, depth + 1, s);
+        crate::model::deep(|| write_node(map, c, depth + 1, s));
     }
     s.push_str(&ind);
     s.push_str("</node>\n");
@@ -689,12 +698,25 @@ mod tests {
     }
 
     #[test]
+    fn exact_font_size() {
+        let mut m = Map::new("R");
+        let a = m.add_child(m.root, "A");
+        let b = m.add_child(a, "B");
+        m.nodes[b].font_scale = Some(10.0 / 14.0);
+        let c = m.add_child(a, "C");
+        m.nodes[c].font_scale = Some(11.0 / 14.0);
+        let back = parse(&write(&m)).unwrap();
+        let f = |i: usize| back.nodes[i].font_scale.unwrap() * 14.0;
+        assert!((f(b) - 10.0).abs() < 0.01 && (f(c) - 11.0).abs() < 0.01);
+    }
+
+    #[test]
     fn truncated_and_two_roots() {
         assert!(parse(r#"<map version="1.0.1"><node TEXT="A"><node TEXT="B">"#).is_err());
         let m = parse(r#"<map><node TEXT="A"/><node TEXT="B"/></map>"#).unwrap();
         assert_eq!(m.nodes[m.root].text, "A");
         let b = m.nodes[m.root].children[0];
-        assert!(m.nodes[b].free.is_some());
+        assert!(m.nodes[b].free.is_some_and(|(_, y)| y > 100.0));
     }
 
     #[test]

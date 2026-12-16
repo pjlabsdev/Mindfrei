@@ -187,7 +187,17 @@ impl PjMind {
                         p.rect_filled(Rect::from_min_size(pos2(x, top), vec2(day_w, rows.len() as f32 * row_h)), 0.0, k.window);
                     }
                     if m != last_month {
-                        p.text(pos2(x + 2.0, area.top() + 4.0), Align2::LEFT_TOP, format!("{} {y}", month_name(m)), FontId::proportional(12.5), k.text);
+                        // Platz bis zum nächsten Monatsanfang (oder Ende der Zeitachse)
+                        let left = days as i64 - dd;
+                        let in_month = (month_len(y, m) as i64 - d as i64 + 1).min(left.max(1));
+                        let room = in_month as f32 * day_w - 6.0;
+                        let font = FontId::proportional(12.5);
+                        let fits = |t: &str| p.layout_no_wrap(t.to_string(), font.clone(), k.text).size().x <= room;
+                        let long = format!("{} {y}", month_name(m));
+                        let short = format!("{} {:02}", &month_name(m)[..month_name(m).char_indices().nth(3).map_or(month_name(m).len(), |(i, _)| i)], y % 100);
+                        if let Some(label) = [long, short].into_iter().find(|t| fits(t)) {
+                            p.text(pos2(x + 3.0, area.top() + 4.0), Align2::LEFT_TOP, label, font, k.text);
+                        }
                         p.line_segment([pos2(x, area.top() + 2.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.0, k.border));
                         last_month = m;
                     }
@@ -385,8 +395,18 @@ fn civil(z: i64) -> (i32, u32, u32) {
     ((if m <= 2 { y + 1 } else { y }) as i32, m, d)
 }
 
+/// Tage im Monat.
+fn month_len(y: i32, m: u32) -> u32 {
+    match m {
+        4 | 6 | 9 | 11 => 30,
+        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
+        2 => 28,
+        _ => 31,
+    }
+}
+
 fn month_name(m: u32) -> &'static str {
-    ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12]
+    ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12]
 }
 
 fn today_days() -> Option<i64> {
