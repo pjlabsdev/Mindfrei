@@ -28,6 +28,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 | `assets/fonts/Caveat-*.ttf` | Impallari Type | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/Kalam-*.ttf` | Indian Type Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/PatrickHand-*.ttf` | Patrick Wagesreiter | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
+| `assets/fonts/DejaVuSans.ttf` | Bitstream, DejaVu-Team | [DejaVu Fonts](https://dejavu-fonts.github.io/) | Bitstream Vera License, DejaVu-Änderungen gemeinfrei (`assets/fonts/licenses/DejaVu-LICENSE.txt`) | unverändert; nur Rückfall für Formel- und Sonderzeichen, Pfeile, Tastensymbole, Griechisch und Kyrillisch |
 
 Übernommene Ideen und Code-Muster: Menüband, Titelleiste, KeyTips, Farbpalette, Befehls-Engine und
 Update-Ablauf nach [GridCraft](https://github.com/storytold/gridcraft) und
