@@ -316,6 +316,10 @@ impl Mindfrei {
             self.exec("node.resetPosition", serde_json::json!({}));
             ui.close();
         }
+        if self.s.map.nodes[self.s.sel].bend.is_some() && ui.button(crate::i18n::tr("Linienform zurücksetzen")).clicked() {
+            self.exec("line.reset", serde_json::json!({}));
+            ui.close();
+        }
         ui.separator();
         if ui.add_enabled(one, egui::Button::new("Fokus auf diesen Teilbaum")).clicked() {
             self.view_root = Some(self.s.sel);

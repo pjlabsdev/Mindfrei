@@ -617,7 +617,7 @@ mod tests {
         let mut m = sample();
         let a = m.nodes[m.root].children[0];
         let b = m.nodes[m.root].children[1];
-        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "bedingt".into(), color: None });
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "bedingt".into(), color: None, bend: None });
         m.nodes[a].set_attr(crate::model::TASK_PROGRESS, Some("50"));
         m.nodes[a].icons.push("full-1".into());
         let fr = m.add_child(m.root, "Frei");

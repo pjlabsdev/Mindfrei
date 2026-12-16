@@ -562,6 +562,24 @@ fn coord(p: &Json, key: &str, default: f64) -> f32 {
     p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(default).clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32
 }
 
+/// Ziehpunkte `[[x1, y1], [x2, y2]]`; `null` hebt die eigene Form auf.
+fn bend_param(p: &Json, key: &str) -> std::result::Result<Option<[(f32, f32); 2]>, String> {
+    let v = p.get(key).ok_or(format!("`{key}` fehlt"))?;
+    if v.is_null() {
+        return Ok(None);
+    }
+    let pt = |q: Option<&Json>| -> Option<(f32, f32)> {
+        let a = q?.as_array()?;
+        let f = |i: usize| a.get(i)?.as_f64().filter(|x| x.is_finite()).map(|x| x.clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32);
+        Some((f(0)?, f(1)?))
+    };
+    let arr = v.as_array().ok_or(format!("`{key}` muss [[x, y], [x, y]] oder null sein"))?;
+    match (arr.len(), pt(arr.first()), pt(arr.get(1))) {
+        (2, Some(a), Some(b)) => Ok(Some([a, b])),
+        _ => Err(format!("`{key}` muss [[x, y], [x, y]] oder null sein")),
+    }
+}
+
 fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Json::as_str)
 }
@@ -1006,6 +1024,31 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"reset": count}))
             }),
+            cmd!("node.bend", "Ast biegen", [], None, "{id|path|find?, bend: [[x1, y1], [x2, y2]]|null} – Ziehpunkte der Linie zum Elternpunkt relativ zu ihrem Anfang bzw. Ende; null = automatische Führung", not_root, |s, p| {
+                let id = s.target(p)?;
+                s.map.nodes[id].bend = bend_param(p, "bend")?;
+                Ok(json!({}))
+            }),
+            cmd!("line.reset", "Linienform zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt von Hand gebogene Äste (Teilbaum oder ganze Map) und Beziehungen auf", always, |s, p| {
+                let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
+                let start = if all { s.map.root } else { s.target(p)? };
+                let mut stack = vec![start];
+                let mut inside = Vec::new();
+                let mut count = 0;
+                while let Some(id) = stack.pop() {
+                    if s.map.nodes[id].bend.take().is_some() {
+                        count += 1;
+                    }
+                    inside.push(id);
+                    stack.extend(s.map.nodes[id].children.iter().copied());
+                }
+                for a in s.map.arrows.iter_mut().filter(|a| all || inside.contains(&a.from) || inside.contains(&a.to)) {
+                    if a.bend.take().is_some() {
+                        count += 1;
+                    }
+                }
+                Ok(json!({"reset": count}))
+            }),
             cmd!("node.attach", "Freies Thema anhängen", [], None, "{id|path|find?}", always, |s, p| {
                 let id = s.target(p)?;
                 s.map.nodes[id].free = None;
@@ -1017,12 +1060,16 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
                     return Err("ungültige Punkte".into());
                 }
-                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None });
+                s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None });
                 Ok(json!({"index": s.map.arrows.len() - 1}))
             }),
-            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null}", always, |s, p| {
+            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch)}", always, |s, p| {
                 let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+                let bend = if p.get("bend").is_some() { Some(bend_param(p, "bend")?) } else { None };
                 let a = s.map.arrows.get_mut(i).ok_or("keine solche Beziehung")?;
+                if let Some(b) = bend {
+                    a.bend = b;
+                }
                 if let Some(l) = str_param(p, "label") {
                     a.label = l.into();
                 }
