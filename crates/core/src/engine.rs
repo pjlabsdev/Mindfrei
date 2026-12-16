@@ -174,6 +174,9 @@ impl Session {
         }
         let target = self.target(&params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
+        if crate::tools::LOCK_GUARDED.contains(&id) && self.map.nodes.get(target).is_some_and(|n| n.locked()) {
+            return Err(format!("{id}: der Punkt ist gesperrt"));
+        }
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
@@ -739,7 +742,7 @@ fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto
 pub fn always(_: &Session, _: NodeId) -> Result<()> {
     Ok(())
 }
-fn not_root(s: &Session, t: NodeId) -> Result<()> {
+pub(crate) fn not_root(s: &Session, t: NodeId) -> Result<()> {
     if t == s.map.root { Err("das zentrale Thema ist ausgewählt".into()) } else { Ok(()) }
 }
 /// Befehle, die Punkte umhängen, die Seite wechseln oder die Anordnung ändern.
@@ -777,7 +780,7 @@ fn deep(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
 }
 /// Farbparameter: `#rrggbb`, `"none"` (keine Farbe) oder fehlend/null (automatisch).
-fn color_param(p: &Json, key: &str) -> Result<Option<String>> {
+pub(crate) fn color_param(p: &Json, key: &str) -> Result<Option<String>> {
     match p.get(key).and_then(Json::as_str) {
         None => Ok(None),
         Some(c) => crate::theme::valid_color(c).map(Some).ok_or_else(|| "Farbe als #rrggbb oder none".into()),
@@ -861,7 +864,7 @@ fn bend_param(p: &Json, key: &str) -> std::result::Result<Option<[(f32, f32); 2]
     }
 }
 
-fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
+pub(crate) fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Json::as_str)
 }
 
@@ -2214,6 +2217,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(serde_json::to_value(s.commands()).unwrap_or(Json::Null))
             }),
         ]
+        .into_iter()
+        .chain(crate::tools::specs())
+        .collect()
     })
 }
 

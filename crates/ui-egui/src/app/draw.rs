@@ -510,7 +510,7 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
     let fs = node_font(map, id, depth);
     let bold = is_bold(map, id, depth);
     let tw = lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max);
-    let pad = padding(depth, map.style.shape);
+    let pad = padding(depth, map.style.shape) + vec2(1.0, 1.0) * n.prop_f32(crate::model::P_MARGIN).unwrap_or(0.0);
     let icons = icons_of(map, id).len() as f32 * ICON;
     let markers = markers_w(n);
     let r2 = row2_width(map, id, text_w);
@@ -529,6 +529,7 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
         + tb.as_ref().map(|t| t.2 + 6.0).unwrap_or(0.0);
+    let h = h.max(n.prop_f32(crate::model::P_HEIGHT).map(|m| m - 2.0 * pad.y).unwrap_or(0.0));
     (w + 2.0 * pad.x, h + 2.0 * pad.y)
 }
 
@@ -1426,6 +1427,8 @@ pub struct Scene<'a> {
     pub clip: Option<Rect>,
     pub hits: &'a HashSet<NodeId>,
     pub sel_arrow: Option<usize>,
+    /// weitere markierte Beziehungen
+    pub sel_arrows: Option<&'a HashSet<usize>>,
     pub hover: Option<Pos2>,
     /// Bedienelemente (Auswahl, Einklappknöpfe) zeichnen – nicht beim Export
     pub ui: bool,
@@ -2096,7 +2099,7 @@ impl Scene<'_> {
             let Some(path) = self.arrow_path(i) else { continue };
             let Some(&last) = path.last() else { continue };
             let col = a.color.as_deref().and_then(parse_hex).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
-            let sel = self.sel_arrow == Some(i);
+            let sel = self.sel_arrow == Some(i) || self.sel_arrows.is_some_and(|m| m.contains(&i));
             let w = if sel { 2.6 } else { 1.7 } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
             if path.len() == 1 {
@@ -2466,6 +2469,7 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         clip: None,
         hits: &none,
         sel_arrow: None,
+        sel_arrows: None,
         hover: None,
         ui: false,
     };

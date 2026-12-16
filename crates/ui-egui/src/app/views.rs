@@ -336,6 +336,7 @@ impl Mindfrei {
             clip: None,
             hits: &hits,
             sel_arrow: None,
+            sel_arrows: None,
             hover: None,
             ui: false,
         }
