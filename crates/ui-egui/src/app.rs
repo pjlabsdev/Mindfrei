@@ -21,6 +21,8 @@ pub mod draw;
 pub use extras::migrate_from_pjmind;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
+#[cfg(test)]
+mod i18n_check;
 mod keytips;
 mod objects;
 mod ribbon;
@@ -80,15 +82,16 @@ fn keys(s: &str) -> String {
     if cfg!(target_os = "macos") {
         return s.to_string();
     }
-    let shift = if crate::i18n::get() == crate::i18n::Language::En { "Shift+" } else { "Umschalt+" };
-    s.replace("⇧⌘", &format!("{CMD}{shift}"))
-        .replace("⌘⌥", &format!("{CMD}Alt+"))
-        .replace("⌘ +", &format!("{} +", CMD.trim_end_matches('+')))
-        .replace("⌘-", CMD)
-        .replace('⌘', CMD)
+    let cmd = crate::i18n::tr(CMD);
+    let shift = format!("{}+", crate::i18n::tr("Umschalt"));
+    s.replace("⇧⌘", &format!("{cmd}{shift}"))
+        .replace("⌘⌥", &format!("{cmd}Alt+"))
+        .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))
+        .replace("⌘-", cmd)
+        .replace('⌘', cmd)
         .replace('⌥', "Alt+")
-        .replace('↑', "Pfeil hoch")
-        .replace('↓', "Pfeil runter")
+        .replace('↑', crate::i18n::tr("Pfeil hoch"))
+        .replace('↓', crate::i18n::tr("Pfeil runter"))
 }
 
 #[derive(Serialize, Deserialize)]
@@ -116,8 +119,12 @@ struct Settings {
     auto_update: bool,
     #[serde(default = "yes")]
     mini_toolbar: bool,
+    /// alte Einstellung (nur Deutsch/Englisch), wird beim Laden übernommen
+    #[serde(default, skip_serializing)]
+    language: Option<LegacyLanguage>,
+    /// Sprachcode der Oberfläche; `None` = wie das System
     #[serde(default)]
-    language: crate::i18n::Language,
+    ui_language: Option<String>,
     #[serde(default = "yes")]
     fit_on_open: bool,
     #[serde(default = "yes")]
@@ -130,6 +137,12 @@ struct Settings {
     default_font: Option<String>,
     #[serde(default)]
     last_update_check: u64,
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+enum LegacyLanguage {
+    De,
+    En,
 }
 
 fn yes() -> bool {
@@ -155,7 +168,8 @@ impl Default for Settings {
             author: None,
             auto_update: true,
             mini_toolbar: true,
-            language: crate::i18n::Language::De,
+            language: None,
+            ui_language: None,
             fit_on_open: true,
             animations: true,
             marquee_select: true,
@@ -176,8 +190,8 @@ impl Mindfrei {
         self.minimap = d.minimap;
         self.auto_update = d.auto_update;
         self.mini_toolbar = d.mini_toolbar;
-        self.language = d.language;
-        crate::i18n::set(d.language);
+        self.language = d.ui_language;
+        crate::i18n::set(self.language.as_deref());
         self.fit_on_open = d.fit_on_open;
         self.animations = d.animations;
         self.marquee_select = d.marquee_select;
@@ -315,7 +329,8 @@ pub struct Mindfrei {
     opt_cat: backstage::OptCat,
     open_fit: bool,
     applied_anim: Option<bool>,
-    language: crate::i18n::Language,
+    /// Sprachcode der Oberfläche; `None` = wie das System
+    pub(crate) language: Option<String>,
     fit_on_open: bool,
     animations: bool,
     marquee_select: bool,
@@ -377,6 +392,10 @@ impl Mindfrei {
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
     fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         install_fonts(egui_ctx);
+        // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
+        let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
+        // vor der Willkommens-Map, damit sie schon in der richtigen Sprache entsteht
+        crate::i18n::set(language.as_deref());
         let themes = theme::themes();
         let mut app = Self {
             s: Session::new(welcome_map()),
@@ -442,7 +461,7 @@ impl Mindfrei {
             opt_cat: Default::default(),
             open_fit: true,
             applied_anim: None,
-            language: settings.language,
+            language,
             fit_on_open: settings.fit_on_open,
             animations: settings.animations,
             marquee_select: settings.marquee_select,
@@ -482,7 +501,7 @@ impl Mindfrei {
         };
         // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
         app.mini_hidden_for = Some(app.s.sel);
-        crate::i18n::set(app.language);
+        crate::i18n::set(app.language.as_deref());
         app.apply_style(egui_ctx);
         app
     }
@@ -669,7 +688,7 @@ impl Mindfrei {
             }
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = rfd::FileDialog::new().add_filter("Bilder", &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
                     self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
                 }
             }
@@ -1051,7 +1070,7 @@ impl Mindfrei {
         let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let mut d = rfd::FileDialog::new().add_filter("Mindmap (Freeplane/FreeMind)", &["mm"]);
+                let mut d = rfd::FileDialog::new().add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"]);
                 d = d.set_file_name(format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 d.save_file()
             }
@@ -1489,7 +1508,7 @@ impl Mindfrei {
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Alle Mindmaps", crate::import::IMPORT_EXT)
+                    .add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT)
                     .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
                     .add_filter("EdrawMind (.emmx)", &["emmx"])
                     .add_filter("XMind (.xmind)", &["xmind"])
@@ -1503,7 +1522,7 @@ impl Mindfrei {
             Pending::Import => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Mindmaps und Gliederungen", crate::import::IMPORT_EXT)
+                    .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
                     .pick_file()
                 {
                     match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
@@ -1517,6 +1536,13 @@ impl Mindfrei {
             }
             Pending::Template(i) => {
                 let _ = self.s.execute("file.new", json!({"template": i}));
+                // Texte der Vorlage in der Sprache der Oberfläche
+                for n in self.s.map.nodes.iter_mut() {
+                    let t = crate::i18n::tr(&n.text);
+                    if t != n.text {
+                        n.text = t.to_string();
+                    }
+                }
                 if let Some(f) = self.default_font.clone() {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
@@ -1861,11 +1887,7 @@ impl Mindfrei {
         self.inspector_more(ui, id);
         ui.add_space(8.0);
         ui.separator();
-        ui.small(format!(
-            "Ebene {depth} · {} Unterpunkte · {} Punkte gesamt",
-            self.s.map.nodes[id].children.len(),
-            self.s.map.count()
-        ));
+        ui.small(crate::i18n::trf("Ebene {} · {} Unterpunkte · {} Punkte gesamt", &[&depth, &self.s.map.nodes[id].children.len(), &self.s.map.count()]));
     }
 
     /// Aufgabe, Tags, Symbole, Zusammenfassung, Umrandung, Beziehungen.
@@ -1874,7 +1896,7 @@ impl Mindfrei {
         let head = |ui: &mut egui::Ui, t: &str| {
             ui.add_space(8.0);
             ui.separator();
-            ui.label(egui::RichText::new(t).strong());
+            ui.label(egui::RichText::new(crate::i18n::tr(t)).strong());
         };
 
         // Beziehung (ausgewählter Pfeil)
@@ -1916,9 +1938,9 @@ impl Mindfrei {
                 ("Ende", crate::model::TASK_END, "JJJJ-MM-TT"),
                 ("Verantwortlich", crate::model::TASK_OWNER, "Name"),
             ] {
-                ui.label(label);
+                ui.label(crate::i18n::trc("Aufgabe", label));
                 let mut v = n.attr(attr).unwrap_or("").to_string();
-                let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(hint).desired_width(150.0));
+                let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(crate::i18n::tr(hint)).desired_width(150.0));
                 if open_task && attr == crate::model::TASK_START {
                     r.request_focus();
                 }
@@ -2387,13 +2409,13 @@ impl Mindfrei {
 
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
-            Some("Format übertragen: Zielpunkt anklicken – Esc beendet".to_string())
+            Some(crate::i18n::tr("Format übertragen: Zielpunkt anklicken – Esc beendet").to_string())
         } else if let Some(src) = self.link_pick {
-            Some(format!("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[src].text.lines().next().unwrap_or("")))
+            Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[src].text.lines().next().unwrap_or("")]))
         } else if let Some(from) = self.link_from {
-            Some(format!("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[from].text.lines().next().unwrap_or("")))
+            Some(crate::i18n::trf("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[from].text.lines().next().unwrap_or("")]))
         } else {
-            self.view_root.map(|r| format!("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", self.s.map.nodes[r].text.lines().next().unwrap_or("")))
+            self.view_root.map(|r| crate::i18n::trf("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", &[&self.s.map.nodes[r].text.lines().next().unwrap_or("")]))
         };
         if let Some(b) = banner {
             let k = ribbon::Tok::of(&t);
@@ -2657,7 +2679,7 @@ impl Mindfrei {
                         if !tip.is_empty() {
                             tip.push_str("\n\n");
                         }
-                        tip.push_str(&format!("{l}\n(Alt-Klick öffnet den Link)"));
+                        tip.push_str(&format!("{l}\n{}", crate::i18n::tr("(Alt-Klick öffnet den Link)")));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
                 }
@@ -2769,7 +2791,7 @@ impl Mindfrei {
             ui.add_space(6.0);
             ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
             ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
-            ui.label(format!("Schriften: {} (SIL Open Font License)", crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")));
+            ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
             ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
         });
         self.show_about = open;
@@ -2834,7 +2856,7 @@ fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Res
     if selected {
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
-    resp.on_hover_text(tip)
+    resp.on_hover_text(crate::i18n::tr(tip))
 }
 
 /// Feld „Keine Farbe“: weißer Kreis mit roter Diagonale.
@@ -3019,40 +3041,40 @@ fn install_fonts(ctx: &egui::Context) {
 
 fn welcome_map() -> Map {
     let mut m = Map::new("Mindfrei");
-    let a = m.add_child(m.root, "Loslegen");
+    let a = m.add_child(m.root, crate::i18n::tr("Loslegen"));
     for t in [
-        "Tab – Unterpunkt anlegen",
-        "Enter – Nachbarpunkt anlegen",
-        "Lostippen, F2 oder Doppelklick – Text ändern",
-        "Leertaste – ein- und ausklappen",
-        "Entf – Punkt löschen",
+        crate::i18n::tr("Tab – Unterpunkt anlegen"),
+        crate::i18n::tr("Enter – Nachbarpunkt anlegen"),
+        crate::i18n::tr("Lostippen, F2 oder Doppelklick – Text ändern"),
+        crate::i18n::tr("Leertaste – ein- und ausklappen"),
+        crate::i18n::tr("Entf – Punkt löschen"),
     ] {
         m.add_child(a, t);
     }
-    let b = m.add_child(m.root, "Dateien");
+    let b = m.add_child(m.root, crate::i18n::tr("Dateien"));
     for t in [
-        ".mm-Format, kompatibel mit Freeplane und FreeMind",
-        "Export als Markdown, OPML und SVG",
+        crate::i18n::tr(".mm-Format, kompatibel mit Freeplane und FreeMind"),
+        crate::i18n::tr("Export als Markdown, OPML und SVG"),
         &keys("⌘S speichern, ⌘O öffnen"),
     ] {
         m.add_child(b, t);
     }
-    let c = m.add_child(m.root, "Ansicht");
+    let c = m.add_child(m.root, crate::i18n::tr("Ansicht"));
     for t in [
-        "Mindmap, logisches Diagramm, Organigramm",
-        "Themen: Papier, Nacht, Klar",
+        crate::i18n::tr("Mindmap, logisches Diagramm, Organigramm"),
+        crate::i18n::tr("Themen: Papier, Nacht, Klar"),
         &keys("⌘ + Mausrad zoomen, Fläche ziehen verschiebt"),
     ] {
         m.add_child(c, t);
     }
-    let d = m.add_child(m.root, "Gestalten");
-    let h = m.add_child(d, "Markierungen in Farbe");
+    let d = m.add_child(m.root, crate::i18n::tr("Gestalten"));
+    let h = m.add_child(d, crate::i18n::tr("Markierungen in Farbe"));
     m.nodes[h].background = Some("#f7dcdc".into());
-    let n = m.add_child(d, "Notizen an jedem Punkt");
-    m.nodes[n].note = "Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.".into();
+    let n = m.add_child(d, crate::i18n::tr("Notizen an jedem Punkt"));
+    m.nodes[n].note = crate::i18n::tr("Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.").into();
     let l = m.add_child(d, &keys("Links mit ⌘-Klick öffnen"));
     m.nodes[l].link = Some("https://github.com/pjlabsdev/PJmind".into());
-    m.add_child(d, "Punkte per Ziehen umhängen");
+    m.add_child(d, crate::i18n::tr("Punkte per Ziehen umhängen"));
     m
 }
 
@@ -3076,6 +3098,17 @@ impl Mindfrei {
 
 impl eframe::App for Mindfrei {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.frame_ui(root);
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.save_settings(storage);
+    }
+}
+
+impl Mindfrei {
+    /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
+    pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         if ctx.input(|i| i.viewport().close_requested()) && self.s.dirty && !self.allow_close {
@@ -3193,7 +3226,7 @@ impl eframe::App for Mindfrei {
         }
     }
 
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+    fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
         let s = Settings {
             theme: self.theme,
             layout: None,
@@ -3208,7 +3241,8 @@ impl eframe::App for Mindfrei {
             author: Some(self.author.clone()),
             auto_update: self.auto_update,
             mini_toolbar: self.mini_toolbar,
-            language: self.language,
+            language: None,
+            ui_language: self.language.clone(),
             fit_on_open: self.fit_on_open,
             animations: self.animations,
             marquee_select: self.marquee_select,

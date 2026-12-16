@@ -357,7 +357,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
             file_rect = Some(file_menu(app, ui, k));
 
             for (i, name) in TABS.iter().enumerate() {
-                let name = &crate::i18n::tr(name);
+                let name = &crate::i18n::trc("Register", name);
                 let active = app.ribbon_tab == i;
                 let font = FontId::new(13.5, if active { family(true) } else { FontFamily::Proportional });
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
@@ -389,9 +389,9 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
                 ui.add_space(4.0);
                 let label = match app.hits.len() {
                     0 if app.search.is_empty() => String::new(),
-                    0 => "keine Treffer".into(),
-                    1 => "1 Treffer".into(),
-                    n => format!("{n} Treffer"),
+                    0 => crate::i18n::tr("keine Treffer").into(),
+                    1 => crate::i18n::tr("1 Treffer").into(),
+                    n => crate::i18n::trf("{} Treffer", &[&n]),
                 };
                 ui.label(RichText::new(label).size(12.0).color(k.dim));
                 let r = ui.add(
@@ -544,7 +544,7 @@ fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
     let id = app.s.sel;
     for (name, col) in MARKERS {
         let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch_value(ui, col, current, &format!("Markierung {name}")).clicked() {
+        if swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)])).clicked() {
             app.exec_sel("format.marker", serde_json::json!({"color": col}));
         }
     }
@@ -630,14 +630,14 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
         let cb = big(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
         egui::Popup::menu(&cb).show(|ui| {
-            ui.label(RichText::new("Clipart").size(11.5).color(k.dim));
+            ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
             egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
                 for (i, (name, label)) in crate::media::CLIPARTS.iter().enumerate() {
                     let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
                     let on = n.image.as_deref() == Some(&format!("clip:{name}"));
                     paint_fill(ui, r, 5.0, &resp, k, on, true);
                     draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
-                    if resp.on_hover_text(*label).clicked() {
+                    if resp.on_hover_text(crate::i18n::tr(label)).clicked() {
                         app.exec_sel("node.clipart", serde_json::json!({"name": name}));
                     }
                     if i % 6 == 5 {
@@ -645,7 +645,7 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 }
             });
-            if is_clip && ui.button("Clipart entfernen").clicked() {
+            if is_clip && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
                 app.exec_sel("node.clipart", serde_json::json!({"name": null}));
             }
         });
@@ -792,7 +792,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let more = small(ui, k, Icon::Smiley, "Weitere", "Zeichen, Gesichter und mehr", false, true);
             egui::Popup::menu(&more).show(|ui| {
                 for (title, names) in draw::ICON_GROUPS.iter().skip(3) {
-                    ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                    ui.label(RichText::new(crate::i18n::tr(title)).size(11.5).color(k.dim));
                     ui.horizontal(|ui| {
                         for name in *names {
                             icon_cell(app, ui, k, name);
@@ -823,6 +823,10 @@ fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
 }
 
 pub fn icon_label(name: &str) -> String {
+    crate::i18n::tr_dyn(&icon_label_de(name))
+}
+
+fn icon_label_de(name: &str) -> String {
     match name {
         n if n.starts_with("full-") => format!("Priorität {}", &n[5..]),
         n if n.ends_with('%') => format!("Fortschritt {n}"),
@@ -968,7 +972,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                     for g in groups {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(g).small().color(k.dim));
+                        ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
                         egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
                             for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
                                 if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
@@ -1091,7 +1095,7 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let (bw, bh) = app.last_layout.as_ref().map_or((400.0, 250.0), |l| (l.bounds.w, l.bounds.h));
     let short = ps.short_label(bw, bh);
-    let label = format!("Papier\n{short}");
+    let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
     let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
     egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(250.0);
@@ -1294,8 +1298,9 @@ fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, o
     p.rect_filled(Rect::from_center_size(c, vec2(20.0, 9.0)), 4.5, t.root_fill);
     // Name in der Schrift des Designs
     let fam = egui::FontFamily::Name(d.font.unwrap_or(crate::fonts::DEFAULT).into());
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, d.name, FontId::new(12.5, fam), k.text);
-    resp.on_hover_text(format!("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", d.name, d.theme, d.shape.label(), d.line.label(), d.font.unwrap_or(crate::fonts::DEFAULT)))
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(d.name), FontId::new(12.5, fam), k.text);
+    use crate::i18n::tr;
+    resp.on_hover_text(crate::i18n::trf("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", &[&tr(d.name), &tr(d.theme), &tr(d.shape.label()), &tr(d.line.label()), &d.font.unwrap_or(crate::fonts::DEFAULT)]))
 }
 
 
@@ -1352,7 +1357,7 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             for lv in 1..=3 {
-                if small(ui, k, Icon::Level, &format!("Ebene {lv}"), &format!("Nur bis Ebene {lv} zeigen"), false, true).clicked() {
+                if small(ui, k, Icon::Level, &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, true).clicked() {
                     app.exec("view.showLevel", serde_json::json!({"level": lv}));
                     app.fit_next = true;
                 }
@@ -1428,7 +1433,7 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
         for (name, g, _, _) in crate::fonts::FONTS {
             if *g != group {
                 group = g;
-                ui.label(egui::RichText::new(*g).small().weak());
+                ui.label(egui::RichText::new(crate::i18n::tr(g)).small().weak());
             }
             let text = egui::RichText::new(*name).size(15.0).family(egui::FontFamily::Name((*name).into()));
             if ui.selectable_label(!inherited && *name == shown, text).clicked() {

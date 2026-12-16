@@ -174,7 +174,7 @@ fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size
     super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     let s = (size.x.min(size.y) - 10.0).clamp(10.0, ICON);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, k.accent);
-    resp.on_hover_text(tip)
+    resp.on_hover_text(crate::i18n::tr(tip))
 }
 
 pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
@@ -230,7 +230,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
                 if resp.on_hover_text(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
                     app.autosave = !app.autosave;
-                    app.status = if app.autosave { "AutoSpeichern ist an".into() } else { "AutoSpeichern ist aus".into() };
+                    app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
                 }
                 ui.add_space(10.0);
                 if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(CW, CH)).clicked() {
@@ -254,7 +254,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                     }
                     let labels: Vec<String> = app.s.undo.iter().rev().take(20).map(|(l, _)| l.clone()).collect();
                     for (i, l) in labels.iter().enumerate() {
-                        if ui.button(format!("{l} rückgängig")).clicked() {
+                        if ui.button(crate::i18n::trf("{} rückgängig", &[&crate::i18n::tr_dyn(l)])).clicked() {
                             for _ in 0..=i {
                                 app.undo();
                             }
@@ -426,12 +426,12 @@ fn window_buttons(ctx: &egui::Context, k: &Tok, id: egui::Id, controls: Rect, li
                 Control::Close => "close",
             }) {
                 let (r, resp) = ui.allocate_exact_size(vec2(CONTROL_W, TITLE_BAR_H), Sense::click());
-                let label = match kind {
+                let label = crate::i18n::tr(match kind {
                     "minimize" => "Minimieren",
                     "maximize" if maximized => "Verkleinern",
                     "maximize" => "Maximieren",
                     _ => "Schließen",
-                };
+                });
                 let hot = resp.hovered() || resp.is_pointer_button_down_on();
                 if hot {
                     let fill = if kind == "close" {
@@ -522,12 +522,12 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
             };
             ui.horizontal_centered(|ui| {
                 let mode = if app.edit.is_some() { "Bearbeiten" } else { "Bereit" };
-                text(ui, mode.into());
+                text(ui, crate::i18n::tr(mode).into());
                 ui.add_space(12.0);
                 app.page_tabs(ui, &k);
                 if !app.status.is_empty() {
                     ui.add_space(14.0);
-                    text(ui, app.status.clone());
+                    text(ui, crate::i18n::tr_dyn(&app.status));
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
@@ -561,7 +561,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                             ui.painter().rect_filled(r, 3.0, k.hover);
                         }
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, k.dim, k.dim);
-                        if resp.on_hover_text(tip).clicked() && app.s.map.style.layout != kind {
+                        if resp.on_hover_text(crate::i18n::tr(tip)).clicked() && app.s.map.style.layout != kind {
                             app.set_layout(kind);
                         }
                     }
@@ -569,9 +569,10 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     let id = app.s.sel;
                     let d = app.s.map.depth(id);
                     let n = &app.s.map.nodes[id];
-                    let mut parts = vec![format!("Ebene: {d}"), format!("Unterpunkte: {}", n.children.len()), format!("Punkte: {}", app.s.map.count())];
+                    use crate::i18n::trf;
+                    let mut parts = vec![trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()]), trf("Punkte: {}", &[&app.s.map.count()])];
                     if !app.hits.is_empty() {
-                        parts.insert(0, format!("Treffer: {}", app.hits.len()));
+                        parts.insert(0, trf("Treffer: {}", &[&app.hits.len()]));
                     }
                     for p in parts.into_iter().rev() {
                         text(ui, p);
@@ -738,7 +739,15 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
                     r.request_focus();
                 }
                 let q = query.to_lowercase();
-                let hits: Vec<&(&str, &str)> = COMMANDS.iter().filter(|(l, _)| q.split_whitespace().all(|w| l.to_lowercase().contains(w))).take(12).collect();
+                // gesucht wird in der eingestellten Sprache und auf Deutsch
+                let hits: Vec<&(&str, &str)> = COMMANDS
+                    .iter()
+                    .filter(|(l, _)| {
+                        let (de, local) = (l.to_lowercase(), crate::i18n::tr(l).to_lowercase());
+                        q.split_whitespace().all(|w| local.contains(w) || de.contains(w))
+                    })
+                    .take(12)
+                    .collect();
                 ui.add_space(6.0);
                 if hits.is_empty() {
                     ui.label(RichText::new(crate::i18n::tr("Kein passender Befehl")).color(k.dim));
