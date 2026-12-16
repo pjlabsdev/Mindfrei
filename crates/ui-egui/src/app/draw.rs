@@ -73,10 +73,13 @@ pub fn family(bold: bool) -> egui::FontFamily {
 
 /// Gemessene Textbreiten der Map-Schriften. Beim Tippen in großen Maps wird jedes Bild neu
 /// angeordnet; ohne diesen Speicher ginge jede Zeile jedes Punkts erneut durch die Textsatz-Engine.
+/// Schrift, fett, Größe (Bits)
+type WidthKey = (Option<&'static str>, bool, u32);
+
 #[derive(Default)]
 pub struct WidthCache {
     ppp: std::cell::Cell<f32>,
-    widths: std::cell::RefCell<std::collections::HashMap<(Option<&'static str>, bool, u32), std::collections::HashMap<String, f32>>>,
+    widths: std::cell::RefCell<std::collections::HashMap<WidthKey, std::collections::HashMap<String, f32>>>,
 }
 
 impl WidthCache {

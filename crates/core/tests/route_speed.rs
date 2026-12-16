@@ -19,6 +19,11 @@ fn route_large_map() {
             }
         }
     }
+    // Beziehungen quer über die Map
+    let firsts: Vec<usize> = m.nodes[r].children.iter().map(|&a| m.nodes[a].children[0]).collect();
+    for w in firsts.windows(2) {
+        m.arrows.push(mindfrei_core::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None });
+    }
     let typed = m.nodes[r].children[3];
     let mut times = Vec::new();
     let mut check = 0usize;
@@ -31,7 +36,7 @@ fn route_large_map() {
         let t = std::time::Instant::now();
         let l = layout::compute(&m, LayoutKind::Mindmap, &measure);
         times.push(t.elapsed().as_secs_f64() * 1000.0);
-        for c in l.curves.iter().flatten().flatten() {
+        for c in l.curves.iter().chain(&l.arrow_paths).flatten().flatten() {
             for (x, y) in c {
                 check = check.rotate_left(7) ^ (x.to_bits() as usize) ^ ((y.to_bits() as usize) << 32);
             }
