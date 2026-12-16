@@ -71,6 +71,50 @@ pub fn family(bold: bool) -> egui::FontFamily {
     egui::FontFamily::Name(crate::fonts::family_name(current_font().unwrap_or(crate::fonts::DEFAULT), bold).into())
 }
 
+/// Gemessene Textbreiten der Map-Schriften. Beim Tippen in großen Maps wird jedes Bild neu
+/// angeordnet; ohne diesen Speicher ginge jede Zeile jedes Punkts erneut durch die Textsatz-Engine.
+/// Schrift, fett, Größe (Bits)
+type WidthKey = (Option<&'static str>, bool, u32);
+
+#[derive(Default)]
+pub struct WidthCache {
+    ppp: std::cell::Cell<f32>,
+    widths: std::cell::RefCell<std::collections::HashMap<WidthKey, std::collections::HashMap<String, f32>>>,
+}
+
+impl WidthCache {
+    /// Breite von `s` in der aktuellen Schrift des Punkts (siehe `with_node_font`).
+    pub fn width(&self, painter: &egui::Painter, s: &str, size: f32, bold: bool) -> f32 {
+        self.width_in(painter, current_font(), s, size, bold)
+    }
+
+    /// Breite von `s` in der Map-Schrift `font` (`None` = Fira Sans).
+    pub fn width_in(&self, painter: &egui::Painter, font: Option<&'static str>, s: &str, size: f32, bold: bool) -> f32 {
+        let ppp = painter.ctx().pixels_per_point();
+        let mut all = self.widths.borrow_mut();
+        if self.ppp.get() != ppp {
+            self.ppp.set(ppp);
+            all.clear();
+        }
+        let known = all.entry((font, bold, size.to_bits())).or_default();
+        if let Some(&w) = known.get(s) {
+            return w;
+        }
+        let family = egui::FontFamily::Name(crate::fonts::family_name(font.unwrap_or(crate::fonts::DEFAULT), bold).into());
+        let w = painter.layout_no_wrap(s.to_string(), egui::FontId::new(size, family), Color32::WHITE).size().x;
+        if known.len() > 50_000 {
+            known.clear();
+        }
+        known.insert(s.to_string(), w);
+        w
+    }
+
+    /// Nach einem Schriftwechsel alles neu messen.
+    pub fn clear(&self) {
+        self.widths.borrow_mut().clear();
+    }
+}
+
 /// Fette Oberflächenschrift (Menüband, Titelleiste, Dialoge).
 pub fn ui_bold() -> egui::FontFamily {
     egui::FontFamily::Name("bold".into())
