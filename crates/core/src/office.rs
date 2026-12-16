@@ -238,7 +238,16 @@ fn slide_xml(shapes: &str) -> String {
     )
 }
 
-/// PowerPoint (16:9): Titelfolie, Folie mit dem Bild der Map, dann je Hauptast eine Folie mit Stichpunkten.
+fn branch_slide(title: &str, page: usize, paras: &[(String, u32, bool, u32)]) -> String {
+    let heading = if page == 1 { title.to_owned() } else { format!("{title} ({page})") };
+    let mut shapes = sp_text(2, "Titel", 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(heading, 3200, true, 0)]);
+    if !paras.is_empty() {
+        shapes.push_str(&sp_text(3, "Inhalt", 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, paras));
+    }
+    slide_xml(&shapes)
+}
+
+/// PowerPoint (16:9): Titelfolie, Folie mit dem Bild der Map, dann Stichpunkte je Hauptast mit Fortsetzungsfolien.
 pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
     let (sw, sh) = (960 * EMU, 540 * EMU);
     let mut slides: Vec<(String, bool)> = Vec::new(); // (XML, hat Bild)
@@ -256,25 +265,38 @@ pub fn pptx(map: &Map, png: Option<&[u8]>) -> R<Vec<u8>> {
         );
         slides.push((slide_xml(&pic), true));
     }
-    // Hauptäste, danach freie Themen – jede eine Folie
+    // Hauptäste, danach freie Themen
     let mut branches = map.attached_children(map.root);
     branches.extend(map.nodes[map.root].children.iter().copied().filter(|&c| map.nodes[c].free.is_some()));
     for &b in &branches {
+        let title = one_line(&map.nodes[b].text);
+        let mut page = 1;
+        let mut lines = 0;
         let mut paras = Vec::new();
-        fn walk(map: &Map, id: NodeId, d: u32, out: &mut Vec<(String, u32, bool, u32)>) {
-            for &c in &map.nodes[id].children {
-                out.push((one_line(&map.nodes[c].text), if d == 1 { 2000 } else { 1700 }, false, d));
-                if d < 4 {
-                    crate::model::deep(|| walk(map, c, d + 1, out));
-                }
+        // Iterativ auch sehr tiefe Äste vollständig in Lesereihenfolge durchlaufen.
+        let mut stack = vec![(b, 0u32)];
+        while let Some((id, depth)) = stack.pop() {
+            let node = &map.nodes[id];
+            stack.extend(node.children.iter().rev().map(|&c| (c, depth + 1)));
+            if depth == 0 {
+                continue;
             }
+            let text = one_line(&node.text);
+            // 400 pt Texthöhe, mit Reserve für Umbruch und Absatzabstände.
+            // Ein einzelner langer Punkt bleibt zusammen (PowerPoint-Autofit).
+            let level = depth.min(5);
+            let columns = if level == 1 { 68 } else { 78 - 2 * level as usize };
+            let rows = text.chars().count().div_ceil(columns).max(1);
+            if !paras.is_empty() && lines + rows > 13 {
+                slides.push((branch_slide(&title, page, &paras), false));
+                page += 1;
+                lines = 0;
+                paras.clear();
+            }
+            paras.push((text, if depth == 1 { 2000 } else { 1700 }, false, level));
+            lines += rows;
         }
-        walk(map, b, 1, &mut paras);
-        let mut shapes = sp_text(2, "Titel", 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(one_line(&map.nodes[b].text), 3200, true, 0)]);
-        if !paras.is_empty() {
-            shapes.push_str(&sp_text(3, "Inhalt", 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, &paras));
-        }
-        slides.push((slide_xml(&shapes), false));
+        slides.push((branch_slide(&title, page, &paras), false));
     }
 
     let mut z = Zip::new();
@@ -651,6 +673,30 @@ mod tests {
         let pp = pptx(&m, None).unwrap();
         let z = zip::ZipArchive::new(std::io::Cursor::new(pp)).unwrap();
         assert_eq!(z.file_names().filter(|f| f.starts_with("ppt/slides/slide") && f.ends_with(".xml")).count(), 4);
+    }
+
+    #[test]
+    fn pptx_keeps_deep_topics_in_order_across_slides() {
+        use std::io::Read;
+        let mut m = Map::new("Projekt");
+        let branch = m.add_child(m.root, "Plan");
+        let mut parent = branch;
+        for i in 0..27 {
+            parent = m.add_child(parent, &format!("Punkt {i}"));
+        }
+        m.add_child(branch, "Schluss");
+        let mut z = zip::ZipArchive::new(std::io::Cursor::new(pptx(&m, None).unwrap())).unwrap();
+        let mut xml = String::new();
+        for i in 2..=4 {
+            z.by_name(&format!("ppt/slides/slide{i}.xml")).unwrap().read_to_string(&mut xml).unwrap();
+        }
+        assert!(xml.contains("Plan (3)"));
+        let mut rest = xml.as_str();
+        for i in 0..27 {
+            rest = rest.split_once(&format!("<a:t>Punkt {i}</a:t>")).unwrap().1;
+        }
+        assert!(rest.contains("Schluss"));
+        assert_eq!(xml.matches("<a:t>Punkt ").count(), 27);
     }
 
     #[test]

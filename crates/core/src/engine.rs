@@ -1363,19 +1363,21 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!("kanban.move", "Karte verschieben", ["Ansicht", "Kanban"], None, "{id|path: Karte, column: Name|id (Hauptast), index?: Platz in der Spalte (0 = oben)}", always, |s, p| {
                 let id = s.target(p)?;
-                let col = column_ref(s, p.get("column"), "Neu")?;
-                if s.map.depth(id) < 2 {
-                    return Err("nur Karten (Unterpunkte der Spalten) lassen sich verschieben".into());
+                if s.map.depth(id) != 2 {
+                    return Err("nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben".into());
                 }
+                let index = p.get("index").map(|v| {
+                    v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index muss eine nichtnegative ganze Zahl sein")
+                }).transpose()?;
+                let col = column_ref(s, p.get("column"), "Neu")?;
                 if s.map.nodes[id].parent != Some(col) && !s.map.reparent(id, col) {
                     return Err("dorthin kann die Karte nicht".into());
                 }
-                s.map.nodes[id].free = None;
-                s.map.nodes[id].offset = None;
-                if let Some(i) = p.get("index").and_then(Json::as_u64) {
+                // Die freie Lage in der Map ist unabhängig von der Reihenfolge auf der Tafel.
+                if let Some(i) = index {
                     let kids = &mut s.map.nodes[col].children;
                     kids.retain(|&c| c != id);
-                    kids.insert((i as usize).min(kids.len()), id);
+                    kids.insert(i.min(kids.len()), id);
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
@@ -2213,6 +2215,26 @@ mod object_tests {
         // Rückgängig stellt die Seite wieder her
         s2.execute("edit.undo", json!({})).unwrap();
         assert_eq!(s2.map.page_count(), 2);
+    }
+
+    #[test]
+    fn kanban_preserves_layout_and_subtree() {
+        let mut s = Session::default();
+        let col = s.map.add_child(s.map.root, "Plan");
+        let card = s.map.add_child(col, "Karte");
+        let other = s.map.add_child(col, "Zweite");
+        let child = s.map.add_child(card, "Detail");
+        s.map.nodes[card].offset = Some((30.0, -20.0));
+        assert!(s.execute("kanban.move", json!({"id": child, "column": "Neu"})).is_err());
+        assert!(s.execute("kanban.move", json!({"id": card, "column": "Neu", "index": -1})).is_err());
+        assert_eq!(s.map.nodes[s.map.root].children, [col]);
+        s.execute("kanban.move", json!({"id": card, "column": col, "index": 1})).unwrap();
+        assert_eq!(s.map.nodes[col].children, [other, card]);
+        s.execute("kanban.move", json!({"id": card, "column": "Fertig"})).unwrap();
+        assert_eq!(s.map.nodes[card].offset, Some((30.0, -20.0)));
+        assert_eq!(s.map.nodes[card].children, [child]);
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.map.nodes[col].children, [other, card]);
     }
 
     #[test]

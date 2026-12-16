@@ -83,8 +83,8 @@ pub fn button_fill(ui: &Ui, resp: &egui::Response, k: &Tok, on: bool, enabled: b
     let ctx = ui.ctx();
     let hov = ctx.animate_bool_with_time(resp.id.with("pj_hover"), enabled && (resp.hovered() || resp.has_focus()), 0.08);
     let prs = ctx.animate_bool_with_time(resp.id.with("pj_press"), enabled && resp.is_pointer_button_down_on(), 0.06);
-    let base = if on { k.pressed } else { Color32::TRANSPARENT };
-    let hover = if on { mix_c(k.pressed, k.text, 0.06) } else { k.hover };
+    let base = if on { k.accent_soft } else { Color32::TRANSPARENT };
+    let hover = if on { mix_c(k.accent_soft, k.accent, 0.15) } else { k.hover };
     let press = mix_c(k.pressed, k.text, 0.08);
     let c = lerp_c(base, hover, hov);
     lerp_c(c, press, prs)
@@ -111,6 +111,10 @@ pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &T
     if c.a() > 0 {
         ui.painter().rect_filled(rect, radius, c);
     }
+    if enabled && (on || resp.has_focus()) {
+        let width = if resp.has_focus() { 2.0 } else { 1.0 };
+        ui.painter().rect_stroke(rect, radius, Stroke::new(width, k.accent), StrokeKind::Inside);
+    }
 }
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
@@ -128,9 +132,7 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
     keytips::register(ui.ctx(), label, rect);
     paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
-    if on {
-        p.rect_stroke(rect, 5.0, Stroke::new(1.0, k.accent.gamma_multiply(0.6)), StrokeKind::Inside);
-    }
+
     let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
     icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(28.0, 28.0)), icon, c, a);
     let mut y = rect.top() + 39.0;
@@ -138,6 +140,7 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
         p.text(pos2(rect.center().x, y), Align2::CENTER_TOP, *l, font.clone(), c);
         y += 14.0;
     }
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, on, if label.is_empty() { tip } else { label }));
     resp.on_hover_text(tip)
 }
 
@@ -158,6 +161,7 @@ pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on
     if !label.is_empty() {
         p.text(pos2(rect.left() + 27.0, rect.center().y), Align2::LEFT_CENTER, label, font, c);
     }
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, on, if label.is_empty() { tip } else { label }));
     resp.on_hover_text(tip)
 }
 
@@ -266,7 +270,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
                 let tab = app.ribbon_tab;
-                let key = egui::Id::unique(("pj_ribbon_widths", tab));
+                let key = egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::get().code()));
                 let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
                 let cut = overflow_cut(&widths, inner.width());
                 let (_, mut measured) = with_flow(&widths, 0, cut, || {
@@ -280,28 +284,34 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     });
                     let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
                     egui::Popup::menu(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-                        // die übrigen Gruppen in Zeilen, so breit wie das Fenster
-                        let mut start = cut;
-                        while start < widths.len() {
-                            let mut end = start + 1;
-                            let mut used = measured[start];
-                            while end < widths.len() && used + measured[end] <= max_w {
-                                used += measured[end];
-                                end += 1;
+                        // Auch bei geringer Fensterhöhe müssen die letzten Gruppen erreichbar sein.
+                        egui::ScrollArea::both().max_width(max_w).max_height((ui.ctx().content_rect().height() - 210.0).max(CARD)).show(ui, |ui| {
+                            // die übrigen Gruppen in Zeilen, so breit wie das Fenster
+                            let mut start = cut;
+                            while start < widths.len() {
+                                let mut end = start + 1;
+                                let mut used = measured[start];
+                                while end < widths.len() && used + measured[end] <= max_w {
+                                    used += measured[end];
+                                    end += 1;
+                                }
+                                let (_, got) = with_flow(&measured, start, end, || {
+                                    ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
+                                });
+                                let e = end.min(got.len());
+                                if start < e {
+                                    measured[start..e].copy_from_slice(&got[start..e]);
+                                }
+                                start = end;
                             }
-                            let (_, got) = with_flow(&measured, start, end, || {
-                                ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
-                            });
-                            let e = end.min(got.len());
-                            if start < e {
-                                measured[start..e].copy_from_slice(&got[start..e]);
-                            }
-                            start = end;
-                        }
+                        });
                     });
                 }
                 if measured != widths {
                     ui.ctx().data_mut(|d| d.insert_temp(key, measured));
+                    if widths.is_empty() {
+                        ui.ctx().request_discard("Menüband ausmessen");
+                    }
                     ui.ctx().request_repaint();
                 }
             });
@@ -321,7 +331,7 @@ pub fn overflow_cut(widths: &[f32], avail: f32) -> usize {
     let mut x = 0.0;
     for (i, w) in widths.iter().enumerate() {
         if x + w > avail - MORE_W {
-            return i.max(1);
+            return i;
         }
         x += w;
     }
@@ -343,7 +353,7 @@ fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
 /// Breite jeder Gruppe eines Registers, wie im letzten Bild gemessen (für Tests).
 #[cfg(test)]
 pub fn group_widths(ctx: &egui::Context, tab: usize) -> Vec<f32> {
-    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab)))).unwrap_or_default()
+    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::get().code())))).unwrap_or_default()
 }
 
 fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
@@ -356,46 +366,56 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
             ui.add_space(4.0);
             file_rect = Some(file_menu(app, ui, k));
 
+            // Für jedes Register die breitere Schrift reservieren. Beim Wechsel
+            // bleiben alle Klickziele stehen und rechts bleibt Platz für die Suche.
+            let widths = TABS.map(|name| {
+                let name = crate::i18n::tr(name);
+                [family(true), FontFamily::Proportional].into_iter().map(|font| {
+                    ui.painter().layout_no_wrap(name.into(), FontId::new(13.5, font), k.text).size().x
+                }).fold(0.0, f32::max)
+            });
+            let padding = ((ui.available_width() - widths.iter().sum::<f32>() - 240.0) / TABS.len() as f32).clamp(6.0, 22.0);
             for (i, name) in TABS.iter().enumerate() {
                 let name = &crate::i18n::tr(name);
                 let active = app.ribbon_tab == i;
                 let font = FontId::new(13.5, if active { family(true) } else { FontFamily::Proportional });
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
-                let (r, resp) = ui.allocate_exact_size(vec2(tw + 22.0, 30.0), Sense::click());
+                let (r, resp) = ui.allocate_exact_size(vec2(widths[i] + padding, 30.0), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, active, name));
                 tab_rects.push((i, r));
-                paint_fill(ui, r.shrink2(vec2(2.0, 4.0)), 5.0, &resp, k, false, !active);
+                paint_fill(ui, r.shrink2(vec2(2.0, 4.0)), 5.0, &resp, k, false, true);
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, *name, font, if active { k.text } else { k.dim });
                 if active && !app.ribbon_collapsed {
                     // Unterstrich gleitet zum neuen Register (wie in Office)
                     let ctx = ui.ctx().clone();
                     let x = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_x"), r.center().x, 0.16);
-                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw.clamp(20.0, 40.0), 0.16);
+                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw.max(20.0), 0.16);
                     let ul = Rect::from_center_size(pos2(x, r.bottom() - 3.0), vec2(w, 3.0));
                     ui.painter().rect_filled(ul, 1.5, k.accent);
                 }
                 if resp.double_clicked() {
-                    app.ribbon_collapsed = !app.ribbon_collapsed;
+                    app.run("view.ribbon");
                 } else if resp.clicked() {
-                    if active && !app.ribbon_collapsed {
-                        app.ribbon_collapsed = true;
-                    } else {
-                        app.ribbon_tab = i;
-                        app.ribbon_collapsed = false;
-                    }
+                    app.ribbon_tab = i;
+                    app.ribbon_collapsed = false;
                 }
             }
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(4.0);
-                let label = match app.hits.len() {
-                    0 if app.search.is_empty() => String::new(),
-                    0 => "keine Treffer".into(),
-                    1 => "1 Treffer".into(),
-                    n => format!("{n} Treffer"),
-                };
-                ui.label(RichText::new(label).size(12.0).color(k.dim));
+                let icon = if app.ribbon_collapsed { Icon::Down } else { Icon::Up };
+                if small(ui, k, icon, "", "Menüband minimieren/anzeigen", false, true).clicked() {
+                    app.run("view.ribbon");
+                }
+                if !app.search.is_empty() {
+                    let count = app.hits.len();
+                    let compact = ui.available_width() < 280.0;
+                    let label = if compact { count.to_string() } else { format!("{count} Treffer") };
+                    ui.label(RichText::new(label).size(12.0).color(k.dim));
+                }
                 let r = ui.add(
                     egui::TextEdit::singleline(&mut app.search)
+                        .id_salt("ribbon_search")
                         .hint_text(keys("Suchen (⌘F)"))
                         .desired_width(210.0)
                         .margin(vec2(8.0, 4.0)),
@@ -422,11 +442,9 @@ fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     let font = FontId::new(13.5, family(true));
     let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
-    if resp.hovered() {
-        ui.painter().rect_filled(r.shrink2(vec2(2.0, 2.0)), 5.0, k.hover);
-    }
-    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), FontId::proportional(13.5), k.accent);
-    let _ = font;
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, crate::i18n::tr("Datei")));
+    paint_fill(ui, r.shrink2(vec2(2.0, 2.0)), 5.0, &resp, k, false, true);
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), font, k.accent);
     if resp.on_hover_text(crate::i18n::tr("Neu, Öffnen, Speichern, Exportieren")).clicked() {
         app.commit_edit();
         app.backstage = Some(super::backstage::Page::Home);
@@ -1493,4 +1511,46 @@ fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
         }
     });
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oversized_first_group_leaves_room_for_more() {
+        assert_eq!(overflow_cut(&[700.0, 100.0], 724.0), 0);
+        assert_eq!(overflow_cut(&[658.0, 100.0], 724.0), 1);
+    }
+
+    #[test]
+    fn tabs_stay_put_and_only_double_click_collapses() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let mut frame = |events| {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))),
+                events,
+                ..Default::default()
+            };
+            let mut tabs = Vec::new();
+            let mut out = ctx.run_ui(input, |ui| {
+                tabs = tab_row(&mut app, ui, &Tok::palette(false)).0;
+            });
+            out.textures_delta.clear();
+            (tabs, app.ribbon_tab, app.ribbon_collapsed)
+        };
+        let (tabs, _, _) = frame(vec![]);
+        assert!(tabs.last().unwrap().1.right() < 600.0);
+        let pos = tabs[2].1.center();
+        let mut click = || {
+            let button = |pressed| egui::Event::PointerButton {
+                pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            };
+            frame(vec![egui::Event::PointerMoved(pos), button(true)]);
+            frame(vec![button(false)])
+        };
+        assert_eq!(click(), (tabs.clone(), 2, false));
+        assert_eq!(click(), (tabs, 2, true));
+    }
 }

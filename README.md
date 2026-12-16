@@ -48,7 +48,7 @@ Läuft auf macOS, Windows und Linux und öffnet <code>.mm</code>-Dateien von Fre
 - **Seiten:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E oder frei, hoch/quer
 - **Export:** PNG, JPG, BMP, TIFF, WebP, PDF, SVG, HTML, Word, Excel, PowerPoint, XMind,
   MindManager, Freeplane, Markdown, OPML, Text
-- **Import:** EdrawMind (.emmx, XML-Variante), XMind (neu und alt), MindManager, Freeplane/FreeMind,
+- **Import:** EdrawMind (.emmx, XML- und Binärformat), XMind (neu und alt), MindManager, Freeplane/FreeMind,
   iThoughts, SimpleMind, MindNode, MindMup, OPML, Markdown, Text
 - **Sicher:** atomisches Speichern, Absturzsicherung je Fenster, Freeplane-Inhalte (Stilvorlagen,
   unbekannte Elemente) bleiben beim Speichern erhalten
