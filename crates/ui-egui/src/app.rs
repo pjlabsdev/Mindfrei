@@ -288,6 +288,8 @@ pub struct PjMind {
     free_move: bool,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
+    /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
+    mini_hidden_for: Option<NodeId>,
     opt_cat: backstage::OptCat,
     open_fit: bool,
     applied_anim: Option<bool>,
@@ -352,7 +354,7 @@ impl PjMind {
     fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         install_fonts(egui_ctx);
         let themes = theme::themes();
-        let app = Self {
+        let mut app = Self {
             s: Session::new(welcome_map()),
             last_copy: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
@@ -411,6 +413,7 @@ impl PjMind {
             drag_moving: false,
             free_move: false,
             mini_toolbar: settings.mini_toolbar,
+            mini_hidden_for: None,
             opt_cat: Default::default(),
             open_fit: true,
             applied_anim: None,
@@ -451,6 +454,8 @@ impl PjMind {
             board: Default::default(),
             obj_focus: false,
         };
+        // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
+        app.mini_hidden_for = Some(app.s.sel);
         crate::i18n::set(app.language);
         app.apply_style(egui_ctx);
         app
@@ -1585,6 +1590,7 @@ impl PjMind {
             } else if self.view_root.take().is_some() {
                 self.fit_next = true;
             } else {
+                self.mini_hidden_for = Some(self.s.sel);
                 self.search.clear();
                 self.run_search();
             }
@@ -2168,6 +2174,7 @@ impl PjMind {
                         self.commit_edit();
                     }
                     self.sel_arrow = None;
+                    self.mini_hidden_for = None;
                     if self.pick_click(id) {
                     } else if alt {
                         self.s.sel = id;
@@ -2185,6 +2192,7 @@ impl PjMind {
                     self.sel_arrow = None;
                     self.multi.clear();
                     self.painter_from = None;
+                    self.mini_hidden_for = Some(self.s.sel);
                 }
             }
         }
@@ -2340,7 +2348,10 @@ impl PjMind {
             self.drag_node = None;
         }
         let dialog_open = self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
-        if self.mini_toolbar && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
+            self.mini_hidden_for = None;
+        }
+        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {
