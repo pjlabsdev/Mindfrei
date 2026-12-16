@@ -1164,6 +1164,7 @@ links	left
 rechts	right
 in	in
 Register|Einfügen	Insert
+Register|Gestalten	Layout
 Register|Start	Home
 Aufgabe|Start	Start
 Aufgabe|Ende	End
@@ -1404,3 +1405,17 @@ Ausrichtung: Oben und unten	Orientation: top and bottom
 Ausrichtung: Unten	Orientation: down
 Ausrichtung: Oben	Orientation: up
 Freie Lage ein/aus	Free placement on/off
+Format kopieren / einfügen	Copy / paste formatting
+Link einfügen	Insert link
+Linksbündig / Zentriert / Rechtsbündig	Align left / Center / Align right
+Menüband ein- und ausblenden	Show or hide the ribbon
+Schrift größer / kleiner	Grow / shrink font
+Schrift um 1 pt größer / kleiner	Font 1 pt larger / smaller
+Zeichenformat löschen	Clear character formatting
+Schrift um 1 pt größer	Font 1 pt larger
+Schrift um 1 pt kleiner	Font 1 pt smaller
+Format kopieren	Copy formatting
+Format einfügen	Paste formatting
+⌃Leertaste	⌃Space
+Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl	Formatting copied – Paste formatting (⇧⌘V) applies it to the selection
+Zuerst ein Format kopieren (⇧⌘C)	Copy formatting first (⇧⌘C)
