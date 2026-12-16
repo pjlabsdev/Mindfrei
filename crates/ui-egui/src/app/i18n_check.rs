@@ -90,6 +90,13 @@ impl Check {
             c.app.ribbon_tab = tab;
             c.frames(&format!("Register {}", ribbon::TABS[tab]));
         }
+        // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
+        c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
+        c.app.open_title_block(None);
+        c.frames("Register Schriftkopf");
+        c.app.start_tb_edit(1);
+        c.frames("Schriftkopf bearbeiten");
+        c.app.close_title_block();
         c.app.ribbon_tab = 0;
         for v in [View::Outline, View::Gantt, View::Brainstorm, View::Kanban, View::Map] {
             c.app.view = v;
@@ -164,6 +171,8 @@ fn neutral(t: &str) -> bool {
         // Autorname aus dem Benutzernamen des Systems (auf CI z. B. „runner“)
         || ["USER", "USERNAME"].iter().any(|v| std::env::var(v).is_ok_and(|u| u == t))
         || piece(t)
+        // Bezeichnungen im Schriftkopf stehen in Großbuchstaben
+        || t.chars().any(char::is_alphabetic) && !t.chars().any(char::is_lowercase) && en_values.iter().any(|v| v.to_uppercase() == t)
         || month_year
         || keys
 }
