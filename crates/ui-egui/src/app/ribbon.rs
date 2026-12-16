@@ -242,6 +242,8 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.allocate_ui_with_layout(vec2(0.0, BIG_H), Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         add(ui);
+        #[cfg(test)]
+        assert!(ui.min_rect().height() <= BIG_H + 5.0, "Menübandspalte zu hoch: {}", ui.min_rect().height());
     });
 }
 
@@ -913,6 +915,8 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.free_move = !app.free_move;
                 app.status = if app.free_move { "Freie Lage: Punkte per Ziehen frei verschieben".into() } else { "Ziehen hängt Punkte um".into() };
             }
+        });
+        column(ui, |ui| {
             let any = app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
             if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
