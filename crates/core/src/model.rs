@@ -168,7 +168,8 @@ pub fn encode_table(t: &[Vec<String>]) -> String {
 pub fn decode_table(s: &str) -> Option<Vec<Vec<String>>> {
     let mut rows: Vec<Vec<String>> = s.lines().map(|l| l.split('\t').map(|c| c.trim().to_string()).collect()).collect();
     let cols = rows.iter().map(Vec::len).max()?;
-    if cols == 0 || rows.is_empty() {
+    // Tabellen in Knoten sind klein; riesige Angaben in einer Datei nicht aufblähen
+    if cols == 0 || rows.is_empty() || cols > 200 || rows.len() > 2000 {
         return None;
     }
     for r in &mut rows {
@@ -487,7 +488,7 @@ impl MapStyle {
                 "coloredLines" => st.colored_lines = v.trim() != "false",
                 "theme" => st.theme = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "page" => st.page = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
-                "spacing" => st.spacing = v.trim().parse::<f32>().unwrap_or(1.0).clamp(0.4, 3.0),
+                "spacing" => st.spacing = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(1.0).clamp(0.4, 3.0),
                 "grid" => st.grid = v.trim() != "false",
                 "background" => st.background = crate::theme::valid_color(v),
                 "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),

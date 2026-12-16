@@ -144,7 +144,7 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             let mut s = Session::default();
             let mut p = json!({});
-            if let Some(t) = args.get(2) {
+            if let Some(t) = args.get(2).filter(|a| *a != "--force") {
                 p["title"] = json!(t);
             }
             if let Some(t) = args.get(3).filter(|a| *a != "--force") {

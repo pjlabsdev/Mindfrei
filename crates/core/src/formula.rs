@@ -71,6 +71,10 @@ impl P<'_> {
     }
     /// ein Argument: {…} oder ein einzelnes Zeichen/Kommando
     fn arg(&mut self, depth: usize) -> Result<Math, String> {
+        // jede Ebene zählt, auch \sqrt\sqrt… und x^{^{…}}
+        if depth > 40 {
+            return Err("Formel zu tief verschachtelt".into());
+        }
         while self.peek() == Some(' ') {
             self.i += 1;
         }
@@ -80,7 +84,7 @@ impl P<'_> {
                 let r = self.row(depth + 1, true)?;
                 Ok(r)
             }
-            Some(_) => self.atom(depth),
+            Some(_) => self.atom(depth + 1),
             None => Err("Argument fehlt".into()),
         }
     }
@@ -402,5 +406,15 @@ mod tests {
         let ys: Vec<f32> = b.pieces.iter().filter_map(|p| if let Piece::Text { y, .. } = p { Some(*y) } else { None }).collect();
         assert_eq!(ys.len(), 2);
         assert!(ys[0] < ys[1], "Zähler über dem Nenner");
+    }
+}
+
+#[cfg(test)]
+mod depth_tests {
+    #[test]
+    fn nesting_limit_cannot_be_bypassed() {
+        assert!(super::parse(&format!("{}x", "\\sqrt".repeat(400))).is_err());
+        assert!(super::parse(&format!("x{}{}", "^{".repeat(300), "}".repeat(300))).is_err());
+        assert!(super::parse("\\frac{a}{\\sqrt{b}}").is_ok());
     }
 }

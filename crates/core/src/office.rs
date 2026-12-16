@@ -32,6 +32,11 @@ fn x(s: &str) -> String {
     escape(&crate::model::clean_text(s)).replace("&#xa;", "\n").replace("&#x9;", "\t")
 }
 
+/// Für Attributwerte: Zeilenumbrüche bleiben als `&#xa;` erhalten (XML macht aus einem rohen Umbruch ein Leerzeichen).
+fn xa(s: &str) -> String {
+    escape(&crate::model::clean_text(s))
+}
+
 fn one_line(s: &str) -> String {
     s.replace('\n', " ")
 }
@@ -179,7 +184,7 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
                 continue;
             }
             // Fortschritt als Zahl, damit Excel damit rechnen kann
-            match (k == progress_col).then(|| v.trim_end_matches('%').trim().parse::<f64>().ok()).flatten() {
+            match (k == progress_col).then(|| v.trim_end_matches('%').trim().parse::<f64>().ok()).flatten().filter(|p| p.is_finite()) {
                 Some(p) => rows.push_str(&num(r, base + k, p)),
                 None => rows.push_str(&cell(r, base + k, v, false)),
             }
@@ -501,7 +506,7 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
     }
     fn topic(map: &Map, id: NodeId, out: &mut String) {
         let n = &map.nodes[id];
-        out.push_str(&format!("<ap:Topic OId=\"{}\"><ap:Text PlainText=\"{}\"/>", oid(id), x(&n.text)));
+        out.push_str(&format!("<ap:Topic OId=\"{}\"><ap:Text PlainText=\"{}\"/>", oid(id), xa(&n.text)));
         if let Some((fx, fy)) = n.free {
             out.push_str(&format!("<ap:Offset CX=\"{:.1}\" CY=\"{:.1}\"/>", fx / 2.835, fy / 2.835));
         }
@@ -538,7 +543,7 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
         if !n.note.is_empty() {
             out.push_str(&format!(
                 "<ap:NotesGroup><ap:NotesXhtmlData PreviewPlainText=\"{}\"><xhtml:html xmlns:xhtml=\"http://www.w3.org/1999/xhtml\"><xhtml:p>{}</xhtml:p></xhtml:html></ap:NotesXhtmlData></ap:NotesGroup>",
-                x(&n.note),
+                xa(&n.note),
                 x(&n.note)
             ));
         }
@@ -568,7 +573,7 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
                 "<ap:Relationship><ap:ConnectionGroup Index=\"0\"><ap:Connection><ap:ObjectReference OIdRef=\"{}\"/></ap:Connection></ap:ConnectionGroup><ap:ConnectionGroup Index=\"1\"><ap:Connection><ap:ObjectReference OIdRef=\"{}\"/></ap:Connection></ap:ConnectionGroup>{}</ap:Relationship>",
                 oid(a.from),
                 oid(a.to),
-                if a.label.is_empty() { String::new() } else { format!("<ap:Text PlainText=\"{}\"/>", x(&a.label)) }
+                if a.label.is_empty() { String::new() } else { format!("<ap:Text PlainText=\"{}\"/>", xa(&a.label)) }
             ));
         }
     }

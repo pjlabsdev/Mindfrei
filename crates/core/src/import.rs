@@ -16,17 +16,27 @@ pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
     Ok(m)
 }
 
+/// Liest eine Textdatei: UTF-8 (ohne BOM), sonst als Latin-1/Windows-1252 von älteren Programmen.
+fn read_text(path: &std::path::Path) -> Result<String, String> {
+    let b = std::fs::read(path).map_err(|e| e.to_string())?;
+    let b = b.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&b);
+    Ok(match std::str::from_utf8(b) {
+        Ok(t) => t.to_string(),
+        Err(_) => b.iter().map(|&c| c as char).collect(),
+    })
+}
+
 fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
     let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Import".into());
     match ext.as_str() {
         "mm" => {
-            let t = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+            let t = read_text(path)?;
             crate::mm::parse(&t).map_err(|e| e.0)
         }
-        "opml" => opml(&std::fs::read_to_string(path).map_err(|e| e.to_string())?),
-        "md" | "markdown" => Ok(markdown(&std::fs::read_to_string(path).map_err(|e| e.to_string())?, &name)),
-        "txt" => Ok(outline(&std::fs::read_to_string(path).map_err(|e| e.to_string())?, &name)),
+        "opml" => opml(&read_text(path)?),
+        "md" | "markdown" => Ok(markdown(&read_text(path)?, &name)),
+        "txt" => Ok(outline(&read_text(path)?, &name)),
         #[cfg(not(target_arch = "wasm32"))]
         "xmind" => xmind(&std::fs::read(path).map_err(|e| e.to_string())?),
         #[cfg(not(target_arch = "wasm32"))]
@@ -37,7 +47,7 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
         "itmz" => itmz(&std::fs::read(path).map_err(|e| e.to_string())?),
         #[cfg(not(target_arch = "wasm32"))]
         "smmx" => smmx(&std::fs::read(path).map_err(|e| e.to_string())?),
-        "mup" | "mindmup" => mup(&std::fs::read_to_string(path).map_err(|e| e.to_string())?),
+        "mup" | "mindmup" => mup(&read_text(path)?),
         "mindnode" => mindnode(path),
         "json" => mup(&std::fs::read_to_string(path).map_err(|e| e.to_string())?),
         other => Err(format!(
@@ -167,7 +177,13 @@ pub fn markdown(text: &str, title: &str) -> Map {
         let t = l.trim_start();
         let n = t.chars().take_while(|&c| c == '#').count();
         (l.len() - t.len() < 4 && (1..=6).contains(&n) && (t[n..].starts_with(' ') || t.len() == n))
-            .then(|| (n, t[n..].trim().trim_end_matches('#').trim().to_string()))
+            .then(|| {
+                // schließende # nur entfernen, wenn sie durch ein Leerzeichen abgesetzt sind („C#“ bleibt)
+                let body = t[n..].trim();
+                let cut = body.trim_end_matches('#');
+                let text = if cut.is_empty() { "" } else if cut.ends_with(' ') { cut.trim() } else { body };
+                (n, text.to_string())
+            })
     };
     // Überschriften außerhalb von Codeblöcken – `# Kommentar` in einem Codeblock ist keine Ebene
     let mut fence = false;
@@ -1065,7 +1081,8 @@ fn fill_node(m: &mut Map, n: NodeId, o: &serde_json::Value, resource: &dyn Fn(u6
             let mut t = vec![vec![String::new(); cols as usize]; rows as usize];
             for c in &cells {
                 if let (Some(r), Some(k)) = (c.get("rowNum").and_then(Value::as_i64), c.get("colNum").and_then(Value::as_i64)) {
-                    t[r as usize][k as usize] = c.get("text").and_then(Value::as_str).unwrap_or("").replace(['\t', '\n'], " ");
+                    let Some(cell) = usize::try_from(r).ok().zip(usize::try_from(k).ok()).and_then(|(r, k)| t.get_mut(r)?.get_mut(k)) else { continue };
+                    *cell = c.get("text").and_then(Value::as_str).unwrap_or("").replace(['\t', '\n'], " ");
                 }
             }
             node.table = Some(t);
@@ -1579,14 +1596,16 @@ pub fn bplist(b: &[u8]) -> Option<serde_json::Value> {
     let num = be(&t[8..16]) as usize;
     let top = be(&t[16..24]) as usize;
     let table = be(&t[24..32]) as usize;
-    if num > 10_000_000 || table + num * off_size > b.len() {
+    if num > 10_000_000 || num.checked_mul(off_size).and_then(|x| x.checked_add(table)).is_none_or(|e| e > b.len()) {
         return None;
     }
     let offset = |i: usize| -> Option<usize> { Some(be(b.get(table + i * off_size..table + (i + 1) * off_size)?) as usize) };
-    fn obj(b: &[u8], i: usize, depth: usize, ref_size: usize, offset: &dyn Fn(usize) -> Option<usize>, be: &dyn Fn(&[u8]) -> u64) -> Option<Value> {
-        if depth > 200 {
+    fn obj(b: &[u8], i: usize, depth: usize, count: &std::cell::Cell<usize>, ref_size: usize, offset: &dyn Fn(usize) -> Option<usize>, be: &dyn Fn(&[u8]) -> u64) -> Option<Value> {
+        // geteilte Verweise können exponentiell viele Objekte ergeben: Gesamtzahl begrenzen
+        if depth > 200 || count.get() > 2_000_000 {
             return None;
         }
+        count.set(count.get() + 1);
         let o = offset(i)?;
         let m = *b.get(o)?;
         let (hi, lo) = (m >> 4, (m & 0x0f) as usize);
@@ -1633,7 +1652,7 @@ pub fn bplist(b: &[u8]) -> Option<serde_json::Value> {
                 let mut v = Vec::with_capacity(n.min(4096));
                 for k in 0..n {
                     let r = be(b.get(p + k * ref_size..p + (k + 1) * ref_size)?) as usize;
-                    v.push(crate::model::deep(|| obj(b, r, depth + 1, ref_size, offset, be))?);
+                    v.push(crate::model::deep(|| obj(b, r, depth + 1, count, ref_size, offset, be))?);
                 }
                 Value::Array(v)
             }
@@ -1643,18 +1662,18 @@ pub fn bplist(b: &[u8]) -> Option<serde_json::Value> {
                 for k in 0..n {
                     let kr = be(b.get(p + k * ref_size..p + (k + 1) * ref_size)?) as usize;
                     let vr = be(b.get(p + (n + k) * ref_size..p + (n + k + 1) * ref_size)?) as usize;
-                    let key = match crate::model::deep(|| obj(b, kr, depth + 1, ref_size, offset, be))? {
+                    let key = match crate::model::deep(|| obj(b, kr, depth + 1, count, ref_size, offset, be))? {
                         Value::String(s) => s,
                         other => other.to_string(),
                     };
-                    map.insert(key, crate::model::deep(|| obj(b, vr, depth + 1, ref_size, offset, be))?);
+                    map.insert(key, crate::model::deep(|| obj(b, vr, depth + 1, count, ref_size, offset, be))?);
                 }
                 Value::Object(map)
             }
             _ => Value::Null,
         })
     }
-    obj(b, top, 0, ref_size, &offset, &be)
+    obj(b, top, 0, &std::cell::Cell::new(0), ref_size, &offset, &be)
 }
 
 // ---------- altes XMind ----------

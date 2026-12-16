@@ -75,7 +75,8 @@ impl Default for Session {
 }
 
 impl Session {
-    pub fn new(map: Map) -> Self {
+    pub fn new(mut map: Map) -> Self {
+        map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
         Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false }
     }
@@ -118,10 +119,16 @@ impl Session {
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
         let spec = find_command(id).ok_or_else(|| format!("unbekannter Befehl: {id}"))?;
         // `path` und `find` bedeuten je nach Befehl auch Dateipfad bzw. Suchtext: dann gilt die Auswahl
+        // eine ungültige Zahl als id ist immer ein Fehler (sonst träfe der Befehl still die Auswahl)
+        if params.get("id").is_some_and(|v| v.is_number()) {
+            self.target(&params).map_err(|e| format!("{id}: {e}"))?;
+        }
         let target = self.target(&params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
-        match (spec.run)(self, &params) {
+        // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
+        let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
+        match ran {
             Ok(v) => {
                 if let Some((map, sel, _)) = &before {
                     if self.map.nodes.len() > map.nodes.len() || id == "node.reparent" || id.starts_with("edit.") {
@@ -173,7 +180,8 @@ impl Session {
             if let Some(o) = p.as_object_mut() {
                 o.insert("id".into(), json!(n));
             }
-            match self.execute(id, p) {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.execute(id, p))).unwrap_or_else(|_| Err("interner Fehler".into()));
+            match r {
                 Ok(_) => ok += 1,
                 Err(e) => last_err = Some(e),
             }
@@ -242,7 +250,8 @@ impl Session {
 
     pub fn target(&self, p: &Json) -> Result<NodeId> {
         let id_num = match p.get("id") {
-            Some(Json::Number(n)) => n.as_u64(),
+            // negative oder gebrochene Zahlen sind ein Fehler, nicht „die Auswahl“
+            Some(Json::Number(n)) => Some(n.as_u64().ok_or_else(|| format!("ungültige id {n}"))?),
             Some(Json::String(s)) => Some(s.trim().parse::<u64>().map_err(|_| format!("ungültige id „{s}“"))?),
             Some(Json::Null) | None => None,
             Some(_) => return Err("ungültige id".into()),
@@ -395,8 +404,10 @@ pub fn graft(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>) -> 
     }
     let id = put(map, parent, sub, sub.root, index);
     if parent == map.root {
-        let left = map.nodes[map.root].children.iter().filter(|&&c| map.nodes[c].side == Side::Left).count();
-        let right = map.nodes[map.root].children.len() - 1 - left;
+        // Seiten ohne den neuen Punkt zählen
+        let others = || map.nodes[map.root].children.iter().filter(|&&c| c != id);
+        let left = others().filter(|&&c| map.nodes[c].side == Side::Left).count();
+        let right = others().count() - left;
         map.nodes[id].side = if left < right { Side::Left } else { Side::Right };
     }
     id
@@ -543,6 +554,14 @@ fn embed_image(s: &Session, file: &str) -> Result<String> {
     }
 }
 
+/// Größte erlaubte Lage auf der Arbeitsfläche (verhindert inf/NaN aus riesigen Werten).
+const COORD_MAX: f32 = 1.0e6;
+
+/// Koordinate aus den Parametern: endlich und begrenzt, sonst der Vorgabewert.
+fn coord(p: &Json, key: &str, default: f64) -> f32 {
+    p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(default).clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32
+}
+
 fn str_param<'a>(p: &'a Json, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Json::as_str)
 }
@@ -650,11 +669,11 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if let Some(b) = p.get("bold").and_then(Json::as_bool) {
                     n.bold = b;
                 }
-                if let Some(v) = p.get("background") {
-                    n.background = v.as_str().map(String::from);
+                if p.get("background").is_some() {
+                    n.background = color_param(p, "background")?;
                 }
-                if let Some(v) = p.get("color") {
-                    n.color = v.as_str().map(String::from);
+                if p.get("color").is_some() {
+                    n.color = color_param(p, "color")?;
                 }
                 if let Some(b) = p.get("folded").and_then(Json::as_bool) {
                     n.folded = b && n.parent.is_some();
@@ -885,8 +904,13 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         return Ok(json!({}));
                     };
                     let mut path = PathBuf::from(path);
-                    if path.extension().is_none() {
-                        path.set_extension("mm");
+                    match path.extension().map(|e| e.to_string_lossy().to_lowercase()) {
+                        None => {
+                            path.set_extension("mm");
+                        }
+                        Some(e) if e == "mm" => {}
+                        // sonst landete Mindmap-XML in einer Datei, die später als anderes Format gelesen wird
+                        Some(e) => return Err(format!("„Speichern unter“ schreibt .mm-Dateien – für .{e} bitte „Exportieren“ verwenden")),
                     }
                     s.save_to(path)?;
                     Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
@@ -937,8 +961,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!("node.addFloating", "Freies Thema", ["Einfügen", "Thema"], None, "{text?: string, x?: number, y?: number} – Lage relativ zur Mitte", always, |s, p| {
                 let root = s.map.root;
                 let n = s.map.nodes[root].children.iter().filter(|&&c| s.map.nodes[c].free.is_some()).count() as f64;
-                let x = p.get("x").and_then(Json::as_f64).unwrap_or(260.0 + 40.0 * n) as f32;
-                let y = p.get("y").and_then(Json::as_f64).unwrap_or(-220.0 - 60.0 * n) as f32;
+                let x = coord(p, "x", 260.0 + 40.0 * n);
+                let y = coord(p, "y", -220.0 - 60.0 * n);
                 let id = s.map.add_child(root, str_param(p, "text").unwrap_or(""));
                 s.map.nodes[id].free = Some((x, y));
                 s.sel = id;
@@ -947,8 +971,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
             cmd!("node.float", "Als freies Thema lösen", [], None, "{id|path|find?, x: number, y: number}", not_root, |s, p| {
                 let id = s.target(p)?;
                 let root = s.map.root;
-                let x = p.get("x").and_then(Json::as_f64).unwrap_or(250.0) as f32;
-                let y = p.get("y").and_then(Json::as_f64).unwrap_or(-200.0) as f32;
+                let x = coord(p, "x", 250.0);
+                let y = coord(p, "y", -200.0);
                 if s.map.nodes[id].parent != Some(root) && !s.map.reparent(id, root) {
                     return Err("nicht möglich".into());
                 }
@@ -957,14 +981,14 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number} – verschiebt den Punkt samt Unterpunkten frei (relativ)", not_root, |s, p| {
                 let id = s.target(p)?;
-                let dx = p.get("dx").and_then(Json::as_f64).unwrap_or(0.0) as f32;
-                let dy = p.get("dy").and_then(Json::as_f64).unwrap_or(0.0) as f32;
+                let dx = coord(p, "dx", 0.0);
+                let dy = coord(p, "dy", 0.0);
                 let n = &mut s.map.nodes[id];
                 if let Some((x, y)) = n.free {
-                    n.free = Some((x + dx, y + dy));
+                    n.free = Some(((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX)));
                 } else {
                     let (x, y) = n.offset.unwrap_or((0.0, 0.0));
-                    let (nx, ny) = (x + dx, y + dy);
+                    let (nx, ny) = ((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX));
                     n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
                 }
                 Ok(json!({}))
@@ -1002,8 +1026,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if let Some(l) = str_param(p, "label") {
                     a.label = l.into();
                 }
-                if let Some(c) = p.get("color") {
-                    a.color = c.as_str().map(String::from);
+                if p.get("color").is_some() {
+                    a.color = color_param(p, "color")?;
                 }
                 Ok(json!({}))
             }),
@@ -1019,7 +1043,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
                 n.boundary = match p.get("color") {
-                    Some(Json::String(c)) => Some(c.clone()),
+                    Some(Json::String(_)) => color_param(p, "color")?,
                     Some(Json::Null) => None,
                     _ => if n.boundary.is_some() { None } else { Some("#9ad7d3".into()) },
                 };
@@ -1273,7 +1297,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
-            cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.5–3 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
+            cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.4–6 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
                 let id = s.target(p)?;
                 let depth = s.map.depth(id);
                 let n = &mut s.map.nodes[id];
@@ -1313,8 +1337,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 if let Some(v) = p.get("bold").and_then(Json::as_bool) {
                     n.bold = v;
                 }
-                if let Some(v) = p.get("color") {
-                    n.text_color = v.as_str().map(String::from);
+                if p.get("color").is_some() {
+                    n.text_color = color_param(p, "color")?;
                 }
                 Ok(json!({}))
             }),
@@ -2045,5 +2069,60 @@ mod object_tests {
         // Spalten selbst sind keine Karten
         assert!(s.execute("kanban.move", json!({"id": spaeter, "column": "Ideen"})).is_err());
         assert!(s.execute("brainstorm.idea", json!({"text": "  "})).is_err());
+    }
+}
+
+#[cfg(test)]
+mod audit_tests {
+    use super::*;
+
+    #[test]
+    fn bad_numeric_id_is_an_error_not_the_selection() {
+        let mut s = Session::default();
+        let a = s.execute("node.addChild", json!({"path": "", "text": "A"})).unwrap();
+        let a = a["id"].as_u64().unwrap() as usize;
+        s.sel = a;
+        assert!(s.execute("node.delete", json!({"id": -1})).is_err());
+        assert!(s.execute("node.delete", json!({"id": 2.5})).is_err());
+        assert!(s.map.nodes[a].alive);
+    }
+
+    #[test]
+    fn page_index_from_file_is_clamped() {
+        let m = mm::parse(r#"<map><node TEXT="A" PJMIND_PAGE_INDEX="3"><node TEXT="b"/></node></map>"#).unwrap();
+        assert_eq!(m.page_index, 0);
+        let mut s = Session::new(m);
+        s.execute("page.add", json!({})).unwrap();
+        let _ = s.execute("file.embedImages", json!({}));
+    }
+
+    #[test]
+    fn save_as_refuses_foreign_extension_and_coords_stay_finite() {
+        let mut s = Session::default();
+        assert!(s.execute("file.saveAs", json!({"path": "/tmp/pjmind-audit-plan.md"})).is_err());
+        let a = s.execute("node.addChild", json!({"path": "", "text": "A"})).unwrap()["id"].as_u64().unwrap();
+        s.execute("node.move", json!({"id": a, "dx": 1e39, "dy": 0})).unwrap();
+        s.execute("node.move", json!({"id": a, "dx": -1e39, "dy": 0})).unwrap();
+        let off = s.map.nodes[a as usize].offset.unwrap_or((0.0, 0.0));
+        assert!(off.0.is_finite() && off.1.is_finite());
+        assert!(s.execute("node.set", json!({"id": a, "background": "blau"})).is_err());
+    }
+
+    #[test]
+    fn paste_at_root_balances_sides() {
+        let mut s = Session::default();
+        for t in ["R1", "L1", "R2"] {
+            s.execute("node.addChild", json!({"path": "", "text": t})).unwrap();
+        }
+        let kids = s.map.nodes[s.map.root].children.clone();
+        s.map.nodes[kids[0]].side = Side::Right;
+        s.map.nodes[kids[1]].side = Side::Left;
+        s.map.nodes[kids[2]].side = Side::Right;
+        s.sel = kids[1];
+        s.execute("edit.copy", json!({})).unwrap();
+        s.sel = s.map.root;
+        s.execute("edit.paste", json!({})).unwrap();
+        let new = *s.map.nodes[s.map.root].children.last().unwrap();
+        assert_eq!(s.map.nodes[new].side, Side::Left);
     }
 }

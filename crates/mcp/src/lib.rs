@@ -72,7 +72,7 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("as".into(), json!({"type": "string", "enum": ["child", "sibling"], "description": "Unterpunkt (Standard) oder Nachbarpunkt"}));
     p.insert("note".into(), s("Notiz"));
     p.insert("link".into(), s("Link"));
-    v.push(tool("add_node", "Punkt anlegen", "Legt einen Punkt unter oder neben dem Zielpunkt an (Standard: zentrales Thema).", p, &["text"], false));
+    v.push(tool("add_node", "Punkt anlegen", "Legt einen Punkt unter oder neben dem Zielpunkt an. Ohne Ziel: Unterpunkt des zentralen Themas bzw. Nachbar des zuletzt angelegten Punkts.", p, &["text"], false));
     let mut p = target_props();
     for (k, d) in [("newText", "Neuer Text"), ("note", "Notiz"), ("link", "Link (\"\" entfernt)"), ("background", "Markierung #rrggbb"), ("color", "Astfarbe #rrggbb")] {
         p.insert(k.into(), s(d));
@@ -249,8 +249,15 @@ impl Server {
     }
 
     pub fn serve(&mut self, input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
-        for line in input.lines() {
-            let line = line?;
+        let mut input = input;
+        let mut raw = Vec::new();
+        loop {
+            raw.clear();
+            if input.read_until(b'\n', &mut raw)? == 0 {
+                break;
+            }
+            // ungültiges UTF-8 beendet den Server nicht, sondern ergibt einen Parse-Fehler
+            let line = String::from_utf8_lossy(&raw).into_owned();
             if line.trim().is_empty() {
                 continue;
             }
