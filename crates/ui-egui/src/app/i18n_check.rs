@@ -1,0 +1,196 @@
+//! Prüft die Übersetzung: zeichnet alle Register, Seiten, Ansichten und Fenster auf Englisch und
+//! meldet jeden sichtbaren Text, der noch Deutsch ist.
+
+use super::*;
+
+/// Häufige deutsche Wörter, die in englischen (und spanischen, portugiesischen, französischen)
+/// Oberflächentexten nicht vorkommen.
+const GERMAN_WORDS: &[&str] = &[
+    "der", "die", "das", "und", "nicht", "mit", "für", "ein", "eine", "einen", "auf", "ist", "zu", "von", "oder", "als", "im", "beim", "nach", "wie", "alle", "kein",
+    "keine", "Punkt", "Punkte", "Unterpunkte", "Seite", "Datei", "Speichern", "speichern", "Neue", "Neu", "Einfügen", "Ansicht", "Hilfe", "Gestalten", "Bearbeiten",
+    "Schrift", "Linie", "Farbe", "Thema", "Zeile", "Spalte", "Ebene", "Bild", "Aufgabe", "Notiz", "bis", "Alle", "Keine", "Kein", "Öffnen", "Drucken", "Einstellungen",
+    "Rückgängig", "Wiederholen", "Ausschneiden", "Kopieren", "Löschen", "Suchen", "Ersetzen", "Zentrales", "Hauptthema", "Unterthema", "Gliederung", "Anordnung",
+    "Markierung", "Symbole", "Beziehung", "Zusammenfassung", "Umrandung", "Hell", "Dunkel", "Standard", "Ende", "Fortschritt", "Verantwortlich", "Woche", "Tag",
+    "Januar", "Februar", "März", "Mai", "Juni", "Juli", "Oktober", "Dezember", "Schließen", "Abbrechen", "Übernehmen", "Fett", "Kursiv", "Größe", "Rand", "Abstand",
+    "Ideen", "Karte", "Spalten", "Zeilen", "Tabelle", "Formel", "Vorlage", "Vorlagen", "Leere", "Zuletzt", "verwendet", "Ordner", "Version", "jetzt", "suchen",
+    "Willkommen", "Guten", "Morgen", "Abend", "Tag", "Exportieren", "Importieren", "Papier", "Papierformat", "Hoch", "Quer", "Breite", "Höhe", "Ränder", "Wasserzeichen",
+];
+
+fn texts_of(shape: &egui::Shape, out: &mut Vec<String>) {
+    match shape {
+        egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+        egui::Shape::Vec(v) => v.iter().for_each(|s| texts_of(s, out)),
+        _ => {}
+    }
+}
+
+fn german(t: &str, en: &std::collections::HashSet<&str>) -> bool {
+    let t = t.trim();
+    if t.is_empty() || en.contains(t) {
+        return false;
+    }
+    if t.chars().any(|c| "äöüÄÖÜß".contains(c)) {
+        return true;
+    }
+    t.split(|c: char| !c.is_alphanumeric()).any(|w| GERMAN_WORDS.contains(&w))
+}
+
+struct Check {
+    ctx: egui::Context,
+    app: Mindfrei,
+    /// sichtbarer Text → wo er zu sehen war
+    seen: std::collections::BTreeMap<String, String>,
+}
+
+impl Check {
+    fn new(lang: &str) -> Self {
+        crate::i18n::set(Some(lang));
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings { mini_toolbar: false, auto_update: false, ..Settings::default() });
+        app.language = Some(lang.into());
+        crate::i18n::set(Some(lang));
+        let mut m = Map::new("Plan");
+        let a = m.add_child(m.root, "Alpha");
+        let b = m.add_child(m.root, "Beta");
+        let c = m.add_child(a, "Gamma");
+        m.nodes[a].note = "note".into();
+        m.nodes[a].link = Some("https://example.com".into());
+        m.nodes[b].set_attr(crate::model::TASK_START, Some("2026-03-01"));
+        m.nodes[b].set_attr(crate::model::TASK_END, Some("2026-07-20"));
+        m.nodes[c].set_attr(crate::model::TASK_START, Some("2026-05-01"));
+        m.nodes[c].set_attr(crate::model::TASK_END, Some("2026-12-20"));
+        app.s = Session::new(m);
+        app.s.sel = a;
+        app.show_panel = true;
+        Check { ctx, app, seen: Default::default() }
+    }
+
+    fn frames(&mut self, what: &str) {
+        for _ in 0..3 {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, vec2(1800.0, 1100.0))), ..Default::default() };
+            let app = &mut self.app;
+            let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
+            out.textures_delta.clear();
+            let mut texts = Vec::new();
+            for s in &out.shapes {
+                texts_of(&s.shape, &mut texts);
+            }
+            for t in texts {
+                for line in t.lines() {
+                    self.seen.entry(line.trim().to_string()).or_insert_with(|| what.to_string());
+                }
+            }
+        }
+    }
+
+    /// Geht alle Register, Ansichten, Fenster und Seiten der Datei-Ansicht durch.
+    fn walk(lang: &str) -> std::collections::BTreeMap<String, String> {
+        let mut c = Check::new(lang);
+        for tab in 0..ribbon::TABS.len() {
+            c.app.ribbon_tab = tab;
+            c.frames(&format!("Register {}", ribbon::TABS[tab]));
+        }
+        c.app.ribbon_tab = 0;
+        for v in [View::Outline, View::Gantt, View::Brainstorm, View::Kanban, View::Map] {
+            c.app.view = v;
+            c.frames("Ansicht");
+        }
+        c.app.show_help = true;
+        c.frames("Tastenkürzel");
+        c.app.show_help = false;
+        c.app.show_about = true;
+        c.frames("Über");
+        c.app.show_about = false;
+        c.app.palette = Some(String::new());
+        c.frames("Befehlssuche");
+        c.app.palette = None;
+        c.app.replace = Some((String::new(), String::new()));
+        c.frames("Suchen und Ersetzen");
+        c.app.replace = None;
+        let sel = c.app.s.sel;
+        c.app.formula_edit = Some((sel, "x^2".into()));
+        c.frames("Formel");
+        c.app.formula_edit = None;
+        c.app.table_edit = Some((sel, vec![vec!["a".into(), "b".into()]], String::new()));
+        c.frames("Tabelle");
+        c.app.table_edit = None;
+        c.app.s.dirty = true;
+        c.app.confirm = true;
+        c.app.pending = Pending::Close;
+        c.frames("Rückfrage");
+        c.app.confirm = false;
+        c.app.pending = Pending::None;
+        for p in [backstage::Page::Home, backstage::Page::New, backstage::Page::Open, backstage::Page::Info, backstage::Page::SaveAs, backstage::Page::Export, backstage::Page::Print] {
+            c.app.backstage = Some(p);
+            c.frames("Datei");
+        }
+        for cat in backstage::OptCat::ALL {
+            c.app.backstage = Some(backstage::Page::Options);
+            c.app.opt_cat = cat;
+            c.frames("Einstellungen");
+        }
+        crate::i18n::set(Some("de"));
+        c.seen
+    }
+}
+
+/// Texte, die in jeder Sprache gleich bleiben dürfen, ohne im Katalog zu stehen.
+fn neutral(t: &str) -> bool {
+    let letters = t.chars().filter(|c| c.is_alphabetic()).count();
+    let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).unwrap_or_default();
+    // Zeile eines mehrzeiligen, übersetzten Textes (Umbruch im Menüband).
+    let piece = |p: &str| {
+        !p.contains(' ')
+            && p.chars().count() >= 4
+            && en_values.iter().flat_map(|v| v.split(['\n', ' '])).any(|w| match p.strip_suffix('-') {
+                Some(head) => w.starts_with(head),
+                None => w.len() > p.len() && w.ends_with(p),
+            })
+    };
+    // Monatsname und Jahr in der Zeitleiste.
+    let month_year = t.rsplit_once(' ').is_some_and(|(m, y)| y.chars().all(|c| c.is_ascii_digit()) && en_values.contains(m));
+    // Tastenkürzel wie „Ctrl+Shift+S“ oder „Alt+Q“.
+    let keys = t.contains('+') && t.split('+').all(|p| p.chars().count() <= 1 || en_values.contains(p) || ["Alt", "Ctrl", "Cmd", "Shift", "Tab", "Enter", "Esc", "F1", "F2", "F3", "F5", "F6", "F9", "F11"].contains(&p) || p.chars().all(|c| !c.is_lowercase()));
+    letters < 2
+        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "pt", "min", "in"].contains(&t)
+        || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
+        || t.starts_with("Mindfrei ")
+        || t.contains("github.com/")
+        || t.trim_start().starts_with('{') || t.trim_start().starts_with('"')
+        || t.contains(" × ") && t.ends_with(" mm")
+        || crate::i18n::languages().iter().any(|l| l.name == t)
+        || piece(t)
+        || month_year
+        || keys
+}
+
+#[test]
+fn everything_visible_is_translated() {
+    let de = Check::walk("de");
+    let en = Check::walk("en");
+    let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).unwrap_or_default();
+    let list: Vec<String> = en
+        .iter()
+        .filter(|(t, _)| !t.is_empty() && !en_values.contains(t.as_str()) && !neutral(t) && (de.contains_key(*t) || german(t, &en_values)))
+        .map(|(t, w)| format!("{w}: {t:?}"))
+        .collect();
+    assert!(list.is_empty(), "{} unübersetzte Texte in der englischen Oberfläche:\n{}", list.len(), list.join("\n"));
+}
+
+/// Befehlsnamen und Menügruppen erscheinen in Menüband, Befehlssuche und Tipps.
+#[test]
+fn commands_are_translated() {
+    let en = crate::i18n::languages().iter().find(|l| l.code == "en").expect("en");
+    let mut missing = std::collections::BTreeSet::new();
+    for c in engine::command_specs() {
+        if !en.has(c.label) {
+            missing.insert(c.label.to_string());
+        }
+        for m in c.menu.iter() {
+            if !en.has(m) {
+                missing.insert(m.to_string());
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{} Befehlstexte fehlen in en.tsv:\n{}", missing.len(), missing.into_iter().collect::<Vec<_>>().join("\n"));
+}

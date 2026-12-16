@@ -98,7 +98,7 @@ impl Mindfrei {
                         p.galley(pos2(x, cy - g.size().y / 2.0), g, color);
                         let mut mx = x + w + 10.0;
                         if !n.note.is_empty() {
-                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, "Notiz", FontId::proportional(11.0), k.dim);
+                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
                             mx += 40.0;
                         }
                         if let Some(l) = &n.link {
@@ -334,7 +334,7 @@ impl Mindfrei {
         painter.text(
             area.right_bottom() - vec2(24.0, 20.0),
             Align2::RIGHT_BOTTOM,
-            format!("{} / {}   ·   Pfeiltasten blättern, Esc beendet", slide + 1, slides.len()),
+            crate::i18n::trf("{} / {}   ·   Pfeiltasten blättern, Esc beendet", &[&(slide + 1), &slides.len()]),
             FontId::proportional(13.0),
             k.dim,
         );
@@ -406,7 +406,7 @@ fn month_len(y: i32, m: u32) -> u32 {
 }
 
 fn month_name(m: u32) -> &'static str {
-    ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12]
+    crate::i18n::tr(["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12])
 }
 
 fn today_days() -> Option<i64> {

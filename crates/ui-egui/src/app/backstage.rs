@@ -150,8 +150,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     }
                     Page::Info => info(app, ui, &k),
                     Page::SaveAs => {
-                        let target = app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "noch nicht gespeichert".into());
-                        ui.label(RichText::new(format!("Aktuell: {target}")).color(k.dim));
+                        let target = app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| crate::i18n::tr("noch nicht gespeichert").into());
+                        ui.label(RichText::new(crate::i18n::trf("Aktuell: {}", &[&target])).color(k.dim));
                         ui.add_space(12.0);
                         #[cfg(not(target_arch = "wasm32"))]
                         if tile_row(ui, &k, Icon::Save, "Speicherort wählen …", "Als .mm speichern – lesbar in Freeplane und FreeMind").clicked()
@@ -220,19 +220,19 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
             ui.add_space(8.0);
             egui::Grid::new("page").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
                 ui.label(crate::i18n::tr("Papierformat"));
-                egui::ComboBox::from_id_salt("paper").width(210.0).selected_text(ps.label()).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("paper").width(210.0).selected_text(crate::i18n::tr_dyn(&ps.label())).show_ui(ui, |ui| {
                     for group in [("DIN A", "A"), ("DIN B", "B")] {
-                        ui.label(RichText::new(group.0).small().color(k.dim));
+                        ui.label(RichText::new(crate::i18n::tr(group.0)).small().color(k.dim));
                         for p in PAPERS.iter().filter(|p| p.id.starts_with(group.1) && p.id.len() == 2) {
-                            ui.selectable_value(&mut ps.paper, p.id.to_string(), p.label);
+                            ui.selectable_value(&mut ps.paper, p.id.to_string(), crate::i18n::tr(p.label));
                         }
                     }
                     ui.label(RichText::new(crate::i18n::tr("US und ANSI")).small().color(k.dim));
                     for p in PAPERS.iter().filter(|p| p.id.len() > 2) {
-                        ui.selectable_value(&mut ps.paper, p.id.to_string(), p.label);
+                        ui.selectable_value(&mut ps.paper, p.id.to_string(), crate::i18n::tr(p.label));
                     }
                     ui.separator();
-                    ui.selectable_value(&mut ps.paper, "custom".to_string(), "Frei wählbar …");
+                    ui.selectable_value(&mut ps.paper, "custom".to_string(), crate::i18n::tr("Frei wählbar …"));
                 });
                 ui.end_row();
                 if ps.paper == "custom" {
@@ -246,9 +246,9 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 }
                 ui.label(crate::i18n::tr("Ausrichtung"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut ps.orientation, Orientation::Auto, "Automatisch");
-                    ui.radio_value(&mut ps.orientation, Orientation::Portrait, "Hoch");
-                    ui.radio_value(&mut ps.orientation, Orientation::Landscape, "Quer");
+                    ui.radio_value(&mut ps.orientation, Orientation::Auto, crate::i18n::tr("Automatisch"));
+                    ui.radio_value(&mut ps.orientation, Orientation::Portrait, crate::i18n::tr("Hoch"));
+                    ui.radio_value(&mut ps.orientation, Orientation::Landscape, crate::i18n::tr("Quer"));
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Rand"));
@@ -384,9 +384,9 @@ fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out,
                 p.rect_filled(pill, 4.0, col);
             }
             p.rect_filled(Rect::from_center_size(c, vec2(44.0, 16.0)), 8.0, t.root_fill);
-            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, *name, FontId::new(13.5, family(true)), k.text);
-            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, *desc, FontId::proportional(11.5), k.dim);
-            if resp.on_hover_text(format!("Neue Mindmap: {name}")).clicked() {
+            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(name), FontId::new(13.5, family(true)), k.text);
+            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(desc), FontId::proportional(11.5), k.dim);
+            if resp.on_hover_text(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(name)])).clicked() {
                 app.request(Pending::Template(i));
                 out.close = true;
             }
@@ -414,7 +414,7 @@ fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         }
         icons::paint(p, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), Icon::LayoutMind, k.text, k.accent);
         p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, family(true)), if exists { k.text } else { k.dim });
-        let sub = if exists { dir } else { format!("{dir}  ·  nicht gefunden") };
+        let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
         p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
         if resp.on_hover_text(&path).clicked() && exists {
             app.request(Pending::OpenPath(path));
@@ -432,8 +432,8 @@ fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let marked = ids.iter().filter(|&&i| m.nodes[i].background.is_some() && !crate::theme::is_no_color(m.nodes[i].background.as_deref())).count();
     let rows: Vec<(&str, String)> = vec![
         ("Titel", m.nodes[m.root].text.replace('\n', " ")),
-        ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "noch nicht gespeichert".into())),
-        ("Zustand", if app.s.dirty { "ungespeicherte Änderungen".into() } else { "gespeichert".into() }),
+        ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| crate::i18n::tr("noch nicht gespeichert").into())),
+        ("Zustand", crate::i18n::tr(if app.s.dirty { "ungespeicherte Änderungen" } else { "gespeichert" }).into()),
         ("Punkte", ids.len().to_string()),
         ("Hauptäste", m.nodes[m.root].children.len().to_string()),
         ("Tiefste Ebene", depth.to_string()),
@@ -443,7 +443,7 @@ fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ];
     egui::Grid::new("info").num_columns(2).spacing(vec2(28.0, 10.0)).show(ui, |ui| {
         for (a, b) in rows {
-            ui.label(RichText::new(a).color(k.dim));
+            ui.label(RichText::new(crate::i18n::trc("Info", a)).color(k.dim));
             ui.label(RichText::new(b).color(k.text));
             ui.end_row();
         }
@@ -466,7 +466,7 @@ pub enum OptCat {
 }
 
 impl OptCat {
-    const ALL: [OptCat; 8] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::Shortcuts, OptCat::Advanced];
+    pub(crate) const ALL: [OptCat; 8] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::Shortcuts, OptCat::Advanced];
     fn label(self) -> &'static str {
         match self {
             OptCat::General => "Allgemein",
@@ -564,11 +564,20 @@ fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Sprache der Oberfläche");
-    for l in crate::i18n::Language::ALL {
-        if ui.radio(app.language == l, l.name()).clicked() {
-            app.language = l;
-            crate::i18n::set(l);
+    let system = crate::i18n::languages().iter().find(|l| l.code == crate::i18n::system_code()).map(|l| l.name).unwrap_or("English");
+    let mut choice: Option<Option<String>> = None;
+    if ui.radio(app.language.is_none(), format!("{} ({system})", crate::i18n::tr("Wie das System"))).clicked() {
+        choice = Some(None);
+    }
+    ui.add_space(4.0);
+    for l in crate::i18n::languages() {
+        if ui.radio(app.language.as_deref() == Some(l.code), l.name).clicked() {
+            choice = Some(Some(l.code.to_string()));
         }
+    }
+    if let Some(c) = choice {
+        app.language = c;
+        crate::i18n::set(app.language.as_deref());
     }
     hint(ui, k, "Wird sofort übernommen.");
     ui.add_space(8.0);
