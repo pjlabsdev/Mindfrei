@@ -146,6 +146,25 @@ fn egui_italic(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: 
     painter.galley(r.min, g, c);
 }
 
+/// Unter dieser Schriftgröße (Punkte am Bildschirm) ist Text nicht mehr lesbar.
+pub const TEXT_BAR_BELOW: f32 = 4.0;
+
+/// Stark verkleinerte Map: unlesbaren Text als schmalen Balken andeuten statt Buchstaben zu setzen.
+/// Spart bei großen Maps den Großteil der Zeichenzeit und sieht gleich aus.
+fn text_bar(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, c: Color32) -> bool {
+    if size >= TEXT_BAR_BELOW || s.contains('\n') {
+        return false;
+    }
+    let n = s.chars().count();
+    if n == 0 {
+        return true;
+    }
+    let r = anchor.anchor_size(p, vec2(n as f32 * size * 0.52, size * 1.2));
+    let bar = Rect::from_center_size(r.center(), vec2(r.width(), size * 0.55));
+    painter.rect_filled(bar, size * 0.2, c.gamma_multiply(0.55));
+    true
+}
+
 /// Wie EguiPen, kann aber Bilder zeichnen.
 impl Pen for EguiImagePen<'_> {
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
@@ -164,10 +183,14 @@ impl Pen for EguiImagePen<'_> {
         EguiPen { painter: self.painter }.polygon(pts, fill)
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-        self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+        if !text_bar(self.painter, p, anchor, s, size, c) {
+            self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+        }
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-        egui_italic(self.painter, p, anchor, s, size, bold, c);
+        if !text_bar(self.painter, p, anchor, s, size, c) {
+            egui_italic(self.painter, p, anchor, s, size, bold, c);
+        }
     }
     fn image(&mut self, r: Rect, key: &str) {
         if let Some(t) = self.images.texture(key) {
@@ -380,13 +403,17 @@ pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).
 pub fn display_text(map: &Map, id: NodeId) -> String {
-    let t = &map.nodes[id].text;
+    display_text_of(map, id, &map.nodes[id].text)
+}
+
+/// Wie `display_text`, aber mit einem anderen Text (z. B. dem gerade getippten).
+pub fn display_text_of(map: &Map, id: NodeId, t: &str) -> String {
     if map.style.numbering {
         if let Some(n) = map.number(id) {
             return format!("{n}  {t}");
         }
     }
-    t.clone()
+    t.to_string()
 }
 
 /// Symbole eines Punkts, einschließlich Fortschritt aus der Aufgabe.
