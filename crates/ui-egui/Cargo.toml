@@ -17,6 +17,7 @@ serde_json.workspace = true
 rfd.workspace = true
 resvg.workspace = true
 svg2pdf.workspace = true
+pdf-writer = "0.12"
 zip.workspace = true
 image.workspace = true
 ureq.workspace = true

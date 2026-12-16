@@ -51,11 +51,53 @@ pub struct PageSetup {
     pub background: bool,
     /// Arbeitsfläche zeigt das Blatt in diesem Format (sonst unbegrenzt)
     pub canvas: bool,
+    /// Map auf ein Blatt verkleinern statt im Maßstab auf mehrere Seiten
+    pub fit_one: bool,
+    /// Druckmaßstab in Prozent (100 = Schrift so groß wie eingestellt, in pt)
+    pub scale_pct: f32,
+    /// Kopfzeile links, Mitte, rechts; Platzhalter siehe [`PageSetup::header_text`]
+    pub header: [String; 3],
+}
+
+/// Platzhalter der Kopfzeile, wie sie in der Oberfläche angeboten werden.
+pub const HEADER_FIELDS: &[(&str, &str)] = &[("{titel}", "Titel der Map"), ("{datum}", "heutiges Datum"), ("{seite}", "Seitenzahl"), ("{seiten}", "Anzahl Seiten"), ("{datei}", "Dateiname")];
+
+/// Schreibt Trennzeichen der Seiteneinrichtung um (`|`, `;`, `=`, `%`).
+fn esc(s: &str) -> String {
+    s.replace('%', "%25").replace('|', "%7C").replace(';', "%3B").replace('=', "%3D").replace('\n', " ")
+}
+
+fn unesc(s: &str) -> String {
+    s.replace("%7C", "|").replace("%3B", ";").replace("%3D", "=").replace("%25", "%")
+}
+
+/// Seitenaufteilung: Blätter in Originalgröße (1 Punkt der Arbeitsfläche = 1 pt auf Papier) oder
+/// ein auf die Seite eingepasstes Blatt.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sheets {
+    /// Größe eines Blatts in pt
+    pub page: (f32, f32),
+    pub cols: u32,
+    pub rows: u32,
+    /// Druckmaßstab: pt pro Punkt der Arbeitsfläche
+    pub scale: f32,
+    /// linke obere Ecke aller Blätter in Weltkoordinaten
+    pub origin: (f32, f32),
+}
+
+impl Sheets {
+    /// Größe aller Blätter zusammen in Weltkoordinaten
+    pub fn world_size(&self) -> (f32, f32) {
+        (self.cols as f32 * self.page.0 / self.scale, self.rows as f32 * self.page.1 / self.scale)
+    }
+    pub fn count(&self) -> u32 {
+        self.cols * self.rows
+    }
 }
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default() }
     }
 }
 
@@ -91,12 +133,75 @@ impl PageSetup {
         (pw, ph, z)
     }
 
+    /// Blätter für eine Map mit den Weltgrenzen `(x, y, w, h)`. Mit Blatt auf der Arbeitsfläche
+    /// bleibt die Map in Originalgröße (Schrift in pt wie eingestellt) und belegt so viele Seiten
+    /// wie nötig; „Automatisch“ wählt die Ausrichtung mit den wenigsten Seiten. Ohne Blatt
+    /// (unbegrenzt) oder mit „Auf ein Blatt verkleinern“ wird auf eine Seite eingepasst.
+    pub fn sheets(&self, content: (f32, f32, f32, f32)) -> Sheets {
+        let (x, y, w, h) = content;
+        let (w, h) = (w.max(1.0), h.max(1.0));
+        let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+        let make = |page: (f32, f32), cols: u32, rows: u32, scale: f32| {
+            let (ww, wh) = (cols as f32 * page.0 / scale, rows as f32 * page.1 / scale);
+            Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0, cy - wh / 2.0) }
+        };
+        if self.fit_one || !self.canvas {
+            let (pw, ph, z) = self.fit(w, h);
+            return make((pw, ph), 1, 1, z);
+        }
+        let z = self.scale();
+        let m = self.margin_mm * MM_TO_PT;
+        let tiles = |(pw, ph): (f32, f32)| {
+            let n = |len: f32, p: f32| (((len * z + 2.0 * m) / p).ceil() as u32).clamp(1, 400);
+            (n(w, pw), n(h, ph))
+        };
+        let pick = |landscape: bool| {
+            let mut o = self.clone();
+            o.orientation = if landscape { Orientation::Landscape } else { Orientation::Portrait };
+            o.page_pt(w, h)
+        };
+        let page = match self.orientation {
+            Orientation::Auto if self.paper != "custom" => {
+                let (a, b) = (pick(w >= h), pick(w < h));
+                let (ta, tb) = (tiles(a), tiles(b));
+                if tb.0 * tb.1 < ta.0 * ta.1 { b } else { a }
+            }
+            _ => self.page_pt(w, h),
+        };
+        let (cols, rows) = tiles(page);
+        make(page, cols, rows, z)
+    }
+
+    /// Maßstab als Faktor (pt auf Papier je Punkt der Arbeitsfläche)
+    pub fn scale(&self) -> f32 {
+        (self.scale_pct / 100.0).clamp(0.1, 4.0)
+    }
+
+    pub fn has_header(&self) -> bool {
+        self.header.iter().any(|h| !h.trim().is_empty())
+    }
+
+    /// Kopfzeile mit eingesetzten Platzhaltern: {titel}, {datum}, {seite}, {seiten}, {datei}.
+    pub fn header_text(&self, part: usize, title: &str, file: &str, date: &str, page: u32, pages: u32) -> String {
+        self.header.get(part).map_or_else(String::new, |h| {
+            h.replace("{titel}", title).replace("{datum}", date).replace("{seite}", &page.to_string()).replace("{seiten}", &pages.to_string()).replace("{datei}", file)
+        })
+    }
+
     /// Kurzer Name für Menüband und Statuszeile, z. B. „A4 quer“ oder „Unbegrenzt“.
     pub fn short_label(&self, content_w: f32, content_h: f32) -> String {
         if !self.canvas {
             return "Unbegrenzt".into();
         }
-        let (pw, ph) = self.page_pt(content_w, content_h);
+        self.short_label_for(self.sheets((0.0, 0.0, content_w, content_h)).page)
+    }
+
+    /// Kurzer Name für ein Blatt der Größe `page` (pt), z. B. „A4 quer“.
+    pub fn short_label_for(&self, page: (f32, f32)) -> String {
+        if !self.canvas {
+            return "Unbegrenzt".into();
+        }
+        let (pw, ph) = page;
         let name = if self.paper == "custom" {
             format!("{:.0} × {:.0} mm", self.custom.0, self.custom.1)
         } else {
@@ -115,7 +220,10 @@ impl PageSetup {
             Orientation::Portrait => "portrait",
             Orientation::Landscape => "landscape",
         };
-        format!("{}|{}x{}|{o}|{}|{}|{}", self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas)
+        format!(
+            "{}|{}x{}|{o}|{}|{}|{}|{}|{}|{}|{}|{}",
+            self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
+        )
     }
 
     pub fn decode(s: &str) -> Self {
@@ -140,6 +248,15 @@ impl PageSetup {
             p.background = *b != "false";
         }
         p.canvas = parts.get(5).is_some_and(|c| *c == "true");
+        p.fit_one = parts.get(6).is_some_and(|c| *c == "true");
+        if let Some(z) = parts.get(7).and_then(|v| v.parse::<f32>().ok()).filter(|z| z.is_finite()) {
+            p.scale_pct = z.clamp(10.0, 400.0);
+        }
+        for i in 0..3 {
+            if let Some(h) = parts.get(8 + i) {
+                p.header[i] = unesc(h);
+            }
+        }
         p
     }
 
@@ -182,5 +299,45 @@ mod tests {
         assert_eq!(p.short_label(1000.0, 400.0), "A4 hoch");
         p.canvas = false;
         assert_eq!(p.short_label(1.0, 1.0), "Unbegrenzt");
+    }
+
+    /// Originalgröße: Schrift bleibt gleich groß, A3 bietet mehr Platz als A4, große Maps
+    /// gehen auf mehrere Seiten.
+    #[test]
+    fn sheets_keep_real_size() {
+        let a4 = PageSetup { canvas: true, ..Default::default() };
+        let s = a4.sheets((0.0, 0.0, 300.0, 200.0));
+        assert_eq!((s.cols, s.rows, s.scale), (1, 1, 1.0));
+        assert!(s.page.0 > s.page.1, "breite Map: quer");
+        let big = (0.0, 0.0, 1100.0, 500.0);
+        let s4 = a4.sheets(big);
+        assert_eq!(s4.scale, 1.0);
+        assert!(s4.count() >= 2);
+        let a3 = PageSetup { paper: "A3".into(), canvas: true, ..Default::default() };
+        let s3 = a3.sheets(big);
+        assert!(s3.count() < s4.count());
+        let (ww, wh) = s3.world_size();
+        assert!(ww >= 1100.0 && wh >= 500.0);
+        assert!((s3.origin.0 + ww / 2.0 - 550.0).abs() < 0.01);
+        // verkleinern: eine Seite
+        let fit = PageSetup { fit_one: true, ..a4.clone() };
+        let sf = fit.sheets(big);
+        assert_eq!(sf.count(), 1);
+        assert!(sf.scale < 1.0);
+        assert_eq!(PageSetup::decode(&fit.encode()), fit);
+        // Maßstab 50 %: halb so viel Papier
+        let half = PageSetup { scale_pct: 50.0, ..a4.clone() };
+        let sh = half.sheets(big);
+        assert_eq!((sh.count(), sh.scale), (1, 0.5));
+    }
+
+    #[test]
+    fn header_roundtrip_and_fields() {
+        let p = PageSetup { header: ["{titel}".into(), "A|B; c=d 50%".into(), "Seite {seite} von {seiten}".into()], scale_pct: 75.0, ..Default::default() };
+        let q = PageSetup::decode(&p.encode());
+        assert_eq!(q, p);
+        assert!(!p.encode().contains(';') && !p.encode().contains('='));
+        assert_eq!(q.header_text(2, "Plan", "plan.mm", "2026-12-16", 2, 3), "Seite 2 von 3");
+        assert_eq!(q.header_text(0, "Plan", "plan.mm", "", 1, 1), "Plan");
     }
 }

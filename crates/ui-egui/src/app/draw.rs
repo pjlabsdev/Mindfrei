@@ -1491,12 +1491,47 @@ pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme:
     )
 }
 
-/// Map auf eine Seite eingepasst (Maße in Punkt), für PDF und Druck.
-pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, page: &crate::page::PageSetup, transparent: bool) -> String {
-    let b = layout.bounds;
-    let (pw, ph, z) = page.fit(b.w, b.h);
-    let origin = pos2(pw / 2.0 - (b.x + b.w / 2.0) * z, ph / 2.0 - (b.y + b.h / 2.0) * z);
-    let body = build(origin, z);
+/// Schriftgröße der Kopfzeile in pt
+pub const HEADER_PT: f32 = 9.0;
+
+/// Grundlinie der Kopfzeile in pt ab Blattoberkante: mitten im oberen Rand.
+pub fn header_baseline(page: &crate::page::PageSetup) -> f32 {
+    (page.margin_mm * crate::page::MM_TO_PT * 0.5 + HEADER_PT * 0.35).max(HEADER_PT + 2.0)
+}
+
+/// x-Position (pt) und Ausrichtung von links, Mitte, rechts.
+pub fn header_slots(page: &crate::page::PageSetup, pw: f32) -> [(f32, &'static str); 3] {
+    let m = (page.margin_mm * crate::page::MM_TO_PT).max(12.0);
+    [(m, "start"), (pw / 2.0, "middle"), (pw - m, "end")]
+}
+
+/// Map auf ihre Blätter gesetzt (Maße in Punkt), für PDF und Druck: ein SVG über alle Blätter,
+/// das `render_pdf_pages` in Seiten schneidet.
+pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, headers: &dyn Fn(u32) -> [String; 3]) -> String {
+    let z = sheets.scale;
+    let (pw, ph) = (sheets.cols as f32 * sheets.page.0, sheets.rows as f32 * sheets.page.1);
+    let origin = pos2(-sheets.origin.0 * z, -sheets.origin.1 * z);
+    let mut body = build(origin, z);
+    if page.has_header() {
+        let font = current_font().unwrap_or(crate::fonts::DEFAULT);
+        let col = rgba(if page.background { theme.text.gamma_multiply(0.7) } else { Color32::from_gray(90) });
+        for r in 0..sheets.rows {
+            for c in 0..sheets.cols {
+                let (x0, y0) = (c as f32 * sheets.page.0, r as f32 * sheets.page.1);
+                let parts = headers(r * sheets.cols + c + 1);
+                for (i, (x, anchor)) in header_slots(page, sheets.page.0).into_iter().enumerate() {
+                    if !parts[i].trim().is_empty() {
+                        body.push_str(&format!(
+                            "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
+                            x0 + x,
+                            y0 + header_baseline(page),
+                            esc(&parts[i])
+                        ));
+                    }
+                }
+            }
+        }
+    }
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"0 0 {pw:.2} {ph:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{body}</svg>\n"
