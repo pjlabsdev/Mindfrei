@@ -372,6 +372,8 @@ pub struct Mindfrei {
     ui_mode: UiMode,
     canvas_mode: CanvasMode,
     applied_dark: Option<bool>,
+    /// Programm-Icon zuletzt für diese Oberfläche gesetzt (hell/dunkel)
+    icon_dark: Option<bool>,
     lines_cache: std::collections::HashMap<(String, u32, bool, u32), Vec<String>>,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
@@ -507,6 +509,7 @@ impl Mindfrei {
             ui_mode: settings.ui_mode,
             canvas_mode: settings.canvas_mode,
             applied_dark: None,
+            icon_dark: None,
             lines_cache: Default::default(),
             layout_cache: None,
             formula_edit: None,
@@ -3419,6 +3422,12 @@ impl Mindfrei {
             self.applied_dark = Some(dark);
             self.applied_anim = None;
             self.style_dirty = false;
+        }
+        // ab dem zweiten Bild, damit eframe sein Start-Icon schon gesetzt hat
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.icon_dark != Some(dark) && ctx.cumulative_frame_nr() > 1 {
+            crate::app_icon::set(ctx, dark);
+            self.icon_dark = Some(dark);
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
             self.palette = Some(String::new());
