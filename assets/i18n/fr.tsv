@@ -1201,8 +1201,30 @@ Hochformat	Portrait
 Querformat	Paysage
 Hoch/quer automatisch	Portrait/paysage automatique
 Ausrichtung des Blatts	Orientation de la feuille
-Schriftkopf	En-tête
-Schriftkopf (Kopfzeile) auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	En-tête sur chaque feuille : gauche, centre, droite – aussi à l'impression et en PDF
-Kein Schriftkopf	Pas d'en-tête
-Schriftkopf: Titel · Datum · Seite	En-tête : titre · date · page
-Schriftkopf entfernen	Supprimer l'en-tête
+Kopfzeile: Titel · Datum · Seite	En-tête : titre · date · page
+Kopfzeile entfernen	Supprimer l'en-tête
+Schriftkopf	Cartouche
+Schriftkopf zeigen	Afficher le cartouche
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Cartouche avec titre, projet, auteur, date, version et feuille – dans un coin de chaque feuille, aussi à l'impression et en PDF
+Ecke	Coin
+Unten rechts	En bas à droite
+Unten links	En bas à gauche
+Oben rechts	En haut à droite
+Oben links	En haut à gauche
+Auf jedem Blatt	Sur chaque feuille
+Nur auf dem ersten Blatt	Seulement sur la première feuille
+Nur auf dem letzten Blatt	Seulement sur la dernière feuille
+Bezeichnung	Libellé
+Feld entfernen	Supprimer le champ
+Feld hinzufügen	Ajouter un champ
+Feld	Champ
+Standardfelder	Champs par défaut
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	Le premier champ s'affiche en grand sur toute la largeur. Espaces réservés dans le contenu :
+Druckmaßstab	Échelle d'impression
+Organisation	Organisation
+Erstellt von	Créé par
+Geprüft von	Vérifié par
+Datum	Date
+Version	Version
+Blatt	Feuille
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientation de la feuille : portrait, paysage ou automatique selon la carte

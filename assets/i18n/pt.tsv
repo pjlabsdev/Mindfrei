@@ -1201,8 +1201,30 @@ Hochformat	Retrato
 Querformat	Paisagem
 Hoch/quer automatisch	Retrato/paisagem automático
 Ausrichtung des Blatts	Orientação da folha
-Schriftkopf	Cabeçalho
-Schriftkopf (Kopfzeile) auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Cabeçalho em cada folha: esquerda, centro, direita – também na impressão e no PDF
-Kein Schriftkopf	Sem cabeçalho
-Schriftkopf: Titel · Datum · Seite	Cabeçalho: título · data · página
-Schriftkopf entfernen	Remover cabeçalho
+Kopfzeile: Titel · Datum · Seite	Cabeçalho: título · data · página
+Kopfzeile entfernen	Remover cabeçalho
+Schriftkopf	Carimbo
+Schriftkopf zeigen	Mostrar carimbo
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Carimbo com título, projeto, autor, data, versão e folha – num canto de cada folha, também na impressão e no PDF
+Ecke	Canto
+Unten rechts	Em baixo à direita
+Unten links	Em baixo à esquerda
+Oben rechts	Em cima à direita
+Oben links	Em cima à esquerda
+Auf jedem Blatt	Em todas as folhas
+Nur auf dem ersten Blatt	Só na primeira folha
+Nur auf dem letzten Blatt	Só na última folha
+Bezeichnung	Rótulo
+Feld entfernen	Remover campo
+Feld hinzufügen	Adicionar campo
+Feld	Campo
+Standardfelder	Campos padrão
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	O primeiro campo aparece grande em toda a largura. Marcadores no conteúdo:
+Druckmaßstab	Escala de impressão
+Organisation	Organização
+Erstellt von	Criado por
+Geprüft von	Verificado por
+Datum	Data
+Version	Versão
+Blatt	Folha
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientação da folha: retrato, paisagem ou automática conforme o mapa

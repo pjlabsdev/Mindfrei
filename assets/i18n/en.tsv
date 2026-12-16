@@ -1201,8 +1201,30 @@ Hochformat	Portrait
 Querformat	Landscape
 Hoch/quer automatisch	Portrait/landscape automatically
 Ausrichtung des Blatts	Sheet orientation
-Schriftkopf	Header
-Schriftkopf (Kopfzeile) auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, centre, right – also in print and PDF
-Kein Schriftkopf	No header
-Schriftkopf: Titel · Datum · Seite	Header: title · date · page
-Schriftkopf entfernen	Remove header
+Kopfzeile: Titel · Datum · Seite	Header: title · date · page
+Kopfzeile entfernen	Remove header
+Schriftkopf	Title block
+Schriftkopf zeigen	Show title block
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – in einer Ecke jedes Blatts, auch in Druck und PDF	Title block with title, project, author, date, version and sheet – in a corner of every sheet, also in print and PDF
+Ecke	Corner
+Unten rechts	Bottom right
+Unten links	Bottom left
+Oben rechts	Top right
+Oben links	Top left
+Auf jedem Blatt	On every sheet
+Nur auf dem ersten Blatt	Only on the first sheet
+Nur auf dem letzten Blatt	Only on the last sheet
+Bezeichnung	Label
+Feld entfernen	Remove field
+Feld hinzufügen	Add field
+Feld	Field
+Standardfelder	Default fields
+Das erste Feld steht groß über die ganze Breite. Platzhalter im Inhalt:	The first field is shown large across the full width. Placeholders in the content:
+Druckmaßstab	Print scale
+Organisation	Organisation
+Erstellt von	Created by
+Geprüft von	Checked by
+Datum	Date
+Version	Version
+Blatt	Sheet
+Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Sheet orientation: portrait, landscape or automatic by map shape

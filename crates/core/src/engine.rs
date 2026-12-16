@@ -1632,7 +1632,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder)}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
                 let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
                 if let Some(v) = str_param(p, "paper") {
                     if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -1680,6 +1680,30 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 // Maßstab und Schriftkopf gelten fürs Blatt: dann auch das Blatt zeigen
                 if num("scale").is_some() || p.get("fitOne").is_some() || (p.get("header").is_some() && ps.has_header()) {
                     ps.canvas = true;
+                }
+                if let Some(tb) = p.get("titleBlock") {
+                    let t = &mut ps.title_block;
+                    let clean = |v: Option<&Json>| v.and_then(Json::as_str).unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect::<String>();
+                    if let Some(f) = tb.get("fields").and_then(Json::as_array) {
+                        t.fields = f.iter().take(crate::page::TITLE_BLOCK_MAX).map(|row| (clean(row.get(0)), clean(row.get(1)))).collect();
+                    }
+                    if tb.get("reset").and_then(Json::as_bool) == Some(true) {
+                        t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                    }
+                    if let Some(on) = tb.get("on").and_then(Json::as_bool) {
+                        t.on = on;
+                        // ein Schriftkopf braucht ein Blatt
+                        ps.canvas |= on;
+                        if on && t.fields.is_empty() {
+                            t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                        }
+                    }
+                    if let Some(c) = tb.get("corner").and_then(Json::as_str) {
+                        t.corner = crate::page::Corner::parse(c).ok_or_else(|| format!("unbekannte Ecke „{c}“ (br, bl, tr, tl)"))?;
+                    }
+                    if let Some(c) = tb.get("pages").and_then(Json::as_str) {
+                        t.pages = crate::page::TbPages::parse(c).ok_or_else(|| format!("unbekannte Auswahl „{c}“ (all, first, last)"))?;
+                    }
                 }
                 s.map.style.page = Some(ps.encode());
                 Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
@@ -2243,6 +2267,13 @@ mod object_tests {
         s.execute("style.paper", json!({"scale": 50, "header": ["{titel}", "", "Seite {seite}"]})).unwrap();
         let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
         assert_eq!((ps.scale_pct, ps.header[2].as_str()), (50.0, "Seite {seite}"));
+        s.execute("style.paper", json!({"titleBlock": {"on": true, "corner": "bl", "pages": "first"}})).unwrap();
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert!(ps.title_block.on && ps.title_block.corner == crate::page::Corner::BottomLeft && ps.title_block.fields.len() == crate::page::TITLE_BLOCK_DEFAULT.len());
+        s.execute("style.paper", json!({"titleBlock": {"fields": [["Kunde", "ACME"], ["Nr.", "7"]]}})).unwrap();
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert_eq!(ps.title_block.fields, vec![("Kunde".to_string(), "ACME".to_string()), ("Nr.".to_string(), "7".to_string())]);
+        assert!(s.execute("style.paper", json!({"titleBlock": {"corner": "mitte"}})).is_err());
         s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
         assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
     }
