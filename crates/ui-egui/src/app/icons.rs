@@ -4,7 +4,8 @@
 //! `assets/ui-icons`), gezeichnet wie in Word: Umriss in der Textfarbe (`currentColor`),
 //! sparsame Farbakzente (Blau, Rot, Gelb …). Jedes Symbol ist dem Word-Befehl zugeordnet, der
 //! dasselbe tut (`svg_name`). resvg rastert sie in genau der Bildschirmgröße und speichert sie
-//! zwischen. Ohne Gegenstück (Vorschau von Punktform und Linienart) und auf wasm zeichnen eigene
+//! zwischen. Ohne Gegenstück (Vorschau von Punktform und Linienart, Mindmap-Befehle wie Unterpunkt,
+//! Hauptast, Beziehung, Umrandung – dort findet pj die eigenen verständlicher) und auf wasm zeichnen eigene
 //! Vektor-Icons auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
 
 use egui::epaint::{PathShape, PathStroke};
@@ -852,9 +853,6 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Open => "open",
         Icon::Save => "save",
         Icon::Export => "export",
-        Icon::Child => "outlineDemote",
-        Icon::Sibling => "insertBelow",
-        Icon::MainBranch => "outlinePromote",
         Icon::Edit => "pencil",
         Icon::Delete => "reject",
         Icon::Undo => "undo",
@@ -896,10 +894,6 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Cut => "cut",
         Icon::Copy => "copy",
         Icon::Duplicate => "newWindow",
-        Icon::Floating => "textBox",
-        Icon::Relation => "shape.curvedArrowConnector",
-        Icon::Boundary => "pageBorders",
-        Icon::Summary => "enclose",
         Icon::Task => "ccCheckBox",
         Icon::Tag => "labels",
         Icon::Smiley => "symbol",
@@ -916,7 +910,6 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Level => "outlineBody",
         Icon::Image => "picture",
         Icon::Comment => "newComment",
-        Icon::Callout => "comment",
         Icon::Brush => "painter",
         Icon::Italic => "italic",
         Icon::FontBigger => "grow",
@@ -927,7 +920,6 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Zen => "immersive",
         Icon::Minimap => "multiplePages",
         Icon::Selection => "select",
-        Icon::LinkNode => "crossRef",
         Icon::Print => "print",
         Icon::Formula => "equation",
         Icon::Table => "table",
