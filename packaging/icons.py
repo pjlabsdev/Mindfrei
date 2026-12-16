@@ -2,7 +2,7 @@
 """Erzeugt alle App-Icons aus assets/app-icon/mindfrei.svg (hell) und mindfrei-dark.svg (dunkel).
 
 Wie bei den Crafting Apps: Windows und Linux nutzen die vollflächige Kachel, macOS die Kachel auf
-Apples Raster (824/1024 Körper mit transparentem Rand). Jede Größe wird einzeln gerendert, nichts
+Apples Raster (784/1024 Körper mit transparentem Rand und Schatten). Jede Größe wird einzeln gerendert, nichts
 wird hochskaliert. .ico und .icns werden hier geschrieben, macOS ist dafür nicht nötig.
 
     python3 packaging/icons.py
@@ -19,10 +19,22 @@ def render(svg: Path, size: int, out: Path):
     subprocess.run(["cargo", "run", "-q", "--release", "-p", "mindfrei", "--example", "render_icon", "--", str(svg), str(out), str(size)],
                    cwd=ROOT, check=True)
 
+# macOS: Körper 784/1024 statt der vollen 824 – im Dock (macOS 26) wirkte die Kachel neben den
+# System-Apps sonst zu groß – plus der weiche Schatten unter der Kachel wie bei Apples Icons.
+MAC_BODY = 784 / 1024
+
 def mac_svg(svg: Path, tmp: Path) -> Path:
     t = svg.read_text()
-    t2 = t.replace('viewBox="0 0 512 512"', 'viewBox="-62.136 -62.136 636.272 636.272"')
+    side = 512 / MAC_BODY
+    off = (side - 512) / 2
+    t2 = t.replace('viewBox="0 0 512 512"', f'viewBox="{-off:.3f} {-off:.3f} {side:.3f} {side:.3f}"')
     assert t2 != t, "viewBox 0 0 512 512 erwartet"
+    shadow = ('<filter id="macshadow" filterUnits="userSpaceOnUse" x="-80" y="-80" width="672" height="700">'
+              '<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".28"/></filter>')
+    t2 = t2.replace("</defs>", shadow + "</defs>", 1)
+    i = t2.index("</defs>") + len("</defs>")
+    j = t2.rindex("</svg>")
+    t2 = t2[:i] + '<g filter="url(#macshadow)">' + t2[i:j] + "</g>" + t2[j:]
     p = tmp / ("mac-" + svg.name)
     p.write_text(t2)
     return p
