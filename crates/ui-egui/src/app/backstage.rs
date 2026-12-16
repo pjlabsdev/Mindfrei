@@ -254,6 +254,12 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 ui.label(crate::i18n::tr("Rand"));
                 ui.add(egui::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
                 ui.end_row();
+                ui.label(crate::i18n::tr("Maßstab"));
+                ui.horizontal(|ui| {
+                    ui.add_enabled(!ps.fit_one, egui::DragValue::new(&mut ps.scale_pct).range(10.0..=400.0).speed(1.0).suffix(" %"));
+                    ui.checkbox(&mut ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern"));
+                });
+                ui.end_row();
                 ui.label(crate::i18n::tr("Hintergrund"));
                 ui.checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
                 ui.end_row();
@@ -275,9 +281,10 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
             }
         });
         ui.add_space(30.0);
-        // Vorschau: Seite mit eingepasster Map
-        let (bw, bh) = app.last_layout.as_ref().map(|l| (l.bounds.w, l.bounds.h)).unwrap_or((400.0, 250.0));
-        let (pw, ph) = ps.page_pt(bw, bh);
+        // Vorschau: Blätter mit der Map im gewählten Maßstab
+        let lb = app.last_layout.as_ref().map(|l| l.bounds).unwrap_or(crate::layout::Rect { x: 0.0, y: 0.0, w: 400.0, h: 250.0 });
+        let sheets = ps.sheets((lb.x, lb.y, lb.w, lb.h));
+        let (pw, ph) = (sheets.cols as f32 * sheets.page.0, sheets.rows as f32 * sheets.page.1);
         let s = (300.0 / pw).min(380.0 / ph);
         let (rect, _) = ui.allocate_exact_size(vec2(pw * s + 20.0, ph * s + 40.0), Sense::hover());
         let page = Rect::from_min_size(rect.min + vec2(10.0, 10.0), vec2(pw * s, ph * s));
@@ -285,21 +292,30 @@ fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         p.rect_filled(page.translate(vec2(3.0, 3.0)), 2.0, Color32::from_black_alpha(40));
         let t = app.theme().clone();
         p.rect_filled(page, 2.0, if ps.background { t.background } else { Color32::WHITE });
+        for c in 1..sheets.cols {
+            let x = page.left() + c as f32 * sheets.page.0 * s;
+            p.line_segment([pos2(x, page.top()), pos2(x, page.bottom())], Stroke::new(1.0, k.dim));
+        }
+        for r in 1..sheets.rows {
+            let y = page.top() + r as f32 * sheets.page.1 * s;
+            p.line_segment([pos2(page.left(), y), pos2(page.right(), y)], Stroke::new(1.0, k.dim));
+        }
         let m = ps.margin_mm * crate::page::MM_TO_PT * s;
-        let inner = page.shrink(m);
-        p.rect_stroke(inner, 0.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
-        let z = (inner.width() / bw.max(1.0)).min(inner.height() / bh.max(1.0));
-        let mr = Rect::from_center_size(inner.center(), vec2(bw * z, bh * z));
+        p.rect_stroke(page.shrink(m), 0.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+        let z = sheets.scale * s;
         if let Some(l) = &app.last_layout {
-            let off = mr.center() - vec2(l.bounds.x + l.bounds.w / 2.0, l.bounds.y + l.bounds.h / 2.0) * z;
+            let off = page.min - vec2(sheets.origin.0, sheets.origin.1) * z;
             for pl in &l.placed {
                 let r = Rect::from_min_size(off + vec2(pl.rect.x, pl.rect.y) * z, vec2(pl.rect.w, pl.rect.h) * z);
                 let col = if pl.depth == 0 { t.root_fill } else { draw::branch_color(&app.s.map, &t, pl.id) };
                 p.rect_filled(r, 1.0, col.gamma_multiply(if pl.depth >= 2 { 0.5 } else { 1.0 }));
             }
         }
-        let (wmm, hmm) = (pw / crate::page::MM_TO_PT, ph / crate::page::MM_TO_PT);
-        p.text(pos2(page.center().x, page.bottom() + 16.0), Align2::CENTER_CENTER, format!("{wmm:.0} × {hmm:.0} mm"), FontId::proportional(12.0), k.dim);
+        let (wmm, hmm) = (sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT);
+        let n = sheets.count();
+        let (wmm, hmm, pct) = (format!("{wmm:.0}"), format!("{hmm:.0}"), format!("{:.0}", sheets.scale * 100.0));
+        let info = if n > 1 { crate::i18n::trf("{} × {} mm · {} Seiten · Maßstab {} %", &[&wmm, &hmm, &n, &pct]) } else { crate::i18n::trf("{} × {} mm · Maßstab {} %", &[&wmm, &hmm, &pct]) };
+        p.text(pos2(page.center().x, page.bottom() + 16.0), Align2::CENTER_CENTER, info, FontId::proportional(12.0), k.dim);
     });
     if ps != before {
         app.exec("style.set", serde_json::json!({"page": ps.encode()}));
