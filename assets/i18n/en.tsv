@@ -1439,3 +1439,9 @@ Alle Formatierungen löschen	Clear all formatting
 Groß-/Kleinschreibung	Change case
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface: {} (system font, not bundled)
 eigene Schrift	custom font
+Schrift der Oberfläche	Interface font
+auf diesem System nicht vorhanden	not available on this system
+Wie Office ({})	Like Office ({})
+Mitgelieferte Schrift:	Bundled font:
+Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ribbon, menus and dialogs; the map keeps its own font. Applied immediately.
+Oberfläche	Interface
