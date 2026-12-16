@@ -907,6 +907,20 @@ pub fn base_font_size(depth: usize) -> f32 {
 }
 
 /// Schriftgrößen der Auswahlliste (wie im Menüband von GridCraft/Excel).
+/// Nächste Größe der Liste (`delta` > 0 größer, sonst kleiner), wie „Schrift vergrößern“ in
+/// Office; jenseits der Liste 96 bzw. 6 pt.
+pub fn font_step(cur: f32, delta: i64) -> f32 {
+    let mut v = cur;
+    for _ in 0..delta.unsigned_abs().min(20) {
+        v = if delta > 0 {
+            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or(96.0)
+        } else {
+            FONT_SIZES.iter().rev().copied().find(|&x| x < v - 0.25).unwrap_or(6.0)
+        };
+    }
+    v
+}
+
 pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
 
 /// Entfernt Steuerzeichen, die in XML nicht erlaubt sind (aus Word/PowerPoint eingefügt).

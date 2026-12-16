@@ -1188,3 +1188,12 @@ Keine Kopfzeile	No header
 {} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} pages · scale {} %
  · {} × {} = {} Seiten	 · {} × {} = {} pages
 auf ein Blatt verkleinert ({} %)	shrunk to one sheet ({} %)
+Markierte Punkte je eine Größe größer (Verhältnisse bleiben)	Make each selected topic one size larger (proportions stay)
+Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)	Make each selected topic one size smaller (proportions stay)
+Alles größer	Enlarge all
+Alles kleiner	Shrink all
+Alle Punkte der Map je eine Schriftgröße größer – die Verhältnisse bleiben	Every topic of the map one font size larger – proportions stay
+Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben	Every topic of the map one font size smaller – proportions stay
+Ganze Map größer	Whole map larger
+Ganze Map kleiner	Whole map smaller
+Schrift eine Stufe größer/kleiner	Font one step larger/smaller

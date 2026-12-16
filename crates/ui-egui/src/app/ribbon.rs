@@ -678,10 +678,10 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if let Some(v) = size_box(ui, pt) {
                     app.exec_sel("node.font", serde_json::json!({"size": v}));
                 }
-                if small(ui, k, Icon::FontBigger, "", "Schrift vergrößern (nächste Größe)", false, true).clicked() {
+                if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, true).clicked() {
                     app.run("font.bigger");
                 }
-                if small(ui, k, Icon::FontSmaller, "", "Schrift verkleinern (vorige Größe)", false, true).clicked() {
+                if small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, true).clicked() {
                     app.run("font.smaller");
                 }
             });
@@ -1016,6 +1016,14 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
             if small(ui, k, Icon::Numbering, "Nummerierung", "Hauptäste und Unterpunkte nummerieren (1., 1.1 …)", numbering, true).clicked() {
                 app.exec("style.set", serde_json::json!({"numbering": !numbering}));
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::FontBigger, "Alles größer", "Alle Punkte der Map je eine Schriftgröße größer – die Verhältnisse bleiben", false, true).clicked() {
+                app.run("font.allBigger");
+            }
+            if small(ui, k, Icon::FontSmaller, "Alles kleiner", "Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben", false, true).clicked() {
+                app.run("font.allSmaller");
             }
         });
     });
