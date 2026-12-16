@@ -1445,3 +1445,32 @@ Wie Office ({})	Como o Office ({})
 Mitgelieferte Schrift:	Fonte incluída:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Faixa de opções, menus e diálogos; o mapa mantém sua própria fonte. Aplicado imediatamente.
 Oberfläche	Interface
+Mit Kennwort schützen	Proteger com senha
+Kennwort eingeben	Digite a senha
+Kennwort ändern	Alterar senha
+„{}“ ist mit einem Kennwort geschützt.	“{}” está protegido por senha.
+Die Sicherung ist mit dem Kennwort der Datei geschützt.	O backup está protegido pela senha do arquivo.
+Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	O arquivo é criptografado ao salvar. Sem a senha ele não poderá ser aberto – ninguém consegue recuperar uma senha esquecida.
+Kennwort	Senha
+Kennwort bestätigen	Confirmar senha
+Die Kennwörter stimmen nicht überein.	As senhas não coincidem.
+Schützen	Proteger
+Schutz aufheben	Remover proteção
+Schutz	Proteção
+mit Kennwort verschlüsselt	criptografado com senha
+kein Kennwort	sem senha
+Kennwort ändern oder aufheben …	Alterar ou remover senha …
+Die Datei wird beim Speichern mit dem Kennwort verschlüsselt	O arquivo é criptografado com a senha ao salvar
+Mit Kennwort schützen …	Proteger com senha …
+Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort	Criptografar o arquivo ao salvar – abre somente com a senha
+Seiten:	Páginas:
+Nur aktuelle Seite	Somente a página atual
+Alle Seiten	Todas as páginas
+Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei	Imagens e SVG: um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto: todas as páginas em um arquivo
+Kennwortschutz aufgehoben – wird beim Speichern wirksam	Proteção por senha removida – vale ao salvar
+Kennwort gesetzt – wird beim Speichern wirksam	Senha definida – vale ao salvar
+Exportiert: {} Dateien ({})	Exportado: {} arquivos ({})
+Diese Datei ist mit einem Kennwort geschützt	Este arquivo está protegido por senha
+Das Kennwort ist falsch oder die Datei ist beschädigt	A senha está errada ou o arquivo está danificado
+Das Kennwort darf nicht leer sein	A senha não pode ficar vazia
+MindManager-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Arquivos do MindManager têm só uma página – exporte somente a página atual

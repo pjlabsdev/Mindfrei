@@ -163,6 +163,17 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     Page::Print => print_page(app, ui, &k, &mut out),
                     Page::Options => options_page(app, ui, &k),
                     Page::Export => {
+                        if app.s.map.page_count() > 1 {
+                            ui.horizontal(|ui| {
+                                ui.label(RichText::new(crate::i18n::tr("Seiten:")).color(k.text));
+                                ui.radio_value(&mut app.export_all_pages, false, crate::i18n::tr("Nur aktuelle Seite"));
+                                ui.radio_value(&mut app.export_all_pages, true, crate::i18n::tr("Alle Seiten"));
+                            });
+                            if app.export_all_pages {
+                                ui.label(RichText::new(crate::i18n::tr("Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei")).small().color(k.dim));
+                            }
+                            ui.add_space(12.0);
+                        }
                         #[cfg(not(target_arch = "wasm32"))]
                         for (kind, title, desc) in [
                             ("png", "Bild (.png)", "Die ganze Map als Bild in doppelter Auflösung"),
@@ -473,6 +484,7 @@ fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ("Notizen", notes.to_string()),
         ("Links", links.to_string()),
         ("Markierte Punkte", marked.to_string()),
+        ("Schutz", crate::i18n::tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else { "kein Kennwort" }).into()),
     ];
     egui::Grid::new("info").num_columns(2).spacing(vec2(28.0, 10.0)).show(ui, |ui| {
         for (a, b) in rows {
@@ -481,6 +493,15 @@ fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.end_row();
         }
     });
+    ui.add_space(22.0);
+    let (title, desc) = if app.s.password.is_some() {
+        ("Kennwort ändern oder aufheben …", "Die Datei wird beim Speichern mit dem Kennwort verschlüsselt")
+    } else {
+        ("Mit Kennwort schützen …", "Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort")
+    };
+    if tile_row(ui, k, Icon::Lock, title, desc).clicked() {
+        app.password_dlg = Some(super::protect::PasswordDlg::new(super::protect::PwKind::Set));
+    }
 }
 
 

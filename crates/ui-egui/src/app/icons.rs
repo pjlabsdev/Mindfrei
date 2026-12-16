@@ -58,6 +58,7 @@ pub enum Icon {
     Share,
     Moon,
     Command,
+    Lock,
     Paste,
     Cut,
     Copy,
@@ -424,6 +425,12 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
             poly.push((8.0, 14.0));
             g.fill(&[(8.0, 2.0), (14.0, 8.0), (8.0, 14.0)], c);
             g.line(&half, c, 1.1);
+        }
+        Icon::Lock => {
+            g.line(&[(5.0, 7.0), (5.0, 4.8), (5.6, 3.0), (6.8, 1.9), (8.0, 1.6), (9.2, 1.9), (10.4, 3.0), (11.0, 4.8), (11.0, 7.0)], c, 1.4);
+            g.rect(3.0, 7.0, 10.0, 7.5, 1.2, Some(accent), None);
+            g.circle(8.0, 10.2, 1.1, Some(Color32::WHITE), None);
+            g.line(&[(8.0, 10.6), (8.0, 12.6)], Color32::WHITE, 1.2);
         }
         Icon::Command => {
             g.circle(6.5, 6.5, 4.8, None, Some(c));
