@@ -4,6 +4,7 @@
 //! brainstorm.idea, kanban.move); hier sind nur Fenster und Ansichten.
 
 use super::draw;
+use super::views::fit_line;
 use super::ribbon::Tok;
 use super::*;
 use egui::{RichText, Ui};
@@ -378,36 +379,49 @@ impl Mindfrei {
             ui.set_min_size(ui.available_size());
             // Kopf
             ui.horizontal(|ui| {
-                ui.label(RichText::new(self.s.map.nodes[root].text.clone()).size(20.0).strong().color(k.text));
+                let title = &self.s.map.nodes[root].text;
+                let width = ui.available_width();
+                let g = fit_line(ui.painter(), title, FontId::new(20.0, family(true)), k.text, if width < 720.0 { width } else { width * 0.47 });
+                let (r, resp) = ui.allocate_exact_size(g.size(), Sense::hover());
+                ui.painter().galley(r.min, g, k.text);
                 ui.add_space(12.0);
                 let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
-                ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
+                let hint = crate::i18n::tr(hint);
+                resp.on_hover_text(format!("{title}\n{hint}"));
+                if width >= 720.0 {
+                    ui.add(egui::Label::new(RichText::new(hint).size(12.5).color(k.dim)).truncate());
+                }
             });
             ui.add_space(8.0);
             if brainstorm {
-                ui.horizontal(|ui| {
-                    let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
+                ui.horizontal_wrapped(|ui| {
+                    let input_w = (ui.available_width() - 130.0).clamp(100.0, 360.0);
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(input_w).font(FontId::proportional(16.0)));
                     if self.board.focus_idea {
                         r.request_focus();
                         self.board.focus_idea = false;
                     }
                     let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                    if (enter || ui.button(crate::i18n::tr("Hinzufügen")).clicked()) && !self.board.idea.trim().is_empty() {
+                    let add = ui.button(crate::i18n::tr("Hinzufügen")).clicked();
+                    if (enter || add) && !self.board.idea.trim().is_empty() {
                         let group = self.board.group.map(|g| json!(g)).unwrap_or(Json::Null);
                         act.push(("brainstorm.idea", json!({"text": self.board.idea.trim(), "group": group})));
                         self.board.idea.clear();
                         self.board.focus_idea = true;
                     }
-                    ui.label(RichText::new(crate::i18n::tr("in")).color(k.dim));
-                    let name = |g: Option<NodeId>| g.map(|g| self.s.map.nodes[g].text.clone()).unwrap_or_else(|| crate::i18n::tr("Ideen").to_string());
-                    let mut g = self.board.group;
-                    egui::ComboBox::from_id_salt("idea_group").selected_text(name(g)).width(160.0).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut g, None, crate::i18n::tr("Ideen"));
-                        for &c in &cols {
-                            ui.selectable_value(&mut g, Some(c), self.s.map.nodes[c].text.clone());
-                        }
+                    // Präposition und Zielgruppe beim Zeilenumbruch zusammenhalten.
+                    ui.allocate_ui_with_layout(vec2(190.0, 24.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.label(RichText::new(crate::i18n::tr("in")).color(k.dim));
+                        let name = |g: Option<NodeId>| g.map(|g| self.s.map.nodes[g].text.clone()).unwrap_or_else(|| crate::i18n::tr("Ideen").to_string());
+                        let mut g = self.board.group;
+                        egui::ComboBox::from_id_salt("idea_group").selected_text(name(g)).width(160.0).truncate().show_ui(ui, |ui| {
+                            ui.selectable_value(&mut g, None, crate::i18n::tr("Ideen"));
+                            for &c in &cols {
+                                ui.selectable_value(&mut g, Some(c), self.s.map.nodes[c].text.clone());
+                            }
+                        });
+                        self.board.group = g;
                     });
-                    self.board.group = g;
                     ui.add_space(18.0);
                     // Timer
                     let now = ui.input(|i| i.time);
@@ -459,9 +473,17 @@ impl Mindfrei {
                             ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
                             let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
                             if !editing_head {
-                                let title = self.s.map.nodes[c].text.clone();
-                                ui.painter().text(pos2(hr.left() + 12.0, hr.center().y), Align2::LEFT_CENTER, &title, FontId::new(15.0, family(true)), k.text);
-                                ui.painter().text(pos2(hr.right() - 4.0, hr.center().y), Align2::RIGHT_CENTER, cards.len().to_string(), FontId::proportional(12.5), k.dim);
+                                let title = &self.s.map.nodes[c].text;
+                                let count = ui.painter().layout_no_wrap(cards.len().to_string(), FontId::proportional(12.5), k.text);
+                                let badge_w = (count.size().x + 12.0).max(22.0);
+                                let badge = Rect::from_center_size(hr.right_center() - vec2(badge_w / 2.0, 0.0), vec2(badge_w, 21.0));
+                                ui.painter().rect_filled(badge, 10.0, k.accent_soft);
+                                ui.painter().galley(badge.center() - count.size() / 2.0, count, k.text);
+                                let g = fit_line(ui.painter(), title, FontId::new(15.0, family(true)), k.text, col_w - badge_w - 20.0);
+                                if g.elided {
+                                    hresp.clone().on_hover_text(title);
+                                }
+                                ui.painter().galley(pos2(hr.left() + 12.0, hr.center().y - g.size().y / 2.0), g, k.text);
                             }
                             if hresp.clicked() {
                                 select = Some(c);
@@ -475,7 +497,7 @@ impl Mindfrei {
                             ui.add_space(4.0);
                             let mut slots: Vec<f32> = Vec::new();
                             for &id in &cards {
-                                let r = self.card(ui, &k, &t, id, col, col_w, brainstorm, &mut act, &mut select);
+                                let r = self.card(ui, &k, id, col, col_w, brainstorm, &mut act, &mut select);
                                 slots.push(r.center().y);
                             }
                             // Karte hinzufügen
@@ -565,7 +587,7 @@ impl Mindfrei {
 
     /// Eine Karte zeichnen; gibt ihr Rechteck zurück.
     #[allow(clippy::too_many_arguments)]
-    fn card(&mut self, ui: &mut Ui, k: &Tok, t: &Theme, id: NodeId, col: Color32, w: f32, sticky: bool, act: &mut Vec<(&'static str, serde_json::Value)>, select: &mut Option<NodeId>) -> Rect {
+    fn card(&mut self, ui: &mut Ui, k: &Tok, id: NodeId, col: Color32, w: f32, sticky: bool, act: &mut Vec<(&'static str, serde_json::Value)>, select: &mut Option<NodeId>) -> Rect {
         let n = self.s.map.nodes[id].clone();
         let inner = w - 20.0;
         let editing = self.board.edit.as_ref().is_some_and(|e| e.0 == id);
@@ -575,7 +597,7 @@ impl Mindfrei {
         let end = n.attr(crate::model::TASK_END).map(str::to_string).filter(|s| !s.is_empty());
         let tags = n.tags();
         let icons = draw::icons_of(&self.s.map, id);
-        let mut h = g.size().y + 18.0;
+        let mut h = g.size().y.max(20.0) + 18.0;
         let meta = !sticky && (owner.is_some() || end.is_some() || !n.children.is_empty() || !n.note.is_empty() || n.formula.is_some() || n.table.is_some() || n.image.is_some());
         if !icons.is_empty() {
             h += 20.0;
@@ -618,6 +640,9 @@ impl Mindfrei {
         if !icons.is_empty() {
             let mut x = r.left() + 18.0;
             for ic in &icons {
+                if x + 8.0 > r.right() - 8.0 {
+                    break;
+                }
                 draw::paint_icon(&mut draw::EguiPen { painter: p }, ic, pos2(x, y + 8.0), 15.0);
                 x += 19.0;
             }
@@ -631,7 +656,15 @@ impl Mindfrei {
         if !tags.is_empty() && !sticky {
             let mut x = r.left() + 10.0;
             for tag in &tags {
-                let tg = p.layout_no_wrap(tag.clone(), FontId::proportional(11.5), k.text);
+                let room = r.right() - x - 18.0;
+                if room < 24.0 {
+                    resp.clone().on_hover_text(tags.join(", "));
+                    break;
+                }
+                let tg = fit_line(p, tag, FontId::proportional(11.5), k.text, room);
+                if tg.elided {
+                    resp.clone().on_hover_text(tags.join(", "));
+                }
                 let tr = Rect::from_min_size(pos2(x, y), tg.size() + vec2(10.0, 4.0));
                 if tr.right() > r.right() - 8.0 {
                     break;
@@ -644,14 +677,15 @@ impl Mindfrei {
         }
         if meta {
             let mut parts = Vec::new();
+            // Das Fälligkeitsdatum muss auch bei langen Namen vollständig sichtbar bleiben.
+            if let Some(e) = &end {
+                parts.push(format!("{} {e}", crate::i18n::tr("bis")));
+            }
             if let Some(o) = &owner {
                 parts.push(o.clone());
             }
-            if let Some(e) = &end {
-                parts.push(format!("bis {e}"));
-            }
             if !n.children.is_empty() {
-                parts.push(format!("{} Unterpunkte", n.children.len()));
+                parts.push(format!("{} {}", n.children.len(), crate::i18n::tr("Unterpunkte")));
             }
             if !n.note.is_empty() {
                 parts.push(crate::i18n::tr("Notiz").to_string());
@@ -665,7 +699,12 @@ impl Mindfrei {
             if n.image.is_some() {
                 parts.push(crate::i18n::tr("Bild").to_string());
             }
-            p.text(pos2(r.left() + 10.0, y + 7.0), Align2::LEFT_CENTER, parts.join(" · "), FontId::proportional(11.5), k.dim);
+            let meta = parts.join(" · ");
+            let info = fit_line(p, &meta, FontId::proportional(11.5), k.dim, inner);
+            if info.elided {
+                resp.clone().on_hover_text(meta);
+            }
+            p.galley(pos2(r.left() + 10.0, y + 7.0 - info.size().y / 2.0), info, k.dim);
             y += 18.0;
         }
         if let (Some(pr), false) = (progress, sticky) {
@@ -673,7 +712,6 @@ impl Mindfrei {
             p.rect_filled(bar, 2.0, k.hover);
             p.rect_filled(Rect::from_min_size(bar.min, vec2(inner * (pr / 100.0).clamp(0.0, 1.0), 4.0)), 2.0, if pr >= 100.0 { Color32::from_rgb(60, 170, 90) } else { k.accent });
         }
-        let _ = t;
         if editing {
             self.card_editor(ui, Rect::from_min_size(pos2(r.left() + 6.0, r.top() + 6.0), vec2(w - 12.0, r.height() - 12.0)), act);
         } else {
@@ -732,4 +770,35 @@ impl Mindfrei {
 fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn long_titles_leave_room_for_count_and_due_date() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let mut m = Map::new("Plan");
+        let title = "Sehr langer Spaltentitel ".repeat(8);
+        let col = m.add_child(m.root, &title);
+        let card = m.add_child(col, "Aufgabe");
+        m.nodes[card].set_attr(crate::model::TASK_END, Some("2030-12-24"));
+        m.nodes[card].set_attr(crate::model::TASK_OWNER, Some(&"Team ".repeat(20)));
+        app.s = Session::new(m);
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(475.0, 300.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| app.kanban_view(ui));
+        out.textures_delta.clear();
+        let find = |prefix: &str| out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text().starts_with(prefix) => Some(t),
+            _ => None,
+        }).expect("Text gezeichnet");
+        let header = find(&title);
+        assert!(header.galley.elided);
+        assert!(header.pos.x + header.galley.size().x < find("1").pos.x);
+        let meta = find("bis 2030-12-24");
+        assert!(meta.galley.elided);
+        assert!(meta.galley.size().x <= 241.0);
+    }
 }
