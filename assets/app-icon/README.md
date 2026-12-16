@@ -7,7 +7,7 @@ spitz zulaufende Äste wie in der Arbeitsfläche („Spitz zulaufend“). Eigene
 | Farbe | Hex | Verwendung |
 |---|---|---|
 | Türkis hell → tief | `#1fc2b6` → `#0a6660` | Fläche (hell) |
-| Nachtgrün | `#12423f` → `#04100f` | Fläche (dunkel) |
+| Schwarz | `#2a2a2c` → `#050505` | Fläche (dunkel), wie die dunklen System-Icons |
 | Papier | `#fdf8ee` | Äste, Ringe, Mittelpunkt |
 | Tinte | `#0b2f2d` | Textzeilen im Mittelpunkt |
 | Koralle, Gelb, Himmel, Grün, Lila | `#ff7a5c` `#ffc53d` `#6cc6ff` `#7ee08a` `#b48cff` | Gedanken |
