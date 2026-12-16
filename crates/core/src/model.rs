@@ -204,7 +204,7 @@ pub const P_EDGE_WIDTH: &str = "edge:WIDTH";
 pub const P_EDGE_ARROW: &str = "PJMIND_EDGE_ARROW";
 /// Zeilenabstand (Faktor, 1 = normal)
 pub const P_LINE_SPACING: &str = "PJMIND_LINE_SPACING";
-/// Eingebettete Anhänge: Name und Daten (Base64), mit `\u{1}` getrennt, mehrere mit `\u{2}`
+/// Eingebettete Anhänge: `Name:Base64`, mehrere mit `|` getrennt (siehe `content::attachments`)
 pub const P_ATTACH: &str = "PJMIND_ATTACH";
 /// Erinnerung (JJJJ-MM-TT HH:MM)
 pub const P_REMIND: &str = "PJMIND_REMIND";

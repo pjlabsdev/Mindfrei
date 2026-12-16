@@ -30,6 +30,7 @@ mod ribbon;
 mod views;
 mod tools_ui;
 mod look_ui;
+mod content_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
 use ribbon::MARKERS;
@@ -318,6 +319,17 @@ pub struct Mindfrei {
     size_edit: Option<[Option<f32>; 3]>,
     /// Fenster „Inhalte einfügen“: Text und Art
     paste_dlg: Option<(String, String)>,
+    /// Erinnerung bearbeiten (Zeit als Text)
+    remind_edit: Option<String>,
+    /// Tag-Gruppen bearbeiten: Name und Tags (mit Komma)
+    tag_groups_edit: Option<Vec<(String, String)>>,
+    /// nächster Klick setzt einen beidseitigen Link
+    link_mutual: bool,
+    /// letzte Prüfung der Erinnerungen (egui-Zeit) und bis wann schon gemeldet
+    remind_checked: f64,
+    remind_seen: Option<String>,
+    /// fällige Erinnerungen: Punkt, Text, Zeit
+    reminder_alerts: Vec<(NodeId, String, String)>,
     /// zuletzt aus dem System eingefügter Text
     last_paste: String,
     keytips: keytips::KeyTips,
@@ -472,6 +484,12 @@ impl Mindfrei {
             multi_arrows: Default::default(),
             size_edit: None,
             paste_dlg: None,
+            remind_edit: None,
+            tag_groups_edit: None,
+            link_mutual: false,
+            remind_checked: 0.0,
+            remind_seen: None,
+            reminder_alerts: Vec::new(),
             last_paste: String::new(),
             painter_from: None,
             painter_sticky: false,
@@ -1033,7 +1051,7 @@ impl Mindfrei {
                 }
             }
             other => {
-                if self.run_tools(other) {
+                if self.run_tools(other) || self.run_content(other) {
                     return;
                 }
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
@@ -1818,7 +1836,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.paste_dlg.is_some() || self.size_edit.is_some();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.paste_dlg.is_some() || self.size_edit.is_some() || self.remind_edit.is_some() || self.tag_groups_edit.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -3110,7 +3128,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.paste_dlg.is_some() || self.size_edit.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.paste_dlg.is_some() || self.size_edit.is_some() || self.remind_edit.is_some() || self.tag_groups_edit.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -3742,6 +3760,8 @@ impl Mindfrei {
         self.help_windows(ctx);
         self.size_window(ctx);
         self.paste_window(ctx);
+        self.content_windows(ctx);
+        self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }
 }

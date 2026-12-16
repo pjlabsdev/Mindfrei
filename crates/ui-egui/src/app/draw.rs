@@ -349,6 +349,21 @@ pub fn padding(depth: usize, shape: Shape) -> egui::Vec2 {
     }
 }
 
+/// Innenabstand eines Punkts: nach Ebene und Form, eigener Abstand, Platz für Klebezettel und Formen.
+pub fn node_pad(map: &Map, id: NodeId, depth: usize) -> egui::Vec2 {
+    let n = &map.nodes[id];
+    let extra = match n.prop(crate::model::P_KIND) {
+        Some("note") => vec2(10.0, 12.0),
+        Some("ellipse") => vec2(18.0, 12.0),
+        Some("diamond") => vec2(34.0, 20.0),
+        Some("hexagon") => vec2(22.0, 6.0),
+        Some("cloud") => vec2(26.0, 18.0),
+        Some("rect") => vec2(4.0, 4.0),
+        _ => vec2(0.0, 0.0),
+    };
+    padding(depth, map.style.shape) + extra + vec2(1.0, 1.0) * n.prop_f32(crate::model::P_MARGIN).unwrap_or(0.0)
+}
+
 pub const WRAP: [f32; 3] = [260.0, 230.0, 300.0];
 const ICON: f32 = 17.0;
 const ROW2: f32 = 19.0;
@@ -511,7 +526,7 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
     let fs = node_font(map, id, depth);
     let bold = is_bold(map, id, depth);
     let tw = lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max);
-    let pad = padding(depth, map.style.shape) + vec2(1.0, 1.0) * n.prop_f32(crate::model::P_MARGIN).unwrap_or(0.0);
+    let pad = node_pad(map, id, depth);
     let icons = icons_of(map, id).len() as f32 * ICON;
     let markers = markers_w(n);
     let r2 = row2_width(map, id, text_w);
@@ -536,11 +551,67 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
         + tb.as_ref().map(|t| t.2 + 6.0).unwrap_or(0.0);
     let h = h.max(n.prop_f32(crate::model::P_HEIGHT).map(|m| m - 2.0 * pad.y).unwrap_or(0.0));
+    // Klebezettel: mindestens ein kleines Quadrat
+    let (w, h) = if n.prop(crate::model::P_KIND) == Some("note") { (w.max(110.0 - 2.0 * pad.x), h.max(70.0 - 2.0 * pad.y)) } else { (w, h) };
     (w + 2.0 * pad.x, h + 2.0 * pad.y)
 }
 
 fn markers_w(n: &crate::model::Node) -> f32 {
-    (if n.note.is_empty() { 0.0 } else { 14.0 }) + if n.link.is_some() { 14.0 } else { 0.0 } + if n.comments().is_empty() { 0.0 } else { 15.0 }
+    (if n.note.is_empty() { 0.0 } else { 14.0 })
+        + if n.link.is_some() { 14.0 } else { 0.0 }
+        + if n.comments().is_empty() { 0.0 } else { 15.0 }
+        + if n.prop(crate::model::P_ATTACH).is_some() { 14.0 } else { 0.0 }
+        + if n.prop(crate::model::P_REMIND).is_some() { 14.0 } else { 0.0 }
+        + if n.locked() { 14.0 } else { 0.0 }
+}
+
+/// Klebezettel oder Form eines Punkts; liefert die Textfarbe.
+#[allow(clippy::too_many_arguments)]
+fn paint_kind(pen: &mut dyn Pen, kind: &str, r: Rect, z: f32, col: Color32, bg: Option<Color32>, t: &Theme, plain_text: Color32) -> Color32 {
+    let lw = 1.6 * z.sqrt();
+    if kind == "note" {
+        let paper = bg.unwrap_or(Color32::from_rgb(0xFF, 0xF1, 0x9C));
+        pen.rect(r.translate(vec2(2.0, 3.0) * z), 2.0 * z, Color32::from_black_alpha(40), None);
+        let f = 14.0 * z;
+        pen.polygon(&[r.left_top(), r.right_top(), pos2(r.right(), r.bottom() - f), pos2(r.right() - f, r.bottom()), r.left_bottom()], paper);
+        pen.polygon(&[pos2(r.right(), r.bottom() - f), pos2(r.right() - f, r.bottom()), pos2(r.right() - f, r.bottom() - f)], mix(paper, Color32::BLACK, 0.15));
+        return if bg.is_some() { on(paper) } else { Color32::from_rgb(0x3A, 0x33, 0x10) };
+    }
+    let fill = bg.unwrap_or(mix(t.background, col, if t.dark { 0.25 } else { 0.14 }));
+    let c = r.center();
+    let (hw, hh) = (r.width() / 2.0, r.height() / 2.0);
+    let pts: Vec<Pos2> = match kind {
+        "ellipse" => (0..48).map(|k| k as f32 / 48.0 * std::f32::consts::TAU).map(|a| c + vec2(a.cos() * hw, a.sin() * hh)).collect(),
+        "diamond" => vec![pos2(c.x, r.top()), pos2(r.right(), c.y), pos2(c.x, r.bottom()), pos2(r.left(), c.y)],
+        "hexagon" => {
+            let e = (r.height() * 0.45).min(hw * 0.5);
+            vec![pos2(r.left() + e, r.top()), pos2(r.right() - e, r.top()), pos2(r.right(), c.y), pos2(r.right() - e, r.bottom()), pos2(r.left() + e, r.bottom()), pos2(r.left(), c.y)]
+        }
+        "cloud" => {
+            // Wolke: Bögen rund um eine Ellipse
+            let mut v = Vec::new();
+            let bumps = 10;
+            for b in 0..bumps {
+                for k in 0..=6 {
+                    let a = (b as f32 + k as f32 / 6.0) / bumps as f32 * std::f32::consts::TAU;
+                    let bulge = 1.0 + 0.12 * (std::f32::consts::PI * k as f32 / 6.0).sin();
+                    v.push(c + vec2(a.cos() * hw * 0.92 * bulge, a.sin() * hh * 0.88 * bulge));
+                }
+            }
+            v
+        }
+        _ => {
+            pen.rect(r, 2.0 * z, fill, Some((lw, col)));
+            return if bg.is_some() { on(fill) } else { plain_text };
+        }
+    };
+    pen.polygon(&pts, fill);
+    let mut closed = pts.clone();
+    if let Some(&f) = pts.first() {
+        closed.push(f);
+    }
+    pen.polyline(&closed, lw, col, false);
+    if bg.is_some() { on(fill) } else { plain_text }
 }
 
 // ---------- Farben ----------
@@ -1868,11 +1939,14 @@ impl Scene<'_> {
         let plain_text = if n.link.is_some() { t.link } else { t.text };
         let look = mindfrei_core::look::NodeLook::of(n);
         let radius = node_radius(d, free, shape, r, z);
+        let kind = n.prop(crate::model::P_KIND);
         let filled = d <= 1 || free || bg.is_some() || matches!(shape, Shape::Rounded | Shape::Rect | Shape::Capsule);
-        if look.shadow && filled {
+        if look.shadow && filled && kind.is_none() {
             pen.rect(r.translate(vec2(3.0, 4.0) * z), radius, Color32::from_black_alpha(if t.dark { 110 } else { 55 }), None);
         }
-        let text_col = if d == 0 {
+        let text_col = if let Some(kind) = kind {
+            paint_kind(pen, kind, r, z, col, bg, t, plain_text)
+        } else if d == 0 {
             let radius = (r.height() / 2.0).min(120.0);
             if no_fill {
                 pen.rect(r, radius, Color32::TRANSPARENT, Some((2.0 * z.sqrt(), t.root_fill)));
@@ -1925,7 +1999,7 @@ impl Scene<'_> {
         // Füllart, Rahmenfarbe und Strichart des Rahmens
         node_overlay(pen, &look, n.prop(mindfrei_core::model::P_BORDER).and_then(parse_hex), r, radius, z, col, map.style.hand_drawn, p.id);
         // Inhalt: Bild, Symbole, Text, Marker
-        let pad = padding(d, shape) * z;
+        let pad = node_pad(map, p.id, d) * z;
         let mut img_h = 0.0;
         if let (Some(key), Some((iw, ih))) = (n.image.as_deref(), image_box(map, p.id, self.images)) {
             let ir = Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + ih * z / 2.0), vec2(iw, ih) * z);
@@ -2046,6 +2120,28 @@ impl Scene<'_> {
             let b = Rect::from_center_size(pos2(mx, my - 1.0 * z), vec2(11.0, 8.0) * z);
             pen.rect(b, 2.5 * z, mark_col, None);
             pen.polygon(&[b.left_bottom() + vec2(2.0 * z, -0.5), b.left_bottom() + vec2(6.0 * z, -0.5), b.left_bottom() + vec2(2.5 * z, 3.5 * z)], mark_col);
+            mx += 15.0 * z;
+        }
+        let sw = 1.2 * z.sqrt();
+        if n.prop(crate::model::P_ATTACH).is_some() {
+            // Büroklammer
+            let q = |x: f32, y: f32| pos2(mx + x * z, my + y * z);
+            pen.polyline(&[q(1.5, -2.0), q(1.5, 3.5), q(-0.5, 5.0), q(-2.5, 3.5), q(-2.5, -4.0), q(0.0, -6.0), q(2.5, -4.0), q(2.5, 2.0)], sw, mark_col, false);
+            mx += 14.0 * z;
+        }
+        if n.prop(crate::model::P_REMIND).is_some() {
+            // Glocke
+            let q = |x: f32, y: f32| pos2(mx + x * z, my + y * z);
+            pen.polyline(&[q(-4.5, 3.0), q(-3.5, 1.5), q(-3.5, -2.0), q(-2.0, -4.5), q(0.0, -5.2), q(2.0, -4.5), q(3.5, -2.0), q(3.5, 1.5), q(4.5, 3.0), q(-4.5, 3.0)], sw, mark_col, false);
+            pen.circle(q(0.0, 4.6), 1.2 * z, mark_col, None);
+            mx += 14.0 * z;
+        }
+        if n.locked() {
+            // Schloss
+            let body = Rect::from_center_size(pos2(mx, my + 1.5 * z), vec2(8.0, 6.0) * z);
+            pen.rect(body, 1.2 * z, mark_col, None);
+            let q = |x: f32, y: f32| pos2(mx + x * z, my + y * z);
+            pen.polyline(&[q(-2.5, -1.5), q(-2.5, -3.5), q(-1.2, -5.0), q(1.2, -5.0), q(2.5, -3.5), q(2.5, -1.5)], sw, mark_col, false);
         }
 
         // Zweite Zeile: Tags und Aufgabe

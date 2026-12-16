@@ -206,6 +206,7 @@ impl Mindfrei {
             self.run("select.arrows");
             ui.close();
         }
+        ui.menu_button(crate::i18n::tr("Nach Tag"), |ui| self.select_by_tag_menu(ui));
     }
 
     /// Menüeinträge der Themenwerkzeuge.

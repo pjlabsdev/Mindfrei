@@ -21,3 +21,4 @@ pub mod templates;
 pub mod theme;
 pub mod tools;
 pub mod look;
+pub mod content;
