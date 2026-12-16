@@ -1,13 +1,13 @@
 # Herkunft der Inhalte
 
-Jede Nicht-Code-Datei dieses Projekts mit Urheber, Quelle und Lizenz. PJmind enthält keine Grafiken,
+Jede Nicht-Code-Datei dieses Projekts mit Urheber, Quelle und Lizenz. Mindfrei enthält keine Grafiken,
 Vorlagen, Schriften oder Beispieldateien anderer Mindmap-Programme; Designvorlagen, Farbthemen,
 Symbole und Vorlagen sind im Code eigens gestaltet.
 
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
 |---|---|---|---|---|
-| `assets/app-icon/pjmind.svg`, `pjmind-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | PJmind | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
-| `docs/screenshots/*.png` | PJmind | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
+| `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
+| `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
 | `assets/fonts/FiraSans-*.ttf` | Mozilla Foundation, Carrois Corporate | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/Lato-*.ttf` | Łukasz Dziedzic | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/Poppins-*.ttf` | Indian Type Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |

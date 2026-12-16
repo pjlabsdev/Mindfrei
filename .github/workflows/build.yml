@@ -17,24 +17,24 @@ jobs:
         include:
           - os: ubuntu-latest
             name: linux-x86_64
-            bin: pjmind
-            cli: pjmind-cli
+            bin: mindfrei
+            cli: mindfrei-cli
           - os: macos-latest
             name: macos-arm64
-            bin: pjmind
-            cli: pjmind-cli
+            bin: mindfrei
+            cli: mindfrei-cli
           - os: macos-15
             name: macos-arm64-15
-            bin: pjmind
-            cli: pjmind-cli
+            bin: mindfrei
+            cli: mindfrei-cli
           - os: macos-15-intel
             name: macos-x86_64
-            bin: pjmind
-            cli: pjmind-cli
+            bin: mindfrei
+            cli: mindfrei-cli
           - os: windows-latest
             name: windows-x86_64
-            bin: pjmind.exe
-            cli: pjmind-cli.exe
+            bin: mindfrei.exe
+            cli: mindfrei-cli.exe
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -57,35 +57,35 @@ jobs:
           cp README.md LICENSE-MIT LICENSE-APACHE dist/
           if [ "$RUNNER_OS" = "Linux" ]; then
             mkdir -p dist/share/applications && cp -r assets/app-icon/hicolor dist/share/icons-hicolor
-            cp packaging/pjmind.desktop dist/share/applications/
+            cp packaging/mindfrei.desktop dist/share/applications/
           fi
-          cd dist && 7z a ../pjmind-${{ matrix.name }}.zip . > /dev/null
+          cd dist && 7z a ../mindfrei-${{ matrix.name }}.zip . > /dev/null
       - name: macOS-App bauen
         if: runner.os == 'macOS'
         run: |
-          APP=PJmind.app
+          APP=Mindfrei.app
           VERSION=$(grep -m1 '^version' Cargo.toml | cut -d '"' -f2)
           mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
-          cp assets/app-icon/pjmind.icns $APP/Contents/Resources/pjmind.icns
-          cp target/release/pjmind $APP/Contents/MacOS/PJmind
-          cp target/release/pjmind-cli $APP/Contents/MacOS/pjmind-cli
+          cp assets/app-icon/mindfrei.icns $APP/Contents/Resources/mindfrei.icns
+          cp target/release/mindfrei $APP/Contents/MacOS/Mindfrei
+          cp target/release/mindfrei-cli $APP/Contents/MacOS/mindfrei-cli
           cat > $APP/Contents/Info.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>CFBundleName</key><string>PJmind</string>
-            <key>CFBundleDisplayName</key><string>PJmind</string>
-            <key>CFBundleIdentifier</key><string>dev.pjlabs.pjmind</string>
+            <key>CFBundleName</key><string>Mindfrei</string>
+            <key>CFBundleDisplayName</key><string>Mindfrei</string>
+            <key>CFBundleIdentifier</key><string>dev.pjlabs.mindfrei</string>
             <key>CFBundleVersion</key><string>$VERSION</string>
             <key>CFBundleShortVersionString</key><string>$VERSION</string>
-            <key>CFBundleIconFile</key><string>pjmind</string>
-            <key>CFBundleExecutable</key><string>PJmind</string>
+            <key>CFBundleIconFile</key><string>mindfrei</string>
+            <key>CFBundleExecutable</key><string>Mindfrei</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>LSMinimumSystemVersion</key><string>11.0</string>
             <key>NSHighResolutionCapable</key><true/>
             <key>CFBundleDocumentTypes</key><array><dict>
               <key>CFBundleTypeExtensions</key><array><string>mm</string><string>emmx</string><string>xmind</string><string>mmap</string><string>itmz</string><string>smmx</string><string>opml</string></array>
-              <key>CFBundleTypeIconFile</key><string>pjmind</string>
+              <key>CFBundleTypeIconFile</key><string>mindfrei</string>
               <key>CFBundleTypeName</key><string>Mindmap</string>
               <key>CFBundleTypeRole</key><string>Editor</string>
             </dict></array>
@@ -93,21 +93,31 @@ jobs:
           PLIST
           sed -i '' 's/^          //' $APP/Contents/Info.plist
           codesign --force --deep -s - $APP
-          ditto -c -k --keepParent $APP pjmind-${{ matrix.name }}-app.zip
+          ditto -c -k --keepParent $APP mindfrei-${{ matrix.name }}-app.zip
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'
         with:
-          name: pjmind-${{ matrix.name }}-app
-          path: pjmind-${{ matrix.name }}-app.zip
+          name: mindfrei-${{ matrix.name }}-app
+          path: mindfrei-${{ matrix.name }}-app.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: pjmind-${{ matrix.name }}
-          path: pjmind-${{ matrix.name }}.zip
+          name: mindfrei-${{ matrix.name }}
+          path: mindfrei-${{ matrix.name }}.zip
+      - name: Pakete unter altem Namen (Updater bis 0.4.0 sucht pjmind-*.zip mit pjmind im Paket)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          EXT=""; [ "$RUNNER_OS" = "Windows" ] && EXT=".exe"
+          cp dist/mindfrei$EXT dist/pjmind$EXT && cp dist/mindfrei-cli$EXT dist/pjmind-cli$EXT
+          cd dist && 7z a ../pjmind-${{ matrix.name }}.zip . > /dev/null && cd ..
+          if [ -f mindfrei-${{ matrix.name }}-app.zip ]; then cp mindfrei-${{ matrix.name }}-app.zip pjmind-${{ matrix.name }}-app.zip; fi
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            mindfrei-${{ matrix.name }}.zip
+            mindfrei-${{ matrix.name }}-app.zip
             pjmind-${{ matrix.name }}.zip
             pjmind-${{ matrix.name }}-app.zip
           fail_on_unmatched_files: false

@@ -243,7 +243,7 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 
 // ---------- Menüband ----------
 
-pub fn show(app: &mut PjMind, root: &mut Ui) {
+pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
     let k = Tok::of(app.theme());
     let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { TAB_ROW + CARD + 8.0 };
@@ -328,7 +328,7 @@ pub fn overflow_cut(widths: &[f32], avail: f32) -> usize {
     widths.len()
 }
 
-fn draw_tab(app: &mut PjMind, ui: &mut Ui, k: &Tok, tab: usize) {
+fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
     match tab {
         0 => tab_start(app, ui, k),
         1 => tab_insert(app, ui, k),
@@ -346,7 +346,7 @@ pub fn group_widths(ctx: &egui::Context, tab: usize) -> Vec<f32> {
     ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab)))).unwrap_or_default()
 }
 
-fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
+fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
     let mut tab_rects = Vec::new();
     let mut file_rect = None;
     let row = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), TAB_ROW));
@@ -418,7 +418,7 @@ fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Optio
     (tab_rects, file_rect)
 }
 
-fn file_menu(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> Rect {
+fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     let font = FontId::new(13.5, family(true));
     let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
@@ -437,7 +437,7 @@ fn file_menu(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> Rect {
 
 // ---------- Register ----------
 
-fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let is_root = app.s.sel == app.s.map.root;
     group(ui, k, "Zwischenablage", |ui| {
         if big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung"), false, true).clicked() {
@@ -540,7 +540,7 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn marker_row(app: &mut PjMind, ui: &mut Ui) {
+fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
     let id = app.s.sel;
     for (name, col) in MARKERS {
         let current = app.s.map.nodes[id].background.as_deref() == col;
@@ -550,7 +550,7 @@ fn marker_row(app: &mut PjMind, ui: &mut Ui) {
     }
 }
 
-fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let is_root = app.s.sel == app.s.map.root;
     let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty();
     group(ui, k, "Thema", |ui| {
@@ -658,7 +658,7 @@ fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 /// Format des ausgewählten Themas: Schrift, Farben, Markierung, Symbole.
-fn tab_format(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let depth = app.s.map.depth(app.s.sel);
     group(ui, k, "Schrift", |ui| {
         let n = app.s.map.nodes[app.s.sel].clone();
@@ -808,7 +808,7 @@ fn tab_format(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 /// Ein Symbol im Menüband; Klick schaltet es am ausgewählten Punkt um.
-fn icon_cell(app: &mut PjMind, ui: &mut Ui, k: &Tok, name: &str) {
+fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
     let (r, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
     let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
     paint_fill(ui, r, 4.0, &resp, k, on, true);
@@ -852,7 +852,7 @@ pub fn icon_label(name: &str) -> String {
     }
 }
 
-fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnung", |ui| {
         let cur = app.s.map.style.layout;
         for (kind, icon, label) in [(LayoutKind::Mindmap, Icon::LayoutMind, "Mindmap"), (LayoutKind::Logic, Icon::LayoutLogic, "Rechts"), (LayoutKind::OrgChart, Icon::LayoutOrg, "Organi-\ngramm")] {
@@ -936,7 +936,7 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 /// Aussehen der ganzen Map: Designvorlage, Text, Fläche, Arbeitsfläche.
-fn tab_style(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
         let designs = crate::theme::designs();
         let cur = app.current_design();
@@ -1153,7 +1153,7 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
     }
 }
 
-fn design_card(app: &PjMind, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
+fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on: bool) -> egui::Response {
     let t = app.themes.iter().find(|t| t.name == d.theme).cloned().unwrap_or_else(|| app.theme().clone());
     let (rect, resp) = ui.allocate_exact_size(vec2(76.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), d.name, rect);
@@ -1207,7 +1207,7 @@ fn design_card(app: &PjMind, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, on:
 }
 
 
-fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Ansichten", |ui| {
         if big(ui, k, Icon::LayoutMind, "Mindmap", "Map zeichnen", app.view == View::Map, true).clicked() {
             app.view = View::Map;
@@ -1285,7 +1285,7 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Erste Schritte", |ui| {
         if big(ui, k, Icon::Command, "Befehl\nsuchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
             app.palette = Some(String::new());
@@ -1299,7 +1299,7 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Keyboard, "Tasten-\nkürzel", "Alle Tastenkürzel anzeigen", app.show_help, true).clicked() {
             app.show_help = !app.show_help;
         }
-        if big(ui, k, Icon::Info, "Über\nPJmind", "Version und Lizenz", app.show_about, true).clicked() {
+        if big(ui, k, Icon::Info, "Über\nMindfrei", "Version und Lizenz", app.show_about, true).clicked() {
             app.show_about = !app.show_about;
         }
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {

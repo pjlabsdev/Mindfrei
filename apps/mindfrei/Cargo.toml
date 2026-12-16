@@ -1,17 +1,17 @@
 [package]
-name = "pjmind"
-description = "PJmind – ein schneller, nativer Mindmap-Editor in Rust"
+name = "mindfrei"
+description = "Mindfrei – ein schneller, nativer Mindmap-Editor in Rust"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "../../README.md"
 build = "build.rs"
-default-run = "pjmind"
+default-run = "mindfrei"
 
 [dependencies]
-pjmind-ui-egui.workspace = true
-pjmind-core.workspace = true
+mindfrei-ui-egui.workspace = true
+mindfrei-core.workspace = true
 eframe.workspace = true
 egui.workspace = true
 
