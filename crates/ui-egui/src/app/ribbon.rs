@@ -14,7 +14,7 @@ use egui::{Align, Layout, RichText, Ui};
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-pub const TABS: [&str; 5] = ["Start", "Einfügen", "Gestalten", "Ansicht", "Hilfe"];
+pub const TABS: [&str; 7] = ["Start", "Einfügen", "Format", "Gestalten", "Design", "Ansicht", "Hilfe"];
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
@@ -161,8 +161,48 @@ pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on
     resp.on_hover_text(tip)
 }
 
+/// Welche Gruppen eines Registers gerade gezeichnet werden: alle, nur die vorderen (Zeile im
+/// Menüband) oder ein Bereich der hinteren (Liste „Weitere“). Breiten aus dem letzten Bild.
+#[derive(Default)]
+struct Flow {
+    n: usize,
+    from: usize,
+    to: usize,
+    widths: Vec<f32>,
+}
+
+thread_local! {
+    static FLOW: std::cell::RefCell<Flow> = std::cell::RefCell::new(Flow { to: usize::MAX, ..Default::default() });
+}
+
+/// Gruppen `from..to` des Registers zeichnen, Breiten aller gezeichneten Gruppen merken.
+fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -> (R, Vec<f32>) {
+    FLOW.with(|fl| {
+        let mut fl = fl.borrow_mut();
+        *fl = Flow { n: 0, from, to, widths: widths.to_vec() };
+    });
+    let r = f();
+    let w = FLOW.with(|fl| {
+        let mut fl = fl.borrow_mut();
+        let n = fl.n;
+        fl.widths.resize(n, 0.0);
+        std::mem::take(&mut fl.widths)
+    });
+    (r, w)
+}
+
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
 fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+    let idx = FLOW.with(|fl| {
+        let mut fl = fl.borrow_mut();
+        fl.n += 1;
+        fl.n - 1
+    });
+    let (from, to) = FLOW.with(|fl| (fl.borrow().from, fl.borrow().to));
+    if idx < from || idx >= to {
+        return;
+    }
+    let x0 = ui.cursor().min.x;
     let name = crate::i18n::tr(name);
     let top = ui.cursor().min.y;
     let inner = ui.allocate_ui_with_layout(vec2(0.0, BIG_H + 2.0), Layout::left_to_right(Align::Min), |ui| {
@@ -183,6 +223,14 @@ fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     let x = ui.cursor().min.x;
     ui.painter().line_segment([pos2(x, top + 4.0), pos2(x, label_y + 6.0)], Stroke::new(1.0, k.border));
     ui.add_space(9.0);
+    let w = ui.cursor().min.x - x0;
+    FLOW.with(|fl| {
+        let mut fl = fl.borrow_mut();
+        if fl.widths.len() <= idx {
+            fl.widths.resize(idx + 1, 0.0);
+        }
+        fl.widths[idx] = w;
+    });
 }
 
 /// Spalte aus bis zu drei kleinen Schaltflächen.
@@ -216,77 +264,86 @@ pub fn show(app: &mut PjMind, root: &mut Ui) {
             ui.painter().rect_stroke(card, 10.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-                let want = ui.scope_id().with(("ribbon-scroll", app.ribbon_tab));
-                let mut area = egui::ScrollArea::horizontal()
-                    .id_salt(("ribbon", app.ribbon_tab))
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden);
-                if let Some(x) = ui.ctx().data_mut(|d| d.remove_temp::<f32>(want)) {
-                    area = area.horizontal_scroll_offset(x);
-                }
-                let out = area
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| match app.ribbon_tab {
-                            0 => tab_start(app, ui, &k),
-                            1 => tab_insert(app, ui, &k),
-                            2 => tab_design(app, ui, &k),
-                            3 => tab_view(app, ui, &k),
-                            _ => tab_help(app, ui, &k),
-                        });
+                // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
+                let tab = app.ribbon_tab;
+                let key = egui::Id::unique(("pj_ribbon_widths", tab));
+                let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
+                let cut = overflow_cut(&widths, inner.width());
+                let (_, mut measured) = with_flow(&widths, 0, cut, || {
+                    ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
+                });
+                if cut < widths.len() {
+                    measured.resize(widths.len(), 0.0);
+                    measured[cut..].copy_from_slice(&widths[cut..]);
+                    let more = ui.scope_builder(egui::UiBuilder::new().max_rect(Rect::from_min_max(pos2(inner.right() - MORE_W, inner.top()), inner.max)), |ui| {
+                        big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", false, true)
                     });
-                overflow_arrows(ui, &k, &out, want);
+                    let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
+                    egui::Popup::menu(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+                        // die übrigen Gruppen in Zeilen, so breit wie das Fenster
+                        let mut start = cut;
+                        while start < widths.len() {
+                            let mut end = start + 1;
+                            let mut used = measured[start];
+                            while end < widths.len() && used + measured[end] <= max_w {
+                                used += measured[end];
+                                end += 1;
+                            }
+                            let (_, got) = with_flow(&measured, start, end, || {
+                                ui.horizontal(|ui| draw_tab(app, ui, &k, tab));
+                            });
+                            let e = end.min(got.len());
+                            if start < e {
+                                measured[start..e].copy_from_slice(&got[start..e]);
+                            }
+                            start = end;
+                        }
+                    });
+                }
+                if measured != widths {
+                    ui.ctx().data_mut(|d| d.insert_temp(key, measured));
+                    ui.ctx().request_repaint();
+                }
             });
             keytips::paint(app, &ctx, &tab_rects, file_rect);
         });
 }
 
-/// Passt das Menüband nicht ins Fenster, zeigen Pfeile am Rand, dass rechts bzw. links noch Gruppen
-/// liegen; Klick oder Mausrad (auch senkrecht) blättert.
-fn overflow_arrows(ui: &mut Ui, k: &Tok, out: &egui::scroll_area::ScrollAreaOutput<()>, want: egui::Id) {
-    let view = out.inner_rect;
-    let max = (out.content_size.x - view.width()).max(0.0);
-    if max < 1.0 {
-        return;
+/// Breite der Schaltfläche „Weitere“ am rechten Rand.
+pub const MORE_W: f32 = 66.0;
+
+/// Wie viele Gruppen in die Zeile passen; der Rest kommt hinter „Weitere“.
+pub fn overflow_cut(widths: &[f32], avail: f32) -> usize {
+    let total: f32 = widths.iter().sum();
+    if total <= avail {
+        return widths.len();
     }
-    let mut x = out.state.clamped_offset().x;
-    let before = x;
-    // senkrechtes Mausrad über dem Menüband blättert waagrecht
-    if ui.rect_contains_pointer(view) {
-        let d = ui.input(|i| i.smooth_scroll_delta);
-        if d.x.abs() < 0.5 && d.y.abs() > 0.5 {
-            x -= d.y;
+    let mut x = 0.0;
+    for (i, w) in widths.iter().enumerate() {
+        if x + w > avail - MORE_W {
+            return i.max(1);
         }
+        x += w;
     }
-    let step = (view.width() * 0.6).max(120.0);
-    let w = 22.0;
-    for (left, show) in [(true, x > 0.5), (false, x < max - 0.5)] {
-        if !show {
-            continue;
-        }
-        let r = if left {
-            Rect::from_min_max(view.left_top(), pos2(view.left() + w, view.bottom()))
-        } else {
-            Rect::from_min_max(pos2(view.right() - w, view.top()), view.right_bottom())
-        };
-        let resp = ui
-            .interact(r, ui.scope_id().with(("ribbon-arrow", left)), egui::Sense::click())
-            .on_hover_text(crate::i18n::tr(if left { "Weitere Gruppen links" } else { "Weitere Gruppen rechts" }));
-        let fill = if resp.hovered() { k.hover } else { k.card };
-        let p = ui.painter();
-        p.rect_filled(r, 6.0, fill);
-        p.line_segment(if left { [r.right_top(), r.right_bottom()] } else { [r.left_top(), r.left_bottom()] }, Stroke::new(1.0, k.border));
-        let c = r.center();
-        let s = if left { -1.0 } else { 1.0 };
-        let pts = vec![pos2(c.x - 3.0 * s, c.y - 6.0), pos2(c.x + 3.0 * s, c.y), pos2(c.x - 3.0 * s, c.y + 6.0)];
-        p.add(egui::Shape::line(pts, Stroke::new(1.8, k.text)));
-        if resp.clicked() {
-            x += if left { -step } else { step };
-        }
+    widths.len()
+}
+
+fn draw_tab(app: &mut PjMind, ui: &mut Ui, k: &Tok, tab: usize) {
+    match tab {
+        0 => tab_start(app, ui, k),
+        1 => tab_insert(app, ui, k),
+        2 => tab_format(app, ui, k),
+        3 => tab_design(app, ui, k),
+        4 => tab_style(app, ui, k),
+        5 => tab_view(app, ui, k),
+        _ => tab_help(app, ui, k),
     }
-    let x = x.clamp(0.0, max);
-    if (x - before).abs() > 0.1 {
-        ui.ctx().data_mut(|d| d.insert_temp(want, x));
-        ui.ctx().request_repaint();
-    }
+}
+
+/// Breite jeder Gruppe eines Registers, wie im letzten Bild gemessen (für Tests).
+#[cfg(test)]
+pub fn group_widths(ctx: &egui::Context, tab: usize) -> Vec<f32> {
+    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab)))).unwrap_or_default()
 }
 
 fn tab_row(app: &mut PjMind, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
@@ -465,83 +522,6 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    let depth = app.s.map.depth(app.s.sel);
-    group(ui, k, "Schrift", |ui| {
-        let n = app.s.map.nodes[app.s.sel].clone();
-        if big(ui, k, Icon::Brush, "Format\nübertragen", "Format übertragen: danach Zielpunkt anklicken", app.painter_from.is_some(), true).clicked() {
-            app.run("format.painter");
-        }
-        column(ui, |ui| {
-            // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                let map_font = app.s.map.style.font.clone();
-                let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
-                    app.exec_sel("node.font", serde_json::json!({"family": choice}));
-                }
-                let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
-                if let Some(v) = size_box(ui, pt) {
-                    app.exec_sel("node.font", serde_json::json!({"size": v}));
-                }
-                if small(ui, k, Icon::FontBigger, "", "Schrift vergrößern (nächste Größe)", false, true).clicked() {
-                    app.run("font.bigger");
-                }
-                if small(ui, k, Icon::FontSmaller, "", "Schrift verkleinern (vorige Größe)", false, true).clicked() {
-                    app.run("font.smaller");
-                }
-            });
-            // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 1.0;
-                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
-                    app.run("node.bold");
-                }
-                if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
-                    app.run("node.italic");
-                }
-                if small(ui, k, Icon::Underline, "", &keys("Unterstrichen (⌘U)"), n.underline, true).clicked() {
-                    app.exec_sel("node.font", serde_json::json!({"underline": !n.underline}));
-                }
-                if small(ui, k, Icon::Strike, "", "Durchgestrichen", n.strike, true).clicked() {
-                    app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
-                }
-                ui.add_space(4.0);
-                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
-                egui::Popup::menu(&hl).show(|ui| {
-                    ui.horizontal(|ui| marker_row(app, ui));
-                });
-                let tc = small(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
-                egui::Popup::menu(&tc).show(|ui| {
-                    ui.horizontal(|ui| {
-                        for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
-                            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                            if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
-                                app.exec_sel("node.font", serde_json::json!({"color": c}));
-                            }
-                        }
-                    });
-                    if ui.button(crate::i18n::tr("Automatisch")).clicked() {
-                        app.exec_sel("node.font", serde_json::json!({"color": null}));
-                    }
-                });
-            });
-            // Zeile 3: Ausrichtung und Formatierung löschen
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 1.0;
-                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig"), (Icon::AlignCenter, "center", "Zentriert"), (Icon::AlignRight, "right", "Rechtsbündig")] {
-                    let on = n.align.as_deref() == Some(a);
-                    if small(ui, k, icon, "", tip, on, true).clicked() {
-                        app.exec_sel("node.font", serde_json::json!({"align": if on { None } else { Some(a) }}));
-                    }
-                }
-                ui.add_space(4.0);
-                if small(ui, k, Icon::ClearFormat, "", "Formatierung löschen", false, true).clicked() {
-                    app.exec_sel("format.clear", serde_json::json!({}));
-                }
-            });
-        });
-    });
     group(ui, k, "Suchen", |ui| {
         if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {
             app.focus_search = true;
@@ -674,6 +654,128 @@ fn tab_insert(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Embed, "Bilder\neinbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
             app.run("file.embedImages");
         }
+    });
+}
+
+/// Format des ausgewählten Themas: Schrift, Farben, Markierung, Symbole.
+fn tab_format(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    let depth = app.s.map.depth(app.s.sel);
+    group(ui, k, "Schrift", |ui| {
+        let n = app.s.map.nodes[app.s.sel].clone();
+        if big(ui, k, Icon::Brush, "Format\nübertragen", "Format übertragen: danach Zielpunkt anklicken", app.painter_from.is_some(), true).clicked() {
+            app.run("format.painter");
+        }
+        column(ui, |ui| {
+            // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                let map_font = app.s.map.style.font.clone();
+                let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
+                    app.exec_sel("node.font", serde_json::json!({"family": choice}));
+                }
+                let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
+                if let Some(v) = size_box(ui, pt) {
+                    app.exec_sel("node.font", serde_json::json!({"size": v}));
+                }
+                if small(ui, k, Icon::FontBigger, "", "Schrift vergrößern (nächste Größe)", false, true).clicked() {
+                    app.run("font.bigger");
+                }
+                if small(ui, k, Icon::FontSmaller, "", "Schrift verkleinern (vorige Größe)", false, true).clicked() {
+                    app.run("font.smaller");
+                }
+            });
+            // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 1.0;
+                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
+                    app.run("node.bold");
+                }
+                if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
+                    app.run("node.italic");
+                }
+                if small(ui, k, Icon::Underline, "", &keys("Unterstrichen (⌘U)"), n.underline, true).clicked() {
+                    app.exec_sel("node.font", serde_json::json!({"underline": !n.underline}));
+                }
+                if small(ui, k, Icon::Strike, "", "Durchgestrichen", n.strike, true).clicked() {
+                    app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
+                }
+                ui.add_space(4.0);
+                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
+                egui::Popup::menu(&hl).show(|ui| {
+                    ui.horizontal(|ui| marker_row(app, ui));
+                });
+                let tc = small(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
+                egui::Popup::menu(&tc).show(|ui| {
+                    ui.horizontal(|ui| {
+                        for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
+                            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
+                            if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
+                                app.exec_sel("node.font", serde_json::json!({"color": c}));
+                            }
+                        }
+                    });
+                    if ui.button(crate::i18n::tr("Automatisch")).clicked() {
+                        app.exec_sel("node.font", serde_json::json!({"color": null}));
+                    }
+                });
+            });
+            // Zeile 3: Ausrichtung und Formatierung löschen
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 1.0;
+                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig"), (Icon::AlignCenter, "center", "Zentriert"), (Icon::AlignRight, "right", "Rechtsbündig")] {
+                    let on = n.align.as_deref() == Some(a);
+                    if small(ui, k, icon, "", tip, on, true).clicked() {
+                        app.exec_sel("node.font", serde_json::json!({"align": if on { None } else { Some(a) }}));
+                    }
+                }
+                ui.add_space(4.0);
+                if small(ui, k, Icon::ClearFormat, "", "Formatierung löschen", false, true).clicked() {
+                    app.exec_sel("format.clear", serde_json::json!({}));
+                }
+            });
+        });
+    });
+    group(ui, k, "Astfarbe", |ui| {
+        ui.add_enabled_ui(depth >= 1, |ui| {
+            let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
+            let palette = app.theme().branches.clone();
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+                for row in [&palette[..4], &palette[4..]] {
+                    ui.horizontal(|ui| {
+                        for &c in row {
+                            let hex = to_hex(c);
+                            let current = app.s.map.nodes[branch].color.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&hex));
+                            if swatch(ui, c, current, &hex).clicked() {
+                                app.exec("format.branchColor", serde_json::json!({"color": hex}));
+                            }
+                        }
+                    });
+                }
+                ui.horizontal(|ui| {
+                    if swatch_none(ui, crate::theme::is_no_color(app.s.map.nodes[branch].color.as_deref()))
+                        .on_hover_text(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
+                        .clicked()
+                    {
+                        app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
+                    }
+                    if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
+                        app.exec("format.branchColor", serde_json::json!({"color": null}));
+                    }
+                });
+            });
+        });
+    });
+    group(ui, k, "Markierung", |ui| {
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+            ui.horizontal(|ui| marker_row(app, ui));
+            let bold = app.s.map.nodes[app.s.sel].bold;
+            if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
+                app.run("node.bold");
+            }
+        });
     });
     group(ui, k, "Symbole", |ui| {
         ui.vertical(|ui| {
@@ -831,6 +933,62 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+}
+
+/// Aussehen der ganzen Map: Designvorlage, Text, Fläche, Arbeitsfläche.
+fn tab_style(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    group(ui, k, "Design", |ui| {
+        let designs = crate::theme::designs();
+        let cur = app.current_design();
+        // die ersten vier direkt, alle in der Galerie
+        for d in designs.iter().take(4) {
+            if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
+                app.exec("style.design", serde_json::json!({"name": d.name}));
+            }
+        }
+        column(ui, |ui| {
+            let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
+            egui::Popup::menu(&all).show(|ui| {
+                ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
+                egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
+                    let mut groups: Vec<&str> = Vec::new();
+                    for d in &designs {
+                        if !groups.contains(&d.group) {
+                            groups.push(d.group);
+                        }
+                    }
+                    for g in groups {
+                        ui.add_space(4.0);
+                        ui.label(RichText::new(g).small().color(k.dim));
+                        egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                            for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
+                                if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
+                                    app.exec("style.design", serde_json::json!({"name": d.name}));
+                                }
+                                if i % 5 == 4 {
+                                    ui.end_row();
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+            let colors = small(ui, k, Icon::Marker, "Farben", "Nur das Farbthema wechseln", false, true);
+            egui::Popup::menu(&colors).show(|ui| {
+                let active = app.theme().name;
+                let names: Vec<&'static str> = app.themes.iter().map(|t| t.name).collect();
+                for n in names {
+                    if ui.radio(active == n, n).clicked() {
+                        app.exec("style.set", serde_json::json!({"theme": n}));
+                    }
+                }
+                ui.separator();
+                if ui.button(crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
+                    app.exec("style.set", serde_json::json!({"theme": null}));
+                }
+            });
+        });
+    });
     group(ui, k, "Text", |ui| {
         let numbering = app.s.map.style.numbering;
         ui.vertical(|ui| {
@@ -902,97 +1060,16 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             });
         });
     });
-    group(ui, k, "Design", |ui| {
-        let designs = crate::theme::designs();
-        let cur = app.current_design();
-        // die ersten vier direkt, alle in der Galerie
-        for d in designs.iter().take(4) {
-            if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
-                app.exec("style.design", serde_json::json!({"name": d.name}));
-            }
-        }
+    group(ui, k, "Arbeitsfläche", |ui| {
         column(ui, |ui| {
-            let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
-            egui::Popup::menu(&all).show(|ui| {
-                ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
-                egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
-                    let mut groups: Vec<&str> = Vec::new();
-                    for d in &designs {
-                        if !groups.contains(&d.group) {
-                            groups.push(d.group);
-                        }
-                    }
-                    for g in groups {
-                        ui.add_space(4.0);
-                        ui.label(RichText::new(g).small().color(k.dim));
-                        egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                            for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
-                                if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
-                                    app.exec("style.design", serde_json::json!({"name": d.name}));
-                                }
-                                if i % 5 == 4 {
-                                    ui.end_row();
-                                }
-                            }
-                        });
-                    }
-                });
-            });
-            let colors = small(ui, k, Icon::Marker, "Farben", "Nur das Farbthema wechseln", false, true);
-            egui::Popup::menu(&colors).show(|ui| {
-                let active = app.theme().name;
-                let names: Vec<&'static str> = app.themes.iter().map(|t| t.name).collect();
-                for n in names {
-                    if ui.radio(active == n, n).clicked() {
-                        app.exec("style.set", serde_json::json!({"theme": n}));
-                    }
-                }
-                ui.separator();
-                if ui.button(crate::i18n::tr("Automatisch (hell/dunkel wie die Arbeitsfläche)")).clicked() {
-                    app.exec("style.set", serde_json::json!({"theme": null}));
-                }
-            });
-        });
-    });
-    let depth = app.s.map.depth(app.s.sel);
-    group(ui, k, "Astfarbe", |ui| {
-        ui.add_enabled_ui(depth >= 1, |ui| {
-            let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
-            let palette = app.theme().branches.clone();
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
-                for row in [&palette[..4], &palette[4..]] {
-                    ui.horizontal(|ui| {
-                        for &c in row {
-                            let hex = to_hex(c);
-                            let current = app.s.map.nodes[branch].color.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&hex));
-                            if swatch(ui, c, current, &hex).clicked() {
-                                app.exec("format.branchColor", serde_json::json!({"color": hex}));
-                            }
-                        }
-                    });
-                }
-                ui.horizontal(|ui| {
-                    if swatch_none(ui, crate::theme::is_no_color(app.s.map.nodes[branch].color.as_deref()))
-                        .on_hover_text(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
-                        .clicked()
-                    {
-                        app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
-                    }
-                    if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
-                        app.exec("format.branchColor", serde_json::json!({"color": null}));
-                    }
-                });
-            });
-        });
-    });
-    group(ui, k, "Markierung", |ui| {
-        ui.vertical(|ui| {
-            ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
-            ui.horizontal(|ui| marker_row(app, ui));
-            let bold = app.s.map.nodes[app.s.sel].bold;
-            if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
-                app.run("node.bold");
+            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
+                app.run("view.paperLight");
+            }
+            if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {
+                app.run("view.paperDark");
+            }
+            if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
+                app.run("view.paperUi");
             }
         });
     });
@@ -1187,19 +1264,6 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
                     app.exec("view.showLevel", serde_json::json!({"level": lv}));
                     app.fit_next = true;
                 }
-            }
-        });
-    });
-    group(ui, k, "Arbeitsfläche", |ui| {
-        column(ui, |ui| {
-            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
-                app.run("view.paperLight");
-            }
-            if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {
-                app.run("view.paperDark");
-            }
-            if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
-                app.run("view.paperUi");
             }
         });
     });
