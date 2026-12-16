@@ -434,11 +434,9 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Undo, "Rück-\ngängig", &keys("Rückgängig (⌘Z)"), false, !app.s.undo.is_empty()).clicked() {
             app.undo();
         }
-        column(ui, |ui| {
-            if small(ui, k, Icon::Redo, "Wiederholen", &keys("Wiederholen (⇧⌘Z)"), false, !app.s.redo.is_empty()).clicked() {
-                app.redo();
-            }
-        });
+        if big(ui, k, Icon::Redo, "Wieder-\nholen", &keys("Wiederholen (⇧⌘Z)"), false, !app.s.redo.is_empty()).clicked() {
+            app.redo();
+        }
     });
     group(ui, k, "Anordnen", |ui| {
         let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty() && !is_root;
@@ -458,6 +456,12 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             if small(ui, k, Icon::Sort, "Sortieren A–Z", "Unterpunkte alphabetisch sortieren", false, !app.s.map.nodes[app.s.sel].children.is_empty()).clicked() {
                 app.exec("node.sortChildren", serde_json::json!({}));
+            }
+            if small(ui, k, Icon::CollapseAll, "Alle einklappen", "Alle Äste der Map einklappen", false, true).clicked() {
+                app.set_fold_all(true);
+            }
+            if small(ui, k, Icon::ExpandAll, "Alle ausklappen", "Alle Äste der Map ausklappen", false, true).clicked() {
+                app.set_fold_all(false);
             }
         });
     });
@@ -548,6 +552,9 @@ fn tab_start(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
             }
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
                 app.run("find.replace");
+            }
+            if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
+                app.palette = Some(String::new());
             }
         });
     });
@@ -802,40 +809,41 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Linie", |ui| {
         let cur = app.s.map.style.line;
+        let st = app.s.map.style.clone();
         let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::Straight, Icon::LineStraight)];
-        for chunk in lines.chunks(2) {
-            column(ui, |ui| {
-                for (ls, icon) in chunk {
-                    if small(ui, k, *icon, ls.label(), "Linienführung", cur == *ls, true).clicked() {
-                        app.exec("style.set", serde_json::json!({"line": ls.id()}));
-                    }
+        column(ui, |ui| {
+            for (ls, icon) in &lines[..3] {
+                if small(ui, k, *icon, ls.label(), "Linienführung", cur == *ls, true).clicked() {
+                    app.exec("style.set", serde_json::json!({"line": ls.id()}));
                 }
-            });
-        }
-    });
-    group(ui, k, "Schrift", |ui| {
-        ui.vertical(|ui| {
-            ui.set_width(150.0);
-            ui.add_space(6.0);
-            let cur = app.s.map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-            ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr("Schrift der ganzen Map")).small()).extend());
-            if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false) {
-                let v = choice.filter(|c| c != crate::fonts::DEFAULT);
-                app.exec("style.set", serde_json::json!({"font": v}));
             }
         });
-    });
-    group(ui, k, "Optionen", |ui| {
-        let st = app.s.map.style.clone();
         column(ui, |ui| {
-            if small(ui, k, Icon::Numbering, "Nummerierung", "Hauptäste und Unterpunkte nummerieren (1., 1.1 …)", st.numbering, true).clicked() {
-                app.exec("style.set", serde_json::json!({"numbering": !st.numbering}));
+            let (ls, icon) = lines[3];
+            if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
+                app.exec("style.set", serde_json::json!({"line": ls.id()}));
+            }
+            if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
+                app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
             if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, true).clicked() {
                 app.exec("style.set", serde_json::json!({"rainbow": !st.rainbow}));
             }
-            if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
-                app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
+        });
+    });
+    group(ui, k, "Text", |ui| {
+        let numbering = app.s.map.style.numbering;
+        ui.vertical(|ui| {
+            ui.set_width(160.0);
+            ui.spacing_mut().item_spacing.y = 3.0;
+            ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr("Schrift der ganzen Map")).size(11.5).color(k.dim)).extend());
+            let cur = app.s.map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+            if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false) {
+                let v = choice.filter(|c| c != crate::fonts::DEFAULT);
+                app.exec("style.set", serde_json::json!({"font": v}));
+            }
+            if small(ui, k, Icon::Numbering, "Nummerierung", "Hauptäste und Unterpunkte nummerieren (1., 1.1 …)", numbering, true).clicked() {
+                app.exec("style.set", serde_json::json!({"numbering": !numbering}));
             }
         });
     });
@@ -993,13 +1001,15 @@ fn tab_design(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
 /// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 22 Anordnungen.
 fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
-    let label = crate::i18n::tr("Weitere ▾");
+    // „▾“ fehlt in der Oberflächenschrift; der Pfeil wird deshalb als Symbol gezeichnet
+    let label = crate::i18n::tr("Weitere");
     let (rect, resp) = ui.allocate_exact_size(vec2(64.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), label, rect);
     paint_fill(ui, rect, 5.0, &resp, k, false, true);
     let p = ui.painter();
     layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
+    icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 61.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
     resp.on_hover_text(crate::i18n::tr("Alle 22 Anordnungen zeigen"))
 }
 
@@ -1212,6 +1222,15 @@ fn tab_view(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
 }
 
 fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
+    group(ui, k, "Erste Schritte", |ui| {
+        if big(ui, k, Icon::Command, "Befehl\nsuchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
+            app.palette = Some(String::new());
+        }
+        if big(ui, k, Icon::Home, "Vorlagen", "Neue Mindmap aus einer Vorlage anlegen", false, true).clicked() {
+            app.commit_edit();
+            app.backstage = Some(super::backstage::Page::New);
+        }
+    });
     group(ui, k, "Hilfe", |ui| {
         if big(ui, k, Icon::Keyboard, "Tasten-\nkürzel", "Alle Tastenkürzel anzeigen", app.show_help, true).clicked() {
             app.show_help = !app.show_help;
@@ -1222,7 +1241,7 @@ fn tab_help(app: &mut PjMind, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
             app.run("file.options");
         }
-        if big(ui, k, Icon::Rainbow, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
+        if big(ui, k, Icon::Update, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
             app.run("help.update");
         }
     });

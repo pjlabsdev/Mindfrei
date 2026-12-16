@@ -288,6 +288,8 @@ pub struct PjMind {
     free_move: bool,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
+    /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
+    mini_hidden_for: Option<NodeId>,
     opt_cat: backstage::OptCat,
     open_fit: bool,
     applied_anim: Option<bool>,
@@ -352,7 +354,7 @@ impl PjMind {
     fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         install_fonts(egui_ctx);
         let themes = theme::themes();
-        let app = Self {
+        let mut app = Self {
             s: Session::new(welcome_map()),
             last_copy: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
@@ -411,6 +413,7 @@ impl PjMind {
             drag_moving: false,
             free_move: false,
             mini_toolbar: settings.mini_toolbar,
+            mini_hidden_for: None,
             opt_cat: Default::default(),
             open_fit: true,
             applied_anim: None,
@@ -451,6 +454,8 @@ impl PjMind {
             board: Default::default(),
             obj_focus: false,
         };
+        // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
+        app.mini_hidden_for = Some(app.s.sel);
         crate::i18n::set(app.language);
         app.apply_style(egui_ctx);
         app
@@ -1586,6 +1591,7 @@ impl PjMind {
             } else if self.view_root.take().is_some() {
                 self.fit_next = true;
             } else {
+                self.mini_hidden_for = Some(self.s.sel);
                 self.search.clear();
                 self.run_search();
             }
@@ -2172,6 +2178,7 @@ impl PjMind {
                         self.commit_edit();
                     }
                     self.sel_arrow = None;
+                    self.mini_hidden_for = None;
                     if self.pick_click(id) {
                     } else if alt {
                         self.s.sel = id;
@@ -2189,6 +2196,7 @@ impl PjMind {
                     self.sel_arrow = None;
                     self.multi.clear();
                     self.painter_from = None;
+                    self.mini_hidden_for = Some(self.s.sel);
                 }
             }
         }
@@ -2344,7 +2352,10 @@ impl PjMind {
             self.drag_node = None;
         }
         let dialog_open = self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
-        if self.mini_toolbar && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
+            self.mini_hidden_for = None;
+        }
+        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {
@@ -2593,6 +2604,9 @@ fn sanitize(s: &str) -> String {
 
 const FONT_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/FiraSans-Regular.ttf");
 const FONT_BOLD: &[u8] = include_bytes!("../../../assets/fonts/FiraSans-SemiBold.ttf");
+/// Rückfall für Zeichen, die den auf Latein reduzierten Schriften fehlen: Formelzeichen, Pfeile,
+/// Tastensymbole (⌘ ⌥), geometrische Formen, Griechisch, Kyrillisch.
+const FONT_SYMBOLS: &[u8] = include_bytes!("../../../assets/fonts/DejaVuSans.ttf");
 
 #[cfg(not(target_arch = "wasm32"))]
 fn svg_options() -> resvg::usvg::Options<'static> {
@@ -2602,6 +2616,7 @@ fn svg_options() -> resvg::usvg::Options<'static> {
         db.load_font_data(r.to_vec());
         db.load_font_data(b.to_vec());
     }
+    db.load_font_data(FONT_SYMBOLS.to_vec());
     // Emoji und Zeichen außerhalb des Katalogs aus dem System
     db.load_system_fonts();
     db.set_sans_serif_family("Fira Sans");
@@ -2694,8 +2709,14 @@ fn install_fonts(ctx: &egui::Context) {
         "fira-semibold".into(),
         Arc::new(egui::FontData::from_static(FONT_BOLD)),
     );
+    fonts.font_data.insert("symbols".into(), Arc::new(egui::FontData::from_static(FONT_SYMBOLS)));
+    // Fira zuerst, dann Formel- und Sonderzeichen, dann egui (Ubuntu, Emoji)
     if let Some(p) = fonts.families.get_mut(&FontFamily::Proportional) {
         p.insert(0, "fira".into());
+        p.insert(1, "symbols".into());
+    }
+    if let Some(p) = fonts.families.get_mut(&FontFamily::Monospace) {
+        p.push("symbols".into());
     }
     let mut bold = vec!["fira-semibold".to_string()];
     if let Some(p) = fonts.families.get(&FontFamily::Proportional) {
@@ -3232,5 +3253,60 @@ mod headless {
                 }
             }
         }
+    }
+
+    /// Jedes Zeichen aus den Texten von Oberfläche und Kern (Symbole, Pfeile, Emoji, Marker)
+    /// muss eine Glyphe haben, sonst zeichnet egui ein leeres Kästchen.
+    #[test]
+    fn every_symbol_has_a_glyph() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut chars = std::collections::BTreeSet::new();
+        let mut stack = vec![root.join("ui-egui/src"), root.join("core/src")];
+        while let Some(dir) = stack.pop() {
+            for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().is_some_and(|x| x == "rs") {
+                    for line in std::fs::read_to_string(&p).unwrap_or_default().lines() {
+                        let code = line.trim_start();
+                        if code.starts_with("//") {
+                            continue;
+                        }
+                        // nur Zeichen in Zeichenketten und Zeichenliteralen
+                        let mut inside = false;
+                        for c in code.chars() {
+                            match c {
+                                '"' | '\'' => inside = !inside,
+                                c if inside && !c.is_ascii() && !c.is_control() && c != '\u{fe0f}' && c != '\u{200d}' => {
+                                    chars.insert(c);
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(chars.len() > 20, "zu wenige Zeichen gefunden: {chars:?}");
+        // was man oft selbst eintippt
+        chars.extend("✓✔✗✘★☆→←↑↓↔⇒⚠❤♥☺😀😊👍👎🎉📌📎🔥💡✅❌⭐©®™§°±×÷½¼∞≈≠≤≥√∑∏∫€£¥•…–—„“”‚‘’«»αβγδπΩµ".chars());
+        // Chinesisch, Japanisch und Koreanisch kommen aus den Systemschriften (eframe `system_fonts`)
+        let cjk = |c: char| matches!(c as u32, 0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF);
+        chars.retain(|&c| !cjk(c));
+        let ctx = egui::Context::default();
+        install_fonts(&ctx);
+        let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+        out.textures_delta.clear();
+        let mut missing = Vec::new();
+        for fam in [FontFamily::Proportional, FontFamily::Name("bold".into())] {
+            let id = egui::FontId::new(14.0, fam.clone());
+            for &c in &chars {
+                if !ctx.fonts_mut(|f| f.has_glyph(&id, c)) {
+                    missing.push(format!("{c} U+{:04X} ({fam:?})", c as u32));
+                }
+            }
+        }
+        assert!(missing.is_empty(), "{} Zeichen ohne Glyphe:\n{}", missing.len(), missing.join("\n"));
     }
 }
