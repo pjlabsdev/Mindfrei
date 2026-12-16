@@ -28,6 +28,8 @@ mod objects;
 mod protect;
 mod ribbon;
 mod tools;
+mod look_ui;
+mod content_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
@@ -323,6 +325,7 @@ pub struct Mindfrei {
     ctx_on_node: bool,
     multi: std::collections::HashSet<NodeId>,
     tools: tools::Tools,
+    content: content_ui::Content,
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
@@ -488,6 +491,7 @@ impl Mindfrei {
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
+            content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),
             designs: settings.designs.clone(),
@@ -1054,6 +1058,7 @@ impl Mindfrei {
                 }
             }
             other if self.run_tool(other) => {}
+            other if self.run_content(other) => {}
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -2236,6 +2241,7 @@ impl Mindfrei {
         }
         self.inspector_extras(ui, id);
         self.inspector_more(ui, id);
+        self.inspector_content(ui, id);
         ui.add_space(8.0);
         ui.separator();
         ui.small(crate::i18n::trf("Ebene {} · {} Unterpunkte · {} Punkte gesamt", &[&depth, &self.s.map.nodes[id].children.len(), &self.s.map.count()]));
@@ -2266,6 +2272,7 @@ impl Mindfrei {
                 self.s.map.arrows[i].label = label;
                 self.s.dirty = true;
             }
+            self.arrow_look_ui(ui, i);
             ui.horizontal(|ui| {
                 if ui.button(crate::i18n::tr("Umkehren")).clicked() {
                     self.s.checkpoint("Beziehung umkehren");
@@ -3803,6 +3810,8 @@ impl Mindfrei {
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
+        self.content_windows(ctx);
+        self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }
 }
