@@ -80,14 +80,21 @@ pub struct Layout {
     pub axes: Vec<Vec<(f32, f32)>>,
     /// eigene Kantenführung zu einem Punkt (Linienzug vom Elternpunkt zum Punkt)
     pub links: Vec<(NodeId, Vec<(f32, f32)>)>,
-    /// Kurve jedes Asts zum Elternpunkt (Index wie `placed`), ausweichend oder von Hand gebogen
-    pub curves: Vec<Option<crate::route::Curve>>,
+    /// Weg jedes Asts zum Elternpunkt (Index wie `placed`), ausweichend oder von Hand gebogen
+    pub curves: Vec<Option<crate::route::Path>>,
+    /// Weg jeder Beziehung (Index wie `map.arrows`)
+    pub arrow_paths: Vec<Option<crate::route::Path>>,
 }
 
 impl Layout {
-    /// Kurve des Asts zu `id` (Weltkoordinaten).
+    /// Weg des Asts zu `id` (Weltkoordinaten).
+    pub fn path(&self, id: NodeId) -> Option<&crate::route::Path> {
+        self.index.get(id).copied().flatten().and_then(|i| self.curves.get(i)).and_then(Option::as_ref)
+    }
+
+    /// Ziehpunkte des Asts zu `id` als eine Kurve (Anfang, erster und letzter Ziehpunkt, Ende).
     pub fn curve(&self, id: NodeId) -> Option<crate::route::Curve> {
-        self.index.get(id).copied().flatten().and_then(|i| self.curves.get(i).copied().flatten())
+        self.path(id).and_then(crate::route::handle_of)
     }
 
     /// Eigene Kantenführung zu `id`, falls die Anordnung eine vorgibt.
@@ -848,8 +855,8 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Vec::new() };
-    l.curves = crate::route::route_edges(&l, map);
+    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Vec::new(), arrow_paths: Vec::new() };
+    (l.curves, l.arrow_paths) = crate::route::route_all(&l, map);
     l
 }
 
