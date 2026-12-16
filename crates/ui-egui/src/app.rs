@@ -58,6 +58,15 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
     ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
     ("⌘B / ⌘I / ⌘U", "Fett / Kursiv / Unterstrichen"),
+    ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
+    ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
+    ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
+    ("⌃Leertaste", "Zeichenformat löschen"),
+    ("⇧⌘C / ⇧⌘V", "Format kopieren / einfügen"),
+    ("⌘K", "Link einfügen"),
+    ("⌘⌥M", "Kommentar"),
+    ("⌘P", "Drucken"),
+    ("⌘F1", "Menüband ein- und ausblenden"),
     ("⌘F", "Suchen"),
     ("⌘H", "Ersetzen"),
     ("⇧⌘F", "Fokus auf Teilbaum"),
@@ -80,7 +89,8 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
 fn keys(s: &str) -> String {
     let s = crate::i18n::tr(s);
     if cfg!(target_os = "macos") {
-        return s.to_string();
+        // Word auf dem Mac: Menüband ⌥⌘R, Kommentar ⌥⌘A
+        return s.replace("⌘F1", "⌥⌘R").replace("⌘⌥M", "⌥⌘A");
     }
     let cmd = crate::i18n::tr(CMD);
     let shift = format!("{}+", crate::i18n::tr("Umschalt"));
@@ -90,6 +100,7 @@ fn keys(s: &str) -> String {
         .replace("⌘-", cmd)
         .replace('⌘', cmd)
         .replace('⌥', "Alt+")
+        .replace('⌃', cmd)
         .replace('↑', crate::i18n::tr("Pfeil hoch"))
         .replace('↓', crate::i18n::tr("Pfeil runter"))
 }
@@ -274,6 +285,8 @@ pub struct Mindfrei {
     images: draw::ImageCache,
     painter_from: Option<NodeId>,
     painter_sticky: bool,
+    /// „Format kopieren“ (⇧⌘C): Quelle für „Format einfügen“ (⇧⌘V)
+    format_clip: Option<NodeId>,
     link_pick: Option<NodeId>,
     zen: bool,
     minimap: bool,
@@ -422,6 +435,7 @@ impl Mindfrei {
             multi: Default::default(),
             painter_from: None,
             painter_sticky: false,
+            format_clip: None,
             link_pick: None,
             zen: false,
             minimap: settings.minimap,
@@ -729,6 +743,31 @@ impl Mindfrei {
                 let delta = if id == "font.bigger" { 1 } else { -1 };
                 self.exec_sel("node.fontStep", json!({"delta": delta}));
             }
+            "font.biggerPt" | "font.smallerPt" => {
+                // um einen Punkt wie Strg+] / Strg+[
+                let delta = if id == "font.biggerPt" { 1 } else { -1 };
+                self.exec_sel("node.fontStep", json!({"delta": delta, "points": true}));
+            }
+            "align.left" | "align.center" | "align.right" => {
+                // wie in Word: noch einmal drücken stellt die übliche Ausrichtung wieder her
+                let want = &id["align.".len()..];
+                let v = if self.s.map.nodes[self.s.sel].align.as_deref() == Some(want) { serde_json::Value::Null } else { json!(want) };
+                self.exec_sel("node.font", json!({"align": v}));
+            }
+            "format.clearChar" => self.exec_sel("format.clear", json!({})),
+            "format.copy" => {
+                self.format_clip = Some(self.s.sel);
+                self.status = "Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl".into();
+            }
+            "format.paste" => match self.format_clip {
+                Some(from) => {
+                    self.commit_edit();
+                    for id in self.targets() {
+                        self.apply_format(from, id);
+                    }
+                }
+                None => self.status = "Zuerst ein Format kopieren (⇧⌘C)".into(),
+            },
             "font.allBigger" | "font.allSmaller" => {
                 let delta = if id == "font.allBigger" { 1 } else { -1 };
                 self.commit_edit();
@@ -1018,6 +1057,7 @@ impl Mindfrei {
         self.link_from = None;
         self.sel_arrow = None;
         self.painter_from = None;
+        self.format_clip = None;
         self.link_pick = None;
         self.present = None;
         self.drag_node = None;
@@ -1049,6 +1089,7 @@ impl Mindfrei {
         fix(&mut self.view_root);
         fix(&mut self.link_from);
         fix(&mut self.painter_from);
+        fix(&mut self.format_clip);
         fix(&mut self.link_pick);
         fix(&mut self.center_on);
         if self.drag_node.is_some_and(|id| !ok(id)) {
@@ -1712,6 +1753,16 @@ impl Mindfrei {
         if consume(cmd, Key::O) {
             self.request(Pending::Open);
         }
+        if consume(cmd, Key::P) {
+            self.run("file.print");
+        }
+        if consume(Modifiers::NONE, Key::F12) {
+            self.save(true);
+        }
+        // Menüband ein-/ausblenden wie in Word: Strg+F1, auf dem Mac ⌥⌘R
+        if consume(cmd, Key::F1) || (cfg!(target_os = "macos") && consume(cmd | Modifiers::ALT, Key::R)) {
+            self.run("view.ribbon");
+        }
         if consume(cmd, Key::N) {
             // wie „Datei › Neu“: leere Vorlage mit der eingestellten Standardschrift
             self.request(Pending::Template(0));
@@ -1791,6 +1842,43 @@ impl Mindfrei {
         if consume(cmd, Key::U) {
             let u = self.s.map.nodes[self.s.sel].underline;
             self.exec_sel("node.font", json!({"underline": !u}));
+        }
+        // Tastenkürzel wie in Word
+        if consume(shift_cmd, Key::C) {
+            self.run("format.copy");
+        }
+        if consume(shift_cmd, Key::V) {
+            self.run("format.paste");
+        }
+        if consume(shift_cmd, Key::Period) {
+            self.run("font.bigger");
+        }
+        if consume(shift_cmd, Key::Comma) {
+            self.run("font.smaller");
+        }
+        if consume(cmd, Key::CloseBracket) {
+            self.run("font.biggerPt");
+        }
+        if consume(cmd, Key::OpenBracket) {
+            self.run("font.smallerPt");
+        }
+        if consume(cmd, Key::L) {
+            self.run("align.left");
+        }
+        if consume(cmd, Key::E) {
+            self.run("align.center");
+        }
+        if consume(cmd, Key::R) {
+            self.run("align.right");
+        }
+        if consume(Modifiers::CTRL, Key::Space) {
+            self.run("format.clearChar");
+        }
+        if consume(cmd, Key::K) {
+            self.run("node.link");
+        }
+        if consume(cmd | Modifiers::ALT, Key::M) || (cfg!(target_os = "macos") && consume(cmd | Modifiers::ALT, Key::A)) {
+            self.run("node.commentEdit");
         }
         // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px) – vor Strg+Pfeil prüfen,
         // denn egui übersieht beim Vergleich zusätzliche Alt-Tasten
@@ -4197,6 +4285,32 @@ mod smoke {
         m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None });
         m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]) });
         m
+    }
+
+    /// Word-Befehle: Format kopieren/einfügen, Ausrichtung umschalten, Schrift um 1 pt.
+    #[test]
+    fn word_style_commands() {
+        let mut app = app(sample());
+        full(&mut app, 1360.0);
+        let (a1, b1) = (3, 5);
+        app.s.sel = a1;
+        app.exec_sel("node.font", json!({"bold": true, "color": "#112233"}));
+        app.run("format.copy");
+        app.s.sel = b1;
+        app.run("format.paste");
+        assert!(app.s.map.nodes[b1].bold);
+        assert_eq!(app.s.map.nodes[b1].text_color.as_deref(), Some("#112233"));
+        app.run("align.center");
+        assert_eq!(app.s.map.nodes[b1].align.as_deref(), Some("center"));
+        app.run("align.center");
+        assert_eq!(app.s.map.nodes[b1].align, None, "zweimal: wieder automatisch");
+        let pt = |app: &Mindfrei| crate::model::base_font_size(app.s.map.depth(b1)) * app.s.map.nodes[b1].font_scale.unwrap_or(1.0);
+        let before = pt(&app);
+        app.run("font.biggerPt");
+        assert!((pt(&app) - before - 1.0).abs() < 0.01);
+        app.run("format.clearChar");
+        assert!(!app.s.map.nodes[b1].bold);
+        full(&mut app, 1360.0);
     }
 
     #[test]

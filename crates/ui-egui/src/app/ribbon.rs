@@ -484,6 +484,15 @@ fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
 
 fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let is_root = app.s.sel == app.s.map.root;
+    // Reihenfolge wie im Register Start von Word: Rückgängig, Zwischenablage … Bearbeiten
+    group(ui, k, "Rückgängig", |ui| {
+        if big(ui, k, Icon::Undo, "Rück-\ngängig", &keys("Rückgängig (⌘Z)"), false, !app.s.undo.is_empty()).clicked() {
+            app.undo();
+        }
+        if big(ui, k, Icon::Redo, "Wieder-\nholen", &keys("Wiederholen (⇧⌘Z)"), false, !app.s.redo.is_empty()).clicked() {
+            app.redo();
+        }
+    });
     group(ui, k, "Zwischenablage", |ui| {
         if big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung"), false, true).clicked() {
             app.run("edit.paste");
@@ -495,8 +504,12 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, true).clicked() {
                 app.run("edit.copy");
             }
-            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
-                app.run("edit.duplicate");
+            // Format übertragen gehört in Word zur Zwischenablage
+            let r = small(ui, k, Icon::Brush, "Format übertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
+            if r.double_clicked() {
+                app.run("format.painterMulti");
+            } else if r.clicked() {
+                app.run("format.painter");
             }
         });
     });
@@ -527,18 +540,10 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Child, "Elternthema", "Neuen Punkt zwischen dem ausgewählten und seinem Elternpunkt einfügen", false, !is_root).clicked() {
                 app.run("node.parent");
             }
-            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
-                app.run("edit.selectAll");
+            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
+                app.run("edit.duplicate");
             }
         });
-    });
-    group(ui, k, "Verlauf", |ui| {
-        if big(ui, k, Icon::Undo, "Rück-\ngängig", &keys("Rückgängig (⌘Z)"), false, !app.s.undo.is_empty()).clicked() {
-            app.undo();
-        }
-        if big(ui, k, Icon::Redo, "Wieder-\nholen", &keys("Wiederholen (⇧⌘Z)"), false, !app.s.redo.is_empty()).clicked() {
-            app.redo();
-        }
     });
     group(ui, k, "Anordnen", |ui| {
         let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty() && !is_root;
@@ -567,16 +572,17 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Suchen", |ui| {
+    // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
+    group(ui, k, "Bearbeiten", |ui| {
         if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {
             app.focus_search = true;
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Next, "Nächster Treffer", "Zum nächsten Treffer springen (Enter im Suchfeld)", false, !app.hits.is_empty()).clicked() {
-                app.next_hit();
-            }
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
                 app.run("find.replace");
+            }
+            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
+                app.run("edit.selectAll");
             }
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
                 app.palette = Some(String::new());

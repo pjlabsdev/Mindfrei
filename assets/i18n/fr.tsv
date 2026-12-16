@@ -1164,6 +1164,7 @@ links	gauche
 rechts	droite
 in	dans
 Register|Einfügen	Insertion
+Register|Gestalten	Disposition
 Register|Start	Accueil
 Aufgabe|Start	Début
 Aufgabe|Ende	Fin
@@ -1404,3 +1405,17 @@ Ausrichtung: Oben und unten	Orientation : haut et bas
 Ausrichtung: Unten	Orientation : bas
 Ausrichtung: Oben	Orientation : haut
 Freie Lage ein/aus	Position libre oui/non
+Format kopieren / einfügen	Copier / coller la mise en forme
+Link einfügen	Insérer un lien
+Linksbündig / Zentriert / Rechtsbündig	Aligner à gauche / Centrer / Aligner à droite
+Menüband ein- und ausblenden	Afficher ou masquer le ruban
+Schrift größer / kleiner	Agrandir / réduire la police
+Schrift um 1 pt größer / kleiner	Police 1 pt plus grande / plus petite
+Zeichenformat löschen	Effacer la mise en forme des caractères
+Schrift um 1 pt größer	Police 1 pt plus grande
+Schrift um 1 pt kleiner	Police 1 pt plus petite
+Format kopieren	Copier la mise en forme
+Format einfügen	Coller la mise en forme
+⌃Leertaste	⌃Espace
+Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl	Mise en forme copiée – Coller la mise en forme (⇧⌘V) l’applique à la sélection
+Zuerst ein Format kopieren (⇧⌘C)	Copiez d’abord une mise en forme (⇧⌘C)
