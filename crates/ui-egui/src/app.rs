@@ -2639,7 +2639,7 @@ impl Mindfrei {
 
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
-            Some(crate::i18n::tr("Format übertragen: Zielpunkt anklicken – Esc beendet").to_string())
+            Some(crate::i18n::tr(if self.painter_sticky { "Format übertragen: Zielpunkte anklicken – Esc beendet" } else { "Format übertragen: Zielpunkt anklicken – Esc bricht ab" }).to_string())
         } else if let Some(src) = self.link_pick {
             Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[src].text.lines().next().unwrap_or("")]))
         } else if let Some(from) = self.link_from {

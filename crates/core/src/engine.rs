@@ -486,6 +486,45 @@ macro_rules! cmd {
     };
 }
 
+/// Überträgt das Aussehen von `from` auf `to` (Pinsel „Format übertragen“). Die Schriftgröße wird
+/// in Punkt übernommen, weil die Grundgröße je Ebene verschieden ist; die Astfarbe so, wie sie an
+/// der Quelle sichtbar ist (eigene oder die des Hauptasts).
+fn copy_format(map: &mut Map, from: NodeId, to: NodeId) {
+    if from == to {
+        return;
+    }
+    let (fd, td) = (map.depth(from), map.depth(to));
+    let src = &map.nodes[from];
+    let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
+    let scale = pt / crate::model::base_font_size(td);
+    let (font, bold, italic, underline, strike, align, text_color, background) =
+        (src.font.clone(), src.bold, src.italic, src.underline, src.strike, src.align.clone(), src.text_color.clone(), src.background.clone());
+    // sichtbare Astfarbe der Quelle (eigene ab Ebene 1, sonst die des Hauptasts)
+    let shown = |m: &Map, id: NodeId| -> Option<String> {
+        let own = (m.depth(id) >= 1).then(|| m.nodes[id].color.clone()).flatten();
+        own.or_else(|| m.branch_of(id).and_then(|b| m.nodes[b].color.clone()))
+    };
+    let color = (fd >= 1 && td >= 1).then(|| {
+        let want = shown(map, from);
+        // was das Ziel ohne eigene Farbe von seinem Hauptast erbt
+        let inherited = if td >= 2 { map.branch_of(to).and_then(|b| map.nodes[b].color.clone()) } else { None };
+        if want == inherited { None } else { want }
+    });
+    let n = &mut map.nodes[to];
+    n.font = font;
+    n.font_scale = ((scale - 1.0).abs() > 1e-3).then_some(scale);
+    n.bold = bold;
+    n.italic = italic;
+    n.underline = underline;
+    n.strike = strike;
+    n.align = align;
+    n.text_color = text_color;
+    n.background = background;
+    if let Some(c) = color {
+        n.color = c;
+    }
+}
+
 pub fn always(_: &Session, _: NodeId) -> Result<()> {
     Ok(())
 }
@@ -1482,20 +1521,10 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
-            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id} – Markierung, Schrift, Fett, Kursiv, Farbe, Symbole", always, |s, p| {
+            cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
                 let id = s.target(p)?;
                 let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
-                let src = s.map.nodes[from].clone();
-                let n = &mut s.map.nodes[id];
-                n.background = src.background;
-                n.bold = src.bold;
-                n.italic = src.italic;
-                n.font_scale = src.font_scale;
-                n.text_color = src.text_color;
-                n.icons = src.icons;
-                if s.map.depth(id) >= 1 && s.map.depth(from) >= 1 && src.color.is_some() {
-                    s.map.nodes[id].color = src.color;
-                }
+                copy_format(&mut s.map, from, id);
                 Ok(json!({}))
             }),
             cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
@@ -1984,6 +2013,52 @@ mod tests {
         assert_eq!(s.map.count(), 4);
         assert!(s.execute("node.delete", json!({"path": ""})).is_err());
         assert_eq!(s.map.count(), 4, "fehlgeschlagener Befehl ändert nichts");
+    }
+
+    #[test]
+    fn format_painter_copies_the_look() {
+        let mut s = Session::default();
+        s.execute("node.addChild", json!({"text": "A"})).unwrap();
+        s.execute("node.addChild", json!({"text": "A1"})).unwrap();
+        let a = s.resolve_path("0").unwrap();
+        let a1 = s.resolve_path("0/0").unwrap();
+        s.sel = s.map.root;
+        s.execute("node.addChild", json!({"text": "B"})).unwrap();
+        s.execute("node.addChild", json!({"text": "B1"})).unwrap();
+        let b = s.resolve_path("1").unwrap();
+        let b1 = s.resolve_path("1/0").unwrap();
+        s.execute("format.branchColor", json!({"id": a, "color": "#c00000"})).unwrap();
+        s.execute("node.font", json!({"id": a, "family": "Lato", "size": 20, "underline": true, "strike": true, "align": "left", "color": "#112233"})).unwrap();
+        s.execute("format.marker", json!({"id": a, "color": "#ffee00"})).unwrap();
+        let icon = crate::model::icons().next().unwrap_or_default().to_string();
+        s.execute("node.icon", json!({"id": b1, "icon": icon})).unwrap();
+        s.execute("node.icon", json!({"id": a, "icon": crate::model::icons().nth(5).unwrap_or_default()})).unwrap();
+        let icons_before = s.map.nodes[b1].icons.clone();
+        assert!(!icons_before.is_empty());
+        // Hauptast (16 pt) auf Unterpunkt (14 pt): Größe in Punkt, alles Weitere gleich
+        s.execute("format.copyFrom", json!({"id": b1, "from": a})).unwrap();
+        let (src, n) = (&s.map.nodes[a], &s.map.nodes[b1]);
+        assert_eq!(n.font.as_deref(), Some("Lato"));
+        let pt = |d: usize, sc: Option<f32>| crate::model::base_font_size(d) * sc.unwrap_or(1.0);
+        assert!((pt(2, n.font_scale) - pt(1, src.font_scale)).abs() < 0.01, "gleiche Größe in Punkt");
+        assert!(n.underline && n.strike);
+        assert_eq!(n.align.as_deref(), Some("left"));
+        assert_eq!(n.text_color.as_deref(), Some("#112233"));
+        assert_eq!(n.background.as_deref(), Some("#ffee00"));
+        assert_eq!(n.color.as_deref(), Some("#c00000"), "Astfarbe wie an der Quelle sichtbar");
+        assert_eq!(n.icons, icons_before, "Symbole sind Inhalt und bleiben");
+        // Unterpunkt ohne eigene Farbe zeigt die Farbe seines Hauptasts – die kommt mit
+        s.execute("format.copyFrom", json!({"id": b, "from": a1})).unwrap();
+        assert_eq!(s.map.nodes[b].color.as_deref(), Some("#c00000"));
+        assert!((pt(1, s.map.nodes[b].font_scale) - 14.0).abs() < 0.01, "14 pt wie die Quelle");
+        s.execute("format.copyFrom", json!({"id": b, "from": a1})).unwrap();
+        s.execute("format.copyFrom", json!({"id": b1, "from": a1})).unwrap();
+        assert_eq!(s.map.nodes[b1].font_scale, None, "gleiche Ebene, Standardgröße bleibt Standard");
+        // innerhalb desselben Asts keine überflüssige eigene Farbe
+        s.execute("format.copyFrom", json!({"id": a1, "from": b1})).unwrap();
+        assert_eq!(s.map.nodes[a1].color, None);
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.map.nodes[a1].font, None);
     }
 
     #[test]

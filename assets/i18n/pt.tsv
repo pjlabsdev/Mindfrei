@@ -78,7 +78,7 @@ Fokus	Foco
 Form	Forma
 Form der Unterpunkte	Forma dos subtópicos
 Format übertragen	Pincel de formatação
-Format übertragen: danach Zielpunkt anklicken	Pincel de formatação: depois clique no tópico de destino
+Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele	Pincel de formatação: depois clique no tópico de destino – clique duplo para vários destinos
 Format\nübertragen	Pincel de\nformatação
 Formatierung löschen	Limpar formatação
 Fortschritt	Progresso
@@ -457,7 +457,8 @@ Zusammenfassung	Resumo
 Beziehungen	Relações
 Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch	Linha curvada – duplo clique numa alça para voltar ao traçado automático
 {} · {} × {} mm · Druck {} %	{} · {} × {} mm · impressão {} %
-Format übertragen: Zielpunkt anklicken – Esc beendet	Copiar formatação: clique no tópico de destino – Esc termina
+Format übertragen: Zielpunkte anklicken – Esc beendet	Copiar formatação: clique nos tópicos de destino – Esc termina
+Format übertragen: Zielpunkt anklicken – Esc bricht ab	Copiar formatação: clique no tópico de destino – Esc cancela
 Link von „{}“: Zielpunkt anklicken – Esc bricht ab	Link de “{}”: clique no tópico de destino – Esc cancela
 Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab	Relação de “{}”: clique no tópico de destino – Esc cancela
 Fokus: „{}“ – Esc oder Ansicht › Fokus beendet	Foco: “{}” – Esc ou Ver › Foco para sair

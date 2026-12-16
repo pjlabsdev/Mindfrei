@@ -78,7 +78,7 @@ Fokus	Focus
 Form	Forme
 Form der Unterpunkte	Forme des sous-sujets
 Format übertragen	Reproduire la mise en forme
-Format übertragen: danach Zielpunkt anklicken	Reproduire la mise en forme : cliquez ensuite sur le sujet cible
+Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele	Reproduire la mise en forme : cliquez ensuite sur le sujet cible – double-clic pour plusieurs cibles
 Format\nübertragen	Reproduire la\nmise en forme
 Formatierung löschen	Effacer la mise en forme
 Fortschritt	Avancement
@@ -457,7 +457,8 @@ Zusammenfassung	Résumé
 Beziehungen	Relations
 Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch	Ligne courbée – double-cliquez sur une poignée pour revenir au tracé automatique
 {} · {} × {} mm · Druck {} %	{} · {} × {} mm · impression {} %
-Format übertragen: Zielpunkt anklicken – Esc beendet	Reproduire la mise en forme : cliquez sur le sujet cible – Échap pour terminer
+Format übertragen: Zielpunkte anklicken – Esc beendet	Reproduire la mise en forme : cliquez sur les sujets cibles – Échap pour terminer
+Format übertragen: Zielpunkt anklicken – Esc bricht ab	Reproduire la mise en forme : cliquez sur le sujet cible – Échap pour annuler
 Link von „{}“: Zielpunkt anklicken – Esc bricht ab	Lien depuis « {} » : cliquez sur le sujet cible – Échap pour annuler
 Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab	Relation depuis « {} » : cliquez sur le sujet cible – Échap pour annuler
 Fokus: „{}“ – Esc oder Ansicht › Fokus beendet	Focus : « {} » – Échap ou Affichage › Focus pour quitter
