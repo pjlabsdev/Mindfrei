@@ -13,5 +13,6 @@ pub mod mm;
 pub mod model;
 pub mod office;
 pub mod page;
+pub mod route;
 pub mod templates;
 pub mod theme;
