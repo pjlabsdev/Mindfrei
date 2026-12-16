@@ -1399,6 +1399,23 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
+            cmd!("node.fontStep", "Schrift eine Stufe größer/kleiner", ["Format", "Schrift"], None, "{id|path|find?, delta: 1|-1 (Stufen der Größenliste), all?: bool (ganze Map)} – jeder Punkt behält sein Verhältnis zu den anderen", always, |s, p| {
+                let delta = p.get("delta").and_then(Json::as_i64).ok_or("`delta` fehlt (1 oder -1)")?;
+                let ids = if p.get("all").and_then(Json::as_bool) == Some(true) { s.map.preorder() } else { vec![s.target(p)?] };
+                let mut changed = 0;
+                for id in ids {
+                    let base = crate::model::base_font_size(s.map.depth(id));
+                    let n = &mut s.map.nodes[id];
+                    let cur = base * n.font_scale.unwrap_or(1.0);
+                    let next = crate::model::font_step(cur, delta);
+                    if (next - cur).abs() > 0.01 {
+                        let f = next / base;
+                        n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
+                        changed += 1;
+                    }
+                }
+                Ok(json!({"changed": changed}))
+            }),
             cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.4–6 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
                 let id = s.target(p)?;
                 let depth = s.map.depth(id);
@@ -1635,7 +1652,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 Ok(json!({"style": st.encode()}))
             }),
-            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+            cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
                 let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
                 if let Some(v) = str_param(p, "paper") {
                     if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -1667,6 +1684,18 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 if let Some(m) = num("margin") {
                     ps.margin_mm = m.clamp(0.0, 40.0);
+                }
+                if let Some(f) = p.get("fitOne").and_then(Json::as_bool) {
+                    ps.fit_one = f;
+                }
+                if let Some(z) = num("scale") {
+                    ps.scale_pct = z.clamp(10.0, 400.0);
+                    ps.fit_one = false;
+                }
+                if let Some(h) = p.get("header").and_then(Json::as_array) {
+                    for (i, v) in h.iter().take(3).enumerate() {
+                        ps.header[i] = v.as_str().unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect();
+                    }
                 }
                 s.map.style.page = Some(ps.encode());
                 Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
@@ -2210,6 +2239,29 @@ mod object_tests {
     }
 
     #[test]
+    fn font_step_keeps_proportions() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let a = s.execute("node.addChild", json!({"text": "A"})).unwrap()["id"].as_u64().unwrap() as usize;
+        s.execute("node.addChild", json!({"id": a, "text": "a1"})).unwrap();
+        let size = |s: &Session, id: usize| crate::model::base_font_size(s.map.depth(id)) * s.map.nodes[id].font_scale.unwrap_or(1.0);
+        let before: Vec<f32> = s.map.preorder().iter().map(|&i| size(&s, i)).collect();
+        s.execute("node.fontStep", json!({"all": true, "delta": 1})).unwrap();
+        let after: Vec<f32> = s.map.preorder().iter().map(|&i| size(&s, i)).collect();
+        assert_eq!(after, vec![24.0, 18.0, 16.0]);
+        assert!(after.iter().zip(&before).all(|(a, b)| a > b));
+        s.execute("edit.undo", json!({})).unwrap();
+        let undone: Vec<f32> = s.map.preorder().iter().map(|&i| size(&s, i)).collect();
+        assert_eq!(undone, before);
+        s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
+        assert_eq!(size(&s, a), 14.0);
+        // am Ende der Liste bleibt es stehen
+        for _ in 0..30 {
+            s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
+        }
+        assert_eq!(size(&s, a), 6.0);
+    }
+
+    #[test]
     fn paper_format_command() {
         let mut s = Session::new(Map::new("Mitte"));
         let r = s.execute("style.paper", json!({"paper": "a3", "orientation": "landscape"})).unwrap();
@@ -2225,6 +2277,9 @@ mod object_tests {
         s.execute("style.paper", json!({"paper": "none"})).unwrap();
         assert!(!crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).canvas);
         assert!(s.execute("style.paper", json!({"paper": "A9"})).is_err());
+        s.execute("style.paper", json!({"scale": 50, "header": ["{titel}", "", "Seite {seite}"]})).unwrap();
+        let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
+        assert_eq!((ps.scale_pct, ps.header[2].as_str()), (50.0, "Seite {seite}"));
         s.execute("style.paper", json!({"paper": "custom", "width": 600, "height": 200})).unwrap();
         assert_eq!(crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap()).custom, (600.0, 200.0));
     }

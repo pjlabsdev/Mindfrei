@@ -401,7 +401,7 @@ impl Mindfrei {
         painter.text(
             area.right_bottom() - vec2(24.0, 20.0),
             Align2::RIGHT_BOTTOM,
-            format!("{} / {}   ·   Pfeiltasten blättern, Esc beendet", slide + 1, slides.len()),
+            crate::i18n::trf("{} / {}   ·   Pfeiltasten blättern, Esc beendet", &[&(slide + 1), &slides.len()]),
             FontId::proportional(13.0),
             k.dim,
         );
@@ -473,7 +473,7 @@ fn month_len(y: i32, m: u32) -> u32 {
 }
 
 fn month_name(m: u32) -> &'static str {
-    ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12]
+    crate::i18n::tr(["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12])
 }
 
 fn today_days() -> Option<i64> {

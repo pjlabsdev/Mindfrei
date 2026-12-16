@@ -6,6 +6,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
 |---|---|---|---|---|
+| `assets/i18n/*.tsv` | Mindfrei | eigene Übersetzungen der Oberflächentexte | MIT OR Apache-2.0 | |
 | `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
 | `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
 | `assets/fonts/FiraSans-*.ttf` | Mozilla Foundation, Carrois Corporate | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |

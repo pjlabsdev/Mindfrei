@@ -2,7 +2,7 @@
 //! und losgelassen) oder F10 blendet Buchstaben über den Registern ein; ein Buchstabe öffnet das
 //! Register, die nächsten lösen den Knopf aus. Esc geht eine Stufe zurück.
 
-use super::ribbon::{Tok, TABS};
+use super::ribbon::Tok;
 use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Design, Ansicht, Hilfe.
@@ -25,6 +25,11 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (0, "T", "node.down", "Nach unten"),
     (0, "K", "node.fold", "Einklappen"),
     (0, "K", "node.fold", "Ausklappen"),
+    (0, "Q", "find.command", "Befehl suchen"),
+    (0, "E", "find.replace", "Ersetzen"),
+    (0, "A", "edit.selectAll", "Alles auswählen"),
+    (0, "P", "node.parent", "Elternthema"),
+    (0, "I", "node.before", "Thema davor"),
     (0, "S", "find", "Suchen"),
     (0, "W", "find.next", "Nächster Treffer"),
     (1, "U", "node.child", "Unterpunkt"),
@@ -37,6 +42,12 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (1, "O", "node.note", "Notiz"),
     (1, "L", "node.link", "Link"),
     (1, "A", "node.taskEdit", "Aufgabe"),
+    (1, "K", "node.commentEdit", "Kommentar"),
+    (1, "C", "node.callout", "Callout"),
+    (1, "I", "node.imagePick", "Bild"),
+    (1, "P", "node.tableEdit", "Tabelle"),
+    (1, "FO", "node.formulaEdit", "Formel"),
+    (1, "V", "node.linkPick", "Link zu Punkt"),
     (1, "T", "node.tagsEdit", "Tags"),
     (3, "M", "layout.mindmap", "Mindmap"),
     (3, "R", "layout.right", "Rechts"),
@@ -49,9 +60,17 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (4, "DK", "design.Klassisch", "Klassisch"),
     (4, "DM", "design.Modern", "Modern"),
     (4, "DO", "design.Ozean", "Ozean"),
+    (4, "DN", "design.Nordisch", "Nordisch"),
+    (4, "DI", "design.Minimal", "Minimal"),
     (4, "DW", "design.Wald", "Wald"),
     (2, "A", "branch.auto", "Automatisch"),
     (2, "1", "node.bold", "Fett"),
+    (5, "B", "view.kanban", "Kanban"),
+    (5, "I", "view.brainstorm", "Brain-\nstorming"),
+    (5, "Z", "view.zen", "Zen-\nModus"),
+    (5, "MK", "view.minimap", "Übersichtskarte"),
+    (5, "AZ", "view.selection", "Auswahl\nzeigen"),
+    (6, "Q", "find.command", "Befehl\nsuchen"),
     (5, "E", "view.fit", "Einpassen"),
     (5, "MM", "view.map", "Mindmap"),
     (5, "GL", "view.outline", "Gliede-\nrung"),
@@ -76,6 +95,9 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
 pub struct KeyTips {
     pub level: Option<(Option<usize>, String)>,
     alt_armed: bool,
+    alt_down: bool,
+    pub(super) overflow: Option<(Rect, egui::Id)>,
+    pub(super) more: bool,
 }
 
 fn rects_id() -> egui::Id {
@@ -95,6 +117,7 @@ pub fn clear_rects(ctx: &egui::Context) {
 impl KeyTips {
     pub fn clear(&mut self) {
         self.level = None;
+        self.more = false;
         self.alt_armed = false;
     }
 
@@ -105,36 +128,43 @@ impl KeyTips {
     /// Verarbeitet Tasten, bevor die übrigen Kürzel sie sehen.
     pub fn process(app: &mut Mindfrei, ctx: &egui::Context) {
         let editing = app.edit.is_some() || ctx.memory(|m| m.focused().is_some());
-        if !ctx.input(|i| i.focused) {
-            app.keytips.focus_lost();
+        let (focused, mods, click, keypress) = ctx.input(|i| (
+            i.focused, i.modifiers, i.pointer.any_pressed(),
+            i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::Text(_))),
+        ));
+        let was_alt = std::mem::replace(&mut app.keytips.alt_down, mods.alt);
+        // Bei Wechsel zur Maus das offene Menü an egui übergeben, damit der Klick ankommt.
+        if click && focused && app.keytips.more {
+            if let Some((_, id)) = app.keytips.overflow {
+                egui::Popup::open_id(ctx, id);
+            }
         }
-        if editing || app.backstage.is_some() {
-            app.keytips.level = None;
-            app.keytips.alt_armed = false;
+        if !focused || click || editing || app.backstage.is_some() || app.zen || mods.command || mods.ctrl {
+            app.keytips.clear();
             return;
         }
-        // Alt allein: beim Drücken scharf, beim Loslassen ohne andere Taste umschalten
-        let (alt, others) = ctx.input(|i| {
-            let others = i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::PointerButton { pressed: true, .. }));
-            (i.modifiers.alt && !i.modifiers.command && !i.modifiers.shift, others)
-        });
-        if alt && !others && !app.keytips.alt_armed {
-            app.keytips.alt_armed = true;
-        } else if alt && others {
-            app.keytips.alt_armed = false;
-            // Alt+Buchstabe öffnet direkt ein Register (wie Alt+R in Office)
-        } else if !alt && app.keytips.alt_armed {
-            app.keytips.alt_armed = false;
-            app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
+        let toggle = !mods.alt && app.keytips.alt_armed && !keypress && !mods.shift;
+        app.keytips.alt_armed = mods.alt && !mods.shift && !keypress && (!was_alt || app.keytips.alt_armed);
+        if toggle || ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10)) {
+            let open = !app.keytips.active();
+            app.keytips.clear();
+            if open {
+                app.keytips.level = Some((None, String::new()));
+            }
         }
-        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10)) {
-            app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
+        // Auf dem Mac dient Option der Eingabe von Sonderzeichen.
+        if !cfg!(target_os = "macos") && mods.alt && !mods.shift && !app.keytips.active()
+            && ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key, pressed: true, repeat: false, .. }
+                if TAB_KEYS.iter().any(|(k, _)| *k == key.name())))) {
+            app.keytips.level = Some((None, String::new()));
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };
 
         // Buchstaben und Esc abfangen
         let typed: Vec<String> = ctx.input_mut(|i| {
             let mut out = Vec::new();
+            // Manche Plattformen liefern zusätzlich Text, andere nur Tastencodes.
+            let has_text = i.events.iter().any(|e| matches!(e, egui::Event::Text(_)));
             i.events.retain(|e| match e {
                 egui::Event::Text(t) => {
                     out.push(t.to_uppercase());
@@ -144,7 +174,12 @@ impl KeyTips {
                     out.push("\u{1b}".into());
                     false
                 }
-                egui::Event::Key { pressed: true, modifiers, .. } if !modifiers.command => false,
+                egui::Event::Key { key, pressed: true, repeat, .. } => {
+                    if !has_text && !repeat && key.name().len() == 1 {
+                        out.push(key.name().to_uppercase());
+                    }
+                    false
+                }
                 _ => true,
             });
             out
@@ -154,6 +189,10 @@ impl KeyTips {
             if t == "\u{1b}" {
                 app.keytips.level = match &app.keytips.level {
                     Some((Some(_), p)) if !p.is_empty() => Some((tab, String::new())),
+                    Some((Some(_), _)) if app.keytips.more => {
+                        app.keytips.more = false;
+                        Some((tab, String::new()))
+                    }
                     Some((Some(_), _)) => Some((None, String::new())),
                     _ => None,
                 };
@@ -178,10 +217,17 @@ impl KeyTips {
                     }
                 }
                 Some(tab_i) => {
+                    if prefix.is_empty() && t == "0" && app.keytips.overflow.is_some() {
+                        app.keytips.more = true;
+                        continue;
+                    }
                     let seq = format!("{prefix}{t}");
                     let entries: Vec<_> = TABLE.iter().filter(|(ti, k, _, _)| *ti == tab_i && k.starts_with(&seq)).collect();
                     if let Some((_, _, cmd, _)) = entries.iter().find(|(_, k, _, _)| *k == seq) {
-                        app.keytips.level = None;
+                        if !enabled(app, cmd) {
+                            continue;
+                        }
+                        app.keytips.clear();
                         let cmd = *cmd;
                         if cmd == "branch.auto" {
                             // über den Befehl: kein leerer Verlaufsschritt, wenn kein Ast gewählt ist
@@ -199,13 +245,23 @@ impl KeyTips {
         }
     }
 
-    /// Fenster verliert den Fokus (Alt+Tab): Alt nicht scharf lassen
-    pub fn focus_lost(&mut self) {
-        self.alt_armed = false;
-    }
 }
 
-
+fn enabled(app: &Mindfrei, cmd: &str) -> bool {
+    let root = app.s.sel == app.s.map.root;
+    match cmd {
+        "edit.cut" | "edit.duplicate" | "node.delete" | "node.up" | "node.down" |
+        "node.before" | "node.parent" | "branch.auto" => !root,
+        "node.summary" => !app.s.map.nodes[app.s.sel].children.is_empty(),
+        "node.fold" => !root && !app.s.map.nodes[app.s.sel].children.is_empty(),
+        "node.bold" => app.s.map.depth(app.s.sel) >= 2,
+        "edit.undo" => !app.s.undo.is_empty(),
+        "edit.redo" => !app.s.redo.is_empty(),
+        "find.next" => !app.hits.is_empty(),
+        "help.update" => !cfg!(target_arch = "wasm32"),
+        _ => true,
+    }
+}
 
 fn badge(painter: &egui::Painter, k: &Tok, text: &str, at: Pos2) {
     let g = painter.layout_no_wrap(text.into(), FontId::new(10.5, family(true)), k.text);
@@ -233,30 +289,89 @@ pub fn paint(app: &Mindfrei, ctx: &egui::Context, tab_rects: &[(usize, Rect)], f
         }
         Some(t) => {
             let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
-            for (ti, seq, _, label) in TABLE {
-                if ti != t || !seq.starts_with(prefix.as_str()) {
+            if let Some((rect, _)) = app.keytips.overflow.filter(|_| prefix.is_empty() && !app.keytips.more) {
+                badge(&painter, &k, "0", rect.right_top() + vec2(-10.0, 29.0));
+            }
+            for (ti, seq, cmd, label) in TABLE {
+                if ti != t || !seq.starts_with(prefix.as_str()) || !enabled(app, cmd) {
                     continue;
                 }
                 if let Some((_, r)) = rects.iter().find(|(l, _)| l == label) {
                     let rest = &seq[prefix.len()..];
-                    let at = if r.height() > 40.0 { r.center_bottom() - vec2(0.0, 4.0) } else { pos2(r.left() + 12.0, r.bottom() - 2.0) };
+                    let at = if r.height() > 40.0 { r.right_top() + vec2(-10.0, 29.0) } else { pos2(r.left() + 12.0, r.center().y) };
                     badge(&painter, &k, rest, at);
                 }
             }
         }
     }
-    let _ = TABS;
 }
 
 #[cfg(test)]
 mod tests {
-    use super::TABLE;
+    use super::*;
+
+    fn key(key: Key) -> egui::Event {
+        egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }
+    }
+
+    fn frame(ctx: &egui::Context, app: &mut Mindfrei, modifiers: Modifiers, events: Vec<egui::Event>, focused: bool) {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 500.0))),
+            events: std::iter::once(egui::Event::ModifiersChanged(modifiers)).chain(events).collect(), focused, ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            KeyTips::process(app, ctx);
+            ribbon::show(app, ui);
+        });
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn keyboard_reaches_more_and_runs_one_command() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let press = |app: &mut Mindfrei, events| frame(&ctx, app, Modifiers::NONE, events, true);
+        press(&mut app, vec![key(Key::F10)]);
+        press(&mut app, vec![key(Key::W), egui::Event::Text("w".into())]);
+        assert_eq!(app.keytips.level, Some((Some(5), String::new())));
+        assert!(app.keytips.overflow.is_some());
+        press(&mut app, vec![key(Key::Num0)]);
+        press(&mut app, vec![]);
+        assert!(app.keytips.more);
+        let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
+        assert!(rects.iter().any(|(label, _)| label == "Übersichtskarte"));
+        press(&mut app, vec![key(Key::Escape)]);
+        assert!(!app.keytips.more && app.keytips.active());
+        let before = app.minimap;
+        press(&mut app, vec![key(Key::M), egui::Event::Text("m".into())]);
+        press(&mut app, vec![key(Key::K)]);
+        assert_ne!(before, app.minimap);
+        assert!(!app.keytips.active());
+    }
+
+    #[test]
+    fn alt_tracks_edges_and_disabled_commands_stay_inactive() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        app.s.sel = app.s.map.root;
+        frame(&ctx, &mut app, Modifiers::ALT, vec![key(Key::ArrowUp)], true);
+        frame(&ctx, &mut app, Modifiers::ALT, vec![], true);
+        frame(&ctx, &mut app, Modifiers::NONE, vec![], true);
+        assert!(!app.keytips.active());
+        frame(&ctx, &mut app, Modifiers::ALT, vec![], true);
+        frame(&ctx, &mut app, Modifiers::NONE, vec![], true);
+        assert!(app.keytips.active());
+        frame(&ctx, &mut app, Modifiers::NONE, vec![key(Key::R), key(Key::L)], true);
+        assert_eq!(app.keytips.level, Some((Some(0), String::new())));
+        frame(&ctx, &mut app, Modifiers::NONE, vec![], false);
+        assert!(!app.keytips.active());
+    }
 
     #[test]
     fn no_prefix_conflicts() {
         for (t, k, c, _) in TABLE {
             for (t2, k2, c2, _) in TABLE {
-                if t == t2 && k != k2 && k2.starts_with(k) {
+                if t == t2 && (k != k2 || c != c2) && k2.starts_with(k) {
                     panic!("KeyTip {k} ({c}) verdeckt {k2} ({c2}) im Register {t}");
                 }
             }

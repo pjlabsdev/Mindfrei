@@ -119,6 +119,7 @@ pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &T
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
 fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let source = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
@@ -129,7 +130,9 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
     let w = (tw + 14.0).max(54.0);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, BIG_H), sense);
-    keytips::register(ui.ctx(), label, rect);
+    if ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), source, rect);
+    }
     paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
 
@@ -146,13 +149,14 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
 pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let source = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 8.0 };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(26.0 + tw, SMALL_H), sense);
-    if !label.is_empty() {
-        keytips::register(ui.ctx(), label, rect);
+    if !label.is_empty() && ui.is_rect_visible(rect) {
+        keytips::register(ui.ctx(), source, rect);
     }
     paint_fill(ui, rect, 4.0, &resp, k, on, enabled);
     let p = ui.painter();
@@ -251,6 +255,7 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
+    app.keytips.overflow = None;
     let k = Tok::of(app.theme());
     let h = if app.ribbon_collapsed { TAB_ROW + 8.0 } else { TAB_ROW + CARD + 12.0 };
     egui::Panel::top("ribbon")
@@ -274,7 +279,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
                 let tab = app.ribbon_tab;
-                let key = egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::get().code()));
+                let key = egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::current().code));
                 let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
                 let cut = if widths.is_empty() { usize::MAX } else { overflow_cut(&widths, inner.width()) };
                 let (_, mut measured) = with_flow(&widths, 0, cut, || {
@@ -287,7 +292,10 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                         big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", false, true)
                     });
                     let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
-                    egui::Popup::menu(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+                    app.keytips.overflow = Some((more.inner.rect, egui::Popup::default_response_id(&more.inner)));
+                    let popup = egui::Popup::menu(&more.inner);
+                    let popup = if app.keytips.more { popup.open(true) } else { popup };
+                    popup.close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                         // Auch bei geringer Fensterhöhe müssen die letzten Gruppen erreichbar sein.
                         egui::ScrollArea::both().max_width(max_w).max_height((ui.ctx().content_rect().height() - 210.0).max(CARD)).show(ui, |ui| {
                             // die übrigen Gruppen in Zeilen, so breit wie das Fenster
@@ -319,6 +327,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     ui.ctx().request_repaint();
                 }
             });
+            if app.keytips.overflow.is_none() {
+                app.keytips.more = false;
+            }
             keytips::paint(app, &ctx, &tab_rects, file_rect);
         });
 }
@@ -357,7 +368,7 @@ fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
 /// Breite jeder Gruppe eines Registers, wie im letzten Bild gemessen (für Tests).
 #[cfg(test)]
 pub fn group_widths(ctx: &egui::Context, tab: usize) -> Vec<f32> {
-    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::get().code())))).unwrap_or_default()
+    ctx.data(|d| d.get_temp(egui::Id::unique(("pj_ribbon_widths", tab, crate::i18n::current().code)))).unwrap_or_default()
 }
 
 fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Option<Rect>) {
@@ -380,7 +391,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
             });
             let padding = ((ui.available_width() - widths.iter().sum::<f32>() - 240.0) / TABS.len() as f32).clamp(6.0, 22.0);
             for (i, name) in TABS.iter().enumerate() {
-                let name = &crate::i18n::tr(name);
+                let name = &crate::i18n::trc("Register", name);
                 let active = app.ribbon_tab == i;
                 let font = FontId::new(13.5, if active { family(true) } else { FontFamily::Proportional });
                 let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
@@ -420,7 +431,7 @@ fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, Rect)>, Opt
                 if !app.search.is_empty() {
                     let count = app.hits.len();
                     let compact = ui.available_width() < 280.0;
-                    let label = if compact { count.to_string() } else { format!("{count} {}", crate::i18n::tr("Treffer")) };
+                    let label = if compact { count.to_string() } else { match count { 0 => crate::i18n::tr("keine Treffer").into(), 1 => crate::i18n::tr("1 Treffer").into(), n => crate::i18n::trf("{} Treffer", &[&n]) } };
                     ui.label(RichText::new(label).size(12.0).color(k.dim));
                 }
                 let r = ui.add(
@@ -572,7 +583,7 @@ fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
     let id = app.s.sel;
     for (name, col) in MARKERS {
         let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch_value(ui, col, current, &format!("Markierung {name}")).clicked() {
+        if swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)])).clicked() {
             app.exec_sel("format.marker", serde_json::json!({"color": col}));
         }
     }
@@ -658,14 +669,14 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
         let cb = big(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
         egui::Popup::menu(&cb).show(|ui| {
-            ui.label(RichText::new("Clipart").size(11.5).color(k.dim));
+            ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
             egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
                 for (i, (name, label)) in crate::media::CLIPARTS.iter().enumerate() {
                     let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
                     let on = n.image.as_deref() == Some(&format!("clip:{name}"));
                     paint_fill(ui, r, 5.0, &resp, k, on, true);
                     draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
-                    if resp.on_hover_text(*label).clicked() {
+                    if resp.on_hover_text(crate::i18n::tr(label)).clicked() {
                         app.exec_sel("node.clipart", serde_json::json!({"name": name}));
                     }
                     if i % 6 == 5 {
@@ -673,7 +684,7 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 }
             });
-            if is_clip && ui.button("Clipart entfernen").clicked() {
+            if is_clip && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
                 app.exec_sel("node.clipart", serde_json::json!({"name": null}));
             }
         });
@@ -706,10 +717,10 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if let Some(v) = size_box(ui, pt) {
                     app.exec_sel("node.font", serde_json::json!({"size": v}));
                 }
-                if small(ui, k, Icon::FontBigger, "", "Schrift vergrößern (nächste Größe)", false, true).clicked() {
+                if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, true).clicked() {
                     app.run("font.bigger");
                 }
-                if small(ui, k, Icon::FontSmaller, "", "Schrift verkleinern (vorige Größe)", false, true).clicked() {
+                if small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, true).clicked() {
                     app.run("font.smaller");
                 }
             });
@@ -820,7 +831,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let more = small(ui, k, Icon::Smiley, "Weitere", "Zeichen, Gesichter und mehr", false, true);
             egui::Popup::menu(&more).show(|ui| {
                 for (title, names) in draw::ICON_GROUPS.iter().skip(3) {
-                    ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                    ui.label(RichText::new(crate::i18n::tr(title)).size(11.5).color(k.dim));
                     ui.horizontal(|ui| {
                         for name in *names {
                             icon_cell(app, ui, k, name);
@@ -836,6 +847,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Seite", |ui| {
         paper_button(app, ui, k);
         orientation_column(app, ui, k);
+        page_extras(app, ui, k);
     });
 }
 
@@ -851,6 +863,10 @@ fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
 }
 
 pub fn icon_label(name: &str) -> String {
+    crate::i18n::tr_dyn(&icon_label_de(name))
+}
+
+fn icon_label_de(name: &str) -> String {
     match name {
         n if n.starts_with("full-") => format!("Priorität {}", &n[5..]),
         n if n.ends_with('%') => format!("Fortschritt {n}"),
@@ -998,7 +1014,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                     for g in groups {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(g).small().color(k.dim));
+                        ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
                         egui::Grid::new(("designs", g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
                             for (i, d) in designs.iter().filter(|d| d.group == g).enumerate() {
                                 if design_card(app, ui, k, d, cur.as_deref() == Some(d.name)).clicked() {
@@ -1041,6 +1057,14 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
             if small(ui, k, Icon::Numbering, "Nummerierung", "Hauptäste und Unterpunkte nummerieren (1., 1.1 …)", numbering, true).clicked() {
                 app.exec("style.set", serde_json::json!({"numbering": !numbering}));
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::FontBigger, "Alles größer", "Alle Punkte der Map je eine Schriftgröße größer – die Verhältnisse bleiben", false, true).clicked() {
+                app.run("font.allBigger");
+            }
+            if small(ui, k, Icon::FontSmaller, "Alles kleiner", "Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben", false, true).clicked() {
+                app.run("font.allSmaller");
             }
         });
     });
@@ -1100,7 +1124,6 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Arbeitsfläche", |ui| {
-        paper_button(app, ui, k);
         column(ui, |ui| {
             if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
                 app.run("view.paperLight");
@@ -1121,7 +1144,7 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let (bw, bh) = app.last_layout.as_ref().map_or((400.0, 250.0), |l| (l.bounds.w, l.bounds.h));
     let short = ps.short_label(bw, bh);
-    let label = format!("Papier\n{short}");
+    let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
     let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
     egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(250.0);
@@ -1176,6 +1199,83 @@ fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
         if let Some(p) = pick {
             app.run(&format!("paper.{p}"));
+        }
+    });
+}
+
+/// Maßstab und Kopfzeile des Blatts.
+fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    use crate::page::{PageSetup, HEADER_FIELDS};
+    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    column(ui, |ui| {
+        let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {} %", &[&format!("{:.0}", ps.scale_pct)]) };
+        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, ps.canvas);
+        egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_min_width(200.0);
+            for v in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0] {
+                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, format!("{v:.0} %")).clicked() {
+                    app.exec("style.paper", serde_json::json!({"scale": v}));
+                    app.fit_next = true;
+                }
+            }
+            ui.horizontal(|ui| {
+                ui.label(crate::i18n::tr("Eigener:"));
+                let mut v = ps.scale_pct;
+                let r = ui.add(egui::DragValue::new(&mut v).range(10.0..=400.0).speed(1.0).suffix(" %"));
+                if (r.drag_stopped() || r.lost_focus()) && (v - ps.scale_pct).abs() > 0.1 {
+                    app.exec("style.paper", serde_json::json!({"scale": v}));
+                    app.fit_next = true;
+                }
+            });
+            ui.separator();
+            if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
+                app.exec("style.paper", serde_json::json!({"fitOne": !ps.fit_one}));
+                app.fit_next = true;
+            }
+        });
+        let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), ps.canvas);
+        egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_min_width(320.0);
+            ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
+            let id = egui::Id::unique("pj_header_edit");
+            let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
+            let mut commit = false;
+            egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+                for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
+                    ui.label(crate::i18n::tr(name));
+                    let r = ui.add(egui::TextEdit::singleline(&mut h[i]).desired_width(220.0));
+                    commit |= r.lost_focus();
+                    ui.end_row();
+                }
+            });
+            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+            ui.horizontal_wrapped(|ui| {
+                for (f, tip) in HEADER_FIELDS {
+                    if ui.small_button(*f).on_hover_text(crate::i18n::tr(tip)).clicked() {
+                        h[2].push_str(f);
+                        commit = true;
+                    }
+                }
+            });
+            ui.separator();
+            let mut preset: Option<[&str; 3]> = None;
+            if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
+                preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
+            }
+            if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
+                preset = Some(["", "", ""]);
+            }
+            if let Some(p) = preset {
+                h = p.map(String::from);
+                commit = true;
+            }
+            if commit && h != ps.header {
+                app.exec("style.paper", serde_json::json!({"header": h.clone()}));
+            }
+            ui.data_mut(|d| d.insert_temp(id, h));
+        });
+        if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
+            ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
         }
     });
 }
@@ -1324,8 +1424,9 @@ fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme::Design, o
     p.rect_filled(Rect::from_center_size(c, vec2(20.0, 9.0)), 4.5, t.root_fill);
     // Name in der Schrift des Designs
     let fam = egui::FontFamily::Name(d.font.unwrap_or(crate::fonts::DEFAULT).into());
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, d.name, FontId::new(12.5, fam), k.text);
-    resp.on_hover_text(format!("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", d.name, d.theme, d.shape.label(), d.line.label(), d.font.unwrap_or(crate::fonts::DEFAULT)))
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(d.name), FontId::new(12.5, fam), k.text);
+    use crate::i18n::tr;
+    resp.on_hover_text(crate::i18n::trf("Design „{}“ – Farben „{}“, {}, {}, Schrift {}", &[&tr(d.name), &tr(d.theme), &tr(d.shape.label()), &tr(d.line.label()), &d.font.unwrap_or(crate::fonts::DEFAULT)]))
 }
 
 
@@ -1382,7 +1483,7 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             for lv in 1..=3 {
-                if small(ui, k, Icon::Level, &format!("Ebene {lv}"), &format!("Nur bis Ebene {lv} zeigen"), false, true).clicked() {
+                if small(ui, k, Icon::Level, &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, true).clicked() {
                     app.exec("view.showLevel", serde_json::json!({"level": lv}));
                     app.fit_next = true;
                 }
@@ -1458,7 +1559,7 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
         for (name, g, _, _) in crate::fonts::FONTS {
             if *g != group {
                 group = g;
-                ui.label(egui::RichText::new(*g).small().weak());
+                ui.label(egui::RichText::new(crate::i18n::tr(g)).small().weak());
             }
             let text = egui::RichText::new(*name).size(15.0).family(egui::FontFamily::Name((*name).into()));
             if ui.selectable_label(!inherited && *name == shown, text).clicked() {

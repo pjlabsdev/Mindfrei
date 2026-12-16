@@ -1,78 +1,357 @@
-//! Sprache der Oberfläche. Schlüssel sind die deutschen Texte, Kataloge liegen in
-//! `assets/i18n/<code>.tsv` (Spalten: Deutsch, Übersetzung; `\n` = Zeilenumbruch).
-//! Fehlt eine Übersetzung, erscheint der deutsche Text (wie in den Crafting Apps).
+//! Sprache der Oberfläche.
+//!
+//! Die Texte stehen im Code auf Deutsch; sie sind zugleich die Schlüssel. Jede weitere Sprache ist
+//! eine Datei `assets/i18n/<code>.tsv` (Sprachcode nach ISO 639-1, z. B. `fr`) mit zwei Spalten:
+//! deutscher Text, Übersetzung (`\n` = Zeilenumbruch). Die erste Zeile `# Deutsch<Tab><Name>`
+//! nennt den Namen der Sprache in ihr selbst. `build.rs` findet die Dateien von allein – eine
+//! neue Sprache braucht also keinen Code.
+//!
+//! Platzhalter: `{}` der Reihe nach, `{0}`, `{1}` … für eine andere Reihenfolge in der Übersetzung.
+//! Fehlt ein Text in einer Sprache, gilt Englisch, dann Deutsch.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU8, Ordering};
-use std::sync::OnceLock;
+use std::fmt::Display;
+#[cfg(not(test))]
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
-pub enum Language {
-    #[default]
-    De,
-    En,
+include!(concat!(env!("OUT_DIR"), "/catalogs.rs"));
+
+/// Eine Sprache der Oberfläche.
+pub struct Lang {
+    /// ISO-639-1-Code, z. B. `de`, `en`, `pt`
+    pub code: &'static str,
+    /// Name in der Sprache selbst, z. B. „Français“
+    pub name: &'static str,
+    texts: HashMap<String, &'static str>,
+    /// Schlüssel mit Platzhaltern `{}`, für [`tr_dyn`]
+    patterns: Vec<(Vec<String>, &'static str)>,
 }
 
-impl Language {
-    pub const ALL: [Language; 2] = [Language::De, Language::En];
-    pub fn name(self) -> &'static str {
-        match self {
-            Language::De => "Deutsch",
-            Language::En => "English",
-        }
+impl Lang {
+    /// Gibt es für diesen deutschen Text eine Übersetzung?
+    pub fn has(&self, key: &str) -> bool {
+        self.texts.contains_key(key)
     }
-    pub fn code(self) -> &'static str {
-        match self {
-            Language::De => "de",
-            Language::En => "en",
-        }
+    /// Alle übersetzten Texte (für Prüfungen).
+    pub fn values(&self) -> std::collections::HashSet<&'static str> {
+        self.texts.values().copied().collect()
     }
 }
 
-static CURRENT: AtomicU8 = AtomicU8::new(0);
-
-pub fn set(l: Language) {
-    CURRENT.store(l as u8, Ordering::Relaxed);
+fn unescape(s: &str) -> String {
+    s.replace("\\n", "\n").replace("\\t", "\t")
 }
 
-pub fn get() -> Language {
-    if CURRENT.load(Ordering::Relaxed) == 1 { Language::En } else { Language::De }
-}
-
-fn parse(src: &'static str) -> HashMap<String, &'static str> {
-    let mut m = HashMap::new();
-    for line in src.lines() {
-        if line.starts_with('#') || line.trim().is_empty() {
+fn parse(code: &'static str, src: &'static str) -> Lang {
+    let mut name: &'static str = code;
+    let mut texts = HashMap::new();
+    for (i, line) in src.lines().enumerate() {
+        if line.starts_with('#') {
+            if i == 0 {
+                if let Some((_, n)) = line.split_once('\t') {
+                    name = n.trim();
+                }
+            }
             continue;
         }
         if let Some((k, v)) = line.split_once('\t') {
-            let v: &'static str = Box::leak(v.replace("\\n", "\n").into_boxed_str());
-            m.insert(k.replace("\\n", "\n"), v);
+            if !k.is_empty() && !v.is_empty() {
+                let v: &'static str = Box::leak(unescape(v).into_boxed_str());
+                texts.insert(unescape(k), v);
+            }
         }
     }
-    m
+    let patterns = texts.iter().filter(|(k, _)| k.contains("{}")).map(|(k, v)| (k.split("{}").map(str::to_string).collect(), *v)).collect();
+    Lang { code, name, texts, patterns }
 }
 
-fn english() -> &'static HashMap<String, &'static str> {
-    static EN: OnceLock<HashMap<String, &'static str>> = OnceLock::new();
-    EN.get_or_init(|| parse(include_str!("../../../assets/i18n/en.tsv")))
+/// Alle Sprachen; die erste ist Deutsch (die Sprache des Codes).
+pub fn languages() -> &'static [Lang] {
+    static ALL: OnceLock<Vec<Lang>> = OnceLock::new();
+    ALL.get_or_init(|| {
+        let mut v = vec![Lang { code: "de", name: "Deutsch", texts: HashMap::new(), patterns: Vec::new() }];
+        let mut rest: Vec<Lang> = CATALOGS.iter().filter(|(c, _)| *c != "de").map(|(c, s)| parse(c, s)).collect();
+        rest.sort_by_key(|l| (l.code != "en", l.name.to_lowercase()));
+        v.extend(rest);
+        v
+    })
+}
+
+#[cfg(not(test))]
+static CURRENT: AtomicUsize = AtomicUsize::new(0);
+#[cfg(not(test))]
+fn cur() -> usize {
+    CURRENT.load(Ordering::Relaxed)
+}
+#[cfg(not(test))]
+fn store(i: usize) {
+    CURRENT.store(i, Ordering::Relaxed);
+}
+// in Tests je Faden, damit parallele Tests sich die Sprache nicht gegenseitig umstellen
+#[cfg(test)]
+thread_local! {
+    static CURRENT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[cfg(test)]
+fn cur() -> usize {
+    CURRENT.with(|c| c.get())
+}
+#[cfg(test)]
+fn store(i: usize) {
+    CURRENT.with(|c| c.set(i));
+}
+
+fn index_of(code: &str) -> Option<usize> {
+    let base = code.split(['-', '_', '.', '@']).next().unwrap_or_default().to_ascii_lowercase();
+    languages().iter().position(|l| l.code == base)
+}
+
+/// Sprache des Systems, sofern es dafür einen Katalog gibt (sonst Englisch).
+pub fn system_code() -> &'static str {
+    // Tests laufen auf Deutsch, egal wie der Rechner eingestellt ist
+    #[cfg(test)]
+    return "de";
+    #[cfg(all(not(test), not(target_arch = "wasm32")))]
+    {
+        for loc in sys_locale::get_locales() {
+            if let Some(i) = index_of(&loc) {
+                return languages()[i].code;
+            }
+        }
+    }
+    #[allow(unreachable_code)]
+    "en"
+}
+
+/// Wählt die Sprache: ein Code wie `fr` oder `None` für die Sprache des Systems.
+pub fn set(code: Option<&str>) {
+    let i = code.and_then(index_of).or_else(|| index_of(system_code())).unwrap_or(0);
+    store(i);
+}
+
+/// Die gewählte Sprache.
+pub fn current() -> &'static Lang {
+    let all = languages();
+    &all[cur().min(all.len() - 1)]
+}
+
+fn english() -> Option<&'static Lang> {
+    languages().iter().find(|l| l.code == "en")
 }
 
 /// Übersetzt einen deutschen Oberflächentext in die gewählte Sprache.
 pub fn tr(s: &str) -> &str {
-    match get() {
-        Language::De => s,
-        Language::En => english().get(s).copied().unwrap_or(s),
+    let l = current();
+    if l.code == "de" {
+        return s;
     }
+    l.texts.get(s).copied().or_else(|| english().and_then(|e| e.texts.get(s).copied())).unwrap_or(s)
+}
+
+/// Übersetzt ein Wort, das je nach Stelle anders heißt (z. B. „Links“ = links oder Hyperlinks):
+/// Schlüssel im Katalog `Kontext|Text`, sonst wie [`tr`].
+pub fn trc<'a>(context: &str, s: &'a str) -> &'a str {
+    let l = current();
+    if l.code == "de" {
+        return s;
+    }
+    let key = format!("{context}|{s}");
+    l.texts.get(&key).copied().or_else(|| english().and_then(|e| e.texts.get(&key).copied())).unwrap_or_else(|| tr(s))
+}
+
+/// Setzt Werte in einen übersetzten Text ein: `{}` der Reihe nach oder `{0}`, `{1}` …
+pub fn fill(t: &str, args: &[&dyn Display]) -> String {
+    let mut out = String::with_capacity(t.len() + 16);
+    let mut next = 0;
+    let mut rest = t;
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        let after = &rest[i + 1..];
+        let Some(j) = after.find('}') else {
+            out.push_str(&rest[i..]);
+            return out;
+        };
+        let inner = &after[..j];
+        let idx = if inner.is_empty() {
+            next += 1;
+            Some(next - 1)
+        } else {
+            inner.parse::<usize>().ok()
+        };
+        match idx.and_then(|k| args.get(k)) {
+            Some(a) => out.push_str(&a.to_string()),
+            None => {
+                out.push('{');
+                out.push_str(inner);
+                out.push('}');
+            }
+        }
+        rest = &after[j + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Übersetzt einen Text mit Platzhaltern und setzt die Werte ein.
+pub fn trf(t: &str, args: &[&dyn Display]) -> String {
+    fill(tr(t), args)
+}
+
+fn match_pattern<'a>(pieces: &[String], s: &'a str) -> Option<Vec<&'a str>> {
+    let (first, last) = (pieces.first()?, pieces.last()?);
+    if pieces.len() < 2 || !s.starts_with(first.as_str()) || !s.ends_with(last.as_str()) || s.len() < first.len() + last.len() {
+        return None;
+    }
+    let mut caps = Vec::new();
+    let mut rest = &s[first.len()..s.len() - last.len()];
+    for p in &pieces[1..pieces.len() - 1] {
+        let i = if p.is_empty() { 0 } else { rest.find(p.as_str())? };
+        caps.push(&rest[..i]);
+        rest = &rest[i + p.len()..];
+    }
+    caps.push(rest);
+    Some(caps)
+}
+
+fn lookup_dyn(l: &Lang, s: &str) -> Option<String> {
+    if let Some(t) = l.texts.get(s) {
+        return Some((*t).to_string());
+    }
+    // längster passender Schlüssel gewinnt (der genaueste)
+    let mut best: Option<(usize, String)> = None;
+    for (pieces, t) in &l.patterns {
+        let fixed: usize = pieces.iter().map(String::len).sum();
+        if best.as_ref().is_some_and(|(b, _)| *b >= fixed) {
+            continue;
+        }
+        if let Some(caps) = match_pattern(pieces, s) {
+            let caps: Vec<String> = caps.iter().map(|c| tr_dyn(c)).collect();
+            let args: Vec<&dyn Display> = caps.iter().map(|c| c as &dyn Display).collect();
+            best = Some((fixed, fill(t, &args)));
+        }
+    }
+    best.map(|b| b.1)
+}
+
+fn translate_dyn(s: &str) -> String {
+    let l = current();
+    if l.code == "de" || s.is_empty() {
+        return s.to_string();
+    }
+    if let Some(t) = lookup_dyn(l, s).or_else(|| english().and_then(|e| lookup_dyn(e, s))) {
+        return t;
+    }
+    // „befehl.id: Meldung“ oder „Datei: Meldung“ – beide Teile einzeln
+    if let Some((a, b)) = s.split_once(": ") {
+        let (ta, tb) = (translate_dyn(a), translate_dyn(b));
+        if ta != a || tb != b {
+            return format!("{ta}: {tb}");
+        }
+    }
+    s.to_string()
+}
+
+/// Übersetzt einen fertig zusammengesetzten Text (Meldungen aus dem Kern), auch wenn er Werte
+/// enthält: Schlüssel mit `{}` passen auf beliebige Werte an ihrer Stelle.
+pub fn tr_dyn(s: &str) -> String {
+    static CACHE: OnceLock<Mutex<HashMap<(usize, String), String>>> = OnceLock::new();
+    let key = (cur(), s.to_string());
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some(t) = cache.lock().ok().and_then(|c| c.get(&key).cloned()) {
+        return t;
+    }
+    let t = translate_dyn(s);
+    if let Ok(mut c) = cache.lock() {
+        if c.len() > 2000 {
+            c.clear();
+        }
+        c.insert(key, t.clone());
+    }
+    t
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn placeholders(s: &str) -> Vec<String> {
+        let mut v: Vec<String> = Vec::new();
+        let mut rest = s;
+        while let Some(i) = rest.find('{') {
+            let Some(j) = rest[i..].find('}') else { break };
+            let inner = &rest[i + 1..i + j];
+            if inner.chars().all(|c| c.is_ascii_digit()) {
+                v.push(rest[i..i + j + 1].to_string());
+            }
+            rest = &rest[i + 1..];
+        }
+        v
+    }
+
     #[test]
-    fn catalog() {
-        assert!(english().len() > 250);
-        assert_eq!(english().get("Rück-\ngängig").copied(), Some("Undo"));
+    fn catalogs_load() {
+        let codes: Vec<&str> = languages().iter().map(|l| l.code).collect();
+        for c in ["de", "en", "es", "pt", "fr"] {
+            assert!(codes.contains(&c), "{c} fehlt: {codes:?}");
+        }
+        let en = english().expect("en");
+        assert_eq!(en.texts.get("Rück-\ngängig").copied(), Some("Undo"));
+        for l in languages() {
+            assert!(!l.name.is_empty() && l.name != l.code, "{}: Name fehlt in der ersten Zeile", l.code);
+        }
+    }
+
+    /// Jede Sprache hat alle Texte des englischen Katalogs, mit denselben Platzhaltern.
+    #[test]
+    fn catalogs_complete() {
+        let en = english().expect("en");
+        let mut problems = Vec::new();
+        for l in languages().iter().filter(|l| l.code != "de") {
+            for k in en.texts.keys() {
+                match l.texts.get(k) {
+                    None => problems.push(format!("{}: fehlt {k:?}", l.code)),
+                    Some(t) => {
+                        let (mut a, mut b) = (placeholders(k), placeholders(t));
+                        if b.iter().any(|p| p[1..p.len() - 1].parse::<usize>().is_ok()) {
+                            // nummerierte Platzhalter: nur die Anzahl zählt
+                            if a.len() != b.len() {
+                                problems.push(format!("{}: Platzhalter in {k:?}", l.code));
+                            }
+                            continue;
+                        }
+                        a.sort();
+                        b.sort();
+                        if a != b {
+                            problems.push(format!("{}: Platzhalter in {k:?} → {t:?}", l.code));
+                        }
+                    }
+                }
+            }
+            for k in l.texts.keys() {
+                if !en.texts.contains_key(k) {
+                    problems.push(format!("{}: unbekannter Schlüssel {k:?} (nicht in en.tsv)", l.code));
+                }
+            }
+        }
+        assert!(problems.is_empty(), "{} Probleme:\n{}", problems.len(), problems.join("\n"));
+    }
+
+    #[test]
+    fn fill_and_patterns() {
+        assert_eq!(fill("{} von {}", &[&1, &2]), "1 von 2");
+        assert_eq!(fill("{1} of {0}", &[&1, &2]), "2 of 1");
+        let p: Vec<String> = "Seite {} gibt es nicht".split("{}").map(str::to_string).collect();
+        assert_eq!(match_pattern(&p, "Seite 7 gibt es nicht"), Some(vec!["7"]));
+        assert_eq!(match_pattern(&p, "Seite 7 gibt es"), None);
+        set(Some("en"));
+        assert_eq!(tr_dyn("Gespeichert: a.mm"), "Saved: a.mm");
+        assert_eq!(tr("Abbrechen"), "Cancel");
+        set(Some("fr"));
+        assert_eq!(tr("Abbrechen"), "Annuler");
+        set(Some("pt_BR.UTF-8"));
+        assert_eq!(current().code, "pt");
+        set(Some("de"));
+        assert_eq!(tr("Abbrechen"), "Abbrechen");
     }
 }

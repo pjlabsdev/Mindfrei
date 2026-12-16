@@ -7,6 +7,7 @@
 <p align="center">
 Ein schneller, nativer Mindmap-Editor in Rust – eine Datei, kein Electron, kein Konto.<br>
 Läuft auf macOS, Windows und Linux und öffnet <code>.mm</code>-Dateien von Freeplane und FreeMind direkt.
+Oberfläche auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch (<a href="assets/i18n/README.md">weitere Sprachen hinzufügen</a>).
 </p>
 
 ![Mindfrei mit heller Oberfläche: Mindmap „Mindfrei 1.0 Launch“ mit Menüband, Aufgaben, Callout, Zusammenfassung und Beziehung](docs/screenshots/mindmap-hell.png)

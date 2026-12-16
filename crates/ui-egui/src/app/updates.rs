@@ -111,7 +111,7 @@ impl Mindfrei {
                     ui.label(RichText::new(crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.")).strong());
                 }
                 UpdState::Available(rel) => {
-                    ui.label(RichText::new(format!("Version {} ist verfügbar.", rel.version)).strong());
+                    ui.label(RichText::new(crate::i18n::trf("Version {} ist verfügbar.", &[&rel.version])).strong());
                     if !rel.notes.trim().is_empty() {
                         egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
                             ui.label(rel.notes.trim());
@@ -141,7 +141,7 @@ impl Mindfrei {
                 }
                 UpdState::Failed(e) => {
                     ui.label(RichText::new(crate::i18n::tr("Aktualisierung nicht möglich")).strong());
-                    ui.label(e);
+                    ui.label(crate::i18n::tr_dyn(e));
                     if ui.button(crate::i18n::tr("Erneut versuchen")).clicked() {
                         action = Some(3);
                     }

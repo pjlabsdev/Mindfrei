@@ -16,7 +16,8 @@ pub const MAC_TITLE_BAR: f32 = 38.0;
 /// Ältere macOS-Versionen brauchen weniger, der Abstand ist dort nur etwas größer.
 const MAC_LIGHTS_END: f32 = 76.0;
 const MAC_CONTENT_LEFT: f32 = MAC_LIGHTS_END + 16.0;
-const TITLE_LEFT_PAD: f32 = if MAC { MAC_CONTENT_LEFT } else { 10.0 };
+/// Rand links und rechts, wo kein Fensterknopf liegt
+const EDGE_PAD: f32 = 10.0;
 const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 40.0 };
 /// Höhe der Knöpfe in der Titelleiste
 const CH: f32 = 30.0;
@@ -30,6 +31,143 @@ const TITLE_GAP: f32 = 12.0;
 
 /// Eigene Fensterknöpfe gibt es auf Windows und Linux (Fenster ohne Systemrahmen).
 pub const WINDOW_CONTROLS: bool = cfg!(not(any(target_os = "macos", target_arch = "wasm32")));
+
+/// Ein Fensterknopf (Minimieren, Maximieren, Schließen).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Control {
+    Minimize,
+    Maximize,
+    Close,
+}
+
+/// Wo die Fensterknöpfe des Systems bzw. die eigenen liegen.
+#[derive(Clone, PartialEq, Debug)]
+pub struct ControlLayout {
+    /// Knöpfe am linken Rand, von links nach rechts
+    pub left: Vec<Control>,
+    /// Knöpfe am rechten Rand, von links nach rechts
+    pub right: Vec<Control>,
+}
+
+impl ControlLayout {
+    /// Windows und die meisten Linux-Oberflächen: rechts, Schließen ganz außen
+    pub fn right_default() -> Self {
+        Self { left: vec![], right: vec![Control::Minimize, Control::Maximize, Control::Close] }
+    }
+
+    /// Liest eine Knopf-Anordnung im Format von GNOME/GTK (`"close,minimize:maximize"`,
+    /// `"appmenu:minimize,maximize,close"`): vor dem Doppelpunkt links, danach rechts.
+    /// Unbekannte Namen (appmenu, icon, spacer) werden übergangen.
+    pub fn parse(spec: &str) -> Option<Self> {
+        let spec = spec.trim().trim_matches(|c| c == '\'' || c == '"');
+        let (l, r) = spec.split_once(':')?;
+        let side = |part: &str| -> Vec<Control> {
+            part.split(',')
+                .filter_map(|n| match n.trim() {
+                    "minimize" => Some(Control::Minimize),
+                    "maximize" => Some(Control::Maximize),
+                    "close" => Some(Control::Close),
+                    _ => None,
+                })
+                .collect()
+        };
+        let out = Self { left: side(l), right: side(r) };
+        (!out.left.is_empty() || !out.right.is_empty()).then_some(out)
+    }
+
+    /// Anordnung dieses Systems; unter Linux aus den Einstellungen der Oberfläche
+    /// (GNOME, Cinnamon, Budgie, MATE und alle, die die GTK-Einstellung setzen).
+    pub fn system() -> Self {
+        // eigene Vorgabe, z. B. MINDFREI_BUTTON_LAYOUT="close,minimize,maximize:" für Knöpfe links
+        if let Some(l) = std::env::var("MINDFREI_BUTTON_LAYOUT").ok().and_then(|v| Self::parse(&v)) {
+            return l;
+        }
+        #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+        {
+            for (schema, key) in [
+                ("org.gnome.desktop.wm.preferences", "button-layout"),
+                ("org.cinnamon.desktop.wm.preferences", "button-layout"),
+                ("org.mate.Marco.general", "button-layout"),
+            ] {
+                if let Ok(out) = std::process::Command::new("gsettings").args(["get", schema, key]).output() {
+                    if out.status.success() {
+                        if let Some(l) = Self::parse(&String::from_utf8_lossy(&out.stdout)) {
+                            return l;
+                        }
+                    }
+                }
+            }
+        }
+        Self::right_default()
+    }
+}
+
+fn control_layout() -> &'static ControlLayout {
+    static L: std::sync::OnceLock<ControlLayout> = std::sync::OnceLock::new();
+    L.get_or_init(ControlLayout::system)
+}
+
+/// Freier Platz links und rechts in der Titelleiste, den die Fensterknöpfe belegen.
+/// macOS: Ampel links (im Vollbild ausgeblendet). Windows/Linux: eigene Knöpfe an der Seite,
+/// die das System vorgibt.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Insets {
+    pub left: f32,
+    pub right: f32,
+}
+
+pub fn insets(fullscreen: bool) -> Insets {
+    insets_for(MAC, WINDOW_CONTROLS, control_layout(), fullscreen)
+}
+
+fn insets_for(mac: bool, own_controls: bool, layout: &ControlLayout, fullscreen: bool) -> Insets {
+    if fullscreen {
+        return Insets { left: EDGE_PAD, right: EDGE_PAD };
+    }
+    if mac {
+        return Insets { left: MAC_CONTENT_LEFT, right: EDGE_PAD };
+    }
+    if !own_controls {
+        return Insets { left: EDGE_PAD, right: EDGE_PAD };
+    }
+    let side = |n: usize| if n == 0 { EDGE_PAD } else { n as f32 * CONTROL_W + EDGE_PAD };
+    Insets { left: side(layout.left.len()), right: side(layout.right.len()) }
+}
+
+/// Wie viel die Titelleiste zeigen kann, wenn das Fenster schmal wird: zuerst verschwinden die
+/// Beschriftungen, dann die weniger wichtigen Knöpfe – nie überlagern sich Teile.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Density {
+    /// alles mit Beschriftung
+    Full,
+    /// ohne Text bei AutoSpeichern und Teilen
+    Compact,
+    /// nur Speichern, Rückgängig, Wiederholen, Teilen und Befehlssuche
+    Minimal,
+}
+
+/// Breite der Bedienelemente links und rechts je Stufe (ohne Ränder)
+fn widths(d: Density, autosave_w: f32, share_w: f32) -> (f32, f32) {
+    let toggle = 36.0 + 3.0;
+    let buttons = |n: f32| n * (CW + 3.0);
+    match d {
+        Density::Full => (autosave_w + 6.0 + toggle + 10.0 + buttons(5.0) + 18.0, CW + share_w + CW + 3.0 * 3.0 + 8.0),
+        Density::Compact => (toggle + 10.0 + buttons(5.0) + 18.0, CW + (CW + 14.0) + CW + 3.0 * 3.0 + 8.0),
+        Density::Minimal => (buttons(3.0), CW + (CW + 14.0) + 3.0 * 2.0 + 8.0),
+    }
+}
+
+/// Größte Stufe, bei der links und rechts samt Mindestplatz für den Titel passen
+fn density_for(width: f32, ins: Insets, autosave_w: f32, share_w: f32) -> Density {
+    const MIN_TITLE: f32 = 160.0;
+    for d in [Density::Full, Density::Compact] {
+        let (l, r) = widths(d, autosave_w, share_w);
+        if ins.left + l + MIN_TITLE + r + ins.right <= width {
+            return d;
+        }
+    }
+    Density::Minimal
+}
 
 fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
@@ -57,12 +195,34 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                 let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
             }
+            let fullscreen = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
+            let ins = insets(fullscreen);
+            let autosave_label = crate::i18n::tr("AutoSpeichern");
+            let share_label = crate::i18n::tr("Teilen");
+            let text_w = |t: &str| ui.painter().layout_no_wrap(t.to_string(), FontId::proportional(13.5), k.text).size().x;
+            let density = density_for(rect.width(), ins, text_w(autosave_label), text_w(share_label) + 50.0);
             ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing.x = 3.0;
-                ui.add_space(TITLE_LEFT_PAD);
+                ui.add_space(ins.left);
+                if density == Density::Minimal {
+                    if icon_button(ui, &k, Icon::Save, k.dim, &keys("Speichern (⌘S)"), vec2(CW, CH)).clicked() {
+                        app.save(false);
+                    }
+                    let can_undo = !app.s.undo.is_empty();
+                    let can_redo = !app.s.redo.is_empty();
+                    if icon_button(ui, &k, Icon::Undo, if can_undo { k.dim } else { k.disabled }, &keys("Rückgängig (⌘Z)"), vec2(CW, CH)).clicked() && can_undo {
+                        app.undo();
+                    }
+                    if icon_button(ui, &k, Icon::Redo, if can_redo { k.dim } else { k.disabled }, &keys("Wiederholen (⇧⌘Z)"), vec2(CW, CH)).clicked() && can_redo {
+                        app.redo();
+                    }
+                    return title_right(app, ui, &k, rect, ins, density);
+                }
                 // AutoSave
-                ui.label(RichText::new(crate::i18n::tr("AutoSpeichern")).size(13.5).color(k.dim));
-                ui.add_space(3.0);
+                if density == Density::Full {
+                    ui.label(RichText::new(autosave_label).size(13.5).color(k.dim));
+                    ui.add_space(3.0);
+                }
                 let paused = app.recovery_file.is_some();
                 let on = app.autosave && !paused;
                 let (r, resp) = ui.allocate_exact_size(vec2(36.0, 20.0), Sense::click());
@@ -78,7 +238,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                         app.status = crate::i18n::tr(tip).into();
                     } else {
                         app.run("file.autosave");
-                        app.status = if app.autosave { "AutoSpeichern ist an".into() } else { "AutoSpeichern ist aus".into() };
+                        app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
                     }
                 }
                 ui.add_space(10.0);
@@ -103,7 +263,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                     }
                     let labels: Vec<String> = app.s.undo.iter().rev().take(20).map(|(l, _)| l.clone()).collect();
                     for (i, l) in labels.iter().enumerate() {
-                        if ui.button(format!("{l} rückgängig")).clicked() {
+                        if ui.button(crate::i18n::trf("{} rückgängig", &[&crate::i18n::tr_dyn(l)])).clicked() {
                             for _ in 0..=i {
                                 app.undo();
                             }
@@ -132,78 +292,85 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                         }
                     }
                 });
-                let left_end = ui.min_rect().right();
-                let right = ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if WINDOW_CONTROLS {
-                        ui.add_space(3.0 * CONTROL_W);
-                    }
-                    ui.add_space(8.0);
-                    let wide = rect.width() >= 1080.0;
-                    if !wide && icon_button(ui, &k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(CW, CH)).clicked() {
-                        app.run("find.command");
-                    }
-                    let share = small_text_button(ui, &k, Icon::Share, crate::i18n::tr("Teilen"), crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
-                    egui::Popup::menu(&share).show(|ui| {
-                        for (label, id) in [
-                            ("Als Markdown exportieren (.md) …", "file.export.md"),
-                            ("Als OPML exportieren (.opml) …", "file.export.opml"),
-                            ("Als Bild exportieren (.png) …", "file.export.png"),
-                            ("Als PDF exportieren (.pdf) …", "file.export.pdf"),
-                            ("Als Webseite exportieren (.html) …", "file.export.html"),
-                            ("Als Grafik exportieren (.svg) …", "file.export.svg"),
-                            ("Kopie speichern (.mm) …", "file.saveAs"),
-                        ] {
-                            if ui.button(crate::i18n::tr(label)).clicked() {
-                                app.run(id);
-                            }
-                        }
-                    });
-                    let theme = icon_button(ui, &k, Icon::Moon, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(CW, CH));
-                    if theme.clicked() {
-                        app.run("view.darkMode");
-                    }
-                    theme.context_menu(|ui| {
-                        for (mode, label) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
-                            if ui.radio(app.ui_mode == mode, crate::i18n::tr(label)).clicked() {
-                                app.ui_mode = mode;
-                                ui.close();
-                            }
-                        }
-                        ui.separator();
-                        ui.label(RichText::new(crate::i18n::tr("Arbeitsfläche (Papier)")).small().color(k.dim));
-                        for (mode, label) in [(CanvasMode::Light, "Papier hell"), (CanvasMode::Dark, "Papier dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
-                            if ui.radio(app.canvas_mode == mode, crate::i18n::tr(label)).clicked() {
-                                app.canvas_mode = mode;
-                                ui.close();
-                            }
-                        }
-                    });
-                    ui.min_rect().left()
-                });
-                let title = app.title_text();
-                let (mut center, width) = title_slot(rect.center(), left_end, right.inner);
-                if rect.width() >= 1080.0 {
-                    let search_w = (width * 0.53).clamp(200.0, 360.0);
-                    let search = Rect::from_center_size(pos2(right.inner - TITLE_GAP - search_w / 2.0, center.y), vec2(search_w, CH));
-                    let resp = ui.interact(search, ui.scope_id().with("command_search"), Sense::click());
-                    let label = crate::i18n::tr("Befehle suchen (Alt+Q)");
-                    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-                    let active = resp.hovered() || resp.has_focus();
-                    ui.painter().rect_filled(search, 5.0, k.card);
-                    ui.painter().rect_stroke(search, 5.0, Stroke::new(1.0, if active { k.accent } else { k.input_border }), StrokeKind::Inside);
-                    icons::paint(ui.painter(), Rect::from_center_size(search.left_center() + vec2(17.0, 0.0), vec2(16.0, 16.0)), Icon::Command, k.dim, k.accent);
-                    ui.painter().text(search.left_center() + vec2(33.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(13.0), k.dim);
-                    if resp.clicked() {
-                        app.run("find.command");
-                    }
-                    let w = (search.left() - left_end - 2.0 * TITLE_GAP).max(0.0);
-                    center.x = left_end + TITLE_GAP + w / 2.0;
-                    paint_title(ui, center, &title, app.s.dirty, w, k.text);
-                } else {
-                    paint_title(ui, center, &title, app.s.dirty, width, k.text);
-                }
+                title_right(app, ui, &k, rect, ins, density);
             });
         });
+}
+
+/// Rechte Seite der Titelleiste (Befehlssuche, Teilen, Dunkelmodus) und der Titel in der Mitte.
+fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, ins: Insets, density: Density) {
+    let left_end = ui.min_rect().right();
+    let wide = rect.width() >= 1100.0 && density == Density::Full;
+    let right = ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.add_space(ins.right);
+        if !wide && icon_button(ui, k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(CW, CH)).clicked() {
+            app.run("find.command");
+        }
+        let share = small_text_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Teilen") } else { "" }, crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
+        egui::Popup::menu(&share).show(|ui| {
+            for (label, id) in [
+                ("Als Markdown exportieren (.md) …", "file.export.md"),
+                ("Als OPML exportieren (.opml) …", "file.export.opml"),
+                ("Als Bild exportieren (.png) …", "file.export.png"),
+                ("Als PDF exportieren (.pdf) …", "file.export.pdf"),
+                ("Als Webseite exportieren (.html) …", "file.export.html"),
+                ("Als Grafik exportieren (.svg) …", "file.export.svg"),
+                ("Kopie speichern (.mm) …", "file.saveAs"),
+            ] {
+                if ui.button(crate::i18n::tr(label)).clicked() {
+                    app.run(id);
+                }
+            }
+        });
+        if density != Density::Minimal {
+            let dark = app.theme().dark;
+            let theme = icon_button(ui, k, Icon::Moon, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(CW, CH));
+            if theme.clicked() {
+                app.run("view.darkMode");
+            }
+            let _ = dark;
+            theme.context_menu(|ui| {
+                for (mode, label) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
+                    if ui.radio(app.ui_mode == mode, crate::i18n::tr(label)).clicked() {
+                        app.ui_mode = mode;
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                ui.label(RichText::new(crate::i18n::tr("Arbeitsfläche (Papier)")).small().color(k.dim));
+                for (mode, label) in [(CanvasMode::Light, "Papier hell"), (CanvasMode::Dark, "Papier dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
+                    if ui.radio(app.canvas_mode == mode, crate::i18n::tr(label)).clicked() {
+                        app.canvas_mode = mode;
+                        ui.close();
+                    }
+                }
+            });
+        }
+        ui.min_rect().left()
+    });
+    let title = app.title_text();
+    let (mut center, width) = title_slot(rect.center(), left_end, right.inner);
+    if wide && width >= 340.0 {
+        let search_w = (width * 0.53).clamp(230.0, 360.0);
+        let search = Rect::from_center_size(pos2(right.inner - TITLE_GAP - search_w / 2.0, center.y), vec2(search_w, CH));
+        let resp = ui.interact(search, ui.scope_id().with("command_search"), Sense::click());
+        let label = crate::i18n::tr("Befehle suchen (Alt+Q)");
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+        let active = resp.hovered() || resp.has_focus();
+        ui.painter().rect_filled(search, 5.0, k.card);
+        ui.painter().rect_stroke(search, 5.0, Stroke::new(1.0, if active { k.accent } else { k.input_border }), StrokeKind::Inside);
+        icons::paint(ui.painter(), Rect::from_center_size(search.left_center() + vec2(17.0, 0.0), vec2(16.0, 16.0)), Icon::Command, k.dim, k.accent);
+        ui.painter().text(search.left_center() + vec2(33.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(13.0), k.dim);
+        if resp.clicked() {
+            app.run("find.command");
+        }
+        let w = (search.left() - left_end - 2.0 * TITLE_GAP).max(0.0);
+        center.x = left_end + TITLE_GAP + w / 2.0;
+        paint_title(ui, center, &title, app.s.dirty, w, k.text);
+    } else {
+        paint_title(ui, center, &title, app.s.dirty, width, k.text);
+    }
+
 }
 
 fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -> egui::Response {
@@ -260,18 +427,43 @@ pub fn window_frame(app: &mut Mindfrei, ctx: &egui::Context) {
     }
     let k = Tok::of(app.theme());
     let screen = ctx.content_rect();
-    let controls = Rect::from_min_size(pos2(screen.max.x - 3.0 * CONTROL_W, screen.min.y), vec2(3.0 * CONTROL_W, TITLE_BAR_H));
-    egui::Area::new(egui::Id::unique("pj_window_controls")).order(egui::Order::Foreground).fixed_pos(controls.min).show(ctx, |ui| {
+    let layout = control_layout();
+    let mut groups = Vec::new();
+    for (left, list) in [(true, &layout.left), (false, &layout.right)] {
+        if list.is_empty() {
+            continue;
+        }
+        let w = list.len() as f32 * CONTROL_W;
+        let x = if left { screen.min.x } else { screen.max.x - w };
+        groups.push((Rect::from_min_size(pos2(x, screen.min.y), vec2(w, TITLE_BAR_H)), list.clone()));
+    }
+    for (i, (rect, list)) in groups.iter().enumerate() {
+        window_buttons(ctx, &k, egui::Id::unique(if i == 0 { "pj_window_controls_a" } else { "pj_window_controls_b" }), *rect, list, maximized);
+    }
+    if maximized {
+        return;
+    }
+    let on_controls = |p: Pos2| groups.iter().any(|(r, _)| r.contains(p));
+    let Some(pos) = ctx.input(|i| i.pointer.hover_pos()) else { return };
+    resize_edges(ctx, screen, pos, on_controls(pos));
+}
+
+fn window_buttons(ctx: &egui::Context, k: &Tok, id: egui::Id, controls: Rect, list: &[Control], maximized: bool) {
+    egui::Area::new(id).order(egui::Order::Foreground).fixed_pos(controls.min).show(ctx, |ui| {
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         ui.horizontal(|ui| {
-            for kind in ["minimize", "maximize", "close"] {
+            for kind in list.iter().map(|c| match c {
+                Control::Minimize => "minimize",
+                Control::Maximize => "maximize",
+                Control::Close => "close",
+            }) {
                 let (r, resp) = ui.allocate_exact_size(vec2(CONTROL_W, TITLE_BAR_H), Sense::click());
-                let label = match kind {
+                let label = crate::i18n::tr(match kind {
                     "minimize" => "Minimieren",
                     "maximize" if maximized => "Verkleinern",
                     "maximize" => "Maximieren",
                     _ => "Schließen",
-                };
+                });
                 let hot = resp.hovered() || resp.is_pointer_button_down_on();
                 if hot {
                     let fill = if kind == "close" {
@@ -313,10 +505,9 @@ pub fn window_frame(app: &mut Mindfrei, ctx: &egui::Context) {
             }
         });
     });
-    if maximized {
-        return;
-    }
-    let Some(pos) = ctx.input(|i| i.pointer.hover_pos()) else { return };
+}
+
+fn resize_edges(ctx: &egui::Context, screen: Rect, pos: Pos2, on_controls: bool) {
     let l = pos.x <= screen.min.x + RESIZE_BAND;
     let r = pos.x >= screen.max.x - RESIZE_BAND;
     let t = pos.y <= screen.min.y + RESIZE_BAND;
@@ -334,7 +525,7 @@ pub fn window_frame(app: &mut Mindfrei, ctx: &egui::Context) {
         _ => None,
     };
     if let Some(dir) = dir {
-        if !controls.contains(pos) {
+        if !on_controls {
             let cursor = match dir {
                 D::North | D::South => egui::CursorIcon::ResizeVertical,
                 D::East | D::West => egui::CursorIcon::ResizeHorizontal,
@@ -376,12 +567,12 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     });
                 let status_w = (ui.available_width() - if compact { 340.0 } else { 650.0 }).max(0.0);
                 if !app.status.is_empty() && status_w > 24.0 {
-                    let mut job = egui::text::LayoutJob::simple_singleline(app.status.clone(), FontId::proportional(12.5), k.dim);
+                    let mut job = egui::text::LayoutJob::simple_singleline(crate::i18n::tr_dyn(&app.status), FontId::proportional(12.5), k.dim);
                     job.wrap = egui::text::TextWrapping::truncate_at_width(status_w);
                     let g = ui.painter().layout_job(job);
                     let (r, resp) = ui.allocate_exact_size(g.size(), Sense::hover());
                     ui.painter().galley(r.min, g, k.dim);
-                    resp.on_hover_text(&app.status);
+                    resp.on_hover_text(crate::i18n::tr_dyn(&app.status));
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
@@ -413,7 +604,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         super::ribbon::paint_fill(ui, r, 3.0, &resp, &k, selected, true);
                         resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, tip));
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, k.dim, k.dim);
-                        if resp.on_hover_text(tip).clicked() && app.s.map.style.layout != kind {
+                        if resp.on_hover_text(crate::i18n::tr(tip)).clicked() && app.s.map.style.layout != kind {
                             app.set_layout(kind);
                         }
                     }
@@ -422,9 +613,10 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     let id = app.s.sel;
                     let d = app.s.map.depth(id);
                     let n = &app.s.map.nodes[id];
-                    let mut parts = vec![format!("Ebene: {d}"), format!("Unterpunkte: {}", n.children.len()), format!("Punkte: {}", app.s.map.count())];
+                    use crate::i18n::trf;
+                    let mut parts = vec![trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()]), trf("Punkte: {}", &[&app.s.map.count()])];
                     if !app.hits.is_empty() {
-                        parts.insert(0, format!("Treffer: {}", app.hits.len()));
+                        parts.insert(0, trf("Treffer: {}", &[&app.hits.len()]));
                     }
                     for p in parts.into_iter().rev() {
                         let w = ui.painter().layout_no_wrap(p.clone(), FontId::proportional(12.5), k.dim).size().x;
@@ -556,6 +748,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Kursiv", "node.italic"),
     ("Schrift größer", "font.bigger"),
     ("Schrift kleiner", "font.smaller"),
+    ("Ganze Map größer", "font.allBigger"),
+    ("Ganze Map kleiner", "font.allSmaller"),
     ("Übersichtskarte / Minimap", "view.minimap"),
     ("Zen-Modus (F11)", "view.zen"),
     ("Auswahl zeigen", "view.selection"),
@@ -684,5 +878,55 @@ mod tests {
         frame(&mut app, vec![key(Key::Enter)]);
         assert!(app.palette.is_none());
         assert!(app.ribbon_collapsed);
+    }
+
+    #[test]
+    fn knopf_anordnung_lesen() {
+        let l = ControlLayout::parse("'appmenu:minimize,maximize,close'\n").unwrap();
+        assert!(l.left.is_empty());
+        assert_eq!(l.right, vec![Control::Minimize, Control::Maximize, Control::Close]);
+        let l = ControlLayout::parse("'close,minimize,maximize:'").unwrap();
+        assert_eq!(l.left, vec![Control::Close, Control::Minimize, Control::Maximize]);
+        assert!(l.right.is_empty());
+        let l = ControlLayout::parse("close:maximize").unwrap();
+        assert_eq!((l.left.len(), l.right.len()), (1, 1));
+        assert!(ControlLayout::parse("ohne doppelpunkt").is_none());
+        assert!(ControlLayout::parse("appmenu:").is_none());
+    }
+
+    #[test]
+    fn knoepfe_ueberlagern_nie_die_eigenen() {
+        let right = ControlLayout::right_default();
+        let left = ControlLayout::parse("close,minimize,maximize:").unwrap();
+        // Windows/Linux rechts: rechts Platz für drei Knöpfe
+        let i = insets_for(false, true, &right, false);
+        assert!(i.right >= 3.0 * CONTROL_W && i.left < CONTROL_W);
+        // Linux mit Knöpfen links (wie macOS): links Platz, rechts nur Rand
+        let i = insets_for(false, true, &left, false);
+        assert!(i.left >= 3.0 * CONTROL_W && i.right < CONTROL_W);
+        // macOS: Ampel links
+        let i = insets_for(true, false, &right, false);
+        assert!(i.left >= MAC_LIGHTS_END && i.right < CONTROL_W);
+        // Vollbild: keine Knöpfe, kein Platz nötig
+        let i = insets_for(true, false, &right, true);
+        assert_eq!(i.left, EDGE_PAD);
+    }
+
+    #[test]
+    fn schmale_fenster_verdichten_statt_zu_ueberlappen() {
+        let ins = Insets { left: MAC_CONTENT_LEFT, right: 3.0 * CONTROL_W + EDGE_PAD };
+        let (aw, sw) = (90.0, 100.0);
+        assert_eq!(density_for(1400.0, ins, aw, sw), Density::Full);
+        let mut last = Density::Full;
+        for w in (200..1400).rev().step_by(10) {
+            let d = density_for(w as f32, ins, aw, sw);
+            assert!(d >= last, "Stufe darf beim Schmälerwerden nur dichter werden");
+            last = d;
+            if d != Density::Minimal {
+                let (l, r) = widths(d, aw, sw);
+                assert!(ins.left + l + r + ins.right <= w as f32);
+            }
+        }
+        assert_eq!(last, Density::Minimal);
     }
 }

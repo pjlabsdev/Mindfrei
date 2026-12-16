@@ -1487,11 +1487,13 @@ dependencies = [
  "egui",
  "image",
  "mindfrei-core",
+ "pdf-writer",
  "resvg",
  "rfd",
  "serde",
  "serde_json",
  "svg2pdf",
+ "sys-locale",
  "ureq",
  "zip",
 ]

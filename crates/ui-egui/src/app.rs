@@ -21,6 +21,8 @@ pub mod draw;
 pub use extras::migrate_from_pjmind;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
+#[cfg(test)]
+mod i18n_check;
 mod keytips;
 mod objects;
 mod ribbon;
@@ -80,15 +82,16 @@ fn keys(s: &str) -> String {
     if cfg!(target_os = "macos") {
         return s.to_string();
     }
-    let shift = if crate::i18n::get() == crate::i18n::Language::En { "Shift+" } else { "Umschalt+" };
-    s.replace("⇧⌘", &format!("{CMD}{shift}"))
-        .replace("⌘⌥", &format!("{CMD}Alt+"))
-        .replace("⌘ +", &format!("{} +", CMD.trim_end_matches('+')))
-        .replace("⌘-", CMD)
-        .replace('⌘', CMD)
+    let cmd = crate::i18n::tr(CMD);
+    let shift = format!("{}+", crate::i18n::tr("Umschalt"));
+    s.replace("⇧⌘", &format!("{cmd}{shift}"))
+        .replace("⌘⌥", &format!("{cmd}Alt+"))
+        .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))
+        .replace("⌘-", cmd)
+        .replace('⌘', cmd)
         .replace('⌥', "Alt+")
-        .replace('↑', "Pfeil hoch")
-        .replace('↓', "Pfeil runter")
+        .replace('↑', crate::i18n::tr("Pfeil hoch"))
+        .replace('↓', crate::i18n::tr("Pfeil runter"))
 }
 
 #[derive(Serialize, Deserialize)]
@@ -116,8 +119,12 @@ struct Settings {
     auto_update: bool,
     #[serde(default = "yes")]
     mini_toolbar: bool,
+    /// alte Einstellung (nur Deutsch/Englisch), wird beim Laden übernommen
+    #[serde(default, skip_serializing)]
+    language: Option<LegacyLanguage>,
+    /// Sprachcode der Oberfläche; `None` = wie das System
     #[serde(default)]
-    language: crate::i18n::Language,
+    ui_language: Option<String>,
     #[serde(default = "yes")]
     fit_on_open: bool,
     #[serde(default = "yes")]
@@ -130,6 +137,12 @@ struct Settings {
     default_font: Option<String>,
     #[serde(default)]
     last_update_check: u64,
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+enum LegacyLanguage {
+    De,
+    En,
 }
 
 fn yes() -> bool {
@@ -155,7 +168,8 @@ impl Default for Settings {
             author: None,
             auto_update: true,
             mini_toolbar: true,
-            language: crate::i18n::Language::De,
+            language: None,
+            ui_language: None,
             fit_on_open: true,
             animations: true,
             marquee_select: true,
@@ -176,8 +190,8 @@ impl Mindfrei {
         self.minimap = d.minimap;
         self.auto_update = d.auto_update;
         self.mini_toolbar = d.mini_toolbar;
-        self.language = d.language;
-        crate::i18n::set(d.language);
+        self.language = d.ui_language;
+        crate::i18n::set(self.language.as_deref());
         self.fit_on_open = d.fit_on_open;
         self.animations = d.animations;
         self.marquee_select = d.marquee_select;
@@ -220,18 +234,14 @@ pub enum UiMode {
     Dark,
 }
 
-/// Blatt um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).
+/// Blätter um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).
 struct Sheet {
     setup: crate::page::PageSetup,
-    /// Breite und Höhe der Map, nach denen „Automatisch“ hoch oder quer wählt
-    content: (f32, f32),
-    sheet: Rect,
-    /// innerhalb der Ränder
+    sheets: crate::page::Sheets,
+    /// alle Blätter zusammen
+    block: Rect,
+    /// innerhalb des äußeren Rands
     inner: Rect,
-    /// Maßstab im Druck (Punkt pro Punkt der Arbeitsfläche)
-    scale: f32,
-    /// Blattgröße in mm
-    mm: (f32, f32),
 }
 
 /// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
@@ -323,7 +333,8 @@ pub struct Mindfrei {
     opt_cat: backstage::OptCat,
     open_fit: bool,
     applied_anim: Option<bool>,
-    language: crate::i18n::Language,
+    /// Sprachcode der Oberfläche; `None` = wie das System
+    pub(crate) language: Option<String>,
     fit_on_open: bool,
     animations: bool,
     marquee_select: bool,
@@ -387,6 +398,10 @@ impl Mindfrei {
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
     fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         install_fonts(egui_ctx);
+        // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
+        let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
+        // vor der Willkommens-Map, damit sie schon in der richtigen Sprache entsteht
+        crate::i18n::set(language.as_deref());
         let themes = theme::themes();
         let mut app = Self {
             s: Session::new(welcome_map()),
@@ -453,7 +468,7 @@ impl Mindfrei {
             opt_cat: Default::default(),
             open_fit: true,
             applied_anim: None,
-            language: settings.language,
+            language,
             fit_on_open: settings.fit_on_open,
             animations: settings.animations,
             marquee_select: settings.marquee_select,
@@ -495,7 +510,7 @@ impl Mindfrei {
         };
         // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
         app.mini_hidden_for = Some(app.s.sel);
-        crate::i18n::set(app.language);
+        crate::i18n::set(app.language.as_deref());
         app.apply_style(egui_ctx);
         app
     }
@@ -690,7 +705,7 @@ impl Mindfrei {
             }
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = rfd::FileDialog::new().add_filter("Bilder", &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
                     self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
                 }
             }
@@ -704,16 +719,14 @@ impl Mindfrei {
                 self.exec_sel("node.font", json!({"italic": v}));
             }
             "font.bigger" | "font.smaller" => {
-                // wie „Schrift vergrößern/verkleinern“ in Office: zur nächsten Größe der Liste
-                let d = self.s.map.depth(self.s.sel);
-                let cur = crate::model::base_font_size(d) * self.s.map.nodes[self.s.sel].font_scale.unwrap_or(1.0);
-                let sizes = crate::model::FONT_SIZES;
-                let v = if id == "font.bigger" {
-                    sizes.iter().copied().find(|&x| x > cur + 0.25).unwrap_or(96.0)
-                } else {
-                    sizes.iter().rev().copied().find(|&x| x < cur - 0.25).unwrap_or(6.0)
-                };
-                self.exec_sel("node.font", json!({"size": v}));
+                // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
+                let delta = if id == "font.bigger" { 1 } else { -1 };
+                self.exec_sel("node.fontStep", json!({"delta": delta}));
+            }
+            "font.allBigger" | "font.allSmaller" => {
+                let delta = if id == "font.allBigger" { 1 } else { -1 };
+                self.commit_edit();
+                self.exec("node.fontStep", json!({"all": true, "delta": delta}));
             }
             "format.painter" => {
                 self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };
@@ -1115,7 +1128,7 @@ impl Mindfrei {
         let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let mut d = rfd::FileDialog::new().add_filter("Mindmap (Freeplane/FreeMind)", &["mm"]);
+                let mut d = rfd::FileDialog::new().add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"]);
                 d = d.set_file_name(format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 d.save_file()
             }
@@ -1166,7 +1179,10 @@ impl Mindfrei {
                 crate::office::pptx(&self.s.map, png.as_deref())?
             }
             "svg" => self.svg_string(false).ok_or("keine Ansicht")?.into_bytes(),
-            "pdf" => render_pdf(&self.svg_string(true).ok_or("keine Ansicht")?)?,
+            "pdf" => {
+                let (svg, sheets) = self.svg_paged().ok_or("keine Ansicht")?;
+                render_pdf_pages(&svg, &sheets)?
+            }
             "png" | "jpg" | "bmp" | "tiff" | "webp" => {
                 let png = render_png(&self.svg_string(false).ok_or("keine Ansicht")?)?;
                 if kind == "png" {
@@ -1216,8 +1232,16 @@ impl Mindfrei {
         }
     }
 
-    /// Blatt des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und PDF
-    /// die Map auf die Seite setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
+    /// Kopfzeile einer Seite mit eingesetzten Platzhaltern.
+    fn header_parts(&self, page: &crate::page::PageSetup, n: u32, pages: u32) -> [String; 3] {
+        let title = self.s.map.nodes[self.s.map.root].text.lines().next().unwrap_or_default().to_string();
+        let file = self.s.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
+        let date = crate::engine::today_string();
+        [0, 1, 2].map(|i| page.header_text(i, &title, &file, &date, n, pages))
+    }
+
+    /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und
+    /// PDF die Map setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
     fn sheet_for(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, layout: &Layout) -> Option<Sheet> {
         let setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
         if !setup.canvas || self.view_root.is_some() {
@@ -1248,15 +1272,24 @@ impl Mindfrei {
         let e = probe.extent();
         let b = layout.bounds;
         let content = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
-        let (pw, ph, scale) = setup.fit(content.width(), content.height());
-        let sheet = Rect::from_center_size(content.center(), vec2(pw, ph) / scale);
-        let inner = sheet.shrink(setup.margin_mm * crate::page::MM_TO_PT / scale);
-        let mm = (pw / crate::page::MM_TO_PT, ph / crate::page::MM_TO_PT);
-        Some(Sheet { content: (content.width(), content.height()), setup, sheet, inner, scale, mm })
+        let sheets = setup.sheets((content.min.x, content.min.y, content.width(), content.height()));
+        let (ww, wh) = sheets.world_size();
+        let block = Rect::from_min_size(pos2(sheets.origin.0, sheets.origin.1), vec2(ww, wh));
+        let inner = block.shrink(setup.margin_mm * crate::page::MM_TO_PT / sheets.scale);
+        Some(Sheet { setup, sheets, block, inner })
     }
 
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
     fn svg_string(&mut self, paged: bool) -> Option<String> {
+        self.svg_build(paged).map(|r| r.0)
+    }
+
+    /// Map auf ihren Blättern als SVG, mit der Seitenaufteilung für das PDF.
+    fn svg_paged(&mut self) -> Option<(String, crate::page::Sheets)> {
+        self.svg_build(true).and_then(|(s, sh)| sh.map(|sh| (s, sh)))
+    }
+
+    fn svg_build(&mut self, paged: bool) -> Option<(String, Option<crate::page::Sheets>)> {
         let ctx = self.ctx.clone()?;
         let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
         let saved = self.view_root.take();
@@ -1320,9 +1353,12 @@ impl Mindfrei {
         let no_bg = crate::theme::is_no_color(self.s.map.style.background.as_deref());
         if paged {
             let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
-            Some(draw::svg_page(&build, &framed, &theme, &page, no_bg))
+            let b = framed.bounds;
+            let sheets = page.sheets((b.x, b.y, b.w, b.h));
+            let headers = |n: u32| self.header_parts(&page, n, sheets.count());
+            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &headers), Some(sheets)))
         } else {
-            Some(draw::svg_document(&build, &framed, &theme, no_bg))
+            Some((draw::svg_document(&build, &framed, &theme, no_bg), None))
         }
     }
 
@@ -1565,7 +1601,7 @@ impl Mindfrei {
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Alle Mindmaps", crate::import::IMPORT_EXT)
+                    .add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT)
                     .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
                     .add_filter("EdrawMind (.emmx)", &["emmx"])
                     .add_filter("XMind (.xmind)", &["xmind"])
@@ -1579,7 +1615,7 @@ impl Mindfrei {
             Pending::Import => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Mindmaps und Gliederungen", crate::import::IMPORT_EXT)
+                    .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
                     .pick_file()
                 {
                     match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
@@ -1598,6 +1634,13 @@ impl Mindfrei {
                     return;
                 }
                 self.clear_saved_backups();
+                // Texte der Vorlage in der Sprache der Oberfläche
+                for n in self.s.map.nodes.iter_mut() {
+                    let t = crate::i18n::tr(&n.text);
+                    if t != n.text {
+                        n.text = t.to_string();
+                    }
+                }
                 if let Some(f) = self.default_font.clone() {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
@@ -1941,11 +1984,7 @@ impl Mindfrei {
         self.inspector_more(ui, id);
         ui.add_space(8.0);
         ui.separator();
-        ui.small(format!(
-            "Ebene {depth} · {} Unterpunkte · {} Punkte gesamt",
-            self.s.map.nodes[id].children.len(),
-            self.s.map.count()
-        ));
+        ui.small(crate::i18n::trf("Ebene {} · {} Unterpunkte · {} Punkte gesamt", &[&depth, &self.s.map.nodes[id].children.len(), &self.s.map.count()]));
     }
 
     /// Aufgabe, Tags, Symbole, Zusammenfassung, Umrandung, Beziehungen.
@@ -1999,7 +2038,7 @@ impl Mindfrei {
                 ("Ende", crate::model::TASK_END, "JJJJ-MM-TT"),
                 ("Verantwortlich", crate::model::TASK_OWNER, "Name"),
             ] {
-                ui.label(crate::i18n::tr(label));
+                ui.label(crate::i18n::trc("Aufgabe", label));
                 let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
                 let key = ui.make_persistent_id(("task_field", self.s.map.page_index, id, attr));
                 let active = self.date_draft.as_ref().is_some_and(|(node, field, _)| *node == id && *field == attr);
@@ -2327,7 +2366,7 @@ impl Mindfrei {
 
         // Ansicht anpassen
         if self.fit_next {
-            let b = sheet.as_ref().map_or(layout.bounds, |s| layout::Rect { x: s.sheet.min.x, y: s.sheet.min.y, w: s.sheet.width(), h: s.sheet.height() });
+            let b = sheet.as_ref().map_or(layout.bounds, |s| layout::Rect { x: s.block.min.x, y: s.block.min.y, w: s.block.width(), h: s.block.height() });
             let zx = (area.width() - 80.0) / b.w.max(1.0);
             let zy = (area.height() - 80.0) / b.h.max(1.0);
             let fit = zx.min(zy);
@@ -2396,21 +2435,58 @@ impl Mindfrei {
         };
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
-        // Blatt: Tisch außen, Papier mit Schatten, Satzspiegel gestrichelt
+        // Blätter: Tisch außen, Papier mit Schatten, Seitenumbrüche und Rand gestrichelt, Kopfzeilen
         let sheet_screen = sheet.as_ref().map(|sh| {
             let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
-            let (paper, inner) = (to_s(sh.sheet), to_s(sh.inner));
+            let (paper, inner) = (to_s(sh.block), to_s(sh.inner));
             let lum = 0.299 * t.background.r() as f32 + 0.587 * t.background.g() as f32 + 0.114 * t.background.b() as f32;
             let desk = if lum > 128.0 { draw::mix(t.background, Color32::from_gray(120), 0.22) } else { draw::mix(t.background, Color32::BLACK, 0.45) };
             painter.rect_filled(area, 0.0, desk);
             painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if lum > 128.0 { 45 } else { 110 }));
             painter.rect_filled(paper, 2.0, t.background);
             painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
+            let sc = sh.sheets.scale;
+            let (pw, ph) = (sh.sheets.page.0 / sc * z, sh.sheets.page.1 / sc * z);
+            let brk = Stroke::new(1.2, t.text.gamma_multiply(0.35));
+            for c in 1..sh.sheets.cols {
+                let x = paper.left() + c as f32 * pw;
+                painter.add(egui::Shape::dashed_line(&[pos2(x, paper.top()), pos2(x, paper.bottom())], brk, 8.0, 5.0));
+            }
+            for r in 1..sh.sheets.rows {
+                let y = paper.top() + r as f32 * ph;
+                painter.add(egui::Shape::dashed_line(&[pos2(paper.left(), y), pos2(paper.right(), y)], brk, 8.0, 5.0));
+            }
             let dash = Stroke::new(1.0, t.dots.gamma_multiply(0.9));
             for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
                 painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
             }
-            let label = format!("{} · {:.0} × {:.0} mm · Druck {:.0} %", sh.setup.short_label(sh.content.0, sh.content.1), sh.mm.0, sh.mm.1, sh.scale * 100.0);
+            if sh.setup.has_header() {
+                let k = z / sc;
+                let font = FontId::proportional(draw::HEADER_PT * k);
+                if draw::HEADER_PT * k >= 4.0 {
+                    for r in 0..sh.sheets.rows {
+                        for c in 0..sh.sheets.cols {
+                            let parts = self.header_parts(&sh.setup, r * sh.sheets.cols + c + 1, sh.sheets.count());
+                            let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
+                            for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
+                                let al = match anchor {
+                                    "start" => Align2::LEFT_BOTTOM,
+                                    "middle" => Align2::CENTER_BOTTOM,
+                                    _ => Align2::RIGHT_BOTTOM,
+                                };
+                                let pos = top + vec2(x, draw::header_baseline(&sh.setup) + draw::HEADER_PT * 0.22) * k;
+                                painter.text(pos, al, &parts[i], font.clone(), t.text.gamma_multiply(0.7));
+                            }
+                        }
+                    }
+                }
+            }
+            let ps = sh.sheets.page;
+            let name = crate::i18n::tr_dyn(&sh.setup.short_label_for(ps));
+            let pages = if sh.sheets.count() > 1 { crate::i18n::trf(" · {} × {} = {} Seiten", &[&sh.sheets.cols, &sh.sheets.rows, &sh.sheets.count()]) } else { String::new() };
+            let pct = format!("{:.0}", sc * 100.0);
+            let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({} %)", &[&pct]) } else { crate::i18n::trf("Maßstab {} %", &[&pct]) };
+            let label = format!("{name} · {:.0} × {:.0} mm{pages} · {scale}", ps.0 / crate::page::MM_TO_PT, ps.1 / crate::page::MM_TO_PT);
             painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), t.text.gamma_multiply(0.6));
             paper
         });
@@ -2475,13 +2551,13 @@ impl Mindfrei {
 
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
-            Some("Format übertragen: Zielpunkt anklicken – Esc beendet".to_string())
+            Some(crate::i18n::tr("Format übertragen: Zielpunkt anklicken – Esc beendet").to_string())
         } else if let Some(src) = self.link_pick {
-            Some(format!("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[src].text.lines().next().unwrap_or("")))
+            Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[src].text.lines().next().unwrap_or("")]))
         } else if let Some(from) = self.link_from {
-            Some(format!("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", self.s.map.nodes[from].text.lines().next().unwrap_or("")))
+            Some(crate::i18n::trf("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[from].text.lines().next().unwrap_or("")]))
         } else {
-            self.view_root.map(|r| format!("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", self.s.map.nodes[r].text.lines().next().unwrap_or("")))
+            self.view_root.map(|r| crate::i18n::trf("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", &[&self.s.map.nodes[r].text.lines().next().unwrap_or("")]))
         };
         if let Some(b) = banner {
             let k = ribbon::Tok::of(&t);
@@ -2745,7 +2821,7 @@ impl Mindfrei {
                         if !tip.is_empty() {
                             tip.push_str("\n\n");
                         }
-                        tip.push_str(&format!("{l}\n(Alt-Klick öffnet den Link)"));
+                        tip.push_str(&format!("{l}\n{}", crate::i18n::tr("(Alt-Klick öffnet den Link)")));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
                 }
@@ -2857,7 +2933,7 @@ impl Mindfrei {
             ui.add_space(6.0);
             ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
             ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
-            ui.label(format!("Schriften: {} (SIL Open Font License)", crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")));
+            ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
             ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/Mindfrei"), "https://github.com/pjlabsdev/Mindfrei");
         });
         self.show_about = open;
@@ -2942,7 +3018,7 @@ fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Res
     if selected {
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
-    resp.on_hover_text(tip)
+    resp.on_hover_text(crate::i18n::tr(tip))
 }
 
 /// Feld „Keine Farbe“: weißer Kreis mit roter Diagonale.
@@ -3075,6 +3151,46 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// PDF mit einer Seite je Blatt: das SVG über alle Blätter wird einmal eingebettet und auf jeder
+/// Seite passend verschoben gezeigt.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn render_pdf_pages(svg: &str, sheets: &crate::page::Sheets) -> Result<Vec<u8>, String> {
+    use pdf_writer::{Content, Finish, Name, Pdf, Rect as PRect, Ref};
+    if sheets.count() <= 1 {
+        return render_pdf(svg);
+    }
+    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
+    let mut alloc = Ref::new(1);
+    let catalog = alloc.bump();
+    let tree_id = alloc.bump();
+    let mut map = std::collections::HashMap::new();
+    let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
+    let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
+    let (pw, ph) = sheets.page;
+    let (w, h) = (sheets.cols as f32 * pw, sheets.rows as f32 * ph);
+    let pages: Vec<(Ref, Ref, u32, u32)> = (0..sheets.rows).flat_map(|r| (0..sheets.cols).map(move |c| (r, c))).map(|(r, c)| (alloc.bump(), alloc.bump(), c, r)).collect();
+    let mut pdf = Pdf::new();
+    pdf.catalog(catalog).pages(tree_id);
+    pdf.pages(tree_id).kids(pages.iter().map(|p| p.0)).count(pages.len() as i32);
+    let name = Name(b"S1");
+    for &(page_id, content_id, c, r) in &pages {
+        let mut page = pdf.page(page_id);
+        page.media_box(PRect::new(0.0, 0.0, pw, ph));
+        page.parent(tree_id);
+        page.contents(content_id);
+        page.resources().x_objects().pair(name, svg_id);
+        page.finish();
+        let mut content = Content::new();
+        // PDF zählt von unten: Zeile 0 ist die oberste
+        let dy = -((sheets.rows - 1 - r) as f32) * ph;
+        content.transform([w, 0.0, 0.0, h, -(c as f32) * pw, dy]).x_object(name);
+        pdf.stream(content_id, &content.finish());
+    }
+    pdf.extend(&chunk);
+    Ok(pdf.finish())
+}
+
 pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
     let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
     svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
@@ -3127,40 +3243,40 @@ fn install_fonts(ctx: &egui::Context) {
 
 fn welcome_map() -> Map {
     let mut m = Map::new("Mindfrei");
-    let a = m.add_child(m.root, "Loslegen");
+    let a = m.add_child(m.root, crate::i18n::tr("Loslegen"));
     for t in [
-        "Tab – Unterpunkt anlegen",
-        "Enter – Nachbarpunkt anlegen",
-        "Lostippen, F2 oder Doppelklick – Text ändern",
-        "Leertaste – ein- und ausklappen",
-        "Entf – Punkt löschen",
+        crate::i18n::tr("Tab – Unterpunkt anlegen"),
+        crate::i18n::tr("Enter – Nachbarpunkt anlegen"),
+        crate::i18n::tr("Lostippen, F2 oder Doppelklick – Text ändern"),
+        crate::i18n::tr("Leertaste – ein- und ausklappen"),
+        crate::i18n::tr("Entf – Punkt löschen"),
     ] {
         m.add_child(a, t);
     }
-    let b = m.add_child(m.root, "Dateien");
+    let b = m.add_child(m.root, crate::i18n::tr("Dateien"));
     for t in [
-        ".mm-Format, kompatibel mit Freeplane und FreeMind",
-        "Export als Markdown, OPML und SVG",
+        crate::i18n::tr(".mm-Format, kompatibel mit Freeplane und FreeMind"),
+        crate::i18n::tr("Export als Markdown, OPML und SVG"),
         &keys("⌘S speichern, ⌘O öffnen"),
     ] {
         m.add_child(b, t);
     }
-    let c = m.add_child(m.root, "Ansicht");
+    let c = m.add_child(m.root, crate::i18n::tr("Ansicht"));
     for t in [
-        "Mindmap, logisches Diagramm, Organigramm",
-        "Themen: Papier, Nacht, Klar",
+        crate::i18n::tr("Mindmap, logisches Diagramm, Organigramm"),
+        crate::i18n::tr("Themen: Papier, Nacht, Klar"),
         &keys("⌘ + Mausrad zoomen, Fläche ziehen verschiebt"),
     ] {
         m.add_child(c, t);
     }
-    let d = m.add_child(m.root, "Gestalten");
-    let h = m.add_child(d, "Markierungen in Farbe");
+    let d = m.add_child(m.root, crate::i18n::tr("Gestalten"));
+    let h = m.add_child(d, crate::i18n::tr("Markierungen in Farbe"));
     m.nodes[h].background = Some("#f7dcdc".into());
-    let n = m.add_child(d, "Notizen an jedem Punkt");
-    m.nodes[n].note = "Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.".into();
+    let n = m.add_child(d, crate::i18n::tr("Notizen an jedem Punkt"));
+    m.nodes[n].note = crate::i18n::tr("Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.").into();
     let l = m.add_child(d, &keys("Links mit ⌘-Klick öffnen"));
     m.nodes[l].link = Some("https://github.com/pjlabsdev/Mindfrei".into());
-    m.add_child(d, "Punkte per Ziehen umhängen");
+    m.add_child(d, crate::i18n::tr("Punkte per Ziehen umhängen"));
     m
 }
 
@@ -3190,6 +3306,17 @@ impl Mindfrei {
 
 impl eframe::App for Mindfrei {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.frame_ui(root);
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.save_settings(storage);
+    }
+}
+
+impl Mindfrei {
+    /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
+    pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
@@ -3317,7 +3444,7 @@ impl eframe::App for Mindfrei {
         }
     }
 
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+    fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
         let s = Settings {
             theme: self.theme,
             layout: None,
@@ -3332,7 +3459,8 @@ impl eframe::App for Mindfrei {
             author: Some(self.author.clone()),
             auto_update: self.auto_update,
             mini_toolbar: self.mini_toolbar,
-            language: self.language,
+            language: None,
+            ui_language: self.language.clone(),
             fit_on_open: self.fit_on_open,
             animations: self.animations,
             marquee_select: self.marquee_select,
@@ -3793,14 +3921,34 @@ mod headless {
         app.run("paper.A4");
         app.run("paper.portrait");
         let sh = app.sheet_for(&painter, &lines, &layout).expect("Blatt");
-        assert!(sh.sheet.height() > sh.sheet.width());
         let b = layout.bounds;
         let map = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
         assert!(sh.inner.expand(0.5).contains_rect(map), "Map ragt über den Rand: {map:?} in {:?}", sh.inner);
-        let svg = app.svg_string(true).unwrap();
+        // Originalgröße: ein A4-Blatt ist 595 Punkte der Arbeitsfläche breit
+        assert_eq!(sh.sheets.scale, 1.0);
+        let a4w = 210.0 * crate::page::MM_TO_PT;
+        assert!((sh.block.width() - sh.sheets.cols as f32 * a4w).abs() < 0.5);
+        let (svg, sheets) = app.svg_paged().unwrap();
+        assert_eq!(sheets, sh.sheets);
         let ((pw, ph), _) = coords(&svg);
-        assert!((pw / ph - sh.sheet.width() / sh.sheet.height()).abs() < 0.01, "Seite {pw}×{ph}, Blatt {:?}", sh.sheet);
-        assert!((pw - 210.0 * crate::page::MM_TO_PT).abs() < 0.5);
+        assert!((pw - sh.block.width()).abs() < 0.5 && (ph - sh.block.height()).abs() < 0.5, "SVG {pw}×{ph}, Blätter {:?}", sh.block);
+        // PDF hat eine Seite je Blatt
+        let pdf = render_pdf_pages(&svg, &sheets).unwrap();
+        assert!(String::from_utf8_lossy(&pdf).contains(&format!("/Count {}", sheets.count())));
+        // Maßstab 400 %: dieselbe Map braucht mehrere Seiten, das PDF auch
+        app.exec("style.paper", json!({"scale": 400}));
+        let (svg4, sheets4) = app.svg_paged().unwrap();
+        assert!(sheets4.count() > 1);
+        let pdf4 = render_pdf_pages(&svg4, &sheets4).unwrap();
+        assert!(String::from_utf8_lossy(&pdf4).contains(&format!("/Count {}", sheets4.count())));
+        // Maßstab 50 %: Blatt deckt doppelt so viel Arbeitsfläche
+        app.exec("style.paper", json!({"scale": 50}));
+        let half = app.sheet_for(&painter, &lines, &layout).unwrap();
+        assert!((half.block.width() / half.sheets.cols as f32 - 2.0 * a4w).abs() < 1.0);
+        // Kopfzeile landet im PDF-SVG
+        app.exec("style.paper", json!({"header": ["{titel}", "", "Seite {seite} von {seiten}"]}));
+        let (svg, sheets) = app.svg_paged().unwrap();
+        assert!(svg.contains(&format!("Seite 1 von {}", sheets.count())));
         app.run("paper.none");
         assert!(app.sheet_for(&painter, &lines, &layout).is_none());
     }
