@@ -8,9 +8,24 @@ use egui::{RichText, Ui};
 impl Mindfrei {
     // ---------- Gliederung ----------
 
-    pub(super) fn outline_view(&mut self, ui: &mut Ui) {
-        let t = self.theme().clone();
+    /// Thema für Ansichten, die auf der Fläche der Bedienoberfläche liegen (Gliederung, Gantt):
+    /// Schrift, Links und Astfarben passend zur hellen oder dunklen Oberfläche, nicht zum Papier.
+    fn ui_theme(&self) -> (Theme, Tok) {
+        let mut t = self.theme().clone();
         let k = Tok::of(&t);
+        t.background = k.card;
+        readable_on(&mut t, k.card);
+        t.text = k.text;
+        t.muted = k.dim;
+        t.root_fill = legible(t.root_fill, k.card);
+        for b in &mut t.branches {
+            *b = legible(*b, k.card);
+        }
+        (t, k)
+    }
+
+    pub(super) fn outline_view(&mut self, ui: &mut Ui) {
+        let (t, k) = self.ui_theme();
         let rows = self.visible_order();
         let mut finish: Option<bool> = None;
         let mut then_child = false;
@@ -42,7 +57,7 @@ impl Mindfrei {
                     }
                     let x0 = row.left() + 36.0 + d as f32 * 26.0;
                     let cy = row.top() + fs * 0.78;
-                    let col = draw::branch_color(&self.s.map, &t, id);
+                    let col = legible(draw::branch_color(&self.s.map, &t, id), k.card);
                     // Aufklapp-Dreieck
                     let tri = Rect::from_center_size(pos2(x0 - 14.0, cy), vec2(16.0, 16.0));
                     if !n.children.is_empty() && d > 0 {
@@ -137,8 +152,7 @@ impl Mindfrei {
     // ---------- Gantt ----------
 
     pub(super) fn gantt_view(&mut self, ui: &mut Ui) {
-        let t = self.theme().clone();
-        let k = Tok::of(&t);
+        let (t, k) = self.ui_theme();
         let map = &self.s.map;
         // Aufgaben mit Datum
         let mut rows: Vec<(NodeId, Option<i64>, Option<i64>, f32)> = Vec::new();
@@ -382,6 +396,34 @@ impl Mindfrei {
 }
 
 /// Tag-Nummer → (Jahr, Monat, Tag)
+/// Relative Helligkeit nach WCAG (0 = schwarz, 1 = weiß).
+fn luminance(c: Color32) -> f32 {
+    let ch = |v: u8| {
+        let v = v as f32 / 255.0;
+        if v <= 0.040_45 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * ch(c.r()) + 0.7152 * ch(c.g()) + 0.0722 * ch(c.b())
+}
+
+/// Kontrastverhältnis zweier Farben nach WCAG (1 bis 21).
+fn contrast(a: Color32, b: Color32) -> f32 {
+    let (la, lb) = (luminance(a), luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
+/// Farbe so weit aufhellen bzw. abdunkeln, dass sie sich vom Hintergrund abhebt (Kontrast ≥ 4,5),
+/// der Farbton bleibt erkennbar.
+fn legible(c: Color32, bg: Color32) -> Color32 {
+    let target = if luminance(bg) < 0.18 { Color32::WHITE } else { Color32::BLACK };
+    let mut f = 0.0;
+    let mut out = c;
+    while contrast(out, bg) < 4.5 && f < 1.0 {
+        f += 0.05;
+        out = draw::mix(c, target, f);
+    }
+    out
+}
+
 fn civil(z: i64) -> (i32, u32, u32) {
     let z = z + 719468;
     let era = if z >= 0 { z } else { z - 146096 } / 146097;
@@ -428,6 +470,19 @@ fn today_days() -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn outline_colors_readable_on_dark_ui() {
+        // Dunkle Schrift und dunkle Astfarben auf dunkler Oberfläche müssen lesbar werden.
+        let bg = super::Tok::palette(true).card;
+        for c in [Color32::from_rgb(0x24, 0x24, 0x24), Color32::from_rgb(0x1f, 0x3a, 0x93), Color32::from_rgb(0x00, 0x83, 0x8a)] {
+            assert!(contrast(legible(c, bg), bg) >= 4.5);
+        }
+        let light = super::Tok::palette(false).card;
+        assert!(contrast(legible(Color32::from_rgb(0xff, 0xe0, 0x66), light), light) >= 4.5);
+        // Gut lesbare Farben bleiben unverändert.
+        assert_eq!(legible(Color32::WHITE, bg), Color32::WHITE);
+    }
 
     #[test]
     fn dates_roundtrip() {
