@@ -35,6 +35,35 @@ fn recovery_paths() -> Option<(PathBuf, PathBuf)> {
     Some((d.join(format!("sitzung-{pid}.mm")), d.join(format!("sitzung-{pid}.txt"))))
 }
 
+/// Läuft der Prozess noch? (nach einem Absturz ist er weg, auch wenn das Lebenszeichen frisch ist)
+fn process_alive(pid: u32) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        std::path::Path::new(&format!("/proc/{pid}")).exists()
+    }
+    #[cfg(all(unix, not(target_os = "linux")))]
+    {
+        std::process::Command::new("kill")
+            .args(["-0", &pid.to_string()])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    }
+    #[cfg(windows)]
+    {
+        std::process::Command::new("tasklist")
+            .args(["/FI", &format!("PID eq {pid}"), "/NH"])
+            .output()
+            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains(&pid.to_string()))
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = pid;
+        false
+    }
+}
+
 fn lock_path(mm: &std::path::Path) -> PathBuf {
     mm.with_extension("lebt")
 }
@@ -49,10 +78,18 @@ fn orphaned_backups() -> Vec<PathBuf> {
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|e| e == "mm"))
         .filter(|p| {
-            let alive = std::fs::metadata(lock_path(p))
+            // eigene Sicherung nie anbieten; fremde nur, wenn deren Prozess nicht mehr läuft
+            let pid = p.file_stem().and_then(|s| s.to_str()).and_then(|s| s.strip_prefix("sitzung-")).and_then(|s| s.parse::<u32>().ok());
+            if pid == Some(std::process::id()) {
+                return false;
+            }
+            let fresh = std::fs::metadata(lock_path(p))
                 .and_then(|m| m.modified())
                 .is_ok_and(|t| now.duration_since(t).map(|d| d.as_secs() < 120).unwrap_or(true));
-            !alive
+            match pid {
+                Some(pid) if pid > 0 => !process_alive(pid),
+                _ => !fresh,
+            }
         })
         .filter_map(|p| Some((std::fs::metadata(&p).and_then(|m| m.modified()).ok()?, p)))
         .collect();
@@ -482,10 +519,13 @@ impl PjMind {
 
         head(ui, "Schrift");
         ui.horizontal(|ui| {
-            let mut sc = n.font_scale.unwrap_or(1.0);
-            let r = ui.add(egui::Slider::new(&mut sc, 0.5..=3.0).step_by(0.1).fixed_decimals(1).suffix(" ×"));
-            if r.drag_stopped() || (r.changed() && !r.dragged()) {
-                self.exec_sel("node.font", json!({"scale": sc}));
+            // Größe in Punkt; ändert sich nur durch Eingabe (kein Einrasten beim bloßen Anzeigen)
+            let depth = self.s.map.depth(id);
+            let pt0 = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
+            let mut pt = (pt0 * 2.0).round() / 2.0;
+            let r = ui.add(egui::DragValue::new(&mut pt).range(6.0..=96.0).speed(0.5).max_decimals(1).suffix(" pt"));
+            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (pt - pt0).abs() > 0.01 {
+                self.exec_sel("node.font", json!({"size": pt}));
             }
             let mut it = n.italic;
             if ui.toggle_value(&mut it, RichText::new(crate::i18n::tr("K")).italics()).on_hover_text(crate::i18n::tr("Kursiv")).changed() {

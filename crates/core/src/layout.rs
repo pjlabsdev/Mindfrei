@@ -194,6 +194,23 @@ impl Ctx<'_> {
     fn size(&self, id: NodeId) -> (f32, f32) {
         (self.measure)(id, self.depth(id))
     }
+    /// Ungefähre Lage der Sprechblase (wie beim Zeichnen: links bei Dir::Left, unten bei Blättern im Organigramm
+    /// und unter der Achse).
+    fn callout_rect(&self, id: NodeId, node: Rect, dir: Dir, leaf: bool) -> Option<Rect> {
+        let text = self.map.nodes[id].callout.as_deref()?;
+        let chars = text.lines().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
+        let w = chars * 7.2 + 20.0;
+        let h = text.lines().count().max(1) as f32 * 17.0 + 12.0;
+        let x = if dir == Dir::Left { node.x + 10.0 - w } else { node.right() - 10.0 };
+        let below = match dir {
+            Dir::Spine => node.y > 0.0,
+            Dir::Down => leaf,
+            _ => false,
+        };
+        let y = if below { node.bottom() + 16.0 } else { node.y - h - 16.0 };
+        Some(Rect { x, y, w, h })
+    }
+
     fn summary_size(&self, id: NodeId) -> Option<(f32, f32)> {
         let s = self.map.nodes[id].summary.as_ref()?;
         let chars = s.lines().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
@@ -215,6 +232,10 @@ impl Ctx<'_> {
         };
         let mut b = Block { items: vec![(id, node, dir, d)], summaries: Vec::new(), bbox: node };
         let kids = self.kids(id);
+        // Platz für die Sprechblase freihalten, damit Nachbarpunkte nicht darunter liegen
+        if let Some(c) = self.callout_rect(id, node, dir, kids.is_empty()) {
+            b.bbox = union(b.bbox, c);
+        }
         if kids.is_empty() {
             return b;
         }
@@ -384,6 +405,9 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
                 let node_x = if fish { cursor - w } else { cursor };
                 let node = Rect { x: node_x, y: off - h / 2.0, w, h };
                 let mut b = Block { items: vec![(c, node, Dir::Spine, 1)], summaries: Vec::new(), bbox: node };
+                if let Some(cr) = cx.callout_rect(c, node, Dir::Spine, cx.kids(c).is_empty()) {
+                    b.bbox = union(b.bbox, cr);
+                }
                 // Unterpunkte als Liste unter (bzw. über) dem Hauptast
                 let list_dir = if below { Dir::List } else { Dir::ListUp };
                 let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
