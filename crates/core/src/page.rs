@@ -137,6 +137,64 @@ pub const TITLE_BLOCK_DEFAULT: &[(&str, &str)] = &[
     ("Blatt", "{seite} / {seiten}"),
 ];
 
+/// Vorlage für einen Schriftkopf: Kennung, Name in der Oberfläche, Felder.
+pub struct TbPreset {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub tip: &'static str,
+    pub fields: &'static [(&'static str, &'static str)],
+}
+
+/// Vorlagen der Galerie im Menüband (erste = Standard).
+pub const TITLE_BLOCK_PRESETS: &[TbPreset] = &[
+    TbPreset { id: "standard", name: "Standard", tip: "Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt", fields: TITLE_BLOCK_DEFAULT },
+    TbPreset {
+        id: "compact",
+        name: "Kompakt",
+        tip: "Titel, Ersteller, Datum und Blatt in einer Zeile",
+        fields: &[("Titel", "{titel}"), ("Erstellt von", ""), ("Datum", "{datum}"), ("Blatt", "{seite} / {seiten}")],
+    },
+    TbPreset {
+        id: "technical",
+        name: "Technisch",
+        tip: "Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision",
+        fields: &[
+            ("Titel", "{titel}"),
+            ("Zeichnungsnummer", ""),
+            ("Projekt", ""),
+            ("Organisation", ""),
+            ("Gezeichnet", ""),
+            ("Geprüft", ""),
+            ("Freigegeben", ""),
+            ("Datum", "{datum}"),
+            ("Revision", "A"),
+            ("Maßstab", "{maßstab}"),
+            ("Format", "{format}"),
+            ("Blatt", "{seite} / {seiten}"),
+        ],
+    },
+    TbPreset {
+        id: "project",
+        name: "Projekt",
+        tip: "Für Projektpläne: Kunde, Projektleitung, Status, Version",
+        fields: &[("Titel", "{titel}"), ("Projekt", ""), ("Kunde", ""), ("Projektleitung", ""), ("Status", ""), ("Version", "1.0"), ("Datum", "{datum}"), ("Blatt", "{seite} / {seiten}")],
+    },
+    TbPreset { id: "minimal", name: "Nur Titel", tip: "Nur Titel und Datum", fields: &[("Titel", "{titel}"), ("Datum", "{datum}")] },
+];
+
+impl TbPreset {
+    pub fn find(id: &str) -> Option<&'static TbPreset> {
+        TITLE_BLOCK_PRESETS.iter().find(|p| p.id.eq_ignore_ascii_case(id))
+    }
+    pub fn fields_owned(&self) -> Vec<(String, String)> {
+        self.fields.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect()
+    }
+    /// Entsprechen die Bezeichnungen der Felder dieser Vorlage?
+    pub fn matches(&self, fields: &[(String, String)]) -> bool {
+        fields.len() == self.fields.len() && fields.iter().zip(self.fields).all(|(a, b)| a.0 == b.0)
+    }
+}
+
 /// Höchstzahl der Felder eines Schriftkopfs
 pub const TITLE_BLOCK_MAX: usize = 16;
 

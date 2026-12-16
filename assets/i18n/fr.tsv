@@ -1228,3 +1228,49 @@ Datum	Date
 Version	Version
 Blatt	Feuille
 Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map	Orientation de la feuille : portrait, paysage ou automatique selon la carte
+Schriftkopf\nzeigen	Afficher\ncartouche
+Feld\nhinzufügen	Ajouter\nchamp
+Schriftkopf\nschließen	Fermer\ncartouche
+Alle Felder	Tous les champs
+Enter übernimmt · Tab nächstes Feld · Esc bricht ab	Entrée valide · Tab champ suivant · Échap annule
+Erstes Blatt	Première feuille
+Jedes Blatt	Chaque feuille
+Letztes Blatt	Dernière feuille
+Felder	Champs
+Inhalt, z. B. {datum}	Contenu, p. ex. {datum}
+Nach hinten	Reculer
+Nach vorne	Avancer
+Nur Titel	Titre seul
+Platzhalter	Champ auto
+Position	Position
+Technisch	Technique
+Zeichnungsnummer	N° de plan
+Gezeichnet	Dessiné
+Geprüft	Vérifié
+Freigegeben	Approuvé
+Revision	Révision
+Kunde	Client
+Projektleitung	Chef de projet
+Status	Statut
+Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder	Outils du cartouche : modèle, position et champs
+Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“	Cartouche avec titre, projet, auteur, date, version et feuille – modèle, coin et champs dans son propre onglet « Cartouche »
+Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten	Afficher ou masquer le cartouche sur la feuille – les champs sont conservés
+Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften	Nouveau champ après celui sélectionné (ou à la fin), prêt à nommer
+Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)	Modifier le champ sélectionné sur la feuille (ou double-cliquer un champ)
+Gewähltes Feld aus dem Schriftkopf entfernen	Retirer le champ sélectionné du cartouche
+Alle Felder als Liste bearbeiten	Modifier tous les champs sous forme de liste
+Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)	Avancer le champ sélectionné d’une place (le premier champ est le titre)
+Gewähltes Feld eine Stelle nach hinten	Reculer le champ sélectionné d’une place
+Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …	Insérer un contenu automatique dans le champ sélectionné : titre, date, page …
+Zurück zur Map (Esc oder Klick neben den Schriftkopf)	Retour à la carte (Échap ou clic hors du cartouche)
+Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt	Titre, projet, organisation, auteur, vérificateur, date, version, échelle, format, feuille
+Titel, Ersteller, Datum und Blatt in einer Zeile	Titre, auteur, date et feuille sur une ligne
+Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision	Comme sur les plans techniques : n° de plan, dessiné, vérifié, approuvé, révision
+Für Projektpläne: Kunde, Projektleitung, Status, Version	Pour les plans de projet : client, chef de projet, statut, version
+Nur Titel und Datum	Titre et date seulement
+Schriftkopf bearbeiten	Modifier le cartouche
+Schriftkopf-Vorlage: Standard	Modèle de cartouche : Standard
+Schriftkopf-Vorlage: Kompakt	Modèle de cartouche : Compact
+Schriftkopf-Vorlage: Technisch	Modèle de cartouche : Technique
+Schriftkopf-Vorlage: Projekt	Modèle de cartouche : Projet
+Schriftkopf-Vorlage: Nur Titel	Modèle de cartouche : Titre seul

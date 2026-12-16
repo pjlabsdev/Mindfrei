@@ -227,6 +227,14 @@ pub enum UiMode {
     Dark,
 }
 
+/// Ein Feld des Schriftkopfs in Bearbeitung (Bezeichnung so, wie sie angezeigt wird).
+struct TbEdit {
+    field: usize,
+    label: String,
+    value: String,
+    focus: bool,
+}
+
 /// Blätter um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).
 struct Sheet {
     setup: crate::page::PageSetup,
@@ -343,6 +351,14 @@ pub struct Mindfrei {
     last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,
     ribbon_collapsed: bool,
+    /// Kontext-Register „Schriftkopf“ sichtbar (wie Kopf- und Fußzeilentools in Office)
+    tb_tools: bool,
+    /// gewähltes Feld des Schriftkopfs
+    tb_sel: Option<usize>,
+    /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
+    tb_edit: Option<TbEdit>,
+    /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
+    tb_cells: Vec<(Rect, usize)>,
     focus_note: bool,
     focus_link: bool,
     show_help: bool,
@@ -474,6 +490,10 @@ impl Mindfrei {
             last_layout: None,
             ribbon_tab: 0,
             ribbon_collapsed: settings.ribbon_collapsed,
+            tb_tools: false,
+            tb_sel: None,
+            tb_edit: None,
+            tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,
             show_help: false,
@@ -919,7 +939,13 @@ impl Mindfrei {
                 if let Some(d) = other.strip_prefix("design.") {
                     self.exec("style.design", json!({"name": d}));
                 }
-                if let Some(v) = other.strip_prefix("paper.") {
+                if other == "view.titleBlock" {
+                    self.open_title_block(None);
+                } else if let Some(v) = other.strip_prefix("paper.tb.") {
+                    if self.exec("style.paper", json!({"titleBlock": {"preset": v}})).is_some() {
+                        self.open_title_block(None);
+                    }
+                } else if let Some(v) = other.strip_prefix("paper.") {
                     let p = match v {
                         "headerDefault" => json!({"header": ["{titel}", "{datum}", "Seite {seite} von {seiten}"]}),
                         "headerNone" => json!({"header": ["", "", ""]}),
@@ -1327,6 +1353,52 @@ impl Mindfrei {
         self.center_on = Some(id);
     }
 
+    /// Schriftkopf einschalten und sein Kontext-Register zeigen; `field` gleich bearbeiten.
+    fn open_title_block(&mut self, field: Option<usize>) {
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        if !ps.title_block.visible() {
+            self.exec("style.paper", json!({"titleBlock": {"on": true}}));
+        }
+        self.tb_tools = true;
+        self.ribbon_tab = ribbon::TB_TAB;
+        self.ribbon_collapsed = false;
+        if let Some(f) = field {
+            self.start_tb_edit(f);
+        }
+    }
+
+    /// Kontext-Register schließen, offene Bearbeitung übernehmen.
+    fn close_title_block(&mut self) {
+        self.commit_tb_edit();
+        self.tb_tools = false;
+        self.tb_sel = None;
+        if self.ribbon_tab == ribbon::TB_TAB {
+            self.ribbon_tab = 2;
+        }
+    }
+
+    fn start_tb_edit(&mut self, field: usize) {
+        self.commit_tb_edit();
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        if let Some((l, v)) = ps.title_block.fields.get(field) {
+            self.commit_edit();
+            self.tb_sel = Some(field);
+            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true });
+        }
+    }
+
+    /// Bearbeitetes Feld übernehmen (ein Rückgängig-Schritt).
+    fn commit_tb_edit(&mut self) {
+        let Some(e) = self.tb_edit.take() else { return };
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        let Some((ol, ov)) = ps.title_block.fields.get(e.field) else { return };
+        // unveränderte Bezeichnung behält ihren deutschen Schlüssel (wird übersetzt gezeichnet)
+        let label = if crate::i18n::tr_dyn(ol) == e.label.as_str() { ol.clone() } else { e.label.trim().to_string() };
+        if label != *ol || e.value != *ov {
+            self.exec("style.paper", json!({"titleBlock": {"set": {"index": e.field, "label": label, "value": e.value}}}));
+        }
+    }
+
     fn commit_edit(&mut self) {
         if let Some(e) = self.edit.take() {
             let new = e.text.trim_end().to_string();
@@ -1589,7 +1661,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
+        let modal = self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -1750,7 +1822,9 @@ impl Mindfrei {
         } else if plain(Key::Space) {
             self.toggle_fold(self.s.sel);
         } else if plain(Key::Escape) {
-            if self.zen {
+            if self.tb_tools {
+                self.close_title_block();
+            } else if self.zen {
                 self.run("view.zen");
             } else if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
             } else if !self.multi.is_empty() {
@@ -2244,7 +2318,67 @@ impl Mindfrei {
         }
     }
 
+    /// Feld des Schriftkopfs direkt auf dem Blatt bearbeiten: kleines Fenster über dem Feld,
+    /// Enter übernimmt, Tab springt zum nächsten Feld, Esc bricht ab.
+    fn tb_editor(&mut self, ctx: &egui::Context) {
+        let Some(field) = self.tb_edit.as_ref().map(|e| e.field) else { return };
+        let Some(cell) = self.tb_cells.iter().find(|c| c.1 == field).map(|c| c.0) else {
+            // Feld nicht mehr sichtbar (Blatt aus, Feld gelöscht): übernehmen
+            self.commit_tb_edit();
+            return;
+        };
+        let k = ribbon::Tok::of(&self.view_theme());
+        let w = cell.width().max(300.0);
+        let (mut done, mut cancel, mut next) = (false, false, None);
+        let area = egui::Area::new(egui::Id::unique("pj_tb_editor")).order(egui::Order::Foreground).fixed_pos(cell.left_top() - vec2(4.0, 4.0)).show(ctx, |ui| {
+            egui::Frame::popup(ui.style()).stroke(Stroke::new(1.5, k.accent)).inner_margin(6.0).show(ui, |ui| {
+                ui.set_width(w);
+                let Some(e) = self.tb_edit.as_mut() else { return };
+                ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
+                let l = ui.add(egui::TextEdit::singleline(&mut e.label).font(FontId::proportional(11.0)).text_color(k.dim).hint_text(crate::i18n::tr("Bezeichnung")).desired_width(w));
+                let mut out = egui::TextEdit::singleline(&mut e.value).font(FontId::proportional(if field == 0 { 17.0 } else { 14.0 })).hint_text(crate::i18n::tr("Inhalt, z. B. {datum}")).desired_width(w).show(ui);
+                if e.focus {
+                    // ganzen Inhalt markieren: Tippen ersetzt ihn, wie beim Springen mit Tab üblich
+                    out.response.request_focus();
+                    let n = e.value.chars().count();
+                    out.state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(n))));
+                    out.state.store(ui.ctx(), out.response.id);
+                    e.focus = false;
+                }
+                let v = out.response;
+                ui.label(egui::RichText::new(crate::i18n::tr("Enter übernimmt · Tab nächstes Feld · Esc bricht ab")).size(10.5).color(k.dim));
+                let (enter, tab, shift, esc) = ui.input(|i| (i.key_pressed(Key::Enter), i.key_pressed(Key::Tab), i.modifiers.shift, i.key_pressed(Key::Escape)));
+                if (l.lost_focus() || v.lost_focus()) && enter {
+                    done = true;
+                }
+                if tab && !shift && v.lost_focus() {
+                    next = Some(false);
+                } else if tab && shift && l.lost_focus() {
+                    next = Some(true);
+                }
+                if esc {
+                    cancel = true;
+                }
+            });
+        });
+        // Klick außerhalb übernimmt
+        let outside = ctx.input(|i| i.pointer.any_pressed() && i.pointer.interact_pos().is_some_and(|p| !area.response.rect.contains(p)));
+        if cancel {
+            self.tb_edit = None;
+        } else if let Some(back) = next {
+            self.commit_tb_edit();
+            let n = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default().title_block.fields.len();
+            if n > 0 {
+                self.start_tb_edit(if back { (field + n - 1) % n } else { (field + 1) % n });
+            }
+        } else if done || outside {
+            self.commit_tb_edit();
+        }
+    }
+
     fn canvas(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        self.tb_editor(&ctx);
         let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let area = resp.rect;
@@ -2364,6 +2498,8 @@ impl Mindfrei {
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
         // Blätter: Tisch außen, Papier mit Schatten, Seitenumbrüche und Rand gestrichelt, Kopfzeilen
+        let mut tb_cells: Vec<(Rect, usize)> = Vec::new();
+        let (tb_tools, tb_sel) = (self.tb_tools, self.tb_sel);
         let sheet_screen = sheet.as_ref().map(|sh| {
             let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
             let (paper, inner) = (to_s(sh.block), to_s(sh.inner));
@@ -2409,6 +2545,19 @@ impl Mindfrei {
                         }
                         if sh.setup.title_block.on_page(n, sh.sheets.count()) {
                             draw::paint_title_block(&painter, &sh.setup, sh.sheets.page, top, k, &vars, t.background, t.text);
+                            let ((bx, by, bw, bh), cells) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+                            let at = |x: f32, y: f32, w: f32, h: f32| Rect::from_min_size(top + vec2(x, y) * k, vec2(w, h) * k);
+                            if tb_tools {
+                                // Kontext-Register offen: Kasten und gewähltes Feld hervorheben
+                                let acc = ribbon::Tok::of(&t).accent;
+                                painter.rect_stroke(at(bx, by, bw, bh).expand(3.0), 3.0, Stroke::new(1.5, acc), StrokeKind::Outside);
+                                if let Some(c) = cells.iter().find(|c| Some(c.field) == tb_sel) {
+                                    let r = at(c.x, c.y, c.w, c.h);
+                                    painter.rect_filled(r, 0.0, acc.gamma_multiply(0.12));
+                                    painter.rect_stroke(r, 0.0, Stroke::new(1.5, acc), StrokeKind::Inside);
+                                }
+                            }
+                            tb_cells.extend(cells.iter().map(|c| (at(c.x, c.y, c.w, c.h), c.field)));
                         }
                     }
                 }
@@ -2423,6 +2572,7 @@ impl Mindfrei {
             paper
         });
 
+        self.tb_cells = tb_cells;
         // Punktraster
         let step = 28.0 * z;
         self.canvas_rect = Some(area);
@@ -2433,7 +2583,10 @@ impl Mindfrei {
             while y < area.bottom() {
                 let mut x = start.x;
                 while x < area.right() {
-                    painter.circle_filled(pos2(x, y), 1.0, t.dots);
+                    // nicht in den Schriftkopf
+                    if !self.tb_cells.iter().any(|(r, _)| r.expand(1.5).contains(pos2(x, y))) {
+                        painter.circle_filled(pos2(x, y), 1.0, t.dots);
+                    }
                     x += step;
                 }
                 y += step;
@@ -2505,6 +2658,22 @@ impl Mindfrei {
             let (x, y) = to_world(pos);
             layout.hit(x, y)
         };
+        let tb_hit = |pos: Pos2| -> Option<usize> { if hit_node(pos).is_some() { None } else { self.tb_cells.iter().find(|(r, _)| r.contains(pos)).map(|c| c.1) } };
+        let tb_click = if resp.clicked() || resp.double_clicked() { pointer.and_then(tb_hit) } else { None };
+        if resp.clicked() && tb_click.is_none() && self.tb_tools && self.link_from.is_none() {
+            // woanders hingeklickt: Schriftkopf-Werkzeuge schließen (wie Bildtools in Office)
+            self.close_title_block();
+        }
+        if let Some(f) = tb_click {
+            if resp.double_clicked() {
+                self.open_title_block(Some(f));
+            } else if resp.clicked() {
+                self.commit_edit();
+                self.commit_tb_edit();
+                self.open_title_block(None);
+                self.tb_sel = Some(f);
+            }
+        }
         let fold_hit = |pos: Pos2| -> Option<NodeId> {
             layout.placed.iter().find_map(|p| {
                 let n = &self.s.map.nodes[p.id];
@@ -2516,7 +2685,7 @@ impl Mindfrei {
             })
         };
 
-        if resp.clicked() && over_handle.is_none() {
+        if tb_click.is_none() && resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
                     if let Some(to) = hit_node(pos).filter(|&to| to != from) {
@@ -2590,7 +2759,7 @@ impl Mindfrei {
                 }
                 None => {}
             }
-        } else if resp.double_clicked() {
+        } else if resp.double_clicked() && tb_click.is_none() {
             if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
             } else if let Some(pos) = pointer {
@@ -3736,6 +3905,23 @@ mod headless {
         assert!(app.sheet_for(&painter, &lines, &layout).is_none());
     }
 
+    /// Schriftkopf: Vorlage wählen öffnet das Kontext-Register, ein Feld wird direkt bearbeitet.
+    #[test]
+    fn title_block_tools_edit_field() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        app.s = Session::new(Map::new("Mitte"));
+        app.run("paper.tb.compact");
+        assert!(app.tb_tools && app.ribbon_tab == ribbon::TB_TAB);
+        app.start_tb_edit(1);
+        app.tb_edit.as_mut().unwrap().value = "pj".into();
+        app.commit_tb_edit();
+        let tb = crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap()).title_block;
+        assert_eq!(tb.fields[1], ("Erstellt von".into(), "pj".into()));
+        app.close_title_block();
+        assert!(!app.tb_tools && app.ribbon_tab == 2);
+    }
+
     /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
     /// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
     #[test]
@@ -3743,18 +3929,21 @@ mod headless {
         let ctx = egui::Context::default();
         let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         app.s = Session::new(Map::new("Mitte"));
-        for tab in 0..ribbon::TABS.len() {
+        // auch das Kontext-Register „Schriftkopf“
+        app.tb_tools = true;
+        let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or("Schriftkopf");
+        for tab in 0..=ribbon::TB_TAB {
             app.ribbon_tab = tab;
             ribbon::take_too_tall();
             ribbon_at(&mut app, &ctx, 4000.0);
             // kein Inhalt ragt in die Gruppennamen darunter
             let tall = ribbon::take_too_tall();
-            assert!(tall.is_empty(), "Register {}: Gruppen zu hoch: {tall:?}", ribbon::TABS[tab]);
+            assert!(tall.is_empty(), "Register {}: Gruppen zu hoch: {tall:?}", name(tab));
             let w = ribbon::group_widths(&ctx, tab);
             let total: f32 = w.iter().sum();
-            eprintln!("Register {}: {:.0} px, Gruppen {:?}", ribbon::TABS[tab], total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
+            eprintln!("Register {}: {:.0} px, Gruppen {:?}", name(tab), total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
             // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für breitere Schriften
-            assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", ribbon::TABS[tab]);
+            assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", name(tab));
             assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
             // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
             let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
