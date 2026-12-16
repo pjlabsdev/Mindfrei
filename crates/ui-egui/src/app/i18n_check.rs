@@ -159,6 +159,8 @@ fn neutral(t: &str) -> bool {
         || t.trim_start().starts_with('{') || t.trim_start().starts_with('"')
         || t.contains(" × ") && t.ends_with(" mm")
         || crate::i18n::languages().iter().any(|l| l.name == t)
+        // Autorname aus dem Benutzernamen des Systems (auf CI z. B. „runner“)
+        || ["USER", "USERNAME"].iter().any(|v| std::env::var(v).is_ok_and(|u| u == t))
         || piece(t)
         || month_year
         || keys
