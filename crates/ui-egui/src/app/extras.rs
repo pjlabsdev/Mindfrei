@@ -208,7 +208,7 @@ impl Mindfrei {
     fn auto_align(&self, id: NodeId) -> &'static str {
         use crate::layout::Dir;
         let centered = match self.last_layout.as_ref().and_then(|l| l.get(id)) {
-            Some(p) => p.depth <= 1 || matches!(p.dir, Dir::Free | Dir::Down | Dir::Up | Dir::Spine),
+            Some(p) => p.depth <= 1 || matches!(p.dir, Dir::Free | Dir::Down | Dir::Up | Dir::Spine | Dir::Cell),
             None => self.s.map.depth(id) <= 1,
         };
         if centered { "center" } else { "left" }

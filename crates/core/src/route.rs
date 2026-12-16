@@ -57,7 +57,7 @@ pub fn edge_points(parent: &Placed, child: &Placed, shape: Shape) -> Option<(P, 
         Dir::List => ((pr.x + 12.0, pr.bottom()), (cr.x, cr.center().1)),
         Dir::ListUp => ((pr.x + 12.0, pr.y), (cr.x, cr.center().1)),
         Dir::Spine => ((pr.right(), pr.center().1), (cr.x, cr.center().1)),
-        Dir::Free => return None,
+        Dir::Free | Dir::Cell => return None,
     })
 }
 
@@ -475,7 +475,7 @@ pub(crate) fn busy_sides(layout: &Layout, map: &Map, id: NodeId) -> [bool; 4] {
             Dir::Left => busy[1] = true,
             Dir::Down => busy[2] = true,
             Dir::Up => busy[3] = true,
-            Dir::Free => {}
+            Dir::Free | Dir::Cell => {}
         }
     }
     // Äste zu sichtbaren Unterpunkten
@@ -486,7 +486,7 @@ pub(crate) fn busy_sides(layout: &Layout, map: &Map, id: NodeId) -> [bool; 4] {
             Dir::Left => busy[0] = true,
             Dir::Down | Dir::List => busy[3] = true,
             Dir::Up | Dir::ListUp => busy[2] = true,
-            Dir::Free => {}
+            Dir::Free | Dir::Cell => {}
         }
     }
     busy

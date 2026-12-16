@@ -1510,6 +1510,11 @@ impl Scene<'_> {
         // Achsen der Anordnung (Zeitachse in Zeilen, senkrechte Zeitachse, Zeilen)
         for (i, axis) in self.layout.axes.iter().enumerate() {
             let pts: Vec<Pos2> = axis.iter().map(|&(x, y)| self.s(x, y)).collect();
+            if kind.table_lines() {
+                // Tabellen-, Ring- und Kreislinien: dünn, ohne Pfeil
+                pen.polyline(&pts, 1.3 * z.sqrt(), self.theme.muted.gamma_multiply(0.8), false);
+                continue;
+            }
             let main = !matches!(kind, LayoutKind::Rows);
             let col = if main { self.theme.root_fill } else { self.line_color(self.map.nodes[self.layout.root].children.get(i).copied().unwrap_or(self.layout.root)) };
             pen.polyline(&pts, if main { 3.0 } else { 2.0 } * z.sqrt(), col, false);
@@ -1827,7 +1832,7 @@ impl Scene<'_> {
         let tw = lines.iter().map(|l| (self.text_w)(l, fs, bold)).fold(0.0f32, f32::max) * z;
         let markers = markers_w(n) * z;
         let cw = icons_w + tw + markers;
-        let centered = d <= 1 || free || matches!(p.dir, Dir::Down | Dir::Up | Dir::Spine);
+        let centered = d <= 1 || free || matches!(p.dir, Dir::Down | Dir::Up | Dir::Spine | Dir::Cell);
         let x0 = if centered {
             r.center().x - cw / 2.0
         } else if p.dir == Dir::Left {
@@ -2026,6 +2031,12 @@ impl Scene<'_> {
                 b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
             }
         }
+        // Achsen, Tabellen-, Ring- und Kreislinien
+        for a in &self.layout.axes {
+            for &(x, y) in a {
+                b = b.union(Rect::from_center_size(self.s(x, y), vec2(8.0, 8.0) * self.z));
+            }
+        }
         // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
         if self.layout.kind == LayoutKind::Fishbone {
             if let Some(rp) = self.layout.get(self.layout.root) {
@@ -2136,7 +2147,7 @@ impl Scene<'_> {
 pub fn fold_button_pos(p: &Placed, r: Rect, shape: Shape) -> Pos2 {
     let y = if p.depth >= 2 && shape == Shape::Underline { r.bottom() } else { r.center().y };
     match p.dir {
-        Dir::Right | Dir::Free | Dir::Spine => pos2(r.right() + 9.0, y),
+        Dir::Right | Dir::Free | Dir::Spine | Dir::Cell => pos2(r.right() + 9.0, y),
         Dir::Left => pos2(r.left() - 9.0, y),
         Dir::Down | Dir::List => pos2(r.center().x, r.bottom() + 9.0),
         Dir::Up | Dir::ListUp => pos2(r.center().x, r.top() - 9.0),

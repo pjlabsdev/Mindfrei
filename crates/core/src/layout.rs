@@ -53,6 +53,8 @@ pub enum Dir {
     Free,
     /// Hauptast auf der Achse (Zeitachse, Fischgräte)
     Spine,
+    /// Zelle, Ring oder Kreis (Tabelle, Sonnendiagramm, Kreise): ohne Ast, wie ein Unterpunkt gezeichnet
+    Cell,
 }
 
 /// Platz für eine Zusammenfassung rechts/links neben den Unterpunkten.
@@ -300,7 +302,7 @@ impl Ctx<'_> {
             Dir::Up => Rect { x: -w / 2.0, y: -h, w, h },
             Dir::List => Rect { x: 0.0, y: 0.0, w, h },
             Dir::ListUp => Rect { x: 0.0, y: -h, w, h },
-            Dir::Free | Dir::Spine => Rect { x: 0.0, y: -h / 2.0, w, h },
+            Dir::Free | Dir::Spine | Dir::Cell => Rect { x: 0.0, y: -h / 2.0, w, h },
         };
         let mut b = Block::new(id, node, dir, d);
         let kids = self.kids(id);
@@ -379,7 +381,7 @@ impl Ctx<'_> {
                     b.summaries.push(SummaryBox { id, span: (y0, y1), at, dir: Dir::Right, label });
                 }
             }
-            Dir::Free | Dir::Spine => {}
+            Dir::Free | Dir::Spine | Dir::Cell => {}
         }
         let taken: Vec<Rect> = b.items.iter().skip(1).map(|it| it.1).chain(b.summaries.iter().map(|s| s.label)).chain(b.callouts.iter().map(|c| c.1)).collect();
         if let Some(r) = self.callout_rect(id, node, dir, &taken) {
@@ -415,6 +417,270 @@ fn spine_column(cx: &Ctx, c: NodeId, x: f32, off: f32, below: bool) -> Block {
         b.summaries.push(SummaryBox { id: c, span: (y0, y1), at, dir: Dir::Right, label });
     }
     b
+}
+
+/// Spiegelt eine fertige Anordnung waagrecht (`mx`) und/oder senkrecht (`my`) an der Mitte.
+fn mirror_all(b: &mut Block, axes: &mut Lines, links: &mut Links, mx: bool, my: bool) {
+    let fr = |r: Rect| Rect { x: if mx { -r.right() } else { r.x }, y: if my { -r.bottom() } else { r.y }, w: r.w, h: r.h };
+    let fp = |(x, y): (f32, f32)| (if mx { -x } else { x }, if my { -y } else { y });
+    let fd = |d: Dir| match d {
+        Dir::Right if mx => Dir::Left,
+        Dir::Left if mx => Dir::Right,
+        Dir::Down if my => Dir::Up,
+        Dir::Up if my => Dir::Down,
+        Dir::List if my => Dir::ListUp,
+        Dir::ListUp if my => Dir::List,
+        d => d,
+    };
+    for it in &mut b.items {
+        it.1 = fr(it.1);
+        it.2 = fd(it.2);
+    }
+    for s in &mut b.summaries {
+        s.label = fr(s.label);
+        let across = matches!(s.dir, Dir::Right | Dir::Left | Dir::List | Dir::ListUp);
+        let (flip_span, flip_at) = if across { (my, mx) } else { (mx, my) };
+        if flip_span {
+            s.span = (-s.span.1, -s.span.0);
+        }
+        if flip_at {
+            s.at = -s.at;
+        }
+        // Klammer neben einer Liste zeigt nach der Spiegelung nach links
+        s.dir = if mx && matches!(s.dir, Dir::List | Dir::ListUp) { Dir::Left } else { fd(s.dir) };
+    }
+    for c in &mut b.callouts {
+        c.1 = fr(c.1);
+    }
+    b.bbox = fr(b.bbox);
+    for a in axes.iter_mut() {
+        a.iter_mut().for_each(|p| *p = fp(*p));
+    }
+    for (_, a) in links.iter_mut() {
+        a.iter_mut().for_each(|p| *p = fp(*p));
+    }
+}
+
+/// Sichtbarer Teilbaum in Vorordnung: (Punkt, Ebene, Elternpunkt).
+fn preorder(cx: &Ctx, root: NodeId) -> Vec<(NodeId, usize, Option<NodeId>)> {
+    let mut out = Vec::new();
+    let mut stack = vec![(root, 0usize, None)];
+    while let Some((id, d, par)) = stack.pop() {
+        out.push((id, d, par));
+        for k in cx.kids(id).into_iter().rev() {
+            stack.push((k, d + 1, Some(id)));
+        }
+    }
+    out
+}
+
+/// Anzahl der Blätter je Punkt (Gewicht für Kreisausschnitte), Index wie `order`.
+fn leaf_weights(order: &[(NodeId, usize, Option<NodeId>)]) -> std::collections::HashMap<NodeId, f32> {
+    let mut w: std::collections::HashMap<NodeId, f32> = std::collections::HashMap::new();
+    for &(id, _, par) in order.iter().rev() {
+        let own = *w.entry(id).or_insert(0.0);
+        let own = own.max(1.0);
+        w.insert(id, own);
+        if let Some(p) = par {
+            *w.entry(p).or_insert(0.0) += own;
+        }
+    }
+    w
+}
+
+fn circle(cx: f32, cy: f32, r: f32) -> Vec<(f32, f32)> {
+    (0..=72).map(|i| i as f32 / 72.0 * std::f32::consts::TAU).map(|a| (cx + r * a.cos(), cy + r * a.sin())).collect()
+}
+
+/// Sonnendiagramm: Mitte im Kreis, jede Ebene ein Ring, Ausschnitte nach Zahl der Blätter.
+fn sunburst(cx: &Ctx, root: NodeId, all: &mut Block, axes: &mut Lines) {
+    use std::f32::consts::{FRAC_PI_2, TAU};
+    let order = preorder(cx, root);
+    let weight = leaf_weights(&order);
+    let size = |id: NodeId, d: usize| (cx.measure)(id, d);
+    let max_d = order.iter().map(|o| o.1).max().unwrap_or(0);
+    // Winkel je Punkt
+    let mut span: std::collections::HashMap<NodeId, (f32, f32)> = std::collections::HashMap::new();
+    span.insert(root, (-FRAC_PI_2, TAU - FRAC_PI_2));
+    let mut next: std::collections::HashMap<NodeId, f32> = std::collections::HashMap::new();
+    for &(id, _, par) in &order {
+        let Some(p) = par else { continue };
+        let (p0, p1) = span[&p];
+        let wp = weight[&p].max(1.0);
+        let start = *next.get(&p).unwrap_or(&p0);
+        let a1 = start + (p1 - p0) * weight[&id] / wp;
+        next.insert(p, a1);
+        span.insert(id, (start, a1));
+    }
+    let (rw, rh) = size(root, 0);
+    let mut radius = vec![(rw * rw + rh * rh).sqrt() / 2.0 + 14.0];
+    for d in 1..=max_d {
+        let inner = radius[d - 1];
+        let ring = order.iter().filter(|o| o.1 == d).map(|o| { let (w, h) = size(o.0, d); w.max(h) }).fold(0.0f32, f32::max) + 24.0;
+        // Mitte des Rings so weit außen, dass jeder Punkt in seinen Ausschnitt passt
+        let mut mid = inner + ring / 2.0;
+        for o in order.iter().filter(|o| o.1 == d) {
+            let (a0, a1) = span[&o.0];
+            let (w, _) = size(o.0, d);
+            mid = mid.max(((w + 10.0) / (a1 - a0).max(1e-3)).min(inner + ring / 2.0 + 1500.0));
+        }
+        radius.push(mid + ring / 2.0);
+    }
+    *all = Block::new(root, Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh }, Dir::Right, 0);
+    for &(id, d, par) in &order {
+        if par.is_none() {
+            continue;
+        }
+        let (a0, a1) = span[&id];
+        let mid = (radius[d - 1] + radius[d]) / 2.0;
+        let a = (a0 + a1) / 2.0;
+        let (w, h) = size(id, d);
+        let node = Rect { x: mid * a.cos() - w / 2.0, y: mid * a.sin() - h / 2.0, w, h };
+        all.absorb(Block::new(id, node, Dir::Cell, d));
+        // Grenze des Ausschnitts (nur wo nicht der ganze Kreis belegt ist)
+        if (a1 - a0) < TAU - 1e-3 {
+            let (r0, r1) = (radius[d - 1], radius[d]);
+            axes.push(vec![(r0 * a0.cos(), r0 * a0.sin()), (r1 * a0.cos(), r1 * a0.sin())]);
+        }
+    }
+    for &r in &radius {
+        if max_d > 0 {
+            axes.push(circle(0.0, 0.0, r));
+        }
+    }
+}
+
+/// Kreise: jeder Punkt mit Unterpunkten ist ein Kreis, Titel oben, Unterpunkte als Kreise darin.
+fn circle_packing(cx: &Ctx, root: NodeId, all: &mut Block, axes: &mut Lines) {
+    let order = preorder(cx, root);
+    let size = |id: NodeId, d: usize| (cx.measure)(id, d);
+    let mut kids: std::collections::HashMap<NodeId, Vec<NodeId>> = std::collections::HashMap::new();
+    for &(id, _, par) in &order {
+        if let Some(p) = par {
+            kids.entry(p).or_default().push(id);
+        }
+    }
+    const GAP: f32 = 8.0;
+    // Halbmesser je Punkt und Lage der Unterpunkte relativ zur Mitte (von den Blättern her)
+    let mut rad: std::collections::HashMap<NodeId, f32> = std::collections::HashMap::new();
+    let mut offs: std::collections::HashMap<NodeId, (f32, f32)> = std::collections::HashMap::new();
+    let mut label_y: std::collections::HashMap<NodeId, f32> = std::collections::HashMap::new();
+    for &(id, d, _) in order.iter().rev() {
+        let (w, h) = size(id, d);
+        let Some(ks) = kids.get(&id) else {
+            rad.insert(id, (w * w + h * h).sqrt() / 2.0 + GAP);
+            continue;
+        };
+        // Unterpunkte zeilenweise, jede Zeile so hoch wie ihr größter Kreis
+        let area: f32 = ks.iter().map(|k| (2.0 * rad[k] + GAP).powi(2)).sum();
+        let target = (area.sqrt() * 1.5).max(ks.iter().map(|k| 2.0 * rad[k] + GAP).fold(0.0, f32::max));
+        let mut rows: Vec<(Vec<NodeId>, f32, f32)> = vec![(Vec::new(), 0.0, 0.0)];
+        for &k in ks {
+            let dk = 2.0 * rad[&k] + GAP;
+            let last = rows.len() - 1;
+            if rows[last].1 + dk > target * 1.05 && !rows[last].0.is_empty() {
+                rows.push((Vec::new(), 0.0, 0.0));
+            }
+            let r = rows.last_mut().unwrap_or_else(|| unreachable!());
+            r.0.push(k);
+            r.1 += dk;
+            r.2 = r.2.max(dk);
+        }
+        let gh: f32 = rows.iter().map(|r| r.2).sum();
+        let ch = h + 6.0 + gh;
+        let top = -ch / 2.0;
+        let mut y = top + h + 6.0;
+        let mut far = ((w / 2.0).powi(2) + top.powi(2)).sqrt();
+        for (row, rw_, rh_) in &rows {
+            let mut x = -rw_ / 2.0;
+            for &k in row {
+                let dk = 2.0 * rad[&k] + GAP;
+                let c = (x + dk / 2.0, y + rh_ / 2.0);
+                offs.insert(k, c);
+                far = far.max((c.0 * c.0 + c.1 * c.1).sqrt() + rad[&k]);
+                x += dk;
+            }
+            y += rh_;
+        }
+        label_y.insert(id, top);
+        rad.insert(id, far + GAP);
+    }
+    let mut center: std::collections::HashMap<NodeId, (f32, f32)> = std::collections::HashMap::new();
+    center.insert(root, (0.0, 0.0));
+    let mut first = true;
+    for &(id, d, par) in &order {
+        if let Some(p) = par {
+            let (px, py) = center[&p];
+            let (ox, oy) = offs.get(&id).copied().unwrap_or((0.0, 0.0));
+            center.insert(id, (px + ox, py + oy));
+        }
+        let (x, y) = center[&id];
+        let (w, h) = size(id, d);
+        let node = match label_y.get(&id) {
+            Some(t) => Rect { x: x - w / 2.0, y: y + t, w, h },
+            None => Rect { x: x - w / 2.0, y: y - h / 2.0, w, h },
+        };
+        let r = rad[&id];
+        if d > 0 || kids.contains_key(&id) {
+            axes.push(circle(x, y, r));
+        }
+        let b = Block::new(id, node, if d == 0 { Dir::Right } else { Dir::Cell }, d);
+        if first {
+            *all = b;
+            all.bbox = Rect { x: x - r, y: y - r, w: 2.0 * r, h: 2.0 * r };
+            first = false;
+        } else {
+            all.absorb(b);
+        }
+    }
+}
+
+/// Blasen: Unterpunkte rundum, jede Ebene weiter außen, gerade Linien von Mitte zu Mitte.
+fn bubble(cx: &Ctx, root: NodeId, all: &mut Block, links: &mut Links) {
+    use std::f32::consts::{FRAC_PI_2, TAU};
+    let order = preorder(cx, root);
+    let weight = leaf_weights(&order);
+    let size = |id: NodeId, d: usize| (cx.measure)(id, d);
+    let max_d = order.iter().map(|o| o.1).max().unwrap_or(0);
+    let mut span: std::collections::HashMap<NodeId, (f32, f32)> = std::collections::HashMap::new();
+    span.insert(root, (-FRAC_PI_2, TAU - FRAC_PI_2));
+    let mut next: std::collections::HashMap<NodeId, f32> = std::collections::HashMap::new();
+    for &(id, _, par) in &order {
+        let Some(p) = par else { continue };
+        let (p0, p1) = span[&p];
+        let start = *next.get(&p).unwrap_or(&p0);
+        let a1 = start + (p1 - p0) * weight[&id] / weight[&p].max(1.0);
+        next.insert(p, a1);
+        span.insert(id, (start, a1));
+    }
+    let (rw, rh) = size(root, 0);
+    let mut radius = vec![0.0f32];
+    let mut prev = rw.max(rh) / 2.0;
+    for d in 1..=max_d {
+        let at_d: Vec<_> = order.iter().filter(|o| o.1 == d).collect();
+        let big = at_d.iter().map(|o| { let (w, h) = size(o.0, d); w.max(h) }).fold(0.0f32, f32::max);
+        let mut r = radius[d - 1] + prev + big / 2.0 + 40.0 * cx.map.style.spacing.clamp(0.4, 3.0);
+        for o in &at_d {
+            let (a0, a1) = span[&o.0];
+            let (w, h) = size(o.0, d);
+            r = r.max(((w.max(h) + 12.0) / (a1 - a0).max(1e-3)).min(radius[d - 1] + 2500.0));
+        }
+        radius.push(r);
+        prev = big / 2.0;
+    }
+    *all = Block::new(root, Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh }, Dir::Right, 0);
+    let mut center: std::collections::HashMap<NodeId, (f32, f32)> = std::collections::HashMap::new();
+    center.insert(root, (0.0, 0.0));
+    for &(id, d, par) in &order {
+        let Some(p) = par else { continue };
+        let (a0, a1) = span[&id];
+        let a = if order.iter().filter(|o| o.2 == Some(p)).count() == 1 && d > 1 { (span[&p].0 + span[&p].1) / 2.0 } else { (a0 + a1) / 2.0 };
+        let (x, y) = (radius[d] * a.cos(), radius[d] * a.sin());
+        center.insert(id, (x, y));
+        let (w, h) = size(id, d);
+        all.absorb(Block::new(id, Rect { x: x - w / 2.0, y: y - h / 2.0, w, h }, Dir::Free, d));
+        links.push((id, vec![center[&p], (x, y)]));
+    }
 }
 
 /// Zerlegt einen Block aus mehreren Hauptästen wieder in je einen Block pro Hauptast.
@@ -463,6 +729,17 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
     let cx = Ctx { map, measure, text_w, root_depth: map.depth(root) };
     let (rw, rh) = cx.size(root);
     let root_rect = Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh };
+    let (all, axes, links) = arrange(&cx, root, kind, root_rect);
+    compute_rest(&cx, root, kind, root_rect, all, axes, links)
+}
+
+type Lines = Vec<Vec<(f32, f32)>>;
+type Links = Vec<(NodeId, Vec<(f32, f32)>)>;
+
+/// Ordnet die Mitte und ihre Äste je nach Anordnung an (ohne freie Themen und Verschiebungen).
+fn arrange(cx: &Ctx, root: NodeId, kind: LayoutKind, root_rect: Rect) -> (Block, Lines, Links) {
+    let map = cx.map;
+    let (rw, rh) = (root_rect.w, root_rect.h);
     let mut all = Block::new(root, root_rect, Dir::Right, 0);
     let kids = cx.kids(root);
 
@@ -594,7 +871,7 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
                 // Fischgräte: Hauptast versetzt über/unter der Achse; Zeitachse: auf der Achse
                 let off = if fish { if below { 46.0 + h / 2.0 } else { -46.0 - h / 2.0 } } else { 0.0 };
                 let node_x = if leftward { cursor - w } else { cursor };
-                let mut b = spine_column(&cx, c, node_x, off, below);
+                let mut b = spine_column(cx, c, node_x, off, below);
                 let node = Rect { x: node_x, y: off - h / 2.0, w, h };
                 // Sprechblase: Zeitachse auf der Seite ohne Unterpunkte, Fischgräte nach links neben dem Hauptast
                 if let Some((cw, ch)) = cx.callout_size(c) {
@@ -623,7 +900,7 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         LayoutKind::TimelineWave => {
             // Zeitachse in Zeilen zu je vier Hauptästen, abwechselnd nach rechts und nach links
             const PER: usize = 4;
-            let cols: Vec<Block> = kids.iter().map(|&c| spine_column(&cx, c, 0.0, 0.0, true)).collect();
+            let cols: Vec<Block> = kids.iter().map(|&c| spine_column(cx, c, 0.0, 0.0, true)).collect();
             let colw = cols.iter().map(|b| b.bbox.w).fold(0.0f32, f32::max);
             let x0 = rw / 2.0 + 60.0;
             let step = colw + 34.0;
@@ -768,8 +1045,175 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
                 }
             }
         }
+        LayoutKind::OutlineLeft | LayoutKind::OutlineUp | LayoutKind::OutlineUpLeft | LayoutKind::TimelineLeft | LayoutKind::TimelineVerticalUp => {
+            // gespiegelte Spielart einer anderen Anordnung
+            let (base, mx, my) = kind.mirror().unwrap_or((LayoutKind::Outline, false, false));
+            let (b, ax, ln) = arrange(cx, root, base, root_rect);
+            all = b;
+            axes = ax;
+            links = ln;
+            if mx {
+                // Listen hängen sonst am linken Rand des Elternpunkts: Linienzug vorgeben
+                let at: std::collections::HashMap<NodeId, Rect> = all.items.iter().map(|it| (it.0, it.1)).collect();
+                for it in &all.items {
+                    if !matches!(it.2, Dir::List | Dir::ListUp) || links.iter().any(|l| l.0 == it.0) {
+                        continue;
+                    }
+                    let Some(pr) = map.nodes[it.0].parent.and_then(|p| at.get(&p)) else { continue };
+                    let py = if it.2 == Dir::List { pr.bottom() } else { pr.y };
+                    let cy = it.1.center().1;
+                    links.push((it.0, vec![(pr.x + 12.0, py), (pr.x + 12.0, cy), (it.1.x, cy)]));
+                }
+            }
+            mirror_all(&mut all, &mut axes, &mut links, mx, my);
+            if base == LayoutKind::Timeline {
+                // Achse von der Mitte bis hinter den letzten Hauptast
+                let end = all.items.iter().filter(|it| it.2 == Dir::Spine).map(|it| it.1.x).fold(-rw / 2.0, f32::min);
+                if end < -rw / 2.0 {
+                    axes.push(vec![(-rw / 2.0, 0.0), (end - 30.0, 0.0)]);
+                }
+            }
+        }
+        LayoutKind::Matrix => {
+            // Titel links über alle Zeilen; je Hauptast eine Zeile, seine Unterpunkte als Zellen daneben
+            const P: f32 = 12.0;
+            let rows: Vec<(NodeId, Vec<Block>)> = kids
+                .iter()
+                .map(|&c| {
+                    let cells = cx
+                        .kids(c)
+                        .into_iter()
+                        .map(|k| {
+                            let mut b = cx.block(k, Dir::List);
+                            b.items[0].2 = Dir::Cell;
+                            b
+                        })
+                        .collect();
+                    (c, cells)
+                })
+                .collect();
+            let ncols = rows.iter().map(|r| r.1.len()).max().unwrap_or(0);
+            let mut colw = vec![0.0f32; ncols + 1];
+            let mut rowh = Vec::with_capacity(rows.len());
+            for (c, cells) in &rows {
+                let (w, h) = cx.size(*c);
+                colw[0] = colw[0].max(w + 2.0 * P);
+                let mut rh_ = h + 2.0 * P;
+                for (j, b) in cells.iter().enumerate() {
+                    colw[j + 1] = colw[j + 1].max(b.bbox.w + 2.0 * P);
+                    rh_ = rh_.max(b.bbox.h + 2.0 * P);
+                }
+                rowh.push(rh_);
+            }
+            let total_h = rowh.iter().sum::<f32>().max(rh + 2.0 * P);
+            let left = -rw / 2.0 - P;
+            let top = -total_h / 2.0;
+            let x1 = rw / 2.0 + P;
+            let right = x1 + colw.iter().sum::<f32>();
+            let mut y = top;
+            for ((c, cells), h) in rows.into_iter().zip(rowh) {
+                let (w, nh) = cx.size(c);
+                let node = Rect { x: x1 + P, y: y + (h - nh) / 2.0, w, h: nh };
+                all.absorb(Block::new(c, node, Dir::Cell, 1));
+                let mut x = x1 + colw[0];
+                for (j, mut b) in cells.into_iter().enumerate() {
+                    let dx = x + P - b.bbox.x;
+                    let dy = y + P - b.bbox.y;
+                    b.shift(dx, dy);
+                    all.absorb(b);
+                    x += colw[j + 1];
+                }
+                y += h;
+                if y < top + total_h - 0.5 {
+                    axes.push(vec![(x1, y), (right, y)]);
+                }
+            }
+            axes.push(vec![(left, top), (right, top), (right, top + total_h), (left, top + total_h), (left, top)]);
+            let mut x = x1;
+            for w in &colw {
+                axes.push(vec![(x, top), (x, top + total_h)]);
+                x += w;
+            }
+            axes.pop();
+        }
+        LayoutKind::TreeTable => {
+            // Titel oben über alle Spalten; je Hauptast eine Spalte, seine Unterpunkte als Zeilen darunter
+            const P: f32 = 12.0;
+            let cols: Vec<(NodeId, Vec<Block>)> = kids
+                .iter()
+                .map(|&c| {
+                    let cells = cx
+                        .kids(c)
+                        .into_iter()
+                        .map(|k| {
+                            let mut b = cx.block(k, Dir::List);
+                            b.items[0].2 = Dir::Cell;
+                            b
+                        })
+                        .collect();
+                    (c, cells)
+                })
+                .collect();
+            let nrows = cols.iter().map(|r| r.1.len()).max().unwrap_or(0);
+            let mut rowh = vec![0.0f32; nrows + 1];
+            let mut colw = Vec::with_capacity(cols.len());
+            for (c, cells) in &cols {
+                let (w, h) = cx.size(*c);
+                rowh[0] = rowh[0].max(h + 2.0 * P);
+                let mut cw = w + 2.0 * P;
+                for (j, b) in cells.iter().enumerate() {
+                    rowh[j + 1] = rowh[j + 1].max(b.bbox.h + 2.0 * P);
+                    cw = cw.max(b.bbox.w + 2.0 * P);
+                }
+                colw.push(cw);
+            }
+            let sum: f32 = colw.iter().sum();
+            if !colw.is_empty() && sum < rw + 2.0 * P {
+                let extra = (rw + 2.0 * P - sum) / colw.len() as f32;
+                colw.iter_mut().for_each(|w| *w += extra);
+            }
+            let total_w = colw.iter().sum::<f32>().max(rw + 2.0 * P);
+            let left = -total_w / 2.0;
+            let top = -rh / 2.0 - P;
+            let y1 = rh / 2.0 + P;
+            let bottom = if cols.is_empty() { y1 } else { y1 + rowh.iter().sum::<f32>() };
+            let mut x = left;
+            for ((c, cells), w) in cols.into_iter().zip(colw) {
+                let (nw, nh) = cx.size(c);
+                let node = Rect { x: x + (w - nw) / 2.0, y: y1 + (rowh[0] - nh) / 2.0, w: nw, h: nh };
+                all.absorb(Block::new(c, node, Dir::Cell, 1));
+                let mut y = y1 + rowh[0];
+                for (j, mut b) in cells.into_iter().enumerate() {
+                    let dx = x + P - b.bbox.x;
+                    let dy = y + P - b.bbox.y;
+                    b.shift(dx, dy);
+                    all.absorb(b);
+                    y += rowh[j + 1];
+                }
+                x += w;
+                if x < left + total_w - 0.5 {
+                    axes.push(vec![(x, y1), (x, bottom)]);
+                }
+            }
+            axes.push(vec![(left, top), (left + total_w, top), (left + total_w, bottom), (left, bottom), (left, top)]);
+            if bottom > y1 {
+                let mut y = y1;
+                for h in &rowh {
+                    axes.push(vec![(left, y), (left + total_w, y)]);
+                    y += h;
+                }
+            }
+        }
+        LayoutKind::Sunburst => sunburst(cx, root, &mut all, &mut axes),
+        LayoutKind::CirclePacking => circle_packing(cx, root, &mut all, &mut axes),
+        LayoutKind::Bubble => bubble(cx, root, &mut all, &mut links),
     }
 
+    (all, axes, links)
+}
+
+fn compute_rest(cx: &Ctx, root: NodeId, kind: LayoutKind, root_rect: Rect, mut all: Block, axes: Lines, mut links: Links) -> Layout {
+    let map = cx.map;
     // Sprechblase am zentralen Thema: darüber, notfalls über allen Ästen
     let taken: Vec<Rect> = all.items.iter().skip(1).map(|it| it.1).chain(all.summaries.iter().map(|s| s.label)).chain(all.callouts.iter().map(|c| c.1)).collect();
     if let Some(r) = cx.callout_rect(root, root_rect, Dir::Right, &taken) {
@@ -971,7 +1415,7 @@ mod tests {
             assert_eq!(LayoutKind::parse(kind.id()), Some(kind));
             assert_eq!(LayoutKind::parse(kind.label()), Some(kind));
         }
-        assert_eq!(LayoutKind::ALL.len(), 22);
+        assert_eq!(LayoutKind::ALL.len(), 32);
     }
 
     #[test]

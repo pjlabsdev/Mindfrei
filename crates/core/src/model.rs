@@ -304,10 +304,30 @@ pub enum LayoutKind {
     Rows,
     /// Raster: Hauptäste als Kacheln in Zeilen und Spalten
     Grid,
+    /// Gliederung nach links (Einrückung nach links)
+    OutlineLeft,
+    /// Gliederung nach oben
+    OutlineUp,
+    /// Gliederung nach oben und links
+    OutlineUpLeft,
+    /// Zeitachse nach links
+    TimelineLeft,
+    /// senkrechte Zeitachse nach oben
+    TimelineVerticalUp,
+    /// Matrix: Hauptäste als Zeilen, ihre Unterpunkte als Zellen daneben
+    Matrix,
+    /// Baumtabelle: Titel oben, Hauptäste als Spalten
+    TreeTable,
+    /// Sonnendiagramm: Ebenen als Ringe um die Mitte
+    Sunburst,
+    /// Kreise: jeder Punkt als Kreis um seine Unterpunkte
+    CirclePacking,
+    /// Blasen: Unterpunkte rundum mit geraden Linien
+    Bubble,
 }
 
 impl LayoutKind {
-    pub const ALL: [LayoutKind; 22] = [
+    pub const ALL: [LayoutKind; 32] = [
         LayoutKind::Mindmap,
         LayoutKind::Clockwise,
         LayoutKind::Radial,
@@ -322,14 +342,24 @@ impl LayoutKind {
         LayoutKind::Tree,
         LayoutKind::TreeUp,
         LayoutKind::Outline,
+        LayoutKind::OutlineLeft,
+        LayoutKind::OutlineUp,
+        LayoutKind::OutlineUpLeft,
         LayoutKind::Rows,
         LayoutKind::Grid,
+        LayoutKind::Matrix,
+        LayoutKind::TreeTable,
         LayoutKind::Timeline,
+        LayoutKind::TimelineLeft,
         LayoutKind::TimelineBelow,
         LayoutKind::TimelineVertical,
+        LayoutKind::TimelineVerticalUp,
         LayoutKind::TimelineWave,
         LayoutKind::Fishbone,
         LayoutKind::FishboneLeft,
+        LayoutKind::Sunburst,
+        LayoutKind::CirclePacking,
+        LayoutKind::Bubble,
     ];
     pub fn label(self) -> &'static str {
         match self {
@@ -355,6 +385,16 @@ impl LayoutKind {
             LayoutKind::Radial => "Rund",
             LayoutKind::Rows => "Zeilen",
             LayoutKind::Grid => "Raster",
+            LayoutKind::OutlineLeft => "Gliederung links",
+            LayoutKind::OutlineUp => "Gliederung nach oben",
+            LayoutKind::OutlineUpLeft => "Gliederung oben links",
+            LayoutKind::TimelineLeft => "Zeitachse nach links",
+            LayoutKind::TimelineVerticalUp => "Zeitachse nach oben",
+            LayoutKind::Matrix => "Matrix",
+            LayoutKind::TreeTable => "Baumtabelle",
+            LayoutKind::Sunburst => "Sonnendiagramm",
+            LayoutKind::CirclePacking => "Kreise",
+            LayoutKind::Bubble => "Blasen",
         }
     }
     pub fn id(self) -> &'static str {
@@ -381,6 +421,16 @@ impl LayoutKind {
             LayoutKind::Radial => "radial",
             LayoutKind::Rows => "rows",
             LayoutKind::Grid => "grid",
+            LayoutKind::OutlineLeft => "outlineLeft",
+            LayoutKind::OutlineUp => "outlineUp",
+            LayoutKind::OutlineUpLeft => "outlineUpLeft",
+            LayoutKind::TimelineLeft => "timelineLeft",
+            LayoutKind::TimelineVerticalUp => "timelineUp",
+            LayoutKind::Matrix => "matrix",
+            LayoutKind::TreeTable => "treeTable",
+            LayoutKind::Sunburst => "sunburst",
+            LayoutKind::CirclePacking => "circles",
+            LayoutKind::Bubble => "bubble",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -390,6 +440,21 @@ impl LayoutKind {
     /// Klammern statt Linien zu den Unterpunkten
     pub fn brackets(self) -> bool {
         matches!(self, LayoutKind::BracketRight | LayoutKind::BracketLeft | LayoutKind::Bracket)
+    }
+    /// Gespiegelte Spielart: Grundanordnung, waagrecht gespiegelt, senkrecht gespiegelt
+    pub fn mirror(self) -> Option<(LayoutKind, bool, bool)> {
+        match self {
+            LayoutKind::OutlineLeft => Some((LayoutKind::Outline, true, false)),
+            LayoutKind::OutlineUp => Some((LayoutKind::Outline, false, true)),
+            LayoutKind::OutlineUpLeft => Some((LayoutKind::Outline, true, true)),
+            LayoutKind::TimelineLeft => Some((LayoutKind::Timeline, true, false)),
+            LayoutKind::TimelineVerticalUp => Some((LayoutKind::TimelineVertical, false, true)),
+            _ => None,
+        }
+    }
+    /// Achsen sind Tabellen-, Ring- oder Kreislinien (dünn, ohne Pfeil), Punkte ohne Äste
+    pub fn table_lines(self) -> bool {
+        matches!(self, LayoutKind::Matrix | LayoutKind::TreeTable | LayoutKind::Sunburst | LayoutKind::CirclePacking)
     }
     /// Hauptäste links und rechts der Mitte frei wählbar (Seite des Punkts zählt)
     pub fn two_sided(self) -> bool {
@@ -445,11 +510,12 @@ impl LayoutKind {
         Some(match self {
             L::Mindmap | L::Clockwise | L::Radial | L::Bracket => Direction::Both,
             L::Logic | L::BracketRight | L::Timeline | L::TimelineBelow | L::TimelineWave | L::FishboneLeft => Direction::Right,
-            L::Left | L::BracketLeft | L::Fishbone => Direction::Left,
+            L::Left | L::BracketLeft | L::Fishbone | L::TimelineLeft => Direction::Left,
             L::UpDown => Direction::Vertical,
             L::OrgChart | L::Tree | L::TimelineVertical => Direction::Down,
-            L::OrgUp | L::TreeUp => Direction::Up,
-            L::Rows | L::Grid | L::Outline => return None,
+            L::OrgUp | L::TreeUp | L::TimelineVerticalUp => Direction::Up,
+            L::Bubble => Direction::Both,
+            L::Rows | L::Grid | L::Outline | L::OutlineLeft | L::OutlineUp | L::OutlineUpLeft | L::Matrix | L::TreeTable | L::Sunburst | L::CirclePacking => return None,
         })
     }
     /// Dieselbe Art von Anordnung in der gewünschten Ausrichtung. Hat die Art keine solche
@@ -466,9 +532,11 @@ impl LayoutKind {
             // Fischgräte: Kopf rechts heißt Gräten nach links
             (L::Fishbone | L::FishboneLeft, D::Left) => Some(L::Fishbone),
             (L::Fishbone | L::FishboneLeft, D::Right) => Some(L::FishboneLeft),
-            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Right) => Some(if self == L::TimelineVertical { L::Timeline } else { self }),
-            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Down) => Some(L::TimelineVertical),
-            (L::Clockwise | L::Radial, D::Both) => Some(self),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft | L::TimelineVerticalUp, D::Right) => Some(if matches!(self, L::TimelineVertical | L::TimelineLeft | L::TimelineVerticalUp) { L::Timeline } else { self }),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft | L::TimelineVerticalUp, D::Left) => Some(L::TimelineLeft),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft | L::TimelineVerticalUp, D::Down) => Some(L::TimelineVertical),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft | L::TimelineVerticalUp, D::Up) => Some(L::TimelineVerticalUp),
+            (L::Clockwise | L::Radial | L::Bubble, D::Both) => Some(self),
             _ => None,
         };
         same.unwrap_or(match dir {
