@@ -9,4 +9,4 @@
 - Funktionsnamen in eigenen Worten, keine Produkt- oder Markennamen anderer Hersteller.
 - Kein Code ohne Grund mit `panic`, `unwrap` auf Benutzerdaten oder Index ohne Prüfung;
   Punkt-Kennungen aus Parametern immer über `Session::node_ref` bzw. `target`.
-- Texte der Oberfläche auf Deutsch.
+- Texte der Oberfläche auf Deutsch schreiben und mit `i18n::tr`/`trf` ausgeben; der deutsche Text ist der Schlüssel. Jeder neue Text braucht eine Zeile in jeder Datei unter `assets/i18n/` (Test `catalogs_complete` und `everything_visible_is_translated` prüfen das). Neue Sprache: siehe `assets/i18n/README.md`.

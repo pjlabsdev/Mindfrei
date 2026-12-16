@@ -20,4 +20,5 @@ svg2pdf.workspace = true
 zip.workspace = true
 image.workspace = true
 ureq.workspace = true
+sys-locale = "0.3"
 eframe = { workspace = true, features = ["wayland", "x11"] }

@@ -436,8 +436,8 @@ pub fn task_line(map: &Map, id: NodeId) -> Option<String> {
     }
     match (n.attr(TASK_START), n.attr(TASK_END)) {
         (Some(a), Some(b)) => parts.push(format!("{} – {}", short_date(a), short_date(b))),
-        (Some(a), None) => parts.push(format!("ab {}", short_date(a))),
-        (None, Some(b)) => parts.push(format!("bis {}", short_date(b))),
+        (Some(a), None) => parts.push(crate::i18n::trf("ab {}", &[&short_date(a)])),
+        (None, Some(b)) => parts.push(crate::i18n::trf("bis {}", &[&short_date(b)])),
         _ => {}
     }
     if let Some(p) = n.attr(TASK_PROGRESS) {

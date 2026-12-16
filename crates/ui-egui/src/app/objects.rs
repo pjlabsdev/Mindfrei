@@ -71,7 +71,7 @@ impl Mindfrei {
             .default_width(460.0)
             .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
             .show(ctx, |ui| {
-                ui.label(RichText::new("TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}").color(k.dim).size(12.0));
+                ui.label(RichText::new(crate::i18n::tr("TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}")).color(k.dim).size(12.0));
                 ui.add_space(4.0);
                 let r = ui.add(egui::TextEdit::multiline(&mut tex).font(egui::TextStyle::Monospace).desired_rows(3).desired_width(440.0));
                 if self.obj_focus {
@@ -81,7 +81,7 @@ impl Mindfrei {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for (name, s) in FORMULA_SAMPLES {
-                        if ui.small_button(*name).on_hover_text(*s).clicked() {
+                        if ui.small_button(crate::i18n::tr(name)).on_hover_text(*s).clicked() {
                             if !tex.trim().is_empty() {
                                 tex.push(' ');
                             }
@@ -274,7 +274,7 @@ impl Mindfrei {
                 }
             }
             let on = i == cur;
-            let g = ui.painter().layout_no_wrap(title.clone(), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            let g = ui.painter().layout_no_wrap(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
             let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
             if on {
                 ui.painter().rect_filled(r, 4.0, k.card);
@@ -298,7 +298,7 @@ impl Mindfrei {
                     if i != cur {
                         let _ = self.s.execute("page.switch", json!({"index": i}));
                     }
-                    action = Some(("page.add", json!({"copy": true, "title": format!("{title} (Kopie)")})));
+                    action = Some(("page.add", json!({"copy": true, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
                     ui.close();
                 }
                 if ui.add_enabled(i == cur && cur > 0, egui::Button::new(crate::i18n::tr("Nach links"))).clicked() {
@@ -414,7 +414,7 @@ impl Mindfrei {
                         }
                         Some(_) => {
                             ui.label(RichText::new(crate::i18n::tr("Zeit ist um")).size(15.0).color(Color32::from_rgb(210, 80, 50)));
-                            if ui.button("OK").clicked() {
+                            if ui.button(crate::i18n::tr("OK")).clicked() {
                                 self.board.timer_end = None;
                             }
                         }
@@ -640,10 +640,10 @@ impl Mindfrei {
                 parts.push(o.clone());
             }
             if let Some(e) = &end {
-                parts.push(format!("bis {e}"));
+                parts.push(crate::i18n::trf("bis {}", &[e]));
             }
             if !n.children.is_empty() {
-                parts.push(format!("{} Unterpunkte", n.children.len()));
+                parts.push(crate::i18n::trf("{} Unterpunkte", &[&n.children.len()]));
             }
             if !n.note.is_empty() {
                 parts.push(crate::i18n::tr("Notiz").to_string());

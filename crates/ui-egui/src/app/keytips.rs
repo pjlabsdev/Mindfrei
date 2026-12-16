@@ -237,7 +237,7 @@ pub fn paint(app: &Mindfrei, ctx: &egui::Context, tab_rects: &[(usize, Rect)], f
                 if ti != t || !seq.starts_with(prefix.as_str()) {
                     continue;
                 }
-                if let Some((_, r)) = rects.iter().find(|(l, _)| l == label) {
+                if let Some((_, r)) = rects.iter().find(|(l, _)| l == crate::i18n::tr(label)) {
                     let rest = &seq[prefix.len()..];
                     let at = if r.height() > 40.0 { r.center_bottom() - vec2(0.0, 4.0) } else { pos2(r.left() + 12.0, r.bottom() - 2.0) };
                     badge(&painter, &k, rest, at);
