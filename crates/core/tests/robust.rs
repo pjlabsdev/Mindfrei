@@ -81,9 +81,9 @@ fn random_maps_route_without_panic_or_nan() {
             for c in l
                 .curves
                 .iter()
-                .chain(l.arrow_paths.iter())
                 .flatten()
-                .flatten()
+                .flat_map(|p| p.iter())
+                .chain(l.arrow_paths.iter().flatten().flatten())
             {
                 for (x, y) in c {
                     assert!(x.is_finite() && y.is_finite(), "seed {seed} {kind:?} NaN");
