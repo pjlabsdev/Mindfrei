@@ -98,17 +98,27 @@ for t in d['themes']:
     for k2 in range(3):
         st,th=t['con'][k2]; x=t['sf'][9+k2] if isinstance(t['sf'][9+k2],dict) else {}
         edges.append(f"E {{ style: {st}, taper: {str(th!='0').lower()}, w: {float(x.get('lw') or 1):.2f}, col: {paint(x.get('lc'))} }}")
+    def bx(i):
+        x=t['sf'][i] if isinstance(t['sf'][i],dict) else {}
+        fill=paint(x.get('fc')) if x.get('fill')=='Solid' else 'P::NONE'
+        line=paint(x.get('lc')) if x.get('lc') else 'P::NONE'
+        return f"B {{ fill: {fill}, line: {line}, lw: {float(x.get('lw') or 1):.2f}, round: {float(x.get('round') or 0):.1f}, dash: {str(bool(x.get('pat'))).lower()} }}"
+    st=t['other'].get('SummaryTopic','1')
+    fs=[float(f[1]) for f in t['fonts']]
+    fonts=[fs[0],fs[1],fs[2],fs[4] if len(fs)>4 else fs[1],fs[6] if len(fs)>6 else fs[2]]
     bgm=t['bgmode']
     bg = 'P::fixed(0xffffffff)' if bgm=='0' else ('P::fixed(0xfff9f6ee)' if bgm=='150' else paint(t['bg']))
     out.append(f"""    D {{ id: {tid}, name: "{n}", palette: {t['palette']}, rainbow: {str(t['rainbow']=='1').lower()}, cycle: {int(t['cycle'] or 10)}, bg: {bg}, paper: {str(bgm=='150').lower()},
         levels: [{', '.join(lv)}],
-        edges: [{', '.join(edges)}] }},""")
+        edges: [{', '.join(edges)}],
+        boundary: {bx(7)}, sum_line: {bx(8)}, sum_topic: {level(t,6,st)},
+        fonts: [{', '.join(f'{v:.1f}' for v in fonts)}] }},""")
 pal=[]
 for k,v in d['colors'].items():
     acc=', '.join('0x'+a for a in v['acc'])
     pal.append(f'    Pal {{ id: {k}, name: "{PAL_DE[int(k)]}", en: "{v["name"]}", acc: [{acc}] }},')
 print("// Erzeugt aus den Programmdateien von EdrawMind 12 (Config/PresetTheme*.xml) mit packaging/edraw_designs.py – nicht von Hand ändern.")
-print("use super::{D, E, L, P, Pal};")
+print("use super::{B, D, E, L, P, Pal};")
 print("pub static DESIGNS: &[D] = &[")
 print('\n'.join(out)); print("];")
 print("pub static PALETTES: &[Pal] = &[")
