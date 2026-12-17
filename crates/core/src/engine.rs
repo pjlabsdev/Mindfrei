@@ -2267,6 +2267,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         .chain(crate::content::specs())
         .chain(crate::table::specs())
         .chain(crate::slides::specs())
+        .chain(crate::spell::specs())
         .collect()
     })
 }
@@ -2850,7 +2851,7 @@ mod validation_tests {
         }
         let n = s.resolve_path("0").unwrap();
         assert_eq!(s.map.nodes[n].icons, vec!["idea", "light-green", "star-half", "flag", "flag-blue"]);
-        assert!(s.execute("file.new", json!({"template": 10})).is_err());
+        assert!(s.execute("file.new", json!({"template": crate::templates::TEMPLATES.len()})).is_err());
     }
 }
 

@@ -31,6 +31,7 @@ mod ribbon;
 mod tools;
 mod look_ui;
 mod content_ui;
+mod spell_ui;
 mod slides_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
@@ -174,6 +175,12 @@ struct Settings {
     /// eigene Designs: (Name, Gestaltung wie in der Datei)
     #[serde(default)]
     designs: Vec<(String, String)>,
+    /// falsch geschriebene Wörter beim Schreiben unterstreichen
+    #[serde(default = "yes")]
+    spell_check: bool,
+    /// Sprache der Rechtschreibprüfung (z. B. de_AT); `None` = wie System/Oberfläche
+    #[serde(default)]
+    spell_lang: Option<String>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -217,6 +224,8 @@ impl Default for Settings {
             free_move: true,
             custom_keys: Vec::new(),
             designs: Vec::new(),
+            spell_check: true,
+            spell_lang: None,
         }
     }
 }
@@ -240,6 +249,8 @@ impl Mindfrei {
         self.default_font = None;
         self.set_ui_font(None);
         self.free_move = d.free_move;
+        self.spell_check = d.spell_check;
+        self.spell_lang = d.spell_lang;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }
@@ -380,6 +391,12 @@ pub struct Mindfrei {
     pub(crate) tpl_cat: usize,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
+    /// Rechtschreibung beim Schreiben unterstreichen
+    pub(crate) spell_check: bool,
+    /// Sprache der Rechtschreibprüfung; `None` = automatisch
+    pub(crate) spell_lang: Option<String>,
+    /// Fenster „Rechtschreibung“
+    spell: spell_ui::Spell,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
@@ -473,6 +490,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(dir) = extras::data_dir() {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+            mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
         }
         let settings: Settings = cc
             .storage
@@ -571,6 +589,9 @@ impl Mindfrei {
             drag_part_pos: None,
             tpl_cat: 0,
             free_move: settings.free_move,
+            spell_check: settings.spell_check,
+            spell_lang: settings.spell_lang.clone(),
+            spell: Default::default(),
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             deselected: None,
@@ -1100,6 +1121,7 @@ impl Mindfrei {
             other if self.run_slides(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
+            other if self.run_spell(other) => {}
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -1901,7 +1923,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -1985,6 +2007,9 @@ impl Mindfrei {
         }
         if consume(Modifiers::SHIFT, Key::F5) {
             self.run("view.presentFrom");
+        }
+        if consume(Modifiers::NONE, Key::F7) {
+            self.run("spell.dialog");
         }
         if consume(Modifiers::NONE, Key::F5) {
             self.run("view.present");
@@ -3088,7 +3113,7 @@ impl Mindfrei {
         let parts = scene.arrow_parts();
         let sel_pts = scene.sel_arrow_points();
         let part_under = |pos: Pos2| -> Option<draw::ArrowPart> {
-            parts.iter().map(|&(k, p)| (k, if k == draw::ArrowPart::Label { p } else { p }.distance(pos))).filter(|&(k, d)| d <= if k == draw::ArrowPart::Label { 16.0 } else { 8.0 }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(k, _)| k)
+            parts.iter().map(|&(k, p)| (k, p.distance(pos))).filter(|&(k, d)| d <= if k == draw::ArrowPart::Label { 16.0 } else { 8.0 }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(k, _)| k)
         };
         let press_part = if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(part_under) } else { None };
         let over_part = pointer.and_then(part_under);
@@ -3383,7 +3408,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -3431,6 +3456,7 @@ impl Mindfrei {
         let edit_fg = if t.dark { Color32::from_gray(235) } else { Color32::from_gray(20) };
         let mut finish: Option<bool> = None;
         let mut then_child = false;
+        let live = if self.edit.is_some() { self.spell_live() } else { None };
         if let Some(e) = &mut self.edit {
             if let Some(p) = layout.get(e.id) {
                 let r = srect(&p.rect).expand(3.0);
@@ -3449,11 +3475,21 @@ impl Mindfrei {
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                 let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth))));
+                // falsch geschriebene Wörter rot unterstreichen
+                let lay_font = font.clone();
+                let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
+                    let job = match &live {
+                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap),
+                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap),
+                    };
+                    ui.fonts_mut(|f| f.layout_job(job))
+                };
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
                         .font(font)
                         .text_color(edit_fg)
+                        .layouter(&mut layouter)
                         .desired_width(r.width())
                         .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
@@ -4029,6 +4065,7 @@ impl Mindfrei {
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
+        self.spell_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }
@@ -4219,6 +4256,8 @@ impl Mindfrei {
             last_update_check: self.last_update_check,
             free_move: self.free_move,
             custom_keys: self.custom_keys.clone(),
+            spell_check: self.spell_check,
+            spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);

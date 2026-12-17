@@ -21,6 +21,7 @@ pub mod office;
 pub mod page;
 pub mod route;
 pub mod slides;
+pub mod spell;
 pub mod table;
 pub mod router;
 pub mod templates;

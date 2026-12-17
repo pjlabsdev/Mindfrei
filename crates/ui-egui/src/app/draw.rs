@@ -1993,11 +1993,11 @@ impl Scene<'_> {
                                     match tex {
                                         // Fischgrät: kurze Schrägstriche, Zeile für Zeile gespiegelt
                                         "herringbone" => {
-                                            let d = if row % 2 == 0 { step * 0.45 } else { -step * 0.45 };
+                                            let d = if row.is_multiple_of(2) { step * 0.45 } else { -step * 0.45 };
                                             pen.polyline(&[pos2(x, y + step * 0.45), pos2(x + d.abs(), y + step * 0.45 - d)], w, c, false);
                                         }
                                         "triangles" => {
-                                            let off = if row % 2 == 0 { 0.0 } else { step / 2.0 };
+                                            let off = if row.is_multiple_of(2) { 0.0 } else { step / 2.0 };
                                             let (a, b, t) = (pos2(x + off, y + step * 0.8), pos2(x + off + step * 0.5, y + step * 0.8), pos2(x + off + step * 0.25, y + step * 0.35));
                                             pen.polyline(&[a, b, t, a], w, c, false);
                                         }
@@ -4262,7 +4262,7 @@ fn clipart_more(pen: &mut dyn Pen, r: Rect, name: &str, accent: Color32, dark: b
         }
         "pill" => {
             let rot = |x: f32, y: f32| {
-                let (s, c) = (-0.7071f32, 0.7071f32);
+                let (s, c) = (-std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2);
                 (8.0 + (x - 8.0) * c - (y - 8.0) * s, 8.0 + (x - 8.0) * s + (y - 8.0) * c)
             };
             let half = |x0: f32, x1: f32| -> Vec<(f32, f32)> { vec![rot(x0, 5.5), rot(x1, 5.5), rot(x1, 10.5), rot(x0, 10.5)] };

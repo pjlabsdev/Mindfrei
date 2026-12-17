@@ -2228,3 +2228,28 @@ Clipart|Natur	Nature
 Clipart|Reisen	Travel
 Clipart|Alltag	Everyday
 Clipart|Gefühle	Emotions
+In dieser Datei ignorieren	Ignore in this file
+Rechtschreibung	Spelling
+Rechtschreibung prüfen	Check spelling
+Wort ersetzen	Replace word
+Wörterbücher auflisten	List dictionaries
+Zum Wörterbuch hinzufügen	Add to dictionary
+Überprüfen	Review
+Beim Schreiben prüfen	Check as you type
+Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Underline misspelled words in red as you type
+Wörterbuch:	Dictionary:
+Automatisch ({})	Automatic ({})
+Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No dictionary found. Mindfrei uses the system's Hunspell dictionaries (Linux: package hunspell-en-us) or those of LibreOffice; set your own folder with MINDFREI_DICT_PATH.
+Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice. Your own words (Add) apply to all files.
+Rechtschreibung der ganzen Map prüfen (F7)	Check the spelling of the whole map (F7)
+Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Underline misspelled words in red while editing
+Rechtschreibprüfung beim Schreiben an	Check as you type on
+Rechtschreibprüfung beim Schreiben aus	Check as you type off
+Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No dictionary found for “{}”. Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice.
+Wörterbuch: {}	Dictionary: {}
+Keine Rechtschreibfehler gefunden.	No spelling errors found.
+Nicht im Wörterbuch ({} gefunden):	Not in dictionary ({} found):
+Vorschläge:	Suggestions:
+keine Vorschläge	no suggestions
+Ändern	Change
+Ignorieren	Ignore

@@ -2228,3 +2228,28 @@ Clipart|Natur	Nature
 Clipart|Reisen	Voyage
 Clipart|Alltag	Quotidien
 Clipart|Gefühle	Émotions
+In dieser Datei ignorieren	Ignorer dans ce fichier
+Rechtschreibung	Orthographe
+Rechtschreibung prüfen	Vérifier l'orthographe
+Wort ersetzen	Remplacer le mot
+Wörterbücher auflisten	Lister les dictionnaires
+Zum Wörterbuch hinzufügen	Ajouter au dictionnaire
+Überprüfen	Révision
+Beim Schreiben prüfen	Vérifier pendant la saisie
+Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Souligner en rouge les mots mal orthographiés pendant la saisie
+Wörterbuch:	Dictionnaire :
+Automatisch ({})	Automatique ({})
+Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	Aucun dictionnaire trouvé. Mindfrei utilise les dictionnaires Hunspell du système (Linux : paquet hunspell-fr) ou ceux de LibreOffice ; dossier personnel via MINDFREI_DICT_PATH.
+Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei utilise les dictionnaires Hunspell du système ou ceux de LibreOffice. Vos mots (Ajouter) valent pour tous les fichiers.
+Rechtschreibung der ganzen Map prüfen (F7)	Vérifier l'orthographe de toute la carte (F7)
+Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Souligner en rouge les mots mal orthographiés lors de la modification
+Rechtschreibprüfung beim Schreiben an	Vérification pendant la saisie activée
+Rechtschreibprüfung beim Schreiben aus	Vérification pendant la saisie désactivée
+Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	Aucun dictionnaire trouvé pour « {} ». Mindfrei utilise les dictionnaires Hunspell du système ou ceux de LibreOffice.
+Wörterbuch: {}	Dictionnaire : {}
+Keine Rechtschreibfehler gefunden.	Aucune faute d'orthographe trouvée.
+Nicht im Wörterbuch ({} gefunden):	Absent du dictionnaire ({} trouvés) :
+Vorschläge:	Suggestions :
+keine Vorschläge	aucune suggestion
+Ändern	Modifier
+Ignorieren	Ignorer

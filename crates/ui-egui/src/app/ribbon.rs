@@ -648,6 +648,14 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
+            if small(ui, k, Icon::Spelling, "Rechtschreibung", "Rechtschreibung der ganzen Map prüfen (F7)", false, true).clicked() {
+                app.run("spell.dialog");
+            }
+            if small(ui, k, Icon::Spelling, "Beim Schreiben prüfen", "Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen", app.spell_check, true).clicked() {
+                app.run("spell.toggle");
+            }
+        });
+        column(ui, |ui| {
             if small(ui, k, Icon::Edit, "Text ändern", "Text ändern (F2)", false, true).clicked() {
                 app.start_edit(app.s.sel, false, None);
             }
@@ -1039,20 +1047,18 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let cur = app.s.map.style.line;
         let st = app.s.map.style.clone();
         let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
-        for chunk in lines[..3].chunks(3).chain(std::iter::once(&lines[3..5])) {
-            column(ui, |ui| {
-                for (ls, icon) in chunk {
-                    if small(ui, k, *icon, ls.label(), "Linienführung", cur == *ls, true).clicked() {
+        column(ui, |ui| {
+            // alle Linienformen in einer Auswahl (spart Platz im Menüband)
+            let icon = lines.iter().find(|(l, _)| *l == cur).map_or(Icon::LineCurve, |(_, i)| *i);
+            let b = small(ui, k, icon, cur.label(), "Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade", false, true);
+            egui::Popup::menu(&b).show(|ui| {
+                for (ls, icon) in lines {
+                    if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
                         app.exec("style.set", serde_json::json!({"line": ls.id()}));
+                        ui.close();
                     }
                 }
             });
-        }
-        column(ui, |ui| {
-            let (ls, icon) = lines[5];
-            if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
-                app.exec("style.set", serde_json::json!({"line": ls.id()}));
-            }
             if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
                 app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
