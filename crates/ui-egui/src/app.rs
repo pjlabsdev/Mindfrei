@@ -32,6 +32,7 @@ mod tools;
 mod look_ui;
 mod content_ui;
 mod spell_ui;
+mod image_ui;
 mod slides_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
@@ -397,6 +398,8 @@ pub struct Mindfrei {
     pub(crate) spell_lang: Option<String>,
     /// Fenster „Rechtschreibung“
     spell: spell_ui::Spell,
+    /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
+    img_crop: Option<(NodeId, [f32; 4])>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
@@ -592,6 +595,7 @@ impl Mindfrei {
             spell_check: settings.spell_check,
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
+            img_crop: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             deselected: None,
@@ -1122,6 +1126,7 @@ impl Mindfrei {
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}
+            other if self.run_image(other) => {}
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -1923,7 +1928,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -3408,7 +3413,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -4066,6 +4071,7 @@ impl Mindfrei {
         self.tools_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
+        self.crop_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }

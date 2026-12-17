@@ -764,7 +764,10 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         let n = app.s.map.nodes[app.s.sel].clone();
         column(ui, |ui| {
-            if small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)", n.image.is_some(), true).clicked() {
+            let ib = small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage", n.image.is_some(), true);
+            if n.image.is_some() {
+                egui::Popup::menu(&ib).show(|ui| app.image_menu(ui));
+            } else if ib.clicked() {
                 app.run("node.imagePick");
             }
             if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {

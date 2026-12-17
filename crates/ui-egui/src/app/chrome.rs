@@ -711,6 +711,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Tag-Gruppen", "tags.groupsEdit"),
     ("Erinnerung", "node.remindEdit"),
     ("Rechtschreibung", "spell.dialog"),
+    ("Bild zuschneiden", "image.cropEdit"),
     ("Beim Schreiben prüfen", "spell.toggle"),
     ("Hintergrundbild", "style.bgImage"),
     ("Schatten", "node.shadow"),

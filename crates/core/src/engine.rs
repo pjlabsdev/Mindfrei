@@ -2268,6 +2268,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         .chain(crate::table::specs())
         .chain(crate::slides::specs())
         .chain(crate::spell::specs())
+        .chain(crate::imaging::specs())
         .collect()
     })
 }
