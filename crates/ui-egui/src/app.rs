@@ -4803,7 +4803,9 @@ mod headless {
             assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
             // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
             let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
-            assert!(cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
+            // passt alles, braucht es kein „Weitere“ (und keinen Platz dafür)
+            let all_fit = cut == w.len() && total <= 760.0 - 36.0;
+            assert!(all_fit || cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
             ribbon_at(&mut app, &ctx, 760.0);
         }
     }
