@@ -61,7 +61,9 @@ jobs:
         run: rustup component add clippy && cargo clippy --all-targets -- -D warnings
       - run: cargo build --release $TARGET_ARGS
         shell: bash
+      # macOS nur als .app-Paket (mindfrei-macos-*-app.zip), sonst ein Zip mit Programm und CLI
       - name: Paket
+        if: runner.os != 'macOS'
         shell: bash
         run: |
           mkdir dist
@@ -112,6 +114,7 @@ jobs:
           name: mindfrei-${{ matrix.name }}-app
           path: mindfrei-${{ matrix.name }}-app.zip
       - uses: actions/upload-artifact@v4
+        if: runner.os != 'macOS'
         with:
           name: mindfrei-${{ matrix.name }}
           path: mindfrei-${{ matrix.name }}.zip
@@ -119,7 +122,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            mindfrei-${{ matrix.name }}.zip
-            mindfrei-${{ matrix.name }}-app.zip
-          fail_on_unmatched_files: false
+          files: ${{ runner.os == 'macOS' && format('mindfrei-{0}-app.zip', matrix.name) || format('mindfrei-{0}.zip', matrix.name) }}
+          fail_on_unmatched_files: true
