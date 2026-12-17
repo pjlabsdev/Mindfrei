@@ -3857,11 +3857,15 @@ impl Mindfrei {
             self.applied_anim = None;
             self.style_dirty = false;
         }
-        // ab dem zweiten Bild, damit eframe sein Start-Icon schon gesetzt hat
+        // Das Programm-Icon folgt nur dem System (hell/dunkel), nie der Einstellung der Oberfläche.
+        // Ab dem zweiten Bild, damit eframe sein Start-Icon schon gesetzt hat.
         #[cfg(not(target_arch = "wasm32"))]
-        if self.icon_dark != Some(dark) && ctx.cumulative_frame_nr() > 1 {
-            crate::app_icon::set(ctx, dark);
-            self.icon_dark = Some(dark);
+        {
+            let sys_dark = crate::app_icon::system_dark(ctx);
+            if self.icon_dark != Some(sys_dark) && ctx.cumulative_frame_nr() > 1 {
+                crate::app_icon::set(ctx, sys_dark);
+                self.icon_dark = Some(sys_dark);
+            }
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
             self.palette = Some(String::new());

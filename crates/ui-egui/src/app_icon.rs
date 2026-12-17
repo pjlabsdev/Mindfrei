@@ -1,4 +1,5 @@
-//! Programm-Icon passend zur Oberfläche: hell oder dunkel, beim Umschalten sofort.
+//! Programm-Icon passend zum System: hell oder dunkel, beim Umschalten des Systems sofort.
+//! Die Hell/Dunkel-Einstellung der Oberfläche in Mindfrei ändert das Icon bewusst nicht.
 //!
 //! Windows und Linux: Fenster- und Taskleisten-Icon über `ViewportCommand::Icon`.
 //! macOS: Dock-Icon über `NSApplication.applicationIconImage` (winit setzt dort kein Fenster-Icon).
@@ -13,7 +14,13 @@ const LIGHT: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/ap
 #[cfg(not(target_os = "macos"))]
 const DARK: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.mindfrei-dark.png");
 
-/// PNG-Daten des Icons für die helle bzw. dunkle Oberfläche.
+/// Ist das System dunkel? Unbekannt (manche Linux-Desktops) gilt als hell.
+/// Mindfrei setzt kein Fenster-Theme, deshalb meldet egui hier das Erscheinungsbild des Systems.
+pub fn system_dark(ctx: &egui::Context) -> bool {
+    ctx.system_theme() == Some(egui::Theme::Dark)
+}
+
+/// PNG-Daten des Icons für das helle bzw. dunkle System.
 pub fn png(dark: bool) -> &'static [u8] {
     if dark {
         DARK
@@ -22,7 +29,7 @@ pub fn png(dark: bool) -> &'static [u8] {
     }
 }
 
-/// Setzt das Programm-Icon passend zur Oberfläche.
+/// Setzt das Programm-Icon (hell oder dunkel).
 pub fn set(ctx: &egui::Context, dark: bool) {
     let Ok(icon) = eframe::icon_data::from_png_bytes(png(dark)) else { return };
     #[cfg(target_os = "macos")]
