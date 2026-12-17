@@ -22,6 +22,10 @@ pub const TB_TAB: usize = TABS.len();
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
+/// Abstand zwischen Registerzeile und Menüband-Karte
+const CARD_GAP: f32 = 6.0;
+/// einfarbiger Rand rund um die Karte (links, rechts und unten gleich breit)
+const RIM: f32 = 8.0;
 const BIG_H: f32 = 70.0;
 const SMALL_H: f32 = 23.0;
 
@@ -266,20 +270,23 @@ fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
     let k = Tok::of(app.theme());
-    let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { TAB_ROW + CARD + 8.0 };
+    // Wie in Word: Titelleiste, Register und ein Rand rundum ums Menüband in einer Farbe;
+    // unter der Karte bleibt derselbe Streifen wie links und rechts (RIM).
+    let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { 2.0 + TAB_ROW + CARD_GAP + CARD + RIM };
     egui::Panel::top("ribbon")
         .exact_size(h)
         .resizable(false)
         .show_separator_line(false)
-        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 8, right: 8, top: 2, bottom: 6 }))
+        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: RIM as i8, right: RIM as i8, top: 2, bottom: 0 }))
         .show(root, |ui| {
+            let top = ui.cursor().min.y;
             let (tab_rects, file_rect) = tab_row(app, ui, &k);
             let ctx = ui.ctx().clone();
             if app.ribbon_collapsed {
                 keytips::paint(app, &ctx, &tab_rects, file_rect);
                 return;
             }
-            let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), CARD));
+            let card = Rect::from_min_size(pos2(ui.max_rect().left(), top + TAB_ROW + CARD_GAP), vec2(ui.max_rect().width(), CARD));
             ui.painter().rect_filled(card, 10.0, k.card);
             ui.painter().rect_stroke(card, 10.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
             let inner = card.shrink2(vec2(10.0, 6.0));
