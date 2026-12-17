@@ -318,21 +318,29 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
         images.push(png);
         slides.push((slide_xml(&pic), Some(images.len())));
     }
-    // Hauptäste, danach freie Themen – jede eine Folie
-    let mut branches = map.attached_children(map.root);
-    branches.extend(map.nodes[map.root].children.iter().copied().filter(|&c| map.nodes[c].free.is_some()));
-    for &b in &branches {
+    // eigene Folien (Folienmodus), sonst Hauptäste und danach freie Themen – jede eine Folie
+    let own = !crate::slides::slides(map).is_empty();
+    let list: Vec<(NodeId, String, u32)> = if own {
+        crate::slides::shown(map).into_iter().map(|s| (s.node, s.title, s.levels.map_or(4, |l| l.min(4)))).collect()
+    } else {
+        let mut branches = map.attached_children(map.root);
+        branches.extend(map.nodes[map.root].children.iter().copied().filter(|&c| map.nodes[c].free.is_some()));
+        branches.into_iter().map(|b| (b, one_line(&map.nodes[b].text), 4)).collect()
+    };
+    for (b, head, depth) in list {
         let mut paras = Vec::new();
-        fn walk(map: &Map, id: NodeId, d: u32, out: &mut Vec<(String, u32, bool, u32)>) {
+        fn walk(map: &Map, id: NodeId, d: u32, max: u32, out: &mut Vec<(String, u32, bool, u32)>) {
             for &c in &map.nodes[id].children {
                 out.push((one_line(&map.nodes[c].text), if d == 1 { 2000 } else { 1700 }, false, d));
-                if d < 4 {
-                    crate::model::deep(|| walk(map, c, d + 1, out));
+                if d < max {
+                    crate::model::deep(|| walk(map, c, d + 1, max, out));
                 }
             }
         }
-        walk(map, b, 1, &mut paras);
-        let mut shapes = sp_text(2, "Titel", 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(one_line(&map.nodes[b].text), 3200, true, 0)]);
+        if depth > 0 {
+            walk(map, b, 1, depth, &mut paras);
+        }
+        let mut shapes = sp_text(2, "Titel", 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(head, 3200, true, 0)]);
         if !paras.is_empty() {
             shapes.push_str(&sp_text(3, "Inhalt", 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, &paras));
         }
