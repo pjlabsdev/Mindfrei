@@ -749,7 +749,7 @@ impl Mindfrei {
         }
     }
 
-    fn ui_dark(&self) -> bool {
+    pub(crate) fn ui_dark(&self) -> bool {
         match self.ui_mode {
             UiMode::Light => false,
             UiMode::Dark => true,
@@ -3126,10 +3126,10 @@ impl Mindfrei {
         let sheet_screen = sheet.as_ref().map(|sh| {
             let to_s = |r: Rect| Rect::from_min_max(origin + r.min.to_vec2() * z, origin + r.max.to_vec2() * z);
             let (paper, inner) = (to_s(sh.block), to_s(sh.inner));
-            let lum = 0.299 * t.background.r() as f32 + 0.587 * t.background.g() as f32 + 0.114 * t.background.b() as f32;
-            let desk = if lum > 128.0 { draw::mix(t.background, Color32::from_gray(120), 0.22) } else { draw::mix(t.background, Color32::BLACK, 0.45) };
+            // Tisch um das Blatt gehört zur Oberfläche: hell/dunkel wie das Programm, nicht wie das Papier
+            let desk = if self.ui_dark() { Color32::from_gray(0x1c) } else { Color32::from_gray(0xc8) };
             painter.rect_filled(area, 0.0, desk);
-            painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if lum > 128.0 { 45 } else { 110 }));
+            painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if self.ui_dark() { 110 } else { 45 }));
             painter.rect_filled(paper, 2.0, t.background);
             painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
             let sc = sh.sheets.scale;
