@@ -33,25 +33,6 @@ fn data_dir_named(name: &str) -> Option<PathBuf> {
     }
 }
 
-/// Bis 0.4.0 hieß die App PJmind: Einstellungen und Wiederherstellung einmalig in den neuen Ordner umziehen.
-/// Vor dem Start von eframe aufrufen, damit es die Einstellungen schon am neuen Ort findet.
-pub fn migrate_from_pjmind() {
-    #[allow(unused_mut)]
-    let mut pairs = vec![(data_dir_named("PJmind"), data_dir())];
-    #[cfg(not(target_arch = "wasm32"))]
-    pairs.push((eframe::storage_dir("PJmind"), eframe::storage_dir("Mindfrei")));
-    for (old, new) in pairs {
-        if let (Some(old), Some(new)) = (old, new) {
-            if old != new && old.is_dir() && !new.exists() {
-                if let Some(parent) = new.parent() {
-                    let _ = std::fs::create_dir_all(parent);
-                }
-                let _ = std::fs::rename(&old, &new);
-            }
-        }
-    }
-}
-
 /// Sicherung dieser Instanz: eigene Dateien je Prozess, damit zwei offene Fenster sich nicht überschreiben.
 fn recovery_paths() -> Option<(PathBuf, PathBuf)> {
     let d = data_dir()?.join("Wiederherstellung");

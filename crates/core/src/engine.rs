@@ -3323,7 +3323,7 @@ mod audit_tests {
 
     #[test]
     fn page_index_from_file_is_clamped() {
-        let m = mm::parse(r#"<map><node TEXT="A" PJMIND_PAGE_INDEX="3"><node TEXT="b"/></node></map>"#).unwrap();
+        let m = mm::parse(r#"<map><node TEXT="A" MINDFREI_PAGE_INDEX="3"><node TEXT="b"/></node></map>"#).unwrap();
         assert_eq!(m.page_index, 0);
         let mut s = Session::new(m);
         s.execute("page.add", json!({})).unwrap();

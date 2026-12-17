@@ -12,7 +12,7 @@ pub mod ui_font;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod update;
 
-pub use app::{migrate_from_pjmind, Mindfrei};
+pub use app::Mindfrei;
 #[cfg(not(target_arch = "wasm32"))]
 pub use app::register_renderer;
 #[cfg(not(target_arch = "wasm32"))]

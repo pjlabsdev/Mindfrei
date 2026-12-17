@@ -19,7 +19,6 @@ mod chrome;
 mod dialog;
 mod extras;
 pub mod draw;
-pub use extras::migrate_from_pjmind;
 #[cfg(not(target_arch = "wasm32"))]
 pub use extras::install_crash_log;
 pub use draw::{branch_color, family, font_size, wrap_text};
@@ -3755,7 +3754,7 @@ impl Mindfrei {
                 if let Some(name) = Self::system_ui_font() {
                     ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
                 }
-                ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
+                ui.hyperlink_to("github.com/pjlabsdev/Mindfrei", "https://github.com/pjlabsdev/Mindfrei");
             });
             if r.cancel || r.pressed.is_some() {
                 self.show_about = false;
@@ -4237,7 +4236,7 @@ fn welcome_map() -> Map {
     let n = m.add_child(d, crate::i18n::tr("Notizen an jedem Punkt"));
     m.nodes[n].note = crate::i18n::tr("Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.").into();
     let l = m.add_child(d, &keys("Links mit ⌘-Klick öffnen"));
-    m.nodes[l].link = Some("https://github.com/pjlabsdev/PJmind".into());
+    m.nodes[l].link = Some("https://github.com/pjlabsdev/Mindfrei".into());
     m.add_child(d, crate::i18n::tr("Punkte per Ziehen umhängen"));
     m
 }

@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 /// Wörter, die in dieser Datei nicht angestrichen werden (am Wurzelthema, durch Leerzeichen getrennt).
-pub const P_IGNORE: &str = "PJMIND_SPELL_IGNORE";
+pub const P_IGNORE: &str = "MINDFREI_SPELL_IGNORE";
 
 static PERSONAL: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 

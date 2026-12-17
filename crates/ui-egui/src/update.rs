@@ -94,19 +94,14 @@ pub fn platform_suffixes() -> &'static [&'static str] {
     }
 }
 
-/// Frühere Namen der Programmdateien (bis 0.4.0 hieß die App PJmind).
-const LEGACY: [&str; 2] = ["pjmind", "pjmind-cli"];
 const NAMES: [&str; 2] = ["mindfrei", "mindfrei-cli"];
 
 pub fn pick_asset(assets: &[Asset]) -> Option<&Asset> {
-    // neuer Name zuerst; Pakete unter dem alten Namen nur, wenn ein Release noch keine neuen hat
-    ["mindfrei", "pjmind"].iter().find_map(|prefix| {
-        platform_suffixes().iter().find_map(|suf| assets.iter().find(|a| a.name.ends_with(&format!("{prefix}-{suf}"))))
-    })
+    platform_suffixes().iter().find_map(|suf| assets.iter().find(|a| a.name.ends_with(&format!("mindfrei-{suf}"))))
 }
 
 fn token() -> Option<String> {
-    ["MINDFREI_GITHUB_TOKEN", "PJMIND_GITHUB_TOKEN"].iter().find_map(|k| std::env::var(k).ok().filter(|t| !t.trim().is_empty()))
+    std::env::var("MINDFREI_GITHUB_TOKEN").ok().filter(|t| !t.trim().is_empty())
 }
 
 fn agent() -> ureq::Agent {
@@ -313,12 +308,10 @@ pub fn install(bytes: &[u8]) -> Result<PathBuf, String> {
                 let exe_name = |n: &str| if cfg!(windows) { format!("{n}.exe") } else { n.to_string() };
                 // ohne die laufende Datei im Paket wäre „installiert“ gelogen
                 let own = exe.file_name().ok_or("kein Dateiname")?.to_string_lossy().to_string();
-                let legacy = LEGACY.iter().any(|n| exe_name(n) == own);
-                let new_own = if legacy { exe_name(NAMES[0]) } else { own.clone() };
-                if !stage.join(&new_own).exists() {
-                    return Err(format!("im Paket fehlt {new_own}"));
+                if !stage.join(&own).exists() {
+                    return Err(format!("im Paket fehlt {own}"));
                 }
-                for name in NAMES.iter().chain(LEGACY.iter()) {
+                for name in NAMES {
                     let file = exe_name(name);
                     let new = stage.join(&file);
                     if !new.exists() {
@@ -335,16 +328,7 @@ pub fn install(bytes: &[u8]) -> Result<PathBuf, String> {
                         return Err(format!("{}: {e}", target.display()));
                     }
                 }
-                // alte Installation unter dem Namen PJmind: die alten Dateien weglegen (Aufräumen beim nächsten Start)
-                if legacy {
-                    for name in LEGACY {
-                        let target = dir.join(exe_name(name));
-                        if target.exists() && !stage.join(exe_name(name)).exists() {
-                            let _ = std::fs::rename(&target, target.with_extension("old"));
-                        }
-                    }
-                }
-                Ok(dir.join(new_own))
+                Ok(dir.join(own))
             }
         }
     })();
@@ -367,7 +351,7 @@ pub fn relaunch(target: &Path) -> Result<(), String> {
 /// Reste eines früheren Updates (.old-Dateien) aufräumen.
 pub fn cleanup() {
     if let Some(Install::Exe(exe)) = this_install() {
-        for name in NAMES.iter().chain(LEGACY.iter()) {
+        for name in NAMES {
             let file = format!("{name}.old");
             if let Some(d) = exe.parent() {
                 let _ = std::fs::remove_file(d.join(file));
@@ -406,13 +390,12 @@ mod tests {
     }
 
     #[test]
-    fn asset_prefers_new_name() {
+    fn asset_only_current_name() {
         let a = |n: &str| Asset { name: n.into(), url: String::new(), api_url: String::new(), size: 1 };
         let suf = platform_suffixes()[0];
-        let both = vec![a(&format!("pjmind-{suf}")), a(&format!("mindfrei-{suf}"))];
-        assert_eq!(pick_asset(&both).unwrap().name, format!("mindfrei-{suf}"));
-        let old = vec![a(&format!("pjmind-{suf}"))];
-        assert_eq!(pick_asset(&old).unwrap().name, format!("pjmind-{suf}"));
+        let ok = vec![a(&format!("other-{suf}")), a(&format!("mindfrei-{suf}"))];
+        assert_eq!(pick_asset(&ok).unwrap().name, format!("mindfrei-{suf}"));
+        assert!(pick_asset(&[a(&format!("other-{suf}"))]).is_none());
     }
 
     #[test]
