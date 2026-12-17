@@ -5,8 +5,8 @@
 use super::ribbon::{Tok, TABS};
 use super::*;
 
-/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Design, Ansicht, Hilfe.
-pub const TAB_KEYS: [(&str, Option<usize>); 8] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("H", Some(6))];
+/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Design, Ansicht, Folien, Hilfe.
+pub const TAB_KEYS: [(&str, Option<usize>); 9] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -65,10 +65,17 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (5, "AA", "view.expandAll", "Alles\nausklappen"),
     (5, "PE", "view.panel", "Eigenschaften"),
     (5, "MB", "view.ribbon", "Menüband minimieren"),
-    (6, "T", "help.keys", "Tasten-\nkürzel"),
-    (6, "Ü", "help.about", "Über\nMindfrei"),
-    (6, "U", "help.update", "Nach\nUpdates"),
-    (6, "E", "file.options", "Einstel-\nlungen"),
+    (6, "F", "slide.add", "Folie aus\nThema"),
+    (6, "A", "slide.auto", "Automatisch erstellen"),
+    (6, "L", "slide.clear", "Alle Folien löschen"),
+    (6, "B", "view.present", "Von Beginn\nan"),
+    (6, "K", "view.presentFrom", "Ab aktueller\nFolie"),
+    (6, "Ü", "view.slides", "Folien-\nübersicht"),
+    (6, "P", "file.export.pptx", "Power-\nPoint"),
+    (7, "T", "help.keys", "Tasten-\nkürzel"),
+    (7, "Ü", "help.about", "Über\nMindfrei"),
+    (7, "U", "help.update", "Nach\nUpdates"),
+    (7, "E", "file.options", "Einstel-\nlungen"),
 ];
 
 /// Zustand: `None` aus; `Some(None, "")` Registerebene; `Some(Some(tab), prefix)` Knopfebene.
