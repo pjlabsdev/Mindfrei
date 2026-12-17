@@ -39,6 +39,9 @@ impl P {
     }
 }
 
+/// Regenbogen-Nummer der Mitte (sie nimmt Akzent 1, die Äste Akzent 2, 3, …).
+pub const ROOT: usize = usize::MAX;
+
 /// Aussehen einer Ebene.
 #[derive(Clone, Copy, Debug)]
 pub struct L {
@@ -68,6 +71,32 @@ pub struct E {
     pub col: P,
 }
 
+/// Umrandung oder Zusammenfassungs-Klammer eines Designs.
+#[derive(Clone, Copy, Debug)]
+pub struct B {
+    pub fill: P,
+    pub line: P,
+    pub lw: f32,
+    pub round: f32,
+    /// gestrichelt
+    pub dash: bool,
+}
+
+/// Linienführung eines Designs, wie EdrawMind sie zeichnet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Conn {
+    /// Kurve (EdrawMind 1, 5, 10)
+    Curve,
+    /// gerade Linie direkt zum Punkt (0)
+    Straight,
+    /// schräg hinaus, dann waagrecht zum Punkt (2, 6)
+    Angled,
+    /// rechter Winkel (3, 4)
+    Elbow,
+    /// rechter Winkel mit runder Ecke (11)
+    Round,
+}
+
 /// Designvorlage.
 #[derive(Debug)]
 pub struct D {
@@ -86,6 +115,18 @@ pub struct D {
     pub levels: [L; 5],
     /// Mitte → Hauptast, Hauptast → Unterpunkt, tiefer
     pub edges: [E; 3],
+    /// Umrandung
+    pub boundary: B,
+    /// Klammer der Zusammenfassung
+    pub sum_line: B,
+    /// Thema der Zusammenfassung
+    pub sum_topic: L,
+    /// Callout (Sprechblase am Punkt)
+    pub callout: L,
+    /// Beziehungslinie
+    pub relation: B,
+    /// Schriftgrößen: Mitte, Hauptast, Unterpunkt, freier Punkt, Zusammenfassung
+    pub fonts: [f32; 5],
 }
 
 /// Farbschema: zehn Akzentfarben.
@@ -157,7 +198,9 @@ fn argb(v: u32) -> Color32 {
 
 impl P {
     /// Farbe im Farbschema `pal`; `shift` verschiebt Akzentfarben um so viele Plätze (Regenbogen).
-    pub fn resolve(self, pal: &Pal, shift: usize, cycle: u8) -> Option<Color32> {
+    /// `rainbow`: Nummer des Hauptasts im Regenbogen ([`ROOT`] für die Mitte: Akzent 1). Dann nimmt jede Akzentfarbe wie in
+    /// EdrawMind die Farbe des Asts: Akzent 2, 3, … im Wechsel von `cycle` Farben.
+    pub fn resolve(self, pal: &Pal, rainbow: Option<usize>, cycle: u8) -> Option<Color32> {
         let c = match self.base {
             0 => return None,
             P::FIXED => {
@@ -167,8 +210,11 @@ impl P {
             1 => Color32::WHITE,
             2 => Color32::BLACK,
             b @ 3..=12 => {
-                let i = (b - 3) as usize;
-                let i = (i + shift % cycle.max(1) as usize) % 10;
+                let i = match rainbow {
+                    Some(ROOT) => 0,
+                    Some(n) => (1 + n % cycle.max(1) as usize) % 10,
+                    None => (b - 3) as usize,
+                };
                 argb(pal.acc[i] | 0xff00_0000)
             }
             _ => return None,
@@ -188,7 +234,7 @@ impl P {
 
 impl D {
     pub fn bg_color(&self, pal: &Pal) -> Color32 {
-        self.bg.resolve(pal, 0, self.cycle).unwrap_or(Color32::WHITE)
+        self.bg.resolve(pal, None, self.cycle).unwrap_or(Color32::WHITE)
     }
 
     /// Aussehen einer Ebene (0 = Mitte); freie Punkte haben ihr eigenes.
@@ -205,8 +251,8 @@ impl D {
     }
 
     /// Wie weit Akzentfarben für den Hauptast Nr. `branch` verschoben werden.
-    pub fn shift(&self, branch: usize) -> usize {
-        if self.rainbow { branch % self.cycle.max(1) as usize } else { 0 }
+    pub fn shift(&self, branch: usize) -> Option<usize> {
+        self.rainbow.then_some(branch)
     }
 
     /// Kennfarbe des Hauptasts Nr. `branch`: Linie zum Hauptast, sonst seine Füllung oder sein Rand.
@@ -241,9 +287,10 @@ impl D {
         let dark = lum(bg) < 0.45;
         let ink = if dark { Color32::from_rgb(0xee, 0xee, 0xee) } else { Color32::from_rgb(0x24, 0x24, 0x24) };
         let root = &self.levels[0];
-        let root_fill = root.fill.resolve(pal, 0, self.cycle).or_else(|| root.line.resolve(pal, 0, self.cycle)).unwrap_or(ink);
-        let root_text = root.text.resolve(pal, 0, self.cycle).unwrap_or(ink);
-        let text = self.levels[2].text.resolve(pal, 0, self.cycle).unwrap_or(ink);
+        let rr = self.rainbow.then_some(ROOT);
+        let root_fill = root.fill.resolve(pal, rr, self.cycle).or_else(|| root.line.resolve(pal, rr, self.cycle)).unwrap_or(ink);
+        let root_text = root.text.resolve(pal, rr, self.cycle).unwrap_or(ink);
+        let text = self.levels[2].text.resolve(pal, None, self.cycle).unwrap_or(ink);
         let n = if self.rainbow { self.cycle.max(1) as usize } else { 1 };
         let branches: Vec<Color32> = (0..n).map(|i| self.branch_color(pal, i).unwrap_or(ink)).collect();
         crate::theme::derive(self.name, dark, bg, root_fill.to_opaque(), root_text.to_opaque(), text.to_opaque(), branches)
@@ -263,6 +310,17 @@ pub fn mindfrei_shape(l: &L) -> Shape {
 }
 
 /// Linienführung von Mindfrei für eine Linie von EdrawMind.
+/// Linienführung einer Linie von EdrawMind.
+pub fn conn(e: &E) -> Conn {
+    match e.style {
+        0 => Conn::Straight,
+        2 | 6 => Conn::Angled,
+        3 | 4 => Conn::Elbow,
+        11 => Conn::Round,
+        _ => Conn::Curve,
+    }
+}
+
 pub fn line_style(e: &E) -> LineStyle {
     if e.taper {
         return LineStyle::Taper;
@@ -299,7 +357,7 @@ mod tests {
     #[test]
     fn tint_and_shade_like_edrawmind() {
         let pal = Pal { id: 0, name: "", en: "", acc: [0x3598db, 0x1bbc9c, 0x989898, 0, 0, 0, 0, 0, 0, 0] };
-        let hex = |p: P| crate::theme::to_hex(p.resolve(&pal, 0, 10).unwrap());
+        let hex = |p: P| crate::theme::to_hex(p.resolve(&pal, None, 10).unwrap());
         assert_eq!(hex(P::t(2, 6, 0)), "#454545");
         assert_eq!(hex(P::t(2, 3, 0)), "#303030");
         assert_eq!(hex(P::t(2, 10, 0)), "#595959");
@@ -318,5 +376,11 @@ mod tests {
         assert_eq!(c[1], "#5064ff");
         assert_eq!(c[2], "#00ac50");
         assert_eq!(c[5], c[0]);
+        // Modern: die Hauptäste füllen mit Akzent 1, im Regenbogen aber Akzent 2, 3, 4
+        // (rot, gelb, grün wie im Vorschaubild von EdrawMind)
+        let d = design_named("Modern").unwrap();
+        let pal = palette(d.palette).unwrap();
+        let c: Vec<String> = (0..3).map(|i| crate::theme::to_hex(d.levels[1].fill.resolve(pal, d.shift(i), d.cycle).unwrap())).collect();
+        assert_eq!(c, ["#f83d2e", "#f7b426", "#26b14c"]);
     }
 }
