@@ -2280,3 +2280,5 @@ Ast für\nAst	Branch by\nbranch
 Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	The map grows topic by topic in reading order, with a timer
 Präsentation Ast für Ast	Presentation branch by branch
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Arrow keys to navigate, End shows everything, Esc ends
+Ab aktueller Folie	From current slide
+Ast für Ast	Branch by branch
