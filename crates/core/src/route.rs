@@ -187,7 +187,7 @@ impl std::hash::Hasher for FastHash {
 fn floor_i32(v: f32) -> i32 {
     let t = v as i32;
     if (t as f32) > v {
-        t - 1
+        t.saturating_sub(1)
     } else {
         t
     }
@@ -218,11 +218,15 @@ impl Grid {
     fn key(&self, x: f32, y: f32) -> (i32, i32) {
         (floor_i32(x * self.inv), floor_i32(y * self.inv))
     }
+    // Auch eine einzige Zeile oder Spalte kann Milliarden Zellen umfassen.
+    fn bounded((x0, y0): (i32, i32), (x1, y1): (i32, i32)) -> bool {
+        (u64::from(x0.abs_diff(x1)) + 1).saturating_mul(u64::from(y0.abs_diff(y1)) + 1) <= 4096
+    }
     fn insert(&mut self, r: Rect, v: u32) {
         let (x0, y0) = self.key(r.x, r.y);
         let (x1, y1) = self.key(r.right(), r.bottom());
         // riesige Rechtecke (seltene Ausreißer) nicht in tausende Zellen eintragen
-        if (x1 - x0) as i64 * (y1 - y0) as i64 > 4096 {
+        if !Self::bounded((x0, y0), (x1, y1)) {
             return;
         }
         for gx in x0..=x1 {
@@ -303,6 +307,10 @@ impl Obstacles {
         for w in pts.windows(2) {
             let (a, b) = (w[0], w[1]);
             let (k0, k1) = (self.rect_grid.key(a.0.min(b.0), a.1.min(b.1)), self.rect_grid.key(a.0.max(b.0), a.1.max(b.1)));
+            // Bei extremen Koordinaten die Standardkurve ohne Umweg beibehalten.
+            if !Grid::bounded(k0, k1) {
+                return if limit.is_infinite() { 0.0 } else { limit };
+            }
             for gx in k0.0..=k1.0 {
                 for gy in k0.1..=k1.1 {
                     for ri in self.rect_grid.cell(gx, gy) {
@@ -321,6 +329,9 @@ impl Obstacles {
                         }
                         hit_rects.push(ri);
                         cost += 5.0;
+                        if cost >= limit {
+                            return cost;
+                        }
                     }
                 }
             }
@@ -1151,6 +1162,17 @@ pub fn arrow_bend_of(layout: &Layout, map: &Map, i: usize, c: &Curve) -> Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn extreme_grid_spans_are_bounded_on_both_axes() {
+        assert!(Grid::bounded((0, 0), (63, 63)));
+        assert!(!Grid::bounded((i32::MIN, 0), (i32::MAX, 0)));
+        assert!(!Grid::bounded((0, i32::MIN), (0, i32::MAX)));
+        assert!(!Grid::bounded((i32::MIN, i32::MIN), (i32::MAX, i32::MAX)));
+        let mut grid = Grid::new(60.0, r(0.0, 0.0, 600.0, 600.0));
+        grid.insert(r(-1e15, 0.0, 2e15, 1.0), 0);
+        assert!(grid.cells.is_empty() && grid.entries.is_empty());
+    }
 
     fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
         Rect { x, y, w, h }
