@@ -307,7 +307,7 @@ pub fn mindfrei_shape(l: &L) -> Shape {
 
 /// Linienführung von Mindfrei für eine Linie von EdrawMind.
 /// Linienführung einer Linie von EdrawMind.
-pub fn conn(e: E) -> Conn {
+pub fn conn(e: &E) -> Conn {
     match e.style {
         0 => Conn::Straight,
         2 | 6 => Conn::Angled,
