@@ -7,6 +7,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
 |---|---|---|---|---|
+| `crates/core/src/bewegung.rs` | Mindfrei | eigene Kollisionsprüfung beim Verschieben | MIT OR Apache-2.0 | |
 | `assets/i18n/*.tsv` | Mindfrei | eigene Übersetzungen der Oberflächentexte | MIT OR Apache-2.0 | |
 | `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
 | `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |

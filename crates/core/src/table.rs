@@ -385,9 +385,9 @@ impl Table {
         }
         self.fmt.merges.retain(|o| !o.inside(&m));
         let mut texts = Vec::new();
-        for r in m.row..m.row + m.rows {
-            for c in m.col..m.col + m.cols {
-                let t = std::mem::take(&mut self.cells[r][c]);
+        for row in &mut self.cells[m.row..m.row + m.rows] {
+            for cell in &mut row[m.col..m.col + m.cols] {
+                let t = std::mem::take(cell);
                 if !t.trim().is_empty() {
                     texts.push(t.trim().to_string());
                 }
