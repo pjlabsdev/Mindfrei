@@ -456,6 +456,61 @@ pub fn shape_outline(kind: &str, r: Rect) -> Option<Vec<Pos2>> {
     })
 }
 
+/// Rechter Winkel mit runden Ecken von `a` nach `b` (Knick bei 40 % des Wegs).
+fn round_elbow(a: Pos2, b: Pos2, vertical: bool, radius: f32) -> Vec<Pos2> {
+    // in waagrechter Lage rechnen, senkrecht durch Tausch der Achsen
+    let (a2, b2) = if vertical { (pos2(a.y, a.x), pos2(b.y, b.x)) } else { (a, b) };
+    let mx = a2.x + (b2.x - a2.x) * 0.4;
+    let dy = b2.y - a2.y;
+    let k = radius.min(dy.abs() / 2.0).min((mx - a2.x).abs()).min((b2.x - mx).abs());
+    let sx = (b2.x - a2.x).signum();
+    let sy = dy.signum();
+    let mut pts = vec![a2];
+    if k > 0.5 {
+        let arc = |c: Pos2, from: f32, to: f32, pts: &mut Vec<Pos2>| {
+            for j in 0..=6 {
+                let t = from + (to - from) * j as f32 / 6.0;
+                pts.push(pos2(c.x + k * t.cos(), c.y + k * t.sin()));
+            }
+        };
+        use std::f32::consts::FRAC_PI_2;
+        // erste Ecke: waagrecht hinein, senkrecht hinaus
+        let c1 = pos2(mx - sx * k, a2.y + sy * k);
+        let (f1, t1) = (-sy * FRAC_PI_2, if sx > 0.0 { 0.0 } else { std::f32::consts::PI });
+        arc(c1, f1, if sx > 0.0 { t1 } else { if sy > 0.0 { -std::f32::consts::PI } else { std::f32::consts::PI } }, &mut pts);
+        // zweite Ecke: senkrecht hinein, waagrecht hinaus
+        let c2 = pos2(mx + sx * k, b2.y - sy * k);
+        let f2 = if sx > 0.0 { std::f32::consts::PI } else { 0.0 };
+        let t2 = sy * FRAC_PI_2;
+        let f2 = if sx > 0.0 && sy < 0.0 { -std::f32::consts::PI } else { f2 };
+        arc(c2, f2, t2, &mut pts);
+    } else {
+        pts.push(pos2(mx, a2.y));
+        pts.push(pos2(mx, b2.y));
+    }
+    pts.push(b2);
+    if vertical {
+        pts.iter().map(|q| pos2(q.y, q.x)).collect()
+    } else {
+        pts
+    }
+}
+
+/// Umriss eines Rechtecks mit runden Ecken als geschlossener Linienzug.
+pub fn rounded_ring(r: Rect, radius: f32) -> Vec<Pos2> {
+    let k = radius.min(r.width() / 2.0).min(r.height() / 2.0).max(0.0);
+    let mut pts = Vec::new();
+    let corners = [(r.right() - k, r.top() + k, -90.0f32), (r.right() - k, r.bottom() - k, 0.0), (r.left() + k, r.bottom() - k, 90.0), (r.left() + k, r.top() + k, 180.0)];
+    for (cx, cy, a0) in corners {
+        for j in 0..=6 {
+            let a = (a0 + 15.0 * j as f32).to_radians();
+            pts.push(pos2(cx + k * a.cos(), cy + k * a.sin()));
+        }
+    }
+    pts.push(pts[0]);
+    pts
+}
+
 /// Ist der Umriss konvex (darf mit einem Polygon gefüllt werden)?
 fn convex(kind: &str) -> bool {
     kind != "cloud"
@@ -744,7 +799,9 @@ pub fn design_paint(map: &Map, id: NodeId, paint: mindfrei_core::edraw::P) -> Op
         }
     }
     let b = map.branch_of(id).and_then(|b| map.nodes[map.root].children.iter().position(|&c| c == b)).unwrap_or(0);
-    paint.resolve(pal, d.shift(b), d.cycle)
+    // die Mitte behält ihre Farben, nur die Äste wechseln im Regenbogen
+    let rainbow = if map.depth(id) >= 1 { d.shift(b) } else { d.rainbow.then_some(mindfrei_core::edraw::ROOT) };
+    paint.resolve(pal, rainbow, d.cycle)
 }
 
 pub fn mix(a: Color32, b: Color32, f: f32) -> Color32 {
@@ -1735,11 +1792,24 @@ impl Scene<'_> {
     fn boundaries(&self, pen: &mut dyn Pen) {
         for p in &self.layout.placed {
             let Some(c) = self.map.nodes[p.id].boundary.as_deref() else { continue };
-            let col = parse_hex(c).unwrap_or(self.theme.branches[1]);
-            if let Some(b) = self.layout.subtree_bounds(self.map, p.id) {
-                let r = self.r(&b).expand(10.0 * self.z);
-                pen.rect(r, 12.0 * self.z, col.gamma_multiply(0.16), Some((1.4 * self.z.sqrt(), col)));
+            let own = parse_hex(c);
+            let Some(b) = self.layout.subtree_bounds(self.map, p.id) else { continue };
+            let r = self.r(&b).expand(10.0 * self.z);
+            // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)
+            if let Some((d, _)) = design_of(self.map) {
+                let bx = d.boundary;
+                let line = own.or_else(|| design_paint(self.map, p.id, bx.line)).unwrap_or(self.theme.branches[1]);
+                // EdrawMind legt die Füllung der Umrandung durchscheinend über die Fläche
+                let fill = if own.is_some() { Some(line.gamma_multiply(0.16)) } else { design_paint(self.map, p.id, bx.fill).map(|c| c.gamma_multiply(0.3)) };
+                let radius = bx.round.max(4.0) * self.z;
+                if let Some(f) = fill {
+                    pen.rect(r, radius, f, None);
+                }
+                pen.polyline(&rounded_ring(r, radius), bx.lw.max(1.0) * self.z.sqrt(), line, bx.dash);
+                continue;
             }
+            let col = own.unwrap_or(self.theme.branches[1]);
+            pen.rect(r, 12.0 * self.z, col.gamma_multiply(0.16), Some((1.4 * self.z.sqrt(), col)));
         }
     }
 
@@ -1883,6 +1953,25 @@ impl Scene<'_> {
                             [a, pos2(mx, a.y), pos2(mx, b.y), b]
                         }
                     });
+                    // Linienführung der Designvorlage (wie EdrawMind), solange kein Umweg nötig ist
+                    if let Some(e) = des.filter(|e| !e.taper && !bent && path.as_ref().is_none_or(|v| v.len() < 2)) {
+                        use mindfrei_core::edraw::Conn;
+                        let pts: Option<Vec<Pos2>> = match mindfrei_core::edraw::conn(e) {
+                            Conn::Straight => Some(vec![a, b]),
+                            Conn::Angled => Some(if vertical {
+                                vec![a, pos2(b.x, a.y + (b.y - a.y) * 0.7), b]
+                            } else {
+                                vec![a, pos2(a.x + (b.x - a.x) * 0.7, b.y), b]
+                            }),
+                            Conn::Round => Some(round_elbow(a, b, vertical, 24.0 * z)),
+                            Conn::Elbow | Conn::Curve => None,
+                        };
+                        if let Some(pts) = pts {
+                            pen.polyline(&pts, w, col, dashed);
+                            head(pen, pts[pts.len() - 2], b);
+                            continue;
+                        }
+                    }
                     match style {
                         // von Hand gebogene Äste sind immer Kurven
                         // Gerade bzw. Winkel, solange kein Umweg nötig ist
@@ -1912,7 +2001,9 @@ impl Scene<'_> {
                                 let sample: Vec<Pos2> = path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 18).into_iter().skip(usize::from(k > 0))).collect();
                                 for k in 0..sample.len() - 1 {
                                     let f = 1.0 - k as f32 / sample.len() as f32;
-                                    pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + 1.6 * f)).max(1.0), col, false);
+                                    // Designs von EdrawMind beginnen deutlich breiter
+                                    let grow = if des.is_some() { 3.2 } else { 1.6 };
+                                    pen.polyline(&[sample[k], sample[k + 1]], (w * (0.45 + grow * f)).max(1.0), col, false);
                                 }
                             } else {
                                 for c in path {
@@ -1998,10 +2089,11 @@ impl Scene<'_> {
     fn summaries(&self, pen: &mut dyn Pen) {
         let z = self.z;
         for sm in &self.layout.summaries {
-            let col = self.line_color(sm.id);
+            let des = design_of(self.map).map(|(d, _)| d);
+            let col = des.and_then(|d| design_paint(self.map, sm.id, d.sum_line.line)).unwrap_or_else(|| self.line_color(sm.id));
             let (s0, s1) = sm.span;
             let mid = (s0 + s1) / 2.0;
-            let w = 1.6 * z.sqrt();
+            let w = des.map_or(1.6, |d| d.sum_line.lw.clamp(1.0, 4.0)) * z.sqrt();
             let horizontal = matches!(sm.dir, Dir::Right | Dir::Left);
             let k = if matches!(sm.dir, Dir::Left | Dir::Up) { -1.0 } else { 1.0 };
             let at = sm.at;
@@ -2028,11 +2120,44 @@ impl Scene<'_> {
             };
             pen.polyline(&pts, w, col, false);
             let r = self.r(&sm.label);
-            pen.rect(r, 6.0 * z, self.theme.background, Some((1.4 * z.sqrt(), col)));
+            // Thema der Zusammenfassung nach dem Design
+            let tcol = match des {
+                Some(d) => {
+                    let lk = d.sum_topic;
+                    let fill = design_paint(self.map, sm.id, lk.fill);
+                    let line = design_paint(self.map, sm.id, lk.line).filter(|_| lk.lw > 0.0);
+                    let radius = match lk.shape {
+                        11 => r.height() / 2.0,
+                        2 | 5 | 6 => 0.0,
+                        _ => (lk.round * z).min(r.height() / 2.0),
+                    };
+                    match lk.shape {
+                        5 => {
+                            if let Some(f) = fill {
+                                pen.rect(r, 2.0 * z, f, None);
+                            }
+                            if let Some(c) = line.or(fill) {
+                                pen.polyline(&[r.left_bottom(), r.right_bottom()], lk.lw.max(1.0) * z.sqrt(), c, false);
+                            }
+                        }
+                        6 => {
+                            if let Some(f) = fill {
+                                pen.rect(r, radius, f, None);
+                            }
+                        }
+                        _ => pen.rect(r, radius, fill.unwrap_or(Color32::TRANSPARENT), line.map(|c| (lk.lw.min(3.0) * z.sqrt(), c))),
+                    }
+                    design_paint(self.map, sm.id, lk.text).map(|c| c.to_opaque()).unwrap_or_else(|| fill.map_or(self.theme.text, on))
+                }
+                None => {
+                    pen.rect(r, 6.0 * z, self.theme.background, Some((1.4 * z.sqrt(), col)));
+                    self.theme.text
+                }
+            };
             let text = self.map.nodes[sm.id].summary.clone().unwrap_or_default();
             let mut y = r.top() + 5.0 * z;
             for l in text.lines() {
-                pen.text(pos2(r.center().x, y), Align2::CENTER_TOP, l, 13.0 * z, true, self.theme.text);
+                pen.text(pos2(r.center().x, y), Align2::CENTER_TOP, l, 13.0 * z, true, tcol);
                 y += 18.0 * z;
             }
         }
@@ -2052,6 +2177,13 @@ impl Scene<'_> {
         let paint = |x| design_paint(map, p.id, x);
         let fill = if no_fill { None } else { bg.or_else(|| paint(lk.fill)) };
         let fill2 = if bg.is_some() || no_fill { None } else { paint(lk.fill2) };
+        // Handzeichnung: helle Grundfläche, darauf Kritzelstriche in der Füllfarbe
+        let fill_text = fill;
+        let scribble = if lk.hand && bg.is_none() && !matches!(lk.shape, 5 | 6) { fill } else { None };
+        let fill = match scribble {
+            Some(f) => Some(mix(f, self.theme.background, 0.35)),
+            None => fill,
+        };
         let line = paint(lk.line).filter(|_| lk.lw > 0.0);
         let lw = lk.lw * z.sqrt();
         let stroke = line.map(|c| (lw, c));
@@ -2141,8 +2273,21 @@ impl Scene<'_> {
                 _ => pen.rect(r, radius, fill.unwrap_or(Color32::TRANSPARENT), stroke),
             },
         }
+        if let Some(f) = scribble {
+            // Zickzack von links nach rechts, innerhalb der Form
+            // schräge Striche hin und her wie mit dem Filzstift, innerhalb der Form
+            let q = r.shrink2(vec2(r.height() * 0.22, r.height() * 0.16));
+            let step = (q.height() / 4.0).max(2.0 * z);
+            let slant = q.height() * 0.45;
+            let n = (((q.width() - slant) / step) as usize).max(2);
+            let pts: Vec<Pos2> = (0..=n).map(|k| {
+                let x = q.left() + (q.width() - slant) * k as f32 / n as f32;
+                if k % 2 == 0 { pos2(x, q.bottom()) } else { pos2(x + slant, q.top()) }
+            }).collect();
+            pen.polyline(&pts, step * 0.8, f, false);
+        }
         let plain = if map.nodes[p.id].link.is_some() { self.theme.link } else { self.theme.text };
-        Some(match fill {
+        Some(match fill_text {
             Some(f) if bg.is_some() => on(f),
             f => paint(lk.text).map(|c| c.to_opaque()).unwrap_or_else(|| f.map_or(plain, on)),
         })
@@ -2646,9 +2791,12 @@ impl Scene<'_> {
         let z = self.z;
         let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
         let r = self.r(&p.rect);
-        let col = branch_color(self.map, self.theme, p.id);
+        let des = design_of(self.map).map(|(d, _)| d.callout);
+        let col = des.and_then(|l| design_paint(self.map, p.id, l.line).or_else(|| design_paint(self.map, p.id, l.fill))).unwrap_or_else(|| branch_color(self.map, self.theme, p.id));
         let Some(b) = self.callout_rect(p) else { return };
-        let fill = mix(self.theme.background, col, 0.14);
+        // Callout nach dem Design: Füllung, Rand und Schrift wie in EdrawMind
+        let fill = des.and_then(|l| design_paint(self.map, p.id, l.fill)).unwrap_or_else(|| mix(self.theme.background, col, 0.14));
+        let tcol = des.and_then(|l| design_paint(self.map, p.id, l.text)).map(|c| c.to_opaque()).unwrap_or(if des.is_some() { on(fill) } else { self.theme.text });
         // Spitze von der Kante der Blase, die dem Punkt zugewandt ist, zum Punkt
         let near_x = |x: f32| x.clamp(b.left() + 10.0 * z, b.right() - 24.0 * z);
         if b.bottom() <= r.top() || b.top() >= r.bottom() {
@@ -2668,7 +2816,7 @@ impl Scene<'_> {
         pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
         let mut y = b.top() + 6.0 * z;
         for l in text.lines() {
-            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, self.theme.text);
+            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, tcol);
             y += crate::layout::CALLOUT_LINE * z;
         }
     }
@@ -2687,7 +2835,9 @@ impl Scene<'_> {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
             let Some(path) = self.arrow_path(i) else { continue };
-            let col = a.color.as_deref().and_then(parse_hex).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
+            // ohne eigene Farbe: Farbe der Beziehung aus dem Design
+            let rel = design_of(self.map).map(|(d, _)| d.relation);
+            let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
             let lk = mindfrei_core::look::ArrowLook::of(a);
             let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();
@@ -3539,5 +3689,27 @@ mod icon_tests {
             }
         }
         assert!(seen.len() >= 100);
+    }
+}
+
+#[cfg(test)]
+mod round_elbow_tests {
+    use super::*;
+
+    /// Die runden Ecken schließen ohne Sprung an: kein Schritt länger als die Strecken.
+    #[test]
+    fn round_elbow_is_continuous() {
+        for (a, b) in [((0.0, 0.0), (100.0, 60.0)), ((0.0, 0.0), (100.0, -60.0)), ((0.0, 0.0), (-100.0, 60.0)), ((0.0, 0.0), (-100.0, -60.0))] {
+            for vertical in [false, true] {
+                let (a, b) = (pos2(a.0, a.1), pos2(b.0, b.1));
+                let (a, b) = if vertical { (pos2(a.y, a.x), pos2(b.y, b.x)) } else { (a, b) };
+                let pts = round_elbow(a, b, vertical, 10.0);
+                let total: f32 = pts.windows(2).map(|w| (w[1] - w[0]).length()).sum();
+                assert!(total < 100.0 + 60.0 + 1.0, "{a:?}→{b:?} {vertical}: Länge {total}");
+                for w in pts.windows(2) {
+                    assert!((w[1] - w[0]).length() < 61.0, "{a:?}→{b:?} {vertical}: Sprung {:?}", w);
+                }
+            }
+        }
     }
 }

@@ -4274,6 +4274,34 @@ mod tests {
         }
     }
 
+    /// Vergleich mit den Vorschaubildern von EdrawMind: `MINDFREI_THUMB_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_thumbs`
+    #[test]
+    fn render_thumbs() {
+        let Ok(dir) = std::env::var("MINDFREI_THUMB_DIR") else { return };
+        for d in mindfrei_core::edraw::designs() {
+            let mut s = crate::engine::Session::new(crate::model::Map::new("Hauptthema"));
+            let r = s.map.root;
+            let a = s.map.add_child(r, "Thema");
+            for _ in 0..2 {
+                s.map.add_child(a, "Unterthema");
+            }
+            s.map.nodes[a].summary = Some("Zusammenf.".into());
+            let m = s.map.add_child(r, "Thema");
+            s.map.nodes[m].callout = Some("Callout".into());
+            let c = s.map.add_child(r, "Thema");
+            s.map.nodes[c].boundary = Some(String::new());
+            for _ in 0..2 {
+                s.map.add_child(c, "Unterthema");
+            }
+            s.execute("style.design", serde_json::json!({"name": d.name})).expect("Design");
+            s.map.style.layout = crate::model::LayoutKind::Logic;
+            let (dd, pal) = draw::design_of(&s.map).expect("Design der Map");
+            let theme = dd.theme(pal);
+            let svg = draw::standalone_svg(&s.map, &theme, &draw::NoImages);
+            std::fs::write(format!("{dir}/{}.png", d.id), render_png(&svg).expect("PNG")).expect("schreiben");
+        }
+    }
+
     /// Sichtprüfung einer Datei: `MINDFREI_RENDER_FILE=x.emmx MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_file`
     #[test]
     fn render_file() {
