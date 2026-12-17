@@ -1525,13 +1525,17 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 };
                 Ok(json!({}))
             }),
-            cmd!("node.table", "Tabelle", ["Einfügen", "Tabelle"], None, "{id|path|find?, rows?: n, cols?: n (neue leere Tabelle), cells?: [[Text]], csv?: Text (Trennzeichen ; , oder Tab), set?: {row, col, text}, addRow?: bool, addCol?: bool, deleteRow?: n, deleteCol?: n, remove?: bool}", always, |s, p| {
+            cmd!("node.table", "Tabelle", ["Einfügen", "Tabelle"], None, "{id|path|find?, rows?: n, cols?: n (neue leere Tabelle), cells?: [[Text]], csv?: Text (Trennzeichen ; , oder Tab), format?: Gestaltung (table.*: verbundene Zellen, Farben, Breiten), set?: {row, col, text}, addRow?: bool, addCol?: bool, deleteRow?: n, deleteCol?: n, remove?: bool}", always, |s, p| {
                 let id = s.target(p)?;
                 let mut t = s.map.nodes[id].table.clone();
                 if p.get("remove").and_then(Json::as_bool) == Some(true) {
                     s.map.nodes[id].table = None;
+                    crate::table::set_fmt(&mut s.map.nodes[id], Default::default());
                     return Ok(json!({}));
                 }
+                // neue Zellen von Hand: alte Gestaltung nur behalten, wenn sie noch passt
+                let mut fmt = crate::table::fmt_of(&s.map.nodes[id]);
+                let mut fresh = false;
                 if let Some(c) = p.get("cells").and_then(Json::as_array) {
                     let rows: Vec<Vec<String>> = c.iter().map(|r| r.as_array().map(|r| r.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect()).unwrap_or_default()).collect();
                     t = crate::model::decode_table(&crate::model::encode_table(&rows));
@@ -1539,46 +1543,44 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     let sep = if csv.contains('\t') { '\t' } else if csv.contains(';') { ';' } else { ',' };
                     let rows: Vec<Vec<String>> = csv.lines().filter(|l| !l.trim().is_empty()).map(|l| l.split(sep).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
                     t = crate::model::decode_table(&crate::model::encode_table(&rows));
+                    fresh = true;
                 } else if let (Some(r), Some(c)) = (p.get("rows").and_then(Json::as_u64), p.get("cols").and_then(Json::as_u64)) {
                     if !(1..=50).contains(&r) || !(1..=20).contains(&c) {
                         return Err("1–50 Zeilen und 1–20 Spalten".into());
                     }
                     t = Some(vec![vec![String::new(); c as usize]; r as usize]);
+                    fresh = true;
                 }
-                let mut t = t.ok_or("der Punkt hat keine Tabelle (rows/cols, cells oder csv angeben)")?;
-                let cols = t.first().map(Vec::len).unwrap_or(0);
+                if fresh {
+                    fmt = Default::default();
+                }
+                if let Some(f) = str_param(p, "format") {
+                    fmt = crate::table::TableFmt::decode(f);
+                }
+                let cells = t.ok_or("der Punkt hat keine Tabelle (rows/cols, cells oder csv angeben)")?;
+                let mut t = crate::table::Table { cells, fmt };
                 if p.get("addRow").and_then(Json::as_bool) == Some(true) {
-                    t.push(vec![String::new(); cols.max(1)]);
+                    t.insert_row(t.rows())?;
                 }
                 if p.get("addCol").and_then(Json::as_bool) == Some(true) {
-                    for r in &mut t {
-                        r.push(String::new());
-                    }
+                    t.insert_col(t.cols())?;
                 }
                 if let Some(r) = p.get("deleteRow").and_then(Json::as_u64) {
-                    if (r as usize) >= t.len() || t.len() == 1 {
-                        return Err("diese Zeile gibt es nicht (oder es ist die letzte)".into());
-                    }
-                    t.remove(r as usize);
+                    t.delete_row(r as usize)?;
                 }
                 if let Some(c) = p.get("deleteCol").and_then(Json::as_u64) {
-                    if (c as usize) >= t.first().map(Vec::len).unwrap_or(0) || t[0].len() == 1 {
-                        return Err("diese Spalte gibt es nicht (oder es ist die letzte)".into());
-                    }
-                    for r in &mut t {
-                        r.remove(c as usize);
-                    }
+                    t.delete_col(c as usize)?;
                 }
                 if let Some(set) = p.get("set") {
                     let r = set.get("row").and_then(Json::as_u64).ok_or("set.row fehlt")? as usize;
                     let c = set.get("col").and_then(Json::as_u64).ok_or("set.col fehlt")? as usize;
-                    let cell = t.get_mut(r).and_then(|row| row.get_mut(c)).ok_or("Zelle außerhalb der Tabelle")?;
+                    let cell = t.cells.get_mut(r).and_then(|row| row.get_mut(c)).ok_or("Zelle außerhalb der Tabelle")?;
                     *cell = set.get("text").and_then(Json::as_str).unwrap_or("").replace(['\t', '\n', '\r'], " ");
                 }
-                if t.len() > 50 || t.first().map(Vec::len).unwrap_or(0) > 20 {
+                if t.rows() > 50 || t.cols() > 20 {
                     return Err("höchstens 50 Zeilen und 20 Spalten".into());
                 }
-                s.map.nodes[id].table = Some(t);
+                t.store(&mut s.map.nodes[id]);
                 Ok(json!({}))
             }),
             // ----- Seiten -----
@@ -2247,6 +2249,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
         .chain(crate::more::specs())
         .chain(crate::look::specs())
         .chain(crate::content::specs())
+        .chain(crate::table::specs())
+        .chain(crate::slides::specs())
         .collect()
     })
 }

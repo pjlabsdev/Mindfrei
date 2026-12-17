@@ -31,6 +31,7 @@ mod ribbon;
 mod tools;
 mod look_ui;
 mod content_ui;
+mod slides_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
@@ -76,6 +77,7 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("⌘H", "Ersetzen"),
     ("⇧⌘F", "Fokus auf Teilbaum"),
     ("F5", "Präsentation"),
+    ("⇧F5", "Präsentation ab aktueller Folie"),
     ("F11", "Zen-Modus"),
     ("⌘D", "Duplizieren"),
     ("⌘A", "Alles auswählen"),
@@ -444,7 +446,9 @@ pub struct Mindfrei {
     /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
     sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
     formula_edit: Option<(NodeId, String)>,
-    table_edit: Option<(NodeId, Vec<Vec<String>>, String)>,
+    table_edit: Option<objects::TableEdit>,
+    /// Folienleiste (Folienmodus)
+    slides: slides_ui::SlidePanel,
     page_rename: Option<(usize, String)>,
     board: objects::Board,
     obj_focus: bool,
@@ -608,6 +612,7 @@ impl Mindfrei {
             sizes: Default::default(),
             formula_edit: None,
             table_edit: None,
+            slides: Default::default(),
             page_rename: None,
             board: Default::default(),
             obj_focus: false,
@@ -909,9 +914,15 @@ impl Mindfrei {
                 self.show_panel = true;
                 self.focus_tags = true;
             }
-            "view.present" => {
+            "view.present" | "view.presentFrom" => {
                 self.commit_edit();
-                self.present = Some(0);
+                let start = if id == "view.presentFrom" {
+                    let list = mindfrei_core::slides::shown(&self.s.map);
+                    mindfrei_core::slides::slide_of(&self.s.map, &list, self.s.sel).unwrap_or(0)
+                } else {
+                    0
+                };
+                self.present = Some(start);
                 self.present_fit = true;
                 if let Some(c) = &self.ctx {
                     c.send_viewport_cmd(egui::ViewportCommand::Fullscreen(true));
@@ -1077,6 +1088,7 @@ impl Mindfrei {
                     self.updates.check(&c, false);
                 }
             }
+            other if self.run_slides(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
             other => {
@@ -1960,6 +1972,9 @@ impl Mindfrei {
         }
         if consume(cmd, Key::H) {
             self.run("find.replace");
+        }
+        if consume(Modifiers::SHIFT, Key::F5) {
+            self.run("view.presentFrom");
         }
         if consume(Modifiers::NONE, Key::F5) {
             self.run("view.present");
@@ -4040,6 +4055,23 @@ impl Mindfrei {
                         .show(ui, |ui| {
                             ui.set_min_height(ui.available_height());
                             egui::ScrollArea::vertical().show(ui, |ui| self.inspector(ui));
+                        });
+                });
+        }
+        if self.slides.open {
+            egui::Panel::left("slides")
+                .default_size(250.0)
+                .show_separator_line(false)
+                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
+                .show(root, |ui| {
+                    egui::Frame::new()
+                        .fill(k.card)
+                        .stroke(Stroke::new(1.0, k.border))
+                        .corner_radius(10)
+                        .inner_margin(egui::Margin::same(12))
+                        .show(ui, |ui| {
+                            ui.set_min_height(ui.available_height());
+                            self.slide_panel(ui, &k);
                         });
                 });
         }
