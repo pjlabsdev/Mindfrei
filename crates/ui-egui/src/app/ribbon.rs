@@ -1819,7 +1819,7 @@ fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Vorschau einer Gestaltung: eine kleine Beispiel-Map, gezeichnet vom selben Zeichenkern wie
 /// die Arbeitsfläche – so sehen Design- und Farbkarten genau aus wie das Ergebnis.
 pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &crate::model::MapStyle) {
-    use crate::model::{Map, NodeId, Side};
+    use crate::model::{Map, Side};
     let tr = crate::i18n::tr;
     let mut m = Map::new(tr("Idee"));
     m.style = st.clone();
@@ -1833,12 +1833,18 @@ pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &cr
             m.add_child(b, tr("Punkt"));
         }
     }
+    map_thumb(app, p, rect, &m);
+}
+
+/// Kleine Vorschau einer ganzen Map (Vorlagen, Designs), gezeichnet wie auf der Arbeitsfläche.
+pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map) {
+    use crate::model::NodeId;
     let theme = app.style_theme(&m.style);
     let tw = |s: &str, size: f32, bold: bool| app.widths.width(p, s, size, bold);
     let lines: std::collections::HashMap<NodeId, Vec<String>> = (0..m.nodes.len()).map(|i| (i, vec![m.nodes[i].text.clone()])).collect();
-    let measure = |id: NodeId, d: usize| draw::measure(&m, id, d, &lines[&id], &tw, &app.images);
+    let measure = |id: NodeId, d: usize| draw::measure(m, id, d, &lines[&id], &tw, &app.images);
     let callout_w = |s: &str| tw(s, 12.5, false);
-    let layout = crate::layout::compute_measured(&m, m.root, LayoutKind::Mindmap, &measure, &callout_w);
+    let layout = crate::layout::compute_measured(m, m.root, m.style.layout, &measure, &callout_w);
     let b = layout.bounds;
     let pad = 6.0;
     let z = ((rect.width() - 2.0 * pad) / b.w.max(1.0)).min((rect.height() - 2.0 * pad) / b.h.max(1.0));
@@ -1848,7 +1854,7 @@ pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &cr
     let p = p.with_clip_rect(rect);
     p.rect_filled(rect, 4.0, theme.background);
     let scene = draw::Scene {
-        map: &m,
+        map: m,
         layout: &layout,
         theme: &theme,
         lines: &lines_fn,

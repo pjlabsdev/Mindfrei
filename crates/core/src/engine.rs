@@ -1170,7 +1170,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Neu",
                 menu: &["Datei"],
                 shortcut: Some("Cmd+N"),
-                params: "{title?: string, template?: 0..9}",
+                params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu)}",
                 enabled: always,
                 run: |s, p| {
                     let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;

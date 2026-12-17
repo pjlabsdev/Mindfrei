@@ -376,6 +376,8 @@ pub struct Mindfrei {
     drag_part: Option<(usize, draw::ArrowPart, Option<String>, Pos2)>,
     /// Zeiger beim Umhängen einer Beziehung (für die Vorschau)
     drag_part_pos: Option<Pos2>,
+    /// gewählte Kategorie der Vorlagengalerie (0 = alle)
+    pub(crate) tpl_cat: usize,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
@@ -567,6 +569,7 @@ impl Mindfrei {
             drag_bend: None,
             drag_part: None,
             drag_part_pos: None,
+            tpl_cat: 0,
             free_move: settings.free_move,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
