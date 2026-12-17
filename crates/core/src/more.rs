@@ -1225,7 +1225,7 @@ pub fn specs() -> Vec<CommandSpec> {
             let id = s.target(p)?;
             edit_kv(s, id, P_LINE, p, &[("width", "width"), ("dash", "dash"), ("arrow", "bool")])
         }),
-        cmd!("node.shape", "Form des Themas", ["Format", "Thema"], None, "{id|path|find?, shape: underline|rounded|rect|capsule|plain|ellipse|diamond|hexagon|cloud|sticky|null} – eigene Form statt der des Designs", always, |s, p| {
+        cmd!("node.shape", "Form des Themas", ["Format", "Thema"], None, "{id|path|find?, shape: underline|rounded|rect|capsule|plain|ellipse|diamond|hexagon|cloud|sticky|parallelogram|octagon|arrow|speech|cylinder|wave|null} – eigene Form statt der des Designs", always, |s, p| {
             let id = s.target(p)?;
             let v = match p.get("shape") {
                 Some(Json::Null) | None => None,
@@ -1455,7 +1455,7 @@ pub fn specs() -> Vec<CommandSpec> {
 type Free = (NodeId, f32, f32, f32, f32);
 
 /// Formen, die ein Thema einzeln bekommen kann.
-pub const SHAPES: &[&str] = &["underline", "rounded", "rect", "capsule", "plain", "ellipse", "diamond", "hexagon", "cloud", "sticky"];
+pub const SHAPES: &[&str] = &["underline", "rounded", "rect", "capsule", "plain", "ellipse", "diamond", "hexagon", "cloud", "sticky", "parallelogram", "octagon", "arrow", "speech", "cylinder", "wave"];
 
 #[cfg(test)]
 mod tests {

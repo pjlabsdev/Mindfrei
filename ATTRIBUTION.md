@@ -7,6 +7,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
 |---|---|---|---|---|
+| `crates/core/src/bewegung.rs` | Mindfrei | eigene Kollisionsprüfung beim Verschieben | MIT OR Apache-2.0 | |
 | `assets/i18n/*.tsv` | Mindfrei | eigene Übersetzungen der Oberflächentexte | MIT OR Apache-2.0 | |
 | `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
 | `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
@@ -37,8 +38,12 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 Update-Ablauf nach [GridCraft](https://github.com/storytold/gridcraft) und
 [craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0).
 
-Die 30 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.rs`) und der
-Formelsatz (`crates/core/src/formula.rs`) sind eigene Arbeit im Code, ohne fremde Grafiken.
+Die 74 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.rs`), die Vorlagen
+(`crates/core/src/templates.rs`), Füllmuster und Symbole und der Formelsatz
+(`crates/core/src/formula.rs`) sind eigene Arbeit im Code, ohne fremde Grafiken; Ideen wie
+handgezeichnete Schraffur oder die Präsentation Ast für Ast sind nur als Anregung genommen.
+Die Rechtschreibprüfung nutzt die Bibliothek spellbook (MPL-2.0) und Hunspell-Wörterbücher, die
+schon auf dem Rechner liegen; Mindfrei liefert selbst kein Wörterbuch mit.
 Der Import des binären .emmx-Formats (`crates/core/src/kiwi.rs`, `import.rs`) liest das offene
 Kiwi-Schemaformat von Evan Wallace (MIT); der dort hinterlegte Schlüssel zum Lesen des
 Dateischemas dient nur dem Öffnen vorhandener Dateien (Interoperabilität), es werden keine

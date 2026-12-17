@@ -19,6 +19,8 @@ mod chrome;
 mod dialog;
 mod extras;
 pub mod draw;
+#[cfg(not(target_arch = "wasm32"))]
+pub use extras::install_crash_log;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
 #[cfg(test)]
@@ -30,6 +32,8 @@ mod ribbon;
 mod tools;
 mod look_ui;
 mod content_ui;
+mod spell_ui;
+mod image_ui;
 mod slides_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
@@ -173,6 +177,15 @@ struct Settings {
     /// eigene Designs: (Name, Gestaltung wie in der Datei)
     #[serde(default)]
     designs: Vec<(String, String)>,
+    /// falsch geschriebene Wörter beim Schreiben unterstreichen
+    #[serde(default = "yes")]
+    spell_check: bool,
+    /// Sprache der Rechtschreibprüfung (z. B. de_AT); `None` = wie System/Oberfläche
+    #[serde(default)]
+    spell_lang: Option<String>,
+    /// Gliederung als schmales Blatt statt über die ganze Breite
+    #[serde(default)]
+    outline_narrow: bool,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -216,6 +229,9 @@ impl Default for Settings {
             free_move: true,
             custom_keys: Vec::new(),
             designs: Vec::new(),
+            spell_check: true,
+            spell_lang: None,
+            outline_narrow: false,
         }
     }
 }
@@ -239,6 +255,8 @@ impl Mindfrei {
         self.default_font = None;
         self.set_ui_font(None);
         self.free_move = d.free_move;
+        self.spell_check = d.spell_check;
+        self.spell_lang = d.spell_lang;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }
@@ -250,7 +268,15 @@ struct Edit {
     created: bool,
 }
 
-#[derive(PartialEq)]
+/// Antwort auf eine Rückfrage (Speichern/Wiederherstellen, Nicht speichern/Verwerfen, Abbrechen).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Decision {
+    Accept,
+    Discard,
+    Cancel,
+}
+
+#[derive(PartialEq, Debug)]
 enum Pending {
     None,
     Open,
@@ -350,6 +376,10 @@ pub struct Mindfrei {
     replace_notes: bool,
     focus_tags: bool,
     present_fit: bool,
+    /// Präsentation „Ast für Ast“ statt Folien
+    present_traverse: bool,
+    /// Beginn der Präsentation (egui-Zeit) für den Zeitnehmer
+    present_t0: f64,
     themes: Vec<Theme>,
     theme: usize,
     search: String,
@@ -369,10 +399,29 @@ pub struct Mindfrei {
     autosave_pause_until: f64,
     last_heartbeat: f64,
     drag_moving: bool,
+    drag_snap_rest: Vec2,
     /// gezogener Ziehpunkt einer Linie: Ziel, welcher der beiden, gespeicherte Form vorher
     drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
+    /// Griff einer Beziehung wird gezogen: Beziehung, Griff, Aussehen vorher, Zeiger
+    drag_part: Option<(usize, draw::ArrowPart, Option<String>, Pos2)>,
+    /// Zeiger beim Umhängen einer Beziehung (für die Vorschau)
+    drag_part_pos: Option<Pos2>,
+    /// gewählte Kategorie der Vorlagengalerie (0 = alle)
+    pub(crate) tpl_cat: usize,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
+    /// Rechtschreibung beim Schreiben unterstreichen
+    pub(crate) spell_check: bool,
+    /// Sprache der Rechtschreibprüfung; `None` = automatisch
+    pub(crate) spell_lang: Option<String>,
+    /// Fenster „Rechtschreibung“
+    spell: spell_ui::Spell,
+    /// Gliederung schmal (Blatt) statt breit
+    outline_narrow: bool,
+    /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
+    crash_report: Option<(PathBuf, String)>,
+    /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
+    img_crop: Option<(NodeId, [f32; 4])>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
@@ -399,6 +448,8 @@ pub struct Mindfrei {
     recent: Vec<String>,
     pending: Pending,
     confirm: bool,
+    /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)
+    dialog_error: Option<String>,
     allow_close: bool,
     panel_snapshot: bool,
     last_layout: Option<Rc<Layout>>,
@@ -466,6 +517,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(dir) = extras::data_dir() {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+            mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
         }
         let settings: Settings = cc
             .storage
@@ -473,6 +525,10 @@ impl Mindfrei {
             .unwrap_or_default();
         let last_file = settings.last_file.clone();
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            app.crash_report = extras::take_crash_report();
+        }
         let arg = std::env::args().nth(1).filter(|a| {
             let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
             crate::import::IMPORT_EXT.contains(&ext.as_str())
@@ -541,6 +597,8 @@ impl Mindfrei {
             replace_notes: false,
             focus_tags: false,
             present_fit: false,
+            present_traverse: false,
+            present_t0: 0.0,
             theme: settings.theme.min(themes.len() - 1),
             themes,
             search: String::new(),
@@ -559,8 +617,18 @@ impl Mindfrei {
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
             drag_moving: false,
+            drag_snap_rest: Vec2::ZERO,
             drag_bend: None,
+            drag_part: None,
+            drag_part_pos: None,
+            tpl_cat: 0,
             free_move: settings.free_move,
+            spell_check: settings.spell_check,
+            spell_lang: settings.spell_lang.clone(),
+            spell: Default::default(),
+            outline_narrow: settings.outline_narrow,
+            crash_report: None,
+            img_crop: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             deselected: None,
@@ -581,6 +649,7 @@ impl Mindfrei {
             recent: settings.recent,
             pending: Pending::None,
             confirm: false,
+            dialog_error: None,
             allow_close: false,
             panel_snapshot: false,
             last_layout: None,
@@ -913,9 +982,17 @@ impl Mindfrei {
                 self.show_panel = true;
                 self.focus_tags = true;
             }
-            "view.present" | "view.presentFrom" => {
+            "view.outlineNarrow" | "view.outlineWide" => {
+                self.outline_narrow = id == "view.outlineNarrow";
+                self.run("view.outline");
+            }
+            "view.present" | "view.presentFrom" | "view.presentTraverse" => {
                 self.commit_edit();
-                let start = if id == "view.presentFrom" {
+                self.present_traverse = id == "view.presentTraverse";
+                self.present_t0 = self.ctx.as_ref().map_or(0.0, |c| c.input(|i| i.time));
+                let start = if id == "view.presentTraverse" {
+                    0
+                } else if id == "view.presentFrom" {
                     let list = mindfrei_core::slides::shown(&self.s.map);
                     mindfrei_core::slides::slide_of(&self.s.map, &list, self.s.sel).unwrap_or(0)
                 } else {
@@ -1090,6 +1167,8 @@ impl Mindfrei {
             other if self.run_slides(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
+            other if self.run_spell(other) => {}
+            other if self.run_image(other) => {}
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -1136,6 +1215,7 @@ impl Mindfrei {
         if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
             match self.s.execute("file.import", json!({"path": path.to_string_lossy()})) {
                 Ok(_) => {
+                    self.clear_saved_backups();
                     self.after_document_change();
                     self.status = format!("Importiert: {} – beim Speichern als .mm", path.display());
                 }
@@ -1153,6 +1233,7 @@ impl Mindfrei {
 
     fn opened(&mut self, sess: Session, path: &std::path::Path) {
         self.s = sess;
+        self.clear_saved_backups();
         self.after_document_change();
         self.status = format!("Geöffnet: {} ({} Punkte)", path.display(), self.s.map.count());
         self.remember(path);
@@ -1173,12 +1254,15 @@ impl Mindfrei {
         self.drag_node = None;
         self.drag_pos = None;
         self.drag_bend = None;
+        self.drag_part = None;
         self.last_layout = None;
         self.center_on = None;
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;
         self.table_edit = None;
+        self.replace = None;
         self.page_rename = None;
+        self.tb_edit = None;
         self.comment_draft.clear();
         self.board = Default::default();
         if self.view == View::Gantt {
@@ -1229,6 +1313,7 @@ impl Mindfrei {
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         let undo_before = self.s.undo.len();
+        let page_before = (self.s.map.page_index, self.s.map.page_count());
         match self.s.execute(id, params) {
             Ok(v) => {
                 // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
@@ -1238,6 +1323,13 @@ impl Mindfrei {
                 // ein Befehl hat die Map geändert: den betroffenen Punkt wieder als ausgewählt zeigen
                 if self.s.undo.len() != undo_before {
                     self.deselected = None;
+                }
+                // Rückgängig über einen Seitenwechsel: Auswahl und Fenster gehören zur alten Seite
+                if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {
+                    self.s.sel = self.s.map.root;
+                    let view = self.view;
+                    self.after_document_change();
+                    self.view = view;
                 }
                 self.sanitize_ids();
                 self.handle_requests();
@@ -1264,8 +1356,43 @@ impl Mindfrei {
         }
     }
 
-    fn save(&mut self, as_new: bool) -> bool {
+    /// Offene Eingaben (Punkttext, Schriftkopf, Kanban-Karte, Seitenname) gehören zu dem
+    /// Dokument, das gleich gespeichert, geschlossen oder ersetzt wird.
+    fn commit_document_edits(&mut self) -> bool {
+        if self.formula_edit.is_some() || self.table_edit.is_some() {
+            let msg = crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").to_string();
+            self.status = msg.clone();
+            if self.confirm {
+                self.dialog_error = Some(msg);
+            }
+            return false;
+        }
         self.commit_edit();
+        self.commit_tb_edit();
+        if let Some((id, text, _)) = self.board.edit.take() {
+            let text = text.trim();
+            if self.s.map.nodes.get(id).is_some_and(|n| n.alive) && !text.is_empty() && self.s.map.nodes[id].text != text {
+                self.exec("node.edit", json!({"id": id, "newText": text}));
+            }
+        }
+        if let Some(name) = self.board.new_col.take() {
+            if !name.trim().is_empty() {
+                self.exec("node.addMain", json!({"text": name.trim()}));
+            }
+        }
+        if let Some((index, title)) = self.page_rename.take() {
+            let title = title.trim();
+            if !title.is_empty() && self.s.map.page_titles().get(index).is_some_and(|old| old != title) && self.exec("page.rename", json!({"index": index, "title": title})).is_none() {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn save(&mut self, as_new: bool) -> bool {
+        if !self.commit_document_edits() {
+            return false;
+        }
         let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
@@ -1286,6 +1413,7 @@ impl Mindfrei {
         }
         match self.s.save_to(path.clone()) {
             Ok(()) => {
+                self.clear_saved_backups();
                 self.status = format!("Gespeichert: {}", path.display());
                 self.remember(&path);
                 // Versionsverlauf: jede gespeicherte Fassung (ohne Kennwortschutz) im Datenordner
@@ -1300,6 +1428,9 @@ impl Mindfrei {
             }
             Err(e) => {
                 self.status = format!("Speichern fehlgeschlagen: {e}");
+                if self.confirm {
+                    self.dialog_error = Some(self.status.clone());
+                }
                 false
             }
         }
@@ -1818,9 +1949,18 @@ impl Mindfrei {
     }
 
     fn request(&mut self, p: Pending) {
-        self.commit_edit();
+        // eine offene Rückfrage nicht durch eine zweite ersetzen
+        if self.confirm || self.recovery.is_some() {
+            return;
+        }
+        if !self.commit_document_edits() {
+            return;
+        }
         if self.s.dirty {
             self.pending = p;
+            self.dialog_error = None;
+            self.palette = None;
+            self.keytips.clear();
             self.confirm = true;
         } else {
             self.do_pending(p);
@@ -1851,6 +1991,7 @@ impl Mindfrei {
                 {
                     match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
                         Ok(_) => {
+                            self.clear_saved_backups();
                             self.after_document_change();
                             self.status = format!("Importiert: {} ({} Punkte)", p.display(), self.s.map.count());
                         }
@@ -1859,7 +2000,11 @@ impl Mindfrei {
                 }
             }
             Pending::Template(i) => {
-                let _ = self.s.execute("file.new", json!({"template": i}));
+                if let Err(e) = self.s.execute("file.new", json!({"template": i})) {
+                    self.status = e;
+                    return;
+                }
+                self.clear_saved_backups();
                 // Texte der Vorlage in der Sprache der Oberfläche
                 for n in self.s.map.nodes.iter_mut() {
                     let t = crate::i18n::tr(&n.text);
@@ -1875,6 +2020,7 @@ impl Mindfrei {
                 self.status = "Neue Mindmap".into();
             }
             Pending::Close => {
+                self.clear_saved_backups();
                 self.allow_close = true;
             }
             Pending::None => {}
@@ -1890,7 +2036,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -1974,6 +2120,9 @@ impl Mindfrei {
         }
         if consume(Modifiers::SHIFT, Key::F5) {
             self.run("view.presentFrom");
+        }
+        if consume(Modifiers::NONE, Key::F7) {
+            self.run("spell.dialog");
         }
         if consume(Modifiers::NONE, Key::F5) {
             self.run("view.present");
@@ -2201,7 +2350,32 @@ impl Mindfrei {
         }
 
         ui.add_space(4.0);
-        ui.label(crate::i18n::tr("Notiz"));
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Notiz"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // Aufzählungsformate wie in Word: Punkt, Zahl, römisch, Buchstaben, Klammern
+                ui.menu_button(egui::RichText::new(crate::i18n::tr("Aufzählung ▾")).small(), |ui| {
+                    for (style, label) in [
+                        ("bullet", "• Punkt"),
+                        ("dash", "– Strich"),
+                        ("check", "☐ Kästchen"),
+                        ("number", "1. 2. 3."),
+                        ("paren", "1) 2) 3)"),
+                        ("parens", "(1) (2) (3)"),
+                        ("roman", "I. II. III."),
+                        ("romanLower", "i. ii. iii."),
+                        ("letter", "A. B. C."),
+                        ("letterLower", "a) b) c)"),
+                        ("none", "Ohne Aufzählung"),
+                    ] {
+                        if ui.button(crate::i18n::tr(label)).clicked() {
+                            self.exec_sel("note.list", json!({"style": style}));
+                            ui.close();
+                        }
+                    }
+                });
+            });
+        });
         let mut note = self.s.map.nodes[id].note.clone();
         let r = ui.add(
             egui::TextEdit::multiline(&mut note)
@@ -2650,6 +2824,64 @@ impl Mindfrei {
         layout::compute_measured(map, root, map.style.layout, &measure, &callout_w)
     }
 
+    /// Griff einer ausgewählten Beziehung ziehen: Beschriftung entlang der Linie, Mittelstück
+    /// einer gewinkelten Linie seitlich, Anfang oder Ende auf einen anderen Punkt (umhängen).
+    #[allow(clippy::too_many_arguments)]
+    fn part_drag(&mut self, resp: &egui::Response, i: usize, press: Option<draw::ArrowPart>, pos: Pos2, pts: Option<&[Pos2]>, z: f32, hit: &dyn Fn(Pos2) -> Option<NodeId>) {
+        let primary = resp.ctx.input(|inp| inp.pointer.button_down(egui::PointerButton::Primary) || inp.pointer.button_released(egui::PointerButton::Primary));
+        if resp.drag_started() && primary && self.link_from.is_none() {
+            if let (Some(part), Some(look)) = (press, self.s.map.arrows.get(i).map(|a| a.look.clone())) {
+                self.commit_edit();
+                self.drag_part = Some((i, part, look, pos));
+            }
+        }
+        let Some((i, part, old, start)) = self.drag_part.clone() else { return };
+        if i >= self.s.map.arrows.len() {
+            self.drag_part = None;
+            return;
+        }
+        if resp.dragged() {
+            let mut lk = mindfrei_core::look::ArrowLook::decode(old.as_deref().unwrap_or(""));
+            match part {
+                draw::ArrowPart::Label => {
+                    if let Some(p) = pts {
+                        lk.label_at = draw::polyline_fraction(p, pos).clamp(0.02, 0.98);
+                    }
+                }
+                draw::ArrowPart::Mid => lk.mid += (pos.x - start.x) / z.max(0.01),
+                draw::ArrowPart::From | draw::ArrowPart::To => {}
+            }
+            if matches!(part, draw::ArrowPart::Label | draw::ArrowPart::Mid) {
+                self.s.map.arrows[i].look = Some(lk.encode());
+            }
+            self.drag_part_pos = Some(pos);
+        }
+        if resp.drag_stopped() || !resp.ctx.input(|inp| inp.pointer.any_down()) {
+            self.drag_part = None;
+            self.drag_part_pos = None;
+            let now = std::mem::replace(&mut self.s.map.arrows[i].look, old.clone());
+            match part {
+                draw::ArrowPart::Label | draw::ArrowPart::Mid => {
+                    if now != old {
+                        let lk = mindfrei_core::look::ArrowLook::decode(now.as_deref().unwrap_or(""));
+                        self.exec("arrow.style", json!({"index": i, "labelAt": lk.label_at, "mid": lk.mid}));
+                    }
+                }
+                draw::ArrowPart::From | draw::ArrowPart::To => {
+                    let key = if part == draw::ArrowPart::From { "from" } else { "to" };
+                    let a = &self.s.map.arrows[i];
+                    match hit(pos) {
+                        Some(id) if id != a.from && id != a.to => {
+                            self.exec("arrow.set", json!({"index": i, key: id}));
+                            self.status = crate::i18n::tr("Beziehung umgehängt").into();
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
     /// Ziehpunkt einer Linie ziehen: Form live zeigen, beim Loslassen als ein Schritt
     /// über `node.bend` bzw. `arrow.set` speichern.
     fn bend_drag(&mut self, resp: &egui::Response, layout: &Layout, over: Option<(draw::BendTarget, usize)>, world: (f32, f32)) {
@@ -3015,14 +3247,40 @@ impl Mindfrei {
             let (tg, c) = handles?;
             [1usize, 2].into_iter().filter(|&k| c[k].distance(pos) <= 8.0).min_by(|&a, &b| c[a].distance(pos).total_cmp(&c[b].distance(pos))).map(|k| (tg, k - 1))
         };
-        let over_handle = pointer.and_then(handle_under);
+        // Griffe der ausgewählten Beziehung (Anfang, Ende, Beschriftung, Mittelstück)
+        let parts = scene.arrow_parts();
+        let sel_pts = scene.sel_arrow_points();
+        let part_under = |pos: Pos2| -> Option<draw::ArrowPart> {
+            parts.iter().map(|&(k, p)| (k, p.distance(pos))).filter(|&(k, d)| d <= if k == draw::ArrowPart::Label { 16.0 } else { 8.0 }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(k, _)| k)
+        };
+        let press_part = if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(part_under) } else { None };
+        let over_part = pointer.and_then(part_under);
+        let over_handle = if over_part.is_some() { None } else { pointer.and_then(handle_under) };
         // Ziehen beginnt erst nach ein paar Pixeln: dort prüfen, wo die Taste gedrückt wurde
-        let press_handle = if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(handle_under) } else { over_handle };
-        if over_handle.is_some() || self.drag_bend.is_some() {
-            ui.ctx().set_cursor_icon(if self.drag_bend.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
+        let press_handle = if press_part.is_some() { None } else if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(handle_under) } else { over_handle };
+        if over_handle.is_some() || over_part.is_some() || self.drag_bend.is_some() || self.drag_part.is_some() {
+            ui.ctx().set_cursor_icon(if self.drag_bend.is_some() || self.drag_part.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
+        }
+        if let (Some(pos), Some(i)) = (pointer, self.sel_arrow) {
+            let hit = |q: Pos2| -> Option<NodeId> {
+                let (x, y) = to_world(q);
+                layout.hit(x, y)
+            };
+            self.part_drag(&resp, i, press_part, pos, sel_pts.as_deref(), z, &hit);
+        }
+        // Vorschau beim Umhängen: gestrichelte Linie vom festen Ende zum Zeiger
+        if let (Some((_, part @ (draw::ArrowPart::From | draw::ArrowPart::To), _, _)), Some(q), Some(p)) = (self.drag_part.as_ref(), self.drag_part_pos, sel_pts.as_ref()) {
+            let fixed = if *part == draw::ArrowPart::From { p.last() } else { p.first() };
+            if let Some(&f) = fixed {
+                let col = t.select;
+                painter.add(egui::Shape::dashed_line(&[f, q], egui::Stroke::new(1.5, col), 6.0, 4.0));
+                painter.circle_stroke(q, 6.0, egui::Stroke::new(1.8, col));
+            }
         }
         if let Some(pos) = pointer {
-            self.bend_drag(&resp, &layout, press_handle, to_world(pos));
+            if self.drag_part.is_none() {
+                self.bend_drag(&resp, &layout, press_handle, to_world(pos));
+            }
         }
 
         // Hinweise oben: Fokus, Beziehung ziehen
@@ -3088,6 +3346,11 @@ impl Mindfrei {
                 } else if let Some(id) = fold_hit(pos) {
                     self.commit_edit();
                     self.toggle_fold(id);
+                } else if let Some((id, icon)) = draw::icon_hit(pos).filter(|(_, n)| n.starts_with("todo-")) {
+                    // Aufgabe abhaken bzw. wieder öffnen
+                    self.commit_edit();
+                    let next = if icon == "todo-done" { "todo-open" } else { "todo-done" };
+                    self.exec("node.icon", json!({"id": id, "icon": next}));
                 } else if let Some(id) = hit_node(pos) {
                     let (cmd, shift, alt) = ui.input(|i| (i.modifiers.command, i.modifiers.shift, i.modifiers.alt));
                     if self.edit.as_ref().map(|e| e.id) != Some(id) {
@@ -3171,17 +3434,19 @@ impl Mindfrei {
         }
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
         let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
-        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
-            self.marquee = pointer;
+        let drag_origin = ui.input(|i| i.pointer.press_origin()).or(pointer);
+        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && self.drag_part.is_none() && primary && !space && drag_origin.and_then(hit_node).is_none() && self.link_from.is_none() {
+            self.marquee = drag_origin;
         }
-        if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() {
-            if let Some(id) = pointer.and_then(hit_node).filter(|_| primary && !space) {
-                if id != self.s.map.root {
+        if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
+            if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
+                if id != root {
                     self.commit_edit();
                     self.drag_node = Some(id);
                     self.s.sel = id;
                     self.drag_free_start = self.s.map.nodes[id].free;
                     self.drag_offset_start = self.s.map.nodes[id].offset;
+                    self.drag_snap_rest = Vec2::ZERO;
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
                 }
             }
@@ -3189,15 +3454,54 @@ impl Mindfrei {
         if resp.dragged() {
             if let Some(id) = self.drag_node {
                 self.drag_pos = pointer;
-                // freie Themen und frei verschobene Punkte folgen der Maus
-                let d = resp.drag_delta() / z;
-                if let Some((fx, fy)) = self.s.map.nodes[id].free {
-                    self.s.map.nodes[id].free = Some((fx + d.x, fy + d.y));
-                } else if self.drag_moving && !ui.input(|i| i.modifiers.alt) {
-                    let (ox, oy) = self.s.map.nodes[id].offset.unwrap_or((0.0, 0.0));
-                    self.s.map.nodes[id].offset = Some((ox + d.x, oy + d.y));
+                // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
+                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && !ui.input(|i| i.modifiers.alt) {
+                    let d = resp.drag_delta() / z + self.drag_snap_rest;
+                    let fixed = self.tb_cells.iter().map(|(r, _)| {
+                        let (x, y) = to_world(r.min);
+                        layout::Rect { x, y, w: r.width() / z, h: r.height() / z }
+                    });
+                    let hint = layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed, 4.0 / f64::from(z));
+                    let (dx, dy) = hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32));
+                    self.drag_snap_rest = Vec2::ZERO;
+                    if let Some(h) = hint {
+                        // Nur den Einrastversatz mitnehmen. Blockierte Bewegung nie nachholen.
+                        let [r, g, blue] = mindfrei_core::bewegung::HILFSFARBE;
+                        let [dash, gap] = mindfrei_core::bewegung::STRICHMUSTER;
+                        let guide = |a: Pos2, b: Pos2| {
+                            let line = Stroke::new(1.0, Color32::from_rgb(r, g, blue));
+                            painter.add(egui::Shape::dashed_line(&[a, b], line, dash as f32, gap as f32));
+                        };
+                        if let Some(v) = h.senkrecht {
+                            self.drag_snap_rest.x = d.x - dx;
+                            let x = origin.x + v.pos as f32 * z;
+                            let y0 = (origin.y + v.von as f32 * z).max(area.top());
+                            let y1 = (origin.y + v.bis as f32 * z).min(area.bottom());
+                            if y0 < y1 {
+                                guide(pos2(x, y0), pos2(x, y1));
+                            }
+                        }
+                        if let Some(v) = h.waagerecht {
+                            self.drag_snap_rest.y = d.y - dy;
+                            let y = origin.y + v.pos as f32 * z;
+                            let x0 = (origin.x + v.von as f32 * z).max(area.left());
+                            let x1 = (origin.x + v.bis as f32 * z).min(area.right());
+                            if x0 < x1 {
+                                guide(pos2(x0, y), pos2(x1, y));
+                            }
+                        }
+                    }
+                    if (dx, dy) != (0.0, 0.0) {
+                        let n = &mut self.s.map.nodes[id];
+                        if let Some((x, y)) = n.free {
+                            n.free = Some((x + dx, y + dy));
+                        } else {
+                            let (x, y) = n.offset.unwrap_or_default();
+                            n.offset = Some((x + dx, y + dy));
+                        }
+                    }
                 }
-            } else if self.marquee.is_none() && self.drag_bend.is_none() {
+            } else if self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
                 self.pan += resp.drag_delta();
             }
         }
@@ -3242,6 +3546,10 @@ impl Mindfrei {
                 painter.text(pos + vec2(14.0, 10.0), Align2::LEFT_TOP, self.s.map.nodes[id].text.lines().next().unwrap_or(""), FontId::new(13.0, family(true)), t.select);
             }
             if resp.drag_stopped() {
+                if floating && alt {
+                    self.s.map.nodes[id].free = self.drag_free_start;
+                    self.s.map.nodes[id].offset = self.drag_offset_start;
+                }
                 if floating && !alt {
                     // Verschiebung als Schritt im Verlauf festhalten
                     let now = (self.s.map.nodes[id].free, self.s.map.nodes[id].offset);
@@ -3254,10 +3562,6 @@ impl Mindfrei {
                         self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
                     }
                 } else if let Some(tid) = target {
-                    if self.drag_moving {
-                        // Alt beim Loslassen: zurück an die Ausgangslage und umhängen
-                        self.s.map.nodes[id].offset = self.drag_offset_start;
-                    }
                     if self.s.map.nodes[id].parent != Some(tid) || floating {
                         self.exec("node.reparent", json!({"id": id, "parent": tid}));
                         self.status = "Punkt umgehängt".into();
@@ -3283,7 +3587,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -3331,6 +3635,7 @@ impl Mindfrei {
         let edit_fg = if t.dark { Color32::from_gray(235) } else { Color32::from_gray(20) };
         let mut finish: Option<bool> = None;
         let mut then_child = false;
+        let live = if self.edit.is_some() { self.spell_live() } else { None };
         if let Some(e) = &mut self.edit {
             if let Some(p) = layout.get(e.id) {
                 let r = srect(&p.rect).expand(3.0);
@@ -3349,11 +3654,21 @@ impl Mindfrei {
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                 let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth))));
+                // falsch geschriebene Wörter rot unterstreichen
+                let lay_font = font.clone();
+                let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
+                    let job = match &live {
+                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap),
+                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap),
+                    };
+                    ui.fonts_mut(|f| f.layout_job(job))
+                };
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
                         .font(font)
                         .text_color(edit_fg)
+                        .layouter(&mut layouter)
                         .desired_width(r.width())
                         .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
@@ -3454,6 +3769,7 @@ impl Mindfrei {
         }
         let name = self.title_text();
         // wie in Word: Speichern (Standard), Nicht speichern, Abbrechen
+        let error = self.dialog_error.clone();
         let r = Dialog::new("Mindfrei")
             .id("ungespeichert")
             .width(380.0)
@@ -3464,34 +3780,47 @@ impl Mindfrei {
                 ui.label(egui::RichText::new(crate::i18n::trf("Möchten Sie die Änderungen an „{}“ speichern?", &[&name])).strong());
                 ui.add_space(2.0);
                 dialog::hint(ui, crate::i18n::tr("Wenn Sie nicht speichern, gehen Ihre Änderungen verloren."));
+                if let Some(e) = &error {
+                    ui.add_space(4.0);
+                    let red = if ui.visuals().dark_mode { Color32::from_rgb(255, 153, 153) } else { Color32::from_rgb(164, 38, 44) };
+                    ui.add(egui::Label::new(egui::RichText::new(e).color(red)).wrap());
+                }
             });
         let choice = if r.cancel {
-            Some(2)
+            Some(Decision::Cancel)
         } else if r.is("Speichern") {
-            Some(0)
+            Some(Decision::Accept)
         } else if r.is("Nicht speichern") {
-            Some(1)
+            Some(Decision::Discard)
         } else {
             None
         };
         if let Some(c) = choice {
-            self.confirm = false;
-            let p = std::mem::replace(&mut self.pending, Pending::None);
-            match c {
-                0 => {
-                    if self.save(false) {
-                        self.do_pending(p);
-                    }
-                }
-                1 => {
-                    self.s.dirty = false;
-                    self.do_pending(p);
-                }
-                _ => {}
-            }
+            self.resolve_confirmation(c);
             if self.allow_close {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
+        }
+    }
+
+    /// Antwort auf „Änderungen speichern?“. Scheitert das Speichern, bleibt die Rückfrage
+    /// mit der Fehlermeldung offen; die Sitzung bleibt in jedem Fall erhalten.
+    fn resolve_confirmation(&mut self, choice: Decision) {
+        if !self.confirm || (choice == Decision::Accept && !self.save(false)) {
+            return;
+        }
+        self.confirm = false;
+        self.dialog_error = None;
+        let pending = std::mem::replace(&mut self.pending, Pending::None);
+        match choice {
+            Decision::Cancel => {}
+            Decision::Discard if pending == Pending::Close => {
+                self.s.dirty = false;
+                self.do_pending(pending);
+            }
+            // Bei Abbruch oder Lesefehler im folgenden Dateidialog bleibt die bisherige
+            // Sitzung samt Änderungsstatus erhalten.
+            _ => self.do_pending(pending),
         }
     }
 }
@@ -3929,6 +4258,9 @@ impl Mindfrei {
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
+        self.spell_window(ctx);
+        self.crop_window(ctx);
+        self.crash_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }
@@ -3949,13 +4281,18 @@ impl Mindfrei {
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
-        if ctx.input(|i| i.viewport().close_requested()) && self.s.dirty && !self.allow_close {
-            if self.present.take().is_some() {
-                // Präsentation beenden: Vollbild nur behalten, wenn der Zen-Modus es will
-                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+        if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
+            // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
+            if !self.commit_document_edits() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            } else if self.s.dirty {
+                if self.present.take().is_some() {
+                    // Präsentation beenden: Vollbild nur behalten, wenn der Zen-Modus es will
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+                }
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.request(Pending::Close);
             }
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            self.request(Pending::Close);
         }
         let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
         if self.last_title != title {
@@ -4087,7 +4424,12 @@ impl Mindfrei {
         chrome::window_frame(self, ctx);
         // AutoSave: speichert, sobald eine Änderung abgeschlossen ist
         let now = ctx.input(|i| i.time);
-        if self.autosave && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.panel_snapshot && self.drag_node.is_none() && now >= self.autosave_pause_until && !self.save(false) {
+        // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
+        // noch nicht ausdrücklich gespeicherten Map
+        if self.autosave && !self.confirm && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
+            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && self.board.edit.is_none() && self.board.new_col.is_none()
+            && self.page_rename.is_none() && self.tb_edit.is_none() && !self.panel_snapshot && self.drag_node.is_none()
+            && now >= self.autosave_pause_until && !self.save(false) {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }
@@ -4119,6 +4461,9 @@ impl Mindfrei {
             last_update_check: self.last_update_check,
             free_move: self.free_move,
             custom_keys: self.custom_keys.clone(),
+            outline_narrow: self.outline_narrow,
+            spell_check: self.spell_check,
+            spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
@@ -4378,6 +4723,143 @@ mod headless {
         out.textures_delta.clear();
         app.s = Session::new(map);
         app
+    }
+
+    #[test]
+    fn failed_open_after_discard_keeps_unsaved_changes() {
+        let mut app = app(Map::new("Vorher"));
+        let root = app.s.map.root;
+        app.start_edit(root, false, Some("Noch nicht gespeichert".into()));
+        let missing = std::env::temp_dir().join(format!("mindfrei-missing-{}.mm", std::process::id()));
+        app.request(Pending::OpenPath(missing.to_string_lossy().into_owned()));
+        assert!(app.confirm);
+        app.resolve_confirmation(Decision::Discard);
+        assert!(app.s.dirty && !app.confirm && !app.allow_close);
+        assert_eq!(app.s.map.nodes[root].text, "Noch nicht gespeichert");
+        // eine zweite Rückfrage ersetzt die offene nicht
+        app.request(Pending::Close);
+        app.request(Pending::Template(0));
+        assert!(app.confirm && app.pending == Pending::Close);
+        app.resolve_confirmation(Decision::Cancel);
+        assert!(app.s.dirty && !app.allow_close && app.pending == Pending::None);
+    }
+
+    #[test]
+    fn failed_save_keeps_dialog_until_retry_and_saves_current_edits() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-retry-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("neu").join("Plan.mm");
+        let mut map = Map::new("Plan");
+        let col = map.add_child(map.root, "Planung");
+        let card = map.add_child(col, "Alt");
+        let mut app = app(map);
+        app.s.path = Some(path.clone());
+        app.board.edit = Some((card, "Neue Karte".into(), false));
+        app.page_rename = Some((0, "Zeitplan".into()));
+        app.request(Pending::Close);
+        app.resolve_confirmation(Decision::Accept);
+        assert!(app.confirm && app.pending == Pending::Close && app.dialog_error.is_some());
+        assert!(!app.allow_close && app.s.dirty && !path.exists());
+        std::fs::create_dir(dir.join("neu")).unwrap();
+        app.resolve_confirmation(Decision::Accept);
+        assert!(app.allow_close && !app.s.dirty && !app.confirm && app.dialog_error.is_none());
+        let saved = Session::open(&path).unwrap();
+        assert!(saved.map.nodes.iter().any(|n| n.alive && n.text == "Neue Karte"));
+        assert_eq!(saved.map.title_of_page(), "Zeitplan");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn restart_commits_live_edits_and_preserves_recovered_original() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-restart-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let orig = dir.join("Original.mm");
+        let backup = dir.join("Sicherung.mm");
+        let mut a = app(Map::new("Alt"));
+        a.s.save_to(orig.clone()).unwrap();
+        a.start_edit(a.s.map.root, false, Some("Neu".into()));
+        assert!(!a.s.dirty);
+        assert!(a.keep_changes_for_restart());
+        assert_eq!(Session::open(&orig).unwrap().map.nodes[0].text, "Neu");
+        // wiederhergestellt, aber noch nicht gespeichert: das Original bleibt unberührt
+        a.recovery_file = Some(backup.clone());
+        std::fs::write(backup.with_extension("txt"), orig.to_string_lossy().as_bytes()).unwrap();
+        a.page_rename = Some((0, "Wiederhergestellt".into()));
+        assert!(a.keep_changes_for_restart());
+        assert!(a.s.dirty);
+        assert_eq!(Session::open(&orig).unwrap().map.title_of_page(), "Seite 1");
+        assert_eq!(Session::open(&backup).unwrap().map.title_of_page(), "Wiederhergestellt");
+        assert_eq!(std::fs::read_to_string(backup.with_extension("txt")).unwrap(), orig.to_string_lossy());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn recovery_preserves_backup_until_successful_save() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-recovery-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let mm = dir.join("Sicherung.mm");
+        let orig = dir.join("Original.mm");
+        let meta = mm.with_extension("txt");
+        std::fs::write(&mm, "<defekt>").unwrap();
+        std::fs::write(&meta, orig.to_string_lossy().as_bytes()).unwrap();
+        let mut app = app(Map::new("Unverändert"));
+        app.recovery = Some(orig.to_string_lossy().into_owned());
+        app.recovery_file = Some(mm.clone());
+        // unlesbare Sicherung: Fehler zeigen, nichts löschen
+        app.resolve_recovery(Decision::Accept);
+        assert!(app.recovery.is_some() && app.dialog_error.is_some());
+        assert_eq!(app.s.map.nodes[app.s.map.root].text, "Unverändert");
+        assert!(mm.exists() && meta.exists());
+        app.resolve_recovery(Decision::Cancel);
+        assert!(mm.exists() && meta.exists());
+        app.recovery = Some(orig.to_string_lossy().into_owned());
+        app.recovery_file = Some(mm.clone());
+        Session::new(Map::new("Gerettet")).save_to(mm.clone()).unwrap();
+        app.resolve_recovery(Decision::Accept);
+        assert!(app.s.dirty && app.recovery.is_none() && app.recovery_file.is_some());
+        assert!(mm.exists() && meta.exists() && !orig.exists());
+        assert!(app.save(false));
+        assert!(!mm.exists() && !meta.exists() && app.recovery_file.is_none());
+        let saved = Session::open(orig).unwrap();
+        assert_eq!(saved.map.nodes[saved.map.root].text, "Gerettet");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn fast_drag_stops_before_root_and_undo_restores_position() {
+        let mut map = Map::new("Mitte");
+        let id = map.add_child(map.root, "Start");
+        map.nodes[id].free = Some((-260.0, 0.0));
+        let mut a = app(map);
+        a.fit_next = false;
+        a.zoom = 1.25;
+        a.pan = Vec2::ZERO;
+        let ctx = a.ctx.clone().unwrap();
+        let frame = |a: &mut Mindfrei, events| {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+            ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+        };
+        frame(&mut a, vec![]);
+        let layout = a.last_layout.as_ref().unwrap();
+        let original = layout.get(id).unwrap().rect;
+        let (x, y) = original.center();
+        let start = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
+        let end = start + vec2(650.0, 0.0);
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        frame(&mut a, vec![egui::Event::PointerMoved(start), button(start, true)]);
+        frame(&mut a, vec![egui::Event::PointerMoved(end)]);
+        frame(&mut a, vec![button(end, false)]);
+        frame(&mut a, vec![]);
+        let result = a.last_layout.as_ref().unwrap();
+        let moved = result.get(id).unwrap().rect;
+        assert!(moved.x > original.x);
+        assert!((result.get(a.s.map.root).unwrap().rect.x - moved.right() - 6.0).abs() < 0.01);
+        assert_eq!(a.s.undo.len(), 1);
+        a.undo();
+        assert_eq!(a.s.map.nodes[id].free, Some((-260.0, 0.0)));
     }
 
     /// Alle Koordinaten der SVG-Elemente (ohne den Hintergrund) und die Größe des Dokuments.
@@ -4676,7 +5158,9 @@ mod headless {
             assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
             // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
             let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
-            assert!(cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
+            // passt alles, braucht es kein „Weitere“ (und keinen Platz dafür)
+            let all_fit = cut == w.len() && total <= 760.0 - 36.0;
+            assert!(all_fit || cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
             ribbon_at(&mut app, &ctx, 760.0);
         }
     }

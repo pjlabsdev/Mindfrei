@@ -648,6 +648,14 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
+            if small(ui, k, Icon::Spelling, "Rechtschreibung", "Rechtschreibung der ganzen Map prüfen (F7)", false, true).clicked() {
+                app.run("spell.dialog");
+            }
+            if small(ui, k, Icon::Spelling, "Beim Schreiben prüfen", "Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen", app.spell_check, true).clicked() {
+                app.run("spell.toggle");
+            }
+        });
+        column(ui, |ui| {
             if small(ui, k, Icon::Edit, "Text ändern", "Text ändern (F2)", false, true).clicked() {
                 app.start_edit(app.s.sel, false, None);
             }
@@ -756,7 +764,10 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         let n = app.s.map.nodes[app.s.sel].clone();
         column(ui, |ui| {
-            if small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)", n.image.is_some(), true).clicked() {
+            let ib = small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage", n.image.is_some(), true);
+            if n.image.is_some() {
+                egui::Popup::menu(&ib).show(|ui| app.image_menu(ui));
+            } else if ib.clicked() {
                 app.run("node.imagePick");
             }
             if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
@@ -780,8 +791,21 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let cb = small(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
         egui::Popup::menu(&cb).show(|ui| {
             ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
+            let gid = egui::Id::unique("clipart_group");
+            let mut g: usize = ui.ctx().data(|d| d.get_temp(gid)).unwrap_or(0);
+            ui.horizontal_wrapped(|ui| {
+                for (gi, (gname, _)) in crate::media::CLIPART_GROUPS.iter().enumerate() {
+                    if ui.selectable_label(g == gi, crate::i18n::trc("Clipart", gname)).clicked() {
+                        g = gi;
+                    }
+                }
+            });
+            g = g.min(crate::media::CLIPART_GROUPS.len() - 1);
+            ui.ctx().data_mut(|d| d.insert_temp(gid, g));
             egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
-                for (i, (name, label)) in crate::media::CLIPARTS.iter().enumerate() {
+                let names = crate::media::CLIPART_GROUPS[g].1;
+                for (i, name) in names.iter().enumerate() {
+                    let label = crate::media::CLIPARTS.iter().find(|(c, _)| c == name).map_or(*name, |(_, l)| *l);
                     let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
                     let on = n.image.as_deref() == Some(&format!("clip:{name}"));
                     paint_fill(ui, r, 5.0, &resp, k, on, true);
@@ -789,7 +813,7 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     if resp.on_hover_text(crate::i18n::tr(label)).clicked() {
                         app.exec_sel("node.clipart", serde_json::json!({"name": name}));
                     }
-                    if i % 6 == 5 {
+                    if i % 7 == 6 {
                         ui.end_row();
                     }
                 }
@@ -1025,19 +1049,19 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Linie", |ui| {
         let cur = app.s.map.style.line;
         let st = app.s.map.style.clone();
-        let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::Straight, Icon::LineStraight)];
+        let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
         column(ui, |ui| {
-            for (ls, icon) in &lines[..3] {
-                if small(ui, k, *icon, ls.label(), "Linienführung", cur == *ls, true).clicked() {
-                    app.exec("style.set", serde_json::json!({"line": ls.id()}));
+            // alle Linienformen in einer Auswahl (spart Platz im Menüband)
+            let icon = lines.iter().find(|(l, _)| *l == cur).map_or(Icon::LineCurve, |(_, i)| *i);
+            let b = small(ui, k, icon, cur.label(), "Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade", false, true);
+            egui::Popup::menu(&b).show(|ui| {
+                for (ls, icon) in lines {
+                    if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
+                        app.exec("style.set", serde_json::json!({"line": ls.id()}));
+                        ui.close();
+                    }
                 }
-            }
-        });
-        column(ui, |ui| {
-            let (ls, icon) = lines[3];
-            if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
-                app.exec("style.set", serde_json::json!({"line": ls.id()}));
-            }
+            });
             if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
                 app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
@@ -1817,7 +1841,7 @@ fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Vorschau einer Gestaltung: eine kleine Beispiel-Map, gezeichnet vom selben Zeichenkern wie
 /// die Arbeitsfläche – so sehen Design- und Farbkarten genau aus wie das Ergebnis.
 pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &crate::model::MapStyle) {
-    use crate::model::{Map, NodeId, Side};
+    use crate::model::{Map, Side};
     let tr = crate::i18n::tr;
     let mut m = Map::new(tr("Idee"));
     m.style = st.clone();
@@ -1831,12 +1855,18 @@ pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &cr
             m.add_child(b, tr("Punkt"));
         }
     }
+    map_thumb(app, p, rect, &m);
+}
+
+/// Kleine Vorschau einer ganzen Map (Vorlagen, Designs), gezeichnet wie auf der Arbeitsfläche.
+pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map) {
+    use crate::model::NodeId;
     let theme = app.style_theme(&m.style);
     let tw = |s: &str, size: f32, bold: bool| app.widths.width(p, s, size, bold);
     let lines: std::collections::HashMap<NodeId, Vec<String>> = (0..m.nodes.len()).map(|i| (i, vec![m.nodes[i].text.clone()])).collect();
-    let measure = |id: NodeId, d: usize| draw::measure(&m, id, d, &lines[&id], &tw, &app.images);
+    let measure = |id: NodeId, d: usize| draw::measure(m, id, d, &lines[&id], &tw, &app.images);
     let callout_w = |s: &str| tw(s, 12.5, false);
-    let layout = crate::layout::compute_measured(&m, m.root, LayoutKind::Mindmap, &measure, &callout_w);
+    let layout = crate::layout::compute_measured(m, m.root, m.style.layout, &measure, &callout_w);
     let b = layout.bounds;
     let pad = 6.0;
     let z = ((rect.width() - 2.0 * pad) / b.w.max(1.0)).min((rect.height() - 2.0 * pad) / b.h.max(1.0));
@@ -1846,7 +1876,7 @@ pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &cr
     let p = p.with_clip_rect(rect);
     p.rect_filled(rect, 4.0, theme.background);
     let scene = draw::Scene {
-        map: &m,
+        map: m,
         layout: &layout,
         theme: &theme,
         lines: &lines_fn,
@@ -2016,9 +2046,14 @@ fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Present, "Von Beginn\nan", "Präsentation ab der ersten Folie (F5)", false, true).clicked() {
             app.run("view.present");
         }
-        if big(ui, k, Icon::Focus, "Ab aktueller\nFolie", "Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)", false, true).clicked() {
-            app.run("view.presentFrom");
-        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Focus, "Ab aktueller Folie", "Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)", false, true).clicked() {
+                app.run("view.presentFrom");
+            }
+            if small(ui, k, Icon::Level, "Ast für Ast", "Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer", false, true).clicked() {
+                app.run("view.presentTraverse");
+            }
+        });
     });
     group(ui, k, "Anzeigen", |ui| {
         if big(ui, k, Icon::Outline, "Folien-\nübersicht", "Folienleiste links: Folien ordnen, umbenennen, Tiefe wählen", app.slides.open, true).clicked() {
@@ -2241,6 +2276,12 @@ fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ("Sechseck", "hexagon"),
                     ("Wolke", "cloud"),
                     ("Zettel", "sticky"),
+                    ("Parallelogramm", "parallelogram"),
+                    ("Achteck", "octagon"),
+                    ("Pfeil", "arrow"),
+                    ("Sprechblase", "speech"),
+                    ("Zylinder", "cylinder"),
+                    ("Welle", "wave"),
                     ("Unterstrichen", "underline"),
                     ("Nur Text", "plain"),
                 ] {

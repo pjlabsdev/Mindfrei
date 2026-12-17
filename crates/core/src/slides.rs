@@ -167,6 +167,24 @@ fn list_json(map: &Map) -> Json {
     })
 }
 
+/// Reihenfolge der Präsentation „Ast für Ast“: Wurzel, dann jeder Punkt in Leserichtung
+/// (zuerst in die Tiefe); eingeklappte Unterpunkte bleiben verborgen.
+pub fn traverse(map: &Map, root: NodeId) -> Vec<NodeId> {
+    let mut out = Vec::new();
+    let mut stack = vec![root];
+    while let Some(id) = stack.pop() {
+        let n = &map.nodes[id];
+        if !n.alive {
+            continue;
+        }
+        out.push(id);
+        if !n.folded || id == root {
+            stack.extend(n.children.iter().rev().copied());
+        }
+    }
+    out
+}
+
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec {
@@ -288,6 +306,24 @@ pub fn specs() -> Vec<CommandSpec> {
             run: |s, _| Ok(list_json(&s.map)),
         },
     ]
+}
+
+#[cfg(test)]
+mod traverse_tests {
+    use super::*;
+
+    #[test]
+    fn traverse_in_reading_order() {
+        let mut m = Map::new("W");
+        let r = m.root;
+        let a = m.add_child(r, "A");
+        let a1 = m.add_child(a, "A1");
+        let b = m.add_child(r, "B");
+        let b1 = m.add_child(b, "B1");
+        assert_eq!(traverse(&m, r), vec![r, a, a1, b, b1]);
+        m.nodes[b].folded = true;
+        assert_eq!(traverse(&m, r), vec![r, a, a1, b]);
+    }
 }
 
 #[cfg(test)]

@@ -107,6 +107,41 @@ impl Layout {
         self.links.iter().find(|(i, _)| *i == id).map(|(_, p)| p.as_slice())
     }
 
+    /// Dieselbe Anordnung, aber nur mit den Punkten, für die `keep` gilt (an derselben Stelle);
+    /// Beziehungen bleiben nur zwischen sichtbaren Punkten. Für die Präsentation Ast für Ast.
+    pub fn only(&self, map: &crate::model::Map, keep: &dyn Fn(NodeId) -> bool) -> Layout {
+        let mut placed = Vec::new();
+        let mut curves = Vec::new();
+        let mut index = vec![None; self.index.len()];
+        for (i, p) in self.placed.iter().enumerate() {
+            if keep(p.id) {
+                index[p.id] = Some(placed.len());
+                placed.push(p.clone());
+                curves.push(self.curves.get(i).cloned().flatten());
+            }
+        }
+        let arrows: Vec<_> = (0..map.arrows.len())
+            .map(|i| {
+                let a = &map.arrows[i];
+                if keep(a.from) && keep(a.to) { self.arrow_paths.get(i).cloned().flatten() } else { None }
+            })
+            .collect();
+        Layout {
+            placed,
+            index,
+            bounds: self.bounds,
+            kind: self.kind,
+            root: self.root,
+            summaries: self.summaries.iter().filter(|s| keep(s.id)).cloned().collect(),
+            axes: self.axes.clone(),
+            links: self.links.iter().filter(|(i, _)| keep(*i)).cloned().collect(),
+            curves: std::sync::Arc::new(curves),
+            arrow_paths: std::sync::Arc::new(arrows),
+            plain_bounds: self.plain_bounds,
+            provisional: self.provisional,
+        }
+    }
+
     pub fn get(&self, id: NodeId) -> Option<&Placed> {
         self.index.get(id).copied().flatten().map(|i| &self.placed[i])
     }
@@ -165,6 +200,10 @@ pub type TextWidth<'a> = dyn Fn(&str) -> f32 + 'a;
 /// Schätzung ohne Schriftmaße (Kommandozeile): etwas breiter als die mitgelieferten Schriften.
 pub fn estimate_text_width(s: &str) -> f32 {
     s.chars().count() as f32 * 7.4
+}
+
+fn grow_rect(r: Rect, m: f32) -> Rect {
+    Rect { x: r.x - m, y: r.y - m, w: r.w + 2.0 * m, h: r.h + 2.0 * m }
 }
 
 fn overlaps(a: &Rect, b: &Rect) -> bool {
@@ -1028,12 +1067,21 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         all.put_callout(root, r);
     }
 
-    // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle
+    // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle. Liegt er auf schon
+    // gesetzten Punkten, weicht er nach unten aus, bis nichts mehr verdeckt wird.
     for &c in &map.nodes[root].children {
         if let Some((fx, fy)) = map.nodes[c].free {
             let mut b = cx.block(c, Dir::Right);
             b.items[0].2 = Dir::Free;
             b.shift(fx, fy);
+            let step = 12.0;
+            for _ in 0..400 {
+                let hit = b.items.iter().filter_map(|it| all.items.iter().filter(|o| overlaps(&grow_rect(it.1, 6.0), &o.1)).map(|o| o.1.bottom() + 6.0 - it.1.y).reduce(f32::max)).reduce(f32::max);
+                match hit {
+                    Some(dy) => b.shift(0.0, dy.max(step)),
+                    None => break,
+                }
+            }
             all.absorb(b);
         }
     }
@@ -1125,9 +1173,67 @@ pub fn reroute(l: &mut Layout, map: &Map) {
     }
 }
 
+/// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten.
+pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: impl Iterator<Item = Rect>, tolerance: f64) -> Option<crate::bewegung::Ausrichtung> {
+    use crate::bewegung::{ausrichten, Flaeche};
+    if id == layout.root || layout.get(id).is_none() {
+        return None;
+    }
+    let mut moving = Vec::new();
+    let mut obstacles = Vec::new();
+    let mut branch = vec![false; map.nodes.len()];
+    let mut stack = vec![id];
+    while let Some(n) = stack.pop() {
+        if n >= branch.len() || branch[n] || layout.get(n).is_none() {
+            continue;
+        }
+        branch[n] = true;
+        stack.extend(map.nodes[n].children.iter().copied());
+    }
+    let area = |r: Rect| Flaeche::neu(r.x.into(), r.y.into(), r.w.into(), r.h.into());
+    for p in &layout.placed {
+        let list = if branch[p.id] { &mut moving } else { &mut obstacles };
+        list.push(area(p.rect));
+        if let Some(r) = p.callout {
+            list.push(area(r));
+        }
+    }
+    for s in &layout.summaries {
+        let list = if branch[s.id] { &mut moving } else { &mut obstacles };
+        list.push(area(s.label));
+        let offset = if matches!(s.dir, Dir::Left | Dir::Up) { -12.0 } else { 0.0 };
+        let start = s.span.0.min(s.span.1);
+        let width = (s.span.1 - s.span.0).abs().max(1.0);
+        let brace = if matches!(s.dir, Dir::Left | Dir::Right) {
+            Rect { x: s.at + offset, y: start, w: 12.0, h: width }
+        } else {
+            Rect { x: start, y: s.at + offset, w: width, h: 12.0 }
+        };
+        list.push(area(brace));
+    }
+    obstacles.extend(fixed.map(area));
+    ausrichten(&moving, &obstacles, (delta.0.into(), delta.1.into()), 6.0, tolerance)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drag_limits_whole_branch_including_callouts() {
+        let mut m = Map::new("Root");
+        let a = m.add_child(m.root, "A");
+        let b = m.add_child(a, "B");
+        let mut l = compute(&m, LayoutKind::Mindmap, &|_, _| (50.0, 20.0));
+        let index = l.index[b].unwrap();
+        let rect = l.placed[index].rect;
+        let sign = (rect.x - l.get(m.root).unwrap().rect.x).signum();
+        l.placed[index].callout = Some(Rect { x: rect.x + sign * 80.0, ..rect });
+        let obstacle = Rect { x: rect.x + sign * 180.0, ..rect };
+        let d = drag_delta(&m, &l, a, (sign * 600.0, 0.0), [obstacle].into_iter(), 0.0).unwrap().zug.versatz;
+        assert_eq!((d.0 as f32, d.1 as f32), (sign * 44.0, 0.0));
+        assert_eq!(drag_delta(&m, &l, a, (sign * 600.0, 0.0), std::iter::empty(), 0.0).unwrap().zug.versatz, (f64::from(sign * 600.0), 0.0));
+    }
 
     #[test]
     fn offset_moves_subtree() {
@@ -1153,6 +1259,22 @@ mod tests {
             }
         }
         m
+    }
+
+    #[test]
+    fn free_topic_avoids_the_tree() {
+        let mut m = sample();
+        let f = m.add_child(m.root, "Frei");
+        m.nodes[f].free = Some((0.0, 0.0));
+        let l = compute(&m, LayoutKind::Mindmap, &|_: NodeId, _: usize| (80.0, 30.0));
+        let fr = l.get(f).unwrap().rect;
+        for p in l.placed.iter().filter(|p| p.id != f) {
+            assert!(!overlaps(&fr, &p.rect), "freies Thema liegt auf {}", p.id);
+        }
+        // weit weg bleibt es, wo es ist
+        m.nodes[f].free = Some((2000.0, 2000.0));
+        let l = compute(&m, LayoutKind::Mindmap, &|_: NodeId, _: usize| (80.0, 30.0));
+        assert!((l.get(f).unwrap().rect.y - (2000.0 - 15.0)).abs() < 40.0);
     }
 
     #[test]

@@ -61,8 +61,119 @@ pub fn parse_when(s: &str) -> Option<String> {
     }
 }
 
+/// Aufzählungsformate für Notizen: Punkt, Strich, Häkchen, 1., 1), (1), I., i., A., a), ohne.
+pub const LIST_STYLES: [&str; 11] = ["bullet", "dash", "check", "number", "paren", "parens", "roman", "romanLower", "letter", "letterLower", "none"];
+
+fn roman(mut n: usize) -> String {
+    let mut s = String::new();
+    for (v, r) in [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")] {
+        while n >= v {
+            s.push_str(r);
+            n -= v;
+        }
+    }
+    s
+}
+
+fn letters(mut n: usize) -> String {
+    // 1 → A, 26 → Z, 27 → AA
+    let mut v = Vec::new();
+    while n > 0 {
+        n -= 1;
+        v.push((b'A' + (n % 26) as u8) as char);
+        n /= 26;
+    }
+    v.iter().rev().collect()
+}
+
+/// Vorhandenes Aufzählungszeichen am Zeilenanfang (Länge in Bytes, mit Leerzeichen danach).
+fn list_prefix(line: &str) -> usize {
+    let t = line.trim_start();
+    let lead = line.len() - t.len();
+    for b in ["• ", "- ", "– ", "* ", "☐ ", "☑ ", "✓ "] {
+        if t.starts_with(b) {
+            return lead + b.len();
+        }
+    }
+    let (body, open) = match t.strip_prefix('(') {
+        Some(r) => (r, true),
+        None => (t, false),
+    };
+    let tok: String = body.chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
+    if tok.is_empty() || tok.len() > 6 {
+        return 0;
+    }
+    let numeric = tok.chars().all(|c| c.is_ascii_digit());
+    let romanish = tok.chars().all(|c| "IVXLCDMivxlcdm".contains(c));
+    let letter = tok.len() <= 2 && tok.chars().all(|c| c.is_ascii_alphabetic());
+    if !(numeric || romanish || letter) {
+        return 0;
+    }
+    let rest = &body[tok.len()..];
+    let close = if open { rest.strip_prefix(')') } else { rest.strip_prefix('.').or_else(|| rest.strip_prefix(')')) };
+    match close.and_then(|r| r.strip_prefix(' ')) {
+        Some(r) => line.len() - r.len(),
+        None => 0,
+    }
+}
+
+/// Setzt ein Aufzählungsformat auf alle nicht leeren Zeilen eines Texts (Einrückung bleibt).
+pub fn list_format(text: &str, style: &str) -> String {
+    let mut i = 0;
+    text.lines()
+        .map(|line| {
+            if line.trim().is_empty() {
+                return line.to_string();
+            }
+            let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
+            let body = &line[list_prefix(line)..];
+            let body = body.trim_start();
+            i += 1;
+            let mark = match style {
+                "bullet" => "•".to_string(),
+                "dash" => "–".to_string(),
+                "check" => "☐".to_string(),
+                "number" => format!("{i}."),
+                "paren" => format!("{i})"),
+                "parens" => format!("({i})"),
+                "roman" => format!("{}.", roman(i)),
+                "romanLower" => format!("{}.", roman(i).to_lowercase()),
+                "letter" => format!("{}.", letters(i)),
+                "letterLower" => format!("{})", letters(i).to_lowercase()),
+                _ => return format!("{indent}{body}"),
+            };
+            format!("{indent}{mark} {body}")
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + if text.ends_with('\n') { "\n" } else { "" }
+}
+
 pub fn specs() -> Vec<CommandSpec> {
     vec![
+        CommandSpec {
+            id: "note.list",
+            label: "Aufzählung in der Notiz",
+            menu: &["Einfügen", "Notiz"],
+            shortcut: None,
+            params: "{ids?: [Punkte] (sonst der gewählte), style: bullet|dash|check|number|paren|parens|roman|romanLower|letter|letterLower|none} – jede nicht leere Zeile der Notiz bekommt das Zeichen",
+            enabled: always,
+            undoable: true,
+            run: |s, p| {
+                let style = str_param(p, "style").ok_or("`style` fehlt")?;
+                if !LIST_STYLES.contains(&style) {
+                    return Err(format!("style: {}", LIST_STYLES.join(", ")));
+                }
+                for id in ids_param(s, p)? {
+                    if s.map.nodes[id].locked() {
+                        return Err("der Punkt ist gesperrt".into());
+                    }
+                    let t = list_format(&s.map.nodes[id].note, style);
+                    s.map.nodes[id].note = t;
+                }
+                Ok(json!({}))
+            },
+        },
         CommandSpec {
             id: "tags.groups",
             label: "Tag-Gruppen",
@@ -172,6 +283,25 @@ pub fn specs() -> Vec<CommandSpec> {
             },
         },
     ]
+}
+
+#[cfg(test)]
+mod list_tests {
+    use super::*;
+
+    #[test]
+    fn list_styles() {
+        let t = "Eins\n\n  Zwei\nDrei";
+        assert_eq!(list_format(t, "number"), "1. Eins\n\n  2. Zwei\n3. Drei");
+        assert_eq!(list_format(&list_format(t, "number"), "roman"), "I. Eins\n\n  II. Zwei\nIII. Drei");
+        assert_eq!(list_format(&list_format(t, "roman"), "letterLower"), "a) Eins\n\n  b) Zwei\nc) Drei");
+        assert_eq!(list_format(&list_format(t, "parens"), "none"), t);
+        assert_eq!(list_format("• A\n• B", "bullet"), "• A\n• B");
+        assert_eq!(letters(27), "AA");
+        assert_eq!(roman(1994), "MCMXCIV");
+        // Text, der nur so aussieht, bleibt
+        assert_eq!(list_format("Ich gehe", "dash"), "– Ich gehe");
+    }
 }
 
 #[cfg(test)]

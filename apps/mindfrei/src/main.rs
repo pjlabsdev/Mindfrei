@@ -2,6 +2,8 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
+    // Absturzbericht in den Datenordner, Hinweis beim nächsten Start
+    mindfrei_ui_egui::install_crash_log();
     // Wie GridCraft: eigene Titelleiste. macOS zeichnet die Ampel-Knöpfe in die Leiste,
     // Windows und Linux bekommen ein Fenster ohne Systemrahmen mit eigenen Knöpfen.
     let mut viewport = egui::ViewportBuilder::default()

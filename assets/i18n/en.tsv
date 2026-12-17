@@ -1935,3 +1935,375 @@ Mittelwert	Average
 Anzahl	Count
 Größter Wert	Maximum
 Kleinster Wert	Minimum
+Beziehung umgehängt	Relationship reattached
+Winkel abgerundet	Rounded elbow
+Bogen	Arc
+Parallelogramm	Parallelogram
+Achteck	Octagon
+Pfeil	Arrow
+Sprechblase	Speech bubble
+Zylinder	Cylinder
+Welle	Wave
+Form: Parallelogramm	Shape: parallelogram
+Form: Achteck	Shape: octagon
+Form: Pfeil	Shape: arrow
+Form: Sprechblase	Shape: speech bubble
+Form: Zylinder	Shape: cylinder
+Form: Welle	Shape: wave
+Füllung von Hand	Hand-drawn fill
+Voll	Solid
+Schraffur	Hatching
+Kreuzschraffur	Cross-hatching
+Zickzack	Zigzag
+Keiner	None
+Himmel	Sky
+Sand	Sand
+Minze	Mint
+Fischgrät	Herringbone
+Dreiecke	Triangles
+Kreuze	Crosses
+Priorität 10	Priority 10
+Fortschritt 12,5%	Progress 12.5%
+Fortschritt 37,5%	Progress 37.5%
+Fortschritt 62,5%	Progress 62.5%
+Fortschritt 87,5%	Progress 87.5%
+Offen	Open
+Erledigt (abgehakt)	Done (checked)
+Monat	Month
+Wochentag	Weekday
+Person 1	Person 1
+Person 2	Person 2
+Person 3	Person 3
+Person 4	Person 4
+Person 5	Person 5
+Person 6	Person 6
+Person 7	Person 7
+Monat|Jan	Jan
+Monat|Feb	Feb
+Monat|Mär	Mar
+Monat|Apr	Apr
+Monat|Mai	May
+Monat|Jun	Jun
+Monat|Jul	Jul
+Monat|Aug	Aug
+Monat|Sep	Sep
+Monat|Okt	Oct
+Monat|Nov	Nov
+Monat|Dez	Dec
+Wochentag|Mo	Mo
+Wochentag|Di	Tu
+Wochentag|Mi	We
+Wochentag|Do	Th
+Wochentag|Fr	Fr
+Wochentag|Sa	Sa
+Wochentag|So	Su
+Abgeben	Delegate
+Ablauf	Agenda
+Adjektive	Adjectives
+Alle	All
+Alle Äste nach rechts	All branches to the right
+Analyse	Analysis
+Anbieter A	Provider A
+Anbieter B	Provider B
+Anfahrt	Getting there
+Anfang	Beginning
+Anforderungen	Requirements
+Angebote im Vergleich	Offers compared
+Anreise	Travel
+Anreise, Unterkunft, Ausflüge, Packliste	Travel, stay, trips, packing list
+Anwesend	Present
+Anwesende, Themen, Beschlüsse, Aufgaben	Attendees, topics, decisions, tasks
+Arbeitspakete	Work packages
+Arbeitsphase	Working phase
+Aufgaben nach Wichtigkeit und Dringlichkeit	Tasks by importance and urgency
+Ausbildung	Education
+Ausblick	Outlook
+Ausflüge	Trips
+Baumdiagramm	Tree diagram
+Bausteine eines Systems	Building blocks of a system
+Begrüßung	Welcome
+Behebung	Fix
+Beobachtung	Observation
+Beruf	Career
+Berufserfahrung	Work experience
+Betrieb	Operations
+Blau: Vorgehen	Blue: process
+Blockiert	Blocked
+Budget	Budget
+Daten	Data
+Datum und Ort	Date and place
+Der Ursache Schritt für Schritt auf den Grund gehen	Get to the root cause step by step
+Dienste	Services
+Dringend, nicht wichtig	Urgent, not important
+Ein Thema aus sechs Blickwinkeln	A topic from six angles
+Einführung	Rollout
+Einleitung	Introduction
+Einplanen	Schedule
+Einstieg	Opening
+Eisenhower-Matrix	Eisenhower matrix
+Ereignis	Event
+Ereignisse der Reihe nach	Events in order
+Ergebnisse	Results
+Erledigt, in Arbeit, blockiert	Done, in progress, blocked
+Familie und Freunde	Family and friends
+Fazit	Conclusion
+Fehleranalyse	Bug analysis
+Finanzen	Finances
+Fragen	Questions
+Freizeit	Leisure
+Funktionen	Features
+Fähigkeiten	Skills
+Fünfmal Warum	Five whys
+Gelb: Chancen	Yellow: benefits
+Gesellschaftlich	Social
+Gesundheit	Health
+Gliedern mit geschweiften Klammern	Structure with curly brackets
+Gliederung eines Vortrags	Outline of a talk
+Grundlagen	Basics
+Grün: Ideen	Green: ideas
+Gut, schlecht, gelernt, Maßnahmen	Good, bad, learned, actions
+Gäste	Guests
+Hauptteil	Main part
+Hauptäste nebeneinander, darunter Listen	Main branches side by side, lists below
+Heute	Today
+IT	IT
+In Arbeit	In progress
+Interessen	Interests
+Jahresziele	Goals for the year
+Kann	Could
+Kapitel 1	Chapter 1
+Kapitel 2	Chapter 2
+Klammerdiagramm	Bracket diagram
+Kleidung	Clothes
+Kosten	Costs
+Lebenslauf	CV
+Lernen	Learning
+Lernplan	Study plan
+Lesenotizen	Reading notes
+Logische Karte	Logic chart
+Matrix	Matrix
+Maßnahme	Action
+Maßnahmen	Actions
+Messgrößen	Metrics
+Methoden	Methods
+Mitnehmen	Bring along
+Muss	Must
+Nachstellen	Reproduce
+Neue Wörter nach Wortart	New words by part of speech
+Nicht-Ziele	Non-goals
+Nomen	Nouns
+Nächste Schritte	Next steps
+Offene Punkte	Open items
+PEST-Analyse	PEST analysis
+Packliste	Packing list
+Paket 1	Package 1
+Paket 2	Package 2
+Papiere	Documents
+Persönlich	Personal
+Persönliches	Personal details
+Planung	Planning
+Politisch	Political
+Preis	Price
+Problem	Problem
+Probleme	Problems
+Programm	Programme
+Projekt in Phasen und Pakete zerlegt	Project split into phases and packages
+Projektstatus	Project status
+Prüfplan	Test plan
+Prüfungstag	Exam day
+Prüfungsvorbereitung	Exam preparation
+Punkt 1	Point 1
+Punkt 2	Point 2
+Punkt 3	Point 3
+Quellen	Sources
+Redewendungen	Phrases
+Referat	Presentation
+Reiseplanung	Trip planning
+Rot: Gefühle	Red: feelings
+Rückblick im Team	Team retrospective
+Schluss	Ending
+Schnittstellen	Interfaces
+Schulung	Training
+Schwachstellen	Weak spots
+Schwarz: Risiken	Black: risks
+Sechs Denkhüte	Six thinking hats
+Sitzungsprotokoll	Meeting minutes
+Sofort erledigen	Do now
+Software-Architektur	Software architecture
+Soll	Should
+Sprachen	Languages
+Stationen und Fähigkeiten	Positions and skills
+Stichworte	Keywords
+Stichworte, Notizen, Fragen, Fazit	Keywords, notes, questions, summary
+Stoff	Material
+Stoff, Lernplan, Übungen	Material, study plan, exercises
+Streichen	Drop
+Technologisch	Technological
+Teil 1	Part 1
+Teil 2	Part 2
+Teil 3	Part 3
+Termin und Ort	Date and venue
+Termin, Gäste, Programm, Budget	Date, guests, programme, budget
+Thema 1	Topic 1
+Thema 2	Topic 2
+Thema 3	Topic 3
+Themen	Topics
+Umfeld: Politik, Wirtschaft, Gesellschaft, Technik	Context: politics, economy, society, technology
+Unterkunft	Accommodation
+Ursache	Cause
+Veranstaltung	Event planning
+Verben	Verbs
+Verpflegung	Catering
+Vom Fehlerbild zur Vorbeugung	From symptom to prevention
+Vorbeugung	Prevention
+Warum?	Why?
+Was lief gut	What went well
+Was lief schlecht	What went badly
+Was wir lernen	What we learn
+Weder noch	Neither
+Weiß: Fakten	White: facts
+Wer – was – bis wann	Who – what – by when
+Werbung	Promotion
+Wettbewerbsvergleich	Competitor comparison
+Wichtig und dringend	Important and urgent
+Wichtig, nicht dringend	Important, not urgent
+Wir	Us
+Wirtschaftlich	Economic
+Woche 1	Week 1
+Woche 2	Week 2
+Workshop	Workshop
+Wortschatz	Vocabulary
+Zeile 1	Row 1
+Zeile 2	Row 2
+Zeile 3	Row 3
+Zeitplan	Schedule
+Zelle	Cell
+Ziel, Ablauf, Methoden, Ergebnisse	Goal, agenda, methods, results
+Ziele nach Lebensbereichen	Goals by area of life
+Zielgruppe	Target group
+Zielgruppe, Probleme, Funktionen, Messgrößen	Audience, problems, features, metrics
+Übergabe	Handover
+Übungen	Exercises
+Laptop	Laptop
+Dokument	Document
+Ordner	Folder
+Bleistift	Pencil
+Aktentasche	Briefcase
+Drucker	Printer
+Klemmbrett	Clipboard
+Server	Server
+Datenbank	Database
+Funknetz	Wi-Fi
+Akku	Battery
+Fehler	Bug
+Programmcode	Code
+Regen	Rain
+Schnee	Snow
+Gewitter	Thunderstorm
+Mond	Moon
+Blume	Flower
+Schirm	Umbrella
+Auto	Car
+Fahrrad	Bicycle
+Flugzeug	Airplane
+Zug	Train
+Schiff	Ship
+Kaffee	Coffee
+Apfel	Apple
+Kuchen	Cake
+Pizza	Pizza
+Medizin	Medicine
+Tablette	Pill
+Herzschlag	Heartbeat
+Ball	Ball
+Medaille	Medal
+Geschenk	Gift
+Ballon	Balloon
+Musik	Music
+Traurig	Sad
+Clipart|Zeichen	Signs
+Clipart|Arbeit	Work
+Clipart|Technik	Technology
+Clipart|Natur	Nature
+Clipart|Reisen	Travel
+Clipart|Alltag	Everyday
+Clipart|Gefühle	Emotions
+In dieser Datei ignorieren	Ignore in this file
+Rechtschreibung	Spelling
+Rechtschreibung prüfen	Check spelling
+Wort ersetzen	Replace word
+Wörterbücher auflisten	List dictionaries
+Zum Wörterbuch hinzufügen	Add to dictionary
+Überprüfen	Review
+Beim Schreiben prüfen	Check as you type
+Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Underline misspelled words in red as you type
+Wörterbuch:	Dictionary:
+Automatisch ({})	Automatic ({})
+Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No dictionary found. Mindfrei uses the system's Hunspell dictionaries (Linux: package hunspell-en-us) or those of LibreOffice; set your own folder with MINDFREI_DICT_PATH.
+Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice. Your own words (Add) apply to all files.
+Rechtschreibung der ganzen Map prüfen (F7)	Check the spelling of the whole map (F7)
+Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Underline misspelled words in red while editing
+Rechtschreibprüfung beim Schreiben an	Check as you type on
+Rechtschreibprüfung beim Schreiben aus	Check as you type off
+Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No dictionary found for “{}”. Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice.
+Wörterbuch: {}	Dictionary: {}
+Keine Rechtschreibfehler gefunden.	No spelling errors found.
+Nicht im Wörterbuch ({} gefunden):	Not in dictionary ({} found):
+Vorschläge:	Suggestions:
+keine Vorschläge	no suggestions
+Ändern	Change
+Ignorieren	Ignore
+Bild bearbeiten	Edit picture
+Bildgröße	Picture size
+Bildposition	Picture position
+Bild zuschneiden	Crop picture
+Bild ändern …	Change picture …
+Rechts drehen	Rotate right
+Links drehen	Rotate left
+Waagrecht spiegeln	Flip horizontal
+Senkrecht spiegeln	Flip vertical
+Zuschneiden …	Crop …
+Drehen, Spiegeln und Zuschneiden gehen bei eingebetteten Bildern.	Rotate, flip and crop work on embedded pictures.
+Größer	Larger
+Kleiner	Smaller
+Standardgröße	Default size
+Lage zum Text	Position next to text
+Bildposition|Oben	Top
+Bildposition|Unten	Bottom
+Bildposition|Links	Left
+Bildposition|Rechts	Right
+Der Ausschnitt ist zu klein.	The selection is too small.
+Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Only embedded pictures can be cropped (Insert › Embed pictures)
+Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insert a picture into the topic (or drag a file onto it); with a picture: rotate, flip, crop, size, position
+Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Line routing: curve, tapered, elbow, rounded elbow, arc, straight
+Ast für\nAst	Branch by\nbranch
+Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	The map grows topic by topic in reading order, with a timer
+Präsentation Ast für Ast	Presentation branch by branch
+{} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Arrow keys to navigate, End shows everything, Esc ends
+Ab aktueller Folie	From current slide
+Ast für Ast	Branch by branch
+Mindfrei wurde unerwartet beendet	Mindfrei closed unexpectedly
+Bericht kopieren	Copy report
+Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei crashed last time. If there are unsaved changes, Mindfrei offers to recover them.
+Der Bericht liegt in {} und hilft, den Fehler zu finden.	The report is in {} and helps to find the bug.
+Schmal	Narrow
+Breit	Wide
+Gliederung schmal	Narrow outline
+Gliederung breit	Wide outline
+Aufzählung in der Notiz	List in the note
+Aufzählung ▾	List ▾
+• Punkt	• Bullet
+– Strich	– Dash
+☐ Kästchen	☐ Checkbox
+1. 2. 3.	1. 2. 3.
+1) 2) 3)	1) 2) 3)
+(1) (2) (3)	(1) (2) (3)
+I. II. III.	I. II. III.
+i. ii. iii.	i. ii. iii.
+A. B. C.	A. B. C.
+a) b) c)	a) b) c)
+Ohne Aufzählung	No list
+Wiederherstellung fehlgeschlagen: {}	Recovery failed: {}
+Keine Tabellendaten	No table data
+Nicht geschlossenes Anführungszeichen	Unclosed quotation mark
+Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Apply or cancel your edits first.
