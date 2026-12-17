@@ -631,24 +631,23 @@ fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) {
             g.rect(11.8, 3.0, 2.4, 2.5, 0.5, Some(accent), None);
         }
         Icon::Update => {
-            // Kreispfeil (Aktualisieren) mit Pfeil nach unten (Herunterladen)
-            let (cx, cy, r) = (8.0, 8.0, 6.0);
-            let steps = 24;
-            let (a0, a1) = (-1.2f32, 4.2f32);
-            let arc: Vec<(f32, f32)> = (0..=steps)
-                .map(|i| {
-                    let a = a0 + (a1 - a0) * i as f32 / steps as f32;
-                    (cx + r * a.cos(), cy + r * a.sin())
-                })
-                .collect();
-            g.line(&arc, c, 1.3);
-            // Pfeilspitze am Ende des Bogens, in Laufrichtung
-            let (ex, ey) = (cx + r * a1.cos(), cy + r * a1.sin());
-            let (tx, ty) = (-a1.sin(), a1.cos());
-            let (nx, ny) = (a1.cos(), a1.sin());
-            g.fill(&[(ex + 2.6 * tx, ey + 2.6 * ty), (ex - 2.2 * nx, ey - 2.2 * ny), (ex + 2.2 * nx, ey + 2.2 * ny)], c);
-            g.line(&[(8.0, 4.8), (8.0, 10.6)], accent, 1.4);
-            g.fill(&[(5.6, 9.0), (10.4, 9.0), (8.0, 11.8)], accent);
+            // Zwei Pfeile im Kreis wie das Windows-Update-Symbol
+            let (cx, cy, r) = (8.0f32, 8.0f32, 5.2f32);
+            for (d0, d1) in [(200.0f32, 328.0f32), (20.0, 148.0)] {
+                let (a0, a1) = (d0.to_radians(), d1.to_radians());
+                let arc: Vec<(f32, f32)> = (0..=12)
+                    .map(|i| {
+                        let a = a0 + (a1 - a0) * i as f32 / 12.0;
+                        (cx + r * a.cos(), cy + r * a.sin())
+                    })
+                    .collect();
+                g.line(&arc, c, 1.2);
+                // Pfeilspitze am Ende des Bogens, in Laufrichtung
+                let (ex, ey) = (cx + r * a1.cos(), cy + r * a1.sin());
+                let (tx, ty) = (-a1.sin(), a1.cos());
+                let (nx, ny) = (a1.cos(), a1.sin());
+                g.fill(&[(ex + 2.4 * tx, ey + 2.4 * ty), (ex - 1.9 * nx, ey - 1.9 * ny), (ex + 1.9 * nx, ey + 1.9 * ny)], accent);
+            }
         }
         Icon::Embed => {
             g.rect(1.0, 3.0, 10.0, 9.0, 1.0, None, Some(c));
