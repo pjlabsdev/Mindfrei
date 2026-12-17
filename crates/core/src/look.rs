@@ -7,7 +7,10 @@ use crate::more::ids_param;
 use serde_json::{json, Value as Json};
 
 /// Hintergrundmuster der Arbeitsfläche.
-pub const TEXTURES: [&str; 6] = ["dots", "lines", "grid", "paper", "linen", "diagonal"];
+pub const TEXTURES: [&str; 10] = ["dots", "lines", "grid", "paper", "linen", "diagonal", "waves", "herringbone", "triangles", "crosses"];
+
+/// Füllungen im handgezeichneten Stil: Schraffur, Kreuzschraffur, Zickzack, Punkte, voll.
+pub const SKETCH_FILLS: [&str; 5] = ["hachure", "crosshatch", "zigzag", "dots", "solid"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dash {
@@ -235,7 +238,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Hintergrund und Stil",
             menu: &["Design", "Arbeitsfläche"],
             shortcut: None,
-            params: "{handDrawn?: bool (handgezeichneter Stil), texture?: dots|lines|grid|paper|linen|diagonal|none, image?: Bilddatei|data:-Adresse|null (Hintergrundbild, in die Datei übernommen)}",
+            params: "{handDrawn?: bool (handgezeichneter Stil), texture?: dots|lines|grid|paper|linen|diagonal|waves|herringbone|triangles|crosses|none, fill?: hachure|crosshatch|zigzag|dots|solid (Füllung im handgezeichneten Stil), gradient?: \"#rrggbb\"|null (Verlauf der Arbeitsfläche nach unten), image?: Bilddatei|data:-Adresse|null (Hintergrundbild, in die Datei übernommen)}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -246,6 +249,18 @@ pub fn specs() -> Vec<CommandSpec> {
                     s.map.style.texture = match t {
                         "none" | "" => None,
                         t => Some(TEXTURES.iter().find(|x| **x == t).ok_or_else(|| format!("unbekanntes Muster „{t}“ ({})", TEXTURES.join(", ")))?.to_string()),
+                    };
+                }
+                if let Some(f) = str_param(p, "fill") {
+                    s.map.style.sketch_fill = match f {
+                        "solid" | "" | "none" => None,
+                        f => Some(SKETCH_FILLS.iter().find(|x| **x == f).ok_or_else(|| format!("unbekannte Füllung „{f}“ ({})", SKETCH_FILLS.join(", ")))?.to_string()),
+                    };
+                }
+                if let Some(g) = p.get("gradient") {
+                    s.map.style.gradient = match g.as_str() {
+                        None | Some("") | Some("none") => None,
+                        Some(c) => Some(crate::theme::valid_color(c).ok_or_else(|| format!("ungültige Farbe „{c}“"))?),
                     };
                 }
                 if let Some(v) = p.get("image") {
@@ -279,13 +294,16 @@ mod tests {
         s.execute("arrow.add", json!({"from": a, "to": b})).unwrap();
         s.execute("arrow.style", json!({"index": 0, "shape": "straight", "dash": "solid", "start": true, "width": 3})).unwrap();
         assert!(s.execute("arrow.style", json!({"index": 0, "shape": "zickzack"})).is_err());
-        s.execute("style.canvas", json!({"handDrawn": true, "texture": "linen", "image": "data:image/png;base64,AAAA"})).unwrap();
+        s.execute("style.canvas", json!({"handDrawn": true, "texture": "linen", "image": "data:image/png;base64,AAAA", "fill": "crosshatch", "gradient": "#ddeeff"})).unwrap();
+        assert!(s.execute("style.canvas", json!({"fill": "kritzel"})).is_err());
         let m = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
         assert!((line_spacing(&m.nodes[m.nodes[m.root].children[0]]) - 1.5).abs() < 1e-6);
         let al = ArrowLook::of(&m.arrows[0]);
         assert_eq!((al.shape, al.dash, al.start, al.end, al.width), (LineShape::Straight, Dash::Solid, true, true, 3.0));
         assert!(m.style.hand_drawn);
         assert_eq!(m.style.texture.as_deref(), Some("linen"));
+        assert_eq!(m.style.sketch_fill.as_deref(), Some("crosshatch"));
+        assert_eq!(m.style.gradient.as_deref(), Some("#ddeeff"));
         assert_eq!(m.nodes[m.root].prop(P_BG_IMAGE), Some("data:image/png;base64,AAAA"));
         assert_eq!(from_freeplane(Some("LINE"), Some("2 7"), None, Some("NONE"), Some("DEFAULT")).map(|s| ArrowLook::decode(&s).dash), Some(Dash::Dot));
         assert_eq!(from_freeplane(None, None, None, Some("NONE"), Some("DEFAULT")), None);
