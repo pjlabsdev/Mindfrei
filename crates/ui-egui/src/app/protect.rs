@@ -102,7 +102,12 @@ impl Mindfrei {
         };
         match act {
             Act::None => {}
-            Act::Cancel => self.password_dlg = None,
+            Act::Cancel => {
+                // Sicherung nicht geöffnet: sie bleibt für den nächsten Start liegen
+                if self.password_dlg.take().is_some_and(|d| matches!(d.kind, PwKind::Recover { .. })) {
+                    self.recovery_file = None;
+                }
+            }
             Act::Remove => {
                 self.password_dlg = None;
                 if self.exec("file.protect", json!({"remove": true})).is_some() {

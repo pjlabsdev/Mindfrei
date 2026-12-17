@@ -1125,9 +1125,67 @@ pub fn reroute(l: &mut Layout, map: &Map) {
     }
 }
 
+/// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten.
+pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: impl Iterator<Item = Rect>, tolerance: f64) -> Option<crate::bewegung::Ausrichtung> {
+    use crate::bewegung::{ausrichten, Flaeche};
+    if id == layout.root || layout.get(id).is_none() {
+        return None;
+    }
+    let mut moving = Vec::new();
+    let mut obstacles = Vec::new();
+    let mut branch = vec![false; map.nodes.len()];
+    let mut stack = vec![id];
+    while let Some(n) = stack.pop() {
+        if n >= branch.len() || branch[n] || layout.get(n).is_none() {
+            continue;
+        }
+        branch[n] = true;
+        stack.extend(map.nodes[n].children.iter().copied());
+    }
+    let area = |r: Rect| Flaeche::neu(r.x.into(), r.y.into(), r.w.into(), r.h.into());
+    for p in &layout.placed {
+        let list = if branch[p.id] { &mut moving } else { &mut obstacles };
+        list.push(area(p.rect));
+        if let Some(r) = p.callout {
+            list.push(area(r));
+        }
+    }
+    for s in &layout.summaries {
+        let list = if branch[s.id] { &mut moving } else { &mut obstacles };
+        list.push(area(s.label));
+        let offset = if matches!(s.dir, Dir::Left | Dir::Up) { -12.0 } else { 0.0 };
+        let start = s.span.0.min(s.span.1);
+        let width = (s.span.1 - s.span.0).abs().max(1.0);
+        let brace = if matches!(s.dir, Dir::Left | Dir::Right) {
+            Rect { x: s.at + offset, y: start, w: 12.0, h: width }
+        } else {
+            Rect { x: start, y: s.at + offset, w: width, h: 12.0 }
+        };
+        list.push(area(brace));
+    }
+    obstacles.extend(fixed.map(area));
+    ausrichten(&moving, &obstacles, (delta.0.into(), delta.1.into()), 6.0, tolerance)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drag_limits_whole_branch_including_callouts() {
+        let mut m = Map::new("Root");
+        let a = m.add_child(m.root, "A");
+        let b = m.add_child(a, "B");
+        let mut l = compute(&m, LayoutKind::Mindmap, &|_, _| (50.0, 20.0));
+        let index = l.index[b].unwrap();
+        let rect = l.placed[index].rect;
+        let sign = (rect.x - l.get(m.root).unwrap().rect.x).signum();
+        l.placed[index].callout = Some(Rect { x: rect.x + sign * 80.0, ..rect });
+        let obstacle = Rect { x: rect.x + sign * 180.0, ..rect };
+        let d = drag_delta(&m, &l, a, (sign * 600.0, 0.0), [obstacle].into_iter(), 0.0).unwrap().zug.versatz;
+        assert_eq!((d.0 as f32, d.1 as f32), (sign * 44.0, 0.0));
+        assert_eq!(drag_delta(&m, &l, a, (sign * 600.0, 0.0), std::iter::empty(), 0.0).unwrap().zug.versatz, (f64::from(sign * 600.0), 0.0));
+    }
 
     #[test]
     fn offset_moves_subtree() {

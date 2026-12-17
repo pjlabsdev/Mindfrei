@@ -210,9 +210,66 @@ pub fn encode_table(t: &[Vec<String>]) -> String {
     t.iter().map(|r| r.iter().map(|c| c.replace(['\t', '\n', '\r'], " ")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n")
 }
 
+/// Gemeinsamer Import für Tabelleneditor und Befehl. Trennzeichen in
+/// Anführungszeichen sind Zellinhalt, doppelte Anführungszeichen ein Zeichen.
+pub fn parse_table(input: &str) -> Result<Vec<Vec<String>>, String> {
+    let input = input.trim_matches(['\r', '\n']);
+    if input.trim().is_empty() {
+        return Err("Keine Tabellendaten".into());
+    }
+    let mut quoted = false;
+    let mut sep = ',';
+    for ch in input.chars() {
+        match ch {
+            '"' => quoted = !quoted,
+            '\r' | '\n' if !quoted => break,
+            '\t' if !quoted => { sep = '\t'; break; }
+            ';' if !quoted => sep = ';',
+            _ => {}
+        }
+    }
+    let mut rows = Vec::new();
+    let mut row = Vec::new();
+    let mut cell = String::new();
+    let mut chars = input.chars().chain(std::iter::once('\n')).peekable();
+    quoted = false;
+    while let Some(ch) = chars.next() {
+        if ch == '\r' && chars.peek() == Some(&'\n') {
+            continue;
+        }
+        match ch {
+            '"' if quoted && chars.peek() == Some(&'"') => {
+                chars.next();
+                cell.push('"');
+            }
+            '"' if quoted || cell.is_empty() => quoted = !quoted,
+            _ if !quoted && (ch == sep || matches!(ch, '\n' | '\r')) => {
+                row.push(cell.trim().to_owned());
+                cell.clear();
+                if row.len() > 20 || rows.len() >= 50 {
+                    return Err("höchstens 50 Zeilen und 20 Spalten".into());
+                }
+                if ch != sep {
+                    rows.push(std::mem::take(&mut row));
+                }
+            }
+            '\n' | '\r' | '\t' => cell.push(' '),
+            _ => cell.push(ch),
+        }
+    }
+    if quoted {
+        return Err("Nicht geschlossenes Anführungszeichen".into());
+    }
+    let cols = rows.iter().map(Vec::len).max().unwrap_or_default();
+    for row in &mut rows {
+        row.resize(cols, String::new());
+    }
+    Ok(rows)
+}
+
 /// Gegenstück zu [`encode_table`]; alle Zeilen werden auf gleiche Breite gebracht.
 pub fn decode_table(s: &str) -> Option<Vec<Vec<String>>> {
-    let mut rows: Vec<Vec<String>> = s.lines().map(|l| l.split('\t').map(|c| c.trim().to_string()).collect()).collect();
+    let mut rows: Vec<Vec<String>> = s.split('\n').map(|l| l.split('\t').map(|c| c.trim().to_string()).collect()).collect();
     let cols = rows.iter().map(Vec::len).max()?;
     // Tabellen in Knoten sind klein; riesige Angaben in einer Datei nicht aufblähen
     if cols == 0 || rows.is_empty() || cols > 200 || rows.len() > 2000 {
@@ -771,14 +828,14 @@ impl Map {
     pub fn switch_page(&mut self, j: usize) -> Result<(), String> {
         let n = self.page_count();
         if j >= n {
-            return Err(format!("Seite {} gibt es nicht ({n} Seiten)", j + 1));
+            return Err(format!("Seite {} gibt es nicht ({n} Seiten)", j.saturating_add(1)));
         }
         let at = self.page_index.min(self.pages.len());
         if j == at {
             return Ok(());
         }
-        let mut pages = std::mem::take(&mut self.pages);
         let title = self.title_of_page();
+        let mut pages = std::mem::take(&mut self.pages);
         self.page_title.clear();
         let target = if j < at { j } else { j - 1 };
         let next = pages.remove(target);
