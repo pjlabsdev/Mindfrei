@@ -214,11 +214,23 @@ fn objects_html(n: &crate::model::Node) -> String {
     }
     if let Some(t) = &n.table {
         s.push_str("<table class=\"leaf\" style=\"border-collapse:collapse\">");
+        let fmt = crate::table::fmt_of(n);
         for (i, row) in t.iter().enumerate() {
             s.push_str("<tr>");
-            for c in row {
+            for (j, c) in row.iter().enumerate() {
+                // verdeckte Zellen verbundener Bereiche fallen weg
+                let Some((rs, cs)) = fmt.span(i, j) else { continue };
                 let tag = if i == 0 { "th" } else { "td" };
-                s.push_str(&format!("<{tag} style=\"border:1px solid #ccc;padding:2px 8px\">{}</{tag}>", escape(c)));
+                let mut attrs = String::new();
+                if rs > 1 {
+                    attrs.push_str(&format!(" rowspan=\"{rs}\""));
+                }
+                if cs > 1 {
+                    attrs.push_str(&format!(" colspan=\"{cs}\""));
+                }
+                let bg = fmt.fill(i, j).map(|f| format!(";background:{f}")).unwrap_or_default();
+                let w = fmt.width(j).filter(|_| cs == 1).map(|w| format!(";width:{w}px")).unwrap_or_default();
+                s.push_str(&format!("<{tag}{attrs} style=\"border:1px solid #ccc;padding:2px 8px{bg}{w}\">{}</{tag}>", escape(c)));
             }
             s.push_str("</tr>");
         }

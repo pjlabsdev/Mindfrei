@@ -406,7 +406,8 @@ impl Mindfrei {
     pub(super) fn presentation(&mut self, ui: &mut Ui) {
         let Some(mut slide) = self.present else { return };
         let ctx = ui.ctx().clone();
-        let slides: Vec<NodeId> = std::iter::once(self.s.map.root).chain(self.s.map.attached_children(self.s.map.root)).collect();
+        let slides = mindfrei_core::slides::shown(&self.s.map);
+        let own = !mindfrei_core::slides::slides(&self.s.map).is_empty();
         let (next, prev, esc) = ctx.input_mut(|i| {
             let n = i.consume_key(Modifiers::NONE, Key::ArrowRight)
                 || i.consume_key(Modifiers::NONE, Key::Space)
@@ -440,17 +441,21 @@ impl Mindfrei {
             return;
         }
         self.present = Some(slide);
-        let root = slides[slide];
-        // auf der Folie alles ausgeklappt zeigen
+        let root = slides[slide].node;
+        let levels = slides[slide].levels;
+        // auf der Folie ausgeklappt zeigen (bis zur Tiefe der Folie); die automatische
+        // Übersicht zeigt die Map, wie sie ist
         let saved_view = self.view_root;
         self.view_root = Some(root);
-        let saved_fold: Vec<(NodeId, bool)> = if slide > 0 {
+        let saved_fold: Vec<(NodeId, bool)> = if slide > 0 || own {
             let mut v = Vec::new();
-            let mut st = vec![root];
-            while let Some(n) = st.pop() {
+            let mut st = vec![(root, 0u32)];
+            while let Some((n, d)) = st.pop() {
                 v.push((n, self.s.map.nodes[n].folded));
-                self.s.map.nodes[n].folded = false;
-                st.extend(self.s.map.nodes[n].children.iter().copied());
+                self.s.map.nodes[n].folded = levels.is_some_and(|l| d >= l) && !self.s.map.nodes[n].children.is_empty();
+                if levels.is_none_or(|l| d < l) {
+                    st.extend(self.s.map.nodes[n].children.iter().map(|&c| (c, d + 1)));
+                }
             }
             v
         } else {
@@ -487,6 +492,11 @@ impl Mindfrei {
         }
         self.view_root = saved_view;
         let k = Tok::of(&t);
+        // eigener Folientitel oben, wenn er vom Text des Themas abweicht
+        let head = &slides[slide].title;
+        if own && head.trim() != self.s.map.nodes[root].text.split_whitespace().collect::<Vec<_>>().join(" ") {
+            painter.text(area.center_top() + vec2(0.0, 44.0), Align2::CENTER_CENTER, head, FontId::proportional(30.0), k.text);
+        }
         painter.text(
             area.right_bottom() - vec2(24.0, 20.0),
             Align2::RIGHT_BOTTOM,

@@ -57,8 +57,13 @@ Oberfläche auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch (<a 
 - **Versionen:** bei jedem Speichern eine Sicherung, frühere Fassungen ansehen und wiederherstellen;
   Dateien zusammenführen, einen Ast allein exportieren, Stapelexport als PDF
 - **Ansichten:** Gliederung, Gantt (Meilensteine, Arbeitstage, CSV-Export), Kanban (filtern, sortieren),
-  Präsentation (F5) mit Laserpointer, Stift, Marker und Radierer, Fokus auf einen Ast, Zen-Modus,
-  Übersichtskarte
+  Präsentation (F5, ab aktueller Folie Umschalt+F5) mit Laserpointer, Stift, Marker und Radierer,
+  Fokus auf einen Ast, Zen-Modus, Übersichtskarte
+- **Folienmodus:** Folien aus Themen oder automatisch (Übersicht, je Hauptast eine), Folienleiste zum
+  Ordnen, Umbenennen und Wählen der Tiefe; Präsentation und PowerPoint-Export folgen den Folien
+- **Tabellen im Punkt:** Zeilen und Spalten einfügen und löschen, Zellen verbinden und teilen,
+  Zeilen und Spalten tauschen, Rechnen (Summe, Mittelwert, Anzahl, Größter und Kleinster Wert),
+  Zellfarbe, Spaltenbreite
 - **Eigene Tastenkürzel** für jeden Befehl der Befehlssuche (Hilfe › Tastenkürzel)
 - **Seiten:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E oder frei, hoch/quer
 - **Export:** PNG, JPG, BMP, TIFF, WebP, PDF, SVG, HTML, Word, Excel, PowerPoint, XMind,

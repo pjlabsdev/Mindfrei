@@ -14,7 +14,7 @@ use egui::{Align, Layout, RichText, Ui};
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-pub const TABS: [&str; 7] = ["Start", "Einfügen", "Format", "Gestalten", "Design", "Ansicht", "Hilfe"];
+pub const TABS: [&str; 8] = ["Start", "Einfügen", "Format", "Gestalten", "Design", "Ansicht", "Folien", "Hilfe"];
 
 /// Kontext-Register „Schriftkopf“: steht hinter den festen Registern, nur solange der
 /// Schriftkopf gewählt ist (wie die Kopf- und Fußzeilentools in Office).
@@ -366,7 +366,8 @@ fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         3 => tab_design(app, ui, k),
         4 => tab_style(app, ui, k),
         5 => tab_view(app, ui, k),
-        6 => tab_help(app, ui, k),
+        6 => tab_slides(app, ui, k),
+        7 => tab_help(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }
@@ -1931,7 +1932,7 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.focus");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Present, "Präsentation", "Vollbild: eine Folie je Hauptast (F5)", false, true).clicked() {
+            if small(ui, k, Icon::Present, "Präsentation", "Folien im Vollbild zeigen (F5)", false, true).clicked() {
                 app.run("view.present");
             }
             if small(ui, k, Icon::Zen, "Zen-Modus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
@@ -1992,6 +1993,43 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
+    });
+}
+
+fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    // wie das Register Bildschirmpräsentation: Folien erstellen, vorführen, Übersicht, Export
+    let own = !mindfrei_core::slides::slides(&app.s.map).is_empty();
+    group(ui, k, "Folien erstellen", |ui| {
+        if big(ui, k, Icon::Plus, "Folie aus\nThema", "Neue Folie mit dem ausgewählten Thema und seinen Unterpunkten", false, true).clicked() {
+            app.run("slide.add");
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Level, "Automatisch erstellen", "Folien neu: Übersicht, dann je Hauptast eine Folie", false, true).clicked() {
+                app.run("slide.auto");
+            }
+            if small(ui, k, Icon::Delete, "Alle Folien löschen", "Eigene Folien löschen, zurück zur automatischen Folge", false, own).clicked() {
+                app.run("slide.clear");
+            }
+        });
+    });
+    group(ui, k, "Präsentation starten", |ui| {
+        if big(ui, k, Icon::Present, "Von Beginn\nan", "Präsentation ab der ersten Folie (F5)", false, true).clicked() {
+            app.run("view.present");
+        }
+        if big(ui, k, Icon::Focus, "Ab aktueller\nFolie", "Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)", false, true).clicked() {
+            app.run("view.presentFrom");
+        }
+    });
+    group(ui, k, "Anzeigen", |ui| {
+        if big(ui, k, Icon::Outline, "Folien-\nübersicht", "Folienleiste links: Folien ordnen, umbenennen, Tiefe wählen", app.slides.open, true).clicked() {
+            app.run("view.slides");
+        }
+    });
+    #[cfg(not(target_arch = "wasm32"))]
+    group(ui, k, "Exportieren", |ui| {
+        if big(ui, k, Icon::Export, "Power-\nPoint", "Folien als PowerPoint-Präsentation speichern", false, true).clicked() {
+            app.run("file.export.pptx");
+        }
     });
 }
 

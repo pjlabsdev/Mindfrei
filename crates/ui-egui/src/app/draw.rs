@@ -536,17 +536,37 @@ pub fn formula_box(map: &Map, id: NodeId, depth: usize, text_w: &dyn Fn(&str, f3
     Some(crate::formula::layout(&m, fs, &|s, size, _| text_w(s, size, false)))
 }
 
-/// Spaltenbreiten und Gesamtgröße einer Tabelle im Punkt.
+/// Spaltenbreiten und Gesamtgröße einer Tabelle im Punkt (mit fester Breite, verbundenen Zellen).
 pub fn table_box(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32) -> Option<(Vec<f32>, f32, f32)> {
     let t = map.nodes[id].table.as_ref()?;
     let cols = t.first().map(Vec::len).unwrap_or(0);
     if cols == 0 {
         return None;
     }
+    let fmt = mindfrei_core::table::fmt_of(&map.nodes[id]);
     let mut w = vec![28.0f32; cols];
+    let mut wide = Vec::new();
     for (ri, r) in t.iter().enumerate() {
         for (c, cell) in r.iter().enumerate().take(cols) {
-            w[c] = w[c].max(text_w(cell, TABLE_FS, ri == 0) + 14.0);
+            match fmt.span(ri, c) {
+                Some((_, 1)) => w[c] = w[c].max(text_w(cell, TABLE_FS, ri == 0) + 14.0),
+                Some((_, n)) => wide.push((c, n.min(cols - c), text_w(cell, TABLE_FS, ri == 0) + 14.0)),
+                None => {}
+            }
+        }
+    }
+    // verbundene Zellen über mehrere Spalten: fehlende Breite gleichmäßig verteilen
+    for (c, n, need) in wide {
+        let have: f32 = w[c..c + n].iter().sum();
+        if need > have {
+            for x in &mut w[c..c + n] {
+                *x += (need - have) / n as f32;
+            }
+        }
+    }
+    for (c, x) in w.iter_mut().enumerate() {
+        if let Some(fw) = fmt.width(c) {
+            *x = fw;
         }
     }
     let total = w.iter().sum();
@@ -2561,23 +2581,39 @@ impl Scene<'_> {
             let tr = Rect::from_min_size(pos2(tx0, y + 3.0 * z), vec2(w, h) * z);
             let grid = if d <= 1 || free { text_col.gamma_multiply(0.6) } else { col };
             let cell_bg = if d <= 1 || free { Color32::from_white_alpha(40) } else { t.background };
+            let fmt = mindfrei_core::table::fmt_of(n);
             pen.rect(tr, 3.0 * z, cell_bg, Some((1.0 * z.sqrt(), grid)));
             pen.rect(Rect::from_min_size(tr.min, vec2(w, TABLE_ROW) * z), 3.0 * z, grid.gamma_multiply(0.25), None);
-            let mut cx = tr.left();
-            for (c, cwid) in cw.iter().enumerate() {
-                if c > 0 {
-                    pen.polyline(&[pos2(cx, tr.top()), pos2(cx, tr.bottom())], 0.8 * z.sqrt(), grid, false);
-                }
-                for (ri, row) in tbl.iter().enumerate() {
-                    if let Some(cell) = row.get(c) {
-                        pen.text(pos2(cx + 7.0 * z, tr.top() + (ri as f32 * TABLE_ROW + TABLE_ROW / 2.0) * z), Align2::LEFT_CENTER, cell, TABLE_FS * z, ri == 0, text_col);
+            let xs: Vec<f32> = std::iter::once(0.0).chain(cw.iter().scan(0.0, |a, x| {
+                *a += x;
+                Some(*a)
+            })).collect();
+            let cols = cw.len();
+            for (ri, row) in tbl.iter().enumerate() {
+                for (c, cell) in row.iter().enumerate().take(cols) {
+                    let Some((rs, cs)) = fmt.span(ri, c) else { continue };
+                    let (rs, cs) = (rs.min(tbl.len() - ri), cs.min(cols - c));
+                    let cr = Rect::from_min_max(
+                        pos2(tr.left() + xs[c] * z, tr.top() + ri as f32 * TABLE_ROW * z),
+                        pos2(tr.left() + xs[c + cs] * z, tr.top() + (ri + rs) as f32 * TABLE_ROW * z),
+                    );
+                    if let Some(f) = fmt.fill(ri, c).and_then(parse_hex) {
+                        pen.rect(cr.shrink(0.5), 0.0, f, None);
+                    }
+                    // Linie links und oben, außer am Rand der Tabelle
+                    if c > 0 {
+                        pen.polyline(&[cr.left_top(), cr.left_bottom()], 0.8 * z.sqrt(), grid, false);
+                    }
+                    if ri > 0 {
+                        pen.polyline(&[cr.left_top(), cr.right_top()], 0.8 * z.sqrt(), grid, false);
+                    }
+                    if !cell.is_empty() {
+                        let fill = fmt.fill(ri, c).and_then(parse_hex);
+                        let tc = fill.map_or(text_col, |f| if f.r() as u32 * 299 + f.g() as u32 * 587 + f.b() as u32 * 114 > 140_000 { Color32::from_gray(25) } else { Color32::WHITE });
+                        let (pos, al) = if cs > 1 || rs > 1 { (cr.center(), Align2::CENTER_CENTER) } else { (pos2(cr.left() + 7.0 * z, cr.center().y), Align2::LEFT_CENTER) };
+                        pen.text(pos, al, cell, TABLE_FS * z, ri == 0, tc);
                     }
                 }
-                cx += cwid * z;
-            }
-            for ri in 1..tbl.len() {
-                let ly = tr.top() + ri as f32 * TABLE_ROW * z;
-                pen.polyline(&[pos2(tr.left(), ly), pos2(tr.right(), ly)], 0.8 * z.sqrt(), grid, false);
             }
             y += (h + 6.0) * z;
         }
