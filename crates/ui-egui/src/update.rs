@@ -84,7 +84,7 @@ pub fn parse_release(v: &Value) -> Option<Release> {
 /// Paketname dieser Plattform, wie ihn die CI veröffentlicht.
 pub fn platform_suffixes() -> &'static [&'static str] {
     if cfg!(target_os = "macos") {
-        if cfg!(target_arch = "aarch64") { &["macos-arm64-app.zip", "macos-arm64-15-app.zip"] } else { &["macos-x86_64-app.zip"] }
+        if cfg!(target_arch = "aarch64") { &["macos-arm64-app.zip"] } else { &["macos-x86_64-app.zip"] }
     } else if cfg!(windows) {
         &["windows-x86_64.zip"]
     } else if cfg!(target_arch = "aarch64") {
