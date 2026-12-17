@@ -372,6 +372,10 @@ pub struct Mindfrei {
     drag_moving: bool,
     /// gezogener Ziehpunkt einer Linie: Ziel, welcher der beiden, gespeicherte Form vorher
     drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
+    /// Griff einer Beziehung wird gezogen: Beziehung, Griff, Aussehen vorher, Zeiger
+    drag_part: Option<(usize, draw::ArrowPart, Option<String>, Pos2)>,
+    /// Zeiger beim Umhängen einer Beziehung (für die Vorschau)
+    drag_part_pos: Option<Pos2>,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
@@ -561,6 +565,8 @@ impl Mindfrei {
             last_heartbeat: -100.0,
             drag_moving: false,
             drag_bend: None,
+            drag_part: None,
+            drag_part_pos: None,
             free_move: settings.free_move,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
@@ -1174,6 +1180,7 @@ impl Mindfrei {
         self.drag_node = None;
         self.drag_pos = None;
         self.drag_bend = None;
+        self.drag_part = None;
         self.last_layout = None;
         self.center_on = None;
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
@@ -2651,6 +2658,64 @@ impl Mindfrei {
         layout::compute_measured(map, root, map.style.layout, &measure, &callout_w)
     }
 
+    /// Griff einer ausgewählten Beziehung ziehen: Beschriftung entlang der Linie, Mittelstück
+    /// einer gewinkelten Linie seitlich, Anfang oder Ende auf einen anderen Punkt (umhängen).
+    #[allow(clippy::too_many_arguments)]
+    fn part_drag(&mut self, resp: &egui::Response, i: usize, press: Option<draw::ArrowPart>, pos: Pos2, pts: Option<&[Pos2]>, z: f32, hit: &dyn Fn(Pos2) -> Option<NodeId>) {
+        let primary = resp.ctx.input(|inp| inp.pointer.button_down(egui::PointerButton::Primary) || inp.pointer.button_released(egui::PointerButton::Primary));
+        if resp.drag_started() && primary && self.link_from.is_none() {
+            if let (Some(part), Some(look)) = (press, self.s.map.arrows.get(i).map(|a| a.look.clone())) {
+                self.commit_edit();
+                self.drag_part = Some((i, part, look, pos));
+            }
+        }
+        let Some((i, part, old, start)) = self.drag_part.clone() else { return };
+        if i >= self.s.map.arrows.len() {
+            self.drag_part = None;
+            return;
+        }
+        if resp.dragged() {
+            let mut lk = mindfrei_core::look::ArrowLook::decode(old.as_deref().unwrap_or(""));
+            match part {
+                draw::ArrowPart::Label => {
+                    if let Some(p) = pts {
+                        lk.label_at = draw::polyline_fraction(p, pos).clamp(0.02, 0.98);
+                    }
+                }
+                draw::ArrowPart::Mid => lk.mid += (pos.x - start.x) / z.max(0.01),
+                draw::ArrowPart::From | draw::ArrowPart::To => {}
+            }
+            if matches!(part, draw::ArrowPart::Label | draw::ArrowPart::Mid) {
+                self.s.map.arrows[i].look = Some(lk.encode());
+            }
+            self.drag_part_pos = Some(pos);
+        }
+        if resp.drag_stopped() || !resp.ctx.input(|inp| inp.pointer.any_down()) {
+            self.drag_part = None;
+            self.drag_part_pos = None;
+            let now = std::mem::replace(&mut self.s.map.arrows[i].look, old.clone());
+            match part {
+                draw::ArrowPart::Label | draw::ArrowPart::Mid => {
+                    if now != old {
+                        let lk = mindfrei_core::look::ArrowLook::decode(now.as_deref().unwrap_or(""));
+                        self.exec("arrow.style", json!({"index": i, "labelAt": lk.label_at, "mid": lk.mid}));
+                    }
+                }
+                draw::ArrowPart::From | draw::ArrowPart::To => {
+                    let key = if part == draw::ArrowPart::From { "from" } else { "to" };
+                    let a = &self.s.map.arrows[i];
+                    match hit(pos) {
+                        Some(id) if id != a.from && id != a.to => {
+                            self.exec("arrow.set", json!({"index": i, key: id}));
+                            self.status = crate::i18n::tr("Beziehung umgehängt").into();
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
     /// Ziehpunkt einer Linie ziehen: Form live zeigen, beim Loslassen als ein Schritt
     /// über `node.bend` bzw. `arrow.set` speichern.
     fn bend_drag(&mut self, resp: &egui::Response, layout: &Layout, over: Option<(draw::BendTarget, usize)>, world: (f32, f32)) {
@@ -3016,14 +3081,40 @@ impl Mindfrei {
             let (tg, c) = handles?;
             [1usize, 2].into_iter().filter(|&k| c[k].distance(pos) <= 8.0).min_by(|&a, &b| c[a].distance(pos).total_cmp(&c[b].distance(pos))).map(|k| (tg, k - 1))
         };
-        let over_handle = pointer.and_then(handle_under);
+        // Griffe der ausgewählten Beziehung (Anfang, Ende, Beschriftung, Mittelstück)
+        let parts = scene.arrow_parts();
+        let sel_pts = scene.sel_arrow_points();
+        let part_under = |pos: Pos2| -> Option<draw::ArrowPart> {
+            parts.iter().map(|&(k, p)| (k, if k == draw::ArrowPart::Label { p } else { p }.distance(pos))).filter(|&(k, d)| d <= if k == draw::ArrowPart::Label { 16.0 } else { 8.0 }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(k, _)| k)
+        };
+        let press_part = if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(part_under) } else { None };
+        let over_part = pointer.and_then(part_under);
+        let over_handle = if over_part.is_some() { None } else { pointer.and_then(handle_under) };
         // Ziehen beginnt erst nach ein paar Pixeln: dort prüfen, wo die Taste gedrückt wurde
-        let press_handle = if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(handle_under) } else { over_handle };
-        if over_handle.is_some() || self.drag_bend.is_some() {
-            ui.ctx().set_cursor_icon(if self.drag_bend.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
+        let press_handle = if press_part.is_some() { None } else if resp.drag_started() { ui.input(|i| i.pointer.press_origin()).and_then(handle_under) } else { over_handle };
+        if over_handle.is_some() || over_part.is_some() || self.drag_bend.is_some() || self.drag_part.is_some() {
+            ui.ctx().set_cursor_icon(if self.drag_bend.is_some() || self.drag_part.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
+        }
+        if let (Some(pos), Some(i)) = (pointer, self.sel_arrow) {
+            let hit = |q: Pos2| -> Option<NodeId> {
+                let (x, y) = to_world(q);
+                layout.hit(x, y)
+            };
+            self.part_drag(&resp, i, press_part, pos, sel_pts.as_deref(), z, &hit);
+        }
+        // Vorschau beim Umhängen: gestrichelte Linie vom festen Ende zum Zeiger
+        if let (Some((_, part @ (draw::ArrowPart::From | draw::ArrowPart::To), _, _)), Some(q), Some(p)) = (self.drag_part.as_ref(), self.drag_part_pos, sel_pts.as_ref()) {
+            let fixed = if *part == draw::ArrowPart::From { p.last() } else { p.first() };
+            if let Some(&f) = fixed {
+                let col = t.select;
+                painter.add(egui::Shape::dashed_line(&[f, q], egui::Stroke::new(1.5, col), 6.0, 4.0));
+                painter.circle_stroke(q, 6.0, egui::Stroke::new(1.8, col));
+            }
         }
         if let Some(pos) = pointer {
-            self.bend_drag(&resp, &layout, press_handle, to_world(pos));
+            if self.drag_part.is_none() {
+                self.bend_drag(&resp, &layout, press_handle, to_world(pos));
+            }
         }
 
         // Hinweise oben: Fokus, Beziehung ziehen
@@ -3172,10 +3263,10 @@ impl Mindfrei {
         }
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
         let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
-        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
+        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && self.drag_part.is_none() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
             self.marquee = pointer;
         }
-        if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() {
+        if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
             if let Some(id) = pointer.and_then(hit_node).filter(|_| primary && !space) {
                 if id != self.s.map.root {
                     self.commit_edit();
@@ -3198,7 +3289,7 @@ impl Mindfrei {
                     let (ox, oy) = self.s.map.nodes[id].offset.unwrap_or((0.0, 0.0));
                     self.s.map.nodes[id].offset = Some((ox + d.x, oy + d.y));
                 }
-            } else if self.marquee.is_none() && self.drag_bend.is_none() {
+            } else if self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
                 self.pan += resp.drag_delta();
             }
         }

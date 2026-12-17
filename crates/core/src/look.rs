@@ -72,11 +72,15 @@ pub struct ArrowLook {
     pub start: bool,
     pub end: bool,
     pub width: f32,
+    /// Lage der Beschriftung entlang der Linie (0 = Anfang, 1 = Ende)
+    pub label_at: f32,
+    /// Versatz des mittleren Teilstücks einer gewinkelten Linie (Weltkoordinaten)
+    pub mid: f32,
 }
 
 impl Default for ArrowLook {
     fn default() -> Self {
-        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6 }
+        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0 }
     }
 }
 
@@ -100,6 +104,8 @@ impl ArrowLook {
                 "start" => l.start = v.trim() == "true",
                 "end" => l.end = v.trim() != "false",
                 "width" => l.width = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(l.width).clamp(0.5, 8.0),
+                "label" => l.label_at = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.5).clamp(0.0, 1.0),
+                "mid" => l.mid = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.0).clamp(-100_000.0, 100_000.0),
                 _ => {}
             }
         }
@@ -111,7 +117,14 @@ impl ArrowLook {
             LineShape::Straight => "straight",
             LineShape::Elbow => "elbow",
         };
-        format!("shape={shape};dash={};start={};end={};width={}", self.dash.id(), self.start, self.end, self.width)
+        let mut out = format!("shape={shape};dash={};start={};end={};width={}", self.dash.id(), self.start, self.end, self.width);
+        if (self.label_at - 0.5).abs() > 1e-4 {
+            out.push_str(&format!(";label={}", self.label_at));
+        }
+        if self.mid.abs() > 1e-3 {
+            out.push_str(&format!(";mid={}", self.mid));
+        }
+        out
     }
 }
 
@@ -163,7 +176,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Beziehung gestalten",
             menu: &["Format", "Beziehung"],
             shortcut: None,
-            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, reset?: bool}",
+            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), reset?: bool}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -202,6 +215,12 @@ pub fn specs() -> Vec<CommandSpec> {
                     }
                     if let Some(b) = p.get("end").and_then(Json::as_bool) {
                         l.end = b;
+                    }
+                    if let Some(t) = p.get("labelAt").and_then(Json::as_f64).filter(|t| t.is_finite()) {
+                        l.label_at = (t as f32).clamp(0.0, 1.0);
+                    }
+                    if let Some(m) = p.get("mid").and_then(Json::as_f64).filter(|m| m.is_finite()) {
+                        l.mid = (m as f32).clamp(-100_000.0, 100_000.0);
                     }
                     if let Some(w) = p.get("width").and_then(Json::as_f64) {
                         l.width = (w as f32).clamp(0.5, 8.0);
@@ -270,5 +289,23 @@ mod tests {
         assert_eq!(m.nodes[m.root].prop(P_BG_IMAGE), Some("data:image/png;base64,AAAA"));
         assert_eq!(from_freeplane(Some("LINE"), Some("2 7"), None, Some("NONE"), Some("DEFAULT")).map(|s| ArrowLook::decode(&s).dash), Some(Dash::Dot));
         assert_eq!(from_freeplane(None, None, None, Some("NONE"), Some("DEFAULT")), None);
+    }
+
+    #[test]
+    fn arrow_label_position_mid_and_reattach() {
+        let mut s = Session::new(crate::model::Map::new("M"));
+        let ids: Vec<_> = ["A", "B", "C"].iter().map(|t| s.execute("node.addChild", json!({"path": "", "text": t})).map(|_| s.sel).unwrap()).collect();
+        s.execute("arrow.add", json!({"from": ids[0], "to": ids[1], "label": "x"})).unwrap();
+        s.execute("arrow.style", json!({"index": 0, "shape": "elbow", "labelAt": 0.2, "mid": -35})).unwrap();
+        s.execute("arrow.set", json!({"index": 0, "bend": [[10, 10], [20, 20]]})).unwrap();
+        s.execute("arrow.set", json!({"index": 0, "to": ids[2]})).unwrap();
+        assert!(s.execute("arrow.set", json!({"index": 0, "to": ids[0]})).is_err());
+        let m = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+        let a = &m.arrows[0];
+        assert_eq!(m.nodes[a.to].text, "C");
+        assert_eq!(a.bend, None, "umgehängt: alte Biegung verworfen");
+        let l = ArrowLook::of(a);
+        assert!((l.label_at - 0.2).abs() < 1e-6 && (l.mid + 35.0).abs() < 1e-4);
+        assert_eq!(ArrowLook::default().encode(), "shape=curve;dash=dash;start=false;end=true;width=1.6");
     }
 }

@@ -452,13 +452,161 @@ pub fn shape_outline(kind: &str, r: Rect) -> Option<Vec<Pos2>> {
             let bump = 1.0 + 0.09 * (a * 12.0).sin().abs();
             pos2(c.x + hw * bump * a.cos() * 0.92, c.y + hh * bump * a.sin() * 0.92)
         }).collect(),
+        "parallelogram" => {
+            let k = (hh * 0.6).min(hw * 0.3);
+            vec![pos2(r.left() + k, r.top()), pos2(r.right(), r.top()), pos2(r.right() - k, r.bottom()), pos2(r.left(), r.bottom())]
+        }
+        "octagon" => {
+            let k = (hh * 0.55).min(hw * 0.3);
+            vec![
+                pos2(r.left() + k, r.top()),
+                pos2(r.right() - k, r.top()),
+                pos2(r.right(), r.top() + k),
+                pos2(r.right(), r.bottom() - k),
+                pos2(r.right() - k, r.bottom()),
+                pos2(r.left() + k, r.bottom()),
+                pos2(r.left(), r.bottom() - k),
+                pos2(r.left(), r.top() + k),
+            ]
+        }
+        "arrow" => {
+            let k = hh.min(hw * 0.3);
+            vec![r.left_top(), pos2(r.right() - k, r.top()), pos2(r.right(), c.y), pos2(r.right() - k, r.bottom()), r.left_bottom()]
+        }
+        "speech" => {
+            // Sprechblase: Körper oben, Spitze unten links
+            let tail = r.height() * 0.26;
+            let body = Rect::from_min_max(r.min, pos2(r.right(), r.bottom() - tail));
+            let rad = (body.height() * 0.3).min(10.0 * (r.height() / 40.0).max(0.5));
+            let mut pts = Vec::with_capacity(48);
+            let corners = [(body.right() - rad, body.top() + rad, -90.0f32), (body.right() - rad, body.bottom() - rad, 0.0), (body.left() + rad, body.bottom() - rad, 90.0), (body.left() + rad, body.top() + rad, 180.0)];
+            for (i, (cx, cy, a0)) in corners.into_iter().enumerate() {
+                if i == 2 {
+                    // Unterkante: vor der linken unteren Ecke die Spitze einfügen
+                    let x0 = body.left() + body.width() * 0.34;
+                    pts.push(pos2(x0, body.bottom()));
+                    pts.push(pos2(body.left() + body.width() * 0.12, r.bottom()));
+                    pts.push(pos2(body.left() + body.width() * 0.2, body.bottom()));
+                }
+                for k in 0..=6 {
+                    let a = (a0 + 90.0 * k as f32 / 6.0).to_radians();
+                    pts.push(pos2(cx + rad * a.cos(), cy + rad * a.sin()));
+                }
+            }
+            pts
+        }
+        "cylinder" => {
+            let e = (r.height() * 0.16).min(hw * 0.5);
+            let mut pts = Vec::with_capacity(52);
+            // oberer Rand (hintere Hälfte der Ellipse), rechte Seite, Boden, linke Seite
+            for k in 0..=24 {
+                let a = std::f32::consts::PI + std::f32::consts::PI * k as f32 / 24.0;
+                pts.push(pos2(c.x + hw * a.cos(), r.top() + e + e * a.sin()));
+            }
+            for k in 0..=24 {
+                let a = std::f32::consts::PI * k as f32 / 24.0;
+                pts.push(pos2(c.x + hw * a.cos(), r.bottom() - e + e * a.sin()));
+            }
+            pts
+        }
+        "wave" => {
+            // Zettel mit welliger Unterkante
+            let a = r.height() * 0.08;
+            let mut pts = vec![r.left_top(), r.right_top()];
+            for k in 0..=32 {
+                let t = 1.0 - k as f32 / 32.0;
+                pts.push(pos2(r.left() + r.width() * t, r.bottom() - a - a * (t * std::f32::consts::TAU).sin()));
+            }
+            pts
+        }
         _ => return None,
     })
 }
 
+/// Linienzug mit abgerundeten Ecken (Radius höchstens die halbe Länge der anliegenden Stücke).
+pub fn round_corners(pts: &[Pos2], radius: f32) -> Vec<Pos2> {
+    if pts.len() < 3 {
+        return pts.to_vec();
+    }
+    let mut out = vec![pts[0]];
+    for k in 1..pts.len() - 1 {
+        let (p, q, n) = (pts[k - 1], pts[k], pts[k + 1]);
+        let rad = radius.min(p.distance(q) / 2.0).min(q.distance(n) / 2.0);
+        if rad < 0.5 {
+            out.push(q);
+            continue;
+        }
+        let a = q + (p - q).normalized() * rad;
+        let b = q + (n - q).normalized() * rad;
+        for i in 0..=6 {
+            let t = i as f32 / 6.0;
+            // quadratische Bézierkurve mit der Ecke als Stützpunkt
+            let u = 1.0 - t;
+            out.push(pos2(u * u * a.x + 2.0 * u * t * q.x + t * t * b.x, u * u * a.y + 2.0 * u * t * q.y + t * t * b.y));
+        }
+    }
+    out.push(pts[pts.len() - 1]);
+    out
+}
+
+/// Rand der Deckfläche eines Zylinders (vordere Hälfte der oberen Ellipse).
+pub fn cylinder_rim(r: Rect) -> Vec<Pos2> {
+    let e = (r.height() * 0.16).min(r.width() * 0.25);
+    (0..=24)
+        .map(|k| {
+            let a = std::f32::consts::PI * k as f32 / 24.0;
+            pos2(r.center().x + r.width() / 2.0 * a.cos(), r.top() + e + e * a.sin())
+        })
+        .collect()
+}
+
+/// Innenfläche einer eigenen Form, in der Text, Bild und Symbole stehen.
+pub fn shape_inner(kind: Option<&str>, r: Rect) -> Rect {
+    match kind {
+        Some("diamond") => Rect::from_center_size(r.center(), vec2(r.width() / 1.5, r.height() / 1.6)),
+        Some("ellipse" | "cloud") => Rect::from_center_size(r.center(), vec2(r.width() / 1.2, r.height() / 1.3)),
+        Some("hexagon") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.8).max(8.0), r.height())),
+        Some("parallelogram") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.6).max(8.0), r.height())),
+        Some("octagon") => Rect::from_center_size(r.center(), vec2(r.width() / 1.15, r.height() / 1.1)),
+        Some("arrow") => Rect::from_min_size(r.min, vec2((r.width() - r.height() * 0.6).max(8.0), r.height())),
+        Some("speech") => Rect::from_min_size(r.min, vec2(r.width(), r.height() / 1.35)),
+        Some("cylinder") => Rect::from_min_max(pos2(r.left(), r.top() + r.height() * 0.29), r.max),
+        Some("wave") => Rect::from_min_size(r.min, vec2(r.width(), r.height() / 1.25)),
+        _ => r,
+    }
+}
+
+/// Außenmaß einer eigenen Form um einen Inhalt der Größe `w` × `h`.
+pub fn shape_outer(kind: Option<&str>, w: f32, h: f32) -> (f32, f32) {
+    match kind {
+        Some("diamond") => (w * 1.5, h * 1.6),
+        Some("ellipse" | "cloud") => (w * 1.2, h * 1.3),
+        Some("hexagon") => (w + h * 0.8, h),
+        Some("parallelogram") => (w + h * 0.6, h),
+        Some("octagon") => (w * 1.15, h * 1.1),
+        Some("arrow") => (w + h * 0.6, h),
+        Some("speech") => (w, h * 1.35),
+        Some("cylinder") => (w, h / 0.71),
+        Some("wave") => (w, h * 1.25),
+        _ => (w, h),
+    }
+}
+
 /// Ist der Umriss konvex (darf mit einem Polygon gefüllt werden)?
 fn convex(kind: &str) -> bool {
-    kind != "cloud"
+    !matches!(kind, "cloud" | "speech" | "wave")
+}
+
+/// Fläche eines sternförmigen Umrisses (von der Mitte aus sichtbar) als Fächer aus Dreiecken füllen.
+fn fan_fill(pen: &mut dyn Pen, pts: &[Pos2], c: Color32) {
+    let n = pts.len();
+    if n < 3 {
+        return;
+    }
+    let m = pts.iter().fold(Pos2::ZERO, |a, p| a + p.to_vec2()) / n as f32;
+    for k in 0..n {
+        pen.polygon(&[m, pts[k], pts[(k + 1) % n]], c);
+    }
 }
 const ICON: f32 = 17.0;
 const ROW2: f32 = 19.0;
@@ -665,12 +813,7 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
     // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
     let w = n.prop_f32(crate::model::P_WIDTH).map_or(w, |fw| w.max(fw));
     let h = n.prop_f32(crate::model::P_HEIGHT).map_or(h, |fh| h.max(fh));
-    match node_shape(map, n) {
-        Some("diamond") => (w * 1.5, h * 1.6),
-        Some("ellipse" | "cloud") => (w * 1.2, h * 1.3),
-        Some("hexagon") => (w + h * 0.8, h),
-        _ => (w, h),
-    }
+    shape_outer(node_shape(map, n), w, h)
 }
 
 /// Eigene Form eines Punkts; in der Blasen-Anordnung sind alle Punkte ohne eigene Form Ellipsen.
@@ -769,6 +912,15 @@ pub fn path_middle(path: &[[Pos2; 4]]) -> Pos2 {
         acc += d;
     }
     pts.first().copied().unwrap_or(Pos2::ZERO)
+}
+
+/// Griff an einer ausgewählten Beziehung: Beschriftung, Anfang, Ende oder Mittelstück.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArrowPart {
+    Label,
+    From,
+    To,
+    Mid,
 }
 
 /// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.
@@ -1903,6 +2055,26 @@ impl Scene<'_> {
                             pen.polyline(&pts, w, col, dashed);
                             head(pen, pts[2], b);
                         }
+                        LineStyle::RoundElbow if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
+                            let pts = if vertical {
+                                let my = (a.y + b.y) / 2.0;
+                                vec![a, pos2(a.x, my), pos2(b.x, my), b]
+                            } else {
+                                let mx = a.x + (b.x - a.x) * 0.4;
+                                vec![a, pos2(mx, a.y), pos2(mx, b.y), b]
+                            };
+                            let pts = round_corners(&pts, 10.0 * z);
+                            pen.polyline(&pts, w, col, dashed);
+                            if let Some(&q) = pts.get(pts.len().saturating_sub(2)) {
+                                head(pen, q, b);
+                            }
+                        }
+                        LineStyle::Arc if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
+                            let k = if vertical { pos2(b.x, a.y) } else { pos2(a.x, b.y) };
+                            let c = [a, a + (k - a) * 0.85, b + (k - b) * 0.85, b];
+                            pen.bezier(c, w, col, dashed);
+                            head(pen, c[2], b);
+                        }
                         _ => {
                             let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
                             if let Some(last) = path.last() {
@@ -1943,7 +2115,41 @@ impl Scene<'_> {
         Some((BendTarget::Node(id), c.map(|(x, y)| self.s(x, y))))
     }
 
+    /// Linienzug der ausgewählten Beziehung auf dem Bildschirm.
+    pub fn sel_arrow_points(&self) -> Option<Vec<Pos2>> {
+        let i = self.sel_arrow?;
+        let path = self.arrow_path(i)?;
+        Some(arrow_points(&path, &mindfrei_core::look::ArrowLook::of(self.map.arrows.get(i)?), self.z))
+    }
+
+    /// Griffe der ausgewählten Beziehung (Bildschirm): Anfang und Ende zum Umhängen, Beschriftung
+    /// zum Verschieben entlang der Linie, bei gewinkelter Form das Mittelstück.
+    pub fn arrow_parts(&self) -> Vec<(ArrowPart, Pos2)> {
+        let (Some(i), Some(pts)) = (self.sel_arrow, self.sel_arrow_points()) else { return Vec::new() };
+        let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { return Vec::new() };
+        let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+        let mut out = vec![(ArrowPart::From, first), (ArrowPart::To, end)];
+        if !self.map.arrows[i].label.is_empty() {
+            out.push((ArrowPart::Label, polyline_at(&pts, lk.label_at)));
+        }
+        if lk.shape == mindfrei_core::look::LineShape::Elbow && pts.len() == 4 {
+            out.push((ArrowPart::Mid, pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0)));
+        }
+        out
+    }
+
     fn bend_handles(&self, pen: &mut dyn Pen) {
+        for (part, p) in self.arrow_parts() {
+            let col = self.theme.select;
+            match part {
+                ArrowPart::From | ArrowPart::To => pen.rect(Rect::from_center_size(p, vec2(9.0, 9.0)), 1.5, self.theme.background, Some((1.8, col))),
+                ArrowPart::Label => pen.circle(p + vec2(0.0, -14.0 * self.z), 3.5, col, None),
+                ArrowPart::Mid => pen.rect(Rect::from_center_size(p, vec2(7.0, 14.0)), 3.0, self.theme.background, Some((1.8, col))),
+            }
+        }
+        if self.sel_arrow.is_some_and(|i| self.map.arrows.get(i).is_some_and(|a| mindfrei_core::look::ArrowLook::of(a).shape != mindfrei_core::look::LineShape::Curve)) {
+            return;
+        }
         let Some((_, c)) = self.handle_curve() else { return };
         let col = self.theme.select;
         for (end, h) in [(c[0], c[1]), (c[3], c[2])] {
@@ -2188,12 +2394,17 @@ impl Scene<'_> {
                 (Some(pts), k) => {
                     if convex(k) {
                         pen.polygon(pts, fill);
-                    } else {
+                    } else if k == "cloud" {
                         pen.rect(r.shrink(r.height() * 0.12), r.height() / 2.0, fill, None);
+                    } else if fill.a() > 0 {
+                        fan_fill(pen, pts, fill);
                     }
                     let mut ring = pts.clone();
                     ring.push(pts[0]);
                     pen.polyline(&ring, lw, col, false);
+                    if k == "cylinder" {
+                        pen.polyline(&cylinder_rim(r), lw, col, false);
+                    }
                 }
                 (None, "underline") => pen.polyline(&[r.left_bottom(), r.right_bottom()], 2.0 * z.sqrt(), col, false),
                 (None, "plain") => {}
@@ -2348,12 +2559,7 @@ impl Scene<'_> {
         let text_col = n.text_color.as_deref().and_then(parse_hex).unwrap_or(text_col);
         // Formen mit Rand um den Text (Raute, Ellipse …): Inhalt im inneren Rechteck
         let outer = r;
-        let r = match own_shape {
-            Some("diamond") => Rect::from_center_size(r.center(), vec2(r.width() / 1.5, r.height() / 1.6)),
-            Some("ellipse" | "cloud") => Rect::from_center_size(r.center(), vec2(r.width() / 1.2, r.height() / 1.3)),
-            Some("hexagon") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.8).max(8.0), r.height())),
-            _ => r,
-        };
+        let r = shape_inner(own_shape, r);
         // Inhalt: Bild, Symbole, Text, Marker
         let pad = node_pad(map, p.id, d) * z;
         let mut img_h = 0.0;
@@ -2627,13 +2833,14 @@ impl Scene<'_> {
         }
         for i in 0..self.map.arrows.len() {
             if let Some(path) = self.arrow_path(i) {
-                let pts = arrow_points(&path, mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]).shape);
+                let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+                let pts = arrow_points(&path, &lk, self.z);
                 for &q in &pts {
                     b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
                 }
-                // Beschriftung in der Wegmitte
+                // Beschriftung an ihrer Stelle auf dem Weg
                 if !self.map.arrows[i].label.is_empty() {
-                    let mid = polyline_middle(&pts);
+                    let mid = polyline_at(&pts, lk.label_at);
                     let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
                     b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
                 }
@@ -2692,7 +2899,7 @@ impl Scene<'_> {
             let lk = mindfrei_core::look::ArrowLook::of(a);
             let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
-            let pts = arrow_points(&path, lk.shape);
+            let pts = arrow_points(&path, &lk, z);
             let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { continue };
             match lk.dash {
                 mindfrei_core::look::Dash::Dash => pen.polyline(&pts, w, col, true),
@@ -2710,7 +2917,7 @@ impl Scene<'_> {
                 arrow_head(pen, fwd, first, s, col);
             }
             if !a.label.is_empty() {
-                let m = polyline_middle(&pts);
+                let m = polyline_at(&pts, lk.label_at);
                 let fs = 12.0 * z;
                 let w = (self.text_w)(&a.label, 12.0, false) * z + 12.0 * z;
                 let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
@@ -2724,7 +2931,7 @@ impl Scene<'_> {
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
         (0..self.map.arrows.len()).find(|&i| {
             self.arrow_path(i).is_some_and(|v| {
-                let pts = arrow_points(&v, mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]).shape);
+                let pts = arrow_points(&v, &mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]), self.z);
                 pts.windows(2).any(|w| dist_to_segment(pos, w[0], w[1]) < 7.0)
             })
         })
@@ -2732,13 +2939,13 @@ impl Scene<'_> {
 }
 
 /// Linienzug einer Beziehung in ihrer Form: gerade, gewinkelt oder wie geführt.
-fn arrow_points(path: &[[Pos2; 4]], shape: mindfrei_core::look::LineShape) -> Vec<Pos2> {
+pub fn arrow_points(path: &[[Pos2; 4]], look: &mindfrei_core::look::ArrowLook, z: f32) -> Vec<Pos2> {
     let (Some(f), Some(l)) = (path.first(), path.last()) else { return Vec::new() };
     let (first, end) = (f[0], l[3]);
-    match shape {
+    match look.shape {
         mindfrei_core::look::LineShape::Straight => vec![first, end],
         mindfrei_core::look::LineShape::Elbow => {
-            let mx = (first.x + end.x) / 2.0;
+            let mx = (first.x + end.x) / 2.0 + look.mid * z;
             vec![first, pos2(mx, first.y), pos2(mx, end.y), end]
         }
         // mehrteilig als ein Linienzug, damit die Strichelung durchläuft
@@ -2746,10 +2953,30 @@ fn arrow_points(path: &[[Pos2; 4]], shape: mindfrei_core::look::LineShape) -> Ve
     }
 }
 
-/// Punkt auf halber Länge eines Linienzugs.
-fn polyline_middle(pts: &[Pos2]) -> Pos2 {
+/// Lage eines Punkts als Anteil der Länge eines Linienzugs (0 = Anfang, 1 = Ende).
+pub fn polyline_fraction(pts: &[Pos2], p: Pos2) -> f32 {
     let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
-    let mut left = total / 2.0;
+    if total <= 0.0 {
+        return 0.5;
+    }
+    let (mut best, mut best_d, mut run) = (0.5, f32::INFINITY, 0.0);
+    for w in pts.windows(2) {
+        let ab = w[1] - w[0];
+        let len = ab.length();
+        let t = if len > 0.0 { ((p - w[0]).dot(ab) / (len * len)).clamp(0.0, 1.0) } else { 0.0 };
+        let d = p.distance(w[0] + ab * t);
+        if d < best_d {
+            (best, best_d) = ((run + t * len) / total, d);
+        }
+        run += len;
+    }
+    best
+}
+
+/// Punkt bei einem Anteil `t` der Länge eines Linienzugs.
+pub fn polyline_at(pts: &[Pos2], t: f32) -> Pos2 {
+    let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
+    let mut left = total * t.clamp(0.0, 1.0);
     for w in pts.windows(2) {
         let d = w[0].distance(w[1]);
         if d >= left && d > 0.0 {

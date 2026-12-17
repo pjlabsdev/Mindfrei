@@ -1025,16 +1025,18 @@ fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Linie", |ui| {
         let cur = app.s.map.style.line;
         let st = app.s.map.style.clone();
-        let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::Straight, Icon::LineStraight)];
-        column(ui, |ui| {
-            for (ls, icon) in &lines[..3] {
-                if small(ui, k, *icon, ls.label(), "Linienführung", cur == *ls, true).clicked() {
-                    app.exec("style.set", serde_json::json!({"line": ls.id()}));
+        let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
+        for chunk in lines[..3].chunks(3).chain(std::iter::once(&lines[3..5])) {
+            column(ui, |ui| {
+                for (ls, icon) in chunk {
+                    if small(ui, k, *icon, ls.label(), "Linienführung", cur == *ls, true).clicked() {
+                        app.exec("style.set", serde_json::json!({"line": ls.id()}));
+                    }
                 }
-            }
-        });
+            });
+        }
         column(ui, |ui| {
-            let (ls, icon) = lines[3];
+            let (ls, icon) = lines[5];
             if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
                 app.exec("style.set", serde_json::json!({"line": ls.id()}));
             }
@@ -2241,6 +2243,12 @@ fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ("Sechseck", "hexagon"),
                     ("Wolke", "cloud"),
                     ("Zettel", "sticky"),
+                    ("Parallelogramm", "parallelogram"),
+                    ("Achteck", "octagon"),
+                    ("Pfeil", "arrow"),
+                    ("Sprechblase", "speech"),
+                    ("Zylinder", "cylinder"),
+                    ("Welle", "wave"),
                     ("Unterstrichen", "underline"),
                     ("Nur Text", "plain"),
                 ] {
