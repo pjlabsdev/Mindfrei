@@ -403,7 +403,105 @@ impl Mindfrei {
         used
     }
 
+    /// Zeitnehmer unten links: Dauer seit Beginn der Präsentation.
+    fn present_clock(&self, painter: &egui::Painter, area: Rect, k: &Tok) {
+        let now = painter.ctx().input(|i| i.time);
+        let secs = (now - self.present_t0).max(0.0) as u64;
+        let text = if secs >= 3600 { format!("{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60) } else { format!("{:02}:{:02}", secs / 60, secs % 60) };
+        painter.text(area.left_bottom() + vec2(24.0, -20.0), Align2::LEFT_BOTTOM, format!("⏱ {text}"), FontId::proportional(13.0), k.dim);
+        painter.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+    }
+
+    /// Präsentation „Ast für Ast“: die ganze Map bleibt an ihrem Platz, jeder Schritt zeigt den nächsten Punkt.
+    fn presentation_traverse(&mut self, ui: &mut Ui) {
+        let Some(mut step) = self.present else { return };
+        let ctx = ui.ctx().clone();
+        let root = self.view_root.unwrap_or(self.s.map.root);
+        let order = mindfrei_core::slides::traverse(&self.s.map, root);
+        let (next, prev, esc, all) = ctx.input_mut(|i| {
+            let n = i.consume_key(Modifiers::NONE, Key::ArrowRight) || i.consume_key(Modifiers::NONE, Key::Space) || i.consume_key(Modifiers::NONE, Key::PageDown) || i.consume_key(Modifiers::NONE, Key::Enter) || i.consume_key(Modifiers::NONE, Key::ArrowDown);
+            let p = i.consume_key(Modifiers::NONE, Key::ArrowLeft) || i.consume_key(Modifiers::NONE, Key::PageUp) || i.consume_key(Modifiers::NONE, Key::ArrowUp) || i.consume_key(Modifiers::NONE, Key::Backspace);
+            let e = i.consume_key(Modifiers::NONE, Key::Escape);
+            let a = i.consume_key(Modifiers::NONE, Key::End);
+            (n, p, e, a)
+        });
+        let t = self.theme().clone();
+        let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
+        let area = resp.rect;
+        painter.rect_filled(area, 0.0, t.background);
+        let inking = self.ink.tool != InkTool::None;
+        if next || (resp.clicked() && !inking) {
+            step += 1;
+        }
+        if prev || (resp.secondary_clicked() && !inking) {
+            step = step.saturating_sub(1);
+        }
+        if all {
+            step = order.len().saturating_sub(1);
+        }
+        if esc && inking {
+            self.ink.tool = InkTool::None;
+        } else if esc || step >= order.len() {
+            self.present = None;
+            self.present_traverse = false;
+            self.ink = Ink::default();
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+            return;
+        }
+        self.present = Some(step);
+        let shown: std::collections::HashSet<NodeId> = order[..=step].iter().copied().collect();
+        let cur = order[step];
+        let (lines, full) = self.cached_layout(&painter, root);
+        let layout = full.only(&self.s.map, &|id| shown.contains(&id));
+        // ganze Map einpassen, damit nichts springt
+        let b = full.bounds;
+        let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
+        let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let hits = std::collections::HashSet::new();
+        Scene {
+            map: &self.s.map,
+            layout: &layout,
+            theme: &t,
+            lines: &lines_fn,
+            text_w: &tw,
+            z,
+            origin,
+            selected: None,
+            multi: &hits,
+            images: &self.images,
+            clip: None,
+            hits: &hits,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+        }
+        .draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+        let k = Tok::of(&t);
+        // der eben gezeigte Punkt ist hervorgehoben
+        if let Some(p) = layout.get(cur) {
+            let r = Rect::from_min_size(origin + vec2(p.rect.x, p.rect.y) * z, vec2(p.rect.w, p.rect.h) * z).expand(5.0);
+            painter.rect_stroke(r, 8.0, Stroke::new(2.5, k.accent), egui::StrokeKind::Outside);
+        }
+        painter.text(
+            area.right_bottom() - vec2(24.0, 20.0),
+            Align2::RIGHT_BOTTOM,
+            crate::i18n::trf("{} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet", &[&(step + 1), &order.len()]),
+            FontId::proportional(13.0),
+            k.dim,
+        );
+        let w = area.width() * (step + 1) as f32 / order.len() as f32;
+        painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
+        self.present_clock(&painter, area, &k);
+        self.ink(ui, &painter, &resp, step);
+    }
+
     pub(super) fn presentation(&mut self, ui: &mut Ui) {
+        if self.present_traverse {
+            return self.presentation_traverse(ui);
+        }
         let Some(mut slide) = self.present else { return };
         let ctx = ui.ctx().clone();
         let slides = mindfrei_core::slides::shown(&self.s.map);
@@ -507,6 +605,7 @@ impl Mindfrei {
         // Fortschrittsbalken
         let w = area.width() * (slide + 1) as f32 / slides.len() as f32;
         painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
+        self.present_clock(&painter, area, &k);
         self.ink(ui, &painter, &resp, slide);
     }
 

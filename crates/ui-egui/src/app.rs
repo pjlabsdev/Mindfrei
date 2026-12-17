@@ -363,6 +363,10 @@ pub struct Mindfrei {
     replace_notes: bool,
     focus_tags: bool,
     present_fit: bool,
+    /// Präsentation „Ast für Ast“ statt Folien
+    present_traverse: bool,
+    /// Beginn der Präsentation (egui-Zeit) für den Zeitnehmer
+    present_t0: f64,
     themes: Vec<Theme>,
     theme: usize,
     search: String,
@@ -569,6 +573,8 @@ impl Mindfrei {
             replace_notes: false,
             focus_tags: false,
             present_fit: false,
+            present_traverse: false,
+            present_t0: 0.0,
             theme: settings.theme.min(themes.len() - 1),
             themes,
             search: String::new(),
@@ -948,9 +954,13 @@ impl Mindfrei {
                 self.show_panel = true;
                 self.focus_tags = true;
             }
-            "view.present" | "view.presentFrom" => {
+            "view.present" | "view.presentFrom" | "view.presentTraverse" => {
                 self.commit_edit();
-                let start = if id == "view.presentFrom" {
+                self.present_traverse = id == "view.presentTraverse";
+                self.present_t0 = self.ctx.as_ref().map_or(0.0, |c| c.input(|i| i.time));
+                let start = if id == "view.presentTraverse" {
+                    0
+                } else if id == "view.presentFrom" {
                     let list = mindfrei_core::slides::shown(&self.s.map);
                     mindfrei_core::slides::slide_of(&self.s.map, &list, self.s.sel).unwrap_or(0)
                 } else {

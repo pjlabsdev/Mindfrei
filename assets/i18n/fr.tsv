@@ -2276,3 +2276,7 @@ Der Ausschnitt ist zu klein.	La sélection est trop petite.
 Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Seules les images incorporées peuvent être rognées (Insertion › Incorporer les images)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insérer une image dans la rubrique (ou y glisser un fichier) ; avec image : pivoter, retourner, rogner, taille, position
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Tracé : courbe, effilée, coude, coude arrondi, arc, droite
+Ast für\nAst	Branche par\nbranche
+Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	La carte se construit rubrique par rubrique dans l'ordre de lecture, avec chronomètre
+Präsentation Ast für Ast	Présentation branche par branche
+{} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Flèches pour naviguer, Fin affiche tout, Échap termine
