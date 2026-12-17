@@ -378,6 +378,7 @@ pub struct Mindfrei {
     autosave_pause_until: f64,
     last_heartbeat: f64,
     drag_moving: bool,
+    drag_snap_rest: Vec2,
     /// gezogener Ziehpunkt einer Linie: Ziel, welcher der beiden, gespeicherte Form vorher
     drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
@@ -570,6 +571,7 @@ impl Mindfrei {
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
             drag_moving: false,
+            drag_snap_rest: Vec2::ZERO,
             drag_bend: None,
             free_move: settings.free_move,
             mini_toolbar: settings.mini_toolbar,
@@ -3249,17 +3251,19 @@ impl Mindfrei {
         }
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
         let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
-        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && primary && !space && pointer.and_then(hit_node).is_none() && self.link_from.is_none() {
-            self.marquee = pointer;
+        let drag_origin = ui.input(|i| i.pointer.press_origin()).or(pointer);
+        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && primary && !space && drag_origin.and_then(hit_node).is_none() && self.link_from.is_none() {
+            self.marquee = drag_origin;
         }
         if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() {
-            if let Some(id) = pointer.and_then(hit_node).filter(|_| primary && !space) {
-                if id != self.s.map.root {
+            if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
+                if id != root {
                     self.commit_edit();
                     self.drag_node = Some(id);
                     self.s.sel = id;
                     self.drag_free_start = self.s.map.nodes[id].free;
                     self.drag_offset_start = self.s.map.nodes[id].offset;
+                    self.drag_snap_rest = Vec2::ZERO;
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
                 }
             }
@@ -3267,13 +3271,52 @@ impl Mindfrei {
         if resp.dragged() {
             if let Some(id) = self.drag_node {
                 self.drag_pos = pointer;
-                // freie Themen und frei verschobene Punkte folgen der Maus
-                let d = resp.drag_delta() / z;
-                if let Some((fx, fy)) = self.s.map.nodes[id].free {
-                    self.s.map.nodes[id].free = Some((fx + d.x, fy + d.y));
-                } else if self.drag_moving && !ui.input(|i| i.modifiers.alt) {
-                    let (ox, oy) = self.s.map.nodes[id].offset.unwrap_or((0.0, 0.0));
-                    self.s.map.nodes[id].offset = Some((ox + d.x, oy + d.y));
+                // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
+                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && !ui.input(|i| i.modifiers.alt) {
+                    let d = resp.drag_delta() / z + self.drag_snap_rest;
+                    let fixed = self.tb_cells.iter().map(|(r, _)| {
+                        let (x, y) = to_world(r.min);
+                        layout::Rect { x, y, w: r.width() / z, h: r.height() / z }
+                    });
+                    let hint = layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed, 4.0 / f64::from(z));
+                    let (dx, dy) = hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32));
+                    self.drag_snap_rest = Vec2::ZERO;
+                    if let Some(h) = hint {
+                        // Nur den Einrastversatz mitnehmen. Blockierte Bewegung nie nachholen.
+                        let [r, g, blue] = mindfrei_core::bewegung::HILFSFARBE;
+                        let [dash, gap] = mindfrei_core::bewegung::STRICHMUSTER;
+                        let guide = |a: Pos2, b: Pos2| {
+                            let line = Stroke::new(1.0, Color32::from_rgb(r, g, blue));
+                            painter.add(egui::Shape::dashed_line(&[a, b], line, dash as f32, gap as f32));
+                        };
+                        if let Some(v) = h.senkrecht {
+                            self.drag_snap_rest.x = d.x - dx;
+                            let x = origin.x + v.pos as f32 * z;
+                            let y0 = (origin.y + v.von as f32 * z).max(area.top());
+                            let y1 = (origin.y + v.bis as f32 * z).min(area.bottom());
+                            if y0 < y1 {
+                                guide(pos2(x, y0), pos2(x, y1));
+                            }
+                        }
+                        if let Some(v) = h.waagerecht {
+                            self.drag_snap_rest.y = d.y - dy;
+                            let y = origin.y + v.pos as f32 * z;
+                            let x0 = (origin.x + v.von as f32 * z).max(area.left());
+                            let x1 = (origin.x + v.bis as f32 * z).min(area.right());
+                            if x0 < x1 {
+                                guide(pos2(x0, y), pos2(x1, y));
+                            }
+                        }
+                    }
+                    if (dx, dy) != (0.0, 0.0) {
+                        let n = &mut self.s.map.nodes[id];
+                        if let Some((x, y)) = n.free {
+                            n.free = Some((x + dx, y + dy));
+                        } else {
+                            let (x, y) = n.offset.unwrap_or_default();
+                            n.offset = Some((x + dx, y + dy));
+                        }
+                    }
                 }
             } else if self.marquee.is_none() && self.drag_bend.is_none() {
                 self.pan += resp.drag_delta();
@@ -3320,6 +3363,10 @@ impl Mindfrei {
                 painter.text(pos + vec2(14.0, 10.0), Align2::LEFT_TOP, self.s.map.nodes[id].text.lines().next().unwrap_or(""), FontId::new(13.0, family(true)), t.select);
             }
             if resp.drag_stopped() {
+                if floating && alt {
+                    self.s.map.nodes[id].free = self.drag_free_start;
+                    self.s.map.nodes[id].offset = self.drag_offset_start;
+                }
                 if floating && !alt {
                     // Verschiebung als Schritt im Verlauf festhalten
                     let now = (self.s.map.nodes[id].free, self.s.map.nodes[id].offset);
@@ -3332,10 +3379,6 @@ impl Mindfrei {
                         self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
                     }
                 } else if let Some(tid) = target {
-                    if self.drag_moving {
-                        // Alt beim Loslassen: zurück an die Ausgangslage und umhängen
-                        self.s.map.nodes[id].offset = self.drag_offset_start;
-                    }
                     if self.s.map.nodes[id].parent != Some(tid) || floating {
                         self.exec("node.reparent", json!({"id": id, "parent": tid}));
                         self.status = "Punkt umgehängt".into();
@@ -4583,6 +4626,40 @@ mod headless {
         let saved = Session::open(orig).unwrap();
         assert_eq!(saved.map.nodes[saved.map.root].text, "Gerettet");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn fast_drag_stops_before_root_and_undo_restores_position() {
+        let mut map = Map::new("Mitte");
+        let id = map.add_child(map.root, "Start");
+        map.nodes[id].free = Some((-260.0, 0.0));
+        let mut a = app(map);
+        a.fit_next = false;
+        a.zoom = 1.25;
+        a.pan = Vec2::ZERO;
+        let ctx = a.ctx.clone().unwrap();
+        let frame = |a: &mut Mindfrei, events| {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+            ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+        };
+        frame(&mut a, vec![]);
+        let layout = a.last_layout.as_ref().unwrap();
+        let original = layout.get(id).unwrap().rect;
+        let (x, y) = original.center();
+        let start = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
+        let end = start + vec2(650.0, 0.0);
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        frame(&mut a, vec![egui::Event::PointerMoved(start), button(start, true)]);
+        frame(&mut a, vec![egui::Event::PointerMoved(end)]);
+        frame(&mut a, vec![button(end, false)]);
+        frame(&mut a, vec![]);
+        let result = a.last_layout.as_ref().unwrap();
+        let moved = result.get(id).unwrap().rect;
+        assert!(moved.x > original.x);
+        assert!((result.get(a.s.map.root).unwrap().rect.x - moved.right() - 6.0).abs() < 0.01);
+        assert_eq!(a.s.undo.len(), 1);
+        a.undo();
+        assert_eq!(a.s.map.nodes[id].free, Some((-260.0, 0.0)));
     }
 
     /// Alle Koordinaten der SVG-Elemente (ohne den Hintergrund) und die Größe des Dokuments.

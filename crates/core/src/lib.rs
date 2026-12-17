@@ -1,6 +1,7 @@
 //! Mindfrei-Kern: Datenmodell, Layout, Befehls-Engine und alle Dateiformate.
 //! Keine Oberfläche – genutzt von der App, der Kommandozeile und dem MCP-Server.
 
+pub mod bewegung;
 pub mod crypt;
 pub mod edraw;
 pub mod engine;
