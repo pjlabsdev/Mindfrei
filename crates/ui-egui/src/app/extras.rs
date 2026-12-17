@@ -506,31 +506,49 @@ impl Mindfrei {
     /// eine Datei, wird sie dort gespeichert; sonst landet sie als Sicherung ohne Lebenszeichen
     /// im Wiederherstellungsordner, und die neue Version bietet sie beim Start an.
     pub(super) fn keep_changes_for_restart(&mut self) -> bool {
+        if !self.commit_document_edits() {
+            return false;
+        }
         if !self.s.dirty {
             return true;
         }
-        if self.s.path.is_some() {
+        // Eine wiederhergestellte Map darf vor dem ausdrücklichen Speichern
+        // auch bei einem Update die ursprüngliche Datei nicht überschreiben.
+        if self.s.path.is_some() && self.recovery_file.is_none() {
             return self.save(false);
         }
-        self.commit_edit();
-        let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
-        let _ = std::fs::create_dir_all(&d);
-        // eigener Name je Prozess (zwei Fenster können gleichzeitig neu starten); ohne „sitzung-<pid>“
-        // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
-        let mm = d.join(format!("nach-update-{}.mm", std::process::id()));
-        let tmp = mm.with_extension("tmp");
-        if !self.s.file_bytes().is_ok_and(|b| std::fs::write(&tmp, b).is_ok()) || std::fs::rename(&tmp, &mm).is_err() {
+        let mm = if let Some(backup) = self.recovery_file.clone() {
+            // Die bereits wiederhergestellte Sicherung aktualisieren; ihre Begleitdatei
+            // verweist weiter auf das noch unberührte Original.
+            backup
+        } else {
+            let Some(d) = data_dir().map(|d| d.join("Wiederherstellung")) else { return false };
+            if std::fs::create_dir_all(&d).is_err() {
+                return false;
+            }
+            // eigener Name je Prozess (zwei Fenster können gleichzeitig neu starten); ohne „sitzung-<pid>“
+            // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
+            let backup = d.join(format!("nach-update-{}.mm", std::process::id()));
+            if std::fs::write(backup.with_extension("txt"), "").is_err() {
+                return false;
+            }
+            backup
+        };
+        // Eine Kopie schreiben (mit demselben Kennwortschutz), ohne Pfad oder Änderungsstatus
+        // des geöffneten Dokuments zu verändern, falls der Neustart anschließend scheitert.
+        let mut copy = Session::new(self.s.map.clone());
+        copy.password = self.s.password.clone();
+        if copy.save_to(mm.clone()).is_err() {
             return false;
         }
-        let _ = std::fs::write(mm.with_extension("txt"), "");
         let _ = std::fs::remove_file(lock_path(&mm));
         // die eigene minütliche Sicherung wäre doppelt
-        if let Some((own, meta)) = recovery_paths() {
-            let _ = std::fs::remove_file(lock_path(&own));
-            let _ = std::fs::remove_file(&own);
-            let _ = std::fs::remove_file(&meta);
+        if self.backup_written {
+            if let Some((own, _)) = recovery_paths() {
+                Self::remove_backup(&own);
+            }
+            self.backup_written = false;
         }
-        self.backup_written = false;
         true
     }
 
@@ -554,6 +572,7 @@ impl Mindfrei {
     pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
         let Some(orig) = self.recovery.clone() else { return };
         use super::dialog::{Dialog, Role};
+        let error = self.dialog_error.clone();
         let r = Dialog::new(crate::i18n::tr("Dokumentwiederherstellung"))
             .width(380.0)
             .button("Wiederherstellen", Role::Default)
@@ -565,36 +584,88 @@ impl Mindfrei {
                     super::dialog::hint(ui, &crate::i18n::trf("Datei: {}", &[&orig]));
                 }
                 super::dialog::hint(ui, crate::i18n::tr("Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten."));
+                if let Some(e) = &error {
+                    ui.add_space(4.0);
+                    let red = if ui.visuals().dark_mode { Color32::from_rgb(255, 153, 153) } else { Color32::from_rgb(164, 38, 44) };
+                    ui.add(egui::Label::new(RichText::new(e).color(red)).wrap());
+                }
             });
-        if r.cancel {
-            // Sicherung behalten und beim nächsten Start wieder fragen
-            self.recovery = None;
-            self.recovery_file = None;
-        }
-        let choice = if r.is("Wiederherstellen") {
-            Some(true)
+        let choice = if r.cancel {
+            Some(Decision::Cancel)
+        } else if r.is("Wiederherstellen") {
+            Some(Decision::Accept)
         } else if r.is("Verwerfen") {
-            Some(false)
+            Some(Decision::Discard)
         } else {
             None
         };
-        if let Some(restore) = choice {
+        if let Some(c) = choice {
+            self.resolve_recovery(c);
+        }
+    }
+
+    /// Wiederherstellen lässt die Sicherung liegen, bis die Map ausdrücklich gespeichert ist
+    /// (bis dahin kein AutoSpeichern aufs Original). Scheitert das Lesen, bleibt die Rückfrage
+    /// mit der Fehlermeldung offen und die Sicherung erhalten.
+    pub(super) fn resolve_recovery(&mut self, choice: Decision) {
+        let Some(orig) = self.recovery.clone() else { return };
+        let Some(mm) = self.recovery_file.clone() else {
             self.recovery = None;
-            if let Some(mm) = self.recovery_file.take() {
-                let meta = mm.with_extension("txt");
-                if restore {
-                    let bytes = std::fs::read(&mm).unwrap_or_default();
-                    match Session::from_bytes(&bytes, None) {
-                        Ok(s) => self.restored(s, &orig),
-                        // Sicherung einer geschützten Datei: nach dem Kennwort fragen (Inhalt bleibt im Speicher)
-                        Err(e) if e == crate::crypt::NEEDS_PASSWORD => self.password_dlg = Some(super::protect::PasswordDlg::new(super::protect::PwKind::Recover { bytes, orig: orig.clone() })),
-                        Err(_) => {}
+            return;
+        };
+        match choice {
+            Decision::Accept => {
+                let bytes = match std::fs::read(&mm) {
+                    Ok(b) => b,
+                    Err(e) => {
+                        self.dialog_error = Some(crate::i18n::trf("Wiederherstellung fehlgeschlagen: {}", &[&e.to_string()]));
+                        return;
+                    }
+                };
+                match Session::from_bytes(&bytes, None) {
+                    Ok(s) => self.restored(s, &orig),
+                    // Sicherung einer geschützten Datei: nach dem Kennwort fragen (Inhalt bleibt im Speicher)
+                    Err(e) if e == crate::crypt::NEEDS_PASSWORD => self.password_dlg = Some(super::protect::PasswordDlg::new(super::protect::PwKind::Recover { bytes, orig: orig.clone() })),
+                    Err(e) => {
+                        self.dialog_error = Some(crate::i18n::trf("Wiederherstellung fehlgeschlagen: {}", &[&e]));
+                        return;
                     }
                 }
-                let _ = std::fs::remove_file(&mm);
-                let _ = std::fs::remove_file(&meta);
-                let _ = std::fs::remove_file(lock_path(&mm));
             }
+            Decision::Discard => {
+                Self::remove_backup(&mm);
+                self.recovery_file = None;
+            }
+            // Sicherung behalten und beim nächsten Start wieder fragen
+            Decision::Cancel => self.recovery_file = None,
+        }
+        self.recovery = None;
+        self.dialog_error = None;
+    }
+
+    fn remove_backup(mm: &std::path::Path) {
+        let _ = std::fs::remove_file(mm);
+        let _ = std::fs::remove_file(mm.with_extension("txt"));
+        let _ = std::fs::remove_file(lock_path(mm));
+    }
+
+    /// Nur nach erfolgreichem Speichern oder bestätigtem Dokumentwechsel aufrufen:
+    /// eine wiederhergestellte Sicherung und die eigene Sitzungssicherung sind dann überholt.
+    pub(super) fn clear_saved_backups(&mut self) {
+        if self.recovery.is_none() {
+            if let Some(mm) = self.recovery_file.take() {
+                if self.s.path.as_ref() != Some(&mm) {
+                    Self::remove_backup(&mm);
+                }
+            }
+        }
+        if self.backup_written {
+            if let Some((mm, _)) = recovery_paths() {
+                if self.s.path.as_ref() != Some(&mm) {
+                    Self::remove_backup(&mm);
+                }
+            }
+            self.backup_written = false;
         }
     }
 
