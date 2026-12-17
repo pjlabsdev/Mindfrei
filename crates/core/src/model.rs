@@ -616,9 +616,15 @@ pub struct MapStyle {
     /// handgezeichneter Stil (leicht zittrige Linien und Rahmen)
     #[serde(default)]
     pub hand_drawn: bool,
-    /// Hintergrundmuster: dots | lines | grid | paper | linen | diagonal
+    /// Hintergrundmuster (siehe `look::TEXTURES`)
     #[serde(default)]
     pub texture: Option<String>,
+    /// Füllung im handgezeichneten Stil (siehe `look::SKETCH_FILLS`); None = voll
+    #[serde(default)]
+    pub sketch_fill: Option<String>,
+    /// Farbverlauf der Arbeitsfläche: von der Hintergrundfarbe nach unten zu dieser Farbe (#rrggbb)
+    #[serde(default)]
+    pub gradient: Option<String>,
     /// Designvorlage wie in EdrawMind (Nummer, siehe `edraw`): Form, Füllung, Rand, Textfarbe
     /// und Linie je Ebene. None = Gestaltung über `shape`/`line`/`theme`.
     #[serde(default)]
@@ -637,7 +643,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, design: None, palette: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
     }
 }
 
@@ -679,6 +685,12 @@ impl MapStyle {
         if let Some(t) = &self.texture {
             s.push_str(&format!(";texture={t}"));
         }
+        if let Some(f) = &self.sketch_fill {
+            s.push_str(&format!(";sketchFill={f}"));
+        }
+        if let Some(g) = &self.gradient {
+            s.push_str(&format!(";gradient={g}"));
+        }
         if let Some(d) = self.design {
             s.push_str(&format!(";design={d}"));
         }
@@ -707,6 +719,8 @@ impl MapStyle {
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "handDrawn" => st.hand_drawn = v.trim() == "true",
                 "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "sketchFill" => st.sketch_fill = crate::look::SKETCH_FILLS.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "gradient" => st.gradient = crate::theme::valid_color(v),
                 "design" => st.design = crate::edraw::design_named(v).map(|d| d.id),
                 "palette" => st.palette = crate::edraw::palette_named(v).map(|p| p.id),
                 _ => {}
