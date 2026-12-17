@@ -1735,3 +1735,15 @@ Für ältere Programme und E-Mails	For older programs and e-mail
 Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript for layout and graphics programs
 Notiz mit der Gliederung als Liste	Note with the outline as a list
 Druckfertige Datei	Print-ready file
+# Dialogfenster wie in Office
+OK	OK
+Nicht speichern	Don't Save
+Möchten Sie die Änderungen an „{}“ speichern?	Do you want to save the changes to “{}”?
+Wenn Sie nicht speichern, gehen Ihre Änderungen verloren.	If you don't save, your changes will be lost.
+Dokumentwiederherstellung	Document Recovery
+Später	Later
+Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	With “Later” the backup is kept until the next start.
+Als:	As:
+Suchen nach:	Find what:
+Ersetzen durch:	Replace with:
+„Ersetzen“ wirkt im ausgewählten Punkt.	“Replace” works in the selected topic.

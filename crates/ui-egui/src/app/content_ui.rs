@@ -18,6 +18,13 @@ pub struct Content {
     groups: Option<Vec<(String, String)>>,
 }
 
+impl Content {
+    /// Fenster „Erinnerung“ oder „Tag-Gruppen“ ist offen.
+    pub fn dialog_open(&self) -> bool {
+        self.edit.is_some() || self.groups.is_some()
+    }
+}
+
 /// Jetzt in Ortszeit als JJJJ-MM-TT HH:MM.
 pub(super) fn local_now() -> String {
     #[cfg(not(target_arch = "wasm32"))]
@@ -86,40 +93,41 @@ impl Mindfrei {
     /// Fenster für Erinnerung, Tag-Gruppen und fällige Erinnerungen.
     pub(super) fn content_windows(&mut self, ctx: &egui::Context) {
         let tr = crate::i18n::tr;
+        use super::dialog::{Dialog, Role};
         if let Some(mut at) = self.content.edit.take() {
-            let mut open = true;
-            let mut done = false;
-            egui::Window::new(tr("Erinnerung")).collapsible(false).resizable(false).open(&mut open).anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0)).show(ctx, |ui| {
-                ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
-                let r = ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("JJJJ-MM-TT HH:MM")).desired_width(180.0));
-                let valid = mindfrei_core::content::parse_when(&at).is_some();
-                if !valid {
-                    ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als JJJJ-MM-TT HH:MM eingeben"));
-                }
-                ui.small(tr("Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics)."));
-                ui.horizontal(|ui| {
-                    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                    if valid && (ui.add_enabled(valid, egui::Button::new(tr("Übernehmen"))).clicked() || enter) {
-                        let ids = self.targets();
-                        self.exec("node.remind", json!({"ids": ids, "at": at}));
-                        done = true;
+            let valid = mindfrei_core::content::parse_when(&at).is_some();
+            let r = Dialog::new(tr("Erinnerung"))
+                .width(320.0)
+                .button_if("OK", Role::Default, valid)
+                .button("Abbrechen", Role::Cancel)
+                .button("Erinnerung löschen", Role::Aside)
+                .show(ctx, |ui| {
+                    ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
+                    ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("JJJJ-MM-TT HH:MM")).desired_width(180.0));
+                    if mindfrei_core::content::parse_when(&at).is_none() {
+                        ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als JJJJ-MM-TT HH:MM eingeben"));
                     }
-                    if ui.button(tr("Erinnerung löschen")).clicked() {
-                        let ids = self.targets();
-                        self.exec("node.remind", json!({"ids": ids, "at": null}));
-                        done = true;
-                    }
+                    super::dialog::hint(ui, tr("Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics)."));
                 });
-            });
-            if open && !done {
+            let mut done = r.cancel;
+            if r.is("OK") && mindfrei_core::content::parse_when(&at).is_some() {
+                let ids = self.targets();
+                self.exec("node.remind", json!({"ids": ids, "at": at}));
+                done = true;
+            }
+            if r.is("Erinnerung löschen") {
+                let ids = self.targets();
+                self.exec("node.remind", json!({"ids": ids, "at": null}));
+                done = true;
+            }
+            if !done {
                 self.content.edit = Some(at);
             }
         }
         if let Some(mut groups) = self.content.groups.take() {
-            let mut open = true;
-            let mut done = false;
-            egui::Window::new(tr("Tag-Gruppen")).collapsible(false).open(&mut open).anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0)).show(ctx, |ui| {
-                ui.label(tr("Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt."));
+            let r = Dialog::new(tr("Tag-Gruppen")).width(420.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+                super::dialog::hint(ui, tr("Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt."));
+                ui.add_space(4.0);
                 let mut remove = None;
                 egui::Grid::new("tag_groups").num_columns(3).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
                     for (i, (name, tags)) in groups.iter_mut().enumerate() {
@@ -137,25 +145,25 @@ impl Mindfrei {
                 if ui.button(tr("Gruppe hinzufügen")).clicked() {
                     groups.push((String::new(), String::new()));
                 }
-                ui.separator();
-                if ui.button(tr("Übernehmen")).clicked() {
-                    let v: Vec<serde_json::Value> = groups
-                        .iter()
-                        .filter(|(n, _)| !n.trim().is_empty())
-                        .map(|(n, t)| json!({"name": n.trim(), "tags": t.split(',').map(str::trim).filter(|x| !x.is_empty()).collect::<Vec<_>>()}))
-                        .collect();
-                    self.exec("tags.groups", json!({"groups": v}));
-                    done = true;
-                }
             });
-            if open && !done {
+            let mut done = r.cancel;
+            if r.is("OK") {
+                let v: Vec<serde_json::Value> = groups
+                    .iter()
+                    .filter(|(n, _)| !n.trim().is_empty())
+                    .map(|(n, t)| json!({"name": n.trim(), "tags": t.split(',').map(str::trim).filter(|x| !x.is_empty()).collect::<Vec<_>>()}))
+                    .collect();
+                self.exec("tags.groups", json!({"groups": v}));
+                done = true;
+            }
+            if !done {
                 self.content.groups = Some(groups);
             }
         }
         if !self.content.alerts.is_empty() {
-            let mut close = false;
             let mut go = None;
-            egui::Window::new(tr("Fällige Erinnerungen")).collapsible(false).resizable(false).anchor(egui::Align2::RIGHT_BOTTOM, vec2(-16.0, -40.0)).show(ctx, |ui| {
+            // wie die Erinnerungen in Outlook: nicht modal, rechts unten
+            let r = Dialog::new(tr("Fällige Erinnerungen")).modeless().width(300.0).corner(egui::Align2::RIGHT_BOTTOM, vec2(-16.0, -40.0)).button("Schließen", Role::Cancel).show(ctx, |ui| {
                 for (id, text, at) in &self.content.alerts {
                     ui.horizontal(|ui| {
                         ui.label(egui::RichText::new(at).small());
@@ -164,10 +172,8 @@ impl Mindfrei {
                         }
                     });
                 }
-                if ui.button(tr("Schließen")).clicked() {
-                    close = true;
-                }
             });
+            let mut close = r.cancel;
             if let Some(id) = go.filter(|&i| i < self.s.map.nodes.len() && self.s.map.nodes[i].alive) {
                 self.reveal(id);
                 self.s.sel = id;
