@@ -15,3 +15,5 @@ pub mod update;
 pub use app::{migrate_from_pjmind, Mindfrei};
 #[cfg(not(target_arch = "wasm32"))]
 pub use app::register_renderer;
+#[cfg(not(target_arch = "wasm32"))]
+pub use app::install_crash_log;

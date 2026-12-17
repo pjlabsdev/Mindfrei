@@ -2282,3 +2282,24 @@ Präsentation Ast für Ast	Presentación rama por rama
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Flechas para avanzar, Fin muestra todo, Esc termina
 Ab aktueller Folie	Desde la diapositiva actual
 Ast für Ast	Rama por rama
+Mindfrei wurde unerwartet beendet	Mindfrei se cerró inesperadamente
+Bericht kopieren	Copiar informe
+Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei falló la última vez. Si hay cambios sin guardar, Mindfrei ofrece recuperarlos.
+Der Bericht liegt in {} und hilft, den Fehler zu finden.	El informe está en {} y ayuda a encontrar el error.
+Schmal	Estrecho
+Breit	Ancho
+Gliederung schmal	Esquema estrecho
+Gliederung breit	Esquema ancho
+Aufzählung in der Notiz	Lista en la nota
+Aufzählung ▾	Lista ▾
+• Punkt	• Viñeta
+– Strich	– Guion
+☐ Kästchen	☐ Casilla
+1. 2. 3.	1. 2. 3.
+1) 2) 3)	1) 2) 3)
+(1) (2) (3)	(1) (2) (3)
+I. II. III.	I. II. III.
+i. ii. iii.	i. ii. iii.
+A. B. C.	A. B. C.
+a) b) c)	a) b) c)
+Ohne Aufzählung	Sin lista

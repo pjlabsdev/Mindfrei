@@ -29,10 +29,23 @@ impl Mindfrei {
         let rows = self.visible_order();
         let mut finish: Option<bool> = None;
         let mut then_child = false;
-        egui::Frame::NONE.fill(k.card).show(ui, |ui| {
+        let narrow = self.outline_narrow;
+        let mut toggle = false;
+        // schmal: Blatt Papier in der Mitte auf grauem Grund; breit: über die ganze Fläche
+        egui::Frame::NONE.fill(if narrow { k.window } else { k.card }).show(ui, |ui| {
             ui.set_min_size(ui.available_size());
+            let full = ui.max_rect();
+            let seg = Rect::from_min_size(pos2(full.right() - 170.0, full.top() + 8.0), vec2(150.0, 24.0));
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                ui.add_space(18.0);
+                let avail = ui.available_width();
+                let w = if narrow { avail.min(780.0) } else { avail };
+                let paper = ui.painter().add(egui::Shape::Noop);
+                let top = ui.cursor().top();
+                ui.horizontal_top(|ui| {
+                ui.add_space((avail - w) / 2.0);
+                ui.vertical(|ui| {
+                ui.set_width(w);
+                ui.add_space(if narrow { 40.0 } else { 18.0 });
                 for id in rows {
                     let d = self.depth_rel(id);
                     let n = self.s.map.nodes[id].clone();
@@ -144,8 +157,36 @@ impl Mindfrei {
                     }
                 }
                 ui.add_space(40.0);
+                });
+                });
+                if narrow {
+                    let left = ui.min_rect().left() + (avail - w) / 2.0;
+                    let r = Rect::from_min_max(pos2(left, top + 16.0), pos2(left + w, ui.min_rect().bottom()));
+                    let shadow = egui::epaint::Shadow { offset: [0, 2], blur: 12, spread: 0, color: Color32::from_black_alpha(40) }.as_shape(r, 4.0);
+                    ui.painter().set(paper, egui::Shape::Vec(vec![shadow.into(), egui::Shape::rect_filled(r, 4.0, k.card)]));
+                }
             });
+            // Umschalter schmal/breit oben rechts
+            let p = ui.painter_at(full);
+            p.rect_filled(seg, 6.0, k.card);
+            p.rect_stroke(seg, 6.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+            for (i, (label, on)) in [(crate::i18n::tr("Schmal"), narrow), (crate::i18n::tr("Breit"), !narrow)].into_iter().enumerate() {
+                let r = Rect::from_min_size(seg.min + vec2(i as f32 * seg.width() / 2.0, 0.0), vec2(seg.width() / 2.0, seg.height())).shrink(2.0);
+                let resp = ui.interact(r, egui::Id::unique("outline_width").with(i), Sense::click());
+                if on {
+                    p.rect_filled(r, 5.0, k.accent_soft);
+                } else if resp.hovered() {
+                    p.rect_filled(r, 5.0, k.hover);
+                }
+                p.text(r.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.0), if on { k.text } else { k.dim });
+                if resp.clicked() && !on {
+                    toggle = true;
+                }
+            }
         });
+        if toggle {
+            self.run(if narrow { "view.outlineWide" } else { "view.outlineNarrow" });
+        }
         self.finish_edit(finish, then_child);
     }
 

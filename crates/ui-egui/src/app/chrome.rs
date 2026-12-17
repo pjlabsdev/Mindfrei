@@ -768,6 +768,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Seite löschen", "page.delete"),
     ("Präsentation starten", "view.present"),
     ("Präsentation Ast für Ast", "view.presentTraverse"),
+    ("Gliederung schmal", "view.outlineNarrow"),
+    ("Gliederung breit", "view.outlineWide"),
     ("Präsentation ab aktueller Folie", "view.presentFrom"),
     ("Folie aus Thema", "slide.add"),
     ("Folien automatisch erstellen", "slide.auto"),

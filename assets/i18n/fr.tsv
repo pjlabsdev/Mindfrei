@@ -2282,3 +2282,24 @@ Präsentation Ast für Ast	Présentation branche par branche
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Flèches pour naviguer, Fin affiche tout, Échap termine
 Ab aktueller Folie	À partir de la diapositive actuelle
 Ast für Ast	Branche par branche
+Mindfrei wurde unerwartet beendet	Mindfrei s'est fermé de manière inattendue
+Bericht kopieren	Copier le rapport
+Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei a planté la dernière fois. S'il y a des modifications non enregistrées, Mindfrei propose de les récupérer.
+Der Bericht liegt in {} und hilft, den Fehler zu finden.	Le rapport se trouve dans {} et aide à trouver l'erreur.
+Schmal	Étroit
+Breit	Large
+Gliederung schmal	Plan étroit
+Gliederung breit	Plan large
+Aufzählung in der Notiz	Liste dans la note
+Aufzählung ▾	Liste ▾
+• Punkt	• Puce
+– Strich	– Tiret
+☐ Kästchen	☐ Case
+1. 2. 3.	1. 2. 3.
+1) 2) 3)	1) 2) 3)
+(1) (2) (3)	(1) (2) (3)
+I. II. III.	I. II. III.
+i. ii. iii.	i. ii. iii.
+A. B. C.	A. B. C.
+a) b) c)	a) b) c)
+Ohne Aufzählung	Sans liste
