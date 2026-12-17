@@ -3922,7 +3922,7 @@ impl Mindfrei {
             egui::Panel::right("inspector")
                 .default_size(280.0)
                 .show_separator_line(false)
-                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 6, bottom: 4 }))
+                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
                 .show(root, |ui| {
                     egui::Frame::new()
                         .fill(k.card)
