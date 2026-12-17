@@ -2282,3 +2282,24 @@ Präsentation Ast für Ast	Presentation branch by branch
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Arrow keys to navigate, End shows everything, Esc ends
 Ab aktueller Folie	From current slide
 Ast für Ast	Branch by branch
+Mindfrei wurde unerwartet beendet	Mindfrei closed unexpectedly
+Bericht kopieren	Copy report
+Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei crashed last time. If there are unsaved changes, Mindfrei offers to recover them.
+Der Bericht liegt in {} und hilft, den Fehler zu finden.	The report is in {} and helps to find the bug.
+Schmal	Narrow
+Breit	Wide
+Gliederung schmal	Narrow outline
+Gliederung breit	Wide outline
+Aufzählung in der Notiz	List in the note
+Aufzählung ▾	List ▾
+• Punkt	• Bullet
+– Strich	– Dash
+☐ Kästchen	☐ Checkbox
+1. 2. 3.	1. 2. 3.
+1) 2) 3)	1) 2) 3)
+(1) (2) (3)	(1) (2) (3)
+I. II. III.	I. II. III.
+i. ii. iii.	i. ii. iii.
+A. B. C.	A. B. C.
+a) b) c)	a) b) c)
+Ohne Aufzählung	No list

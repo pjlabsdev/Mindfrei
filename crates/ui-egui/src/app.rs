@@ -20,6 +20,8 @@ mod dialog;
 mod extras;
 pub mod draw;
 pub use extras::migrate_from_pjmind;
+#[cfg(not(target_arch = "wasm32"))]
+pub use extras::install_crash_log;
 pub use draw::{branch_color, family, font_size, wrap_text};
 mod icons;
 #[cfg(test)]
@@ -182,6 +184,9 @@ struct Settings {
     /// Sprache der Rechtschreibprüfung (z. B. de_AT); `None` = wie System/Oberfläche
     #[serde(default)]
     spell_lang: Option<String>,
+    /// Gliederung als schmales Blatt statt über die ganze Breite
+    #[serde(default)]
+    outline_narrow: bool,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -227,6 +232,7 @@ impl Default for Settings {
             designs: Vec::new(),
             spell_check: true,
             spell_lang: None,
+            outline_narrow: false,
         }
     }
 }
@@ -402,6 +408,10 @@ pub struct Mindfrei {
     pub(crate) spell_lang: Option<String>,
     /// Fenster „Rechtschreibung“
     spell: spell_ui::Spell,
+    /// Gliederung schmal (Blatt) statt breit
+    outline_narrow: bool,
+    /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
+    crash_report: Option<(PathBuf, String)>,
     /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
     img_crop: Option<(NodeId, [f32; 4])>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
@@ -505,6 +515,10 @@ impl Mindfrei {
             .unwrap_or_default();
         let last_file = settings.last_file.clone();
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            app.crash_report = extras::take_crash_report();
+        }
         let arg = std::env::args().nth(1).filter(|a| {
             let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
             crate::import::IMPORT_EXT.contains(&ext.as_str())
@@ -601,6 +615,8 @@ impl Mindfrei {
             spell_check: settings.spell_check,
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
+            outline_narrow: settings.outline_narrow,
+            crash_report: None,
             img_crop: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
@@ -953,6 +969,10 @@ impl Mindfrei {
             "node.tagsEdit" => {
                 self.show_panel = true;
                 self.focus_tags = true;
+            }
+            "view.outlineNarrow" | "view.outlineWide" => {
+                self.outline_narrow = id == "view.outlineNarrow";
+                self.run("view.outline");
             }
             "view.present" | "view.presentFrom" | "view.presentTraverse" => {
                 self.commit_edit();
@@ -1938,7 +1958,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -2252,7 +2272,32 @@ impl Mindfrei {
         }
 
         ui.add_space(4.0);
-        ui.label(crate::i18n::tr("Notiz"));
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Notiz"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // Aufzählungsformate wie in Word: Punkt, Zahl, römisch, Buchstaben, Klammern
+                ui.menu_button(egui::RichText::new(crate::i18n::tr("Aufzählung ▾")).small(), |ui| {
+                    for (style, label) in [
+                        ("bullet", "• Punkt"),
+                        ("dash", "– Strich"),
+                        ("check", "☐ Kästchen"),
+                        ("number", "1. 2. 3."),
+                        ("paren", "1) 2) 3)"),
+                        ("parens", "(1) (2) (3)"),
+                        ("roman", "I. II. III."),
+                        ("romanLower", "i. ii. iii."),
+                        ("letter", "A. B. C."),
+                        ("letterLower", "a) b) c)"),
+                        ("none", "Ohne Aufzählung"),
+                    ] {
+                        if ui.button(crate::i18n::tr(label)).clicked() {
+                            self.exec_sel("note.list", json!({"style": style}));
+                            ui.close();
+                        }
+                    }
+                });
+            });
+        });
         let mut note = self.s.map.nodes[id].note.clone();
         let r = ui.add(
             egui::TextEdit::multiline(&mut note)
@@ -3423,7 +3468,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -4082,6 +4127,7 @@ impl Mindfrei {
         self.content_windows(ctx);
         self.spell_window(ctx);
         self.crop_window(ctx);
+        self.crash_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }
@@ -4272,6 +4318,7 @@ impl Mindfrei {
             last_update_check: self.last_update_check,
             free_move: self.free_move,
             custom_keys: self.custom_keys.clone(),
+            outline_narrow: self.outline_narrow,
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
