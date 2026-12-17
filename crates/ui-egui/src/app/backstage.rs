@@ -323,13 +323,15 @@ pub enum ExportCat {
 }
 
 /// Bildformate: (Endung, Name, Beschreibung)
-const IMAGE_TYPES: [(&str, &str, &str); 6] = [
+const IMAGE_TYPES: [(&str, &str, &str); 8] = [
     ("png", "PNG-Bild", "Scharfes Bild in doppelter Auflösung, mit Transparenz"),
     ("jpg", "JPEG-Bild", "Kleiner als PNG, ohne Transparenz"),
     ("svg", "Vektorgrafik", "Beliebig vergrößerbar, für Webseiten und Grafikprogramme"),
     ("webp", "WebP-Bild", "Kompakt für Webseiten"),
     ("tiff", "TIFF-Bild", "Für Druckereien und Bildarchive"),
     ("bmp", "Bitmap", "Unkomprimiertes Bild"),
+    ("gif", "GIF-Bild", "Für ältere Programme und E-Mails"),
+    ("eps", "EPS", "Encapsulated PostScript für Satz- und Grafikprogramme"),
 ];
 
 /// Ein Dateityp: (Endung, Name, Beschreibung)
@@ -351,6 +353,7 @@ const FILE_TYPES: [(&str, &[FileType]); 3] = [
             ("xmind", "XMind", "Für XMind 2020 und neuer"),
             ("mmap", "MindManager", "Für MindManager"),
             ("mm", "FreeMind/Freeplane", "Kopie im offenen Mindmap-Format"),
+            ("km", "KityMinder (.km)", "Für Mindmap-Webanwendungen im .km-Format"),
         ],
     ),
     (
@@ -360,6 +363,11 @@ const FILE_TYPES: [(&str, &[FileType]); 3] = [
             ("md", "Markdown", "Überschriften und Listen, mit Notizen und Links"),
             ("opml", "OPML", "Gliederung für Outliner und Notiz-Apps"),
             ("txt", "Nur-Text", "Eingerückte Gliederung als reiner Text"),
+            ("json", "JSON", "Baum mit Text, Notizen, Links, Symbolen und Attributen"),
+            ("ics", "Kalender (.ics)", "Aufgaben mit Termin als Kalendereinträge mit Erinnerung"),
+            ("csv", "Tabelle (.csv)", "Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme"),
+            ("enex", "Evernote", "Notiz mit der Gliederung als Liste"),
+            ("ps", "PostScript", "Druckfertige Datei"),
         ],
     ),
 ];
@@ -427,6 +435,14 @@ fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     if big_button(ui, k, Icon::Save, "Speichern\nunter").clicked() {
                         let kind = app.export_doc;
                         do_export(app, kind);
+                    }
+                    ui.add_space(18.0);
+                    section(ui, k, "Weitere Exporte");
+                    if tile_row(ui, k, Icon::Export, "Ast exportieren …", "Nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei").clicked() {
+                        app.run("file.exportBranch");
+                    }
+                    if tile_row(ui, k, Icon::Print, "Stapelexport …", "Mehrere Mindmap-Dateien auf einmal als PDF exportieren").clicked() {
+                        app.run("file.exportBatch");
                     }
                 }
             }
@@ -509,7 +525,7 @@ fn file_icon(p: &egui::Painter, r: Rect, ext: &str, k: &Tok) {
         "pptx" => Color32::from_rgb(0xc4, 0x3e, 0x1c),
         "pdf" => Color32::from_rgb(0xd1, 0x34, 0x38),
         "xmind" | "mmap" | "mm" => k.accent,
-        "png" | "jpg" | "svg" | "webp" | "tiff" | "bmp" => Color32::from_rgb(0x88, 0x5a, 0xc2),
+        "png" | "jpg" | "svg" | "webp" | "tiff" | "bmp" | "gif" | "eps" | "ps" => Color32::from_rgb(0x88, 0x5a, 0xc2),
         _ => Color32::from_rgb(0x5a, 0x62, 0x70),
     };
     let fold = r.width() * 0.32;
@@ -695,6 +711,15 @@ fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     };
     if tile_row(ui, k, Icon::Lock, title, desc).clicked() {
         app.password_dlg = Some(super::protect::PasswordDlg::new(super::protect::PwKind::Set));
+    }
+    if tile_row(ui, k, Icon::Undo, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen").clicked() {
+        app.run("file.versions");
+    }
+    if tile_row(ui, k, Icon::Import, "Dateien zusammenführen …", "Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen").clicked() {
+        app.run("file.merge");
+    }
+    if tile_row(ui, k, Icon::Open, "Ordnerstruktur importieren …", "Ordner und Dateien als Ast einfügen").clicked() {
+        app.run("file.importFolder");
     }
 }
 

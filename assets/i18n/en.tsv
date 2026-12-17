@@ -807,7 +807,7 @@ Drucken und PDF nutzen dasselbe Blatt.	Printing and PDF use the same sheet.
 Blatt hochkant	Sheet in portrait
 Blatt im Querformat	Sheet in landscape
 Hoch oder quer, je nach Form der Map	Portrait or landscape, depending on the shape of the map
-Alle 22 Anordnungen zeigen	Show all 22 layouts
+Alle 29 Anordnungen zeigen	Show all 29 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – colors “{}”, {}, {}, font {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Quickly collect ideas and drag them into groups
@@ -1511,3 +1511,227 @@ OPML	OPML
 Gliederung für Outliner und Notiz-Apps	Outline for outliners and note apps
 Nur-Text	Plain text
 PDF	PDF
+{} exportiert, {} fehlgeschlagen	{} exported, {} failed
+Alle Aufgaben	All tasks
+Alle Callouts	All callouts
+Alle Themen mit Beziehung	All topics with a relationship
+Alle Themen mit Notiz	All topics with a note
+Alle Themen mit Tags auswählen	Select all topics with tags
+Alle Umrandungen	All boundaries
+Alle Zusammenfassungen	All summaries
+Alle freien Themen	All floating topics
+Alle gesperrten Themen	All locked topics
+Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …	All, same level, next level, same type, branch, invert, topics with boundary, note …
+Als Gliederung	As outline
+Als Tabelle	As table
+Als ein Thema	As one topic
+An das Ende	Move to end
+An den Anfang	Move to start
+An den Anfang / an das Ende	Move to start / to end
+Anhang …	Attachment …
+Anhänge	Attachments
+Ast auswählen	Select branch
+Ast exportieren	Export branch
+Ast exportieren …	Export branch …
+Astlinie	Branch line
+Aufgaben mit Termin als Kalendereinträge mit Erinnerung	Tasks with a due date as calendar events with reminder
+Auswahl umkehren	Invert selection
+Baum mit Text, Notizen, Links, Symbolen und Attributen	Tree with text, notes, links, icons and attributes
+Datei anhängen …	Attach file …
+Dateien zusammenführen	Merge files
+Dateien zusammenführen (als Ast)	Merge files (as branch)
+Dateien zusammenführen (als Seiten)	Merge files (as pages)
+Dateien zusammenführen …	Merge files …
+Die Map hat noch keine Tags.	The map has no tags yet.
+Dieses Thema hat keine Anhänge.	This topic has no attachments.
+Durchgezogen	Solid
+Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …	Own shape for this topic: ellipse, diamond, hexagon, cloud, note …
+Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen.	One line per topic; indented lines become subtopics.
+Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Bring in another mind map as a main branch or as more pages
+Ellipse	Ellipse
+Exportiert:	Exported:
+Farbe	Color
+Farbe, Stärke und Strichart des Rahmens	Color, weight and dash style of the border
+Farbverlauf und Muster	Gradient and pattern
+Feste Textbreite, Mindesthöhe und Innenrand	Fixed text width, minimum height and padding
+Form des Themas	Topic shape
+Form wie das Design	Shape from the design
+Form: Ellipse	Shape: ellipse
+Form: Raute	Shape: diamond
+Form: Sechseck	Shape: hexagon
+Form: Wolke	Shape: cloud
+Freie Themen ausrichten	Align floating topics
+Freies Thema als Notizzettel	Floating topic as a sticky note
+Frühere gespeicherte Fassungen ansehen und wiederherstellen	View and restore earlier saved versions
+Für Mindmap-Webanwendungen im .km-Format	For mind map web apps using the .km format
+Genau zwei Themen auswählen (⌘-Klick)	Select exactly two topics (⌘-click)
+Gepunktet	Dotted
+Gestrichelt	Dashed
+Gitter	Grid
+Gleiche Ebene auswählen	Select same level
+Gleichen Typ auswählen	Select same type
+Größe	Size
+Größe des Themas	Topic size
+Hoch-/Tiefgestellt	Superscript/subscript
+Hochgestellt	Superscript
+In Unterthema kopieren	Copy into subtopic
+Inhalte einfügen	Paste special
+Inhalte einfügen …	Paste special …
+Inhalte einfügen, Anhang, Links in beide Richtungen, Tags verwalten	Paste special, attachment, two-way links, manage tags
+Innenrand	Padding
+Jede Zeile ein Thema	One topic per line
+Kalender	Calendar
+Kalender (.ics)	Calendar (.ics)
+KityMinder (.km)	KityMinder (.km)
+Klebezettel	Sticky note
+Kreis	Circle
+Links beidseitig	Two-way link
+Links in beide Richtungen	Two-way links
+Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Export several mind map files to PDF at once
+Mehrere Themen	Multiple topics
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Several subtopics at once: one line per topic (⌘M)
+Mindesthöhe	Minimum height
+Mindmap (.mm)	Mind map (.mm)
+Mittig	Middle
+Noch keine Versionen.	No versions yet.
+Nur Text in das Thema	Only text into the topic
+Nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei	Only the selected topic with its subtopics as a separate file
+Nächste Ebene auswählen	Select next level
+Ohne	None
+Ordner und Dateien als Ast einfügen	Insert folders and files as a branch
+Ordnerstruktur importieren	Import folder structure
+Ordnerstruktur importieren …	Import folder structure …
+Pfeil am Ende	Arrow at end
+Punkte mit … auswählen	Select topics with …
+Rahmen	Border
+Raute	Diamond
+Schatten	Shadow
+Schatten unter dem Thema	Shadow under the topic
+Sechseck	Hexagon
+Senkrecht	Vertical
+Senkrecht verteilen	Distribute vertically
+Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Backups of the saved file (newest first). One is created automatically on every save.
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Sort, move to start or end, split, merge, lock, align
+Sperren	Lock
+Sperren / Entsperren	Lock / unlock
+Stapelexport	Batch export
+Stapelexport (PDF)	Batch export (PDF)
+Stapelexport …	Batch export …
+Streifen	Stripes
+Strichart	Dash style
+Stärke	Weight
+Stärke, Strichart und Pfeil der Linie zu diesem Thema	Weight, dash style and arrow of the line to this topic
+Tag umbenennen	Rename tag
+Tags auflisten	List tags
+Tags verwalten	Manage tags
+Tags verwalten …	Manage tags …
+Termine als Kalender exportieren (.ics)	Export due dates as calendar (.ics)
+Text hier einfügen (⌘V) und die Art wählen:	Paste the text here (⌘V) and choose how:
+Textbreite	Text width
+Thema gegen Bearbeiten, Verschieben und Löschen sperren	Lock the topic against editing, moving and deleting
+Thema teilen	Split topic
+Thema teilen (je Zeile)	Split topic (per line)
+Themen zusammenführen	Merge topics
+Tiefgestellt	Subscript
+Unterpunkte A–Z sortieren	Sort subtopics A–Z
+Version geladen – mit ⌘Z rückgängig	Version loaded – undo with ⌘Z
+Version gesichert:	Version saved:
+Version sichern	Save version
+Version wiederherstellen	Restore version
+Versionen	Versions
+Versionen …	Versions …
+Waagrecht	Horizontal
+Waagrecht verteilen	Distribute horizontally
+Weitere Exporte	More exports
+Word	Word
+Zettel	Note card
+Zielordner für den Stapelexport (PDF)	Target folder for the batch export (PDF)
+Ziffern und + − = ( ) hoch- oder tiefstellen	Raise or lower digits and + − = ( )
+Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Select several topics to merge (⌘-click)
+Zurücksetzen	Reset
+⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Home / ⇧⌘End
+⌘Einfg	⌘Insert
+⌘M	⌘M
+Matrix (Zeilen)	Matrix (rows)
+Matrix (Spalten)	Matrix (columns)
+Baumtabelle	Tree table
+Vier Ecken	Four corners
+Sonnendiagramm	Sunburst
+Blasen	Bubbles
+Zeitachse nach links	Timeline to the left
+Zeiger	Pointer
+Laserpointer	Laser pointer
+Marker	Highlighter
+Radierer	Eraser
+Leeren	Clear
+Tabelle (.csv)	Table (.csv)
+Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tasks with workdays as CSV for spreadsheet apps
+Aufgaben als Tabelle exportieren (.csv)	Export tasks as table (.csv)
+Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Mark the selected task as a milestone (diamond)
+Als Tabelle exportieren …	Export as table …
+AT = Arbeitstage (Montag bis Freitag)	WD = workdays (Monday to Friday)
+Kanban: nach Name sortieren	Kanban: sort by name
+Kanban: nach Termin sortieren	Kanban: sort by due date
+Kanban: nach Priorität sortieren	Kanban: sort by priority
+Kanban: nach Fortschritt sortieren	Kanban: sort by progress
+Nach Name	By name
+Nach Termin	By due date
+Nach Priorität	By priority
+Nach Fortschritt	By progress
+Karten filtern …	Filter cards …
+Sortieren	Sort
+Karten sortieren	Sort cards
+Aufgaben auflisten	List tasks
+{} AT	{} WD
+Eigene Tastenkürzel	Custom shortcuts
+Taste drücken …	Press a key …
+Tasten aufnehmen	Record keys
+Befehl wählen	Choose command
+Eigenes Design übernehmen	Apply custom design
+Eigene Designs	Custom designs
+Dieses Design auf die Map anwenden	Apply this design to the map
+Aktuelles Design speichern	Save current design
+Gebogen	Curved
+Gewinkelt	Elbow
+Handgezeichnet	Hand-drawn
+Keines	None
+Linien	Lines
+Leinen	Linen
+keine	none
+Erinnerung	Reminder
+Tag-Gruppen	Tag groups
+Zeilenabstand	Line spacing
+Beziehung gestalten	Style relationship
+Fällige Erinnerungen	Due reminders
+Hintergrund und Stil	Background and style
+Tag setzen	Set tag
+Tag suchen	Find tag
+offen, in Arbeit, erledigt	open, in progress, done
+Wann soll Mindfrei an diesen Punkt erinnern?	When should Mindfrei remind you of this topic?
+JJJJ-MM-TT HH:MM	YYYY-MM-DD HH:MM
+Bitte als JJJJ-MM-TT HH:MM eingeben	Please enter as YYYY-MM-DD HH:MM
+Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	The reminder appears while Mindfrei is open and is included in the calendar export (.ics).
+Erinnerung löschen	Delete reminder
+Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	A topic carries at most one tag from each group, e.g. Status: open, in progress, done.
+Tags, mit Komma trennen	Tags, separated by commas
+Gruppe hinzufügen	Add group
+Feste Auswahl von Tags, z. B. Status oder Priorität.	A fixed choice of tags, e.g. status or priority.
+Tag-Gruppen bearbeiten …	Edit tag groups …
+Tag-Gruppen …	Tag groups …
+Erinnerung …	Reminder …
+Mehrere Themen …	Multiple topics …
+Festlegen …	Set …
+Die Map hat keine Tags.	The map has no tags.
+Pfeil am Anfang	Arrow at start
+Linien und Formen wie von Hand gezeichnet	Lines and shapes as if drawn by hand
+Schräg	Diagonal
+Hintergrundbild …	Background image …
+Hintergrundbild	Background image
+Bild entfernen	Remove image
+Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Background color, pattern, image and hand-drawn style
+Nach Tag	By tag
+Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung	Multiple topics, sticky note, paste special, attachment, two-way links, tags, reminder
+Für ältere Programme und E-Mails	For older programs and e-mail
+Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript for layout and graphics programs
+Notiz mit der Gliederung als Liste	Note with the outline as a list
+Druckfertige Datei	Print-ready file

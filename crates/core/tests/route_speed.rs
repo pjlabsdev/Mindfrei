@@ -22,7 +22,7 @@ fn route_large_map() {
     // Beziehungen quer über die Map
     let firsts: Vec<usize> = m.nodes[r].children.iter().map(|&a| m.nodes[a].children[0]).collect();
     for w in firsts.windows(2) {
-        m.arrows.push(mindfrei_core::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None });
+        m.arrows.push(mindfrei_core::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None, look: None });
     }
     let typed = m.nodes[r].children[3];
     let mut times = Vec::new();

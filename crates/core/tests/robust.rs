@@ -67,6 +67,7 @@ fn random_maps_route_without_panic_or_nan() {
                 label: "L".into(),
                 color: None,
                 bend,
+                look: None,
             });
         }
         m.style.shape = Shape::ALL[r.u(Shape::ALL.len())];

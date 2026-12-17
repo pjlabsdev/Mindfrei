@@ -17,7 +17,8 @@ Verwendung:
   mindfrei-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
   mindfrei-cli export <datei.mm> <format> [ziel] [--pages all]
                                                 Format: md, opml, txt, mm, html, docx, xlsx, pptx,
-                                                xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf;
+                                                xmind, mmap, json, km, ics, csv, enex,
+                                                png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps;
                                                 --pages all: alle Seiten (Bilder/SVG: Datei je Seite)
   mindfrei-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
   mindfrei-cli update-check                     auf GitHub nach einer neuen Version suchen
@@ -162,7 +163,7 @@ fn run(args: &[String]) -> Result<(), String> {
                     rest.push(a);
                 }
             }
-            let fmt = rest.first().ok_or("Format fehlt (md, opml, txt, mm, html, docx, xlsx, pptx, xmind, mmap, png, jpg, bmp, tiff, webp, svg, pdf)")?;
+            let fmt = rest.first().ok_or("Format fehlt (md, opml, txt, mm, html, docx, xlsx, pptx, xmind, mmap, json, km, ics, csv, enex, png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps)")?;
             let mut p = json!({"format": fmt, "pages": pages});
             if let Some(t) = rest.get(1) {
                 p["path"] = json!(t);

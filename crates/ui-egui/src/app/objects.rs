@@ -26,6 +26,8 @@ pub struct Board {
     pub timer_end: Option<f64>,
     pub timer_min: u32,
     pub focus_idea: bool,
+    /// Filter der Kanban-Karten (Text, Tag, Verantwortliche)
+    pub filter: String,
 }
 
 /// Beispiele für das Formelfenster.
@@ -374,6 +376,19 @@ impl Mindfrei {
                 ui.add_space(12.0);
                 let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
                 ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
+                if !brainstorm {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.menu_button(crate::i18n::tr("Sortieren"), |ui| {
+                            for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
+                                if ui.button(crate::i18n::tr(label)).clicked() {
+                                    act.push(("kanban.sort", json!({"by": by})));
+                                    ui.close();
+                                }
+                            }
+                        });
+                        ui.add(egui::TextEdit::singleline(&mut self.board.filter).hint_text(crate::i18n::tr("Karten filtern …")).desired_width(200.0));
+                    });
+                }
             });
             ui.add_space(8.0);
             if brainstorm {
@@ -465,10 +480,15 @@ impl Mindfrei {
                                 self.card_editor(ui, hr, &mut act);
                             }
                             ui.add_space(4.0);
-                            let mut slots: Vec<f32> = Vec::new();
-                            for &id in &cards {
+                            // (Mitte der Karte, Platz in der Spalte) – gefilterte Karten fehlen
+                            let mut slots: Vec<(f32, usize)> = Vec::new();
+                            let filter = if brainstorm { String::new() } else { self.board.filter.trim().to_lowercase() };
+                            for (i, &id) in cards.iter().enumerate() {
+                                if !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
+                                    continue;
+                                }
                                 let r = self.card(ui, &k, &t, id, col, col_w, brainstorm, &mut act, &mut select);
-                                slots.push(r.center().y);
+                                slots.push((r.center().y, i));
                             }
                             // Karte hinzufügen
                             ui.add_space(2.0);
@@ -482,7 +502,8 @@ impl Mindfrei {
                         if let (Some(d), Some(p)) = (self.board.drag, pointer) {
                             if rect.contains(p) && d != c {
                                 let slots = &fr.inner;
-                                let idx = slots.iter().filter(|&&y| y < p.y).count();
+                                let n = self.s.map.nodes[c].children.len();
+                                let idx = slots.iter().find(|s| s.0 >= p.y).map_or(n, |s| s.1);
                                 drop_target = Some((c, idx));
                                 ui.painter().rect_stroke(rect, 10.0, Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
                             }
@@ -724,4 +745,11 @@ impl Mindfrei {
 fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// Karte passt zum Filter: Text, Notiz, Tags oder Attribute enthalten den Suchtext (klein geschrieben).
+fn card_matches(n: &crate::model::Node, filter: &str) -> bool {
+    n.text.to_lowercase().contains(filter)
+        || n.note.to_lowercase().contains(filter)
+        || n.attributes.iter().any(|(k, v)| k.to_lowercase().contains(filter) || v.to_lowercase().contains(filter))
 }
