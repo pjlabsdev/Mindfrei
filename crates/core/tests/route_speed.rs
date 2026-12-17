@@ -36,7 +36,7 @@ fn route_large_map() {
         let t = std::time::Instant::now();
         let l = layout::compute(&m, LayoutKind::Mindmap, &measure);
         times.push(t.elapsed().as_secs_f64() * 1000.0);
-        for c in l.curves.iter().chain(&l.arrow_paths).flatten().flatten() {
+        for c in l.curves.iter().flatten().flat_map(|p| p.iter()).chain(l.arrow_paths.iter().flatten().flatten()) {
             for (x, y) in c {
                 check = check.rotate_left(7) ^ (x.to_bits() as usize) ^ ((y.to_bits() as usize) << 32);
             }

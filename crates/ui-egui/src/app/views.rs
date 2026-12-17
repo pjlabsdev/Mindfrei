@@ -461,7 +461,7 @@ impl Mindfrei {
         let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
         let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
         let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let hits = std::collections::HashSet::new();
         Scene {
