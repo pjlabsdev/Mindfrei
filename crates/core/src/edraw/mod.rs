@@ -121,6 +121,10 @@ pub struct D {
     pub sum_line: B,
     /// Thema der Zusammenfassung
     pub sum_topic: L,
+    /// Callout (Sprechblase am Punkt)
+    pub callout: L,
+    /// Beziehungslinie
+    pub relation: B,
     /// Schriftgrößen: Mitte, Hauptast, Unterpunkt, freier Punkt, Zusammenfassung
     pub fonts: [f32; 5],
 }

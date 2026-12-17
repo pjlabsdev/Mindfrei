@@ -112,6 +112,7 @@ for t in d['themes']:
         levels: [{', '.join(lv)}],
         edges: [{', '.join(edges)}],
         boundary: {bx(7)}, sum_line: {bx(8)}, sum_topic: {level(t,6,st)},
+        callout: {level(t,5,'1')}, relation: {bx(12)},
         fonts: [{', '.join(f'{v:.1f}' for v in fonts)}] }},""")
 pal=[]
 for k,v in d['colors'].items():

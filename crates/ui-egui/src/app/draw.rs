@@ -2791,9 +2791,12 @@ impl Scene<'_> {
         let z = self.z;
         let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
         let r = self.r(&p.rect);
-        let col = branch_color(self.map, self.theme, p.id);
+        let des = design_of(self.map).map(|(d, _)| d.callout);
+        let col = des.and_then(|l| design_paint(self.map, p.id, l.line).or_else(|| design_paint(self.map, p.id, l.fill))).unwrap_or_else(|| branch_color(self.map, self.theme, p.id));
         let Some(b) = self.callout_rect(p) else { return };
-        let fill = mix(self.theme.background, col, 0.14);
+        // Callout nach dem Design: Füllung, Rand und Schrift wie in EdrawMind
+        let fill = des.and_then(|l| design_paint(self.map, p.id, l.fill)).unwrap_or_else(|| mix(self.theme.background, col, 0.14));
+        let tcol = des.and_then(|l| design_paint(self.map, p.id, l.text)).map(|c| c.to_opaque()).unwrap_or(if des.is_some() { on(fill) } else { self.theme.text });
         // Spitze von der Kante der Blase, die dem Punkt zugewandt ist, zum Punkt
         let near_x = |x: f32| x.clamp(b.left() + 10.0 * z, b.right() - 24.0 * z);
         if b.bottom() <= r.top() || b.top() >= r.bottom() {
@@ -2813,7 +2816,7 @@ impl Scene<'_> {
         pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
         let mut y = b.top() + 6.0 * z;
         for l in text.lines() {
-            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, self.theme.text);
+            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, tcol);
             y += crate::layout::CALLOUT_LINE * z;
         }
     }
@@ -2832,7 +2835,9 @@ impl Scene<'_> {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
             let Some(path) = self.arrow_path(i) else { continue };
-            let col = a.color.as_deref().and_then(parse_hex).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
+            // ohne eigene Farbe: Farbe der Beziehung aus dem Design
+            let rel = design_of(self.map).map(|(d, _)| d.relation);
+            let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
             let lk = mindfrei_core::look::ArrowLook::of(a);
             let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();

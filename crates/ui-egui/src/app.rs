@@ -4286,7 +4286,8 @@ mod tests {
                 s.map.add_child(a, "Unterthema");
             }
             s.map.nodes[a].summary = Some("Zusammenf.".into());
-            s.map.add_child(r, "Thema");
+            let m = s.map.add_child(r, "Thema");
+            s.map.nodes[m].callout = Some("Callout".into());
             let c = s.map.add_child(r, "Thema");
             s.map.nodes[c].boundary = Some(String::new());
             for _ in 0..2 {
