@@ -8,6 +8,7 @@ pub mod export;
 pub mod fonts;
 pub mod formats;
 pub mod formula;
+pub mod imaging;
 pub mod import;
 pub mod kiwi;
 pub mod layout;

@@ -2253,3 +2253,26 @@ Vorschläge:	Suggestions:
 keine Vorschläge	no suggestions
 Ändern	Change
 Ignorieren	Ignore
+Bild bearbeiten	Edit picture
+Bildgröße	Picture size
+Bildposition	Picture position
+Bild zuschneiden	Crop picture
+Bild ändern …	Change picture …
+Rechts drehen	Rotate right
+Links drehen	Rotate left
+Waagrecht spiegeln	Flip horizontal
+Senkrecht spiegeln	Flip vertical
+Zuschneiden …	Crop …
+Drehen, Spiegeln und Zuschneiden gehen bei eingebetteten Bildern.	Rotate, flip and crop work on embedded pictures.
+Größer	Larger
+Kleiner	Smaller
+Standardgröße	Default size
+Lage zum Text	Position next to text
+Bildposition|Oben	Top
+Bildposition|Unten	Bottom
+Bildposition|Links	Left
+Bildposition|Rechts	Right
+Der Ausschnitt ist zu klein.	The selection is too small.
+Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Only embedded pictures can be cropped (Insert › Embed pictures)
+Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insert a picture into the topic (or drag a file onto it); with a picture: rotate, flip, crop, size, position
+Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Line routing: curve, tapered, elbow, rounded elbow, arc, straight

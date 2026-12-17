@@ -723,11 +723,12 @@ pub fn table_box(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32)
 /// Bildgröße im Punkt (höchstens 180 × 140).
 pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32)> {
     let key = map.nodes[id].image.as_deref()?;
+    let k = mindfrei_core::imaging::scale(&map.nodes[id]);
     if key.starts_with("clip:") {
-        return Some((CLIP, CLIP));
+        return Some((CLIP * k, CLIP * k));
     }
     let (w, h) = images.size(key).unwrap_or((120.0, 80.0));
-    let s = (180.0 / w.max(1.0)).min(140.0 / h.max(1.0)).min(1.0);
+    let s = (180.0 * k / w.max(1.0)).min(140.0 * k / h.max(1.0)).min(k.max(1.0));
     Some((w * s, h * s))
 }
 
@@ -850,18 +851,25 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
     let img = image_box(map, id, images);
     let fb = formula_box(map, id, depth, text_w);
     let tb = table_box(map, id, text_w);
+    // Bild links oder rechts neben dem Text statt darüber/darunter
+    let side_img = img.filter(|_| matches!(mindfrei_core::imaging::position(n), "left" | "right"));
+    let img = if side_img.is_some() { None } else { img };
     let w = (icons + tw + markers)
         .max(r2)
         .max(img.map(|i| i.0).unwrap_or(0.0))
         .max(fb.as_ref().map(|b| b.w).unwrap_or(0.0))
         .max(tb.as_ref().map(|t| t.1).unwrap_or(0.0))
         .max(if depth == 0 { 80.0 } else { 24.0 });
-    let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 * mindfrei_core::look::line_spacing(n) };
+    let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some() || side_img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 * mindfrei_core::look::line_spacing(n) };
     let h = text_h
         + if r2 > 0.0 { ROW2 } else { 0.0 }
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
         + tb.as_ref().map(|t| t.2 + 6.0).unwrap_or(0.0);
+    let (w, h) = match side_img {
+        Some((iw, ih)) => (w + iw + 8.0, h.max(ih)),
+        None => (w, h),
+    };
     let w = w + 2.0 * pad.x;
     let h = h + 2.0 * pad.y;
     // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
@@ -2726,14 +2734,34 @@ impl Scene<'_> {
         // Inhalt: Bild, Symbole, Text, Marker
         let pad = node_pad(map, p.id, d) * z;
         let mut img_h = 0.0;
+        let mut r = r;
+        let mut side_img = false;
         if let (Some(key), Some((iw, ih))) = (n.image.as_deref(), image_box(map, p.id, self.images)) {
-            let ir = Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + ih * z / 2.0), vec2(iw, ih) * z);
+            let size = vec2(iw, ih) * z;
+            let ir = match mindfrei_core::imaging::position(n) {
+                "left" => Rect::from_min_size(pos2(r.left() + pad.x, r.center().y - size.y / 2.0), size),
+                "right" => Rect::from_min_size(pos2(r.right() - pad.x - size.x, r.center().y - size.y / 2.0), size),
+                "bottom" => Rect::from_center_size(pos2(r.center().x, r.bottom() - pad.y - size.y / 2.0), size),
+                _ => Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + size.y / 2.0), size),
+            };
             if let Some(name) = key.strip_prefix("clip:") {
                 clipart(pen, ir, name, col, t.dark);
             } else {
                 pen.image(ir, key);
             }
-            img_h = (ih + 6.0) * z;
+            // Text und Symbole kommen in den Rest des Punkts
+            match mindfrei_core::imaging::position(n) {
+                "left" => {
+                    r.min.x += size.x + 8.0 * z;
+                    side_img = true;
+                }
+                "right" => {
+                    r.max.x -= size.x + 8.0 * z;
+                    side_img = true;
+                }
+                "bottom" => r.max.y -= size.y + 6.0 * z,
+                _ => img_h = (ih + 6.0) * z,
+            }
         }
         let no_text = n.text.trim().is_empty() && (n.formula.is_some() || n.table.is_some() || n.image.is_some());
         let lines = if no_text { Vec::new() } else { (self.lines)(p.id) };
@@ -2751,7 +2779,8 @@ impl Scene<'_> {
         } else {
             r.left() + pad.x
         };
-        let top = r.top() + pad.y + img_h;
+        // neben einem Bild steht der Text senkrecht in der Mitte
+        let top = if side_img { (r.center().y - lines.len().max(1) as f32 * lh / 2.0).max(r.top() + pad.y) } else { r.top() + pad.y + img_h };
         for (i, ic) in icons.iter().enumerate() {
             let at = pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0);
             paint_icon(pen, ic, at, 15.0 * z);
