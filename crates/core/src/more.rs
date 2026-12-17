@@ -186,7 +186,8 @@ fn dash_ok(v: &str) -> Result<()> {
 
 /// Liest eine Eigenschaft „k=v;k=v“.
 pub fn kv(s: Option<&str>) -> Vec<(String, String)> {
-    s.unwrap_or("")
+    let Some(s) = s.filter(|s| !s.is_empty()) else { return Vec::new() };
+    s
         .split(';')
         .filter_map(|p| p.split_once('='))
         .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))

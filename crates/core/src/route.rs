@@ -151,6 +151,38 @@ impl std::hash::Hasher for CellHash {
     }
 }
 
+/// Schneller Hash für Schlüssel aus vielen kleinen Zahlen (wie FxHash, mit Abschlussmischung).
+struct FastHash(u64);
+
+impl std::hash::Hasher for FastHash {
+    fn finish(&self) -> u64 {
+        // Abschlussmischung (wie bei splitmix64), damit nahe Eingaben weit auseinanderliegen
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for c in bytes.chunks(8) {
+            let mut b = [0u8; 8];
+            b[..c.len()].copy_from_slice(c);
+            self.write_u64(u64::from_le_bytes(b));
+        }
+    }
+    fn write_u8(&mut self, v: u8) {
+        self.write_u64(v as u64);
+    }
+    fn write_u32(&mut self, v: u32) {
+        self.write_u64(v as u64);
+    }
+    fn write_usize(&mut self, v: usize) {
+        self.write_u64(v as u64);
+    }
+    fn write_u64(&mut self, v: u64) {
+        self.0 = (self.0.rotate_left(5) ^ v).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
+    }
+}
+
 /// Abrunden ohne Bibliotheksaufruf (auch für negative Werte).
 fn floor_i32(v: f32) -> i32 {
     let t = v as i32;
@@ -358,25 +390,68 @@ fn routable(dir: Dir) -> bool {
     matches!(dir, Dir::Right | Dir::Left | Dir::Down | Dir::Up)
 }
 
-/// Wege aller Äste (Index wie `layout.placed`) und aller Beziehungen (Index wie `map.arrows`).
+thread_local! {
+    static MEMO: std::cell::RefCell<Memos> = const { std::cell::RefCell::new(Memos { exact: None, quick: None }) };
+    static QUICK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Schnellmodus für rasche Folgen von Änderungen (Tippen, Ziehen): Linien, deren Umweg erst
+/// gesucht werden müsste, behalten vorläufig ihren alten Weg (mitverschoben) bzw. die einfache
+/// Form; das Ergebnis heißt dann `provisional`. Gibt den vorigen Stand zurück.
+pub fn set_quick(on: bool) -> bool {
+    QUICK.with(|q| q.replace(on))
+}
+
+/// Letzte genaue Führung und die letzte vorläufige (für gleiche Lage im nächsten Bild).
+struct Memos {
+    exact: Option<Memo>,
+    quick: Option<Memo>,
+}
+
+fn paths_of(memo: &Memo) -> (Curves, Paths, bool) {
+    (memo.curves.clone(), memo.arrows.clone(), memo.provisional)
+}
+
+/// Wege mehrerer Linien, geteilt zwischen Zwischenspeicher und Anordnung (ohne Kopie je Bild).
+pub type Paths = std::sync::Arc<Vec<Option<Path>>>;
+/// Wege der Äste, jeder einzeln geteilt (unveränderte Äste werden nicht kopiert).
+pub type Curves = std::sync::Arc<Vec<Option<std::sync::Arc<Path>>>>;
+
+/// Wege aller Äste (Index wie `layout.placed`) und aller Beziehungen (Index wie `map.arrows`);
+/// zuletzt, ob sie nur vorläufig sind (Schnellmodus, siehe `set_quick`).
 /// `None` wo die Anordnung selbst führt (Listen, Achsen, freie Themen) oder ein Ende unsichtbar ist.
 /// Von Hand gebogene Linien behalten ihre Form; alle anderen weichen Punkten und Linien aus.
 ///
 /// Die Oberfläche ordnet in jedem Bild neu an. Unveränderte Lage wird nicht neu geführt, und bei
 /// kleinen Änderungen (eine Linie biegen, einen Punkt verschieben) werden nur die Linien neu
 /// geführt, deren Umgebung sich geändert hat – mit demselben Ergebnis wie eine volle Führung.
-pub fn route_all(layout: &Layout, map: &Map) -> (Vec<Option<Path>>, Vec<Option<Path>>) {
+/// Vorläufige Ergebnisse dienen nie als Grundlage der genauen Führung: diese vergleicht immer mit
+/// der letzten genauen.
+pub fn route_all(layout: &Layout, map: &Map) -> (Curves, Paths, bool) {
     let (key, sig) = route_keys(layout, map);
-    thread_local!(static MEMO: std::cell::RefCell<Option<Memo>> = const { std::cell::RefCell::new(None) });
+    let quick = QUICK.with(std::cell::Cell::get);
     MEMO.with(|m| {
         let mut m = m.borrow_mut();
-        if let Some(hit) = m.as_ref().filter(|memo| memo.key == key) {
-            return (hit.edges.iter().map(|e| e.path.clone()).collect(), hit.arrows.clone());
+        if let Some(hit) = m.exact.as_ref().filter(|memo| memo.key == key) {
+            return paths_of(hit);
         }
-        let prev = m.take().filter(|memo| memo.sig == sig);
-        let memo = route_memo(layout, map, prev.as_ref(), key, sig);
-        let out = (memo.edges.iter().map(|e| e.path.clone()).collect(), memo.arrows.clone());
-        *m = Some(memo);
+        if quick {
+            if let Some(hit) = m.quick.as_ref().filter(|memo| memo.key == key) {
+                return paths_of(hit);
+            }
+            let memo = route_memo(layout, map, m.exact.as_ref().filter(|memo| memo.sig == sig), key, sig, true);
+            let out = paths_of(&memo);
+            if memo.provisional {
+                m.quick = Some(memo);
+            } else {
+                (m.exact, m.quick) = (Some(memo), None);
+            }
+            return out;
+        }
+        let prev = m.exact.take().filter(|memo| memo.sig == sig);
+        let memo = route_memo(layout, map, prev.as_ref(), key, sig, false);
+        let out = paths_of(&memo);
+        (m.exact, m.quick) = (Some(memo), None);
         out
     })
 }
@@ -384,8 +459,9 @@ pub fn route_all(layout: &Layout, map: &Map) -> (Vec<Option<Path>>, Vec<Option<P
 /// Schlüssel der ganzen Lage (`key`) und ihres Aufbaus ohne Maße und Biegungen (`sig`).
 fn route_keys(layout: &Layout, map: &Map) -> (u64, u64) {
     use std::hash::{Hash, Hasher};
-    let mut k = std::collections::hash_map::DefaultHasher::new();
-    let mut s = std::collections::hash_map::DefaultHasher::new();
+    // schneller Hash (in jedem Bild über alle Punkte); Kollisionen sind bei 64 Bit praktisch ausgeschlossen
+    let mut k = FastHash(0);
+    let mut s = FastHash(0);
     (map.style.shape as u8, layout.placed.len(), map.arrows.len()).hash(&mut s);
     for p in &layout.placed {
         let n = &map.nodes[p.id];
@@ -430,7 +506,11 @@ struct Memo {
     edges: Vec<EdgeMemo>,
     /// Ende-Rechtecke und Biegung je Beziehung
     arrow_in: Vec<Option<(Rect, Rect, Option<Bend>)>>,
-    arrows: Vec<Option<Path>>,
+    arrows: Paths,
+    /// Wege aller Äste (wie `edges[..].path`)
+    curves: Curves,
+    /// Schnellmodus: mindestens eine Linie nur vorläufig
+    provisional: bool,
 }
 
 #[derive(Clone, Default)]
@@ -445,7 +525,7 @@ struct EdgeMemo {
     /// läuft auch die beste einfache Form durch einen Punkt (Wegsuche erwünscht)?
     wants: bool,
     granted: bool,
-    path: Option<Path>,
+    path: Option<std::sync::Arc<Path>>,
 }
 
 /// Hülle der Ziehpunkte eines Wegs (die Kurven liegen darin).
@@ -535,7 +615,7 @@ fn arrow_area(ra: Rect, rb: Rect, old: Option<&Path>) -> Rect {
 }
 
 /// Führt alle Linien; mit `prev` (gleicher Aufbau) nur die, deren Umgebung sich geändert hat.
-fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u64) -> Memo {
+fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u64, quick: bool) -> Memo {
     let shape = map.style.shape;
     let n = layout.placed.len();
     let rects: Vec<(Rect, Option<Rect>)> = layout.placed.iter().map(|p| (p.rect, p.callout)).collect();
@@ -559,6 +639,9 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
     // Was hat sich gegenüber dem letzten Mal geändert? (Rechtecke und Hindernis-Formen, alt und neu)
     let mut changed = Changed::default();
     let mut dirty = vec![true; n];
+    // Schnellmodus: Weg des Asts aus dem letzten Mal, um dieses Stück verschoben
+    let mut shift: Vec<Option<P>> = vec![None; n];
+    let mut provisional = false;
     if let Some(pm) = prev {
         for i in 0..n {
             let ((r0, c0), (r1, c1)) = (pm.rects[i], rects[i]);
@@ -574,11 +657,29 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
                 break;
             }
         }
-        if changed.len() <= MAX_CHANGES {
+        if quick && changed.len() <= MAX_CHANGES {
+            provisional = changed.len() > 0 || dirty.iter().any(|&d| d);
+            // Schnellmodus: Äste mit unveränderten Enden behalten ihren Weg, verschobene Äste
+            // (Enden um dasselbe Stück versetzt, etwa der Teilbaum eines breiter werdenden
+            // Punkts) werden mitverschoben – vorläufig, bis Ruhe ist
+            for (i, e) in edges.iter().enumerate() {
+                let old = &pm.edges[i];
+                if !dirty[i] || old.bent != e.bent {
+                    continue;
+                }
+                let (Some((p0, a0, b0, v0)), Some((p1, a1, b1, v1))) = (old.ends, e.ends) else { continue };
+                let d = (a1.0 - a0.0, a1.1 - a0.1);
+                let moved = |c: Curve| c.map(|p| (p.0 + d.0, p.1 + d.1));
+                if p0 == p1 && v0 == v1 && (b1.0 - b0.0, b1.1 - b0.1) == d && old.base.map(moved) == e.base {
+                    dirty[i] = false;
+                    shift[i] = Some(d);
+                }
+            }
+        } else if changed.len() <= MAX_CHANGES {
             for (i, e) in edges.iter().enumerate() {
                 if !dirty[i] {
                     if let Some((_, a, b, _)) = e.ends {
-                        dirty[i] = changed.hits(edge_area(a, b, pm.edges[i].path.as_ref()));
+                        dirty[i] = changed.hits(edge_area(a, b, pm.edges[i].path.as_deref()));
                     }
                 }
             }
@@ -590,7 +691,7 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
 
     // Hindernisse: alle Punkte und die üblichen bzw. gebogenen Formen aller Äste –
     // nur aufbauen, wenn überhaupt ein Ast neu bewertet wird
-    let needs_obs = (0..n).any(|i| dirty[i] && edges[i].ends.is_some() && !edges[i].bent) || {
+    let needs_obs = (0..n).any(|i| dirty[i] && edges[i].ends.is_some() && !edges[i].bent) || (!quick && {
         let mut budget = ENGINE_BUDGET;
         let mut any = false;
         for (i, e) in edges.iter().enumerate() {
@@ -600,7 +701,8 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
             any |= granted && prev.is_none_or(|pm| pm.edges[i].granted != granted) && e.ends.is_some();
         }
         any
-    };
+    });
+    let mv = |c: Curve, d: Option<P>| d.map_or(c, |d| c.map(|p| (p.0 + d.0, p.1 + d.1)));
     let mut obs = Obstacles::new(if needs_obs { layout.placed.as_slice() } else { &[] });
     for (i, p) in layout.placed.iter().enumerate().filter(|_| needs_obs) {
         if let (Some(c), Some((par, ..))) = (edges[i].base, edges[i].ends) {
@@ -616,7 +718,7 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
         let (Some((par, a, b, vertical)), Some(def)) = (e.ends, e.base) else { continue };
         if !dirty[i] {
             if let Some(pm) = prev {
-                (e.simple, e.wants) = (pm.edges[i].simple, pm.edges[i].wants);
+                (e.simple, e.wants) = (pm.edges[i].simple.map(|(k, c)| (k, mv(c, shift[i]))), pm.edges[i].wants);
             }
             continue;
         }
@@ -652,16 +754,21 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
         }
         let Some((par, a, b, _)) = e.ends else { continue };
         let granted = e.granted;
-        if let Some(pm) = prev.filter(|pm| !dirty[i] && pm.edges[i].granted == granted) {
-            e.path.clone_from(&pm.edges[i].path);
+        if let Some(pm) = prev.filter(|pm| !dirty[i] && (quick || pm.edges[i].granted == granted)) {
+            e.path = match shift[i] {
+                None => pm.edges[i].path.clone(),
+                Some(_) => pm.edges[i].path.as_ref().map(|p| std::sync::Arc::new(p.iter().map(|&c| mv(c, shift[i])).collect())),
+            };
             continue;
         }
         let Some(def) = e.base else { continue };
-        e.path = Some(match e.simple {
+        e.path = Some(std::sync::Arc::new(match e.simple {
             None => vec![def],
             Some((cost, c)) => {
                 let mut chosen = vec![c];
-                if e.granted {
+                // Schnellmodus: Wegsuche aufschieben, bis Ruhe ist
+                provisional |= e.granted && quick;
+                if e.granted && !quick {
                     if let Some(path) = engine_branch(layout, map, &obs, par, p, a, b) {
                         if path_cost(&obs, &path, par, p.id, map) + 0.5 < cost {
                             chosen = path;
@@ -670,19 +777,20 @@ fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u6
                 }
                 chosen
             }
-        });
+        }));
     }
     // Für die Beziehungen zählen auch die geänderten Wege der Äste
     if let Some(pm) = prev {
         for (old, new) in pm.edges.iter().zip(&edges) {
             if old.path != new.path {
-                changed.extend([&old.path, &new.path].into_iter().flatten().filter_map(path_box).map(|r| grow(r, 1.0)));
+                changed.extend([&old.path, &new.path].into_iter().flatten().filter_map(|p| path_box(p)).map(|r| grow(r, 1.0)));
             }
         }
     }
     let prev = prev.filter(|_| changed.len() <= MAX_CHANGES);
-    let (arrow_in, arrows) = route_arrows(layout, map, &edges, prev, &mut changed);
-    Memo { key, sig, rects, edges, arrow_in, arrows }
+    let (arrow_in, arrows, interim) = route_arrows(layout, map, &edges, prev, &mut changed, quick);
+    let curves = std::sync::Arc::new(edges.iter().map(|e| e.path.clone()).collect());
+    Memo { key, sig, rects, edges, arrow_in, arrows: std::sync::Arc::new(arrows), curves, provisional: provisional || interim }
 }
 
 /// Punkte und Linienstücke rund um einen Bereich für die Engine.
@@ -710,18 +818,19 @@ type ArrowIn = Option<(Rect, Rect, Option<Bend>)>;
 /// Wege der Beziehungen: von Hand gebogen als eine Kurve, sonst ein einfacher Bogen, wenn er frei
 /// ist, und andernfalls ein Weg der Engine um Punkte und Linien herum. Mit `prev` werden nur
 /// Beziehungen neu geführt, deren Enden, Biegung oder Umgebung (`changed`) sich geändert haben.
-fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Changed) -> (Vec<ArrowIn>, Vec<Option<Path>>) {
+fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Changed, quick: bool) -> (Vec<ArrowIn>, Vec<Option<Path>>, bool) {
     let inputs: Vec<ArrowIn> = map.arrows.iter().map(|a| Some((layout.get(a.from)?.rect, layout.get(a.to)?.rect, a.bend))).collect();
     if map.arrows.is_empty() {
-        return (inputs, Vec::new());
+        return (inputs, Vec::new(), false);
     }
+    let mut interim = false;
     // alle Astlinien und die Beziehungen davor als Hindernisse (Linienstücke) –
     // erst aufgebaut, wenn eine Beziehung wirklich neu geführt wird
     let build = |out: &[Option<Path>]| {
         let mut obs = Obstacles::new(&layout.placed);
         for (i, p) in layout.placed.iter().enumerate() {
             if let (Some(path), Some(par)) = (&edges[i].path, map.nodes[p.id].parent) {
-                for c in path {
+                for c in path.iter() {
                     obs.add_curve(par, p.id, c);
                 }
             }
@@ -745,11 +854,30 @@ fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Me
             let same = old_in.is_some_and(|(oa, ob, obend)| same_rect(oa, ra) && same_rect(ob, rb) && obend == a.bend);
             (same && !changed.hits(arrow_area(ra, rb, old.as_ref()))).then(|| old.clone())
         });
+        // Schnellmodus: alten Weg mit den Enden mitziehen statt einen Umweg zu suchen
+        // (ohne alten Weg, etwa beim Öffnen: der einfache Bogen)
+        let quick_path = || {
+            let old = || {
+                let pm = prev?;
+                let (oa, ob, _) = (*pm.arrow_in.get(i)?)?;
+                let old = pm.arrows.get(i)?.as_ref()?;
+                Some(stretch(old, (oa, ra), (ob, rb)))
+            };
+            old().or_else(|| simple_arrow(layout, map, i).map(|c| vec![c]))
+        };
         let path = match reuse {
             Some(p) => p,
             None => {
-                let o = obs.get_or_insert_with(|| build(&out));
-                let p = route_arrow(layout, map, o, i);
+                let p = if a.bend.is_some() {
+                    // von Hand gebogen: feste Form, keine Hindernisse nötig
+                    simple_arrow(layout, map, i).map(|c| vec![c])
+                } else if let Some(p) = quick.then(quick_path).flatten() {
+                    interim = true;
+                    Some(p)
+                } else {
+                    let o = obs.get_or_insert_with(|| build(&out));
+                    route_arrow(layout, map, o, i)
+                };
                 if let Some(old) = prev.and_then(|pm| pm.arrows.get(i)) {
                     if *old != p {
                         changed.extend([old, &p].into_iter().flatten().filter_map(path_box).map(|r| grow(r, 1.0)));
@@ -765,7 +893,38 @@ fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Me
         }
         out.push(path);
     }
-    (inputs, out)
+    (inputs, out, interim)
+}
+
+/// Weg vorläufig mit seinen Enden mitziehen: jeder Ziehpunkt bewegt sich wie die Stelle auf dem
+/// alten Rechteck, an der der Weg beginnt bzw. endet – dazwischen anteilig nach der Weglänge.
+fn stretch(path: &Path, (oa, na): (Rect, Rect), (ob, nb): (Rect, Rect)) -> Path {
+    let follow = |o: Rect, n: Rect, p: P| {
+        let u = if o.w > 0.0 { (p.0 - o.x) / o.w } else { 0.5 };
+        let v = if o.h > 0.0 { (p.1 - o.y) / o.h } else { 0.5 };
+        (n.x + u * n.w - p.0, n.y + v * n.h - p.1)
+    };
+    let (Some(first), Some(last)) = (path.first(), path.last()) else { return path.clone() };
+    let (da, db) = (follow(oa, na, first[0]), follow(ob, nb, last[3]));
+    if da == db {
+        return path.iter().map(|c| c.map(|p| (p.0 + da.0, p.1 + da.1))).collect();
+    }
+    let pts: Vec<P> = path.iter().flatten().copied().collect();
+    let mut acc = vec![0.0f32; pts.len()];
+    for k in 1..pts.len() {
+        acc[k] = acc[k - 1] + ((pts[k].0 - pts[k - 1].0).powi(2) + (pts[k].1 - pts[k - 1].1).powi(2)).sqrt();
+    }
+    let total = acc.last().copied().unwrap_or(0.0).max(1e-3);
+    let mut k = 0;
+    path.iter()
+        .map(|c| {
+            c.map(|p| {
+                let t = acc[k] / total;
+                k += 1;
+                (p.0 + da.0 + (db.0 - da.0) * t, p.1 + da.1 + (db.1 - da.1) * t)
+            })
+        })
+        .collect()
 }
 
 /// Weg einer Beziehung bei gegebenen Hindernissen (Äste und die Beziehungen davor).
@@ -1069,7 +1228,7 @@ mod tests {
             let mut o = Obstacles::new(&l.placed);
             for (i, p) in l.placed.iter().enumerate() {
                 if let (Some(path), Some(par)) = (&l.curves[i], m.nodes[p.id].parent) {
-                    for c in path {
+                    for c in path.iter() {
                         o.add_curve(par, p.id, c);
                     }
                 }
@@ -1108,7 +1267,7 @@ mod tests {
         let full = |m: &Map| {
             let l = crate::layout::compute(m, crate::model::LayoutKind::Mindmap, &measure);
             let (key, sig) = route_keys(&l, m);
-            let memo = route_memo(&l, m, None, key, sig);
+            let memo = route_memo(&l, m, None, key, sig, false);
             (l, memo)
         };
         let (_, mut memo) = full(&m);
@@ -1144,12 +1303,28 @@ mod tests {
             let (l, want) = full(&m);
             let (key, sig) = route_keys(&l, &m);
             assert_eq!(sig, memo.sig, "Schritt {k}: gleicher Aufbau");
-            let got = route_memo(&l, &m, Some(&memo), key, sig);
+            let got = route_memo(&l, &m, Some(&memo), key, sig, false);
             for (i, (g, w)) in got.edges.iter().zip(&want.edges).enumerate() {
                 assert!(g.path == w.path, "Schritt {k}: Ast {i} weicht ab");
             }
             assert!(got.arrows == want.arrows, "Schritt {k}: Beziehungen weichen ab");
             memo = got;
+        }
+        // Schnellmodus zwischendurch: die genaue Führung danach gleicht der vollen
+        for (k, step) in steps.iter().enumerate() {
+            step(&mut m);
+            set_quick(true);
+            let mut l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+            set_quick(false);
+            if l.provisional {
+                crate::layout::reroute(&mut l, &m);
+            }
+            assert!(!l.provisional, "Schritt {k}: genau geführt");
+            let (_, want) = full(&m);
+            for (i, (g, w)) in l.curves.iter().zip(&want.edges).enumerate() {
+                assert!(g.as_deref() == w.path.as_deref(), "Schnell, Schritt {k}: Ast {i} weicht ab");
+            }
+            assert!(*l.arrow_paths == *want.arrows, "Schnell, Schritt {k}: Beziehungen weichen ab");
         }
     }
 

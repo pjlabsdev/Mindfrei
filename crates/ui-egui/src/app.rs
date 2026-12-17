@@ -437,6 +437,9 @@ pub struct Mindfrei {
     widths: draw::WidthCache,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
+    /// gemessene Größe je Punkt (Tiefe, Zeilen, Größe); gilt, solange die Map gleich bleibt
+    /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
+    sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
     formula_edit: Option<(NodeId, String)>,
     table_edit: Option<(NodeId, Vec<Vec<String>>, String)>,
     page_rename: Option<(usize, String)>,
@@ -598,6 +601,7 @@ impl Mindfrei {
             lines_ppp: 0.0,
             widths: Default::default(),
             layout_cache: None,
+            sizes: Default::default(),
             formula_edit: None,
             table_edit: None,
             page_rename: None,
@@ -1389,14 +1393,14 @@ impl Mindfrei {
 
     /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und
     /// PDF die Map setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
-    fn sheet_for(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, layout: &Layout) -> Option<Sheet> {
+    fn sheet_for(&self, painter: &egui::Painter, lines: &Lines, layout: &Layout) -> Option<Sheet> {
         let setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
         if !setup.canvas || self.view_root.is_some() {
             return None;
         }
         let theme = self.view_theme();
         let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let none = std::collections::HashSet::new();
         let probe = draw::Scene {
@@ -1445,7 +1449,7 @@ impl Mindfrei {
         self.view_root = saved;
         let theme = self.view_theme();
         let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
@@ -2441,7 +2445,7 @@ impl Mindfrei {
     }
 
     /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
-    fn compute_lines(&mut self, painter: &egui::Painter) -> std::collections::HashMap<NodeId, Vec<String>> {
+    fn compute_lines(&mut self, painter: &egui::Painter) -> Lines {
         let ppp = painter.ctx().pixels_per_point();
         if ppp != self.lines_ppp {
             self.lines_ppp = ppp;
@@ -2474,7 +2478,7 @@ impl Mindfrei {
                 let widths = &self.widths;
                 let width = |s: &str| widths.width_in(painter, font, s, fs, bold);
                 let lines = draw::wrap_text(text, wrap, &width);
-                *memo = Some(LineMemo { text: text.to_string(), font, size: fs.to_bits(), bold, wrap: wrap.to_bits(), lines });
+                *memo = Some(LineMemo { text: text.to_string(), font, size: fs.to_bits(), bold, wrap: wrap.to_bits(), lines: Rc::new(lines) });
             }
             if let Some(m) = memo {
                 out.insert(id, m.lines.clone());
@@ -2490,12 +2494,31 @@ impl Mindfrei {
     /// Verschieben, Zoomen und Zeigen kosten so kein neues Anordnen der ganzen Map.
     fn cached_layout(&mut self, painter: &egui::Painter, root: NodeId) -> (Rc<Lines>, Rc<Layout>) {
         let ppp = painter.ctx().pixels_per_point();
+        let now = painter.ctx().input(|i| i.time);
         let images = self.images.entries.borrow().len();
         // Map unverändert (z. B. beim Tippen ändert sich nur der Bearbeitungstext): Kopie behalten
         let mut same_map = false;
         if let Some(c) = &mut self.layout_cache {
             let m = &self.s.map;
-            same_map = c.map.root == m.root && c.map.style == m.style && c.map.nodes == m.nodes && c.map.arrows == m.arrows;
+            // Biegungen vorab übernehmen: so reicht ein Vergleich, um „gleich“ und „nur Linien
+            // gebogen“ zu unterscheiden
+            let mut bent = false;
+            if c.map.nodes.len() == m.nodes.len() && c.map.arrows.len() == m.arrows.len() {
+                for (old, new) in c.map.nodes.iter_mut().zip(&m.nodes) {
+                    if old.bend != new.bend {
+                        old.bend = new.bend;
+                        bent = true;
+                    }
+                }
+                for (old, new) in c.map.arrows.iter_mut().zip(&m.arrows) {
+                    if old.bend != new.bend {
+                        old.bend = new.bend;
+                        bent = true;
+                    }
+                }
+            }
+            let equal = c.map.root == m.root && c.map.style == m.style && c.map.nodes == m.nodes && c.map.arrows == m.arrows;
+            same_map = equal && !bent;
             let editing = self.edit.as_ref().map(|e| (e.id, e.text.as_str()));
             if c.root == root
                 && c.view_root == self.view_root
@@ -2506,43 +2529,76 @@ impl Mindfrei {
                 && c.map.style == m.style
             {
                 if same_map {
+                    // vorläufig geführte Linien (schnelle Folge von Änderungen): genau führen, sobald Ruhe ist
+                    if c.layout.provisional {
+                        let quiet = now - c.changed_at;
+                        if quiet >= QUIET_ROUTING {
+                            layout::reroute(Rc::make_mut(&mut c.layout), m);
+                        } else {
+                            painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING - quiet));
+                        }
+                    }
                     return (c.lines.clone(), c.layout.clone());
                 }
                 // nur Linien gebogen (Ziehpunkt ziehen): Anordnung behalten, nur Linien neu führen
-                if c.map.nodes.len() == m.nodes.len() && c.map.arrows.len() == m.arrows.len() {
-                    for (old, new) in c.map.nodes.iter_mut().zip(&m.nodes) {
-                        old.bend = new.bend;
-                    }
-                    for (old, new) in c.map.arrows.iter_mut().zip(&m.arrows) {
-                        old.bend = new.bend;
-                    }
-                    if c.map.nodes == m.nodes && c.map.arrows == m.arrows {
-                        let mut layout = (*c.layout).clone();
-                        layout::reroute(&mut layout, m);
-                        c.layout = Rc::new(layout);
+                {
+                    if equal {
+                        // ohne Kopie, wenn das letzte Bild seine Anordnung schon losgelassen hat
+                        let layout = Rc::make_mut(&mut c.layout);
+                        let was = route::set_quick(true);
+                        layout::reroute(layout, m);
+                        route::set_quick(was);
+                        c.changed_at = now;
+                        if layout.provisional {
+                            painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING));
+                        }
                         return (c.lines.clone(), c.layout.clone());
                     }
                 }
             }
         }
+        let reuse_sizes = same_map && self.layout_cache.as_ref().is_some_and(|c| c.ppp == ppp && c.images == images && c.root == root && c.view_root == self.view_root);
+        if !reuse_sizes {
+            self.sizes.get_mut().clear();
+        }
         let kept = if same_map { self.layout_cache.take().map(|c| c.map) } else { None };
         let lines = Rc::new(self.compute_lines(painter));
+        // Änderungen gehen sofort auf den Bildschirm; Umwege der Linien folgen, sobald Ruhe ist
+        let was = route::set_quick(true);
         let layout = Rc::new(self.make_layout(painter, &lines, root));
+        route::set_quick(was);
+        if layout.provisional {
+            painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING));
+        }
         // Bilder werden beim ersten Messen geladen; danach zählt der geladene Stand
         let images = self.images.entries.borrow().len();
         let m = &self.s.map;
         let map = kept.unwrap_or_else(|| Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 });
         let edit = self.edit.as_ref().map(|e| (e.id, e.text.clone()));
-        self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone() });
+        self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone(), changed_at: now });
         (lines, layout)
     }
 
     /// Layout der aktuellen Ansicht (ganze Map oder Fokus).
-    fn make_layout(&self, painter: &egui::Painter, lines: &std::collections::HashMap<NodeId, Vec<String>>, root: NodeId) -> Layout {
+    fn make_layout(&self, painter: &egui::Painter, lines: &Lines, root: NodeId) -> Layout {
         let map = &self.s.map;
         let tw = |s: &str, size: f32, bold: bool| self.widths.width(painter, s, size, bold);
         let empty = Vec::new();
-        let measure = |id: NodeId, d: usize| draw::measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw, &self.images);
+        let measure = |id: NodeId, d: usize| {
+            let Some(l) = lines.get(&id) else { return draw::measure(map, id, d, &empty, &tw, &self.images) };
+            if let Some(Some((md, ml, size))) = self.sizes.borrow().get(id) {
+                if *md == d && Rc::ptr_eq(ml, l) {
+                    return *size;
+                }
+            }
+            let size = draw::measure(map, id, d, l, &tw, &self.images);
+            let mut sizes = self.sizes.borrow_mut();
+            if sizes.len() <= id {
+                sizes.resize(id + 1, None);
+            }
+            sizes[id] = Some((d, l.clone(), size));
+            size
+        };
         let callout_w = |s: &str| tw(s, 12.5, false);
         layout::compute_measured(map, root, map.style.layout, &measure, &callout_w)
     }
@@ -2884,7 +2940,7 @@ impl Mindfrei {
         // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
         let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
         let scene = draw::Scene {
             map: &self.s.map,
@@ -3671,6 +3727,7 @@ impl Mindfrei {
             install_fonts(&self.fonts_ctx, self.ui_font.as_deref());
             self.widths.clear();
             self.lines_memo.clear();
+            self.sizes.get_mut().clear();
         }
     }
 
@@ -3999,6 +4056,49 @@ mod tests {
         assert_eq!(l, vec!["a", "b"]);
     }
 
+    /// Der schnelle Umbruch (Wortbreiten schätzen, nur nahe der Grenze genau messen) bricht mit
+    /// der echten Schrift genau wie das Messen jedes Zeilenanfangs.
+    #[test]
+    fn fast_wrap_matches_exact_wrap() {
+        fn exact(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
+            let mut out = Vec::new();
+            for para in text.split('\n') {
+                let mut line = String::new();
+                for word in para.split(' ') {
+                    let cand = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
+                    if !line.is_empty() && width(&cand) > max {
+                        out.push(std::mem::take(&mut line));
+                        line = word.to_string();
+                    } else {
+                        line = cand;
+                    }
+                }
+                out.push(line);
+            }
+            out
+        }
+        let app = super::headless::app(Map::new("x"));
+        let ctx = app.ctx.clone().expect("ctx");
+        let words = ["Blatt", "mit", "längerem", "Text,", "der", "umbricht", "WWW", "iii", "Äpfel", "Übergröße", "AV", "To", "fi", "", "Kostenvoranschlag", "a", "Rückmeldung", "einholen", "1.2.3", "–", "Ziele"];
+        let mut n = 0;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let painter = ui.painter();
+            for seed in 0..300u32 {
+                let k = 3 + (seed as usize * 7) % 9;
+                let text: Vec<&str> = (0..k).map(|i| words[(seed as usize * 13 + i * 5 + i * i) % words.len()]).collect();
+                let text = text.join(" ");
+                let (size, bold) = ([11.0, 13.0, 15.0, 18.0][seed as usize % 4], seed % 3 == 0);
+                let w = |s: &str| app.widths.width_in(painter, None, s, size, bold);
+                for max in [60.0, 95.0, 120.0, 160.0, 200.0, 240.0] {
+                    assert_eq!(draw::wrap_text(&text, max, &w), exact(&text, max, &w), "{text:?} bei {max}");
+                    n += 1;
+                }
+            }
+        });
+        out.textures_delta.clear();
+        assert_eq!(n, 1800);
+    }
+
     /// Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_layouts`
     #[test]
     fn render_layouts() {
@@ -4092,7 +4192,8 @@ mod tests {
 }
 
 /// Prüfungen, die die Oberfläche ohne Fenster brauchen: Export, Layout mit gemessenen Texten.
-type Lines = std::collections::HashMap<NodeId, Vec<String>>;
+/// Zeilen je Punkt, geteilt mit dem Zwischenspeicher des Umbruchs (keine Kopie je Bild).
+type Lines = std::collections::HashMap<NodeId, Rc<Vec<String>>>;
 
 /// Umbruch eines Punkts und wovon er abhängt.
 struct LineMemo {
@@ -4101,7 +4202,7 @@ struct LineMemo {
     size: u32,
     bold: bool,
     wrap: u32,
-    lines: Vec<String>,
+    lines: Rc<Vec<String>>,
 }
 use std::rc::Rc;
 
@@ -4115,7 +4216,15 @@ struct LayoutCache {
     images: usize,
     lines: Rc<Lines>,
     layout: Rc<Layout>,
+    /// Zeit der letzten Änderung (egui-Zeit in Sekunden)
+    changed_at: f64,
 }
+
+/// Gemessene Größe eines Punkts: Tiefe und Zeilen, für die sie gilt, und die Größe.
+type SizeMemo = (usize, Rc<Vec<String>>, (f32, f32));
+
+/// So lange Ruhe (Sekunden), bevor vorläufig geführte Linien genau geführt werden.
+const QUIET_ROUTING: f64 = 0.25;
 
 #[cfg(test)]
 mod headless {
@@ -4618,18 +4727,40 @@ mod perf {
         }
         let mut app = app(m);
         let ctx = app.ctx.clone().expect("ctx");
-        let raw = || egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), ..Default::default() };
+        // Uhr der Oberfläche: 60 Bilder je Sekunde, `settle` lässt Ruhe eintreten
+        let clock = std::cell::Cell::new(0.0f64);
+        let raw = || {
+            clock.set(clock.get() + 1.0 / 60.0);
+            egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(clock.get()), ..Default::default() }
+        };
+        // eigene, nicht eingebettete Funktion je Schritt, damit callgrind sie trennen kann
+        // (`PERF_PHASE=Tippen valgrind --tool=callgrind --collect-atstart=no --toggle-collect=*perf_phase* …`)
+        #[inline(never)]
+        fn perf_phase(ctx: &egui::Context, raw: egui::RawInput, app: &mut Mindfrei) -> egui::FullOutput {
+            ctx.run_ui(raw, |ui| app.canvas(ui))
+        }
+        let only = std::env::var("PERF_PHASE").ok();
         let frame = |app: &mut Mindfrei, label: &str| {
             let t = std::time::Instant::now();
-            let mut out = ctx.run_ui(raw(), |ui| app.canvas(ui));
+            let mut out = if only.as_deref().is_none_or(|p| label.starts_with(p)) {
+                perf_phase(&ctx, raw(), app)
+            } else {
+                ctx.run_ui(raw(), |ui| app.canvas(ui))
+            };
             out.textures_delta.clear();
             let t1 = t.elapsed();
             ctx.tessellate(out.shapes, 1.0);
             eprintln!("{label}: Aufbau {t1:?}, Zerlegen {:?}", t.elapsed() - t1);
         };
+        // nach einer Folge von Änderungen: kurz Ruhe, dann führt ein Bild die Linien genau
+        let settle = |app: &mut Mindfrei| {
+            clock.set(clock.get() + 0.3);
+            frame(app, "Ruhe: Linien genau führen");
+        };
         for _ in 0..3 {
             frame(&mut app, "Einlaufen");
         }
+        settle(&mut app);
         for _ in 0..4 {
             app.pan += vec2(7.0, 3.0);
             frame(&mut app, "Verschieben (100 %)");
@@ -4646,11 +4777,13 @@ mod perf {
             app.s.map.nodes[leaf].bend = Some([(20.0 + 4.0 * k as f32, -30.0), (-20.0, 10.0 + 3.0 * k as f32)]);
             frame(&mut app, "Ast biegen");
         }
+        settle(&mut app);
         let n = app.s.map.arrows.len();
         for k in 0..6 {
             app.s.map.arrows[n / 2].bend = Some([(60.0 + 5.0 * k as f32, -80.0), (-40.0, 30.0 + 4.0 * k as f32)]);
             frame(&mut app, "Beziehung biegen");
         }
+        settle(&mut app);
         let id = app.s.map.nodes[app.s.map.root].children[3];
         app.start_edit(id, false, None);
         for c in "abcd".chars() {
@@ -4659,6 +4792,7 @@ mod perf {
             }
             frame(&mut app, "Tippen");
         }
+        settle(&mut app);
     }
 }
 

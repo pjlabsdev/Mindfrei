@@ -1723,6 +1723,18 @@ impl Scene<'_> {
         for p in &self.layout.placed {
             let Some(par) = self.map.nodes[p.id].parent else { continue };
             let Some(pp) = self.layout.get(par) else { continue };
+            // außerhalb des sichtbaren Bereichs: nicht zeichnen (die Linie liegt in der Hülle
+            // beider Punkte und ihres Wegs; Gräten und Zeitachsen reichen weiter und bleiben)
+            if let (Some(clip), false) = (self.clip, p.dir == Dir::Spine) {
+                let mut b = crate::layout::union(p.rect, pp.rect);
+                let pts = self.layout.path(p.id).into_iter().flatten().flatten().chain(self.layout.link(p.id).into_iter().flatten());
+                for &(x, y) in pts {
+                    b = crate::layout::union(b, crate::layout::Rect { x, y, w: 0.0, h: 0.0 });
+                }
+                if !clip.expand(20.0).intersects(self.r(&b)) {
+                    continue;
+                }
+            }
             let col = self.line_color(p.id);
             let lp = crate::more::kv(self.map.nodes[p.id].prop(crate::model::P_LINE));
             let dashed = dashed_prop(&lp);
@@ -2400,7 +2412,7 @@ impl Scene<'_> {
             b = b.union(self.r(&sb.label));
         }
         // Äste, die um Punkte herum geführt werden, können über die Punkte hinausragen
-        for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flatten() {
+        for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flat_map(|p| p.iter()) {
             for q in bezier_points(c.map(|(x, y)| self.s(x, y)), 12) {
                 b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
             }
@@ -2709,14 +2721,43 @@ pub fn fold_button_pos(p: &Placed, r: Rect, shape: Shape) -> Pos2 {
 pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
     let mut out = Vec::new();
     for para in text.split('\n') {
+        // passt der ganze Absatz, gilt das auch für jeden Anfang davon: eine Messung statt einer je Wort
+        // (führende Leerzeichen fallen beim Umbruch weg, daher dort wortweise)
+        if !para.contains(' ') || (!para.starts_with(' ') && width(para) <= max) {
+            out.push(para.to_string());
+            continue;
+        }
+        // Breite eines Zeilenanfangs aus Wortbreiten schätzen (die werden über alle Punkte
+        // wiederverwendet); genau gemessen wird nur, wenn die Schätzung nahe an der Grenze liegt.
+        // So fällt jede Entscheidung wie bei genauer Messung jedes Anfangs.
+        let space = width(" ");
         let mut line = String::new();
+        let mut est = 0.0f32;
+        let mut words = 0usize;
         for word in para.split(' ') {
-            let cand = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
-            if !line.is_empty() && width(&cand) > max {
-                out.push(std::mem::take(&mut line));
+            if line.is_empty() {
                 line = word.to_string();
+                est = width(word);
+                words = 1;
+                continue;
+            }
+            let guess = est + space + width(word);
+            let margin = 2.0 + 0.5 * words as f32;
+            let cand = format!("{line} {word}");
+            let (wide, w) = if (guess - max).abs() <= margin {
+                let w = width(&cand);
+                (w > max, w)
+            } else {
+                (guess > max, guess)
+            };
+            if wide {
+                out.push(std::mem::replace(&mut line, word.to_string()));
+                est = width(word);
+                words = 1;
             } else {
                 line = cand;
+                est = w;
+                words += 1;
             }
         }
         out.push(line);
