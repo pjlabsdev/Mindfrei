@@ -375,6 +375,8 @@ pub struct Mindfrei {
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
     mini_hidden_for: Option<NodeId>,
+    /// Klick ins Leere: nichts ist ausgewählt, solange die Auswahl auf diesem Punkt steht
+    deselected: Option<NodeId>,
     opt_cat: backstage::OptCat,
     open_fit: bool,
     applied_anim: Option<bool>,
@@ -554,6 +556,7 @@ impl Mindfrei {
             free_move: settings.free_move,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
+            deselected: None,
             opt_cat: Default::default(),
             open_fit: true,
             applied_anim: None,
@@ -1204,6 +1207,10 @@ impl Mindfrei {
                 if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
                     self.sel_arrow = None;
                 }
+                // ein Befehl hat die Map geändert: den betroffenen Punkt wieder als ausgewählt zeigen
+                if self.s.undo.len() != undo_before {
+                    self.deselected = None;
+                }
                 self.sanitize_ids();
                 self.handle_requests();
                 self.run_search();
@@ -1528,7 +1535,13 @@ impl Mindfrei {
     }
 
 
+    /// Nach einem Klick ins Leere ist nichts ausgewählt (bis wieder ein Punkt gewählt wird).
+    fn nothing_selected(&self) -> bool {
+        self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.sel_arrow.is_none() && self.edit.is_none()
+    }
+
     fn start_edit(&mut self, id: NodeId, created: bool, initial: Option<String>) {
+        self.deselected = None;
         self.commit_edit();
         let text = initial.unwrap_or_else(|| self.s.map.nodes[id].text.clone());
         self.s.sel = id;
@@ -1709,6 +1722,11 @@ impl Mindfrei {
 
     /// Pfeiltasten: in der Map räumlich zum nächsten Punkt in dieser Richtung, in der Gliederung zeilenweise.
     fn navigate(&mut self, key: Key) {
+        if self.nothing_selected() {
+            // erster Pfeil nach einem Klick ins Leere zeigt wieder das zentrale Thema
+            self.deselected = None;
+            return;
+        }
         if self.view != View::Map {
             let order = self.visible_order();
             let Some(pos) = order.iter().position(|&i| i == self.s.sel) else { return };
@@ -2062,6 +2080,8 @@ impl Mindfrei {
         }
         if !can_edit {
             // Gantt/Präsentation: keine Bearbeitung per Tastatur
+        } else if self.nothing_selected() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
+            // nichts ausgewählt: Tab, Enter, Entf und Lostippen treffen keinen unsichtbaren Punkt
         } else if plain(Key::Tab) || plain(Key::Insert) {
             self.add_child();
         } else if plain(Key::Enter) {
@@ -2894,7 +2914,7 @@ impl Mindfrei {
             text_w: &tw,
             z,
             origin,
-            selected: Some(self.s.sel),
+            selected: (!self.nothing_selected()).then_some(self.s.sel),
             multi: &self.multi,
             images: &self.images,
             clip: Some(area),
@@ -2992,6 +3012,7 @@ impl Mindfrei {
                     }
                     self.sel_arrow = None;
                     self.mini_hidden_for = None;
+                    self.deselected = None;
                     if self.pick_click(id) {
                     } else if alt {
                         self.s.sel = id;
@@ -3009,6 +3030,9 @@ impl Mindfrei {
                     self.sel_arrow = None;
                     self.multi.clear();
                     self.painter_from = None;
+                    // Klick ins Leere hebt die Auswahl auf; Befehle aus dem Menüband gelten dann dem zentralen Thema
+                    self.s.sel = self.s.map.root;
+                    self.deselected = Some(self.s.sel);
                     self.mini_hidden_for = Some(self.s.sel);
                 }
             }
@@ -3022,6 +3046,7 @@ impl Mindfrei {
                             self.multi.clear();
                             self.s.sel = id;
                         }
+                        self.deselected = None;
                         self.ctx_on_node = true;
                     }
                     None => self.ctx_on_node = false,
@@ -4597,6 +4622,43 @@ mod perf {
         frame(&mut app);
         let after = app.last_layout.as_ref().and_then(|l| l.get(a1)).map(|p| p.rect.w).expect("A1 sichtbar");
         assert_eq!(after, before);
+    }
+
+    fn click(app: &mut Mindfrei, pos: Pos2) {
+        let ctx = app.ctx.clone().expect("ctx");
+        let screen = Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0)));
+        let btn = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        for events in [vec![egui::Event::PointerMoved(pos)], vec![btn(true)], vec![btn(false)], vec![]] {
+            let raw = egui::RawInput { screen_rect: screen, events, ..Default::default() };
+            let mut out = ctx.run_ui(raw, |ui| app.canvas(ui));
+            out.textures_delta.clear();
+        }
+    }
+
+    /// Klick ins Leere: nichts mehr ausgewählt, Tab legt keinen Punkt an; Klick auf einen Punkt wählt ihn wieder.
+    #[test]
+    fn click_into_empty_space_clears_selection() {
+        let mut m = Map::new("Mitte");
+        let a = m.add_child(m.root, "A");
+        let mut app = app(m);
+        app.s.sel = a;
+        frame(&mut app);
+        frame(&mut app);
+        assert!(!app.nothing_selected());
+        click(&mut app, pos2(1190.0, 790.0));
+        assert!(app.nothing_selected(), "nach dem Klick ins Leere ist nichts ausgewählt");
+        let n = app.s.map.nodes.len();
+        let ctx = app.ctx.clone().expect("ctx");
+        ctx.input_mut(|i| i.events.push(egui::Event::Key { key: Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }));
+        app.shortcuts(&ctx);
+        assert_eq!(app.s.map.nodes.len(), n, "Tab ohne Auswahl legt nichts an");
+        // Klick auf A wählt A wieder
+        let r = app.last_layout.as_ref().and_then(|l| l.get(a)).map(|p| p.rect.center()).expect("A sichtbar");
+        let area = app.canvas_rect.expect("Fläche");
+        let at = area.center() + app.pan + vec2(r.0, r.1) * app.zoom;
+        click(&mut app, at);
+        assert_eq!(app.s.sel, a);
+        assert!(!app.nothing_selected());
     }
 
     /// Zeit pro Bild bei einer großen Map (5 520 Punkte). Messung, kein Prüfstein:
