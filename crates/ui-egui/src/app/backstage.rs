@@ -607,40 +607,45 @@ fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::
     resp
 }
 
-fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Theme, out: &mut Out, n: usize) {
+fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, out: &mut Out, n: usize) {
+    use crate::templates::CATEGORIES;
+    // Kategorien als Reiter, nur auf der Seite „Neu“ (dort werden alle gezeigt)
+    let all = n >= TEMPLATES.len();
+    if all {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+            for (i, label) in std::iter::once("Alle").chain(CATEGORIES).enumerate() {
+                if ui.selectable_label(app.tpl_cat == i, crate::i18n::tr(label)).clicked() {
+                    app.tpl_cat = i;
+                }
+            }
+        });
+        ui.add_space(12.0);
+    }
+    let cat = (all && app.tpl_cat > 0).then(|| CATEGORIES[app.tpl_cat - 1]);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
-        for (i, (name, desc, branches)) in TEMPLATES.iter().enumerate().take(n) {
+        for (i, tp) in TEMPLATES.iter().enumerate().take(n).filter(|(_, tp)| cat.is_none_or(|c| tp.category == c)) {
             let (r, resp) = ui.allocate_exact_size(vec2(168.0, 150.0), Sense::click());
-            let p = ui.painter();
+            if !ui.is_rect_visible(r) {
+                continue;
+            }
             let thumb = Rect::from_min_size(r.min, vec2(168.0, 104.0));
-            p.rect_filled(thumb, 8.0, t.background);
+            let mut m = crate::templates::template(i);
+            for nd in m.nodes.iter_mut() {
+                nd.text = crate::i18n::tr(&nd.text).to_string();
+            }
+            super::ribbon::map_thumb(app, ui.painter(), thumb, &m);
+            let p = ui.painter();
             p.rect_stroke(
                 thumb,
                 8.0,
                 Stroke::new(if resp.hovered() { 2.0 } else { 1.0 }, if resp.hovered() { k.accent } else { k.border }),
                 StrokeKind::Inside,
             );
-            let c = thumb.center();
-            let count = branches.len();
-            for j in 0..count {
-                let left = j % 2 == 1;
-                let row = (j / 2) as f32;
-                let rows = count.div_ceil(2) as f32;
-                let y = c.y + (row - (rows - 1.0) / 2.0) * 22.0;
-                let dir = if left { -1.0 } else { 1.0 };
-                let a = c + vec2(dir * 22.0, 0.0);
-                let b = pos2(c.x + dir * 50.0, y);
-                let col = t.branches[j % t.branches.len()];
-                let mx = (a.x + b.x) / 2.0;
-                p.add(egui::epaint::CubicBezierShape::from_points_stroke([a, pos2(mx, a.y), pos2(mx, b.y), b], false, Color32::TRANSPARENT, Stroke::new(2.0, col)));
-                let pill = Rect::from_min_size(if left { pos2(b.x - 24.0, b.y - 5.0) } else { pos2(b.x, b.y - 5.0) }, vec2(24.0, 10.0));
-                p.rect_filled(pill, 4.0, col);
-            }
-            p.rect_filled(Rect::from_center_size(c, vec2(44.0, 16.0)), 8.0, t.root_fill);
-            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(name), FontId::new(13.5, draw::ui_bold()), k.text);
-            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(desc), FontId::proportional(11.5), k.dim);
-            if resp.on_hover_text(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(name)])).clicked() {
+            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.name), FontId::new(13.5, draw::ui_bold()), k.text);
+            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.desc), FontId::proportional(11.5), k.dim);
+            if resp.on_hover_text(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)])).clicked() {
                 app.request(Pending::Template(i));
                 out.close = true;
             }
@@ -916,6 +921,25 @@ fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
     ui.add_space(6.0);
     ui.checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
+    section(ui, k, "Rechtschreibung");
+    ui.checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
+    let dicts = mindfrei_core::spell::available();
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Wörterbuch:"));
+        let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
+        let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
+        egui::ComboBox::from_id_salt("spell_lang").selected_text(shown).show_ui(ui, |ui| {
+            ui.selectable_value(&mut app.spell_lang, None, auto);
+            for d in &dicts {
+                ui.selectable_value(&mut app.spell_lang, Some(d.lang.clone()), &d.lang);
+            }
+        });
+    });
+    if dicts.is_empty() {
+        hint(ui, k, "Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.");
+    } else {
+        hint(ui, k, "Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.");
+    }
 }
 
 fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

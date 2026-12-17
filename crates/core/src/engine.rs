@@ -398,14 +398,42 @@ impl Session {
     }
 
     /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.
-    pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
-        // atomar speichern: erst Zwischendatei, dann umbenennen (wie craft-atomic)
-        let tmp = path.with_extension("mm.speichern");
-        std::fs::write(&tmp, self.file_bytes()?).map_err(|e| format!("{}: {e}", tmp.display()))?;
-        std::fs::rename(&tmp, &path).map_err(|e| {
+    pub fn save_to(&mut self, mut path: PathBuf) -> Result<()> {
+        use std::io::Write;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+
+        // Gilt auch für direkte Aufrufe aus dem nativen Speicherdialog.
+        if path.extension().is_none() {
+            path.set_extension("mm");
+        }
+        if !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("mm")) {
+            return Err("„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden".into());
+        }
+
+        // Exklusiv im Zielverzeichnis anlegen. Parallele Speichervorgänge dürfen
+        // weder dieselbe Zwischendatei beschreiben noch fremde Dateien löschen.
+        let mut staging = None;
+        for _ in 0..64 {
+            let seq = NEXT.fetch_add(1, Ordering::Relaxed);
+            let tmp = path.with_file_name(format!(".mindfrei-{}-{seq}.tmp", std::process::id()));
+            match std::fs::File::create_new(&tmp) {
+                Ok(file) => {
+                    staging = Some((tmp, file));
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(format!("{}: {e}", path.display())),
+            }
+        }
+        let bytes = self.file_bytes()?;
+        let (tmp, mut file) = staging.ok_or("Keine freie Zwischendatei zum Speichern gefunden")?;
+        let result = file.write_all(&bytes).and_then(|_| file.sync_all());
+        drop(file);
+        if let Err(e) = result.and_then(|_| std::fs::rename(&tmp, &path)) {
             let _ = std::fs::remove_file(&tmp);
-            format!("{}: {e}", path.display())
-        })?;
+            return Err(format!("{}: {e}", path.display()));
+        }
         self.path = Some(path);
         self.dirty = false;
         Ok(())
@@ -843,6 +871,19 @@ pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
 const COORD_MAX: f32 = 1.0e6;
 
 /// Koordinate aus den Parametern: endlich und begrenzt, sonst der Vorgabewert.
+/// Kollisionsschutz ohne Oberfläche: Anordnung mit geschätzten Größen (wie die
+/// Kommandozeile) und derselben Prüfung wie beim Ziehen in der App.
+fn avoid_move(map: &Map, id: NodeId, delta: (f32, f32)) -> (f32, f32) {
+    let measure = |n: NodeId, depth: usize| {
+        let size = crate::model::base_font_size(depth) * map.nodes[n].font_scale.unwrap_or(1.0);
+        let lines = map.nodes[n].text.lines().count().max(1) as f32;
+        let width = map.nodes[n].text.lines().map(crate::layout::estimate_text_width).fold(0.0, f32::max) * size / 13.0;
+        (width + 24.0, lines * size * 1.3 + 14.0)
+    };
+    let layout = crate::layout::compute(map, map.style.layout, &measure);
+    crate::layout::drag_delta(map, &layout, id, delta, std::iter::empty(), 0.0).map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
+}
+
 pub(crate) fn coord(p: &Json, key: &str, default: f64) -> f32 {
     p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(default).clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32
 }
@@ -1170,7 +1211,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 label: "Neu",
                 menu: &["Datei"],
                 shortcut: Some("Cmd+N"),
-                params: "{title?: string, template?: 0..9}",
+                params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu)}",
                 enabled: always,
                 run: |s, p| {
                     let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
@@ -1232,16 +1273,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                         s.ui_requests.push(UiRequest::Dialog("saveAs"));
                         return Ok(json!({}));
                     };
-                    let mut path = PathBuf::from(path);
-                    match path.extension().map(|e| e.to_string_lossy().to_lowercase()) {
-                        None => {
-                            path.set_extension("mm");
-                        }
-                        Some(e) if e == "mm" => {}
-                        // sonst landete Mindmap-XML in einer Datei, die später als anderes Format gelesen wird
-                        Some(e) => return Err(format!("„Speichern unter“ schreibt .mm-Dateien – für .{e} bitte „Exportieren“ verwenden")),
-                    }
-                    s.save_to(path)?;
+                    s.save_to(PathBuf::from(path))?;
                     Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
                 },
                 undoable: false,
@@ -1344,10 +1376,13 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.nodes[id].free = Some((x, y));
                 Ok(json!({}))
             }),
-            cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number} – verschiebt den Punkt samt Unterpunkten frei (relativ)", not_root, |s, p| {
+            cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ); avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück", not_root, |s, p| {
                 let id = s.target(p)?;
-                let dx = coord(p, "dx", 0.0);
-                let dy = coord(p, "dy", 0.0);
+                let mut dx = coord(p, "dx", 0.0);
+                let mut dy = coord(p, "dy", 0.0);
+                if p.get("avoid").and_then(Json::as_bool) == Some(true) {
+                    (dx, dy) = avoid_move(&s.map, id, (dx, dy));
+                }
                 let n = &mut s.map.nodes[id];
                 if let Some((x, y)) = n.free {
                     n.free = Some(((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX)));
@@ -1356,7 +1391,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     let (nx, ny) = ((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX));
                     n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
                 }
-                Ok(json!({}))
+                Ok(json!({"dx": dx, "dy": dy}))
             }),
             cmd!("node.resetPosition", "Lage zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt freie Verschiebungen auf (Teilbaum oder ganze Map)", always, |s, p| {
                 let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
@@ -1410,12 +1445,28 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None, look: None });
                 Ok(json!({"index": s.map.arrows.len() - 1}))
             }),
-            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch)}", always, |s, p| {
+            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch), from?: Punkt, to?: Punkt (Linie an einen anderen Punkt hängen)}", always, |s, p| {
                 let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
                 let bend = if p.get("bend").is_some() { Some(bend_param(p, "bend")?) } else { None };
+                let from = p.get("from").map(|v| s.node_ref(Some(v))).transpose()?;
+                let to = p.get("to").map(|v| s.node_ref(Some(v))).transpose()?;
+                if let Some(a) = s.map.arrows.get(i) {
+                    let (f, t) = (from.unwrap_or(a.from), to.unwrap_or(a.to));
+                    if f == t {
+                        return Err("Anfang und Ende einer Beziehung müssen verschiedene Punkte sein".into());
+                    }
+                }
                 let a = s.map.arrows.get_mut(i).ok_or("keine solche Beziehung")?;
                 if let Some(b) = bend {
                     a.bend = b;
+                }
+                if from.is_some_and(|f| f != a.from) || to.is_some_and(|t| t != a.to) {
+                    // umgehängt: die alte Biegung passt nicht mehr
+                    a.from = from.unwrap_or(a.from);
+                    a.to = to.unwrap_or(a.to);
+                    if bend.is_none() {
+                        a.bend = None;
+                    }
                 }
                 if let Some(l) = str_param(p, "label") {
                     a.label = l.into();
@@ -1537,11 +1588,13 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let mut fmt = crate::table::fmt_of(&s.map.nodes[id]);
                 let mut fresh = false;
                 if let Some(c) = p.get("cells").and_then(Json::as_array) {
+                    if c.is_empty() || c.iter().any(|r| !r.is_array()) || c.iter().all(|r| r.as_array().is_none_or(Vec::is_empty)) {
+                        return Err("Keine Tabellendaten".into());
+                    }
                     let rows: Vec<Vec<String>> = c.iter().map(|r| r.as_array().map(|r| r.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect()).unwrap_or_default()).collect();
                     t = crate::model::decode_table(&crate::model::encode_table(&rows));
                 } else if let Some(csv) = str_param(p, "csv") {
-                    let sep = if csv.contains('\t') { '\t' } else if csv.contains(';') { ';' } else { ',' };
-                    let rows: Vec<Vec<String>> = csv.lines().filter(|l| !l.trim().is_empty()).map(|l| l.split(sep).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
+                    let rows = crate::model::parse_table(csv)?;
                     t = crate::model::decode_table(&crate::model::encode_table(&rows));
                     fresh = true;
                 } else if let (Some(r), Some(c)) = (p.get("rows").and_then(Json::as_u64), p.get("cols").and_then(Json::as_u64)) {
@@ -1584,16 +1637,34 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({}))
             }),
             // ----- Seiten -----
-            cmd!("page.add", "Neue Seite", ["Seite"], None, "{title?: Name, copy?: bool (aktuelle Seite kopieren)} – neue Seite hinter der aktuellen, wird gleich gezeigt", always, |s, p| {
+            cmd!("page.add", "Neue Seite", ["Seite"], None, "{title?: Name, copy?: bool, source?: Index der zu kopierenden Seite (Standard: aktuelle)} – neue Seite hinter der aktuellen, wird gleich gezeigt", always, |s, p| {
                 let n = s.map.page_count();
                 if n >= 100 {
                     return Err("höchstens 100 Seiten".into());
                 }
-                let title = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).map(String::from).unwrap_or_else(|| format!("Seite {}", n + 1));
-                let mut m = if p.get("copy").and_then(Json::as_bool) == Some(true) { s.map.clone() } else { Map::new(&title) };
-                m.pages.clear();
-                if p.get("copy").and_then(Json::as_bool) != Some(true) {
-                    m.style = s.map.style.clone();
+                let copy = p.get("copy").and_then(Json::as_bool) == Some(true);
+                // Wechsel und Kopie gehören in denselben rückgängig machbaren Befehl.
+                if copy {
+                    if let Some(source) = p.get("source") {
+                        let index = source.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index fehlt")?;
+                        s.map.switch_page(index)?;
+                    }
+                }
+                let title = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).map(String::from).unwrap_or_else(|| {
+                    let titles = s.map.page_titles();
+                    let mut i = n + 1;
+                    while titles.contains(&format!("Seite {i}")) {
+                        i += 1;
+                    }
+                    format!("Seite {i}")
+                });
+                let mut m = Map::new(&title);
+                m.style = s.map.style.clone();
+                if copy {
+                    m.root = s.map.root;
+                    m.nodes.clone_from(&s.map.nodes);
+                    m.arrows.clone_from(&s.map.arrows);
+                } else {
                     m.style.layout = LayoutKind::Mindmap;
                 }
                 let at = s.map.page_index;
@@ -1602,19 +1673,23 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.sel = s.map.root;
                 Ok(json!({"page": at + 1, "pages": s.map.page_titles()}))
             }),
-            cmd!("page.switch", "Seite wechseln", ["Seite"], None, "{index?: 0-basiert, title?: Name, delta?: -1|1}", always, |s, p| {
+            // Navigation ändert weder den Dokumentinhalt noch die Wiederholen-Liste.
+            cmd!(query "page.switch", "Seite wechseln", ["Seite"], None, "{index?: 0-basiert, title?: Name, delta?: -1|1}", always, |s, p| {
                 let titles = s.map.page_titles();
                 let j = if let Some(i) = p.get("index").and_then(Json::as_u64) {
                     i as usize
                 } else if let Some(t) = str_param(p, "title") {
                     titles.iter().position(|x| x == t).ok_or_else(|| format!("keine Seite „{t}“"))?
                 } else if let Some(d) = p.get("delta").and_then(Json::as_i64) {
-                    (s.map.page_index as i64 + d).rem_euclid(titles.len() as i64) as usize
+                    let len = titles.len() as i64;
+                    (s.map.page_index + d.rem_euclid(len) as usize) % titles.len()
                 } else {
                     return Err("index, title oder delta angeben".into());
                 };
-                s.map.switch_page(j)?;
-                s.sel = s.map.root;
+                if j != s.map.page_index {
+                    s.map.switch_page(j)?;
+                    s.sel = s.map.root;
+                }
                 Ok(json!({"page": j, "title": s.map.title_of_page()}))
             }),
             cmd!("page.rename", "Seite umbenennen", ["Seite"], None, "{title: Name, index?: 0-basiert (Standard: aktuelle)}", always, |s, p| {
@@ -1677,19 +1752,21 @@ pub fn command_specs() -> &'static [CommandSpec] {
             }),
             cmd!("kanban.move", "Karte verschieben", ["Ansicht", "Kanban"], None, "{id|path: Karte, column: Name|id (Hauptast), index?: Platz in der Spalte (0 = oben)}", always, |s, p| {
                 let id = s.target(p)?;
-                let col = column_ref(s, p.get("column"), "Neu")?;
-                if s.map.depth(id) < 2 {
-                    return Err("nur Karten (Unterpunkte der Spalten) lassen sich verschieben".into());
+                if s.map.depth(id) != 2 {
+                    return Err("nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben".into());
                 }
+                let index = p.get("index").map(|v| {
+                    v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index muss eine nichtnegative ganze Zahl sein")
+                }).transpose()?;
+                let col = column_ref(s, p.get("column"), "Neu")?;
                 if s.map.nodes[id].parent != Some(col) && !s.map.reparent(id, col) {
                     return Err("dorthin kann die Karte nicht".into());
                 }
-                s.map.nodes[id].free = None;
-                s.map.nodes[id].offset = None;
-                if let Some(i) = p.get("index").and_then(Json::as_u64) {
+                // Die freie Lage in der Map ist unabhängig von der Reihenfolge auf der Tafel.
+                if let Some(i) = index {
                     let kids = &mut s.map.nodes[col].children;
                     kids.retain(|&c| c != id);
-                    kids.insert((i as usize).min(kids.len()), id);
+                    kids.insert(i.min(kids.len()), id);
                 }
                 Ok(json!({"path": s.path_of(id)}))
             }),
@@ -2157,18 +2234,18 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
                 let case = p.get("matchCase").and_then(Json::as_bool).unwrap_or(false);
                 let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
-                let replace_in = |t: &str| -> Option<String> { replace_text(t, &find, &rep, all, case) };
+                let replace_in = |t: &str| replace_counted(t, &find, &rep, all, case);
                 let mut count = 0;
                 let ids = if all { s.map.preorder() } else { vec![s.sel] };
                 for id in ids {
-                    if let Some(t) = replace_in(&s.map.nodes[id].text) {
+                    if let Some((t, n)) = replace_in(&s.map.nodes[id].text) {
                         s.map.nodes[id].text = t;
-                        count += 1;
+                        count += n;
                     }
                     if notes {
-                        if let Some(t) = replace_in(&s.map.nodes[id].note) {
+                        if let Some((t, n)) = replace_in(&s.map.nodes[id].note) {
                             s.map.nodes[id].note = t;
-                            count += 1;
+                            count += n;
                         }
                     }
                 }
@@ -2251,6 +2328,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
         .chain(crate::content::specs())
         .chain(crate::table::specs())
         .chain(crate::slides::specs())
+        .chain(crate::spell::specs())
+        .chain(crate::imaging::specs())
         .collect()
     })
 }
@@ -2288,11 +2367,16 @@ pub fn change_case(t: &str, mode: &str) -> Option<String> {
 }
 
 pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<String> {
+    replace_counted(t, find, rep, all, case).map(|(text, _)| text)
+}
+
+fn replace_counted(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<(String, usize)> {
     if find.is_empty() {
         return None;
     }
     if case {
-        return t.contains(find).then(|| if all { t.replace(find, rep) } else { t.replacen(find, rep, 1) });
+        let n = t.matches(find).take(if all { usize::MAX } else { 1 }).count();
+        return (n != 0).then(|| (t.replacen(find, rep, n), n));
     }
     let fl: String = find.chars().flat_map(char::to_lowercase).collect();
     let mut low = String::new();
@@ -2308,7 +2392,7 @@ pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Op
     let mut out = String::new();
     let mut pos = 0usize; // Byte im Original
     let mut search = 0usize; // Byte in `low`
-    let mut done = false;
+    let mut count = 0;
     while let Some(rel) = low[search..].find(&fl) {
         let j = search + rel;
         let start = back[j];
@@ -2321,7 +2405,7 @@ pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Op
         out.push_str(&t[pos..start]);
         out.push_str(rep);
         pos = end;
-        done = true;
+        count += 1;
         search = j + fl.len();
         while search < low.len() && !low.is_char_boundary(search) {
             search += 1;
@@ -2330,11 +2414,11 @@ pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Op
             break;
         }
     }
-    if !done {
+    if count == 0 {
         return None;
     }
     out.push_str(&t[pos..]);
-    Some(out)
+    Some((out, count))
 }
 
 /// Heutiges Datum als TT.MM.JJJJ.
@@ -2698,6 +2782,39 @@ mod replace_tests {
     use super::*;
 
     #[test]
+    fn replace_counts_occurrences_including_notes() {
+        let mut s = Session::new(Map::new("İ A a A"));
+        let id = s.map.root;
+        s.map.nodes[id].note = "a a".into();
+        let v = s.execute("edit.replace", json!({"find":"a", "replace":"aa", "notes":true})).unwrap();
+        assert_eq!(v["replaced"], 5);
+        assert_eq!(s.map.nodes[id].text, "İ aa aa aa");
+        assert_eq!(s.map.nodes[id].note, "aa aa");
+        assert_eq!(s.undo.len(), 1);
+        assert_eq!(replace_counted("AAa", "A", "A", true, true).unwrap().1, 2);
+    }
+
+    #[test]
+    fn table_paste_preserves_quotes_and_rolls_back_invalid_input() {
+        let mut s = Session::new(Map::new("T"));
+        s.execute("node.table", json!({"csv":"A,B\r\n\"x;y,z\",\"a\"\"b\"\r\n"})).unwrap();
+        let saved = s.map.clone();
+        let table = saved.nodes[saved.root].table.as_ref().unwrap();
+        assert_eq!(table[1], ["x;y,z", "a\"b"]);
+        for csv in ["\"offen".to_string(), "a;".repeat(20), "a\n".repeat(51)] {
+            assert!(s.execute("node.table", json!({"csv":csv})).is_err());
+            assert_eq!(s.map, saved);
+            assert_eq!(s.undo.len(), 1);
+        }
+        let rows = crate::model::parse_table("A\tB\r\n\"a\nb\"\tc\r\n").unwrap();
+        assert_eq!(rows[1], ["a b", "c"]);
+        s.execute("node.table", json!({"cells":[["A"],[""]]})).unwrap();
+        assert_eq!(s.map.nodes[s.map.root].table.as_ref().unwrap().len(), 2);
+        let saved = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+        assert_eq!(saved.nodes[saved.root].table, s.map.nodes[s.map.root].table);
+    }
+
+    #[test]
     fn unicode_replace() {
         assert_eq!(replace_text("İstanbul x", "x", "y", true, false).as_deref(), Some("İstanbul y"));
         assert_eq!(replace_text("ẞtraße groß", "groß", "klein", true, false).as_deref(), Some("ẞtraße klein"));
@@ -2726,6 +2843,31 @@ mod replace_tests {
 #[cfg(test)]
 mod path_param_tests {
     use super::*;
+
+    #[test]
+    fn save_preserves_siblings_and_session_on_failure() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-save-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let other = dir.join("plan.mm.speichern");
+        std::fs::write(&other, "bestehende Datei").unwrap();
+        let mut s = Session::new(Map::new("Plan"));
+        s.save_to(dir.join("plan")).unwrap();
+        let target = dir.join("plan.mm");
+        assert_eq!(s.path.as_ref(), Some(&target));
+        assert_eq!(std::fs::read_to_string(other).unwrap(), "bestehende Datei");
+        s.execute("node.addChild", json!({"text":"Neu"})).unwrap();
+        let blocked = dir.join("Ordner.mm");
+        std::fs::create_dir(&blocked).unwrap();
+        assert!(s.save_to(blocked).is_err());
+        assert!(s.save_to(dir.join("fremd.md")).is_err());
+        assert_eq!(s.path.as_ref(), Some(&target));
+        assert!(s.dirty);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 3);
+        assert_eq!(Session::open(&target).unwrap().map.count(), 1);
+        s.save_to(target.clone()).unwrap();
+        assert_eq!(Session::open(&target).unwrap().map.count(), 2);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn file_and_find_params_are_not_node_paths() {
@@ -2834,7 +2976,7 @@ mod validation_tests {
         }
         let n = s.resolve_path("0").unwrap();
         assert_eq!(s.map.nodes[n].icons, vec!["idea", "light-green", "star-half", "flag", "flag-blue"]);
-        assert!(s.execute("file.new", json!({"template": 10})).is_err());
+        assert!(s.execute("file.new", json!({"template": crate::templates::TEMPLATES.len()})).is_err());
     }
 }
 
@@ -3059,6 +3201,42 @@ mod object_tests {
     }
 
     #[test]
+    fn move_with_avoid_stops_before_other_topics() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let a = s.map.add_child(s.map.root, "Ast");
+        s.map.nodes[a].free = Some((-400.0, 0.0));
+        let r = s.execute("node.move", json!({"id": a, "dx": 800.0, "dy": 0.0, "avoid": true})).unwrap();
+        let dx = r["dx"].as_f64().unwrap();
+        assert!(dx > 0.0 && dx < 800.0, "{dx}");
+        assert_eq!(s.map.nodes[a].free, Some((-400.0 + dx as f32, 0.0)));
+        // ohne avoid unverändert frei
+        let r = s.execute("node.move", json!({"id": a, "dx": 10.0, "dy": 5.0})).unwrap();
+        assert_eq!((r["dx"].as_f64(), r["dy"].as_f64()), (Some(10.0), Some(5.0)));
+    }
+
+    #[test]
+    fn page_navigation_keeps_history_and_copy_is_atomic() {
+        let mut s = Session::new(Map::new("Original"));
+        s.execute("page.add", json!({"title":"Zweite"})).unwrap();
+        s.execute("page.rename", json!({"title":"Umbenannt"})).unwrap();
+        s.execute("edit.undo", json!({})).unwrap();
+        s.dirty = false;
+        s.execute("page.switch", json!({"index":0})).unwrap();
+        assert!(!s.dirty);
+        assert_eq!((s.undo.len(), s.redo.len()), (1, 1));
+        s.execute("edit.redo", json!({})).unwrap();
+        assert_eq!(s.map.title_of_page(), "Umbenannt");
+        let before = s.map.clone();
+        assert!(s.execute("page.add", json!({"copy":true,"source":42})).is_err());
+        assert_eq!(s.map, before);
+        s.execute("page.add", json!({"copy":true,"source":0,"title":"Kopie"})).unwrap();
+        assert_eq!(s.map.page_titles(), ["Seite 1", "Kopie", "Umbenannt"]);
+        assert_eq!(s.map.nodes[s.map.root].text, "Original");
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.map, before);
+    }
+
+    #[test]
     fn pages_add_switch_rename_delete_roundtrip() {
         let mut s = Session::default();
         s.execute("node.addChild", json!({"text": "auf Seite 1"})).unwrap();
@@ -3087,6 +3265,26 @@ mod object_tests {
         // Rückgängig stellt die Seite wieder her
         s2.execute("edit.undo", json!({})).unwrap();
         assert_eq!(s2.map.page_count(), 2);
+    }
+
+    #[test]
+    fn kanban_preserves_layout_and_subtree() {
+        let mut s = Session::default();
+        let col = s.map.add_child(s.map.root, "Plan");
+        let card = s.map.add_child(col, "Karte");
+        let other = s.map.add_child(col, "Zweite");
+        let child = s.map.add_child(card, "Detail");
+        s.map.nodes[card].offset = Some((30.0, -20.0));
+        assert!(s.execute("kanban.move", json!({"id": child, "column": "Neu"})).is_err());
+        assert!(s.execute("kanban.move", json!({"id": card, "column": "Neu", "index": -1})).is_err());
+        assert_eq!(s.map.nodes[s.map.root].children, [col]);
+        s.execute("kanban.move", json!({"id": card, "column": col, "index": 1})).unwrap();
+        assert_eq!(s.map.nodes[col].children, [other, card]);
+        s.execute("kanban.move", json!({"id": card, "column": "Fertig"})).unwrap();
+        assert_eq!(s.map.nodes[card].offset, Some((30.0, -20.0)));
+        assert_eq!(s.map.nodes[card].children, [child]);
+        s.execute("edit.undo", json!({})).unwrap();
+        assert_eq!(s.map.nodes[col].children, [other, card]);
     }
 
     #[test]
