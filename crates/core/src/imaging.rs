@@ -6,9 +6,9 @@ use crate::more::ids_param;
 use serde_json::{json, Value as Json};
 
 /// Anzeigegröße des Bilds als Faktor (1 = Standard, passt in 180 × 140).
-pub const P_IMG_SCALE: &str = "PJMIND_IMG_SCALE";
+pub const P_IMG_SCALE: &str = "MINDFREI_IMG_SCALE";
 /// Lage des Bilds zum Text: top (Standard), bottom, left, right.
-pub const P_IMG_POS: &str = "PJMIND_IMG_POS";
+pub const P_IMG_POS: &str = "MINDFREI_IMG_POS";
 
 pub const POSITIONS: [&str; 4] = ["top", "bottom", "left", "right"];
 

@@ -15,7 +15,7 @@ impl std::fmt::Display for MmError {
 
 const KNOWN: &[&str] = &[
     "TEXT", "POSITION", "FOLDED", "COLOR", "BACKGROUND_COLOR", "LINK", "ID", "FREE", "HGAP_QUANTITY",
-    "VSHIFT_QUANTITY", "PJMIND_SUMMARY", "PJMIND_STYLE", "PJMIND_CALLOUT", "PJMIND_ALIGN", "PJMIND_BEND",
+    "VSHIFT_QUANTITY", "MINDFREI_SUMMARY", "MINDFREI_STYLE", "MINDFREI_CALLOUT", "MINDFREI_ALIGN", "MINDFREI_BEND",
 ];
 
 /// Ziehpunkte einer gebogenen Linie als „x1;y1;x2;y2“.
@@ -31,11 +31,32 @@ fn decode_bend(s: &str) -> Option<[(f32, f32); 2]> {
     }
 }
 
+/// Lesehilfe für Dateien aus Versionen vor dem Namen Mindfrei: dort hießen die eigenen
+/// Attribute `PJMIND_…` und weitere Seiten `<pjmind_page>`. Sie werden beim Lesen auf die
+/// heutigen Namen abgebildet; gespeichert wird nur noch unter `MINDFREI_…`/`<mindfrei_page>`.
+const LEGACY_ATTR: &str = "PJMIND_";
+const LEGACY_PAGE: &str = "pjmind_page";
+
+fn current_key(k: String) -> String {
+    match k.strip_prefix(LEGACY_ATTR) {
+        Some(rest) => format!("MINDFREI_{rest}"),
+        None => k,
+    }
+}
+
+fn current_pages(xml: &str) -> std::borrow::Cow<'_, str> {
+    if xml.contains(LEGACY_PAGE) {
+        xml.replace(&format!("<{LEGACY_PAGE}"), "<mindfrei_page").replace(&format!("</{LEGACY_PAGE}>"), "</mindfrei_page>").into()
+    } else {
+        xml.into()
+    }
+}
+
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
     e.attributes()
         .flatten()
         .map(|a| {
-            let k = a.key.as_ref().to_string();
+            let k = current_key(a.key.as_ref().to_string());
             let raw = a.value.to_string();
             (k, unescape(&raw))
         })
@@ -111,8 +132,8 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "FOLDED" => n.folded = v == "true",
             "BACKGROUND_COLOR" => n.background = Some(v),
             // „Keine Farbe“ in eigenen Attributen, damit andere Programme keinen ungültigen Farbwert sehen
-            "PJMIND_BACKGROUND" if crate::theme::is_no_color(Some(&v)) => n.background = Some(crate::theme::NO_COLOR.into()),
-            "PJMIND_BRANCH" if crate::theme::is_no_color(Some(&v)) => n.color = Some(crate::theme::NO_COLOR.into()),
+            "MINDFREI_BACKGROUND" if crate::theme::is_no_color(Some(&v)) => n.background = Some(crate::theme::NO_COLOR.into()),
+            "MINDFREI_BRANCH" if crate::theme::is_no_color(Some(&v)) => n.color = Some(crate::theme::NO_COLOR.into()),
             "LINK" => n.link = Some(v),
             "ID" => n.uid = v,
             "FREE" if v == "true" => n.free = Some(n.free.unwrap_or((0.0, 0.0))),
@@ -128,14 +149,14 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
                 n.extra_attrs.push((format!("__{k}"), num.to_string()));
                 let _ = f;
             }
-            "PJMIND_SUMMARY" => n.summary = Some(v),
-            "PJMIND_STYLE" => n.extra_attrs.push((k, v)),
+            "MINDFREI_SUMMARY" => n.summary = Some(v),
+            "MINDFREI_STYLE" => n.extra_attrs.push((k, v)),
             "COLOR" => n.text_color = Some(v),
-            "PJMIND_CALLOUT" => n.callout = Some(v),
-            "PJMIND_FORMULA" => n.formula = Some(v).filter(|f| !f.trim().is_empty()),
-            "PJMIND_TABLE" => n.table = crate::model::decode_table(&v),
-            "PJMIND_BEND" => n.bend = decode_bend(&v),
-            "PJMIND_ALIGN" => n.align = Some(v.to_lowercase()).filter(|a| matches!(a.as_str(), "left" | "center" | "right")),
+            "MINDFREI_CALLOUT" => n.callout = Some(v),
+            "MINDFREI_FORMULA" => n.formula = Some(v).filter(|f| !f.trim().is_empty()),
+            "MINDFREI_TABLE" => n.table = crate::model::decode_table(&v),
+            "MINDFREI_BEND" => n.bend = decode_bend(&v),
+            "MINDFREI_ALIGN" => n.align = Some(v.to_lowercase()).filter(|a| matches!(a.as_str(), "left" | "center" | "right")),
             _ if KNOWN.contains(&k.as_str()) => {}
             _ => n.extra_attrs.push((k, v)),
         }
@@ -184,8 +205,9 @@ type PendingArrow = (NodeId, String, String, Option<String>, Option<[(f32, f32);
 
 pub fn parse(xml: &str) -> Result<Map, MmError> {
     // weitere Seiten herauslösen und einzeln lesen
-    const OPEN: &str = "<pjmind_page";
-    const CLOSE: &str = "</pjmind_page>";
+    const OPEN: &str = "<mindfrei_page";
+    const CLOSE: &str = "</mindfrei_page>";
+    let xml = &*current_pages(xml);
     if !xml.contains(OPEN) {
         let mut m = parse_page(xml)?;
         // Seitenindex aus der Datei ohne weitere Seiten ist bedeutungslos
@@ -378,7 +400,7 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                                             }
                                         }
                                     }
-                                    "PJMIND_SCALE" => {
+                                    "MINDFREI_SCALE" => {
                                         if let Ok(f) = v.parse::<f32>() {
                                             map.nodes[cur].font_scale = ((f - 1.0).abs() > 0.001).then_some(f.clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX));
                                         }
@@ -417,8 +439,8 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                             let get = |k: &str| a.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone());
                             if let Some(dest) = get("DESTINATION") {
                                 let label = get("MIDDLE_LABEL").or_else(|| get("SOURCE_LABEL")).unwrap_or_default();
-                                let look = get("PJMIND_LOOK").or_else(|| crate::look::from_freeplane(get("SHAPE").as_deref(), get("DASH").as_deref(), get("WIDTH").as_deref(), get("STARTARROW").as_deref(), get("ENDARROW").as_deref()));
-                                pending_arrows.push((cur, dest, label, get("COLOR"), get("PJMIND_BEND").and_then(|b| decode_bend(&b)), look));
+                                let look = get("MINDFREI_LOOK").or_else(|| crate::look::from_freeplane(get("SHAPE").as_deref(), get("DASH").as_deref(), get("WIDTH").as_deref(), get("STARTARROW").as_deref(), get("ENDARROW").as_deref()));
+                                pending_arrows.push((cur, dest, label, get("COLOR"), get("MINDFREI_BEND").and_then(|b| decode_bend(&b)), look));
                             }
                         }
                     }
@@ -521,14 +543,14 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
             }
         }
     }
-    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_STYLE") {
+    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "MINDFREI_STYLE") {
         let (_, v) = map.nodes[root].extra_attrs.remove(pos);
         map.style = crate::model::MapStyle::decode(&v);
     }
-    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_PAGE") {
+    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "MINDFREI_PAGE") {
         map.page_title = map.nodes[root].extra_attrs.remove(pos).1;
     }
-    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "PJMIND_PAGE_INDEX") {
+    if let Some(pos) = map.nodes[root].extra_attrs.iter().position(|(k, _)| k == "MINDFREI_PAGE_INDEX") {
         map.page_index = map.nodes[root].extra_attrs.remove(pos).1.parse().unwrap_or(0);
     }
     // Elemente außerhalb des zentralen Themas (z. B. Stilvorlagen vor dem ersten Knoten) beim Wurzelknoten merken
@@ -577,9 +599,9 @@ pub fn write(map: &Map) -> String {
             pm.ensure_uid(a.to);
             pm.ensure_uid(a.from);
         }
-        s.push_str(&format!("<pjmind_page TITLE=\"{}\">\n", escape(&p.title)));
+        s.push_str(&format!("<mindfrei_page TITLE=\"{}\">\n", escape(&p.title)));
         write_node(&pm, pm.root, 0, &mut s);
-        s.push_str("</pjmind_page>\n");
+        s.push_str("</mindfrei_page>\n");
     }
     s.push_str("</map>\n");
     s
@@ -605,45 +627,45 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str(&format!(" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
     }
     if let Some(b) = n.bend {
-        s.push_str(&format!(" PJMIND_BEND=\"{}\"", encode_bend(b)));
+        s.push_str(&format!(" MINDFREI_BEND=\"{}\"", encode_bend(b)));
     }
     if let Some(sm) = &n.summary {
-        s.push_str(&format!(" PJMIND_SUMMARY=\"{}\"", escape(sm)));
+        s.push_str(&format!(" MINDFREI_SUMMARY=\"{}\"", escape(sm)));
     }
     if let Some(c) = &n.callout {
-        s.push_str(&format!(" PJMIND_CALLOUT=\"{}\"", escape(c)));
+        s.push_str(&format!(" MINDFREI_CALLOUT=\"{}\"", escape(c)));
     }
     if let Some(a) = &n.align {
-        s.push_str(&format!(" PJMIND_ALIGN=\"{}\"", escape(a)));
+        s.push_str(&format!(" MINDFREI_ALIGN=\"{}\"", escape(a)));
     }
     if let Some(f) = &n.formula {
-        s.push_str(&format!(" PJMIND_FORMULA=\"{}\"", escape(f)));
+        s.push_str(&format!(" MINDFREI_FORMULA=\"{}\"", escape(f)));
     }
     if let Some(t) = &n.table {
-        s.push_str(&format!(" PJMIND_TABLE=\"{}\"", escape(&crate::model::encode_table(t))));
+        s.push_str(&format!(" MINDFREI_TABLE=\"{}\"", escape(&crate::model::encode_table(t))));
     }
     if depth == 0 && (!map.page_title.is_empty() || !map.pages.is_empty()) {
-        s.push_str(&format!(" PJMIND_PAGE=\"{}\"", escape(&map.page_title)));
+        s.push_str(&format!(" MINDFREI_PAGE=\"{}\"", escape(&map.page_title)));
         if map.page_index > 0 {
-            s.push_str(&format!(" PJMIND_PAGE_INDEX=\"{}\"", map.page_index));
+            s.push_str(&format!(" MINDFREI_PAGE_INDEX=\"{}\"", map.page_index));
         }
     }
     if let Some(c) = &n.text_color {
         s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
     }
     if depth == 0 && map.style != crate::model::MapStyle::default() {
-        s.push_str(&format!(" PJMIND_STYLE=\"{}\"", escape(&map.style.encode())));
+        s.push_str(&format!(" MINDFREI_STYLE=\"{}\"", escape(&map.style.encode())));
     }
     if n.folded && !n.children.is_empty() {
         s.push_str(" FOLDED=\"true\"");
     }
     if crate::theme::is_no_color(n.background.as_deref()) {
-        s.push_str(" PJMIND_BACKGROUND=\"none\"");
+        s.push_str(" MINDFREI_BACKGROUND=\"none\"");
     } else if let Some(b) = &n.background {
         s.push_str(&format!(" BACKGROUND_COLOR=\"{}\"", escape(b)));
     }
     if crate::theme::is_no_color(n.color.as_deref()) {
-        s.push_str(" PJMIND_BRANCH=\"none\"");
+        s.push_str(" MINDFREI_BRANCH=\"none\"");
     }
     if let Some(l) = &n.link {
         s.push_str(&format!(" LINK=\"{}\"", escape(l)));
@@ -687,7 +709,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         if let Some(f) = n.font_scale {
             s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
             // genaue Größe für Mindfrei (Freeplane kennt nur ganze Punkte)
-            s.push_str(&format!(" PJMIND_SCALE=\"{f:.4}\""));
+            s.push_str(&format!(" MINDFREI_SCALE=\"{f:.4}\""));
         }
         s.push_str("/>\n");
     }
@@ -713,7 +735,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
             if lk.end { "DEFAULT" } else { "NONE" }
         ));
         if let Some(l) = &a.look {
-            s.push_str(&format!(" PJMIND_LOOK=\"{}\"", escape(l)));
+            s.push_str(&format!(" MINDFREI_LOOK=\"{}\"", escape(l)));
             if lk.shape == crate::look::LineShape::Straight {
                 s.push_str(" SHAPE=\"LINE\"");
             }
@@ -729,7 +751,7 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
             s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
         }
         if let Some(b) = a.bend {
-            s.push_str(&format!(" PJMIND_BEND=\"{}\"", encode_bend(b)));
+            s.push_str(&format!(" MINDFREI_BEND=\"{}\"", encode_bend(b)));
         }
         s.push_str("/>\n");
     }
@@ -834,7 +856,7 @@ mod tests {
 
     #[test]
     fn malformed_files_do_not_panic_or_lose_data() {
-        assert!(parse("<map><node TEXT=\"a\"/><pjmind_page</pjmind_page></map>").is_err());
+        assert!(parse("<map><node TEXT=\"a\"/><mindfrei_page</mindfrei_page></map>").is_err());
         assert!(parse("<map><node TEXT=\"A\"><node TEXT=\"B\"><richcontent TYPE=\"NOTE\"><html><body><p>x").is_err());
         let m = parse("<map><node TEXT=\"A\" HGAP_QUANTITY=\"NaN pt\"><node TEXT=\"B\" FREE=\"true\"><node TEXT=\"C\" FREE=\"true\" HGAP_QUANTITY=\"30\"/></node></node></map>").unwrap();
         let c = m.nodes.iter().position(|n| n.text == "C").unwrap();
@@ -944,5 +966,25 @@ mod tests {
             assert_eq!(x.folded, y.folded);
             assert_eq!(x.side, y.side);
         }
+    }
+
+    #[test]
+    fn reads_files_from_before_rename() {
+        let old = format!(
+            "<map><node TEXT=\"A\" {a}SUMMARY=\"S\" {a}ALIGN=\"left\" {a}PAGE=\"Eins\"><node TEXT=\"b\" {a}LOCKED=\"1\"/></node><{p} TITLE=\"Zwei\"><node TEXT=\"C\"/></{p}></map>",
+            a = LEGACY_ATTR,
+            p = LEGACY_PAGE
+        );
+        let m = parse(&old).unwrap();
+        let r = m.root;
+        assert_eq!(m.nodes[r].summary.as_deref(), Some("S"));
+        assert_eq!(m.nodes[r].align.as_deref(), Some("left"));
+        assert_eq!(m.page_title, "Eins");
+        assert_eq!(m.nodes[m.nodes[r].children[0]].prop(crate::model::P_LOCKED), Some("1"));
+        assert_eq!(m.pages.len(), 1);
+        assert_eq!(m.pages[0].title, "Zwei");
+        let out = write(&m);
+        assert!(!out.contains(LEGACY_ATTR) && !out.contains(LEGACY_PAGE));
+        assert!(out.contains("MINDFREI_SUMMARY") && out.contains("<mindfrei_page"));
     }
 }

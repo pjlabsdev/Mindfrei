@@ -2,7 +2,6 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
-    mindfrei_ui_egui::migrate_from_pjmind();
     // Absturzbericht in den Datenordner, Hinweis beim nächsten Start
     mindfrei_ui_egui::install_crash_log();
     // Wie GridCraft: eigene Titelleiste. macOS zeichnet die Ampel-Knöpfe in die Leiste,

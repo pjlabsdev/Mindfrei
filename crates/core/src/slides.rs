@@ -10,7 +10,7 @@ use crate::model::{Map, NodeId};
 use serde_json::{json, Value as Json};
 
 /// Folienfolge am zentralen Thema
-pub const P_SLIDES: &str = "PJMIND_SLIDES";
+pub const P_SLIDES: &str = "MINDFREI_SLIDES";
 pub const MAX_SLIDES: usize = 200;
 
 /// Eine Folie: Thema (Kennung in der Datei), Titel und angezeigte Tiefe.

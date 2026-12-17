@@ -8,7 +8,7 @@ use crate::more::ids_param;
 use serde_json::{json, Value as Json};
 
 /// Tag-Gruppen der Map (am zentralen Thema)
-pub const P_TAG_GROUPS: &str = "PJMIND_TAGGROUPS";
+pub const P_TAG_GROUPS: &str = "MINDFREI_TAGGROUPS";
 
 /// Tag-Gruppen: Name und Tags; ein Punkt trägt aus jeder Gruppe höchstens ein Tag.
 pub fn tag_groups(map: &crate::model::Map) -> Vec<(String, Vec<String>)> {

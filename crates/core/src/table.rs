@@ -11,7 +11,7 @@ use crate::model::NodeId;
 use serde_json::{json, Value as Json};
 
 /// Gestaltung der Tabelle (verbundene Zellen, Farben, Spaltenbreiten)
-pub const P_TABLE_FMT: &str = "PJMIND_TABLE_FMT";
+pub const P_TABLE_FMT: &str = "MINDFREI_TABLE_FMT";
 pub const MAX_ROWS: usize = 50;
 pub const MAX_COLS: usize = 20;
 
