@@ -611,6 +611,13 @@ pub struct MapStyle {
     /// Hintergrundmuster: dots | lines | grid | paper | linen | diagonal
     #[serde(default)]
     pub texture: Option<String>,
+    /// Designvorlage wie in EdrawMind (Nummer, siehe `edraw`): Form, Füllung, Rand, Textfarbe
+    /// und Linie je Ebene. None = Gestaltung über `shape`/`line`/`theme`.
+    #[serde(default)]
+    pub design: Option<u16>,
+    /// Farbschema wie in EdrawMind (Nummer); None = das des Designs bzw. Farbthemas
+    #[serde(default)]
+    pub palette: Option<u16>,
 }
 
 fn one() -> f32 {
@@ -622,7 +629,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, design: None, palette: None }
     }
 }
 
@@ -664,6 +671,12 @@ impl MapStyle {
         if let Some(t) = &self.texture {
             s.push_str(&format!(";texture={t}"));
         }
+        if let Some(d) = self.design {
+            s.push_str(&format!(";design={d}"));
+        }
+        if let Some(p) = self.palette {
+            s.push_str(&format!(";palette={p}"));
+        }
         s
     }
     pub fn decode(s: &str) -> Self {
@@ -686,6 +699,8 @@ impl MapStyle {
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "handDrawn" => st.hand_drawn = v.trim() == "true",
                 "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "design" => st.design = crate::edraw::design_named(v).map(|d| d.id),
+                "palette" => st.palette = crate::edraw::palette_named(v).map(|p| p.id),
                 _ => {}
             }
         }

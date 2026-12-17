@@ -2,6 +2,7 @@
 //! Keine Oberfläche – genutzt von der App, der Kommandozeile und dem MCP-Server.
 
 pub mod crypt;
+pub mod edraw;
 pub mod engine;
 pub mod export;
 pub mod fonts;
