@@ -66,12 +66,13 @@ impl Mindfrei {
         let parsed = crate::formula::parse(&tex);
         let mut done: Option<bool> = None;
         let mut open = true;
-        egui::Window::new(crate::i18n::tr("Formel"))
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(false)
-            .default_width(460.0)
-            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
+        let had = self.s.map.nodes[id].formula.is_some();
+        let r = super::dialog::Dialog::new(crate::i18n::tr("Formel"))
+            .width(440.0)
+            .no_enter()
+            .button_if("OK", super::dialog::Role::Default, parsed.is_ok())
+            .button("Abbrechen", super::dialog::Role::Cancel)
+            .button_if("Formel entfernen", super::dialog::Role::Aside, had)
             .show(ctx, |ui| {
                 ui.label(RichText::new(crate::i18n::tr("TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}")).color(k.dim).size(12.0));
                 ui.add_space(4.0);
@@ -114,20 +115,15 @@ impl Mindfrei {
                         ui.painter().text(rect.center(), Align2::CENTER_CENTER, e, FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
                     }
                 }
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(parsed.is_ok(), egui::Button::new(crate::i18n::tr("Übernehmen"))).clicked() {
-                        done = Some(true);
-                    }
-                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
-                        done = Some(false);
-                    }
-                    if self.s.map.nodes[id].formula.is_some() && ui.button(crate::i18n::tr("Formel entfernen")).clicked() {
-                        tex.clear();
-                        done = Some(true);
-                    }
-                });
             });
+        if r.cancel {
+            open = false;
+        } else if r.is("OK") {
+            done = Some(true);
+        } else if r.is("Formel entfernen") {
+            tex.clear();
+            done = Some(true);
+        }
         match done {
             Some(true) => {
                 let v = if tex.trim().is_empty() { Json::Null } else { json!(tex) };
@@ -156,12 +152,13 @@ impl Mindfrei {
         let mut done: Option<bool> = None;
         let mut open = true;
         let had = self.s.map.nodes[id].table.is_some();
-        egui::Window::new(crate::i18n::tr("Tabelle"))
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(true)
-            .default_width(520.0)
-            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
+        let r = super::dialog::Dialog::new(crate::i18n::tr("Tabelle"))
+            .width(500.0)
+            .resizable()
+            .no_enter()
+            .button("OK", super::dialog::Role::Default)
+            .button("Abbrechen", super::dialog::Role::Cancel)
+            .button_if("Tabelle entfernen", super::dialog::Role::Aside, had)
             .show(ctx, |ui| {
                 ui.label(RichText::new(crate::i18n::tr("Die erste Zeile ist die Kopfzeile. Text aus einer Tabellenkalkulation lässt sich einfügen.")).color(k.dim).size(12.0));
                 ui.add_space(6.0);
@@ -228,20 +225,15 @@ impl Mindfrei {
                         }
                     }
                 });
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.button(crate::i18n::tr("Übernehmen")).clicked() {
-                        done = Some(true);
-                    }
-                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
-                        done = Some(false);
-                    }
-                    if had && ui.button(crate::i18n::tr("Tabelle entfernen")).clicked() {
-                        self.exec("node.table", json!({"id": id, "remove": true}));
-                        done = Some(false);
-                    }
-                });
             });
+        if r.cancel {
+            open = false;
+        } else if r.is("OK") {
+            done = Some(true);
+        } else if r.is("Tabelle entfernen") {
+            self.exec("node.table", json!({"id": id, "remove": true}));
+            done = Some(false);
+        }
         match done {
             Some(true) => {
                 self.exec("node.table", json!({"id": id, "cells": t}));
