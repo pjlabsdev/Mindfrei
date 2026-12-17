@@ -921,6 +921,25 @@ fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
     ui.add_space(6.0);
     ui.checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
+    section(ui, k, "Rechtschreibung");
+    ui.checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
+    let dicts = mindfrei_core::spell::available();
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Wörterbuch:"));
+        let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
+        let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
+        egui::ComboBox::from_id_salt("spell_lang").selected_text(shown).show_ui(ui, |ui| {
+            ui.selectable_value(&mut app.spell_lang, None, auto);
+            for d in &dicts {
+                ui.selectable_value(&mut app.spell_lang, Some(d.lang.clone()), &d.lang);
+            }
+        });
+    });
+    if dicts.is_empty() {
+        hint(ui, k, "Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.");
+    } else {
+        hint(ui, k, "Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.");
+    }
 }
 
 fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

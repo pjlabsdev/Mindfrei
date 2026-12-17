@@ -2228,3 +2228,28 @@ Clipart|Natur	Naturaleza
 Clipart|Reisen	Viajes
 Clipart|Alltag	Vida diaria
 Clipart|Gefühle	Emociones
+In dieser Datei ignorieren	Ignorar en este archivo
+Rechtschreibung	Ortografía
+Rechtschreibung prüfen	Revisar ortografía
+Wort ersetzen	Reemplazar palabra
+Wörterbücher auflisten	Listar diccionarios
+Zum Wörterbuch hinzufügen	Agregar al diccionario
+Überprüfen	Revisar
+Beim Schreiben prüfen	Revisar al escribir
+Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Subrayar en rojo las palabras mal escritas al escribir
+Wörterbuch:	Diccionario:
+Automatisch ({})	Automático ({})
+Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No se encontró ningún diccionario. Mindfrei usa los diccionarios Hunspell del sistema (Linux: paquete hunspell-es) o los de LibreOffice; carpeta propia con MINDFREI_DICT_PATH.
+Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei usa los diccionarios Hunspell del sistema o los de LibreOffice. Las palabras propias (Agregar) valen para todos los archivos.
+Rechtschreibung der ganzen Map prüfen (F7)	Revisar la ortografía de todo el mapa (F7)
+Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Subrayar en rojo las palabras mal escritas al editar
+Rechtschreibprüfung beim Schreiben an	Revisión al escribir activada
+Rechtschreibprüfung beim Schreiben aus	Revisión al escribir desactivada
+Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No se encontró diccionario para «{}». Mindfrei usa los diccionarios Hunspell del sistema o los de LibreOffice.
+Wörterbuch: {}	Diccionario: {}
+Keine Rechtschreibfehler gefunden.	No se encontraron errores ortográficos.
+Nicht im Wörterbuch ({} gefunden):	No está en el diccionario ({} encontradas):
+Vorschläge:	Sugerencias:
+keine Vorschläge	sin sugerencias
+Ändern	Cambiar
+Ignorieren	Ignorar

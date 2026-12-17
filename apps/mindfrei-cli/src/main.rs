@@ -20,7 +20,7 @@ Verwendung:
                                                 xmind, mmap, json, km, ics, csv, enex,
                                                 png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps;
                                                 --pages all: alle Seiten (Bilder/SVG: Datei je Seite)
-  mindfrei-cli new <datei.mm> [titel] [vorlage 0-9] [--force]
+  mindfrei-cli new <datei.mm> [titel] [vorlage 0-35] [--force]
   mindfrei-cli update-check                     auf GitHub nach einer neuen Version suchen
   mindfrei-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
 
@@ -181,7 +181,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 p["title"] = json!(t);
             }
             if let Some(t) = args.get(3).filter(|a| *a != "--force") {
-                p["template"] = json!(t.parse::<u64>().map_err(|_| "Vorlage 0–9")?);
+                p["template"] = json!(t.parse::<u64>().map_err(|_| "Vorlage: Nummer ab 0")?);
             }
             s.execute_headless("file.new", p)?;
             s.execute_headless("file.saveAs", json!({"path": path}))?;

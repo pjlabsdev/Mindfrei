@@ -2228,3 +2228,28 @@ Clipart|Natur	Natureza
 Clipart|Reisen	Viagem
 Clipart|Alltag	Cotidiano
 Clipart|Gefühle	Emoções
+In dieser Datei ignorieren	Ignorar neste arquivo
+Rechtschreibung	Ortografia
+Rechtschreibung prüfen	Verificar ortografia
+Wort ersetzen	Substituir palavra
+Wörterbücher auflisten	Listar dicionários
+Zum Wörterbuch hinzufügen	Adicionar ao dicionário
+Überprüfen	Revisão
+Beim Schreiben prüfen	Verificar ao digitar
+Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Sublinhar em vermelho palavras com erro ao digitar
+Wörterbuch:	Dicionário:
+Automatisch ({})	Automático ({})
+Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	Nenhum dicionário encontrado. O Mindfrei usa os dicionários Hunspell do sistema (Linux: pacote hunspell-pt-br) ou os do LibreOffice; pasta própria com MINDFREI_DICT_PATH.
+Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	O Mindfrei usa os dicionários Hunspell do sistema ou os do LibreOffice. Palavras próprias (Adicionar) valem para todos os arquivos.
+Rechtschreibung der ganzen Map prüfen (F7)	Verificar a ortografia do mapa inteiro (F7)
+Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Sublinhar em vermelho palavras com erro ao editar
+Rechtschreibprüfung beim Schreiben an	Verificação ao digitar ativada
+Rechtschreibprüfung beim Schreiben aus	Verificação ao digitar desativada
+Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	Nenhum dicionário encontrado para “{}”. O Mindfrei usa os dicionários Hunspell do sistema ou os do LibreOffice.
+Wörterbuch: {}	Dicionário: {}
+Keine Rechtschreibfehler gefunden.	Nenhum erro de ortografia encontrado.
+Nicht im Wörterbuch ({} gefunden):	Fora do dicionário ({} encontradas):
+Vorschläge:	Sugestões:
+keine Vorschläge	sem sugestões
+Ändern	Alterar
+Ignorieren	Ignorar
