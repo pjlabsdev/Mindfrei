@@ -393,6 +393,22 @@ pub fn padding(depth: usize, shape: Shape) -> egui::Vec2 {
     }
 }
 
+/// Innenrand nach der Form einer Designvorlage.
+fn design_padding(shape: u8, depth: usize) -> egui::Vec2 {
+    let base = match depth {
+        0 => vec2(24.0, 13.0),
+        1 => vec2(16.0, 9.0),
+        _ => vec2(10.0, 6.0),
+    };
+    match shape {
+        5 | 6 => vec2(6.0, if depth == 0 { 8.0 } else { 4.0 }),
+        11 => vec2(base.x + 4.0, base.y),
+        3 | 4 | 13 => vec2(base.x * 1.5, base.y * 1.5),
+        7..=10 => vec2(base.x * 1.6, base.y * 1.2),
+        _ => base,
+    }
+}
+
 pub const WRAP: [f32; 3] = [260.0, 230.0, 300.0];
 
 /// Umbruchbreite eines Punkts: eigene Textbreite oder die der Ebene.
@@ -404,7 +420,10 @@ pub fn wrap_width(map: &Map, id: NodeId, depth: usize) -> f32 {
 pub fn node_pad(map: &Map, id: NodeId, depth: usize) -> egui::Vec2 {
     match map.nodes[id].prop_f32(crate::model::P_PADDING) {
         Some(p) => vec2(p, (p * 0.6).max(2.0)),
-        None => padding(depth, map.style.shape),
+        None => match design_of(map) {
+            Some((d, _)) => design_padding(d.level(depth, map.nodes[id].free.is_some()).shape, depth),
+            None => padding(depth, map.style.shape),
+        },
     }
 }
 
@@ -491,7 +510,8 @@ pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32
 }
 
 pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
-    depth <= 1 || map.nodes[id].bold
+    // Designs wie in EdrawMind setzen keine fette Schrift
+    (depth <= 1 && map.style.design.is_none()) || map.nodes[id].bold
 }
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).
@@ -680,6 +700,31 @@ pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
     }
     let idx = map.nodes[map.root].children.iter().position(|&c| c == b).unwrap_or(0);
     t.branches[idx % t.branches.len()]
+}
+
+/// Designvorlage wie in EdrawMind samt Farbschema, wenn die Map eine hat.
+pub fn design_of(map: &Map) -> Option<(&'static mindfrei_core::edraw::D, &'static mindfrei_core::edraw::Pal)> {
+    let d = mindfrei_core::edraw::design(map.style.design?)?;
+    let pal = map.style.palette.and_then(mindfrei_core::edraw::palette).or_else(|| mindfrei_core::edraw::palette(d.palette))?;
+    Some((d, pal))
+}
+
+/// Farbe eines Designs für einen Punkt: Akzentfarben wechseln je Hauptast (Regenbogen),
+/// eine eigene Astfarbe ersetzt sie.
+pub fn design_paint(map: &Map, id: NodeId, paint: mindfrei_core::edraw::P) -> Option<Color32> {
+    let (d, pal) = design_of(map)?;
+    if paint.is_accent() && map.depth(id) >= 1 {
+        if let Some(c) = branch_raw(map, id) {
+            if crate::theme::is_no_color(Some(c)) {
+                return None;
+            }
+            if let Some(c) = parse_hex(c) {
+                return Some(c);
+            }
+        }
+    }
+    let b = map.branch_of(id).and_then(|b| map.nodes[map.root].children.iter().position(|&c| c == b)).unwrap_or(0);
+    paint.resolve(pal, d.shift(b), d.cycle)
 }
 
 pub fn mix(a: Color32, b: Color32, f: f32) -> Color32 {
@@ -1550,6 +1595,9 @@ impl Scene<'_> {
         Rect::from_min_size(self.s(r.x, r.y), vec2(r.w, r.h) * self.z)
     }
     fn line_color(&self, id: NodeId) -> Color32 {
+        if let Some((d, _)) = design_of(self.map) {
+            return design_paint(self.map, id, d.edge(self.map.depth(id)).col).unwrap_or(Color32::TRANSPARENT);
+        }
         if self.map.style.colored_lines {
             branch_color(self.map, self.theme, id)
         } else {
@@ -1738,11 +1786,13 @@ impl Scene<'_> {
             let col = self.line_color(p.id);
             let lp = crate::more::kv(self.map.nodes[p.id].prop(crate::model::P_LINE));
             let dashed = dashed_prop(&lp);
-            let w = crate::more::kv_get(&lp, "width").and_then(|v| v.parse::<f32>().ok()).unwrap_or(match p.depth {
+            let des = design_of(self.map).map(|(d, _)| d.edge(p.depth));
+            let w = crate::more::kv_get(&lp, "width").and_then(|v| v.parse::<f32>().ok()).or(des.map(|e| e.w.max(0.5))).unwrap_or(match p.depth {
                 1 => 4.0,
                 2 => 2.2,
                 _ => 1.4,
             }) * z.sqrt();
+            let style = des.map_or(style, mindfrei_core::edraw::line_style);
             let arrow = crate::more::kv_get(&lp, "arrow") == Some("true");
             let head = |pen: &mut dyn Pen, from: Pos2, to: Pos2| {
                 if arrow && (to - from).length() > 0.5 {
@@ -1972,6 +2022,112 @@ impl Scene<'_> {
         with_node_font(self.map, p.id, || self.node_inner(pen, p))
     }
 
+    /// Punkt nach der Designvorlage zeichnen (Form, Füllung, Rand je Ebene wie in EdrawMind);
+    /// gibt die Textfarbe zurück. None = die Map hat kein solches Design.
+    fn design_node(&self, pen: &mut dyn Pen, p: &Placed, r: Rect, bg: Option<Color32>, no_fill: bool) -> Option<Color32> {
+        let (d, _) = design_of(self.map)?;
+        let map = self.map;
+        let z = self.z;
+        let lk = d.level(p.depth, p.dir == Dir::Free);
+        let paint = |x| design_paint(map, p.id, x);
+        let fill = if no_fill { None } else { bg.or_else(|| paint(lk.fill)) };
+        let fill2 = if bg.is_some() || no_fill { None } else { paint(lk.fill2) };
+        let line = paint(lk.line).filter(|_| lk.lw > 0.0);
+        let lw = lk.lw * z.sqrt();
+        let stroke = line.map(|c| (lw, c));
+        let radius = match lk.shape {
+            1 => (lk.round * z).min(r.height() / 2.0),
+            2 => 0.0,
+            11 => r.height() / 2.0,
+            24 => r.height() * 0.4,
+            _ => 4.0 * z,
+        };
+        let outline: Option<Vec<Pos2>> = match lk.shape {
+            3 | 4 => shape_outline("ellipse", r),
+            7 => shape_outline("diamond", r),
+            9 => shape_outline("hexagon", r),
+            13 => shape_outline("cloud", r),
+            8 => {
+                let k = (r.height() * 0.3).min(r.width() * 0.2);
+                Some(vec![pos2(r.left() + k, r.top()), r.right_top(), pos2(r.right() - k, r.bottom()), r.left_bottom()])
+            }
+            10 => {
+                let k = (r.height() * 0.28).min(r.width() * 0.2);
+                Some(vec![
+                    pos2(r.left() + k, r.top()),
+                    pos2(r.right() - k, r.top()),
+                    pos2(r.right(), r.top() + k),
+                    pos2(r.right(), r.bottom() - k),
+                    pos2(r.right() - k, r.bottom()),
+                    pos2(r.left() + k, r.bottom()),
+                    pos2(r.left(), r.bottom() - k),
+                    pos2(r.left(), r.top() + k),
+                ])
+            }
+            _ => None,
+        };
+        if lk.shadow && fill.is_some() {
+            let sh = Color32::from_black_alpha(if self.theme.dark { 90 } else { 34 });
+            match &outline {
+                Some(pts) => pen.polygon(&pts.iter().map(|q| *q + vec2(0.0, 2.0 * z)).collect::<Vec<_>>(), sh),
+                None => pen.rect(r.translate(vec2(0.0, 2.0 * z)).expand(1.0 * z), radius, sh, None),
+            }
+        }
+        match (&outline, lk.shape) {
+            (Some(pts), k) => {
+                if let Some(f) = fill {
+                    if convex(if k == 13 { "cloud" } else { "ellipse" }) {
+                        pen.polygon(pts, f);
+                    } else {
+                        pen.rect(r.shrink(r.height() * 0.12), r.height() / 2.0, f, None);
+                    }
+                }
+                if let Some((w, c)) = stroke {
+                    let mut ring = pts.clone();
+                    ring.push(pts[0]);
+                    pen.polyline(&ring, w, c, false);
+                }
+            }
+            (None, 5) => {
+                if let Some(f) = fill {
+                    pen.rect(r, 3.0 * z, f, None);
+                }
+                if let Some((w, c)) = stroke {
+                    pen.polyline(&[r.left_bottom(), r.right_bottom()], w, c, false);
+                }
+            }
+            (None, 6) => {
+                if let Some(f) = fill {
+                    pen.rect(r, radius, f, None);
+                }
+            }
+            _ => match (fill, fill2) {
+                (Some(a), Some(b)) => {
+                    // Verlauf von links nach rechts (wie die Vorlagen von EdrawMind)
+                    pen.rect(r, radius, b, None);
+                    pen.rect(Rect::from_min_max(r.min, pos2(r.center().x + radius, r.max.y)), radius, a, None);
+                    let (x0, x1) = (r.left() + radius, r.right() - radius);
+                    let steps = 24;
+                    for k in 0..steps {
+                        let f0 = k as f32 / steps as f32;
+                        let f1 = (k + 1) as f32 / steps as f32;
+                        let band = Rect::from_min_max(pos2(x0 + (x1 - x0) * f0, r.top()), pos2(x0 + (x1 - x0) * f1 + 0.6, r.bottom()));
+                        pen.rect(band, 0.0, mix(a, b, (f0 + f1) / 2.0), None);
+                    }
+                    if let Some(s) = stroke {
+                        pen.rect(r, radius, Color32::TRANSPARENT, Some(s));
+                    }
+                }
+                _ => pen.rect(r, radius, fill.unwrap_or(Color32::TRANSPARENT), stroke),
+            },
+        }
+        let plain = if map.nodes[p.id].link.is_some() { self.theme.link } else { self.theme.text };
+        Some(match fill {
+            Some(f) if bg.is_some() => on(f),
+            f => paint(lk.text).map(|c| c.to_opaque()).unwrap_or_else(|| f.map_or(plain, on)),
+        })
+    }
+
     fn node_inner(&self, pen: &mut dyn Pen, p: &Placed) {
         let map = self.map;
         let t = self.theme;
@@ -2033,6 +2189,8 @@ impl Scene<'_> {
             if fill.a() == 0 { plain_text } else { on(fill) }
         });
         let text_col = if let Some(c) = own {
+            c
+        } else if let Some(c) = self.design_node(pen, p, r, bg, no_fill) {
             c
         } else if d == 0 {
             let radius = (r.height() / 2.0).min(120.0);

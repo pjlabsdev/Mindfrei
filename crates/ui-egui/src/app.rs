@@ -640,9 +640,25 @@ impl Mindfrei {
         }
     }
 
+    /// Farbthema einer Gestaltung: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,
+    /// bei gewähltem Farbschema mit dessen Astfarben.
+    pub(crate) fn style_theme(&self, st: &crate::model::MapStyle) -> Theme {
+        use mindfrei_core::edraw;
+        if let Some(d) = st.design.and_then(edraw::design) {
+            if let Some(pal) = st.palette.and_then(edraw::palette).or_else(|| edraw::palette(d.palette)) {
+                return d.theme(pal);
+            }
+        }
+        let mut t = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n)).cloned().unwrap_or_else(|| self.theme().clone());
+        if let Some(pal) = st.palette.and_then(edraw::palette) {
+            t.branches = pal.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect();
+        }
+        t
+    }
+
     /// Thema für die Zeichenfläche, mit eigener Hintergrundfarbe der Map.
     fn view_theme(&self) -> Theme {
-        let mut t = self.theme().clone();
+        let mut t = self.style_theme(&self.s.map.style);
         if let Some(bg) = self.s.map.style.background.as_deref().and_then(parse_hex) {
             t.background = bg;
             readable_on(&mut t, bg);
@@ -669,11 +685,7 @@ impl Mindfrei {
     }
 
     fn current_design(&self) -> Option<String> {
-        let st = &self.s.map.style;
-        crate::theme::designs()
-            .into_iter()
-            .find(|d| st.theme.as_deref() == Some(d.theme) && st.shape == d.shape && st.line == d.line && st.rainbow == d.rainbow && st.colored_lines == d.colored_lines && st.font.as_deref() == d.font)
-            .map(|d| d.name.to_string())
+        self.s.map.style.design.and_then(mindfrei_core::edraw::design).map(|d| d.name.to_string())
     }
 
     fn apply_style(&self, ctx: &egui::Context) {
@@ -4196,6 +4208,37 @@ mod tests {
         assert!(svg.contains("Jänner") && svg.contains("∑"));
         if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
             std::fs::write(format!("{dir}/inhalte.png"), render_png(&svg).expect("PNG")).expect("schreiben");
+        }
+    }
+
+    /// Designvorlagen wie EdrawMind: jedes Design zeichnet Mitte, Hauptäste und Unterpunkte in
+    /// seinen Farben. Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_designs`
+    #[test]
+    fn render_designs() {
+        for d in mindfrei_core::edraw::designs() {
+            let mut s = crate::engine::Session::new(crate::model::Map::new("Hauptidee"));
+            let r = s.map.root;
+            for (i, t) in ["Planung", "Umsetzung", "Prüfung", "Abschluss"].iter().enumerate() {
+                let b = s.map.add_child(r, t);
+                s.map.nodes[b].side = if i < 2 { crate::model::Side::Right } else { crate::model::Side::Left };
+                for j in 0..2 {
+                    let c = s.map.add_child(b, &format!("Punkt {}", j + 1));
+                    if i == 0 && j == 0 {
+                        s.map.add_child(c, "Detail");
+                    }
+                }
+            }
+            s.execute("style.design", serde_json::json!({"name": d.name})).expect("Design");
+            assert_eq!(s.map.style.design, Some(d.id));
+            let (dd, pal) = draw::design_of(&s.map).expect("Design der Map");
+            let theme = dd.theme(pal);
+            let svg = draw::standalone_svg(&s.map, &theme, &draw::NoImages);
+            // Hintergrund des Designs
+            assert!(svg.contains(&crate::theme::to_hex(theme.background)), "{}: Hintergrund", d.name);
+            if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
+                let png = render_png(&svg).expect("PNG");
+                std::fs::write(format!("{dir}/design-{:03}-{}.png", d.id, d.name.replace(' ', "_")), png).expect("schreiben");
+            }
         }
     }
 

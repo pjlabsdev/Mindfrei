@@ -138,13 +138,14 @@ pub fn themes() -> Vec<Theme> {
         mk("Kontrast", false, "#ffffff", "#000000", "#ffffff", "#000000", &["#0047ab", "#b00020", "#006400", "#6a0dad", "#8b4500", "#005f73", "#9b2226", "#283618"]),
         mk("Espresso", true, "#231c19", "#f1e3d3", "#231c19", "#efe4d6", &["#d4a373", "#e76f51", "#90be6d", "#f4a261", "#a3c4bc", "#e9c46a", "#cdb4db", "#bc6c25"]),
     ]
+    .into_iter()
+    // die Farben der Designvorlagen (wie EdrawMind) – je Design in seinem eigenen Farbschema
+    .chain(crate::edraw::designs().iter().filter_map(|d| crate::edraw::palette(d.palette).map(|p| d.theme(p))))
+    .collect()
 }
 
-/// Ein Farbthema aus wenigen Grundfarben.
-#[allow(clippy::too_many_arguments)]
-fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, text: &str, branches: &[&str]) -> Theme {
-    let bgc = hex(bg);
-    let txt = hex(text);
+/// Farbthema aus Grundfarben (Hintergrund, Mitte, Text, Astfarben); der Rest wird abgeleitet.
+pub fn derive(name: &'static str, dark: bool, bg: Color32, root: Color32, root_text: Color32, text: Color32, branches: Vec<Color32>) -> Theme {
     let mix = |a: Color32, b: Color32, f: f32| {
         let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * f).round() as u8;
         Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
@@ -152,26 +153,38 @@ fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, tex
     Theme {
         name,
         dark,
-        background: bgc,
-        dots: mix(bgc, txt, 0.09),
-        root_fill: hex(root),
-        root_text: hex(root_text),
-        text: txt,
-        muted: mix(bgc, txt, 0.55),
+        background: bg,
+        dots: mix(bg, text, 0.09),
+        root_fill: root,
+        root_text,
+        text,
+        muted: mix(bg, text, 0.55),
         link: if dark { hex("#7fb2ff") } else { hex("#0b62b5") },
         select: if dark { hex("#4fd1c5") } else { hex("#00838a") },
         search: if dark { hex("#c9a227") } else { hex("#ffe58a") },
-        highlight: mix(bgc, hex("#e5484d"), 0.2),
-        branches: branches.iter().map(|s| hex(s)).collect(),
-        panel: mix(bgc, txt, 0.05),
+        highlight: mix(bg, hex("#e5484d"), 0.2),
+        // Mindestens zwei Astfarben: Rahmen und Grenzen nehmen die zweite.
+        branches: match branches.len() {
+            0 => vec![text, text],
+            1 => vec![branches[0], branches[0]],
+            _ => branches,
+        },
+        panel: mix(bg, text, 0.05),
     }
 }
 
-/// Designvorlage: Farbthema plus Form, Linie und Farbschema – wie die Designs in EdrawMind.
+/// Ein Farbthema aus wenigen Grundfarben.
+#[allow(clippy::too_many_arguments)]
+fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, text: &str, branches: &[&str]) -> Theme {
+    derive(name, dark, hex(bg), hex(root), hex(root_text), hex(text), branches.iter().map(|s| hex(s)).collect())
+}
+
+/// Designvorlage wie in EdrawMind (siehe [`crate::edraw`]): Farbthema plus Form und Linie je Ebene.
 pub struct Design {
     pub name: &'static str,
-    /// Gruppe in der Galerie
+    /// Gruppe in der Galerie: „Hell“ oder „Dunkel“ (wie in EdrawMind)
     pub group: &'static str,
+    /// Name des Farbthemas (gleich dem Designnamen)
     pub theme: &'static str,
     pub shape: crate::model::Shape,
     pub line: crate::model::LineStyle,
@@ -179,47 +192,25 @@ pub struct Design {
     pub colored_lines: bool,
     /// Schrift der Map (None = Standard)
     pub font: Option<&'static str>,
+    /// Nummer des Designs in EdrawMind
+    pub edraw: u16,
 }
 
+/// Alle Designvorlagen in der Reihenfolge von EdrawMind: erst die hellen, dann die dunklen.
 pub fn designs() -> Vec<Design> {
-    use crate::model::{LineStyle as L, Shape as S};
-    #[allow(clippy::too_many_arguments)]
-    fn d(group: &'static str, name: &'static str, theme: &'static str, shape: S, line: L, rainbow: bool, colored_lines: bool, font: Option<&'static str>) -> Design {
-        Design { name, group, theme, shape, line, rainbow, colored_lines, font }
-    }
-    vec![
-        // Klassisch
-        d("Klassisch", "Klassisch", "Papier", S::Underline, L::Curve, true, true, None),
-        d("Klassisch", "Modern", "Klar", S::Rounded, L::Taper, true, true, Some("Lato")),
-        d("Klassisch", "Nordisch", "Nordisch", S::Rounded, L::Curve, true, true, Some("Work Sans")),
-        d("Klassisch", "Minimal", "Mono", S::Plain, L::Straight, false, false, Some("DM Sans")),
-        // Bunt
-        d("Bunt", "Ozean", "Ozean", S::Capsule, L::Curve, true, true, Some("Nunito")),
-        d("Bunt", "Wald", "Wald", S::Rounded, L::Elbow, true, true, Some("Lato")),
-        d("Bunt", "Sonnig", "Sonne", S::Underline, L::Taper, true, true, Some("Poppins")),
-        d("Bunt", "Frisch", "Frisch", S::Capsule, L::Taper, true, true, Some("Quicksand")),
-        d("Bunt", "Koralle", "Koralle", S::Rounded, L::Curve, true, true, Some("Poppins")),
-        d("Bunt", "Bonbon", "Bonbon", S::Capsule, L::Curve, true, true, Some("Comfortaa")),
-        // Sanft
-        d("Sanft", "Pastell", "Pastell", S::Capsule, L::Curve, true, true, Some("Nunito")),
-        d("Sanft", "Morandi", "Morandi", S::Rounded, L::Curve, true, true, Some("Source Serif 4")),
-        d("Sanft", "Lavendel", "Lavendel", S::Capsule, L::Taper, true, true, Some("Quicksand")),
-        d("Sanft", "Retro", "Retro", S::Underline, L::Curve, true, true, Some("Playfair Display")),
-        // Business
-        d("Business", "Business", "Business", S::Rect, L::Elbow, false, false, Some("IBM Plex Sans")),
-        d("Business", "Bericht", "Business", S::Underline, L::Straight, true, true, Some("Merriweather")),
-        d("Business", "Akademisch", "Papier", S::Underline, L::Elbow, false, false, Some("Libre Baskerville")),
-        d("Business", "Kontrast", "Kontrast", S::Rect, L::Straight, true, true, Some("Atkinson Hyperlegible")),
-        // Handschrift
-        d("Handschrift", "Skizze", "Skizze", S::Underline, L::Taper, true, true, Some("Caveat")),
-        d("Handschrift", "Notizbuch", "Papier", S::Plain, L::Curve, true, true, Some("Patrick Hand")),
-        d("Handschrift", "Tafel", "Tafel", S::Underline, L::Taper, true, true, Some("Kalam")),
-        // Dunkel
-        d("Dunkel", "Nacht", "Nacht", S::Rounded, L::Curve, true, true, None),
-        d("Dunkel", "Graphit", "Graphit", S::Rect, L::Elbow, true, true, Some("IBM Plex Sans")),
-        d("Dunkel", "Neon", "Neon", S::Capsule, L::Taper, true, true, Some("Montserrat")),
-        d("Dunkel", "Mitternacht", "Mitternacht", S::Underline, L::Curve, true, true, Some("Lato")),
-        d("Dunkel", "Blaupause", "Blaupause", S::Rect, L::Elbow, false, false, Some("JetBrains Mono")),
-        d("Dunkel", "Espresso", "Espresso", S::Rounded, L::Curve, true, true, Some("Source Serif 4")),
-    ]
+    let all = crate::edraw::designs();
+    let mk = |d: &'static crate::edraw::D| Design {
+        name: d.name,
+        group: if crate::edraw::is_dark(d) { "Dunkel" } else { "Hell" },
+        theme: d.name,
+        shape: d.shape(),
+        line: d.line(),
+        rainbow: d.rainbow,
+        colored_lines: true,
+        font: None,
+        edraw: d.id,
+    };
+    let mut v: Vec<Design> = all.iter().filter(|d| !crate::edraw::is_dark(d)).map(mk).collect();
+    v.extend(all.iter().filter(|d| crate::edraw::is_dark(d)).map(mk));
+    v
 }

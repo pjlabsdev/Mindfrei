@@ -1916,9 +1916,12 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 }
                 if let Some(v) = str_param(p, "shape") {
                     st.shape = Shape::parse(v).ok_or_else(|| format!("unbekannte Form „{v}“"))?;
+                    // eigene Form bzw. Linie: Farben des Designs bleiben, seine Formen nicht
+                    st.design = None;
                 }
                 if let Some(v) = str_param(p, "line") {
                     st.line = LineStyle::parse(v).ok_or_else(|| format!("unbekannte Linie „{v}“"))?;
+                    st.design = None;
                 }
                 if let Some(v) = p.get("numbering").and_then(Json::as_bool) {
                     st.numbering = v;
@@ -1930,6 +1933,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     st.colored_lines = v;
                 }
                 if let Some(v) = p.get("theme") {
+                    // anderes Farbthema: Design und Farbschema gelten nicht mehr
+                    st.design = None;
+                    st.palette = None;
                     st.theme = match v.as_str() {
                         None | Some("") => None,
                         Some(t) => Some(crate::theme::themes().into_iter().find(|x| x.name.eq_ignore_ascii_case(t)).map(|x| x.name.to_string()).ok_or_else(|| format!("unbekanntes Farbthema „{t}“"))?),
@@ -2090,16 +2096,32 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.style.page = Some(ps.encode());
                 Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
             }),
-            cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname (inspect.designs)}", always, |s, p| {
+            cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname oder Nummer (inspect.designs)} – Designvorlage wie in EdrawMind: Form, Füllung, Rand, Textfarbe und Linie je Ebene samt Farbschema", always, |s, p| {
                 let name = str_param(p, "name").ok_or("`name` fehlt")?;
-                let d = crate::theme::designs().into_iter().find(|d| d.name.eq_ignore_ascii_case(name)).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
+                let d = crate::edraw::design_named(name).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
                 let st = &mut s.map.style;
-                st.theme = Some(d.theme.to_string());
-                st.shape = d.shape;
-                st.line = d.line;
+                st.design = Some(d.id);
+                st.palette = None;
+                st.theme = Some(d.name.to_string());
+                st.shape = d.shape();
+                st.line = d.line();
                 st.rainbow = d.rainbow;
-                st.colored_lines = d.colored_lines;
-                st.font = d.font.map(String::from);
+                st.colored_lines = true;
+                st.font = None;
+                st.background = None;
+                st.hand_drawn = d.hand_drawn();
+                st.texture = d.paper.then(|| "paper".to_string());
+                Ok(json!({"style": st.encode()}))
+            }),
+            cmd!("style.palette", "Farben", ["Design", "Design"], None, "{name: Farbschema (Name oder Nummer, inspect.palettes) | null = das des Designs} – nur die Farben wechseln, Formen und Linien bleiben", always, |s, p| {
+                let st = &mut s.map.style;
+                st.palette = match p.get("name") {
+                    None | Some(Json::Null) => None,
+                    Some(v) => {
+                        let name = v.as_str().map(str::to_string).unwrap_or_else(|| v.to_string());
+                        Some(crate::edraw::palette_named(&name).ok_or_else(|| format!("unbekanntes Farbschema „{name}“"))?.id)
+                    }
+                };
                 Ok(json!({"style": st.encode()}))
             }),
             cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?}", always, |s, p| {
@@ -2187,7 +2209,10 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 Ok(json!({"hits": hits}))
             }),
             cmd!(query "inspect.designs", "Designs", [], None, "{} – alle Designvorlagen", always, |_, _| {
-                Ok(json!(crate::theme::designs().iter().map(|d| json!({"name": d.name, "group": d.group, "theme": d.theme, "font": d.font.unwrap_or(crate::fonts::DEFAULT)})).collect::<Vec<_>>()))
+                Ok(json!(crate::theme::designs().iter().map(|d| json!({"name": d.name, "group": d.group, "id": d.edraw, "palette": crate::edraw::design(d.edraw).and_then(|e| crate::edraw::palette(e.palette)).map(|p| p.name), "rainbow": d.rainbow})).collect::<Vec<_>>()))
+            }),
+            cmd!(query "inspect.palettes", "Farbschemata", [], None, "{} – alle Farbschemata (für style.palette)", always, |_, _| {
+                Ok(json!(crate::edraw::palettes().iter().map(|p| json!({"name": p.name, "id": p.id, "colors": p.acc.iter().map(|c| format!("#{c:06x}")).collect::<Vec<_>>()})).collect::<Vec<_>>()))
             }),
             cmd!(query "inspect.cliparts", "Cliparts", [], None, "{} – alle eingebauten Cliparts (für node.clipart)", always, |_, _| {
                 Ok(json!(crate::media::CLIPARTS.iter().map(|(k, l)| json!({"name": k, "label": l})).collect::<Vec<_>>()))
