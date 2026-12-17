@@ -115,14 +115,6 @@ jobs:
         with:
           name: mindfrei-${{ matrix.name }}
           path: mindfrei-${{ matrix.name }}.zip
-      - name: Pakete unter altem Namen (Updater bis 0.4.0 sucht pjmind-*.zip mit pjmind im Paket)
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: |
-          EXT=""; [ "$RUNNER_OS" = "Windows" ] && EXT=".exe"
-          cp dist/mindfrei$EXT dist/pjmind$EXT && cp dist/mindfrei-cli$EXT dist/pjmind-cli$EXT
-          cd dist && 7z a ../pjmind-${{ matrix.name }}.zip . > /dev/null && cd ..
-          if [ -f mindfrei-${{ matrix.name }}-app.zip ]; then cp mindfrei-${{ matrix.name }}-app.zip pjmind-${{ matrix.name }}-app.zip; fi
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -130,6 +122,4 @@ jobs:
           files: |
             mindfrei-${{ matrix.name }}.zip
             mindfrei-${{ matrix.name }}-app.zip
-            pjmind-${{ matrix.name }}.zip
-            pjmind-${{ matrix.name }}-app.zip
           fail_on_unmatched_files: false

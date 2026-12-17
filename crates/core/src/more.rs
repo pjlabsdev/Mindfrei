@@ -245,7 +245,7 @@ fn edit_kv(s: &mut Session, id: NodeId, prop: &str, p: &Json, keys: &[(&str, &st
     }
     let enc = kv_encode(&v);
     s.map.nodes[id].set_prop(prop, enc.as_deref());
-    Ok(json!({ prop.trim_start_matches("PJMIND_").to_lowercase(): enc }))
+    Ok(json!({ prop.trim_start_matches("MINDFREI_").to_lowercase(): enc }))
 }
 
 /// Liest eine Datei (relativ zur Map-Datei) für einen Anhang.

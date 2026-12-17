@@ -2,7 +2,6 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
-    mindfrei_ui_egui::migrate_from_pjmind();
     // Wie GridCraft: eigene Titelleiste. macOS zeichnet die Ampel-Knöpfe in die Leiste,
     // Windows und Linux bekommen ein Fenster ohne Systemrahmen mit eigenen Knöpfen.
     let mut viewport = egui::ViewportBuilder::default()

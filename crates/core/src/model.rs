@@ -133,7 +133,7 @@ impl Node {
         }
     }
 
-    /// Eigene Eigenschaft (in der .mm-Datei als Attribut `PJMIND_…` am Punkt gespeichert).
+    /// Eigene Eigenschaft (in der .mm-Datei als Attribut `MINDFREI_…` am Punkt gespeichert).
     pub fn prop(&self, key: &str) -> Option<&str> {
         self.extra_attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }
@@ -180,24 +180,24 @@ impl Node {
 
 pub const TAGS: &str = "Tags";
 /// Eigene Eigenschaften der Punkte (Attribute in der .mm-Datei)
-pub const P_LOCKED: &str = "PJMIND_LOCKED";
-pub const P_WIDTH: &str = "PJMIND_WIDTH";
-pub const P_HEIGHT: &str = "PJMIND_HEIGHT";
-pub const P_PADDING: &str = "PJMIND_PADDING";
-pub const P_SHADOW: &str = "PJMIND_SHADOW";
-pub const P_BORDER: &str = "PJMIND_BORDER";
-pub const P_LINE: &str = "PJMIND_LINE";
-pub const P_FILL: &str = "PJMIND_FILL";
-pub const P_ATTACH: &str = "PJMIND_ATTACH";
-pub const P_SHAPE: &str = "PJMIND_SHAPE";
+pub const P_LOCKED: &str = "MINDFREI_LOCKED";
+pub const P_WIDTH: &str = "MINDFREI_WIDTH";
+pub const P_HEIGHT: &str = "MINDFREI_HEIGHT";
+pub const P_PADDING: &str = "MINDFREI_PADDING";
+pub const P_SHADOW: &str = "MINDFREI_SHADOW";
+pub const P_BORDER: &str = "MINDFREI_BORDER";
+pub const P_LINE: &str = "MINDFREI_LINE";
+pub const P_FILL: &str = "MINDFREI_FILL";
+pub const P_ATTACH: &str = "MINDFREI_ATTACH";
+pub const P_SHAPE: &str = "MINDFREI_SHAPE";
 /// Zeilenabstand (Faktor, 1 = normal)
-pub const P_LINE_SPACING: &str = "PJMIND_LINE_SPACING";
+pub const P_LINE_SPACING: &str = "MINDFREI_LINE_SPACING";
 /// Erinnerung (JJJJ-MM-TT HH:MM)
-pub const P_REMIND: &str = "PJMIND_REMIND";
+pub const P_REMIND: &str = "MINDFREI_REMIND";
 /// Hintergrundbild der Map (am zentralen Thema; data:-Adresse oder Pfad)
-pub const P_BG_IMAGE: &str = "PJMIND_BGIMAGE";
+pub const P_BG_IMAGE: &str = "MINDFREI_BGIMAGE";
 /// Aufgabe ist ein Meilenstein
-pub const P_MILESTONE: &str = "PJMIND_MILESTONE";
+pub const P_MILESTONE: &str = "MINDFREI_MILESTONE";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";

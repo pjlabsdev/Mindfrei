@@ -110,9 +110,7 @@ cargo run --release -- datei.mm  # Datei direkt öffnen
 
 Unter Linux werden `libxkbcommon-dev` und `libgtk-3-dev` benötigt.
 
-Bis Version 0.4.0 hieß die App **PJmind**. Mindfrei übernimmt beim ersten Start Einstellungen und
-Wiederherstellungsdateien aus dem alten Ordner, und installierte PJmind-Versionen finden das Update
-weiterhin. Mit PJmind gespeicherte Dateien öffnen sich unverändert.
+Mit früheren Versionen gespeicherte `.mm`-Dateien öffnen sich unverändert.
 
 ## Aufbau
 
