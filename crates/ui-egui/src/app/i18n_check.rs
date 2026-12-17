@@ -62,6 +62,7 @@ impl Check {
         app.s = Session::new(m);
         app.s.sel = a;
         app.show_panel = true;
+        app.slides.open = true;
         Check { ctx, app, seen: Default::default() }
     }
 
@@ -118,7 +119,7 @@ impl Check {
         c.app.formula_edit = Some((sel, "x^2".into()));
         c.frames("Formel");
         c.app.formula_edit = None;
-        c.app.table_edit = Some((sel, vec![vec!["a".into(), "b".into()]], String::new()));
+        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
         c.frames("Tabelle");
         c.app.table_edit = None;
         c.app.s.dirty = true;

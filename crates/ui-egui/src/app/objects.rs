@@ -30,6 +30,44 @@ pub struct Board {
     pub filter: String,
 }
 
+/// Offenes Tabellenfenster: Tabelle (mit Gestaltung), gewählter Bereich, Einfügetext.
+pub struct TableEdit {
+    pub id: NodeId,
+    pub t: mindfrei_core::table::Table,
+    pub paste: String,
+    /// Anker (Zeile, Spalte) und Ende (Zeile, Spalte) der Auswahl
+    pub sel: (usize, usize, usize, usize),
+    pub color: [u8; 3],
+    /// gewählte Rechenart (Index in `CALCS`)
+    pub calc: usize,
+    /// letzte Fehlermeldung
+    pub msg: String,
+}
+
+impl TableEdit {
+    /// Gewählter Bereich (oben, links, unten, rechts), um verbundene Zellen erweitert.
+    pub fn range(&self) -> (usize, usize, usize, usize) {
+        let (mut r0, mut c0) = (self.sel.0.min(self.sel.2), self.sel.1.min(self.sel.3));
+        let (mut r1, mut c1) = (self.sel.0.max(self.sel.2), self.sel.1.max(self.sel.3));
+        loop {
+            let mut grew = false;
+            for m in &self.t.fmt.merges {
+                let inter = m.row <= r1 && r0 < m.row + m.rows && m.col <= c1 && c0 < m.col + m.cols;
+                if inter && (m.row < r0 || m.col < c0 || m.row + m.rows - 1 > r1 || m.col + m.cols - 1 > c1) {
+                    r0 = r0.min(m.row);
+                    c0 = c0.min(m.col);
+                    r1 = r1.max(m.row + m.rows - 1);
+                    c1 = c1.max(m.col + m.cols - 1);
+                    grew = true;
+                }
+            }
+            if !grew {
+                return (r0, c0, r1, c1);
+            }
+        }
+    }
+}
+
 /// Beispiele für das Formelfenster.
 const FORMULA_SAMPLES: &[(&str, &str)] = &[
     ("Bruch", "\\frac{a}{b}"),
@@ -139,89 +177,184 @@ impl Mindfrei {
 
     pub(super) fn open_table(&mut self) {
         let id = self.s.sel;
-        let t = self.s.map.nodes[id].table.clone().unwrap_or_else(|| vec![vec![String::new(); 3]; 3]);
-        self.table_edit = Some((id, t, String::new()));
+        let t = mindfrei_core::table::Table::of(&self.s.map.nodes[id]).unwrap_or_else(|| mindfrei_core::table::Table { cells: vec![vec![String::new(); 3]; 3], fmt: Default::default() });
+        self.table_edit = Some(TableEdit { id, t, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
     }
 
     pub(super) fn table_window(&mut self, ctx: &egui::Context) {
-        let Some((id, mut t, mut paste)) = self.table_edit.take() else { return };
-        if !self.alive(id) || t.is_empty() {
+        use mindfrei_core::table::{calc_label, CALCS, MAX_COLS, MAX_ROWS};
+        let Some(mut e) = self.table_edit.take() else { return };
+        if !self.alive(e.id) || e.t.cells.is_empty() {
             return;
         }
         let k = Tok::of(self.theme());
         let mut done: Option<bool> = None;
         let mut open = true;
-        let had = self.s.map.nodes[id].table.is_some();
+        let had = self.s.map.nodes[e.id].table.is_some();
         let r = super::dialog::Dialog::new(crate::i18n::tr("Tabelle"))
-            .width(500.0)
+            .width(720.0)
             .resizable()
             .no_enter()
             .button("OK", super::dialog::Role::Default)
             .button("Abbrechen", super::dialog::Role::Cancel)
             .button_if("Tabelle entfernen", super::dialog::Role::Aside, had)
             .show(ctx, |ui| {
-                ui.label(RichText::new(crate::i18n::tr("Die erste Zeile ist die Kopfzeile. Text aus einer Tabellenkalkulation lässt sich einfügen.")).color(k.dim).size(12.0));
-                ui.add_space(6.0);
-                let cols = t[0].len();
-                let mut del_row = None;
-                let mut del_col = None;
-                egui::ScrollArea::both().max_height(360.0).show(ui, |ui| {
-                    egui::Grid::new("table_grid").spacing(vec2(4.0, 4.0)).show(ui, |ui| {
-                        ui.label("");
-                        for c in 0..cols {
-                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Spalte löschen")).clicked() && cols > 1 {
-                                del_col = Some(c);
-                            }
+                ui.label(RichText::new(crate::i18n::tr("Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.")).color(k.dim).size(12.0));
+                ui.add_space(4.0);
+                let (r0, c0, r1, c1) = e.range();
+                let mut result: Result<(), String> = Ok(());
+                // Zeilen und Spalten
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(crate::i18n::tr("Zeilen und Spalten")).strong().size(12.0));
+                    let rows_ok = e.t.rows() < MAX_ROWS;
+                    let cols_ok = e.t.cols() < MAX_COLS;
+                    if ui.add_enabled(rows_ok, egui::Button::new(crate::i18n::tr("Zeile darüber"))).clicked() {
+                        result = e.t.insert_row(r0);
+                        e.sel = (r0, c0, r0, c0);
+                    }
+                    if ui.add_enabled(rows_ok, egui::Button::new(crate::i18n::tr("Zeile darunter"))).clicked() {
+                        result = e.t.insert_row(r1 + 1);
+                        e.sel = (r1 + 1, c0, r1 + 1, c0);
+                    }
+                    if ui.add_enabled(cols_ok, egui::Button::new(crate::i18n::tr("Spalte links"))).clicked() {
+                        result = e.t.insert_col(c0);
+                        e.sel = (r0, c0, r0, c0);
+                    }
+                    if ui.add_enabled(cols_ok, egui::Button::new(crate::i18n::tr("Spalte rechts"))).clicked() {
+                        result = e.t.insert_col(c1 + 1);
+                        e.sel = (r0, c1 + 1, r0, c1 + 1);
+                    }
+                    if ui.add_enabled(e.t.rows() > 1, egui::Button::new(crate::i18n::tr("Zeile löschen"))).clicked() {
+                        result = e.t.delete_row(r0);
+                        e.sel = (r0.min(e.t.rows() - 1), c0, r0.min(e.t.rows() - 1), c0);
+                    }
+                    if ui.add_enabled(e.t.cols() > 1, egui::Button::new(crate::i18n::tr("Spalte löschen"))).clicked() {
+                        result = e.t.delete_col(c0);
+                        e.sel = (r0, c0.min(e.t.cols() - 1), r0, c0.min(e.t.cols() - 1));
+                    }
+                });
+                // Zellen
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(crate::i18n::tr("Zellen")).strong().size(12.0));
+                    let several = r1 > r0 || c1 > c0;
+                    if ui.add_enabled(several, egui::Button::new(crate::i18n::tr("Verbinden"))).on_hover_text(crate::i18n::tr("Gewählte Zellen zu einer verbinden; die Texte kommen in die erste Zelle")).clicked() {
+                        result = e.t.merge(r0, c0, r1 - r0 + 1, c1 - c0 + 1);
+                        e.sel = (r0, c0, r0, c0);
+                    }
+                    let merged = e.t.fmt.merge_at(r0, c0).is_some();
+                    if ui.add_enabled(merged, egui::Button::new(crate::i18n::tr("Teilen"))).on_hover_text(crate::i18n::tr("Verbundene Zelle wieder in einzelne Zellen teilen")).clicked() {
+                        result = e.t.split(r0, c0);
+                    }
+                    if ui.add_enabled(e.t.cols() <= MAX_ROWS && e.t.rows() <= MAX_COLS, egui::Button::new(crate::i18n::tr("Zeilen ↔ Spalten"))).on_hover_text(crate::i18n::tr("Tabelle transponieren: Zeilen werden Spalten")).clicked() {
+                        result = e.t.transpose();
+                        e.sel = (c0, r0, c1, r1);
+                    }
+                    ui.separator();
+                    ui.label(crate::i18n::tr("Zellfarbe"));
+                    egui::color_picker::color_edit_button_srgb(ui, &mut e.color);
+                    if ui.button(crate::i18n::tr("Färben")).clicked() {
+                        let hex = format!("#{:02x}{:02x}{:02x}", e.color[0], e.color[1], e.color[2]);
+                        result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, Some(&hex));
+                    }
+                    if ui.button(crate::i18n::tr("Keine Farbe")).clicked() {
+                        result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, None);
+                    }
+                });
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(crate::i18n::tr("Spaltenbreite")).strong().size(12.0));
+                    let mut w = e.t.fmt.width(c0).unwrap_or(0.0);
+                    let auto = w == 0.0;
+                    let resp = ui.add(egui::DragValue::new(&mut w).range(0.0..=600.0).custom_formatter(|v, _| if v < 20.0 { crate::i18n::tr("automatisch").to_string() } else { format!("{v:.0} px") }));
+                    if resp.changed() {
+                        result = e.t.set_width(c0, (w >= 20.0).then_some(w));
+                    }
+                    if ui.add_enabled(!auto, egui::Button::new(crate::i18n::tr("Automatisch"))).clicked() {
+                        result = e.t.set_width(c0, None);
+                    }
+                    ui.separator();
+                    ui.label(RichText::new(crate::i18n::tr("Rechnen")).strong().size(12.0));
+                    egui::ComboBox::from_id_salt("table_calc").selected_text(crate::i18n::tr(calc_label(CALCS[e.calc]))).show_ui(ui, |ui| {
+                        for (i, f) in CALCS.iter().enumerate() {
+                            ui.selectable_value(&mut e.calc, i, crate::i18n::tr(calc_label(f)));
                         }
-                        ui.end_row();
-                        for (r, row) in t.iter_mut().enumerate() {
-                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Zeile löschen")).clicked() {
-                                del_row = Some(r);
-                            }
-                            for cell in row.iter_mut() {
-                                let mut te = egui::TextEdit::singleline(cell).desired_width(110.0);
+                    });
+                    let f = CALCS[e.calc];
+                    let label = crate::i18n::tr(calc_label(f)).to_string();
+                    if ui.button(crate::i18n::tr("Für Spalte")).on_hover_text(crate::i18n::tr("Ergebnis der gewählten Spalte in einer Zeile unten")).clicked() {
+                        result = e.t.calc_into(f, Some(c0), None, None, &label).map(|(r, c, _)| e.sel = (r, c, r, c));
+                    }
+                    if ui.button(crate::i18n::tr("Für Zeile")).on_hover_text(crate::i18n::tr("Ergebnis der gewählten Zeile in einer Spalte rechts")).clicked() {
+                        result = e.t.calc_into(f, None, Some(r0), None, &label).map(|(r, c, _)| e.sel = (r, c, r, c));
+                    }
+                });
+                if let Err(m) = result {
+                    e.msg = m;
+                } else if ui.ctx().input(|i| i.pointer.any_click()) {
+                    e.msg.clear();
+                }
+                if !e.msg.is_empty() {
+                    ui.label(RichText::new(&e.msg).color(Color32::from_rgb(200, 60, 50)).size(12.0));
+                }
+                let rows = e.t.rows();
+                let cols = e.t.cols();
+                e.sel = (e.sel.0.min(rows - 1), e.sel.1.min(cols - 1), e.sel.2.min(rows - 1), e.sel.3.min(cols - 1));
+                let (r0, c0, r1, c1) = e.range();
+                ui.add_space(6.0);
+                let shift = ui.ctx().input(|i| i.modifiers.shift);
+                egui::ScrollArea::both().max_height(340.0).show(ui, |ui| {
+                    // Zeilen von Hand statt Grid, damit verbundene Zellen über mehrere Spalten reichen
+                    let gap = 4.0;
+                    let widths: Vec<f32> = (0..cols).map(|c| e.t.fmt.width(c).map_or(110.0, |w| w.clamp(40.0, 260.0))).collect();
+                    ui.spacing_mut().item_spacing = vec2(gap, gap);
+                    for r in 0..rows {
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+                            for c in 0..cols {
+                                let Some((rs, cs)) = e.t.fmt.span(r, c) else {
+                                    // verdeckt: in derselben Zeile nimmt die verbundene Zelle den Platz, darunter ein Platzhalter
+                                    if let Some(m) = e.t.fmt.merge_at(r, c).filter(|m| m.row != r && m.col == c) {
+                                        let w: f32 = widths[c..(c + m.cols).min(cols)].iter().sum::<f32>() + gap * (m.cols.saturating_sub(1)) as f32;
+                                        ui.add_sized([w, 22.0], egui::Label::new(RichText::new("↑").color(k.dim)));
+                                    }
+                                    continue;
+                                };
+                                let cs = cs.min(cols - c);
+                                let w: f32 = widths[c..c + cs].iter().sum::<f32>() + gap * (cs - 1) as f32;
+                                let selected = r >= r0 && r <= r1 && c >= c0 && c <= c1;
+                                let mut te = egui::TextEdit::singleline(&mut e.t.cells[r][c]).desired_width(w);
                                 if r == 0 {
                                     te = te.font(FontId::new(14.0, draw::ui_bold()));
                                 }
-                                ui.add_sized([110.0, 22.0], te);
+                                if selected {
+                                    te = te.background_color(k.accent_soft);
+                                } else if let Some(f) = e.t.fmt.fill(r, c).and_then(crate::theme::parse_hex) {
+                                    te = te.background_color(f.gamma_multiply(0.55));
+                                }
+                                let resp = ui.add_sized([w, 22.0], te);
+                                if rs > 1 || cs > 1 {
+                                    resp.clone().on_hover_text(crate::i18n::trf("Verbunden: {} × {} Zellen", &[&rs, &cs]));
+                                }
+                                if resp.gained_focus() || resp.clicked() {
+                                    if shift {
+                                        e.sel.2 = r;
+                                        e.sel.3 = c;
+                                    } else {
+                                        e.sel = (r, c, r, c);
+                                    }
+                                }
                             }
-                            ui.end_row();
-                        }
-                    });
-                });
-                if let Some(r) = del_row {
-                    if t.len() > 1 {
-                        t.remove(r);
-                    }
-                }
-                if let Some(c) = del_col {
-                    for row in &mut t {
-                        if c < row.len() {
-                            row.remove(c);
-                        }
-                    }
-                }
-                ui.add_space(6.0);
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(t.len() < 50, egui::Button::new(crate::i18n::tr("+ Zeile"))).clicked() {
-                        let n = t[0].len();
-                        t.push(vec![String::new(); n]);
-                    }
-                    if ui.add_enabled(t[0].len() < 20, egui::Button::new(crate::i18n::tr("+ Spalte"))).clicked() {
-                        for row in &mut t {
-                            row.push(String::new());
-                        }
+                        });
                     }
                 });
                 ui.collapsing(crate::i18n::tr("Aus Tabellenkalkulation einfügen"), |ui| {
                     ui.label(RichText::new(crate::i18n::tr("Zellen hier einfügen (getrennt durch Tab, Semikolon oder Komma) – ersetzt die Tabelle.")).color(k.dim).size(12.0));
-                    ui.add(egui::TextEdit::multiline(&mut paste).desired_rows(4).desired_width(480.0).font(egui::TextStyle::Monospace));
-                    if ui.add_enabled(!paste.trim().is_empty(), egui::Button::new(crate::i18n::tr("Übernehmen in Tabelle"))).clicked() {
-                        let sep = if paste.contains('\t') { '\t' } else if paste.contains(';') { ';' } else { ',' };
-                        let rows: Vec<Vec<String>> = paste.lines().filter(|l| !l.trim().is_empty()).take(50).map(|l| l.split(sep).take(20).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
+                    ui.add(egui::TextEdit::multiline(&mut e.paste).desired_rows(4).desired_width(600.0).font(egui::TextStyle::Monospace));
+                    if ui.add_enabled(!e.paste.trim().is_empty(), egui::Button::new(crate::i18n::tr("Übernehmen in Tabelle"))).clicked() {
+                        let sep = if e.paste.contains('\t') { '\t' } else if e.paste.contains(';') { ';' } else { ',' };
+                        let rows: Vec<Vec<String>> = e.paste.lines().filter(|l| !l.trim().is_empty()).take(MAX_ROWS).map(|l| l.split(sep).take(MAX_COLS).map(|c| c.trim().trim_matches('"').to_string()).collect()).collect();
                         if let Some(norm) = crate::model::decode_table(&crate::model::encode_table(&rows)) {
-                            t = norm;
-                            paste.clear();
+                            e.t = mindfrei_core::table::Table { cells: norm, fmt: Default::default() };
+                            e.sel = (0, 0, 0, 0);
+                            e.paste.clear();
                         }
                     }
                 });
@@ -231,15 +364,17 @@ impl Mindfrei {
         } else if r.is("OK") {
             done = Some(true);
         } else if r.is("Tabelle entfernen") {
-            self.exec("node.table", json!({"id": id, "remove": true}));
+            self.exec("node.table", json!({"id": e.id, "remove": true}));
             done = Some(false);
         }
         match done {
             Some(true) => {
-                self.exec("node.table", json!({"id": id, "cells": t}));
+                let (rows, cols) = (e.t.rows(), e.t.cols());
+                e.t.fmt.fit(rows, cols);
+                self.exec("node.table", json!({"id": e.id, "cells": e.t.cells, "format": e.t.fmt.encode()}));
             }
             Some(false) => {}
-            None if open => self.table_edit = Some((id, t, paste)),
+            None if open => self.table_edit = Some(e),
             None => {}
         }
     }

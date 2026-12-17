@@ -1864,3 +1864,74 @@ Als:	As:
 Suchen nach:	Find what:
 Ersetzen durch:	Replace with:
 „Ersetzen“ wirkt im ausgewählten Punkt.	“Replace” works in the selected topic.
+Alle Folien löschen	Delete all slides
+Folie erstellen	Create slide
+Folie löschen	Delete slide
+Folie verschieben	Move slide
+Folie ändern	Change slide
+Folien	Slides
+Folien automatisch erstellen	Create slides automatically
+Rechnen	Calculate
+Spaltenbreite	Column width
+Zeile oder Spalte einfügen	Insert row or column
+Zeile oder Spalte löschen	Delete row or column
+Zeilen und Spalten tauschen	Swap rows and columns
+Zellen teilen	Split cells
+Zellen verbinden	Merge cells
+Zellfarbe	Cell color
+Folien erstellen	Create slides
+Folie aus\nThema	Slide from\ntopic
+Neue Folie mit dem ausgewählten Thema und seinen Unterpunkten	New slide with the selected topic and its subtopics
+Automatisch erstellen	Create automatically
+Folien neu: Übersicht, dann je Hauptast eine Folie	New slides: overview, then one slide per main branch
+Eigene Folien löschen, zurück zur automatischen Folge	Delete your slides and return to the automatic sequence
+Von Beginn\nan	From\nbeginning
+Präsentation ab der ersten Folie (F5)	Presentation from the first slide (F5)
+Ab aktueller\nFolie	From current\nslide
+Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)	Presentation from the slide with the selected topic (Shift+F5)
+Folien-\nübersicht	Slide\noverview
+Folienleiste links: Folien ordnen, umbenennen, Tiefe wählen	Slide pane on the left: order, rename, choose depth
+Power-\nPoint	Power-\nPoint
+Folien als PowerPoint-Präsentation speichern	Save slides as a PowerPoint presentation
+Folien im Vollbild zeigen (F5)	Show slides in full screen (F5)
+Präsentation ab aktueller Folie	Presentation from current slide
+Folie aus Thema	Slide from topic
+Folienübersicht	Slide overview
+Folienleiste schließen	Close slide pane
+Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Automatic sequence: overview, then one slide per main branch. Any change creates your own slides.
++ Folie aus Thema	+ Slide from topic
+Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide with the selected topic and its subtopics
+Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recreate slides: overview, then one slide per main branch
+Klick zeigt das Thema, Doppelklick benennt um	Click shows the topic, double-click renames
+Alle Ebenen	All levels
+Nur das Thema	Topic only
+1 Ebene	1 level
+2 Ebenen	2 levels
+3 Ebenen	3 levels
+Folie nach vorn	Move slide forward
+Folie nach hinten	Move slide back
+Präsentation ab dieser Folie	Presentation from this slide
+Alle löschen	Delete all
+▶ Präsentation	▶ Presentation
+Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	The first row is the header. Click selects a cell, Shift+click a range.
+Zeilen und Spalten	Rows and columns
+Zeile darüber	Row above
+Zeile darunter	Row below
+Spalte links	Column left
+Spalte rechts	Column right
+Zellen	Cells
+Gewählte Zellen zu einer verbinden; die Texte kommen in die erste Zelle	Merge the selected cells into one; their texts go into the first cell
+Verbundene Zelle wieder in einzelne Zellen teilen	Split a merged cell back into single cells
+Zeilen ↔ Spalten	Rows ↔ columns
+Tabelle transponieren: Zeilen werden Spalten	Transpose table: rows become columns
+Färben	Fill
+automatisch	automatic
+Für Spalte	For column
+Ergebnis der gewählten Spalte in einer Zeile unten	Result of the selected column in a row at the bottom
+Für Zeile	For row
+Ergebnis der gewählten Zeile in einer Spalte rechts	Result of the selected row in a column on the right
+Verbunden: {} × {} Zellen	Merged: {} × {} cells
+Mittelwert	Average
+Anzahl	Count
+Größter Wert	Maximum
+Kleinster Wert	Minimum

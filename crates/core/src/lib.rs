@@ -20,6 +20,8 @@ pub mod content;
 pub mod office;
 pub mod page;
 pub mod route;
+pub mod slides;
+pub mod table;
 pub mod router;
 pub mod templates;
 pub mod theme;
