@@ -871,6 +871,19 @@ pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
 const COORD_MAX: f32 = 1.0e6;
 
 /// Koordinate aus den Parametern: endlich und begrenzt, sonst der Vorgabewert.
+/// Kollisionsschutz ohne Oberfläche: Anordnung mit geschätzten Größen (wie die
+/// Kommandozeile) und derselben Prüfung wie beim Ziehen in der App.
+fn avoid_move(map: &Map, id: NodeId, delta: (f32, f32)) -> (f32, f32) {
+    let measure = |n: NodeId, depth: usize| {
+        let size = crate::model::base_font_size(depth) * map.nodes[n].font_scale.unwrap_or(1.0);
+        let lines = map.nodes[n].text.lines().count().max(1) as f32;
+        let width = map.nodes[n].text.lines().map(crate::layout::estimate_text_width).fold(0.0, f32::max) * size / 13.0;
+        (width + 24.0, lines * size * 1.3 + 14.0)
+    };
+    let layout = crate::layout::compute(map, map.style.layout, &measure);
+    crate::layout::drag_delta(map, &layout, id, delta, std::iter::empty(), 0.0).map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
+}
+
 pub(crate) fn coord(p: &Json, key: &str, default: f64) -> f32 {
     p.get(key).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(default).clamp(-COORD_MAX as f64, COORD_MAX as f64) as f32
 }
@@ -1363,10 +1376,13 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.nodes[id].free = Some((x, y));
                 Ok(json!({}))
             }),
-            cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number} – verschiebt den Punkt samt Unterpunkten frei (relativ)", not_root, |s, p| {
+            cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ); avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück", not_root, |s, p| {
                 let id = s.target(p)?;
-                let dx = coord(p, "dx", 0.0);
-                let dy = coord(p, "dy", 0.0);
+                let mut dx = coord(p, "dx", 0.0);
+                let mut dy = coord(p, "dy", 0.0);
+                if p.get("avoid").and_then(Json::as_bool) == Some(true) {
+                    (dx, dy) = avoid_move(&s.map, id, (dx, dy));
+                }
                 let n = &mut s.map.nodes[id];
                 if let Some((x, y)) = n.free {
                     n.free = Some(((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX)));
@@ -1375,7 +1391,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
                     let (nx, ny) = ((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX));
                     n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
                 }
-                Ok(json!({}))
+                Ok(json!({"dx": dx, "dy": dy}))
             }),
             cmd!("node.resetPosition", "Lage zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt freie Verschiebungen auf (Teilbaum oder ganze Map)", always, |s, p| {
                 let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
@@ -3164,6 +3180,20 @@ mod object_tests {
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(crate::export::numbered_path(std::path::Path::new("/a/b.png"), 1, 3), std::path::PathBuf::from("/a/b-2.png"));
         assert_eq!(crate::export::numbered_path(std::path::Path::new("/a/b.png"), 0, 1), std::path::PathBuf::from("/a/b.png"));
+    }
+
+    #[test]
+    fn move_with_avoid_stops_before_other_topics() {
+        let mut s = Session::new(Map::new("Mitte"));
+        let a = s.map.add_child(s.map.root, "Ast");
+        s.map.nodes[a].free = Some((-400.0, 0.0));
+        let r = s.execute("node.move", json!({"id": a, "dx": 800.0, "dy": 0.0, "avoid": true})).unwrap();
+        let dx = r["dx"].as_f64().unwrap();
+        assert!(dx > 0.0 && dx < 800.0, "{dx}");
+        assert_eq!(s.map.nodes[a].free, Some((-400.0 + dx as f32, 0.0)));
+        // ohne avoid unverändert frei
+        let r = s.execute("node.move", json!({"id": a, "dx": 10.0, "dy": 5.0})).unwrap();
+        assert_eq!((r["dx"].as_f64(), r["dy"].as_f64()), (Some(10.0), Some(5.0)));
     }
 
     #[test]
