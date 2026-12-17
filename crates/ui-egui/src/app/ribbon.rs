@@ -608,9 +608,8 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root).clicked() {
                     app.run("node.down");
                 }
-                if small(ui, k, Icon::Sort, "", "Unterpunkte alphabetisch sortieren", false, has_kids).clicked() {
-                    app.exec("node.sortChildren", serde_json::json!({}));
-                }
+                let more = small(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten", false, true);
+                egui::Popup::menu(&more).show(|ui| arrange_menu(app, ui, has_kids));
             });
             ui.horizontal(|ui| {
                 if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, has_kids && !is_root).clicked() {
@@ -634,9 +633,8 @@ fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
                 app.run("find.replace");
             }
-            if small(ui, k, Icon::Floating, "Alles auswählen", &keys("Alle sichtbaren Punkte auswählen (⌘A)"), false, true).clicked() {
-                app.run("edit.selectAll");
-            }
+            let sel = small(ui, k, Icon::Selection, "Auswählen", "Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …", false, true);
+            egui::Popup::menu(&sel).show(|ui| select_menu(app, ui));
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
                 app.palette = Some(String::new());
             }
@@ -691,9 +689,26 @@ fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("node.floating");
             }
             let free = app.s.map.nodes[app.s.sel].free.is_some();
-            if small(ui, k, Icon::Child, if free { "Anhängen" } else { "Lösen" }, "Freies Thema wieder anhängen oder Hauptast lösen", free, !is_root).clicked() {
-                app.run(if free { "node.attach" } else { "node.detach" });
-            }
+            let more = small(ui, k, Icon::More, "Weitere", "Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung", false, true);
+            egui::Popup::menu(&more).show(|ui| {
+                let two = app.multi.len() == 1;
+                for (label, id, ok) in [
+                    (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }, !is_root),
+                    ("Mehrere Themen …", "edit.addMultiple", true),
+                    ("Klebezettel", "node.sticky", true),
+                    ("Inhalte einfügen …", "edit.pasteSpecial", true),
+                    ("Anhang …", "node.attachment", true),
+                    ("Links beidseitig", "node.linkBoth", two),
+                    ("Tags verwalten …", "tags.manage", true),
+                    ("Tag-Gruppen …", "tags.groupsEdit", true),
+                    ("Erinnerung …", "node.remindEdit", true),
+                ] {
+                    if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
+                        app.run(id);
+                        ui.close();
+                    }
+                }
+            });
         });
     });
     group(ui, k, "Verbinden", |ui| {
@@ -836,6 +851,7 @@ fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    topic_group(app, ui, k);
     group(ui, k, "Symbole", |ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing = vec2(1.0, 2.0);
@@ -1043,6 +1059,37 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
             egui::Popup::menu(&all).show(|ui| {
                 ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
+                // eigene Designs: gespeicherte Gestaltung der ganzen Map
+                ui.label(RichText::new(crate::i18n::tr("Eigene Designs")).small().color(k.dim));
+                let mut apply = None;
+                let mut remove = None;
+                for (i, (name, st)) in app.designs.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        if ui.button(name).on_hover_text(crate::i18n::tr("Dieses Design auf die Map anwenden")).clicked() {
+                            apply = Some(st.clone());
+                        }
+                        if ui.small_button("✕").on_hover_text(crate::i18n::tr("Entfernen")).clicked() {
+                            remove = Some(i);
+                        }
+                    });
+                }
+                if let Some(st) = apply {
+                    app.exec("style.apply", serde_json::json!({"style": st}));
+                }
+                if let Some(i) = remove {
+                    app.designs.remove(i);
+                }
+                ui.horizontal(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0));
+                    let name = app.design_name.trim().to_string();
+                    if ui.add_enabled(!name.is_empty(), egui::Button::new(crate::i18n::tr("Aktuelles Design speichern"))).clicked() {
+                        let st = app.s.map.style.encode();
+                        app.designs.retain(|d| d.0 != name);
+                        app.designs.push((name, st));
+                        app.design_name.clear();
+                    }
+                });
+                ui.separator();
                 egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
                     let mut groups: Vec<&str> = Vec::new();
                     for d in &designs {
@@ -1119,7 +1166,7 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Grid, "Raster", "Punktraster im Hintergrund", st.grid, true).clicked() {
                 app.run("style.grid");
             }
-            let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Eigene Hintergrundfarbe", st.background.is_some(), true);
+            let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
             egui::Popup::menu(&bgb).show(|ui| {
                 ui.horizontal(|ui| {
                     for c in ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"] {
@@ -1138,6 +1185,8 @@ fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));
                 }
+                ui.separator();
+                app.canvas_menu(ui);
             });
             let wmb = small(ui, k, Icon::Strike, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
             egui::Popup::menu(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
@@ -1597,7 +1646,7 @@ fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
-/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 22 Anordnungen.
+/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 29 Anordnungen.
 fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     // „▾“ fehlt in der Oberflächenschrift; der Pfeil wird deshalb als Symbol gezeichnet
     let label = crate::i18n::tr("Weitere");
@@ -1608,7 +1657,7 @@ fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
     icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 61.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
-    resp.on_hover_text(crate::i18n::tr("Alle 22 Anordnungen zeigen"))
+    resp.on_hover_text(crate::i18n::tr("Alle 29 Anordnungen zeigen"))
 }
 
 fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
@@ -1652,7 +1701,7 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
     let stroke = Stroke::new(1.0, line.gamma_multiply(0.7));
     for a in &l.axes {
         let pts: Vec<Pos2> = a.iter().map(|&(x, y)| tp(x, y)).collect();
-        p.add(egui::Shape::line(pts, Stroke::new(1.6, accent)));
+        p.add(egui::Shape::line(pts, Stroke::new(if kind.plain_axes() { 0.8 } else { 1.6 }, if kind.plain_axes() { line.gamma_multiply(0.5) } else { accent })));
     }
     for q in &l.placed {
         let Some(par) = m.nodes[q.id].parent else { continue };
@@ -1660,7 +1709,9 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
         if let Some(pts) = l.link(q.id) {
             p.add(egui::Shape::line(pts.iter().map(|&(x, y)| tp(x, y)).collect(), stroke));
         } else if q.dir == Dir::Spine {
-            if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
+            if kind == LayoutKind::TimelineLeft {
+                p.line_segment([tp(q.rect.right(), q.rect.center().1), tp(pp.rect.x, pp.rect.center().1)], Stroke::new(1.6, accent));
+            } else if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
                 p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
             } else if l.axes.is_empty() {
                 let y = pp.rect.center().1;
@@ -1943,4 +1994,249 @@ fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
         }
     });
     out
+}
+
+/// Menü „Auswählen“ (Start → Bearbeiten).
+fn select_menu(app: &mut Mindfrei, ui: &mut Ui) {
+    for (label, id) in [
+        ("Alles auswählen", "edit.selectAll"),
+        ("Gleiche Ebene auswählen", "select.sameLevel"),
+        ("Nächste Ebene auswählen", "select.nextLevel"),
+        ("Gleichen Typ auswählen", "select.sameType"),
+        ("Ast auswählen", "select.branch"),
+        ("Auswahl umkehren", "select.invert"),
+    ] {
+        if ui.button(crate::i18n::tr(label)).clicked() {
+            app.run(id);
+            ui.close();
+        }
+    }
+    ui.separator();
+    for (label, what) in [
+        ("Alle freien Themen", "floating"),
+        ("Alle Umrandungen", "boundary"),
+        ("Alle Zusammenfassungen", "summary"),
+        ("Alle Callouts", "callout"),
+        ("Alle Themen mit Beziehung", "arrow"),
+        ("Alle Themen mit Notiz", "note"),
+        ("Alle Aufgaben", "task"),
+        ("Alle gesperrten Themen", "locked"),
+    ] {
+        if ui.button(crate::i18n::tr(label)).clicked() {
+            app.run(&format!("select.with.{what}"));
+            ui.close();
+        }
+    }
+    ui.separator();
+    ui.menu_button(crate::i18n::tr("Nach Tag"), |ui| app.select_by_tag_menu(ui));
+}
+
+/// Menü zum Ordnen (Start → Absatz).
+fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui, has_kids: bool) {
+    let is_root = app.s.sel == app.s.map.root;
+    if ui.add_enabled(has_kids, egui::Button::new(crate::i18n::tr("Unterpunkte A–Z sortieren"))).clicked() {
+        app.exec("node.sortChildren", serde_json::json!({}));
+        ui.close();
+    }
+    for (label, id, ok) in [
+        ("An den Anfang", "node.moveTop", !is_root),
+        ("An das Ende", "node.moveBottom", !is_root),
+        ("In Unterthema kopieren", "node.copyInto", true),
+        ("Thema teilen (je Zeile)", "node.split", !is_root),
+        ("Themen zusammenführen", "node.merge", !app.multi.is_empty()),
+        ("Sperren / Entsperren", "node.lock", true),
+    ] {
+        if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
+            app.run(id);
+            ui.close();
+        }
+    }
+    ui.separator();
+    ui.label(RichText::new(crate::i18n::tr("Freie Themen ausrichten")).weak());
+    let free = app.targets().iter().filter(|&&i| app.s.map.nodes[i].free.is_some()).count() >= 2;
+    ui.add_enabled_ui(free, |ui| {
+        egui::Grid::new("align_free").show(ui, |ui| {
+            for (i, (label, m)) in [("Links", "left"), ("Mitte", "center"), ("Rechts", "right"), ("Oben", "top"), ("Mittig", "middle"), ("Unten", "bottom"), ("Waagrecht verteilen", "distributeH"), ("Senkrecht verteilen", "distributeV")].into_iter().enumerate() {
+                if ui.button(crate::i18n::tr(label)).clicked() {
+                    app.run(&format!("node.alignFree.{m}"));
+                }
+                if i % 3 == 2 {
+                    ui.end_row();
+                }
+            }
+        });
+    });
+}
+
+/// Gruppe „Thema“ im Register Format: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
+fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let n = app.s.map.nodes[app.s.sel].clone();
+    let is_root = app.s.sel == app.s.map.root;
+    group(ui, k, "Thema", |ui| {
+        column(ui, |ui| {
+            let sh = small(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
+            egui::Popup::menu(&sh).show(|ui| {
+                for (label, id) in [
+                    ("Wie das Design", "auto"),
+                    ("Abgerundet", "rounded"),
+                    ("Rechteck", "rect"),
+                    ("Kapsel", "capsule"),
+                    ("Ellipse", "ellipse"),
+                    ("Raute", "diamond"),
+                    ("Sechseck", "hexagon"),
+                    ("Wolke", "cloud"),
+                    ("Zettel", "sticky"),
+                    ("Unterstrichen", "underline"),
+                    ("Nur Text", "plain"),
+                ] {
+                    if ui.button(crate::i18n::tr(label)).clicked() {
+                        app.run(&format!("node.shape.{id}"));
+                        ui.close();
+                    }
+                }
+            });
+            let border = crate::more::kv(n.prop(crate::model::P_BORDER));
+            let b = small(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
+            egui::Popup::menu(&b).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
+            let fill = crate::more::kv(n.prop(crate::model::P_FILL));
+            let f = small(ui, k, Icon::Highlight, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
+            egui::Popup::menu(&f).show(|ui| fill_menu(app, ui, &fill));
+        });
+        column(ui, |ui| {
+            let shadow = n.prop(crate::model::P_SHADOW) == Some("true");
+            if small(ui, k, Icon::Floating, "Schatten", "Schatten unter dem Thema", shadow, true).clicked() {
+                app.run("node.shadow");
+            }
+            let sized = n.prop(crate::model::P_WIDTH).is_some() || n.prop(crate::model::P_HEIGHT).is_some() || n.prop(crate::model::P_PADDING).is_some();
+            let sz = small(ui, k, Icon::Spacing, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
+            egui::Popup::menu(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
+            let line = crate::more::kv(n.prop(crate::model::P_LINE));
+            let l = small(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
+            egui::Popup::menu(&l).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::Lock, "Sperren", "Thema gegen Bearbeiten, Verschieben und Löschen sperren", n.locked(), true).clicked() {
+                app.run("node.lock");
+            }
+            let sc = small(ui, k, Icon::FontBigger, "Hochgestellt", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
+            egui::Popup::menu(&sc).show(|ui| {
+                for (label, m) in [("Hochgestellt", "super"), ("Tiefgestellt", "sub"), ("Normal", "normal")] {
+                    if ui.button(crate::i18n::tr(label)).clicked() {
+                        app.run(&format!("format.script.{m}"));
+                        ui.close();
+                    }
+                }
+            });
+        });
+    });
+}
+
+/// Rahmen bzw. Astlinie: Stärke, Strichart (und Farbe bzw. Pfeil).
+fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(String, String)], color: bool) {
+    let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
+    ui.label(RichText::new(crate::i18n::tr("Stärke")).weak());
+    ui.horizontal(|ui| {
+        for w in [0.5f32, 1.0, 2.0, 3.0, 5.0, 8.0] {
+            let on = get("width").and_then(|v| v.parse::<f32>().ok()) == Some(w);
+            if ui.selectable_label(on, format!("{w}")).clicked() {
+                app.exec_sel(cmd, serde_json::json!({"width": w}));
+            }
+        }
+    });
+    ui.label(RichText::new(crate::i18n::tr("Strichart")).weak());
+    ui.horizontal(|ui| {
+        for (label, d) in [("Durchgezogen", "solid"), ("Gestrichelt", "dashed"), ("Gepunktet", "dotted")] {
+            if ui.selectable_label(get("dash").as_deref() == Some(d), crate::i18n::tr(label)).clicked() {
+                app.exec_sel(cmd, serde_json::json!({"dash": d}));
+            }
+        }
+    });
+    if color {
+        ui.label(RichText::new(crate::i18n::tr("Farbe")).weak());
+        ui.horizontal(|ui| {
+            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#9aa0a6"] {
+                let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
+                if swatch(ui, col, get("color").as_deref() == Some(c), c).clicked() {
+                    app.exec_sel(cmd, serde_json::json!({"color": c}));
+                }
+            }
+        });
+    } else {
+        let arrow = get("arrow").as_deref() == Some("true");
+        if ui.selectable_label(arrow, crate::i18n::tr("Pfeil am Ende")).clicked() {
+            app.exec_sel(cmd, serde_json::json!({"arrow": !arrow}));
+        }
+    }
+    ui.separator();
+    if ui.button(crate::i18n::tr("Zurücksetzen")).clicked() {
+        app.exec_sel(cmd, serde_json::json!({"width": null, "dash": null, "color": null, "arrow": null}));
+        ui.close();
+    }
+}
+
+/// Füllung: Verlauf mit zweiter Farbe und Muster.
+fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
+    let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
+    ui.label(RichText::new(crate::i18n::tr("Verlauf")).weak());
+    ui.horizontal(|ui| {
+        for (label, g) in [("Ohne", "none"), ("Senkrecht", "vertical"), ("Waagrecht", "horizontal"), ("Kreis", "radial")] {
+            if ui.selectable_label(get("gradient").as_deref().unwrap_or("none") == g, crate::i18n::tr(label)).clicked() {
+                app.exec_sel("node.fill", serde_json::json!({"gradient": g}));
+            }
+        }
+    });
+    ui.horizontal(|ui| {
+        for c in ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"] {
+            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
+            if swatch(ui, col, get("to").as_deref() == Some(c), c).clicked() {
+                app.exec_sel("node.fill", serde_json::json!({"to": c}));
+            }
+        }
+    });
+    ui.label(RichText::new(crate::i18n::tr("Muster")).weak());
+    ui.horizontal(|ui| {
+        for (label, m) in [("Ohne", "none"), ("Streifen", "stripes"), ("Punkte", "dots"), ("Gitter", "grid")] {
+            if ui.selectable_label(get("pattern").as_deref().unwrap_or("none") == m, crate::i18n::tr(label)).clicked() {
+                app.exec_sel("node.fill", serde_json::json!({"pattern": m}));
+            }
+        }
+    });
+    ui.separator();
+    if ui.button(crate::i18n::tr("Zurücksetzen")).clicked() {
+        app.exec_sel("node.fill", serde_json::json!({"gradient": null, "to": null, "pattern": null}));
+        ui.close();
+    }
+}
+
+/// Größe: Textbreite, Mindesthöhe, Innenrand.
+fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node) {
+    for (label, key, prop, lo, hi) in [
+        ("Textbreite", "width", crate::model::P_WIDTH, 40.0f32, 800.0f32),
+        ("Mindesthöhe", "height", crate::model::P_HEIGHT, 16.0, 400.0),
+        ("Innenrand", "padding", crate::model::P_PADDING, 0.0, 60.0),
+    ] {
+        ui.horizontal(|ui| {
+            let cur = n.prop_f32(prop);
+            let mut on = cur.is_some();
+            if ui.checkbox(&mut on, crate::i18n::tr(label)).changed() {
+                let v = if on { serde_json::json!(cur.unwrap_or(if key == "padding" { 10.0 } else { lo * 4.0 })) } else { serde_json::Value::Null };
+                app.exec_sel("node.size", serde_json::json!({ key: v }));
+            }
+            if let Some(mut v) = cur {
+                if ui.add(egui::Slider::new(&mut v, lo..=hi).integer()).changed() {
+                    app.exec_sel("node.size", serde_json::json!({ key: v }));
+                }
+            }
+        });
+    }
+    ui.separator();
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Zeilenabstand"));
+        let cur = mindfrei_core::look::line_spacing(n);
+        for v in [1.0f32, 1.15, 1.5, 2.0] {
+            if ui.selectable_label((cur - v).abs() < 0.01, format!("{v}")).clicked() {
+                app.exec_sel("node.lineSpacing", serde_json::json!({"value": v}));
+            }
+        }
+    });
 }

@@ -807,7 +807,7 @@ Drucken und PDF nutzen dasselbe Blatt.	L’impression et le PDF utilisent la mê
 Blatt hochkant	Feuille en portrait
 Blatt im Querformat	Feuille en paysage
 Hoch oder quer, je nach Form der Map	Portrait ou paysage, selon la forme de la carte
-Alle 22 Anordnungen zeigen	Afficher les 22 dispositions
+Alle 29 Anordnungen zeigen	Afficher les 29 dispositions
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design « {} » – couleurs « {} », {}, {}, police {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Recueillir rapidement des idées et les glisser dans des groupes
@@ -1511,3 +1511,227 @@ OPML	OPML
 Gliederung für Outliner und Notiz-Apps	Plan pour les outils de plan et les applis de notes
 Nur-Text	Texte brut
 PDF	PDF
+{} exportiert, {} fehlgeschlagen	{} exportés, {} en échec
+Alle Aufgaben	Toutes les tâches
+Alle Callouts	Toutes les bulles
+Alle Themen mit Beziehung	Tous les sujets avec relation
+Alle Themen mit Notiz	Tous les sujets avec note
+Alle Themen mit Tags auswählen	Sélectionner tous les sujets avec étiquettes
+Alle Umrandungen	Tous les contours
+Alle Zusammenfassungen	Tous les résumés
+Alle freien Themen	Tous les sujets libres
+Alle gesperrten Themen	Tous les sujets verrouillés
+Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …	Tout, même niveau, niveau suivant, même type, branche, inverser, sujets avec contour, note …
+Als Gliederung	Comme plan
+Als Tabelle	Comme tableau
+Als ein Thema	Comme un seul sujet
+An das Ende	À la fin
+An den Anfang	Au début
+An den Anfang / an das Ende	Au début / à la fin
+Anhang …	Pièce jointe …
+Anhänge	Pièces jointes
+Ast auswählen	Sélectionner la branche
+Ast exportieren	Exporter la branche
+Ast exportieren …	Exporter la branche …
+Astlinie	Ligne de branche
+Aufgaben mit Termin als Kalendereinträge mit Erinnerung	Tâches avec échéance en événements d’agenda avec rappel
+Auswahl umkehren	Inverser la sélection
+Baum mit Text, Notizen, Links, Symbolen und Attributen	Arbre avec texte, notes, liens, icônes et attributs
+Datei anhängen …	Joindre un fichier …
+Dateien zusammenführen	Fusionner des fichiers
+Dateien zusammenführen (als Ast)	Fusionner des fichiers (comme branche)
+Dateien zusammenführen (als Seiten)	Fusionner des fichiers (comme pages)
+Dateien zusammenführen …	Fusionner des fichiers …
+Die Map hat noch keine Tags.	La carte n’a pas encore d’étiquettes.
+Dieses Thema hat keine Anhänge.	Ce sujet n’a pas de pièces jointes.
+Durchgezogen	Continu
+Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …	Forme propre de ce sujet : ellipse, losange, hexagone, nuage, note …
+Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen.	Une ligne par sujet ; les lignes en retrait deviennent des sous-sujets.
+Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Reprendre une autre carte comme branche principale ou comme pages
+Ellipse	Ellipse
+Exportiert:	Exporté :
+Farbe	Couleur
+Farbe, Stärke und Strichart des Rahmens	Couleur, épaisseur et trait de la bordure
+Farbverlauf und Muster	Dégradé et motif
+Feste Textbreite, Mindesthöhe und Innenrand	Largeur de texte fixe, hauteur minimale et marge intérieure
+Form des Themas	Forme du sujet
+Form wie das Design	Forme du design
+Form: Ellipse	Forme : ellipse
+Form: Raute	Forme : losange
+Form: Sechseck	Forme : hexagone
+Form: Wolke	Forme : nuage
+Freie Themen ausrichten	Aligner les sujets libres
+Freies Thema als Notizzettel	Sujet libre comme note adhésive
+Frühere gespeicherte Fassungen ansehen und wiederherstellen	Voir et restaurer des versions enregistrées antérieures
+Für Mindmap-Webanwendungen im .km-Format	Pour les applications web de cartes au format .km
+Genau zwei Themen auswählen (⌘-Klick)	Sélectionnez exactement deux sujets (⌘-clic)
+Gepunktet	Pointillé
+Gestrichelt	Tirets
+Gitter	Grille
+Gleiche Ebene auswählen	Sélectionner le même niveau
+Gleichen Typ auswählen	Sélectionner le même type
+Größe	Taille
+Größe des Themas	Taille du sujet
+Hoch-/Tiefgestellt	Exposant/indice
+Hochgestellt	Exposant
+In Unterthema kopieren	Copier en sous-sujet
+Inhalte einfügen	Collage spécial
+Inhalte einfügen …	Collage spécial …
+Inhalte einfügen, Anhang, Links in beide Richtungen, Tags verwalten	Collage spécial, pièce jointe, liens dans les deux sens, gérer les étiquettes
+Innenrand	Marge intérieure
+Jede Zeile ein Thema	Un sujet par ligne
+Kalender	Agenda
+Kalender (.ics)	Agenda (.ics)
+KityMinder (.km)	KityMinder (.km)
+Klebezettel	Note adhésive
+Kreis	Cercle
+Links beidseitig	Lien dans les deux sens
+Links in beide Richtungen	Liens dans les deux sens
+Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exporter plusieurs cartes en PDF en une fois
+Mehrere Themen	Plusieurs sujets
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Plusieurs sous-sujets à la fois : une ligne par sujet (⌘M)
+Mindesthöhe	Hauteur minimale
+Mindmap (.mm)	Carte mentale (.mm)
+Mittig	Au milieu
+Noch keine Versionen.	Pas encore de versions.
+Nur Text in das Thema	Seulement le texte dans le sujet
+Nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei	Seulement le sujet sélectionné avec ses sous-sujets dans un fichier
+Nächste Ebene auswählen	Sélectionner le niveau suivant
+Ohne	Aucun
+Ordner und Dateien als Ast einfügen	Insérer dossiers et fichiers comme branche
+Ordnerstruktur importieren	Importer une arborescence
+Ordnerstruktur importieren …	Importer une arborescence …
+Pfeil am Ende	Flèche à la fin
+Punkte mit … auswählen	Sélectionner les sujets avec …
+Rahmen	Bordure
+Raute	Losange
+Schatten	Ombre
+Schatten unter dem Thema	Ombre sous le sujet
+Sechseck	Hexagone
+Senkrecht	Vertical
+Senkrecht verteilen	Répartir verticalement
+Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Sauvegardes du fichier enregistré (les plus récentes d’abord). Une est créée à chaque enregistrement.
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Trier, au début ou à la fin, diviser, fusionner, verrouiller, aligner
+Sperren	Verrouiller
+Sperren / Entsperren	Verrouiller / déverrouiller
+Stapelexport	Export par lot
+Stapelexport (PDF)	Export par lot (PDF)
+Stapelexport …	Export par lot …
+Streifen	Rayures
+Strichart	Type de trait
+Stärke	Épaisseur
+Stärke, Strichart und Pfeil der Linie zu diesem Thema	Épaisseur, trait et flèche de la ligne vers ce sujet
+Tag umbenennen	Renommer l’étiquette
+Tags auflisten	Lister les étiquettes
+Tags verwalten	Gérer les étiquettes
+Tags verwalten …	Gérer les étiquettes …
+Termine als Kalender exportieren (.ics)	Exporter les échéances en agenda (.ics)
+Text hier einfügen (⌘V) und die Art wählen:	Collez le texte ici (⌘V) et choisissez comment :
+Textbreite	Largeur du texte
+Thema gegen Bearbeiten, Verschieben und Löschen sperren	Verrouiller le sujet contre la modification, le déplacement et la suppression
+Thema teilen	Diviser le sujet
+Thema teilen (je Zeile)	Diviser le sujet (par ligne)
+Themen zusammenführen	Fusionner les sujets
+Tiefgestellt	Indice
+Unterpunkte A–Z sortieren	Trier les sous-sujets A–Z
+Version geladen – mit ⌘Z rückgängig	Version chargée – annuler avec ⌘Z
+Version gesichert:	Version sauvegardée :
+Version sichern	Sauvegarder une version
+Version wiederherstellen	Restaurer la version
+Versionen	Versions
+Versionen …	Versions …
+Waagrecht	Horizontal
+Waagrecht verteilen	Répartir horizontalement
+Weitere Exporte	Autres exports
+Word	Word
+Zettel	Fiche
+Zielordner für den Stapelexport (PDF)	Dossier cible de l’export par lot (PDF)
+Ziffern und + − = ( ) hoch- oder tiefstellen	Mettre chiffres et + − = ( ) en exposant ou en indice
+Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Sélectionnez plusieurs sujets à fusionner (⌘-clic)
+Zurücksetzen	Réinitialiser
+⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Début / ⇧⌘Fin
+⌘Einfg	⌘Inser
+⌘M	⌘M
+Matrix (Zeilen)	Matrice (lignes)
+Matrix (Spalten)	Matrice (colonnes)
+Baumtabelle	Tableau arborescent
+Vier Ecken	Quatre coins
+Sonnendiagramm	Diagramme en soleil
+Blasen	Bulles
+Zeitachse nach links	Frise vers la gauche
+Zeiger	Pointeur
+Laserpointer	Pointeur laser
+Marker	Surligneur
+Radierer	Gomme
+Leeren	Effacer tout
+Tabelle (.csv)	Tableau (.csv)
+Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tâches avec jours ouvrés en CSV pour tableurs
+Aufgaben als Tabelle exportieren (.csv)	Exporter les tâches en tableau (.csv)
+Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marquer la tâche sélectionnée comme jalon (losange)
+Als Tabelle exportieren …	Exporter en tableau …
+AT = Arbeitstage (Montag bis Freitag)	JO = jours ouvrés (lundi à vendredi)
+Kanban: nach Name sortieren	Kanban : trier par nom
+Kanban: nach Termin sortieren	Kanban : trier par échéance
+Kanban: nach Priorität sortieren	Kanban : trier par priorité
+Kanban: nach Fortschritt sortieren	Kanban : trier par avancement
+Nach Name	Par nom
+Nach Termin	Par échéance
+Nach Priorität	Par priorité
+Nach Fortschritt	Par avancement
+Karten filtern …	Filtrer les cartes …
+Sortieren	Trier
+Karten sortieren	Trier les cartes
+Aufgaben auflisten	Lister les tâches
+{} AT	{} JO
+Eigene Tastenkürzel	Raccourcis personnalisés
+Taste drücken …	Appuyez sur une touche …
+Tasten aufnehmen	Enregistrer les touches
+Befehl wählen	Choisir une commande
+Eigenes Design übernehmen	Appliquer un design personnalisé
+Eigene Designs	Designs personnalisés
+Dieses Design auf die Map anwenden	Appliquer ce design à la carte
+Aktuelles Design speichern	Enregistrer le design actuel
+Gebogen	Courbe
+Gewinkelt	Coudé
+Handgezeichnet	Dessiné à la main
+Keines	Aucun
+Linien	Lignes
+Leinen	Lin
+keine	aucun
+Erinnerung	Rappel
+Tag-Gruppen	Groupes de tags
+Zeilenabstand	Interligne
+Beziehung gestalten	Style de relation
+Fällige Erinnerungen	Rappels échus
+Hintergrund und Stil	Arrière-plan et style
+Tag setzen	Définir le tag
+Tag suchen	Rechercher un tag
+offen, in Arbeit, erledigt	ouvert, en cours, terminé
+Wann soll Mindfrei an diesen Punkt erinnern?	Quand Mindfrei doit-il vous rappeler ce sujet ?
+JJJJ-MM-TT HH:MM	AAAA-MM-JJ HH:MM
+Bitte als JJJJ-MM-TT HH:MM eingeben	Saisir sous la forme AAAA-MM-JJ HH:MM
+Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	Le rappel s'affiche tant que Mindfrei est ouvert et figure dans l'export de calendrier (.ics).
+Erinnerung löschen	Supprimer le rappel
+Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Un sujet porte au plus un tag de chaque groupe, p. ex. Statut : ouvert, en cours, terminé.
+Tags, mit Komma trennen	Tags, séparés par des virgules
+Gruppe hinzufügen	Ajouter un groupe
+Feste Auswahl von Tags, z. B. Status oder Priorität.	Un choix fixe de tags, p. ex. statut ou priorité.
+Tag-Gruppen bearbeiten …	Modifier les groupes de tags …
+Tag-Gruppen …	Groupes de tags …
+Erinnerung …	Rappel …
+Mehrere Themen …	Plusieurs sujets …
+Festlegen …	Définir …
+Die Map hat keine Tags.	La carte n'a aucun tag.
+Pfeil am Anfang	Flèche au début
+Linien und Formen wie von Hand gezeichnet	Lignes et formes comme dessinées à la main
+Schräg	Diagonale
+Hintergrundbild …	Image d'arrière-plan …
+Hintergrundbild	Image d'arrière-plan
+Bild entfernen	Supprimer l'image
+Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Couleur d'arrière-plan, motif, image et style dessiné à la main
+Nach Tag	Par tag
+Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung	Plusieurs sujets, note adhésive, collage spécial, pièce jointe, liens dans les deux sens, tags, rappel
+Für ältere Programme und E-Mails	Pour les anciens programmes et les e-mails
+Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript pour les logiciels de mise en page et de graphisme
+Notiz mit der Gliederung als Liste	Note avec le plan sous forme de liste
+Druckfertige Datei	Fichier prêt à imprimer

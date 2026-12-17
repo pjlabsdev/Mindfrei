@@ -166,8 +166,20 @@ impl Mindfrei {
             }
         }
         let frame = egui::Frame::NONE.fill(k.card).inner_margin(egui::Margin::same(16));
+        let mut tool: Option<&'static str> = None;
         frame.show(ui, |ui| {
             ui.set_min_size(ui.available_size());
+            ui.horizontal(|ui| {
+                if ui.button(crate::i18n::tr("Meilenstein")).on_hover_text(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
+                    tool = Some("task.milestone");
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                if ui.button(crate::i18n::tr("Als Tabelle exportieren …")).on_hover_text(crate::i18n::tr("Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme")).clicked() {
+                    tool = Some("file.exportTasks");
+                }
+                ui.label(RichText::new(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)")).size(11.5).color(k.dim));
+            });
+            ui.add_space(6.0);
             if rows.is_empty() {
                 ui.add_space(40.0);
                 ui.vertical_centered(|ui| {
@@ -246,10 +258,22 @@ impl Mindfrei {
                     let ed = e.or(*s).unwrap_or(sd);
                     let bx = x0 + (sd - min) as f32 * day_w;
                     let bw = ((ed - sd + 1) as f32 * day_w).max(day_w);
-                    let bar = Rect::from_min_size(pos2(bx, y + 7.0), vec2(bw, row_h - 14.0));
+                    let mut bar = Rect::from_min_size(pos2(bx, y + 7.0), vec2(bw, row_h - 14.0));
                     let col = draw::branch_color(&self.s.map, &t, *id);
-                    p.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
-                    p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())), 4.0, col);
+                    if crate::more::is_milestone(&self.s.map.nodes[*id]) {
+                        // Meilenstein: Raute am Endtag
+                        let c = pos2(x0 + (ed - min) as f32 * day_w + day_w / 2.0, y + row_h / 2.0);
+                        let h = (row_h - 12.0) / 2.0;
+                        p.add(egui::Shape::convex_polygon(vec![c - vec2(0.0, h), c + vec2(h, 0.0), c + vec2(0.0, h), c - vec2(h, 0.0)], col, Stroke::NONE));
+                        bar = Rect::from_center_size(c, vec2(2.0 * h, 2.0 * h));
+                    } else {
+                        p.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
+                        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())), 4.0, col);
+                    }
+                    // Arbeitstage rechts in der Namensspalte
+                    if let (Some(a), Some(b)) = (s, e) {
+                        p.text(pos2(x0 - 8.0, y + row_h / 2.0), Align2::RIGHT_CENTER, crate::i18n::trf("{} AT", &[&crate::more::workdays(*a, *b)]), FontId::proportional(10.5), k.dim);
+                    }
                     if let Some(o) = self.s.map.nodes[*id].attr(crate::model::TASK_OWNER) {
                         p.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
                     }
@@ -263,9 +287,121 @@ impl Mindfrei {
                 }
             });
         });
+        if let Some(cmd) = tool {
+            self.run(cmd);
+        }
     }
 
     // ---------- Präsentation ----------
+
+    /// Werkzeugleiste und Zeichnen auf der Folie. Gibt `true` zurück, wenn ein Werkzeug den Klick
+    /// verbraucht hat (dann blättert der Klick nicht weiter).
+    fn ink(&mut self, ui: &Ui, painter: &egui::Painter, resp: &egui::Response, slide: usize) -> bool {
+        let ctx = ui.ctx().clone();
+        let k = Tok::of(self.theme());
+        // Tasten: L Laser, P Stift, M Marker, R Radierer, C Folie leeren, 0 ohne Werkzeug
+        ctx.input_mut(|i| {
+            for (key, tool) in [(Key::L, InkTool::Laser), (Key::P, InkTool::Pen), (Key::M, InkTool::Marker), (Key::R, InkTool::Eraser), (Key::Num0, InkTool::None)] {
+                if i.consume_key(Modifiers::NONE, key) {
+                    self.ink.tool = if self.ink.tool == tool { InkTool::None } else { tool };
+                }
+            }
+            if i.consume_key(Modifiers::NONE, Key::C) {
+                self.ink.strokes.remove(&slide);
+            }
+        });
+        // Werkzeugleiste oben in der Mitte
+        let tools = [(InkTool::None, "Zeiger", "0"), (InkTool::Laser, "Laserpointer", "L"), (InkTool::Pen, "Stift", "P"), (InkTool::Marker, "Marker", "M"), (InkTool::Eraser, "Radierer", "R")];
+        let bw = 92.0;
+        let bar = Rect::from_center_size(pos2(resp.rect.center().x, resp.rect.top() + 26.0), vec2(bw * (tools.len() as f32 + 1.0) + 12.0, 34.0));
+        let over_bar = ctx.pointer_hover_pos().is_some_and(|p| bar.contains(p));
+        let show_bar = over_bar || ctx.pointer_hover_pos().is_some_and(|p| p.y < resp.rect.top() + 70.0) || self.ink.tool != InkTool::None;
+        let mut used = false;
+        if show_bar {
+            painter.rect_filled(bar, 8.0, k.card.gamma_multiply(0.95));
+            painter.rect_stroke(bar, 8.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+            for (i, (tool, label, key)) in tools.iter().enumerate() {
+                let r = Rect::from_min_size(pos2(bar.left() + 6.0 + i as f32 * bw, bar.top() + 4.0), vec2(bw - 4.0, 26.0));
+                let on = self.ink.tool == *tool;
+                let hit = ui.interact(r, ui.scope_id().with(("ink", i)), Sense::click());
+                if on || hit.hovered() {
+                    painter.rect_filled(r, 5.0, if on { k.accent_soft } else { k.hover });
+                }
+                painter.text(r.center(), Align2::CENTER_CENTER, format!("{} ({key})", crate::i18n::tr(label)), FontId::proportional(12.0), k.text);
+                if hit.clicked() {
+                    self.ink.tool = *tool;
+                    used = true;
+                }
+            }
+            let r = Rect::from_min_size(pos2(bar.left() + 6.0 + tools.len() as f32 * bw, bar.top() + 4.0), vec2(bw - 4.0, 26.0));
+            let hit = ui.interact(r, ui.scope_id().with("ink-clear"), Sense::click());
+            if hit.hovered() {
+                painter.rect_filled(r, 5.0, k.hover);
+            }
+            painter.text(r.center(), Align2::CENTER_CENTER, format!("{} (C)", crate::i18n::tr("Leeren")), FontId::proportional(12.0), k.text);
+            if hit.clicked() {
+                self.ink.strokes.remove(&slide);
+                used = true;
+            }
+        }
+        let pointer = ctx.pointer_hover_pos().filter(|p| resp.rect.contains(*p) && !over_bar);
+        let down = ctx.input(|i| i.pointer.primary_down());
+        let now = ctx.input(|i| i.time);
+        match self.ink.tool {
+            InkTool::None => {}
+            InkTool::Laser => {
+                ctx.set_cursor_icon(egui::CursorIcon::None);
+                if let Some(p) = pointer {
+                    self.ink.trail.push((p, now));
+                }
+                self.ink.trail.retain(|(_, t)| now - *t < 0.35);
+                for w in self.ink.trail.windows(2) {
+                    let a = 1.0 - ((now - w[1].1) / 0.35) as f32;
+                    painter.line_segment([w[0].0, w[1].0], Stroke::new(5.0 * a, Color32::from_rgba_unmultiplied(230, 30, 30, (160.0 * a) as u8)));
+                }
+                if let Some(p) = pointer {
+                    painter.circle_filled(p, 9.0, Color32::from_rgba_unmultiplied(255, 40, 40, 70));
+                    painter.circle_filled(p, 5.0, Color32::from_rgb(235, 25, 25));
+                }
+                ctx.request_repaint();
+                used = true;
+            }
+            InkTool::Pen | InkTool::Marker => {
+                ctx.set_cursor_icon(egui::CursorIcon::Crosshair);
+                if let (true, Some(p)) = (down, pointer) {
+                    if self.ink.current.last().is_none_or(|q| q.distance(p) > 1.0) {
+                        self.ink.current.push(p);
+                    }
+                } else if !self.ink.current.is_empty() {
+                    let pts = std::mem::take(&mut self.ink.current);
+                    let (col, w) = if self.ink.tool == InkTool::Pen { (Color32::from_rgb(200, 30, 40), 3.0) } else { (Color32::from_rgba_unmultiplied(255, 210, 0, 110), 18.0) };
+                    self.ink.strokes.entry(slide).or_default().push(Stroke2 { pts, col, w });
+                }
+                used = true;
+            }
+            InkTool::Eraser => {
+                ctx.set_cursor_icon(egui::CursorIcon::Crosshair);
+                if let (true, Some(p)) = (down, pointer) {
+                    if let Some(v) = self.ink.strokes.get_mut(&slide) {
+                        v.retain(|s| !s.pts.iter().any(|q| q.distance(p) < 14.0));
+                    }
+                }
+                if let Some(p) = pointer {
+                    painter.circle_stroke(p, 14.0, Stroke::new(1.5, k.dim));
+                }
+                used = true;
+            }
+        }
+        // gespeicherte Striche dieser Folie und der Strich, der gerade entsteht
+        let current = (self.ink.tool == InkTool::Pen).then_some((Color32::from_rgb(200, 30, 40), 3.0)).or((self.ink.tool == InkTool::Marker).then_some((Color32::from_rgba_unmultiplied(255, 210, 0, 110), 18.0)));
+        for s in self.ink.strokes.get(&slide).into_iter().flatten() {
+            painter.add(egui::Shape::line(s.pts.clone(), Stroke::new(s.w, s.col)));
+        }
+        if let (Some((col, w)), true) = (current, self.ink.current.len() > 1) {
+            painter.add(egui::Shape::line(self.ink.current.clone(), Stroke::new(w, col)));
+        }
+        used
+    }
 
     pub(super) fn presentation(&mut self, ui: &mut Ui) {
         let Some(mut slide) = self.present else { return };
@@ -285,14 +421,20 @@ impl Mindfrei {
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
-        if next || resp.clicked() {
+        // Zeichnen erst nach der Folie (darüber); ein Werkzeug verbraucht Klicks
+        let inking = self.ink.tool != InkTool::None;
+        if next || (resp.clicked() && !inking) {
             slide += 1;
         }
-        if prev || resp.secondary_clicked() {
+        if prev || (resp.secondary_clicked() && !inking) {
             slide = slide.saturating_sub(1);
         }
-        if esc || slide >= slides.len() {
+        if esc && inking {
+            // Esc legt zuerst das Werkzeug weg
+            self.ink.tool = InkTool::None;
+        } else if esc || slide >= slides.len() {
             self.present = None;
+            self.ink = Ink::default();
             // aus dem Zen-Modus gestartet: dort bleibt das Vollbild
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
             return;
@@ -355,6 +497,7 @@ impl Mindfrei {
         // Fortschrittsbalken
         let w = area.width() * (slide + 1) as f32 / slides.len() as f32;
         painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
+        self.ink(ui, &painter, &resp, slide);
     }
 
     // ---------- Suchen und Ersetzen ----------
@@ -393,6 +536,34 @@ impl Mindfrei {
             self.replace = Some((find, rep));
         }
     }
+}
+
+/// Werkzeug zum Zeigen und Zeichnen in der Präsentation
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum InkTool {
+    #[default]
+    None,
+    Laser,
+    Pen,
+    Marker,
+    Eraser,
+}
+
+/// Ein gezeichneter Strich auf einer Folie
+#[derive(Clone)]
+pub struct Stroke2 {
+    pts: Vec<Pos2>,
+    col: Color32,
+    w: f32,
+}
+
+/// Zeichnungen der laufenden Präsentation (nur für diese Vorführung, nicht in der Datei)
+#[derive(Default)]
+pub struct Ink {
+    tool: InkTool,
+    strokes: std::collections::HashMap<usize, Vec<Stroke2>>,
+    current: Vec<Pos2>,
+    trail: Vec<(Pos2, f64)>,
 }
 
 /// Tag-Nummer → (Jahr, Monat, Tag)

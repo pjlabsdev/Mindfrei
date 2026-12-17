@@ -27,6 +27,9 @@ mod keytips;
 mod objects;
 mod protect;
 mod ribbon;
+mod tools;
+mod look_ui;
+mod content_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
@@ -75,6 +78,13 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("F11", "Zen-Modus"),
     ("⌘D", "Duplizieren"),
     ("⌘A", "Alles auswählen"),
+    ("⇧⌘A", "Gleiche Ebene auswählen"),
+    ("⌘⌥A", "Nächste Ebene auswählen"),
+    ("⌥A", "Gleichen Typ auswählen"),
+    ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
+    ("⌘M", "Mehrere Themen"),
+    ("⌘⌥V", "Inhalte einfügen"),
+    ("⌘Einfg", "In Unterthema kopieren"),
     ("⌘0", "Einpassen"),
     ("⌘ + Mausrad", "Zoomen"),
     ("Ziehen im Leeren", "Auswahlrahmen"),
@@ -155,6 +165,12 @@ struct Settings {
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     free_move: bool,
+    /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
+    #[serde(default)]
+    custom_keys: Vec<(String, String)>,
+    /// eigene Designs: (Name, Gestaltung wie in der Datei)
+    #[serde(default)]
+    designs: Vec<(String, String)>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -196,6 +212,8 @@ impl Default for Settings {
             ui_font: None,
             last_update_check: 0,
             free_move: true,
+            custom_keys: Vec::new(),
+            designs: Vec::new(),
         }
     }
 }
@@ -306,6 +324,8 @@ pub struct Mindfrei {
     ctx_world: (f32, f32),
     ctx_on_node: bool,
     multi: std::collections::HashSet<NodeId>,
+    tools: tools::Tools,
+    content: content_ui::Content,
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
@@ -320,6 +340,8 @@ pub struct Mindfrei {
     drag_free_start: Option<(f32, f32)>,
     view: View,
     present: Option<usize>,
+    /// Zeichenwerkzeuge der Präsentation (Laserpointer, Stift, Marker, Radierer)
+    ink: views::Ink,
     replace: Option<(String, String)>,
     focus_task: bool,
     replace_case: bool,
@@ -390,6 +412,12 @@ pub struct Mindfrei {
     focus_link: bool,
     show_help: bool,
     show_about: bool,
+    /// eigene Tastenkürzel und das Feld, in dem gerade eins aufgenommen wird
+    custom_keys: Vec<(String, String)>,
+    key_rec: tools::KeyRec,
+    /// eigene Designs und der Name für das nächste
+    pub(crate) designs: Vec<(String, String)>,
+    pub(crate) design_name: String,
     backstage: Option<backstage::Page>,
     autosave: bool,
     palette: Option<String>,
@@ -426,6 +454,10 @@ pub struct Mindfrei {
 
 impl Mindfrei {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = extras::data_dir() {
+            let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+        }
         let settings: Settings = cc
             .storage
             .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
@@ -458,6 +490,12 @@ impl Mindfrei {
             last_copy: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
+            tools: Default::default(),
+            content: Default::default(),
+            custom_keys: settings.custom_keys.clone(),
+            key_rec: Default::default(),
+            designs: settings.designs.clone(),
+            design_name: String::new(),
             painter_from: None,
             painter_sticky: false,
             format_clip: None,
@@ -487,6 +525,7 @@ impl Mindfrei {
             drag_free_start: None,
             view: View::Map,
             present: None,
+            ink: Default::default(),
             replace: None,
             focus_task: false,
             replace_case: false,
@@ -1018,6 +1057,8 @@ impl Mindfrei {
                     self.updates.check(&c, false);
                 }
             }
+            other if self.run_tool(other) => {}
+            other if self.run_content(other) => {}
             other => {
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
@@ -1212,6 +1253,14 @@ impl Mindfrei {
             Ok(()) => {
                 self.status = format!("Gespeichert: {}", path.display());
                 self.remember(&path);
+                // Versionsverlauf: jede gespeicherte Fassung (ohne Kennwortschutz) im Datenordner
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.s.password.is_none() {
+                    if let Some(dir) = extras::data_dir() {
+                        let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+                        let _ = crate::more::backup(&path, 50);
+                    }
+                }
                 true
             }
             Err(e) => {
@@ -1273,10 +1322,10 @@ impl Mindfrei {
                 .iter()
                 .map(|(s, _)| {
                     let png = render_png(s)?;
-                    if kind == "png" {
-                        Ok(png)
-                    } else {
-                        convert_image(&png, kind)
+                    match kind {
+                        "png" => Ok(png),
+                        "eps" | "ps" => postscript(&png, kind == "eps"),
+                        _ => convert_image(&png, kind),
                     }
                 })
                 .collect(),
@@ -1822,6 +1871,35 @@ impl Mindfrei {
                 self.redo();
             }
         }
+        if self.edit.is_none() && !text_focus && !self.key_rec.recording {
+            // eigene Tastenkürzel gehen den eingebauten vor
+            for (combo, id) in self.custom_keys.clone() {
+                if let Some((m, k)) = tools::parse_combo(&combo) {
+                    if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                        self.run(&id);
+                    }
+                }
+            }
+        }
+        if self.edit.is_none() && !text_focus {
+            // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
+            let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
+            let keys: [(Modifiers, Key, &str); 8] = [
+                (cmd_alt, Key::A, "select.nextLevel"),
+                (shift_cmd, Key::A, "select.sameLevel"),
+                (Modifiers::ALT, Key::A, "select.sameType"),
+                (shift_cmd, Key::Home, "node.moveTop"),
+                (shift_cmd, Key::End, "node.moveBottom"),
+                (cmd_alt, Key::V, "edit.pasteSpecial"),
+                (cmd, Key::M, "edit.addMultiple"),
+                (cmd, Key::Insert, "node.copyInto"),
+            ];
+            for (m, k, id) in keys {
+                if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                    self.run(id);
+                }
+            }
+        }
         if consume(cmd, Key::O) {
             self.request(Pending::Open);
         }
@@ -2163,6 +2241,7 @@ impl Mindfrei {
         }
         self.inspector_extras(ui, id);
         self.inspector_more(ui, id);
+        self.inspector_content(ui, id);
         ui.add_space(8.0);
         ui.separator();
         ui.small(crate::i18n::trf("Ebene {} · {} Unterpunkte · {} Punkte gesamt", &[&depth, &self.s.map.nodes[id].children.len(), &self.s.map.count()]));
@@ -2193,6 +2272,7 @@ impl Mindfrei {
                 self.s.map.arrows[i].label = label;
                 self.s.dirty = true;
             }
+            self.arrow_look_ui(ui, i);
             ui.horizontal(|ui| {
                 if ui.button(crate::i18n::tr("Umkehren")).clicked() {
                     self.s.checkpoint("Beziehung umkehren");
@@ -2378,7 +2458,7 @@ impl Mindfrei {
         while let Some((id, d)) = stack.pop() {
             let bold = draw::is_bold(map, id, d);
             let fs = draw::node_font(map, id, d);
-            let wrap = draw::WRAP[d.min(2)];
+            let wrap = draw::wrap_width(map, id, d);
             // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
             let raw = match &self.edit {
                 Some(e) if e.id == id => e.text.as_str(),
@@ -3233,6 +3313,8 @@ impl Mindfrei {
                     ui.end_row();
                 }
             });
+            ui.separator();
+            self.custom_keys_ui(ui);
         });
         self.show_help = open;
         let mut open = self.show_about;
@@ -3383,6 +3465,40 @@ fn open_with_system(path: &std::path::Path) {
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
 }
 
+/// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn postscript(png: &[u8], eps: bool) -> Result<Vec<u8>, String> {
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?.to_rgba8();
+    let (w, h) = img.dimensions();
+    // 2 Pixel je Punkt wie beim PNG-Export
+    let (pw, ph) = ((w as f32 / 2.0).ceil() as u32, (h as f32 / 2.0).ceil() as u32);
+    let mut s = String::with_capacity((w * h * 6 + 2000) as usize);
+    if eps {
+        s.push_str("%!PS-Adobe-3.0 EPSF-3.0\n");
+    } else {
+        s.push_str("%!PS-Adobe-3.0\n");
+    }
+    s.push_str(&format!("%%BoundingBox: 0 0 {pw} {ph}\n%%Creator: Mindfrei\n%%Pages: 1\n%%EndComments\n"));
+    if !eps {
+        s.push_str(&format!("%%Page: 1 1\n<< /PageSize [{pw} {ph}] >> setpagedevice\n"));
+    }
+    s.push_str(&format!("gsave\n{pw} {ph} scale\n/line {} string def\n{w} {h} 8 [{w} 0 0 -{h} 0 {h}]\n{{currentfile line readhexstring pop}} false 3 colorimage\n", w * 3));
+    let hex = b"0123456789abcdef";
+    for (i, px) in img.pixels().enumerate() {
+        let a = px[3] as u16;
+        for c in 0..3 {
+            let v = ((px[c] as u16 * a + 255 * (255 - a)) / 255) as u8;
+            s.push(hex[(v >> 4) as usize] as char);
+            s.push(hex[(v & 15) as usize] as char);
+        }
+        if (i + 1) % 13 == 0 {
+            s.push('\n');
+        }
+    }
+    s.push_str("\ngrestore\nshowpage\n%%EOF\n");
+    Ok(s.into_bytes())
+}
+
 /// PNG in JPG, BMP, TIFF oder WebP umwandeln.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
@@ -3391,9 +3507,10 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
         "jpg" => image::ImageFormat::Jpeg,
         "bmp" => image::ImageFormat::Bmp,
         "tiff" => image::ImageFormat::Tiff,
+        "gif" => image::ImageFormat::Gif,
         _ => image::ImageFormat::WebP,
     };
-    let img = if kind == "jpg" {
+    let img = if kind == "jpg" || kind == "gif" {
         // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
         let mut rgba = img.to_rgba8();
         for px in rgba.pixels_mut() {
@@ -3692,6 +3809,9 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
+        self.tools_window(ctx);
+        self.content_windows(ctx);
+        self.poll_reminders(ctx);
         chrome::palette(self, ctx);
     }
 }
@@ -3859,6 +3979,8 @@ impl Mindfrei {
             ui_font: self.ui_font.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
+            custom_keys: self.custom_keys.clone(),
+            designs: self.designs.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }
@@ -4081,9 +4203,9 @@ mod headless {
         m.nodes[c1].callout = Some("Unten".into());
         m.nodes[c].callout = Some("Am Hauptast".into());
         m.nodes[r].callout = Some("An der Mitte\nzweizeilig".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None, look: None });
         m.style.layout = layout;
         m
     }
@@ -4492,7 +4614,7 @@ mod perf {
         // Beziehungen quer über die Map
         let firsts: Vec<NodeId> = m.nodes[r].children.iter().map(|&a| m.nodes[a].children[0]).collect();
         for w in firsts.windows(2) {
-            m.arrows.push(crate::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None });
+            m.arrows.push(crate::model::Arrow { from: w[0], to: w[1], label: String::new(), color: None, bend: None, look: None });
         }
         let mut app = app(m);
         let ctx = app.ctx.clone().expect("ctx");
@@ -4569,8 +4691,8 @@ mod smoke {
         m.nodes[b1].set_attr("Start", Some("2026-01-05"));
         m.nodes[b1].set_attr("Ende", Some("2026-02-05"));
         m.nodes[a2].icons.push("full-1".into());
-        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None });
-        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]) });
+        m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "hängt ab".into(), color: None, bend: None, look: None });
+        m.arrows.push(crate::model::Arrow { from: b1, to: a1, label: String::new(), color: None, bend: Some([(10.0, 80.0), (-60.0, 5.0)]), look: None });
         m
     }
 
@@ -4602,7 +4724,7 @@ mod smoke {
 
     #[test]
     fn every_command_every_view() {
-        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages"];
+        let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
         let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
         let mut failed = Vec::new();
         for (k, id) in ids.iter().enumerate() {

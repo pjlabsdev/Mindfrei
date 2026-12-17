@@ -133,6 +133,29 @@ impl Node {
         }
     }
 
+    /// Eigene Eigenschaft (in der .mm-Datei als Attribut `PJMIND_…` am Punkt gespeichert).
+    pub fn prop(&self, key: &str) -> Option<&str> {
+        self.extra_attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    }
+
+    /// Setzt oder löscht (`None` bzw. leer) eine eigene Eigenschaft.
+    pub fn set_prop(&mut self, key: &str, value: Option<&str>) {
+        self.extra_attrs.retain(|(k, _)| k != key);
+        if let Some(v) = value.filter(|v| !v.trim().is_empty()) {
+            self.extra_attrs.push((key.to_string(), v.to_string()));
+        }
+    }
+
+    /// Zahl aus einer eigenen Eigenschaft (endlich, sonst `None`).
+    pub fn prop_f32(&self, key: &str) -> Option<f32> {
+        self.prop(key)?.trim().parse::<f32>().ok().filter(|x| x.is_finite())
+    }
+
+    /// Thema gesperrt: Text, Lage und Unterpunkte lassen sich nicht ändern.
+    pub fn locked(&self) -> bool {
+        self.prop(P_LOCKED) == Some("true")
+    }
+
     pub fn tags(&self) -> Vec<String> {
         self.attr(TAGS).map(|t| t.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
     }
@@ -156,6 +179,25 @@ impl Node {
 }
 
 pub const TAGS: &str = "Tags";
+/// Eigene Eigenschaften der Punkte (Attribute in der .mm-Datei)
+pub const P_LOCKED: &str = "PJMIND_LOCKED";
+pub const P_WIDTH: &str = "PJMIND_WIDTH";
+pub const P_HEIGHT: &str = "PJMIND_HEIGHT";
+pub const P_PADDING: &str = "PJMIND_PADDING";
+pub const P_SHADOW: &str = "PJMIND_SHADOW";
+pub const P_BORDER: &str = "PJMIND_BORDER";
+pub const P_LINE: &str = "PJMIND_LINE";
+pub const P_FILL: &str = "PJMIND_FILL";
+pub const P_ATTACH: &str = "PJMIND_ATTACH";
+pub const P_SHAPE: &str = "PJMIND_SHAPE";
+/// Zeilenabstand (Faktor, 1 = normal)
+pub const P_LINE_SPACING: &str = "PJMIND_LINE_SPACING";
+/// Erinnerung (JJJJ-MM-TT HH:MM)
+pub const P_REMIND: &str = "PJMIND_REMIND";
+/// Hintergrundbild der Map (am zentralen Thema; data:-Adresse oder Pfad)
+pub const P_BG_IMAGE: &str = "PJMIND_BGIMAGE";
+/// Aufgabe ist ein Meilenstein
+pub const P_MILESTONE: &str = "PJMIND_MILESTONE";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";
@@ -192,6 +234,9 @@ pub struct Arrow {
     /// von Hand gebogene Linie: Ziehpunkte relativ zur Mitte von Anfangs- bzw. Zielpunkt
     #[serde(default)]
     pub bend: Option<[(f32, f32); 2]>,
+    /// Aussehen der Linie (siehe `look::ArrowLook::encode`); None = Standard
+    #[serde(default)]
+    pub look: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -240,10 +285,29 @@ pub enum LayoutKind {
     Rows,
     /// Raster: Hauptäste als Kacheln in Zeilen und Spalten
     Grid,
+    /// Matrix: Hauptäste als Zeilen einer Tabelle, ihre Unterpunkte in den Spalten
+    Matrix,
+    /// Matrix: Hauptäste als Spalten, ihre Unterpunkte in den Zeilen
+    MatrixColumns,
+    /// Baumtabelle: Mitte als Titel, Hauptäste als Spaltenköpfe, darunter ihre Äste
+    TreeTable,
+    /// Vier Ecken: Hauptäste reihum nach rechts oben, rechts unten, links unten, links oben
+    FourCorners,
+    /// Sonnendiagramm: jede Ebene ein Ring, Äste als Abschnitte
+    Sunburst,
+    /// Blasen: Äste strahlenförmig um ihren Elternpunkt, als Kreise
+    Bubble,
+    /// Zeitachse nach links
+    TimelineLeft,
 }
 
 impl LayoutKind {
-    pub const ALL: [LayoutKind; 22] = [
+    /// Achsen dieser Anordnung sind Gitter oder Ringe (feine Linien ohne Pfeil), keine Zeitachse
+    pub fn plain_axes(self) -> bool {
+        matches!(self, LayoutKind::Matrix | LayoutKind::MatrixColumns | LayoutKind::TreeTable | LayoutKind::Sunburst)
+    }
+
+    pub const ALL: [LayoutKind; 29] = [
         LayoutKind::Mindmap,
         LayoutKind::Clockwise,
         LayoutKind::Radial,
@@ -266,6 +330,13 @@ impl LayoutKind {
         LayoutKind::TimelineWave,
         LayoutKind::Fishbone,
         LayoutKind::FishboneLeft,
+        LayoutKind::TimelineLeft,
+        LayoutKind::Matrix,
+        LayoutKind::MatrixColumns,
+        LayoutKind::TreeTable,
+        LayoutKind::FourCorners,
+        LayoutKind::Sunburst,
+        LayoutKind::Bubble,
     ];
     pub fn label(self) -> &'static str {
         match self {
@@ -291,6 +362,13 @@ impl LayoutKind {
             LayoutKind::Radial => "Rund",
             LayoutKind::Rows => "Zeilen",
             LayoutKind::Grid => "Raster",
+            LayoutKind::Matrix => "Matrix (Zeilen)",
+            LayoutKind::MatrixColumns => "Matrix (Spalten)",
+            LayoutKind::TreeTable => "Baumtabelle",
+            LayoutKind::FourCorners => "Vier Ecken",
+            LayoutKind::Sunburst => "Sonnendiagramm",
+            LayoutKind::Bubble => "Blasen",
+            LayoutKind::TimelineLeft => "Zeitachse nach links",
         }
     }
     pub fn id(self) -> &'static str {
@@ -317,6 +395,13 @@ impl LayoutKind {
             LayoutKind::Radial => "radial",
             LayoutKind::Rows => "rows",
             LayoutKind::Grid => "grid",
+            LayoutKind::Matrix => "matrix",
+            LayoutKind::MatrixColumns => "matrixColumns",
+            LayoutKind::TreeTable => "treeTable",
+            LayoutKind::FourCorners => "fourCorners",
+            LayoutKind::Sunburst => "sunburst",
+            LayoutKind::Bubble => "bubble",
+            LayoutKind::TimelineLeft => "timelineLeft",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -379,13 +464,14 @@ impl LayoutKind {
     pub fn direction(self) -> Option<Direction> {
         use LayoutKind as L;
         Some(match self {
-            L::Mindmap | L::Clockwise | L::Radial | L::Bracket => Direction::Both,
+            L::Mindmap | L::Clockwise | L::Radial | L::Bracket | L::FourCorners | L::Sunburst | L::Bubble => Direction::Both,
+            L::TimelineLeft => Direction::Left,
             L::Logic | L::BracketRight | L::Timeline | L::TimelineBelow | L::TimelineWave | L::FishboneLeft => Direction::Right,
             L::Left | L::BracketLeft | L::Fishbone => Direction::Left,
             L::UpDown => Direction::Vertical,
             L::OrgChart | L::Tree | L::TimelineVertical => Direction::Down,
             L::OrgUp | L::TreeUp => Direction::Up,
-            L::Rows | L::Grid | L::Outline => return None,
+            L::Rows | L::Grid | L::Outline | L::Matrix | L::MatrixColumns | L::TreeTable => return None,
         })
     }
     /// Dieselbe Art von Anordnung in der gewünschten Ausrichtung. Hat die Art keine solche
@@ -402,9 +488,10 @@ impl LayoutKind {
             // Fischgräte: Kopf rechts heißt Gräten nach links
             (L::Fishbone | L::FishboneLeft, D::Left) => Some(L::Fishbone),
             (L::Fishbone | L::FishboneLeft, D::Right) => Some(L::FishboneLeft),
-            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Right) => Some(if self == L::TimelineVertical { L::Timeline } else { self }),
-            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical, D::Down) => Some(L::TimelineVertical),
-            (L::Clockwise | L::Radial, D::Both) => Some(self),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft, D::Right) => Some(if matches!(self, L::TimelineVertical | L::TimelineLeft) { L::Timeline } else { self }),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft, D::Down) => Some(L::TimelineVertical),
+            (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft, D::Left) => Some(L::TimelineLeft),
+            (L::Clockwise | L::Radial | L::FourCorners | L::Sunburst | L::Bubble, D::Both) => Some(self),
             _ => None,
         };
         same.unwrap_or(match dir {
@@ -518,6 +605,12 @@ pub struct MapStyle {
     /// Wasserzeichen (z. B. „Entwurf“, „Vertraulich“) über der ganzen Map
     #[serde(default)]
     pub watermark: Option<String>,
+    /// handgezeichneter Stil (leicht zittrige Linien und Rahmen)
+    #[serde(default)]
+    pub hand_drawn: bool,
+    /// Hintergrundmuster: dots | lines | grid | paper | linen | diagonal
+    #[serde(default)]
+    pub texture: Option<String>,
 }
 
 fn one() -> f32 {
@@ -529,7 +622,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None }
     }
 }
 
@@ -565,6 +658,12 @@ impl MapStyle {
         if let Some(w) = &self.watermark {
             s.push_str(&format!(";watermark={}", w.replace([';', '='], " ")));
         }
+        if self.hand_drawn {
+            s.push_str(";handDrawn=true");
+        }
+        if let Some(t) = &self.texture {
+            s.push_str(&format!(";texture={t}"));
+        }
         s
     }
     pub fn decode(s: &str) -> Self {
@@ -585,6 +684,8 @@ impl MapStyle {
                 "background" => st.background = crate::theme::valid_color(v),
                 "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "handDrawn" => st.hand_drawn = v.trim() == "true",
+                "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
                 _ => {}
             }
         }

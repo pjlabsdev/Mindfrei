@@ -179,6 +179,9 @@ fn html_to_text(html: &str) -> String {
     lines[first..last.max(first)].join("\n")
 }
 
+/// Beziehung beim Lesen: Quelle, Ziel-Kennung, Beschriftung, Farbe, Biegung, Aussehen.
+type PendingArrow = (NodeId, String, String, Option<String>, Option<[(f32, f32); 2]>, Option<String>);
+
 pub fn parse(xml: &str) -> Result<Map, MmError> {
     // weitere Seiten herauslösen und einzeln lesen
     const OPEN: &str = "<pjmind_page";
@@ -221,7 +224,7 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
     let mut map = Map { nodes: Vec::new(), root: 0, arrows: Vec::new(), style: Default::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
     // Beziehungen: (Quelle, Ziel-ID, Beschriftung, Farbe)
     #[allow(clippy::type_complexity)]
-    let mut pending_arrows: Vec<(NodeId, String, String, Option<String>, Option<[(f32, f32); 2]>)> = Vec::new();
+    let mut pending_arrows: Vec<PendingArrow> = Vec::new();
     let mut stack: Vec<NodeId> = Vec::new();
     // Für richcontent: Rohtext sammeln
     let mut rich: Option<(String, usize, String)> = None; // (TYPE, depth, html)
@@ -414,7 +417,8 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
                             let get = |k: &str| a.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone());
                             if let Some(dest) = get("DESTINATION") {
                                 let label = get("MIDDLE_LABEL").or_else(|| get("SOURCE_LABEL")).unwrap_or_default();
-                                pending_arrows.push((cur, dest, label, get("COLOR"), get("PJMIND_BEND").and_then(|b| decode_bend(&b))));
+                                let look = get("PJMIND_LOOK").or_else(|| crate::look::from_freeplane(get("SHAPE").as_deref(), get("DASH").as_deref(), get("WIDTH").as_deref(), get("STARTARROW").as_deref(), get("ENDARROW").as_deref()));
+                                pending_arrows.push((cur, dest, label, get("COLOR"), get("PJMIND_BEND").and_then(|b| decode_bend(&b)), look));
                             }
                         }
                     }
@@ -538,9 +542,9 @@ fn parse_page(xml: &str) -> Result<Map, MmError> {
     // eingeklapptes zentrales Thema ergibt keinen Sinn
     let r = map.root;
     map.nodes[r].folded = false;
-    for (from, dest, label, color, bend) in pending_arrows {
+    for (from, dest, label, color, bend, look) in pending_arrows {
         if let Some(to) = map.nodes.iter().position(|n| n.uid == dest) {
-            map.arrows.push(crate::model::Arrow { from, to, label, color, bend });
+            map.arrows.push(crate::model::Arrow { from, to, label, color, bend, look });
         }
     }
     // Seiten der Hauptäste: fehlt POSITION, abwechselnd verteilen
@@ -701,7 +705,23 @@ fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str(&format!("{ind}  <attribute NAME=\"{}\" VALUE=\"{}\"/>\n", escape(k), escape(v)));
     }
     for a in map.arrows.iter().filter(|a| a.from == id) {
-        s.push_str(&format!("{ind}  <arrowlink DESTINATION=\"{}\" STARTARROW=\"NONE\" ENDARROW=\"DEFAULT\"", escape(&map.nodes[a.to].uid)));
+        let lk = crate::look::ArrowLook::of(a);
+        s.push_str(&format!(
+            "{ind}  <arrowlink DESTINATION=\"{}\" STARTARROW=\"{}\" ENDARROW=\"{}\"",
+            escape(&map.nodes[a.to].uid),
+            if lk.start { "DEFAULT" } else { "NONE" },
+            if lk.end { "DEFAULT" } else { "NONE" }
+        ));
+        if let Some(l) = &a.look {
+            s.push_str(&format!(" PJMIND_LOOK=\"{}\"", escape(l)));
+            if lk.shape == crate::look::LineShape::Straight {
+                s.push_str(" SHAPE=\"LINE\"");
+            }
+            if let Some(d) = lk.dash.freeplane() {
+                s.push_str(&format!(" DASH=\"{d}\""));
+            }
+            s.push_str(&format!(" WIDTH=\"{}\"", lk.width.round().max(1.0)));
+        }
         if !a.label.is_empty() {
             s.push_str(&format!(" MIDDLE_LABEL=\"{}\"", escape(&a.label)));
         }
@@ -761,7 +781,7 @@ mod tests {
         m.nodes[b].bend = Some([(12.0, -4.5), (-30.0, 8.0)]);
         m.nodes[b].uid = "b".into();
         m.nodes[a].uid = "a".into();
-        m.arrows.push(crate::model::Arrow { from: a, to: b, label: String::new(), color: None, bend: Some([(1.0, 2.0), (3.0, 4.0)]) });
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: String::new(), color: None, bend: Some([(1.0, 2.0), (3.0, 4.0)]), look: None });
         let back = parse(&write(&m)).unwrap();
         let bb = back.nodes.iter().position(|n| n.text == "B").unwrap();
         assert_eq!(back.nodes[bb].bend, Some([(12.0, -4.5), (-30.0, 8.0)]));
@@ -891,7 +911,7 @@ mod tests {
         m.nodes[a].summary = Some("Kurz".into());
         m.nodes[b].set_attr("Start", Some("2026-01-05"));
         m.nodes[b].icons.push("full-1".into());
-        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None, bend: None });
+        m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None, bend: None, look: None });
         m.style.layout = crate::model::LayoutKind::Timeline;
         m.style.numbering = true;
         let m2 = parse(&write(&m)).unwrap();

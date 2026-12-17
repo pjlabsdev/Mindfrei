@@ -807,7 +807,7 @@ Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
-Alle 22 Anordnungen zeigen	Mostrar os 22 layouts
+Alle 29 Anordnungen zeigen	Mostrar os 29 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – cores “{}”, {}, {}, fonte {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Reunir ideias rapidamente e arrastá-las para grupos
@@ -1511,3 +1511,227 @@ OPML	OPML
 Gliederung für Outliner und Notiz-Apps	Estrutura para outliners e apps de notas
 Nur-Text	Somente texto
 PDF	PDF
+{} exportiert, {} fehlgeschlagen	{} exportados, {} com falha
+Alle Aufgaben	Todas as tarefas
+Alle Callouts	Todos os balões
+Alle Themen mit Beziehung	Todos os tópicos com relação
+Alle Themen mit Notiz	Todos os tópicos com nota
+Alle Themen mit Tags auswählen	Selecionar todos os tópicos com etiquetas
+Alle Umrandungen	Todos os contornos
+Alle Zusammenfassungen	Todos os resumos
+Alle freien Themen	Todos os tópicos livres
+Alle gesperrten Themen	Todos os tópicos bloqueados
+Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …	Tudo, mesmo nível, nível seguinte, mesmo tipo, ramo, inverter, tópicos com contorno, nota …
+Als Gliederung	Como estrutura
+Als Tabelle	Como tabela
+Als ein Thema	Como um tópico
+An das Ende	Para o fim
+An den Anfang	Para o início
+An den Anfang / an das Ende	Para o início / para o fim
+Anhang …	Anexo …
+Anhänge	Anexos
+Ast auswählen	Selecionar ramo
+Ast exportieren	Exportar ramo
+Ast exportieren …	Exportar ramo …
+Astlinie	Linha do ramo
+Aufgaben mit Termin als Kalendereinträge mit Erinnerung	Tarefas com prazo como eventos de calendário com lembrete
+Auswahl umkehren	Inverter seleção
+Baum mit Text, Notizen, Links, Symbolen und Attributen	Árvore com texto, notas, links, ícones e atributos
+Datei anhängen …	Anexar arquivo …
+Dateien zusammenführen	Mesclar arquivos
+Dateien zusammenführen (als Ast)	Mesclar arquivos (como ramo)
+Dateien zusammenführen (als Seiten)	Mesclar arquivos (como páginas)
+Dateien zusammenführen …	Mesclar arquivos …
+Die Map hat noch keine Tags.	O mapa ainda não tem etiquetas.
+Dieses Thema hat keine Anhänge.	Este tópico não tem anexos.
+Durchgezogen	Contínua
+Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …	Forma própria deste tópico: elipse, losango, hexágono, nuvem, nota …
+Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen.	Uma linha por tópico; linhas recuadas viram subtópicos.
+Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Incluir outro mapa como ramo principal ou como mais páginas
+Ellipse	Elipse
+Exportiert:	Exportado:
+Farbe	Cor
+Farbe, Stärke und Strichart des Rahmens	Cor, espessura e traço da borda
+Farbverlauf und Muster	Gradiente e padrão
+Feste Textbreite, Mindesthöhe und Innenrand	Largura de texto fixa, altura mínima e margem interna
+Form des Themas	Forma do tópico
+Form wie das Design	Forma do design
+Form: Ellipse	Forma: elipse
+Form: Raute	Forma: losango
+Form: Sechseck	Forma: hexágono
+Form: Wolke	Forma: nuvem
+Freie Themen ausrichten	Alinhar tópicos livres
+Freies Thema als Notizzettel	Tópico livre como nota adesiva
+Frühere gespeicherte Fassungen ansehen und wiederherstellen	Ver e restaurar versões salvas anteriores
+Für Mindmap-Webanwendungen im .km-Format	Para aplicativos web de mapas no formato .km
+Genau zwei Themen auswählen (⌘-Klick)	Selecione exatamente dois tópicos (⌘-clique)
+Gepunktet	Pontilhada
+Gestrichelt	Tracejada
+Gitter	Grade
+Gleiche Ebene auswählen	Selecionar mesmo nível
+Gleichen Typ auswählen	Selecionar mesmo tipo
+Größe	Tamanho
+Größe des Themas	Tamanho do tópico
+Hoch-/Tiefgestellt	Sobrescrito/subscrito
+Hochgestellt	Sobrescrito
+In Unterthema kopieren	Copiar como subtópico
+Inhalte einfügen	Colar especial
+Inhalte einfügen …	Colar especial …
+Inhalte einfügen, Anhang, Links in beide Richtungen, Tags verwalten	Colar especial, anexo, links nos dois sentidos, gerenciar etiquetas
+Innenrand	Margem interna
+Jede Zeile ein Thema	Um tópico por linha
+Kalender	Calendário
+Kalender (.ics)	Calendário (.ics)
+KityMinder (.km)	KityMinder (.km)
+Klebezettel	Nota adesiva
+Kreis	Círculo
+Links beidseitig	Link nos dois sentidos
+Links in beide Richtungen	Links nos dois sentidos
+Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exportar vários mapas para PDF de uma vez
+Mehrere Themen	Vários tópicos
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Vários subtópicos de uma vez: uma linha por tópico (⌘M)
+Mindesthöhe	Altura mínima
+Mindmap (.mm)	Mapa mental (.mm)
+Mittig	Ao meio
+Noch keine Versionen.	Ainda não há versões.
+Nur Text in das Thema	Só texto no tópico
+Nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei	Só o tópico selecionado com seus subtópicos como arquivo próprio
+Nächste Ebene auswählen	Selecionar nível seguinte
+Ohne	Nenhum
+Ordner und Dateien als Ast einfügen	Inserir pastas e arquivos como ramo
+Ordnerstruktur importieren	Importar estrutura de pastas
+Ordnerstruktur importieren …	Importar estrutura de pastas …
+Pfeil am Ende	Seta no fim
+Punkte mit … auswählen	Selecionar tópicos com …
+Rahmen	Borda
+Raute	Losango
+Schatten	Sombra
+Schatten unter dem Thema	Sombra sob o tópico
+Sechseck	Hexágono
+Senkrecht	Vertical
+Senkrecht verteilen	Distribuir verticalmente
+Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Cópias do arquivo salvo (mais recentes primeiro). Uma é criada a cada salvamento.
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Ordenar, para o início ou fim, dividir, mesclar, bloquear, alinhar
+Sperren	Bloquear
+Sperren / Entsperren	Bloquear / desbloquear
+Stapelexport	Exportação em lote
+Stapelexport (PDF)	Exportação em lote (PDF)
+Stapelexport …	Exportação em lote …
+Streifen	Listras
+Strichart	Tipo de traço
+Stärke	Espessura
+Stärke, Strichart und Pfeil der Linie zu diesem Thema	Espessura, traço e seta da linha até este tópico
+Tag umbenennen	Renomear etiqueta
+Tags auflisten	Listar etiquetas
+Tags verwalten	Gerenciar etiquetas
+Tags verwalten …	Gerenciar etiquetas …
+Termine als Kalender exportieren (.ics)	Exportar prazos como calendário (.ics)
+Text hier einfügen (⌘V) und die Art wählen:	Cole o texto aqui (⌘V) e escolha como:
+Textbreite	Largura do texto
+Thema gegen Bearbeiten, Verschieben und Löschen sperren	Bloquear o tópico contra edição, movimento e exclusão
+Thema teilen	Dividir tópico
+Thema teilen (je Zeile)	Dividir tópico (por linha)
+Themen zusammenführen	Mesclar tópicos
+Tiefgestellt	Subscrito
+Unterpunkte A–Z sortieren	Ordenar subtópicos A–Z
+Version geladen – mit ⌘Z rückgängig	Versão carregada – desfazer com ⌘Z
+Version gesichert:	Versão salva:
+Version sichern	Salvar versão
+Version wiederherstellen	Restaurar versão
+Versionen	Versões
+Versionen …	Versões …
+Waagrecht	Horizontal
+Waagrecht verteilen	Distribuir horizontalmente
+Weitere Exporte	Mais exportações
+Word	Word
+Zettel	Cartão
+Zielordner für den Stapelexport (PDF)	Pasta de destino da exportação em lote (PDF)
+Ziffern und + − = ( ) hoch- oder tiefstellen	Elevar ou rebaixar dígitos e + − = ( )
+Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecione vários tópicos para mesclar (⌘-clique)
+Zurücksetzen	Redefinir
+⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Home / ⇧⌘End
+⌘Einfg	⌘Insert
+⌘M	⌘M
+Matrix (Zeilen)	Matriz (linhas)
+Matrix (Spalten)	Matriz (colunas)
+Baumtabelle	Tabela em árvore
+Vier Ecken	Quatro cantos
+Sonnendiagramm	Diagrama solar
+Blasen	Bolhas
+Zeitachse nach links	Linha do tempo para a esquerda
+Zeiger	Ponteiro
+Laserpointer	Ponteiro laser
+Marker	Marca-texto
+Radierer	Borracha
+Leeren	Limpar
+Tabelle (.csv)	Tabela (.csv)
+Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tarefas com dias úteis em CSV para planilhas
+Aufgaben als Tabelle exportieren (.csv)	Exportar tarefas como tabela (.csv)
+Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marcar a tarefa selecionada como marco (losango)
+Als Tabelle exportieren …	Exportar como tabela …
+AT = Arbeitstage (Montag bis Freitag)	DU = dias úteis (segunda a sexta)
+Kanban: nach Name sortieren	Kanban: ordenar por nome
+Kanban: nach Termin sortieren	Kanban: ordenar por prazo
+Kanban: nach Priorität sortieren	Kanban: ordenar por prioridade
+Kanban: nach Fortschritt sortieren	Kanban: ordenar por progresso
+Nach Name	Por nome
+Nach Termin	Por prazo
+Nach Priorität	Por prioridade
+Nach Fortschritt	Por progresso
+Karten filtern …	Filtrar cartões …
+Sortieren	Ordenar
+Karten sortieren	Ordenar cartões
+Aufgaben auflisten	Listar tarefas
+{} AT	{} DU
+Eigene Tastenkürzel	Atalhos próprios
+Taste drücken …	Pressione uma tecla …
+Tasten aufnehmen	Gravar teclas
+Befehl wählen	Escolher comando
+Eigenes Design übernehmen	Aplicar design próprio
+Eigene Designs	Designs próprios
+Dieses Design auf die Map anwenden	Aplicar este design ao mapa
+Aktuelles Design speichern	Salvar design atual
+Gebogen	Curva
+Gewinkelt	Em ângulo
+Handgezeichnet	Desenhado à mão
+Keines	Nenhum
+Linien	Linhas
+Leinen	Linho
+keine	nenhum
+Erinnerung	Lembrete
+Tag-Gruppen	Grupos de etiquetas
+Zeilenabstand	Espaçamento entre linhas
+Beziehung gestalten	Estilo da relação
+Fällige Erinnerungen	Lembretes pendentes
+Hintergrund und Stil	Fundo e estilo
+Tag setzen	Definir etiqueta
+Tag suchen	Procurar etiqueta
+offen, in Arbeit, erledigt	aberto, em curso, concluído
+Wann soll Mindfrei an diesen Punkt erinnern?	Quando deve o Mindfrei lembrar este tópico?
+JJJJ-MM-TT HH:MM	AAAA-MM-DD HH:MM
+Bitte als JJJJ-MM-TT HH:MM eingeben	Introduza como AAAA-MM-DD HH:MM
+Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	O lembrete aparece enquanto o Mindfrei estiver aberto e entra na exportação de calendário (.ics).
+Erinnerung löschen	Eliminar lembrete
+Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Um tópico tem no máximo uma etiqueta de cada grupo, p. ex. Estado: aberto, em curso, concluído.
+Tags, mit Komma trennen	Etiquetas, separadas por vírgulas
+Gruppe hinzufügen	Adicionar grupo
+Feste Auswahl von Tags, z. B. Status oder Priorität.	Uma escolha fixa de etiquetas, p. ex. estado ou prioridade.
+Tag-Gruppen bearbeiten …	Editar grupos de etiquetas …
+Tag-Gruppen …	Grupos de etiquetas …
+Erinnerung …	Lembrete …
+Mehrere Themen …	Vários tópicos …
+Festlegen …	Definir …
+Die Map hat keine Tags.	O mapa não tem etiquetas.
+Pfeil am Anfang	Seta no início
+Linien und Formen wie von Hand gezeichnet	Linhas e formas como desenhadas à mão
+Schräg	Diagonal
+Hintergrundbild …	Imagem de fundo …
+Hintergrundbild	Imagem de fundo
+Bild entfernen	Remover imagem
+Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Cor de fundo, padrão, imagem e estilo desenhado à mão
+Nach Tag	Por etiqueta
+Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung	Vários tópicos, nota adesiva, colar especial, anexo, links nos dois sentidos, etiquetas, lembrete
+Für ältere Programme und E-Mails	Para programas antigos e e-mails
+Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript para programas de paginação e gráficos
+Notiz mit der Gliederung als Liste	Nota com o esquema como lista
+Druckfertige Datei	Ficheiro pronto a imprimir

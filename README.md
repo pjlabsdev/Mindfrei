@@ -36,7 +36,8 @@ Oberfläche auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch (<a 
 - **Oberfläche wie Office:** Titelleiste mit AutoSave, Schnellzugriff und Rückgängig-Liste, Menüband
   (Start, Einfügen, Gestalten, Ansicht, Hilfe), Backstage unter „Datei“, KeyTips (Alt oder F10),
   Befehlssuche (Alt+Q), Statusleiste mit Zoom, helle und dunkle Oberfläche
-- **Anordnungen:** Mindmap, rechts, links, Organigramm, Baum, Zeitachse, Fischgräte
+- **29 Anordnungen:** Mindmap, rechts, links, Organigramm, Baum, Zeitachse (auch nach links), Fischgräte,
+  Matrix in Zeilen oder Spalten, Baumtabelle, vier Ecken, Sonnendiagramm, Blasen und weitere
 - **Frei positionieren:** jeden Punkt samt Ast mit Umschalt+Ziehen (oder „Freie Lage“) verschieben,
   Strg+Alt+Pfeile in 10-px-Schritten, „Lage zurücksetzen“; freie Themen per Doppelklick ins Leere
 - **27 Designvorlagen** in sechs Gruppen (Klassisch, Bunt, Sanft, Business, Handschrift, Dunkel),
@@ -45,13 +46,26 @@ Oberfläche auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch (<a 
 - **Inhalte:** Notizen, Links (auch auf Punkte), Bilder, Symbolbibliothek mit über 150 Symbolen (Priorität, Fortschritt, Pfeile, Ampeln, Industrie, Arbeitssicherheit,
   Bewertungen, Balken, Kennzeichen …), Markierungen, Tags, Aufgaben mit
   Start/Ende/Verantwortlich/Fortschritt, Kommentare, Callouts, Umrandungen, Zusammenfassungen,
-  Beziehungen mit Beschriftung
-- **Ansichten:** Gliederung, Gantt, Präsentation (F5), Fokus auf einen Ast, Zen-Modus, Übersichtskarte
+  Beziehungen mit Beschriftung, Anhänge (in der Datei), Klebezettel, Links in beide Richtungen,
+  hoch- und tiefgestellter Text
+- **Themen-Werkzeuge:** Auswählen nach Ebene, Typ oder Ast, Auswahl umkehren; an den Anfang/an das Ende,
+  in Unterthema kopieren, teilen, zusammenführen, sperren, freie Themen ausrichten und verteilen,
+  mehrere Themen auf einmal, Inhalte einfügen (als Gliederung, Tabelle, ein Thema oder Text)
+- **Aussehen je Thema:** Form (Ellipse, Raute, Sechseck, Wolke, Zettel …), Rahmen, Füllung mit Verlauf
+  oder Muster, Schatten, feste Textbreite, Mindesthöhe, Innenrand, Astlinie mit Stärke, Strichart und
+  Pfeil; eigene Designs speichern
+- **Versionen:** bei jedem Speichern eine Sicherung, frühere Fassungen ansehen und wiederherstellen;
+  Dateien zusammenführen, einen Ast allein exportieren, Stapelexport als PDF
+- **Ansichten:** Gliederung, Gantt (Meilensteine, Arbeitstage, CSV-Export), Kanban (filtern, sortieren),
+  Präsentation (F5) mit Laserpointer, Stift, Marker und Radierer, Fokus auf einen Ast, Zen-Modus,
+  Übersichtskarte
+- **Eigene Tastenkürzel** für jeden Befehl der Befehlssuche (Hilfe › Tastenkürzel)
 - **Seiten:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E oder frei, hoch/quer
 - **Export:** PNG, JPG, BMP, TIFF, WebP, PDF, SVG, HTML, Word, Excel, PowerPoint, XMind,
-  MindManager, Freeplane, Markdown, OPML, Text
+  MindManager, Freeplane, Markdown, OPML, Text, JSON, KityMinder (.km), Kalender (.ics), Aufgaben (.csv)
 - **Import:** EdrawMind (.emmx, XML-Variante), XMind (neu und alt), MindManager, Freeplane/FreeMind,
-  iThoughts, SimpleMind, MindNode, MindMup, OPML, Markdown, Text
+  iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km), OPML, Markdown, Text, Word (.docx), HTML,
+  JSON, Ordnerstrukturen
 - **Sicher:** atomisches Speichern, Absturzsicherung je Fenster, Freeplane-Inhalte (Stilvorlagen,
   unbekannte Elemente) bleiben beim Speichern erhalten
 - **Aktualisierung:** Hilfe › Nach Updates suchen (GitHub-Releases), auf Wunsch einmal täglich beim Start
