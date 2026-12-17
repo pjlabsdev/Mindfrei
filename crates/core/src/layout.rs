@@ -107,6 +107,41 @@ impl Layout {
         self.links.iter().find(|(i, _)| *i == id).map(|(_, p)| p.as_slice())
     }
 
+    /// Dieselbe Anordnung, aber nur mit den Punkten, für die `keep` gilt (an derselben Stelle);
+    /// Beziehungen bleiben nur zwischen sichtbaren Punkten. Für die Präsentation Ast für Ast.
+    pub fn only(&self, map: &crate::model::Map, keep: &dyn Fn(NodeId) -> bool) -> Layout {
+        let mut placed = Vec::new();
+        let mut curves = Vec::new();
+        let mut index = vec![None; self.index.len()];
+        for (i, p) in self.placed.iter().enumerate() {
+            if keep(p.id) {
+                index[p.id] = Some(placed.len());
+                placed.push(p.clone());
+                curves.push(self.curves.get(i).cloned().flatten());
+            }
+        }
+        let arrows: Vec<_> = (0..map.arrows.len())
+            .map(|i| {
+                let a = &map.arrows[i];
+                if keep(a.from) && keep(a.to) { self.arrow_paths.get(i).cloned().flatten() } else { None }
+            })
+            .collect();
+        Layout {
+            placed,
+            index,
+            bounds: self.bounds,
+            kind: self.kind,
+            root: self.root,
+            summaries: self.summaries.iter().filter(|s| keep(s.id)).cloned().collect(),
+            axes: self.axes.clone(),
+            links: self.links.iter().filter(|(i, _)| keep(*i)).cloned().collect(),
+            curves: std::sync::Arc::new(curves),
+            arrow_paths: std::sync::Arc::new(arrows),
+            plain_bounds: self.plain_bounds,
+            provisional: self.provisional,
+        }
+    }
+
     pub fn get(&self, id: NodeId) -> Option<&Placed> {
         self.index.get(id).copied().flatten().map(|i| &self.placed[i])
     }

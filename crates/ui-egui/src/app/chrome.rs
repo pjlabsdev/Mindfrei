@@ -767,6 +767,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Vorige Seite", "page.prev"),
     ("Seite löschen", "page.delete"),
     ("Präsentation starten", "view.present"),
+    ("Präsentation Ast für Ast", "view.presentTraverse"),
     ("Präsentation ab aktueller Folie", "view.presentFrom"),
     ("Folie aus Thema", "slide.add"),
     ("Folien automatisch erstellen", "slide.auto"),

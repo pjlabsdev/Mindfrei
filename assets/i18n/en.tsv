@@ -2276,3 +2276,7 @@ Der Ausschnitt ist zu klein.	The selection is too small.
 Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Only embedded pictures can be cropped (Insert › Embed pictures)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insert a picture into the topic (or drag a file onto it); with a picture: rotate, flip, crop, size, position
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Line routing: curve, tapered, elbow, rounded elbow, arc, straight
+Ast für\nAst	Branch by\nbranch
+Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	The map grows topic by topic in reading order, with a timer
+Präsentation Ast für Ast	Presentation branch by branch
+{} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Arrow keys to navigate, End shows everything, Esc ends

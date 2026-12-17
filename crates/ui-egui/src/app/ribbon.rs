@@ -2049,6 +2049,9 @@ fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Focus, "Ab aktueller\nFolie", "Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)", false, true).clicked() {
             app.run("view.presentFrom");
         }
+        if big(ui, k, Icon::Level, "Ast für\nAst", "Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer", false, true).clicked() {
+            app.run("view.presentTraverse");
+        }
     });
     group(ui, k, "Anzeigen", |ui| {
         if big(ui, k, Icon::Outline, "Folien-\nübersicht", "Folienleiste links: Folien ordnen, umbenennen, Tiefe wählen", app.slides.open, true).clicked() {
