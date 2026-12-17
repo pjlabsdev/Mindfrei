@@ -58,9 +58,29 @@ impl Mindfrei {
         if ui.selectable_label(st.hand_drawn, tr("Handgezeichnet")).on_hover_text(tr("Linien und Formen wie von Hand gezeichnet")).clicked() {
             self.exec("style.canvas", json!({"handDrawn": !st.hand_drawn}));
         }
+        if st.hand_drawn {
+            ui.label(egui::RichText::new(tr("Füllung von Hand")).weak());
+            ui.horizontal_wrapped(|ui| {
+                for (id, label) in [("solid", "Voll"), ("hachure", "Schraffur"), ("crosshatch", "Kreuzschraffur"), ("zigzag", "Zickzack"), ("dots", "Punkte")] {
+                    let on = st.sketch_fill.as_deref().unwrap_or("solid") == id;
+                    if ui.selectable_label(on, tr(label)).clicked() {
+                        self.exec("style.canvas", json!({"fill": id}));
+                    }
+                }
+            });
+        }
+        ui.label(egui::RichText::new(tr("Verlauf")).weak());
+        ui.horizontal_wrapped(|ui| {
+            for (c, label) in [(None, "Keiner"), (Some("#dbe7f5"), "Himmel"), (Some("#f5e6d3"), "Sand"), (Some("#dcefe0"), "Minze"), (Some("#eadcf2"), "Flieder"), (Some("#2a3140"), "Nacht")] {
+                let on = st.gradient.as_deref() == c;
+                if ui.selectable_label(on, tr(label)).clicked() {
+                    self.exec("style.canvas", json!({"gradient": c}));
+                }
+            }
+        });
         ui.label(egui::RichText::new(tr("Muster")).weak());
         ui.horizontal_wrapped(|ui| {
-            for (id, label) in [("none", "Keines"), ("dots", "Punkte"), ("lines", "Linien"), ("grid", "Kästchen"), ("paper", "Papier"), ("linen", "Leinen"), ("diagonal", "Schräg")] {
+            for (id, label) in [("none", "Keines"), ("dots", "Punkte"), ("lines", "Linien"), ("grid", "Kästchen"), ("paper", "Papier"), ("linen", "Leinen"), ("diagonal", "Schräg"), ("waves", "Wellen"), ("herringbone", "Fischgrät"), ("triangles", "Dreiecke"), ("crosses", "Kreuze")] {
                 let on = st.texture.as_deref().unwrap_or("none") == id;
                 if ui.selectable_label(on, tr(label)).clicked() {
                     self.exec("style.canvas", json!({"texture": id}));

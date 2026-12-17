@@ -1,0 +1,226 @@
+//! Rechtschreibprüfung: rote Unterstreichung beim Schreiben und Fenster „Rechtschreibung“ (F7).
+
+use super::*;
+use egui::text::{LayoutJob, TextFormat};
+use mindfrei_core::spell;
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+/// Eine Fundstelle aus `spell::check_map`.
+#[derive(Clone)]
+struct Finding {
+    id: NodeId,
+    note: bool,
+    at: usize,
+    word: String,
+    sugg: Vec<String>,
+}
+
+/// Zustand des Fensters „Rechtschreibung“.
+#[derive(Default)]
+pub struct Spell {
+    /// Fenster offen mit diesen Fundstellen (leer = keine Fehler)
+    found: Option<Vec<Finding>>,
+    /// gewählter Vorschlag
+    pick: usize,
+    /// verwendetes Wörterbuch bzw. Fehlermeldung
+    lang: String,
+}
+
+impl Spell {
+    pub fn dialog_open(&self) -> bool {
+        self.found.is_some()
+    }
+}
+
+thread_local! {
+    /// geprüfte Wörter je Sprache (für die Unterstreichung in jedem Bild)
+    static SEEN: RefCell<HashMap<(String, String), bool>> = RefCell::new(HashMap::new());
+}
+
+/// Ist das Wort falsch? `None`, wenn es für die Sprache kein Wörterbuch gibt.
+fn is_wrong(lang: &str, ignore: &[String], w: &str) -> Option<bool> {
+    let key = (lang.to_string(), w.to_string());
+    if let Some(v) = SEEN.with(|s| s.borrow().get(&key).copied()) {
+        return Some(v && !ignore.iter().any(|i| i == w));
+    }
+    let sp = spell::speller(lang)?;
+    let v = spell::wrong(&sp.borrow(), ignore, w);
+    if ignore.is_empty() {
+        SEEN.with(|s| s.borrow_mut().insert(key, v));
+    }
+    Some(v)
+}
+
+fn forget() {
+    SEEN.with(|s| s.borrow_mut().clear());
+}
+
+/// Textaufbau für ein Eingabefeld mit roter Linie unter falsch geschriebenen Wörtern.
+pub(super) fn underline_job(text: &str, font: FontId, color: Color32, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
+    let mut job = LayoutJob::default();
+    let plain = TextFormat { font_id: font.clone(), color, ..Default::default() };
+    let bad = TextFormat { font_id: font, color, underline: Stroke::new(1.5, Color32::from_rgb(220, 40, 40)), ..Default::default() };
+    let mut pos = 0;
+    for (at, w) in spell::words(text) {
+        if is_wrong(lang, ignore, w) != Some(true) {
+            continue;
+        }
+        if at > pos {
+            job.append(&text[pos..at], 0.0, plain.clone());
+        }
+        job.append(w, 0.0, bad.clone());
+        pos = at + w.len();
+    }
+    if pos < text.len() || text.is_empty() {
+        job.append(&text[pos..], 0.0, plain);
+    }
+    job.wrap.max_width = wrap;
+    job
+}
+
+impl Mindfrei {
+    /// Sprache der Prüfung: Einstellung, sonst die Systemsprache, wenn sie zur Oberfläche passt, sonst die der Oberfläche.
+    pub(super) fn spell_lang(&self) -> String {
+        if let Some(l) = &self.spell_lang {
+            return l.clone();
+        }
+        let ui = crate::i18n::current().code;
+        let env = spell::default_lang();
+        if env.to_lowercase().starts_with(ui) {
+            env
+        } else {
+            ui.to_string()
+        }
+    }
+
+    /// Unterstreichung im Eingabefeld eingeschaltet und Wörterbuch da.
+    pub(super) fn spell_live(&self) -> Option<(String, Vec<String>)> {
+        if !self.spell_check {
+            return None;
+        }
+        let lang = self.spell_lang();
+        spell::speller(&lang)?;
+        Some((lang, spell::ignored(&self.s.map)))
+    }
+
+    /// Befehle der Oberfläche zur Rechtschreibung; `true`, wenn `id` hierher gehört.
+    pub(super) fn run_spell(&mut self, id: &str) -> bool {
+        match id {
+            "spell.dialog" => self.spell_scan(),
+            "spell.toggle" => {
+                self.spell_check = !self.spell_check;
+                self.status = crate::i18n::tr(if self.spell_check { "Rechtschreibprüfung beim Schreiben an" } else { "Rechtschreibprüfung beim Schreiben aus" }).into();
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    fn spell_scan(&mut self) {
+        let lang = self.spell_lang();
+        let Some(sp) = spell::speller(&lang) else {
+            self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&lang]);
+            self.spell.found = Some(Vec::new());
+            return;
+        };
+        let sp = sp.borrow();
+        self.spell.lang = sp.lang.clone();
+        let list = spell::check_map(&self.s.map, &sp, true, 6);
+        self.spell.found = Some(
+            list.iter()
+                .filter_map(|j| {
+                    Some(Finding {
+                        id: j["id"].as_u64()? as usize,
+                        note: j["field"] == "note",
+                        at: j["at"].as_u64()? as usize,
+                        word: j["word"].as_str()?.to_string(),
+                        sugg: j["suggestions"].as_array()?.iter().filter_map(|s| s.as_str().map(String::from)).collect(),
+                    })
+                })
+                .collect(),
+        );
+        self.spell.pick = 0;
+        if let Some(f) = self.spell.found.as_ref().and_then(|f| f.first()) {
+            let id = f.id;
+            self.reveal(id);
+            self.s.sel = id;
+            self.center_on = Some(id);
+        }
+    }
+
+    /// Fenster „Rechtschreibung“.
+    pub(super) fn spell_window(&mut self, ctx: &egui::Context) {
+        use super::dialog::{Dialog, Role};
+        let tr = crate::i18n::tr;
+        let Some(found) = self.spell.found.clone() else { return };
+        let cur = found.first().cloned();
+        let has = cur.is_some();
+        let can_change = cur.as_ref().is_some_and(|f| !f.sugg.is_empty());
+        let mut pick = self.spell.pick;
+        let r = Dialog::new(tr("Rechtschreibung"))
+            .width(380.0)
+            .button_if("Ändern", Role::Default, can_change)
+            .button_if("Ignorieren", Role::Plain, has)
+            .button_if("Hinzufügen", Role::Plain, has)
+            .button("Schließen", Role::Cancel)
+            .show(ctx, |ui| {
+                ui.label(egui::RichText::new(crate::i18n::trf("Wörterbuch: {}", &[&self.spell.lang])).small().weak());
+                ui.add_space(4.0);
+                match &cur {
+                    None => {
+                        ui.label(tr("Keine Rechtschreibfehler gefunden."));
+                    }
+                    Some(f) => {
+                        let ctx_text = if f.note { &self.s.map.nodes[f.id].note } else { &self.s.map.nodes[f.id].text };
+                        ui.label(crate::i18n::trf("Nicht im Wörterbuch ({} gefunden):", &[&found.len().to_string()]));
+                        ui.horizontal_wrapped(|ui| {
+                            let start = ctx_text[..f.at.min(ctx_text.len())].char_indices().rev().nth(30).map_or(0, |(i, _)| i);
+                            let end_at = (f.at + f.word.len()).min(ctx_text.len());
+                            let end = ctx_text[end_at..].char_indices().nth(30).map_or(ctx_text.len(), |(i, _)| end_at + i);
+                            ui.spacing_mut().item_spacing.x = 0.0;
+                            if ctx_text.is_char_boundary(start) && ctx_text.is_char_boundary(f.at) && ctx_text.is_char_boundary(end_at) && ctx_text.is_char_boundary(end) {
+                                ui.label(&ctx_text[start..f.at.min(ctx_text.len())]);
+                                ui.label(egui::RichText::new(&f.word).strong().color(Color32::from_rgb(220, 40, 40)).underline());
+                                ui.label(&ctx_text[end_at..end]);
+                            } else {
+                                ui.label(egui::RichText::new(&f.word).strong());
+                            }
+                        });
+                        ui.add_space(6.0);
+                        ui.label(tr("Vorschläge:"));
+                        if f.sugg.is_empty() {
+                            ui.label(egui::RichText::new(tr("keine Vorschläge")).weak());
+                        }
+                        egui::Frame::group(ui.style()).show(ui, |ui| {
+                            ui.set_min_width(340.0);
+                            for (i, s) in f.sugg.iter().enumerate() {
+                                if ui.selectable_label(pick == i, s).clicked() {
+                                    pick = i;
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+        self.spell.pick = pick;
+        if r.cancel {
+            self.spell.found = None;
+            return;
+        }
+        let Some(f) = cur else { return };
+        if r.is("Ändern") {
+            if let Some(with) = f.sugg.get(pick).or(f.sugg.first()).cloned() {
+                self.exec("spell.replace", json!({"id": f.id, "field": if f.note { "note" } else { "text" }, "at": f.at, "word": f.word, "with": with}));
+            }
+            self.spell_scan();
+        } else if r.is("Ignorieren") {
+            self.exec("spell.ignore", json!({"word": f.word}));
+            self.spell_scan();
+        } else if r.is("Hinzufügen") {
+            self.exec("spell.learn", json!({"word": f.word}));
+            forget();
+            self.spell_scan();
+        }
+    }
+}

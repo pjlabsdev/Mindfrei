@@ -85,6 +85,9 @@ pub enum Icon {
     LineTaper,
     LineElbow,
     LineStraight,
+    LineRoundElbow,
+    LineArc,
+    Spelling,
     Numbering,
     Rainbow,
     Outline,
@@ -536,6 +539,15 @@ fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Color32) {
         }
         Icon::LineElbow => g.line(&[(1.0, 13.0), (7.0, 13.0), (7.0, 3.0), (15.0, 3.0)], accent, 1.5),
         Icon::LineStraight => g.line(&[(1.0, 13.0), (15.0, 3.0)], accent, 1.5),
+        Icon::LineRoundElbow => g.line(&[(1.0, 13.0), (4.5, 13.0), (6.4, 12.4), (7.0, 10.5), (7.0, 5.5), (7.6, 3.6), (9.5, 3.0), (15.0, 3.0)], accent, 1.5),
+        Icon::Spelling => {
+            g.line(&[(1.0, 10.0), (3.5, 2.0), (6.0, 10.0)], c, 1.3);
+            g.line(&[(2.1, 7.0), (4.9, 7.0)], c, 1.2);
+            g.line(&[(8.0, 2.0), (8.0, 10.0)], c, 1.3);
+            g.circle(9.9, 8.1, 1.9, None, Some(c));
+            g.line(&[(6.0, 12.2), (8.6, 14.8), (15.0, 8.0)], Color32::from_rgb(40, 150, 70), 1.6);
+        }
+        Icon::LineArc => g.line(&[(2.0, 13.0), (2.3, 9.5), (3.4, 6.8), (5.4, 4.7), (8.2, 3.4), (11.5, 3.0), (15.0, 3.0)], accent, 1.5),
         Icon::Numbering => {
             for (i, y) in [3.5, 8.0, 12.5].iter().enumerate() {
                 let _ = i;
