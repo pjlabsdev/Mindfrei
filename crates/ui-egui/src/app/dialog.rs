@@ -1,0 +1,281 @@
+//! Dialogfenster nach dem Vorbild der Office-Dialoge (Word, Excel):
+//! eigene Titelleiste mit Schließen-Knopf (macOS links als Ampel mit zentriertem Titel,
+//! sonst Titel links und ✕ rechts), Inhalt mit festem Rand, Schaltflächen rechts unten
+//! in der Reihenfolge des Systems (Windows „OK  Abbrechen“, macOS „Abbrechen  OK“).
+//! Die Standard-Schaltfläche ist farbig und reagiert auf die Eingabetaste,
+//! Esc und der Schließen-Knopf brechen ab. Modale Dialoge sperren die App dahinter,
+//! ohne sie abzudunkeln, und lassen sich an jeder freien Stelle verschieben.
+
+use super::ribbon::Tok;
+use egui::{vec2, Align, Align2, Color32, CornerRadius, FontId, Id, Key, Layout, Margin, Modifiers, Order, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
+
+/// Aussehen nach macOS (sonst nach Windows). Für Bildschirmfotos und Tests
+/// mit `MINDFREI_DIALOGS=mac` bzw. `win` umschaltbar.
+pub fn mac_style() -> bool {
+    match std::env::var("MINDFREI_DIALOGS").as_deref() {
+        Ok("mac") => true,
+        Ok("win") => false,
+        _ => cfg!(target_os = "macos"),
+    }
+}
+
+/// Aufgabe einer Schaltfläche in der Fußzeile.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    /// Standard-Schaltfläche (farbig, Eingabetaste)
+    Default,
+    /// weitere Schaltfläche neben der Standard-Schaltfläche
+    Plain,
+    /// Abbrechen bzw. Schließen (Esc)
+    Cancel,
+    /// Schaltfläche links unten, z. B. „Formel entfernen“
+    Aside,
+}
+
+struct Btn {
+    key: &'static str,
+    role: Role,
+    enabled: bool,
+}
+
+/// Ergebnis eines Dialogs in diesem Bild.
+pub struct Reply {
+    /// deutscher Text der gedrückten Schaltfläche (auch bei Eingabetaste)
+    pub pressed: Option<&'static str>,
+    /// Esc, Schließen-Knopf oder Schaltfläche mit Rolle `Cancel`
+    pub cancel: bool,
+}
+
+impl Reply {
+    pub fn is(&self, key: &str) -> bool {
+        self.pressed == Some(key)
+    }
+}
+
+pub struct Dialog {
+    id: Id,
+    title: String,
+    modal: bool,
+    width: f32,
+    enter: bool,
+    resizable: bool,
+    corner: Option<(Align2, Vec2)>,
+    buttons: Vec<Btn>,
+}
+
+/// Maße
+const MARGIN_X: i8 = 20;
+const BTN_MIN_W: f32 = 84.0;
+const BTN_H: f32 = 26.0;
+
+impl Dialog {
+    /// `title` ist schon übersetzt.
+    pub fn new(title: impl Into<String>) -> Self {
+        let title = title.into();
+        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new() }
+    }
+    /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
+    pub fn id(mut self, id: &'static str) -> Self {
+        self.id = Id::unique(("pj_dialog", id));
+        self
+    }
+    /// Nicht modal: die App bleibt bedienbar (wie „Suchen und Ersetzen“ in Word).
+    pub fn modeless(mut self) -> Self {
+        self.modal = false;
+        self
+    }
+    /// Mindestbreite des Inhalts
+    pub fn width(mut self, w: f32) -> Self {
+        self.width = w;
+        self
+    }
+    /// Eingabetaste löst die Standard-Schaltfläche nicht aus (mehrzeilige Felder).
+    pub fn no_enter(mut self) -> Self {
+        self.enter = false;
+        self
+    }
+    pub fn resizable(mut self) -> Self {
+        self.resizable = true;
+        self
+    }
+    /// An eine Ecke des Fensters heften (z. B. Erinnerungen rechts unten).
+    pub fn corner(mut self, align: Align2, offset: Vec2) -> Self {
+        self.corner = Some((align, offset));
+        self
+    }
+    /// Schaltfläche mit deutschem Text (wird übersetzt).
+    pub fn button(self, key: &'static str, role: Role) -> Self {
+        self.button_if(key, role, true)
+    }
+    pub fn button_if(mut self, key: &'static str, role: Role, enabled: bool) -> Self {
+        self.buttons.push(Btn { key, role, enabled });
+        self
+    }
+
+    pub fn show(self, ctx: &egui::Context, body: impl FnOnce(&mut Ui)) -> Reply {
+        let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
+        let mac = mac_style();
+        let screen = ctx.content_rect();
+        if self.modal {
+            // Sperrt die App dahinter (Klicks gehen ins Leere), ohne sie abzudunkeln – wie in Office.
+            egui::Area::new(self.id.with("sperre")).order(Order::Middle).fixed_pos(screen.min).interactable(true).show(ctx, |ui| {
+                ui.allocate_rect(screen, Sense::click_and_drag());
+            });
+        }
+        let radius = if mac { 14 } else { 8 };
+        let frame = egui::Frame::new()
+            .fill(k.window)
+            .stroke(Stroke::new(1.0, if k.dark { Color32::from_gray(80) } else { Color32::from_gray(200) }))
+            .corner_radius(radius)
+            .shadow(egui::epaint::Shadow { offset: [0, 8], blur: 28, spread: 0, color: Color32::from_black_alpha(if k.dark { 140 } else { 60 }) })
+            .inner_margin(Margin::ZERO);
+        let mut win = egui::Window::new(&self.title)
+            .id(self.id)
+            .title_bar(false)
+            .collapsible(false)
+            .resizable(self.resizable)
+            .frame(frame)
+            .order(Order::Foreground)
+            .min_width(self.width);
+        win = match self.corner {
+            Some((a, off)) => win.anchor(a, off),
+            None => win.pivot(Align2::CENTER_CENTER).default_pos(screen.center() - vec2(0.0, screen.height() * 0.08)),
+        };
+        let mut pressed: Option<&'static str> = None;
+        let mut close = false;
+        let resp = win.show(ctx, |ui| {
+            ui.set_min_width(self.width + 2.0 * MARGIN_X as f32);
+            close |= title_bar(ui, &k, &self.title, mac);
+            egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 6, bottom: 4 }).show(ui, |ui| {
+                ui.set_min_width(self.width);
+                body(ui);
+            });
+            if !self.buttons.is_empty() {
+                egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 12, bottom: 16 }).show(ui, |ui| {
+                    if let Some(p) = footer(ui, &k, &self.buttons, mac) {
+                        pressed = Some(p);
+                    }
+                });
+            } else {
+                ui.add_space(14.0);
+            }
+        });
+        // Tasten: Esc bricht ab; die Eingabetaste löst die Standard-Schaltfläche aus.
+        // Nicht modale Dialoge nur, wenn sie zuoberst liegen.
+        let on_top = self.modal || resp.as_ref().is_some_and(|r| ctx.top_layer_id() == Some(r.response.layer_id));
+        if on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+            close = true;
+        }
+        if on_top && self.enter && pressed.is_none() && ctx.input(|i| i.key_pressed(Key::Enter) && i.modifiers.is_none()) {
+            if let Some(b) = self.buttons.iter().find(|b| b.role == Role::Default && b.enabled) {
+                ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
+                pressed = Some(b.key);
+            }
+        }
+        let cancel = close || pressed.is_some_and(|p| self.buttons.iter().any(|b| b.key == p && b.role == Role::Cancel));
+        Reply { pressed, cancel }
+    }
+}
+
+/// Titelleiste; gibt `true` zurück, wenn der Schließen-Knopf gedrückt wurde.
+fn title_bar(ui: &mut Ui, k: &Tok, title: &str, mac: bool) -> bool {
+    let h = if mac { 30.0 } else { 34.0 };
+    let w = ui.available_width().max(ui.min_rect().width());
+    let (rect, _) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
+    let p = ui.painter().clone();
+    let font = FontId::proportional(13.0);
+    let closed;
+    if mac {
+        // Ampel wie bei macOS: rot schließt, Gelb/Grün sind in Dialogen ausgegraut
+        let r = 7.0;
+        let c0 = Pos2::new(rect.left() + 9.0 + r, rect.center().y);
+        let hit = Rect::from_center_size(c0, vec2(2.0 * r + 4.0, 2.0 * r + 4.0));
+        let resp = ui.interact(hit, ui.scope_id().with("schliessen"), Sense::click());
+        let group = Rect::from_min_max(Pos2::new(rect.left(), rect.top()), Pos2::new(rect.left() + 70.0, rect.bottom()));
+        let near = ui.rect_contains_pointer(group);
+        p.circle(c0, r, Color32::from_rgb(0xFF, 0x5F, 0x57), Stroke::new(0.5, Color32::from_rgb(0xE0, 0x44, 0x3E)));
+        if near {
+            let d = 3.0;
+            let s = Stroke::new(1.3, Color32::from_rgb(0x4D, 0x00, 0x00));
+            p.line_segment([c0 + vec2(-d, -d), c0 + vec2(d, d)], s);
+            p.line_segment([c0 + vec2(-d, d), c0 + vec2(d, -d)], s);
+        }
+        let grey = if k.dark { Color32::from_gray(85) } else { Color32::from_gray(208) };
+        for i in 1..3 {
+            p.circle(c0 + vec2(23.0 * i as f32 * 0.87, 0.0), r, grey, Stroke::NONE);
+        }
+        closed = resp.on_hover_text(crate::i18n::tr("Schließen")).clicked();
+        let g = p.layout_no_wrap(title.to_string(), FontId::new(13.0, super::draw::ui_bold()), k.text);
+        let x = (rect.center().x - g.size().x / 2.0).max(rect.left() + 76.0);
+        p.galley(Pos2::new(x, rect.center().y - g.size().y / 2.0), g, k.text);
+    } else {
+        p.text(Pos2::new(rect.left() + 14.0, rect.center().y), Align2::LEFT_CENTER, title, font, k.text);
+        // ✕ wie in Windows: 46 breit, rot beim Darüberfahren, Ecke rechts oben mitgerundet
+        let b = Rect::from_min_max(Pos2::new(rect.right() - 46.0, rect.top()), rect.right_bottom());
+        let resp = ui.interact(b, ui.scope_id().with("schliessen"), Sense::click());
+        let hot = resp.hovered();
+        if hot {
+            let fill = if resp.is_pointer_button_down_on() { Color32::from_rgb(0xF1, 0x70, 0x7A) } else { Color32::from_rgb(0xC4, 0x2B, 0x1C) };
+            p.rect_filled(b, CornerRadius { ne: 8, ..Default::default() }, fill);
+        }
+        let c = b.center();
+        let d = 5.0;
+        let s = Stroke::new(1.0, if hot { Color32::WHITE } else { k.text });
+        p.line_segment([c + vec2(-d, -d), c + vec2(d, d)], s);
+        p.line_segment([c + vec2(-d, d), c + vec2(d, -d)], s);
+        closed = resp.on_hover_text(crate::i18n::tr("Schließen")).clicked();
+    }
+    closed
+}
+
+/// Fußzeile mit den Schaltflächen; gibt die gedrückte zurück.
+fn footer(ui: &mut Ui, k: &Tok, buttons: &[Btn], mac: bool) -> Option<&'static str> {
+    let mut pressed = None;
+    // rechts in der Reihenfolge des Systems
+    let rank = |r: Role| match (mac, r) {
+        (true, Role::Plain) => 0,
+        (true, Role::Cancel) => 1,
+        (true, Role::Default) => 2,
+        (false, Role::Default) => 0,
+        (false, Role::Plain) => 1,
+        (false, Role::Cancel) => 2,
+        (_, Role::Aside) => 3,
+    };
+    let mut right: Vec<&Btn> = buttons.iter().filter(|b| b.role != Role::Aside).collect();
+    right.sort_by_key(|b| rank(b.role));
+    ui.horizontal(|ui| {
+        for b in buttons.iter().filter(|b| b.role == Role::Aside) {
+            if button(ui, k, b, mac) {
+                pressed = Some(b.key);
+            }
+        }
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            for b in right.iter().rev() {
+                if button(ui, k, b, mac) {
+                    pressed = Some(b.key);
+                }
+            }
+        });
+    });
+    pressed
+}
+
+fn button(ui: &mut Ui, k: &Tok, b: &Btn, mac: bool) -> bool {
+    let primary = b.role == Role::Default;
+    let text = crate::i18n::tr(b.key);
+    let (fill, fg, stroke) = if primary && b.enabled {
+        (k.accent, k.on_accent, Stroke::NONE)
+    } else {
+        (k.card, if b.enabled { k.text } else { k.disabled }, Stroke::new(1.0, k.input_border))
+    };
+    let radius = if mac { CornerRadius::same((BTN_H / 2.0) as u8) } else { CornerRadius::same(4) };
+    let w = BTN_MIN_W.max(ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), FontId::proportional(13.0), fg).size().x) + 28.0);
+    let btn = egui::Button::new(RichText::new(text).size(13.0).color(fg)).fill(fill).stroke(stroke).corner_radius(radius).min_size(vec2(w, BTN_H));
+    ui.add_enabled(b.enabled, btn).clicked()
+}
+
+/// Hinweistext in Dialogen (grau, klein) wie die Erklärzeilen in Office-Dialogen.
+pub fn hint(ui: &mut Ui, text: &str) {
+    let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
+    ui.label(RichText::new(text).size(12.0).color(k.dim));
+}

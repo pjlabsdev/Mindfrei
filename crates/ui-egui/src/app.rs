@@ -16,6 +16,7 @@ use std::path::PathBuf;
 
 mod backstage;
 mod chrome;
+mod dialog;
 mod extras;
 pub mod draw;
 pub use extras::migrate_from_pjmind;
@@ -1878,7 +1879,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {
@@ -3268,7 +3269,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -3393,63 +3394,72 @@ impl Mindfrei {
     }
 
     fn help_windows(&mut self, ctx: &egui::Context) {
-        if (self.show_help || self.show_about) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
-            self.show_help = false;
-            self.show_about = false;
-        }
-        let mut open = self.show_help;
-        egui::Window::new(crate::i18n::tr("Tastenkürzel")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
-            egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
-                for (k, what) in SHORTCUTS {
-                    ui.label(egui::RichText::new(keys(k)).strong());
-                    ui.label(crate::i18n::tr(what));
-                    ui.end_row();
-                }
+        use dialog::{Dialog, Role};
+        if self.show_help {
+            // Eingabetaste gehört der Aufnahme eigener Tastenkürzel
+            let r = Dialog::new(crate::i18n::tr("Tastenkürzel")).width(460.0).no_enter().button("Schließen", Role::Cancel).show(ctx, |ui| {
+                egui::ScrollArea::vertical().max_height(ctx.content_rect().height() * 0.6).show(ui, |ui| {
+                    egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
+                        for (k, what) in SHORTCUTS {
+                            ui.label(egui::RichText::new(keys(k)).strong());
+                            ui.label(crate::i18n::tr(what));
+                            ui.end_row();
+                        }
+                    });
+                    ui.separator();
+                    self.custom_keys_ui(ui);
+                });
             });
-            ui.separator();
-            self.custom_keys_ui(ui);
-        });
-        self.show_help = open;
-        let mut open = self.show_about;
-        egui::Window::new(crate::i18n::tr("Über Mindfrei")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(ctx, |ui| {
-            ui.heading(format!("Mindfrei {}", env!("CARGO_PKG_VERSION")));
-            ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
-            ui.add_space(6.0);
-            ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
-            ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
-            ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
-            if let Some(name) = Self::system_ui_font() {
-                ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
+            if r.cancel && !self.key_rec.recording {
+                self.show_help = false;
             }
-            ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
-        });
-        self.show_about = open;
+        }
+        if self.show_about {
+            let r = Dialog::new(crate::i18n::tr("Über Mindfrei")).width(380.0).button("OK", Role::Default).show(ctx, |ui| {
+                ui.label(egui::RichText::new(format!("Mindfrei {}", env!("CARGO_PKG_VERSION"))).size(18.0).strong());
+                ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
+                ui.add_space(6.0);
+                ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
+                ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
+                ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
+                if let Some(name) = Self::system_ui_font() {
+                    ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
+                }
+                ui.hyperlink_to(crate::i18n::tr("github.com/pjlabsdev/PJmind"), "https://github.com/pjlabsdev/PJmind");
+            });
+            if r.cancel || r.pressed.is_some() {
+                self.show_about = false;
+            }
+        }
     }
 
     fn confirm_dialog(&mut self, ctx: &egui::Context) {
+        use dialog::{Dialog, Role};
         if !self.confirm {
             return;
         }
-        let mut choice = None;
-        egui::Window::new(crate::i18n::tr("Ungespeicherte Änderungen"))
-            .collapsible(false)
-            .resizable(false)
-            .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
+        let name = self.title_text();
+        // wie in Word: Speichern (Standard), Nicht speichern, Abbrechen
+        let r = Dialog::new("Mindfrei")
+            .id("ungespeichert")
+            .width(380.0)
+            .button("Speichern", Role::Default)
+            .button("Nicht speichern", Role::Plain)
+            .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(crate::i18n::tr("Die Mindmap hat ungespeicherte Änderungen."));
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.button(crate::i18n::tr("Speichern")).clicked() {
-                        choice = Some(0);
-                    }
-                    if ui.button(crate::i18n::tr("Verwerfen")).clicked() {
-                        choice = Some(1);
-                    }
-                    if ui.button(crate::i18n::tr("Abbrechen")).clicked() {
-                        choice = Some(2);
-                    }
-                });
+                ui.label(egui::RichText::new(crate::i18n::trf("Möchten Sie die Änderungen an „{}“ speichern?", &[&name])).strong());
+                ui.add_space(2.0);
+                dialog::hint(ui, crate::i18n::tr("Wenn Sie nicht speichern, gehen Ihre Änderungen verloren."));
             });
+        let choice = if r.cancel {
+            Some(2)
+        } else if r.is("Speichern") {
+            Some(0)
+        } else if r.is("Nicht speichern") {
+            Some(1)
+        } else {
+            None
+        };
         if let Some(c) = choice {
             self.confirm = false;
             let p = std::mem::replace(&mut self.pending, Pending::None);

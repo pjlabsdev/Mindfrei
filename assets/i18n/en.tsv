@@ -1852,3 +1852,15 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Dialogfenster wie in Office
+OK	OK
+Nicht speichern	Don't Save
+Möchten Sie die Änderungen an „{}“ speichern?	Do you want to save the changes to “{}”?
+Wenn Sie nicht speichern, gehen Ihre Änderungen verloren.	If you don't save, your changes will be lost.
+Dokumentwiederherstellung	Document Recovery
+Später	Later
+Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	With “Later” the backup is kept until the next start.
+Als:	As:
+Suchen nach:	Find what:
+Ersetzen durch:	Replace with:
+„Ersetzen“ wirkt im ausgewählten Punkt.	“Replace” works in the selected topic.

@@ -10,6 +10,13 @@ pub struct Tools {
     dlg: Option<Dlg>,
 }
 
+impl Tools {
+    /// Ein Werkzeug-Dialog ist offen.
+    pub fn open(&self) -> bool {
+        self.dlg.is_some()
+    }
+}
+
 enum Dlg {
     /// „Mehrere Themen“: eine Zeile je Thema
     Multi(String),
@@ -201,18 +208,17 @@ impl Mindfrei {
     /// Fenster der Werkzeuge.
     pub(super) fn tools_window(&mut self, ctx: &egui::Context) {
         let Some(mut dlg) = self.tools.dlg.take() else { return };
-        let mut open = true;
+        use super::dialog::{Dialog, Role};
+        let open;
         let mut done = false;
-        let pos = ctx.content_rect().center() - vec2(200.0, 160.0);
         match &mut dlg {
             Dlg::Multi(text) => {
-                egui::Window::new(crate::i18n::tr("Mehrere Themen")).open(&mut open).collapsible(false).default_pos(pos).show(ctx, |ui| {
+                let r = Dialog::new(crate::i18n::tr("Mehrere Themen")).width(360.0).no_enter().button("Einfügen", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                     ui.label(crate::i18n::tr("Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen."));
                     ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(360.0));
-                    if ui.button(crate::i18n::tr("Einfügen")).clicked() {
-                        done = true;
-                    }
                 });
+                open = !r.cancel;
+                done = r.is("Einfügen");
                 if done {
                     self.commit_edit();
                     if self.exec("edit.addMultiple", json!({"text": text.as_str()})).is_some() {
@@ -221,16 +227,17 @@ impl Mindfrei {
                 }
             }
             Dlg::Paste(text, mode) => {
-                egui::Window::new(crate::i18n::tr("Inhalte einfügen")).open(&mut open).collapsible(false).default_pos(pos).show(ctx, |ui| {
+                let r = Dialog::new(crate::i18n::tr("Inhalte einfügen")).width(380.0).no_enter().button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                     ui.label(crate::i18n::tr("Text hier einfügen (⌘V) und die Art wählen:"));
                     ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(crate::i18n::tr("Als:")).strong());
                     for (m, l) in [("outline", "Als Gliederung"), ("single", "Als ein Thema"), ("lines", "Jede Zeile ein Thema"), ("table", "Als Tabelle"), ("plain", "Nur Text in das Thema")] {
                         ui.radio_value(mode, m, crate::i18n::tr(l));
                     }
-                    if ui.button(crate::i18n::tr("Einfügen")).clicked() {
-                        done = true;
-                    }
                 });
+                open = !r.cancel;
+                done = r.is("OK");
                 if done {
                     self.commit_edit();
                     self.exec("edit.pasteSpecial", json!({"text": text.as_str(), "as": *mode}));
@@ -238,7 +245,7 @@ impl Mindfrei {
             }
             Dlg::Tags(list) => {
                 let mut apply: Option<(String, String)> = None;
-                egui::Window::new(crate::i18n::tr("Tags verwalten")).open(&mut open).collapsible(false).default_pos(pos).show(ctx, |ui| {
+                let r = Dialog::new(crate::i18n::tr("Tags verwalten")).width(420.0).button("Alle Themen mit Tags auswählen", Role::Aside).button("Schließen", Role::Cancel).show(ctx, |ui| {
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Die Map hat noch keine Tags.")).weak());
                     }
@@ -257,11 +264,9 @@ impl Mindfrei {
                             }
                         });
                     });
-                    ui.add_space(4.0);
-                    if ui.button(crate::i18n::tr("Alle Themen mit Tags auswählen")).clicked() {
-                        done = true;
-                    }
                 });
+                open = !r.cancel;
+                done = r.is("Alle Themen mit Tags auswählen");
                 if let Some((from, to)) = apply {
                     if self.exec("tags.rename", json!({"from": from, "to": to})).is_some() {
                         self.tools.dlg = None;
@@ -276,8 +281,8 @@ impl Mindfrei {
             }
             Dlg::Versions(list) => {
                 let mut restore = None;
-                egui::Window::new(crate::i18n::tr("Versionen")).open(&mut open).collapsible(false).default_pos(pos).show(ctx, |ui| {
-                    ui.label(crate::i18n::tr("Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine."));
+                let r = Dialog::new(crate::i18n::tr("Versionen")).width(380.0).button("Schließen", Role::Cancel).show(ctx, |ui| {
+                    super::dialog::hint(ui, crate::i18n::tr("Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine."));
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Noch keine Versionen.")).weak());
                     }
@@ -292,6 +297,7 @@ impl Mindfrei {
                         }
                     });
                 });
+                open = !r.cancel;
                 if let Some(v) = restore {
                     if self.exec("file.restoreVersion", json!({"name": v})).is_some() {
                         self.status = crate::i18n::tr("Version geladen – mit ⌘Z rückgängig").into();
@@ -304,7 +310,7 @@ impl Mindfrei {
                 let id = self.s.sel;
                 let list = crate::more::attachments(&self.s.map.nodes[id]);
                 let mut action: Option<(&str, String)> = None;
-                egui::Window::new(crate::i18n::tr("Anhänge")).open(&mut open).collapsible(false).default_pos(pos).show(ctx, |ui| {
+                let r = Dialog::new(crate::i18n::tr("Anhänge")).width(380.0).button("Datei anhängen …", Role::Aside).button("Schließen", Role::Cancel).show(ctx, |ui| {
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Dieses Thema hat keine Anhänge.")).weak());
                     }
@@ -322,11 +328,11 @@ impl Mindfrei {
                             }
                         });
                     }
-                    ui.add_space(4.0);
-                    if ui.button(crate::i18n::tr("Datei anhängen …")).clicked() {
-                        action = Some(("add", String::new()));
-                    }
                 });
+                open = !r.cancel;
+                if r.is("Datei anhängen …") {
+                    action = Some(("add", String::new()));
+                }
                 #[cfg(not(target_arch = "wasm32"))]
                 match action {
                     Some(("add", _)) => {
