@@ -3180,6 +3180,11 @@ impl Mindfrei {
                 } else if let Some(id) = fold_hit(pos) {
                     self.commit_edit();
                     self.toggle_fold(id);
+                } else if let Some((id, icon)) = draw::icon_hit(pos).filter(|(_, n)| n.starts_with("todo-")) {
+                    // Aufgabe abhaken bzw. wieder öffnen
+                    self.commit_edit();
+                    let next = if icon == "todo-done" { "todo-open" } else { "todo-done" };
+                    self.exec("node.icon", json!({"id": id, "icon": next}));
                 } else if let Some(id) = hit_node(pos) {
                     let (cmd, shift, alt) = ui.input(|i| (i.modifiers.command, i.modifiers.shift, i.modifiers.alt));
                     if self.edit.as_ref().map(|e| e.id) != Some(id) {

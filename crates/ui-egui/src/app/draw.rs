@@ -1032,10 +1032,23 @@ fn clip_left(pts: &[Pos2], xmax: f32) -> Vec<Pos2> {
     out
 }
 
-const PRIO: [u32; 9] = [0xE5484D, 0xF2811D, 0xF2C230, 0x2BA471, 0x2F7DD1, 0x8E6BD8, 0x16A3A3, 0x8D6E4C, 0x6B7785];
+const PRIO: [u32; 10] = [0xE5484D, 0xF2811D, 0xF2C230, 0x2BA471, 0x2F7DD1, 0x8E6BD8, 0x16A3A3, 0x8D6E4C, 0x6B7785, 0x2E3440];
+
+/// Farben der Beteiligten (Person 1 bis 7).
+const AVATAR: [u32; 7] = [0xE5484D, 0x2F7DD1, 0x2BA471, 0xF2811D, 0x8E6BD8, 0x16A3A3, 0xD6477F];
 
 fn hex(v: u32) -> Color32 {
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
+}
+
+thread_local! {
+    /// Lage der gezeichneten Symbole (Bildschirm) im letzten Bild der Arbeitsfläche, für Klicks
+    static ICON_HITS: std::cell::RefCell<Vec<(Rect, NodeId, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
+pub fn icon_hit(pos: Pos2) -> Option<(NodeId, String)> {
+    ICON_HITS.with(|h| h.borrow().iter().find(|(r, _, _)| r.contains(pos)).map(|(_, id, n)| (*id, n.clone())))
 }
 
 /// Zeichnet ein Symbol mittig auf `c` mit Durchmesser `s`.
@@ -1048,7 +1061,43 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
         n if n.starts_with("full-") => {
             let i: usize = n[5..].parse().unwrap_or(1);
             pen.circle(c, r, hex(PRIO[(i.max(1) - 1) % PRIO.len()]), None);
-            pen.text(c, Align2::CENTER_CENTER, &i.to_string(), s * 0.68, true, white);
+            pen.text(c, Align2::CENTER_CENTER, &i.to_string(), if i >= 10 { s * 0.55 } else { s * 0.68 }, true, white);
+        }
+        "todo-open" | "todo-done" => {
+            let b = Rect::from_center_size(c, vec2(s * 0.8, s * 0.8));
+            if name == "todo-done" {
+                pen.rect(b, s * 0.14, hex(0x2BA471), None);
+                pen.polyline(&[pt(4.6, 8.3), pt(7.0, 10.8), pt(11.6, 5.6)], w * 1.3, white, false);
+            } else {
+                pen.rect(b, s * 0.14, white, Some((w, hex(0x8A94A6))));
+            }
+        }
+        n if n.starts_with("month-") || n.starts_with("day-") => {
+            let k: usize = n.rsplit('-').next().and_then(|x| x.parse().ok()).unwrap_or(1);
+            let month = n.starts_with("month-");
+            let label = if month {
+                const M: [&str; 12] = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+                crate::i18n::trc("Monat", M[(k.max(1) - 1) % 12])
+            } else {
+                const D: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+                crate::i18n::trc("Wochentag", D[(k.max(1) - 1) % 7])
+            };
+            let col = if month { hex(0x2BA471) } else if k >= 6 { hex(0xE5484D) } else { hex(0xF2811D) };
+            let b = Rect::from_center_size(c, vec2(s, s));
+            pen.rect(b, s * 0.2, col, None);
+            pen.rect(Rect::from_min_size(b.min, vec2(s, s * 0.18)), s * 0.1, mix(col, Color32::BLACK, 0.2), None);
+            let fs = if label.chars().count() > 2 { s * 0.4 } else { s * 0.5 };
+            pen.text(pos2(c.x, c.y + s * 0.07), Align2::CENTER_CENTER, label, fs, true, white);
+        }
+        n if n.starts_with("avatar-") => {
+            let k: usize = n[7..].parse().unwrap_or(1);
+            pen.circle(c, r, hex(AVATAR[(k.max(1) - 1) % AVATAR.len()]), None);
+            pen.circle(pt(8.0, 6.0), s * 0.17, white, None);
+            let body: Vec<Pos2> = (0..=12).map(|i| {
+                let a = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 12.0;
+                pt(8.0 + 4.6 * a.cos(), 13.4 + 4.0 * a.sin())
+            }).collect();
+            pen.polygon(&body, white);
         }
         n if n.ends_with('%') => {
             let p: f32 = n.trim_end_matches('%').parse().unwrap_or(0.0);
@@ -1832,6 +1881,9 @@ impl Scene<'_> {
     }
 
     pub fn draw(&self, pen: &mut dyn Pen) {
+        if self.ui {
+            ICON_HITS.with(|h| h.borrow_mut().clear());
+        }
         if self.map.style.hand_drawn {
             let fill = self.map.style.sketch_fill.as_deref().filter(|f| *f != "solid");
             let ink = (fill.is_some() && !self.theme.dark).then_some(self.theme.text);
@@ -2701,7 +2753,11 @@ impl Scene<'_> {
         };
         let top = r.top() + pad.y + img_h;
         for (i, ic) in icons.iter().enumerate() {
-            paint_icon(pen, ic, pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0), 15.0 * z);
+            let at = pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0);
+            paint_icon(pen, ic, at, 15.0 * z);
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((Rect::from_center_size(at, vec2(15.0, 15.0) * z), p.id, ic.clone())));
+            }
         }
         let tx = x0 + icons_w;
         let mut y = top;
