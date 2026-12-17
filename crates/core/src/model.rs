@@ -547,16 +547,22 @@ pub enum LineStyle {
     Straight,
     Elbow,
     Taper,
+    /// Winkel mit abgerundeten Ecken
+    RoundElbow,
+    /// Bogen: verlässt den Elternpunkt quer und läuft in den Unterpunkt ein
+    Arc,
 }
 
 impl LineStyle {
-    pub const ALL: [LineStyle; 4] = [LineStyle::Curve, LineStyle::Taper, LineStyle::Elbow, LineStyle::Straight];
+    pub const ALL: [LineStyle; 6] = [LineStyle::Curve, LineStyle::Taper, LineStyle::Elbow, LineStyle::RoundElbow, LineStyle::Arc, LineStyle::Straight];
     pub fn label(self) -> &'static str {
         match self {
             LineStyle::Curve => "Kurve",
             LineStyle::Straight => "Gerade",
             LineStyle::Elbow => "Winkel",
             LineStyle::Taper => "Spitz zulaufend",
+            LineStyle::RoundElbow => "Winkel abgerundet",
+            LineStyle::Arc => "Bogen",
         }
     }
     pub fn id(self) -> &'static str {
@@ -565,6 +571,8 @@ impl LineStyle {
             LineStyle::Straight => "straight",
             LineStyle::Elbow => "elbow",
             LineStyle::Taper => "taper",
+            LineStyle::RoundElbow => "roundElbow",
+            LineStyle::Arc => "arc",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {

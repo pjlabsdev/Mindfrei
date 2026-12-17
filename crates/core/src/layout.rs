@@ -167,6 +167,10 @@ pub fn estimate_text_width(s: &str) -> f32 {
     s.chars().count() as f32 * 7.4
 }
 
+fn grow_rect(r: Rect, m: f32) -> Rect {
+    Rect { x: r.x - m, y: r.y - m, w: r.w + 2.0 * m, h: r.h + 2.0 * m }
+}
+
 fn overlaps(a: &Rect, b: &Rect) -> bool {
     a.x < b.right() && b.x < a.right() && a.y < b.bottom() && b.y < a.bottom()
 }
@@ -1028,12 +1032,21 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         all.put_callout(root, r);
     }
 
-    // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle
+    // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle. Liegt er auf schon
+    // gesetzten Punkten, weicht er nach unten aus, bis nichts mehr verdeckt wird.
     for &c in &map.nodes[root].children {
         if let Some((fx, fy)) = map.nodes[c].free {
             let mut b = cx.block(c, Dir::Right);
             b.items[0].2 = Dir::Free;
             b.shift(fx, fy);
+            let step = 12.0;
+            for _ in 0..400 {
+                let hit = b.items.iter().filter_map(|it| all.items.iter().filter(|o| overlaps(&grow_rect(it.1, 6.0), &o.1)).map(|o| o.1.bottom() + 6.0 - it.1.y).reduce(f32::max)).reduce(f32::max);
+                match hit {
+                    Some(dy) => b.shift(0.0, dy.max(step)),
+                    None => break,
+                }
+            }
             all.absorb(b);
         }
     }
@@ -1153,6 +1166,22 @@ mod tests {
             }
         }
         m
+    }
+
+    #[test]
+    fn free_topic_avoids_the_tree() {
+        let mut m = sample();
+        let f = m.add_child(m.root, "Frei");
+        m.nodes[f].free = Some((0.0, 0.0));
+        let l = compute(&m, LayoutKind::Mindmap, &|_: NodeId, _: usize| (80.0, 30.0));
+        let fr = l.get(f).unwrap().rect;
+        for p in l.placed.iter().filter(|p| p.id != f) {
+            assert!(!overlaps(&fr, &p.rect), "freies Thema liegt auf {}", p.id);
+        }
+        // weit weg bleibt es, wo es ist
+        m.nodes[f].free = Some((2000.0, 2000.0));
+        let l = compute(&m, LayoutKind::Mindmap, &|_: NodeId, _: usize| (80.0, 30.0));
+        assert!((l.get(f).unwrap().rect.y - (2000.0 - 15.0)).abs() < 40.0);
     }
 
     #[test]

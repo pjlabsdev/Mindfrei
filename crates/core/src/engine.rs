@@ -1410,12 +1410,28 @@ pub fn command_specs() -> &'static [CommandSpec] {
                 s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None, look: None });
                 Ok(json!({"index": s.map.arrows.len() - 1}))
             }),
-            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch)}", always, |s, p| {
+            cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch), from?: Punkt, to?: Punkt (Linie an einen anderen Punkt hängen)}", always, |s, p| {
                 let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
                 let bend = if p.get("bend").is_some() { Some(bend_param(p, "bend")?) } else { None };
+                let from = p.get("from").map(|v| s.node_ref(Some(v))).transpose()?;
+                let to = p.get("to").map(|v| s.node_ref(Some(v))).transpose()?;
+                if let Some(a) = s.map.arrows.get(i) {
+                    let (f, t) = (from.unwrap_or(a.from), to.unwrap_or(a.to));
+                    if f == t {
+                        return Err("Anfang und Ende einer Beziehung müssen verschiedene Punkte sein".into());
+                    }
+                }
                 let a = s.map.arrows.get_mut(i).ok_or("keine solche Beziehung")?;
                 if let Some(b) = bend {
                     a.bend = b;
+                }
+                if from.is_some_and(|f| f != a.from) || to.is_some_and(|t| t != a.to) {
+                    // umgehängt: die alte Biegung passt nicht mehr
+                    a.from = from.unwrap_or(a.from);
+                    a.to = to.unwrap_or(a.to);
+                    if bend.is_none() {
+                        a.bend = None;
+                    }
                 }
                 if let Some(l) = str_param(p, "label") {
                     a.label = l.into();
