@@ -2,7 +2,7 @@
 //! Netzwerk und Austausch laufen in einem Hintergrund-Thread; siehe `crate::update`.
 
 use super::Mindfrei;
-use egui::{RichText, Vec2};
+use egui::RichText;
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, Default)]
@@ -95,10 +95,20 @@ impl Mindfrei {
         if !self.updates.show {
             return;
         }
-        let mut open = true;
-        let mut action: Option<u8> = None;
-        egui::Window::new(crate::i18n::tr("Updates")).open(&mut open).collapsible(false).resizable(false).default_width(420.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(format!("Installiert: Mindfrei {}", crate::update::CURRENT));
+        use super::dialog::{Dialog, Role};
+        // Schaltflächen unten rechts wie in Office: Aktion des Zustands + Schließen
+        let main = match &state {
+            UpdState::Available(_) => Some("Jetzt aktualisieren"),
+            UpdState::Installed(_) => Some("Jetzt neu starten"),
+            UpdState::Failed(_) => Some("Erneut versuchen"),
+            _ => None,
+        };
+        let mut d = Dialog::new(crate::i18n::tr("Updates")).width(400.0);
+        if let Some(m) = main {
+            d = d.button(m, Role::Default);
+        }
+        let r = d.button("Schließen", Role::Cancel).show(ctx, |ui| {
+            ui.label(crate::i18n::trf("Installiert: Mindfrei {}", &[&crate::update::CURRENT]));
             ui.add_space(6.0);
             match &state {
                 UpdState::Idle | UpdState::Checking => {
@@ -117,15 +127,9 @@ impl Mindfrei {
                             ui.label(rel.notes.trim());
                         });
                     }
-                    ui.add_space(6.0);
-                    ui.horizontal(|ui| {
-                        if ui.button(crate::i18n::tr("Jetzt aktualisieren")).clicked() {
-                            action = Some(1);
-                        }
-                        if !rel.page.is_empty() {
-                            ui.hyperlink_to(crate::i18n::tr("Release-Seite"), &rel.page);
-                        }
-                    });
+                    if !rel.page.is_empty() {
+                        ui.hyperlink_to(crate::i18n::tr("Release-Seite"), &rel.page);
+                    }
                 }
                 UpdState::Downloading(a, b) => {
                     let f = if *b > 0 { *a as f32 / *b as f32 } else { 0.0 };
@@ -135,21 +139,22 @@ impl Mindfrei {
                 UpdState::Installed(_) => {
                     ui.label(RichText::new(crate::i18n::tr("Die neue Version ist installiert.")).strong());
                     ui.label(crate::i18n::tr("Ungespeicherte Änderungen werden vor dem Neustart gespeichert."));
-                    if ui.button(crate::i18n::tr("Jetzt neu starten")).clicked() {
-                        action = Some(2);
-                    }
                 }
                 UpdState::Failed(e) => {
                     ui.label(RichText::new(crate::i18n::tr("Aktualisierung nicht möglich")).strong());
                     ui.label(crate::i18n::tr_dyn(e));
-                    if ui.button(crate::i18n::tr("Erneut versuchen")).clicked() {
-                        action = Some(3);
-                    }
                 }
             }
             ui.add_space(6.0);
             ui.checkbox(&mut self.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
         });
+        let open = !r.cancel;
+        let action: Option<u8> = match r.pressed {
+            Some("Jetzt aktualisieren") => Some(1),
+            Some("Jetzt neu starten") => Some(2),
+            Some("Erneut versuchen") => Some(3),
+            _ => None,
+        };
         match action {
             Some(1) => {
                 if let UpdState::Available(rel) = state {
