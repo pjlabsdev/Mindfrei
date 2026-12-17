@@ -604,16 +604,22 @@ pub enum LineStyle {
     Straight,
     Elbow,
     Taper,
+    /// Winkel mit abgerundeten Ecken
+    RoundElbow,
+    /// Bogen: verlässt den Elternpunkt quer und läuft in den Unterpunkt ein
+    Arc,
 }
 
 impl LineStyle {
-    pub const ALL: [LineStyle; 4] = [LineStyle::Curve, LineStyle::Taper, LineStyle::Elbow, LineStyle::Straight];
+    pub const ALL: [LineStyle; 6] = [LineStyle::Curve, LineStyle::Taper, LineStyle::Elbow, LineStyle::RoundElbow, LineStyle::Arc, LineStyle::Straight];
     pub fn label(self) -> &'static str {
         match self {
             LineStyle::Curve => "Kurve",
             LineStyle::Straight => "Gerade",
             LineStyle::Elbow => "Winkel",
             LineStyle::Taper => "Spitz zulaufend",
+            LineStyle::RoundElbow => "Winkel abgerundet",
+            LineStyle::Arc => "Bogen",
         }
     }
     pub fn id(self) -> &'static str {
@@ -622,6 +628,8 @@ impl LineStyle {
             LineStyle::Straight => "straight",
             LineStyle::Elbow => "elbow",
             LineStyle::Taper => "taper",
+            LineStyle::RoundElbow => "roundElbow",
+            LineStyle::Arc => "arc",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -665,9 +673,15 @@ pub struct MapStyle {
     /// handgezeichneter Stil (leicht zittrige Linien und Rahmen)
     #[serde(default)]
     pub hand_drawn: bool,
-    /// Hintergrundmuster: dots | lines | grid | paper | linen | diagonal
+    /// Hintergrundmuster (siehe `look::TEXTURES`)
     #[serde(default)]
     pub texture: Option<String>,
+    /// Füllung im handgezeichneten Stil (siehe `look::SKETCH_FILLS`); None = voll
+    #[serde(default)]
+    pub sketch_fill: Option<String>,
+    /// Farbverlauf der Arbeitsfläche: von der Hintergrundfarbe nach unten zu dieser Farbe (#rrggbb)
+    #[serde(default)]
+    pub gradient: Option<String>,
     /// Designvorlage wie in EdrawMind (Nummer, siehe `edraw`): Form, Füllung, Rand, Textfarbe
     /// und Linie je Ebene. None = Gestaltung über `shape`/`line`/`theme`.
     #[serde(default)]
@@ -686,7 +700,7 @@ fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, design: None, palette: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
     }
 }
 
@@ -728,6 +742,12 @@ impl MapStyle {
         if let Some(t) = &self.texture {
             s.push_str(&format!(";texture={t}"));
         }
+        if let Some(f) = &self.sketch_fill {
+            s.push_str(&format!(";sketchFill={f}"));
+        }
+        if let Some(g) = &self.gradient {
+            s.push_str(&format!(";gradient={g}"));
+        }
         if let Some(d) = self.design {
             s.push_str(&format!(";design={d}"));
         }
@@ -756,6 +776,8 @@ impl MapStyle {
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "handDrawn" => st.hand_drawn = v.trim() == "true",
                 "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "sketchFill" => st.sketch_fill = crate::look::SKETCH_FILLS.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "gradient" => st.gradient = crate::theme::valid_color(v),
                 "design" => st.design = crate::edraw::design_named(v).map(|d| d.id),
                 "palette" => st.palette = crate::edraw::palette_named(v).map(|p| p.id),
                 _ => {}
@@ -1127,8 +1149,12 @@ const fn g(title: &'static str, exclusive: bool, icons: &'static [(&'static str,
 /// Freeplane, die Skalen (Pfeile, Ampeln, Formen, Kennzeichen, Bewertungen) den Symbolsätzen
 /// einer Tabellenkalkulation.
 pub const ICON_GROUPS: &[IconGroup] = &[
-    g("Priorität", true, &[("full-1", "Priorität 1"), ("full-2", "Priorität 2"), ("full-3", "Priorität 3"), ("full-4", "Priorität 4"), ("full-5", "Priorität 5"), ("full-6", "Priorität 6"), ("full-7", "Priorität 7"), ("full-8", "Priorität 8"), ("full-9", "Priorität 9")]),
-    g("Fortschritt", true, &[("0%", "Fortschritt 0%"), ("25%", "Fortschritt 25%"), ("50%", "Fortschritt 50%"), ("75%", "Fortschritt 75%"), ("100%", "Fortschritt 100%")]),
+    g("Priorität", true, &[("full-1", "Priorität 1"), ("full-2", "Priorität 2"), ("full-3", "Priorität 3"), ("full-4", "Priorität 4"), ("full-5", "Priorität 5"), ("full-6", "Priorität 6"), ("full-7", "Priorität 7"), ("full-8", "Priorität 8"), ("full-9", "Priorität 9"), ("full-10", "Priorität 10")]),
+    g("Fortschritt", true, &[("0%", "Fortschritt 0%"), ("12.5%", "Fortschritt 12,5%"), ("25%", "Fortschritt 25%"), ("37.5%", "Fortschritt 37,5%"), ("50%", "Fortschritt 50%"), ("62.5%", "Fortschritt 62,5%"), ("75%", "Fortschritt 75%"), ("87.5%", "Fortschritt 87,5%"), ("100%", "Fortschritt 100%")]),
+    g("Aufgabe", true, &[("todo-open", "Offen"), ("todo-done", "Erledigt (abgehakt)")]),
+    g("Monat", true, &[("month-1", "Januar"), ("month-2", "Februar"), ("month-3", "März"), ("month-4", "April"), ("month-5", "Mai"), ("month-6", "Juni"), ("month-7", "Juli"), ("month-8", "August"), ("month-9", "September"), ("month-10", "Oktober"), ("month-11", "November"), ("month-12", "Dezember")]),
+    g("Wochentag", true, &[("day-1", "Montag"), ("day-2", "Dienstag"), ("day-3", "Mittwoch"), ("day-4", "Donnerstag"), ("day-5", "Freitag"), ("day-6", "Samstag"), ("day-7", "Sonntag")]),
+    g("Beteiligte", true, &[("avatar-1", "Person 1"), ("avatar-2", "Person 2"), ("avatar-3", "Person 3"), ("avatar-4", "Person 4"), ("avatar-5", "Person 5"), ("avatar-6", "Person 6"), ("avatar-7", "Person 7")]),
     g("Flaggen", false, &[("flag", "Flagge rot"), ("flag-orange", "Flagge orange"), ("flag-yellow", "Flagge gelb"), ("flag-green", "Flagge grün"), ("flag-blue", "Flagge blau"), ("flag-pink", "Flagge rosa"), ("flag-purple", "Flagge lila"), ("flag-black", "Flagge schwarz")]),
     g("Pfeile", true, &[("arrow-up", "Pfeil nach oben"), ("arrow-up-right", "Pfeil schräg nach oben"), ("arrow-right", "Pfeil nach rechts"), ("arrow-down-right", "Pfeil schräg nach unten"), ("arrow-down", "Pfeil nach unten")]),
     g("Graue Pfeile", true, &[("arrow-gray-up", "Grauer Pfeil nach oben"), ("arrow-gray-up-right", "Grauer Pfeil schräg nach oben"), ("arrow-gray-right", "Grauer Pfeil nach rechts"), ("arrow-gray-down-right", "Grauer Pfeil schräg nach unten"), ("arrow-gray-down", "Grauer Pfeil nach unten")]),

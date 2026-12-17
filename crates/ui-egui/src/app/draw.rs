@@ -15,6 +15,10 @@ pub trait Pen {
     fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>);
     fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>);
     fn polygon(&mut self, pts: &[Pos2], fill: Color32);
+    /// Beliebige (auch nichtkonvexe) geschlossene Fläche füllen; Standard: als Polygon
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        self.polygon(pts, fill);
+    }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32);
     /// Text mit Kursivschrift (Standard: wie `text`)
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
@@ -176,6 +180,16 @@ impl Pen for EguiPen<'_> {
     fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
         self.painter.add(egui::Shape::convex_polygon(pts.to_vec(), fill, egui::Stroke::NONE));
     }
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        let mut mesh = egui::Mesh::default();
+        for p in pts {
+            mesh.colored_vertex(*p, fill);
+        }
+        for [a, b, c] in triangulate(pts) {
+            mesh.add_triangle(a as u32, b as u32, c as u32);
+        }
+        self.painter.add(egui::Shape::mesh(mesh));
+    }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
     }
@@ -227,6 +241,9 @@ impl Pen for EguiImagePen<'_> {
     }
     fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
         EguiPen { painter: self.painter }.polygon(pts, fill)
+    }
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        EguiPen { painter: self.painter }.fill_shape(pts, fill)
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         if !text_bar(self.painter, p, anchor, s, size, c) {
@@ -452,8 +469,144 @@ pub fn shape_outline(kind: &str, r: Rect) -> Option<Vec<Pos2>> {
             let bump = 1.0 + 0.09 * (a * 12.0).sin().abs();
             pos2(c.x + hw * bump * a.cos() * 0.92, c.y + hh * bump * a.sin() * 0.92)
         }).collect(),
+        "parallelogram" => {
+            let k = (hh * 0.6).min(hw * 0.3);
+            vec![pos2(r.left() + k, r.top()), pos2(r.right(), r.top()), pos2(r.right() - k, r.bottom()), pos2(r.left(), r.bottom())]
+        }
+        "octagon" => {
+            let k = (hh * 0.55).min(hw * 0.3);
+            vec![
+                pos2(r.left() + k, r.top()),
+                pos2(r.right() - k, r.top()),
+                pos2(r.right(), r.top() + k),
+                pos2(r.right(), r.bottom() - k),
+                pos2(r.right() - k, r.bottom()),
+                pos2(r.left() + k, r.bottom()),
+                pos2(r.left(), r.bottom() - k),
+                pos2(r.left(), r.top() + k),
+            ]
+        }
+        "arrow" => {
+            let k = hh.min(hw * 0.3);
+            vec![r.left_top(), pos2(r.right() - k, r.top()), pos2(r.right(), c.y), pos2(r.right() - k, r.bottom()), r.left_bottom()]
+        }
+        "speech" => {
+            // Sprechblase: Körper oben, Spitze unten links
+            let tail = r.height() * 0.26;
+            let body = Rect::from_min_max(r.min, pos2(r.right(), r.bottom() - tail));
+            let rad = (body.height() * 0.3).min(10.0 * (r.height() / 40.0).max(0.5));
+            let mut pts = Vec::with_capacity(48);
+            let corners = [(body.right() - rad, body.top() + rad, -90.0f32), (body.right() - rad, body.bottom() - rad, 0.0), (body.left() + rad, body.bottom() - rad, 90.0), (body.left() + rad, body.top() + rad, 180.0)];
+            for (i, (cx, cy, a0)) in corners.into_iter().enumerate() {
+                if i == 2 {
+                    // Unterkante: vor der linken unteren Ecke die Spitze einfügen
+                    let x0 = body.left() + body.width() * 0.34;
+                    pts.push(pos2(x0, body.bottom()));
+                    pts.push(pos2(body.left() + body.width() * 0.12, r.bottom()));
+                    pts.push(pos2(body.left() + body.width() * 0.2, body.bottom()));
+                }
+                for k in 0..=6 {
+                    let a = (a0 + 90.0 * k as f32 / 6.0).to_radians();
+                    pts.push(pos2(cx + rad * a.cos(), cy + rad * a.sin()));
+                }
+            }
+            pts
+        }
+        "cylinder" => {
+            let e = (r.height() * 0.16).min(hw * 0.5);
+            let mut pts = Vec::with_capacity(52);
+            // oberer Rand (hintere Hälfte der Ellipse), rechte Seite, Boden, linke Seite
+            for k in 0..=24 {
+                let a = std::f32::consts::PI + std::f32::consts::PI * k as f32 / 24.0;
+                pts.push(pos2(c.x + hw * a.cos(), r.top() + e + e * a.sin()));
+            }
+            for k in 0..=24 {
+                let a = std::f32::consts::PI * k as f32 / 24.0;
+                pts.push(pos2(c.x + hw * a.cos(), r.bottom() - e + e * a.sin()));
+            }
+            pts
+        }
+        "wave" => {
+            // Zettel mit welliger Unterkante
+            let a = r.height() * 0.08;
+            let mut pts = vec![r.left_top(), r.right_top()];
+            for k in 0..=32 {
+                let t = 1.0 - k as f32 / 32.0;
+                pts.push(pos2(r.left() + r.width() * t, r.bottom() - a - a * (t * std::f32::consts::TAU).sin()));
+            }
+            pts
+        }
         _ => return None,
     })
+}
+
+/// Linienzug mit abgerundeten Ecken (Radius höchstens die halbe Länge der anliegenden Stücke).
+pub fn round_corners(pts: &[Pos2], radius: f32) -> Vec<Pos2> {
+    if pts.len() < 3 {
+        return pts.to_vec();
+    }
+    let mut out = vec![pts[0]];
+    for k in 1..pts.len() - 1 {
+        let (p, q, n) = (pts[k - 1], pts[k], pts[k + 1]);
+        let rad = radius.min(p.distance(q) / 2.0).min(q.distance(n) / 2.0);
+        if rad < 0.5 {
+            out.push(q);
+            continue;
+        }
+        let a = q + (p - q).normalized() * rad;
+        let b = q + (n - q).normalized() * rad;
+        for i in 0..=6 {
+            let t = i as f32 / 6.0;
+            // quadratische Bézierkurve mit der Ecke als Stützpunkt
+            let u = 1.0 - t;
+            out.push(pos2(u * u * a.x + 2.0 * u * t * q.x + t * t * b.x, u * u * a.y + 2.0 * u * t * q.y + t * t * b.y));
+        }
+    }
+    out.push(pts[pts.len() - 1]);
+    out
+}
+
+/// Rand der Deckfläche eines Zylinders (vordere Hälfte der oberen Ellipse).
+pub fn cylinder_rim(r: Rect) -> Vec<Pos2> {
+    let e = (r.height() * 0.16).min(r.width() * 0.25);
+    (0..=24)
+        .map(|k| {
+            let a = std::f32::consts::PI * k as f32 / 24.0;
+            pos2(r.center().x + r.width() / 2.0 * a.cos(), r.top() + e + e * a.sin())
+        })
+        .collect()
+}
+
+/// Innenfläche einer eigenen Form, in der Text, Bild und Symbole stehen.
+pub fn shape_inner(kind: Option<&str>, r: Rect) -> Rect {
+    match kind {
+        Some("diamond") => Rect::from_center_size(r.center(), vec2(r.width() / 1.5, r.height() / 1.6)),
+        Some("ellipse" | "cloud") => Rect::from_center_size(r.center(), vec2(r.width() / 1.2, r.height() / 1.3)),
+        Some("hexagon") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.8).max(8.0), r.height())),
+        Some("parallelogram") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.6).max(8.0), r.height())),
+        Some("octagon") => Rect::from_center_size(r.center(), vec2(r.width() / 1.15, r.height() / 1.1)),
+        Some("arrow") => Rect::from_min_size(r.min, vec2((r.width() - r.height() * 0.6).max(8.0), r.height())),
+        Some("speech") => Rect::from_min_size(r.min, vec2(r.width(), r.height() / 1.35)),
+        Some("cylinder") => Rect::from_min_max(pos2(r.left(), r.top() + r.height() * 0.29), r.max),
+        Some("wave") => Rect::from_min_size(r.min, vec2(r.width(), r.height() / 1.25)),
+        _ => r,
+    }
+}
+
+/// Außenmaß einer eigenen Form um einen Inhalt der Größe `w` × `h`.
+pub fn shape_outer(kind: Option<&str>, w: f32, h: f32) -> (f32, f32) {
+    match kind {
+        Some("diamond") => (w * 1.5, h * 1.6),
+        Some("ellipse" | "cloud") => (w * 1.2, h * 1.3),
+        Some("hexagon") => (w + h * 0.8, h),
+        Some("parallelogram") => (w + h * 0.6, h),
+        Some("octagon") => (w * 1.15, h * 1.1),
+        Some("arrow") => (w + h * 0.6, h),
+        Some("speech") => (w, h * 1.35),
+        Some("cylinder") => (w, h / 0.71),
+        Some("wave") => (w, h * 1.25),
+        _ => (w, h),
+    }
 }
 
 /// Rechter Winkel mit runden Ecken von `a` nach `b` (Knick bei 40 % des Wegs).
@@ -513,7 +666,56 @@ pub fn rounded_ring(r: Rect, radius: f32) -> Vec<Pos2> {
 
 /// Ist der Umriss konvex (darf mit einem Polygon gefüllt werden)?
 fn convex(kind: &str) -> bool {
-    kind != "cloud"
+    !matches!(kind, "cloud" | "speech" | "wave")
+}
+
+/// Zerlegt ein einfaches Polygon in Dreiecke (Ohrenschneiden); liefert Indizes in `pts`.
+pub fn triangulate(pts: &[Pos2]) -> Vec<[usize; 3]> {
+    let n = pts.len();
+    if n < 3 {
+        return Vec::new();
+    }
+    let area: f32 = (0..n).map(|i| { let (a, b) = (pts[i], pts[(i + 1) % n]); a.x * b.y - b.x * a.y }).sum();
+    let sign = if area >= 0.0 { 1.0 } else { -1.0 };
+    let cross = |a: Pos2, b: Pos2, c: Pos2| ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) * sign;
+    let mut idx: Vec<usize> = (0..n).collect();
+    let mut out = Vec::with_capacity(n - 2);
+    let mut guard = 0;
+    while idx.len() > 3 && guard < n * n {
+        guard += 1;
+        let m = idx.len();
+        let mut cut = None;
+        for k in 0..m {
+            let (ia, ib, ic) = (idx[(k + m - 1) % m], idx[k], idx[(k + 1) % m]);
+            let (a, b, c) = (pts[ia], pts[ib], pts[ic]);
+            if cross(a, b, c) <= 1e-6 {
+                continue;
+            }
+            let ear = idx.iter().all(|&j| {
+                if j == ia || j == ib || j == ic {
+                    return true;
+                }
+                let p = pts[j];
+                !(cross(a, b, p) > 0.0 && cross(b, c, p) > 0.0 && cross(c, a, p) > 0.0)
+            });
+            if ear {
+                cut = Some(k);
+                out.push([ia, ib, ic]);
+                break;
+            }
+        }
+        match cut {
+            Some(k) => {
+                idx.remove(k);
+            }
+            // entartet (z. B. doppelte Punkte): Rest als Fächer
+            None => break,
+        }
+    }
+    for k in 1..idx.len().saturating_sub(1) {
+        out.push([idx[0], idx[k], idx[k + 1]]);
+    }
+    out
 }
 const ICON: f32 = 17.0;
 const ROW2: f32 = 19.0;
@@ -576,11 +778,12 @@ pub fn table_box(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32)
 /// Bildgröße im Punkt (höchstens 180 × 140).
 pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32)> {
     let key = map.nodes[id].image.as_deref()?;
+    let k = mindfrei_core::imaging::scale(&map.nodes[id]);
     if key.starts_with("clip:") {
-        return Some((CLIP, CLIP));
+        return Some((CLIP * k, CLIP * k));
     }
     let (w, h) = images.size(key).unwrap_or((120.0, 80.0));
-    let s = (180.0 / w.max(1.0)).min(140.0 / h.max(1.0)).min(1.0);
+    let s = (180.0 * k / w.max(1.0)).min(140.0 * k / h.max(1.0)).min(k.max(1.0));
     Some((w * s, h * s))
 }
 
@@ -703,29 +906,31 @@ fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: 
     let img = image_box(map, id, images);
     let fb = formula_box(map, id, depth, text_w);
     let tb = table_box(map, id, text_w);
+    // Bild links oder rechts neben dem Text statt darüber/darunter
+    let side_img = img.filter(|_| matches!(mindfrei_core::imaging::position(n), "left" | "right"));
+    let img = if side_img.is_some() { None } else { img };
     let w = (icons + tw + markers)
         .max(r2)
         .max(img.map(|i| i.0).unwrap_or(0.0))
         .max(fb.as_ref().map(|b| b.w).unwrap_or(0.0))
         .max(tb.as_ref().map(|t| t.1).unwrap_or(0.0))
         .max(if depth == 0 { 80.0 } else { 24.0 });
-    let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 * mindfrei_core::look::line_spacing(n) };
+    let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some() || side_img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 * mindfrei_core::look::line_spacing(n) };
     let h = text_h
         + if r2 > 0.0 { ROW2 } else { 0.0 }
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
         + tb.as_ref().map(|t| t.2 + 6.0).unwrap_or(0.0);
+    let (w, h) = match side_img {
+        Some((iw, ih)) => (w + iw + 8.0, h.max(ih)),
+        None => (w, h),
+    };
     let w = w + 2.0 * pad.x;
     let h = h + 2.0 * pad.y;
     // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
     let w = n.prop_f32(crate::model::P_WIDTH).map_or(w, |fw| w.max(fw));
     let h = n.prop_f32(crate::model::P_HEIGHT).map_or(h, |fh| h.max(fh));
-    match node_shape(map, n) {
-        Some("diamond") => (w * 1.5, h * 1.6),
-        Some("ellipse" | "cloud") => (w * 1.2, h * 1.3),
-        Some("hexagon") => (w + h * 0.8, h),
-        _ => (w, h),
-    }
+    shape_outer(node_shape(map, n), w, h)
 }
 
 /// Eigene Form eines Punkts; in der Blasen-Anordnung sind alle Punkte ohne eigene Form Ellipsen.
@@ -828,6 +1033,15 @@ pub fn path_middle(path: &[[Pos2; 4]]) -> Pos2 {
     pts.first().copied().unwrap_or(Pos2::ZERO)
 }
 
+/// Griff an einer ausgewählten Beziehung: Beschriftung, Anfang, Ende oder Mittelstück.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArrowPart {
+    Label,
+    From,
+    To,
+    Mid,
+}
+
 /// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BendTarget {
@@ -883,10 +1097,23 @@ fn clip_left(pts: &[Pos2], xmax: f32) -> Vec<Pos2> {
     out
 }
 
-const PRIO: [u32; 9] = [0xE5484D, 0xF2811D, 0xF2C230, 0x2BA471, 0x2F7DD1, 0x8E6BD8, 0x16A3A3, 0x8D6E4C, 0x6B7785];
+const PRIO: [u32; 10] = [0xE5484D, 0xF2811D, 0xF2C230, 0x2BA471, 0x2F7DD1, 0x8E6BD8, 0x16A3A3, 0x8D6E4C, 0x6B7785, 0x2E3440];
+
+/// Farben der Beteiligten (Person 1 bis 7).
+const AVATAR: [u32; 7] = [0xE5484D, 0x2F7DD1, 0x2BA471, 0xF2811D, 0x8E6BD8, 0x16A3A3, 0xD6477F];
 
 fn hex(v: u32) -> Color32 {
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
+}
+
+thread_local! {
+    /// Lage der gezeichneten Symbole (Bildschirm) im letzten Bild der Arbeitsfläche, für Klicks
+    static ICON_HITS: std::cell::RefCell<Vec<(Rect, NodeId, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
+pub fn icon_hit(pos: Pos2) -> Option<(NodeId, String)> {
+    ICON_HITS.with(|h| h.borrow().iter().find(|(r, _, _)| r.contains(pos)).map(|(_, id, n)| (*id, n.clone())))
 }
 
 /// Zeichnet ein Symbol mittig auf `c` mit Durchmesser `s`.
@@ -899,7 +1126,43 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
         n if n.starts_with("full-") => {
             let i: usize = n[5..].parse().unwrap_or(1);
             pen.circle(c, r, hex(PRIO[(i.max(1) - 1) % PRIO.len()]), None);
-            pen.text(c, Align2::CENTER_CENTER, &i.to_string(), s * 0.68, true, white);
+            pen.text(c, Align2::CENTER_CENTER, &i.to_string(), if i >= 10 { s * 0.55 } else { s * 0.68 }, true, white);
+        }
+        "todo-open" | "todo-done" => {
+            let b = Rect::from_center_size(c, vec2(s * 0.8, s * 0.8));
+            if name == "todo-done" {
+                pen.rect(b, s * 0.14, hex(0x2BA471), None);
+                pen.polyline(&[pt(4.6, 8.3), pt(7.0, 10.8), pt(11.6, 5.6)], w * 1.3, white, false);
+            } else {
+                pen.rect(b, s * 0.14, white, Some((w, hex(0x8A94A6))));
+            }
+        }
+        n if n.starts_with("month-") || n.starts_with("day-") => {
+            let k: usize = n.rsplit('-').next().and_then(|x| x.parse().ok()).unwrap_or(1);
+            let month = n.starts_with("month-");
+            let label = if month {
+                const M: [&str; 12] = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+                crate::i18n::trc("Monat", M[(k.max(1) - 1) % 12])
+            } else {
+                const D: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+                crate::i18n::trc("Wochentag", D[(k.max(1) - 1) % 7])
+            };
+            let col = if month { hex(0x2BA471) } else if k >= 6 { hex(0xE5484D) } else { hex(0xF2811D) };
+            let b = Rect::from_center_size(c, vec2(s, s));
+            pen.rect(b, s * 0.2, col, None);
+            pen.rect(Rect::from_min_size(b.min, vec2(s, s * 0.18)), s * 0.1, mix(col, Color32::BLACK, 0.2), None);
+            let fs = if label.chars().count() > 2 { s * 0.4 } else { s * 0.5 };
+            pen.text(pos2(c.x, c.y + s * 0.07), Align2::CENTER_CENTER, label, fs, true, white);
+        }
+        n if n.starts_with("avatar-") => {
+            let k: usize = n[7..].parse().unwrap_or(1);
+            pen.circle(c, r, hex(AVATAR[(k.max(1) - 1) % AVATAR.len()]), None);
+            pen.circle(pt(8.0, 6.0), s * 0.17, white, None);
+            let body: Vec<Pos2> = (0..=12).map(|i| {
+                let a = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 12.0;
+                pt(8.0 + 4.6 * a.cos(), 13.4 + 4.0 * a.sin())
+            }).collect();
+            pen.polygon(&body, white);
         }
         n if n.ends_with('%') => {
             let p: f32 = n.trim_end_matches('%').parse().unwrap_or(0.0);
@@ -1683,8 +1946,13 @@ impl Scene<'_> {
     }
 
     pub fn draw(&self, pen: &mut dyn Pen) {
+        if self.ui {
+            ICON_HITS.with(|h| h.borrow_mut().clear());
+        }
         if self.map.style.hand_drawn {
-            let mut sk = SketchPen { inner: pen };
+            let fill = self.map.style.sketch_fill.as_deref().filter(|f| *f != "solid");
+            let ink = (fill.is_some() && !self.theme.dark).then_some(self.theme.text);
+            let mut sk = SketchPen { inner: pen, fill, bg: self.theme.background, ink };
             self.draw_all(&mut sk);
         } else {
             self.draw_all(pen);
@@ -1700,6 +1968,17 @@ impl Scene<'_> {
             if let Some((iw, ih)) = self.images.size(key).filter(|s| s.0 > 0.0 && s.1 > 0.0) {
                 let s = (area.width() / iw).max(area.height() / ih);
                 pen.image(Rect::from_center_size(area.center(), vec2(iw, ih) * s), key);
+            }
+        }
+        if let Some(to) = self.map.style.gradient.as_deref().and_then(parse_hex) {
+            // Verlauf von oben (Hintergrund) nach unten (gewählte Farbe), in Bändern
+            let from = self.map.style.background.as_deref().and_then(parse_hex).unwrap_or(self.theme.background);
+            let n = 48;
+            for k in 0..n {
+                let t = k as f32 / (n - 1) as f32;
+                let y0 = area.top() + area.height() * k as f32 / n as f32;
+                let band = Rect::from_min_max(pos2(area.left(), y0), pos2(area.right(), y0 + area.height() / n as f32 + 1.0));
+                pen.rect(band, 0.0, mix(from, to, t), None);
             }
         }
         let Some(tex) = self.map.style.texture.as_deref() else { return };
@@ -1756,6 +2035,50 @@ impl Scene<'_> {
                     while x < area.right() {
                         pen.polyline(&[pos2(x, area.bottom()), pos2(x + area.height(), area.top())], w, c, false);
                         x += step;
+                    }
+                }
+                if matches!(tex, "waves" | "herringbone" | "triangles" | "crosses") && nx * ny < 60000.0 {
+                    let mut y = y0;
+                    let mut row = 0usize;
+                    while y < area.bottom() {
+                        let mut x = x0 - step;
+                        match tex {
+                            // Wellenlinien quer über die Fläche
+                            "waves" => {
+                                let pts: Vec<Pos2> = (0..=((area.width() + 2.0 * step) / (step / 4.0)) as usize)
+                                    .map(|k| {
+                                        let px = x + k as f32 * step / 4.0;
+                                        pos2(px, y + ((px - o.x) / step * std::f32::consts::PI).sin() * step * 0.18)
+                                    })
+                                    .collect();
+                                pen.polyline(&pts, w, c, false);
+                            }
+                            _ => {
+                                while x < area.right() + step {
+                                    match tex {
+                                        // Fischgrät: kurze Schrägstriche, Zeile für Zeile gespiegelt
+                                        "herringbone" => {
+                                            let d = if row.is_multiple_of(2) { step * 0.45 } else { -step * 0.45 };
+                                            pen.polyline(&[pos2(x, y + step * 0.45), pos2(x + d.abs(), y + step * 0.45 - d)], w, c, false);
+                                        }
+                                        "triangles" => {
+                                            let off = if row.is_multiple_of(2) { 0.0 } else { step / 2.0 };
+                                            let (a, b, t) = (pos2(x + off, y + step * 0.8), pos2(x + off + step * 0.5, y + step * 0.8), pos2(x + off + step * 0.25, y + step * 0.35));
+                                            pen.polyline(&[a, b, t, a], w, c, false);
+                                        }
+                                        _ => {
+                                            let m = pos2(x + step / 2.0, y + step / 2.0);
+                                            let r = step * 0.14;
+                                            pen.polyline(&[m - vec2(r, 0.0), m + vec2(r, 0.0)], w, c, false);
+                                            pen.polyline(&[m - vec2(0.0, r), m + vec2(0.0, r)], w, c, false);
+                                        }
+                                    }
+                                    x += step;
+                                }
+                            }
+                        }
+                        y += step;
+                        row += 1;
                     }
                 }
             }
@@ -1992,6 +2315,26 @@ impl Scene<'_> {
                             pen.polyline(&pts, w, col, dashed);
                             head(pen, pts[2], b);
                         }
+                        LineStyle::RoundElbow if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
+                            let pts = if vertical {
+                                let my = (a.y + b.y) / 2.0;
+                                vec![a, pos2(a.x, my), pos2(b.x, my), b]
+                            } else {
+                                let mx = a.x + (b.x - a.x) * 0.4;
+                                vec![a, pos2(mx, a.y), pos2(mx, b.y), b]
+                            };
+                            let pts = round_corners(&pts, 10.0 * z);
+                            pen.polyline(&pts, w, col, dashed);
+                            if let Some(&q) = pts.get(pts.len().saturating_sub(2)) {
+                                head(pen, q, b);
+                            }
+                        }
+                        LineStyle::Arc if !bent && path.as_ref().is_none_or(|v| v.len() < 2) => {
+                            let k = if vertical { pos2(b.x, a.y) } else { pos2(a.x, b.y) };
+                            let c = [a, a + (k - a) * 0.85, b + (k - b) * 0.85, b];
+                            pen.bezier(c, w, col, dashed);
+                            head(pen, c[2], b);
+                        }
                         _ => {
                             let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
                             if let Some(last) = path.last() {
@@ -2034,7 +2377,41 @@ impl Scene<'_> {
         Some((BendTarget::Node(id), c.map(|(x, y)| self.s(x, y))))
     }
 
+    /// Linienzug der ausgewählten Beziehung auf dem Bildschirm.
+    pub fn sel_arrow_points(&self) -> Option<Vec<Pos2>> {
+        let i = self.sel_arrow?;
+        let path = self.arrow_path(i)?;
+        Some(arrow_points(&path, &mindfrei_core::look::ArrowLook::of(self.map.arrows.get(i)?), self.z))
+    }
+
+    /// Griffe der ausgewählten Beziehung (Bildschirm): Anfang und Ende zum Umhängen, Beschriftung
+    /// zum Verschieben entlang der Linie, bei gewinkelter Form das Mittelstück.
+    pub fn arrow_parts(&self) -> Vec<(ArrowPart, Pos2)> {
+        let (Some(i), Some(pts)) = (self.sel_arrow, self.sel_arrow_points()) else { return Vec::new() };
+        let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { return Vec::new() };
+        let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+        let mut out = vec![(ArrowPart::From, first), (ArrowPart::To, end)];
+        if !self.map.arrows[i].label.is_empty() {
+            out.push((ArrowPart::Label, polyline_at(&pts, lk.label_at)));
+        }
+        if lk.shape == mindfrei_core::look::LineShape::Elbow && pts.len() == 4 {
+            out.push((ArrowPart::Mid, pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0)));
+        }
+        out
+    }
+
     fn bend_handles(&self, pen: &mut dyn Pen) {
+        for (part, p) in self.arrow_parts() {
+            let col = self.theme.select;
+            match part {
+                ArrowPart::From | ArrowPart::To => pen.rect(Rect::from_center_size(p, vec2(9.0, 9.0)), 1.5, self.theme.background, Some((1.8, col))),
+                ArrowPart::Label => pen.circle(p + vec2(0.0, -14.0 * self.z), 3.5, col, None),
+                ArrowPart::Mid => pen.rect(Rect::from_center_size(p, vec2(7.0, 14.0)), 3.0, self.theme.background, Some((1.8, col))),
+            }
+        }
+        if self.sel_arrow.is_some_and(|i| self.map.arrows.get(i).is_some_and(|a| mindfrei_core::look::ArrowLook::of(a).shape != mindfrei_core::look::LineShape::Curve)) {
+            return;
+        }
         let Some((_, c)) = self.handle_curve() else { return };
         let col = self.theme.select;
         for (end, h) in [(c[0], c[1]), (c[3], c[2])] {
@@ -2333,12 +2710,17 @@ impl Scene<'_> {
                 (Some(pts), k) => {
                     if convex(k) {
                         pen.polygon(pts, fill);
-                    } else {
+                    } else if k == "cloud" {
                         pen.rect(r.shrink(r.height() * 0.12), r.height() / 2.0, fill, None);
+                    } else if fill.a() > 0 {
+                        pen.fill_shape(pts, fill);
                     }
                     let mut ring = pts.clone();
                     ring.push(pts[0]);
                     pen.polyline(&ring, lw, col, false);
+                    if k == "cylinder" {
+                        pen.polyline(&cylinder_rim(r), lw, col, false);
+                    }
                 }
                 (None, "underline") => pen.polyline(&[r.left_bottom(), r.right_bottom()], 2.0 * z.sqrt(), col, false),
                 (None, "plain") => {}
@@ -2493,23 +2875,38 @@ impl Scene<'_> {
         let text_col = n.text_color.as_deref().and_then(parse_hex).unwrap_or(text_col);
         // Formen mit Rand um den Text (Raute, Ellipse …): Inhalt im inneren Rechteck
         let outer = r;
-        let r = match own_shape {
-            Some("diamond") => Rect::from_center_size(r.center(), vec2(r.width() / 1.5, r.height() / 1.6)),
-            Some("ellipse" | "cloud") => Rect::from_center_size(r.center(), vec2(r.width() / 1.2, r.height() / 1.3)),
-            Some("hexagon") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.8).max(8.0), r.height())),
-            _ => r,
-        };
+        let r = shape_inner(own_shape, r);
         // Inhalt: Bild, Symbole, Text, Marker
         let pad = node_pad(map, p.id, d) * z;
         let mut img_h = 0.0;
+        let mut r = r;
+        let mut side_img = false;
         if let (Some(key), Some((iw, ih))) = (n.image.as_deref(), image_box(map, p.id, self.images)) {
-            let ir = Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + ih * z / 2.0), vec2(iw, ih) * z);
+            let size = vec2(iw, ih) * z;
+            let ir = match mindfrei_core::imaging::position(n) {
+                "left" => Rect::from_min_size(pos2(r.left() + pad.x, r.center().y - size.y / 2.0), size),
+                "right" => Rect::from_min_size(pos2(r.right() - pad.x - size.x, r.center().y - size.y / 2.0), size),
+                "bottom" => Rect::from_center_size(pos2(r.center().x, r.bottom() - pad.y - size.y / 2.0), size),
+                _ => Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + size.y / 2.0), size),
+            };
             if let Some(name) = key.strip_prefix("clip:") {
                 clipart(pen, ir, name, col, t.dark);
             } else {
                 pen.image(ir, key);
             }
-            img_h = (ih + 6.0) * z;
+            // Text und Symbole kommen in den Rest des Punkts
+            match mindfrei_core::imaging::position(n) {
+                "left" => {
+                    r.min.x += size.x + 8.0 * z;
+                    side_img = true;
+                }
+                "right" => {
+                    r.max.x -= size.x + 8.0 * z;
+                    side_img = true;
+                }
+                "bottom" => r.max.y -= size.y + 6.0 * z,
+                _ => img_h = (ih + 6.0) * z,
+            }
         }
         let no_text = n.text.trim().is_empty() && (n.formula.is_some() || n.table.is_some() || n.image.is_some());
         let lines = if no_text { Vec::new() } else { (self.lines)(p.id) };
@@ -2527,9 +2924,14 @@ impl Scene<'_> {
         } else {
             r.left() + pad.x
         };
-        let top = r.top() + pad.y + img_h;
+        // neben einem Bild steht der Text senkrecht in der Mitte
+        let top = if side_img { (r.center().y - lines.len().max(1) as f32 * lh / 2.0).max(r.top() + pad.y) } else { r.top() + pad.y + img_h };
         for (i, ic) in icons.iter().enumerate() {
-            paint_icon(pen, ic, pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0), 15.0 * z);
+            let at = pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0);
+            paint_icon(pen, ic, at, 15.0 * z);
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((Rect::from_center_size(at, vec2(15.0, 15.0) * z), p.id, ic.clone())));
+            }
         }
         let tx = x0 + icons_w;
         let mut y = top;
@@ -2772,13 +3174,14 @@ impl Scene<'_> {
         }
         for i in 0..self.map.arrows.len() {
             if let Some(path) = self.arrow_path(i) {
-                let pts = arrow_points(&path, mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]).shape);
+                let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+                let pts = arrow_points(&path, &lk, self.z);
                 for &q in &pts {
                     b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
                 }
-                // Beschriftung in der Wegmitte
+                // Beschriftung an ihrer Stelle auf dem Weg
                 if !self.map.arrows[i].label.is_empty() {
-                    let mid = polyline_middle(&pts);
+                    let mid = polyline_at(&pts, lk.label_at);
                     let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
                     b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
                 }
@@ -2842,7 +3245,7 @@ impl Scene<'_> {
             let lk = mindfrei_core::look::ArrowLook::of(a);
             let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
-            let pts = arrow_points(&path, lk.shape);
+            let pts = arrow_points(&path, &lk, z);
             let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { continue };
             match lk.dash {
                 mindfrei_core::look::Dash::Dash => pen.polyline(&pts, w, col, true),
@@ -2860,7 +3263,7 @@ impl Scene<'_> {
                 arrow_head(pen, fwd, first, s, col);
             }
             if !a.label.is_empty() {
-                let m = polyline_middle(&pts);
+                let m = polyline_at(&pts, lk.label_at);
                 let fs = 12.0 * z;
                 let w = (self.text_w)(&a.label, 12.0, false) * z + 12.0 * z;
                 let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
@@ -2874,7 +3277,7 @@ impl Scene<'_> {
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
         (0..self.map.arrows.len()).find(|&i| {
             self.arrow_path(i).is_some_and(|v| {
-                let pts = arrow_points(&v, mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]).shape);
+                let pts = arrow_points(&v, &mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]), self.z);
                 pts.windows(2).any(|w| dist_to_segment(pos, w[0], w[1]) < 7.0)
             })
         })
@@ -2882,13 +3285,13 @@ impl Scene<'_> {
 }
 
 /// Linienzug einer Beziehung in ihrer Form: gerade, gewinkelt oder wie geführt.
-fn arrow_points(path: &[[Pos2; 4]], shape: mindfrei_core::look::LineShape) -> Vec<Pos2> {
+pub fn arrow_points(path: &[[Pos2; 4]], look: &mindfrei_core::look::ArrowLook, z: f32) -> Vec<Pos2> {
     let (Some(f), Some(l)) = (path.first(), path.last()) else { return Vec::new() };
     let (first, end) = (f[0], l[3]);
-    match shape {
+    match look.shape {
         mindfrei_core::look::LineShape::Straight => vec![first, end],
         mindfrei_core::look::LineShape::Elbow => {
-            let mx = (first.x + end.x) / 2.0;
+            let mx = (first.x + end.x) / 2.0 + look.mid * z;
             vec![first, pos2(mx, first.y), pos2(mx, end.y), end]
         }
         // mehrteilig als ein Linienzug, damit die Strichelung durchläuft
@@ -2896,10 +3299,30 @@ fn arrow_points(path: &[[Pos2; 4]], shape: mindfrei_core::look::LineShape) -> Ve
     }
 }
 
-/// Punkt auf halber Länge eines Linienzugs.
-fn polyline_middle(pts: &[Pos2]) -> Pos2 {
+/// Lage eines Punkts als Anteil der Länge eines Linienzugs (0 = Anfang, 1 = Ende).
+pub fn polyline_fraction(pts: &[Pos2], p: Pos2) -> f32 {
     let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
-    let mut left = total / 2.0;
+    if total <= 0.0 {
+        return 0.5;
+    }
+    let (mut best, mut best_d, mut run) = (0.5, f32::INFINITY, 0.0);
+    for w in pts.windows(2) {
+        let ab = w[1] - w[0];
+        let len = ab.length();
+        let t = if len > 0.0 { ((p - w[0]).dot(ab) / (len * len)).clamp(0.0, 1.0) } else { 0.0 };
+        let d = p.distance(w[0] + ab * t);
+        if d < best_d {
+            (best, best_d) = ((run + t * len) / total, d);
+        }
+        run += len;
+    }
+    best
+}
+
+/// Punkt bei einem Anteil `t` der Länge eines Linienzugs.
+pub fn polyline_at(pts: &[Pos2], t: f32) -> Pos2 {
+    let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
+    let mut left = total * t.clamp(0.0, 1.0);
     for w in pts.windows(2) {
         let d = w[0].distance(w[1]);
         if d >= left && d > 0.0 {
@@ -2983,6 +3406,58 @@ fn arrow_head(pen: &mut dyn Pen, a: Pos2, b: Pos2, size: f32, c: Color32) {
 /// Handgezeichneter Stil: Linien leicht zittrig und doppelt, Rahmen als freie Linien.
 struct SketchPen<'a> {
     inner: &'a mut dyn Pen,
+    /// Füllung: hachure | crosshatch | zigzag | dots; None = voll
+    fill: Option<&'a str>,
+    /// Hintergrund: so gefüllte Flächen (Beschriftungen) bleiben voll
+    bg: Color32,
+    /// dunkle Schrift für helle, schraffierte Flächen (weiße Schrift wäre unlesbar)
+    ink: Option<Color32>,
+}
+
+/// Schraffurlinien in einem Umriss: Strecken unter `angle` Grad im Abstand `gap` (gerade/ungerade-Regel).
+pub fn hachure(poly: &[Pos2], angle: f32, gap: f32) -> Vec<(Pos2, Pos2)> {
+    if poly.len() < 3 || gap <= 0.5 {
+        return Vec::new();
+    }
+    let (sn, cs) = angle.to_radians().sin_cos();
+    // in ein Koordinatensystem drehen, in dem die Schraffur waagrecht liegt
+    let rot = |p: Pos2| pos2(p.x * cs + p.y * sn, -p.x * sn + p.y * cs);
+    let back = |p: Pos2| pos2(p.x * cs - p.y * sn, p.x * sn + p.y * cs);
+    let pts: Vec<Pos2> = poly.iter().map(|&p| rot(p)).collect();
+    let (y0, y1) = pts.iter().fold((f32::INFINITY, f32::NEG_INFINITY), |(a, b), p| (a.min(p.y), b.max(p.y)));
+    let mut out = Vec::new();
+    let mut y = y0 + gap / 2.0;
+    let mut guard = 0;
+    while y < y1 && guard < 2000 {
+        let mut xs: Vec<f32> = Vec::new();
+        for k in 0..pts.len() {
+            let (a, b) = (pts[k], pts[(k + 1) % pts.len()]);
+            if (a.y <= y && b.y > y) || (b.y <= y && a.y > y) {
+                xs.push(a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x));
+            }
+        }
+        xs.sort_by(f32::total_cmp);
+        for pair in xs.chunks_exact(2) {
+            if pair[1] - pair[0] > 1.0 {
+                out.push((back(pos2(pair[0], y)), back(pos2(pair[1], y))));
+            }
+        }
+        y += gap;
+        guard += 1;
+    }
+    out
+}
+
+/// Liegt `p` im Umriss (gerade/ungerade-Regel)?
+fn inside(poly: &[Pos2], p: Pos2) -> bool {
+    let mut c = false;
+    for k in 0..poly.len() {
+        let (a, b) = (poly[k], poly[(k + 1) % poly.len()]);
+        if (a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x {
+            c = !c;
+        }
+    }
+    c
 }
 
 /// Sanfte Verschiebung, die nur vom Ort abhängt: aneinanderstoßende Stücke passen zusammen,
@@ -3015,6 +3490,70 @@ impl SketchPen<'_> {
     }
 }
 
+impl SketchPen<'_> {
+    /// Helle Schrift wird bei schraffierten Flächen dunkel (sie stünde sonst auf hellem Grund).
+    fn ink_for(&self, c: Color32) -> Color32 {
+        let l = 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
+        match self.ink {
+            Some(ink) if l > 200.0 => ink,
+            _ => c,
+        }
+    }
+
+    /// Soll diese Fläche schraffiert statt voll gefüllt werden?
+    fn hatched(&self, fill: Color32, size: egui::Vec2) -> Option<&str> {
+        let f = self.fill.filter(|f| *f != "solid")?;
+        (fill.a() > 40 && fill != self.bg && size.x > 10.0 && size.y > 8.0 && size.x * size.y < 400_000.0).then_some(f)
+    }
+
+    /// Umriss leicht getönt und darüber Schraffur, Zickzack oder Punkte in der Füllfarbe.
+    fn fill_sketch(&mut self, poly: &[Pos2], fill: Color32, style: &str) {
+        self.inner.fill_shape(poly, fill.gamma_multiply(0.16));
+        let (lo, hi) = poly.iter().fold((pos2(f32::INFINITY, f32::INFINITY), pos2(f32::NEG_INFINITY, f32::NEG_INFINITY)), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
+        let gap = ((hi - lo).min_elem() / 5.0).clamp(4.0, 8.0);
+        let col = fill;
+        match style {
+            "dots" => {
+                let mut y = lo.y + gap / 2.0;
+                let mut row = 0;
+                while y < hi.y {
+                    let mut x = lo.x + gap / 2.0 + if row % 2 == 0 { 0.0 } else { gap / 2.0 };
+                    while x < hi.x {
+                        if inside(poly, pos2(x, y)) {
+                            self.inner.circle(wobble(pos2(x, y), 3, 0.6), 1.2, col, None);
+                        }
+                        x += gap;
+                    }
+                    y += gap * 0.87;
+                    row += 1;
+                }
+            }
+            "zigzag" => {
+                let lines = hachure(poly, -41.0, gap);
+                let mut path: Vec<Pos2> = Vec::with_capacity(lines.len() * 2);
+                for (k, (a, b)) in lines.into_iter().enumerate() {
+                    if k % 2 == 0 {
+                        path.extend([a, b]);
+                    } else {
+                        path.extend([b, a]);
+                    }
+                }
+                let moved: Vec<Pos2> = path.iter().map(|p| wobble(*p, 2, 0.8)).collect();
+                self.inner.polyline(&moved, 1.0, col, false);
+            }
+            _ => {
+                let mut lines = hachure(poly, -41.0, gap);
+                if style == "crosshatch" {
+                    lines.extend(hachure(poly, 49.0, gap));
+                }
+                for (a, b) in lines {
+                    self.inner.polyline(&[wobble(a, 1, 0.8), wobble(b, 2, 0.8)], 1.0, col, false);
+                }
+            }
+        }
+    }
+}
+
 impl Pen for SketchPen<'_> {
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
         let pts = bezier_points(p, 20);
@@ -3024,26 +3563,46 @@ impl Pen for SketchPen<'_> {
         self.sketch(pts, w, c, dashed);
     }
     fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
-        self.inner.rect(r, radius, fill, None);
+        match self.hatched(fill, r.size()).map(String::from) {
+            Some(style) => self.fill_sketch(&round_rect_points(r, radius), fill, &style),
+            None => self.inner.rect(r, radius, fill, None),
+        }
         if let Some((w, c)) = stroke {
             let pts = round_rect_points(r, radius);
             self.sketch(&pts, w, c, false);
         }
     }
     fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
-        self.inner.circle(c, r, fill, None);
+        let ring: Vec<Pos2> = (0..=24).map(|k| k as f32 / 24.0 * std::f32::consts::TAU).map(|a| c + vec2(a.cos(), a.sin()) * r).collect();
+        match self.hatched(fill, vec2(2.0 * r, 2.0 * r)).map(String::from) {
+            Some(style) => self.fill_sketch(&ring, fill, &style),
+            None => self.inner.circle(c, r, fill, None),
+        }
         if let Some((w, col)) = stroke {
-            let pts: Vec<Pos2> = (0..=24).map(|k| k as f32 / 24.0 * std::f32::consts::TAU).map(|a| c + vec2(a.cos(), a.sin()) * r).collect();
-            self.sketch(&pts, w, col, false);
+            self.sketch(&ring, w, col, false);
+        }
+    }
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        let (lo, hi) = pts.iter().fold((pos2(f32::INFINITY, f32::INFINITY), pos2(f32::NEG_INFINITY, f32::NEG_INFINITY)), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
+        match self.hatched(fill, hi - lo).map(String::from) {
+            Some(style) => self.fill_sketch(pts, fill, &style),
+            None => self.inner.fill_shape(pts, fill),
         }
     }
     fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
-        self.inner.polygon(pts, fill);
+        let (lo, hi) = pts.iter().fold((pos2(f32::INFINITY, f32::INFINITY), pos2(f32::NEG_INFINITY, f32::NEG_INFINITY)), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
+        // Dreiecke (Pfeilspitzen, Fächer nichtkonvexer Formen) bleiben voll
+        match self.hatched(fill, hi - lo).filter(|_| pts.len() > 3).map(String::from) {
+            Some(style) => self.fill_sketch(pts, fill, &style),
+            None => self.inner.polygon(pts, fill),
+        }
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        let c = self.ink_for(c);
         self.inner.text(p, anchor, s, size, bold, c);
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        let c = self.ink_for(c);
         self.inner.text_italic(p, anchor, s, size, bold, c);
     }
     fn image(&mut self, r: Rect, key: &str) {
@@ -3632,6 +4191,314 @@ pub fn clipart(pen: &mut dyn Pen, r: Rect, name: &str, accent: Color32, dark: bo
             pen.rect(Rect::from_min_max(p(2.0, 4.0), p(12.0, 14.0)), 1.0 * u, accent, None);
             pen.circle(p(7.0, 3.6), 2.0 * u, accent, None);
             pen.circle(p(12.4, 9.0), 2.0 * u, accent, None);
+        }
+        name => clipart_more(pen, r, name, accent, dark),
+    }
+}
+
+/// Weitere Cliparts (Büro, Technik, Natur, Reisen, Alltag, Gefühle) im selben 16er-Raster.
+fn clipart_more(pen: &mut dyn Pen, r: Rect, name: &str, accent: Color32, dark: bool) {
+    let side = r.width().min(r.height());
+    let o = r.center() - vec2(side, side) / 2.0;
+    let u = side / 16.0;
+    let p = |x: f32, y: f32| o + vec2(x, y) * u;
+    let rc = |x0: f32, y0: f32, x1: f32, y1: f32| Rect::from_min_max(p(x0, y0), p(x1, y1));
+    let ink = if dark { Color32::from_gray(230) } else { Color32::from_rgb(52, 56, 66) };
+    let paper = if dark { Color32::from_gray(70) } else { Color32::WHITE };
+    let grey = Color32::from_gray(150);
+    let yellow = Color32::from_rgb(246, 190, 40);
+    let red = Color32::from_rgb(220, 64, 70);
+    let green = Color32::from_rgb(46, 160, 90);
+    let blue = Color32::from_rgb(52, 120, 220);
+    let orange = Color32::from_rgb(240, 140, 40);
+    let brown = Color32::from_rgb(140, 92, 56);
+    let purple = Color32::from_rgb(140, 90, 200);
+    let w = (1.1 * u).max(1.0);
+    let poly = |pen: &mut dyn Pen, pts: &[(f32, f32)], c: Color32| pen.polygon(&pts.iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), c);
+    let line = |pen: &mut dyn Pen, pts: &[(f32, f32)], c: Color32, lw: f32| pen.polyline(&pts.iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), lw, c, false);
+    let arc = |cx: f32, cy: f32, rx: f32, ry: f32, a0: f32, a1: f32| -> Vec<(f32, f32)> {
+        (0..=16).map(|i| { let a = (a0 + (a1 - a0) * i as f32 / 16.0).to_radians(); (cx + rx * a.cos(), cy + ry * a.sin()) }).collect()
+    };
+    let cloud = |pen: &mut dyn Pen, c: Color32| {
+        pen.circle(p(5.5, 8.0), 3.0 * u, c, None);
+        pen.circle(p(9.0, 6.5), 3.8 * u, c, None);
+        pen.circle(p(12.0, 8.6), 2.6 * u, c, None);
+        pen.rect(rc(5.5, 8.0, 12.0, 11.2), 1.5 * u, c, None);
+    };
+    match name {
+        "laptop" => {
+            pen.rect(rc(3.0, 3.5, 13.0, 10.5), 0.8 * u, ink, None);
+            pen.rect(rc(4.0, 4.5, 12.0, 9.5), 0.3 * u, blue, None);
+            poly(pen, &[(1.0, 12.8), (15.0, 12.8), (13.6, 10.8), (2.4, 10.8)], grey);
+        }
+        "document" | "clipboard" => {
+            let top = if name == "clipboard" { 3.0 } else { 1.5 };
+            pen.rect(rc(3.5, top, 12.5, 14.5), 1.0 * u, paper, Some((w, ink)));
+            if name == "clipboard" {
+                pen.rect(rc(6.0, 1.8, 10.0, 4.2), 0.6 * u, brown, None);
+            }
+            for y in [6.0, 8.0, 10.0, 12.0] {
+                line(pen, &[(5.5, y), (10.5, y)], grey, 0.8 * u);
+            }
+        }
+        "folder" => {
+            poly(pen, &[(1.5, 4.0), (6.0, 4.0), (7.5, 5.5), (14.5, 5.5), (14.5, 13.5), (1.5, 13.5)], orange);
+            pen.rect(rc(1.5, 7.0, 14.5, 13.5), 0.6 * u, yellow, None);
+        }
+        "pencil" => {
+            poly(pen, &[(3.0, 13.0), (11.0, 5.0), (13.0, 7.0), (5.0, 15.0)], yellow);
+            poly(pen, &[(3.0, 13.0), (5.0, 15.0), (1.6, 16.0)], Color32::from_rgb(240, 210, 160));
+            poly(pen, &[(11.0, 5.0), (12.6, 3.4), (14.6, 5.4), (13.0, 7.0)], red);
+        }
+        "briefcase" => {
+            pen.rect(rc(6.0, 2.5, 10.0, 5.0), 0.8 * u, Color32::TRANSPARENT, Some((w, brown)));
+            pen.rect(rc(1.5, 4.5, 14.5, 13.5), 1.2 * u, brown, None);
+            line(pen, &[(1.5, 8.5), (14.5, 8.5)], mix(brown, Color32::BLACK, 0.3), w);
+        }
+        "printer" => {
+            pen.rect(rc(4.5, 2.0, 11.5, 6.0), 0.3 * u, paper, Some((w * 0.8, ink)));
+            pen.rect(rc(1.5, 5.5, 14.5, 11.5), 1.2 * u, grey, None);
+            pen.rect(rc(4.5, 9.5, 11.5, 14.5), 0.3 * u, paper, Some((w * 0.8, ink)));
+            pen.circle(p(12.5, 7.5), 0.7 * u, green, None);
+        }
+        "server" | "database" => {
+            if name == "server" {
+                for (k, y) in [2.0f32, 6.2, 10.4].iter().enumerate() {
+                    pen.rect(rc(2.5, *y, 13.5, *y + 3.6), 0.8 * u, ink, None);
+                    pen.circle(p(11.5, *y + 1.8), 0.7 * u, if k == 0 { green } else { blue }, None);
+                }
+            } else {
+                for y in [11.0f32, 7.5, 4.0] {
+                    pen.rect(rc(3.0, y - 0.2, 13.0, y + 3.0), 0.0, blue, None);
+                    pen.fill_shape(&arc(8.0, y + 3.0, 5.0, 1.6, 0.0, 180.0).iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), blue);
+                    line(pen, &arc(8.0, y, 5.0, 1.6, 0.0, 180.0), paper, 0.6 * u);
+                }
+                pen.fill_shape(&arc(8.0, 3.8, 5.0, 1.6, 0.0, 360.0).iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), mix(blue, Color32::WHITE, 0.35));
+            }
+        }
+        "wifi" => {
+            for (k, rr) in [8.0f32, 5.4, 2.8].iter().enumerate() {
+                line(pen, &arc(8.0, 12.5, *rr, *rr, 225.0, 315.0), if k == 0 { ink } else { mix(ink, accent, 0.25 * k as f32) }, 1.6 * u);
+            }
+            pen.circle(p(8.0, 12.5), 1.4 * u, ink, None);
+        }
+        "battery" => {
+            pen.rect(rc(1.5, 4.5, 13.5, 11.5), 1.2 * u, Color32::TRANSPARENT, Some((1.2 * u, ink)));
+            pen.rect(rc(13.5, 6.5, 15.0, 9.5), 0.4 * u, ink, None);
+            pen.rect(rc(3.0, 6.0, 10.0, 10.0), 0.4 * u, green, None);
+        }
+        "bug" => {
+            for y in [6.5f32, 9.0, 11.5] {
+                line(pen, &[(2.5, y - 1.0), (13.5, y + 1.0)], ink, 0.8 * u);
+                line(pen, &[(13.5, y - 1.0), (2.5, y + 1.0)], ink, 0.8 * u);
+            }
+            pen.circle(p(8.0, 5.0), 2.4 * u, ink, None);
+            pen.fill_shape(&arc(8.0, 9.5, 4.0, 5.0, 0.0, 360.0).iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), red);
+            line(pen, &[(8.0, 5.0), (8.0, 14.4)], ink, 0.8 * u);
+        }
+        "code" => {
+            pen.rect(rc(1.0, 2.5, 15.0, 13.5), 1.2 * u, ink, None);
+            line(pen, &[(5.5, 5.5), (3.0, 8.0), (5.5, 10.5)], green, 1.2 * u);
+            line(pen, &[(10.5, 5.5), (13.0, 8.0), (10.5, 10.5)], green, 1.2 * u);
+            line(pen, &[(9.0, 4.8), (7.0, 11.2)], paper, 1.0 * u);
+        }
+        "robot" => {
+            line(pen, &[(8.0, 1.5), (8.0, 4.0)], ink, w);
+            pen.circle(p(8.0, 1.5), 0.9 * u, red, None);
+            pen.rect(rc(3.0, 4.0, 13.0, 12.0), 2.0 * u, grey, None);
+            pen.circle(p(6.0, 7.5), 1.2 * u, blue, None);
+            pen.circle(p(10.0, 7.5), 1.2 * u, blue, None);
+            line(pen, &[(6.0, 10.0), (10.0, 10.0)], ink, w);
+            pen.rect(rc(5.0, 12.0, 11.0, 15.0), 0.8 * u, ink, None);
+        }
+        "rain" | "snow" | "lightning" => {
+            cloud(pen, if dark { Color32::from_gray(180) } else { Color32::from_gray(170) });
+            match name {
+                "rain" => {
+                    for x in [5.5f32, 8.5, 11.5] {
+                        line(pen, &[(x, 12.5), (x - 1.0, 15.0)], blue, 1.1 * u);
+                    }
+                }
+                "snow" => {
+                    for x in [5.0f32, 8.0, 11.0] {
+                        pen.circle(p(x, 13.6), 0.9 * u, if dark { Color32::WHITE } else { Color32::from_rgb(150, 190, 235) }, None);
+                    }
+                }
+                _ => poly(pen, &[(9.0, 10.5), (6.0, 13.8), (8.2, 13.8), (7.0, 16.0), (10.8, 12.4), (8.6, 12.4), (10.0, 10.5)], yellow),
+            }
+        }
+        "moon" => {
+            // Kreis minus versetzter Kreis, Bögen treffen sich in den Schnittpunkten
+            let mut pts = arc(8.0, 8.0, 6.5, 6.5, 23.36, 277.15);
+            pts.extend(arc(11.5, 6.0, 5.2, 5.2, 238.83, 61.68));
+            pen.fill_shape(&pts.iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), yellow);
+        }
+        "tree" => {
+            pen.rect(rc(7.0, 10.0, 9.0, 15.0), 0.3 * u, brown, None);
+            pen.circle(p(8.0, 6.5), 4.6 * u, green, None);
+            pen.circle(p(5.2, 9.0), 2.8 * u, green, None);
+            pen.circle(p(10.8, 9.0), 2.8 * u, green, None);
+        }
+        "flower" => {
+            line(pen, &[(8.0, 9.0), (8.0, 15.0)], green, 1.1 * u);
+            for k in 0..6 {
+                let a = (k as f32 * 60.0).to_radians();
+                pen.circle(p(8.0 + 2.8 * a.cos(), 6.0 + 2.8 * a.sin()), 1.9 * u, Color32::from_rgb(230, 100, 160), None);
+            }
+            pen.circle(p(8.0, 6.0), 1.6 * u, yellow, None);
+        }
+        "umbrella" => {
+            let mut top = arc(8.0, 8.0, 7.0, 6.0, 180.0, 360.0);
+            top.push((8.0, 8.0));
+            pen.fill_shape(&top.iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), red);
+            line(pen, &[(8.0, 8.0), (8.0, 13.5)], ink, w);
+            line(pen, &arc(9.2, 13.5, 1.2, 1.2, 0.0, 180.0), ink, w);
+        }
+        "car" => {
+            poly(pen, &[(4.0, 8.0), (5.5, 4.5), (10.5, 4.5), (12.0, 8.0)], blue);
+            pen.rect(rc(1.5, 7.5, 14.5, 11.5), 1.5 * u, blue, None);
+            poly(pen, &[(5.2, 7.6), (6.2, 5.4), (9.8, 5.4), (10.8, 7.6)], paper);
+            pen.circle(p(4.8, 11.8), 1.8 * u, ink, None);
+            pen.circle(p(11.2, 11.8), 1.8 * u, ink, None);
+        }
+        "bike" => {
+            pen.circle(p(4.0, 10.5), 3.0 * u, Color32::TRANSPARENT, Some((w, ink)));
+            pen.circle(p(12.0, 10.5), 3.0 * u, Color32::TRANSPARENT, Some((w, ink)));
+            line(pen, &[(4.0, 10.5), (7.0, 6.0), (11.0, 6.0), (12.0, 10.5)], red, w);
+            line(pen, &[(7.0, 6.0), (8.5, 10.5), (11.0, 6.0)], red, w);
+            line(pen, &[(6.0, 4.5), (8.0, 4.5)], ink, w);
+        }
+        "plane" => {
+            poly(pen, &[(1.5, 8.6), (14.0, 7.2), (15.0, 8.0), (14.0, 8.8)], blue);
+            poly(pen, &[(6.0, 8.2), (9.5, 8.0), (5.5, 14.0), (4.0, 14.0)], blue);
+            poly(pen, &[(6.0, 8.0), (9.5, 8.0), (5.5, 2.4), (4.0, 2.4)], blue);
+            poly(pen, &[(1.5, 8.6), (3.0, 8.4), (2.0, 5.0), (1.0, 5.0)], blue);
+        }
+        "train" => {
+            pen.rect(rc(3.0, 2.0, 13.0, 12.5), 2.0 * u, red, None);
+            pen.rect(rc(4.5, 3.5, 11.5, 7.5), 0.6 * u, paper, None);
+            pen.circle(p(5.5, 10.0), 0.9 * u, yellow, None);
+            pen.circle(p(10.5, 10.0), 0.9 * u, yellow, None);
+            line(pen, &[(5.0, 12.5), (3.0, 15.0)], ink, w);
+            line(pen, &[(11.0, 12.5), (13.0, 15.0)], ink, w);
+        }
+        "ship" => {
+            poly(pen, &[(1.0, 9.5), (15.0, 9.5), (12.5, 13.5), (3.5, 13.5)], blue);
+            pen.rect(rc(5.0, 5.5, 11.0, 9.5), 0.4 * u, paper, Some((w * 0.7, ink)));
+            pen.rect(rc(7.0, 2.5, 9.5, 5.5), 0.3 * u, red, None);
+            line(pen, &[(1.0, 15.0), (4.0, 14.2), (7.0, 15.0), (10.0, 14.2), (13.0, 15.0)], blue, 0.8 * u);
+        }
+        "pin" => {
+            let mut drop = arc(8.0, 6.0, 4.6, 4.6, 150.0, 390.0);
+            drop.push((8.0, 15.0));
+            pen.fill_shape(&drop.iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), red);
+            pen.circle(p(8.0, 6.0), 1.8 * u, Color32::WHITE, None);
+        }
+        "coffee" => {
+            pen.rect(rc(3.0, 6.0, 11.5, 14.0), 1.5 * u, brown, None);
+            pen.circle(p(12.0, 9.5), 2.2 * u, Color32::TRANSPARENT, Some((1.1 * u, brown)));
+            for x in [5.5f32, 8.5] {
+                line(pen, &[(x, 4.8), (x + 0.6, 3.6), (x, 2.4), (x + 0.6, 1.2)], grey, 0.8 * u);
+            }
+        }
+        "apple" => {
+            pen.circle(p(6.3, 9.3), 4.4 * u, red, None);
+            pen.circle(p(9.7, 9.3), 4.4 * u, red, None);
+            line(pen, &[(8.0, 5.5), (8.6, 2.5)], brown, w);
+            poly(pen, &[(8.6, 3.6), (11.5, 2.0), (12.0, 3.4), (9.2, 4.6)], green);
+        }
+        "cake" => {
+            pen.rect(rc(2.0, 8.0, 14.0, 14.5), 1.0 * u, Color32::from_rgb(240, 200, 150), None);
+            pen.rect(rc(2.0, 8.0, 14.0, 10.0), 1.0 * u, Color32::from_rgb(230, 110, 150), None);
+            for x in [5.0f32, 8.0, 11.0] {
+                pen.rect(rc(x - 0.4, 4.5, x + 0.4, 8.0), 0.2 * u, blue, None);
+                pen.circle(p(x, 3.8), 0.7 * u, orange, None);
+            }
+        }
+        "pizza" => {
+            poly(pen, &[(8.0, 15.0), (1.5, 3.0), (14.5, 3.0)], yellow);
+            pen.rect(rc(1.2, 1.8, 14.8, 3.6), 0.9 * u, Color32::from_rgb(210, 150, 80), None);
+            for (x, y) in [(6.0, 5.5), (10.0, 6.0), (8.0, 9.5)] {
+                pen.circle(p(x, y), 1.1 * u, red, None);
+            }
+        }
+        "graduation" => {
+            poly(pen, &[(8.0, 3.0), (15.0, 6.5), (8.0, 10.0), (1.0, 6.5)], ink);
+            poly(pen, &[(4.0, 8.0), (12.0, 8.0), (12.0, 12.0), (8.0, 13.5), (4.0, 12.0)], ink);
+            line(pen, &[(14.0, 7.0), (14.0, 11.5)], yellow, 0.8 * u);
+            pen.circle(p(14.0, 11.8), 0.7 * u, yellow, None);
+        }
+        "flask" => {
+            pen.rect(rc(6.5, 1.5, 9.5, 2.5), 0.3 * u, ink, None);
+            poly(pen, &[(6.8, 2.5), (9.2, 2.5), (9.2, 6.5), (13.8, 14.5), (2.2, 14.5), (6.8, 6.5)], Color32::from_gray(225));
+            poly(pen, &[(4.4, 10.5), (11.6, 10.5), (13.8, 14.5), (2.2, 14.5)], green);
+            pen.circle(p(7.0, 12.5), 0.6 * u, Color32::WHITE, None);
+        }
+        "medical" => {
+            pen.rect(rc(1.5, 1.5, 14.5, 14.5), 2.5 * u, red, None);
+            pen.rect(rc(6.5, 3.5, 9.5, 12.5), 0.3 * u, Color32::WHITE, None);
+            pen.rect(rc(3.5, 6.5, 12.5, 9.5), 0.3 * u, Color32::WHITE, None);
+        }
+        "pill" => {
+            let rot = |x: f32, y: f32| {
+                let (s, c) = (-std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2);
+                (8.0 + (x - 8.0) * c - (y - 8.0) * s, 8.0 + (x - 8.0) * s + (y - 8.0) * c)
+            };
+            let half = |x0: f32, x1: f32| -> Vec<(f32, f32)> { vec![rot(x0, 5.5), rot(x1, 5.5), rot(x1, 10.5), rot(x0, 10.5)] };
+            poly(pen, &half(4.5, 8.0), red);
+            poly(pen, &half(8.0, 11.5), paper);
+            let (a, b) = (rot(4.5, 8.0), rot(11.5, 8.0));
+            pen.circle(p(a.0, a.1), 2.5 * u, red, None);
+            pen.circle(p(b.0, b.1), 2.5 * u, paper, Some((0.6 * u, grey)));
+        }
+        "pulse" => {
+            pen.circle(p(5.5, 6.0), 3.3 * u, red.gamma_multiply(0.25), None);
+            pen.circle(p(10.5, 6.0), 3.3 * u, red.gamma_multiply(0.25), None);
+            line(pen, &[(0.5, 8.5), (4.0, 8.5), (5.5, 5.0), (7.5, 12.5), (9.5, 3.5), (11.0, 8.5), (15.5, 8.5)], red, 1.2 * u);
+        }
+        "ball" => {
+            pen.circle(p(8.0, 8.0), 6.8 * u, paper, Some((w, ink)));
+            let hex: Vec<(f32, f32)> = (0..5).map(|k| { let a = (-90.0 + 72.0 * k as f32).to_radians(); (8.0 + 2.6 * a.cos(), 8.0 + 2.6 * a.sin()) }).collect();
+            poly(pen, &hex, ink);
+            for &(x, y) in &hex {
+                line(pen, &[(x, y), (8.0 + (x - 8.0) * 2.4, 8.0 + (y - 8.0) * 2.4)], ink, 0.8 * u);
+            }
+        }
+        "medal" => {
+            poly(pen, &[(4.0, 1.0), (7.0, 1.0), (9.0, 7.0), (6.5, 8.0)], blue);
+            poly(pen, &[(12.0, 1.0), (9.0, 1.0), (7.0, 7.0), (9.5, 8.0)], red);
+            pen.circle(p(8.0, 10.5), 4.2 * u, yellow, Some((w * 0.8, orange)));
+            pen.text(p(8.0, 10.6), Align2::CENTER_CENTER, "1", 4.8 * u, true, orange);
+        }
+        "gift" => {
+            pen.rect(rc(2.0, 7.0, 14.0, 14.5), 0.6 * u, red, None);
+            pen.rect(rc(1.5, 5.0, 14.5, 7.5), 0.6 * u, mix(red, Color32::BLACK, 0.15), None);
+            pen.rect(rc(7.0, 5.0, 9.0, 14.5), 0.0, yellow, None);
+            pen.circle(p(6.0, 3.8), 1.8 * u, Color32::TRANSPARENT, Some((1.0 * u, yellow)));
+            pen.circle(p(10.0, 3.8), 1.8 * u, Color32::TRANSPARENT, Some((1.0 * u, yellow)));
+        }
+        "balloon" => {
+            pen.fill_shape(&arc(8.0, 6.5, 4.8, 5.6, 0.0, 360.0).iter().map(|&(x, y)| p(x, y)).collect::<Vec<_>>(), purple);
+            poly(pen, &[(7.2, 12.4), (8.8, 12.4), (8.0, 11.4)], purple);
+            line(pen, &[(8.0, 12.4), (7.2, 13.6), (8.8, 14.6), (8.0, 15.6)], ink, 0.7 * u);
+            pen.circle(p(6.3, 4.6), 1.0 * u, Color32::from_white_alpha(140), None);
+        }
+        "music" => {
+            line(pen, &[(6.0, 12.0), (6.0, 3.0), (13.0, 1.5), (13.0, 10.5)], ink, 1.1 * u);
+            line(pen, &[(6.0, 5.5), (13.0, 4.0)], ink, 1.1 * u);
+            pen.circle(p(4.5, 12.2), 2.0 * u, accent, None);
+            pen.circle(p(11.5, 10.7), 2.0 * u, accent, None);
+        }
+        "happy" | "sad" => {
+            pen.circle(p(8.0, 8.0), 7.0 * u, yellow, None);
+            pen.circle(p(5.6, 6.2), 0.9 * u, ink, None);
+            pen.circle(p(10.4, 6.2), 0.9 * u, ink, None);
+            let mouth = if name == "happy" { arc(8.0, 8.6, 3.6, 3.0, 20.0, 160.0) } else { arc(8.0, 13.2, 3.2, 2.4, 200.0, 340.0) };
+            line(pen, &mouth, ink, 1.0 * u);
+        }
+        "thumbs" => {
+            pen.rect(rc(1.5, 7.0, 4.5, 14.5), 0.6 * u, blue, None);
+            poly(pen, &[(5.0, 7.0), (8.0, 2.0), (9.5, 2.4), (9.0, 6.5), (14.0, 6.5), (14.6, 7.6), (13.0, 14.5), (5.0, 14.5)], yellow);
         }
         _ => pen.rect(r, 4.0 * u, accent.gamma_multiply(0.3), Some((w, accent))),
     }

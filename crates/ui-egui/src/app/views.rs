@@ -29,10 +29,23 @@ impl Mindfrei {
         let rows = self.visible_order();
         let mut finish: Option<bool> = None;
         let mut then_child = false;
-        egui::Frame::NONE.fill(k.card).show(ui, |ui| {
+        let narrow = self.outline_narrow;
+        let mut toggle = false;
+        // schmal: Blatt Papier in der Mitte auf grauem Grund; breit: über die ganze Fläche
+        egui::Frame::NONE.fill(if narrow { k.window } else { k.card }).show(ui, |ui| {
             ui.set_min_size(ui.available_size());
+            let full = ui.max_rect();
+            let seg = Rect::from_min_size(pos2(full.right() - 170.0, full.top() + 8.0), vec2(150.0, 24.0));
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                ui.add_space(18.0);
+                let avail = ui.available_width();
+                let w = if narrow { avail.min(780.0) } else { avail };
+                let paper = ui.painter().add(egui::Shape::Noop);
+                let top = ui.cursor().top();
+                ui.horizontal_top(|ui| {
+                ui.add_space((avail - w) / 2.0);
+                ui.vertical(|ui| {
+                ui.set_width(w);
+                ui.add_space(if narrow { 40.0 } else { 18.0 });
                 for id in rows {
                     let d = self.depth_rel(id);
                     let n = self.s.map.nodes[id].clone();
@@ -144,8 +157,36 @@ impl Mindfrei {
                     }
                 }
                 ui.add_space(40.0);
+                });
+                });
+                if narrow {
+                    let left = ui.min_rect().left() + (avail - w) / 2.0;
+                    let r = Rect::from_min_max(pos2(left, top + 16.0), pos2(left + w, ui.min_rect().bottom()));
+                    let shadow = egui::epaint::Shadow { offset: [0, 2], blur: 12, spread: 0, color: Color32::from_black_alpha(40) }.as_shape(r, 4.0);
+                    ui.painter().set(paper, egui::Shape::Vec(vec![shadow.into(), egui::Shape::rect_filled(r, 4.0, k.card)]));
+                }
             });
+            // Umschalter schmal/breit oben rechts
+            let p = ui.painter_at(full);
+            p.rect_filled(seg, 6.0, k.card);
+            p.rect_stroke(seg, 6.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+            for (i, (label, on)) in [(crate::i18n::tr("Schmal"), narrow), (crate::i18n::tr("Breit"), !narrow)].into_iter().enumerate() {
+                let r = Rect::from_min_size(seg.min + vec2(i as f32 * seg.width() / 2.0, 0.0), vec2(seg.width() / 2.0, seg.height())).shrink(2.0);
+                let resp = ui.interact(r, egui::Id::unique("outline_width").with(i), Sense::click());
+                if on {
+                    p.rect_filled(r, 5.0, k.accent_soft);
+                } else if resp.hovered() {
+                    p.rect_filled(r, 5.0, k.hover);
+                }
+                p.text(r.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.0), if on { k.text } else { k.dim });
+                if resp.clicked() && !on {
+                    toggle = true;
+                }
+            }
         });
+        if toggle {
+            self.run(if narrow { "view.outlineWide" } else { "view.outlineNarrow" });
+        }
         self.finish_edit(finish, then_child);
     }
 
@@ -403,7 +444,105 @@ impl Mindfrei {
         used
     }
 
+    /// Zeitnehmer unten links: Dauer seit Beginn der Präsentation.
+    fn present_clock(&self, painter: &egui::Painter, area: Rect, k: &Tok) {
+        let now = painter.ctx().input(|i| i.time);
+        let secs = (now - self.present_t0).max(0.0) as u64;
+        let text = if secs >= 3600 { format!("{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60) } else { format!("{:02}:{:02}", secs / 60, secs % 60) };
+        painter.text(area.left_bottom() + vec2(24.0, -20.0), Align2::LEFT_BOTTOM, format!("⏱ {text}"), FontId::proportional(13.0), k.dim);
+        painter.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+    }
+
+    /// Präsentation „Ast für Ast“: die ganze Map bleibt an ihrem Platz, jeder Schritt zeigt den nächsten Punkt.
+    fn presentation_traverse(&mut self, ui: &mut Ui) {
+        let Some(mut step) = self.present else { return };
+        let ctx = ui.ctx().clone();
+        let root = self.view_root.unwrap_or(self.s.map.root);
+        let order = mindfrei_core::slides::traverse(&self.s.map, root);
+        let (next, prev, esc, all) = ctx.input_mut(|i| {
+            let n = i.consume_key(Modifiers::NONE, Key::ArrowRight) || i.consume_key(Modifiers::NONE, Key::Space) || i.consume_key(Modifiers::NONE, Key::PageDown) || i.consume_key(Modifiers::NONE, Key::Enter) || i.consume_key(Modifiers::NONE, Key::ArrowDown);
+            let p = i.consume_key(Modifiers::NONE, Key::ArrowLeft) || i.consume_key(Modifiers::NONE, Key::PageUp) || i.consume_key(Modifiers::NONE, Key::ArrowUp) || i.consume_key(Modifiers::NONE, Key::Backspace);
+            let e = i.consume_key(Modifiers::NONE, Key::Escape);
+            let a = i.consume_key(Modifiers::NONE, Key::End);
+            (n, p, e, a)
+        });
+        let t = self.theme().clone();
+        let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
+        let area = resp.rect;
+        painter.rect_filled(area, 0.0, t.background);
+        let inking = self.ink.tool != InkTool::None;
+        if next || (resp.clicked() && !inking) {
+            step += 1;
+        }
+        if prev || (resp.secondary_clicked() && !inking) {
+            step = step.saturating_sub(1);
+        }
+        if all {
+            step = order.len().saturating_sub(1);
+        }
+        if esc && inking {
+            self.ink.tool = InkTool::None;
+        } else if esc || step >= order.len() {
+            self.present = None;
+            self.present_traverse = false;
+            self.ink = Ink::default();
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+            return;
+        }
+        self.present = Some(step);
+        let shown: std::collections::HashSet<NodeId> = order[..=step].iter().copied().collect();
+        let cur = order[step];
+        let (lines, full) = self.cached_layout(&painter, root);
+        let layout = full.only(&self.s.map, &|id| shown.contains(&id));
+        // ganze Map einpassen, damit nichts springt
+        let b = full.bounds;
+        let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
+        let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let hits = std::collections::HashSet::new();
+        Scene {
+            map: &self.s.map,
+            layout: &layout,
+            theme: &t,
+            lines: &lines_fn,
+            text_w: &tw,
+            z,
+            origin,
+            selected: None,
+            multi: &hits,
+            images: &self.images,
+            clip: None,
+            hits: &hits,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+        }
+        .draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+        let k = Tok::of(&t);
+        // der eben gezeigte Punkt ist hervorgehoben
+        if let Some(p) = layout.get(cur) {
+            let r = Rect::from_min_size(origin + vec2(p.rect.x, p.rect.y) * z, vec2(p.rect.w, p.rect.h) * z).expand(5.0);
+            painter.rect_stroke(r, 8.0, Stroke::new(2.5, k.accent), egui::StrokeKind::Outside);
+        }
+        painter.text(
+            area.right_bottom() - vec2(24.0, 20.0),
+            Align2::RIGHT_BOTTOM,
+            crate::i18n::trf("{} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet", &[&(step + 1), &order.len()]),
+            FontId::proportional(13.0),
+            k.dim,
+        );
+        let w = area.width() * (step + 1) as f32 / order.len() as f32;
+        painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
+        self.present_clock(&painter, area, &k);
+        self.ink(ui, &painter, &resp, step);
+    }
+
     pub(super) fn presentation(&mut self, ui: &mut Ui) {
+        if self.present_traverse {
+            return self.presentation_traverse(ui);
+        }
         let Some(mut slide) = self.present else { return };
         let ctx = ui.ctx().clone();
         let slides = mindfrei_core::slides::shown(&self.s.map);
@@ -507,6 +646,7 @@ impl Mindfrei {
         // Fortschrittsbalken
         let w = area.width() * (slide + 1) as f32 / slides.len() as f32;
         painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
+        self.present_clock(&painter, area, &k);
         self.ink(ui, &painter, &resp, slide);
     }
 

@@ -127,6 +127,69 @@ pub const CLIPARTS: &[(&str, &str)] = &[
     ("sun", "Sonne"),
     ("leaf", "Natur"),
     ("puzzle", "Baustein"),
+    // Büro
+    ("laptop", "Laptop"),
+    ("document", "Dokument"),
+    ("folder", "Ordner"),
+    ("pencil", "Bleistift"),
+    ("briefcase", "Aktentasche"),
+    ("printer", "Drucker"),
+    ("clipboard", "Klemmbrett"),
+    // Technik
+    ("server", "Server"),
+    ("database", "Datenbank"),
+    ("wifi", "Funknetz"),
+    ("battery", "Akku"),
+    ("bug", "Fehler"),
+    ("code", "Programmcode"),
+    ("robot", "Roboter"),
+    // Natur und Wetter
+    ("rain", "Regen"),
+    ("snow", "Schnee"),
+    ("lightning", "Gewitter"),
+    ("moon", "Mond"),
+    ("tree", "Baum"),
+    ("flower", "Blume"),
+    ("umbrella", "Schirm"),
+    // Verkehr und Reisen
+    ("car", "Auto"),
+    ("bike", "Fahrrad"),
+    ("plane", "Flugzeug"),
+    ("train", "Zug"),
+    ("ship", "Schiff"),
+    ("pin", "Ort"),
+    // Essen
+    ("coffee", "Kaffee"),
+    ("apple", "Apfel"),
+    ("cake", "Kuchen"),
+    ("pizza", "Pizza"),
+    // Bildung und Gesundheit
+    ("graduation", "Abschluss"),
+    ("flask", "Labor"),
+    ("medical", "Medizin"),
+    ("pill", "Tablette"),
+    ("pulse", "Herzschlag"),
+    // Sport und Feiern
+    ("ball", "Ball"),
+    ("medal", "Medaille"),
+    ("gift", "Geschenk"),
+    ("balloon", "Ballon"),
+    ("music", "Musik"),
+    // Gefühle
+    ("happy", "Fröhlich"),
+    ("sad", "Traurig"),
+    ("thumbs", "Daumen hoch"),
+];
+
+/// Gruppen der Cliparts für die Auswahl (Name der Gruppe, Schlüssel).
+pub const CLIPART_GROUPS: &[(&str, &[&str])] = &[
+    ("Zeichen", &["idea", "star", "heart", "check", "cross", "warning", "question", "info", "target", "puzzle", "lock", "key"]),
+    ("Arbeit", &["rocket", "trophy", "flag", "person", "team", "gear", "clock", "calendar", "mail", "phone", "chart", "money", "book", "laptop", "document", "folder", "pencil", "briefcase", "printer", "clipboard"]),
+    ("Technik", &["server", "database", "wifi", "battery", "bug", "code", "robot", "globe", "cloud"]),
+    ("Natur", &["sun", "leaf", "rain", "snow", "lightning", "moon", "tree", "flower", "umbrella"]),
+    ("Reisen", &["house", "car", "bike", "plane", "train", "ship", "pin"]),
+    ("Alltag", &["coffee", "apple", "cake", "pizza", "graduation", "flask", "medical", "pill", "pulse", "ball", "medal", "gift", "balloon", "music"]),
+    ("Gefühle", &["happy", "sad", "thumbs"]),
 ];
 
 pub fn is_clipart(key: &str) -> bool {
@@ -136,6 +199,20 @@ pub fn is_clipart(key: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_clipart_in_exactly_one_group() {
+        for (k, _) in CLIPARTS {
+            let n = CLIPART_GROUPS.iter().filter(|(_, v)| v.contains(k)).count();
+            assert_eq!(n, 1, "{k} steht in {n} Gruppen");
+        }
+        for (_, v) in CLIPART_GROUPS {
+            for k in *v {
+                assert!(CLIPARTS.iter().any(|(c, _)| c == k), "{k} ist kein Clipart");
+            }
+        }
+        assert!(CLIPARTS.len() >= 70);
+    }
 
     #[test]
     fn base64_roundtrip() {

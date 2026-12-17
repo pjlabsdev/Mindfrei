@@ -38,8 +38,12 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 Update-Ablauf nach [GridCraft](https://github.com/storytold/gridcraft) und
 [craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0).
 
-Die 30 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.rs`) und der
-Formelsatz (`crates/core/src/formula.rs`) sind eigene Arbeit im Code, ohne fremde Grafiken.
+Die 74 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.rs`), die Vorlagen
+(`crates/core/src/templates.rs`), Füllmuster und Symbole und der Formelsatz
+(`crates/core/src/formula.rs`) sind eigene Arbeit im Code, ohne fremde Grafiken; Ideen wie
+handgezeichnete Schraffur oder die Präsentation Ast für Ast sind nur als Anregung genommen.
+Die Rechtschreibprüfung nutzt die Bibliothek spellbook (MPL-2.0) und Hunspell-Wörterbücher, die
+schon auf dem Rechner liegen; Mindfrei liefert selbst kein Wörterbuch mit.
 Der Import des binären .emmx-Formats (`crates/core/src/kiwi.rs`, `import.rs`) liest das offene
 Kiwi-Schemaformat von Evan Wallace (MIT); der dort hinterlegte Schlüssel zum Lesen des
 Dateischemas dient nur dem Öffnen vorhandener Dateien (Interoperabilität), es werden keine
