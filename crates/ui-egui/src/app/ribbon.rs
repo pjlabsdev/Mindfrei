@@ -1974,9 +1974,10 @@ fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Dunkler Modus", |ui| {
-        let dark = app.canvas_dark();
-        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Arbeitsfläche zwischen hell und dunkel umschalten", dark, true).clicked() {
-            app.run("view.paperToggle");
+        // wie in Word: schaltet das Programm um; das Papier richtet sich nach Design und Einstellung
+        let dark = app.ui_dark();
+        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein", dark, true).clicked() {
+            app.run("view.darkMode");
         }
     });
     group(ui, k, "Anzeigen", |ui| {
