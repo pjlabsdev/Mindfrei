@@ -553,22 +553,31 @@ impl Mindfrei {
 
     pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
         let Some(orig) = self.recovery.clone() else { return };
-        let mut choice = None;
-        egui::Window::new(crate::i18n::tr("Wiederherstellen?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet."));
-            if !orig.is_empty() {
-                ui.label(RichText::new(crate::i18n::trf("Datei: {}", &[&orig])).small());
-            }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Wiederherstellen")).clicked() {
-                    choice = Some(true);
+        use super::dialog::{Dialog, Role};
+        let r = Dialog::new(crate::i18n::tr("Dokumentwiederherstellung"))
+            .width(380.0)
+            .button("Wiederherstellen", Role::Default)
+            .button("Verwerfen", Role::Plain)
+            .button("Später", Role::Cancel)
+            .show(ctx, |ui| {
+                ui.label(RichText::new(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.")).strong());
+                if !orig.is_empty() {
+                    super::dialog::hint(ui, &crate::i18n::trf("Datei: {}", &[&orig]));
                 }
-                if ui.button(crate::i18n::tr("Verwerfen")).clicked() {
-                    choice = Some(false);
-                }
+                super::dialog::hint(ui, crate::i18n::tr("Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten."));
             });
-        });
+        if r.cancel {
+            // Sicherung behalten und beim nächsten Start wieder fragen
+            self.recovery = None;
+            self.recovery_file = None;
+        }
+        let choice = if r.is("Wiederherstellen") {
+            Some(true)
+        } else if r.is("Verwerfen") {
+            Some(false)
+        } else {
+            None
+        };
         if let Some(restore) = choice {
             self.recovery = None;
             if let Some(mm) = self.recovery_file.take() {

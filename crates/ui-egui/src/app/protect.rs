@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::i18n::{tr, trf};
-use egui::{Align2, RichText, Vec2};
+use egui::RichText;
 
 pub(crate) enum PwKind {
     /// geschützte Datei öffnen
@@ -47,61 +47,59 @@ impl Mindfrei {
         } else {
             tr("Mit Kennwort schützen")
         };
-        let mut act = Act::None;
-        egui::Window::new(title).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.set_max_width(360.0);
-            match &dlg.kind {
-                PwKind::Open(p) => {
-                    let name = p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-                    ui.label(trf("„{}“ ist mit einem Kennwort geschützt.", &[&name]));
+        let ready = !dlg.pw.is_empty() && (!set || dlg.pw == dlg.pw2);
+        use super::dialog::{Dialog, Role};
+        let r = Dialog::new(title)
+            .id("kennwort")
+            .width(340.0)
+            .button_if("OK", Role::Default, ready)
+            .button("Abbrechen", Role::Cancel)
+            .button_if("Schutz aufheben", Role::Aside, set && protected)
+            .show(ctx, |ui| {
+                ui.set_max_width(380.0);
+                match &dlg.kind {
+                    PwKind::Open(p) => {
+                        let name = p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
+                        ui.label(trf("„{}“ ist mit einem Kennwort geschützt.", &[&name]));
+                    }
+                    PwKind::Recover { .. } => {
+                        ui.label(tr("Die Sicherung ist mit dem Kennwort der Datei geschützt."));
+                    }
+                    PwKind::Set => {
+                        super::dialog::hint(ui, tr("Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen."));
+                    }
                 }
-                PwKind::Recover { .. } => {
-                    ui.label(tr("Die Sicherung ist mit dem Kennwort der Datei geschützt."));
-                }
-                PwKind::Set => {
-                    ui.label(tr("Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen."));
-                }
-            }
-            ui.add_space(8.0);
-            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
-            egui::Grid::new("kennwort").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                ui.label(tr("Kennwort"));
-                let r = ui.add(egui::TextEdit::singleline(&mut dlg.pw).password(true).desired_width(220.0));
-                if dlg.focus {
-                    r.request_focus();
-                    dlg.focus = false;
-                }
-                ui.end_row();
-                if set {
-                    ui.label(tr("Kennwort bestätigen"));
-                    ui.add(egui::TextEdit::singleline(&mut dlg.pw2).password(true).desired_width(220.0));
+                ui.add_space(8.0);
+                egui::Grid::new("kennwort").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+                    ui.label(tr("Kennwort"));
+                    let r = ui.add(egui::TextEdit::singleline(&mut dlg.pw).password(true).desired_width(220.0));
+                    if dlg.focus {
+                        r.request_focus();
+                        dlg.focus = false;
+                    }
                     ui.end_row();
+                    if set {
+                        ui.label(tr("Kennwort bestätigen"));
+                        ui.add(egui::TextEdit::singleline(&mut dlg.pw2).password(true).desired_width(220.0));
+                        ui.end_row();
+                    }
+                });
+                let mismatch = set && !dlg.pw2.is_empty() && dlg.pw != dlg.pw2;
+                if let Some(e) = &dlg.error {
+                    ui.label(RichText::new(crate::i18n::tr_dyn(e)).color(Color32::from_rgb(0xd1, 0x34, 0x38)));
+                } else if mismatch {
+                    ui.label(RichText::new(tr("Die Kennwörter stimmen nicht überein.")).color(Color32::from_rgb(0xd1, 0x34, 0x38)));
                 }
             });
-            let mismatch = set && !dlg.pw2.is_empty() && dlg.pw != dlg.pw2;
-            if let Some(e) = &dlg.error {
-                ui.label(RichText::new(crate::i18n::tr_dyn(e)).color(Color32::from_rgb(0xd1, 0x34, 0x38)));
-            } else if mismatch {
-                ui.label(RichText::new(tr("Die Kennwörter stimmen nicht überein.")).color(Color32::from_rgb(0xd1, 0x34, 0x38)));
-            }
-            ui.add_space(8.0);
-            let ready = !dlg.pw.is_empty() && (!set || dlg.pw == dlg.pw2);
-            ui.horizontal(|ui| {
-                let ok = if set { tr("Schützen") } else { tr("Öffnen") };
-                if ui.add_enabled(ready, egui::Button::new(ok)).clicked() || (enter && ready) {
-                    act = Act::Ok;
-                }
-                if set && protected && ui.button(tr("Schutz aufheben")).clicked() {
-                    act = Act::Remove;
-                }
-                if ui.button(tr("Abbrechen")).clicked() {
-                    act = Act::Cancel;
-                }
-            });
-        });
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
-            act = Act::Cancel;
-        }
+        let act = if r.cancel {
+            Act::Cancel
+        } else if r.is("OK") {
+            Act::Ok
+        } else if r.is("Schutz aufheben") {
+            Act::Remove
+        } else {
+            Act::None
+        };
         match act {
             Act::None => {}
             Act::Cancel => self.password_dlg = None,
