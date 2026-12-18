@@ -11,7 +11,7 @@ Mindfrei es un programa de mapas mentales: ordena ideas, planes, proyectos y con
 3. Pulse `Tab` para añadir un **subtema** y escriba su texto.
 4. Pulse `Enter` para añadir un **tema hermano** en el mismo nivel. Así crece su mapa, tema a tema.
 5. Con las flechas se mueve entre los temas; `F2` o un doble clic cambia el texto.
-6. Elija un diseño que le guste en la pestaña **Diseño**.
+6. Elija un diseño que le guste en la pestaña **Formato**.
 7. Guarde con `⌘S`. La primera vez Mindfrei pregunta por la ubicación y el nombre.
 
 > Consejo: `Alt+Q` abre la búsqueda de comandos. Escriba lo que quiere hacer (por ejemplo «nota» o «PDF») y Mindfrei muestra el comando adecuado. Así encuentra cualquier función sin recorrer la cinta.
@@ -52,12 +52,12 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
-- **Formato:** forma, borde, relleno, sombra, tamaño y línea del tema seleccionado, color de la rama, marcador e iconos.
+- **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo.
 - **Disposición:** distribución de las ramas, forma y estilo de línea, página y papel.
-- **Diseño:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom y opciones de visualización.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
+- **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados.
 - **Cajetín:** solo aparece mientras edita un cajetín.
 
 Un doble clic en una pestaña o `⌘F1` oculta y muestra la cinta. Si el ratón se detiene sobre un botón, una indicación explica qué hace y nombra su atajo.
@@ -132,7 +132,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `Supr` elimina el tema con todos sus subtemas.
 - `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa.
-- **Formato › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
+- **Formato de tema › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
 
@@ -166,7 +166,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 La interfaz y el lienzo se ajustan por separado:
 
 - **Vista › Cambiar modos** alterna el programa entre claro y oscuro.
-- **Diseño › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
+- **Formato › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
 
 ## Mostrar
 
@@ -198,7 +198,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Iconos
 
-**Formato › Iconos** muestra directamente los iconos más usados. **Más** abre la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
+**Formato de tema › Iconos** muestra directamente los iconos más usados. **Más** abre la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
 
 ## Etiquetas
 
@@ -237,7 +237,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Superíndice y subíndice
 
-**Formato › Superíndice** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
+**Formato de tema › Superíndice** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
 
 # Conexiones y grupos {#verbindungen}
 
@@ -269,7 +269,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - **Borrar todo el formato** (`⌃Espacio` para el formato de caracteres) devuelve el tema al diseño.
 - Párrafo: alinear a la izquierda `⌘L`, centrar `⌘E`, alinear a la derecha `⌘R`, interlineado.
 
-## Aspecto del tema (pestaña Formato)
+## Aspecto del tema (pestaña Formato de tema)
 
 - **Forma:** una forma propia para este tema, como rectángulo, redondeado, elipse, rombo, hexágono, nube, nota o solo subrayado.
 - **Borde:** color, grosor y tipo de trazo.
@@ -282,7 +282,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Guardar diseños propios
 
-Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Diseño › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
+Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Formato › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
 
 # Disposición y página {#gestalten}
 
@@ -325,7 +325,7 @@ En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO
 
 ## Diseños
 
-La pestaña **Diseño** ofrece 55 temas de diseño. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
@@ -559,11 +559,11 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 
 ## Preguntas frecuentes
 
-- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Formato › Bloquear**.
+- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Formato de tema › Bloquear**.
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
-- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Diseño › Lienzo**.
+- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Formato › Lienzo**.
 - **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
 - **No encuentro una función.** Pulse `Alt+Q` y escriba su nombre.

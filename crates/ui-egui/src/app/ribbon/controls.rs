@@ -82,7 +82,7 @@ pub(super) fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
     out
 }
 
-/// Gruppe „Thema“ im Register Format: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
+/// Gruppe „Thema“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let is_root = app.s.sel == app.s.map.root;

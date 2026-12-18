@@ -85,7 +85,7 @@ fn window_shows_chapters_search_and_jumps() {
             out.textures_delta.clear();
         }
     };
-    app.ribbon_tab = 2;
+    app.ribbon_tab = crate::app::ribbon::PT_TAB;
     app.run("help.manual");
     assert!(app.manual.open);
     assert_eq!(app.manual.chapter, "format");

@@ -99,6 +99,8 @@ impl Check {
             c.app.ribbon_tab = tab;
             c.frames(&format!("Register {}", ribbon::TABS[tab]));
         }
+        c.app.ribbon_tab = ribbon::PT_TAB;
+        c.frames("Register Punktformat");
         // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
         c.app.open_title_block(None);

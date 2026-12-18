@@ -11,7 +11,7 @@ Mindfrei ist ein Mindmap-Programm: Gedanken, Pläne, Projekte und Wissen ordnen 
 3. Drücken Sie `Tab`, um einen **Unterpunkt** anzulegen, und schreiben Sie seinen Text.
 4. Drücken Sie `Enter`, um einen **Nachbarpunkt** auf derselben Ebene anzulegen. So entsteht Punkt für Punkt Ihre Map.
 5. Mit den Pfeiltasten wechseln Sie zwischen den Punkten, mit `F2` oder einem Doppelklick ändern Sie den Text.
-6. Wählen Sie im Register **Design** ein Design, das Ihnen gefällt.
+6. Wählen Sie im Register **Format** ein Design, das Ihnen gefällt.
 7. Speichern Sie mit `⌘S`. Beim ersten Speichern fragt Mindfrei nach Ort und Namen.
 
 > Tipp: Mit `Alt+Q` öffnen Sie die Befehlssuche. Tippen Sie, was Sie tun möchten (zum Beispiel „Notiz“ oder „PDF“), und Mindfrei zeigt den passenden Befehl. So finden Sie jede Funktion, ohne das Menüband zu durchsuchen.
@@ -52,12 +52,12 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
-- **Format:** Form, Rahmen, Füllung, Schatten, Größe und Linie des ausgewählten Punkts, Astfarbe, Markierung und Symbole.
+- **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche.
 - **Gestalten:** Anordnung der Äste, Form und Linienführung, Seite und Papier.
-- **Design:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
+- **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
 Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.
@@ -132,7 +132,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
 - `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen.
-- **Format › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
+- **Punktformat › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
 
@@ -166,7 +166,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 - **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel.
-- **Design › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
+- **Format › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
 
 ## Anzeigen
 
@@ -198,7 +198,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Symbole
 
-Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** öffnet die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
+Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. **Weitere** öffnet die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
 
 ## Tags
 
@@ -237,7 +237,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Hoch- und tiefgestellt
 
-**Format › Hochgestellt** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
+**Punktformat › Hochgestellt** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
 
 # Verbindungen und Gruppen {#verbindungen}
 
@@ -269,7 +269,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.
 - Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand.
 
-## Aussehen des Punkts (Register Format)
+## Aussehen des Punkts (Register Punktformat)
 
 - **Form:** eigene Form für diesen Punkt, etwa Rechteck, abgerundet, Ellipse, Raute, Sechseck, Wolke, Zettel oder nur unterstrichen.
 - **Rahmen:** Farbe, Stärke und Strichart.
@@ -282,7 +282,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Eigene Designs speichern
 
-Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Design › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
+Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Format › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
 
 # Anordnung und Seite {#gestalten}
 
@@ -325,7 +325,7 @@ Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 
 
 ## Designs
 
-Das Register **Design** bietet 55 Designvorlagen. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
@@ -559,11 +559,11 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 
 ## Häufige Fragen
 
-- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Format › Sperren** noch einmal klicken.
+- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Punktformat › Sperren** noch einmal klicken.
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
-- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Design › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
+- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Format › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.

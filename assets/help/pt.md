@@ -11,7 +11,7 @@ O Mindfrei é um programa de mapas mentais: você organiza ideias, planos, proje
 3. Pressione `Tab` para adicionar um **subtópico** e digite o texto dele.
 4. Pressione `Enter` para adicionar um **tópico irmão** no mesmo nível. Assim seu mapa cresce, tópico por tópico.
 5. Use as setas para passar de um tópico a outro; `F2` ou um clique duplo altera o texto.
-6. Escolha um design de que goste na guia **Design**.
+6. Escolha um design de que goste na guia **Formatar**.
 7. Salve com `⌘S`. Na primeira vez, o Mindfrei pergunta o local e o nome.
 
 > Dica: `Alt+Q` abre a pesquisa de comandos. Digite o que deseja fazer (por exemplo “nota” ou “PDF”) e o Mindfrei mostra o comando certo. Assim você encontra qualquer função sem percorrer a faixa de opções.
@@ -52,12 +52,12 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
-- **Formatar:** forma, borda, preenchimento, sombra, tamanho e linha do tópico selecionado, cor do ramo, marcador e ícones.
+- **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho.
 - **Layout:** organização dos ramos, forma e estilo das linhas, página e papel.
-- **Design:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom e opções de exibição.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
+- **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
 
 Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.
@@ -132,7 +132,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `Delete` exclui o tópico com todos os subtópicos.
 - `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa.
-- **Formatar › Bloquear** protege um tópico contra edição, movimentação e exclusão.
+- **Formato do tópico › Bloquear** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
 
@@ -166,7 +166,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 A interface e a área de trabalho são ajustadas separadamente:
 
 - **Exibir › Alternar modos** alterna o programa entre claro e escuro.
-- **Design › Área de trabalho** define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
+- **Formatar › Área de trabalho** define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
 
 ## Mostrar
 
@@ -198,7 +198,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Ícones
 
-**Formatar › Ícones** mostra diretamente os ícones mais usados. **Mais** abre a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
+**Formato do tópico › Ícones** mostra diretamente os ícones mais usados. **Mais** abre a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
 
 ## Etiquetas
 
@@ -237,7 +237,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Sobrescrito e subscrito
 
-**Formatar › Sobrescrito** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
+**Formato do tópico › Sobrescrito** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
 
 # Ligações e grupos {#verbindungen}
 
@@ -269,7 +269,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - **Limpar toda a formatação** (`⌃Espaço` para a formatação de caracteres) devolve o tópico ao design.
 - Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas.
 
-## Aparência do tópico (guia Formatar)
+## Aparência do tópico (guia Formato do tópico)
 
 - **Forma:** uma forma própria para este tópico, como retângulo, arredondado, elipse, losango, hexágono, nuvem, nota ou só sublinhado.
 - **Borda:** cor, espessura e tipo de traço.
@@ -282,7 +282,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Salvar designs próprios
 
-Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Design › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
+Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Formatar › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
 
 # Layout e página {#gestalten}
 
@@ -325,7 +325,7 @@ Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei con
 
 ## Designs
 
-A guia **Design** oferece 55 temas de design. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
 
 ## Cores
 
@@ -559,11 +559,11 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 
 ## Perguntas frequentes
 
-- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Formatar › Bloquear**.
+- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Formato do tópico › Bloquear**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
 - **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.
-- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Design › Área de trabalho**.
+- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Formatar › Área de trabalho**.
 - **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
 - **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
 - **Não encontro uma função.** Pressione `Alt+Q` e digite o nome dela.

@@ -29,7 +29,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
-                if app.ribbon_tab == TB_TAB && !app.tb_tab_shown() {
+                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) {
                     app.ribbon_tab = 2;
                 }
                 let tab = app.ribbon_tab;
@@ -99,12 +99,12 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
     match tab {
         0 => tab_start(app, ui, k),
         1 => tab_insert(app, ui, k),
-        2 => tab_format(app, ui, k),
+        2 => tab_style(app, ui, k),
         3 => tab_design(app, ui, k),
-        4 => tab_style(app, ui, k),
-        5 => tab_view(app, ui, k),
-        6 => tab_slides(app, ui, k),
-        7 => tab_help(app, ui, k),
+        4 => tab_view(app, ui, k),
+        5 => tab_slides(app, ui, k),
+        6 => tab_help(app, ui, k),
+        PT_TAB => tab_format(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }
@@ -154,21 +154,22 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                 }
             }
 
-            if app.tb_tab_shown() {
-                // Kontext-Register in Akzentfarbe (nach dem Einfügen und solange der Schriftkopf angeklickt ist)
-                ui.add_space(6.0);
-                let name = crate::i18n::tr("Schriftkopf");
-                let active = app.ribbon_tab == TB_TAB;
-                let font = FontId::new(13.5, draw::ui_bold());
-                let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.accent).size().x;
-                let (r, resp) = ui.allocate_exact_size(vec2(tw + 26.0, 30.0), Sense::click());
-                tab_rects.push((TB_TAB, r));
-                let bg = r.shrink2(vec2(1.0, 3.0));
-                ui.painter().rect_filled(bg, 5.0, if resp.hovered() { mix_c(k.accent_soft, k.accent, 0.12) } else { k.accent_soft });
-                ui.painter().text(r.center(), Align2::CENTER_CENTER, name, font, k.accent);
-                if active && !app.ribbon_collapsed {
-                    ui.painter().rect_filled(Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0)), 1.5, k.accent);
+            // Kontext-Register in Akzentfarbe hinter den festen Registern
+            ui.add_space(6.0);
+            if app.pt_tab_shown() {
+                let resp = context_tab(app, ui, k, PT_TAB, "Punktformat", &mut tab_rects);
+                if resp.on_hover_text(crate::i18n::tr("Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole")).clicked() {
+                    // wie die übrigen Register: zweiter Klick blendet das Menüband aus
+                    if app.ribbon_tab == PT_TAB && !app.ribbon_collapsed {
+                        app.ribbon_collapsed = true;
+                    } else {
+                        app.ribbon_tab = PT_TAB;
+                        app.ribbon_collapsed = false;
+                    }
                 }
+            }
+            if app.tb_tab_shown() {
+                let resp = context_tab(app, ui, k, TB_TAB, "Schriftkopf", &mut tab_rects);
                 if resp.on_hover_text(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder")).clicked() {
                     app.open_title_block(None);
                 }
@@ -222,4 +223,21 @@ pub(super) fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     }
     ui.add_space(6.0);
     r
+}
+
+/// Ein Kontext-Register (Punktformat, Schriftkopf): Name in Akzentfarbe auf zartem Grund.
+fn context_tab(app: &Mindfrei, ui: &mut Ui, k: &Tok, tab: usize, name: &str, tab_rects: &mut Vec<(usize, Rect)>) -> egui::Response {
+    let name = crate::i18n::trc("Register", name);
+    let active = app.ribbon_tab == tab;
+    let font = FontId::new(13.5, draw::ui_bold());
+    let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.accent).size().x;
+    let (r, resp) = ui.allocate_exact_size(vec2(tw + 26.0, 30.0), Sense::click());
+    tab_rects.push((tab, r));
+    let bg = r.shrink2(vec2(1.0, 3.0));
+    ui.painter().rect_filled(bg, 5.0, if resp.hovered() { mix_c(k.accent_soft, k.accent, 0.12) } else { k.accent_soft });
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, name, font, k.accent);
+    if active && !app.ribbon_collapsed {
+        ui.painter().rect_filled(Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0)), 1.5, k.accent);
+    }
+    resp
 }

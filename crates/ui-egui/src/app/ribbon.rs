@@ -34,11 +34,17 @@ pub use controls::*;
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-pub const TABS: [&str; 8] = ["Start", "Einfügen", "Format", "Gestalten", "Design", "Ansicht", "Folien", "Hilfe"];
+/// Format enthält das Aussehen der ganzen Map (Design, Text, Fläche, Arbeitsfläche); das Aussehen
+/// der ausgewählten Punkte steht im Kontext-Register Punktformat.
+pub const TABS: [&str; 7] = ["Start", "Einfügen", "Format", "Gestalten", "Ansicht", "Folien", "Hilfe"];
 
 /// Kontext-Register „Schriftkopf“: steht hinter den festen Registern, nur solange der
 /// Schriftkopf gewählt ist (wie die Kopf- und Fußzeilentools in Office).
 pub const TB_TAB: usize = TABS.len();
+
+/// Kontext-Register „Punktformat“: Astfarbe, Markierung, Form und Symbole der ausgewählten
+/// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
+pub const PT_TAB: usize = TABS.len() + 1;
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
