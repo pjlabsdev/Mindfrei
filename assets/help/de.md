@@ -471,7 +471,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 ## Kennwort
 
-**Informationen › Mit Kennwort schützen** verschlüsselt die Datei beim Speichern. Sie lässt sich dann nur mit dem Kennwort öffnen. Auch die Versionen sind verschlüsselt.
+**Informationen › Mit Kennwort schützen** verschlüsselt die Datei beim Speichern. Sie lässt sich dann nur mit dem Kennwort öffnen. Solange ein Kennwort gesetzt ist, legt Mindfrei keine neuen Versionen an; ältere Versionen bleiben unverschlüsselt, löschen Sie sie bei Bedarf.
 
 > Achtung: Ein vergessenes Kennwort kann niemand wiederherstellen, auch Mindfrei nicht.
 

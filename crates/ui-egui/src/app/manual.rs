@@ -20,6 +20,8 @@ pub struct Manual {
     scroll_to: Option<String>,
     /// Inhalt beim Kapitelwechsel nach oben rollen
     scroll_top: bool,
+    /// Fenster lag im letzten Bild ganz vorn
+    pub on_top: bool,
 }
 
 impl Manual {

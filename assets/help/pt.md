@@ -471,7 +471,7 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 
 ## Senha
 
-**Informações › Proteger com senha** criptografa o arquivo ao salvar. Depois ele só abre com a senha. As versões também são criptografadas.
+**Informações › Proteger com senha** criptografa o arquivo ao salvar. Depois ele só abre com a senha. Enquanto houver uma senha, o Mindfrei não guarda versões novas; as versões antigas não são criptografadas, exclua-as se necessário.
 
 > Atenção: ninguém consegue recuperar uma senha esquecida, nem o Mindfrei.
 

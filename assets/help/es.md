@@ -471,7 +471,7 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 ## Contraseña
 
-**Información › Proteger con contraseña** cifra el archivo al guardarlo. Después solo se abre con la contraseña. Las versiones también se cifran.
+**Información › Proteger con contraseña** cifra el archivo al guardarlo. Después solo se abre con la contraseña. Mientras haya una contraseña, Mindfrei no guarda versiones nuevas; las versiones anteriores no se cifran, elimínelas si hace falta.
 
 > Atención: nadie puede recuperar una contraseña olvidada, tampoco Mindfrei.
 

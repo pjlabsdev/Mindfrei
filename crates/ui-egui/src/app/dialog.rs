@@ -79,7 +79,7 @@ impl Dialog {
     }
     /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
     pub fn id(mut self, id: &'static str) -> Self {
-        self.id = Id::unique(("pj_dialog", id));
+        self.id = window_id(id);
         self
     }
     /// Nicht modal: die App bleibt bedienbar (wie „Suchen und Ersetzen“ in Word).
@@ -187,7 +187,7 @@ impl Dialog {
                 ctx.move_to_top(r.response.layer_id);
             }
         }
-        let on_top = !self.passive && (self.modal || resp.as_ref().is_some_and(|r| ctx.top_layer_id() == Some(r.response.layer_id)));
+        let on_top = !self.passive && (self.modal || resp.as_ref().is_some_and(|r| top_dialog(ctx) == Some(r.response.layer_id)));
         if on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             close = true;
         }
@@ -303,4 +303,14 @@ fn button(ui: &mut Ui, k: &Tok, b: &Btn, mac: bool) -> bool {
 pub fn hint(ui: &mut Ui, text: &str) {
     let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
     ui.label(RichText::new(text).size(12.0).color(k.dim));
+}
+
+/// Fenster-Kennung eines Dialogs mit eigener `id`, z. B. um zu prüfen, ob er oben liegt
+pub fn window_id(id: &'static str) -> Id {
+    Id::unique(("pj_dialog", id))
+}
+
+/// Oberstes Fenster der Dialog-Ebene (`ctx.top_layer_id()` sieht nur die mittlere Ebene)
+pub fn top_dialog(ctx: &egui::Context) -> Option<egui::LayerId> {
+    ctx.memory(|m| m.areas().top_layer_id(Order::Foreground))
 }

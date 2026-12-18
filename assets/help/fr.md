@@ -471,7 +471,7 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
 ## Mot de passe
 
-**Informations › Protéger par mot de passe** chiffre le fichier à l’enregistrement. Il ne s’ouvre ensuite qu’avec le mot de passe. Les versions sont aussi chiffrées.
+**Informations › Protéger par mot de passe** chiffre le fichier à l’enregistrement. Il ne s’ouvre ensuite qu’avec le mot de passe. Tant qu’un mot de passe est défini, Mindfrei ne conserve aucune nouvelle version ; les anciennes versions restent non chiffrées, supprimez-les si nécessaire.
 
 > Attention : personne ne peut récupérer un mot de passe oublié, pas même Mindfrei.
 

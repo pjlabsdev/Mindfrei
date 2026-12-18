@@ -105,3 +105,25 @@ fn window_shows_chapters_search_and_jumps() {
     assert_eq!(app.manual.chapter, "ansichten");
 }
 
+
+#[test]
+fn f1_in_file_area_and_escape_closes_the_manual_first() {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    app.s = Session::new(Map::new("Plan"));
+    let key = |k: egui::Key| egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+    let frame = |app: &mut Mindfrei, events: Vec<egui::Event>| {
+        let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        out.textures_delta.clear();
+    };
+    app.backstage = Some(crate::app::backstage::Page::Home);
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![key(egui::Key::F1)]);
+    assert!(app.manual.open);
+    assert_eq!(app.manual.chapter, "dateien");
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![key(egui::Key::Escape)]);
+    assert!(!app.manual.open);
+    assert!(app.backstage.is_some(), "Esc schließt nur die Hilfe");
+}

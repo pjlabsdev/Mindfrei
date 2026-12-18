@@ -41,6 +41,8 @@ impl crate::app::Mindfrei {
         if r.cancel {
             self.manual.open = false;
         }
+        // für das nächste Bild: liegt die Hilfe vorn, gehört Esc ihr und nicht der Map
+        self.manual.on_top = crate::app::dialog::top_dialog(ctx).map(|l| l.id) == Some(crate::app::dialog::window_id("bedienungshilfe"));
     }
 }
 

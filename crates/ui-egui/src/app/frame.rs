@@ -105,8 +105,17 @@ impl Mindfrei {
         } else {
             self.keytips.clear();
         }
+        // Esc schließt zuerst die Bedienungshilfe, wenn sie vorne liegt (sonst nähme die Map die Taste)
+        if self.manual.open && self.manual.on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape))
+        {
+            self.manual.open = false;
+        }
         if !self.keytips.active() && self.palette.is_none() && self.present.is_none() && self.backstage.is_none() {
             self.shortcuts(ctx);
+        } else if self.backstage.is_some() && self.palette.is_none() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) {
+            // F1 auch im Dateibereich
+
+            self.run("help.manual");
         }
 
         let k = ribbon::Tok::of(self.theme());
@@ -144,6 +153,7 @@ impl Mindfrei {
             // „Nach Updates suchen“ in den Optionen öffnet sein Fenster auch hier
             #[cfg(not(target_arch = "wasm32"))]
             self.update_window(ctx);
+            self.manual_window(ctx);
             chrome::window_frame(self, ctx);
             return;
         }

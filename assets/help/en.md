@@ -471,7 +471,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 ## Password
 
-**Info › Protect with password** encrypts the file when it is saved. It can then only be opened with the password. The versions are encrypted too.
+**Info › Protect with password** encrypts the file when it is saved. It can then only be opened with the password. While a password is set, Mindfrei keeps no new versions; older versions stay unencrypted, so delete them if needed.
 
 > Caution: nobody can recover a forgotten password, not even Mindfrei.
 
