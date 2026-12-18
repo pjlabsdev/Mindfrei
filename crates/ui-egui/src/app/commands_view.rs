@@ -157,6 +157,14 @@ impl Mindfrei {
             other if self.run_spell(other) => {}
             other if self.run_image(other) => {}
             other => {
+                const KNOWN: [&str; 6] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock"];
+                if !KNOWN.iter().any(|p| other.starts_with(p)) {
+                    // ein Befehl, den keine Stelle kennt: lieber melden als stumm nichts tun
+                    if self.exec(other, json!({})).is_none() {
+                        self.status = format!("{}: {other}", crate::i18n::tr("Unbekannter Befehl"));
+                    }
+                    return;
+                }
                 if let Some(i) = other.strip_prefix("theme.").and_then(|n| n.parse::<usize>().ok()) {
                     if let Some(t) = self.themes.get(i) {
                         let n = t.name;
