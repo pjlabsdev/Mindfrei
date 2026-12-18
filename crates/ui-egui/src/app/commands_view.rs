@@ -157,7 +157,7 @@ impl Mindfrei {
             other if self.run_spell(other) => {}
             other if self.run_image(other) => {}
             other => {
-                const KNOWN: [&str; 6] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock"];
+                const KNOWN: [&str; 7] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock", "view.sheet"];
                 if !KNOWN.iter().any(|p| other.starts_with(p)) {
                     // ein Befehl, den keine Stelle kennt: lieber melden als stumm nichts tun
                     if self.exec(other, json!({})).is_none() {
@@ -181,6 +181,20 @@ impl Mindfrei {
                 }
                 if other == "view.titleBlock" {
                     self.open_title_block(None);
+                } else if other == "view.sheetManager" {
+                    self.open_sheet_manager(None);
+                } else if other == "view.sheetSave" {
+                    self.open_sheet_save();
+                } else if other == "view.sheetImport" {
+                    if self.import_sheet().is_some() {
+                        self.open_title_block(None);
+                    }
+                } else if other == "view.sheetExport" {
+                    self.export_sheet(None);
+                } else if let Some(v) = other.strip_prefix("paper.frame.") {
+                    if self.exec("style.paper", json!({"frame": v})).is_some() {
+                        self.fit_next = true;
+                    }
                 } else if let Some(v) = other.strip_prefix("paper.tb.") {
                     if self.exec("style.paper", json!({"titleBlock": {"preset": v}})).is_some() {
                         self.open_title_block(None);

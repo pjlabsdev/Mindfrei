@@ -86,7 +86,7 @@ fn title_block_roundtrip_layout_and_reserve() {
     let mut p = PageSetup { canvas: true, ..Default::default() };
     // ältere Dateien ohne Schriftkopf
     assert_eq!(PageSetup::decode(&p.encode()).title_block, TitleBlock::default());
-    p.title_block = TitleBlock { on: true, corner: Corner::TopLeft, pages: TbPages::Last, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect() };
+    p.title_block = TitleBlock { on: true, corner: Corner::TopLeft, pages: TbPages::Last, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
     p.title_block.fields[1].1 = "A=B; C|D 5%".into();
     assert_eq!(PageSetup::decode(&p.encode()), p);
     // Felder: Titel über die ganze Breite, dann 3 Spalten, das letzte füllt die Zeile
@@ -109,4 +109,89 @@ fn title_block_roundtrip_layout_and_reserve() {
     p.title_block.on = false;
     assert_eq!(p.title_block.reserve(page.0, m), 0.0);
     assert_eq!(PageSetup::decode(&p.encode()), p);
+}
+
+/// Eigene Aufteilung: Zeilen nach Breite gepackt, große Zeilen höher, letzte Zelle füllt.
+#[test]
+fn title_block_custom_layout() {
+    let pr = TbPreset::find("iso7200").unwrap();
+    let mut p = PageSetup { canvas: true, ..Default::default() };
+    p.title_block = TitleBlock { on: true, fields: pr.fields_owned(), layout: pr.layout_owned(), ..Default::default() };
+    assert!(p.title_block.custom_layout());
+    assert_eq!(PageSetup::decode(&p.encode()), p);
+    let page = (420.0 * MM_TO_PT, 297.0 * MM_TO_PT);
+    let ((x, y, w, h), cells) = p.title_cells(page);
+    assert!((w - 180.0 * MM_TO_PT).abs() < 0.1);
+    assert_eq!(cells.len(), pr.fields.len());
+    // erste Zeile: Titel 8/12 groß, Sachnummer 4/12
+    assert!((cells[0].w - w * 8.0 / 12.0).abs() < 0.1 && cells[0].big);
+    assert!((cells[1].x - (x + w * 8.0 / 12.0)).abs() < 0.1 && (cells[1].y - y).abs() < 0.1);
+    assert!((cells[0].h - 14.0 * MM_TO_PT).abs() < 0.1);
+    // jede Zeile endet am rechten Rand, die letzte unten
+    for c in &cells {
+        assert!(c.x + c.w <= x + w + 0.01 && c.y + c.h <= y + h + 0.01, "{c:?}");
+    }
+    let last = cells.last().unwrap();
+    assert!((last.x + last.w - (x + w)).abs() < 0.01 && (last.y + last.h - (y + h)).abs() < 0.01);
+    // Felder nicht überlappend
+    for (i, a) in cells.iter().enumerate() {
+        for b in &cells[i + 1..] {
+            let ov = a.x < b.x + b.w - 0.01 && b.x < a.x + a.w - 0.01 && a.y < b.y + b.h - 0.01 && b.y < a.y + a.h - 0.01;
+            assert!(!ov, "{a:?} {b:?}");
+        }
+    }
+    // Feld einfügen, verschieben, löschen hält die Aufteilung gleich lang
+    let tb = &mut p.title_block;
+    tb.insert_field(1, ("X".into(), String::new()), TbSpan::new(3, false));
+    tb.move_field(1, 5);
+    assert_eq!(tb.layout[5], TbSpan::new(3, false));
+    tb.remove_field(5);
+    assert!(tb.custom_layout() && tb.layout == pr.layout_owned());
+    // automatische Aufteilung ausgeschrieben ergibt dieselben Zellen
+    let mut auto = TitleBlock { on: true, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    let before = auto.cells_in((0.0, 0.0, 600.0, 800.0));
+    auto.make_layout_explicit(auto.width_mm * MM_TO_PT);
+    assert!(auto.custom_layout());
+    assert_eq!(auto.cells_in((0.0, 0.0, 600.0, 800.0)), before);
+}
+
+/// Normrahmen nach ISO 5457: Heftrand 20 mm, sonst 10 mm, gerade Feldzahl, Schriftkopf bündig.
+#[test]
+fn norm_frame() {
+    let mut p = PageSetup { canvas: true, paper: "A3".into(), orientation: Orientation::Landscape, ..Default::default() };
+    p.frame = Frame { kind: FrameKind::Norm, filing: true, zones: true };
+    assert_eq!(PageSetup::decode(&p.encode()), p);
+    let page = p.page_pt(1.0, 1.0);
+    let parts = p.frame.parts(page);
+    let (ix, iy, iw, ih) = parts.inner;
+    assert!((ix - 20.0 * MM_TO_PT).abs() < 0.01 && (iy - 10.0 * MM_TO_PT).abs() < 0.01);
+    assert!((ix + iw - (page.0 - 10.0 * MM_TO_PT)).abs() < 0.01 && (iy + ih - (page.1 - 10.0 * MM_TO_PT)).abs() < 0.01);
+    // A3 quer: 8 Felder waagrecht (1–8), 6 senkrecht (A–F), je oben/unten bzw. links/rechts
+    assert_eq!((zone_count(iw), zone_count(ih)), (8, 6));
+    assert!(parts.labels.iter().any(|l| l.1 == "8") && parts.labels.iter().any(|l| l.1 == "F") && !parts.labels.iter().any(|l| l.1 == "G"));
+    assert_eq!(parts.labels.len(), 2 * (8 + 6));
+    // A4 hoch: 4 × 6
+    let a4 = (210.0 * MM_TO_PT, 297.0 * MM_TO_PT);
+    let i4 = p.frame.parts(a4).inner;
+    assert_eq!((zone_count(i4.2), zone_count(i4.3)), (4, 6));
+    // Schriftkopf rechts unten bündig an der Rahmenlinie
+    p.title_block = TitleBlock { on: true, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    let ((x, y, w, h), _) = p.title_cells(page);
+    assert!((x + w - (ix + iw)).abs() < 0.01 && (y + h - (iy + ih)).abs() < 0.01);
+    // die Map bleibt innerhalb des Rahmens und über dem Schriftkopf
+    let fit = PageSetup { fit_one: true, ..p.clone() };
+    let content = (0.0, 0.0, 800.0, 500.0);
+    let sh = fit.sheets(content);
+    let z = sh.scale;
+    let left = (0.0 - sh.origin.0) * z;
+    let right = (800.0 - sh.origin.0) * z;
+    let bottom = (500.0 - sh.origin.1) * z;
+    assert!(left >= ix + p.margin_mm * MM_TO_PT - 0.5, "{left}");
+    assert!(right <= ix + iw - p.margin_mm * MM_TO_PT + 0.5, "{right}");
+    assert!(bottom <= y + 0.5, "{bottom} {y}");
+    // einfacher Rahmen: eine Linie, kein Text
+    p.frame.kind = FrameKind::Simple;
+    let s = p.frame.parts(page);
+    assert_eq!((s.lines.len(), s.labels.len()), (4, 0));
+    assert_eq!(FrameKind::parse("iso"), Some(FrameKind::Norm));
 }

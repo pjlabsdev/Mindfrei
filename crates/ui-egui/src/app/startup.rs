@@ -8,6 +8,7 @@ impl Mindfrei {
         if let Some(dir) = extras::data_dir() {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
             mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
+            mindfrei_core::sheet::set_library_dir(dir.join("Normblätter"));
         }
         let settings: Settings = cc
             .storage
@@ -148,6 +149,7 @@ impl Mindfrei {
             tb_tools: false,
             tb_sel: None,
             tb_edit: None,
+            sheet_dlg: None,
             tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,

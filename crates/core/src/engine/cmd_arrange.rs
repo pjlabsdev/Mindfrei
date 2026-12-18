@@ -63,7 +63,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"style": st.encode()}))
         }),
-        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|technical|project|minimal (Vorlage), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
             let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             if let Some(v) = str_param(p, "paper") {
                 if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -112,83 +112,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if num("scale").is_some() || p.get("fitOne").is_some() || (p.get("header").is_some() && ps.has_header()) {
                 ps.canvas = true;
             }
-            if let Some(tb) = p.get("titleBlock") {
-                let t = &mut ps.title_block;
-                let clean = |v: Option<&Json>| v.and_then(Json::as_str).unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect::<String>();
-                if let Some(f) = tb.get("fields").and_then(Json::as_array) {
-                    t.fields = f.iter().take(crate::page::TITLE_BLOCK_MAX).map(|row| (clean(row.get(0)), clean(row.get(1)))).collect();
-                }
-                if tb.get("reset").and_then(Json::as_bool) == Some(true) {
-                    t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
-                }
-                if let Some(id) = tb.get("preset").and_then(Json::as_str) {
-                    let pr = crate::page::TbPreset::find(id).ok_or_else(|| format!("unbekannte Vorlage „{id}“ ({})", crate::page::TITLE_BLOCK_PRESETS.iter().map(|p| p.id).collect::<Vec<_>>().join(", ")))?;
-                    // schon eingetragene Inhalte gleicher Felder bleiben erhalten
-                    let old = std::mem::take(&mut t.fields);
-                    t.fields = pr
-                        .fields_owned()
-                        .into_iter()
-                        .map(|(l, v)| match old.iter().find(|(ol, ov)| *ol == l && !ov.is_empty()) {
-                            Some((_, ov)) => (l, ov.clone()),
-                            None => (l, v),
-                        })
-                        .collect();
-                    t.on = true;
-                    ps.canvas = true;
-                }
-                let index = |v: &Json, n: usize| -> std::result::Result<usize, String> {
-                    let i = v.as_u64().ok_or("Feldnummer fehlt")? as usize;
-                    if i < n {
-                        Ok(i)
-                    } else {
-                        Err(format!("Feld {i} gibt es nicht (0–{})", n.saturating_sub(1)))
-                    }
-                };
-                if let Some(set) = tb.get("set") {
-                    let i = index(set.get("index").unwrap_or(&Json::Null), t.fields.len())?;
-                    if set.get("label").is_some() {
-                        t.fields[i].0 = clean(set.get("label"));
-                    }
-                    if set.get("value").is_some() {
-                        t.fields[i].1 = clean(set.get("value"));
-                    }
-                }
-                if let Some(i) = tb.get("remove") {
-                    let i = index(i, t.fields.len())?;
-                    t.fields.remove(i);
-                }
-                if let Some(m) = tb.get("move") {
-                    let n = t.fields.len();
-                    let from = index(m.get("from").unwrap_or(&Json::Null), n)?;
-                    let to = index(m.get("to").unwrap_or(&Json::Null), n)?;
-                    let f = t.fields.remove(from);
-                    t.fields.insert(to, f);
-                }
-                if let Some(a) = tb.get("add") {
-                    if t.fields.len() >= crate::page::TITLE_BLOCK_MAX {
-                        return Err(format!("höchstens {} Felder", crate::page::TITLE_BLOCK_MAX));
-                    }
-                    let (l, v) = if a.is_array() { (clean(a.get(0)), clean(a.get(1))) } else { ("Feld".to_string(), String::new()) };
-                    let at = tb.get("at").and_then(Json::as_u64).map_or(t.fields.len(), |i| (i as usize).min(t.fields.len()));
-                    t.fields.insert(at, (l, v));
-                    t.on = true;
-                    ps.canvas = true;
-                }
-                if let Some(on) = tb.get("on").and_then(Json::as_bool) {
-                    t.on = on;
-                    // ein Schriftkopf braucht ein Blatt
-                    ps.canvas |= on;
-                    if on && t.fields.is_empty() {
-                        t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
-                    }
-                }
-                if let Some(c) = tb.get("corner").and_then(Json::as_str) {
-                    t.corner = crate::page::Corner::parse(c).ok_or_else(|| format!("unbekannte Ecke „{c}“ (br, bl, tr, tl)"))?;
-                }
-                if let Some(c) = tb.get("pages").and_then(Json::as_str) {
-                    t.pages = crate::page::TbPages::parse(c).ok_or_else(|| format!("unbekannte Auswahl „{c}“ (all, first, last)"))?;
-                }
-            }
+            crate::sheet::paper_params(&mut ps, p)?;
             s.map.style.page = Some(ps.encode());
             Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
         }),

@@ -23,13 +23,50 @@ impl PageSetup {
         (pw * MM_TO_PT, ph * MM_TO_PT)
     }
 
+    /// Freier Rand um die Map in pt (links, oben, rechts, unten): Rahmen plus Rand.
+    pub fn insets(&self) -> [f32; 4] {
+        let m = self.margin_mm * MM_TO_PT;
+        let f = self.frame.insets();
+        [f[0] + m, f[1] + m, f[2] + m, f[3] + m]
+    }
+
+    /// Fläche, in deren Ecke der Schriftkopf steht (x, y, w, h in pt): mit Rahmen bündig in
+    /// dessen Innenkante (wie bei technischen Zeichnungen), sonst innerhalb des Rands.
+    pub fn title_area(&self, page: (f32, f32)) -> (f32, f32, f32, f32) {
+        if self.frame.on() {
+            return self.frame.parts(page).inner;
+        }
+        let m = (self.margin_mm * MM_TO_PT).max(4.0 * MM_TO_PT);
+        (m, m, page.0 - 2.0 * m, page.1 - 2.0 * m)
+    }
+
+    /// Kasten und Felder des Schriftkopfs auf einem Blatt der Größe `page` (pt).
+    pub fn title_cells(&self, page: (f32, f32)) -> ((f32, f32, f32, f32), Vec<TbCell>) {
+        self.title_block.cells_in(self.title_area(page))
+    }
+
+    /// Platz, den der Schriftkopf oben oder unten von der Map wegnimmt (pt).
+    pub fn title_reserve(&self, page: (f32, f32)) -> f32 {
+        let a = self.title_area(page);
+        let r = self.title_block.reserve_in(a.2);
+        if r <= 0.0 {
+            return 0.0;
+        }
+        // mit Rahmen liegt der Kasten an der Rahmenlinie, der Rand ist schon abgezogen
+        if self.frame.on() {
+            (r - self.margin_mm * MM_TO_PT).max(0.0)
+        } else {
+            r
+        }
+    }
+
     /// Blatt in Punkt und Maßstab, mit dem eine Map der Größe `content_w × content_h` (Punkte der
     /// Arbeitsfläche) innerhalb der Ränder eingepasst wird – für Druck, PDF und Seitenansicht gleich.
     pub fn fit(&self, content_w: f32, content_h: f32) -> (f32, f32, f32) {
         let (pw, ph) = self.page_pt(content_w, content_h);
-        let m = self.margin_mm * MM_TO_PT;
-        let res = self.title_block.reserve(pw, m);
-        let z = ((pw - 2.0 * m) / content_w.max(1.0)).min((ph - 2.0 * m - res).max(10.0) / content_h.max(1.0)).clamp(0.01, 3.0);
+        let [l, t, r, b] = self.insets();
+        let res = self.title_reserve((pw, ph));
+        let z = ((pw - l - r).max(10.0) / content_w.max(1.0)).min((ph - t - b - res).max(10.0) / content_h.max(1.0)).clamp(0.01, 3.0);
         (pw, ph, z)
     }
 
@@ -41,13 +78,15 @@ impl PageSetup {
         let (x, y, w, h) = content;
         let (w, h) = (w.max(1.0), h.max(1.0));
         let (cx, cy) = (x + w / 2.0, y + h / 2.0);
-        let m = self.margin_mm * MM_TO_PT;
+        let [l, t, r, b] = self.insets();
         // Platz für den Schriftkopf: die Map rückt von ihm weg
-        let reserve = |page: (f32, f32)| self.title_block.reserve(page.0, m);
+        let reserve = |page: (f32, f32)| self.title_reserve(page);
         let make = |page: (f32, f32), cols: u32, rows: u32, scale: f32| {
             let (ww, wh) = (cols as f32 * page.0 / scale, rows as f32 * page.1 / scale);
             let shift = reserve(page) / 2.0 / scale * if self.title_block.corner.bottom() { 1.0 } else { -1.0 };
-            Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0, cy - wh / 2.0 + shift) }
+            // ungleiche Ränder (Heftrand): Mitte des freien Bereichs statt Blattmitte
+            let (sx, sy) = ((l - r) / 2.0 / scale, (t - b) / 2.0 / scale);
+            Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0 - sx, cy - wh / 2.0 + shift - sy) }
         };
         if self.fit_one || !self.canvas {
             let (pw, ph, z) = self.fit(w, h);
@@ -55,8 +94,8 @@ impl PageSetup {
         }
         let z = self.scale();
         let tiles = |(pw, ph): (f32, f32)| {
-            let n = |len: f32, p: f32| (((len * z + 2.0 * m) / p).ceil() as u32).clamp(1, 400);
-            (n(w, pw), n(h + reserve((pw, ph)) / z, ph))
+            let n = |len: f32, edge: f32, p: f32| (((len * z + edge) / p).ceil() as u32).clamp(1, 400);
+            (n(w, l + r, pw), n(h + reserve((pw, ph)) / z, t + b, ph))
         };
         let pick = |landscape: bool| {
             let mut o = self.clone();
@@ -126,8 +165,11 @@ impl PageSetup {
             self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
         );
         let (head, fields) = self.title_block.encode();
-        if !head.is_empty() {
+        if !head.is_empty() || self.frame != Frame::default() {
             s.push_str(&format!("|{head}|{fields}"));
+        }
+        if self.frame != Frame::default() {
+            s.push_str(&format!("|{}", self.frame.encode()));
         }
         s
     }
@@ -163,6 +205,9 @@ impl PageSetup {
         }
         if let Some(head) = parts.get(11) {
             p.title_block = TitleBlock::decode(head, parts.get(12).copied().unwrap_or_default());
+        }
+        if let Some(f) = parts.get(13) {
+            p.frame = Frame::decode(f);
         }
         p
     }
