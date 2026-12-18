@@ -1608,7 +1608,7 @@ Sechseck	Hexagon
 Senkrecht	Vertical
 Senkrecht verteilen	Distribute vertically
 Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Backups of the saved file (newest first). One is created automatically on every save.
-Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Sort, move to start or end, split, merge, lock, align
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	Sort, move to start or end, split, merge, align
 Sperren	Lock
 Sperren / Entsperren	Lock / unlock
 Stapelexport	Batch export
@@ -1727,7 +1727,7 @@ Hintergrundbild	Background image
 Bild entfernen	Remove image
 Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Background color, pattern, image and hand-drawn style
 Nach Tag	By tag
-Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung	Multiple topics, sticky note, paste special, attachment, two-way links, tags, reminder
+Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen	Several topics at once, sticky note, detach or attach topic
 Für ältere Programme und E-Mails	For older programs and e-mail
 Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript for layout and graphics programs
 Notiz mit der Gliederung als Liste	Note with the outline as a list
@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Recovery failed: {}
 Keine Tabellendaten	No table data
 Nicht geschlossenes Anführungszeichen	Unclosed quotation mark
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Apply or cancel your edits first.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Switch the app between light and dark; set the paper in Format › Canvas
+Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Switch the app between light and dark; set the paper in Layout › Canvas
 Unbekannter Befehl	Unknown command
 Alle Vorlagen	All templates
 Alle mitgelieferten und eigenen Normblätter	All built-in and custom standard sheets
@@ -2540,3 +2540,8 @@ Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Ratio as on drawings, e.g. 1
 Punktformat	Topic Format
 Register|Punktformat	Topic Format
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Look of the selected topics: branch color, highlight, shape and symbols
+Gruppe|Elemente	Elements
+Themenform	Topic Shape
+Äste	Branches
+Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Paste (⌘V): topics or text as an outline – lower part: paste special
+Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link to topic, two-way links, attachment, reminder, manage tags

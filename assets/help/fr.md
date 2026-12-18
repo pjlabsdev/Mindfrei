@@ -52,8 +52,8 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
-- **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas.
-- **Disposition :** agencement des branches, forme et tracé des lignes, page et papier.
+- **Format :** thèmes de design, couleurs, police de la carte, forme et lignes des branches, espacement et arrière-plan.
+- **Disposition :** agencement des branches, page, papier et canevas.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
@@ -132,11 +132,11 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
 - `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte.
-- **Format du sujet › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
+- **Accueil › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
 
 ## Autres outils pour les sujets
 
-- **Insertion › Plus** contient pense-bêtes, collage spécial, pièce jointe, liens dans les deux sens, étiquettes et rappel.
+- **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (partie inférieure du bouton).
 - Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur.
 
 # Navigation, zoom et affichage {#ansicht}
@@ -166,7 +166,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 L’interface et le canevas se règlent séparément :
 
 - **Affichage › Changer de mode** bascule le programme entre clair et sombre.
-- **Format › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
+- **Disposition › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
 
 ## Afficher
 
@@ -185,9 +185,9 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 ## Lien et pièce jointe
 
 - **Lien** enregistre une adresse web ou un fichier. Un `Alt`-clic sur le sujet (ou un clic sur l’icône du lien) l’ouvre. `⌘K` insère un lien.
-- **Lien vers un sujet** pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
-- **Liens dans les deux sens** (sous Plus) relie deux sujets entre eux.
-- **Pièce jointe** (sous Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
+- **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
+- **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
+- **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
 
 ## Image et clipart
 
@@ -210,7 +210,7 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Rappel
 
-Sous **Insertion › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
+Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
 
 ## Commentaire
 
@@ -237,7 +237,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Exposant et indice
 
-**Format du sujet › Exposant** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
+**Accueil › Police › x²** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
 
 # Liaisons et groupes {#verbindungen}
 
@@ -306,20 +306,18 @@ La disposition s’applique à toute la carte ou, si vous sélectionnez d’abor
 - **Position libre :** glisser déplace les sujets librement au lieu de les rattacher (voir le chapitre « Créer et modifier des sujets »).
 - **Réinitialiser la position** et **Réinitialiser la forme de la ligne :** annulent les positions libres ou les lignes courbées.
 
-## Forme et ligne
-
-- **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
-- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
-- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
-
 ## Page et papier
 
 Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
 
 - **Afficher la feuille sur le canevas** montre le papier derrière la carte.
 - **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
-- **En-tête :** texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
+- **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
 - **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
+
+## Canevas
+
+**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
 
 # Design et couleurs {#design}
 
@@ -337,16 +335,18 @@ L’onglet **Format** propose 55 thèmes de design. Un design définit les forme
 - **Numérotation** numérote les sujets principaux et les sous-sujets (1., 1.1 …).
 - **Tout agrandir** et **Tout réduire** changent toutes les tailles de police d’un cran ; les proportions restent.
 
+## Forme et ligne
+
+- **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
+- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
+- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
+
 ## Arrière-plan
 
 - **Espacement :** compact, normal ou large entre les sujets.
 - **Grille :** grille de points en arrière-plan.
 - **Arrière-plan :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
 - **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en transparence sur toute la carte, aussi à l’export et à l’impression.
-
-## Canevas
-
-**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
 
 # Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 
 ## Activer le cartouche
 
-**Disposition › Page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
+**Insertion › En-tête et pied de page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
 
 ## Champs
 
@@ -559,11 +559,11 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 
 ## Questions fréquentes
 
-- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Format du sujet › Verrouiller**.
+- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Accueil › Verrouiller**.
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
-- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
+- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Disposition › Canevas**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.

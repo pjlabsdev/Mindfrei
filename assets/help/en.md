@@ -52,8 +52,8 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
-- **Format:** design themes, colors, map font, spacing, background and canvas.
-- **Layout:** arrangement of the branches, shape and line style, page and paper.
+- **Format:** design themes, colors, map font, shape and lines of the branches, spacing and background.
+- **Layout:** arrangement of the branches, page, paper and canvas.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
@@ -132,11 +132,11 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `Delete` removes the topic with all its subtopics.
 - `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened.
-- **Topic Format › Lock** protects a topic against editing, moving and deleting.
+- **Home › Lock** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
 
-- **Insert › More** contains sticky notes, paste special, attachment, two-way links, tags and reminder.
+- **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (lower part of the button).
 - In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth.
 
 # Navigation, zoom and display {#ansicht}
@@ -166,7 +166,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 The interface and the canvas can be set separately:
 
 - **View › Switch Modes** switches the program between light and dark.
-- **Format › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
+- **Layout › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
 
 ## Show
 
@@ -185,9 +185,9 @@ A topic carries more than its text. You find everything below on the **Insert** 
 ## Link and attachment
 
 - **Link** stores a web address or a file. `Alt`-click the topic (or click the link icon) to open it. `⌘K` inserts a link.
-- **Link to topic** points to another topic of the map: then click the target topic. Clicking the link jumps there.
-- **Two-way links** (under More) connects two topics with each other.
-- **Attachment** (under More) puts a file right into the map file, so it travels with the map.
+- **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
+- **Two-way links** (under Content › More) connects two topics with each other.
+- **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.
 
 ## Picture and clip art
 
@@ -210,7 +210,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Reminder
 
-Under **Insert › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open.
+Under **Insert › Content › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open.
 
 ## Comment
 
@@ -237,7 +237,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Superscript and subscript
 
-**Topic Format › Superscript** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
+**Home › Font › x²** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
 
 # Connections and groups {#verbindungen}
 
@@ -306,20 +306,18 @@ The arrangement applies to the whole map or, if you select a topic first, only t
 - **Free position:** dragging moves topics freely instead of re-attaching them (see chapter “Creating and editing topics”).
 - **Reset position** and **Reset line shape:** remove free positions or bent lines.
 
-## Shape and line
-
-- **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
-- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
-- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
-
 ## Page and paper
 
 Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
 
 - With **Show the sheet on the canvas** you see the paper behind the map.
 - **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
-- **Header:** text on the left, center and right of every sheet, also in print and PDF.
+- **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
+
+## Canvas
+
+**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
 
 # Design and colors {#design}
 
@@ -337,16 +335,18 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 - **Numbering** numbers main branches and subtopics (1., 1.1 …).
 - **Enlarge all** and **Shrink all** change all font sizes by one step; the proportions stay.
 
+## Shape and line
+
+- **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
+- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
+- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
+
 ## Background
 
 - **Spacing:** compact, normal or wide between topics.
 - **Grid:** dot grid in the background.
 - **Background:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
 - **Watermark:** text such as “Draft” or “Confidential” faintly across the whole map, also in export and print.
-
-## Canvas
-
-**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 
 ## Turning on the title block
 
-**Layout › Page › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
+**Insert › Header & Footer › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
 
 ## Fields
 
@@ -559,11 +559,11 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 
 ## Frequently asked questions
 
-- **A topic cannot be edited or moved.** It is probably locked: click **Topic Format › Lock** again.
+- **A topic cannot be edited or moved.** It is probably locked: click **Home › Lock** again.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
-- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Format › Canvas**.
+- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Layout › Canvas**.
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.

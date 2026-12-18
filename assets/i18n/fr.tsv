@@ -1608,7 +1608,7 @@ Sechseck	Hexagone
 Senkrecht	Vertical
 Senkrecht verteilen	Répartir verticalement
 Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Sauvegardes du fichier enregistré (les plus récentes d’abord). Une est créée à chaque enregistrement.
-Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Trier, au début ou à la fin, diviser, fusionner, verrouiller, aligner
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	Trier, au début ou à la fin, diviser, fusionner, aligner
 Sperren	Verrouiller
 Sperren / Entsperren	Verrouiller / déverrouiller
 Stapelexport	Export par lot
@@ -1727,7 +1727,7 @@ Hintergrundbild	Image d'arrière-plan
 Bild entfernen	Supprimer l'image
 Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Couleur d'arrière-plan, motif, image et style dessiné à la main
 Nach Tag	Par tag
-Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung	Plusieurs sujets, note adhésive, collage spécial, pièce jointe, liens dans les deux sens, tags, rappel
+Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen	Plusieurs sujets à la fois, note adhésive, détacher ou rattacher le sujet
 Für ältere Programme und E-Mails	Pour les anciens programmes et les e-mails
 Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript pour les logiciels de mise en page et de graphisme
 Notiz mit der Gliederung als Liste	Note avec le plan sous forme de liste
@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Échec de la restauration : {}
 Keine Tabellendaten	Aucune donnée de tableau
 Nicht geschlossenes Anführungszeichen	Guillemet non fermé
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Appliquez ou annulez les modifications avant de continuer.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Format › Canevas
+Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Disposition › Canevas
 Unbekannter Befehl	Commande inconnue
 Alle Vorlagen	Tous les modèles
 Alle mitgelieferten und eigenen Normblätter	Toutes les feuilles normalisées fournies et personnelles
@@ -2540,3 +2540,8 @@ Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Rapport comme sur les dessin
 Punktformat	Format du sujet
 Register|Punktformat	Format du sujet
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aspect des sujets sélectionnés : couleur de branche, marqueur, forme et icônes
+Gruppe|Elemente	Éléments
+Themenform	Forme du sujet
+Äste	Branches
+Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Coller (⌘V) : sujets ou texte sous forme de plan – partie inférieure : collage spécial
+Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Lien vers un sujet, liens dans les deux sens, pièce jointe, rappel, gérer les tags

@@ -52,8 +52,8 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
-- **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche.
-- **Gestalten:** Anordnung der Äste, Form und Linienführung, Seite und Papier.
+- **Format:** Designvorlagen, Farben, Schrift der Map, Form und Linien der Äste, Abstände und Hintergrund.
+- **Gestalten:** Anordnung der Äste, Seite, Papier und Arbeitsfläche.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
@@ -132,11 +132,11 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
 - `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen.
-- **Punktformat › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
+- **Start › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
 
-- **Einfügen › Weitere** enthält Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags und Erinnerung.
+- **Einfügen › Weitere** enthält Mehrere Themen, Klebezettel sowie Lösen und Anhängen. **Einfügen › Inhalt › Weitere** enthält Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung und Tags verwalten. Inhalte einfügen steht unter **Start › Einfügen** (unterer Teil des Knopfs).
 - Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen.
 
 # Navigieren, Zoom und Anzeige {#ansicht}
@@ -166,7 +166,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 - **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel.
-- **Format › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
+- **Gestalten › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
 
 ## Anzeigen
 
@@ -185,9 +185,9 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 ## Link und Anhang
 
 - **Link** hinterlegt eine Webadresse oder eine Datei. Ein `Alt`-Klick auf den Punkt (oder ein Klick auf das Linksymbol) öffnet sie. `⌘K` fügt einen Link ein.
-- **Link zu Punkt** verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
-- **Links in beide Richtungen** (unter Weitere) verbindet zwei Punkte gegenseitig.
-- **Anhang** (unter Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
+- **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
+- **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
+- **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
 
 ## Bild und Clipart
 
@@ -210,7 +210,7 @@ Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. *
 
 ## Erinnerung
 
-Unter **Einfügen › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
+Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
 
 ## Kommentar
 
@@ -237,7 +237,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Hoch- und tiefgestellt
 
-**Punktformat › Hochgestellt** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
+**Start › Schriftart › x²** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
 
 # Verbindungen und Gruppen {#verbindungen}
 
@@ -306,20 +306,18 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
 - **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
 
-## Form und Linie
-
-- **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
-- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
-- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
-
 ## Seite und Papier
 
 Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
 
 - Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
 - **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
-- **Kopfzeile:** Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
+- **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
+
+## Arbeitsfläche
+
+**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
 
 # Design und Farben {#design}
 
@@ -337,16 +335,18 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 - **Nummerierung** nummeriert Hauptäste und Unterpunkte (1., 1.1 …).
 - **Alles größer** und **Alles kleiner** ändern alle Schriftgrößen um eine Stufe; die Verhältnisse bleiben.
 
+## Form und Linie
+
+- **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
+- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
+- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
+
 ## Fläche
 
 - **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
 - **Raster:** Punktraster im Hintergrund.
 - **Hintergrund:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
 - **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
-
-## Arbeitsfläche
-
-**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 ## Schriftkopf einschalten
 
-**Gestalten › Seite › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
+**Einfügen › Kopf- und Fußzeile › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
 
 ## Felder
 
@@ -559,11 +559,11 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 
 ## Häufige Fragen
 
-- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Punktformat › Sperren** noch einmal klicken.
+- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Start › Sperren** noch einmal klicken.
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
-- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Format › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
+- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Gestalten › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.

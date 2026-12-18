@@ -40,7 +40,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Dunkler Modus", |ui| {
         // wie in Word: schaltet das Programm um; das Papier richtet sich nach Design und Einstellung
         let dark = app.ui_dark();
-        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein", dark, true).clicked() {
+        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein", dark, true).clicked() {
             app.run("view.darkMode");
         }
     });

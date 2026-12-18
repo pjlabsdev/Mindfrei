@@ -1,4 +1,4 @@
-//! Register Format (Aussehen der ganzen Map) und Gestalten.
+//! Register Format (Aussehen der ganzen Map) und Gestalten (Anordnung, Seite, Arbeitsfläche).
 
 use super::*;
 
@@ -64,52 +64,23 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Form", |ui| {
-        let cur = app.s.map.style.shape;
-        let shapes = [
-            (Shape::Underline, Icon::ShapeUnderline),
-            (Shape::Rounded, Icon::ShapeRounded),
-            (Shape::Rect, Icon::ShapeRect),
-            (Shape::Capsule, Icon::ShapeCapsule),
-            (Shape::Plain, Icon::ShapePlain),
-        ];
-        for chunk in shapes.chunks(3) {
-            column(ui, |ui| {
-                for (sh, icon) in chunk {
-                    if small(ui, k, *icon, sh.label(), "Form der Unterpunkte", cur == *sh, true).clicked() {
-                        app.exec("style.set", serde_json::json!({"shape": sh.id()}));
-                    }
-                }
-            });
-        }
-    });
-    group(ui, k, "Linie", |ui| {
-        let cur = app.s.map.style.line;
-        let st = app.s.map.style.clone();
-        let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
-        column(ui, |ui| {
-            // alle Linienformen in einer Auswahl (spart Platz im Menüband)
-            let icon = lines.iter().find(|(l, _)| *l == cur).map_or(Icon::LineCurve, |(_, i)| *i);
-            let b = small(ui, k, icon, cur.label(), "Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade", false, true);
-            egui::Popup::menu(&b).show(|ui| {
-                for (ls, icon) in lines {
-                    if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
-                        app.exec("style.set", serde_json::json!({"line": ls.id()}));
-                        ui.close();
-                    }
-                }
-            });
-            if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
-                app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
-            }
-            if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, true).clicked() {
-                app.exec("style.set", serde_json::json!({"rainbow": !st.rainbow}));
-            }
-        });
-    });
     group(ui, k, "Seite", |ui| {
         paper_button(app, ui, k);
         page_extras(app, ui, k);
+    });
+    // Papierfarbe in der Ansicht, neben dem Papierformat
+    group(ui, k, "Arbeitsfläche", |ui| {
+        column(ui, |ui| {
+            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
+                app.run("view.paperLight");
+            }
+            if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {
+                app.run("view.paperDark");
+            }
+            if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
+                app.run("view.paperUi");
+            }
+        });
     });
 }
 
@@ -129,6 +100,10 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             egui::Popup::menu(&all).show(|ui| design_gallery(app, ui, k));
             let colors = small(ui, k, Icon::Marker, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
             egui::Popup::menu(&colors).show(|ui| color_gallery(app, ui, k));
+            let rainbow = app.s.map.style.rainbow;
+            if check(ui, "Regenbogen", "Jeder Hauptast in eigener Farbe", rainbow) {
+                app.exec("style.set", serde_json::json!({"rainbow": !rainbow}));
+            }
         });
     });
     group(ui, k, "Text", |ui| {
@@ -152,6 +127,44 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
             if small(ui, k, Icon::FontSmaller, "Alles kleiner", "Alle Punkte der Map je eine Schriftgröße kleiner – die Verhältnisse bleiben", false, true).clicked() {
                 app.run("font.allSmaller");
+            }
+        });
+    });
+    // Form und Linien der ganzen Map (die Form eines einzelnen Themas steht unter Punktformat)
+    group(ui, k, "Äste", |ui| {
+        let st = app.s.map.style.clone();
+        column(ui, |ui| {
+            let shapes = [
+                (Shape::Underline, Icon::ShapeUnderline),
+                (Shape::Rounded, Icon::ShapeRounded),
+                (Shape::Rect, Icon::ShapeRect),
+                (Shape::Capsule, Icon::ShapeCapsule),
+                (Shape::Plain, Icon::ShapePlain),
+            ];
+            let icon = shapes.iter().find(|(s, _)| *s == st.shape).map_or(Icon::ShapeRounded, |(_, i)| *i);
+            let b = small(ui, k, icon, st.shape.label(), "Form der Unterpunkte", false, true);
+            egui::Popup::menu(&b).show(|ui| {
+                for (sh, icon) in shapes {
+                    if small(ui, k, icon, sh.label(), "Form der Unterpunkte", st.shape == sh, true).clicked() {
+                        app.exec("style.set", serde_json::json!({"shape": sh.id()}));
+                        ui.close();
+                    }
+                }
+            });
+            let cur = st.line;
+            let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
+            let icon = lines.iter().find(|(l, _)| *l == cur).map_or(Icon::LineCurve, |(_, i)| *i);
+            let b = small(ui, k, icon, cur.label(), "Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade", false, true);
+            egui::Popup::menu(&b).show(|ui| {
+                for (ls, icon) in lines {
+                    if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {
+                        app.exec("style.set", serde_json::json!({"line": ls.id()}));
+                        ui.close();
+                    }
+                }
+            });
+            if check(ui, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines) {
+                app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
         });
     });
@@ -210,19 +223,6 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ui.data_mut(|d| d.remove::<String>(id));
                 }
             });
-        });
-    });
-    group(ui, k, "Arbeitsfläche", |ui| {
-        column(ui, |ui| {
-            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
-                app.run("view.paperLight");
-            }
-            if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {
-                app.run("view.paperDark");
-            }
-            if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
-                app.run("view.paperUi");
-            }
         });
     });
 }

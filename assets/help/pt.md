@@ -52,8 +52,8 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
-- **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho.
-- **Layout:** organização dos ramos, forma e estilo das linhas, página e papel.
+- **Formatar:** temas de design, cores, fonte do mapa, forma e linhas dos ramos, espaçamento e fundo.
+- **Layout:** organização dos ramos, página, papel e área de trabalho.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom e opções de exibição.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
@@ -132,11 +132,11 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `Delete` exclui o tópico com todos os subtópicos.
 - `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa.
-- **Formato do tópico › Bloquear** protege um tópico contra edição, movimentação e exclusão.
+- **Página Inicial › Bloquear** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
 
-- **Inserir › Mais** contém notas adesivas, colar especial, anexo, links nos dois sentidos, etiquetas e lembrete.
+- **Inserir › Mais** contém vários tópicos, notas adesivas e soltar/anexar. **Inserir › Conteúdo › Mais** contém link para tópico, links nos dois sentidos, anexo, lembrete e gerenciar etiquetas. Colar especial fica em **Página Inicial › Colar** (parte inferior do botão).
 - Na pesquisa de comandos você também encontra: **Dividir tópico** (nas quebras de linha), **Mesclar tópicos**, **Alinhar tópicos livres** e distribuí-los, **Classificar A–Z** para os subtópicos e **Mostrar níveis** para expandir o mapa até certa profundidade.
 
 # Navegação, zoom e exibição {#ansicht}
@@ -166,7 +166,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 A interface e a área de trabalho são ajustadas separadamente:
 
 - **Exibir › Alternar modos** alterna o programa entre claro e escuro.
-- **Formatar › Área de trabalho** define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
+- **Layout › Área de trabalho** define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
 
 ## Mostrar
 
@@ -185,9 +185,9 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 ## Link e anexo
 
 - **Link** guarda um endereço web ou um arquivo. `Alt`-clique no tópico (ou um clique no ícone do link) o abre. `⌘K` insere um link.
-- **Link para tópico** aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
-- **Links nos dois sentidos** (em Mais) liga dois tópicos entre si.
-- **Anexo** (em Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
+- **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
+- **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
+- **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
 
 ## Imagem e clip-art
 
@@ -210,7 +210,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Lembrete
 
-Em **Inserir › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto.
+Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto.
 
 ## Comentário
 
@@ -237,7 +237,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Sobrescrito e subscrito
 
-**Formato do tópico › Sobrescrito** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
+**Página Inicial › Fonte › x²** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
 
 # Ligações e grupos {#verbindungen}
 
@@ -306,20 +306,18 @@ O layout vale para o mapa inteiro ou, se você selecionar antes um tópico, só 
 - **Posição livre:** arrastar move os tópicos livremente em vez de pendurá-los em outro lugar (veja o capítulo “Criar e editar tópicos”).
 - **Redefinir posição** e **Redefinir forma da linha:** desfazem posições livres ou linhas curvadas.
 
-## Forma e linha
-
-- **Forma** dos subtópicos: sublinhado, arredondado, retângulo, cápsula ou sem moldura.
-- **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto.
-- **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor.
-
 ## Página e papel
 
 Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
 
 - Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
 - **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
-- **Cabeçalho:** texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
+- **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
 - **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
+
+## Área de trabalho
+
+**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro.
 
 # Design e cores {#design}
 
@@ -337,16 +335,18 @@ A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas,
 - **Numeração** numera tópicos principais e subtópicos (1., 1.1 …).
 - **Aumentar tudo** e **Diminuir tudo** mudam todos os tamanhos de fonte em um passo; as proporções permanecem.
 
+## Forma e linha
+
+- **Forma** dos subtópicos: sublinhado, arredondado, retângulo, cápsula ou sem moldura.
+- **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto.
+- **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor.
+
 ## Fundo
 
 - **Espaçamento:** compacto, normal ou amplo entre os tópicos.
 - **Grade:** grade de pontos no fundo.
 - **Fundo:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
 - **Marca d’água:** texto como “Rascunho” ou “Confidencial” bem claro sobre o mapa inteiro, também na exportação e na impressão.
-
-## Área de trabalho
-
-**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro.
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 
 ## Ativar o carimbo
 
-**Layout › Página › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
+**Inserir › Cabeçalho e rodapé › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
 
 ## Campos
 
@@ -559,11 +559,11 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 
 ## Perguntas frequentes
 
-- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Formato do tópico › Bloquear**.
+- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Página Inicial › Bloquear**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
 - **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.
-- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Formatar › Área de trabalho**.
+- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Layout › Área de trabalho**.
 - **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
 - **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
 - **Não encontro uma função.** Pressione `Alt+Q` e digite o nome dela.

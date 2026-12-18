@@ -82,11 +82,12 @@ pub(super) fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
     out
 }
 
-/// Gruppe „Thema“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
+/// Gruppe „Themenform“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let is_root = app.s.sel == app.s.map.root;
-    group(ui, k, "Thema", |ui| {
+    // Sperren steht unter Start › Bearbeiten, Hochgestellt unter Start › Schriftart
+    group(ui, k, "Themenform", |ui| {
         column(ui, |ui| {
             let sh = small(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
             egui::Popup::menu(&sh).show(|ui| {
@@ -141,20 +142,6 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let line = crate::more::kv(n.prop(crate::model::P_LINE));
             let l = small(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
             egui::Popup::menu(&l).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
-        });
-        column(ui, |ui| {
-            if small(ui, k, Icon::Lock, "Sperren", "Thema gegen Bearbeiten, Verschieben und Löschen sperren", n.locked(), true).clicked() {
-                app.run("node.lock");
-            }
-            let sc = small(ui, k, Icon::FontBigger, "Hochgestellt", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
-            egui::Popup::menu(&sc).show(|ui| {
-                for (label, m) in [("Hochgestellt", "super"), ("Tiefgestellt", "sub"), ("Normal", "normal")] {
-                    if ui.button(crate::i18n::tr(label)).clicked() {
-                        app.run(&format!("format.script.{m}"));
-                        ui.close();
-                    }
-                }
-            });
         });
     });
 }

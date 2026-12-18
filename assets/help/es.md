@@ -52,8 +52,8 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
-- **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo.
-- **Disposición:** distribución de las ramas, forma y estilo de línea, página y papel.
+- **Formato:** temas de diseño, colores, fuente del mapa, forma y líneas de las ramas, espaciado y fondo.
+- **Disposición:** distribución de las ramas, página, papel y lienzo.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom y opciones de visualización.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
@@ -132,11 +132,11 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `Supr` elimina el tema con todos sus subtemas.
 - `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa.
-- **Formato de tema › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
+- **Inicio › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
 
-- **Insertar › Más** contiene notas adhesivas, pegado especial, adjunto, enlaces en ambos sentidos, etiquetas y recordatorio.
+- **Insertar › Más** contiene varios temas, notas adhesivas y separar/adjuntar. **Insertar › Contenido › Más** contiene enlace a tema, enlaces en ambos sentidos, adjunto, recordatorio y administrar etiquetas. El pegado especial está en **Inicio › Pegar** (parte inferior del botón).
 - En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad.
 
 # Navegación, zoom y visualización {#ansicht}
@@ -166,7 +166,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 La interfaz y el lienzo se ajustan por separado:
 
 - **Vista › Cambiar modos** alterna el programa entre claro y oscuro.
-- **Formato › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
+- **Disposición › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
 
 ## Mostrar
 
@@ -185,9 +185,9 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 ## Enlace y adjunto
 
 - **Enlace** guarda una dirección web o un archivo. `Alt`-clic en el tema (o un clic en el icono del enlace) lo abre. `⌘K` inserta un enlace.
-- **Enlace a tema** apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
-- **Enlaces en ambos sentidos** (en Más) conecta dos temas entre sí.
-- **Adjunto** (en Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
+- **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
+- **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
+- **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
 
 ## Imagen e imágenes prediseñadas
 
@@ -210,7 +210,7 @@ Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayuda
 
 ## Recordatorio
 
-En **Insertar › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto.
+En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto.
 
 ## Comentario
 
@@ -237,7 +237,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Superíndice y subíndice
 
-**Formato de tema › Superíndice** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
+**Inicio › Fuente › x²** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
 
 # Conexiones y grupos {#verbindungen}
 
@@ -306,20 +306,18 @@ La disposición se aplica a todo el mapa o, si antes selecciona un tema, solo a 
 - **Posición libre:** arrastrar mueve los temas libremente en lugar de colgarlos en otro sitio (ver el capítulo «Crear y editar temas»).
 - **Restablecer posición** y **Restablecer forma de línea:** anulan posiciones libres o líneas curvadas.
 
-## Forma y línea
-
-- **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
-- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
-- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
-
 ## Página y papel
 
 En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
 
 - Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
 - **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
-- **Encabezado:** texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
+- **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
+
+## Lienzo
+
+**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro.
 
 # Diseño y colores {#design}
 
@@ -337,16 +335,18 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 - **Numeración** numera los temas principales y los subtemas (1., 1.1 …).
 - **Agrandar todo** y **Reducir todo** cambian todos los tamaños de fuente un paso; las proporciones se mantienen.
 
+## Forma y línea
+
+- **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
+- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
+- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
+
 ## Fondo
 
 - **Espaciado:** compacto, normal o amplio entre los temas.
 - **Cuadrícula:** cuadrícula de puntos en el fondo.
 - **Fondo:** color, trama, imagen o estilo dibujado a mano. «Transparente» exporta imágenes sin superficie de fondo.
 - **Marca de agua:** texto como «Borrador» o «Confidencial» tenue sobre todo el mapa, también al exportar e imprimir.
-
-## Lienzo
-
-**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro.
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 
 ## Activar el cajetín
 
-**Disposición › Página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
+**Insertar › Encabezado y pie de página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
 
 ## Campos
 
@@ -559,11 +559,11 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 
 ## Preguntas frecuentes
 
-- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Formato de tema › Bloquear**.
+- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Inicio › Bloquear**.
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
-- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Formato › Lienzo**.
+- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Disposición › Lienzo**.
 - **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
 - **No encuentro una función.** Pulse `Alt+Q` y escriba su nombre.
