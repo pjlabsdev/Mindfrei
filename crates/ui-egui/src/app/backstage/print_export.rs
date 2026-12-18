@@ -61,6 +61,16 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                     ps.title_block.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
                 }
                 ui.end_row();
+                ui.label(crate::i18n::tr("Zeichnungsrahmen"));
+                ui.horizontal(|ui| {
+                    egui::ComboBox::from_id_salt("pj_frame_kind").selected_text(crate::i18n::tr(ps.frame.kind.name())).show_ui(ui, |ui| {
+                        for (kind, _, name) in crate::page::FrameKind::ALL {
+                            ui.selectable_value(&mut ps.frame.kind, kind, crate::i18n::tr(name));
+                        }
+                    });
+                    ui.add_enabled(ps.frame.on(), egui::Checkbox::new(&mut ps.frame.filing, crate::i18n::tr("Heftrand")));
+                });
+                ui.end_row();
                 ui.label(crate::i18n::tr("Arbeitsfläche"));
                 ui.checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
                 ui.end_row();
@@ -98,14 +108,22 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             let y = page.top() + r as f32 * sheets.page.1 * s;
             p.line_segment([pos2(page.left(), y), pos2(page.right(), y)], Stroke::new(1.0, k.dim));
         }
-        let m = ps.margin_mm * crate::page::MM_TO_PT * s;
-        p.rect_stroke(page.shrink(m), 0.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+        let [il, it, ir, ib] = ps.insets();
+        p.rect_stroke(Rect::from_min_max(page.min + vec2(il, it) * s, page.max - vec2(ir, ib) * s), 0.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+        if ps.frame.on() {
+            for r in 0..sheets.rows {
+                for c in 0..sheets.cols {
+                    let top = page.min + vec2(c as f32 * sheets.page.0, r as f32 * sheets.page.1) * s;
+                    draw::paint_frame(p, &ps, sheets.page, top, s, if ps.background { t.text } else { Color32::from_gray(40) });
+                }
+            }
+        }
         if ps.title_block.visible() {
             let n = sheets.count();
             for r in 0..sheets.rows {
                 for c in 0..sheets.cols {
                     if ps.title_block.on_page(r * sheets.cols + c + 1, n) {
-                        let ((x, y, w, h), _) = ps.title_block.cells(sheets.page, ps.margin_mm * crate::page::MM_TO_PT);
+                        let ((x, y, w, h), _) = ps.title_cells(sheets.page);
                         let o = page.min + vec2(c as f32 * sheets.page.0 + x, r as f32 * sheets.page.1 + y) * s;
                         p.rect_stroke(Rect::from_min_size(o, vec2(w, h) * s), 0.0, Stroke::new(1.0, t.text.gamma_multiply(0.7)), StrokeKind::Inside);
                     }

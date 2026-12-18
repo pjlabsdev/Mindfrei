@@ -371,13 +371,67 @@ fn paper_sheet_matches_print() {
     let (svg, sheets) = app.svg_paged().unwrap();
     assert!(svg.contains("ERSTELLT VON") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
     if sheets.count() == 1 {
-        let ((x, y, w, h), _) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+        let ((x, y, w, h), _) = sh.setup.title_cells(sh.sheets.page);
         let z = sh.sheets.scale;
         let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
         assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
     }
     app.run("paper.none");
     assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+}
+
+/// Normblatt ISO 7200: Normrahmen mit Feldeinteilung im PDF, Map innerhalb des Rahmens und
+/// über dem Schriftkopf, Felder mit eigener Breite; Verwaltung und Galerie zeichnen ohne Fehler.
+#[test]
+fn norm_sheet_frame_and_layout() {
+    let mut app = app(sample_map(LayoutKind::Mindmap));
+    let ctx = app.ctx.clone().unwrap();
+    let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), Rect::EVERYTHING);
+    app.run("paper.A3");
+    app.exec("style.paper", json!({"orientation": "landscape", "fitOne": true}));
+    app.exec("sheet.apply", json!({"id": "iso7200"})).expect("Vorlage");
+    let lines = app.compute_lines(&painter);
+    let layout = app.make_layout(&painter, &lines, app.s.map.root);
+    let sh = app.sheet_for(&painter, &lines, &layout).expect("Blatt");
+    assert_eq!(sh.sheets.count(), 1);
+    let z = sh.sheets.scale;
+    let (ix, iy, iw, ih) = sh.setup.frame.parts(sh.sheets.page).inner;
+    let frame = Rect::from_min_size(pos2(sh.sheets.origin.0 + ix / z, sh.sheets.origin.1 + iy / z), vec2(iw, ih) / z);
+    let b = layout.bounds;
+    let map = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
+    assert!(frame.contains_rect(map), "Map {map:?} außerhalb des Rahmens {frame:?}");
+    assert!(sh.inner.expand(0.5).contains_rect(map));
+    let ((x, y, w, h), cells) = sh.setup.title_cells(sh.sheets.page);
+    let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
+    assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
+    // Titel 8/12, Sachnummer 4/12 in der ersten Zeile
+    assert!((cells[0].w / w - 8.0 / 12.0).abs() < 0.01 && (cells[1].w / w - 4.0 / 12.0).abs() < 0.01);
+    let (svg, sheets) = app.svg_paged().unwrap();
+    assert!(svg.contains("SACHNUMMER") && svg.contains("RECHTLICHER EIGENTÜMER"));
+    // Feldeinteilung: 1–8 und A–F, dicke Rahmenlinie 0,7 mm
+    assert!(svg.contains(">8</text>") && svg.contains(">F</text>") && !svg.contains(">G</text>"));
+    assert!(svg.contains(&format!("stroke-width=\"{:.2}\"", 0.7 * crate::page::MM_TO_PT)));
+    let pdf = render_pdf_pages(&svg, &sheets).unwrap();
+    assert!(pdf.starts_with(b"%PDF"));
+    // ohne Rahmen keine Feldeinteilung
+    app.exec("style.paper", json!({"frame": "none"}));
+    let (plain, _) = app.svg_paged().unwrap();
+    assert!(!plain.contains(">F</text>"));
+    // Register, Galerie und Verwaltung zeichnen
+    app.exec("style.paper", json!({"frame": "norm"}));
+    app.open_title_block(Some(0));
+    app.open_sheet_manager(None);
+    for _ in 0..3 {
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 950.0))), ..Default::default() };
+        ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
+    }
+    assert!(app.sheet_dlg.is_some());
+    app.open_sheet_save();
+    for _ in 0..2 {
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 950.0))), ..Default::default() };
+        ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
+    }
+    assert!(app.sheet_dlg.is_some());
 }
 
 /// Schriftkopf: Vorlage wählen öffnet das Kontext-Register, ein Feld wird direkt bearbeitet.

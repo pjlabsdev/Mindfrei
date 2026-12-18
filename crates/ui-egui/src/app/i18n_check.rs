@@ -98,6 +98,13 @@ impl Check {
         c.app.start_tb_edit(1);
         c.frames("Schriftkopf bearbeiten");
         c.app.close_title_block();
+        // Normblätter: Verwaltung und Speichern
+        c.app.exec("sheet.apply", serde_json::json!({"id": "iso7200"}));
+        c.app.open_sheet_manager(Some("iso7200".into()));
+        c.frames("Normblatt-Vorlagen");
+        c.app.open_sheet_save();
+        c.frames("Als Vorlage speichern");
+        c.app.sheet_dlg = None;
         c.app.ribbon_tab = 0;
         for v in [View::Outline, View::Gantt, View::Brainstorm, View::Kanban, View::Map] {
             c.app.view = v;

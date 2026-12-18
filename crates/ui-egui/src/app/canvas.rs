@@ -152,12 +152,13 @@ impl Mindfrei {
                 painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
             }
             let k = z / sc;
-            if sh.setup.has_header() || sh.setup.title_block.visible() {
+            if sh.setup.has_header() || sh.setup.title_block.visible() || sh.setup.frame.on() {
                 for r in 0..sh.sheets.rows {
                     for c in 0..sh.sheets.cols {
                         let n = r * sh.sheets.cols + c + 1;
                         let vars = self.page_vars(&sh.setup, &sh.sheets, n);
                         let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
+                        draw::paint_frame(&painter, &sh.setup, sh.sheets.page, top, k, t.text);
                         if sh.setup.has_header() && draw::HEADER_PT * k >= 4.0 {
                             let font = FontId::new(draw::HEADER_PT * k, draw::family(false));
                             for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
@@ -172,7 +173,7 @@ impl Mindfrei {
                         }
                         if sh.setup.title_block.on_page(n, sh.sheets.count()) {
                             draw::paint_title_block(&painter, &sh.setup, sh.sheets.page, top, k, &vars, t.background, t.text);
-                            let ((bx, by, bw, bh), cells) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+                            let ((bx, by, bw, bh), cells) = sh.setup.title_cells(sh.sheets.page);
                             let at = |x: f32, y: f32, w: f32, h: f32| Rect::from_min_size(top + vec2(x, y) * k, vec2(w, h) * k);
                             if tb_tools {
                                 // Kontext-Register offen: Kasten und gewähltes Feld hervorheben
@@ -591,7 +592,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }

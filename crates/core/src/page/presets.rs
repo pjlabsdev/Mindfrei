@@ -56,7 +56,7 @@ pub const TITLE_BLOCK_PRESETS: &[TbPreset] = &[
         ("Titel", "{titel}", 8, true), ("Sachnummer", "", 4, true),
         ("Rechtlicher Eigentümer", "", 4, false), ("Ergänzender Titel", "", 8, false),
         ("Verantwortliche Abteilung", "", 3, false), ("Technische Referenz", "", 3, false), ("Dokumentenart", "", 3, false), ("Dokumentenstatus", "", 3, false),
-        ("Erstellt durch", "", 3, false), ("Genehmigt von", "", 3, false), ("Änderungsindex", "A", 2, false), ("Ausgabedatum", "{datum}", 2, false), ("Sprache", "de", 2, false),
+        ("Erstellt durch", "", 3, false), ("Genehmigt von", "", 3, false), ("Änderungsindex", "A", 2, false), ("Ausgabedatum", "{datum}", 2, false), ("Sprache", "", 2, false),
         ("Maßstab", "{maßstab}", 3, false), ("Format", "{format}", 3, false), ("Blatt", "{seite} / {seiten}", 6, false),
     ]),
     preset!("technical", "Technisch", "Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision", None, [
@@ -75,7 +75,7 @@ pub const TITLE_BLOCK_PRESETS: &[TbPreset] = &[
         ("Bauvorhaben", "{titel}", 12, true),
         ("Bauherr", "", 6, false), ("Planverfasser", "", 6, false),
         ("Planinhalt", "", 8, false), ("Planart", "Entwurfsplanung", 4, false),
-        ("Plannummer", "", 4, false), ("Index", "a", 2, false), ("Maßstab", "{maßstab}", 3, false), ("Format", "{format}", 3, false),
+        ("Plannummer", "", 4, false), ("Planindex", "a", 2, false), ("Maßstab", "{maßstab}", 3, false), ("Format", "{format}", 3, false),
         ("Gezeichnet", "", 3, false), ("Geprüft", "", 3, false), ("Datum", "{datum}", 3, false), ("Blatt", "{seite} / {seiten}", 3, false),
     ]),
     preset!("quality", "Dokumentenlenkung", "Für Qualitätsmanagement: Dokumentnummer, Version, Status, Gültig ab, Vertraulichkeit, Erstellt/Geprüft/Freigegeben", SIMPLE, [

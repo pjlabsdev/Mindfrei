@@ -149,7 +149,9 @@ impl Mindfrei {
         let sheets = setup.sheets((content.min.x, content.min.y, content.width(), content.height()));
         let (ww, wh) = sheets.world_size();
         let block = Rect::from_min_size(pos2(sheets.origin.0, sheets.origin.1), vec2(ww, wh));
-        let inner = block.shrink(setup.margin_mm * crate::page::MM_TO_PT / sheets.scale);
+        let [l, t, r, b] = setup.insets();
+        let z = sheets.scale;
+        let inner = Rect::from_min_max(block.min + vec2(l, t) / z, block.max - vec2(r, b) / z);
         Some(Sheet { setup, sheets, block, inner })
     }
 

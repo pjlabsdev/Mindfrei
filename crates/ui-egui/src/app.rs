@@ -33,6 +33,7 @@ mod tools;
 mod look_ui;
 mod content_ui;
 mod spell_ui;
+mod sheet_ui;
 mod image_ui;
 mod slides_ui;
 mod views;
@@ -265,6 +266,8 @@ pub struct Mindfrei {
     tb_sel: Option<usize>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
     tb_edit: Option<TbEdit>,
+    /// Dialog der Normblatt-Vorlagen
+    sheet_dlg: Option<sheet_ui::SheetDlg>,
     /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
     tb_cells: Vec<(Rect, usize)>,
     focus_note: bool,

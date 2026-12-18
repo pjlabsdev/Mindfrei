@@ -71,6 +71,12 @@ impl Mindfrei {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
                 }
+                // Standard-Normblatt aus der Verwaltung
+                let dir = mindfrei_core::sheet::library_dir();
+                if let Some(t) = dir.as_deref().and_then(mindfrei_core::sheet::default_template).and_then(|id| mindfrei_core::sheet::find_template(dir.as_deref(), &id)) {
+                    mindfrei_core::sheet::apply_template(&mut self.s, &t);
+                    self.s.dirty = false;
+                }
                 self.after_document_change();
                 self.status = "Neue Mindmap".into();
             }
@@ -91,7 +97,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {

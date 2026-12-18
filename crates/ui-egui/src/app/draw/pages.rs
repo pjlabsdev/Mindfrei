@@ -80,14 +80,17 @@ pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme:
 pub const HEADER_PT: f32 = 9.0;
 
 /// Grundlinie der Kopfzeile in pt ab Blattoberkante: mitten im oberen Rand.
+/// Mit Rahmen steht die Kopfzeile innen an der oberen Rahmenlinie.
 pub fn header_baseline(page: &crate::page::PageSetup) -> f32 {
-    (page.margin_mm * crate::page::MM_TO_PT * 0.5 + HEADER_PT * 0.35).max(HEADER_PT + 2.0)
+    let top = page.frame.insets()[1];
+    top + (page.margin_mm * crate::page::MM_TO_PT * 0.5 + HEADER_PT * 0.35).max(HEADER_PT + 2.0)
 }
 
 /// x-Position (pt) und Ausrichtung von links, Mitte, rechts.
 pub fn header_slots(page: &crate::page::PageSetup, pw: f32) -> [(f32, &'static str); 3] {
     let m = (page.margin_mm * crate::page::MM_TO_PT).max(12.0);
-    [(m, "start"), (pw / 2.0, "middle"), (pw - m, "end")]
+    let [l, _, r, _] = page.frame.insets();
+    [(l + m, "start"), ((pw + l - r) / 2.0, "middle"), (pw - r - m, "end")]
 }
 
 /// Text so setzen, dass er in `width` (pt) passt: erst kleiner (bis 70 %), dann mit „…“ gekürzt.
@@ -118,7 +121,7 @@ pub struct TbText {
 pub fn title_block_parts(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> (Rect, Vec<[Pos2; 2]>, Vec<TbText>) {
     use crate::page::{MM_TO_PT, TB_LABEL_PT, TB_TITLE_PT, TB_VALUE_PT};
     let tb = &page.title_block;
-    let ((x, y, w, h), cells) = tb.cells(sheet, page.margin_mm * MM_TO_PT);
+    let ((x, y, w, h), cells) = page.title_cells(sheet);
     let outer = Rect::from_min_size(pos2(x, y), vec2(w, h));
     let mut lines = Vec::new();
     let mut texts = Vec::new();
@@ -194,6 +197,54 @@ pub(super) fn svg_title_block(out: &mut String, page: &crate::page::PageSetup, s
     }
 }
 
+/// Rahmen auf dem Bildschirm: Blatt links oben bei `top`, `k` Bildpunkte je pt.
+pub fn paint_frame(painter: &egui::Painter, page: &crate::page::PageSetup, sheet: (f32, f32), top: Pos2, k: f32, ink: Color32) {
+    if !page.frame.on() {
+        return;
+    }
+    let parts = page.frame.parts(sheet);
+    let at = |p: (f32, f32)| top + vec2(p.0, p.1) * k;
+    for l in &parts.lines {
+        let w = (l.width_mm * crate::page::MM_TO_PT * k).max(if l.width_mm >= 0.5 { 1.2 } else { 0.6 });
+        painter.line_segment([at(l.a), at(l.b)], egui::Stroke::new(w, ink.gamma_multiply(if l.width_mm >= 0.5 { 0.9 } else { 0.6 })));
+    }
+    let size = crate::page::FRAME_LABEL_PT * k;
+    if size >= 4.0 {
+        for (p, t) in &parts.labels {
+            painter.text(at(*p), Align2::CENTER_CENTER, t, egui::FontId::new(size, family(false)), ink.gamma_multiply(0.75));
+        }
+    }
+}
+
+/// Rahmen als SVG, Blatt links oben bei `(x0, y0)` pt.
+pub(super) fn svg_frame(out: &mut String, page: &crate::page::PageSetup, sheet: (f32, f32), x0: f32, y0: f32, ink: Color32, font: &str) {
+    if !page.frame.on() {
+        return;
+    }
+    let parts = page.frame.parts(sheet);
+    for l in &parts.lines {
+        out.push_str(&format!(
+            "<line x1=\"{:.2}\" y1=\"{:.2}\" x2=\"{:.2}\" y2=\"{:.2}\" stroke=\"{}\" stroke-width=\"{:.2}\" stroke-linecap=\"square\"/>\n",
+            l.a.0 + x0,
+            l.a.1 + y0,
+            l.b.0 + x0,
+            l.b.1 + y0,
+            rgba(ink.gamma_multiply(if l.width_mm >= 0.5 { 0.9 } else { 0.6 })),
+            l.width_mm * crate::page::MM_TO_PT
+        ));
+    }
+    let col = rgba(ink.gamma_multiply(0.75));
+    for (p, t) in &parts.labels {
+        out.push_str(&format!(
+            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" fill=\"{col}\" text-anchor=\"middle\">{}</text>\n",
+            p.0 + x0,
+            p.1 + y0 + crate::page::FRAME_LABEL_PT * 0.35,
+            crate::page::FRAME_LABEL_PT,
+            esc(t)
+        ));
+    }
+}
+
 /// Map auf ihre Blätter gesetzt (Maße in Punkt), für PDF und Druck: ein SVG über alle Blätter,
 /// das `render_pdf_pages` in Seiten schneidet. `vars(n)` liefert die Platzhalter für Blatt `n`.
 pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, vars: &dyn Fn(u32) -> crate::page::PageVars) -> String {
@@ -202,7 +253,7 @@ pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate
     let origin = pos2(-sheets.origin.0 * z, -sheets.origin.1 * z);
     let mut body = build(origin, z);
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
-    if page.has_header() || page.title_block.visible() {
+    if page.has_header() || page.title_block.visible() || page.frame.on() {
         let font = current_font().unwrap_or(crate::fonts::DEFAULT);
         let ink = if page.background { theme.text } else { Color32::from_gray(40) };
         let col = rgba(if page.background { theme.text.gamma_multiply(0.7) } else { Color32::from_gray(90) });
@@ -212,6 +263,7 @@ pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate
                 let (x0, y0) = (c as f32 * sheets.page.0, r as f32 * sheets.page.1);
                 let n = r * sheets.cols + c + 1;
                 let v = vars(n);
+                svg_frame(&mut body, page, sheets.page, x0, y0, ink, font);
                 if page.has_header() {
                     for (i, (x, anchor)) in header_slots(page, sheets.page.0).into_iter().enumerate() {
                         let text = page.header_text(i, &v);
