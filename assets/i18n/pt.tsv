@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Falha na recuperação: {}
 Keine Tabellendaten	Sem dados de tabela
 Nicht geschlossenes Anführungszeichen	Aspas não fechadas
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Aplique ou cancele as alterações primeiro.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Alternar o programa entre claro e escuro; o papel ajusta-se em Layout › Área de trabalho
+Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Alternar o programa entre claro e escuro; o papel ajusta-se em Formatar › Área de trabalho
 Unbekannter Befehl	Comando desconhecido
 Alle Vorlagen	Todos os modelos
 Alle mitgelieferten und eigenen Normblätter	Todas as folhas normalizadas incluídas e próprias
@@ -2542,6 +2542,5 @@ Register|Punktformat	Formato do tópico
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aparência dos tópicos selecionados: cor do ramo, marcador, forma e ícones
 Gruppe|Elemente	Elementos
 Themenform	Forma do tópico
-Äste	Ramos
 Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Colar (⌘V): tópicos ou texto como esquema – parte inferior: colar especial
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link para tópico, links nos dois sentidos, anexo, lembrete, gerenciar etiquetas

@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Recovery failed: {}
 Keine Tabellendaten	No table data
 Nicht geschlossenes Anführungszeichen	Unclosed quotation mark
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Apply or cancel your edits first.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Switch the app between light and dark; set the paper in Layout › Canvas
+Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Switch the app between light and dark; set the paper in Format › Canvas
 Unbekannter Befehl	Unknown command
 Alle Vorlagen	All templates
 Alle mitgelieferten und eigenen Normblätter	All built-in and custom standard sheets
@@ -2542,6 +2542,5 @@ Register|Punktformat	Topic Format
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Look of the selected topics: branch color, highlight, shape and symbols
 Gruppe|Elemente	Elements
 Themenform	Topic Shape
-Äste	Branches
 Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Paste (⌘V): topics or text as an outline – lower part: paste special
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link to topic, two-way links, attachment, reminder, manage tags

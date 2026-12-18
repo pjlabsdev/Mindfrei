@@ -52,8 +52,8 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
-- **Format :** thèmes de design, couleurs, police de la carte, forme et lignes des branches, espacement et arrière-plan.
-- **Disposition :** agencement des branches, page, papier et canevas.
+- **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
+- **Disposition :** agencement des branches, forme et tracé des lignes.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
@@ -166,7 +166,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 L’interface et le canevas se règlent séparément :
 
 - **Affichage › Changer de mode** bascule le programme entre clair et sombre.
-- **Disposition › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
+- **Format › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
 
 ## Afficher
 
@@ -284,7 +284,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Format › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
 
-# Disposition et page {#gestalten}
+# Disposition et lignes {#gestalten}
 
 L’onglet **Disposition** détermine l’agencement des branches.
 
@@ -306,20 +306,13 @@ La disposition s’applique à toute la carte ou, si vous sélectionnez d’abor
 - **Position libre :** glisser déplace les sujets librement au lieu de les rattacher (voir le chapitre « Créer et modifier des sujets »).
 - **Réinitialiser la position** et **Réinitialiser la forme de la ligne :** annulent les positions libres ou les lignes courbées.
 
-## Page et papier
+## Forme et ligne
 
-Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
+- **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
+- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
+- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
 
-- **Afficher la feuille sur le canevas** montre le papier derrière la carte.
-- **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
-- **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
-- **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
-
-## Canevas
-
-**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
-
-# Design et couleurs {#design}
+# Design, couleurs et page {#design}
 
 ## Designs
 
@@ -335,18 +328,25 @@ L’onglet **Format** propose 55 thèmes de design. Un design définit les forme
 - **Numérotation** numérote les sujets principaux et les sous-sujets (1., 1.1 …).
 - **Tout agrandir** et **Tout réduire** changent toutes les tailles de police d’un cran ; les proportions restent.
 
-## Forme et ligne
-
-- **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
-- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
-- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
-
 ## Arrière-plan
 
 - **Espacement :** compact, normal ou large entre les sujets.
 - **Grille :** grille de points en arrière-plan.
 - **Arrière-plan :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
 - **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en transparence sur toute la carte, aussi à l’export et à l’impression.
+
+## Canevas
+
+**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
+
+## Page et papier
+
+Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
+
+- **Afficher la feuille sur le canevas** montre le papier derrière la carte.
+- **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
+- **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
+- **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
 
 # Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -563,7 +563,7 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
-- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Disposition › Canevas**.
+- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.

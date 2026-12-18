@@ -52,8 +52,8 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
-- **Format:** Designvorlagen, Farben, Schrift der Map, Form und Linien der Äste, Abstände und Hintergrund.
-- **Gestalten:** Anordnung der Äste, Seite, Papier und Arbeitsfläche.
+- **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
+- **Gestalten:** Anordnung der Äste, Form und Linienführung.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
@@ -166,7 +166,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 - **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel.
-- **Gestalten › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
+- **Format › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
 
 ## Anzeigen
 
@@ -284,7 +284,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Format › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
 
-# Anordnung und Seite {#gestalten}
+# Anordnung und Linien {#gestalten}
 
 Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
 
@@ -306,20 +306,13 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
 - **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
 
-## Seite und Papier
+## Form und Linie
 
-Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+- **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
+- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
+- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
 
-- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
-- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
-- **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
-- **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
-
-## Arbeitsfläche
-
-**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
-
-# Design und Farben {#design}
+# Design, Farben und Seite {#design}
 
 ## Designs
 
@@ -335,18 +328,25 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 - **Nummerierung** nummeriert Hauptäste und Unterpunkte (1., 1.1 …).
 - **Alles größer** und **Alles kleiner** ändern alle Schriftgrößen um eine Stufe; die Verhältnisse bleiben.
 
-## Form und Linie
-
-- **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
-- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
-- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
-
 ## Fläche
 
 - **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
 - **Raster:** Punktraster im Hintergrund.
 - **Hintergrund:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
 - **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
+
+## Arbeitsfläche
+
+**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
+
+## Seite und Papier
+
+Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+
+- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
+- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
+- **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
+- **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
 
@@ -563,7 +563,7 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
-- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Gestalten › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
+- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Format › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.

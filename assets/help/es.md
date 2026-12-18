@@ -52,8 +52,8 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
-- **Formato:** temas de diseño, colores, fuente del mapa, forma y líneas de las ramas, espaciado y fondo.
-- **Disposición:** distribución de las ramas, página, papel y lienzo.
+- **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo, página y papel.
+- **Disposición:** distribución de las ramas, forma y estilo de línea.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom y opciones de visualización.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
@@ -166,7 +166,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 La interfaz y el lienzo se ajustan por separado:
 
 - **Vista › Cambiar modos** alterna el programa entre claro y oscuro.
-- **Disposición › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
+- **Formato › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
 
 ## Mostrar
 
@@ -284,7 +284,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Formato › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
 
-# Disposición y página {#gestalten}
+# Disposición y líneas {#gestalten}
 
 La pestaña **Disposición** decide cómo se ordenan las ramas.
 
@@ -306,20 +306,13 @@ La disposición se aplica a todo el mapa o, si antes selecciona un tema, solo a 
 - **Posición libre:** arrastrar mueve los temas libremente en lugar de colgarlos en otro sitio (ver el capítulo «Crear y editar temas»).
 - **Restablecer posición** y **Restablecer forma de línea:** anulan posiciones libres o líneas curvadas.
 
-## Página y papel
+## Forma y línea
 
-En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
+- **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
+- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
+- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
 
-- Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
-- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
-- **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
-- **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
-
-## Lienzo
-
-**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro.
-
-# Diseño y colores {#design}
+# Diseño, colores y página {#design}
 
 ## Diseños
 
@@ -335,18 +328,25 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 - **Numeración** numera los temas principales y los subtemas (1., 1.1 …).
 - **Agrandar todo** y **Reducir todo** cambian todos los tamaños de fuente un paso; las proporciones se mantienen.
 
-## Forma y línea
-
-- **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
-- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
-- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
-
 ## Fondo
 
 - **Espaciado:** compacto, normal o amplio entre los temas.
 - **Cuadrícula:** cuadrícula de puntos en el fondo.
 - **Fondo:** color, trama, imagen o estilo dibujado a mano. «Transparente» exporta imágenes sin superficie de fondo.
 - **Marca de agua:** texto como «Borrador» o «Confidencial» tenue sobre todo el mapa, también al exportar e imprimir.
+
+## Lienzo
+
+**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro.
+
+## Página y papel
+
+En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
+
+- Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
+- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
+- **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
+- **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 
@@ -563,7 +563,7 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
-- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Disposición › Lienzo**.
+- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Formato › Lienzo**.
 - **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
 - **No encuentro una función.** Pulse `Alt+Q` y escriba su nombre.

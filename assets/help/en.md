@@ -52,8 +52,8 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
-- **Format:** design themes, colors, map font, shape and lines of the branches, spacing and background.
-- **Layout:** arrangement of the branches, page, paper and canvas.
+- **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
+- **Layout:** arrangement of the branches, shape and line style.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
@@ -166,7 +166,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 The interface and the canvas can be set separately:
 
 - **View › Switch Modes** switches the program between light and dark.
-- **Layout › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
+- **Format › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
 
 ## Show
 
@@ -284,7 +284,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 If you like the styling of a map (design, colors, font, lines), open **Format › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
 
-# Arrangement and page {#gestalten}
+# Arrangement and lines {#gestalten}
 
 The **Layout** tab decides how the branches are arranged.
 
@@ -306,20 +306,13 @@ The arrangement applies to the whole map or, if you select a topic first, only t
 - **Free position:** dragging moves topics freely instead of re-attaching them (see chapter “Creating and editing topics”).
 - **Reset position** and **Reset line shape:** remove free positions or bent lines.
 
-## Page and paper
+## Shape and line
 
-Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
+- **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
+- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
+- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
 
-- With **Show the sheet on the canvas** you see the paper behind the map.
-- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
-- **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
-- **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
-
-## Canvas
-
-**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
-
-# Design and colors {#design}
+# Design, colors and page {#design}
 
 ## Designs
 
@@ -335,18 +328,25 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 - **Numbering** numbers main branches and subtopics (1., 1.1 …).
 - **Enlarge all** and **Shrink all** change all font sizes by one step; the proportions stay.
 
-## Shape and line
-
-- **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
-- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
-- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
-
 ## Background
 
 - **Spacing:** compact, normal or wide between topics.
 - **Grid:** dot grid in the background.
 - **Background:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
 - **Watermark:** text such as “Draft” or “Confidential” faintly across the whole map, also in export and print.
+
+## Canvas
+
+**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
+
+## Page and paper
+
+Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
+
+- With **Show the sheet on the canvas** you see the paper behind the map.
+- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
+- **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
+- **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -563,7 +563,7 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
-- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Layout › Canvas**.
+- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Format › Canvas**.
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.

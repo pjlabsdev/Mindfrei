@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Échec de la restauration : {}
 Keine Tabellendaten	Aucune donnée de tableau
 Nicht geschlossenes Anführungszeichen	Guillemet non fermé
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Appliquez ou annulez les modifications avant de continuer.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Disposition › Canevas
+Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Format › Canevas
 Unbekannter Befehl	Commande inconnue
 Alle Vorlagen	Tous les modèles
 Alle mitgelieferten und eigenen Normblätter	Toutes les feuilles normalisées fournies et personnelles
@@ -2542,6 +2542,5 @@ Register|Punktformat	Format du sujet
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aspect des sujets sélectionnés : couleur de branche, marqueur, forme et icônes
 Gruppe|Elemente	Éléments
 Themenform	Forme du sujet
-Äste	Branches
 Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Coller (⌘V) : sujets ou texte sous forme de plan – partie inférieure : collage spécial
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Lien vers un sujet, liens dans les deux sens, pièce jointe, rappel, gérer les tags
