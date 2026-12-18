@@ -10,6 +10,7 @@ mod outline;
 mod gantt;
 mod presentation;
 pub use presentation::*;
+pub use gantt::GanttShow;
 
 impl Mindfrei {
 

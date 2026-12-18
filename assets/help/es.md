@@ -368,6 +368,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - Una tarea se puede marcar como **hito** (rombo).
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
+- En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601).
 
 ## Lluvia de ideas
 

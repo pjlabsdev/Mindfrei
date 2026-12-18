@@ -118,6 +118,7 @@ impl Mindfrei {
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
+            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks },
             crash_report: None,
             img_crop: None,
             mini_toolbar: settings.mini_toolbar,
