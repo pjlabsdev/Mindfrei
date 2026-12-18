@@ -75,7 +75,7 @@ impl Mindfrei {
                 Some(t) => template_name(&t),
                 None => self.title_text(),
             };
-            let Some(p) = rfd::FileDialog::new().add_filter(tr("Normblatt-Vorlage"), &[sheet::EXT]).set_file_name(format!("{base}.{}", sheet::EXT)).save_file() else { return };
+            let Some(p) = super::native::FileDlg::new().add_filter(tr("Normblatt-Vorlage"), &[sheet::EXT]).set_file_name(format!("{base}.{}", sheet::EXT)).save_file() else { return };
             let mut q = json!({"path": p.to_string_lossy()});
             match id {
                 Some(i) => q["id"] = json!(i),
@@ -93,7 +93,7 @@ impl Mindfrei {
     pub(super) fn import_sheet(&mut self) -> Option<String> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let p = rfd::FileDialog::new().add_filter(tr("Normblatt-Vorlage"), &[sheet::EXT, "json"]).pick_file()?;
+            let p = super::native::FileDlg::new().add_filter(tr("Normblatt-Vorlage"), &[sheet::EXT, "json"]).pick_file()?;
             self.commit_tb_edit();
             let r = self.exec("sheet.import", json!({"path": p.to_string_lossy(), "apply": true}))?;
             let name = r["name"].as_str().unwrap_or_default().to_string();
