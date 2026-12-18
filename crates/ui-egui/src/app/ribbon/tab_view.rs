@@ -144,6 +144,13 @@ pub(super) fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Hilfe", |ui| {
+        if big(ui, k, Icon::Manual, "Bedienungs-\nhilfe", "Ausführliche Anleitung zu allen Funktionen, mit Suche (F1)", app.manual.open, true).clicked() {
+            if app.manual.open {
+                app.manual.open = false;
+            } else {
+                app.run("help.manual");
+            }
+        }
         if big(ui, k, Icon::Keyboard, "Tasten-\nkürzel", "Alle Tastenkürzel anzeigen", app.show_help, true).clicked() {
             app.show_help = !app.show_help;
         }

@@ -63,6 +63,7 @@ pub struct Dialog {
     buttons: Vec<Btn>,
     passive: bool,
     on_top: bool,
+    min_height: f32,
 }
 
 /// Maße
@@ -74,7 +75,7 @@ impl Dialog {
     /// `title` ist schon übersetzt.
     pub fn new(title: impl Into<String>) -> Self {
         let title = title.into();
-        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false }
+        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false, min_height: 0.0 }
     }
     /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
     pub fn id(mut self, id: &'static str) -> Self {
@@ -104,6 +105,11 @@ impl Dialog {
     /// Eingabetaste löst die Standard-Schaltfläche nicht aus (mehrzeilige Felder).
     pub fn no_enter(mut self) -> Self {
         self.enter = false;
+        self
+    }
+    /// Mindesthöhe des ganzen Fensters (große Fenster wie die Bedienungshilfe stehen so gleich in voller Größe da)
+    pub fn min_height(mut self, h: f32) -> Self {
+        self.min_height = h;
         self
     }
     pub fn resizable(mut self) -> Self {
@@ -148,7 +154,8 @@ impl Dialog {
             .resizable(self.resizable)
             .frame(frame)
             .order(Order::Foreground)
-            .min_width(self.width);
+            .min_width(self.width)
+            .min_height(self.min_height);
         win = match self.corner {
             Some((a, off)) => win.anchor(a, off),
             None => win.pivot(Align2::CENTER_CENTER).default_pos(screen.center() - vec2(0.0, screen.height() * 0.08)),

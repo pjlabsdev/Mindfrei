@@ -160,6 +160,10 @@ impl Mindfrei {
         if consume(cmd, Key::F1) || (cfg!(target_os = "macos") && consume(cmd | Modifiers::ALT, Key::R)) {
             self.run("view.ribbon");
         }
+        // Bedienungshilfe an der Stelle, an der man gerade ist
+        if consume(Modifiers::NONE, Key::F1) {
+            self.run("help.manual");
+        }
         if consume(cmd, Key::N) {
             // wie „Datei › Neu“: leere Vorlage mit der eingestellten Standardschrift
             self.request(Pending::Template(0));

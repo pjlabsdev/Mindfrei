@@ -154,6 +154,7 @@ impl Mindfrei {
             focus_note: false,
             focus_link: false,
             show_help: false,
+            manual: Default::default(),
             show_about: false,
             backstage: None,
             autosave: settings.autosave,

@@ -84,6 +84,14 @@ impl Check {
         }
     }
 
+    /// Bilder zeichnen, ohne die Texte zu sammeln (Inhalte, die anders geprüft werden).
+    fn quiet_frames(&mut self) {
+        let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, vec2(1800.0, 1100.0))), ..Default::default() };
+        let app = &mut self.app;
+        let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        out.textures_delta.clear();
+    }
+
     /// Geht alle Register, Ansichten, Fenster und Seiten der Datei-Ansicht durch.
     fn walk(lang: &str) -> std::collections::BTreeMap<String, String> {
         let mut c = Check::new(lang);
@@ -124,6 +132,14 @@ impl Check {
         c.app.show_about = true;
         c.frames("Über");
         c.app.show_about = false;
+        // Bedienungshilfe: Fenster, Inhaltsverzeichnis und Suche geprüft; der Hilfetext selbst kommt
+        // aus assets/help/<code>.md (vollständig laut Test every_language_has_the_whole_manual)
+        c.app.run("help.manual");
+        c.app.manual.query = "0000".into();
+        c.frames("Bedienungshilfe");
+        c.app.manual.query.clear();
+        c.quiet_frames();
+        c.app.manual.open = false;
         c.app.palette = Some(String::new());
         c.frames("Befehlssuche");
         c.app.palette = None;

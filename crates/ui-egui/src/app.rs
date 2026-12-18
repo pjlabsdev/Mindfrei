@@ -26,6 +26,7 @@ mod icons;
 #[cfg(test)]
 mod i18n_check;
 mod keytips;
+mod manual;
 mod objects;
 mod protect;
 mod ribbon;
@@ -275,6 +276,8 @@ pub struct Mindfrei {
     focus_note: bool,
     focus_link: bool,
     show_help: bool,
+    /// Bedienungshilfe (F1)
+    manual: manual::Manual,
     show_about: bool,
     /// eigene Tastenkürzel und das Feld, in dem gerade eins aufgenommen wird
     custom_keys: Vec<(String, String)>,

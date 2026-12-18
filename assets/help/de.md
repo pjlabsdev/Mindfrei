@@ -1,0 +1,578 @@
+<!-- Bedienungshilfe von Mindfrei (Deutsch). Aufbau: siehe README.md in diesem Ordner. -->
+
+# Willkommen bei Mindfrei {#start}
+
+Mindfrei ist ein Mindmap-Programm: Gedanken, Pläne, Projekte und Wissen ordnen Sie als Baum aus **Punkten** (auch Themen genannt) rund um ein **zentrales Thema**. Dieselbe Map können Sie als Mindmap, als Gliederung, als Gantt-Plan, als Kanban-Tafel, beim Brainstorming und als Präsentation nutzen. Mindfrei läuft ohne Konto und ohne Internet auf macOS, Windows und Linux und speichert im offenen Format `.mm`, das auch Freeplane und FreeMind lesen.
+
+## Die erste Mindmap in fünf Minuten
+
+1. Starten Sie Mindfrei. Sie sehen eine leere Map mit einem zentralen Thema. Über **Datei › Neu** wählen Sie stattdessen eine Vorlage.
+2. Tippen Sie einfach los: Der Text ersetzt den Titel des zentralen Themas. Mit `Enter` übernehmen Sie ihn.
+3. Drücken Sie `Tab`, um einen **Unterpunkt** anzulegen, und schreiben Sie seinen Text.
+4. Drücken Sie `Enter`, um einen **Nachbarpunkt** auf derselben Ebene anzulegen. So entsteht Punkt für Punkt Ihre Map.
+5. Mit den Pfeiltasten wechseln Sie zwischen den Punkten, mit `F2` oder einem Doppelklick ändern Sie den Text.
+6. Wählen Sie im Register **Design** ein Design, das Ihnen gefällt.
+7. Speichern Sie mit `⌘S`. Beim ersten Speichern fragt Mindfrei nach Ort und Namen.
+
+> Tipp: Mit `Alt+Q` öffnen Sie die Befehlssuche. Tippen Sie, was Sie tun möchten (zum Beispiel „Notiz“ oder „PDF“), und Mindfrei zeigt den passenden Befehl. So finden Sie jede Funktion, ohne das Menüband zu durchsuchen.
+
+## Diese Hilfe benutzen
+
+- Links stehen alle Kapitel. Ein Klick öffnet das Kapitel, unten im Kapitel blättern Sie zum vorigen oder nächsten.
+- Das Suchfeld oben links durchsucht die ganze Hilfe. Mehrere Wörter müssen alle vorkommen. Ein Klick auf einen Treffer springt an die Stelle.
+- `F1` öffnet die Hilfe jederzeit, und zwar bei dem Kapitel, das zu dem gerade gewählten Register oder zur aktuellen Ansicht passt.
+- Das Hilfefenster bleibt offen, während Sie weiterarbeiten. So können Sie jeden Schritt gleich ausprobieren.
+- Tastenkürzel sind grau hinterlegt. Auf dem Mac steht `⌘` für die Befehlstaste, unter Windows und Linux für Strg.
+
+## Begriffe
+
+- **Map:** eine Mindmap-Datei mit einer oder mehreren Seiten.
+- **Zentrales Thema:** der Punkt in der Mitte, von dem alles ausgeht.
+- **Hauptast:** ein Punkt direkt am zentralen Thema.
+- **Unterpunkt:** ein Punkt unter einem anderen Punkt (seinem Elternpunkt).
+- **Nachbarpunkt:** ein Punkt mit demselben Elternpunkt.
+- **Freies Thema:** ein Punkt ohne Verbindung, der irgendwo auf der Fläche steht.
+- **Ast:** ein Punkt mit allen seinen Unterpunkten.
+
+# Die Oberfläche {#oberflaeche}
+
+Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, in der Mitte die Arbeitsfläche, unten die Statusleiste.
+
+## Titelleiste
+
+- **AutoSpeichern:** Ist der Schalter an, schreibt Mindfrei jede Änderung sofort in die geöffnete Datei. Er wirkt nur bei Maps, die schon eine Datei haben.
+- **Schnellzugriff:** Speichern, Rückgängig und Wiederholen sind immer mit einem Klick erreichbar. Der kleine Pfeil neben Rückgängig zeigt den Verlauf; ein Klick auf einen Eintrag nimmt alle Schritte bis dorthin zurück.
+- **Titel:** Name der Datei. Ein Punkt hinter dem Namen zeigt ungespeicherte Änderungen. Bei Maps ohne Datei steht hier das zentrale Thema.
+- **Teilen:** exportieren oder eine Kopie speichern.
+
+## Menüband und Register
+
+Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren.
+
+- **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
+- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
+- **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
+- **Format:** Form, Rahmen, Füllung, Schatten, Größe und Linie des ausgewählten Punkts, Astfarbe, Markierung und Symbole.
+- **Gestalten:** Anordnung der Äste, Form und Linienführung, Seite und Papier.
+- **Design:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche.
+- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
+- **Folien:** Folien anlegen, ordnen und präsentieren.
+- **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
+- **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
+
+Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.
+
+## KeyTips: alles mit der Tastatur
+
+Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Buchstaben. Ein Buchstabe öffnet das Register, danach zeigt jeder Knopf seinen eigenen Buchstaben. `Esc` geht eine Ebene zurück.
+
+## Befehlssuche
+
+`Alt+Q` oder **Start › Befehl suchen** öffnet die Befehlssuche. Sie findet jeden Befehl über seinen Namen, auch Befehle, die nicht im Menüband stehen, zum Beispiel „Alle Callouts auswählen“ oder „Exportieren als OPML“. Mit den Pfeiltasten wählen, mit `Enter` ausführen.
+
+## Arbeitsfläche
+
+- Die Map liegt auf einer Arbeitsfläche, die Sie mit der rechten Maustaste, mit gedrückter Leertaste oder mit den Scrollbalken verschieben.
+- `⌘` plus Mausrad zoomt, auf dem Trackpad auch das Zusammenziehen mit zwei Fingern.
+- Ziehen im Leeren zieht einen Auswahlrahmen auf (in den Einstellungen umstellbar auf Verschieben der Fläche).
+- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen.
+- Über dem ausgewählten Punkt erscheint eine kleine Formatleiste mit Schrift, Größe, Fett und Farbe (abschaltbar in den Einstellungen).
+
+## Statusleiste und Seitenleiste
+
+- Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
+- Unten rechts finden Sie den Zoom-Regler mit Prozentanzeige.
+- **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten.
+- **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
+
+# Punkte anlegen und bearbeiten {#bearbeiten}
+
+## Neue Punkte
+
+- `Tab` legt einen **Unterpunkt** an, `Enter` einen **Nachbarpunkt** dahinter, `Umschalt+Enter` einen Nachbarpunkt davor.
+- `⌘Enter` fügt ein **Elternthema** ein: Der neue Punkt kommt zwischen den ausgewählten Punkt und seinen bisherigen Elternpunkt.
+- **Einfügen › Hauptast** legt einen neuen Ast direkt am zentralen Thema an.
+- Ein Doppelklick ins Leere legt ein **freies Thema** an, das ohne Verbindung auf der Fläche steht.
+- **Einfügen › Weitere › Mehrere Themen** (`⌘M`) legt viele Punkte auf einmal an: Jede Zeile wird ein Punkt, eingerückte Zeilen werden Unterpunkte.
+
+## Text bearbeiten
+
+- Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text.
+- `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
+- `Enter` übernimmt den Text, `Esc` bricht ab.
+- Beim Bearbeiten wirken die Schriftbefehle auf den markierten Text: `⌘B` fett, `⌘I` kursiv, `⌘U` unterstrichen.
+
+## Auswählen
+
+- Klick wählt einen Punkt. `⌘`-Klick oder Umschalt-Klick fügt weitere Punkte zur Auswahl hinzu.
+- Ziehen im Leeren zieht einen Auswahlrahmen auf.
+- `⌘A` wählt alles, `⇧⌘A` alle Punkte der gleichen Ebene, `⌘⌥A` die nächste Ebene, `⌥A` alle Punkte des gleichen Typs.
+- **Start › Auswählen** bietet außerdem: Ast auswählen, Auswahl umkehren, alle freien Themen, alle Punkte mit Umrandung, Zusammenfassung, Callout, Notiz und mehr.
+- Was Sie mit mehreren ausgewählten Punkten tun (Schrift, Farbe, Löschen …), wirkt auf alle gleichzeitig.
+
+## Verschieben und Umhängen
+
+- `⌘↑` und `⌘↓` verschieben einen Punkt unter seinen Nachbarn nach oben oder unten.
+- `⇧⌘Pos1` und `⇧⌘Ende` setzen ihn an den Anfang oder an das Ende.
+- `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
+- Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
+- `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
+- **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
+
+## Kopieren, Einfügen, Duplizieren
+
+- `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
+- Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte.
+- `⌘⌥V` (**Inhalte einfügen**) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text.
+- `⌘Einfg` kopiert die Auswahl als Unterpunkt in den gewählten Punkt.
+- `⌘D` dupliziert den Punkt mit seinem Ast.
+- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
+
+## Löschen, Rückgängig, Sperren
+
+- `Entf` löscht den Punkt mit allen Unterpunkten.
+- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen.
+- **Format › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
+
+## Weitere Werkzeuge für Punkte
+
+- **Einfügen › Weitere** enthält Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags und Erinnerung.
+- Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen.
+
+# Navigieren, Zoom und Anzeige {#ansicht}
+
+## Mit der Tastatur bewegen
+
+- Die Pfeiltasten springen zum Nachbarn in der jeweiligen Richtung.
+- `Pos1` springt zum zentralen Thema.
+- Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
+- **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map.
+
+## Zoom
+
+- `⌘0` (**Einpassen**) zeigt die ganze Map im Fenster.
+- **Zoom auf 100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
+- **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
+- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird.
+
+## Fokus und Zen-Modus
+
+- **Fokus** (`⇧⌘F`) zeigt nur den ausgewählten Ast. Ein erneuter Klick zeigt wieder alles.
+- **Zen-Modus** (`F11`) blendet alles außer der Map aus. `Esc` beendet ihn.
+- **Menüband minimieren** zeigt nur noch die Registernamen.
+
+## Hell und dunkel
+
+Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
+
+- **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel.
+- **Design › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
+
+## Anzeigen
+
+- **Raster:** Punktraster im Hintergrund.
+- **Übersichtskarte:** kleine Gesamtansicht unten rechts.
+- **Eigenschaften:** Seitenleiste mit allen Angaben des ausgewählten Punkts.
+
+# Inhalte an Punkten {#inhalte}
+
+Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **Einfügen**.
+
+## Notiz
+
+**Notiz** öffnet ein Textfeld für längere Texte zum Punkt, mit Aufzählungen. Punkte mit Notiz zeigen ein kleines Notizsymbol; ein Klick darauf öffnet sie. Notizen kommen mit in Word, HTML, Markdown und andere Exporte.
+
+## Link und Anhang
+
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein `Alt`-Klick auf den Punkt (oder ein Klick auf das Linksymbol) öffnet sie. `⌘K` fügt einen Link ein.
+- **Link zu Punkt** verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
+- **Links in beide Richtungen** (unter Weitere) verbindet zwei Punkte gegenseitig.
+- **Anhang** (unter Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
+
+## Bild und Clipart
+
+- **Bild** fügt ein Bild in den Punkt ein. Sie können eine Bilddatei auch einfach auf den Punkt ziehen.
+- Hat ein Punkt ein Bild, bietet der Knopf weitere Werkzeuge: drehen, spiegeln, zuschneiden, Größe und Lage des Bilds zum Text.
+- **Clipart** bietet eingebaute Bilder in Gruppen, zum Beispiel Idee, Stern, Rakete oder Team.
+- **Bilder einbetten** übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
+
+## Symbole
+
+Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** öffnet die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
+
+## Tags
+
+**Tags** sind Schlagwörter am Punkt. Sie erscheinen unter dem Text und helfen beim Suchen und Auswählen; Tags lassen sich in Gruppen ordnen. Über die Befehlssuche wählen Sie alle Punkte mit einem bestimmten Tag aus.
+
+## Aufgabe
+
+**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Datumsangaben im Format JJJJ-MM-TT, zum Beispiel 2026-03-01. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
+
+## Erinnerung
+
+Unter **Einfügen › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
+
+## Kommentar
+
+**Kommentar** (`⌘⌥M`) hängt eine Bemerkung mit Ihrem Namen und Datum an den Punkt. Den Namen legen Sie in den Einstellungen fest.
+
+## Callout
+
+Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts bekommen eigenen Platz in der Anordnung und verdecken keine anderen Punkte.
+
+## Tabelle
+
+**Einfügen › Tabelle** legt eine Tabelle im Punkt an oder öffnet sie zum Bearbeiten.
+
+- Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt-Klick einen Bereich.
+- Zeilen und Spalten einfügen (darüber, darunter, links, rechts) und löschen.
+- Zellen **verbinden** und wieder teilen, Zeilen und Spalten tauschen.
+- **Berechnen:** Summe, Mittelwert, Anzahl, Maximum, Minimum für eine Spalte (Ergebnis darunter) oder eine Zeile (Ergebnis rechts).
+- Zellfarbe und Spaltenbreite einstellen.
+- **Aus Tabellenkalkulation einfügen:** Zellen mit Tab, Semikolon oder Komma getrennt einfügen; das ersetzt die Tabelle.
+
+## Formel
+
+**Formel** setzt eine mathematische Formel in TeX-Schreibweise, mit Vorschau. Beispiele: `\frac{a}{b}` für einen Bruch, `x^2` für eine Hochzahl, `\sqrt{2}` für eine Wurzel, `\sum_{i=1}^{n}` für eine Summe.
+
+## Hoch- und tiefgestellt
+
+**Format › Hochgestellt** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
+
+# Verbindungen und Gruppen {#verbindungen}
+
+## Beziehung
+
+**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`.
+
+## Linien biegen
+
+Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Ziehpunkte; ziehen Sie daran, um die Linie zu biegen. Mindfrei führt Linien sonst automatisch um andere Punkte herum. **Gestalten › Linienform zurücksetzen** macht gebogene Linien wieder automatisch (mit `Umschalt`: für die ganze Map).
+
+## Umrandung
+
+**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie.
+
+## Zusammenfassung
+
+**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Doppelklicken Sie auf die Beschriftung, um sie zu ändern. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
+
+# Text und Punkte formatieren {#format}
+
+## Schrift (Register Start)
+
+- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 20 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift), so dass Maps auf jedem Rechner gleich aussehen.
+- `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
+- Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, durchgestrichen.
+- Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
+- **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
+- **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.
+- Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand.
+
+## Aussehen des Punkts (Register Format)
+
+- **Form:** eigene Form für diesen Punkt, etwa Rechteck, abgerundet, Ellipse, Raute, Sechseck, Wolke, Zettel oder nur unterstrichen.
+- **Rahmen:** Farbe, Stärke und Strichart.
+- **Füllung:** Farbe, Farbverlauf und Muster.
+- **Schatten** unter dem Punkt.
+- **Größe:** feste Textbreite, Mindesthöhe und Innenrand.
+- **Astlinie:** Stärke, Strichart und Pfeil der Linie, die zu diesem Punkt führt.
+- **Astfarbe:** Farbe des ganzen Asts; **Automatisch** übernimmt sie aus dem Design.
+- **Markierung:** farbiger Hintergrund wie mit einem Textmarker.
+
+## Eigene Designs speichern
+
+Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Design › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
+
+# Anordnung und Seite {#gestalten}
+
+Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
+
+## Anordnung
+
+Mindfrei kennt 29 Anordnungen, unter anderem:
+
+- **Mindmap:** Äste nach beiden Seiten. **Rechts** oder **Links:** alle Äste zu einer Seite.
+- **Organigramm** nach unten oder oben, **Baum** und **Baumtabelle**.
+- **Zeitachse** waagerecht, senkrecht, einseitig oder in Zeilen.
+- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts oder links.
+- **Klammer** rechts, links oder beidseitig.
+- **Matrix** in Zeilen oder Spalten, **Raster**, **Vier Ecken**, **Rund**, **Sonnendiagramm** und **Blasen**.
+
+Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen, nur für seinen Ast.
+
+- **Ausrichtung:** Äste nach rechts, links, oben, unten oder zu beiden Seiten.
+- **Ausgleichen:** verteilt die Hauptäste gleichmäßig auf beide Seiten.
+- **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
+- **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
+
+## Form und Linie
+
+- **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
+- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
+- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
+
+## Seite und Papier
+
+Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+
+- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
+- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
+- **Kopfzeile:** Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
+- **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
+
+# Design und Farben {#design}
+
+## Designs
+
+Das Register **Design** bietet 55 Designvorlagen. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+
+## Farben
+
+**Farben** wechselt nur das Farbschema (51 zur Auswahl), Formen und Linien bleiben.
+
+## Text der ganzen Map
+
+- **Schrift der ganzen Map** setzt eine Schriftart für alle Punkte.
+- **Nummerierung** nummeriert Hauptäste und Unterpunkte (1., 1.1 …).
+- **Alles größer** und **Alles kleiner** ändern alle Schriftgrößen um eine Stufe; die Verhältnisse bleiben.
+
+## Fläche
+
+- **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
+- **Raster:** Punktraster im Hintergrund.
+- **Hintergrund:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
+- **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
+
+## Arbeitsfläche
+
+**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
+
+# Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
+
+Im Register **Ansicht** wechseln Sie zwischen den Ansichten. Alle zeigen dieselbe Map; was Sie in einer Ansicht ändern, sehen Sie in allen.
+
+## Mindmap
+
+Die gewohnte Zeichnung der Map. Hierhin kommen Sie aus jeder Ansicht mit **Ansicht › Mindmap** zurück.
+
+## Gliederung
+
+Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+Tab` ändern die Ebene, `Enter` legt einen neuen Punkt an. Symbole, Aufgaben und Tags stehen neben dem Text. Die Breite der Gliederung lässt sich zwischen schmal und breit umschalten. Ideal, um viel Text schnell zu erfassen oder die Struktur zu prüfen.
+
+## Gantt
+
+Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt.
+
+- Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
+- Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
+- „AT“ steht für Arbeitstage (Montag bis Freitag).
+- **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
+
+## Brainstorming
+
+Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drücken Sie `Enter`. Ziehen Sie Ideen anschließend in Gruppen. Die Gruppen sind die Hauptäste, die Ideen ihre Unterpunkte. Für feste Runden stellen Sie die Minuten ein und klicken **Timer starten**; nach Ablauf meldet Mindfrei „Zeit ist um“.
+
+## Kanban
+
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
+
+# Folien und Präsentation {#folien}
+
+Mit dem Register **Folien** wird die Map zur Präsentation.
+
+## Folien anlegen
+
+- Ohne eigene Folien gilt die **automatische Folge**: zuerst eine Übersicht, dann eine Folie je Hauptast.
+- **Folie aus Thema** legt eine Folie mit dem ausgewählten Punkt und seinen Unterpunkten an.
+- **Automatisch erstellen** legt die Folien neu an (Übersicht, dann je Hauptast eine).
+- **Alle Folien löschen** kehrt zur automatischen Folge zurück.
+
+## Folienübersicht
+
+**Folienübersicht** öffnet links die Folienleiste. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um. Folien ordnen Sie mit „Folie nach vorn“ und „Folie nach hinten“; außerdem lässt sich die Tiefe jeder Folie wählen und eine Präsentation ab dieser Folie starten.
+
+## Präsentieren
+
+- **Von Beginn an** (`F5`) oder **Ab aktueller Folie** (`Umschalt+F5`).
+- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet.
+- Werkzeuge während der Präsentation: `L` Laserpointer, `P` Stift, `M` Marker, `R` Radierer, `0` ohne Werkzeug, `C` leert die Zeichnungen der Folie. Die Werkzeugleiste erscheint oben, wenn die Maus dorthin fährt.
+- **Ast für Ast:** Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer.
+
+## PowerPoint
+
+**Folien › PowerPoint** speichert die Folien als PowerPoint-Präsentation (.pptx).
+
+# Seiten {#seiten}
+
+Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich den Blättern einer Tabellenkalkulation. Die Reiter der Seiten stehen unten in der Statusleiste.
+
+- Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
+- Das Plus legt eine neue Seite an.
+- Rechtsklick bietet: umbenennen, Seite kopieren, nach links oder rechts verschieben, Seite löschen.
+- Beim Export wählen Sie **Nur aktuelle Seite** oder **Alle Seiten**. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen alle Seiten in einer Datei zusammen.
+
+# Schriftkopf und Normblatt {#schriftkopf}
+
+Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungsschriftfeld) und einen **Zeichnungsrahmen** tragen.
+
+## Schriftkopf einschalten
+
+**Gestalten › Seite › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
+
+## Felder
+
+- **Feld hinzufügen** setzt ein neues Feld hinter das gewählte und lässt Sie es gleich beschriften.
+- **Bearbeiten** (oder Doppelklick auf das Feld), **Entfernen**, **Nach vorne**, **Nach hinten**.
+- **Platzhalter** fügt automatische Inhalte ein: Titel, Datum, Seite und mehr. Sie werden beim Druck jeweils aktuell gefüllt.
+- **Breite** und **Groß** bestimmen, wie viel Platz ein Feld einnimmt. Das erste Feld ist der Titel.
+- **Automatisch** ordnet alle Felder neu: Titel über die ganze Breite, darunter gleich breite Spalten.
+- **Alle Felder** zeigt alle Felder als Tabelle mit Bezeichnung, Inhalt, Breite, Größe und Reihenfolge.
+
+## Zeichnungsrahmen
+
+- **Heftrand:** linker Rand von 20 mm zum Abheften (sonst 10 mm).
+- **Feldeinteilung:** Ziffern und Buchstaben am Rand, um Stellen auf dem Blatt zu benennen.
+
+## Vorlagen (Normblätter)
+
+- **Alle Vorlagen** zeigt mitgelieferte und eigene Normblätter.
+- **Speichern** legt Schriftkopf und Rahmen als eigene Vorlage ab.
+- **Verwalten** zeigt alle Vorlagen: anwenden, umbenennen, löschen, als Standard für neue Maps festlegen, importieren und exportieren (Dateiendung .normblatt).
+
+# Dateien, Speichern, Export und Druck {#dateien}
+
+Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt zur Map zurück.
+
+## Neu und Vorlagen
+
+**Neu** (`⌘N` für eine leere Map) zeigt 36 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich.
+
+## Öffnen und Importieren
+
+**Öffnen** (`⌘O`) zeigt die zuletzt verwendeten Dateien und öffnet weitere. Mindfrei liest direkt:
+
+- Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
+- Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
+
+Sie können Dateien auch auf das Fenster ziehen.
+
+## Speichern
+
+- `⌘S` speichert, `⇧⌘S` (oder **Speichern unter**) speichert unter neuem Namen oder in einem anderen Format.
+- Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht.
+- Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert.
+- Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
+
+## Versionen
+
+Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). **Datei › Informationen › Versionen** zeigt sie mit Datum; Sie können jede ansehen und wiederherstellen.
+
+## Kennwort
+
+**Informationen › Mit Kennwort schützen** verschlüsselt die Datei beim Speichern. Sie lässt sich dann nur mit dem Kennwort öffnen. Auch die Versionen sind verschlüsselt.
+
+> Achtung: Ein vergessenes Kennwort kann niemand wiederherstellen, auch Mindfrei nicht.
+
+## Zusammenführen
+
+**Informationen › Dateien zusammenführen** übernimmt eine andere Map als Hauptast oder als weitere Seiten.
+
+## Exportieren
+
+**Datei › Exportieren** speichert die Map in anderen Formaten:
+
+- **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten.
+- **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
+- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (eine Zeile je Punkt), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
+- **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
+- **Ast exportieren:** nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei.
+- **Stapelexport:** mehrere Map-Dateien auf einmal als PDF.
+
+Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
+
+## Drucken
+
+**Datei › Drucken** (`⌘P`) zeigt Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
+
+# Suchen, Ersetzen, Rechtschreibung {#suchen}
+
+## Suchen und Ersetzen
+
+- `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten.
+
+## Rechtschreibung
+
+- **Start › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
+- **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot.
+- Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Welches Wörterbuch gilt, stellen Sie in den Einstellungen ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
+
+# Einstellungen {#einstellungen}
+
+**Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
+
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste.
+- **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
+- **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
+- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch.
+- **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
+- **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
+- **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
+- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen.
+
+**Alle Einstellungen auf Standard** setzt alles zurück.
+
+# Tastenkürzel {#tasten}
+
+Hier stehen alle Tastenkürzel. Auf dem Mac gilt `⌘` (Befehlstaste), unter Windows und Linux Strg.
+
+{{tastenkuerzel}}
+
+## Eigene Tastenkürzel
+
+Unter **Hilfe › Tastenkürzel** (oder in den Einstellungen unter „Tastenkürzel“) können Sie jedem Befehl ein eigenes Kürzel geben: Befehl wählen, **Tasten aufnehmen** klicken und die gewünschte Kombination drücken. Eigene Kürzel gelten vor den eingebauten.
+
+# Kommandozeile und Automatisierung {#kommandozeile}
+
+Jede Aktion in Mindfrei ist ein benannter Befehl, zum Beispiel `node.addChild`, `edit.paste` oder `file.export`. Menüband, Tastenkürzel, KeyTips und Befehlssuche rufen dieselben Befehle wie die Kommandozeile.
+
+## mindfrei-cli
+
+Das Programm `mindfrei-cli` liegt den Paketen für Windows und Linux bei. Beispiele:
+
+- `mindfrei-cli commands` listet alle Befehle.
+- `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
+- `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analyse"}'` führt einen Befehl aus.
+- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert.
+
+Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten Hauptasts) oder `find` (genauer Text) angesprochen. Kennwortgeschützte Dateien lesen das Kennwort aus der Umgebungsvariablen `MINDFREI_PASSWORD`.
+
+## MCP-Server
+
+`mindfrei-cli mcp plan.mm` startet einen MCP-Server über die Standardein- und -ausgabe. So können KI-Assistenten, die das Model Context Protocol unterstützen, Maps lesen und bearbeiten.
+
+# Tipps und Lösungen {#tipps}
+
+## Häufige Fragen
+
+- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Format › Sperren** noch einmal klicken.
+- **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
+- **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
+- **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
+- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Design › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
+- **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
+- **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
+- **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.
+
+## Sicher arbeiten
+
+- Schalten Sie für wichtige Maps **AutoSpeichern** ein.
+- Über **Datei › Informationen › Versionen** kommen Sie an jede frühere gespeicherte Fassung.
+- Inhalte, die Mindfrei aus Freeplane-Dateien nicht kennt (eigene Stile, unbekannte Elemente), bleiben beim Speichern erhalten.
+
+## Updates
+
+**Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. In den Einstellungen lässt sich die Suche beim Start einschalten (einmal täglich).
