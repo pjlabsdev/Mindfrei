@@ -1,0 +1,329 @@
+//! Seitenregister sowie Brainstorming- und Kanban-Ansicht.
+
+use super::*;
+
+impl Mindfrei {
+    // ---------- Seiten ----------
+
+    /// Seitenreiter in der Statusleiste: Klick wechselt, Doppelklick benennt um, Rechtsklick für mehr.
+    pub(in crate::app) fn page_tabs(&mut self, ui: &mut Ui, k: &Tok) {
+        let titles = self.s.map.page_titles();
+        let cur = self.s.map.page_index;
+        let mut action: Option<(&str, serde_json::Value)> = None;
+        for (i, title) in titles.iter().enumerate() {
+            if let Some((ri, name)) = &mut self.page_rename {
+                if *ri == i {
+                    let r = ui.add(egui::TextEdit::singleline(name).desired_width(110.0).font(FontId::proportional(12.5)));
+                    r.request_focus();
+                    let enter = ui.input(|inp| inp.key_pressed(Key::Enter));
+                    let esc = ui.input(|inp| inp.key_pressed(Key::Escape));
+                    if esc {
+                        self.page_rename = None;
+                    } else if enter || r.lost_focus() {
+                        action = Some(("page.rename", json!({"index": i, "title": name.clone()})));
+                        self.page_rename = None;
+                    }
+                    continue;
+                }
+            }
+            let on = i == cur;
+            let g = ui.painter().layout_no_wrap(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
+            if on {
+                ui.painter().rect_filled(r, 4.0, k.card);
+                ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+                ui.painter().line_segment([pos2(r.left() + 5.0, r.bottom() - 1.5), pos2(r.right() - 5.0, r.bottom() - 1.5)], Stroke::new(2.0, k.accent));
+            } else if resp.hovered() {
+                ui.painter().rect_filled(r, 4.0, k.hover);
+            }
+            ui.painter().galley(pos2(r.left() + 9.0, r.center().y - g.size().y / 2.0), g, k.text);
+            if resp.double_clicked() {
+                self.page_rename = Some((i, title.clone()));
+            } else if resp.clicked() && !on {
+                action = Some(("page.switch", json!({"index": i})));
+            }
+            resp.on_hover_text(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+                if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
+                    self.page_rename = Some((i, title.clone()));
+                    ui.close();
+                }
+                if ui.button(crate::i18n::tr("Seite kopieren")).clicked() {
+                    if i != cur {
+                        let _ = self.s.execute("page.switch", json!({"index": i}));
+                    }
+                    action = Some(("page.add", json!({"copy": true, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
+                    ui.close();
+                }
+                if ui.add_enabled(i == cur && cur > 0, egui::Button::new(crate::i18n::tr("Nach links"))).clicked() {
+                    action = Some(("page.move", json!({"to": cur - 1})));
+                    ui.close();
+                }
+                if ui.add_enabled(i == cur && cur + 1 < titles.len(), egui::Button::new(crate::i18n::tr("Nach rechts"))).clicked() {
+                    action = Some(("page.move", json!({"to": cur + 1})));
+                    ui.close();
+                }
+                ui.separator();
+                if ui.add_enabled(titles.len() > 1, egui::Button::new(crate::i18n::tr("Seite löschen"))).clicked() {
+                    action = Some(("page.delete", json!({"index": i})));
+                    ui.close();
+                }
+            });
+        }
+        let (r, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
+        if resp.hovered() {
+            ui.painter().rect_filled(r, 4.0, k.hover);
+        }
+        ui.painter().text(r.center(), Align2::CENTER_CENTER, "+", FontId::proportional(15.0), k.dim);
+        if resp.on_hover_text(crate::i18n::tr("Neue Seite")).clicked() {
+            action = Some(("page.add", json!({})));
+        }
+        if let Some((cmd, p)) = action {
+            self.run_page(cmd, p);
+        }
+    }
+
+    pub(in crate::app) fn run_page(&mut self, cmd: &str, p: serde_json::Value) {
+        self.commit_edit();
+        let before = self.s.map.page_index;
+        if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
+            let view = self.view;
+            self.after_document_change();
+            self.view = view;
+            self.board = Board::default();
+        }
+    }
+
+    // ---------- Brainstorming und Kanban ----------
+
+    pub(in crate::app) fn brainstorm_view(&mut self, ui: &mut Ui) {
+        self.board_view(ui, true);
+    }
+
+    pub(in crate::app) fn kanban_view(&mut self, ui: &mut Ui) {
+        self.board_view(ui, false);
+    }
+
+    pub(super) fn board_view(&mut self, ui: &mut Ui, brainstorm: bool) {
+        let t = self.theme().clone();
+        let k = Tok::of(&t);
+        let root = self.s.map.root;
+        if self.board.group.is_some_and(|g| !self.alive(g) || self.s.map.nodes[g].parent != Some(root)) {
+            self.board.group = None;
+        }
+        if self.board.drag.is_some_and(|d| !self.alive(d)) {
+            self.board.drag = None;
+        }
+        if self.board.edit.as_ref().is_some_and(|e| !self.alive(e.0)) {
+            self.board.edit = None;
+        }
+        let cols: Vec<NodeId> = self.s.map.nodes[root].children.clone();
+        let mut act: Vec<(&'static str, serde_json::Value)> = Vec::new();
+        let mut select: Option<NodeId> = None;
+        egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            // Kopf
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(self.s.map.nodes[root].text.clone()).size(20.0).strong().color(k.text));
+                ui.add_space(12.0);
+                let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
+                ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
+                if !brainstorm {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.menu_button(crate::i18n::tr("Sortieren"), |ui| {
+                            for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
+                                if ui.button(crate::i18n::tr(label)).clicked() {
+                                    act.push(("kanban.sort", json!({"by": by})));
+                                    ui.close();
+                                }
+                            }
+                        });
+                        ui.add(egui::TextEdit::singleline(&mut self.board.filter).hint_text(crate::i18n::tr("Karten filtern …")).desired_width(200.0));
+                    });
+                }
+            });
+            ui.add_space(8.0);
+            if brainstorm {
+                ui.horizontal(|ui| {
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
+                    if self.board.focus_idea {
+                        r.request_focus();
+                        self.board.focus_idea = false;
+                    }
+                    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                    if (enter || ui.button(crate::i18n::tr("Hinzufügen")).clicked()) && !self.board.idea.trim().is_empty() {
+                        let group = self.board.group.map(|g| json!(g)).unwrap_or(Json::Null);
+                        act.push(("brainstorm.idea", json!({"text": self.board.idea.trim(), "group": group})));
+                        self.board.idea.clear();
+                        self.board.focus_idea = true;
+                    }
+                    ui.label(RichText::new(crate::i18n::tr("in")).color(k.dim));
+                    let name = |g: Option<NodeId>| g.map(|g| self.s.map.nodes[g].text.clone()).unwrap_or_else(|| crate::i18n::tr("Ideen").to_string());
+                    let mut g = self.board.group;
+                    egui::ComboBox::from_id_salt("idea_group").selected_text(name(g)).width(160.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut g, None, crate::i18n::tr("Ideen"));
+                        for &c in &cols {
+                            ui.selectable_value(&mut g, Some(c), self.s.map.nodes[c].text.clone());
+                        }
+                    });
+                    self.board.group = g;
+                    ui.add_space(18.0);
+                    // Timer
+                    let now = ui.input(|i| i.time);
+                    match self.board.timer_end {
+                        Some(end) if end > now => {
+                            let left = (end - now).ceil() as u64;
+                            ui.label(RichText::new(format!("{}:{:02}", left / 60, left % 60)).size(16.0).color(k.accent).monospace());
+                            if ui.button(crate::i18n::tr("Stopp")).clicked() {
+                                self.board.timer_end = None;
+                            }
+                            ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
+                        }
+                        Some(_) => {
+                            ui.label(RichText::new(crate::i18n::tr("Zeit ist um")).size(15.0).color(Color32::from_rgb(210, 80, 50)));
+                            if ui.button(crate::i18n::tr("OK")).clicked() {
+                                self.board.timer_end = None;
+                            }
+                        }
+                        None => {
+                            if self.board.timer_min == 0 {
+                                self.board.timer_min = 10;
+                            }
+                            ui.add(egui::DragValue::new(&mut self.board.timer_min).range(1..=120).suffix(" min"));
+                            if ui.button(crate::i18n::tr("Timer starten")).clicked() {
+                                self.board.timer_end = Some(now + self.board.timer_min as f64 * 60.0);
+                            }
+                        }
+                    }
+                });
+                ui.add_space(10.0);
+            }
+            // Spalten
+            let col_w = if brainstorm { 220.0 } else { 260.0 };
+            let pointer = ui.input(|i| i.pointer.interact_pos());
+            let released = ui.input(|i| i.pointer.any_released());
+            let mut drop_target: Option<(NodeId, usize)> = None;
+            egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                ui.horizontal_top(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(12.0, 8.0);
+                    for &c in &cols {
+                        let col = draw::branch_color(&self.s.map, &t, c);
+                        let cards: Vec<NodeId> = self.s.map.nodes[c].children.clone();
+                        let frame = egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(10));
+                        let fr = frame.show(ui, |ui| ui.vertical(|ui| {
+                            ui.set_width(col_w);
+                            ui.set_min_height(120.0);
+                            // Spaltenkopf
+                            let (hr, hresp) = ui.allocate_exact_size(vec2(col_w, 26.0), Sense::click());
+                            ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
+                            let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
+                            if !editing_head {
+                                let title = self.s.map.nodes[c].text.clone();
+                                ui.painter().text(pos2(hr.left() + 12.0, hr.center().y), Align2::LEFT_CENTER, &title, FontId::new(15.0, draw::ui_bold()), k.text);
+                                ui.painter().text(pos2(hr.right() - 4.0, hr.center().y), Align2::RIGHT_CENTER, cards.len().to_string(), FontId::proportional(12.5), k.dim);
+                            }
+                            if hresp.clicked() {
+                                select = Some(c);
+                            }
+                            if hresp.double_clicked() {
+                                self.board.edit = Some((c, self.s.map.nodes[c].text.clone(), true));
+                            }
+                            if editing_head {
+                                self.card_editor(ui, hr, &mut act);
+                            }
+                            ui.add_space(4.0);
+                            // (Mitte der Karte, Platz in der Spalte) – gefilterte Karten fehlen
+                            let mut slots: Vec<(f32, usize)> = Vec::new();
+                            let filter = if brainstorm { String::new() } else { self.board.filter.trim().to_lowercase() };
+                            for (i, &id) in cards.iter().enumerate() {
+                                if !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
+                                    continue;
+                                }
+                                let r = self.card(ui, &k, &t, id, col, col_w, brainstorm, &mut act, &mut select);
+                                slots.push((r.center().y, i));
+                            }
+                            // Karte hinzufügen
+                            ui.add_space(2.0);
+                            if ui.add(egui::Button::new(RichText::new(crate::i18n::tr(if brainstorm { "+ Idee" } else { "+ Karte" })).color(k.dim)).frame(false)).clicked() {
+                                act.push(("node.addChild", json!({"id": c, "text": crate::i18n::tr(if brainstorm { "Neue Idee" } else { "Neue Karte" })})));
+                                act.push(("@edit-last", Json::Null));
+                            }
+                            slots
+                        }).inner);
+                        let rect = fr.response.rect;
+                        if let (Some(d), Some(p)) = (self.board.drag, pointer) {
+                            if rect.contains(p) && d != c {
+                                let slots = &fr.inner;
+                                let n = self.s.map.nodes[c].children.len();
+                                let idx = slots.iter().find(|s| s.0 >= p.y).map_or(n, |s| s.1);
+                                drop_target = Some((c, idx));
+                                ui.painter().rect_stroke(rect, 10.0, Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
+                            }
+                        }
+                    }
+                    // neue Spalte
+                    ui.vertical(|ui| {
+                        ui.set_width(col_w * 0.8);
+                        if let Some(name) = &mut self.board.new_col {
+                            let r = ui.add(egui::TextEdit::singleline(name).hint_text(crate::i18n::tr("Name")).desired_width(col_w * 0.8));
+                            r.request_focus();
+                            if ui.input(|i| i.key_pressed(Key::Escape)) {
+                                self.board.new_col = None;
+                            } else if r.lost_focus() {
+                                if !name.trim().is_empty() {
+                                    act.push(("node.addMain", json!({"text": name.trim()})));
+                                }
+                                self.board.new_col = None;
+                            }
+                        } else if ui.button(crate::i18n::tr(if brainstorm { "+ Gruppe" } else { "+ Spalte" })).clicked() {
+                            self.board.new_col = Some(String::new());
+                        }
+                    });
+                });
+            });
+            // Ziehen beenden
+            if let Some(d) = self.board.drag {
+                if let Some(p) = pointer {
+                    let label = self.s.map.nodes[d].text.clone();
+                    let layer = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("board_drag")));
+                    let g = layer.layout(label, FontId::proportional(14.0), k.text, col_w - 24.0);
+                    let r = Rect::from_min_size(p + vec2(8.0, 8.0), g.size() + vec2(20.0, 16.0));
+                    layer.rect_filled(r, 8.0, k.card);
+                    layer.rect_stroke(r, 8.0, Stroke::new(1.5, k.accent), egui::StrokeKind::Inside);
+                    layer.galley(r.min + vec2(10.0, 8.0), g, k.text);
+                }
+                if released {
+                    if let Some((c, idx)) = drop_target {
+                        // Platz in der Zielspalte: ohne die Karte selbst zählen
+                        let same = self.s.map.nodes[d].parent == Some(c);
+                        let mut i = idx;
+                        if same {
+                            let pos = self.s.map.nodes[c].children.iter().position(|&x| x == d).unwrap_or(0);
+                            if pos < i {
+                                i -= 1;
+                            }
+                        }
+                        act.push(("kanban.move", json!({"id": d, "column": c, "index": i})));
+                    }
+                    self.board.drag = None;
+                }
+            }
+        });
+        if let Some(id) = select {
+            self.s.sel = id;
+            self.multi.clear();
+        }
+        let mut last: Option<NodeId> = None;
+        for (cmd, p) in act {
+            if cmd == "@edit-last" {
+                if let Some(id) = last {
+                    self.board.edit = Some((id, String::new(), true));
+                    self.s.sel = id;
+                }
+                continue;
+            }
+            if let Some(v) = self.exec(cmd, p) {
+                last = v.get("id").and_then(Json::as_u64).map(|x| x as usize);
+            }
+        }
+    }
+}
