@@ -1,6 +1,7 @@
-//! Bedienungshilfe (F1): ausführliches Handbuch mit Inhaltsverzeichnis und Suche.
+//! Bedienungshilfe (F1): Hilfebereich rechts wie in Office, mit Startseite, Themen, Suche und Zurück.
 //! Die Texte stehen je Sprache in `assets/help/<code>.md` (siehe `assets/help/README.md`).
 
+mod article;
 mod content;
 mod view;
 #[cfg(test)]
@@ -8,36 +9,68 @@ mod tests;
 
 pub use content::chapters;
 
-/// Zustand des Hilfefensters.
+/// Zustand des Hilfebereichs.
 #[derive(Default)]
 pub struct Manual {
     pub open: bool,
-    /// Kennung des gezeigten Kapitels (`{#id}` in der Hilfedatei)
+    /// Kennung des gezeigten Kapitels (`{#id}` in der Hilfedatei); leer = Startseite
     pub chapter: String,
+    /// zuvor gezeigte Seiten (für „Zurück“)
+    history: Vec<String>,
+    /// Suchfeld im nächsten Bild fokussieren
+    focus_search: bool,
     /// Suchtext; leer zeigt das Kapitel
     pub query: String,
     /// Abschnitt, zu dem im nächsten Bild gerollt wird
     scroll_to: Option<String>,
     /// Inhalt beim Kapitelwechsel nach oben rollen
     scroll_top: bool,
-    /// Fenster lag im letzten Bild ganz vorn
+    /// Suchfeld hat den Fokus oder der Mauszeiger liegt über der Hilfe: Esc gehört ihr
     pub on_top: bool,
 }
 
 impl Manual {
-    /// Öffnet die Hilfe an einem Kapitel (oder am Anfang).
+    /// Öffnet die Hilfe an einem Kapitel (oder auf der Startseite).
     pub fn show(&mut self, chapter: Option<&str>) {
-        self.open = true;
-        self.query.clear();
         let list = chapters();
-        let id = chapter.filter(|c| list.iter().any(|x| x.id == *c)).or_else(|| list.first().map(|c| c.id.as_str()));
-        self.go(id.unwrap_or_default(), None);
+        let id = chapter.filter(|c| list.iter().any(|x| x.id == *c)).unwrap_or_default();
+        if !self.open {
+            // frisch geöffnet: „Zurück“ führt zur Startseite
+            self.history = if id.is_empty() { Vec::new() } else { vec![String::new()] };
+            self.chapter = id.to_string();
+            self.scroll_to = None;
+            self.scroll_top = true;
+        } else {
+            self.go(id, None);
+        }
+        self.open = true;
+        self.focus_search = true;
+        self.query.clear();
     }
 
-    fn go(&mut self, chapter: &str, section: Option<String>) {
-        self.chapter = chapter.to_string();
+    pub fn go(&mut self, chapter: &str, section: Option<String>) {
+        if self.chapter != chapter {
+            let prev = std::mem::replace(&mut self.chapter, chapter.to_string());
+            self.history.push(prev);
+        }
         self.scroll_to = section;
         self.scroll_top = self.scroll_to.is_none();
+    }
+
+    /// Zur Startseite mit allen Themen.
+    pub fn home(&mut self) {
+        self.query.clear();
+        self.go("", None);
+    }
+
+    /// Eine Seite zurück.
+    pub fn back(&mut self) {
+        if let Some(prev) = self.history.pop() {
+            self.query.clear();
+            self.chapter = prev;
+            self.scroll_to = None;
+            self.scroll_top = true;
+        }
     }
 }
 

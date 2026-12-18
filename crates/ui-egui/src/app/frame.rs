@@ -17,7 +17,6 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.help_windows(ctx);
-        self.manual_window(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
@@ -105,7 +104,7 @@ impl Mindfrei {
         } else {
             self.keytips.clear();
         }
-        // Esc schließt zuerst die Bedienungshilfe, wenn sie vorne liegt (sonst nähme die Map die Taste)
+        // Esc schließt zuerst die Hilfe, wenn ihr Suchfeld den Fokus hat oder die Maus über ihr liegt
         if self.manual.open && self.manual.on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape))
         {
             self.manual.open = false;
@@ -148,17 +147,19 @@ impl Mindfrei {
         if self.backstage.is_some() {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
+            self.manual_pane(root);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
             // „Nach Updates suchen“ in den Optionen öffnet sein Fenster auch hier
             #[cfg(not(target_arch = "wasm32"))]
             self.update_window(ctx);
-            self.manual_window(ctx);
             chrome::window_frame(self, ctx);
             return;
         }
         ribbon::show(self, root);
         chrome::status_bar(self, root);
+        // Hilfebereich ganz rechts, wie in Word
+        self.manual_pane(root);
         if self.show_panel {
             egui::Panel::right("inspector")
                 .default_size(280.0)
