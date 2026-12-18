@@ -344,6 +344,7 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
 
 - With **Show the sheet on the canvas** you see the paper behind the map.
+- **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same.
 - **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).

@@ -208,6 +208,8 @@ impl Mindfrei {
                         "headerDefault" => json!({"header": ["{titel}", "{datum}", "Seite {seite} von {seiten}"]}),
                         "headerNone" => json!({"header": ["", "", ""]}),
                         "auto" | "portrait" | "landscape" => json!({"orientation": v}),
+                        "fix" => json!({"fixed": !self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default().fixed}),
+                        "realign" => json!({"realign": true}),
                         paper => json!({"paper": paper}),
                     };
                     if self.exec("style.paper", p).is_some() {

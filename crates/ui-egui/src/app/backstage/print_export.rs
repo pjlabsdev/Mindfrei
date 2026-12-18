@@ -79,6 +79,10 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.label(crate::i18n::tr("Arbeitsfläche"));
                 ui.sys_checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
                 ui.end_row();
+                ui.label("");
+                ui.add_enabled(ps.canvas && !ps.fit_one, crate::app::syslook::Check::new(&mut ps.fixed, crate::i18n::tr("Blatt fixieren")))
+                    .on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit"));
+                ui.end_row();
             });
             ui.add_space(16.0);
             #[cfg(not(target_arch = "wasm32"))]
@@ -150,6 +154,9 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
         let info = if n > 1 { crate::i18n::trf("{} × {} mm · {} Seiten · Maßstab {}", &[&wmm, &hmm, &n, &ratio]) } else { crate::i18n::trf("{} × {} mm · Maßstab {}", &[&wmm, &hmm, &ratio]) };
         p.text(pos2(page.center().x, page.bottom() + 16.0), Align2::CENTER_CENTER, info, FontId::proportional(12.0), k.dim);
     });
+    if ps.fixed != before.fixed || ps.paper != before.paper || ps.orientation != before.orientation {
+        ps.pin = None;
+    }
     if ps != before {
         app.exec("style.set", serde_json::json!({"page": ps.encode()}));
     }
