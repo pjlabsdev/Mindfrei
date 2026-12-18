@@ -134,8 +134,18 @@ impl Mindfrei {
                 return;
             }
         }
-        let url = if l.contains("://") || l.starts_with("mailto:") { l } else { format!("file://{l}") };
-        ctx.open_url(egui::OpenUrl::new_tab(url));
+        if l.contains("://") || l.starts_with("mailto:") {
+            ctx.open_url(egui::OpenUrl::new_tab(l));
+            return;
+        }
+        // Dateipfad: relativ zur Map-Datei, direkt mit dem System öffnen (auch C:\… unter Windows)
+        let mut p = std::path::PathBuf::from(&l);
+        if p.is_relative() {
+            if let Some(dir) = self.s.path.as_deref().and_then(std::path::Path::parent) {
+                p = dir.join(p);
+            }
+        }
+        crate::app::render::open_with_system(&p);
     }
 
     pub(in crate::app) fn context_menu_node(&mut self, ui: &mut Ui) {

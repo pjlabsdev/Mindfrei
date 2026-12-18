@@ -64,7 +64,7 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
             crate::more::km(map).into_bytes()
         }
         "ics" => maps.iter().map(|m| crate::more::ics(m)).collect::<Vec<_>>().join("").into_bytes(),
-        "enex" => crate::formats::to_enex(maps[0]).into_bytes(),
+        "enex" => crate::formats::to_enex_pages(&maps).into_bytes(),
         #[cfg(not(target_arch = "wasm32"))]
         "docx" => crate::office::docx_pages(&maps)?,
         #[cfg(not(target_arch = "wasm32"))]
