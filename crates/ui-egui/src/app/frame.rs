@@ -16,6 +16,7 @@ impl Mindfrei {
             self.update_window(ctx);
         }
         self.confirm_dialog(ctx);
+        self.paste_ask_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
@@ -47,6 +48,7 @@ impl Mindfrei {
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
+        self.apply_behaviour();
         self.menubar_run(ctx);
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
@@ -257,6 +259,7 @@ impl Mindfrei {
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
+            behaviour: self.beh.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }

@@ -364,6 +364,9 @@ impl Scene<'_> {
             mx += 14.0 * z;
         }
         if n.link.is_some() {
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((Rect::from_center_size(pos2(mx, my), vec2(16.0, 12.0) * z), p.id, LINK_MARK.to_string())));
+            }
             pen.rect(Rect::from_center_size(pos2(mx - 2.0 * z, my), vec2(7.0, 5.0) * z), 2.5 * z, Color32::TRANSPARENT, Some((1.2 * z.sqrt(), mark_col)));
             pen.rect(Rect::from_center_size(pos2(mx + 2.0 * z, my), vec2(7.0, 5.0) * z), 2.5 * z, Color32::TRANSPARENT, Some((1.2 * z.sqrt(), mark_col)));
             mx += 14.0 * z;

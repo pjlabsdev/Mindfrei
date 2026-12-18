@@ -92,7 +92,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `Tab` añade un **subtema**, `Enter` un **tema hermano** detrás, `Mayús+Enter` un tema hermano delante.
 - `⌘Enter` inserta un **tema padre**: el nuevo tema se coloca entre el tema seleccionado y su padre actual.
 - **Insertar › Tema principal** añade una rama nueva directamente al tema central.
-- Un doble clic en un espacio vacío añade un **tema libre**, que queda en el lienzo sin conexión.
+- Un doble clic en un espacio vacío añade un **tema libre**, que queda en el lienzo sin conexión. En la configuración puede elegir en su lugar «Ajustar el mapa» o «No hacer nada».
 - **Insertar › Más › Varios temas** (`⌘M`) añade muchos temas a la vez: cada línea es un tema y las líneas con sangría son subtemas.
 
 ## Editar texto
@@ -122,7 +122,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Copiar, pegar, duplicar
 
 - `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas.
-- El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas.
+- El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez».
 - `⌘⌥V` (**Pegado especial**) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato.
 - `⌘Insert` copia la selección como subtema dentro del tema seleccionado.
 - `⌘D` duplica el tema con su rama.
@@ -131,7 +131,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Eliminar, deshacer, bloquear
 
 - `Supr` elimina el tema con todos sus subtemas.
-- `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa.
+- `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Avanzado».
 - **Inicio › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
@@ -516,14 +516,14 @@ Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
-- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario.
+- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada).
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración.
+- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000).
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 

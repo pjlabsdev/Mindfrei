@@ -237,9 +237,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.sel = next;
             Ok(json!({"text": text}))
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, text?: Gliederung}", always, |s, p| {
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, text?: Gliederung, as?: \"outline\"|\"one\" (one: ganzer Text als ein Punkt)}", always, |s, p| {
             let parent = s.target(p)?;
             let subs: Vec<Clip> = match str_param(p, "text") {
+                Some(t) if str_param(p, "as") == Some("one") => {
+                    let t = t.trim();
+                    if t.is_empty() { Vec::new() } else { vec![Clip::copy(Map::new(t))] }
+                }
                 Some(t) => parse_outline(t).into_iter().map(Clip::copy).collect(),
                 None => s.clipboard.clone().into_iter().collect(),
             };

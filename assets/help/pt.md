@@ -92,7 +92,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `Tab` adiciona um **subtópico**, `Enter` um **tópico irmão** depois, `Shift+Enter` um tópico irmão antes.
 - `⌘Enter` insere um **tópico pai**: o novo tópico fica entre o tópico selecionado e o pai atual.
 - **Inserir › Tópico principal** adiciona um novo ramo diretamente ao tópico central.
-- Um clique duplo no vazio adiciona um **tópico livre**, que fica na área de trabalho sem ligação.
+- Um clique duplo no vazio adiciona um **tópico livre**, que fica na área de trabalho sem ligação. Nas configurações você pode escolher em vez disso “Ajustar o mapa” ou “Não fazer nada”.
 - **Inserir › Mais › Vários tópicos** (`⌘M`) adiciona muitos tópicos de uma vez: cada linha vira um tópico, linhas recuadas viram subtópicos.
 
 ## Editar texto
@@ -122,7 +122,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Copiar, colar, duplicar
 
 - `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
-- Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos.
+- Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”.
 - `⌘⌥V` (**Colar especial**) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples.
 - `⌘Insert` copia a seleção como subtópico dentro do tópico selecionado.
 - `⌘D` duplica o tópico com seu ramo.
@@ -131,7 +131,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Excluir, desfazer, bloquear
 
 - `Delete` exclui o tópico com todos os subtópicos.
-- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa.
+- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Avançado”.
 - **Página Inicial › Bloquear** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
@@ -516,14 +516,14 @@ O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino 
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
-- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário.
+- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão).
 - **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
 - **Atalhos de teclado:** atalhos próprios para qualquer comando.
-- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações.
+- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, o número de arquivos recentes (0 a 50) e as etapas para desfazer (10 a 1000).
 
 **Todas as configurações para o padrão** restaura tudo.
 

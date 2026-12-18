@@ -159,6 +159,9 @@ pub(super) struct Settings {
     /// Gantt: Zeile mit den Kalenderwochen (ISO 8601)
     #[serde(default = "yes")]
     pub(super) gantt_weeks: bool,
+    /// Doppelklick, Einfügen, Start, Bilder, Links, zuletzt verwendet, Rückgängig
+    #[serde(default)]
+    pub(super) behaviour: Behaviour,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -210,6 +213,7 @@ impl Default for Settings {
             gantt_today: true,
             gantt_year: true,
             gantt_weeks: true,
+            behaviour: Behaviour::default(),
         }
     }
 }
@@ -237,6 +241,7 @@ impl Mindfrei {
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;
         self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks };
+        self.beh = d.behaviour;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }
