@@ -121,6 +121,10 @@ impl Mindfrei {
                 self.backstage = Some(backstage::Page::Options);
             }
             "help.keys" => self.show_help = true,
+            "help.manual" => {
+                let at = manual::chapter_for(self.ribbon_tab, self.view, self.backstage.is_some());
+                self.manual.show(Some(at));
+            }
             "node.before" | "node.parent" => {
                 self.commit_edit();
                 let cmd = if id == "node.before" { "node.addBefore" } else { "node.addParent" };

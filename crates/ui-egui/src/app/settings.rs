@@ -5,6 +5,7 @@ use super::*;
 /// Ersetzt ⌘/⇧ in Beschriftungen durch Text, den jede Schrift darstellen kann.
 /// Alle Tastenkürzel (Hilfe-Fenster und Einstellungen).
 pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
+    ("F1", "Bedienungshilfe"),
     ("Tab", "Unterpunkt anlegen"),
     ("Enter", "Nachbarpunkt anlegen"),
     ("Umschalt+Enter", "Nachbarpunkt davor anlegen"),
@@ -60,7 +61,11 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
 ];
 
 pub(super) fn keys(s: &str) -> String {
-    let s = crate::i18n::tr(s);
+    keys_plain(crate::i18n::tr(s))
+}
+
+/// Wie [`keys`], für schon übersetzten Text (z. B. aus der Bedienungshilfe).
+pub(super) fn keys_plain(s: &str) -> String {
     if cfg!(target_os = "macos") {
         // Word auf dem Mac: Menüband ⌥⌘R, Kommentar ⌥⌘A
         return s.replace("⌘F1", "⌥⌘R").replace("⌘⌥M", "⌥⌘A");

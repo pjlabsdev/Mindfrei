@@ -72,6 +72,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (6, "K", "view.presentFrom", "Ab aktueller\nFolie"),
     (6, "Ü", "view.slides", "Folien-\nübersicht"),
     (6, "P", "file.export.pptx", "Power-\nPoint"),
+    (7, "B", "help.manual", "Bedienungs-\nhilfe"),
     (7, "T", "help.keys", "Tasten-\nkürzel"),
     (7, "Ü", "help.about", "Über\nMindfrei"),
     (7, "U", "help.update", "Nach\nUpdates"),

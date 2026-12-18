@@ -1,0 +1,578 @@
+<!-- Guia de uso do Mindfrei (português do Brasil). Estrutura: veja README.md nesta pasta. -->
+
+# Bem-vindo ao Mindfrei {#start}
+
+O Mindfrei é um programa de mapas mentais: você organiza ideias, planos, projetos e conhecimentos como uma árvore de **tópicos** em torno de um **tópico central**. O mesmo mapa serve como mapa mental, esquema, plano de Gantt, quadro Kanban, para brainstorming e como apresentação. O Mindfrei funciona sem conta e sem internet no macOS, Windows e Linux e salva no formato aberto `.mm`, que o Freeplane e o FreeMind também leem.
+
+## Seu primeiro mapa mental em cinco minutos
+
+1. Inicie o Mindfrei. Você vê um mapa vazio com um tópico central. Com **Arquivo › Novo** você pode começar de um modelo.
+2. Basta começar a digitar: o texto substitui o título do tópico central. Confirme com `Enter`.
+3. Pressione `Tab` para adicionar um **subtópico** e digite o texto dele.
+4. Pressione `Enter` para adicionar um **tópico irmão** no mesmo nível. Assim seu mapa cresce, tópico por tópico.
+5. Use as setas para passar de um tópico a outro; `F2` ou um clique duplo altera o texto.
+6. Escolha um design de que goste na guia **Design**.
+7. Salve com `⌘S`. Na primeira vez, o Mindfrei pergunta o local e o nome.
+
+> Dica: `Alt+Q` abre a pesquisa de comandos. Digite o que deseja fazer (por exemplo “nota” ou “PDF”) e o Mindfrei mostra o comando certo. Assim você encontra qualquer função sem percorrer a faixa de opções.
+
+## Como usar este guia
+
+- Todos os capítulos estão listados à esquerda. Um clique abre o capítulo; no fim de cada um você passa ao anterior ou ao próximo.
+- A caixa de pesquisa no canto superior esquerdo pesquisa o guia inteiro. Com várias palavras, todas precisam aparecer. Um clique em um resultado leva até o local.
+- `F1` abre o guia a qualquer momento, no capítulo que corresponde à guia ou ao modo de exibição em uso.
+- A janela do guia continua aberta enquanto você trabalha, para você testar cada passo na hora.
+- Os atalhos de teclado têm fundo cinza. No Mac, `⌘` é a tecla Command; no Windows e no Linux, Ctrl.
+
+## Termos
+
+- **Mapa:** um arquivo de mapa mental com uma ou mais páginas.
+- **Tópico central:** o tópico no meio, de onde tudo parte.
+- **Tópico principal:** um tópico ligado diretamente ao tópico central.
+- **Subtópico:** um tópico abaixo de outro tópico (seu pai).
+- **Tópico irmão:** um tópico com o mesmo pai.
+- **Tópico livre:** um tópico sem ligação, colocado em qualquer lugar da área de trabalho.
+- **Ramo:** um tópico com todos os seus subtópicos.
+
+# A interface {#oberflaeche}
+
+O Mindfrei é organizado como um programa de escritório: barra de título e faixa de opções em cima, a área de trabalho no meio e a barra de status embaixo.
+
+## Barra de título
+
+- **Salvamento automático:** com a chave ligada, o Mindfrei grava cada alteração imediatamente no arquivo aberto. Só funciona em mapas que já têm arquivo.
+- **Acesso rápido:** Salvar, Desfazer e Refazer ficam sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
+- **Título:** o nome do arquivo. Um ponto depois do nome indica alterações não salvas. Em mapas sem arquivo, aparece aqui o tópico central.
+- **Compartilhar:** exportar ou salvar uma cópia.
+
+## Faixa de opções e guias
+
+A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde.
+
+- **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
+- **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
+- **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
+- **Formatar:** forma, borda, preenchimento, sombra, tamanho e linha do tópico selecionado, cor do ramo, marcador e ícones.
+- **Layout:** organização dos ramos, forma e estilo das linhas, página e papel.
+- **Design:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho.
+- **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom e opções de exibição.
+- **Slides:** criar, ordenar e apresentar slides.
+- **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
+- **Carimbo:** só aparece enquanto você edita um carimbo.
+
+Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.
+
+## KeyTips: tudo pelo teclado
+
+Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra abre a guia e, em seguida, cada botão mostra sua própria letra. `Esc` volta um nível.
+
+## Pesquisa de comandos
+
+`Alt+Q` ou **Página Inicial › Pesquisar comando** abre a pesquisa de comandos. Ela encontra qualquer comando pelo nome, inclusive os que não estão na faixa de opções, por exemplo “Selecionar todos os balões” ou “Exportar como OPML”. Escolha com as setas e execute com `Enter`.
+
+## Área de trabalho
+
+- O mapa fica sobre uma área de trabalho que você move com o botão direito do mouse, segurando a barra de espaço ou com as barras de rolagem.
+- `⌘` mais a roda do mouse aplica zoom; no trackpad você também pode pinçar com dois dedos.
+- Arrastar em um espaço vazio desenha um retângulo de seleção (nas configurações você pode trocar para mover a área de trabalho).
+- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados.
+- Sobre o tópico selecionado aparece uma pequena barra de formatação com fonte, tamanho, negrito e cor (pode ser desligada nas configurações).
+
+## Barra de status e painel lateral
+
+- No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
+- No canto inferior direito fica o controle de zoom com a porcentagem.
+- **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado.
+- **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
+
+# Criar e editar tópicos {#bearbeiten}
+
+## Novos tópicos
+
+- `Tab` adiciona um **subtópico**, `Enter` um **tópico irmão** depois, `Shift+Enter` um tópico irmão antes.
+- `⌘Enter` insere um **tópico pai**: o novo tópico fica entre o tópico selecionado e o pai atual.
+- **Inserir › Tópico principal** adiciona um novo ramo diretamente ao tópico central.
+- Um clique duplo no vazio adiciona um **tópico livre**, que fica na área de trabalho sem ligação.
+- **Inserir › Mais › Vários tópicos** (`⌘M`) adiciona muitos tópicos de uma vez: cada linha vira um tópico, linhas recuadas viram subtópicos.
+
+## Editar texto
+
+- Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente.
+- `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
+- `Enter` confirma o texto, `Esc` cancela.
+- Durante a edição, os comandos de fonte valem para o texto marcado: `⌘B` negrito, `⌘I` itálico, `⌘U` sublinhado.
+
+## Selecionar
+
+- Um clique seleciona um tópico. `⌘`-clique ou Shift-clique adiciona mais tópicos à seleção.
+- Arrastar em um espaço vazio desenha um retângulo de seleção.
+- `⌘A` seleciona tudo, `⇧⌘A` todos os tópicos do mesmo nível, `⌘⌥A` o nível seguinte, `⌥A` todos os tópicos do mesmo tipo.
+- **Página Inicial › Selecionar** oferece ainda: selecionar ramo, inverter seleção, todos os tópicos livres, todos os tópicos com contorno, resumo, balão, nota e mais.
+- O que você fizer com vários tópicos selecionados (fonte, cor, excluir…) vale para todos ao mesmo tempo.
+
+## Mover e reposicionar
+
+- `⌘↑` e `⌘↓` movem um tópico para cima ou para baixo entre os irmãos.
+- `⇧⌘Home` e `⇧⌘End` o levam para o início ou o fim.
+- `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
+- Com o mouse: arraste o tópico. Se **Layout › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
+- `⌘⌥` mais as setas desloca um tópico livremente em pequenos passos.
+- **Layout › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
+
+## Copiar, colar, duplicar
+
+- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
+- Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos.
+- `⌘⌥V` (**Colar especial**) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples.
+- `⌘Insert` copia a seleção como subtópico dentro do tópico selecionado.
+- `⌘D` duplica o tópico com seu ramo.
+- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos.
+
+## Excluir, desfazer, bloquear
+
+- `Delete` exclui o tópico com todos os subtópicos.
+- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa.
+- **Formatar › Bloquear** protege um tópico contra edição, movimentação e exclusão.
+
+## Mais ferramentas para tópicos
+
+- **Inserir › Mais** contém notas adesivas, colar especial, anexo, links nos dois sentidos, etiquetas e lembrete.
+- Na pesquisa de comandos você também encontra: **Dividir tópico** (nas quebras de linha), **Mesclar tópicos**, **Alinhar tópicos livres** e distribuí-los, **Classificar A–Z** para os subtópicos e **Mostrar níveis** para expandir o mapa até certa profundidade.
+
+# Navegação, zoom e exibição {#ansicht}
+
+## Mover-se pelo teclado
+
+- As setas levam ao vizinho naquela direção.
+- `Home` leva ao tópico central.
+- A `barra de espaço` recolhe ou expande o ramo do tópico selecionado. Tópicos recolhidos mostram um pequeno sinal de mais com o número de tópicos ocultos.
+- **Exibir › Recolher tudo** e **Expandir tudo** valem para o mapa inteiro.
+
+## Zoom
+
+- `⌘0` (**Ajustar**) mostra o mapa inteiro na janela.
+- **Zoom 100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
+- **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse.
+- Nas configurações você define se o mapa é ajustado à janela ao abrir.
+
+## Foco e modo zen
+
+- **Foco** (`⇧⌘F`) mostra apenas o ramo selecionado. Outro clique mostra tudo novamente.
+- **Modo zen** (`F11`) oculta tudo exceto o mapa. `Esc` encerra.
+- **Minimizar a faixa de opções** mostra apenas os nomes das guias.
+
+## Claro e escuro
+
+A interface e a área de trabalho são ajustadas separadamente:
+
+- **Exibir › Alternar modos** alterna o programa entre claro e escuro.
+- **Design › Área de trabalho** define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
+
+## Mostrar
+
+- **Grade:** grade de pontos no fundo.
+- **Mapa geral:** pequena visão geral no canto inferior direito.
+- **Propriedades:** painel lateral com todos os dados do tópico selecionado.
+
+# Conteúdos dos tópicos {#inhalte}
+
+Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
+
+## Nota
+
+**Nota** abre uma caixa de texto para textos mais longos sobre o tópico, com marcadores. Tópicos com nota mostram um pequeno ícone de nota; um clique nele abre a nota. As notas entram nas exportações para Word, HTML, Markdown e outras.
+
+## Link e anexo
+
+- **Link** guarda um endereço web ou um arquivo. `Alt`-clique no tópico (ou um clique no ícone do link) o abre. `⌘K` insere um link.
+- **Link para tópico** aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
+- **Links nos dois sentidos** (em Mais) liga dois tópicos entre si.
+- **Anexo** (em Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
+
+## Imagem e clip-art
+
+- **Imagem** insere uma imagem no tópico. Você também pode arrastar um arquivo de imagem para o tópico.
+- Quando o tópico tem imagem, o botão oferece mais ferramentas: girar, espelhar, cortar, tamanho e posição da imagem em relação ao texto.
+- **Clip-art** oferece imagens incluídas em grupos, por exemplo ideia, estrela, foguete ou equipe.
+- **Incorporar imagens** copia as imagens vinculadas para dentro do arquivo do mapa, para que apareçam também em outros computadores.
+
+## Ícones
+
+**Formatar › Ícones** mostra diretamente os ícones mais usados. **Mais** abre a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
+
+## Etiquetas
+
+**Etiquetas** são palavras-chave do tópico. Aparecem abaixo do texto e ajudam a pesquisar e selecionar; podem ser organizadas em grupos. Com a pesquisa de comandos você seleciona todos os tópicos com determinada etiqueta.
+
+## Tarefa
+
+**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. As datas usam o formato AAAA-MM-DD, por exemplo 2026-03-01. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
+
+## Lembrete
+
+Em **Inserir › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto.
+
+## Comentário
+
+**Comentário** (`⌘⌥M`) adiciona ao tópico uma observação com seu nome e a data. O nome é definido nas configurações.
+
+## Balão
+
+Um **balão** é um balão de fala junto ao tópico para observações curtas. Balões ganham espaço próprio no layout e nunca cobrem outros tópicos.
+
+## Tabela
+
+**Inserir › Tabela** cria uma tabela dentro do tópico ou a abre para edição.
+
+- A primeira linha é a linha de cabeçalho. Um clique seleciona uma célula, Shift-clique um intervalo.
+- Inserir linhas e colunas (acima, abaixo, à esquerda, à direita) e excluí-las.
+- **Mesclar** células e dividi-las de novo, trocar linhas e colunas.
+- **Calcular:** soma, média, contagem, máximo e mínimo de uma coluna (resultado abaixo) ou de uma linha (resultado à direita).
+- Definir a cor da célula e a largura da coluna.
+- **Colar de planilha:** cole células separadas por tabulação, ponto e vírgula ou vírgula; isso substitui a tabela.
+
+## Fórmula
+
+**Fórmula** escreve uma fórmula matemática em notação TeX, com pré-visualização. Exemplos: `\frac{a}{b}` para uma fração, `x^2` para uma potência, `\sqrt{2}` para uma raiz, `\sum_{i=1}^{n}` para uma soma.
+
+## Sobrescrito e subscrito
+
+**Formatar › Sobrescrito** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
+
+# Ligações e grupos {#verbindungen}
+
+## Relação
+
+**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`.
+
+## Curvar linhas
+
+Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Layout › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
+
+## Contorno
+
+**Contorno** desenha uma moldura em volta do tópico e dos subtópicos para mostrar o que vai junto. Você pode mudar a cor do contorno; outro clique o remove.
+
+## Resumo
+
+**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique duas vezes no rótulo para alterá-lo. Outro clique no botão remove o resumo.
+
+# Formatar texto e tópicos {#format}
+
+## Fonte (guia Página Inicial)
+
+- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 20 fontes (sem serifa, com serifa, monoespaçada, manuscrita), para que os mapas tenham a mesma aparência em qualquer computador.
+- `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
+- Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, tachado.
+- Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
+- **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.
+- **Limpar toda a formatação** (`⌃Espaço` para a formatação de caracteres) devolve o tópico ao design.
+- Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas.
+
+## Aparência do tópico (guia Formatar)
+
+- **Forma:** uma forma própria para este tópico, como retângulo, arredondado, elipse, losango, hexágono, nuvem, nota ou só sublinhado.
+- **Borda:** cor, espessura e tipo de traço.
+- **Preenchimento:** cor, gradiente e padrão.
+- **Sombra** sob o tópico.
+- **Tamanho:** largura fixa do texto, altura mínima e margem interna.
+- **Linha do ramo:** espessura, tipo de traço e seta da linha que leva a este tópico.
+- **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.
+- **Marcador:** fundo colorido como com um marca-texto.
+
+## Salvar designs próprios
+
+Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Design › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
+
+# Layout e página {#gestalten}
+
+A guia **Layout** define como os ramos são organizados.
+
+## Layout
+
+O Mindfrei oferece 29 layouts, entre eles:
+
+- **Mapa mental:** ramos para os dois lados. **Direita** ou **Esquerda:** todos os ramos para um lado.
+- **Organograma** para baixo ou para cima, **Árvore** e **Tabela em árvore**.
+- **Linha do tempo** horizontal, vertical, de um lado só ou em linhas.
+- **Espinha de peixe** (causa e efeito) com a cabeça à direita ou à esquerda.
+- **Chave** à direita, à esquerda ou dos dois lados.
+- **Matriz** em linhas ou colunas, **Grade**, **Quatro cantos**, **Radial**, **Diagrama solar** e **Bolhas**.
+
+O layout vale para o mapa inteiro ou, se você selecionar antes um tópico, só para o ramo dele.
+
+- **Orientação:** ramos para a direita, esquerda, cima, baixo ou para os dois lados.
+- **Equilibrar:** distribui os tópicos principais igualmente pelos dois lados.
+- **Posição livre:** arrastar move os tópicos livremente em vez de pendurá-los em outro lugar (veja o capítulo “Criar e editar tópicos”).
+- **Redefinir posição** e **Redefinir forma da linha:** desfazem posições livres ou linhas curvadas.
+
+## Forma e linha
+
+- **Forma** dos subtópicos: sublinhado, arredondado, retângulo, cápsula ou sem moldura.
+- **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto.
+- **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor.
+
+## Página e papel
+
+Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
+
+- Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
+- **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
+- **Cabeçalho:** texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
+- **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
+
+# Design e cores {#design}
+
+## Designs
+
+A guia **Design** oferece 55 temas de design. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+
+## Cores
+
+**Cores** troca apenas o esquema de cores (51 à escolha); formas e linhas permanecem.
+
+## Texto do mapa inteiro
+
+- **Fonte do mapa inteiro** define uma fonte para todos os tópicos.
+- **Numeração** numera tópicos principais e subtópicos (1., 1.1 …).
+- **Aumentar tudo** e **Diminuir tudo** mudam todos os tamanhos de fonte em um passo; as proporções permanecem.
+
+## Fundo
+
+- **Espaçamento:** compacto, normal ou amplo entre os tópicos.
+- **Grade:** grade de pontos no fundo.
+- **Fundo:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
+- **Marca d’água:** texto como “Rascunho” ou “Confidencial” bem claro sobre o mapa inteiro, também na exportação e na impressão.
+
+## Área de trabalho
+
+**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro.
+
+# Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
+
+Na guia **Exibir** você alterna entre os modos de exibição. Todos mostram o mesmo mapa; o que você muda em um aparece em todos.
+
+## Mapa mental
+
+O desenho habitual do mapa. De qualquer modo de exibição você volta aqui com **Exibir › Mapa mental**.
+
+## Esquema
+
+O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam o nível, `Enter` adiciona um tópico. Ícones, tarefas e etiquetas aparecem ao lado do texto. O esquema pode alternar entre estreito e largo. Ideal para registrar muito texto rapidamente ou revisar a estrutura.
+
+## Gantt
+
+Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso.
+
+- Você cria tarefas com **Inserir › Tarefa**.
+- Uma tarefa pode ser marcada como **marco** (losango).
+- “DU” significa dias úteis (de segunda a sexta).
+- **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
+
+## Brainstorming
+
+Reúna ideias rapidamente: digite uma ideia na caixa **Nova ideia** e pressione `Enter`. Depois arraste as ideias para grupos. Os grupos são os tópicos principais e as ideias, seus subtópicos. Para rodadas com tempo, defina os minutos e clique em **Iniciar cronômetro**; ao terminar, o Mindfrei mostra “O tempo acabou”.
+
+## Kanban
+
+Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
+
+# Slides e apresentação {#folien}
+
+A guia **Slides** transforma o mapa em apresentação.
+
+## Criar slides
+
+- Sem slides próprios, vale a **sequência automática**: primeiro uma visão geral, depois um slide por tópico principal.
+- **Slide do tópico** cria um slide com o tópico selecionado e seus subtópicos.
+- **Criar automaticamente** recria os slides (visão geral, depois um por tópico principal).
+- **Excluir todos os slides** volta à sequência automática.
+
+## Visão dos slides
+
+**Visão dos slides** abre à esquerda o painel de slides. Um clique mostra o tópico do slide, um clique duplo o renomeia. Ordene os slides com “Mover slide para frente” e “Mover slide para trás”; você também pode escolher a profundidade de cada slide e iniciar uma apresentação a partir dele.
+
+## Apresentar
+
+- **Do começo** (`F5`) ou **Do slide atual** (`Shift+F5`).
+- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra.
+- Ferramentas durante a apresentação: `L` apontador laser, `P` caneta, `M` marca-texto, `R` borracha, `0` sem ferramenta, `C` apaga os desenhos do slide. A barra de ferramentas aparece no alto quando o mouse vai até lá.
+- **Ramo a ramo:** o mapa cresce tópico a tópico na ordem de leitura, com cronômetro.
+
+## PowerPoint
+
+**Slides › PowerPoint** salva os slides como apresentação do PowerPoint (.pptx).
+
+# Páginas {#seiten}
+
+Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio mapa, como as planilhas de uma pasta de trabalho. As guias das páginas ficam embaixo, na barra de status.
+
+- Um clique em uma guia mostra a página, um clique duplo a renomeia.
+- O sinal de mais adiciona uma nova página.
+- Um clique com o botão direito oferece: renomear, copiar página, mover para a esquerda ou direita, excluir página.
+- Ao exportar, você escolhe **Somente a página atual** ou **Todas as páginas**. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem todas as páginas em um arquivo.
+
+# Carimbo e folha normalizada {#schriftkopf}
+
+Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura de desenho**.
+
+## Ativar o carimbo
+
+**Layout › Página › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
+
+## Campos
+
+- **Adicionar campo** coloca um novo campo depois do selecionado e permite rotulá-lo na hora.
+- **Editar** (ou clique duplo no campo), **Remover**, **Mover para frente**, **Mover para trás**.
+- **Marcador** insere conteúdo automático: título, data, página e mais. Ele é preenchido de novo a cada impressão.
+- **Largura** e **Grande** definem quanto espaço um campo ocupa. O primeiro campo é o título.
+- **Automático** reorganiza todos os campos: título em toda a largura e, abaixo, colunas de mesma largura.
+- **Todos os campos** mostra todos os campos em uma tabela com rótulo, conteúdo, largura, tamanho e ordem.
+
+## Moldura de desenho
+
+- **Margem de arquivamento:** margem esquerda de 20 mm para arquivar (senão 10 mm).
+- **Malha de referência:** números e letras na borda para indicar locais da folha.
+
+## Modelos (folhas normalizadas)
+
+- **Todos os modelos** mostra as folhas incluídas e as suas.
+- **Salvar** guarda o carimbo e a moldura como modelo próprio.
+- **Gerenciar** mostra todos os modelos: aplicar, renomear, excluir, definir como padrão para novos mapas, importar e exportar (extensão .normblatt).
+
+# Arquivos, salvamento, exportação e impressão {#dateien}
+
+A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Esc` volta ao mapa.
+
+## Novo e modelos
+
+**Novo** (`⌘N` para um mapa vazio) mostra 36 modelos em sete grupos com pré-visualização: Básicos, Aprender, Reunião, Projeto, Análise, TI e Pessoal.
+
+## Abrir e importar
+
+**Abrir** (`⌘O`) mostra os arquivos usados recentemente e abre outros. O Mindfrei lê diretamente:
+
+- Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
+- estruturas de pastas (**Informações › Importar estrutura de pastas**)
+
+Você também pode arrastar arquivos para a janela.
+
+## Salvar
+
+- `⌘S` salva, `⇧⌘S` (ou **Salvar como**) salva com outro nome ou em outro formato.
+- O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo.
+- Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente.
+- A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.
+
+## Versões
+
+Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquivo). **Arquivo › Informações › Versões** as lista com a data; você pode ver e restaurar cada uma.
+
+## Senha
+
+**Informações › Proteger com senha** criptografa o arquivo ao salvar. Depois ele só abre com a senha. Enquanto houver uma senha, o Mindfrei não guarda versões novas; as versões antigas não são criptografadas, exclua-as se necessário.
+
+> Atenção: ninguém consegue recuperar uma senha esquecida, nem o Mindfrei.
+
+## Mesclar
+
+**Informações › Mesclar arquivos** traz outro mapa como tópico principal ou como páginas adicionais.
+
+## Exportar
+
+**Arquivo › Exportar** salva o mapa em outros formatos:
+
+- **PDF:** PDF vetorial no tamanho de papel escolhido, com carimbo; layout, cores, fontes e imagens são mantidos.
+- **Imagens:** PNG (nítido, com transparência), JPEG, SVG (ampliável sem limite), WebP, TIFF, BMP, GIF, EPS e PostScript.
+- **Office:** Word (esquema com títulos, notas e tarefas), Excel (uma linha por tópico), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides).
+- **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
+- **Exportar ramo:** apenas o tópico selecionado com seus subtópicos, em um arquivo próprio.
+- **Exportação em lote:** vários arquivos de mapa de uma vez como PDF.
+
+O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino já existir, ele pergunta antes.
+
+## Imprimir
+
+**Arquivo › Imprimir** (`⌘P`) mostra tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações.
+
+# Localizar, substituir, ortografia {#suchen}
+
+## Localizar e substituir
+
+- `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima.
+- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa.
+
+## Ortografia
+
+- **Página Inicial › Ortografia** (`F7`) verifica o mapa inteiro e sugere correções.
+- **Verificar ao digitar** sublinha em vermelho as palavras com erro durante a edição.
+- O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). O dicionário é escolhido nas configurações. Palavras que você adiciona vão para o seu dicionário pessoal.
+
+# Configurações {#einstellungen}
+
+**Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
+
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral.
+- **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
+- **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
+- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário.
+- **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
+- **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
+- **Atalhos de teclado:** atalhos próprios para qualquer comando.
+- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações.
+
+**Todas as configurações para o padrão** restaura tudo.
+
+# Atalhos de teclado {#tasten}
+
+Aqui estão todos os atalhos de teclado. No Mac vale `⌘` (Command); no Windows e no Linux, Ctrl.
+
+{{tastenkuerzel}}
+
+## Atalhos próprios
+
+Em **Ajuda › Atalhos de teclado** (ou nas configurações, em “Atalhos de teclado”) você pode dar a qualquer comando um atalho próprio: escolha o comando, clique em **Gravar teclas** e pressione a combinação desejada. Atalhos próprios têm prioridade sobre os integrados.
+
+# Linha de comando e automação {#kommandozeile}
+
+Cada ação do Mindfrei é um comando com nome, por exemplo `node.addChild`, `edit.paste` ou `file.export`. A faixa de opções, os atalhos, os KeyTips e a pesquisa de comandos chamam os mesmos comandos que a linha de comando.
+
+## mindfrei-cli
+
+O programa `mindfrei-cli` acompanha os pacotes para Windows e Linux. Exemplos:
+
+- `mindfrei-cli commands` lista todos os comandos.
+- `mindfrei-cli new plan.mm "Projeto" 1` cria um novo mapa a partir do modelo 1.
+- `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Análise"}'` executa um comando.
+- `mindfrei-cli show plan.mm` mostra o esquema, `mindfrei-cli export plan.mm md plan.md` exporta.
+
+Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do terceiro tópico principal) ou `find` (texto exato). Arquivos protegidos com senha a obtêm da variável de ambiente `MINDFREI_PASSWORD`.
+
+## Servidor MCP
+
+`mindfrei-cli mcp plan.mm` inicia um servidor MCP pela entrada e saída padrão. Assim, assistentes de IA compatíveis com o Model Context Protocol podem ler e editar mapas.
+
+# Dicas e soluções {#tipps}
+
+## Perguntas frequentes
+
+- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Formatar › Bloquear**.
+- **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
+- **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
+- **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.
+- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Design › Área de trabalho**.
+- **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
+- **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
+- **Não encontro uma função.** Pressione `Alt+Q` e digite o nome dela.
+
+## Trabalhar com segurança
+
+- Ligue o **Salvamento automático** para mapas importantes.
+- **Arquivo › Informações › Versões** dá acesso a cada versão salva anteriormente.
+- Conteúdos de arquivos do Freeplane que o Mindfrei não conhece (estilos próprios, elementos desconhecidos) são mantidos ao salvar.
+
+## Atualizações
+
+**Ajuda › Verificar atualizações** procura uma nova versão no GitHub e a instala. Nas configurações você pode ligar a verificação ao iniciar (uma vez por dia).
