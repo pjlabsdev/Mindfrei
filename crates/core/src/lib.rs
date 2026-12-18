@@ -22,6 +22,7 @@ pub mod content;
 pub mod office;
 pub mod page;
 pub mod route;
+pub mod sheet;
 pub mod slides;
 pub mod spell;
 pub mod table;

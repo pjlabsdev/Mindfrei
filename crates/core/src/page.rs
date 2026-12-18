@@ -2,6 +2,10 @@
 
 mod title_block;
 mod setup;
+mod frame;
+mod presets;
+pub use frame::*;
+pub use presets::*;
 pub use title_block::*;
 
 /// Papierformat (Breite × Höhe in mm, hochkant).
@@ -63,6 +67,8 @@ pub struct PageSetup {
     pub header: [String; 3],
     /// Schriftkopf (Schriftfeld) in einer Ecke des Blatts
     pub title_block: TitleBlock,
+    /// Zeichnungsrahmen
+    pub frame: Frame,
 }
 
 /// Ecke des Blatts, in der der Schriftkopf steht.
@@ -183,7 +189,7 @@ impl Sheets {
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default() }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default(), frame: Frame::default() }
     }
 }
 
