@@ -89,6 +89,7 @@ impl Session {
             return Err(format!("{id}: das Thema ist gesperrt (Start → Sperren hebt es auf)"));
         }
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
+        let path_before = self.path.clone();
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
         match ran {
@@ -109,7 +110,8 @@ impl Session {
                 }
                 if let Some((map, _, _)) = before {
                     // nur echte Änderungen kommen in den Verlauf
-                    if map != self.map && !self.quiet {
+                    // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
+                    if map != self.map && !self.quiet && self.path == path_before {
                         self.undo.push((spec.label.to_string(), map));
                         if self.undo.len() > MAX_UNDO {
                             self.undo.remove(0);

@@ -274,7 +274,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
         } else if let Some(h) = heading {
             out.push_str(&format!("{} {text}\n", "#".repeat((h + 1).min(6))));
         } else if let Some(l) = ilvl.or(if style.contains("list") || style.contains("liste") { Some(0) } else { None }) {
-            out.push_str(&format!("{}- {text}\n", "  ".repeat(l)));
+            out.push_str(&format!("{}- {text}\n", "  ".repeat(l.min(8))));
         } else {
             out.push_str(&format!("- {text}\n"));
         }

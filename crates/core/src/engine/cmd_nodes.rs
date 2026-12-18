@@ -75,6 +75,10 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }),
         cmd!("node.set", "Punkt ändern", [], None, "{id|path|find?: Punkt, newText?, note?, link?, bold?, background?, color?, folded?, side?}", always, |s, p| {
             let id = s.target(p)?;
+            // Text eines gesperrten Themas bleibt wie bei node.edit unverändert
+            if p.get("newText").is_some() && s.map.nodes[id].locked() {
+                return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
+            }
             let n = &mut s.map.nodes[id];
             if let Some(t) = str_param(p, "newText") {
                 n.text = t.into();

@@ -171,3 +171,55 @@ fn versions_and_merge() {
     assert_eq!(std::fs::read_to_string(back).unwrap(), "Hallo");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn review_fixes() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-review-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    // Entitäten neben Umlauten: Fenster darf nicht mitten im Zeichen enden
+    assert_eq!(crate::mm::unescape("&ääääääääääää;x &amp; ä"), "&ääääääääääää;x & ä");
+    let long = "&ä".repeat(20_000);
+    assert_eq!(crate::mm::unescape(&long), long);
+
+    // Versionen geschützter Maps lassen sich wiederherstellen
+    let f = dir.join("geschuetzt.mm");
+    let mut s = sample();
+    s.execute("file.protect", json!({"password": "sesam"})).unwrap();
+    s.save_to(f.clone()).unwrap();
+    s.execute("file.backup", json!({})).unwrap();
+    let name = s.execute("file.versions", json!({})).unwrap()["versions"][0].as_str().unwrap().to_string();
+    s.execute("node.edit", json!({"find": "A", "newText": "geändert"})).unwrap();
+    s.execute("file.restoreVersion", json!({"name": name})).unwrap();
+    assert!(s.map.nodes.iter().any(|n| n.alive && n.text == "A"));
+
+    // Seiten zusammenführen: Namen und Reihenfolge bleiben
+    let g = dir.join("seiten.mm");
+    let mut src = Session::default();
+    src.execute("page.rename", json!({"title": "Plan"})).unwrap();
+    src.execute("page.add", json!({"title": "Budget"})).unwrap();
+    src.execute("page.add", json!({"title": "Risiken"})).unwrap();
+    src.save_to(g.clone()).unwrap();
+    let mut s = Session::default();
+    s.execute("file.merge", json!({"path": g.display().to_string(), "as": "pages"})).unwrap();
+    assert_eq!(s.map.page_titles()[1..], ["Plan".to_string(), "Budget".into(), "Risiken".into()]);
+
+    // Alle Seiten als ENEX: eine Notiz je Seite
+    let enex = s.execute("file.export", json!({"format": "enex", "pages": "all"})).unwrap()["content"].as_str().unwrap().to_string();
+    assert_eq!(enex.matches("<note>").count(), 4, "{enex}");
+
+    // Ordner als neue Map: Rückgängig behält die Datei der alten Map
+    let mut s = sample();
+    s.save_to(f.clone()).unwrap();
+    let sub = dir.join("ordner");
+    std::fs::create_dir_all(&sub).unwrap();
+    s.execute("file.importFolder", json!({"path": sub.display().to_string()})).unwrap();
+    assert!(s.path.is_none() && s.undo.is_empty() && s.dirty);
+
+    // Gesperrte Themen: kein neuer Text über node.set, kein neuer Elternpunkt
+    let mut s = sample();
+    s.execute("node.lock", json!({"find": "B"})).unwrap();
+    assert!(s.execute("node.set", json!({"find": "B", "newText": "X"})).is_err());
+    assert!(s.execute("node.set", json!({"find": "B", "bold": true})).is_ok());
+    assert!(s.execute("node.addParent", json!({"find": "B"})).is_err());
+    let _ = std::fs::remove_dir_all(&dir);
+}

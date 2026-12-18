@@ -4,6 +4,11 @@ use crate::model::{Map, NodeId};
 
 /// Gliederung als Evernote-Notiz (verschachtelte Liste mit Notizen).
 pub fn to_enex(map: &Map) -> String {
+    to_enex_pages(&[map])
+}
+
+/// Mehrere Seiten: je Seite eine Notiz in derselben Exportdatei.
+pub fn to_enex_pages(maps: &[&Map]) -> String {
     fn list(map: &Map, id: NodeId, out: &mut String) {
         let kids = &map.nodes[id].children;
         if kids.is_empty() {
@@ -21,17 +26,19 @@ pub fn to_enex(map: &Map) -> String {
         }
         out.push_str("</ul>");
     }
-    let title = &map.nodes[map.root].text;
-    let mut body = String::new();
-    list(map, map.root, &mut body);
-    let content = format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE en-note SYSTEM \"http://xml.evernote.com/pub/enml2.dtd\"><en-note><h1>{}</h1>{body}</en-note>",
-        crate::mm::escape(title)
-    );
+    let mut notes = String::new();
+    for map in maps {
+        let title = &map.nodes[map.root].text;
+        let mut body = String::new();
+        list(map, map.root, &mut body);
+        let content = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE en-note SYSTEM \"http://xml.evernote.com/pub/enml2.dtd\"><en-note><h1>{}</h1>{body}</en-note>",
+            crate::mm::escape(title)
+        );
+        notes.push_str(&format!("<note><title>{}</title><content><![CDATA[{}]]></content></note>\n", crate::mm::escape(title), content.replace("]]>", "]]&gt;")));
+    }
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE en-export SYSTEM \"http://xml.evernote.com/pub/evernote-export4.dtd\">\n<en-export application=\"Mindfrei\">\n<note><title>{}</title><content><![CDATA[{}]]></content></note>\n</en-export>\n",
-        crate::mm::escape(title),
-        content.replace("]]>", "]]&gt;")
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE en-export SYSTEM \"http://xml.evernote.com/pub/evernote-export4.dtd\">\n<en-export application=\"Mindfrei\">\n{notes}</en-export>\n"
     )
 }
 
