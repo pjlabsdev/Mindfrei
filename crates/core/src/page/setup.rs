@@ -77,7 +77,7 @@ impl PageSetup {
     pub fn sheets(&self, content: (f32, f32, f32, f32)) -> Sheets {
         let auto = self.sheets_auto(content);
         match self.live_pin(&auto) {
-            Some(pin) => self.extend_pin(pin, content),
+            Some(pin) => self.pinned(pin, content),
             None => auto,
         }
     }
@@ -224,6 +224,9 @@ impl PageSetup {
         }
         if let Some(f) = parts.get(14) {
             p.decode_pin(f);
+        }
+        if let Some(f) = parts.get(15) {
+            p.decode_pin_options(f);
         }
         p
     }

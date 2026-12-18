@@ -235,3 +235,41 @@ fn fixed_sheet_stays_when_branches_move() {
     // ältere Dateien ohne Angabe: fixiert
     assert!(PageSetup::decode("A3|500x300|auto|10|true|true").fixed);
 }
+
+/// Einstellbares Verhalten des fixierten Blatts: hinausragen, neu mittig, Mitte behalten.
+#[test]
+fn fixed_sheet_behaviour_is_adjustable() {
+    let mut p = PageSetup { canvas: true, orientation: Orientation::Landscape, ..Default::default() };
+    let map = (0.0, 0.0, 400.0, 200.0);
+    let pin = p.pin_needed(map).unwrap();
+    p.pin = Some(pin);
+    let far = (0.0, 0.0, 400.0 + pin.page.0, 200.0);
+    // Blatt bleibt: keine Blätter dazu, keine neue Lage
+    p.overflow = Overflow::Stay;
+    assert_eq!(p.sheets(far), pin);
+    assert!(p.pin_needed(far).is_none());
+    // Neu mittig: ragt die Map hinaus, gilt die Lage ohne Fixierung
+    p.overflow = Overflow::Follow;
+    assert!(p.pin_needed((0.0, 0.0, 500.0, 200.0)).is_none());
+    assert_eq!(p.pin_needed(far), Some(p.sheets_auto(far)));
+    // Mitte behalten: anderer Maßstab legt das Blatt um dieselbe Mitte
+    p.overflow = Overflow::Add;
+    p.on_change = OnChange::Keep;
+    let moved = (300.0, 100.0, 400.0, 200.0);
+    let half = PageSetup { scale_pct: 50.0, ..p.clone() };
+    let n = half.pin_needed(moved).unwrap();
+    let mid = |s: Sheets| (s.origin.0 + s.world_size().0 / 2.0, s.origin.1 + s.world_size().1 / 2.0);
+    let (a, b) = (mid(n), mid(pin));
+    assert!((a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01);
+    p.on_change = OnChange::Center;
+    let half = PageSetup { scale_pct: 50.0, ..p.clone() };
+    assert_eq!(half.pin_needed(moved), Some(half.sheets_auto(moved)));
+    // speichern und laden, auch ohne festgehaltene Lage
+    p.overflow = Overflow::Stay;
+    p.on_change = OnChange::Keep;
+    assert_eq!(PageSetup::decode(&p.encode()), p);
+    p.pin = None;
+    assert_eq!(PageSetup::decode(&p.encode()), p);
+    p.fixed = false;
+    assert_eq!(PageSetup::decode(&p.encode()), p);
+}

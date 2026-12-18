@@ -8,6 +8,7 @@ mod pin;
 mod scale;
 pub use scale::*;
 pub use frame::*;
+pub use pin::{OnChange, Overflow};
 pub use presets::*;
 pub use title_block::*;
 
@@ -76,6 +77,10 @@ pub struct PageSetup {
     pub fixed: bool,
     /// Lage des fixierten Blatts (wird beim ersten Zeigen festgehalten)
     pub pin: Option<Sheets>,
+    /// fixiertes Blatt, wenn die Map hinausragt
+    pub overflow: Overflow,
+    /// fixiertes Blatt bei anderem Papier, anderer Ausrichtung oder anderem Maßstab
+    pub on_change: OnChange,
 }
 
 /// Ecke des Blatts, in der der Schriftkopf steht.
@@ -196,7 +201,7 @@ impl Sheets {
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
     }
 }
 
