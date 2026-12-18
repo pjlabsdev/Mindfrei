@@ -135,8 +135,14 @@ impl Check {
         // Bedienungshilfe: Fenster, Inhaltsverzeichnis und Suche geprüft; der Hilfetext selbst kommt
         // aus assets/help/<code>.md (vollständig laut Test every_language_has_the_whole_manual)
         c.app.run("help.manual");
+        c.app.manual.go("tasten", None);
+        c.frames("Bedienungshilfe (Artikel)");
+        c.app.manual.go("bearbeiten", None);
+        c.frames("Bedienungshilfe (Artikel)");
+        c.app.manual.home();
+        c.frames("Bedienungshilfe (Startseite)");
         c.app.manual.query = "0000".into();
-        c.frames("Bedienungshilfe");
+        c.frames("Bedienungshilfe (Suche)");
         c.app.manual.query.clear();
         c.quiet_frames();
         c.app.manual.open = false;
