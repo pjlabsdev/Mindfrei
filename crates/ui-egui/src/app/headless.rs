@@ -455,13 +455,12 @@ fn title_block_tools_edit_field() {
     assert_eq!(tb.fields[1], ("Erstellt von".into(), "pj".into()));
     app.close_title_block();
     assert!(!app.tb_tools && app.ribbon_tab == 2);
-    // das Register bleibt, solange der Schriftkopf eingefügt ist, auch über ein Bild hinweg
-    assert!(app.tb_tab_shown());
-    app.ribbon_tab = ribbon::TB_TAB;
-    let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 950.0))), ..Default::default() };
-    ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
-    assert_eq!(app.ribbon_tab, ribbon::TB_TAB);
+    // danach ist das Register weg, bis man den Schriftkopf wieder anklickt
+    assert!(!app.tb_tab_shown());
+    app.open_title_block(None);
+    assert!(app.tb_tab_shown() && app.ribbon_tab == ribbon::TB_TAB);
     // ausgeblendet: Register weg
+    app.close_title_block();
     app.exec("style.paper", json!({"titleBlock": {"on": false}}));
     assert!(!app.tb_tab_shown());
 }
