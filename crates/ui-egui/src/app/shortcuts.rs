@@ -71,12 +71,6 @@ impl Mindfrei {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
                 }
-                // Standard-Normblatt aus der Verwaltung
-                let dir = mindfrei_core::sheet::library_dir();
-                if let Some(t) = dir.as_deref().and_then(mindfrei_core::sheet::default_template).and_then(|id| mindfrei_core::sheet::find_template(dir.as_deref(), &id)) {
-                    mindfrei_core::sheet::apply_template(&mut self.s, &t);
-                    self.s.dirty = false;
-                }
                 self.after_document_change();
                 self.status = "Neue Mindmap".into();
             }

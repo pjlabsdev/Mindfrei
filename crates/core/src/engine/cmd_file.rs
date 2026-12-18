@@ -10,7 +10,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Neu",
             menu: &["Datei"],
             shortcut: Some("Cmd+N"),
-            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu)}",
+            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true)}",
             enabled: always,
             run: |s, p| {
                 let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
@@ -22,6 +22,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     map.nodes[map.root].text = t.into();
                 }
                 *s = Session::new(map);
+                // Standard-Normblatt aus der Verwaltung (gleich in App, CLI und MCP)
+                if p.get("sheet").and_then(Json::as_bool).unwrap_or(true) {
+                    let dir = crate::sheet::library_dir();
+                    if let Some(t) = dir.as_deref().and_then(crate::sheet::default_template).and_then(|id| crate::sheet::find_template(dir.as_deref(), &id)) {
+                        crate::sheet::apply_template(s, &t);
+                        return Ok(json!({"sheet": t.id}));
+                    }
+                }
                 Ok(json!({}))
             },
             undoable: false,

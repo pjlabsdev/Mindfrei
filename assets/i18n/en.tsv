@@ -2437,3 +2437,35 @@ Diese Dateien gibt es schon. Ersetzen?	These files already exist. Replace them?
 Sicherung fehlgeschlagen:	Backup failed:
 Das Thema ist gesperrt (Start › Sperren hebt es auf)	The topic is locked (Home › Lock unlocks it)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} replaced, {} locked topics skipped
+Alle Felder …	All fields …
+Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Edit all fields as a table: label, content, width, size, order
+Als Standard festlegen	Set as default
+Als Standard für neue Maps festlegen	Set as default for new maps
+Art	Type
+Automatisch anordnen	Arrange automatically
+Beschreibung:	Description:
+Bezeichnung, Inhalt, Breite in der Zeile und Größe jedes Felds. Felder stehen nebeneinander, bis 12 Zwölftel voll sind. Ein Klick in die Vorschau wählt ein Feld.	Label, content, width in the row and size of each field. Fields sit side by side until 12 twelfths are full. Click in the preview to select a field.
+Das lässt sich nicht rückgängig machen.	This cannot be undone.
+Felder des Schriftkopfs	Title block fields
+Ja	Yes
+Nein	No
+Name der Vorlage:	Template name:
+Neuer Name:	New name:
+Nr.	No.
+Soll die Vorlage „{}“ endgültig gelöscht werden?	Permanently delete the template “{}”?
+Umbenennen …	Rename …
+Vorlage löschen	Delete template
+Vorlage umbenennen	Rename template
+unverändert	unchanged
+In dieser Map verwendet	Used in this map
+Vorlagen suchen	Search templates
+Standard für neue Maps	Default for new maps
+Keine passende Vorlage.	No matching template.
+Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Add a template file (.normblatt) to your own templates
+Nur eigene Vorlagen lassen sich umbenennen	Only your own templates can be renamed
+Nur eigene Vorlagen lassen sich löschen	Only your own templates can be deleted
+Vorlage angewendet: {}	Template applied: {}
+Vorlagen verwalten …	Manage templates …
+Aktuelles Normblatt als Vorlage speichern …	Save current sheet as template …
+Vorlage importieren …	Import template …
+Aktuelles Normblatt exportieren …	Export current sheet …
