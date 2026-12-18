@@ -127,3 +127,10 @@ fn f1_in_file_area_and_escape_closes_the_manual_first() {
     assert!(!app.manual.open);
     assert!(app.backstage.is_some(), "Esc schließt nur die Hilfe");
 }
+
+#[test]
+fn search_finds_entries_of_the_shortcut_table() {
+    let list = super::content::parse(super::content::source("de"));
+    let hits = search(&list, "Unterthema kopieren");
+    assert!(hits.iter().any(|h| list[h.chapter].id == "tasten"));
+}

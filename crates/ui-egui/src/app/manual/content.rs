@@ -51,7 +51,15 @@ impl Chapter {
                         last.1.push_str(t);
                     }
                 }
-                Block::Shortcuts => {}
+                Block::Shortcuts => {
+                    // die Tabelle der Tastenkürzel ist Teil des Kapitels, also auch durchsuchbar
+                    if let Some(last) = out.last_mut() {
+                        for (keys, what) in crate::app::settings::SHORTCUTS {
+                            last.1.push('\n');
+                            last.1.push_str(&format!("{} {}", crate::app::settings::keys(keys), crate::i18n::tr(what)));
+                        }
+                    }
+                }
             }
         }
         out
