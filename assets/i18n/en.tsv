@@ -2518,3 +2518,13 @@ Form: Explosion	Shape: burst
 Form: Etikett	Shape: tag
 Form: Blume	Shape: flower
 Form: Laubblatt	Shape: leaf
+Heute-Linie	Today line
+Jahr	Year
+Kalenderwochen	Calendar weeks
+KW {}	W{}
+Gantt: senkrechte rote Linie beim heutigen Datum	Gantt: vertical red line at today’s date
+Gantt: Zeile mit dem Jahr über den Monaten	Gantt: row with the year above the months
+Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: row with the calendar weeks (ISO 8601)
+Gantt: Heute-Linie ein/aus	Gantt: today line on/off
+Gantt: Jahr ein/aus	Gantt: year on/off
+Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off

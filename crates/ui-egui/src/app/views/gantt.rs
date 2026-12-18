@@ -49,48 +49,95 @@ impl Mindfrei {
             let avail = ui.available_width() - name_w - 10.0;
             let day_w = (avail / days).clamp(6.0, 40.0);
             let row_h = 30.0;
+            let show = self.gantt;
+            // Kopfzeilen von oben: Jahr, Monat, Kalenderwoche, Tag (Jahr und KW abschaltbar)
+            let year_h = if show.year { 18.0 } else { 0.0 };
+            let week_h = if show.weeks { 18.0 } else { 0.0 };
+            let (month_h, day_h) = (20.0, 18.0);
+            let head = year_h + month_h + week_h + day_h + 6.0;
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-                let total = vec2(name_w + days * day_w + 20.0, 46.0 + rows.len() as f32 * row_h + 20.0);
+                let total = vec2(name_w + days * day_w + 20.0, head + rows.len() as f32 * row_h + 20.0);
                 let (area, _) = ui.allocate_exact_size(total, Sense::hover());
                 let painter = ui.painter().clone();
                 let p = &painter;
                 let x0 = area.left() + name_w;
-                let top = area.top() + 46.0;
-                // Kopf: Monate und Tage
+                let top = area.top() + head;
+                let bottom = top + rows.len() as f32 * row_h;
+                let year_y = area.top() + 2.0;
+                let month_y = year_y + year_h;
+                let week_y = month_y + month_h;
+                let day_y = week_y + week_h;
+                let today = if show.today { today_days().filter(|t| (min..=max).contains(t)) } else { None };
+                let font = FontId::proportional(12.5);
+                let small = FontId::proportional(10.5);
+                // erste Beschriftung aus `labels`, die in `room` Punkte passt
+                let fitting = |labels: Vec<String>, f: &FontId, room: f32| labels.into_iter().find(|t| p.layout_no_wrap(t.clone(), f.clone(), k.text).size().x <= room);
+                let n = days as i64;
                 let mut last_month = 0;
-                for dd in 0..=days as i64 {
+                for dd in 0..=n {
                     let day = min + dd;
                     let (y, m, d) = civil(day);
                     let x = x0 + dd as f32 * day_w;
-                    let weekend = (day + 3).rem_euclid(7) >= 5; // 1970-01-01 war ein Donnerstag (Montag = 0)
-                    if weekend && dd < days as i64 {
+                    let weekday = (day + 3).rem_euclid(7); // 1970-01-01 war ein Donnerstag (Montag = 0)
+                    if weekday >= 5 && dd < n {
                         p.rect_filled(Rect::from_min_size(pos2(x, top), vec2(day_w, rows.len() as f32 * row_h)), 0.0, k.window);
+                    }
+                    // Jahr: am Anfang der Zeitachse und an jedem 1. Januar
+                    if show.year && dd < n && (dd == 0 || (m == 1 && d == 1)) {
+                        let left = n - dd;
+                        let in_year = (draw::day_number(y + 1, 1, 1) - day).min(left.max(1));
+                        if let Some(label) = fitting(vec![y.to_string(), format!("{:02}", y % 100)], &font, in_year as f32 * day_w - 6.0) {
+                            p.text(pos2(x + 3.0, year_y), Align2::LEFT_TOP, label, FontId::proportional(12.5), k.text);
+                        }
+                        if dd > 0 {
+                            p.line_segment([pos2(x, year_y), pos2(x, bottom)], Stroke::new(1.5, k.dim));
+                        }
                     }
                     if m != last_month {
                         // Platz bis zum nächsten Monatsanfang (oder Ende der Zeitachse)
-                        let left = days as i64 - dd;
+                        let left = n - dd;
                         let in_month = (month_len(y, m) as i64 - d as i64 + 1).min(left.max(1));
                         let room = in_month as f32 * day_w - 6.0;
-                        let font = FontId::proportional(12.5);
-                        let fits = |t: &str| p.layout_no_wrap(t.to_string(), font.clone(), k.text).size().x <= room;
-                        let long = format!("{} {y}", month_name(m));
-                        let short = format!("{} {:02}", &month_name(m)[..month_name(m).char_indices().nth(3).map_or(month_name(m).len(), |(i, _)| i)], y % 100);
-                        if let Some(label) = [long, short].into_iter().find(|t| fits(t)) {
-                            p.text(pos2(x + 3.0, area.top() + 4.0), Align2::LEFT_TOP, label, font, k.text);
+                        let name = month_name(m);
+                        let abbr = &name[..name.char_indices().nth(3).map_or(name.len(), |(i, _)| i)];
+                        // mit Jahreszeile reicht der Monatsname, sonst steht das Jahr dabei
+                        let labels = if show.year { vec![name.to_string(), abbr.to_string()] } else { vec![format!("{name} {y}"), format!("{abbr} {:02}", y % 100)] };
+                        if dd < n {
+                            if let Some(label) = fitting(labels, &font, room) {
+                                p.text(pos2(x + 3.0, month_y + 2.0), Align2::LEFT_TOP, label, font.clone(), k.text);
+                            }
                         }
-                        p.line_segment([pos2(x, area.top() + 2.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.0, k.border));
+                        p.line_segment([pos2(x, month_y), pos2(x, bottom)], Stroke::new(1.0, k.border));
                         last_month = m;
                     }
-                    if day_w >= 16.0 || d == 1 || d % 7 == 1 {
-                        p.text(pos2(x + day_w / 2.0, area.top() + 26.0), Align2::CENTER_TOP, d.to_string(), FontId::proportional(10.5), k.dim);
+                    // Kalenderwoche (ISO 8601): an jedem Montag und am Anfang der Zeitachse
+                    if show.weeks && dd < n && (dd == 0 || weekday == 0) {
+                        let left = n - dd;
+                        let in_week = (7 - weekday).min(left.max(1));
+                        let room = in_week as f32 * day_w - 4.0;
+                        let w = iso_week(day);
+                        if let Some(label) = fitting(vec![crate::i18n::trf("KW {}", &[&w]), w.to_string()], &small, room) {
+                            p.text(pos2(x + 2.0, week_y + 3.0), Align2::LEFT_TOP, label, small.clone(), k.dim);
+                        }
+                        p.line_segment([pos2(x, week_y + 2.0), pos2(x, week_y + week_h)], Stroke::new(1.0, k.border));
+                    }
+                    if dd < n && (day_w >= 16.0 || d == 1 || d % 7 == 1 || Some(day) == today) {
+                        let c = pos2(x + day_w / 2.0, day_y + 2.0);
+                        if Some(day) == today {
+                            // heutiger Tag rot hinterlegt, wie die Heute-Linie
+                            let g = p.layout_no_wrap(d.to_string(), small.clone(), Color32::WHITE);
+                            let r = Rect::from_center_size(c + vec2(0.0, g.size().y / 2.0), g.size() + vec2(8.0, 2.0));
+                            p.rect_filled(r, 7.0, TODAY);
+                            p.galley(pos2(c.x - g.size().x / 2.0, c.y), g, Color32::WHITE);
+                        } else {
+                            p.text(c, Align2::CENTER_TOP, d.to_string(), small.clone(), k.dim);
+                        }
                     }
                 }
-                // heute
-                if let Some(today) = today_days() {
-                    if today >= min && today <= max {
-                        let x = x0 + (today - min) as f32 * day_w + day_w / 2.0;
-                        p.line_segment([pos2(x, top - 4.0), pos2(x, top + rows.len() as f32 * row_h)], Stroke::new(1.5, Color32::from_rgb(0xE5, 0x48, 0x4D)));
-                    }
+                // Heute-Linie
+                if let Some(today) = today {
+                    let x = x0 + (today - min) as f32 * day_w + day_w / 2.0;
+                    p.line_segment([pos2(x, top - 4.0), pos2(x, bottom)], Stroke::new(1.5, TODAY));
                 }
                 for (i, (id, s, e, prog)) in rows.iter().enumerate() {
                     let y = top + i as f32 * row_h;
@@ -145,6 +192,35 @@ impl Mindfrei {
             self.run(cmd);
         }
     }
+}
+
+/// Rot der Heute-Linie.
+const TODAY: Color32 = Color32::from_rgb(0xE5, 0x48, 0x4D);
+
+/// Was die Zeitachse der Gantt-Ansicht zeigt (Ansicht › Zeitachse), wie die Kontrollkästchen
+/// im Register Ansicht von Word.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GanttShow {
+    /// senkrechte Linie am heutigen Tag
+    pub today: bool,
+    /// Zeile mit dem Jahr über den Monaten
+    pub year: bool,
+    /// Zeile mit den Kalenderwochen
+    pub weeks: bool,
+}
+
+impl Default for GanttShow {
+    fn default() -> Self {
+        GanttShow { today: true, year: true, weeks: true }
+    }
+}
+
+/// Kalenderwoche nach ISO 8601 (Woche mit dem ersten Donnerstag ist KW 1) für eine Tagnummer.
+pub(super) fn iso_week(day: i64) -> u32 {
+    let weekday = (day + 3).rem_euclid(7);
+    let thursday = day - weekday + 3;
+    let (y, _, _) = civil(thursday);
+    ((thursday - draw::day_number(y, 1, 1)) / 7 + 1) as u32
 }
 
 pub(super) fn civil(z: i64) -> (i32, u32, u32) {

@@ -2518,3 +2518,13 @@ Form: Explosion	Forma: explosão
 Form: Etikett	Forma: etiqueta
 Form: Blume	Forma: flor
 Form: Laubblatt	Forma: folha
+Heute-Linie	Linha de hoje
+Jahr	Ano
+Kalenderwochen	Semanas do calendário
+KW {}	S{}
+Gantt: senkrechte rote Linie beim heutigen Datum	Gantt: linha vermelha vertical na data de hoje
+Gantt: Zeile mit dem Jahr über den Monaten	Gantt: linha com o ano acima dos meses
+Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: linha com as semanas do calendário (ISO 8601)
+Gantt: Heute-Linie ein/aus	Gantt: linha de hoje liga/desliga
+Gantt: Jahr ein/aus	Gantt: ano liga/desliga
+Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga

@@ -13,6 +13,7 @@ use egui::{
 };
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use views::GanttShow;
 
 mod backstage;
 mod chrome;
@@ -231,6 +232,8 @@ pub struct Mindfrei {
     spell: spell_ui::Spell,
     /// Gliederung schmal (Blatt) statt breit
     outline_narrow: bool,
+    /// Gantt: was die Zeitachse zeigt (Ansicht › Zeitachse)
+    gantt: GanttShow,
     /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
     crash_report: Option<(PathBuf, String)>,
     /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
