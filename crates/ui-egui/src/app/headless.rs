@@ -426,6 +426,12 @@ fn norm_sheet_frame_and_layout() {
         ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
     }
     assert!(app.sheet_dlg.is_some());
+    app.open_fields_dialog();
+    for _ in 0..2 {
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 950.0))), ..Default::default() };
+        ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
+    }
+    assert!(matches!(app.sheet_dlg, Some(super::sheet_ui::SheetDlg::Fields(_))));
     app.open_sheet_save();
     for _ in 0..2 {
         let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 950.0))), ..Default::default() };
@@ -720,4 +726,33 @@ fn review_numbered() {
     let intact = std::fs::read(&existing).unwrap()==b"previous";
     std::fs::remove_dir_all(d).unwrap();
     assert!(intact,"{r:?}");
+}
+
+/// Rückfragen der Vorlagenverwaltung: Esc schließt nur die Rückfrage, dann die Verwaltung.
+#[test]
+fn sheet_manager_escape_closes_sub_dialog_first() {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    app.exec("sheet.apply", json!({"id": "iso7200"}));
+    app.open_title_block(Some(0));
+    app.open_sheet_manager(Some("iso7200".into()));
+    let frame = |app: &mut Mindfrei, events: Vec<egui::Event>| {
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 950.0))), events, ..Default::default() };
+        ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
+    };
+    let esc = || vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }];
+    if let Some(super::sheet_ui::SheetDlg::Manage(m)) = &mut app.sheet_dlg {
+        m.sub = Some(super::sheet_ui::Sub::Rename("x".into()));
+    }
+    for _ in 0..3 {
+        frame(&mut app, vec![]);
+    }
+    frame(&mut app, esc());
+    match &app.sheet_dlg {
+        Some(super::sheet_ui::SheetDlg::Manage(m)) => assert!(m.sub.is_none(), "Esc schließt die Rückfrage"),
+        _ => panic!("Verwaltung muss offen bleiben"),
+    }
+    frame(&mut app, vec![]);
+    frame(&mut app, esc());
+    assert!(app.sheet_dlg.is_none(), "zweites Esc schließt die Verwaltung");
 }

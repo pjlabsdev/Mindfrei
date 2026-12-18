@@ -102,6 +102,14 @@ impl Check {
         c.app.exec("sheet.apply", serde_json::json!({"id": "iso7200"}));
         c.app.open_sheet_manager(Some("iso7200".into()));
         c.frames("Normblatt-Vorlagen");
+        for sub in [super::sheet_ui::Sub::Delete, super::sheet_ui::Sub::Rename("x".into())] {
+            if let Some(super::sheet_ui::SheetDlg::Manage(m)) = &mut c.app.sheet_dlg {
+                m.sub = Some(sub);
+            }
+            c.frames("Rückfrage der Vorlagen");
+        }
+        c.app.open_fields_dialog();
+        c.frames("Felder des Schriftkopfs");
         c.app.open_sheet_save();
         c.frames("Als Vorlage speichern");
         c.app.sheet_dlg = None;
@@ -173,6 +181,7 @@ fn neutral(t: &str) -> bool {
         || t.contains("github.com/")
         || t.trim_start().starts_with('{') || t.trim_start().starts_with('"')
         || t.contains(" × ") && t.ends_with(" mm")
+        || t.strip_suffix(" mm").is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
         || crate::i18n::languages().iter().any(|l| l.name == t)
         // macOS-Tastenkürzel wie „⌘Z / ⇧⌘Z“
         || t.contains('⌘') && t.split(" / ").all(|k| k.trim_start_matches(['⌘', '⇧', '⌥', '⌃']).chars().count() <= 2)

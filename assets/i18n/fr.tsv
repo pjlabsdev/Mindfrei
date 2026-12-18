@@ -2437,3 +2437,35 @@ Diese Dateien gibt es schon. Ersetzen?	Ces fichiers existent déjà. Les remplac
 Sicherung fehlgeschlagen:	Échec de la sauvegarde :
 Das Thema ist gesperrt (Start › Sperren hebt es auf)	Le sujet est verrouillé (Accueil › Verrouiller le déverrouille)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} remplacés, {} sujets verrouillés ignorés
+Alle Felder …	Tous les champs …
+Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Modifier tous les champs sous forme de tableau : libellé, contenu, largeur, taille, ordre
+Als Standard festlegen	Définir par défaut
+Als Standard für neue Maps festlegen	Définir par défaut pour les nouvelles cartes
+Art	Type
+Automatisch anordnen	Disposition automatique
+Beschreibung:	Description :
+Bezeichnung, Inhalt, Breite in der Zeile und Größe jedes Felds. Felder stehen nebeneinander, bis 12 Zwölftel voll sind. Ein Klick in die Vorschau wählt ein Feld.	Libellé, contenu, largeur dans la ligne et taille de chaque champ. Les champs se suivent jusqu’à remplir 12 douzièmes. Cliquez dans l’aperçu pour sélectionner un champ.
+Das lässt sich nicht rückgängig machen.	Cette action est irréversible.
+Felder des Schriftkopfs	Champs du cartouche
+Ja	Oui
+Nein	Non
+Name der Vorlage:	Nom du modèle :
+Neuer Name:	Nouveau nom :
+Nr.	N°
+Soll die Vorlage „{}“ endgültig gelöscht werden?	Supprimer définitivement le modèle « {} » ?
+Umbenennen …	Renommer …
+Vorlage löschen	Supprimer le modèle
+Vorlage umbenennen	Renommer le modèle
+unverändert	inchangé
+In dieser Map verwendet	Utilisé dans cette carte
+Vorlagen suchen	Rechercher des modèles
+Standard für neue Maps	Par défaut pour les nouvelles cartes
+Keine passende Vorlage.	Aucun modèle correspondant.
+Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Ajouter un fichier de modèle (.normblatt) à vos modèles
+Nur eigene Vorlagen lassen sich umbenennen	Seuls vos propres modèles peuvent être renommés
+Nur eigene Vorlagen lassen sich löschen	Seuls vos propres modèles peuvent être supprimés
+Vorlage angewendet: {}	Modèle appliqué : {}
+Vorlagen verwalten …	Gérer les modèles …
+Aktuelles Normblatt als Vorlage speichern …	Enregistrer la feuille actuelle comme modèle …
+Vorlage importieren …	Importer un modèle …
+Aktuelles Normblatt exportieren …	Exporter la feuille actuelle …
