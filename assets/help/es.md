@@ -132,11 +132,11 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `Supr` elimina el tema con todos sus subtemas.
 - `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa.
-- **Formato de tema › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
+- **Inicio › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
 
-- **Insertar › Más** contiene notas adhesivas, pegado especial, adjunto, enlaces en ambos sentidos, etiquetas y recordatorio.
+- **Insertar › Más** contiene varios temas, notas adhesivas y separar/adjuntar. **Insertar › Contenido › Más** contiene enlace a tema, enlaces en ambos sentidos, adjunto, recordatorio y administrar etiquetas. El pegado especial está en **Inicio › Pegar** (parte inferior del botón).
 - En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad.
 
 # Navegación, zoom y visualización {#ansicht}
@@ -185,9 +185,9 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 ## Enlace y adjunto
 
 - **Enlace** guarda una dirección web o un archivo. `Alt`-clic en el tema (o un clic en el icono del enlace) lo abre. `⌘K` inserta un enlace.
-- **Enlace a tema** apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
-- **Enlaces en ambos sentidos** (en Más) conecta dos temas entre sí.
-- **Adjunto** (en Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
+- **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
+- **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
+- **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
 
 ## Imagen e imágenes prediseñadas
 
@@ -210,7 +210,7 @@ Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayuda
 
 ## Recordatorio
 
-En **Insertar › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto.
+En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto.
 
 ## Comentario
 
@@ -237,7 +237,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Superíndice y subíndice
 
-**Formato de tema › Superíndice** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
+**Inicio › Fuente › x²** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
 
 # Conexiones y grupos {#verbindungen}
 
@@ -345,7 +345,7 @@ En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO
 
 - Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
 - **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
-- **Encabezado:** texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
+- **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
@@ -419,7 +419,7 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 
 ## Activar el cajetín
 
-**Formato › Página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
+**Insertar › Encabezado y pie de página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
 
 ## Campos
 
@@ -559,7 +559,7 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 
 ## Preguntas frecuentes
 
-- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Formato de tema › Bloquear**.
+- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Inicio › Bloquear**.
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.

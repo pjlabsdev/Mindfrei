@@ -1608,7 +1608,7 @@ Sechseck	Hexágono
 Senkrecht	Vertical
 Senkrecht verteilen	Distribuir verticalmente
 Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Cópias do arquivo salvo (mais recentes primeiro). Uma é criada a cada salvamento.
-Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten	Ordenar, para o início ou fim, dividir, mesclar, bloquear, alinhar
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	Ordenar, para o início ou fim, dividir, mesclar, alinhar
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportação em lote
@@ -1727,7 +1727,7 @@ Hintergrundbild	Imagem de fundo
 Bild entfernen	Remover imagem
 Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Cor de fundo, padrão, imagem e estilo desenhado à mão
 Nach Tag	Por etiqueta
-Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung	Vários tópicos, nota adesiva, colar especial, anexo, links nos dois sentidos, etiquetas, lembrete
+Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen	Vários tópicos de uma vez, nota adesiva, soltar ou anexar tópico
 Für ältere Programme und E-Mails	Para programas antigos e e-mails
 Encapsulated PostScript für Satz- und Grafikprogramme	Encapsulated PostScript para programas de paginação e gráficos
 Notiz mit der Gliederung als Liste	Nota com o esquema como lista
@@ -2540,3 +2540,7 @@ Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Proporção como nos desenho
 Punktformat	Formato do tópico
 Register|Punktformat	Formato do tópico
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aparência dos tópicos selecionados: cor do ramo, marcador, forma e ícones
+Gruppe|Elemente	Elementos
+Themenform	Forma do tópico
+Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Colar (⌘V): tópicos ou texto como esquema – parte inferior: colar especial
+Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link para tópico, links nos dois sentidos, anexo, lembrete, gerenciar etiquetas

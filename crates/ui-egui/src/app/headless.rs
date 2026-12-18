@@ -499,6 +499,8 @@ fn ribbon_fits_without_scrolling() {
     for (tab, view) in (0..=ribbon::PT_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
+        // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
+        app.tb_tools = tab != ribbon::PT_TAB;
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter
