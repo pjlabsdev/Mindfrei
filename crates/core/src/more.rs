@@ -27,7 +27,7 @@ pub const LOCK_GUARDED: &[&str] = &[
     "node.float",
     "node.attach",
     "node.split",
-    "node.merge",
+    // node.merge prüft selbst alle beteiligten Themen (nicht die Auswahl)
     "edit.cut",
     "node.changeCase",
     "format.script",

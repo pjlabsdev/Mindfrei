@@ -324,3 +324,75 @@ fn headless_needs_paths() {
     let mut s = Session::default();
     assert!(s.execute_headless("file.save", json!({})).is_err());
 }
+
+fn review_pair() -> (Session, usize, usize) {
+    let mut m = Map::new("Root");
+    let a = m.add_child(m.root, "Alpha");
+    let b = m.add_child(m.root, "Beta");
+    let mut s = Session::new(m);
+    s.execute("node.lock", json!({"id": a, "locked": true})).unwrap();
+    s.sel = s.map.root;
+    (s, a, b)
+}
+
+#[test]
+fn review_merge() {
+    let (mut s, a, b) = review_pair();
+    let before = s.map.clone();
+    let r = s.execute("node.merge", json!({"ids":[a,b]}));
+    assert!(r.is_err() && s.map == before, "{r:?}, first={}, alive={}",s.map.nodes[a].text,s.map.nodes[b].alive);
+}
+
+#[test]
+fn review_replace() {
+    let (mut s, a, _) = review_pair();
+    let r = s.execute("edit.replace", json!({"find":"Alpha","replace":"Changed","all":true}));
+    assert_eq!(s.map.nodes[a].text,"Alpha","{r:?}");
+}
+
+#[cfg(not(target_arch="wasm32"))]
+fn review_dir(id:&str) -> std::path::PathBuf {
+    let d = std::env::temp_dir().join(format!("mf-review-{id}-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    std::fs::create_dir(&d).unwrap();
+    d
+}
+
+#[test]
+#[cfg(not(target_arch="wasm32"))]
+fn review_versions() {
+    let d = review_dir("versions");
+    let p = d.join("Plan.mm");
+    let mut paths = Vec::new();
+    for t in ["A","B","C"] {
+        Session::new(Map::new(t)).save_to(p.clone()).unwrap();
+        paths.push(crate::more::backup(&p,50).unwrap());
+    }
+    let n = crate::more::list_versions(&p).len();
+    std::fs::remove_dir_all(d).unwrap();
+    assert_eq!(n,3,"{paths:?}");
+}
+
+#[test]
+#[cfg(not(target_arch="wasm32"))]
+fn review_folder() {
+    let d = review_dir("folder");
+    let mut s = Session::new(Map::new("Alt"));
+    s.execute("file.importFolder",json!({"path":d,"as":"new"})).unwrap();
+    std::fs::remove_dir_all(d).unwrap();
+    assert!(s.undo.is_empty(),"undo={}",s.undo.len());
+}
+
+#[test]
+#[cfg(not(target_arch="wasm32"))]
+fn review_source() {
+    let d = review_dir("source");
+    let p = d.join("Plan.mm");
+    let mut s = Session::new(Map::new("Alpha"));
+    s.save_to(p.clone()).unwrap();
+    let old = std::fs::read(&p).unwrap();
+    let r = s.execute("file.export",json!({"format":"md","path":p}));
+    let same = std::fs::read(&p).unwrap()==old;
+    let valid = Session::open(&p).is_ok();
+    std::fs::remove_dir_all(d).unwrap();
+    assert!(same && valid,"{r:?}, valid={valid}");
+}

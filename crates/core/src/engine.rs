@@ -89,6 +89,8 @@ pub struct Session {
     pub quiet: bool,
     /// Kennwort, mit dem die Datei verschlüsselt gespeichert wird (`None` = ungeschützt)
     pub password: Option<String>,
+    /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
+    pub new_document: bool,
 }
 
 impl Default for Session {
@@ -114,6 +116,9 @@ mod cmd_file;
 mod cmd_objects;
 mod cmd_ideas;
 mod cmd_arrange;
+mod exporting;
+pub use exporting::{export_parts, write_parts};
+pub(crate) use exporting::{is_text, norm_format};
 
 pub fn command_specs() -> &'static [CommandSpec] {
     static SPECS: std::sync::OnceLock<Vec<CommandSpec>> = std::sync::OnceLock::new();
@@ -159,3 +164,6 @@ mod object_tests;
 
 #[cfg(test)]
 mod audit_tests;
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod bugreport_tests;

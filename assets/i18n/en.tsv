@@ -2433,3 +2433,7 @@ Normblätter auflisten	List standard sheets
 ISO 7200	ISO 7200
 Änderungsindex	Revision index
 Vorlage „{}“ endgültig löschen?	Delete template “{}” permanently?
+Diese Dateien gibt es schon. Ersetzen?	These files already exist. Replace them?
+Sicherung fehlgeschlagen:	Backup failed:
+Das Thema ist gesperrt (Start › Sperren hebt es auf)	The topic is locked (Home › Lock unlocks it)
+{} ersetzt, {} gesperrte Themen ausgelassen	{} replaced, {} locked topics skipped

@@ -445,7 +445,12 @@ impl Mindfrei {
         }
         if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
             if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
-                if id != root {
+                if id != root && self.s.map.nodes[id].locked() {
+                    // gesperrt: auswählbar, aber nicht verschiebbar
+                    self.commit_edit();
+                    self.s.sel = id;
+                    self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
+                } else if id != root {
                     self.commit_edit();
                     self.drag_node = Some(id);
                     self.s.sel = id;
@@ -550,7 +555,15 @@ impl Mindfrei {
                 }
                 painter.text(pos + vec2(14.0, 10.0), Align2::LEFT_TOP, self.s.map.nodes[id].text.lines().next().unwrap_or(""), FontId::new(13.0, family(true)), t.select);
             }
-            if resp.drag_stopped() {
+            if resp.drag_stopped() && self.s.map.nodes[id].locked() {
+                // während des Ziehens gesperrt: Anfangslage zurück, nichts in den Verlauf
+                self.s.map.nodes[id].free = self.drag_free_start;
+                self.s.map.nodes[id].offset = self.drag_offset_start;
+                self.drag_snap_rest = Vec2::ZERO;
+                self.drag_node = None;
+                self.drag_pos = None;
+                self.drag_moving = false;
+            } else if resp.drag_stopped() {
                 if floating && alt {
                     self.s.map.nodes[id].free = self.drag_free_start;
                     self.s.map.nodes[id].offset = self.drag_offset_start;
@@ -567,8 +580,7 @@ impl Mindfrei {
                         self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
                     }
                 } else if let Some(tid) = target {
-                    if self.s.map.nodes[id].parent != Some(tid) || floating {
-                        self.exec("node.reparent", json!({"id": id, "parent": tid}));
+                    if (self.s.map.nodes[id].parent != Some(tid) || floating) && self.exec("node.reparent", json!({"id": id, "parent": tid})).is_some() {
                         self.status = "Punkt umgehängt".into();
                     }
                 } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout.two_sided() {
