@@ -219,19 +219,19 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Ansicht: Mindmap",
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
-    "Format: Automatisch",
-    "Format: A",
+    "Punktformat: Automatisch",
+    "Punktformat: A",
     "Gestalten: Unterstrichen",
     "Gestalten: Ausgleichen",
-    "Design: Papier hell",
-    "Design: Normal",
+    "Format: Papier hell",
+    "Format: Normal",
     "Ansicht: Einpassen",
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
     "Einfügen: Tabelle › Keine Farbe",
     "Zeilen ↔ Spalten",
-    "Design: Wasserzeichen › Kein Wasserzeichen",
-    "Format: Größe › 1",
+    "Format: Wasserzeichen › Kein Wasserzeichen",
+    "Punktformat: Größe › 1",
 ];
 
 /// Name ohne angehängtes Tastenkürzel: „Start: Rückgängig (Strg+Z)“ bzw. „(⌘Z)“ → „Start: Rückgängig“.
@@ -320,12 +320,12 @@ fn every_button_does_something() {
     let mut note = |res: Option<bool>, tab: usize, name: String| {
         total += 1;
         if std::env::var("MINDFREI_VERBOSE").is_ok() {
-            eprintln!("{:?} {}: {name}", res, ribbon::TABS[tab]);
+            eprintln!("{:?} {}: {name}", res, tab_name(tab));
         }
         match res {
             Some(true) => {}
-            Some(false) => dead.push(format!("{}: {name}", ribbon::TABS[tab])),
-            None => crashed.push(format!("{}: {name}", ribbon::TABS[tab])),
+            Some(false) => dead.push(format!("{}: {name}", tab_name(tab))),
+            None => crashed.push(format!("{}: {name}", tab_name(tab))),
         }
     };
     let key = |t: &Target| (t.rect.min.x as i32, t.rect.min.y as i32, t.rect.max.x as i32);
@@ -335,7 +335,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in 0..ribbon::TABS.len() {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }
@@ -369,7 +369,7 @@ fn every_button_does_something() {
                 }
             }
         }
-        eprintln!("Register {} fertig", ribbon::TABS[tab]);
+        eprintln!("Register {} fertig", tab_name(tab));
     }
     eprintln!("{total} Klicks, {} ohne Wirkung, {} Fehler", dead.len(), crashed.len());
     eprintln!("(übersprungene Ziele stehen mit „übersprungen“ in der ausführlichen Ausgabe, MINDFREI_VERBOSE=1)");
@@ -401,4 +401,8 @@ fn every_palette_command_is_known() {
         }
     }
     assert!(unknown.is_empty(), "kommen nirgends an: {unknown:?}");
+}
+
+fn tab_name(tab: usize) -> &'static str {
+    ribbon::TABS.get(tab).copied().unwrap_or("Punktformat")
 }

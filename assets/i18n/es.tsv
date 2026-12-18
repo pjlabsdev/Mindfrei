@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Error al recuperar: {}
 Keine Tabellendaten	No hay datos de tabla
 Nicht geschlossenes Anführungszeichen	Comillas sin cerrar
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Aplica o cancela los cambios primero.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Cambiar la aplicación entre claro y oscuro; el papel se ajusta en Estilo › Lienzo
+Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Cambiar la aplicación entre claro y oscuro; el papel se ajusta en Formato › Lienzo
 Unbekannter Befehl	Comando desconocido
 Alle Vorlagen	Todas las plantillas
 Alle mitgelieferten und eigenen Normblätter	Todas las hojas normalizadas incluidas y propias
@@ -2525,3 +2525,6 @@ Vorlagen …	Plantillas …
 Eigene Aufteilung	Distribución propia
 Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Escala de impresión: 1:1 = texto del tamaño ajustado, 1:2 = mitad, 2:1 = doble (necesita más páginas)
 Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Relación como en los planos, p. ej. 1:2 o 2:1
+Punktformat	Formato de tema
+Register|Punktformat	Formato de tema
+Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aspecto de los temas seleccionados: color de la rama, marcador, forma e iconos

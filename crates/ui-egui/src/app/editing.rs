@@ -69,6 +69,12 @@ impl Mindfrei {
         self.tb_tools
     }
 
+    /// Kontext-Register Punktformat: solange Punkte ausgewählt sind, also immer außer beim
+    /// Bearbeiten des Schriftkopfs (dann zeigt Office nur dessen Werkzeuge).
+    pub(super) fn pt_tab_shown(&self) -> bool {
+        !self.tb_tools
+    }
+
     /// Kontext-Register schließen, offene Bearbeitung übernehmen.
     pub(super) fn close_title_block(&mut self) {
         self.commit_tb_edit();

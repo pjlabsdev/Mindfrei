@@ -11,7 +11,7 @@ Mindfrei is a mind-map program: you arrange thoughts, plans, projects and knowle
 3. Press `Tab` to add a **subtopic** and type its text.
 4. Press `Enter` to add a **sibling topic** on the same level. This is how your map grows, topic by topic.
 5. Use the arrow keys to move between topics; `F2` or a double-click changes the text.
-6. Pick a design you like on the **Design** tab.
+6. Pick a design you like on the **Format** tab.
 7. Save with `⌘S`. The first time, Mindfrei asks for a location and a name.
 
 > Tip: `Alt+Q` opens the command search. Type what you want to do (for example “note” or “PDF”) and Mindfrei shows the matching command. That way you find every feature without searching the ribbon.
@@ -52,12 +52,12 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
-- **Format:** shape, border, fill, shadow, size and line of the selected topic, branch color, highlight and symbols.
+- **Format:** design themes, colors, map font, spacing, background and canvas.
 - **Layout:** arrangement of the branches, shape and line style, page and paper.
-- **Design:** design themes, colors, map font, spacing, background and canvas.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
+- **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected.
 - **Title block:** appears only while you edit a title block.
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.
@@ -132,7 +132,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `Delete` removes the topic with all its subtopics.
 - `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened.
-- **Format › Lock** protects a topic against editing, moving and deleting.
+- **Topic Format › Lock** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
 
@@ -166,7 +166,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 The interface and the canvas can be set separately:
 
 - **View › Switch Modes** switches the program between light and dark.
-- **Design › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
+- **Format › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
 
 ## Show
 
@@ -198,7 +198,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Symbols
 
-**Format › Icons** shows the most common symbols directly. **More** opens the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
+**Topic Format › Icons** shows the most common symbols directly. **More** opens the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
 
 ## Tags
 
@@ -237,7 +237,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Superscript and subscript
 
-**Format › Superscript** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
+**Topic Format › Superscript** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
 
 # Connections and groups {#verbindungen}
 
@@ -269,7 +269,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Clear all formatting** (`⌃Space` for character formatting) resets the topic to the design.
 - Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing.
 
-## Look of the topic (Format tab)
+## Look of the topic (Topic Format tab)
 
 - **Shape:** a shape of its own for this topic, such as rectangle, rounded, ellipse, diamond, hexagon, cloud, note or underline only.
 - **Border:** color, width and dash style.
@@ -282,7 +282,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Saving your own designs
 
-If you like the styling of a map (design, colors, font, lines), open **Design › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
+If you like the styling of a map (design, colors, font, lines), open **Format › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
 
 # Arrangement and page {#gestalten}
 
@@ -325,7 +325,7 @@ Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A
 
 ## Designs
 
-The **Design** tab offers 55 design themes. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 55 design themes. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
@@ -559,11 +559,11 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 
 ## Frequently asked questions
 
-- **A topic cannot be edited or moved.** It is probably locked: click **Format › Lock** again.
+- **A topic cannot be edited or moved.** It is probably locked: click **Topic Format › Lock** again.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
-- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Design › Canvas**.
+- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Format › Canvas**.
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.

@@ -1,4 +1,4 @@
-//! Register Design und Gestalten.
+//! Register Format (Aussehen der ganzen Map) und Gestalten.
 
 use super::*;
 
@@ -165,7 +165,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Grid, "Raster", "Punktraster im Hintergrund", st.grid, true).clicked() {
+            if check(ui, "Raster", "Punktraster im Hintergrund", st.grid) {
                 app.run("style.grid");
             }
             let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);

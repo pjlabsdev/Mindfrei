@@ -11,7 +11,7 @@ Mindfrei est un logiciel de cartes mentales : vous organisez idées, plans, proj
 3. Appuyez sur `Tab` pour ajouter un **sous-sujet** et tapez son texte.
 4. Appuyez sur `Enter` pour ajouter un **sujet voisin** au même niveau. Votre carte grandit ainsi, sujet après sujet.
 5. Les flèches permettent de passer d’un sujet à l’autre ; `F2` ou un double-clic modifie le texte.
-6. Choisissez un design qui vous plaît dans l’onglet **Design**.
+6. Choisissez un design qui vous plaît dans l’onglet **Format**.
 7. Enregistrez avec `⌘S`. La première fois, Mindfrei demande l’emplacement et le nom.
 
 > Astuce : `Alt+Q` ouvre la recherche de commandes. Tapez ce que vous voulez faire (par exemple « note » ou « PDF ») et Mindfrei affiche la commande correspondante. Vous trouvez ainsi chaque fonction sans parcourir le ruban.
@@ -52,12 +52,12 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
-- **Format :** forme, bordure, remplissage, ombre, taille et ligne du sujet sélectionné, couleur de branche, marqueur et icônes.
+- **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas.
 - **Disposition :** agencement des branches, forme et tracé des lignes, page et papier.
-- **Design :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
+- **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
 
 Un double-clic sur un onglet ou `⌘F1` masque et affiche le ruban. Quand la souris s’arrête sur un bouton, une info-bulle explique son rôle et indique son raccourci.
@@ -132,7 +132,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
 - `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte.
-- **Format › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
+- **Format du sujet › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
 
 ## Autres outils pour les sujets
 
@@ -166,7 +166,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 L’interface et le canevas se règlent séparément :
 
 - **Affichage › Changer de mode** bascule le programme entre clair et sombre.
-- **Design › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
+- **Format › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
 
 ## Afficher
 
@@ -198,7 +198,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Icônes
 
-**Format › Icônes** affiche directement les icônes les plus courantes. **Plus** ouvre la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
+**Format du sujet › Icônes** affiche directement les icônes les plus courantes. **Plus** ouvre la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
 
 ## Étiquettes
 
@@ -237,7 +237,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Exposant et indice
 
-**Format › Exposant** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
+**Format du sujet › Exposant** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
 
 # Liaisons et groupes {#verbindungen}
 
@@ -269,7 +269,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Effacer toute la mise en forme** (`⌃Espace` pour la mise en forme des caractères) ramène le sujet au design.
 - Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne.
 
-## Aspect du sujet (onglet Format)
+## Aspect du sujet (onglet Format du sujet)
 
 - **Forme :** une forme propre à ce sujet, par exemple rectangle, arrondi, ellipse, losange, hexagone, nuage, note ou simplement souligné.
 - **Bordure :** couleur, épaisseur et type de trait.
@@ -282,7 +282,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Enregistrer vos propres designs
 
-Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Design › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
+Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Format › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
 
 # Disposition et page {#gestalten}
 
@@ -325,7 +325,7 @@ Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei 
 
 ## Designs
 
-L’onglet **Design** propose 55 thèmes de design. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 55 thèmes de design. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
@@ -559,11 +559,11 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 
 ## Questions fréquentes
 
-- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Format › Verrouiller**.
+- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Format du sujet › Verrouiller**.
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
-- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Design › Canevas**.
+- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.

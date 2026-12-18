@@ -87,12 +87,12 @@ pub fn chapter_for(tab: usize, view: super::View, backstage: bool) -> &'static s
     match tab {
         0 => "bearbeiten",
         1 => "inhalte",
-        2 => "format",
+        2 => "design",
         3 => "gestalten",
-        4 => "design",
-        5 => "ansicht",
-        6 => "folien",
-        8 => "schriftkopf",
+        4 => "ansicht",
+        5 => "folien",
+        super::ribbon::TB_TAB => "schriftkopf",
+        super::ribbon::PT_TAB => "format",
         _ => "start",
     }
 }

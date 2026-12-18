@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Falha na recuperação: {}
 Keine Tabellendaten	Sem dados de tabela
 Nicht geschlossenes Anführungszeichen	Aspas não fechadas
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Aplique ou cancele as alterações primeiro.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Alternar o programa entre claro e escuro; o papel ajusta-se em Estilo › Área de trabalho
+Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Alternar o programa entre claro e escuro; o papel ajusta-se em Formatar › Área de trabalho
 Unbekannter Befehl	Comando desconhecido
 Alle Vorlagen	Todos os modelos
 Alle mitgelieferten und eigenen Normblätter	Todas as folhas normalizadas incluídas e próprias
@@ -2525,3 +2525,6 @@ Vorlagen …	Modelos …
 Eigene Aufteilung	Layout próprio
 Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Escala de impressão: 1:1 = texto no tamanho definido, 1:2 = metade, 2:1 = dobro (precisa de mais páginas)
 Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Proporção como nos desenhos, p. ex. 1:2 ou 2:1
+Punktformat	Formato do tópico
+Register|Punktformat	Formato do tópico
+Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aparência dos tópicos selecionados: cor do ramo, marcador, forma e ícones
