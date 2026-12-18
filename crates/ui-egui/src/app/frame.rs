@@ -33,6 +33,10 @@ impl eframe::App for Mindfrei {
         self.frame_ui(root);
     }
 
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.menubar_input(ctx, raw);
+    }
+
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         self.save_settings(storage);
     }
@@ -43,6 +47,7 @@ impl Mindfrei {
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
+        self.menubar_run(ctx);
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
             if !self.commit_document_edits() {

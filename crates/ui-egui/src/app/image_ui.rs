@@ -111,7 +111,7 @@ impl Mindfrei {
                 for (i, label) in ["Links", "Oben", "Rechts", "Unten"].iter().enumerate() {
                     ui.label(crate::i18n::trc("Bildposition", label));
                     let mut pct = m[i] * 100.0;
-                    if ui.add(egui::Slider::new(&mut pct, 0.0..=90.0).suffix(" %").fixed_decimals(0)).changed() {
+                    if ui.add(crate::app::syslook::Slider::new(&mut pct, 0.0..=90.0).suffix(" %").fixed_decimals(0)).changed() {
                         m[i] = pct / 100.0;
                     }
                     ui.end_row();

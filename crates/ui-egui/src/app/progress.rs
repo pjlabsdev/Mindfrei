@@ -8,36 +8,9 @@
 use super::ribbon::Tok;
 use egui::{pos2, vec2, Color32, CornerRadius, Rect, Sense, Stroke, Ui};
 
-/// Aussehen nach System.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Look {
-    Mac,
-    Windows,
-    Gnome,
-    Kde,
-}
+pub use super::syslook::Look;
 
 impl Look {
-    /// Für Bildschirmfotos und Tests mit `MINDFREI_DIALOGS=mac|win|gnome|kde` umschaltbar.
-    pub fn system() -> Self {
-        match std::env::var("MINDFREI_DIALOGS").as_deref() {
-            Ok("mac") => return Look::Mac,
-            Ok("win") => return Look::Windows,
-            Ok("gnome") | Ok("linux") => return Look::Gnome,
-            Ok("kde") => return Look::Kde,
-            _ => {}
-        }
-        if cfg!(target_os = "macos") {
-            Look::Mac
-        } else if cfg!(windows) {
-            Look::Windows
-        } else if std::env::var("XDG_CURRENT_DESKTOP").map(|d| d.to_ascii_uppercase().contains("KDE")).unwrap_or(false) {
-            Look::Kde
-        } else {
-            Look::Gnome
-        }
-    }
-
     /// Höhe des Balkens, Höhe der Spur (Windows: Linie), Rundung
     fn metrics(self) -> (f32, f32, f32) {
         match self {

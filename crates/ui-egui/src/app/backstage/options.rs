@@ -1,5 +1,6 @@
 //! Seite Optionen.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Kategorien der Einstellungen (wie Datei › Optionen in Word, Excel, GridCraft und WordCraft).
@@ -74,7 +75,7 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(crate::i18n::tr("Darstellung:"));
         ui.horizontal(|ui| {
             for (m, l) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
-                if ui.radio(app.ui_mode == m, crate::i18n::tr(l)).clicked() {
+                if ui.sys_radio(app.ui_mode == m, crate::i18n::tr(l)).clicked() {
                     app.ui_mode = m;
                 }
             }
@@ -89,7 +90,7 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(crate::i18n::tr("Arbeitsfläche:"));
         ui.horizontal(|ui| {
             for (m, l) in [(CanvasMode::Light, "Hell"), (CanvasMode::Dark, "Dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
-                if ui.radio(app.canvas_mode == m, crate::i18n::tr(l)).clicked() {
+                if ui.sys_radio(app.canvas_mode == m, crate::i18n::tr(l)).clicked() {
                     app.canvas_mode = m;
                 }
             }
@@ -100,35 +101,35 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.end_row();
         ui.label(crate::i18n::tr("Zoom beim Öffnen"));
         ui.horizontal(|ui| {
-            if ui.radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {
+            if ui.sys_radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {
                 app.fit_on_open = true;
             }
-            if ui.radio(!app.fit_on_open, "100 %").clicked() {
+            if ui.sys_radio(!app.fit_on_open, "100 %").clicked() {
                 app.fit_on_open = false;
             }
         });
         ui.end_row();
         ui.label(crate::i18n::tr("Animationen"));
-        ui.checkbox(&mut app.animations, crate::i18n::tr("Animationen beim Klicken (wie in Office)"));
+        ui.sys_checkbox(&mut app.animations, crate::i18n::tr("Animationen beim Klicken (wie in Office)"));
         ui.end_row();
     });
     ui.add_space(14.0);
     section(ui, k, "Ansicht");
-    ui.checkbox(&mut app.minimap, crate::i18n::tr("Übersichtskarte unten rechts zeigen"));
-    ui.checkbox(&mut app.mini_toolbar, crate::i18n::tr("Kleine Formatleiste über dem ausgewählten Punkt zeigen"));
-    ui.checkbox(&mut app.show_panel, crate::i18n::tr("Seitenleiste mit Text, Notiz, Aufgabe …"));
+    ui.sys_checkbox(&mut app.minimap, crate::i18n::tr("Übersichtskarte unten rechts zeigen"));
+    ui.sys_checkbox(&mut app.mini_toolbar, crate::i18n::tr("Kleine Formatleiste über dem ausgewählten Punkt zeigen"));
+    ui.sys_checkbox(&mut app.show_panel, crate::i18n::tr("Seitenleiste mit Text, Notiz, Aufgabe …"));
 }
 
 pub(super) fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Sprache der Oberfläche");
     let system = crate::i18n::languages().iter().find(|l| l.code == crate::i18n::system_code()).map(|l| l.name).unwrap_or("English");
     let mut choice: Option<Option<String>> = None;
-    if ui.radio(app.language.is_none(), format!("{} ({system})", crate::i18n::tr("Wie das System"))).clicked() {
+    if ui.sys_radio(app.language.is_none(), format!("{} ({system})", crate::i18n::tr("Wie das System"))).clicked() {
         choice = Some(None);
     }
     ui.add_space(4.0);
     for l in crate::i18n::languages() {
-        if ui.radio(app.language.as_deref() == Some(l.code), l.name).clicked() {
+        if ui.sys_radio(app.language.as_deref() == Some(l.code), l.name).clicked() {
             choice = Some(Some(l.code.to_string()));
         }
     }
@@ -147,12 +148,12 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(crate::i18n::tr("Schrift der Oberfläche"));
         ui.vertical(|ui| {
             let office = Mindfrei::system_ui_font_available().map_or_else(|| crate::i18n::tr("auf diesem System nicht vorhanden").to_string(), |n| crate::i18n::tr_dyn(n).to_string());
-            if ui.radio(app.ui_font.is_none(), crate::i18n::trf("Wie Office ({})", &[&office])).clicked() {
+            if ui.sys_radio(app.ui_font.is_none(), crate::i18n::trf("Wie Office ({})", &[&office])).clicked() {
                 app.set_ui_font(None);
             }
             ui.horizontal(|ui| {
                 let own = app.ui_font.clone();
-                if ui.radio(own.is_some(), crate::i18n::tr("Mitgelieferte Schrift:")).clicked() && own.is_none() {
+                if ui.sys_radio(own.is_some(), crate::i18n::tr("Mitgelieferte Schrift:")).clicked() && own.is_none() {
                     app.set_ui_font(Some(crate::fonts::DEFAULT.to_string()));
                 }
                 let cur = own.unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
@@ -196,12 +197,12 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Bearbeiten und Auswahl");
-    ui.checkbox(&mut app.marquee_select, crate::i18n::tr("Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)"));
+    ui.sys_checkbox(&mut app.marquee_select, crate::i18n::tr("Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)"));
     hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
     ui.add_space(6.0);
-    ui.checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
+    ui.sys_checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
     section(ui, k, "Rechtschreibung");
-    ui.checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
+    ui.sys_checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
     let dicts = mindfrei_core::spell::available();
     ui.horizontal(|ui| {
         ui.label(crate::i18n::tr("Wörterbuch:"));
@@ -223,7 +224,7 @@ pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Speichern und Wiederherstellung");
-    ui.checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
+    ui.sys_checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         ui.label(crate::i18n::tr("Absturzsicherung alle"));
@@ -235,7 +236,7 @@ pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(super) fn opt_updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Updates");
-    ui.checkbox(&mut app.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
+    ui.sys_checkbox(&mut app.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
     #[cfg(not(target_arch = "wasm32"))]
     if ui.button(crate::i18n::tr("Jetzt nach Updates suchen")).clicked() {
         app.run("help.update");
@@ -276,10 +277,10 @@ fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
     use crate::app::accent;
     ui.vertical(|ui| {
         ui.horizontal(|ui| {
-            if ui.radio(app.ui_accent.is_none(), crate::i18n::tr("Wie das System")).clicked() {
+            if ui.sys_radio(app.ui_accent.is_none(), crate::i18n::tr("Wie das System")).clicked() {
                 app.ui_accent = None;
             }
-            if ui.radio(app.ui_accent.as_deref() == Some(accent::MINDFREI), crate::i18n::tr("Türkis (Mindfrei)")).clicked() {
+            if ui.sys_radio(app.ui_accent.as_deref() == Some(accent::MINDFREI), crate::i18n::tr("Türkis (Mindfrei)")).clicked() {
                 app.ui_accent = Some(accent::MINDFREI.into());
             }
         });
@@ -301,7 +302,7 @@ fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
             ui.add_space(6.0);
             let mut c = cur.unwrap_or_else(accent::system);
             let own = cur.is_some_and(|c| !accent::SWATCHES.iter().any(|(_, v)| accent::hex(c) == format!("#{v:06X}")));
-            if ui.radio(own, crate::i18n::tr("Eigene:")).clicked() && !own {
+            if ui.sys_radio(own, crate::i18n::tr("Eigene:")).clicked() && !own {
                 app.ui_accent = Some(accent::hex(c));
             }
             if ui.color_edit_button_srgba(&mut c).changed() {

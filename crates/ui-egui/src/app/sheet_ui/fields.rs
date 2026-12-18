@@ -1,6 +1,7 @@
 //! „Felder des Schriftkopfs“: alle Felder als Tabelle mit Vorschau, Schaltflächen rechts
 //! (wie „Benutzerdefinierte Eigenschaften“ in Word). Änderungen gelten erst mit OK.
 
+use crate::app::syslook::SysUi as _;
 use super::super::dialog::{hint, Dialog, Role};
 use super::office::{menu_row, reserve, table_header, Lead};
 use super::*;
@@ -110,7 +111,7 @@ impl FieldsDlg {
                                     self.sel = Some(i);
                                 }
                                 ui.add_space(10.0);
-                                if ui.checkbox(&mut row.big, "").on_hover_text(tr("Groß setzen")).changed() {
+                                if ui.sys_checkbox(&mut row.big, "").on_hover_text(tr("Groß setzen")).changed() {
                                     self.custom = true;
                                     self.sel = Some(i);
                                 }

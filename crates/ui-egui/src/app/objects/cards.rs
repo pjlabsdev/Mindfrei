@@ -126,6 +126,7 @@ impl Mindfrei {
                 *select = Some(id);
             }
             resp.context_menu(|ui| {
+                crate::app::syslook::menu_style(ui);
                 if ui.button(crate::i18n::tr("Bearbeiten")).clicked() {
                     self.board.edit = Some((id, n.text.clone(), true));
                     ui.close();

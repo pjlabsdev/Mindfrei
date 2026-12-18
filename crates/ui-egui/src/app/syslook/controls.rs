@@ -1,0 +1,313 @@
+//! Kästchen, Optionsfelder und Regler im Aussehen des Systems, gefüllt in der Akzentfarbe
+//! (macOS, Windows 11, GNOME) bzw. mit Rand und Haken in der Akzentfarbe (KDE).
+//! Aufruf über [`SysUi`]: `ui.sys_checkbox(&mut an, "Text")`, `ui.sys_radio(gewählt, "Text")`,
+//! `ui.sys_radio_value(&mut wert, a, "Text")`, `ui.add(syslook::Slider::new(..))`.
+
+use super::Look;
+use crate::app::ribbon::Tok;
+use egui::emath::Numeric;
+use egui::{pos2, vec2, Color32, CornerRadius, Rect, Response, Sense, Stroke, StrokeKind, Ui, Widget, WidgetInfo, WidgetText};
+
+fn tok(ui: &Ui) -> Tok {
+    Tok::palette(ui.visuals().dark_mode)
+}
+
+/// Seitenlänge von Kästchen und Optionsfeld
+fn box_size(look: Look) -> f32 {
+    match look {
+        Look::Mac => 14.0,
+        Look::Windows => 18.0,
+        Look::Gnome => 16.0,
+        Look::Kde => 16.0,
+    }
+}
+
+/// Rand und Füllung eines nicht gewählten Kästchens
+fn idle(look: Look, k: &Tok, hot: bool) -> (Color32, Stroke) {
+    let a = |l: u8, d: u8| if k.dark { Color32::from_white_alpha(d) } else { Color32::from_black_alpha(l) };
+    match look {
+        Look::Mac => (if k.dark { Color32::from_white_alpha(if hot { 40 } else { 28 }) } else { Color32::WHITE }, Stroke::new(1.0, a(if hot { 90 } else { 64 }, 50))),
+        Look::Windows => (a(if hot { 14 } else { 6 }, if hot { 20 } else { 10 }), Stroke::new(1.0, if k.dark { Color32::from_gray(160) } else { Color32::from_gray(if hot { 100 } else { 135 }) })),
+        Look::Gnome => (if hot { a(12, 16) } else { Color32::TRANSPARENT }, Stroke::new(2.0, a(if hot { 70 } else { 50 }, 60))),
+        Look::Kde => (k.input_bg, Stroke::new(1.0, if hot { k.accent } else { a(80, 70) })),
+    }
+}
+
+fn galley(ui: &Ui, text: WidgetText, wrap: f32) -> std::sync::Arc<egui::Galley> {
+    text.into_galley(ui, Some(egui::TextWrapMode::Extend), wrap, egui::TextStyle::Button)
+}
+
+/// Platz für Kästchen + Text; gibt Rechteck des Kästchens zurück.
+fn layout(ui: &mut Ui, text: WidgetText, look: Look) -> (Response, Rect, Option<std::sync::Arc<egui::Galley>>) {
+    let s = box_size(look);
+    let gap = if look == Look::Windows { 8.0 } else { 6.0 };
+    let g = (!text.is_empty()).then(|| galley(ui, text, ui.available_width() - s - gap));
+    let w = s + g.as_ref().map_or(0.0, |g| gap + g.size().x);
+    let h = ui.spacing().interact_size.y.max(s).max(g.as_ref().map_or(0.0, |g| g.size().y));
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
+    let b = Rect::from_min_size(pos2(rect.left(), rect.center().y - s / 2.0), vec2(s, s));
+    if let Some(g) = &g {
+        let color = if ui.is_enabled() { ui.visuals().text_color() } else { ui.visuals().weak_text_color() };
+        ui.painter().galley(pos2(b.right() + gap, rect.center().y - g.size().y / 2.0), g.clone(), color);
+    }
+    (resp, b, g)
+}
+
+/// Häkchen in einem Kästchen
+fn tick(ui: &Ui, b: Rect, color: Color32, w: f32) {
+    let s = b.width();
+    let pts = [pos2(b.left() + s * 0.24, b.top() + s * 0.52), pos2(b.left() + s * 0.43, b.top() + s * 0.70), pos2(b.left() + s * 0.77, b.top() + s * 0.30)];
+    ui.painter().add(egui::Shape::line(pts.to_vec(), Stroke::new(w, color)));
+}
+
+pub struct Check<'a> {
+    on: &'a mut bool,
+    text: WidgetText,
+}
+
+impl<'a> Check<'a> {
+    pub fn new(on: &'a mut bool, text: impl Into<WidgetText>) -> Self {
+        Check { on, text: text.into() }
+    }
+}
+
+impl Widget for Check<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let look = Look::system();
+        let k = tok(ui);
+        let label = self.text.text().to_string();
+        let (mut resp, b, _) = layout(ui, self.text, look);
+        if resp.clicked() {
+            *self.on = !*self.on;
+            resp.mark_changed();
+        }
+        let on = *self.on;
+        resp.widget_info(|| WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), on, &label));
+        let hot = resp.hovered();
+        let r = CornerRadius::same(match look {
+            Look::Mac => 3,
+            Look::Windows => 4,
+            Look::Gnome => 4,
+            Look::Kde => 2,
+        });
+        let p = ui.painter();
+        let dim = |c: Color32| if ui.is_enabled() { c } else { c.gamma_multiply(0.45) };
+        if on && look != Look::Kde {
+            let fill = if hot { k.accent.gamma_multiply(0.9) } else { k.accent };
+            p.rect_filled(b, r, dim(fill));
+            tick(ui, b, dim(k.on_accent), if look == Look::Mac { 1.8 } else { 1.6 });
+        } else {
+            let (fill, stroke) = idle(look, &k, hot);
+            let stroke = if on { Stroke::new(1.0, k.accent) } else { stroke };
+            p.rect(b, r, dim(fill), Stroke::new(stroke.width, dim(stroke.color)), StrokeKind::Inside);
+            if on {
+                tick(ui, b.shrink(1.0), dim(k.accent), 1.8);
+            }
+        }
+        resp
+    }
+}
+
+pub struct Radio {
+    on: bool,
+    text: WidgetText,
+}
+
+impl Radio {
+    pub fn new(on: bool, text: impl Into<WidgetText>) -> Self {
+        Radio { on, text: text.into() }
+    }
+}
+
+impl Widget for Radio {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let look = Look::system();
+        let k = tok(ui);
+        let label = self.text.text().to_string();
+        let (resp, b, _) = layout(ui, self.text, look);
+        let on = self.on;
+        resp.widget_info(|| WidgetInfo::selected(egui::Role::RadioButton, ui.is_enabled(), on, &label));
+        let hot = resp.hovered();
+        let c = b.center();
+        let r = b.width() / 2.0;
+        let p = ui.painter();
+        let dim = |c: Color32| if ui.is_enabled() { c } else { c.gamma_multiply(0.45) };
+        if on && look != Look::Kde {
+            p.circle_filled(c, r, dim(k.accent));
+            let dot = match look {
+                Look::Windows => r * if hot { 0.58 } else { 0.5 },
+                _ => r * 0.38,
+            };
+            p.circle_filled(c, dot, dim(k.on_accent));
+        } else {
+            let (fill, stroke) = idle(look, &k, hot);
+            let stroke = if on { Stroke::new(1.0, k.accent) } else { stroke };
+            p.circle(c, r - stroke.width / 2.0, dim(fill), Stroke::new(stroke.width, dim(stroke.color)));
+            if on {
+                p.circle_filled(c, r * 0.45, dim(k.accent));
+            }
+        }
+        resp
+    }
+}
+
+/// Regler mit Spur, Füllung in der Akzentfarbe und Griff nach System; daneben das Zahlenfeld.
+pub struct Slider<'a, N: Numeric> {
+    value: &'a mut N,
+    lo: f64,
+    hi: f64,
+    step: f64,
+    decimals: Option<usize>,
+    suffix: String,
+    log: bool,
+    show_value: bool,
+}
+
+impl<'a, N: Numeric> Slider<'a, N> {
+    pub fn new(value: &'a mut N, range: std::ops::RangeInclusive<N>) -> Self {
+        Slider { value, lo: range.start().to_f64(), hi: range.end().to_f64(), step: 0.0, decimals: None, suffix: String::new(), log: false, show_value: true }
+    }
+    pub fn step_by(mut self, s: f64) -> Self {
+        self.step = s;
+        self
+    }
+    pub fn integer(mut self) -> Self {
+        self.step = 1.0;
+        self.decimals = Some(0);
+        self
+    }
+    pub fn fixed_decimals(mut self, d: usize) -> Self {
+        self.decimals = Some(d);
+        self
+    }
+    pub fn suffix(mut self, s: impl Into<String>) -> Self {
+        self.suffix = s.into();
+        self
+    }
+    pub fn logarithmic(mut self, on: bool) -> Self {
+        self.log = on;
+        self
+    }
+    pub fn show_value(mut self, on: bool) -> Self {
+        self.show_value = on;
+        self
+    }
+
+    fn to_pos(&self, v: f64) -> f64 {
+        if self.log && self.lo > 0.0 {
+            (v.max(self.lo).ln() - self.lo.ln()) / (self.hi.ln() - self.lo.ln())
+        } else {
+            (v - self.lo) / (self.hi - self.lo).max(f64::EPSILON)
+        }
+    }
+    fn value_at(&self, t: f64) -> f64 {
+        let t = t.clamp(0.0, 1.0);
+        let v = if self.log && self.lo > 0.0 { (self.lo.ln() + t * (self.hi.ln() - self.lo.ln())).exp() } else { self.lo + t * (self.hi - self.lo) };
+        let v = if self.step > 0.0 { self.lo + ((v - self.lo) / self.step).round() * self.step } else { v };
+        v.clamp(self.lo, self.hi)
+    }
+}
+
+impl<N: Numeric> Widget for Slider<'_, N> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let look = Look::system();
+        let k = tok(ui);
+        ui.horizontal(|ui| {
+            let w = ui.spacing().slider_width;
+            let h = ui.spacing().interact_size.y.max(22.0);
+            let (rect, mut resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
+            let thumb_r: f32 = match look {
+                Look::Mac => 9.0,
+                Look::Windows => 10.0,
+                Look::Gnome => 10.0,
+                Look::Kde => 9.0,
+            };
+            let x0 = rect.left() + thumb_r;
+            let x1 = rect.right() - thumb_r;
+            let mut v = self.value.to_f64();
+            if let Some(p) = resp.interact_pointer_pos() {
+                if resp.dragged() || resp.clicked() || resp.drag_started() {
+                    v = self.value_at(((p.x - x0) / (x1 - x0).max(1.0)) as f64);
+                }
+            }
+            if resp.has_focus() {
+                let step = if self.step > 0.0 { self.step } else { (self.hi - self.lo) / 100.0 };
+                let d = ui.input(|i| i.num_presses(egui::Key::ArrowRight) as f64 - i.num_presses(egui::Key::ArrowLeft) as f64);
+                if d != 0.0 {
+                    v = (v + d * step).clamp(self.lo, self.hi);
+                }
+            }
+            if v != self.value.to_f64() {
+                *self.value = N::from_f64(v);
+                resp.mark_changed();
+            }
+            let t = self.to_pos(v).clamp(0.0, 1.0) as f32;
+            let cx = x0 + (x1 - x0) * t;
+            let rail_h = match look {
+                Look::Gnome | Look::Kde => 6.0,
+                _ => 4.0,
+            };
+            let rail = Rect::from_center_size(pos2(rect.center().x, rect.center().y), vec2(rect.width() - 2.0, rail_h));
+            let p = ui.painter();
+            let dim = |c: Color32| if ui.is_enabled() { c } else { c.gamma_multiply(0.45) };
+            let track = if k.dark { Color32::from_white_alpha(40) } else { Color32::from_black_alpha(36) };
+            let rr = CornerRadius::same((rail_h / 2.0) as u8);
+            p.rect_filled(rail, rr, track);
+            p.rect_filled(Rect::from_min_max(rail.min, pos2(cx, rail.max.y)), rr, dim(k.accent));
+            let c = pos2(cx, rect.center().y);
+            let hot = resp.hovered() || resp.dragged();
+            match look {
+                Look::Windows => {
+                    // weißer Ring mit Akzentpunkt, der beim Darüberfahren wächst
+                    p.circle(c, thumb_r, if k.dark { Color32::from_gray(69) } else { Color32::WHITE }, Stroke::new(1.0, Color32::from_black_alpha(30)));
+                    p.circle_filled(c, if resp.dragged() { 4.0 } else if hot { 7.0 } else { 5.5 }, dim(k.accent));
+                }
+                Look::Kde => {
+                    p.circle(c, thumb_r, k.input_bg, Stroke::new(1.0, if hot { k.accent } else { Color32::from_black_alpha(80) }));
+                }
+                _ => {
+                    // macOS/GNOME: weißer Knopf mit leichtem Schatten
+                    p.circle_filled(c + vec2(0.0, 0.8), thumb_r, Color32::from_black_alpha(40));
+                    let fill = if k.dark { Color32::from_gray(if hot { 230 } else { 205 }) } else { Color32::WHITE };
+                    p.circle(c, thumb_r - 0.5, fill, Stroke::new(0.5, Color32::from_black_alpha(55)));
+                }
+            }
+            if self.show_value {
+                let mut dv = egui::DragValue::new(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone());
+                if let Some(d) = self.decimals {
+                    dv = dv.fixed_decimals(d);
+                }
+                if self.step > 0.0 {
+                    dv = dv.speed(self.step / 4.0);
+                }
+                resp = resp.union(ui.add(dv));
+            }
+            resp
+        })
+        .inner
+    }
+}
+
+/// Kurzaufrufe für die Bedienelemente im Systemstil.
+pub trait SysUi {
+    fn sys_checkbox(&mut self, on: &mut bool, text: impl Into<WidgetText>) -> Response;
+    fn sys_radio(&mut self, on: bool, text: impl Into<WidgetText>) -> Response;
+    fn sys_radio_value<V: PartialEq>(&mut self, current: &mut V, alt: V, text: impl Into<WidgetText>) -> Response;
+}
+
+impl SysUi for Ui {
+    fn sys_checkbox(&mut self, on: &mut bool, text: impl Into<WidgetText>) -> Response {
+        self.add(Check::new(on, text))
+    }
+    fn sys_radio(&mut self, on: bool, text: impl Into<WidgetText>) -> Response {
+        self.add(Radio::new(on, text))
+    }
+    fn sys_radio_value<V: PartialEq>(&mut self, current: &mut V, alt: V, text: impl Into<WidgetText>) -> Response {
+        let mut r = self.add(Radio::new(*current == alt, text));
+        if r.clicked() && *current != alt {
+            *current = alt;
+            r.mark_changed();
+        }
+        r
+    }
+}

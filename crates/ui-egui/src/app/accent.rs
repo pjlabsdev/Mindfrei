@@ -72,9 +72,8 @@ pub fn derive(c: Color32, dark: bool) -> (Color32, Color32, Color32) {
         a
     };
     let soft = if dark { mix(rgb(0x333333), accent, 0.28) } else { mix(white, accent, 0.14) };
-    // Schrift mit dem besseren Kontrast (Weiß oder fast Schwarz)
-    let la = luminance(accent);
-    let on = if (la + 0.05) / (luminance(rgb(0x111111)) + 0.05) > 1.05 / (la + 0.05) { rgb(0x111111) } else { white };
+    // weiße Schrift wie in den Systemen, solange sie lesbar bleibt (Kontrast ≥ 3), sonst fast Schwarz
+    let on = if 1.05 / (luminance(accent) + 0.05) >= 3.0 { white } else { rgb(0x111111) };
     (accent, soft, on)
 }
 

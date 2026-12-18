@@ -1,5 +1,6 @@
 //! Seiten Drucken und Exportieren.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
@@ -39,25 +40,25 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 }
                 ui.label(crate::i18n::tr("Ausrichtung"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut ps.orientation, Orientation::Auto, crate::i18n::tr("Automatisch"));
-                    ui.radio_value(&mut ps.orientation, Orientation::Portrait, crate::i18n::tr("Hoch"));
-                    ui.radio_value(&mut ps.orientation, Orientation::Landscape, crate::i18n::tr("Quer"));
+                    ui.sys_radio_value(&mut ps.orientation, Orientation::Auto, crate::i18n::tr("Automatisch"));
+                    ui.sys_radio_value(&mut ps.orientation, Orientation::Portrait, crate::i18n::tr("Hoch"));
+                    ui.sys_radio_value(&mut ps.orientation, Orientation::Landscape, crate::i18n::tr("Quer"));
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Rand"));
-                ui.add(egui::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
+                ui.add(crate::app::syslook::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
                 ui.end_row();
                 ui.label(crate::i18n::tr("Maßstab"));
                 ui.horizontal(|ui| {
                     ui.add_enabled(!ps.fit_one, egui::DragValue::new(&mut ps.scale_pct).range(10.0..=400.0).speed(1.0).suffix(" %"));
-                    ui.checkbox(&mut ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern"));
+                    ui.sys_checkbox(&mut ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern"));
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Hintergrund"));
-                ui.checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
+                ui.sys_checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
                 ui.end_row();
                 ui.label(crate::i18n::tr("Schriftkopf"));
-                if ui.checkbox(&mut ps.title_block.on, crate::i18n::tr("Schriftkopf zeigen")).changed() && ps.title_block.on && ps.title_block.fields.is_empty() {
+                if ui.sys_checkbox(&mut ps.title_block.on, crate::i18n::tr("Schriftkopf zeigen")).changed() && ps.title_block.on && ps.title_block.fields.is_empty() {
                     ps.title_block.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
                 }
                 ui.end_row();
@@ -68,11 +69,11 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                             ui.selectable_value(&mut ps.frame.kind, kind, crate::i18n::tr(name));
                         }
                     });
-                    ui.add_enabled(ps.frame.on(), egui::Checkbox::new(&mut ps.frame.filing, crate::i18n::tr("Heftrand")));
+                    ui.add_enabled(ps.frame.on(), crate::app::syslook::Check::new(&mut ps.frame.filing, crate::i18n::tr("Heftrand")));
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Arbeitsfläche"));
-                ui.checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
+                ui.sys_checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
                 ui.end_row();
             });
             ui.add_space(16.0);
@@ -301,8 +302,8 @@ pub(super) fn pages_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     ui.horizontal(|ui| {
         ui.label(RichText::new(crate::i18n::tr("Seiten:")).color(k.text));
-        ui.radio_value(&mut app.export_all_pages, false, crate::i18n::tr("Nur aktuelle Seite"));
-        ui.radio_value(&mut app.export_all_pages, true, crate::i18n::tr("Alle Seiten"));
+        ui.sys_radio_value(&mut app.export_all_pages, false, crate::i18n::tr("Nur aktuelle Seite"));
+        ui.sys_radio_value(&mut app.export_all_pages, true, crate::i18n::tr("Alle Seiten"));
     });
     if app.export_all_pages {
         ui.label(RichText::new(crate::i18n::tr("Bilder und SVG: eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate: alle Seiten in einer Datei")).small().color(k.dim));

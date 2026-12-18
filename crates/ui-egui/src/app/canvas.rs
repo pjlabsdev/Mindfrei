@@ -407,6 +407,7 @@ impl Mindfrei {
             }
         }
         resp.context_menu(|ui| {
+            crate::app::syslook::menu_style(ui);
             if self.ctx_on_node {
                 self.context_menu_node(ui);
             } else {

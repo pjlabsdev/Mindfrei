@@ -1,5 +1,6 @@
 //! Titelleiste mit Titel, Knöpfen und Platz für die Fensterknöpfe.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
@@ -145,8 +146,9 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
             }
             let _ = dark;
             theme.context_menu(|ui| {
+                crate::app::syslook::menu_style(ui);
                 for (mode, label) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
-                    if ui.radio(app.ui_mode == mode, crate::i18n::tr(label)).clicked() {
+                    if ui.sys_radio(app.ui_mode == mode, crate::i18n::tr(label)).clicked() {
                         app.ui_mode = mode;
                         ui.close();
                     }
@@ -154,7 +156,7 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
                 ui.separator();
                 ui.label(RichText::new(crate::i18n::tr("Arbeitsfläche (Papier)")).small().color(k.dim));
                 for (mode, label) in [(CanvasMode::Light, "Papier hell"), (CanvasMode::Dark, "Papier dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
-                    if ui.radio(app.canvas_mode == mode, crate::i18n::tr(label)).clicked() {
+                    if ui.sys_radio(app.canvas_mode == mode, crate::i18n::tr(label)).clicked() {
                         app.canvas_mode = mode;
                         ui.close();
                     }

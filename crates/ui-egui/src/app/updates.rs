@@ -1,6 +1,7 @@
 //! Oberfläche der Aktualisierung (Hilfe › Nach Updates suchen, automatische Prüfung beim Start).
 //! Netzwerk und Austausch laufen in einem Hintergrund-Thread; siehe `crate::update`.
 
+use crate::app::syslook::SysUi as _;
 use super::Mindfrei;
 use egui::RichText;
 use std::sync::{Arc, Mutex};
@@ -113,7 +114,7 @@ impl Mindfrei {
             match &state {
                 UpdState::Idle | UpdState::Checking => {
                     ui.horizontal(|ui| {
-                        ui.spinner();
+                        super::syslook::spinner(ui, 16.0);
                         ui.label(crate::i18n::tr("Suche auf GitHub nach einer neuen Version …"));
                     });
                 }
@@ -145,7 +146,7 @@ impl Mindfrei {
                 }
             }
             ui.add_space(6.0);
-            ui.checkbox(&mut self.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
+            ui.sys_checkbox(&mut self.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
         });
         let open = !r.cancel;
         let action: Option<u8> = match r.pressed {
