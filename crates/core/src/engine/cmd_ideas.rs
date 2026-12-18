@@ -1,0 +1,252 @@
+//! Befehle für Brainstorming, Kanban, Symbole, Aufgaben und Tags.
+
+use super::*;
+
+pub(super) fn specs() -> Vec<CommandSpec> {
+    vec![
+        // ----- Brainstorming und Kanban -----
+        cmd!("brainstorm.idea", "Idee festhalten", ["Ansicht", "Brainstorming"], None, "{text: string, group?: Name|id (Hauptast; fehlt er, entsteht er; ohne group: Hauptast „Ideen“)}", always, |s, p| {
+            let text = str_param(p, "text").map(str::trim).filter(|t| !t.is_empty()).ok_or("text fehlt")?.to_string();
+            let group = column_ref(s, p.get("group"), "Ideen")?;
+            let id = s.map.add_child(group, &text);
+            Ok(json!({"id": id, "group": group, "path": s.path_of(id)}))
+        }),
+        cmd!("kanban.move", "Karte verschieben", ["Ansicht", "Kanban"], None, "{id|path: Karte, column: Name|id (Hauptast), index?: Platz in der Spalte (0 = oben)}", always, |s, p| {
+            let id = s.target(p)?;
+            if s.map.depth(id) != 2 {
+                return Err("nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben".into());
+            }
+            let index = p.get("index").map(|v| {
+                v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index muss eine nichtnegative ganze Zahl sein")
+            }).transpose()?;
+            let col = column_ref(s, p.get("column"), "Neu")?;
+            if s.map.nodes[id].parent != Some(col) && !s.map.reparent(id, col) {
+                return Err("dorthin kann die Karte nicht".into());
+            }
+            // Die freie Lage in der Map ist unabhängig von der Reihenfolge auf der Tafel.
+            if let Some(i) = index {
+                let kids = &mut s.map.nodes[col].children;
+                kids.retain(|&c| c != id);
+                kids.insert(i.min(kids.len()), id);
+            }
+            Ok(json!({"path": s.path_of(id)}))
+        }),
+        cmd!("node.fontStep", "Schrift eine Stufe größer/kleiner", ["Format", "Schrift"], None, "{id|path|find?, delta: 1|-1 (Stufen der Größenliste), points?: bool (um delta Punkt statt Stufen), all?: bool (ganze Map)} – jeder Punkt behält sein Verhältnis zu den anderen", always, |s, p| {
+            let delta = p.get("delta").and_then(Json::as_i64).ok_or("`delta` fehlt (1 oder -1)")?;
+            let points = p.get("points").and_then(Json::as_bool) == Some(true);
+            let ids = if p.get("all").and_then(Json::as_bool) == Some(true) { s.map.preorder() } else { vec![s.target(p)?] };
+            let mut changed = 0;
+            for id in ids {
+                let base = crate::model::base_font_size(s.map.depth(id));
+                let n = &mut s.map.nodes[id];
+                let cur = base * n.font_scale.unwrap_or(1.0);
+                // um einen Punkt wie Strg+] / Strg+[, sonst zur nächsten Größe der Liste; 6–96 pt
+                let next = if !points {
+                    crate::model::font_step(cur, delta)
+                } else {
+                    // nie über die Grenzen hinaus und nie in die falsche Richtung
+                    let t = cur.round() + delta.clamp(-100, 100) as f32;
+                    if delta > 0 { t.min(96.0).max(cur) } else { t.max(6.0).min(cur) }
+                };
+                if (next - cur).abs() > 0.01 {
+                    let f = next / base;
+                    n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
+                    changed += 1;
+                }
+            }
+            Ok(json!({"changed": changed}))
+        }),
+        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.4–6 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
+            let id = s.target(p)?;
+            let depth = s.map.depth(id);
+            let n = &mut s.map.nodes[id];
+            if let Some(v) = p.get("size") {
+                let pt = v.as_f64().ok_or("`size` muss eine Zahl sein")? as f32;
+                if !(6.0..=96.0).contains(&pt) {
+                    return Err("Schriftgröße von 6 bis 96".into());
+                }
+                let f = pt / crate::model::base_font_size(depth);
+                n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
+            }
+            if let Some(v) = p.get("underline").and_then(Json::as_bool) {
+                n.underline = v;
+            }
+            if let Some(v) = p.get("strike").and_then(Json::as_bool) {
+                n.strike = v;
+            }
+            if let Some(v) = p.get("align") {
+                n.align = match v.as_str() {
+                    None => None,
+                    Some(a @ ("left" | "center" | "right")) => Some(a.to_string()),
+                    Some(a) => return Err(format!("unbekannte Ausrichtung „{a}“")),
+                };
+            }
+            if let Some(v) = p.get("family") {
+                n.font = match v.as_str() {
+                    None | Some("") => None,
+                    Some(f) => Some(crate::fonts::canonical(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
+                };
+            }
+            if let Some(v) = p.get("scale") {
+                n.font_scale = v.as_f64().map(|x| (x as f32).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX)).filter(|x| (x - 1.0).abs() > 0.01);
+            }
+            if let Some(v) = p.get("italic").and_then(Json::as_bool) {
+                n.italic = v;
+            }
+            if let Some(v) = p.get("bold").and_then(Json::as_bool) {
+                n.bold = v;
+            }
+            if p.get("color").is_some() {
+                n.text_color = color_param(p, "color")?;
+            }
+            Ok(json!({}))
+        }),
+        cmd!("node.changeCase", "Groß-/Kleinschreibung", ["Start", "Schriftart"], None, "{id|path|find?, mode: sentence|lower|upper|title|toggle} – Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben groß, gROSS/kLEIN umkehren", always, |s, p| {
+            let id = s.target(p)?;
+            let mode = p.get("mode").and_then(Json::as_str).ok_or("`mode` fehlt: sentence, lower, upper, title oder toggle")?;
+            let t = change_case(&s.map.nodes[id].text, mode).ok_or_else(|| format!("unbekannte Schreibweise „{mode}“"))?;
+            s.map.nodes[id].text = t.clone();
+            Ok(json!({"text": t}))
+        }),
+        cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung und Ausrichtung auf Standard", always, |s, p| {
+            let id = s.target(p)?;
+            let n = &mut s.map.nodes[id];
+            n.bold = false;
+            n.italic = false;
+            n.underline = false;
+            n.strike = false;
+            n.font = None;
+            n.font_scale = None;
+            n.text_color = None;
+            n.background = None;
+            n.align = None;
+            Ok(json!({}))
+        }),
+        cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string}", always, |s, p| {
+            let id = s.target(p)?;
+            let text = str_param(p, "text").filter(|t| !t.trim().is_empty()).ok_or("`text` fehlt")?;
+            let author = str_param(p, "author").unwrap_or("Mindfrei");
+            let date = str_param(p, "date").map(String::from).unwrap_or_else(today_string);
+            s.map.nodes[id].attributes.push((crate::model::COMMENT.into(), format!("{author} ({date}): {text}")));
+            Ok(json!({"comments": s.map.nodes[id].comments().len()}))
+        }),
+        cmd!("node.commentRemove", "Kommentar löschen", [], None, "{id|path|find?, index: number}", always, |s, p| {
+            let id = s.target(p)?;
+            let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+            let n = &mut s.map.nodes[id];
+            let pos: Vec<usize> = n.attributes.iter().enumerate().filter(|(_, (k, _))| k == crate::model::COMMENT).map(|(i, _)| i).collect();
+            let at = *pos.get(i).ok_or("kein solcher Kommentar")?;
+            n.attributes.remove(at);
+            Ok(json!({}))
+        }),
+        cmd!("node.callout", "Callout", ["Einfügen", "Callout"], None, "{id|path|find?, text?: string|null} – ohne text umschalten", always, |s, p| {
+            let id = s.target(p)?;
+            let n = &mut s.map.nodes[id];
+            n.callout = match p.get("text") {
+                Some(Json::String(t)) if !t.trim().is_empty() => Some(t.clone()),
+                Some(_) => None,
+                None => if n.callout.is_some() { None } else { Some("Hinweis".into()) },
+            };
+            Ok(json!({}))
+        }),
+        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
+            let id = s.target(p)?;
+            let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
+            let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {
+                Some(a) => a.iter().filter_map(|v| v.as_str().and_then(crate::theme::valid_color)).collect(),
+                None => {
+                    let all = crate::theme::themes();
+                    let name = s.map.style.theme.clone();
+                    let t = all.iter().find(|t| name.as_deref() == Some(t.name)).or(all.first());
+                    t.map(|t| t.branches.iter().map(|&c| crate::theme::to_hex(c)).collect()).unwrap_or_default()
+                }
+            };
+            let auto = [str_param(p, "fromAuto"), str_param(p, "toAuto")];
+            copy_format(&mut s.map, from, id, &palette, auto);
+            Ok(json!({}))
+        }),
+        cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
+            let id = s.target(p)?;
+            let t = s.node_ref(p.get("target")).map_err(|e| format!("target: {e}"))?;
+            let uid = s.map.ensure_uid(t);
+            s.map.nodes[id].link = Some(format!("#{uid}"));
+            Ok(json!({"link": format!("#{uid}")}))
+        }),
+        // ----- Symbole, Aufgaben, Tags -----
+        cmd!("node.icon", "Symbol", ["Einfügen", "Symbol"], None, "{id|path|find?, icon: string} – schaltet um; in Skalen (Priorität, Fortschritt, Pfeile, Ampel, Bewertung …) ersetzt es das bisherige Symbol der Gruppe", always, |s, p| {
+            let id = s.target(p)?;
+            let icon = str_param(p, "icon").ok_or("`icon` fehlt")?.to_string();
+            let n = &mut s.map.nodes[id];
+            let group = crate::model::icon_group(&icon);
+            if !n.icons.contains(&icon) && group.is_none() {
+                return Err(format!("unbekanntes Symbol „{icon}“ – bekannt: {}", crate::model::icons().collect::<Vec<_>>().join(", ")));
+            }
+            if n.icons.contains(&icon) {
+                n.icons.retain(|i| i != &icon);
+            } else {
+                // Skalen (Priorität, Ampel, Bewertung …): das neue Symbol ersetzt das alte
+                if let Some(g) = group.filter(|g| g.exclusive) {
+                    n.icons.retain(|i| !g.icons.iter().any(|(x, _)| x == i));
+                }
+                n.icons.push(icon);
+            }
+            Ok(json!({"icons": n.icons}))
+        }),
+        cmd!("node.clearIcons", "Symbole entfernen", [], None, "{id|path|find?}", always, |s, p| {
+            let id = s.target(p)?;
+            s.map.nodes[id].icons.clear();
+            Ok(json!({}))
+        }),
+        cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT, owner?: string, progress?: 0-100} – leere Werte löschen", always, |s, p| {
+            let id = s.target(p)?;
+            let n = &mut s.map.nodes[id];
+            for (key, attr) in [("start", TASK_START), ("end", TASK_END)] {
+                if let Some(v) = p.get(key) {
+                    match v.as_str().map(str::trim).filter(|t| !t.is_empty()) {
+                        None => n.set_attr(attr, None),
+                        Some(t) => {
+                            let d = crate::model::normalize_date(t).ok_or_else(|| format!("`{key}`: kein gültiges Datum „{t}“ (JJJJ-MM-TT oder TT.MM.JJJJ)"))?;
+                            n.set_attr(attr, Some(&d));
+                        }
+                    }
+                }
+            }
+            if let (Some(a), Some(b)) = (n.attr(TASK_START), n.attr(TASK_END)) {
+                if a > b {
+                    return Err("Ende liegt vor dem Start".into());
+                }
+            }
+            if let Some(v) = p.get("owner") {
+                n.set_attr(TASK_OWNER, v.as_str());
+            }
+            if let Some(v) = p.get("progress") {
+                let t = match v {
+                    Json::Number(x) => Some((x.as_f64().unwrap_or(0.0).round().clamp(0.0, 100.0) as u32).to_string()),
+                    Json::String(x) if !x.trim().is_empty() => {
+                        let v: f64 = x.trim_end_matches('%').trim().replace(',', ".").parse().map_err(|_| format!("Fortschritt „{x}“ ist keine Zahl"))?;
+                        Some((v.round().clamp(0.0, 100.0) as u32).to_string())
+                    }
+                    _ => None,
+                };
+                n.set_attr(TASK_PROGRESS, t.as_deref());
+            }
+            Ok(json!({"task": n.attributes}))
+        }),
+        cmd!("node.tags", "Tags", ["Einfügen", "Tags"], None, "{id|path|find?, tags: string[] | \"a, b\"}", always, |s, p| {
+            let id = s.target(p)?;
+            let tags = match p.get("tags") {
+                Some(Json::Array(a)) => a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", "),
+                Some(Json::String(t)) => t.clone(),
+                _ => String::new(),
+            };
+            s.map.nodes[id].set_attr(TAGS, Some(&tags));
+            Ok(json!({"tags": s.map.nodes[id].tags()}))
+        }),
+        cmd!("node.attribute", "Attribut", [], None, "{id|path|find?, name: string, value?: string}", always, |s, p| {
+            let id = s.target(p)?;
+            let name = str_param(p, "name").ok_or("`name` fehlt")?;
+            s.map.nodes[id].set_attr(name, str_param(p, "value"));
+            Ok(json!({}))
+        }),
+    ]
+}

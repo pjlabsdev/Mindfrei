@@ -1,0 +1,262 @@
+//! Teilbäume ausschneiden, einfügen und als Gliederungstext.
+
+use super::*;
+
+// ---------- Teilbäume ----------
+
+/// Inhalt der Zwischenablage: der Teilbaum samt Beziehungen in ihm, beim Ausschneiden
+/// auch die Beziehungen nach draußen, damit Ausschneiden + Einfügen nichts verliert.
+#[derive(Clone, Debug)]
+pub struct Clip {
+    pub map: Map,
+    /// Beziehungen zwischen Punkten im Teilbaum und Punkten außerhalb (nur beim Ausschneiden)
+    pub outer: Vec<OuterArrow>,
+    /// ausgeschnitten statt kopiert: das erste Einfügen verschiebt (Kennungen bleiben)
+    pub cut: bool,
+}
+
+impl Clip {
+    pub fn copy(map: Map) -> Self {
+        Clip { map, outer: Vec::new(), cut: false }
+    }
+}
+
+/// Eine Beziehung zwischen dem Teilbaum in der Zwischenablage und einem Punkt außerhalb.
+#[derive(Clone, Debug)]
+pub struct OuterArrow {
+    /// Beschriftung, Farbe und Biegung; `from`/`to` werden beim Einfügen neu gesetzt
+    pub arrow: Arrow,
+    /// Punkt im Teilbaum (Index in `Clip::map`)
+    pub inner: NodeId,
+    /// Kennung (`uid`) des Punkts außerhalb
+    pub other: String,
+    /// die Beziehung geht vom Teilbaum aus
+    pub outgoing: bool,
+}
+
+/// Kopiert den Teilbaum ab `id` in eine eigene Map, mit den Beziehungen, die ganz in ihm liegen.
+pub fn subtree(map: &Map, id: NodeId) -> Map {
+    subtree_ids(map, id).0
+}
+
+/// Wie [`subtree`], liefert zusätzlich die Zuordnung alter Index → Index in der Kopie.
+pub(super) fn subtree_ids(map: &Map, id: NodeId) -> (Map, Vec<Option<NodeId>>) {
+    let mut out = Map::new("");
+    let mut ids = vec![None; map.nodes.len()];
+    out.nodes[0] = map.nodes[id].clone();
+    out.nodes[0].parent = None;
+    out.nodes[0].children.clear();
+    ids[id] = Some(0);
+    fn copy(map: &Map, from: NodeId, out: &mut Map, to: NodeId, ids: &mut Vec<Option<NodeId>>) {
+        for &c in &map.nodes[from].children {
+            let mut n = map.nodes[c].clone();
+            n.parent = Some(to);
+            n.children.clear();
+            out.nodes.push(n);
+            let nid = out.nodes.len() - 1;
+            out.nodes[to].children.push(nid);
+            if let Some(slot) = ids.get_mut(c) {
+                *slot = Some(nid);
+            }
+            crate::model::deep(|| copy(map, c, out, nid, ids));
+        }
+    }
+    copy(map, id, &mut out, 0, &mut ids);
+    let at = |n: NodeId| ids.get(n).copied().flatten();
+    for a in &map.arrows {
+        if let (Some(from), Some(to)) = (at(a.from), at(a.to)) {
+            out.arrows.push(Arrow { from, to, ..a.clone() });
+        }
+    }
+    (out, ids)
+}
+
+/// Schneidet den Teilbaum ab `id` aus: entfernt ihn aus der Map und gibt ihn mit allen
+/// Beziehungen zurück, auch denen nach draußen. Gibt außerdem den neu zu wählenden Punkt zurück.
+pub fn cut_subtree(map: &mut Map, id: NodeId) -> Option<(Clip, NodeId)> {
+    map.nodes[id].parent?;
+    // Kennungen sichern: die Wurzel (erkennt beim Einfügen das Verschieben) und die Punkte
+    // außerhalb, mit denen Beziehungen bestehen
+    map.ensure_uid(id);
+    let (_, ids) = subtree_ids(map, id);
+    let inside = |n: NodeId| ids.get(n).copied().flatten();
+    let crossing: Vec<(Arrow, NodeId, NodeId, bool)> = map
+        .arrows
+        .iter()
+        .filter_map(|a| match (inside(a.from), inside(a.to)) {
+            (Some(i), None) => Some((a.clone(), i, a.to, true)),
+            (None, Some(i)) => Some((a.clone(), i, a.from, false)),
+            _ => None,
+        })
+        .collect();
+    let mut outer = Vec::with_capacity(crossing.len());
+    for (arrow, inner, other, outgoing) in crossing {
+        let other = map.ensure_uid(other);
+        outer.push(OuterArrow { arrow, inner, other, outgoing });
+    }
+    let sub = subtree(map, id);
+    let next = map.remove(id)?;
+    Some((Clip { map: sub, outer, cut: true }, next))
+}
+
+/// Fügt die Zwischenablage unter `parent` ein. Das erste Einfügen nach dem Ausschneiden
+/// verschiebt: Kennungen (Ziele von Links) bleiben, Beziehungen nach draußen kommen zurück.
+/// Sonst entsteht eine Kopie mit eigenen Kennungen; Links und Beziehungen innerhalb der
+/// Kopie zeigen auf die kopierten Punkte.
+pub fn paste_clip(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usize>) -> NodeId {
+    let root_uid = &clip.map.nodes[clip.map.root].uid;
+    let alive = |map: &Map, uid: &str| map.nodes.iter().position(|n| n.alive && n.uid == uid);
+    let moving = clip.cut && !root_uid.is_empty() && alive(map, root_uid).is_none();
+    let ids = graft_ids(map, parent, &clip.map, index, moving);
+    if moving {
+        for o in &clip.outer {
+            let (Some(other), Some(&inner)) = (alive(map, &o.other), ids.get(o.inner)) else { continue };
+            let (from, to) = if o.outgoing { (inner, other) } else { (other, inner) };
+            if !map.arrows.iter().any(|a| a.from == from && a.to == to) {
+                map.arrows.push(Arrow { from, to, ..o.arrow.clone() });
+            }
+        }
+    }
+    ids[clip.map.root]
+}
+
+/// Hängt `sub` als letztes Kind unter `parent` ein und gibt die neue Wurzel zurück.
+/// Beziehungen und Links innerhalb von `sub` zeigen danach auf die eingefügten Punkte.
+pub fn graft(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>) -> NodeId {
+    graft_ids(map, parent, sub, index, false)[sub.root]
+}
+
+/// Wie [`graft`], liefert die Zuordnung Index in `sub` → neuer Index. Mit `keep_uids` behalten
+/// die Punkte ihre Kennung, sofern kein lebender Punkt sie schon trägt (Verschieben).
+pub(super) fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<usize>, keep_uids: bool) -> Vec<NodeId> {
+    fn put(map: &mut Map, parent: NodeId, sub: &Map, sid: NodeId, index: Option<usize>, ids: &mut Vec<NodeId>) -> NodeId {
+        let mut n = sub.nodes[sid].clone();
+        n.parent = Some(parent);
+        n.children.clear();
+        n.alive = true;
+        // Kopien bekommen eine eigene Kennung (wird unten bei Bedarf vergeben)
+        n.uid.clear();
+        // frei schweben nur Hauptpunkte
+        if parent != map.root || sid != sub.root {
+            n.free = None;
+        }
+        map.nodes.push(n);
+        let id = map.nodes.len() - 1;
+        if let Some(slot) = ids.get_mut(sid) {
+            *slot = id;
+        }
+        let ch = &mut map.nodes[parent].children;
+        match index {
+            Some(i) if i <= ch.len() => ch.insert(i, id),
+            _ => ch.push(id),
+        }
+        for &c in &sub.nodes[sid].children {
+            crate::model::deep(|| put(map, id, sub, c, None, ids));
+        }
+        id
+    }
+    let mut ids = vec![usize::MAX; sub.nodes.len()];
+    let id = put(map, parent, sub, sub.root, index, &mut ids);
+    if keep_uids {
+        for (sid, &nid) in ids.iter().enumerate() {
+            let uid = &sub.nodes[sid].uid;
+            if nid != usize::MAX && !uid.is_empty() && !map.nodes.iter().any(|n| n.alive && n.uid == *uid) {
+                map.nodes[nid].uid = uid.clone();
+            }
+        }
+    }
+    // Links innerhalb des Teilbaums auf die eingefügten Punkte umbiegen
+    let targets: Vec<(NodeId, String)> = ids
+        .iter()
+        .enumerate()
+        .filter(|&(sid, &nid)| nid != usize::MAX && !sub.nodes[sid].uid.is_empty() && map.nodes[nid].uid != sub.nodes[sid].uid)
+        .map(|(sid, &nid)| (nid, format!("#{}", sub.nodes[sid].uid)))
+        .collect();
+    for (nid, old) in targets {
+        let users: Vec<NodeId> = ids.iter().copied().filter(|&u| u != usize::MAX && map.nodes[u].link.as_deref() == Some(old.as_str())).collect();
+        if users.is_empty() {
+            continue;
+        }
+        let new = format!("#{}", map.ensure_uid(nid));
+        for u in users {
+            map.nodes[u].link = Some(new.clone());
+        }
+    }
+    // Beziehungen innerhalb des Teilbaums
+    let at = |n: NodeId| ids.get(n).copied().filter(|&x| x != usize::MAX);
+    for a in &sub.arrows {
+        if let (Some(from), Some(to)) = (at(a.from), at(a.to)) {
+            map.arrows.push(Arrow { from, to, ..a.clone() });
+        }
+    }
+    if parent == map.root {
+        // Seiten ohne den neuen Punkt zählen
+        let others = || map.nodes[map.root].children.iter().filter(|&&c| c != id);
+        let left = others().filter(|&&c| map.nodes[c].side == Side::Left).count();
+        let right = others().count() - left;
+        map.nodes[id].side = if left < right { Side::Left } else { Side::Right };
+    }
+    ids
+}
+
+/// Liest eine eingerückte Gliederung (Tabs, Leerzeichen, „- “, „* “, „# “) als Teilbäume.
+pub fn parse_outline(text: &str) -> Vec<Map> {
+    let mut roots: Vec<Map> = Vec::new();
+    // Stapel: (Einrückung, Knoten im letzten Baum)
+    let mut stack: Vec<(usize, NodeId)> = Vec::new();
+    let mut heading_base: Option<usize> = None;
+    for raw in text.lines() {
+        if raw.trim().is_empty() {
+            continue;
+        }
+        let expanded = raw.replace('\t', "    ");
+        let mut indent = expanded.len() - expanded.trim_start().len();
+        let mut t = expanded.trim_start();
+        if let Some(h) = t.strip_prefix('#') {
+            let level = 1 + h.chars().take_while(|&c| c == '#').count();
+            indent = (level - 1) * 1000;
+            heading_base = Some(indent);
+            t = h.trim_start_matches('#').trim_start();
+        } else {
+            if let Some(r) = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")).or_else(|| t.strip_prefix("• ")) {
+                t = r;
+            }
+            // Listen unter einer Überschrift gehören zu ihr
+            if let Some(b) = heading_base {
+                indent += b + 500;
+            }
+        }
+        let t = t.trim_end();
+        while stack.last().is_some_and(|&(i, _)| i >= indent) {
+            stack.pop();
+        }
+        match stack.last() {
+            None => {
+                roots.push(Map::new(t));
+                stack.clear();
+                stack.push((indent, 0));
+            }
+            Some(&(_, parent)) => {
+                let m = roots.last_mut().unwrap();
+                let id = m.add_child(parent, t);
+                stack.push((indent, id));
+            }
+        }
+    }
+    roots
+}
+
+/// Gliederung als Text, zwei Leerzeichen pro Ebene – für die System-Zwischenablage.
+pub fn outline_text(map: &Map, id: NodeId) -> String {
+    fn walk(map: &Map, id: NodeId, d: usize, out: &mut String) {
+        out.push_str(&"  ".repeat(d));
+        out.push_str(&map.nodes[id].text.replace('\n', " "));
+        out.push('\n');
+        for &c in &map.nodes[id].children {
+            crate::model::deep(|| walk(map, c, d + 1, out));
+        }
+    }
+    let mut s = String::new();
+    walk(map, id, 0, &mut s);
+    s
+}
