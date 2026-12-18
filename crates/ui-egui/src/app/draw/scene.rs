@@ -1,0 +1,237 @@
+//! Die Szene: Hintergrund, Rahmen und Reihenfolge des Zeichnens.
+
+use super::*;
+
+// ---------- Szene ----------
+
+pub struct Scene<'a> {
+    pub map: &'a Map,
+    pub layout: &'a Layout,
+    pub theme: &'a Theme,
+    /// Umbrochene Zeilen des angezeigten Texts
+    pub lines: &'a dyn Fn(NodeId) -> Vec<String>,
+    pub text_w: &'a dyn Fn(&str, f32, bool) -> f32,
+    pub z: f32,
+    pub origin: Pos2,
+    pub selected: Option<NodeId>,
+    /// weitere markierte Punkte (Mehrfachauswahl)
+    pub multi: &'a HashSet<NodeId>,
+    pub images: &'a dyn Images,
+    /// nur Punkte in diesem Bereich zeichnen (Bildschirm)
+    pub clip: Option<Rect>,
+    pub hits: &'a HashSet<NodeId>,
+    pub sel_arrow: Option<usize>,
+    pub hover: Option<Pos2>,
+    /// Bedienelemente (Auswahl, Einklappknöpfe) zeichnen – nicht beim Export
+    pub ui: bool,
+}
+
+impl Scene<'_> {
+    pub fn s(&self, x: f32, y: f32) -> Pos2 {
+        self.origin + vec2(x, y) * self.z
+    }
+    pub fn r(&self, r: &layout::Rect) -> Rect {
+        Rect::from_min_size(self.s(r.x, r.y), vec2(r.w, r.h) * self.z)
+    }
+    pub(super) fn line_color(&self, id: NodeId) -> Color32 {
+        if let Some((d, _)) = design_of(self.map) {
+            return design_paint(self.map, id, d.edge(self.map.depth(id)).col).unwrap_or(Color32::TRANSPARENT);
+        }
+        if self.map.style.colored_lines {
+            branch_color(self.map, self.theme, id)
+        } else {
+            mix(self.theme.muted, self.theme.background, 0.35)
+        }
+    }
+
+    pub fn draw(&self, pen: &mut dyn Pen) {
+        if self.ui {
+            ICON_HITS.with(|h| h.borrow_mut().clear());
+        }
+        if self.map.style.hand_drawn {
+            let fill = self.map.style.sketch_fill.as_deref().filter(|f| *f != "solid");
+            let ink = (fill.is_some() && !self.theme.dark).then_some(self.theme.text);
+            let mut sk = SketchPen { inner: pen, fill, bg: self.theme.background, ink };
+            self.draw_all(&mut sk);
+        } else {
+            self.draw_all(pen);
+        }
+    }
+
+    /// Hintergrundbild und -muster der Map.
+    pub(super) fn backdrop(&self, pen: &mut dyn Pen) {
+        let z = self.z;
+        let area = self.clip.unwrap_or_else(|| self.r(&self.layout.bounds).expand(60.0 * z));
+        if let Some(key) = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE) {
+            // Bild deckt die Fläche, Seitenverhältnis bleibt
+            if let Some((iw, ih)) = self.images.size(key).filter(|s| s.0 > 0.0 && s.1 > 0.0) {
+                let s = (area.width() / iw).max(area.height() / ih);
+                pen.image(Rect::from_center_size(area.center(), vec2(iw, ih) * s), key);
+            }
+        }
+        if let Some(to) = self.map.style.gradient.as_deref().and_then(parse_hex) {
+            // Verlauf von oben (Hintergrund) nach unten (gewählte Farbe), in Bändern
+            let from = self.map.style.background.as_deref().and_then(parse_hex).unwrap_or(self.theme.background);
+            let n = 48;
+            for k in 0..n {
+                let t = k as f32 / (n - 1) as f32;
+                let y0 = area.top() + area.height() * k as f32 / n as f32;
+                let band = Rect::from_min_max(pos2(area.left(), y0), pos2(area.right(), y0 + area.height() / n as f32 + 1.0));
+                pen.rect(band, 0.0, mix(from, to, t), None);
+            }
+        }
+        let Some(tex) = self.map.style.texture.as_deref() else { return };
+        let c = self.theme.text.gamma_multiply(if self.theme.dark { 0.10 } else { 0.07 });
+        let step = (18.0 * z).max(10.0);
+        let max_lines = 1500.0;
+        let (nx, ny) = (area.width() / step, area.height() / step);
+        if nx > max_lines || ny > max_lines {
+            return;
+        }
+        // am Weltursprung verankert, damit das Muster beim Verschieben mitwandert
+        let o = self.s(0.0, 0.0);
+        let first = |lo: f32, o: f32| o + ((lo - o) / step).floor() * step;
+        let (x0, y0) = (first(area.left(), o.x), first(area.top(), o.y));
+        match tex {
+            "dots" | "paper" => {
+                let mut y = y0;
+                let mut k = 0usize;
+                while y < area.bottom() {
+                    let mut x = x0;
+                    while x < area.right() {
+                        if tex == "dots" {
+                            pen.circle(pos2(x, y), 1.1 * z.sqrt(), c, None);
+                        } else if nx * ny < 40000.0 {
+                            let p = wobble(pos2(x, y), k, step * 0.5);
+                            pen.circle(p, 0.7 * z.sqrt(), c, None);
+                        }
+                        x += step;
+                        k += 1;
+                    }
+                    y += step;
+                }
+            }
+            _ => {
+                let w = 0.8 * z.sqrt();
+                if matches!(tex, "lines" | "grid" | "linen") {
+                    let sy = if tex == "linen" { step / 3.0 } else { step };
+                    let mut y = first(area.top(), o.y);
+                    while y < area.bottom() {
+                        pen.polyline(&[pos2(area.left(), y), pos2(area.right(), y)], w, if tex == "linen" { c.gamma_multiply(0.5) } else { c }, false);
+                        y += sy;
+                    }
+                }
+                if matches!(tex, "grid" | "linen") {
+                    let sx = if tex == "linen" { step / 3.0 } else { step };
+                    let mut x = first(area.left(), o.x);
+                    while x < area.right() {
+                        pen.polyline(&[pos2(x, area.top()), pos2(x, area.bottom())], w, if tex == "linen" { c.gamma_multiply(0.5) } else { c }, false);
+                        x += sx;
+                    }
+                }
+                if tex == "diagonal" {
+                    let mut x = x0 - area.height();
+                    while x < area.right() {
+                        pen.polyline(&[pos2(x, area.bottom()), pos2(x + area.height(), area.top())], w, c, false);
+                        x += step;
+                    }
+                }
+                if matches!(tex, "waves" | "herringbone" | "triangles" | "crosses") && nx * ny < 60000.0 {
+                    let mut y = y0;
+                    let mut row = 0usize;
+                    while y < area.bottom() {
+                        let mut x = x0 - step;
+                        match tex {
+                            // Wellenlinien quer über die Fläche
+                            "waves" => {
+                                let pts: Vec<Pos2> = (0..=((area.width() + 2.0 * step) / (step / 4.0)) as usize)
+                                    .map(|k| {
+                                        let px = x + k as f32 * step / 4.0;
+                                        pos2(px, y + ((px - o.x) / step * std::f32::consts::PI).sin() * step * 0.18)
+                                    })
+                                    .collect();
+                                pen.polyline(&pts, w, c, false);
+                            }
+                            _ => {
+                                while x < area.right() + step {
+                                    match tex {
+                                        // Fischgrät: kurze Schrägstriche, Zeile für Zeile gespiegelt
+                                        "herringbone" => {
+                                            let d = if row.is_multiple_of(2) { step * 0.45 } else { -step * 0.45 };
+                                            pen.polyline(&[pos2(x, y + step * 0.45), pos2(x + d.abs(), y + step * 0.45 - d)], w, c, false);
+                                        }
+                                        "triangles" => {
+                                            let off = if row.is_multiple_of(2) { 0.0 } else { step / 2.0 };
+                                            let (a, b, t) = (pos2(x + off, y + step * 0.8), pos2(x + off + step * 0.5, y + step * 0.8), pos2(x + off + step * 0.25, y + step * 0.35));
+                                            pen.polyline(&[a, b, t, a], w, c, false);
+                                        }
+                                        _ => {
+                                            let m = pos2(x + step / 2.0, y + step / 2.0);
+                                            let r = step * 0.14;
+                                            pen.polyline(&[m - vec2(r, 0.0), m + vec2(r, 0.0)], w, c, false);
+                                            pen.polyline(&[m - vec2(0.0, r), m + vec2(0.0, r)], w, c, false);
+                                        }
+                                    }
+                                    x += step;
+                                }
+                            }
+                        }
+                        y += step;
+                        row += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) fn draw_all(&self, pen: &mut dyn Pen) {
+        self.backdrop(pen);
+        self.watermark(pen);
+        self.boundaries(pen);
+        self.edges(pen);
+        self.summaries(pen);
+        for p in &self.layout.placed {
+            if let Some(c) = self.clip {
+                // Sprechblasen ragen nach oben hinaus
+                let extra = if self.map.nodes[p.id].callout.is_some() { 160.0 * self.z } else { 20.0 };
+                if !c.expand(extra).intersects(self.r(&p.rect)) {
+                    continue;
+                }
+            }
+            self.node(pen, p);
+        }
+        for p in &self.layout.placed {
+            if self.map.nodes[p.id].callout.is_some() {
+                self.callout(pen, p);
+            }
+        }
+        self.arrows(pen);
+        if self.ui {
+            self.bend_handles(pen);
+        }
+    }
+
+    pub(super) fn boundaries(&self, pen: &mut dyn Pen) {
+        for p in &self.layout.placed {
+            let Some(c) = self.map.nodes[p.id].boundary.as_deref() else { continue };
+            let own = parse_hex(c);
+            let Some(b) = self.layout.subtree_bounds(self.map, p.id) else { continue };
+            let r = self.r(&b).expand(10.0 * self.z);
+            // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)
+            if let Some((d, _)) = design_of(self.map) {
+                let bx = d.boundary;
+                let line = own.or_else(|| design_paint(self.map, p.id, bx.line)).unwrap_or(self.theme.branches[1]);
+                // EdrawMind legt die Füllung der Umrandung durchscheinend über die Fläche
+                let fill = if own.is_some() { Some(line.gamma_multiply(0.16)) } else { design_paint(self.map, p.id, bx.fill).map(|c| c.gamma_multiply(0.3)) };
+                let radius = bx.round.max(4.0) * self.z;
+                if let Some(f) = fill {
+                    pen.rect(r, radius, f, None);
+                }
+                pen.polyline(&rounded_ring(r, radius), bx.lw.max(1.0) * self.z.sqrt(), line, bx.dash);
+                continue;
+            }
+            let col = own.unwrap_or(self.theme.branches[1]);
+            pen.rect(r, 12.0 * self.z, col.gamma_multiply(0.16), Some((1.4 * self.z.sqrt(), col)));
+        }
+    }
+}
