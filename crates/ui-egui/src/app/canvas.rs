@@ -198,7 +198,7 @@ impl Mindfrei {
             let pct = format!("{:.0}", sc * 100.0);
             let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({} %)", &[&pct]) } else { crate::i18n::trf("Maßstab {} %", &[&pct]) };
             let label = format!("{name} · {:.0} × {:.0} mm{pages} · {scale}", ps.0 / crate::page::MM_TO_PT, ps.1 / crate::page::MM_TO_PT);
-            painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), t.text.gamma_multiply(0.6));
+            painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });
             paper
         });
 

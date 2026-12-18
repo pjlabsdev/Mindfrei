@@ -47,10 +47,10 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 }
             });
-            if small(ui, k, Icon::AlignLeft, "Heftrand", "Linker Rand 20 mm zum Abheften (sonst 10 mm)", ps.frame.on() && ps.frame.filing, ps.frame.on()).clicked() {
+            if check_if(ui, "Heftrand", "Linker Rand 20 mm zum Abheften (sonst 10 mm)", ps.frame.on() && ps.frame.filing, ps.frame.on()) {
                 app.exec("style.paper", serde_json::json!({"frame": {"filing": !ps.frame.filing}}));
             }
-            if small(ui, k, Icon::Table, "Feldeinteilung", "Felder 1, 2, 3 … und A, B, C … am Rand zum Auffinden von Stellen auf dem Blatt", ps.frame.kind == FrameKind::Norm && ps.frame.zones, ps.frame.kind == FrameKind::Norm).clicked() {
+            if check_if(ui, "Feldeinteilung", "Felder 1, 2, 3 … und A, B, C … am Rand zum Auffinden von Stellen auf dem Blatt", ps.frame.kind == FrameKind::Norm && ps.frame.zones, ps.frame.kind == FrameKind::Norm) {
                 app.exec("style.paper", serde_json::json!({"frame": {"zones": !ps.frame.zones}}));
             }
         });
@@ -72,7 +72,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Table, "Anzeigen", "Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten", tb.on, true).clicked() {
+            if check(ui, "Anzeigen", "Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten", tb.on) {
                 app.commit_tb_edit();
                 app.exec("style.paper", serde_json::json!({"titleBlock": {"on": !tb.on}}));
             }
@@ -169,7 +169,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.exec("style.paper", serde_json::json!({"titleBlock": {"set": {"index": i, "big": !is_big}}}));
                 }
             }
-            if small(ui, k, Icon::Fit, "Automatisch", "Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten", !tb.custom_layout(), tb.custom_layout()).clicked() {
+            if small(ui, k, Icon::Fit, "Automatisch", "Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten", false, tb.custom_layout()).clicked() {
                 app.exec("style.paper", serde_json::json!({"titleBlock": {"autoLayout": true}}));
             }
         });
