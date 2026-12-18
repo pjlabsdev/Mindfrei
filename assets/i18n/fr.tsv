@@ -2309,6 +2309,130 @@ Nicht geschlossenes Anführungszeichen	Guillemet non fermé
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Appliquez ou annulez les modifications avant de continuer.
 Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Mise en forme › Canevas
 Unbekannter Befehl	Commande inconnue
+Alle Vorlagen	Tous les modèles
+Alle mitgelieferten und eigenen Normblätter	Toutes les feuilles normalisées fournies et personnelles
+Als Normblatt-Vorlage speichern	Enregistrer comme modèle de feuille normalisée
+Als Standard	Définir par défaut
+Als Vorlage speichern	Enregistrer comme modèle
+Anwenden	Appliquer
+Aufteilung	Disposition
+Ausgabedatum	Date d'édition
+Bauherr	Maître d'ouvrage
+Bauplan	Plan de construction
+Bauvorhaben	Projet de construction
+Bearbeitet	Dessiné
+Benennung	Désignation
+Beschreibung	Description
+Breite	Largeur
+Breite des gewählten Felds im Schriftkopf	Largeur du champ sélectionné dans le cartouche
+Breite in Zwölfteln des Schriftkopfs	Largeur en douzièmes du cartouche
+Dokumentenart	Type de document
+Dokumentenlenkung	Maîtrise des documents
+Dokumentenstatus	État du document
+Dokumentnummer	Numéro de document
+Dokumenttitel	Titre du document
+Drei Viertel	Trois quarts
+Eigene Vorlage	Modèle personnel
+Eigene Vorlagen	Modèles personnels
+Ein Drittel	Un tiers
+Ein Sechstel	Un sixième
+Ein Viertel	Un quart
+Eine eigene Vorlage mit diesem Namen wird ersetzt.	Un modèle personnel portant ce nom sera remplacé.
+Einfacher Rahmen	Cadre simple
+Ergänzender Titel	Titre complémentaire
+Erstellt	Établi
+Erstellt durch	Établi par
+Exportieren …	Exporter …
+Feldeinteilung	Repérage
+Felder 1, 2, 3 … und A, B, C … am Rand zum Auffinden von Stellen auf dem Blatt	Zones 1, 2, 3 … et A, B, C … en bordure pour repérer les endroits de la feuille
+Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten	Disposer les champs automatiquement : titre sur toute la largeur, puis colonnes égales
+Felder stehen nebeneinander, bis 12 Zwölftel voll sind; das letzte Feld einer Zeile füllt sie. Platzhalter im Inhalt:	Les champs se suivent jusqu'à 12 douzièmes ; le dernier champ d'une ligne la remplit. Espaces réservés dans le contenu :
+Firma	Société
+Frei	Libre
+Für Projektpläne: Projektnummer, Kunde, Projektleitung, Status, Version	Pour les plans de projet : numéro de projet, client, chef de projet, statut, version
+Für Qualitätsmanagement: Dokumentnummer, Version, Status, Gültig ab, Vertraulichkeit, Erstellt/Geprüft/Freigegeben	Pour le management de la qualité : numéro de document, version, statut, valable à partir du, confidentialité, établi/vérifié/approuvé
+Für Workshops und Besprechungen: Termin, Ort, Moderation, Teilnehmende	Pour ateliers et réunions : date, lieu, animation, participants
+Ganze Breite	Toute la largeur
+Gelöscht.	Supprimé.
+Genehmigt von	Approuvé par
+Gewicht	Poids
+Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher	Mettre le champ sélectionné en grand (p. ex. titre, numéro de dessin) ; la ligne devient plus haute
+Groß	Grand
+Groß setzen	Mettre en grand
+Gültig ab	Valable à partir du
+Halbe Breite	Demi-largeur
+Heftrand	Marge de reliure
+Keine Vorlage gewählt.	Aucun modèle sélectionné.
+Klassisches Schriftfeld für Werkstattzeichnungen: Benennung, Zeichnungsnummer, Werkstoff, Bearbeitet/Geprüft/Norm, mit Normrahmen	Cartouche classique pour dessins d'atelier : désignation, numéro de dessin, matériau, dessiné/vérifié/normalisation, avec cadre normalisé
+Linker Rand 20 mm zum Abheften (sonst 10 mm)	Marge gauche de 20 mm pour le classement (sinon 10 mm)
+Mitgeliefert	Fournis
+Moderation	Animation
+Neue Maps bekommen diese Vorlage	Les nouvelles cartes reçoivent ce modèle
+Neue Maps bekommen diese Vorlage.	Les nouvelles cartes reçoivent ce modèle.
+Neue Maps bekommen keine Vorlage.	Les nouvelles cartes ne reçoivent aucun modèle.
+Noch keine – „Als Vorlage speichern“ oder „Importieren“.	Aucun pour l'instant – « Enregistrer comme modèle » ou « Importer ».
+Norm	Normalisation
+Normblatt-Vorlage	Modèle de feuille normalisée
+Normblatt-Vorlage exportieren	Exporter un modèle de feuille normalisée
+Normblatt-Vorlage importieren	Importer un modèle de feuille normalisée
+Normblatt-Vorlagen	Modèles de feuille normalisée
+Normblatt-Vorlagen verwalten	Gérer les modèles de feuille normalisée
+Normrahmen (ISO 5457)	Cadre normalisé (ISO 5457)
+Normschriftfeld nach DIN EN ISO 7200 mit Normrahmen nach ISO 5457 (Heftrand, Feldeinteilung, Mittenmarken)	Cartouche selon ISO 7200 avec cadre normalisé selon ISO 5457 (marge de reliure, repérage, repères de centrage)
+Ohne Rahmen	Sans cadre
+Papierformat, Rand und Kopfzeile mitspeichern	Enregistrer aussi le format, la marge et l'en-tête
+Planart	Type de plan
+Planindex	Indice
+Planinhalt	Contenu du plan
+Plankopf für Bau- und Architekturpläne: Bauvorhaben, Bauherr, Planverfasser, Planinhalt, Plannummer, Index, mit Heftrand	Cartouche pour plans de construction et d'architecture : projet, maître d'ouvrage, auteur, contenu, numéro de plan, indice, avec marge de reliure
+Plannummer	Numéro de plan
+Planverfasser	Auteur du plan
+Projektnummer	Numéro de projet
+Rahmen bleibt, wie er ist	Le cadre reste inchangé
+Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457	Cadre de la feuille : aucun, simple trait ou cadre normalisé selon ISO 5457
+Rahmen: Norm (ISO 5457)	Cadre : normalisé (ISO 5457)
+Rahmen: einfach	Cadre : simple
+Rahmen: ohne	Cadre : aucun
+Rechtlicher Eigentümer	Propriétaire légal
+Sachnummer	Numéro d'identification
+Schriftkopf (Felder, Aufteilung, Inhalte) und Rahmen dieser Map werden zur eigenen Vorlage.	Le cartouche (champs, disposition, contenu) et le cadre de cette carte deviennent un modèle personnel.
+Schriftkopf und Rahmen als eigene Vorlage speichern	Enregistrer le cartouche et le cadre comme modèle personnel
+Schriftkopf und Rahmen dieser Vorlage auf die Map übernehmen – eingetragene Inhalte bleiben	Appliquer le cartouche et le cadre de ce modèle à la carte – le contenu saisi est conservé
+Schriftkopf-Vorlage: Bauplan	Modèle de cartouche : plan de construction
+Schriftkopf-Vorlage: Besprechung	Modèle de cartouche : réunion
+Schriftkopf-Vorlage: Dokumentenlenkung	Modèle de cartouche : maîtrise des documents
+Schriftkopf-Vorlage: ISO 7200	Modèle de cartouche : ISO 7200
+Schriftkopf-Vorlage: Werkstatt	Modèle de cartouche : atelier
+Speichern …	Enregistrer …
+Standard aufheben	Retirer par défaut
+Technische Referenz	Référence technique
+Umbenannt.	Renommé.
+Verantwortliche Abteilung	Service responsable
+Vertraulichkeit	Confidentialité
+Verwalten …	Gérer …
+Vorlage als Datei speichern, z. B. zum Weitergeben	Enregistrer le modèle dans un fichier, p. ex. pour le partager
+Vorlage angewendet.	Modèle appliqué.
+Vorlage exportiert: {}	Modèle exporté : {}
+Vorlage gespeichert: {}	Modèle enregistré : {}
+Vorlage importiert: {}	Modèle importé : {}
+Vorlagen ansehen, anwenden, umbenennen, löschen, als Standard festlegen, importieren und exportieren	Afficher, appliquer, renommer, supprimer, définir par défaut, importer et exporter des modèles
+Werkstatt	Atelier
+Werkstoff	Matériau
+Zeichnungsrahmen	Cadre de dessin
+Zwei Drittel	Deux tiers
+wofür die Vorlage gedacht ist	à quoi sert le modèle
+{} Felder	{} champs
+Als Normblatt speichern	Enregistrer comme feuille normalisée
+Normblatt als Standard	Feuille normalisée par défaut
+Normblatt anwenden	Appliquer une feuille normalisée
+Normblatt exportieren	Exporter une feuille normalisée
+Normblatt importieren	Importer une feuille normalisée
+Normblatt löschen	Supprimer une feuille normalisée
+Normblatt umbenennen	Renommer une feuille normalisée
+Normblätter auflisten	Lister les feuilles normalisées
+ISO 7200	ISO 7200
+Änderungsindex	Indice de révision
+Vorlage „{}“ endgültig löschen?	Supprimer définitivement le modèle « {} » ?
 Diese Dateien gibt es schon. Ersetzen?	Ces fichiers existent déjà. Les remplacer ?
 Sicherung fehlgeschlagen:	Échec de la sauvegarde :
 Das Thema ist gesperrt (Start › Sperren hebt es auf)	Le sujet est verrouillé (Accueil › Verrouiller le déverrouille)

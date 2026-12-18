@@ -2309,6 +2309,130 @@ Nicht geschlossenes Anführungszeichen	Unclosed quotation mark
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Apply or cancel your edits first.
 Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Switch the app between light and dark; set the paper in Design › Canvas
 Unbekannter Befehl	Unknown command
+Alle Vorlagen	All templates
+Alle mitgelieferten und eigenen Normblätter	All built-in and custom standard sheets
+Als Normblatt-Vorlage speichern	Save as standard sheet template
+Als Standard	Set as default
+Als Vorlage speichern	Save as template
+Anwenden	Apply
+Aufteilung	Layout
+Ausgabedatum	Date of issue
+Bauherr	Client
+Bauplan	Building plan
+Bauvorhaben	Building project
+Bearbeitet	Drawn
+Benennung	Designation
+Beschreibung	Description
+Breite	Width
+Breite des gewählten Felds im Schriftkopf	Width of the selected field in the title block
+Breite in Zwölfteln des Schriftkopfs	Width in twelfths of the title block
+Dokumentenart	Document type
+Dokumentenlenkung	Document control
+Dokumentenstatus	Document status
+Dokumentnummer	Document number
+Dokumenttitel	Document title
+Drei Viertel	Three quarters
+Eigene Vorlage	Custom template
+Eigene Vorlagen	Custom templates
+Ein Drittel	One third
+Ein Sechstel	One sixth
+Ein Viertel	One quarter
+Eine eigene Vorlage mit diesem Namen wird ersetzt.	A custom template with this name will be replaced.
+Einfacher Rahmen	Simple frame
+Ergänzender Titel	Supplementary title
+Erstellt	Prepared
+Erstellt durch	Created by
+Exportieren …	Export …
+Feldeinteilung	Grid reference
+Felder 1, 2, 3 … und A, B, C … am Rand zum Auffinden von Stellen auf dem Blatt	Zones 1, 2, 3 … and A, B, C … along the border to locate places on the sheet
+Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten	Arrange fields automatically: title across the full width, then equal columns
+Felder stehen nebeneinander, bis 12 Zwölftel voll sind; das letzte Feld einer Zeile füllt sie. Platzhalter im Inhalt:	Fields sit side by side until 12 twelfths are full; the last field of a row fills it. Placeholders in the content:
+Firma	Company
+Frei	Custom
+Für Projektpläne: Projektnummer, Kunde, Projektleitung, Status, Version	For project plans: project number, client, project lead, status, version
+Für Qualitätsmanagement: Dokumentnummer, Version, Status, Gültig ab, Vertraulichkeit, Erstellt/Geprüft/Freigegeben	For quality management: document number, version, status, valid from, confidentiality, prepared/checked/approved
+Für Workshops und Besprechungen: Termin, Ort, Moderation, Teilnehmende	For workshops and meetings: date, location, facilitator, attendees
+Ganze Breite	Full width
+Gelöscht.	Deleted.
+Genehmigt von	Approved by
+Gewicht	Weight
+Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher	Set the selected field large (e.g. title, drawing number); the row gets taller
+Groß	Large
+Groß setzen	Set large
+Gültig ab	Valid from
+Halbe Breite	Half width
+Heftrand	Filing margin
+Keine Vorlage gewählt.	No template selected.
+Klassisches Schriftfeld für Werkstattzeichnungen: Benennung, Zeichnungsnummer, Werkstoff, Bearbeitet/Geprüft/Norm, mit Normrahmen	Classic title block for workshop drawings: designation, drawing number, material, drawn/checked/standards, with standard frame
+Linker Rand 20 mm zum Abheften (sonst 10 mm)	Left margin 20 mm for filing (otherwise 10 mm)
+Mitgeliefert	Built-in
+Moderation	Facilitator
+Neue Maps bekommen diese Vorlage	New maps get this template
+Neue Maps bekommen diese Vorlage.	New maps get this template.
+Neue Maps bekommen keine Vorlage.	New maps get no template.
+Noch keine – „Als Vorlage speichern“ oder „Importieren“.	None yet – “Save as template” or “Import”.
+Norm	Standards
+Normblatt-Vorlage	Standard sheet template
+Normblatt-Vorlage exportieren	Export standard sheet template
+Normblatt-Vorlage importieren	Import standard sheet template
+Normblatt-Vorlagen	Standard sheet templates
+Normblatt-Vorlagen verwalten	Manage standard sheet templates
+Normrahmen (ISO 5457)	Standard frame (ISO 5457)
+Normschriftfeld nach DIN EN ISO 7200 mit Normrahmen nach ISO 5457 (Heftrand, Feldeinteilung, Mittenmarken)	Title block to ISO 7200 with standard frame to ISO 5457 (filing margin, grid reference, centring marks)
+Ohne Rahmen	No frame
+Papierformat, Rand und Kopfzeile mitspeichern	Also save paper size, margin and header
+Planart	Plan type
+Planindex	Revision
+Planinhalt	Plan content
+Plankopf für Bau- und Architekturpläne: Bauvorhaben, Bauherr, Planverfasser, Planinhalt, Plannummer, Index, mit Heftrand	Title block for building and architectural plans: project, client, plan author, content, plan number, revision, with filing margin
+Plannummer	Plan number
+Planverfasser	Plan author
+Projektnummer	Project number
+Rahmen bleibt, wie er ist	Frame stays as it is
+Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457	Sheet frame: none, simple line or standard frame to ISO 5457
+Rahmen: Norm (ISO 5457)	Frame: standard (ISO 5457)
+Rahmen: einfach	Frame: simple
+Rahmen: ohne	Frame: none
+Rechtlicher Eigentümer	Legal owner
+Sachnummer	Identification number
+Schriftkopf (Felder, Aufteilung, Inhalte) und Rahmen dieser Map werden zur eigenen Vorlage.	The title block (fields, layout, content) and frame of this map become a custom template.
+Schriftkopf und Rahmen als eigene Vorlage speichern	Save title block and frame as a custom template
+Schriftkopf und Rahmen dieser Vorlage auf die Map übernehmen – eingetragene Inhalte bleiben	Apply this template's title block and frame to the map – entered content is kept
+Schriftkopf-Vorlage: Bauplan	Title block template: building plan
+Schriftkopf-Vorlage: Besprechung	Title block template: meeting
+Schriftkopf-Vorlage: Dokumentenlenkung	Title block template: document control
+Schriftkopf-Vorlage: ISO 7200	Title block template: ISO 7200
+Schriftkopf-Vorlage: Werkstatt	Title block template: workshop
+Speichern …	Save …
+Standard aufheben	Remove default
+Technische Referenz	Technical reference
+Umbenannt.	Renamed.
+Verantwortliche Abteilung	Responsible department
+Vertraulichkeit	Confidentiality
+Verwalten …	Manage …
+Vorlage als Datei speichern, z. B. zum Weitergeben	Save the template as a file, e.g. to share it
+Vorlage angewendet.	Template applied.
+Vorlage exportiert: {}	Template exported: {}
+Vorlage gespeichert: {}	Template saved: {}
+Vorlage importiert: {}	Template imported: {}
+Vorlagen ansehen, anwenden, umbenennen, löschen, als Standard festlegen, importieren und exportieren	View, apply, rename, delete, set as default, import and export templates
+Werkstatt	Workshop
+Werkstoff	Material
+Zeichnungsrahmen	Drawing frame
+Zwei Drittel	Two thirds
+wofür die Vorlage gedacht ist	what the template is for
+{} Felder	{} fields
+Als Normblatt speichern	Save as standard sheet
+Normblatt als Standard	Standard sheet as default
+Normblatt anwenden	Apply standard sheet
+Normblatt exportieren	Export standard sheet
+Normblatt importieren	Import standard sheet
+Normblatt löschen	Delete standard sheet
+Normblatt umbenennen	Rename standard sheet
+Normblätter auflisten	List standard sheets
+ISO 7200	ISO 7200
+Änderungsindex	Revision index
+Vorlage „{}“ endgültig löschen?	Delete template “{}” permanently?
 Diese Dateien gibt es schon. Ersetzen?	These files already exist. Replace them?
 Sicherung fehlgeschlagen:	Backup failed:
 Das Thema ist gesperrt (Start › Sperren hebt es auf)	The topic is locked (Home › Lock unlocks it)

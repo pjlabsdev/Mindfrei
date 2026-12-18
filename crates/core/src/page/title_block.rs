@@ -1,9 +1,11 @@
-//! Schriftkopf: Felder, Vorlagen und Aufteilung.
+//! Schriftkopf: Felder und Aufteilung.
 
 use super::*;
 
-/// Schriftkopf wie in technischen Zeichnungen: Kasten mit Feldern (Bezeichnung und Inhalt),
-/// das erste Feld groß über die ganze Breite.
+/// Schriftkopf wie in technischen Zeichnungen: Kasten mit Feldern (Bezeichnung und Inhalt).
+/// Ohne eigene Aufteilung steht das erste Feld groß über die ganze Breite, die übrigen in
+/// gleich breiten Spalten; mit Aufteilung ([`TitleBlock::layout`]) hat jedes Feld eine Breite
+/// in Zwölfteln und kann groß gesetzt werden – so lassen sich Normschriftfelder nachbauen.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TitleBlock {
     pub on: bool,
@@ -11,89 +13,48 @@ pub struct TitleBlock {
     pub pages: TbPages,
     /// Bezeichnung und Inhalt; der Inhalt darf Platzhalter enthalten (siehe [`PageVars::fill`])
     pub fields: Vec<(String, String)>,
+    /// Breite und Größe je Feld (gleich lang wie `fields`) oder leer = automatisch
+    pub layout: Vec<TbSpan>,
+    /// Breite des Kastens in mm (Norm: 180 mm)
+    pub width_mm: f32,
 }
+
+/// Breite eines Felds in Zwölfteln des Kastens (1–12) und ob es groß gesetzt wird.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TbSpan {
+    pub span: u8,
+    pub big: bool,
+}
+
+impl TbSpan {
+    pub const fn new(span: u8, big: bool) -> Self {
+        TbSpan { span, big }
+    }
+    pub fn clamp(self) -> Self {
+        TbSpan { span: self.span.clamp(1, TB_GRID), big: self.big }
+    }
+}
+
+impl Default for TbSpan {
+    fn default() -> Self {
+        TbSpan { span: 4, big: false }
+    }
+}
+
+/// Spalten des Rasters für [`TbSpan::span`]
+pub const TB_GRID: u8 = 12;
+
+/// Breite des Schriftkopfs nach ISO 7200 in mm
+pub const TB_WIDTH_MM: f32 = 180.0;
 
 impl Default for TitleBlock {
     fn default() -> Self {
-        TitleBlock { on: false, corner: Corner::BottomRight, pages: TbPages::All, fields: Vec::new() }
-    }
-}
-
-/// Felder eines neuen Schriftkopfs. Die Bezeichnungen sind deutsche Texte der Oberfläche und
-/// werden beim Zeichnen übersetzt.
-pub const TITLE_BLOCK_DEFAULT: &[(&str, &str)] = &[
-    ("Titel", "{titel}"),
-    ("Projekt", ""),
-    ("Organisation", ""),
-    ("Erstellt von", ""),
-    ("Geprüft von", ""),
-    ("Datum", "{datum}"),
-    ("Version", "1.0"),
-    ("Maßstab", "{maßstab}"),
-    ("Format", "{format}"),
-    ("Blatt", "{seite} / {seiten}"),
-];
-
-/// Vorlage für einen Schriftkopf: Kennung, Name in der Oberfläche, Felder.
-pub struct TbPreset {
-    pub id: &'static str,
-    pub name: &'static str,
-    pub tip: &'static str,
-    pub fields: &'static [(&'static str, &'static str)],
-}
-
-/// Vorlagen der Galerie im Menüband (erste = Standard).
-pub const TITLE_BLOCK_PRESETS: &[TbPreset] = &[
-    TbPreset { id: "standard", name: "Standard", tip: "Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt", fields: TITLE_BLOCK_DEFAULT },
-    TbPreset {
-        id: "compact",
-        name: "Kompakt",
-        tip: "Titel, Ersteller, Datum und Blatt in einer Zeile",
-        fields: &[("Titel", "{titel}"), ("Erstellt von", ""), ("Datum", "{datum}"), ("Blatt", "{seite} / {seiten}")],
-    },
-    TbPreset {
-        id: "technical",
-        name: "Technisch",
-        tip: "Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision",
-        fields: &[
-            ("Titel", "{titel}"),
-            ("Zeichnungsnummer", ""),
-            ("Projekt", ""),
-            ("Organisation", ""),
-            ("Gezeichnet", ""),
-            ("Geprüft", ""),
-            ("Freigegeben", ""),
-            ("Datum", "{datum}"),
-            ("Revision", "A"),
-            ("Maßstab", "{maßstab}"),
-            ("Format", "{format}"),
-            ("Blatt", "{seite} / {seiten}"),
-        ],
-    },
-    TbPreset {
-        id: "project",
-        name: "Projekt",
-        tip: "Für Projektpläne: Kunde, Projektleitung, Status, Version",
-        fields: &[("Titel", "{titel}"), ("Projekt", ""), ("Kunde", ""), ("Projektleitung", ""), ("Status", ""), ("Version", "1.0"), ("Datum", "{datum}"), ("Blatt", "{seite} / {seiten}")],
-    },
-    TbPreset { id: "minimal", name: "Nur Titel", tip: "Nur Titel und Datum", fields: &[("Titel", "{titel}"), ("Datum", "{datum}")] },
-];
-
-impl TbPreset {
-    pub fn find(id: &str) -> Option<&'static TbPreset> {
-        TITLE_BLOCK_PRESETS.iter().find(|p| p.id.eq_ignore_ascii_case(id))
-    }
-    pub fn fields_owned(&self) -> Vec<(String, String)> {
-        self.fields.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect()
-    }
-    /// Entsprechen die Bezeichnungen der Felder dieser Vorlage?
-    pub fn matches(&self, fields: &[(String, String)]) -> bool {
-        fields.len() == self.fields.len() && fields.iter().zip(self.fields).all(|(a, b)| a.0 == b.0)
+        TitleBlock { on: false, corner: Corner::BottomRight, pages: TbPages::All, fields: Vec::new(), layout: Vec::new(), width_mm: TB_WIDTH_MM }
     }
 }
 
 /// Höchstzahl der Felder eines Schriftkopfs
-pub const TITLE_BLOCK_MAX: usize = 16;
+pub const TITLE_BLOCK_MAX: usize = 24;
 
 /// Ein Feld des Schriftkopfs, Maße in pt relativ zur linken oberen Ecke des Blatts.
 #[derive(Clone, Debug, PartialEq)]
@@ -121,6 +82,9 @@ pub(super) const TB_TITLE_MM: f32 = 14.0;
 
 pub(super) const TB_GAP_MM: f32 = 4.0;
 
+/// Eine Zeile der Aufteilung: Felder mit Anfangsspalte und Breite (Zwölftel), groß ja/nein.
+type Row = (Vec<(usize, u8, u8)>, bool);
+
 impl TitleBlock {
     pub fn visible(&self) -> bool {
         self.on && !self.fields.is_empty()
@@ -136,6 +100,43 @@ impl TitleBlock {
             }
     }
 
+    /// Hat der Schriftkopf eine eigene Aufteilung?
+    pub fn custom_layout(&self) -> bool {
+        !self.layout.is_empty() && self.layout.len() == self.fields.len()
+    }
+
+    /// Breite und Größe von Feld `i` (auch bei automatischer Aufteilung).
+    pub fn span_of(&self, i: usize) -> TbSpan {
+        if self.custom_layout() {
+            return self.layout.get(i).copied().unwrap_or_default();
+        }
+        if i == 0 {
+            TbSpan::new(TB_GRID, true)
+        } else {
+            TbSpan::new(4, false)
+        }
+    }
+
+    /// Schreibt die automatische Aufteilung als eigene aus, damit ein Feld eine Breite bekommt.
+    pub fn make_layout_explicit(&mut self, width_pt: f32) {
+        if self.custom_layout() {
+            return;
+        }
+        let cols = Self::columns(width_pt) as u8;
+        let rest = self.fields.len().saturating_sub(1);
+        self.layout = (0..self.fields.len())
+            .map(|i| {
+                if i == 0 {
+                    return TbSpan::new(TB_GRID, true);
+                }
+                let c = ((i - 1) % cols as usize) as u8;
+                // letztes Feld füllt die Zeile
+                let n = if i == rest { cols - c } else { 1 };
+                TbSpan::new(TB_GRID / cols * n, false)
+            })
+            .collect();
+    }
+
     pub(super) fn columns(width_pt: f32) -> usize {
         if width_pt >= 120.0 * MM_TO_PT {
             3
@@ -144,20 +145,79 @@ impl TitleBlock {
         }
     }
 
-    /// Breite und Höhe des Kastens in pt auf einem Blatt der Breite `page_w` (pt) mit Rand `margin` (pt).
-    pub fn size(&self, page_w: f32, margin: f32) -> (f32, f32) {
+    /// Felder in Zeilen: bei eigener Aufteilung nach Breite gepackt, sonst Titel + Spalten.
+    fn rows(&self, width_pt: f32) -> Vec<Row> {
+        let n = self.fields.len();
+        if n == 0 {
+            return Vec::new();
+        }
+        if !self.custom_layout() {
+            let cols = Self::columns(width_pt);
+            let unit = TB_GRID / cols as u8;
+            let mut rows = vec![(vec![(0, 0, TB_GRID)], true)];
+            let rest: Vec<usize> = (1..n).collect();
+            for chunk in rest.chunks(cols) {
+                let mut r: Vec<(usize, u8, u8)> = chunk.iter().enumerate().map(|(c, &f)| (f, c as u8 * unit, unit)).collect();
+                if let Some(last) = r.last_mut() {
+                    last.2 = TB_GRID - last.1;
+                }
+                rows.push((r, false));
+            }
+            return rows;
+        }
+        let mut rows: Vec<Row> = Vec::new();
+        let mut cur: Vec<(usize, u8, u8)> = Vec::new();
+        let mut used = 0u8;
+        let mut big = false;
+        for (i, sp) in self.layout.iter().map(|s| s.clamp()).enumerate() {
+            if used + sp.span > TB_GRID && !cur.is_empty() {
+                rows.push((std::mem::take(&mut cur), big));
+                used = 0;
+                big = false;
+            }
+            cur.push((i, used, sp.span));
+            used += sp.span;
+            big |= sp.big;
+        }
+        if !cur.is_empty() {
+            rows.push((cur, big));
+        }
+        // letztes Feld jeder Zeile füllt sie
+        for (r, _) in rows.iter_mut() {
+            if let Some(last) = r.last_mut() {
+                last.2 = TB_GRID - last.1;
+            }
+        }
+        rows
+    }
+
+    /// Breite des Kastens in pt auf einem Blatt mit `room` pt freier Breite.
+    fn width(&self, room: f32) -> f32 {
+        (self.width_mm.clamp(60.0, 400.0) * MM_TO_PT).min(room).max(40.0 * MM_TO_PT)
+    }
+
+    /// Breite und Höhe des Kastens in pt bei `room` pt freier Breite.
+    pub fn size_in(&self, room: f32) -> (f32, f32) {
         if !self.visible() {
             return (0.0, 0.0);
         }
-        let w = (180.0 * MM_TO_PT).min(page_w - 2.0 * margin).max(40.0 * MM_TO_PT);
-        let rest = self.fields.len().saturating_sub(1);
-        let rows = rest.div_ceil(Self::columns(w));
-        (w, (TB_TITLE_MM + rows as f32 * TB_ROW_MM) * MM_TO_PT)
+        let w = self.width(room);
+        let h: f32 = self.rows(w).iter().map(|(_, big)| if *big { TB_TITLE_MM } else { TB_ROW_MM }).sum();
+        (w, h * MM_TO_PT)
+    }
+
+    /// Breite und Höhe des Kastens in pt auf einem Blatt der Breite `page_w` (pt) mit Rand `margin` (pt).
+    pub fn size(&self, page_w: f32, margin: f32) -> (f32, f32) {
+        self.size_in(page_w - 2.0 * margin)
     }
 
     /// Platz in pt, den der Schriftkopf oben oder unten auf dem Blatt belegt (mit Abstand zur Map).
     pub fn reserve(&self, page_w: f32, margin: f32) -> f32 {
-        let (_, h) = self.size(page_w, margin);
+        self.reserve_in(page_w - 2.0 * margin)
+    }
+
+    pub fn reserve_in(&self, room: f32) -> f32 {
+        let (_, h) = self.size_in(room);
         if h > 0.0 {
             h + TB_GAP_MM * MM_TO_PT
         } else {
@@ -165,34 +225,85 @@ impl TitleBlock {
         }
     }
 
-    /// Äußerer Kasten (x, y, w, h) und Felder, alles in pt relativ zum Blatt.
-    pub fn cells(&self, page: (f32, f32), margin: f32) -> ((f32, f32, f32, f32), Vec<TbCell>) {
-        let (w, h) = self.size(page.0, margin);
+    /// Äußerer Kasten (x, y, w, h) und Felder, alles in pt relativ zum Blatt; der Kasten liegt
+    /// in der gewählten Ecke von `area` (x, y, w, h).
+    pub fn cells_in(&self, area: (f32, f32, f32, f32)) -> ((f32, f32, f32, f32), Vec<TbCell>) {
+        let (w, h) = self.size_in(area.2);
         if w <= 0.0 {
             return ((0.0, 0.0, 0.0, 0.0), Vec::new());
         }
-        let m = margin.max(4.0 * MM_TO_PT);
-        let x = if self.corner.right() { page.0 - m - w } else { m };
-        let y = if self.corner.bottom() { page.1 - m - h } else { m };
-        let title_h = TB_TITLE_MM * MM_TO_PT;
-        let mut out = vec![TbCell { x, y, w, h: title_h, field: 0, big: true }];
-        let cols = Self::columns(w);
-        let rest = self.fields.len() - 1;
-        let row_h = TB_ROW_MM * MM_TO_PT;
-        let cw = w / cols as f32;
-        for i in 0..rest {
-            let (r, c) = (i / cols, i % cols);
-            // letztes Feld füllt die Zeile
-            let span = if i == rest - 1 { cols - c } else { 1 };
-            out.push(TbCell { x: x + c as f32 * cw, y: y + title_h + r as f32 * row_h, w: cw * span as f32, h: row_h, field: i + 1, big: false });
+        let x = if self.corner.right() { area.0 + area.2 - w } else { area.0 };
+        let y = if self.corner.bottom() { area.1 + area.3 - h } else { area.1 };
+        let unit = w / TB_GRID as f32;
+        let mut out = Vec::new();
+        let mut ry = y;
+        for (row, big) in self.rows(w) {
+            let rh = if big { TB_TITLE_MM } else { TB_ROW_MM } * MM_TO_PT;
+            for (f, c, span) in row {
+                out.push(TbCell { x: x + c as f32 * unit, y: ry, w: span as f32 * unit, h: rh, field: f, big: self.span_of(f).big });
+            }
+            ry += rh;
         }
         ((x, y, w, h), out)
     }
 
+    /// Wie [`Self::cells_in`] auf einem Blatt ohne Rahmen mit Rand `margin` (pt).
+    pub fn cells(&self, page: (f32, f32), margin: f32) -> ((f32, f32, f32, f32), Vec<TbCell>) {
+        let m = margin.max(4.0 * MM_TO_PT);
+        self.cells_in((m, m, page.0 - 2.0 * m, page.1 - 2.0 * m))
+    }
+
+    /// Feld einfügen, löschen, verschieben: die Aufteilung zieht mit.
+    pub fn insert_field(&mut self, at: usize, field: (String, String), span: TbSpan) {
+        let at = at.min(self.fields.len());
+        if self.custom_layout() {
+            self.layout.insert(at, span);
+        }
+        self.fields.insert(at, field);
+    }
+
+    pub fn remove_field(&mut self, i: usize) {
+        if i >= self.fields.len() {
+            return;
+        }
+        if self.custom_layout() {
+            self.layout.remove(i);
+        }
+        self.fields.remove(i);
+    }
+
+    pub fn move_field(&mut self, from: usize, to: usize) {
+        let n = self.fields.len();
+        if from >= n || to >= n {
+            return;
+        }
+        if self.custom_layout() {
+            let s = self.layout.remove(from);
+            self.layout.insert(to, s);
+        }
+        let f = self.fields.remove(from);
+        self.fields.insert(to, f);
+    }
+
     pub(super) fn encode(&self) -> (String, String) {
-        let head = if self.on || !self.fields.is_empty() { format!("{}:{}:{}", if self.on { "on" } else { "off" }, self.corner.id(), self.pages.id()) } else { String::new() };
+        let w = if (self.width_mm - TB_WIDTH_MM).abs() > 0.05 { format!(":{}", self.width_mm) } else { String::new() };
+        let head = if self.on || !self.fields.is_empty() { format!("{}:{}:{}{w}", if self.on { "on" } else { "off" }, self.corner.id(), self.pages.id()) } else { String::new() };
+        let custom = self.custom_layout();
         // „;“ und „=“ trennen die Gestaltung der Map: Felder deshalb mit „,“ und „:“
-        let fields = self.fields.iter().map(|(l, v)| format!("{}:{}", esc(l), esc(v))).collect::<Vec<_>>().join(",");
+        let fields = self
+            .fields
+            .iter()
+            .enumerate()
+            .map(|(i, (l, v))| {
+                let mut s = format!("{}:{}", esc(l), esc(v));
+                if custom {
+                    let sp = self.layout[i];
+                    s.push_str(&format!(":{}{}", sp.span, if sp.big { "b" } else { "" }));
+                }
+                s
+            })
+            .collect::<Vec<_>>()
+            .join(",");
         (head, fields)
     }
 
@@ -206,15 +317,29 @@ impl TitleBlock {
         if let Some(p) = it.next().and_then(TbPages::parse) {
             tb.pages = p;
         }
+        if let Some(w) = it.next().and_then(|w| w.parse::<f32>().ok()).filter(|w| w.is_finite()) {
+            tb.width_mm = w.clamp(60.0, 400.0);
+        }
+        let mut layout = Vec::new();
         tb.fields = fields
             .split(',')
             .filter(|f| !f.is_empty())
             .take(TITLE_BLOCK_MAX)
             .map(|f| {
-                let (l, v) = f.split_once(':').unwrap_or((f, ""));
+                let mut p = f.splitn(3, ':');
+                let l = p.next().unwrap_or_default();
+                let v = p.next().unwrap_or_default();
+                if let Some(sp) = p.next() {
+                    let big = sp.ends_with('b');
+                    let n = sp.trim_end_matches('b').parse::<u8>().unwrap_or(4);
+                    layout.push(TbSpan::new(n, big).clamp());
+                }
                 (unesc(l), unesc(v))
             })
             .collect();
+        if layout.len() == tb.fields.len() {
+            tb.layout = layout;
+        }
         tb
     }
 }
