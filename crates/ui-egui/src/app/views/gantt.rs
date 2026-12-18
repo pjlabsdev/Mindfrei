@@ -72,6 +72,16 @@ impl Mindfrei {
                 let small = FontId::proportional(10.5);
                 // erste Beschriftung aus `labels`, die in `room` Punkte passt
                 let fitting = |labels: Vec<String>, f: &FontId, room: f32| labels.into_iter().find(|t| p.layout_no_wrap(t.clone(), f.clone(), k.text).size().x <= room);
+                // Trennlinie von Jahr/Monat: läuft nicht durch die Zeile der Kalenderwochen, die hat
+                // eigene Striche an jedem Montag (wie die Zeitskala in Project)
+                let divider = |x: f32, from: f32, stroke: Stroke| {
+                    if show.weeks && from < week_y {
+                        p.line_segment([pos2(x, from), pos2(x, week_y)], stroke);
+                        p.line_segment([pos2(x, day_y), pos2(x, bottom)], stroke);
+                    } else {
+                        p.line_segment([pos2(x, from), pos2(x, bottom)], stroke);
+                    }
+                };
                 let n = days as i64;
                 let mut last_month = 0;
                 for dd in 0..=n {
@@ -90,7 +100,7 @@ impl Mindfrei {
                             p.text(pos2(x + 3.0, year_y), Align2::LEFT_TOP, label, FontId::proportional(12.5), k.text);
                         }
                         if dd > 0 {
-                            p.line_segment([pos2(x, year_y), pos2(x, bottom)], Stroke::new(1.5, k.dim));
+                            divider(x, year_y, Stroke::new(1.5, k.dim));
                         }
                     }
                     if m != last_month {
@@ -107,7 +117,7 @@ impl Mindfrei {
                                 p.text(pos2(x + 3.0, month_y + 2.0), Align2::LEFT_TOP, label, font.clone(), k.text);
                             }
                         }
-                        p.line_segment([pos2(x, month_y), pos2(x, bottom)], Stroke::new(1.0, k.border));
+                        divider(x, month_y, Stroke::new(1.0, k.border));
                         last_month = m;
                     }
                     // Kalenderwoche (ISO 8601): an jedem Montag und am Anfang der Zeitachse

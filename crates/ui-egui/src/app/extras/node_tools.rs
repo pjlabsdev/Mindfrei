@@ -116,7 +116,8 @@ impl Mindfrei {
         pos.x = pos.x.clamp(area.left() + 4.0, (area.right() - w - 4.0).max(area.left() + 4.0));
         let mut run: Option<&'static str> = None;
         let mut marker: Option<Option<&'static str>> = None;
-        egui::Area::new(egui::Id::unique("pj_minibar")).order(egui::Order::Foreground).fixed_pos(pos).interactable(true).show(ctx, |ui| {
+        // Middle: Kontextmenüs und Popups (Foreground) liegen darüber, wie in Office
+        egui::Area::new(egui::Id::unique("pj_minibar")).order(egui::Order::Middle).fixed_pos(pos).interactable(true).show(ctx, |ui| {
             egui::Frame::NONE
                 .fill(k.menu_bg)
                 .stroke(Stroke::new(1.0, k.border))

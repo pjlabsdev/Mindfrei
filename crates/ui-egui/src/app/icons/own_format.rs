@@ -176,10 +176,6 @@ pub(super) fn paint_own_format(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.circle(8.0, 8.0, 6.5, None, Some(c));
             g.circle(8.0, 8.0, 2.0, Some(accent), None);
         }
-        Icon::Minimap => {
-            g.rect(1.0, 2.0, 14.0, 12.0, 1.0, None, Some(c));
-            g.rect(8.0, 8.5, 6.0, 4.5, 0.5, Some(accent.gamma_multiply(0.3)), Some(accent));
-        }
         Icon::Selection => {
             for (a, b) in [((1.0, 1.0), (5.0, 1.0)), ((11.0, 1.0), (15.0, 1.0)), ((1.0, 15.0), (5.0, 15.0)), ((11.0, 15.0), (15.0, 15.0))] {
                 g.line(&[a, b], c, 1.2);

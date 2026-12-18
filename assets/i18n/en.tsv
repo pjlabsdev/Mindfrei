@@ -270,10 +270,8 @@ Rückgängig-Schritte	Undo steps
 Absturzsicherung alle	Crash backup every
 Sekunden	seconds
 Automatisches Speichern	Automatic saving
-Zoom beim Öffnen	Zoom when opening
 An Fenster anpassen	Fit to window
 Bildschirmlupe	Magnifier
-Animationen	Animations
 Animationen beim Klicken (wie in Office)	Click animations (as in Office)
 Optionen für Agenten (MCP)	Options for agents (MCP)
 Einstellungen zurücksetzen	Reset settings
@@ -2515,6 +2513,8 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: row with the calen
 Gantt: Heute-Linie ein/aus	Gantt: today line on/off
 Gantt: Jahr ein/aus	Gantt: year on/off
 Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off
+Zoom beim Öffnen:	Zoom when opening:
+Animationen:	Animations:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
 Blätter	Sheets
 Gewähltes Feld	Selected field

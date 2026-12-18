@@ -270,10 +270,8 @@ Rückgängig-Schritte	Pasos de deshacer
 Absturzsicherung alle	Copia de seguridad cada
 Sekunden	segundos
 Automatisches Speichern	Guardado automático
-Zoom beim Öffnen	Zoom al abrir
 An Fenster anpassen	Ajustar a la ventana
 Bildschirmlupe	Lupa
-Animationen	Animaciones
 Animationen beim Klicken (wie in Office)	Animaciones al hacer clic (como en Office)
 Optionen für Agenten (MCP)	Opciones para agentes (MCP)
 Einstellungen zurücksetzen	Restablecer configuración
@@ -2515,6 +2513,8 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: fila con las seman
 Gantt: Heute-Linie ein/aus	Gantt: línea de hoy sí/no
 Gantt: Jahr ein/aus	Gantt: año sí/no
 Gantt: Kalenderwochen ein/aus	Gantt: semanas del calendario sí/no
+Zoom beim Öffnen:	Zoom al abrir:
+Animationen:	Animaciones:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Haga clic en un campo del cajetín para editarlo aquí.
 Blätter	Hojas
 Gewähltes Feld	Campo seleccionado
