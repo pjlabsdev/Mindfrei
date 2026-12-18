@@ -218,7 +218,13 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
     // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
     let w = n.prop_f32(crate::model::P_WIDTH).map_or(w, |fw| w.max(fw));
     let h = n.prop_f32(crate::model::P_HEIGHT).map_or(h, |fh| h.max(fh));
-    shape_outer(node_shape(map, n), w, h)
+    shape_outer(frame_shape(map, id, depth), w, h)
+}
+
+/// Umrissform für Größe und Textfläche: eigene Form, sonst die Form der Designvorlage.
+pub fn frame_shape(map: &Map, id: NodeId, depth: usize) -> Option<&str> {
+    let n = &map.nodes[id];
+    node_shape(map, n).or_else(|| design_of(map).and_then(|(d, _)| design_kind(d.level(depth, n.free.is_some()).shape)))
 }
 
 /// Eigene Form eines Punkts; in der Blasen-Anordnung sind alle Punkte ohne eigene Form Ellipsen.

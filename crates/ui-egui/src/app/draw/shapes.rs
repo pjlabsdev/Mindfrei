@@ -28,8 +28,6 @@ pub(super) fn design_padding(shape: u8, depth: usize) -> egui::Vec2 {
     match shape {
         5 | 6 => vec2(6.0, if depth == 0 { 8.0 } else { 4.0 }),
         11 => vec2(base.x + 4.0, base.y),
-        3 | 4 | 13 => vec2(base.x * 1.5, base.y * 1.5),
-        7..=10 => vec2(base.x * 1.6, base.y * 1.2),
         _ => base,
     }
 }
@@ -59,45 +57,12 @@ pub(super) fn dashed_prop(v: &[(String, String)]) -> bool {
 
 /// Umriss einer eigenen Form (geschlossen, im Uhrzeigersinn).
 pub fn shape_outline(kind: &str, r: Rect) -> Option<Vec<Pos2>> {
+    if let Some(g) = super::edraw_shape::by_kind(kind) {
+        return Some(super::edraw_shape::outline(g, r));
+    }
     let c = r.center();
-    let (hw, hh) = (r.width() / 2.0, r.height() / 2.0);
+    let hw = r.width() / 2.0;
     Some(match kind {
-        "ellipse" => (0..48).map(|k| {
-            let a = k as f32 / 48.0 * std::f32::consts::TAU;
-            pos2(c.x + hw * a.cos(), c.y + hh * a.sin())
-        }).collect(),
-        "diamond" => vec![pos2(c.x, r.top()), pos2(r.right(), c.y), pos2(c.x, r.bottom()), pos2(r.left(), c.y)],
-        "hexagon" => {
-            let k = (hh * 0.6).min(hw * 0.4);
-            vec![pos2(r.left() + k, r.top()), pos2(r.right() - k, r.top()), pos2(r.right(), c.y), pos2(r.right() - k, r.bottom()), pos2(r.left() + k, r.bottom()), pos2(r.left(), c.y)]
-        }
-        "cloud" => (0..96).map(|k| {
-            let a = k as f32 / 96.0 * std::f32::consts::TAU;
-            // Bögen: der Radius schwankt zwölfmal um den Umfang
-            let bump = 1.0 + 0.09 * (a * 12.0).sin().abs();
-            pos2(c.x + hw * bump * a.cos() * 0.92, c.y + hh * bump * a.sin() * 0.92)
-        }).collect(),
-        "parallelogram" => {
-            let k = (hh * 0.6).min(hw * 0.3);
-            vec![pos2(r.left() + k, r.top()), pos2(r.right(), r.top()), pos2(r.right() - k, r.bottom()), pos2(r.left(), r.bottom())]
-        }
-        "octagon" => {
-            let k = (hh * 0.55).min(hw * 0.3);
-            vec![
-                pos2(r.left() + k, r.top()),
-                pos2(r.right() - k, r.top()),
-                pos2(r.right(), r.top() + k),
-                pos2(r.right(), r.bottom() - k),
-                pos2(r.right() - k, r.bottom()),
-                pos2(r.left() + k, r.bottom()),
-                pos2(r.left(), r.bottom() - k),
-                pos2(r.left(), r.top() + k),
-            ]
-        }
-        "arrow" => {
-            let k = hh.min(hw * 0.3);
-            vec![r.left_top(), pos2(r.right() - k, r.top()), pos2(r.right(), c.y), pos2(r.right() - k, r.bottom()), r.left_bottom()]
-        }
         "speech" => {
             // Sprechblase: Körper oben, Spitze unten links
             let tail = r.height() * 0.26;
@@ -187,13 +152,10 @@ pub fn cylinder_rim(r: Rect) -> Vec<Pos2> {
 
 /// Innenfläche einer eigenen Form, in der Text, Bild und Symbole stehen.
 pub fn shape_inner(kind: Option<&str>, r: Rect) -> Rect {
+    if let Some(g) = kind.and_then(super::edraw_shape::by_kind) {
+        return super::edraw_shape::inner(g, r);
+    }
     match kind {
-        Some("diamond") => Rect::from_center_size(r.center(), vec2(r.width() / 1.5, r.height() / 1.6)),
-        Some("ellipse" | "cloud") => Rect::from_center_size(r.center(), vec2(r.width() / 1.2, r.height() / 1.3)),
-        Some("hexagon") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.8).max(8.0), r.height())),
-        Some("parallelogram") => Rect::from_center_size(r.center(), vec2((r.width() - r.height() * 0.6).max(8.0), r.height())),
-        Some("octagon") => Rect::from_center_size(r.center(), vec2(r.width() / 1.15, r.height() / 1.1)),
-        Some("arrow") => Rect::from_min_size(r.min, vec2((r.width() - r.height() * 0.6).max(8.0), r.height())),
         Some("speech") => Rect::from_min_size(r.min, vec2(r.width(), r.height() / 1.35)),
         Some("cylinder") => Rect::from_min_max(pos2(r.left(), r.top() + r.height() * 0.29), r.max),
         Some("wave") => Rect::from_min_size(r.min, vec2(r.width(), r.height() / 1.25)),
@@ -203,13 +165,10 @@ pub fn shape_inner(kind: Option<&str>, r: Rect) -> Rect {
 
 /// Außenmaß einer eigenen Form um einen Inhalt der Größe `w` × `h`.
 pub fn shape_outer(kind: Option<&str>, w: f32, h: f32) -> (f32, f32) {
+    if let Some(g) = kind.and_then(super::edraw_shape::by_kind) {
+        return super::edraw_shape::outer(g, w, h);
+    }
     match kind {
-        Some("diamond") => (w * 1.5, h * 1.6),
-        Some("ellipse" | "cloud") => (w * 1.2, h * 1.3),
-        Some("hexagon") => (w + h * 0.8, h),
-        Some("parallelogram") => (w + h * 0.6, h),
-        Some("octagon") => (w * 1.15, h * 1.1),
-        Some("arrow") => (w + h * 0.6, h),
         Some("speech") => (w, h * 1.35),
         Some("cylinder") => (w, h / 0.71),
         Some("wave") => (w, h * 1.25),
@@ -274,7 +233,10 @@ pub fn rounded_ring(r: Rect, radius: f32) -> Vec<Pos2> {
 
 /// Ist der Umriss konvex (darf mit einem Polygon gefüllt werden)?
 pub(super) fn convex(kind: &str) -> bool {
-    !matches!(kind, "cloud" | "speech" | "wave")
+    if super::edraw_shape::by_kind(kind).is_some() {
+        return super::edraw_shape::convex(kind);
+    }
+    !matches!(kind, "speech" | "wave")
 }
 
 /// Zerlegt ein einfaches Polygon in Dreiecke (Ohrenschneiden); liefert Indizes in `pts`.

@@ -30,44 +30,22 @@ impl Scene<'_> {
             24 => r.height() * 0.4,
             _ => 4.0 * z,
         };
-        let outline: Option<Vec<Pos2>> = match lk.shape {
-            3 | 4 => shape_outline("ellipse", r),
-            7 => shape_outline("diamond", r),
-            9 => shape_outline("hexagon", r),
-            13 => shape_outline("cloud", r),
-            8 => {
-                let k = (r.height() * 0.3).min(r.width() * 0.2);
-                Some(vec![pos2(r.left() + k, r.top()), r.right_top(), pos2(r.right() - k, r.bottom()), r.left_bottom()])
-            }
-            10 => {
-                let k = (r.height() * 0.28).min(r.width() * 0.2);
-                Some(vec![
-                    pos2(r.left() + k, r.top()),
-                    pos2(r.right() - k, r.top()),
-                    pos2(r.right(), r.top() + k),
-                    pos2(r.right(), r.bottom() - k),
-                    pos2(r.right() - k, r.bottom()),
-                    pos2(r.left() + k, r.bottom()),
-                    pos2(r.left(), r.bottom() - k),
-                    pos2(r.left(), r.top() + k),
-                ])
-            }
-            _ => None,
-        };
+        let kind = design_kind(lk.shape);
+        let outline: Option<Vec<Pos2>> = kind.and_then(|k| shape_outline(k, r));
         if lk.shadow && fill.is_some() {
             let sh = Color32::from_black_alpha(if self.theme.dark { 90 } else { 34 });
             match &outline {
-                Some(pts) => pen.polygon(&pts.iter().map(|q| *q + vec2(0.0, 2.0 * z)).collect::<Vec<_>>(), sh),
+                Some(pts) => pen.fill_shape(&pts.iter().map(|q| *q + vec2(0.0, 2.0 * z)).collect::<Vec<_>>(), sh),
                 None => pen.rect(r.translate(vec2(0.0, 2.0 * z)).expand(1.0 * z), radius, sh, None),
             }
         }
         match (&outline, lk.shape) {
-            (Some(pts), k) => {
+            (Some(pts), _) => {
                 if let Some(f) = fill {
-                    if convex(if k == 13 { "cloud" } else { "ellipse" }) {
+                    if kind.is_some_and(convex) {
                         pen.polygon(pts, f);
                     } else {
-                        pen.rect(r.shrink(r.height() * 0.12), r.height() / 2.0, f, None);
+                        pen.fill_shape(pts, f);
                     }
                 }
                 if let Some((w, c)) = stroke {
