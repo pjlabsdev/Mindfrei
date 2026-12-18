@@ -50,6 +50,16 @@ jobs:
           else
             echo "OUT=target/release" >> "$GITHUB_ENV"
           fi
+      # Bei einem Release-Tag gilt die Version aus dem Tag (v0.5.1 → 0.5.1), damit App, Update-Prüfung
+      # und macOS-Paket dieselbe Nummer zeigen wie das Release, auch wenn Cargo.toml vergessen wurde.
+      - name: Version aus dem Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          perl -0pi -e "s/(\[workspace\.package\][^\[]*?\nversion = \")[^\"]*/\${1}$V/" Cargo.toml
+          grep -m1 '^version' Cargo.toml
+          grep -q "^version = \"$V\"" Cargo.toml
       - uses: Swatinem/rust-cache@v2
       - name: Linux-Abhängigkeiten
         if: runner.os == 'Linux'
