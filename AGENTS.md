@@ -16,3 +16,6 @@
 - Texte der Oberfläche auf Deutsch schreiben und mit `i18n::tr`/`trf` ausgeben; der deutsche Text ist der Schlüssel. Jeder neue Text braucht eine Zeile in jeder Datei unter `assets/i18n/` (Test `catalogs_complete` und `everything_visible_is_translated` prüfen das). Neue Sprache: siehe `assets/i18n/README.md`.
 - Dateien klein halten: etwa 200–400 Zeilen je Datei, nach Themen. Wird eine Datei `x.rs` zu groß,
   Teile in Untermodule `x/<thema>.rs` legen (mit `use super::*;`), Tests in `x/tests.rs`.
+- Keine Zuschreibungen an KI-Werkzeuge in Commits, PR-Texten, Merge-Nachrichten, Release-Texten,
+  Kommentaren oder Dateien: keine `Co-Authored-By`-Zeilen für Agenten, keine Sitzungs-Links,
+  kein „Generated with …“. Einzige Ausnahme ist der Satz im Abschnitt „Development“ der README.

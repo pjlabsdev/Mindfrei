@@ -97,7 +97,7 @@ mindfrei-cli mcp plan.mm                                # MCP server over stdio
 
 Topics are addressed by `id`, `path` (`"2/0"` = 3rd main branch, its 1st subtopic) or `find`
 (exact text). Password-protected files take the password from the `MINDFREI_PASSWORD`
-environment variable. For Claude Desktop and similar clients:
+environment variable. Configuration for MCP clients:
 
 ```json
 { "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/path/to/map.mm"] } } }
@@ -147,6 +147,10 @@ cargo test                                   # all tests
 cargo clippy --all-targets -- -D warnings    # as in CI
 python3 packaging/icons.py                   # regenerate the app icons
 ```
+
+## Development
+
+Mindfrei is developed with the help of Claude and Codex.
 
 ## License
 
