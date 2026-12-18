@@ -351,6 +351,9 @@ thread_local! {
 }
 
 /// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
+/// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
+pub const LINK_MARK: &str = "link-mark";
+
 pub fn icon_hit(pos: Pos2) -> Option<(NodeId, String)> {
     ICON_HITS.with(|h| h.borrow().iter().find(|(r, _, _)| r.contains(pos)).map(|(_, id, n)| (*id, n.clone())))
 }

@@ -487,7 +487,7 @@ Themen: Papier, Nacht, Klar	Themes: Paper, Night, Clear
 Markierungen in Farbe	Colored highlights
 Notizen an jedem Punkt	Notes on every topic
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Notes appear on hover and in the properties panel.
-Links mit ⌘-Klick öffnen	Open links with ⌘-click
+Links mit Alt-Klick öffnen	Open links with Alt-click
 Punkte per Ziehen umhängen	Move topics by dragging
 noch nicht gespeichert	not saved yet
 Aktuell: {}	Current: {}
@@ -2557,3 +2557,31 @@ Map ragt hinaus	Map extends past it
 Anderes Papier	Other paper
 Wenn die Map über das Blatt hinausragt	If the map extends past the sheet
 Bei anderem Papier, anderer Ausrichtung oder anderem Maßstab	For another paper, orientation or scale
+Text einfügen	Paste text
+Als ein Punkt	As one topic
+Der Text hat {} Zeilen. Wie soll er eingefügt werden?	The text has {} lines. How should it be pasted?
+Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	As an outline, every line becomes a topic and indented lines become subtopics.
+Beim Start	At startup
+Zuletzt geöffnete Datei wieder öffnen	Reopen the last opened file
+Startseite mit den zuletzt verwendeten Dateien zeigen	Show the start page with recent files
+Neue, leere Mindmap anlegen	Create a new, blank mind map
+Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	A file passed at startup (for example by double-clicking it in the file manager) always opens.
+Doppelklick auf eine leere Stelle	Double-click on an empty spot
+Freies Thema anlegen	Add a floating topic
+Map einpassen	Fit the map
+Nichts tun	Do nothing
+Text aus anderen Programmen einfügen	Pasting text from other programs
+Jedes Mal fragen	Ask every time
+Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	As an outline, every line becomes a topic and indented lines become subtopics. Text copied within Mindfrei always keeps its topics.
+Klick auf das Link-Zeichen öffnet den Link	Clicking the link mark opens the link
+Alt-Klick auf den Punkt öffnet den Link immer.	Alt-clicking the topic always opens the link.
+(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Click the link mark or Alt-click to open the link)
+Große Bilder beim Einfügen verkleinern	Shrink large images when inserting
+Längste Seite höchstens	Longest side at most
+Pixel	pixels
+Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Images are stored in the map file. Shrinking keeps the file small; without it, full resolution is kept.
+Anzeige und Verlauf	Display and history
+Anzahl zuletzt verwendeter Dateien:	Number of recent files:
+Schritte für Rückgängig:	Undo steps:
+Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
+Links öffnen	Opening links

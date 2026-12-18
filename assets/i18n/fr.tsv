@@ -487,7 +487,7 @@ Themen: Papier, Nacht, Klar	Thèmes : Papier, Nuit, Clair
 Markierungen in Farbe	Surlignages en couleur
 Notizen an jedem Punkt	Des notes sur chaque sujet
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Les notes s’affichent au survol et dans le panneau des propriétés.
-Links mit ⌘-Klick öffnen	Ouvrir les liens avec ⌘-clic
+Links mit Alt-Klick öffnen	Ouvrir les liens avec Alt+clic
 Punkte per Ziehen umhängen	Déplacer les sujets en les faisant glisser
 noch nicht gespeichert	pas encore enregistré
 Aktuell: {}	Actuel : {}
@@ -2557,3 +2557,31 @@ Map ragt hinaus	La carte dépasse
 Anderes Papier	Autre papier
 Wenn die Map über das Blatt hinausragt	Si la carte dépasse de la feuille
 Bei anderem Papier, anderer Ausrichtung oder anderem Maßstab	Pour un autre papier, une autre orientation ou une autre échelle
+Text einfügen	Coller du texte
+Als ein Punkt	Comme un seul sujet
+Der Text hat {} Zeilen. Wie soll er eingefügt werden?	Le texte comporte {} lignes. Comment le coller ?
+Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	Comme plan, chaque ligne devient un sujet et les lignes en retrait des sous-sujets.
+Beim Start	Au démarrage
+Zuletzt geöffnete Datei wieder öffnen	Rouvrir le dernier fichier ouvert
+Startseite mit den zuletzt verwendeten Dateien zeigen	Afficher la page d’accueil avec les fichiers récents
+Neue, leere Mindmap anlegen	Créer une nouvelle carte mentale vide
+Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	Un fichier transmis au démarrage (par exemple par double-clic dans le gestionnaire de fichiers) s’ouvre toujours.
+Doppelklick auf eine leere Stelle	Double-clic sur un endroit vide
+Freies Thema anlegen	Ajouter un sujet libre
+Map einpassen	Ajuster la carte
+Nichts tun	Ne rien faire
+Text aus anderen Programmen einfügen	Coller du texte d’autres programmes
+Jedes Mal fragen	Demander à chaque fois
+Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	Comme plan, chaque ligne devient un sujet et les lignes en retrait des sous-sujets. Le texte copié dans Mindfrei garde toujours ses sujets.
+Klick auf das Link-Zeichen öffnet den Link	Cliquer sur le signe de lien ouvre le lien
+Alt-Klick auf den Punkt öffnet den Link immer.	Alt+clic sur le sujet ouvre toujours le lien.
+(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Clic sur le signe de lien ou Alt+clic ouvre le lien)
+Große Bilder beim Einfügen verkleinern	Réduire les grandes images lors de l’insertion
+Längste Seite höchstens	Plus grand côté au maximum
+Pixel	pixels
+Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Les images sont enregistrées dans le fichier de la carte. Les réduire garde le fichier léger ; sinon la pleine résolution est conservée.
+Anzeige und Verlauf	Affichage et historique
+Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
+Schritte für Rückgängig:	Étapes d’annulation :
+Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
+Links öffnen	Ouvrir les liens

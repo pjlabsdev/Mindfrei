@@ -118,6 +118,8 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.end_row();
     });
     ui.add_space(14.0);
+    super::options_behaviour::opt_start(app, ui, k);
+    ui.add_space(14.0);
     section(ui, k, "Ansicht");
     ui.sys_checkbox(&mut app.minimap, crate::i18n::tr("Übersichtskarte unten rechts zeigen"));
     ui.sys_checkbox(&mut app.mini_toolbar, crate::i18n::tr("Kleine Formatleiste über dem ausgewählten Punkt zeigen"));
@@ -205,6 +207,9 @@ pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
     ui.add_space(6.0);
     ui.sys_checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
+    ui.add_space(14.0);
+    super::options_behaviour::opt_editing_behaviour(app, ui, k);
+    ui.add_space(4.0);
     section(ui, k, "Rechtschreibung");
     ui.sys_checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
     let dicts = mindfrei_core::spell::available();
@@ -260,6 +265,7 @@ pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
 }
 
 pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    super::options_behaviour::opt_advanced_behaviour(app, ui, k);
     section(ui, k, "Optionen für Agenten (MCP)");
     hint(ui, k, "Zeigt die Einstellung für MCP-fähige Agenten:");
     let snippet = r#"{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;

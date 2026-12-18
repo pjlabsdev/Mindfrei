@@ -92,7 +92,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `Tab` adds a **subtopic**, `Enter` a **sibling topic** after it, `Shift+Enter` a sibling topic before it.
 - `⌘Enter` inserts a **parent topic**: the new topic goes between the selected topic and its current parent.
 - **Insert › Main branch** adds a new branch directly to the central topic.
-- Double-clicking empty space adds a **floating topic** that sits on the canvas without a connection.
+- Double-clicking empty space adds a **floating topic** that sits on the canvas without a connection. In the options you can choose “Fit the map” or “Do nothing” instead.
 - **Insert › More › Multiple topics** (`⌘M`) adds many topics at once: every line becomes a topic, indented lines become subtopics.
 
 ## Editing text
@@ -122,7 +122,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Copy, paste, duplicate
 
 - `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs.
-- Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics.
+- Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
 - `⌘⌥V` (**Paste special**) asks how to paste: as an outline, as a table, as a single topic or as plain text.
 - `⌘Insert` copies the selection as a subtopic into the selected topic.
 - `⌘D` duplicates the topic with its branch.
@@ -131,7 +131,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Delete, undo, lock
 
 - `Delete` removes the topic with all its subtopics.
-- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened.
+- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Advanced”.
 - **Home › Lock** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
@@ -516,14 +516,14 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel.
+- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
-- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary.
+- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default).
 - **Saving and recovery:** AutoSave and the crash recovery interval.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options.
+- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000).
 
 **All settings to default** sets everything back.
 

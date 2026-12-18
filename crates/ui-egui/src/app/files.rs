@@ -101,7 +101,7 @@ impl Mindfrei {
         let s = path.to_string_lossy().to_string();
         self.recent.retain(|r| r != &s);
         self.recent.insert(0, s);
-        self.recent.truncate(8);
+        self.recent.truncate(self.beh.recent_max);
     }
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.

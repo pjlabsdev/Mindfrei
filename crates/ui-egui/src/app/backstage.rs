@@ -12,6 +12,7 @@ use egui::{RichText, Ui};
 mod print_export;
 mod pages;
 mod options;
+mod options_behaviour;
 pub use print_export::*;
 use pages::*;
 pub use options::*;

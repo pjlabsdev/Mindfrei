@@ -92,7 +92,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `Tab` ajoute un **sous-sujet**, `Enter` un **sujet voisin** après, `Maj+Enter` un sujet voisin avant.
 - `⌘Enter` insère un **sujet parent** : le nouveau sujet se place entre le sujet sélectionné et son parent actuel.
 - **Insertion › Sujet principal** ajoute une nouvelle branche directement au sujet central.
-- Un double-clic dans le vide ajoute un **sujet libre**, posé sur le canevas sans liaison.
+- Un double-clic dans le vide ajoute un **sujet libre**, posé sur le canevas sans liaison. Dans les paramètres, vous pouvez choisir à la place « Ajuster la carte » ou « Ne rien faire ».
 - **Insertion › Plus › Plusieurs sujets** (`⌘M`) ajoute de nombreux sujets d’un coup : chaque ligne devient un sujet, les lignes en retrait deviennent des sous-sujets.
 
 ## Modifier le texte
@@ -122,7 +122,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Copier, coller, dupliquer
 
 - `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes.
-- Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets.
+- Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ».
 - `⌘⌥V` (**Collage spécial**) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut.
 - `⌘Inser` copie la sélection en sous-sujet dans le sujet sélectionné.
 - `⌘D` duplique le sujet avec sa branche.
@@ -131,7 +131,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Supprimer, annuler, verrouiller
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
-- `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte.
+- `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte. Le nombre maximal d’étapes (200 par défaut) se règle dans les paramètres, sous « Avancé ».
 - **Accueil › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
 
 ## Autres outils pour les sujets
@@ -516,14 +516,14 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
-- **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire.
+- **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut).
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
-- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres.
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000).
 
 **Tous les paramètres par défaut** rétablit tout.
 

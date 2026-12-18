@@ -14,7 +14,8 @@ impl Mindfrei {
             .storage
             .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
             .unwrap_or_default();
-        let last_file = settings.last_file.clone();
+        let start = settings.behaviour.start;
+        let last_file = settings.last_file.clone().filter(|_| start == behaviour::StartWith::LastFile);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -24,8 +25,11 @@ impl Mindfrei {
             let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
             crate::import::IMPORT_EXT.contains(&ext.as_str())
         });
-        if let Some(p) = arg.or(last_file) {
-            app.load(PathBuf::from(p));
+        match arg.or(last_file) {
+            Some(p) => app.load(PathBuf::from(p)),
+            None if start == behaviour::StartWith::StartPage => app.backstage = Some(backstage::Page::Home),
+            None if start == behaviour::StartWith::Blank => app.request(Pending::Template(0)),
+            None => {}
         }
         app.check_recovery();
         app
@@ -41,8 +45,11 @@ impl Mindfrei {
         // vor der Willkommens-Map, damit sie schon in der richtigen Sprache entsteht
         crate::i18n::set(language.as_deref());
         let themes = theme::themes();
+        settings.behaviour.apply();
         let mut app = Self {
             s: Session::new(welcome_map()),
+            beh: settings.behaviour.clone(),
+            paste_ask: None,
             last_copy: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
@@ -141,7 +148,7 @@ impl Mindfrei {
             drag_pos: None,
             show_panel: true,
             status: "Willkommen bei Mindfrei".into(),
-            recent: settings.recent,
+            recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
             confirm: false,
             dialog_error: None,

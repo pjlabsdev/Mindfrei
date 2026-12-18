@@ -61,20 +61,33 @@ pub fn data_uri_bytes(key: &str) -> Option<(Vec<u8>, String)> {
     Some((base64_decode(data)?, mime))
 }
 
-/// Größte Kantenlänge eingebetteter Bilder (größere werden verkleinert).
+/// Größte Kantenlänge eingebetteter Bilder (größere werden verkleinert), wenn nichts anderes eingestellt ist.
 pub const MAX_EMBED_EDGE: u32 = 1600;
+
+static EMBED_EDGE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(MAX_EMBED_EDGE);
+
+/// Größte Kantenlänge eingebetteter Bilder; 0 = Bilder nicht verkleinern (Einstellung der Oberfläche).
+pub fn set_embed_edge(px: u32) {
+    EMBED_EDGE.store(if px == 0 { 0 } else { px.clamp(200, 8000) }, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Eingestellte größte Kantenlänge; 0 = nicht verkleinern.
+pub fn embed_edge() -> u32 {
+    EMBED_EDGE.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 /// Bilddaten als data:-Adresse; große Bilder werden verkleinert, Fremdformate als PNG.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn embed_bytes(bytes: &[u8]) -> Result<String, String> {
     let fmt = image::guess_format(bytes).map_err(|_| "kein lesbares Bild".to_string())?;
     let img = image::load_from_memory(bytes).map_err(|e| format!("Bild nicht lesbar: {e}"))?;
-    let big = img.width() > MAX_EMBED_EDGE || img.height() > MAX_EMBED_EDGE;
+    let edge = embed_edge();
+    let big = edge > 0 && (img.width() > edge || img.height() > edge);
     let (out, mime) = match fmt {
         image::ImageFormat::Png if !big => (bytes.to_vec(), "image/png"),
         image::ImageFormat::Jpeg if !big => (bytes.to_vec(), "image/jpeg"),
         _ => {
-            let img = if big { img.thumbnail(MAX_EMBED_EDGE, MAX_EMBED_EDGE) } else { img };
+            let img = if big { img.thumbnail(edge, edge) } else { img };
             let mut buf = std::io::Cursor::new(Vec::new());
             if fmt == image::ImageFormat::Jpeg {
                 img.to_rgb8().write_to(&mut buf, image::ImageFormat::Jpeg).map_err(|e| e.to_string())?;

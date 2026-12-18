@@ -49,6 +49,8 @@ mod menubar;
 use ribbon::MARKERS;
 
 mod settings;
+mod behaviour;
+use behaviour::Behaviour;
 mod startup;
 mod commands;
 mod commands_view;
@@ -149,6 +151,10 @@ pub enum View {
 
 pub struct Mindfrei {
     s: Session,
+    /// einstellbares Verhalten (Datei › Optionen)
+    beh: Behaviour,
+    /// mehrzeiliger fremder Text wartet auf die Rückfrage „Text einfügen“
+    paste_ask: Option<String>,
     last_copy: String,
     images: draw::ImageCache,
     painter_from: Option<NodeId>,
@@ -351,6 +357,8 @@ mod headless;
 
 #[cfg(test)]
 mod bugreport_tests;
+#[cfg(test)]
+mod behaviour_tests;
 #[cfg(test)]
 mod sheet_pin_tests;
 
