@@ -1,0 +1,306 @@
+//! Designformen, Wasserzeichen, Legenden und Beziehungspfeile.
+
+use super::*;
+
+impl Scene<'_> {
+    /// Punkt nach der Designvorlage zeichnen (Form, Füllung, Rand je Ebene wie in EdrawMind);
+    /// gibt die Textfarbe zurück. None = die Map hat kein solches Design.
+    pub(super) fn design_node(&self, pen: &mut dyn Pen, p: &Placed, r: Rect, bg: Option<Color32>, no_fill: bool) -> Option<Color32> {
+        let (d, _) = design_of(self.map)?;
+        let map = self.map;
+        let z = self.z;
+        let lk = d.level(p.depth, p.dir == Dir::Free);
+        let paint = |x| design_paint(map, p.id, x);
+        let fill = if no_fill { None } else { bg.or_else(|| paint(lk.fill)) };
+        let fill2 = if bg.is_some() || no_fill { None } else { paint(lk.fill2) };
+        // Handzeichnung: helle Grundfläche, darauf Kritzelstriche in der Füllfarbe
+        let fill_text = fill;
+        let scribble = if lk.hand && bg.is_none() && !matches!(lk.shape, 5 | 6) { fill } else { None };
+        let fill = match scribble {
+            Some(f) => Some(mix(f, self.theme.background, 0.35)),
+            None => fill,
+        };
+        let line = paint(lk.line).filter(|_| lk.lw > 0.0);
+        let lw = lk.lw * z.sqrt();
+        let stroke = line.map(|c| (lw, c));
+        let radius = match lk.shape {
+            1 => (lk.round * z).min(r.height() / 2.0),
+            2 => 0.0,
+            11 => r.height() / 2.0,
+            24 => r.height() * 0.4,
+            _ => 4.0 * z,
+        };
+        let outline: Option<Vec<Pos2>> = match lk.shape {
+            3 | 4 => shape_outline("ellipse", r),
+            7 => shape_outline("diamond", r),
+            9 => shape_outline("hexagon", r),
+            13 => shape_outline("cloud", r),
+            8 => {
+                let k = (r.height() * 0.3).min(r.width() * 0.2);
+                Some(vec![pos2(r.left() + k, r.top()), r.right_top(), pos2(r.right() - k, r.bottom()), r.left_bottom()])
+            }
+            10 => {
+                let k = (r.height() * 0.28).min(r.width() * 0.2);
+                Some(vec![
+                    pos2(r.left() + k, r.top()),
+                    pos2(r.right() - k, r.top()),
+                    pos2(r.right(), r.top() + k),
+                    pos2(r.right(), r.bottom() - k),
+                    pos2(r.right() - k, r.bottom()),
+                    pos2(r.left() + k, r.bottom()),
+                    pos2(r.left(), r.bottom() - k),
+                    pos2(r.left(), r.top() + k),
+                ])
+            }
+            _ => None,
+        };
+        if lk.shadow && fill.is_some() {
+            let sh = Color32::from_black_alpha(if self.theme.dark { 90 } else { 34 });
+            match &outline {
+                Some(pts) => pen.polygon(&pts.iter().map(|q| *q + vec2(0.0, 2.0 * z)).collect::<Vec<_>>(), sh),
+                None => pen.rect(r.translate(vec2(0.0, 2.0 * z)).expand(1.0 * z), radius, sh, None),
+            }
+        }
+        match (&outline, lk.shape) {
+            (Some(pts), k) => {
+                if let Some(f) = fill {
+                    if convex(if k == 13 { "cloud" } else { "ellipse" }) {
+                        pen.polygon(pts, f);
+                    } else {
+                        pen.rect(r.shrink(r.height() * 0.12), r.height() / 2.0, f, None);
+                    }
+                }
+                if let Some((w, c)) = stroke {
+                    let mut ring = pts.clone();
+                    ring.push(pts[0]);
+                    pen.polyline(&ring, w, c, false);
+                }
+            }
+            (None, 5) => {
+                if let Some(f) = fill {
+                    pen.rect(r, 3.0 * z, f, None);
+                }
+                if let Some((w, c)) = stroke {
+                    pen.polyline(&[r.left_bottom(), r.right_bottom()], w, c, false);
+                }
+            }
+            (None, 6) => {
+                if let Some(f) = fill {
+                    pen.rect(r, radius, f, None);
+                }
+            }
+            _ => match (fill, fill2) {
+                (Some(a), Some(b)) => {
+                    // Verlauf von links nach rechts (wie die Vorlagen von EdrawMind)
+                    pen.rect(r, radius, b, None);
+                    pen.rect(Rect::from_min_max(r.min, pos2(r.center().x + radius, r.max.y)), radius, a, None);
+                    let (x0, x1) = (r.left() + radius, r.right() - radius);
+                    let steps = 24;
+                    for k in 0..steps {
+                        let f0 = k as f32 / steps as f32;
+                        let f1 = (k + 1) as f32 / steps as f32;
+                        let band = Rect::from_min_max(pos2(x0 + (x1 - x0) * f0, r.top()), pos2(x0 + (x1 - x0) * f1 + 0.6, r.bottom()));
+                        pen.rect(band, 0.0, mix(a, b, (f0 + f1) / 2.0), None);
+                    }
+                    if let Some(s) = stroke {
+                        pen.rect(r, radius, Color32::TRANSPARENT, Some(s));
+                    }
+                }
+                _ => pen.rect(r, radius, fill.unwrap_or(Color32::TRANSPARENT), stroke),
+            },
+        }
+        if let Some(f) = scribble {
+            // Zickzack von links nach rechts, innerhalb der Form
+            // schräge Striche hin und her wie mit dem Filzstift, innerhalb der Form
+            let q = r.shrink2(vec2(r.height() * 0.22, r.height() * 0.16));
+            let step = (q.height() / 4.0).max(2.0 * z);
+            let slant = q.height() * 0.45;
+            let n = (((q.width() - slant) / step) as usize).max(2);
+            let pts: Vec<Pos2> = (0..=n).map(|k| {
+                let x = q.left() + (q.width() - slant) * k as f32 / n as f32;
+                if k % 2 == 0 { pos2(x, q.bottom()) } else { pos2(x + slant, q.top()) }
+            }).collect();
+            pen.polyline(&pts, step * 0.8, f, false);
+        }
+        let plain = if map.nodes[p.id].link.is_some() { self.theme.link } else { self.theme.text };
+        Some(match fill_text {
+            Some(f) if bg.is_some() => on(f),
+            f => paint(lk.text).map(|c| c.to_opaque()).unwrap_or_else(|| f.map_or(plain, on)),
+        })
+    }
+}
+
+impl Scene<'_> {
+    /// Wasserzeichen: der Text schwach und versetzt über die ganze Map verteilt.
+    pub(super) fn watermark(&self, pen: &mut dyn Pen) {
+        let Some(w) = self.map.style.watermark.as_deref() else { return };
+        let b = self.layout.bounds;
+        let area = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
+        let area = Rect::from_min_max(self.origin + area.min.to_vec2() * self.z, self.origin + area.max.to_vec2() * self.z).expand(40.0 * self.z);
+        let size = 40.0 * self.z;
+        let col = self.theme.text.gamma_multiply(0.07);
+        let step_x = ((self.text_w)(w, 40.0, true) + 120.0) * self.z;
+        let step_y = 150.0 * self.z;
+        let mut y = area.top() + step_y / 2.0;
+        let mut row = 0;
+        while y < area.bottom() && row < 60 {
+            let mut x = area.left() + if row % 2 == 0 { 0.0 } else { step_x / 2.0 };
+            while x < area.right() {
+                pen.text(pos2(x, y), Align2::LEFT_CENTER, w, size, true, col);
+                x += step_x.max(40.0);
+            }
+            y += step_y;
+            row += 1;
+        }
+    }
+
+    /// Lage der Sprechblase: auf der linken Seite nach links, sonst nach rechts oben.
+    /// Sprechblase: Platz aus der Anordnung (dort freigehalten), in Bildschirmkoordinaten.
+    pub fn callout_rect(&self, p: &Placed) -> Option<Rect> {
+        self.map.nodes[p.id].callout.as_ref()?;
+        p.callout.as_ref().map(|c| self.r(c))
+    }
+
+    /// Alles, was gezeichnet wird (Punkte, Beziehungsbögen mit Beschriftung, Sprechblasen), in Bildschirmkoordinaten.
+    pub fn extent(&self) -> Rect {
+        let mut b = Rect::NOTHING;
+        for p in &self.layout.placed {
+            b = b.union(self.r(&p.rect));
+            if let Some(c) = self.callout_rect(p) {
+                b = b.union(c);
+            }
+        }
+        for sb in &self.layout.summaries {
+            b = b.union(self.r(&sb.label));
+        }
+        // Äste, die um Punkte herum geführt werden, können über die Punkte hinausragen
+        for c in self.layout.curves.iter().flatten().filter(|p| p.len() > 1).flat_map(|p| p.iter()) {
+            for q in bezier_points(c.map(|(x, y)| self.s(x, y)), 12) {
+                b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
+            }
+        }
+        // Gitter der Tabellen und Ringe des Sonnendiagramms
+        if self.layout.kind.plain_axes() {
+            for &(x, y) in self.layout.axes.iter().flatten() {
+                b = b.union(Rect::from_center_size(self.s(x, y), vec2(4.0, 4.0) * self.z));
+            }
+        }
+        // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
+        if self.layout.kind == LayoutKind::Fishbone {
+            if let Some(rp) = self.layout.get(self.layout.root) {
+                let min_x = self.layout.placed.iter().filter(|p| p.dir == Dir::Spine).map(|p| p.rect.x).fold(rp.rect.x, f32::min);
+                let y = rp.rect.center().1;
+                b = b.union(Rect::from_two_pos(self.s(min_x - 30.0, y - 4.0), self.s(rp.rect.x, y + 4.0)));
+            }
+        }
+        for i in 0..self.map.arrows.len() {
+            if let Some(path) = self.arrow_path(i) {
+                let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+                let pts = arrow_points(&path, &lk, self.z);
+                for &q in &pts {
+                    b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
+                }
+                // Beschriftung an ihrer Stelle auf dem Weg
+                if !self.map.arrows[i].label.is_empty() {
+                    let mid = polyline_at(&pts, lk.label_at);
+                    let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
+                    b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
+                }
+            }
+        }
+        b
+    }
+
+    pub(super) fn callout(&self, pen: &mut dyn Pen, p: &Placed) {
+        let z = self.z;
+        let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
+        let r = self.r(&p.rect);
+        let des = design_of(self.map).map(|(d, _)| d.callout);
+        let col = des.and_then(|l| design_paint(self.map, p.id, l.line).or_else(|| design_paint(self.map, p.id, l.fill))).unwrap_or_else(|| branch_color(self.map, self.theme, p.id));
+        let Some(b) = self.callout_rect(p) else { return };
+        // Callout nach dem Design: Füllung, Rand und Schrift wie in EdrawMind
+        let fill = des.and_then(|l| design_paint(self.map, p.id, l.fill)).unwrap_or_else(|| mix(self.theme.background, col, 0.14));
+        let tcol = des.and_then(|l| design_paint(self.map, p.id, l.text)).map(|c| c.to_opaque()).unwrap_or(if des.is_some() { on(fill) } else { self.theme.text });
+        // Spitze von der Kante der Blase, die dem Punkt zugewandt ist, zum Punkt
+        let near_x = |x: f32| x.clamp(b.left() + 10.0 * z, b.right() - 24.0 * z);
+        if b.bottom() <= r.top() || b.top() >= r.bottom() {
+            let above = b.bottom() <= r.top();
+            let edge = if above { b.bottom() - 1.0 } else { b.top() + 1.0 };
+            let tip_y = if above { r.top() } else { r.bottom() };
+            let tip_x = r.center().x.clamp(r.left() + 12.0 * z, r.right() - 12.0 * z).clamp(b.left() - 40.0 * z, b.right() + 40.0 * z);
+            let bx = near_x(tip_x - 7.0 * z);
+            pen.polygon(&[pos2(bx, edge), pos2(bx + 14.0 * z, edge), pos2(tip_x, tip_y)], col);
+        } else {
+            let left = b.right() <= r.left();
+            let edge = if left { b.right() - 1.0 } else { b.left() + 1.0 };
+            let tip_x = if left { r.left() } else { r.right() };
+            let cy = b.center().y;
+            pen.polygon(&[pos2(edge, cy - 7.0 * z), pos2(edge, cy + 7.0 * z), pos2(tip_x, r.center().y)], col);
+        }
+        pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
+        let mut y = b.top() + 6.0 * z;
+        for l in text.lines() {
+            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, tcol);
+            y += crate::layout::CALLOUT_LINE * z;
+        }
+    }
+
+    /// Punkte einer Beziehung (Bildschirm), für Zeichnen und Treffertest.
+    pub fn arrow_curve(&self, i: usize) -> Option<[Pos2; 4]> {
+        crate::route::arrow_curve(self.layout, self.map, i).map(|c| c.map(|(x, y)| self.s(x, y)))
+    }
+
+    /// Weg einer Beziehung auf dem Bildschirm (eine oder mehrere Kurven).
+    pub fn arrow_path(&self, i: usize) -> Option<Vec<[Pos2; 4]>> {
+        crate::route::arrow_path(self.layout, i).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect())
+    }
+
+    pub(super) fn arrows(&self, pen: &mut dyn Pen) {
+        let z = self.z;
+        for (i, a) in self.map.arrows.iter().enumerate() {
+            let Some(path) = self.arrow_path(i) else { continue };
+            // ohne eigene Farbe: Farbe der Beziehung aus dem Design
+            let rel = design_of(self.map).map(|(d, _)| d.relation);
+            let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
+            let sel = self.sel_arrow == Some(i);
+            let lk = mindfrei_core::look::ArrowLook::of(a);
+            let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();
+            let col = if sel { self.theme.select } else { col };
+            let pts = arrow_points(&path, &lk, z);
+            let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { continue };
+            match lk.dash {
+                mindfrei_core::look::Dash::Dash => pen.polyline(&pts, w, col, true),
+                d => dashed_polyline(pen, &pts, w, col, d.pattern(w)),
+            }
+            let s = (6.0 + 2.0 * lk.width) * z.sqrt();
+            let n = pts.len();
+            if lk.end && n >= 2 {
+                // Richtung aus einem Stück Abstand, damit kurze Endstücke der Kurve nicht kippen
+                let back = pts.iter().rev().find(|q| q.distance(end) > s * 0.8).copied().unwrap_or(pts[n - 2]);
+                arrow_head(pen, back, end, s, col);
+            }
+            if lk.start && n >= 2 {
+                let fwd = pts.iter().find(|q| q.distance(first) > s * 0.8).copied().unwrap_or(pts[1]);
+                arrow_head(pen, fwd, first, s, col);
+            }
+            if !a.label.is_empty() {
+                let m = polyline_at(&pts, lk.label_at);
+                let fs = 12.0 * z;
+                let w = (self.text_w)(&a.label, 12.0, false) * z + 12.0 * z;
+                let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
+                pen.rect(r, 5.0 * z, self.theme.background, Some((1.0, col)));
+                pen.text(m, Align2::CENTER_CENTER, &a.label, fs, false, self.theme.text);
+            }
+        }
+    }
+
+    /// Welche Beziehung liegt unter dem Zeiger?
+    pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
+        (0..self.map.arrows.len()).find(|&i| {
+            self.arrow_path(i).is_some_and(|v| {
+                let pts = arrow_points(&v, &mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]), self.z);
+                pts.windows(2).any(|w| dist_to_segment(pos, w[0], w[1]) < 7.0)
+            })
+        })
+    }
+}

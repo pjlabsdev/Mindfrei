@@ -1,0 +1,219 @@
+//! Gespeicherte Einstellungen und Tastenkürzel-Übersicht.
+
+use super::*;
+
+/// Ersetzt ⌘/⇧ in Beschriftungen durch Text, den jede Schrift darstellen kann.
+/// Alle Tastenkürzel (Hilfe-Fenster und Einstellungen).
+pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
+    ("Tab", "Unterpunkt anlegen"),
+    ("Enter", "Nachbarpunkt anlegen"),
+    ("Umschalt+Enter", "Nachbarpunkt davor anlegen"),
+    ("⌘Enter", "Elternthema einfügen"),
+    ("⌘→", "eine Ebene tiefer"),
+    ("Umschalt+Tab / ⌘←", "eine Ebene höher"),
+    ("Pos1", "zum zentralen Thema"),
+    ("F2, Doppelklick, lostippen", "Text bearbeiten"),
+    ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
+    ("Esc", "Bearbeiten abbrechen"),
+    ("Leertaste", "ein- und ausklappen"),
+    ("Pfeiltasten", "navigieren"),
+    ("⌘↑ / ⌘↓", "Punkt verschieben"),
+    ("⌘⌥Pfeiltasten", "Punkt frei verschieben"),
+    ("Entf", "Punkt löschen"),
+    ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
+    ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
+    ("⌘B / ⌘I / ⌘U", "Fett / Kursiv / Unterstrichen"),
+    ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
+    ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
+    ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
+    ("⌃Leertaste", "Zeichenformat löschen"),
+    ("⇧⌘C / ⇧⌘V", "Format kopieren / einfügen"),
+    ("⌘K", "Link einfügen"),
+    ("⌘⌥M", "Kommentar"),
+    ("⌘P", "Drucken"),
+    ("⌘F1", "Menüband ein- und ausblenden"),
+    ("⌘F", "Suchen"),
+    ("⌘H", "Ersetzen"),
+    ("⇧⌘F", "Fokus auf Teilbaum"),
+    ("F5", "Präsentation"),
+    ("⇧F5", "Präsentation ab aktueller Folie"),
+    ("F11", "Zen-Modus"),
+    ("⌘D", "Duplizieren"),
+    ("⌘A", "Alles auswählen"),
+    ("⇧⌘A", "Gleiche Ebene auswählen"),
+    ("⌘⌥A", "Nächste Ebene auswählen"),
+    ("⌥A", "Gleichen Typ auswählen"),
+    ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
+    ("⌘M", "Mehrere Themen"),
+    ("⌘⌥V", "Inhalte einfügen"),
+    ("⌘Einfg", "In Unterthema kopieren"),
+    ("⌘0", "Einpassen"),
+    ("⌘ + Mausrad", "Zoomen"),
+    ("Ziehen im Leeren", "Auswahlrahmen"),
+    ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
+    ("Punkt ziehen", "umhängen oder Seite wechseln"),
+    ("Umschalt + Punkt ziehen", "Punkt frei verschieben"),
+    ("⌘-Klick / Umschalt-Klick", "Mehrfachauswahl"),
+    ("Alt-Klick", "Link öffnen"),
+    ("Alt, F10", "KeyTips"),
+    ("Alt+Q", "Befehlssuche"),
+];
+
+pub(super) fn keys(s: &str) -> String {
+    let s = crate::i18n::tr(s);
+    if cfg!(target_os = "macos") {
+        // Word auf dem Mac: Menüband ⌥⌘R, Kommentar ⌥⌘A
+        return s.replace("⌘F1", "⌥⌘R").replace("⌘⌥M", "⌥⌘A");
+    }
+    let cmd = crate::i18n::tr(CMD);
+    let shift = format!("{}+", crate::i18n::tr("Umschalt"));
+    s.replace("⇧⌘", &format!("{cmd}{shift}"))
+        .replace("⌘⌥", &format!("{cmd}Alt+"))
+        .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))
+        .replace("⌘-", cmd)
+        .replace('⌘', cmd)
+        .replace('⌥', "Alt+")
+        .replace('⌃', cmd)
+        .replace('↑', crate::i18n::tr("Pfeil hoch"))
+        .replace('↓', crate::i18n::tr("Pfeil runter"))
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(default)]
+pub(super) struct Settings {
+    pub(super) theme: usize,
+    pub(super) layout: Option<LayoutKind>,
+    pub(super) recent: Vec<String>,
+    pub(super) last_file: Option<String>,
+    #[serde(default)]
+    pub(super) ribbon_collapsed: bool,
+    #[serde(default)]
+    pub(super) autosave: bool,
+    #[serde(default)]
+    pub(super) last_light: usize,
+    #[serde(default)]
+    pub(super) ui_mode: UiMode,
+    #[serde(default)]
+    pub(super) canvas_mode: CanvasMode,
+    #[serde(default)]
+    pub(super) minimap: bool,
+    #[serde(default)]
+    pub(super) author: Option<String>,
+    #[serde(default = "yes")]
+    pub(super) auto_update: bool,
+    #[serde(default = "yes")]
+    pub(super) mini_toolbar: bool,
+    /// alte Einstellung (nur Deutsch/Englisch), wird beim Laden übernommen
+    #[serde(default, skip_serializing)]
+    pub(super) language: Option<LegacyLanguage>,
+    /// Sprachcode der Oberfläche; `None` = wie das System
+    #[serde(default)]
+    pub(super) ui_language: Option<String>,
+    #[serde(default = "yes")]
+    pub(super) fit_on_open: bool,
+    #[serde(default = "yes")]
+    pub(super) animations: bool,
+    #[serde(default = "yes")]
+    pub(super) marquee_select: bool,
+    #[serde(default = "sixty")]
+    pub(super) backup_secs: u32,
+    #[serde(default)]
+    pub(super) default_font: Option<String>,
+    /// Schrift der Oberfläche: `None` = wie Office (Systemschrift), sonst eine mitgelieferte Schrift
+    #[serde(default)]
+    pub(super) ui_font: Option<String>,
+    #[serde(default)]
+    pub(super) last_update_check: u64,
+    /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
+    #[serde(default = "yes")]
+    pub(super) free_move: bool,
+    /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
+    #[serde(default)]
+    pub(super) custom_keys: Vec<(String, String)>,
+    /// eigene Designs: (Name, Gestaltung wie in der Datei)
+    #[serde(default)]
+    pub(super) designs: Vec<(String, String)>,
+    /// falsch geschriebene Wörter beim Schreiben unterstreichen
+    #[serde(default = "yes")]
+    pub(super) spell_check: bool,
+    /// Sprache der Rechtschreibprüfung (z. B. de_AT); `None` = wie System/Oberfläche
+    #[serde(default)]
+    pub(super) spell_lang: Option<String>,
+    /// Gliederung als schmales Blatt statt über die ganze Breite
+    #[serde(default)]
+    pub(super) outline_narrow: bool,
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub(super) enum LegacyLanguage {
+    De,
+    En,
+}
+
+pub(super) fn yes() -> bool {
+    true
+}
+
+pub(super) fn sixty() -> u32 {
+    60
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            theme: 0,
+            layout: None,
+            recent: Vec::new(),
+            last_file: None,
+            ribbon_collapsed: false,
+            autosave: false,
+            last_light: 0,
+            ui_mode: UiMode::default(),
+            canvas_mode: CanvasMode::default(),
+            minimap: false,
+            author: None,
+            auto_update: true,
+            mini_toolbar: true,
+            language: None,
+            ui_language: None,
+            fit_on_open: true,
+            animations: true,
+            marquee_select: true,
+            backup_secs: 60,
+            default_font: None,
+            ui_font: None,
+            last_update_check: 0,
+            free_move: true,
+            custom_keys: Vec::new(),
+            designs: Vec::new(),
+            spell_check: true,
+            spell_lang: None,
+            outline_narrow: false,
+        }
+    }
+}
+
+impl Mindfrei {
+    /// Alle Einstellungen auf Standard (Datei und zuletzt verwendet bleiben).
+    pub(crate) fn reset_settings(&mut self) {
+        let d = Settings::default();
+        self.autosave = d.autosave;
+        self.ui_mode = d.ui_mode;
+        self.canvas_mode = d.canvas_mode;
+        self.minimap = d.minimap;
+        self.auto_update = d.auto_update;
+        self.mini_toolbar = d.mini_toolbar;
+        self.language = d.ui_language;
+        crate::i18n::set(self.language.as_deref());
+        self.fit_on_open = d.fit_on_open;
+        self.animations = d.animations;
+        self.marquee_select = d.marquee_select;
+        self.backup_secs = d.backup_secs;
+        self.default_font = None;
+        self.set_ui_font(None);
+        self.free_move = d.free_move;
+        self.spell_check = d.spell_check;
+        self.spell_lang = d.spell_lang;
+        self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
+    }
+}

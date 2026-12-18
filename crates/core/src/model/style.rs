@@ -1,0 +1,154 @@
+//! Gestaltung einer Map.
+
+use super::*;
+
+/// Gestaltung der ganzen Map – wird in der Datei mitgespeichert.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MapStyle {
+    pub layout: LayoutKind,
+    pub shape: Shape,
+    pub line: LineStyle,
+    /// Hauptäste und Unterpunkte durchnummerieren (1., 1.1 …)
+    pub numbering: bool,
+    /// Jeder Hauptast in eigener Farbe; aus = alle in der ersten Farbe
+    pub rainbow: bool,
+    /// Kanten in Astfarbe (sonst grau)
+    pub colored_lines: bool,
+    /// Farbthema der Map (Name); leer = Thema der Oberfläche
+    #[serde(default)]
+    pub theme: Option<String>,
+    /// Seiteneinrichtung (siehe `page::PageSetup::encode`)
+    #[serde(default)]
+    pub page: Option<String>,
+    /// Abstand zwischen Punkten (1.0 = normal)
+    #[serde(default = "one")]
+    pub spacing: f32,
+    /// Punktraster im Hintergrund
+    #[serde(default = "yes")]
+    pub grid: bool,
+    /// eigene Hintergrundfarbe
+    #[serde(default)]
+    pub background: Option<String>,
+    /// Schriftart der ganzen Map (None = Standard)
+    #[serde(default)]
+    pub font: Option<String>,
+    /// Wasserzeichen (z. B. „Entwurf“, „Vertraulich“) über der ganzen Map
+    #[serde(default)]
+    pub watermark: Option<String>,
+    /// handgezeichneter Stil (leicht zittrige Linien und Rahmen)
+    #[serde(default)]
+    pub hand_drawn: bool,
+    /// Hintergrundmuster (siehe `look::TEXTURES`)
+    #[serde(default)]
+    pub texture: Option<String>,
+    /// Füllung im handgezeichneten Stil (siehe `look::SKETCH_FILLS`); None = voll
+    #[serde(default)]
+    pub sketch_fill: Option<String>,
+    /// Farbverlauf der Arbeitsfläche: von der Hintergrundfarbe nach unten zu dieser Farbe (#rrggbb)
+    #[serde(default)]
+    pub gradient: Option<String>,
+    /// Designvorlage wie in EdrawMind (Nummer, siehe `edraw`): Form, Füllung, Rand, Textfarbe
+    /// und Linie je Ebene. None = Gestaltung über `shape`/`line`/`theme`.
+    #[serde(default)]
+    pub design: Option<u16>,
+    /// Farbschema wie in EdrawMind (Nummer); None = das des Designs bzw. Farbthemas
+    #[serde(default)]
+    pub palette: Option<u16>,
+}
+
+pub(super) fn one() -> f32 {
+    1.0
+}
+
+pub(super) fn yes() -> bool {
+    true
+}
+
+impl Default for MapStyle {
+    fn default() -> Self {
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
+    }
+}
+
+impl MapStyle {
+    pub fn encode(&self) -> String {
+        let mut s = format!(
+            "layout={};shape={};line={};numbering={};rainbow={};coloredLines={}",
+            self.layout.id(),
+            self.shape.id(),
+            self.line.id(),
+            self.numbering,
+            self.rainbow,
+            self.colored_lines
+        );
+        if let Some(t) = &self.theme {
+            s.push_str(&format!(";theme={}", t.replace([';', '='], "")));
+        }
+        if let Some(p) = &self.page {
+            s.push_str(&format!(";page={}", p.replace([';', '='], "")));
+        }
+        if (self.spacing - 1.0).abs() > 0.01 {
+            s.push_str(&format!(";spacing={}", self.spacing));
+        }
+        if !self.grid {
+            s.push_str(";grid=false");
+        }
+        if let Some(b) = &self.background {
+            s.push_str(&format!(";background={b}"));
+        }
+        if let Some(f) = &self.font {
+            s.push_str(&format!(";font={}", f.replace([';', '='], "")));
+        }
+        if let Some(w) = &self.watermark {
+            s.push_str(&format!(";watermark={}", w.replace([';', '='], " ")));
+        }
+        if self.hand_drawn {
+            s.push_str(";handDrawn=true");
+        }
+        if let Some(t) = &self.texture {
+            s.push_str(&format!(";texture={t}"));
+        }
+        if let Some(f) = &self.sketch_fill {
+            s.push_str(&format!(";sketchFill={f}"));
+        }
+        if let Some(g) = &self.gradient {
+            s.push_str(&format!(";gradient={g}"));
+        }
+        if let Some(d) = self.design {
+            s.push_str(&format!(";design={d}"));
+        }
+        if let Some(p) = self.palette {
+            s.push_str(&format!(";palette={p}"));
+        }
+        s
+    }
+    pub fn decode(s: &str) -> Self {
+        let mut st = MapStyle::default();
+        for part in s.split(';') {
+            let Some((k, v)) = part.split_once('=') else { continue };
+            match k.trim() {
+                "layout" => st.layout = LayoutKind::parse(v).unwrap_or(st.layout),
+                "shape" => st.shape = Shape::parse(v).unwrap_or(st.shape),
+                "line" => st.line = LineStyle::parse(v).unwrap_or(st.line),
+                "numbering" => st.numbering = v.trim() == "true",
+                "rainbow" => st.rainbow = v.trim() != "false",
+                "coloredLines" => st.colored_lines = v.trim() != "false",
+                "theme" => st.theme = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "page" => st.page = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "spacing" => st.spacing = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(1.0).clamp(0.4, 3.0),
+                "grid" => st.grid = v.trim() != "false",
+                "background" => st.background = crate::theme::valid_color(v),
+                "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
+                "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "handDrawn" => st.hand_drawn = v.trim() == "true",
+                "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "sketchFill" => st.sketch_fill = crate::look::SKETCH_FILLS.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
+                "gradient" => st.gradient = crate::theme::valid_color(v),
+                "design" => st.design = crate::edraw::design_named(v).map(|d| d.id),
+                "palette" => st.palette = crate::edraw::palette_named(v).map(|p| p.id),
+                _ => {}
+            }
+        }
+        st
+    }
+}

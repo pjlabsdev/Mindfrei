@@ -1,0 +1,198 @@
+//! Textumbruch und Anordnung mit Zwischenspeicher.
+
+use super::*;
+
+impl Mindfrei {
+    /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
+    pub(super) fn compute_lines(&mut self, painter: &egui::Painter) -> Lines {
+        let ppp = painter.ctx().pixels_per_point();
+        if ppp != self.lines_ppp {
+            self.lines_ppp = ppp;
+            self.lines_memo.clear();
+        }
+        let map = &self.s.map;
+        if self.lines_memo.len() < map.nodes.len() {
+            self.lines_memo.resize_with(map.nodes.len(), || None);
+        }
+        let mut out = std::collections::HashMap::with_capacity(map.nodes.len());
+        let root = self.view_root.unwrap_or(map.root);
+        // Tiefe beim Absteigen mitzählen statt für jeden Punkt die Elternkette abzulaufen
+        let mut stack = vec![(root, self.depth_rel(root))];
+        while let Some((id, d)) = stack.pop() {
+            let bold = draw::is_bold(map, id, d);
+            let fs = draw::node_font(map, id, d);
+            let wrap = draw::wrap_width(map, id, d);
+            // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
+            let raw = match &self.edit {
+                Some(e) if e.id == id => e.text.as_str(),
+                _ => map.nodes[id].text.as_str(),
+            };
+            // Nummerierung setzt etwas vor den Text; sonst ohne Kopie vergleichen
+            let numbered = if map.style.numbering { map.number(id).map(|n| format!("{n}  {raw}")) } else { None };
+            let text = numbered.as_deref().unwrap_or(raw);
+            let font = draw::node_font_family(map, id);
+            let memo = &mut self.lines_memo[id];
+            let fresh = memo.as_ref().is_some_and(|m| m.text == text && m.font == font && m.size == fs.to_bits() && m.bold == bold && m.wrap == wrap.to_bits());
+            if !fresh {
+                let widths = &self.widths;
+                let width = |s: &str| widths.width_in(painter, font, s, fs, bold);
+                let lines = draw::wrap_text(text, wrap, &width);
+                *memo = Some(LineMemo { text: text.to_string(), font, size: fs.to_bits(), bold, wrap: wrap.to_bits(), lines: Rc::new(lines) });
+            }
+            if let Some(m) = memo {
+                out.insert(id, m.lines.clone());
+            }
+            if !map.nodes[id].folded {
+                stack.extend(map.nodes[id].children.iter().map(|&c| (c, d + 1)));
+            }
+        }
+        out
+    }
+
+    /// Zeilen und Anordnung der Ansicht, aus dem Zwischenspeicher, solange sich nichts geändert hat.
+    /// Verschieben, Zoomen und Zeigen kosten so kein neues Anordnen der ganzen Map.
+    pub(super) fn cached_layout(&mut self, painter: &egui::Painter, root: NodeId) -> (Rc<Lines>, Rc<Layout>) {
+        let ppp = painter.ctx().pixels_per_point();
+        let now = painter.ctx().input(|i| i.time);
+        let images = self.images.entries.borrow().len();
+        // Map unverändert (z. B. beim Tippen ändert sich nur der Bearbeitungstext): Kopie behalten
+        let mut same_map = false;
+        if let Some(c) = &mut self.layout_cache {
+            let m = &self.s.map;
+            // Biegungen vorab übernehmen: so reicht ein Vergleich, um „gleich“ und „nur Linien
+            // gebogen“ zu unterscheiden
+            let mut bent = false;
+            if c.map.nodes.len() == m.nodes.len() && c.map.arrows.len() == m.arrows.len() {
+                for (old, new) in c.map.nodes.iter_mut().zip(&m.nodes) {
+                    if old.bend != new.bend {
+                        old.bend = new.bend;
+                        bent = true;
+                    }
+                }
+                for (old, new) in c.map.arrows.iter_mut().zip(&m.arrows) {
+                    if old.bend != new.bend {
+                        old.bend = new.bend;
+                        bent = true;
+                    }
+                }
+            }
+            let equal = c.map.root == m.root && c.map.style == m.style && c.map.nodes == m.nodes && c.map.arrows == m.arrows;
+            same_map = equal && !bent;
+            let editing = self.edit.as_ref().map(|e| (e.id, e.text.as_str()));
+            if c.root == root
+                && c.view_root == self.view_root
+                && c.edit.as_ref().map(|(i, t)| (*i, t.as_str())) == editing
+                && c.ppp == ppp
+                && c.images == images
+                && c.map.root == m.root
+                && c.map.style == m.style
+            {
+                if same_map {
+                    // vorläufig geführte Linien (schnelle Folge von Änderungen): genau führen, sobald Ruhe ist
+                    if c.layout.provisional {
+                        let quiet = now - c.changed_at;
+                        if quiet >= QUIET_ROUTING {
+                            layout::reroute(Rc::make_mut(&mut c.layout), m);
+                        } else {
+                            painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING - quiet));
+                        }
+                    }
+                    return (c.lines.clone(), c.layout.clone());
+                }
+                // nur Linien gebogen (Ziehpunkt ziehen): Anordnung behalten, nur Linien neu führen
+                {
+                    if equal {
+                        // ohne Kopie, wenn das letzte Bild seine Anordnung schon losgelassen hat
+                        let layout = Rc::make_mut(&mut c.layout);
+                        let was = route::set_quick(true);
+                        layout::reroute(layout, m);
+                        route::set_quick(was);
+                        c.changed_at = now;
+                        if layout.provisional {
+                            painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING));
+                        }
+                        return (c.lines.clone(), c.layout.clone());
+                    }
+                }
+            }
+        }
+        let reuse_sizes = same_map && self.layout_cache.as_ref().is_some_and(|c| c.ppp == ppp && c.images == images && c.root == root && c.view_root == self.view_root);
+        if !reuse_sizes {
+            self.sizes.get_mut().clear();
+        }
+        let kept = if same_map { self.layout_cache.take().map(|c| c.map) } else { None };
+        let lines = Rc::new(self.compute_lines(painter));
+        // Änderungen gehen sofort auf den Bildschirm; Umwege der Linien folgen, sobald Ruhe ist
+        let was = route::set_quick(true);
+        let layout = Rc::new(self.make_layout(painter, &lines, root));
+        route::set_quick(was);
+        if layout.provisional {
+            painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING));
+        }
+        // Bilder werden beim ersten Messen geladen; danach zählt der geladene Stand
+        let images = self.images.entries.borrow().len();
+        let m = &self.s.map;
+        let map = kept.unwrap_or_else(|| Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 });
+        let edit = self.edit.as_ref().map(|e| (e.id, e.text.clone()));
+        self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone(), changed_at: now });
+        (lines, layout)
+    }
+
+    /// Layout der aktuellen Ansicht (ganze Map oder Fokus).
+    pub(super) fn make_layout(&self, painter: &egui::Painter, lines: &Lines, root: NodeId) -> Layout {
+        let map = &self.s.map;
+        let tw = |s: &str, size: f32, bold: bool| self.widths.width(painter, s, size, bold);
+        let empty = Vec::new();
+        let measure = |id: NodeId, d: usize| {
+            let Some(l) = lines.get(&id) else { return draw::measure(map, id, d, &empty, &tw, &self.images) };
+            if let Some(Some((md, ml, size))) = self.sizes.borrow().get(id) {
+                if *md == d && Rc::ptr_eq(ml, l) {
+                    return *size;
+                }
+            }
+            let size = draw::measure(map, id, d, l, &tw, &self.images);
+            let mut sizes = self.sizes.borrow_mut();
+            if sizes.len() <= id {
+                sizes.resize(id + 1, None);
+            }
+            sizes[id] = Some((d, l.clone(), size));
+            size
+        };
+        let callout_w = |s: &str| tw(s, 12.5, false);
+        layout::compute_measured(map, root, map.style.layout, &measure, &callout_w)
+    }
+}
+
+/// Prüfungen, die die Oberfläche ohne Fenster brauchen: Export, Layout mit gemessenen Texten.
+/// Zeilen je Punkt, geteilt mit dem Zwischenspeicher des Umbruchs (keine Kopie je Bild).
+pub(super) type Lines = std::collections::HashMap<NodeId, Rc<Vec<String>>>;
+
+/// Umbruch eines Punkts und wovon er abhängt.
+pub(super) struct LineMemo {
+    pub(super) text: String,
+    pub(super) font: Option<&'static str>,
+    pub(super) size: u32,
+    pub(super) bold: bool,
+    pub(super) wrap: u32,
+    pub(super) lines: Rc<Vec<String>>,
+}
+
+/// Zwischengespeicherte Anordnung mit dem Stand, aus dem sie entstand.
+pub(super) struct LayoutCache {
+    pub(super) map: Map,
+    pub(super) edit: Option<(NodeId, String)>,
+    pub(super) root: NodeId,
+    pub(super) view_root: Option<NodeId>,
+    pub(super) ppp: f32,
+    pub(super) images: usize,
+    pub(super) lines: Rc<Lines>,
+    pub(super) layout: Rc<Layout>,
+    /// Zeit der letzten Änderung (egui-Zeit in Sekunden)
+    pub(super) changed_at: f64,
+}
+
+/// Gemessene Größe eines Punkts: Tiefe und Zeilen, für die sie gilt, und die Größe.
+pub(super) type SizeMemo = (usize, Rc<Vec<String>>, (f32, f32));
+
+/// So lange Ruhe (Sekunden), bevor vorläufig geführte Linien genau geführt werden.
+pub(super) const QUIET_ROUTING: f64 = 0.25;

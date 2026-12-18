@@ -1,0 +1,314 @@
+//! Arbeiten mit der Map: Seiten, Punkte anlegen, verschieben, suchen.
+
+use super::*;
+
+impl Map {
+    pub fn new(root_text: &str) -> Self {
+        Self { nodes: vec![Node::new(root_text)], root: 0, arrows: Vec::new(), style: MapStyle::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 }
+    }
+
+    /// Anzahl der Seiten (diese eingeschlossen).
+    pub fn page_count(&self) -> usize {
+        self.pages.len() + 1
+    }
+
+    /// Name der aktuellen Seite.
+    pub fn title_of_page(&self) -> String {
+        if self.page_title.trim().is_empty() { format!("Seite {}", self.page_index.min(self.pages.len()) + 1) } else { self.page_title.clone() }
+    }
+
+    /// Alle Seitennamen in Reihenfolge (die aktuelle an ihrer Stelle).
+    pub fn page_titles(&self) -> Vec<String> {
+        let mut v: Vec<String> = self.pages.iter().map(|p| p.title.clone()).collect();
+        v.insert(self.page_index.min(v.len()), self.title_of_page());
+        for (i, t) in v.iter_mut().enumerate() {
+            if t.trim().is_empty() {
+                *t = format!("Seite {}", i + 1);
+            }
+        }
+        v
+    }
+
+    /// Wechselt zur Seite `j` (0-basiert, in Dateireihenfolge).
+    pub fn switch_page(&mut self, j: usize) -> Result<(), String> {
+        let n = self.page_count();
+        if j >= n {
+            return Err(format!("Seite {} gibt es nicht ({n} Seiten)", j.saturating_add(1)));
+        }
+        let at = self.page_index.min(self.pages.len());
+        if j == at {
+            return Ok(());
+        }
+        let title = self.title_of_page();
+        let mut pages = std::mem::take(&mut self.pages);
+        self.page_title.clear();
+        let target = if j < at { j } else { j - 1 };
+        let next = pages.remove(target);
+        let old = std::mem::replace(self, next.map);
+        pages.insert(if j < at { at - 1 } else { at }, Page { title, map: old });
+        self.page_title = next.title;
+        self.pages = pages;
+        self.page_index = j;
+        Ok(())
+    }
+
+    pub fn node(&self, id: NodeId) -> &Node {
+        &self.nodes[id]
+    }
+
+    pub fn node_mut(&mut self, id: NodeId) -> &mut Node {
+        &mut self.nodes[id]
+    }
+
+    /// Tiefste Ebene (ohne Rekursion).
+    pub fn max_depth(&self) -> usize {
+        let mut best = 0;
+        let mut stack = vec![(self.root, 0usize)];
+        while let Some((id, d)) = stack.pop() {
+            best = best.max(d);
+            stack.extend(self.nodes[id].children.iter().map(|&c| (c, d + 1)));
+        }
+        best
+    }
+
+    /// Fehler, wenn die Map tiefer verschachtelt ist, als Layout und Export sicher verarbeiten.
+    pub fn check_depth(&self) -> Result<(), String> {
+        let d = self.max_depth();
+        if d > MAX_DEPTH {
+            Err(format!("Die Map ist {d} Ebenen tief verschachtelt – Mindfrei verarbeitet höchstens {MAX_DEPTH} Ebenen."))
+        } else {
+            Ok(())
+        }
+    }
+
+    pub fn depth(&self, mut id: NodeId) -> usize {
+        let mut d = 0;
+        while let Some(p) = self.nodes[id].parent {
+            id = p;
+            d += 1;
+        }
+        d
+    }
+
+    /// Hauptast (Kind der Wurzel), zu dem ein Knoten gehört.
+    pub fn branch_of(&self, mut id: NodeId) -> Option<NodeId> {
+        if id == self.root {
+            return None;
+        }
+        while let Some(p) = self.nodes[id].parent {
+            if p == self.root {
+                return Some(id);
+            }
+            id = p;
+        }
+        None
+    }
+
+    pub fn side_of(&self, id: NodeId) -> Side {
+        self.branch_of(id).map(|b| self.nodes[b].side).unwrap_or(Side::Right)
+    }
+
+    /// Fügt ein Kind ans Ende an. Neue Hauptäste kommen auf die schwächer besetzte Seite.
+    pub fn add_child(&mut self, parent: NodeId, text: &str) -> NodeId {
+        let mut n = Node::new(text);
+        n.parent = Some(parent);
+        if parent == self.root {
+            let (l, r) = self.nodes[self.root]
+                .children
+                .iter()
+                .fold((0, 0), |(l, r), &c| match self.nodes[c].side {
+                    Side::Left => (l + 1, r),
+                    Side::Right => (l, r + 1),
+                });
+            n.side = if l < r { Side::Left } else { Side::Right };
+        }
+        let id = self.nodes.len();
+        self.nodes.push(n);
+        self.nodes[parent].children.push(id);
+        self.nodes[parent].folded = false;
+        id
+    }
+
+    /// Fügt einen Geschwisterknoten direkt nach `after` ein.
+    pub fn add_sibling(&mut self, after: NodeId, text: &str) -> Option<NodeId> {
+        let parent = self.nodes[after].parent?;
+        let mut n = Node::new(text);
+        n.parent = Some(parent);
+        n.side = self.nodes[after].side;
+        let id = self.nodes.len();
+        self.nodes.push(n);
+        let pos = self.nodes[parent].children.iter().position(|&c| c == after).unwrap_or(0);
+        self.nodes[parent].children.insert(pos + 1, id);
+        Some(id)
+    }
+
+    /// Entfernt einen Knoten samt Unterbaum. Liefert den Knoten, der danach ausgewählt werden soll.
+    pub fn remove(&mut self, id: NodeId) -> Option<NodeId> {
+        let parent = self.nodes[id].parent?;
+        let siblings = &mut self.nodes[parent].children;
+        let pos = siblings.iter().position(|&c| c == id)?;
+        siblings.remove(pos);
+        let next = if siblings.is_empty() {
+            parent
+        } else {
+            siblings[pos.min(siblings.len() - 1)]
+        };
+        let mut stack = vec![id];
+        while let Some(n) = stack.pop() {
+            self.nodes[n].alive = false;
+            stack.extend(self.nodes[n].children.iter().copied());
+        }
+        let nodes = &self.nodes;
+        self.arrows.retain(|a| nodes[a.from].alive && nodes[a.to].alive);
+        Some(next)
+    }
+
+    /// Verschiebt einen Knoten innerhalb seiner Geschwister um `delta`.
+    pub fn move_within(&mut self, id: NodeId, delta: i32) {
+        let Some(parent) = self.nodes[id].parent else { return };
+        let ch = &mut self.nodes[parent].children;
+        let Some(pos) = ch.iter().position(|&c| c == id) else { return };
+        let new = (pos as i32 + delta).clamp(0, ch.len() as i32 - 1) as usize;
+        if new != pos {
+            ch.remove(pos);
+            ch.insert(new, id);
+        }
+    }
+
+    /// Hängt einen Knoten an einen neuen Elternknoten (Drag & Drop).
+    pub fn reparent(&mut self, id: NodeId, new_parent: NodeId) -> bool {
+        let ok = |n: NodeId| n < self.nodes.len() && self.nodes[n].alive;
+        if !ok(id) || !ok(new_parent) || id == self.root || id == new_parent || self.is_ancestor(id, new_parent) {
+            return false;
+        }
+        let Some(old) = self.nodes[id].parent else { return false };
+        self.nodes[old].children.retain(|&c| c != id);
+        self.nodes[id].parent = Some(new_parent);
+        self.nodes[new_parent].children.push(id);
+        self.nodes[new_parent].folded = false;
+        true
+    }
+
+    pub fn is_ancestor(&self, anc: NodeId, mut id: NodeId) -> bool {
+        while let Some(p) = self.nodes[id].parent {
+            if p == anc {
+                return true;
+            }
+            id = p;
+        }
+        false
+    }
+
+    /// Alle lebenden Knoten in Vorordnung.
+    pub fn preorder(&self) -> Vec<NodeId> {
+        let mut out = Vec::new();
+        let mut stack = vec![self.root];
+        while let Some(n) = stack.pop() {
+            out.push(n);
+            for &c in self.nodes[n].children.iter().rev() {
+                stack.push(c);
+            }
+        }
+        out
+    }
+
+    pub fn count(&self) -> usize {
+        self.preorder().len()
+    }
+
+    /// Kompaktiert die Arena (entfernt gelöschte Knoten). Liefert eine Abbildung alt → neu.
+    pub fn compact(&mut self) -> Vec<Option<NodeId>> {
+        let order = self.preorder();
+        let mut map = vec![None; self.nodes.len()];
+        for (new, &old) in order.iter().enumerate() {
+            map[old] = Some(new);
+        }
+        let mut nodes = Vec::with_capacity(order.len());
+        for &old in &order {
+            let mut n = self.nodes[old].clone();
+            n.parent = n.parent.and_then(|p| map[p]);
+            n.children = n.children.iter().filter_map(|&c| map[c]).collect();
+            nodes.push(n);
+        }
+        self.nodes = nodes;
+        self.root = 0;
+        self.arrows = self
+            .arrows
+            .iter()
+            .filter_map(|a| Some(Arrow { from: map.get(a.from).copied().flatten()?, to: map.get(a.to).copied().flatten()?, ..a.clone() }))
+            .collect();
+        map
+    }
+
+    /// Hauptäste, die nicht frei schweben.
+    pub fn attached_children(&self, id: NodeId) -> Vec<NodeId> {
+        self.nodes[id].children.iter().copied().filter(|&c| self.nodes[c].free.is_none()).collect()
+    }
+
+    /// Nummer eines Punkts wie „2.1.3“ (freie Themen und das zentrale Thema haben keine).
+    pub fn number(&self, id: NodeId) -> Option<String> {
+        let mut parts = Vec::new();
+        let mut cur = id;
+        while let Some(p) = self.nodes[cur].parent {
+            if self.nodes[cur].free.is_some() {
+                return None;
+            }
+            let sibs = if p == self.root { self.attached_children(p) } else { self.nodes[p].children.clone() };
+            parts.push(sibs.iter().position(|&c| c == cur)? + 1);
+            cur = p;
+        }
+        if parts.is_empty() {
+            return None;
+        }
+        parts.reverse();
+        Some(parts.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("."))
+    }
+
+    /// Eindeutige Kennung für die Datei (ID_…), bei Bedarf neu vergeben.
+    pub fn ensure_uid(&mut self, id: NodeId) -> String {
+        if self.nodes[id].uid.is_empty() {
+            let mut n = id + 1;
+            loop {
+                let cand = format!("ID_{}", 100000 + n);
+                if !self.nodes.iter().any(|x| x.uid == cand) {
+                    self.nodes[id].uid = cand;
+                    break;
+                }
+                n += 7919;
+            }
+        }
+        self.nodes[id].uid.clone()
+    }
+
+    /// Sortiert die Unterpunkte alphabetisch.
+    pub fn sort_children(&mut self, id: NodeId) {
+        let mut ch = self.nodes[id].children.clone();
+        ch.sort_by_key(|&c| self.nodes[c].text.to_lowercase());
+        self.nodes[id].children = ch;
+    }
+
+    /// Verteilt die Hauptäste gleichmäßig auf beide Seiten.
+    pub fn balance(&mut self) {
+        let kids = self.attached_children(self.root);
+        let half = kids.len().div_ceil(2);
+        for (i, c) in kids.into_iter().enumerate() {
+            self.nodes[c].side = if i < half { Side::Right } else { Side::Left };
+        }
+    }
+
+    pub fn find(&self, query: &str) -> Vec<NodeId> {
+        let q = query.to_lowercase();
+        if q.is_empty() {
+            return Vec::new();
+        }
+        self.preorder()
+            .into_iter()
+            .filter(|&id| {
+                let n = &self.nodes[id];
+                n.text.to_lowercase().contains(&q)
+                    || n.note.to_lowercase().contains(&q)
+                    || n.attributes.iter().any(|(_, v)| v.to_lowercase().contains(&q))
+            })
+            .collect()
+    }
+}

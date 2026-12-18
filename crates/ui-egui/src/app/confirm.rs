@@ -1,0 +1,107 @@
+//! Hilfefenster und Rückfragen.
+
+use super::*;
+
+impl Mindfrei {
+    pub(super) fn help_windows(&mut self, ctx: &egui::Context) {
+        use dialog::{Dialog, Role};
+        if self.show_help {
+            // Eingabetaste gehört der Aufnahme eigener Tastenkürzel
+            let r = Dialog::new(crate::i18n::tr("Tastenkürzel")).width(460.0).no_enter().button("Schließen", Role::Cancel).show(ctx, |ui| {
+                egui::ScrollArea::vertical().max_height(ctx.content_rect().height() * 0.6).show(ui, |ui| {
+                    egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
+                        for (k, what) in SHORTCUTS {
+                            ui.label(egui::RichText::new(keys(k)).strong());
+                            ui.label(crate::i18n::tr(what));
+                            ui.end_row();
+                        }
+                    });
+                    ui.separator();
+                    self.custom_keys_ui(ui);
+                });
+            });
+            if r.cancel && !self.key_rec.recording {
+                self.show_help = false;
+            }
+        }
+        if self.show_about {
+            let r = Dialog::new(crate::i18n::tr("Über Mindfrei")).width(380.0).button("OK", Role::Default).show(ctx, |ui| {
+                ui.label(egui::RichText::new(format!("Mindfrei {}", env!("CARGO_PKG_VERSION"))).size(18.0).strong());
+                ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
+                ui.add_space(6.0);
+                ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
+                ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
+                ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
+                if let Some(name) = Self::system_ui_font() {
+                    ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
+                }
+                ui.hyperlink_to("github.com/pjlabsdev/Mindfrei", "https://github.com/pjlabsdev/Mindfrei");
+            });
+            if r.cancel || r.pressed.is_some() {
+                self.show_about = false;
+            }
+        }
+    }
+
+    pub(super) fn confirm_dialog(&mut self, ctx: &egui::Context) {
+        use dialog::{Dialog, Role};
+        if !self.confirm {
+            return;
+        }
+        let name = self.title_text();
+        // wie in Word: Speichern (Standard), Nicht speichern, Abbrechen
+        let error = self.dialog_error.clone();
+        let r = Dialog::new("Mindfrei")
+            .id("ungespeichert")
+            .width(380.0)
+            .button("Speichern", Role::Default)
+            .button("Nicht speichern", Role::Plain)
+            .button("Abbrechen", Role::Cancel)
+            .show(ctx, |ui| {
+                ui.label(egui::RichText::new(crate::i18n::trf("Möchten Sie die Änderungen an „{}“ speichern?", &[&name])).strong());
+                ui.add_space(2.0);
+                dialog::hint(ui, crate::i18n::tr("Wenn Sie nicht speichern, gehen Ihre Änderungen verloren."));
+                if let Some(e) = &error {
+                    ui.add_space(4.0);
+                    let red = if ui.visuals().dark_mode { Color32::from_rgb(255, 153, 153) } else { Color32::from_rgb(164, 38, 44) };
+                    ui.add(egui::Label::new(egui::RichText::new(e).color(red)).wrap());
+                }
+            });
+        let choice = if r.cancel {
+            Some(Decision::Cancel)
+        } else if r.is("Speichern") {
+            Some(Decision::Accept)
+        } else if r.is("Nicht speichern") {
+            Some(Decision::Discard)
+        } else {
+            None
+        };
+        if let Some(c) = choice {
+            self.resolve_confirmation(c);
+            if self.allow_close {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
+    }
+
+    /// Antwort auf „Änderungen speichern?“. Scheitert das Speichern, bleibt die Rückfrage
+    /// mit der Fehlermeldung offen; die Sitzung bleibt in jedem Fall erhalten.
+    pub(super) fn resolve_confirmation(&mut self, choice: Decision) {
+        if !self.confirm || (choice == Decision::Accept && !self.save(false)) {
+            return;
+        }
+        self.confirm = false;
+        self.dialog_error = None;
+        let pending = std::mem::replace(&mut self.pending, Pending::None);
+        match choice {
+            Decision::Cancel => {}
+            Decision::Discard if pending == Pending::Close => {
+                self.s.dirty = false;
+                self.do_pending(pending);
+            }
+            // Bei Abbruch oder Lesefehler im folgenden Dateidialog bleibt die bisherige
+            // Sitzung samt Änderungsstatus erhalten.
+            _ => self.do_pending(pending),
+        }
+    }
+}
