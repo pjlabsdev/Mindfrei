@@ -138,3 +138,28 @@ pub(crate) fn confirm(title: &str, text: &str) -> bool {
         rfd::MessageDialog::new().set_level(rfd::MessageLevel::Warning).set_title(title).set_description(text).set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// Ein direkter rfd-Aufruf öffnet im Test ein echtes Fenster: unter Windows
+    /// hängt der Build dann bis zum Zeitlimit, unter macOS stürzt er ab.
+    #[test]
+    fn rfd_only_here() {
+        fn walk(dir: &std::path::Path, hits: &mut Vec<String>) {
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p, hits);
+                } else if p.extension().is_some_and(|x| x == "rs") && !p.ends_with("app/native.rs") {
+                    let s = std::fs::read_to_string(&p).unwrap();
+                    if s.contains("rfd::") {
+                        hits.push(p.display().to_string());
+                    }
+                }
+            }
+        }
+        let mut hits = Vec::new();
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut hits);
+        assert!(hits.is_empty(), "rfd direkt statt native::FileDlg/confirm: {hits:?}");
+    }
+}
