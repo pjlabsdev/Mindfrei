@@ -52,8 +52,8 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
-- **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo.
-- **Disposición:** distribución de las ramas, forma y estilo de línea, página y papel.
+- **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo, página y papel.
+- **Disposición:** distribución de las ramas, forma y estilo de línea.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom y opciones de visualización.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
@@ -284,7 +284,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Formato › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
 
-# Disposición y página {#gestalten}
+# Disposición y líneas {#gestalten}
 
 La pestaña **Disposición** decide cómo se ordenan las ramas.
 
@@ -312,16 +312,7 @@ La disposición se aplica a todo el mapa o, si antes selecciona un tema, solo a 
 - **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
 - **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
 
-## Página y papel
-
-En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
-
-- Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
-- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
-- **Encabezado:** texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
-- **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
-
-# Diseño y colores {#design}
+# Diseño, colores y página {#design}
 
 ## Diseños
 
@@ -347,6 +338,15 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 ## Lienzo
 
 **Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro.
+
+## Página y papel
+
+En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
+
+- Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
+- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
+- **Encabezado:** texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
+- **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 
 ## Activar el cajetín
 
-**Disposición › Página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
+**Formato › Página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
 
 ## Campos
 

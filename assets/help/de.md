@@ -52,8 +52,8 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
-- **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche.
-- **Gestalten:** Anordnung der Äste, Form und Linienführung, Seite und Papier.
+- **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
+- **Gestalten:** Anordnung der Äste, Form und Linienführung.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
@@ -284,7 +284,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Format › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
 
-# Anordnung und Seite {#gestalten}
+# Anordnung und Linien {#gestalten}
 
 Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
 
@@ -312,16 +312,7 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
 - **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
 
-## Seite und Papier
-
-Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
-
-- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
-- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
-- **Kopfzeile:** Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
-- **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
-
-# Design und Farben {#design}
+# Design, Farben und Seite {#design}
 
 ## Designs
 
@@ -347,6 +338,15 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 ## Arbeitsfläche
 
 **Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
+
+## Seite und Papier
+
+Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+
+- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
+- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
+- **Kopfzeile:** Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
+- **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 ## Schriftkopf einschalten
 
-**Gestalten › Seite › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
+**Format › Seite › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
 
 ## Felder
 
