@@ -67,6 +67,20 @@ pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
             app.run("paper.fix");
         }
+        if can && ps.fixed {
+            ui.label(RichText::new(crate::i18n::tr("Wenn die Map über das Blatt hinausragt")).small().color(k.dim));
+            for (o, id, name) in crate::page::Overflow::ALL {
+                if ui.sys_radio(ps.overflow == o, crate::i18n::tr(name)).clicked() {
+                    app.exec("style.paper", serde_json::json!({"overflow": id}));
+                }
+            }
+            ui.label(RichText::new(crate::i18n::tr("Bei anderem Papier, anderer Ausrichtung oder anderem Maßstab")).small().color(k.dim));
+            for (o, id, name) in crate::page::OnChange::ALL {
+                if ui.sys_radio(ps.on_change == o, crate::i18n::tr(name)).clicked() {
+                    app.exec("style.paper", serde_json::json!({"onChange": id}));
+                }
+            }
+        }
         if ui.add_enabled(can && ps.fixed, egui::Button::new(crate::i18n::tr("Blatt neu an der Map ausrichten"))).clicked() {
             app.run("paper.realign");
         }

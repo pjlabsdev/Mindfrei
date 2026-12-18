@@ -63,10 +63,10 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"style": st.encode()}))
         }),
-        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Maßstab als Verhältnis \"1:2\", \"2:1\" … oder Prozent 10–400 (Druckmaßstab, 1:1 = 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}, fixed?: bool (Blatt fixieren: Verschieben von Zweigen verschiebt das Blatt nicht, Standard true), realign?: bool (Blatt neu mittig um die Map legen)} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Maßstab als Verhältnis \"1:2\", \"2:1\" … oder Prozent 10–400 (Druckmaßstab, 1:1 = 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}, fixed?: bool (Blatt fixieren: Verschieben von Zweigen verschiebt das Blatt nicht, Standard true), realign?: bool (Blatt neu mittig um die Map legen), overflow?: add|stay|follow (fixiertes Blatt, wenn die Map hinausragt: Blätter anfügen, Blatt bleibt, neu mittig), onChange?: center|keep (bei anderem Papier/Ausrichtung/Maßstab: neu mittig oder Mitte behalten)} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
             let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             // anderes Papier oder andere Ausrichtung: fixiertes Blatt neu mittig um die Map legen
-            if p.get("paper").is_some() || p.get("orientation").is_some() {
+            if (p.get("paper").is_some() || p.get("orientation").is_some()) && ps.on_change == crate::page::OnChange::Center {
                 ps.pin = None;
             }
             if let Some(v) = str_param(p, "paper") {
@@ -124,6 +124,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(f) = p.get("fixed").and_then(Json::as_bool) {
                 ps.fixed = f;
                 ps.pin = None;
+            }
+            if let Some(v) = str_param(p, "overflow") {
+                ps.overflow = crate::page::Overflow::parse(v).ok_or_else(|| format!("unbekanntes Verhalten „{v}“ (add, stay, follow)"))?;
+            }
+            if let Some(v) = str_param(p, "onChange") {
+                ps.on_change = crate::page::OnChange::parse(v).ok_or_else(|| format!("unbekanntes Verhalten „{v}“ (center, keep)"))?;
             }
             if p.get("realign").and_then(Json::as_bool) == Some(true) {
                 ps.pin = None;
