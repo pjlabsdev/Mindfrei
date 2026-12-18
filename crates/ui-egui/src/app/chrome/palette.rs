@@ -245,6 +245,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("AutoSpeichern ein/aus", "file.autosave"),
     ("Datei-Ansicht (Backstage)", "file.backstage"),
     ("Tastenkürzel anzeigen", "help.keys"),
+    ("Bedienungshilfe", "help.manual"),
     ("Über Mindfrei", "help.about"),
 ];
 

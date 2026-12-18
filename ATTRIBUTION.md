@@ -9,6 +9,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 |---|---|---|---|---|
 | `crates/core/src/bewegung.rs` | Mindfrei | eigene Kollisionsprüfung beim Verschieben | MIT OR Apache-2.0 | |
 | `assets/i18n/*.tsv` | Mindfrei | eigene Übersetzungen der Oberflächentexte | MIT OR Apache-2.0 | |
+| `assets/help/*.md` | Mindfrei | eigene Bedienungshilfe (Hilfe › Bedienungshilfe, F1) in allen Sprachen der Oberfläche | MIT OR Apache-2.0 | |
 | `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
 | `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
 | `assets/ui-icons/*.svg` | WordCraft contributors | [storytold/wordcraft](https://github.com/storytold/wordcraft) `crates/ui-egui/icons/` (Stand main 2026-12-16) | MIT OR Apache-2.0 (`assets/ui-icons/LICENSE-MIT`, `LICENSE-APACHE`) | unverändert; Symbole der Oberfläche im Stil von Word, Zuordnung zu den Befehlen in `crates/ui-egui/src/app/icons.rs` (`svg_name`) |

@@ -63,6 +63,7 @@ pub struct Dialog {
     buttons: Vec<Btn>,
     passive: bool,
     on_top: bool,
+    min_height: f32,
 }
 
 /// Maße
@@ -74,11 +75,11 @@ impl Dialog {
     /// `title` ist schon übersetzt.
     pub fn new(title: impl Into<String>) -> Self {
         let title = title.into();
-        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false }
+        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false, min_height: 0.0 }
     }
     /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
     pub fn id(mut self, id: &'static str) -> Self {
-        self.id = Id::unique(("pj_dialog", id));
+        self.id = window_id(id);
         self
     }
     /// Nicht modal: die App bleibt bedienbar (wie „Suchen und Ersetzen“ in Word).
@@ -104,6 +105,11 @@ impl Dialog {
     /// Eingabetaste löst die Standard-Schaltfläche nicht aus (mehrzeilige Felder).
     pub fn no_enter(mut self) -> Self {
         self.enter = false;
+        self
+    }
+    /// Mindesthöhe des ganzen Fensters (große Fenster wie die Bedienungshilfe stehen so gleich in voller Größe da)
+    pub fn min_height(mut self, h: f32) -> Self {
+        self.min_height = h;
         self
     }
     pub fn resizable(mut self) -> Self {
@@ -148,7 +154,8 @@ impl Dialog {
             .resizable(self.resizable)
             .frame(frame)
             .order(Order::Foreground)
-            .min_width(self.width);
+            .min_width(self.width)
+            .min_height(self.min_height);
         win = match self.corner {
             Some((a, off)) => win.anchor(a, off),
             None => win.pivot(Align2::CENTER_CENTER).default_pos(screen.center() - vec2(0.0, screen.height() * 0.08)),
@@ -180,7 +187,7 @@ impl Dialog {
                 ctx.move_to_top(r.response.layer_id);
             }
         }
-        let on_top = !self.passive && (self.modal || resp.as_ref().is_some_and(|r| ctx.top_layer_id() == Some(r.response.layer_id)));
+        let on_top = !self.passive && (self.modal || resp.as_ref().is_some_and(|r| top_dialog(ctx) == Some(r.response.layer_id)));
         if on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             close = true;
         }
@@ -296,4 +303,14 @@ fn button(ui: &mut Ui, k: &Tok, b: &Btn, mac: bool) -> bool {
 pub fn hint(ui: &mut Ui, text: &str) {
     let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
     ui.label(RichText::new(text).size(12.0).color(k.dim));
+}
+
+/// Fenster-Kennung eines Dialogs mit eigener `id`, z. B. um zu prüfen, ob er oben liegt
+pub fn window_id(id: &'static str) -> Id {
+    Id::unique(("pj_dialog", id))
+}
+
+/// Oberstes Fenster der Dialog-Ebene (`ctx.top_layer_id()` sieht nur die mittlere Ebene)
+pub fn top_dialog(ctx: &egui::Context) -> Option<egui::LayerId> {
+    ctx.memory(|m| m.areas().top_layer_id(Order::Foreground))
 }

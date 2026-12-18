@@ -1,0 +1,578 @@
+<!-- Guide d’utilisation de Mindfrei (français). Structure : voir README.md dans ce dossier. -->
+
+# Bienvenue dans Mindfrei {#start}
+
+Mindfrei est un logiciel de cartes mentales : vous organisez idées, plans, projets et connaissances sous forme d’arbre de **sujets** autour d’un **sujet central**. La même carte sert de carte mentale, de plan, de diagramme de Gantt, de tableau Kanban, de séance de brainstorming et de présentation. Mindfrei fonctionne sans compte et sans internet sur macOS, Windows et Linux et enregistre au format ouvert `.mm`, que lisent aussi Freeplane et FreeMind.
+
+## Votre première carte mentale en cinq minutes
+
+1. Lancez Mindfrei. Vous voyez une carte vide avec un sujet central. **Fichier › Nouveau** permet de partir d’un modèle.
+2. Commencez simplement à taper : le texte remplace le titre du sujet central. Validez avec `Enter`.
+3. Appuyez sur `Tab` pour ajouter un **sous-sujet** et tapez son texte.
+4. Appuyez sur `Enter` pour ajouter un **sujet voisin** au même niveau. Votre carte grandit ainsi, sujet après sujet.
+5. Les flèches permettent de passer d’un sujet à l’autre ; `F2` ou un double-clic modifie le texte.
+6. Choisissez un design qui vous plaît dans l’onglet **Design**.
+7. Enregistrez avec `⌘S`. La première fois, Mindfrei demande l’emplacement et le nom.
+
+> Astuce : `Alt+Q` ouvre la recherche de commandes. Tapez ce que vous voulez faire (par exemple « note » ou « PDF ») et Mindfrei affiche la commande correspondante. Vous trouvez ainsi chaque fonction sans parcourir le ruban.
+
+## Utiliser ce guide
+
+- Tous les chapitres sont listés à gauche. Un clic ouvre le chapitre ; en bas de chaque chapitre, vous passez au précédent ou au suivant.
+- La zone de recherche en haut à gauche parcourt tout le guide. Avec plusieurs mots, tous doivent apparaître. Un clic sur un résultat y mène directement.
+- `F1` ouvre le guide à tout moment, au chapitre qui correspond à l’onglet ou à la vue en cours.
+- La fenêtre du guide reste ouverte pendant que vous travaillez : vous pouvez essayer chaque étape tout de suite.
+- Les raccourcis clavier ont un fond gris. Sur Mac, `⌘` désigne la touche Commande ; sous Windows et Linux, Ctrl.
+
+## Termes
+
+- **Carte :** un fichier de carte mentale avec une ou plusieurs pages.
+- **Sujet central :** le sujet au milieu dont tout part.
+- **Sujet principal :** un sujet relié directement au sujet central.
+- **Sous-sujet :** un sujet placé sous un autre sujet (son parent).
+- **Sujet voisin :** un sujet ayant le même parent.
+- **Sujet libre :** un sujet sans liaison, placé n’importe où sur le canevas.
+- **Branche :** un sujet avec tous ses sous-sujets.
+
+# L’interface {#oberflaeche}
+
+Mindfrei est organisé comme une suite bureautique : barre de titre et ruban en haut, le canevas au milieu, la barre d’état en bas.
+
+## Barre de titre
+
+- **Enregistrement auto :** quand l’interrupteur est activé, Mindfrei écrit chaque modification immédiatement dans le fichier ouvert. Cela ne vaut que pour les cartes qui ont déjà un fichier.
+- **Accès rapide :** Enregistrer, Annuler et Rétablir sont toujours à un clic. La petite flèche à côté d’Annuler affiche l’historique ; un clic sur une entrée annule toutes les étapes jusqu’à elle.
+- **Titre :** le nom du fichier. Un point après le nom signale des modifications non enregistrées. Pour une carte sans fichier, le sujet central s’affiche ici.
+- **Partager :** exporter ou enregistrer une copie.
+
+## Ruban et onglets
+
+Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd.
+
+- **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
+- **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
+- **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
+- **Format :** forme, bordure, remplissage, ombre, taille et ligne du sujet sélectionné, couleur de branche, marqueur et icônes.
+- **Disposition :** agencement des branches, forme et tracé des lignes, page et papier.
+- **Design :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas.
+- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
+- **Diapositives :** créer, ordonner et présenter des diapositives.
+- **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
+- **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
+
+Un double-clic sur un onglet ou `⌘F1` masque et affiche le ruban. Quand la souris s’arrête sur un bouton, une info-bulle explique son rôle et indique son raccourci.
+
+## KeyTips : tout au clavier
+
+Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus des onglets. Une lettre ouvre son onglet, puis chaque bouton affiche sa propre lettre. `Esc` revient d’un niveau.
+
+## Recherche de commandes
+
+`Alt+Q` ou **Accueil › Rechercher une commande** ouvre la recherche de commandes. Elle trouve chaque commande par son nom, y compris celles qui ne figurent pas dans le ruban, par exemple « Sélectionner toutes les bulles » ou « Exporter en OPML ». Choisissez avec les flèches et exécutez avec `Enter`.
+
+## Canevas
+
+- La carte repose sur un canevas que vous déplacez avec le bouton droit de la souris, en maintenant la barre d’espace ou avec les barres de défilement.
+- `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
+- Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
+- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées.
+- Une petite barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné (désactivable dans les paramètres).
+
+## Barre d’état et panneau latéral
+
+- En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
+- En bas à droite se trouve le curseur de zoom avec le pourcentage.
+- **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné.
+- **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
+
+# Créer et modifier des sujets {#bearbeiten}
+
+## Nouveaux sujets
+
+- `Tab` ajoute un **sous-sujet**, `Enter` un **sujet voisin** après, `Maj+Enter` un sujet voisin avant.
+- `⌘Enter` insère un **sujet parent** : le nouveau sujet se place entre le sujet sélectionné et son parent actuel.
+- **Insertion › Sujet principal** ajoute une nouvelle branche directement au sujet central.
+- Un double-clic dans le vide ajoute un **sujet libre**, posé sur le canevas sans liaison.
+- **Insertion › Plus › Plusieurs sujets** (`⌘M`) ajoute de nombreux sujets d’un coup : chaque ligne devient un sujet, les lignes en retrait deviennent des sous-sujets.
+
+## Modifier le texte
+
+- Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant.
+- `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
+- `Enter` valide le texte, `Esc` annule.
+- Pendant la saisie, les commandes de police s’appliquent au texte sélectionné : `⌘B` gras, `⌘I` italique, `⌘U` souligné.
+
+## Sélectionner
+
+- Un clic sélectionne un sujet. `⌘`-clic ou Maj-clic ajoute d’autres sujets à la sélection.
+- Faire glisser dans le vide trace un rectangle de sélection.
+- `⌘A` sélectionne tout, `⇧⌘A` tous les sujets du même niveau, `⌘⌥A` le niveau suivant, `⌥A` tous les sujets du même type.
+- **Accueil › Sélectionner** propose aussi : sélectionner la branche, inverser la sélection, tous les sujets libres, tous les sujets avec contour, résumé, bulle, note et plus.
+- Ce que vous faites avec plusieurs sujets sélectionnés (police, couleur, suppression…) s’applique à tous à la fois.
+
+## Déplacer et rattacher
+
+- `⌘↑` et `⌘↓` déplacent un sujet vers le haut ou le bas parmi ses voisins.
+- `⇧⌘Début` et `⇧⌘Fin` le placent au début ou à la fin.
+- `Maj+Tab` (ou `⌘←`) remonte un sujet d’un niveau, `⌘→` en fait un sous-sujet de son voisin précédent.
+- À la souris : faites glisser le sujet. Si **Disposition › Position libre** est activée (par défaut), vous le déplacez librement avec ses sous-sujets ; maintenez `Alt` en relâchant pour le rattacher au sujet sous la souris. Si « Position libre » est désactivée, glisser rattache le sujet ailleurs et `Maj` + glisser le déplace librement.
+- `⌘⌥` plus les flèches décale un sujet librement par petits pas.
+- **Disposition › Réinitialiser la position** annule la position libre (avec `Maj` : pour toute la carte).
+
+## Copier, coller, dupliquer
+
+- `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes.
+- Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets.
+- `⌘⌥V` (**Collage spécial**) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut.
+- `⌘Inser` copie la sélection en sous-sujet dans le sujet sélectionné.
+- `⌘D` duplique le sujet avec sa branche.
+- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles.
+
+## Supprimer, annuler, verrouiller
+
+- `Suppr` supprime le sujet avec tous ses sous-sujets.
+- `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte.
+- **Format › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
+
+## Autres outils pour les sujets
+
+- **Insertion › Plus** contient pense-bêtes, collage spécial, pièce jointe, liens dans les deux sens, étiquettes et rappel.
+- Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur.
+
+# Navigation, zoom et affichage {#ansicht}
+
+## Se déplacer au clavier
+
+- Les flèches mènent au voisin dans cette direction.
+- `Début` mène au sujet central.
+- La `barre d’espace` replie ou déplie la branche du sujet sélectionné. Les sujets repliés affichent un petit plus avec le nombre de sujets masqués.
+- **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte.
+
+## Zoom
+
+- `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
+- **Zoom 100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
+- **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
+- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture.
+
+## Focus et mode zen
+
+- **Focus** (`⇧⌘F`) n’affiche que la branche sélectionnée. Un nouveau clic réaffiche tout.
+- **Mode zen** (`F11`) masque tout sauf la carte. `Esc` le termine.
+- **Réduire le ruban** n’affiche plus que les noms des onglets.
+
+## Clair et sombre
+
+L’interface et le canevas se règlent séparément :
+
+- **Affichage › Changer de mode** bascule le programme entre clair et sombre.
+- **Design › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
+
+## Afficher
+
+- **Grille :** grille de points en arrière-plan.
+- **Vue d’ensemble :** petite vue globale en bas à droite.
+- **Propriétés :** panneau latéral avec toutes les informations du sujet sélectionné.
+
+# Contenus des sujets {#inhalte}
+
+Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **Insertion**.
+
+## Note
+
+**Note** ouvre une zone de texte pour des textes plus longs sur le sujet, avec listes à puces. Les sujets avec note affichent une petite icône de note ; un clic dessus l’ouvre. Les notes sont incluses dans les exports Word, HTML, Markdown et autres.
+
+## Lien et pièce jointe
+
+- **Lien** enregistre une adresse web ou un fichier. Un `Alt`-clic sur le sujet (ou un clic sur l’icône du lien) l’ouvre. `⌘K` insère un lien.
+- **Lien vers un sujet** pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
+- **Liens dans les deux sens** (sous Plus) relie deux sujets entre eux.
+- **Pièce jointe** (sous Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
+
+## Image et clipart
+
+- **Image** insère une image dans le sujet. Vous pouvez aussi faire glisser un fichier image sur le sujet.
+- Quand un sujet a une image, le bouton propose d’autres outils : faire pivoter, retourner, rogner, taille et position de l’image par rapport au texte.
+- **Clipart** propose des images intégrées par groupes, par exemple idée, étoile, fusée ou équipe.
+- **Incorporer les images** copie les fichiers image liés dans le fichier de la carte, pour qu’ils s’affichent aussi sur d’autres ordinateurs.
+
+## Icônes
+
+**Format › Icônes** affiche directement les icônes les plus courantes. **Plus** ouvre la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
+
+## Étiquettes
+
+Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le texte et aident à chercher et sélectionner ; on peut les ranger en groupes. La recherche de commandes permet de sélectionner tous les sujets portant une étiquette donnée.
+
+## Tâche
+
+**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Les dates suivent le format AAAA-MM-JJ, par exemple 2026-03-01. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
+
+## Rappel
+
+Sous **Insertion › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
+
+## Commentaire
+
+**Commentaire** (`⌘⌥M`) ajoute au sujet une remarque avec votre nom et la date. Le nom se règle dans les paramètres.
+
+## Bulle
+
+Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarques. Les bulles ont leur propre place dans la disposition et ne recouvrent jamais d’autres sujets.
+
+## Tableau
+
+**Insertion › Tableau** crée un tableau dans le sujet ou l’ouvre pour le modifier.
+
+- La première ligne est la ligne d’en-tête. Un clic sélectionne une cellule, Maj-clic une plage.
+- Insérer des lignes et des colonnes (au-dessus, en dessous, à gauche, à droite) et les supprimer.
+- **Fusionner** des cellules et les rediviser, échanger lignes et colonnes.
+- **Calculer :** somme, moyenne, nombre, maximum, minimum pour une colonne (résultat en dessous) ou une ligne (résultat à droite).
+- Régler la couleur de cellule et la largeur de colonne.
+- **Coller depuis un tableur :** collez des cellules séparées par tabulation, point-virgule ou virgule ; cela remplace le tableau.
+
+## Formule
+
+**Formule** compose une formule mathématique en notation TeX, avec aperçu. Exemples : `\frac{a}{b}` pour une fraction, `x^2` pour une puissance, `\sqrt{2}` pour une racine, `\sum_{i=1}^{n}` pour une somme.
+
+## Exposant et indice
+
+**Format › Exposant** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
+
+# Liaisons et groupes {#verbindungen}
+
+## Relation
+
+**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`.
+
+## Courber les lignes
+
+Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la ligne ; faites-les glisser pour courber la ligne. Sinon, Mindfrei fait passer les lignes automatiquement autour des autres sujets. **Disposition › Réinitialiser la forme de la ligne** rend les lignes courbées de nouveau automatiques (avec `Maj` : pour toute la carte).
+
+## Contour
+
+**Contour** trace un cadre autour du sujet et de ses sous-sujets pour montrer ce qui va ensemble. Vous pouvez changer la couleur du contour ; un nouveau clic le retire.
+
+## Résumé
+
+**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Double-cliquez sur l’étiquette pour la modifier. Un nouveau clic sur le bouton retire le résumé.
+
+# Mettre en forme le texte et les sujets {#format}
+
+## Police (onglet Accueil)
+
+- Police et taille de police des sujets sélectionnés. Mindfrei fournit 20 polices (sans empattement, avec empattement, chasse fixe, manuscrite), pour que les cartes aient le même aspect sur tous les ordinateurs.
+- `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
+- Gras `⌘B`, italique `⌘I`, souligné `⌘U`, barré.
+- Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
+- **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.
+- **Effacer toute la mise en forme** (`⌃Espace` pour la mise en forme des caractères) ramène le sujet au design.
+- Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne.
+
+## Aspect du sujet (onglet Format)
+
+- **Forme :** une forme propre à ce sujet, par exemple rectangle, arrondi, ellipse, losange, hexagone, nuage, note ou simplement souligné.
+- **Bordure :** couleur, épaisseur et type de trait.
+- **Remplissage :** couleur, dégradé et motif.
+- **Ombre** sous le sujet.
+- **Taille :** largeur de texte fixe, hauteur minimale et marge intérieure.
+- **Ligne de branche :** épaisseur, type de trait et flèche de la ligne qui mène à ce sujet.
+- **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
+- **Marqueur :** fond coloré comme avec un surligneur.
+
+## Enregistrer vos propres designs
+
+Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Design › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
+
+# Disposition et page {#gestalten}
+
+L’onglet **Disposition** détermine l’agencement des branches.
+
+## Disposition
+
+Mindfrei propose 29 dispositions, notamment :
+
+- **Carte mentale :** branches des deux côtés. **Droite** ou **Gauche :** toutes les branches d’un côté.
+- **Organigramme** vers le bas ou vers le haut, **Arbre** et **Tableau arborescent**.
+- **Frise chronologique** horizontale, verticale, d’un seul côté ou en lignes.
+- **Arête de poisson** (cause et effet) avec la tête à droite ou à gauche.
+- **Accolade** à droite, à gauche ou des deux côtés.
+- **Matrice** en lignes ou en colonnes, **Grille**, **Quatre coins**, **Radial**, **Diagramme en soleil** et **Bulles**.
+
+La disposition s’applique à toute la carte ou, si vous sélectionnez d’abord un sujet, seulement à sa branche.
+
+- **Orientation :** branches vers la droite, la gauche, le haut, le bas ou des deux côtés.
+- **Équilibrer :** répartit les sujets principaux équitablement des deux côtés.
+- **Position libre :** glisser déplace les sujets librement au lieu de les rattacher (voir le chapitre « Créer et modifier des sujets »).
+- **Réinitialiser la position** et **Réinitialiser la forme de la ligne :** annulent les positions libres ou les lignes courbées.
+
+## Forme et ligne
+
+- **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
+- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
+- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
+
+## Page et papier
+
+Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
+
+- **Afficher la feuille sur le canevas** montre le papier derrière la carte.
+- **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
+- **En-tête :** texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
+- **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
+
+# Design et couleurs {#design}
+
+## Designs
+
+L’onglet **Design** propose 55 thèmes de design. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+
+## Couleurs
+
+**Couleurs** change uniquement le jeu de couleurs (51 au choix) ; formes et lignes restent.
+
+## Texte de toute la carte
+
+- **Police de toute la carte** définit une police pour tous les sujets.
+- **Numérotation** numérote les sujets principaux et les sous-sujets (1., 1.1 …).
+- **Tout agrandir** et **Tout réduire** changent toutes les tailles de police d’un cran ; les proportions restent.
+
+## Arrière-plan
+
+- **Espacement :** compact, normal ou large entre les sujets.
+- **Grille :** grille de points en arrière-plan.
+- **Arrière-plan :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
+- **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en transparence sur toute la carte, aussi à l’export et à l’impression.
+
+## Canevas
+
+**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
+
+# Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
+
+Dans l’onglet **Affichage**, vous passez d’une vue à l’autre. Toutes montrent la même carte ; ce que vous changez dans une vue apparaît dans toutes.
+
+## Carte mentale
+
+Le dessin habituel de la carte. Vous y revenez depuis n’importe quelle vue avec **Affichage › Carte mentale**.
+
+## Plan
+
+La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab` et `Maj+Tab` changent le niveau, `Enter` ajoute un sujet. Icônes, tâches et étiquettes figurent à côté du texte. Le plan peut basculer entre étroit et large. Idéal pour saisir beaucoup de texte rapidement ou vérifier la structure.
+
+## Gantt
+
+Tous les sujets avec début et fin sous forme de barres sur une frise, avec responsable et avancement.
+
+- Vous créez des tâches avec **Insertion › Tâche**.
+- Une tâche peut être marquée comme **jalon** (losange).
+- « JO » signifie jours ouvrés (du lundi au vendredi).
+- **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
+
+## Brainstorming
+
+Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée** et appuyez sur `Enter`. Faites ensuite glisser les idées dans des groupes. Les groupes sont les sujets principaux, les idées leurs sous-sujets. Pour des tours chronométrés, réglez les minutes et cliquez sur **Démarrer le minuteur** ; à la fin, Mindfrei affiche « Temps écoulé ».
+
+## Kanban
+
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+
+# Diapositives et présentation {#folien}
+
+L’onglet **Diapositives** transforme la carte en présentation.
+
+## Créer des diapositives
+
+- Sans diapositives propres, la **séquence automatique** s’applique : d’abord une vue d’ensemble, puis une diapositive par sujet principal.
+- **Diapositive du sujet** crée une diapositive avec le sujet sélectionné et ses sous-sujets.
+- **Créer automatiquement** recrée les diapositives (vue d’ensemble, puis une par sujet principal).
+- **Supprimer toutes les diapositives** revient à la séquence automatique.
+
+## Vue des diapositives
+
+**Vue des diapositives** ouvre à gauche le volet des diapositives. Un clic affiche le sujet de la diapositive, un double-clic la renomme. Vous ordonnez les diapositives avec « Avancer la diapositive » et « Reculer la diapositive » ; vous pouvez aussi choisir la profondeur de chaque diapositive et lancer une présentation à partir d’elle.
+
+## Présenter
+
+- **À partir du début** (`F5`) ou **À partir de la diapositive actuelle** (`Maj+F5`).
+- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine.
+- Outils pendant la présentation : `L` pointeur laser, `P` stylo, `M` surligneur, `R` gomme, `0` aucun outil, `C` efface les dessins de la diapositive. La barre d’outils apparaît en haut quand la souris s’y rend.
+- **Branche par branche :** la carte grandit sujet par sujet dans l’ordre de lecture, avec un minuteur.
+
+## PowerPoint
+
+**Diapositives › PowerPoint** enregistre les diapositives en présentation PowerPoint (.pptx).
+
+# Pages {#seiten}
+
+Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre carte, comme les feuilles d’un tableur. Les onglets des pages se trouvent en bas, dans la barre d’état.
+
+- Un clic sur un onglet affiche la page, un double-clic la renomme.
+- Le plus ajoute une nouvelle page.
+- Un clic droit propose : renommer, copier la page, déplacer à gauche ou à droite, supprimer la page.
+- À l’export, vous choisissez **Page actuelle uniquement** ou **Toutes les pages**. Les images et le SVG donnent un fichier par page ; PDF, Word, Excel, PowerPoint, XMind et les formats texte réunissent toutes les pages dans un fichier.
+
+# Cartouche et feuille normalisée {#schriftkopf}
+
+Pour la documentation technique, chaque feuille peut porter un **cartouche** et un **cadre de dessin**.
+
+## Activer le cartouche
+
+**Disposition › Page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
+
+## Champs
+
+- **Ajouter champ** place un nouveau champ après celui sélectionné et vous permet de le libeller tout de suite.
+- **Modifier** (ou double-clic sur le champ), **Supprimer**, **Avancer**, **Reculer**.
+- **Champ auto** insère un contenu automatique : titre, date, page et plus. Il est rempli à jour à chaque impression.
+- **Largeur** et **Grand** déterminent la place qu’occupe un champ. Le premier champ est le titre.
+- **Automatique** réorganise tous les champs : titre sur toute la largeur, puis des colonnes de même largeur.
+- **Tous les champs** affiche tous les champs dans un tableau avec libellé, contenu, largeur, taille et ordre.
+
+## Cadre de dessin
+
+- **Marge de reliure :** marge gauche de 20 mm pour l’archivage (sinon 10 mm).
+- **Repérage :** chiffres et lettres sur le bord pour désigner des endroits de la feuille.
+
+## Modèles (feuilles normalisées)
+
+- **Tous les modèles** affiche les feuilles fournies et les vôtres.
+- **Enregistrer** range le cartouche et le cadre comme modèle personnel.
+- **Gérer** affiche tous les modèles : appliquer, renommer, supprimer, définir par défaut pour les nouvelles cartes, importer et exporter (extension .normblatt).
+
+# Fichiers, enregistrement, export et impression {#dateien}
+
+L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fichiers. `Esc` revient à la carte.
+
+## Nouveau et modèles
+
+**Nouveau** (`⌘N` pour une carte vide) présente 36 modèles en sept groupes avec aperçu : Bases, Apprendre, Réunion, Projet, Analyse, Informatique et Personnel.
+
+## Ouvrir et importer
+
+**Ouvrir** (`⌘O`) affiche les fichiers récents et en ouvre d’autres. Mindfrei lit directement :
+
+- Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
+- arborescences de dossiers (**Informations › Importer une arborescence**)
+
+Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
+
+## Enregistrer
+
+- `⌘S` enregistre, `⇧⌘S` (ou **Enregistrer sous**) enregistre sous un autre nom ou dans un autre format.
+- Mindfrei enregistre en toute sécurité : d’abord dans un fichier temporaire, qui remplace ensuite l’ancien. Un plantage pendant l’enregistrement ne détruit jamais le fichier.
+- Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement.
+- La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.
+
+## Versions
+
+À chaque enregistrement, Mindfrei conserve la version précédente (jusqu’à 50 par fichier). **Fichier › Informations › Versions** les liste avec leur date ; vous pouvez consulter et restaurer chacune.
+
+## Mot de passe
+
+**Informations › Protéger par mot de passe** chiffre le fichier à l’enregistrement. Il ne s’ouvre ensuite qu’avec le mot de passe. Tant qu’un mot de passe est défini, Mindfrei ne conserve aucune nouvelle version ; les anciennes versions restent non chiffrées, supprimez-les si nécessaire.
+
+> Attention : personne ne peut récupérer un mot de passe oublié, pas même Mindfrei.
+
+## Fusionner
+
+**Informations › Fusionner des fichiers** reprend une autre carte comme sujet principal ou comme pages supplémentaires.
+
+## Exporter
+
+**Fichier › Exporter** enregistre la carte dans d’autres formats :
+
+- **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées.
+- **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
+- **Office :** Word (plan avec titres, notes et tâches), Excel (une ligne par sujet), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
+- **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
+- **Exporter la branche :** seulement le sujet sélectionné avec ses sous-sujets, dans un fichier à part.
+- **Export par lot :** plusieurs fichiers de carte d’un coup en PDF.
+
+Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier cible existe déjà, il demande d’abord.
+
+## Imprimer
+
+**Fichier › Imprimer** (`⌘P`) affiche format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages.
+
+# Rechercher, remplacer, orthographe {#suchen}
+
+## Rechercher et remplacer
+
+- `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant.
+- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte.
+
+## Orthographe
+
+- **Accueil › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
+- **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie.
+- Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Vous choisissez le dictionnaire dans les paramètres. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
+
+# Paramètres {#einstellungen}
+
+**Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
+
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral.
+- **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
+- **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
+- **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire.
+- **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
+- **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
+- **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres.
+
+**Tous les paramètres par défaut** rétablit tout.
+
+# Raccourcis clavier {#tasten}
+
+Voici tous les raccourcis clavier. Sur Mac, `⌘` (Commande) s’applique ; sous Windows et Linux, Ctrl.
+
+{{tastenkuerzel}}
+
+## Vos propres raccourcis
+
+Sous **Aide › Raccourcis clavier** (ou dans les paramètres, rubrique « Raccourcis clavier »), vous pouvez donner à chaque commande votre propre raccourci : choisissez la commande, cliquez sur **Enregistrer les touches** et appuyez sur la combinaison voulue. Vos raccourcis priment sur ceux intégrés.
+
+# Ligne de commande et automatisation {#kommandozeile}
+
+Chaque action de Mindfrei est une commande nommée, par exemple `node.addChild`, `edit.paste` ou `file.export`. Le ruban, les raccourcis, les KeyTips et la recherche de commandes appellent les mêmes commandes que la ligne de commande.
+
+## mindfrei-cli
+
+Le programme `mindfrei-cli` est fourni avec les paquets Windows et Linux. Exemples :
+
+- `mindfrei-cli commands` liste toutes les commandes.
+- `mindfrei-cli new plan.mm "Projet" 1` crée une nouvelle carte à partir du modèle 1.
+- `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analyse"}'` exécute une commande.
+- `mindfrei-cli show plan.mm` affiche le plan, `mindfrei-cli export plan.mm md plan.md` exporte.
+
+Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet du troisième sujet principal) ou `find` (texte exact). Les fichiers protégés lisent le mot de passe dans la variable d’environnement `MINDFREI_PASSWORD`.
+
+## Serveur MCP
+
+`mindfrei-cli mcp plan.mm` démarre un serveur MCP sur l’entrée et la sortie standard. Les assistants d’IA compatibles avec le Model Context Protocol peuvent alors lire et modifier des cartes.
+
+# Astuces et solutions {#tipps}
+
+## Questions fréquentes
+
+- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Format › Verrouiller**.
+- **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
+- **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
+- **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
+- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Design › Canevas**.
+- **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
+- **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
+- **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.
+
+## Travailler en sécurité
+
+- Activez l’**Enregistrement auto** pour les cartes importantes.
+- **Fichier › Informations › Versions** donne accès à chaque version enregistrée auparavant.
+- Les contenus de fichiers Freeplane que Mindfrei ne connaît pas (styles personnalisés, éléments inconnus) sont conservés à l’enregistrement.
+
+## Mises à jour
+
+**Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Dans les paramètres, vous pouvez activer la recherche au démarrage (une fois par jour).
