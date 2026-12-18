@@ -50,7 +50,11 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 ui.label(crate::i18n::tr("Maßstab"));
                 ui.horizontal(|ui| {
-                    ui.add_enabled(!ps.fit_one, egui::DragValue::new(&mut ps.scale_pct).range(10.0..=400.0).speed(1.0).suffix(" %"));
+                    ui.add_enabled_ui(!ps.fit_one, |ui| {
+                        if let Some(pct) = crate::app::ribbon::scale_picker(ui, "pj_print_scale", ps.scale_pct) {
+                            ps.scale_pct = pct;
+                        }
+                    });
                     ui.sys_checkbox(&mut ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern"));
                 });
                 ui.end_row();
@@ -142,8 +146,8 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
         }
         let (wmm, hmm) = (sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT);
         let n = sheets.count();
-        let (wmm, hmm, pct) = (format!("{wmm:.0}"), format!("{hmm:.0}"), format!("{:.0}", sheets.scale * 100.0));
-        let info = if n > 1 { crate::i18n::trf("{} × {} mm · {} Seiten · Maßstab {} %", &[&wmm, &hmm, &n, &pct]) } else { crate::i18n::trf("{} × {} mm · Maßstab {} %", &[&wmm, &hmm, &pct]) };
+        let (wmm, hmm, ratio) = (format!("{wmm:.0}"), format!("{hmm:.0}"), crate::page::scale_ratio(sheets.scale));
+        let info = if n > 1 { crate::i18n::trf("{} × {} mm · {} Seiten · Maßstab {}", &[&wmm, &hmm, &n, &ratio]) } else { crate::i18n::trf("{} × {} mm · Maßstab {}", &[&wmm, &hmm, &ratio]) };
         p.text(pos2(page.center().x, page.bottom() + 16.0), Align2::CENTER_CENTER, info, FontId::proportional(12.0), k.dim);
     });
     if ps != before {

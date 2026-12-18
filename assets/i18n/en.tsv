@@ -1169,9 +1169,8 @@ Aufgabe|Ende	End
 Maßstab	Scale
 Auf ein Blatt verkleinern	Shrink to one sheet
 Kopfzeile	Header
-Maßstab {} %	Scale {} %
+Maßstab {}	Scale {}
 Maßstab: 1 Blatt	Scale: 1 sheet
-Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Print scale: 100 % = text as large as set; larger needs more pages
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, centre, right – also in print and PDF
 Eigener:	Custom:
 Mitte	Centre
@@ -1183,10 +1182,10 @@ Anzahl Seiten	number of pages
 Dateiname	file name
 Titel · Datum · Seite x von y	Title · date · page x of y
 Keine Kopfzeile	No header
-{} × {} mm · Maßstab {} %	{} × {} mm · scale {} %
-{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} pages · scale {} %
+{} × {} mm · Maßstab {}	{} × {} mm · scale {}
+{} × {} mm · {} Seiten · Maßstab {}	{} × {} mm · {} pages · scale {}
  · {} × {} = {} Seiten	 · {} × {} = {} pages
-auf ein Blatt verkleinert ({} %)	shrunk to one sheet ({} %)
+auf ein Blatt verkleinert ({})	shrunk to one sheet ({})
 Markierte Punkte je eine Größe größer (Verhältnisse bleiben)	Make each selected topic one size larger (proportions stay)
 Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)	Make each selected topic one size smaller (proportions stay)
 Alles größer	Enlarge all
@@ -2516,3 +2515,13 @@ Gantt: Jahr ein/aus	Gantt: year on/off
 Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off
 Zoom beim Öffnen:	Zoom when opening:
 Animationen:	Animations:
+Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
+Blätter	Sheets
+Gewähltes Feld	Selected field
+Platzhalter ▾	Placeholder ▾
+Schriftkopf schließen	Close title block
+Vorlage	Template
+Vorlagen …	Templates …
+Eigene Aufteilung	Custom layout
+Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Print scale: 1:1 = text as large as set, 1:2 = half size, 2:1 = double size (needs more pages)
+Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Ratio as on drawings, e.g. 1:2 or 2:1

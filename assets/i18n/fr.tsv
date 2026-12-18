@@ -1169,9 +1169,8 @@ Aufgabe|Ende	Fin
 Maßstab	Échelle
 Auf ein Blatt verkleinern	Réduire à une feuille
 Kopfzeile	En-tête
-Maßstab {} %	Échelle {} %
+Maßstab {}	Échelle {}
 Maßstab: 1 Blatt	Échelle : 1 feuille
-Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Échelle d'impression : 100 % = texte à la taille réglée ; plus grand demande plus de pages
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	En-tête sur chaque feuille : gauche, centre, droite – aussi à l'impression et en PDF
 Eigener:	Personnalisé :
 Mitte	Centre
@@ -1183,10 +1182,10 @@ Anzahl Seiten	nombre de pages
 Dateiname	nom du fichier
 Titel · Datum · Seite x von y	Titre · date · page x sur y
 Keine Kopfzeile	Pas d'en-tête
-{} × {} mm · Maßstab {} %	{} × {} mm · échelle {} %
-{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} pages · échelle {} %
+{} × {} mm · Maßstab {}	{} × {} mm · échelle {}
+{} × {} mm · {} Seiten · Maßstab {}	{} × {} mm · {} pages · échelle {}
  · {} × {} = {} Seiten	 · {} × {} = {} pages
-auf ein Blatt verkleinert ({} %)	réduit à une feuille ({} %)
+auf ein Blatt verkleinert ({})	réduit à une feuille ({})
 Markierte Punkte je eine Größe größer (Verhältnisse bleiben)	Chaque sujet sélectionné une taille plus grande (les proportions restent)
 Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)	Chaque sujet sélectionné une taille plus petite (les proportions restent)
 Alles größer	Tout agrandir
@@ -2516,3 +2515,13 @@ Gantt: Jahr ein/aus	Gantt : année oui/non
 Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
 Zoom beim Öffnen:	Zoom à l’ouverture :
 Animationen:	Animations :
+Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
+Blätter	Feuilles
+Gewähltes Feld	Champ sélectionné
+Platzhalter ▾	Espace réservé ▾
+Schriftkopf schließen	Fermer le cartouche
+Vorlage	Modèle
+Vorlagen …	Modèles …
+Eigene Aufteilung	Disposition personnalisée
+Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Échelle d’impression : 1:1 = texte à la taille réglée, 1:2 = moitié, 2:1 = double (demande plus de pages)
+Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Rapport comme sur les dessins, p. ex. 1:2 ou 2:1

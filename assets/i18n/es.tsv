@@ -1169,9 +1169,8 @@ Aufgabe|Ende	Fin
 Maßstab	Escala
 Auf ein Blatt verkleinern	Reducir a una hoja
 Kopfzeile	Encabezado
-Maßstab {} %	Escala {} %
+Maßstab {}	Escala {}
 Maßstab: 1 Blatt	Escala: 1 hoja
-Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Escala de impresión: 100 % = texto del tamaño configurado; mayor necesita más páginas
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Encabezado en cada hoja: izquierda, centro, derecha – también al imprimir y en PDF
 Eigener:	Propio:
 Mitte	Centro
@@ -1183,10 +1182,10 @@ Anzahl Seiten	número de páginas
 Dateiname	nombre de archivo
 Titel · Datum · Seite x von y	Título · fecha · página x de y
 Keine Kopfzeile	Sin encabezado
-{} × {} mm · Maßstab {} %	{} × {} mm · escala {} %
-{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} páginas · escala {} %
+{} × {} mm · Maßstab {}	{} × {} mm · escala {}
+{} × {} mm · {} Seiten · Maßstab {}	{} × {} mm · {} páginas · escala {}
  · {} × {} = {} Seiten	 · {} × {} = {} páginas
-auf ein Blatt verkleinert ({} %)	reducido a una hoja ({} %)
+auf ein Blatt verkleinert ({})	reducido a una hoja ({})
 Markierte Punkte je eine Größe größer (Verhältnisse bleiben)	Cada tema seleccionado un tamaño más grande (se mantienen las proporciones)
 Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)	Cada tema seleccionado un tamaño más pequeño (se mantienen las proporciones)
 Alles größer	Agrandar todo
@@ -2516,3 +2515,13 @@ Gantt: Jahr ein/aus	Gantt: año sí/no
 Gantt: Kalenderwochen ein/aus	Gantt: semanas del calendario sí/no
 Zoom beim Öffnen:	Zoom al abrir:
 Animationen:	Animaciones:
+Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Haga clic en un campo del cajetín para editarlo aquí.
+Blätter	Hojas
+Gewähltes Feld	Campo seleccionado
+Platzhalter ▾	Marcador ▾
+Schriftkopf schließen	Cerrar cajetín
+Vorlage	Plantilla
+Vorlagen …	Plantillas …
+Eigene Aufteilung	Distribución propia
+Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Escala de impresión: 1:1 = texto del tamaño ajustado, 1:2 = mitad, 2:1 = doble (necesita más páginas)
+Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Relación como en los planos, p. ej. 1:2 o 2:1

@@ -133,7 +133,7 @@ pub(super) fn paint_sheet_preview(p: &egui::Painter, rect: Rect, ps: &crate::pag
     let ink = Color32::from_gray(40);
     super::draw::paint_frame(p, &o, sheet, top, s, ink);
     if o.title_block.visible() {
-        let vars = crate::page::PageVars { title: tr("Titel").to_string(), date: chrono::Local::now().format("%d.%m.%Y").to_string(), page: 1, pages: 1, scale: "100 %".into(), format: tr_dyn(&o.short_label_for(sheet)), ..Default::default() };
+        let vars = crate::page::PageVars { title: tr("Titel").to_string(), date: chrono::Local::now().format("%d.%m.%Y").to_string(), page: 1, pages: 1, scale: "1:1".into(), format: tr_dyn(&o.short_label_for(sheet)), ..Default::default() };
         super::draw::paint_title_block(p, &o, sheet, top, s, &vars, Color32::WHITE, ink);
         // Felder ohne lesbare Schrift: Bezeichnungen als feine Striche andeuten
         if crate::page::TB_LABEL_PT * s < 3.0 {
