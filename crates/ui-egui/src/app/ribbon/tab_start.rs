@@ -16,9 +16,30 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Zwischenablage", |ui| {
-        if big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung"), false, true).clicked() {
-            app.run("edit.paste");
+        // wie in Word: oberer Teil fügt ein, der untere (mit ▾) öffnet die Einfügeoptionen
+        let r = big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen"), false, true);
+        let c = r.rect.center_bottom() - vec2(0.0, 9.0);
+        ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -2.0), c + vec2(3.5, -2.0), c + vec2(0.0, 2.0)], k.dim, Stroke::NONE));
+        let lower = r.interact_pointer_pos().is_some_and(|p| p.y > r.rect.top() + 36.0);
+        let menu_id = r.id.with("paste_menu");
+        if r.clicked() {
+            if lower {
+                egui::Popup::toggle_id(ui.ctx(), menu_id);
+            } else {
+                app.run("edit.paste");
+            }
         }
+        egui::Popup::from_response(&r).id(menu_id).open_memory(None).kind(egui::PopupKind::Menu).layout(Layout::top_down_justified(Align::Min)).gap(0.0).show(|ui| {
+            crate::app::syslook::menu_style(ui);
+            if ui.button(crate::i18n::tr("Einfügen")).clicked() {
+                app.run("edit.paste");
+                ui.close();
+            }
+            if ui.button(crate::i18n::tr("Inhalte einfügen …")).clicked() {
+                app.run("edit.pasteSpecial");
+                ui.close();
+            }
+        });
         column(ui, |ui| {
             if small(ui, k, Icon::Cut, "Ausschneiden", &keys("Ausschneiden (⌘X)"), false, !is_root).clicked() {
                 app.run("edit.cut");
@@ -90,6 +111,17 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 egui::Popup::menu(&hl).show(|ui| {
                     ui.horizontal(|ui| marker_row(app, ui));
                 });
+                // wie x² und x₂ in Word (hier ein Knopf mit Auswahl)
+                let sc = small(ui, k, Icon::Superscript, "", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
+                egui::Popup::menu(&sc).show(|ui| {
+                    for (label, m) in [("Hochgestellt", "super"), ("Tiefgestellt", "sub"), ("Normal", "normal")] {
+                        if ui.button(crate::i18n::tr(label)).clicked() {
+                            app.run(&format!("format.script.{m}"));
+                            ui.close();
+                        }
+                    }
+                });
+                ui.add_space(4.0);
                 let tc = small(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
                 egui::Popup::menu(&tc).show(|ui| {
                     ui.horizontal(|ui| {
@@ -135,7 +167,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root && !last).clicked() {
                     app.run("node.down");
                 }
-                let more = small(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten", false, true);
+                let more = small(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
                 egui::Popup::menu(&more).show(|ui| arrange_menu(app, ui, has_kids));
             });
             ui.horizontal(|ui| {
@@ -175,14 +207,16 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Edit, "Text ändern", "Text ändern (F2)", false, true).clicked() {
-                app.start_edit(app.s.sel, false, None);
-            }
             if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
                 app.run("edit.duplicate");
             }
             if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, !is_root).clicked() {
                 app.delete_selected();
+            }
+            // Text ändern geht mit F2, Doppelklick oder Lostippen; Sperren schützt vor Bearbeiten
+            let locked = app.s.map.nodes[app.s.sel].locked();
+            if small(ui, k, Icon::Lock, "Sperren", "Thema gegen Bearbeiten, Verschieben und Löschen sperren", locked, true).clicked() {
+                app.run("node.lock");
             }
         });
     });
@@ -246,7 +280,6 @@ pub(super) fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui, has_kids: bool) {
         ("In Unterthema kopieren", "node.copyInto", true),
         ("Thema teilen (je Zeile)", "node.split", !is_root),
         ("Themen zusammenführen", "node.merge", !app.multi.is_empty()),
-        ("Sperren / Entsperren", "node.lock", true),
     ] {
         if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
             app.run(id);

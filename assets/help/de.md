@@ -132,11 +132,11 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
 - `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen.
-- **Punktformat › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
+- **Start › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
 
-- **Einfügen › Weitere** enthält Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags und Erinnerung.
+- **Einfügen › Weitere** enthält Mehrere Themen, Klebezettel sowie Lösen und Anhängen. **Einfügen › Inhalt › Weitere** enthält Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung und Tags verwalten. Inhalte einfügen steht unter **Start › Einfügen** (unterer Teil des Knopfs).
 - Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen.
 
 # Navigieren, Zoom und Anzeige {#ansicht}
@@ -185,9 +185,9 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 ## Link und Anhang
 
 - **Link** hinterlegt eine Webadresse oder eine Datei. Ein `Alt`-Klick auf den Punkt (oder ein Klick auf das Linksymbol) öffnet sie. `⌘K` fügt einen Link ein.
-- **Link zu Punkt** verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
-- **Links in beide Richtungen** (unter Weitere) verbindet zwei Punkte gegenseitig.
-- **Anhang** (unter Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
+- **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
+- **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
+- **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
 
 ## Bild und Clipart
 
@@ -210,7 +210,7 @@ Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. *
 
 ## Erinnerung
 
-Unter **Einfügen › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
+Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
 
 ## Kommentar
 
@@ -237,7 +237,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Hoch- und tiefgestellt
 
-**Punktformat › Hochgestellt** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
+**Start › Schriftart › x²** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
 
 # Verbindungen und Gruppen {#verbindungen}
 
@@ -345,7 +345,7 @@ Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 
 
 - Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
 - **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
-- **Kopfzeile:** Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
+- **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
@@ -419,7 +419,7 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 ## Schriftkopf einschalten
 
-**Format › Seite › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
+**Einfügen › Kopf- und Fußzeile › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
 
 ## Felder
 
@@ -559,7 +559,7 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 
 ## Häufige Fragen
 
-- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Punktformat › Sperren** noch einmal klicken.
+- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Start › Sperren** noch einmal klicken.
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.

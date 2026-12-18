@@ -132,11 +132,11 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
 - `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte.
-- **Format du sujet › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
+- **Accueil › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
 
 ## Autres outils pour les sujets
 
-- **Insertion › Plus** contient pense-bêtes, collage spécial, pièce jointe, liens dans les deux sens, étiquettes et rappel.
+- **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (partie inférieure du bouton).
 - Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur.
 
 # Navigation, zoom et affichage {#ansicht}
@@ -185,9 +185,9 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 ## Lien et pièce jointe
 
 - **Lien** enregistre une adresse web ou un fichier. Un `Alt`-clic sur le sujet (ou un clic sur l’icône du lien) l’ouvre. `⌘K` insère un lien.
-- **Lien vers un sujet** pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
-- **Liens dans les deux sens** (sous Plus) relie deux sujets entre eux.
-- **Pièce jointe** (sous Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
+- **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
+- **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
+- **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
 
 ## Image et clipart
 
@@ -210,7 +210,7 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Rappel
 
-Sous **Insertion › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
+Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
 
 ## Commentaire
 
@@ -237,7 +237,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Exposant et indice
 
-**Format du sujet › Exposant** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
+**Accueil › Police › x²** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
 
 # Liaisons et groupes {#verbindungen}
 
@@ -345,7 +345,7 @@ Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei 
 
 - **Afficher la feuille sur le canevas** montre le papier derrière la carte.
 - **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
-- **En-tête :** texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
+- **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
 - **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
 
 # Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
@@ -419,7 +419,7 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 
 ## Activer le cartouche
 
-**Format › Page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
+**Insertion › En-tête et pied de page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
 
 ## Champs
 
@@ -559,7 +559,7 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 
 ## Questions fréquentes
 
-- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Format du sujet › Verrouiller**.
+- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Accueil › Verrouiller**.
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.

@@ -132,11 +132,11 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `Delete` exclui o tópico com todos os subtópicos.
 - `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa.
-- **Formato do tópico › Bloquear** protege um tópico contra edição, movimentação e exclusão.
+- **Página Inicial › Bloquear** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
 
-- **Inserir › Mais** contém notas adesivas, colar especial, anexo, links nos dois sentidos, etiquetas e lembrete.
+- **Inserir › Mais** contém vários tópicos, notas adesivas e soltar/anexar. **Inserir › Conteúdo › Mais** contém link para tópico, links nos dois sentidos, anexo, lembrete e gerenciar etiquetas. Colar especial fica em **Página Inicial › Colar** (parte inferior do botão).
 - Na pesquisa de comandos você também encontra: **Dividir tópico** (nas quebras de linha), **Mesclar tópicos**, **Alinhar tópicos livres** e distribuí-los, **Classificar A–Z** para os subtópicos e **Mostrar níveis** para expandir o mapa até certa profundidade.
 
 # Navegação, zoom e exibição {#ansicht}
@@ -185,9 +185,9 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 ## Link e anexo
 
 - **Link** guarda um endereço web ou um arquivo. `Alt`-clique no tópico (ou um clique no ícone do link) o abre. `⌘K` insere um link.
-- **Link para tópico** aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
-- **Links nos dois sentidos** (em Mais) liga dois tópicos entre si.
-- **Anexo** (em Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
+- **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
+- **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
+- **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
 
 ## Imagem e clip-art
 
@@ -210,7 +210,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Lembrete
 
-Em **Inserir › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto.
+Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto.
 
 ## Comentário
 
@@ -237,7 +237,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Sobrescrito e subscrito
 
-**Formato do tópico › Sobrescrito** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
+**Página Inicial › Fonte › x²** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
 
 # Ligações e grupos {#verbindungen}
 
@@ -345,7 +345,7 @@ Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei con
 
 - Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
 - **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
-- **Cabeçalho:** texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
+- **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
 - **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
@@ -419,7 +419,7 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 
 ## Ativar o carimbo
 
-**Formatar › Página › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
+**Inserir › Cabeçalho e rodapé › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
 
 ## Campos
 
@@ -559,7 +559,7 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 
 ## Perguntas frequentes
 
-- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Formato do tópico › Bloquear**.
+- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Página Inicial › Bloquear**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
 - **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.

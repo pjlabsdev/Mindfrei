@@ -28,19 +28,14 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("node.floating");
             }
             let free = app.s.map.nodes[app.s.sel].free.is_some();
-            let more = small(ui, k, Icon::More, "Weitere", "Mehrere Themen, Klebezettel, Inhalte einfügen, Anhang, Links in beide Richtungen, Tags, Erinnerung", false, true);
+            // nur Befehle, die Themen anlegen oder lösen; Inhalte stehen unter Inhalt › Weitere,
+            // Inhalte einfügen unter Start › Einfügen
+            let more = small(ui, k, Icon::More, "Weitere", "Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen", false, true);
             egui::Popup::menu(&more).show(|ui| {
-                let two = app.multi.len() == 1;
                 for (label, id, ok) in [
-                    (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }, !is_root),
                     ("Mehrere Themen …", "edit.addMultiple", true),
                     ("Klebezettel", "node.sticky", true),
-                    ("Inhalte einfügen …", "edit.pasteSpecial", true),
-                    ("Anhang …", "node.attachment", true),
-                    ("Links beidseitig", "node.linkBoth", two),
-                    ("Tags verwalten …", "tags.manage", true),
-                    ("Tag-Gruppen …", "tags.groupsEdit", true),
-                    ("Erinnerung …", "node.remindEdit", true),
+                    (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }, !is_root),
                 ] {
                     if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
                         app.run(id);
@@ -50,7 +45,8 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
     });
-    group(ui, k, "Verbinden", |ui| {
+    // wie in EdrawMind: Beziehung, Umrandung, Zusammenfassung und Callout nebeneinander
+    group(ui, k, crate::i18n::trc("Gruppe", "Elemente"), |ui| {
         if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), true).clicked() {
             app.run("arrow.start");
         }
@@ -63,8 +59,9 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Summary, "Zusammenfassung", "Klammer mit Zusammenfassung neben den Unterpunkten", sm, has_kids).clicked() {
                 app.run("node.summary");
             }
-            if small(ui, k, Icon::LinkNode, "Link zu Punkt", "Interner Link: danach Zielpunkt anklicken", app.link_pick.is_some(), true).clicked() {
-                app.run("node.linkPick");
+            let n = &app.s.map.nodes[app.s.sel];
+            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", n.callout.is_some(), true).clicked() {
+                app.run("node.callout");
             }
         });
     });
@@ -96,9 +93,29 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
                 app.run("node.commentEdit");
             }
-            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", n.callout.is_some(), true).clicked() {
-                app.run("node.callout");
-            }
+            let more = small(ui, k, Icon::More, "Weitere", "Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten", app.link_pick.is_some(), true);
+            egui::Popup::menu(&more).show(|ui| {
+                let two = app.multi.len() == 1;
+                for (i, (label, id, ok)) in [
+                    ("Link zu Punkt", "node.linkPick", true),
+                    ("Links beidseitig", "node.linkBoth", two),
+                    ("Anhang …", "node.attachment", true),
+                    ("Erinnerung …", "node.remindEdit", true),
+                    ("Tags verwalten …", "tags.manage", true),
+                    ("Tag-Gruppen …", "tags.groupsEdit", true),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    if i == 4 {
+                        ui.separator();
+                    }
+                    if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
+                        app.run(id);
+                        ui.close();
+                    }
+                }
+            });
         });
     });
     group(ui, k, "Objekte", |ui| {
@@ -199,11 +216,8 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Markierung", |ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
+            // Fett steht wie in Word unter Start › Schriftart
             ui.horizontal(|ui| marker_row(app, ui));
-            let bold = app.s.map.nodes[app.s.sel].bold;
-            if small(ui, k, Icon::Bold, "Fett", "Text fett darstellen", bold, depth >= 2).clicked() {
-                app.run("node.bold");
-            }
         });
     });
     topic_group(app, ui, k);

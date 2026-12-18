@@ -36,6 +36,12 @@ pub(super) fn paint_own_format(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
                 g.fill(&[(ex + 2.4 * tx, ey + 2.4 * ty), (ex - 1.9 * nx, ey - 1.9 * ny), (ex + 1.9 * nx, ey + 1.9 * ny)], accent);
             }
         }
+        Icon::Superscript => {
+            // x mit kleiner Zwei oben rechts
+            g.line(&[(1.5, 6.0), (8.5, 14.0)], c, 1.3);
+            g.line(&[(8.5, 6.0), (1.5, 14.0)], c, 1.3);
+            g.line(&[(10.0, 3.0), (11.5, 1.5), (13.5, 1.5), (14.5, 2.8), (13.5, 4.5), (10.0, 8.0), (15.0, 8.0)], accent, 1.1);
+        }
         Icon::Embed => {
             g.rect(1.0, 3.0, 10.0, 9.0, 1.0, None, Some(c));
             g.fill(&[(2.5, 10.5), (5.0, 7.0), (7.5, 10.5)], c);
@@ -181,11 +187,6 @@ pub(super) fn paint_own_format(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
                 g.line(&[a, b], c, 1.2);
             }
             g.rect(4.0, 5.5, 8.0, 5.0, 1.5, Some(accent), None);
-        }
-        Icon::LinkNode => {
-            g.rect(0.5, 9.5, 6.0, 4.0, 1.0, Some(c), None);
-            g.rect(9.5, 2.5, 6.0, 4.0, 1.0, None, Some(accent));
-            g.line(&[(4.0, 9.5), (4.0, 4.5), (9.5, 4.5)], accent, 1.2);
         }
         Icon::Print => {
             g.rect(4.0, 1.5, 8.0, 4.0, 0.5, None, Some(c));

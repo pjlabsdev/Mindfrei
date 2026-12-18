@@ -132,11 +132,11 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `Delete` removes the topic with all its subtopics.
 - `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened.
-- **Topic Format › Lock** protects a topic against editing, moving and deleting.
+- **Home › Lock** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
 
-- **Insert › More** contains sticky notes, paste special, attachment, two-way links, tags and reminder.
+- **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (lower part of the button).
 - In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth.
 
 # Navigation, zoom and display {#ansicht}
@@ -185,9 +185,9 @@ A topic carries more than its text. You find everything below on the **Insert** 
 ## Link and attachment
 
 - **Link** stores a web address or a file. `Alt`-click the topic (or click the link icon) to open it. `⌘K` inserts a link.
-- **Link to topic** points to another topic of the map: then click the target topic. Clicking the link jumps there.
-- **Two-way links** (under More) connects two topics with each other.
-- **Attachment** (under More) puts a file right into the map file, so it travels with the map.
+- **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
+- **Two-way links** (under Content › More) connects two topics with each other.
+- **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.
 
 ## Picture and clip art
 
@@ -210,7 +210,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Reminder
 
-Under **Insert › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open.
+Under **Insert › Content › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open.
 
 ## Comment
 
@@ -237,7 +237,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Superscript and subscript
 
-**Topic Format › Superscript** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
+**Home › Font › x²** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
 
 # Connections and groups {#verbindungen}
 
@@ -345,7 +345,7 @@ Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A
 
 - With **Show the sheet on the canvas** you see the paper behind the map.
 - **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
-- **Header:** text on the left, center and right of every sheet, also in print and PDF.
+- **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
@@ -419,7 +419,7 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 
 ## Turning on the title block
 
-**Format › Page › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
+**Insert › Header & Footer › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
 
 ## Fields
 
@@ -559,7 +559,7 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 
 ## Frequently asked questions
 
-- **A topic cannot be edited or moved.** It is probably locked: click **Topic Format › Lock** again.
+- **A topic cannot be edited or moved.** It is probably locked: click **Home › Lock** again.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
