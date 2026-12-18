@@ -7,19 +7,19 @@ use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BL
 use super::*;
 use egui::RichText;
 
-/// Textfeld, das erst beim Verlassen (oder Eingabetaste) übernommen wird: ein Rückgängig-Schritt je Eingabe.
-fn buffered(ui: &mut egui::Ui, key: (&str, usize), current: &str, multiline: bool, hint: &str) -> Option<String> {
-    let id = egui::Id::unique(("pj_tb_inspector", key.0, key.1));
-    let mut v: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| current.to_string());
-    let edit = if multiline { egui::TextEdit::multiline(&mut v).desired_rows(2) } else { egui::TextEdit::singleline(&mut v) };
-    let r = ui.add(edit.id(id).desired_width(f32::INFINITY).hint_text(hint));
-    if r.has_focus() {
-        ui.data_mut(|d| d.insert_temp(id, v));
-        None
-    } else {
-        ui.data_mut(|d| d.remove::<String>(id));
-        (r.lost_focus() && v != current).then_some(v)
+/// Feld des Schriftkopfs direkt im Dokument ändern (wie die übrigen Felder des Eigenschaftsfensters:
+/// sofort gespeichert, ein Rückgängig-Schritt je Eingabe über `panel_snap`).
+fn set_field(app: &mut Mindfrei, i: usize, label: Option<String>, value: Option<String>) {
+    let mut ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    let Some(f) = ps.title_block.fields.get_mut(i) else { return };
+    let clean = |s: String| s.chars().filter(|c| *c != '\n' && !c.is_control()).take(200).collect::<String>();
+    if let Some(l) = label {
+        f.0 = clean(l);
     }
+    if let Some(v) = value {
+        f.1 = v.chars().filter(|c| *c == '\n' || !c.is_control()).take(400).collect();
+    }
+    app.s.map.style.page = Some(ps.encode());
 }
 
 fn section(ui: &mut egui::Ui, k: &ribbon::Tok, text: &str) {
@@ -62,11 +62,14 @@ impl Mindfrei {
             Some(i) => {
                 let (label, value) = tb.fields[i].clone();
                 ui.label(tr("Bezeichnung"));
-                if let Some(v) = buffered(ui, ("label", i), &tr_dyn(&label), false, "") {
+                let shown = tr_dyn(&label);
+                let mut l = shown.clone();
+                let r = ui.add(egui::TextEdit::singleline(&mut l).desired_width(f32::INFINITY));
+                self.panel_snap(&r);
+                if r.changed() {
                     self.tb_edit = None;
                     // unverändert übersetzte Bezeichnung behält den Schlüssel
-                    let v = if v == tr_dyn(&label) { label.clone() } else { v };
-                    self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "label": v}}}));
+                    set_field(self, i, Some(if l == shown { label.clone() } else { l }), None);
                 }
                 ui.horizontal(|ui| {
                     ui.label(tr("Inhalt"));
@@ -83,9 +86,12 @@ impl Mindfrei {
                         });
                     });
                 });
-                if let Some(v) = buffered(ui, ("value", i), &value, true, if i == 0 { "{titel}" } else { "" }) {
+                let mut v = value.clone();
+                let r = ui.add(egui::TextEdit::multiline(&mut v).desired_rows(2).desired_width(f32::INFINITY).hint_text(if i == 0 { "{titel}" } else { "" }));
+                self.panel_snap(&r);
+                if r.changed() {
                     self.tb_edit = None;
-                    self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "value": v}}}));
+                    set_field(self, i, None, Some(v));
                 }
                 let cur = spans.get(i).copied().unwrap_or_default();
                 ui.horizontal(|ui| {
@@ -176,8 +182,12 @@ impl Mindfrei {
             ui.label(tr("Breite"));
             let mut w = tb.width_mm;
             let r = ui.add(egui::DragValue::new(&mut w).range(60.0..=400.0).speed(1.0).suffix(" mm"));
-            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (w - tb.width_mm).abs() > 0.1 {
-                self.exec("style.paper", json!({"titleBlock": {"width": w}}));
+            // live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe
+            self.panel_snap(&r);
+            if r.changed() && (w - tb.width_mm).abs() > 0.01 {
+                let mut p = ps.clone();
+                p.title_block.width_mm = w.clamp(60.0, 400.0);
+                self.s.map.style.page = Some(p.encode());
             }
             ui.end_row();
         });

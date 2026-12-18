@@ -258,7 +258,8 @@ fn undo_and_redo_buttons_work_with_history() {
         p.still();
         let (_, texts) = p.frames(vec![], 1);
         let ts = p.targets();
-        let t = ts.iter().find(|t| p.name_of(t, &texts).starts_with(crate::i18n::tr(label))).cloned().unwrap_or_else(|| panic!("keine Schaltfläche {label}"));
+        // große Schaltflächen trennen ihr Wort („Rück-␤gängig“)
+        let t = ts.iter().find(|t| p.name_of(t, &texts).replace("- ", "").starts_with(crate::i18n::tr(label))).cloned().unwrap_or_else(|| panic!("keine Schaltfläche {label}"));
         p.click(t.rect.center());
         p.frames(vec![], 3);
     };
