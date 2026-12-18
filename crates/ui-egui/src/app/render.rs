@@ -1,0 +1,366 @@
+//! Schriften, Bildumwandlung und PDF/PNG-Erzeugung ohne Fenster.
+
+use super::*;
+
+pub(super) const FONT_REGULAR: &[u8] = include_bytes!("../../../../assets/fonts/FiraSans-Regular.ttf");
+
+pub(super) const FONT_BOLD: &[u8] = include_bytes!("../../../../assets/fonts/FiraSans-SemiBold.ttf");
+
+/// Rückfall für Zeichen, die den auf Latein reduzierten Schriften fehlen: Formelzeichen, Pfeile,
+/// Tastensymbole (⌘ ⌥), geometrische Formen, Griechisch, Kyrillisch.
+pub(super) const FONT_SYMBOLS: &[u8] = include_bytes!("../../../../assets/fonts/DejaVuSans.ttf");
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn svg_options() -> resvg::usvg::Options<'static> {
+    let mut opt = resvg::usvg::Options::default();
+    let db = opt.fontdb_mut();
+    for (_, _, r, b) in crate::fonts::FONTS {
+        db.load_font_data(r.to_vec());
+        db.load_font_data(b.to_vec());
+    }
+    db.load_font_data(FONT_SYMBOLS.to_vec());
+    // Emoji und Zeichen außerhalb des Katalogs aus dem System
+    db.load_system_fonts();
+    db.set_sans_serif_family("Fira Sans");
+    opt
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn open_with_system(path: &std::path::Path) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(path).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd").args(["/C", "start", ""]).arg(path).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+}
+
+/// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn postscript(png: &[u8], eps: bool) -> Result<Vec<u8>, String> {
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?.to_rgba8();
+    let (w, h) = img.dimensions();
+    // 2 Pixel je Punkt wie beim PNG-Export
+    let (pw, ph) = ((w as f32 / 2.0).ceil() as u32, (h as f32 / 2.0).ceil() as u32);
+    let mut s = String::with_capacity((w * h * 6 + 2000) as usize);
+    if eps {
+        s.push_str("%!PS-Adobe-3.0 EPSF-3.0\n");
+    } else {
+        s.push_str("%!PS-Adobe-3.0\n");
+    }
+    s.push_str(&format!("%%BoundingBox: 0 0 {pw} {ph}\n%%Creator: Mindfrei\n%%Pages: 1\n%%EndComments\n"));
+    if !eps {
+        s.push_str(&format!("%%Page: 1 1\n<< /PageSize [{pw} {ph}] >> setpagedevice\n"));
+    }
+    s.push_str(&format!("gsave\n{pw} {ph} scale\n/line {} string def\n{w} {h} 8 [{w} 0 0 -{h} 0 {h}]\n{{currentfile line readhexstring pop}} false 3 colorimage\n", w * 3));
+    let hex = b"0123456789abcdef";
+    for (i, px) in img.pixels().enumerate() {
+        let a = px[3] as u16;
+        for c in 0..3 {
+            let v = ((px[c] as u16 * a + 255 * (255 - a)) / 255) as u8;
+            s.push(hex[(v >> 4) as usize] as char);
+            s.push(hex[(v & 15) as usize] as char);
+        }
+        if (i + 1) % 13 == 0 {
+            s.push('\n');
+        }
+    }
+    s.push_str("\ngrestore\nshowpage\n%%EOF\n");
+    Ok(s.into_bytes())
+}
+
+/// PNG in JPG, BMP, TIFF oder WebP umwandeln.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?;
+    let fmt = match kind {
+        "jpg" => image::ImageFormat::Jpeg,
+        "bmp" => image::ImageFormat::Bmp,
+        "tiff" => image::ImageFormat::Tiff,
+        "gif" => image::ImageFormat::Gif,
+        _ => image::ImageFormat::WebP,
+    };
+    let img = if kind == "jpg" || kind == "gif" {
+        // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
+        let mut rgba = img.to_rgba8();
+        for px in rgba.pixels_mut() {
+            let a = px[3] as u16;
+            for i in 0..3 {
+                px[i] = ((px[i] as u16 * a + 255 * (255 - a)) / 255) as u8;
+            }
+            px[3] = 255;
+        }
+        image::DynamicImage::ImageRgb8(image::DynamicImage::ImageRgba8(rgba).to_rgb8())
+    } else {
+        img
+    };
+    let mut out = std::io::Cursor::new(Vec::new());
+    img.write_to(&mut out, fmt).map_err(|e| e.to_string())?;
+    Ok(out.into_inner())
+}
+
+/// PNG in doppelter Auflösung (scharf auf Retina-Bildschirmen und im Druck).
+#[cfg(not(target_arch = "wasm32"))]
+/// Eigene Hintergrundfarbe der Map: Schrift, Hinweise und Links passend hell oder dunkel machen,
+/// sonst stünde z. B. die helle Schrift eines dunklen Themas auf hellem Papier.
+pub(super) fn readable_on(t: &mut Theme, bg: Color32) {
+    let lum = |c: Color32| 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
+    let light_bg = lum(bg) > 140.0;
+    if light_bg == !t.dark {
+        return;
+    }
+    if light_bg {
+        t.text = Color32::from_rgb(0x24, 0x24, 0x24);
+        t.link = Color32::from_rgb(0x1f, 0x5f, 0xbf);
+    } else {
+        t.text = Color32::from_rgb(0xf2, 0xf2, 0xf2);
+        t.link = Color32::from_rgb(0x8a, 0xb8, 0xff);
+    }
+    t.muted = draw::mix(bg, t.text, 0.6);
+    t.dark = !light_bg;
+}
+
+pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
+    let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    let size = tree.size();
+    let scale = (2.0f32).min(16000.0 / size.width().max(size.height()));
+    let mut pm = resvg::tiny_skia::Pixmap::new((size.width() * scale) as u32, (size.height() * scale) as u32).ok_or("Bild zu groß")?;
+    resvg::render(&tree, resvg::tiny_skia::Transform::from_scale(scale, scale), &mut pm.as_mut());
+    pm.encode_png().map_err(|e| e.to_string())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Meldet den Zeichenkern beim Kern an: `file.export` kann dann auch Bilder, SVG und PDF
+/// (Kommandozeile, MCP, Befehlssuche).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn register_renderer() {
+    engine::set_renderer(render_headless);
+}
+
+/// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+    let lang = crate::i18n::current().code;
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+    out.textures_delta.clear();
+    app.s = s.clone();
+    let r = app.export_pages(kind, scope);
+    // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
+    crate::i18n::set(Some(lang));
+    r
+}
+
+/// PDF mit einer Seite je Blatt: das SVG über alle Blätter wird einmal eingebettet und auf jeder
+/// Seite passend verschoben gezeigt.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn render_pdf_pages(svg: &str, sheets: &crate::page::Sheets) -> Result<Vec<u8>, String> {
+    render_pdf_multi(&[(svg.to_string(), *sheets)])
+}
+
+/// Ein PDF aus mehreren Mindmap-Seiten, jede auf ihren Blättern.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u8>, String> {
+    use pdf_writer::{Content, Finish, Name, Pdf, Rect as PRect, Ref};
+    match parts {
+        [] => return Err("nichts zu exportieren".into()),
+        [(svg, sheets)] if sheets.count() <= 1 => return render_pdf(svg),
+        _ => {}
+    }
+    let mut alloc = Ref::new(1);
+    let catalog = alloc.bump();
+    let tree_id = alloc.bump();
+    /// (Seite, Inhalt, Name des SVG, Transformation, Seitengröße)
+    type PdfPage = (Ref, Ref, String, [f32; 6], (f32, f32));
+    let mut pages: Vec<PdfPage> = Vec::new();
+    let mut chunks = Vec::new();
+    let mut names: Vec<(String, Ref)> = Vec::new();
+    for (k, (svg, sheets)) in parts.iter().enumerate() {
+        let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+        let size = tree.size();
+        let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
+        let mut map = std::collections::HashMap::new();
+        let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
+        let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
+        let name = format!("S{}", k + 1);
+        names.push((name.clone(), svg_id));
+        chunks.push(chunk);
+        if sheets.count() <= 1 {
+            let (w, h) = (size.width(), size.height());
+            pages.push((alloc.bump(), alloc.bump(), name, [w, 0.0, 0.0, h, 0.0, 0.0], (w, h)));
+            continue;
+        }
+        let (pw, ph) = sheets.page;
+        let (w, h) = (sheets.cols as f32 * pw, sheets.rows as f32 * ph);
+        for r in 0..sheets.rows {
+            for c in 0..sheets.cols {
+                // PDF zählt von unten: Zeile 0 ist die oberste
+                let dy = -((sheets.rows - 1 - r) as f32) * ph;
+                pages.push((alloc.bump(), alloc.bump(), name.clone(), [w, 0.0, 0.0, h, -(c as f32) * pw, dy], (pw, ph)));
+            }
+        }
+    }
+    let mut pdf = Pdf::new();
+    pdf.catalog(catalog).pages(tree_id);
+    pdf.pages(tree_id).kids(pages.iter().map(|p| p.0)).count(pages.len() as i32);
+    for (page_id, content_id, name, tf, (pw, ph)) in &pages {
+        let svg_id = names.iter().find(|(n, _)| n == name).map(|x| x.1).ok_or("SVG fehlt im PDF")?;
+        let mut page = pdf.page(*page_id);
+        page.media_box(PRect::new(0.0, 0.0, *pw, *ph));
+        page.parent(tree_id);
+        page.contents(*content_id);
+        page.resources().x_objects().pair(Name(name.as_bytes()), svg_id);
+        page.finish();
+        let mut content = Content::new();
+        content.transform(*tf).x_object(Name(name.as_bytes()));
+        pdf.stream(*content_id, &content.finish());
+    }
+    for chunk in &chunks {
+        pdf.extend(chunk);
+    }
+    Ok(pdf.finish())
+}
+
+pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
+    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
+}
+
+thread_local! {
+    /// Name der Systemschrift der Oberfläche, falls geladen
+    pub(super) static UI_FONT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+}
+
+impl Mindfrei {
+    /// Oberflächenschrift wechseln: `None` = wie Office, sonst eine mitgelieferte Schrift. Gilt sofort.
+    pub(crate) fn set_ui_font(&mut self, font: Option<String>) {
+        let font = font.and_then(|f| crate::fonts::canonical(&f).map(String::from));
+        if font != self.ui_font {
+            self.ui_font = font;
+            install_fonts(&self.fonts_ctx, self.ui_font.as_deref());
+            self.widths.clear();
+            self.lines_memo.clear();
+            self.sizes.get_mut().clear();
+        }
+    }
+
+    /// Name der Systemschrift, falls die Oberfläche sie nutzt.
+    pub(crate) fn system_ui_font() -> Option<&'static str> {
+        UI_FONT.with(|c| c.get())
+    }
+
+    /// Name der Systemschrift, falls es sie auf diesem Rechner gibt (auch wenn gerade eine andere gewählt ist).
+    pub(crate) fn system_ui_font_available() -> Option<&'static str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        return crate::ui_font::system_name();
+        #[cfg(target_arch = "wasm32")]
+        None
+    }
+}
+
+/// Lädt alle Schriften. `ui`: Oberflächenschrift (`None` = Systemschrift wie Office, sonst mitgelieferte Schrift).
+pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
+    use std::sync::Arc;
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "fira".into(),
+        Arc::new(egui::FontData::from_static(FONT_REGULAR)),
+    );
+    fonts.font_data.insert(
+        "fira-semibold".into(),
+        Arc::new(egui::FontData::from_static(FONT_BOLD)),
+    );
+    fonts.font_data.insert("symbols".into(), Arc::new(egui::FontData::from_static(FONT_SYMBOLS)));
+    // Fira zuerst, dann Formel- und Sonderzeichen, dann egui (Ubuntu, Emoji)
+    if let Some(p) = fonts.families.get_mut(&FontFamily::Proportional) {
+        p.insert(0, "fira".into());
+        p.insert(1, "symbols".into());
+    }
+    if let Some(p) = fonts.families.get_mut(&FontFamily::Monospace) {
+        p.push("symbols".into());
+    }
+    let mut bold = vec!["fira-semibold".to_string()];
+    if let Some(p) = fonts.families.get(&FontFamily::Proportional) {
+        bold.extend(p.iter().filter(|f| f.as_str() != "fira").cloned());
+    }
+    fonts.families.insert(FontFamily::Name("bold".into()), bold.clone());
+    // alle mitgelieferten Schriften: je Familie normal und fett, Rückfall auf Fira/Emoji
+    let fallback: Vec<String> = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    for (name, _, regular, boldf) in crate::fonts::FONTS.iter().skip(1) {
+        let r = format!("pj:{name}");
+        let b = format!("pj:{name}:bold");
+        fonts.font_data.insert(r.clone(), Arc::new(egui::FontData::from_static(regular)));
+        fonts.font_data.insert(b.clone(), Arc::new(egui::FontData::from_static(boldf)));
+        let mut fam = vec![r];
+        fam.extend(fallback.iter().cloned());
+        fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, false).into()), fam);
+        let mut famb = vec![b];
+        famb.extend(bold.iter().cloned());
+        fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, true).into()), famb);
+    }
+    // Fira selbst als benannte Familie: Standardschrift der Map (und Vorschau in Auswahllisten)
+    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback);
+    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", true).into()), bold);
+    UI_FONT.with(|c| c.set(None));
+    // Oberfläche: gewählte mitgelieferte Schrift …
+    if let Some(name) = ui.and_then(crate::fonts::canonical).filter(|n| *n != crate::fonts::DEFAULT) {
+        for (fam, data) in [(FontFamily::Proportional, format!("pj:{name}")), (FontFamily::Name("bold".into()), format!("pj:{name}:bold"))] {
+            if let Some(list) = fonts.families.get_mut(&fam) {
+                list.insert(0, data);
+            }
+        }
+    }
+    // … oder wie Office: Systemschrift (Segoe UI bzw. San Francisco), sonst Fira
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(f) = ui.is_none().then(crate::ui_font::system).flatten() {
+        fonts.font_data.insert("ui-system".into(), Arc::new(f.regular));
+        fonts.font_data.insert("ui-system-bold".into(), Arc::new(f.bold));
+        for (fam, name) in [(FontFamily::Proportional, "ui-system"), (FontFamily::Name("bold".into()), "ui-system-bold")] {
+            if let Some(list) = fonts.families.get_mut(&fam) {
+                list.insert(0, name.into());
+            }
+        }
+        UI_FONT.with(|c| c.set(Some(f.name)));
+    }
+    ctx.set_fonts(fonts);
+}
+
+pub(super) fn welcome_map() -> Map {
+    let mut m = Map::new("Mindfrei");
+    let a = m.add_child(m.root, crate::i18n::tr("Loslegen"));
+    for t in [
+        crate::i18n::tr("Tab – Unterpunkt anlegen"),
+        crate::i18n::tr("Enter – Nachbarpunkt anlegen"),
+        crate::i18n::tr("Lostippen, F2 oder Doppelklick – Text ändern"),
+        crate::i18n::tr("Leertaste – ein- und ausklappen"),
+        crate::i18n::tr("Entf – Punkt löschen"),
+    ] {
+        m.add_child(a, t);
+    }
+    let b = m.add_child(m.root, crate::i18n::tr("Dateien"));
+    for t in [
+        crate::i18n::tr(".mm-Format, kompatibel mit Freeplane und FreeMind"),
+        crate::i18n::tr("Export als Markdown, OPML und SVG"),
+        &keys("⌘S speichern, ⌘O öffnen"),
+    ] {
+        m.add_child(b, t);
+    }
+    let c = m.add_child(m.root, crate::i18n::tr("Ansicht"));
+    for t in [
+        crate::i18n::tr("Mindmap, logisches Diagramm, Organigramm"),
+        crate::i18n::tr("Themen: Papier, Nacht, Klar"),
+        &keys("⌘ + Mausrad zoomen, Fläche ziehen verschiebt"),
+    ] {
+        m.add_child(c, t);
+    }
+    let d = m.add_child(m.root, crate::i18n::tr("Gestalten"));
+    let h = m.add_child(d, crate::i18n::tr("Markierungen in Farbe"));
+    m.nodes[h].background = Some("#f7dcdc".into());
+    let n = m.add_child(d, crate::i18n::tr("Notizen an jedem Punkt"));
+    m.nodes[n].note = crate::i18n::tr("Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.").into();
+    let l = m.add_child(d, &keys("Links mit ⌘-Klick öffnen"));
+    m.nodes[l].link = Some("https://github.com/pjlabsdev/Mindfrei".into());
+    m.add_child(d, crate::i18n::tr("Punkte per Ziehen umhängen"));
+    m
+}
