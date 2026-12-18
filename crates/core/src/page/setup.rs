@@ -75,6 +75,15 @@ impl PageSetup {
     /// wie nötig; „Automatisch“ wählt die Ausrichtung mit den wenigsten Seiten. Ohne Blatt
     /// (unbegrenzt) oder mit „Auf ein Blatt verkleinern“ wird auf eine Seite eingepasst.
     pub fn sheets(&self, content: (f32, f32, f32, f32)) -> Sheets {
+        let auto = self.sheets_auto(content);
+        match self.live_pin(&auto) {
+            Some(pin) => self.extend_pin(pin, content),
+            None => auto,
+        }
+    }
+
+    /// Blätter mittig um die Map, ohne fixierte Lage.
+    pub fn sheets_auto(&self, content: (f32, f32, f32, f32)) -> Sheets {
         let (x, y, w, h) = content;
         let (w, h) = (w.max(1.0), h.max(1.0));
         let (cx, cy) = (x + w / 2.0, y + h / 2.0);
@@ -165,11 +174,15 @@ impl PageSetup {
             self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
         );
         let (head, fields) = self.title_block.encode();
-        if !head.is_empty() || self.frame != Frame::default() {
+        let pin = self.encode_pin();
+        if !head.is_empty() || self.frame != Frame::default() || !pin.is_empty() {
             s.push_str(&format!("|{head}|{fields}"));
         }
-        if self.frame != Frame::default() {
+        if self.frame != Frame::default() || !pin.is_empty() {
             s.push_str(&format!("|{}", self.frame.encode()));
+        }
+        if !pin.is_empty() {
+            s.push_str(&format!("|{pin}"));
         }
         s
     }
@@ -208,6 +221,9 @@ impl PageSetup {
         }
         if let Some(f) = parts.get(13) {
             p.frame = Frame::decode(f);
+        }
+        if let Some(f) = parts.get(14) {
+            p.decode_pin(f);
         }
         p
     }

@@ -344,6 +344,7 @@ L’onglet **Format** propose 55 thèmes de design. Un design définit les forme
 Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
 
 - **Afficher la feuille sur le canevas** montre le papier derrière la carte.
+- **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même.
 - **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
 - **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
 - **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).

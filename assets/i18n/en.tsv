@@ -2544,3 +2544,7 @@ Gruppe|Elemente	Elements
 Themenform	Topic Shape
 Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Paste (⌘V): topics or text as an outline – lower part: paste special
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link to topic, two-way links, attachment, reminder, manage tags
+Blatt fixieren	Fix the sheet in place
+Zweige verschieben das Blatt nicht mit	Moving branches does not move the sheet
+Blatt neu an der Map ausrichten	Realign the sheet to the map
+Blatt fixieren (an/aus)	Fix sheet (on/off)

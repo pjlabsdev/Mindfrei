@@ -66,6 +66,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Papier hochkant", "paper.portrait"),
     ("Papier quer", "paper.landscape"),
     ("Papier hoch/quer automatisch", "paper.auto"),
+    ("Blatt fixieren (an/aus)", "paper.fix"),
+    ("Blatt neu an der Map ausrichten", "paper.realign"),
     ("Kopfzeile: Titel · Datum · Seite", "paper.headerDefault"),
     ("Kopfzeile entfernen", "paper.headerNone"),
     ("Schriftkopf bearbeiten", "view.titleBlock"),
