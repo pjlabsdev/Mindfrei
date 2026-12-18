@@ -1,0 +1,265 @@
+//! Seite Optionen.
+
+use super::*;
+
+/// Kategorien der Einstellungen (wie Datei › Optionen in Word, Excel, GridCraft und WordCraft).
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum OptCat {
+    #[default]
+    General,
+    Language,
+    Fonts,
+    Editing,
+    Saving,
+    Updates,
+    Shortcuts,
+    Advanced,
+}
+
+impl OptCat {
+    pub(crate) const ALL: [OptCat; 8] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::Shortcuts, OptCat::Advanced];
+    pub(super) fn label(self) -> &'static str {
+        match self {
+            OptCat::General => "Allgemein",
+            OptCat::Language => "Sprache",
+            OptCat::Fonts => "Schriften und Text",
+            OptCat::Editing => "Bearbeiten und Auswahl",
+            OptCat::Saving => "Speichern und Wiederherstellung",
+            OptCat::Updates => "Updates",
+            OptCat::Shortcuts => "Tastenkürzel",
+            OptCat::Advanced => "Erweitert",
+        }
+    }
+}
+
+/// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
+pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
+            ui.spacing_mut().button_padding = vec2(10.0, 7.0);
+            for c in OptCat::ALL {
+                let on = app.opt_cat == c;
+                if ui.selectable_label(on, RichText::new(crate::i18n::tr(c.label())).size(13.5)).clicked() {
+                    app.opt_cat = c;
+                }
+            }
+        });
+        ui.separator();
+        ui.vertical(|ui| {
+            ui.set_max_width(CONTENT_W - 240.0);
+            match app.opt_cat {
+                OptCat::General => opt_general(app, ui, k),
+                OptCat::Language => opt_language(app, ui, k),
+                OptCat::Fonts => opt_fonts(app, ui, k),
+                OptCat::Editing => opt_editing(app, ui, k),
+                OptCat::Saving => opt_saving(app, ui, k),
+                OptCat::Updates => opt_updates(app, ui, k),
+                OptCat::Shortcuts => opt_shortcuts(ui, k),
+                OptCat::Advanced => opt_advanced(app, ui, k),
+            }
+        });
+    });
+}
+
+pub(super) fn hint(ui: &mut Ui, k: &Tok, t: &str) {
+    ui.label(RichText::new(crate::i18n::tr(t)).small().color(k.dim));
+}
+
+pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Allgemein");
+    egui::Grid::new("opt_general").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Name für Kommentare:"));
+        ui.add(egui::TextEdit::singleline(&mut app.author).desired_width(220.0));
+        ui.end_row();
+        ui.label(crate::i18n::tr("Darstellung:"));
+        ui.horizontal(|ui| {
+            for (m, l) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
+                if ui.radio(app.ui_mode == m, crate::i18n::tr(l)).clicked() {
+                    app.ui_mode = m;
+                }
+            }
+        });
+        ui.end_row();
+        ui.label(crate::i18n::tr("Arbeitsfläche:"));
+        ui.horizontal(|ui| {
+            for (m, l) in [(CanvasMode::Light, "Hell"), (CanvasMode::Dark, "Dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
+                if ui.radio(app.canvas_mode == m, crate::i18n::tr(l)).clicked() {
+                    app.canvas_mode = m;
+                }
+            }
+        });
+        ui.end_row();
+        ui.label("");
+        hint(ui, k, "Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.");
+        ui.end_row();
+        ui.label(crate::i18n::tr("Zoom beim Öffnen"));
+        ui.horizontal(|ui| {
+            if ui.radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {
+                app.fit_on_open = true;
+            }
+            if ui.radio(!app.fit_on_open, "100 %").clicked() {
+                app.fit_on_open = false;
+            }
+        });
+        ui.end_row();
+        ui.label(crate::i18n::tr("Animationen"));
+        ui.checkbox(&mut app.animations, crate::i18n::tr("Animationen beim Klicken (wie in Office)"));
+        ui.end_row();
+    });
+    ui.add_space(14.0);
+    section(ui, k, "Ansicht");
+    ui.checkbox(&mut app.minimap, crate::i18n::tr("Übersichtskarte unten rechts zeigen"));
+    ui.checkbox(&mut app.mini_toolbar, crate::i18n::tr("Kleine Formatleiste über dem ausgewählten Punkt zeigen"));
+    ui.checkbox(&mut app.show_panel, crate::i18n::tr("Seitenleiste mit Text, Notiz, Aufgabe …"));
+}
+
+pub(super) fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Sprache der Oberfläche");
+    let system = crate::i18n::languages().iter().find(|l| l.code == crate::i18n::system_code()).map(|l| l.name).unwrap_or("English");
+    let mut choice: Option<Option<String>> = None;
+    if ui.radio(app.language.is_none(), format!("{} ({system})", crate::i18n::tr("Wie das System"))).clicked() {
+        choice = Some(None);
+    }
+    ui.add_space(4.0);
+    for l in crate::i18n::languages() {
+        if ui.radio(app.language.as_deref() == Some(l.code), l.name).clicked() {
+            choice = Some(Some(l.code.to_string()));
+        }
+    }
+    if let Some(c) = choice {
+        app.language = c;
+        crate::i18n::set(app.language.as_deref());
+    }
+    hint(ui, k, "Wird sofort übernommen.");
+    ui.add_space(8.0);
+    hint(ui, k, "Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).");
+}
+
+pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Oberfläche");
+    egui::Grid::new("opt_ui_font").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Schrift der Oberfläche"));
+        ui.vertical(|ui| {
+            let office = Mindfrei::system_ui_font_available().map_or_else(|| crate::i18n::tr("auf diesem System nicht vorhanden").to_string(), |n| crate::i18n::tr_dyn(n).to_string());
+            if ui.radio(app.ui_font.is_none(), crate::i18n::trf("Wie Office ({})", &[&office])).clicked() {
+                app.set_ui_font(None);
+            }
+            ui.horizontal(|ui| {
+                let own = app.ui_font.clone();
+                if ui.radio(own.is_some(), crate::i18n::tr("Mitgelieferte Schrift:")).clicked() && own.is_none() {
+                    app.set_ui_font(Some(crate::fonts::DEFAULT.to_string()));
+                }
+                let cur = own.unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+                if let Some(Some(c)) = super::super::ribbon::font_picker(ui, "opt_ui_font_pick", &cur, false, false) {
+                    app.set_ui_font(Some(c));
+                }
+            });
+        });
+        ui.end_row();
+        ui.label("");
+        hint(ui, k, "Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.");
+        ui.end_row();
+    });
+    ui.add_space(14.0);
+    section(ui, k, "Neue Maps");
+    egui::Grid::new("opt_fonts").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Standardschrift neuer Maps"));
+        let cur = app.default_font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+        if let Some(c) = super::super::ribbon::font_picker(ui, "opt_default_font", &cur, false, false) {
+            app.default_font = c.filter(|c| c != crate::fonts::DEFAULT);
+        }
+        ui.end_row();
+    });
+    ui.add_space(14.0);
+    section(ui, k, "Schriften und Text");
+    let mut group = "";
+    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        for (name, g, _, _) in crate::fonts::FONTS {
+            if *g != group {
+                group = g;
+                ui.add_space(6.0);
+                ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
+            }
+            ui.horizontal(|ui| {
+                ui.add_sized([170.0, 22.0], egui::Label::new(*name));
+                ui.label(RichText::new(crate::i18n::tr("Schriftbeispiel: Die Mindmap ordnet Gedanken.")).size(16.0).family(egui::FontFamily::Name((*name).into())));
+            });
+        }
+    });
+}
+
+pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Bearbeiten und Auswahl");
+    ui.checkbox(&mut app.marquee_select, crate::i18n::tr("Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)"));
+    hint(ui, k, "Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen");
+    ui.add_space(6.0);
+    ui.checkbox(&mut app.free_move, crate::i18n::tr("Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um"));
+    section(ui, k, "Rechtschreibung");
+    ui.checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
+    let dicts = mindfrei_core::spell::available();
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Wörterbuch:"));
+        let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
+        let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
+        egui::ComboBox::from_id_salt("spell_lang").selected_text(shown).show_ui(ui, |ui| {
+            ui.selectable_value(&mut app.spell_lang, None, auto);
+            for d in &dicts {
+                ui.selectable_value(&mut app.spell_lang, Some(d.lang.clone()), &d.lang);
+            }
+        });
+    });
+    if dicts.is_empty() {
+        hint(ui, k, "Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.");
+    } else {
+        hint(ui, k, "Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.");
+    }
+}
+
+pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Speichern und Wiederherstellung");
+    ui.checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.label(crate::i18n::tr("Absturzsicherung alle"));
+        ui.add(egui::DragValue::new(&mut app.backup_secs).range(15..=900).speed(5));
+        ui.label(crate::i18n::tr("Sekunden"));
+    });
+    hint(ui, k, "Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.");
+}
+
+pub(super) fn opt_updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Updates");
+    ui.checkbox(&mut app.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
+    #[cfg(not(target_arch = "wasm32"))]
+    if ui.button(crate::i18n::tr("Jetzt nach Updates suchen")).clicked() {
+        app.run("help.update");
+    }
+    ui.label(RichText::new(format!("{}: {}", crate::i18n::tr("Installierte Version"), env!("CARGO_PKG_VERSION"))).small().color(k.dim));
+}
+
+pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Tastenkürzel");
+    egui::Grid::new("opt_keys").striped(true).num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
+        for (key, what) in super::super::SHORTCUTS {
+            ui.label(RichText::new(super::super::keys(key)).monospace());
+            ui.label(crate::i18n::tr(what));
+            ui.end_row();
+        }
+    });
+}
+
+pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Optionen für Agenten (MCP)");
+    hint(ui, k, "Zeigt die Einstellung für Agenten wie Claude Desktop:");
+    let snippet = r#"{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;
+    let mut s = snippet.to_string();
+    ui.add(egui::TextEdit::multiline(&mut s).code_editor().desired_rows(2).desired_width(f32::INFINITY));
+    if ui.button(crate::i18n::tr("Kopieren")).clicked() {
+        ui.ctx().copy_text(snippet.into());
+    }
+    ui.add_space(18.0);
+    section(ui, k, "Einstellungen zurücksetzen");
+    if ui.button(crate::i18n::tr("Alle Einstellungen auf Standard")).clicked() {
+        app.reset_settings();
+    }
+}
