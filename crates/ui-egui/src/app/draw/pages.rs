@@ -1,0 +1,237 @@
+//! Textumbruch, SVG-Seiten, Kopfzeile und Schriftkopf.
+
+use super::*;
+
+pub fn fold_button_pos(p: &Placed, r: Rect, shape: Shape) -> Pos2 {
+    let y = if p.depth >= 2 && shape == Shape::Underline { r.bottom() } else { r.center().y };
+    match p.dir {
+        Dir::Right | Dir::Free | Dir::Spine => pos2(r.right() + 9.0, y),
+        Dir::Left => pos2(r.left() - 9.0, y),
+        Dir::Down | Dir::List => pos2(r.center().x, r.bottom() + 9.0),
+        Dir::Up | Dir::ListUp => pos2(r.center().x, r.top() - 9.0),
+    }
+}
+
+/// Bricht Text an Wortgrenzen um. Harte Zeilenumbrüche bleiben erhalten.
+pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
+    let mut out = Vec::new();
+    for para in text.split('\n') {
+        // passt der ganze Absatz, gilt das auch für jeden Anfang davon: eine Messung statt einer je Wort
+        // (führende Leerzeichen fallen beim Umbruch weg, daher dort wortweise)
+        if !para.contains(' ') || (!para.starts_with(' ') && width(para) <= max) {
+            out.push(para.to_string());
+            continue;
+        }
+        // Breite eines Zeilenanfangs aus Wortbreiten schätzen (die werden über alle Punkte
+        // wiederverwendet); genau gemessen wird nur, wenn die Schätzung nahe an der Grenze liegt.
+        // So fällt jede Entscheidung wie bei genauer Messung jedes Anfangs.
+        let space = width(" ");
+        let mut line = String::new();
+        let mut est = 0.0f32;
+        let mut words = 0usize;
+        for word in para.split(' ') {
+            if line.is_empty() {
+                line = word.to_string();
+                est = width(word);
+                words = 1;
+                continue;
+            }
+            let guess = est + space + width(word);
+            let margin = 2.0 + 0.5 * words as f32;
+            let cand = format!("{line} {word}");
+            let (wide, w) = if (guess - max).abs() <= margin {
+                let w = width(&cand);
+                (w > max, w)
+            } else {
+                (guess > max, guess)
+            };
+            if wide {
+                out.push(std::mem::replace(&mut line, word.to_string()));
+                est = width(word);
+                words = 1;
+            } else {
+                line = cand;
+                est = w;
+                words += 1;
+            }
+        }
+        out.push(line);
+    }
+    if out.is_empty() {
+        out.push(String::new());
+    }
+    out
+}
+
+/// Ganze Map als SVG-Dokument in natürlicher Größe.
+/// `transparent`: Hintergrund der Map auf „Keine Farbe“ – das Bild bekommt keine Hintergrundfläche.
+pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, layout: &Layout, theme: &Theme, transparent: bool) -> String {
+    let b = layout.bounds;
+    let m = 40.0;
+    let (w, h) = (b.w + 2.0 * m, b.h + 2.0 * m);
+    let body = build(pos2(-b.x + m, -b.y + m), 1.0);
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.0} {h:.0}\">\n{}{body}</svg>\n",
+        if transparent { String::new() } else { format!("<rect width=\"100%\" height=\"100%\" fill=\"{}\"/>\n", rgba(theme.background)) }
+    )
+}
+
+/// Schriftgröße der Kopfzeile in pt
+pub const HEADER_PT: f32 = 9.0;
+
+/// Grundlinie der Kopfzeile in pt ab Blattoberkante: mitten im oberen Rand.
+pub fn header_baseline(page: &crate::page::PageSetup) -> f32 {
+    (page.margin_mm * crate::page::MM_TO_PT * 0.5 + HEADER_PT * 0.35).max(HEADER_PT + 2.0)
+}
+
+/// x-Position (pt) und Ausrichtung von links, Mitte, rechts.
+pub fn header_slots(page: &crate::page::PageSetup, pw: f32) -> [(f32, &'static str); 3] {
+    let m = (page.margin_mm * crate::page::MM_TO_PT).max(12.0);
+    [(m, "start"), (pw / 2.0, "middle"), (pw - m, "end")]
+}
+
+/// Text so setzen, dass er in `width` (pt) passt: erst kleiner (bis 70 %), dann mit „…“ gekürzt.
+/// Breite geschätzt, damit Bildschirm und PDF gleich kürzen.
+pub fn fit_text(text: &str, size: f32, width: f32, bold: bool) -> (String, f32) {
+    let per = if bold { 0.58 } else { 0.53 };
+    let est = |t: &str, sz: f32| t.chars().count() as f32 * sz * per;
+    let w = est(text, size);
+    if w <= width {
+        return (text.to_string(), size);
+    }
+    let small = (size * width / w).max(size * 0.7);
+    if est(text, small) <= width {
+        return (text.to_string(), small);
+    }
+    let keep = ((width / (small * per)) as usize).saturating_sub(1);
+    (text.chars().take(keep).collect::<String>().trim_end().to_string() + "…", small)
+}
+
+/// Bezeichnung, Inhalt und Lage eines Felds des Schriftkopfs, in pt relativ zum Blatt.
+pub struct TbText {
+    pub label: (String, f32, Pos2),
+    pub value: (String, f32, Pos2),
+    pub bold: bool,
+}
+
+/// Rahmen, Trennlinien (je Start, Ende in pt relativ zum Blatt) und Texte des Schriftkopfs.
+pub fn title_block_parts(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> (Rect, Vec<[Pos2; 2]>, Vec<TbText>) {
+    use crate::page::{MM_TO_PT, TB_LABEL_PT, TB_TITLE_PT, TB_VALUE_PT};
+    let tb = &page.title_block;
+    let ((x, y, w, h), cells) = tb.cells(sheet, page.margin_mm * MM_TO_PT);
+    let outer = Rect::from_min_size(pos2(x, y), vec2(w, h));
+    let mut lines = Vec::new();
+    let mut texts = Vec::new();
+    let pad = 1.6 * MM_TO_PT;
+    for c in &cells {
+        if c.y > y + 0.1 {
+            lines.push([pos2(c.x, c.y), pos2(c.x + c.w, c.y)]);
+        }
+        if c.x > x + 0.1 {
+            lines.push([pos2(c.x, c.y), pos2(c.x, c.y + c.h)]);
+        }
+        let Some((label, value)) = tb.fields.get(c.field) else { continue };
+        let inner = c.w - 2.0 * pad;
+        let (l, ls) = fit_text(&crate::i18n::tr_dyn(label).to_uppercase(), TB_LABEL_PT, inner, false);
+        let vsize = if c.big { TB_TITLE_PT } else { TB_VALUE_PT };
+        let (v, vs) = fit_text(&vars.fill(value), vsize, inner, c.big);
+        let vy = c.y + c.h - if c.big { 2.6 } else { 1.7 } * MM_TO_PT;
+        texts.push(TbText { label: (l, ls, pos2(c.x + pad, c.y + pad * 0.6 + ls)), value: (v, vs, pos2(c.x + pad, vy)), bold: c.big });
+    }
+    (outer, lines, texts)
+}
+
+/// Schriftkopf auf dem Bildschirm: Blatt links oben bei `top`, `k` Bildpunkte je pt.
+#[allow(clippy::too_many_arguments)]
+pub fn paint_title_block(painter: &egui::Painter, page: &crate::page::PageSetup, sheet: (f32, f32), top: Pos2, k: f32, vars: &crate::page::PageVars, paper: Color32, ink: Color32) {
+    let (outer, lines, texts) = title_block_parts(page, sheet, vars);
+    let at = |p: Pos2| top + p.to_vec2() * k;
+    let r = Rect::from_min_max(at(outer.min), at(outer.max));
+    painter.rect_filled(r, 0.0, paper);
+    let thin = egui::Stroke::new((0.35 * k).max(0.6), ink.gamma_multiply(0.55));
+    for [a, b] in lines {
+        painter.line_segment([at(a), at(b)], thin);
+    }
+    painter.rect_stroke(r, 0.0, egui::Stroke::new((0.8 * k).max(1.0), ink.gamma_multiply(0.85)), egui::StrokeKind::Middle);
+    if crate::page::TB_LABEL_PT * k < 3.0 {
+        return;
+    }
+    for t in texts {
+        painter.text(at(t.label.2) + vec2(0.0, t.label.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.label.0, egui::FontId::new(t.label.1 * k, family(false)), ink.gamma_multiply(0.55));
+        painter.text(at(t.value.2) + vec2(0.0, t.value.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.value.0, egui::FontId::new(t.value.1 * k, family(t.bold)), ink);
+    }
+}
+
+/// Schriftkopf als SVG, Blatt links oben bei `(x0, y0)` pt.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn svg_title_block(out: &mut String, page: &crate::page::PageSetup, sheet: (f32, f32), x0: f32, y0: f32, vars: &crate::page::PageVars, paper: &str, ink: Color32, font: &str) {
+    let (outer, lines, texts) = title_block_parts(page, sheet, vars);
+    let o = outer.translate(vec2(x0, y0));
+    out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"{paper}\"/>\n", o.min.x, o.min.y, o.width(), o.height()));
+    let thin = rgba(ink.gamma_multiply(0.55));
+    for [a, b] in lines {
+        out.push_str(&format!("<line x1=\"{:.2}\" y1=\"{:.2}\" x2=\"{:.2}\" y2=\"{:.2}\" stroke=\"{thin}\" stroke-width=\"0.35\"/>\n", a.x + x0, a.y + y0, b.x + x0, b.y + y0));
+    }
+    out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"none\" stroke=\"{}\" stroke-width=\"0.8\"/>\n", o.min.x, o.min.y, o.width(), o.height(), rgba(ink.gamma_multiply(0.85))));
+    let dim = rgba(ink.gamma_multiply(0.55));
+    for t in texts {
+        out.push_str(&format!(
+            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" letter-spacing=\"0.3\" fill=\"{dim}\">{}</text>\n",
+            t.label.2.x + x0,
+            t.label.2.y + y0,
+            t.label.1,
+            esc(&t.label.0)
+        ));
+        out.push_str(&format!(
+            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" font-weight=\"{}\" fill=\"{}\">{}</text>\n",
+            t.value.2.x + x0,
+            t.value.2.y + y0,
+            t.value.1,
+            if t.bold { "bold" } else { "normal" },
+            rgba(ink),
+            esc(&t.value.0)
+        ));
+    }
+}
+
+/// Map auf ihre Blätter gesetzt (Maße in Punkt), für PDF und Druck: ein SVG über alle Blätter,
+/// das `render_pdf_pages` in Seiten schneidet. `vars(n)` liefert die Platzhalter für Blatt `n`.
+pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, vars: &dyn Fn(u32) -> crate::page::PageVars) -> String {
+    let z = sheets.scale;
+    let (pw, ph) = (sheets.cols as f32 * sheets.page.0, sheets.rows as f32 * sheets.page.1);
+    let origin = pos2(-sheets.origin.0 * z, -sheets.origin.1 * z);
+    let mut body = build(origin, z);
+    let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
+    if page.has_header() || page.title_block.visible() {
+        let font = current_font().unwrap_or(crate::fonts::DEFAULT);
+        let ink = if page.background { theme.text } else { Color32::from_gray(40) };
+        let col = rgba(if page.background { theme.text.gamma_multiply(0.7) } else { Color32::from_gray(90) });
+        let paper = if page.background && !transparent { rgba(theme.background) } else { "#ffffff".into() };
+        for r in 0..sheets.rows {
+            for c in 0..sheets.cols {
+                let (x0, y0) = (c as f32 * sheets.page.0, r as f32 * sheets.page.1);
+                let n = r * sheets.cols + c + 1;
+                let v = vars(n);
+                if page.has_header() {
+                    for (i, (x, anchor)) in header_slots(page, sheets.page.0).into_iter().enumerate() {
+                        let text = page.header_text(i, &v);
+                        if !text.trim().is_empty() {
+                            body.push_str(&format!(
+                                "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
+                                x0 + x,
+                                y0 + header_baseline(page),
+                                esc(&text)
+                            ));
+                        }
+                    }
+                }
+                if page.title_block.on_page(n, sheets.count()) {
+                    svg_title_block(&mut body, page, sheets.page, x0, y0, &v, &paper, ink, font);
+                }
+            }
+        }
+    }
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"0 0 {pw:.2} {ph:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{body}</svg>\n"
+    )
+}
