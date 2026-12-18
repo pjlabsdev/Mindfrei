@@ -487,7 +487,7 @@ Themen: Papier, Nacht, Klar	Temas: Papel, Noche, Claro
 Markierungen in Farbe	Resaltados de color
 Notizen an jedem Punkt	Notas en cada tema
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Las notas aparecen al pasar el ratón y en el panel de propiedades.
-Links mit ⌘-Klick öffnen	Abrir enlaces con ⌘-clic
+Links mit Alt-Klick öffnen	Abrir enlaces con Alt+clic
 Punkte per Ziehen umhängen	Mover temas arrastrando
 noch nicht gespeichert	aún no guardado
 Aktuell: {}	Actual: {}
@@ -2557,3 +2557,31 @@ Map ragt hinaus	El mapa sobresale
 Anderes Papier	Otro papel
 Wenn die Map über das Blatt hinausragt	Si el mapa sobresale de la hoja
 Bei anderem Papier, anderer Ausrichtung oder anderem Maßstab	Con otro papel, otra orientación u otra escala
+Text einfügen	Pegar texto
+Als ein Punkt	Como un tema
+Der Text hat {} Zeilen. Wie soll er eingefügt werden?	El texto tiene {} líneas. ¿Cómo debe pegarse?
+Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	Como esquema, cada línea se convierte en un tema y las líneas sangradas en subtemas.
+Beim Start	Al iniciar
+Zuletzt geöffnete Datei wieder öffnen	Volver a abrir el último archivo abierto
+Startseite mit den zuletzt verwendeten Dateien zeigen	Mostrar la página de inicio con los archivos recientes
+Neue, leere Mindmap anlegen	Crear un mapa mental nuevo y vacío
+Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	Un archivo pasado al iniciar (por ejemplo, con doble clic en el explorador de archivos) siempre se abre.
+Doppelklick auf eine leere Stelle	Doble clic en un lugar vacío
+Freies Thema anlegen	Añadir un tema libre
+Map einpassen	Ajustar el mapa
+Nichts tun	No hacer nada
+Text aus anderen Programmen einfügen	Pegar texto de otros programas
+Jedes Mal fragen	Preguntar cada vez
+Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	Como esquema, cada línea se convierte en un tema y las líneas sangradas en subtemas. El texto copiado en Mindfrei siempre conserva sus temas.
+Klick auf das Link-Zeichen öffnet den Link	Hacer clic en la marca de enlace abre el enlace
+Alt-Klick auf den Punkt öffnet den Link immer.	Alt+clic en el tema siempre abre el enlace.
+(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Clic en la marca de enlace o Alt+clic abre el enlace)
+Große Bilder beim Einfügen verkleinern	Reducir las imágenes grandes al insertarlas
+Längste Seite höchstens	Lado más largo como máximo
+Pixel	píxeles
+Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Las imágenes se guardan en el archivo del mapa. Reducirlas mantiene el archivo pequeño; sin reducir se conserva la resolución completa.
+Anzeige und Verlauf	Visualización e historial
+Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
+Schritte für Rückgängig:	Pasos para deshacer:
+Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
+Links öffnen	Abrir enlaces

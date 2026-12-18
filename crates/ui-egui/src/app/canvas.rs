@@ -375,7 +375,7 @@ impl Mindfrei {
                     self.mini_hidden_for = None;
                     self.deselected = None;
                     if self.pick_click(id) {
-                    } else if alt {
+                    } else if alt || (self.beh.link_click && draw::icon_hit(pos).is_some_and(|(i, n)| i == id && n == draw::LINK_MARK)) {
                         self.s.sel = id;
                         let c = ui.ctx().clone();
                         self.follow_link(&c, id);
@@ -438,14 +438,10 @@ impl Mindfrei {
             if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
             } else if let Some(pos) = pointer {
-                // Doppelklick ins Leere: freies Thema an dieser Stelle (wie in EdrawMind)
+                // Doppelklick ins Leere: freies Thema, Einpassen oder nichts (Datei › Optionen)
                 let (x, y) = to_world(pos);
                 let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
-                self.commit_edit();
-                if let Some(v) = self.exec("node.addFloating", json!({"x": x - rp.0, "y": y - rp.1})) {
-                    let id = v["id"].as_u64().unwrap_or(0) as usize;
-                    self.start_edit(id, true, None);
-                }
+                self.empty_double_click((x - rp.0, y - rp.1));
             }
         }
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
@@ -650,7 +646,8 @@ impl Mindfrei {
                         if !tip.is_empty() {
                             tip.push_str("\n\n");
                         }
-                        tip.push_str(&format!("{l}\n{}", crate::i18n::tr("(Alt-Klick öffnet den Link)")));
+                        let how = if self.beh.link_click { "(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)" } else { "(Alt-Klick öffnet den Link)" };
+                        tip.push_str(&format!("{l}\n{}", crate::i18n::tr(how)));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
                 }

@@ -17,7 +17,19 @@ mod helpers;
 pub use clip::*;
 pub use helpers::*;
 
+/// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
 pub const MAX_UNDO: usize = 200;
+
+static UNDO_LIMIT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(MAX_UNDO);
+
+/// Wie viele Schritte Rückgängig zurückreicht (10–1000; Einstellung der Oberfläche).
+pub fn set_undo_limit(n: usize) {
+    UNDO_LIMIT.store(n.clamp(10, 1000), std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn undo_limit() -> usize {
+    UNDO_LIMIT.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 /// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Seiten)` → Dateiinhalte (PDF: eins für
 /// alle Seiten; Bilder und SVG: eins je Seite). Der Kern hat keinen Zeichenkern; die Oberfläche
@@ -164,6 +176,9 @@ mod object_tests;
 
 #[cfg(test)]
 mod audit_tests;
+
+#[cfg(test)]
+mod behaviour_tests;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod bugreport_tests;

@@ -57,11 +57,20 @@ impl Session {
     /// Legt einen Verlaufsschritt an, bevor die Map direkt geändert wird.
     pub fn checkpoint(&mut self, label: &str) {
         self.undo.push((label.to_string(), self.map.clone()));
-        if self.undo.len() > MAX_UNDO {
-            self.undo.remove(0);
-        }
+        self.trim_undo();
         self.redo.clear();
         self.dirty = true;
+    }
+
+    /// Ältere Schritte über der eingestellten Grenze fallen weg.
+    pub fn trim_undo(&mut self) {
+        self.trim_undo_to(undo_limit());
+    }
+
+    pub(super) fn trim_undo_to(&mut self, max: usize) {
+        if self.undo.len() > max {
+            self.undo.drain(..self.undo.len() - max);
+        }
     }
 
     pub fn reset_history(&mut self) {
@@ -114,9 +123,7 @@ impl Session {
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
                     if map != self.map && !self.quiet && self.path == path_before && !self.new_document {
                         self.undo.push((spec.label.to_string(), map));
-                        if self.undo.len() > MAX_UNDO {
-                            self.undo.remove(0);
-                        }
+                        self.trim_undo();
                         self.redo.clear();
                         self.dirty = true;
                     } else if map != self.map {
@@ -164,9 +171,7 @@ impl Session {
         if before != self.map {
             let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
             self.undo.push((format!("{label} ({ok}×)"), before));
-            if self.undo.len() > MAX_UNDO {
-                self.undo.remove(0);
-            }
+            self.trim_undo();
             self.redo.clear();
             self.dirty = true;
         }

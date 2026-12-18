@@ -1,0 +1,76 @@
+//! Optionen für einstellbares Verhalten: Start, Doppelklick ins Leere, Einfügen von Text, Links,
+//! Bilder, zuletzt verwendete Dateien und Rückgängig.
+
+use crate::app::behaviour::{EmptyDoubleClick, PasteText, StartWith};
+use crate::app::syslook::SysUi as _;
+use super::*;
+
+/// Datei › Optionen › Allgemein: was beim Start erscheint.
+pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Beim Start");
+    for (v, l) in [
+        (StartWith::LastFile, "Zuletzt geöffnete Datei wieder öffnen"),
+        (StartWith::StartPage, "Startseite mit den zuletzt verwendeten Dateien zeigen"),
+        (StartWith::Blank, "Neue, leere Mindmap anlegen"),
+    ] {
+        if ui.sys_radio(app.beh.start == v, crate::i18n::tr(l)).clicked() {
+            app.beh.start = v;
+        }
+    }
+    hint(ui, k, "Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.");
+}
+
+/// Datei › Optionen › Bearbeiten und Auswahl: Doppelklick, Einfügen, Links, Bilder.
+pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Doppelklick auf eine leere Stelle");
+    ui.horizontal_wrapped(|ui| {
+        for (v, l) in [(EmptyDoubleClick::Topic, "Freies Thema anlegen"), (EmptyDoubleClick::Fit, "Map einpassen"), (EmptyDoubleClick::Nothing, "Nichts tun")] {
+            if ui.sys_radio(app.beh.empty_dblclick == v, crate::i18n::tr(l)).clicked() {
+                app.beh.empty_dblclick = v;
+            }
+        }
+    });
+    ui.add_space(10.0);
+    section(ui, k, "Text aus anderen Programmen einfügen");
+    ui.horizontal_wrapped(|ui| {
+        for (v, l) in [(PasteText::Outline, "Als Gliederung"), (PasteText::One, "Als ein Punkt"), (PasteText::Ask, "Jedes Mal fragen")] {
+            if ui.sys_radio(app.beh.paste_text == v, crate::i18n::tr(l)).clicked() {
+                app.beh.paste_text = v;
+            }
+        }
+    });
+    hint(ui, k, "Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.");
+    ui.add_space(10.0);
+    section(ui, k, "Links öffnen");
+    ui.sys_checkbox(&mut app.beh.link_click, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
+    hint(ui, k, "Alt-Klick auf den Punkt öffnet den Link immer.");
+    ui.add_space(10.0);
+    section(ui, k, "Bilder");
+    let mut shrink = app.beh.image_edge > 0;
+    if ui.sys_checkbox(&mut shrink, crate::i18n::tr("Große Bilder beim Einfügen verkleinern")).changed() {
+        app.beh.image_edge = if shrink { crate::media::MAX_EMBED_EDGE } else { 0 };
+    }
+    if shrink {
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Längste Seite höchstens"));
+            ui.add(egui::DragValue::new(&mut app.beh.image_edge).range(200..=8000).speed(20));
+            ui.label(crate::i18n::tr("Pixel"));
+        });
+    }
+    hint(ui, k, "Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.");
+}
+
+/// Datei › Optionen › Erweitert: zuletzt verwendete Dateien und Rückgängig.
+pub(super) fn opt_advanced_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Anzeige und Verlauf");
+    egui::Grid::new("opt_history").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+        ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
+        ui.add(egui::DragValue::new(&mut app.beh.recent_max).range(0..=50));
+        ui.end_row();
+        ui.label(crate::i18n::tr("Schritte für Rückgängig:"));
+        ui.add(egui::DragValue::new(&mut app.beh.undo_max).range(10..=1000).speed(5));
+        ui.end_row();
+    });
+    hint(ui, k, "Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.");
+    ui.add_space(18.0);
+}
