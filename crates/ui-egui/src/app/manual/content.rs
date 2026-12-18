@@ -39,6 +39,18 @@ pub struct Chapter {
 }
 
 impl Chapter {
+    /// Kurzbeschreibung für die Startseite: der erste Absatz, ohne Auszeichnung, gekürzt.
+    pub fn summary(&self) -> String {
+        let Some(Block::Para(t)) = self.blocks.iter().find(|b| matches!(b, Block::Para(_))) else { return String::new() };
+        let plain: String = t.replace("**", "").replace('`', "");
+        let first = plain.split_inclusive(". ").next().unwrap_or(&plain).trim().to_string();
+        if first.chars().count() <= 120 {
+            return first;
+        }
+        let cut: String = first.chars().take(117).collect();
+        format!("{} …", cut.rsplit_once(' ').map_or(cut.as_str(), |(a, _)| a))
+    }
+
     /// Abschnitte mit ihrem Text (für die Suche); der Teil vor dem ersten Abschnitt hat den Kapiteltitel.
     pub fn sections(&self) -> Vec<(Option<&str>, String)> {
         let mut out: Vec<(Option<&str>, String)> = vec![(None, self.title.clone())];
