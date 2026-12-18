@@ -270,10 +270,8 @@ Rückgängig-Schritte	Étapes d’annulation
 Absturzsicherung alle	Sauvegarde de secours toutes les
 Sekunden	secondes
 Automatisches Speichern	Enregistrement automatique
-Zoom beim Öffnen	Zoom à l’ouverture
 An Fenster anpassen	Ajuster à la fenêtre
 Bildschirmlupe	Loupe
-Animationen	Animations
 Animationen beim Klicken (wie in Office)	Animations au clic (comme dans Office)
 Optionen für Agenten (MCP)	Options pour les agents (MCP)
 Einstellungen zurücksetzen	Réinitialiser les paramètres
@@ -2515,6 +2513,8 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt : ligne avec les se
 Gantt: Heute-Linie ein/aus	Gantt : ligne d’aujourd’hui oui/non
 Gantt: Jahr ein/aus	Gantt : année oui/non
 Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
+Zoom beim Öffnen:	Zoom à l’ouverture :
+Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
 Blätter	Feuilles
 Gewähltes Feld	Champ sélectionné

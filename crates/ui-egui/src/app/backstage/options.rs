@@ -63,7 +63,11 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(super) fn hint(ui: &mut Ui, k: &Tok, t: &str) {
-    ui.label(RichText::new(crate::i18n::tr(t)).small().color(k.dim));
+    // in normaler Größe und umbrochen, wie die Erklärungen in den Word-Optionen
+    ui.scope(|ui| {
+        ui.set_max_width(520.0);
+        ui.add(egui::Label::new(RichText::new(crate::i18n::tr(t)).size(12.0).color(k.dim)).wrap());
+    });
 }
 
 pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -99,7 +103,7 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label("");
         hint(ui, k, "Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.");
         ui.end_row();
-        ui.label(crate::i18n::tr("Zoom beim Öffnen"));
+        ui.label(crate::i18n::tr("Zoom beim Öffnen:"));
         ui.horizontal(|ui| {
             if ui.sys_radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {
                 app.fit_on_open = true;
@@ -109,7 +113,7 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         ui.end_row();
-        ui.label(crate::i18n::tr("Animationen"));
+        ui.label(crate::i18n::tr("Animationen:"));
         ui.sys_checkbox(&mut app.animations, crate::i18n::tr("Animationen beim Klicken (wie in Office)"));
         ui.end_row();
     });

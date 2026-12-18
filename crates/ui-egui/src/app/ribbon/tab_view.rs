@@ -45,15 +45,15 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Anzeigen", |ui| {
+        // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen
         column(ui, |ui| {
-            let grid = app.s.map.style.grid;
-            if small(ui, k, Icon::Grid, "Raster", "Punktraster im Hintergrund", grid, true).clicked() {
+            if check(ui, "Raster", "Punktraster im Hintergrund", app.s.map.style.grid) {
                 app.run("style.grid");
             }
-            if small(ui, k, Icon::Minimap, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, true).clicked() {
+            if check(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap) {
                 app.run("view.minimap");
             }
-            if small(ui, k, Icon::Panel, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel, true).clicked() {
+            if check(ui, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel) {
                 app.show_panel = !app.show_panel;
             }
         });

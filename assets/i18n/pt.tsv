@@ -270,10 +270,8 @@ Rückgängig-Schritte	Etapas de desfazer
 Absturzsicherung alle	Backup contra falhas a cada
 Sekunden	segundos
 Automatisches Speichern	Salvamento automático
-Zoom beim Öffnen	Zoom ao abrir
 An Fenster anpassen	Ajustar à janela
 Bildschirmlupe	Lupa
-Animationen	Animações
 Animationen beim Klicken (wie in Office)	Animações ao clicar (como no Office)
 Optionen für Agenten (MCP)	Opções para agentes (MCP)
 Einstellungen zurücksetzen	Redefinir configurações
@@ -2515,6 +2513,8 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: linha com as seman
 Gantt: Heute-Linie ein/aus	Gantt: linha de hoje liga/desliga
 Gantt: Jahr ein/aus	Gantt: ano liga/desliga
 Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
+Zoom beim Öffnen:	Zoom ao abrir:
+Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
 Blätter	Folhas
 Gewähltes Feld	Campo selecionado

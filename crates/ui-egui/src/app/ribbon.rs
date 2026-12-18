@@ -193,6 +193,11 @@ pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on
 /// Kontrollkästchen im Menüband (wie Lineal oder Gitternetzlinien im Register Ansicht von Word):
 /// so hoch wie eine kleine Schaltfläche, gibt `true` zurück, wenn es umgeschaltet wurde.
 pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
+    check_if(ui, label, tip, on, true)
+}
+
+/// Wie `check`, aber ausgegraut, solange die Einstellung nicht gilt (z. B. Heftrand ohne Rahmen).
+pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: bool) -> bool {
     use crate::app::syslook::SysUi as _;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let mut v = on;
@@ -200,7 +205,7 @@ pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
         .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
             ui.set_min_height(SMALL_H);
             ui.add_space(4.0);
-            ui.sys_checkbox(&mut v, label)
+            ui.add_enabled_ui(enabled, |ui| ui.sys_checkbox(&mut v, label)).inner
         })
         .inner;
     keytips::register(ui.ctx(), label, resp.rect);
