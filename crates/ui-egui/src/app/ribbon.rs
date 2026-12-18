@@ -25,6 +25,7 @@ use tab_start::*;
 pub use tab_insert::*;
 use tab_design::*;
 use page_buttons::*;
+pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
 pub use galleries::*;
 pub use tab_view::*;

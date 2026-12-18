@@ -74,21 +74,20 @@ pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     column(ui, |ui| {
         orientation_button(app, ui, k);
-        let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {} %", &[&format!("{:.0}", ps.scale_pct)]) };
-        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten", false, true);
+        let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
+        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
         egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_min_width(200.0);
-            for v in [25.0f32, 50.0, 75.0, 100.0, 125.0, 150.0, 200.0, 300.0] {
-                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, format!("{v:.0} %")).clicked() {
+            for (f, name) in crate::page::SCALES {
+                let v = f * 100.0;
+                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, name).clicked() {
                     app.exec("style.paper", serde_json::json!({"scale": v}));
                     app.fit_next = true;
                 }
             }
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Eigener:"));
-                let mut v = ps.scale_pct;
-                let r = ui.add(egui::DragValue::new(&mut v).range(10.0..=400.0).speed(1.0).suffix(" %"));
-                if (r.drag_stopped() || r.lost_focus()) && (v - ps.scale_pct).abs() > 0.1 {
+                if let Some(v) = scale_picker(ui, "pj_ribbon_scale", ps.scale_pct) {
                     app.exec("style.paper", serde_json::json!({"scale": v}));
                     app.fit_next = true;
                 }
@@ -181,4 +180,22 @@ pub(super) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
     });
+}
+
+/// Eingabe eines Maßstabs als Verhältnis („1:2“, „2:1“, „1:2,5“); gibt den neuen Wert in Prozent
+/// zurück, sobald das Feld verlassen oder mit der Eingabetaste bestätigt wird.
+pub(in crate::app) fn scale_picker(ui: &mut Ui, salt: &str, pct: f32) -> Option<f32> {
+    let id = egui::Id::unique(("pj_scale_picker", salt.to_string()));
+    let current = crate::page::scale_ratio(pct / 100.0);
+    let mut text: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| current.clone());
+    let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(70.0)).on_hover_text(crate::i18n::tr("Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1"));
+    if r.has_focus() {
+        ui.data_mut(|d| d.insert_temp(id, text));
+        return None;
+    }
+    ui.data_mut(|d| d.remove::<String>(id));
+    if !r.lost_focus() || text.trim() == current {
+        return None;
+    }
+    crate::page::parse_scale(&text).map(|f| (f * 100.0).clamp(10.0, 400.0)).filter(|v| (v - pct).abs() > 0.01)
 }

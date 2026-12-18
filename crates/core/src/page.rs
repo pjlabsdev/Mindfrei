@@ -4,6 +4,8 @@ mod title_block;
 mod setup;
 mod frame;
 mod presets;
+mod scale;
+pub use scale::*;
 pub use frame::*;
 pub use presets::*;
 pub use title_block::*;
