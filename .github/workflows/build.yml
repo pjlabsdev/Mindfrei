@@ -91,6 +91,9 @@ jobs:
           VERSION=$(grep -m1 '^version' Cargo.toml | cut -d '"' -f2)
           mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
           cp assets/app-icon/mindfrei.icns $APP/Contents/Resources/mindfrei.icns
+          # Sprachen der App bekannt machen, damit macOS Speichern-/Öffnen-Fenster
+          # in der Systemsprache zeigt (sonst immer Englisch).
+          for l in de en es fr pt pt-BR; do mkdir -p $APP/Contents/Resources/$l.lproj; done
           cp $OUT/mindfrei $APP/Contents/MacOS/Mindfrei
           cp $OUT/mindfrei-cli $APP/Contents/MacOS/mindfrei-cli
           cat > $APP/Contents/Info.plist <<PLIST
@@ -105,6 +108,9 @@ jobs:
             <key>CFBundleIconFile</key><string>mindfrei</string>
             <key>CFBundleExecutable</key><string>Mindfrei</string>
             <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleDevelopmentRegion</key><string>en</string>
+            <key>CFBundleLocalizations</key><array><string>de</string><string>en</string><string>es</string><string>fr</string><string>pt</string><string>pt-BR</string></array>
+            <key>CFBundleAllowMixedLocalizations</key><true/>
             <key>LSMinimumSystemVersion</key><string>11.0</string>
             <key>NSHighResolutionCapable</key><true/>
             <key>CFBundleDocumentTypes</key><array><dict>
