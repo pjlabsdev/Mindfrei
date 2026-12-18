@@ -1,0 +1,261 @@
+use super::*;
+
+#[test]
+fn extreme_grid_spans_are_bounded_on_both_axes() {
+    assert!(Grid::bounded((0, 0), (63, 63)));
+    assert!(!Grid::bounded((i32::MIN, 0), (i32::MAX, 0)));
+    assert!(!Grid::bounded((0, i32::MIN), (0, i32::MAX)));
+    assert!(!Grid::bounded((i32::MIN, i32::MIN), (i32::MAX, i32::MAX)));
+    let mut grid = Grid::new(60.0, r(0.0, 0.0, 600.0, 600.0));
+    grid.insert(r(-1e15, 0.0, 2e15, 1.0), 0);
+    assert!(grid.cells.is_empty() && grid.entries.is_empty());
+}
+
+fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
+    Rect { x, y, w, h }
+}
+
+/// Wie im Bild aus der Rückmeldung: ein weit nach unten rechts verschobener Unterpunkt
+/// darf mit seinem Ast nicht durch die Geschwister laufen.
+#[test]
+fn moved_child_avoids_siblings() {
+    let mut m = Map::new("Mitte");
+    m.style.shape = Shape::Underline;
+    let hub = m.add_child(m.root, "Loslegen");
+    let mut kids = Vec::new();
+    for t in ["Tab – Unterpunkt anlegen", "Enter – Nachbarpunkt anlegen", "Lostippen, F2 oder Doppelklick – Text ändern", "Leertaste – ein- und ausklappen", "Entf – Punkt löschen"] {
+        kids.push(m.add_child(hub, t));
+    }
+    let last = *kids.last().unwrap();
+    m.nodes[last].offset = Some((130.0, 60.0));
+    let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
+    let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
+    let l = crate::layout::compute(&m, crate::model::LayoutKind::Logic, &measure);
+    let c = l.curve(last).unwrap();
+    let pts = sample(&c, 60);
+    for &k in &kids[..4] {
+        let r = l.get(k).unwrap().rect;
+        assert!(!pts.iter().any(|&(x, y)| r.contains(x, y)), "Ast kreuzt „{}“", m.nodes[k].text);
+    }
+    // ohne Ausweichen läge die Standardkurve durch die Geschwister
+    let def = default_curve(c[0], c[3], false);
+    assert!(kids[..4].iter().any(|&k| sample(&def, 60).iter().any(|&(x, y)| l.get(k).unwrap().rect.contains(x, y))));
+    // von Hand gebogen: genau diese Form
+    m.nodes[last].bend = Some([(5.0, 80.0), (-40.0, 0.0)]);
+    let l = crate::layout::compute(&m, crate::model::LayoutKind::Logic, &measure);
+    let c = l.curve(last).unwrap();
+    assert_eq!(bend_of(&c), [(5.0, 80.0), (-40.0, 0.0)]);
+}
+
+#[test]
+fn many_nodes_route_fast() {
+    let mut m = Map::new("R");
+    for i in 0..60 {
+        let a = m.add_child(m.root, &format!("A{i}"));
+        for j in 0..50 {
+            let b = m.add_child(a, &format!("B{j}"));
+            if j % 7 == 0 {
+                m.nodes[b].offset = Some((40.0, 90.0));
+            }
+        }
+    }
+    let measure = |_: NodeId, _d: usize| (80.0, 22.0);
+    let t = std::time::Instant::now();
+    let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+    assert_eq!(l.curves.iter().filter(|c| c.is_some()).count(), 3060);
+    let limit = if cfg!(debug_assertions) { 30_000 } else { 3000 };
+    assert!(t.elapsed().as_millis() < limit, "{:?}", t.elapsed());
+}
+
+/// Ein gewöhnlicher Baum hat nichts zum Ausweichen: Nachbarpunkte dicht an der Linie und
+/// Punkte am Linienende sind kein Hindernis (sonst würde jede Linie teuer neu geführt).
+#[test]
+fn plain_tree_keeps_default_curves() {
+    let mut m = Map::new("R");
+    for i in 0..6 {
+        let a = m.add_child(m.root, &format!("A{i}"));
+        for j in 0..8 {
+            let b = m.add_child(a, &format!("B{j}"));
+            for k in 0..6 {
+                m.add_child(b, &format!("C{k}"));
+            }
+        }
+    }
+    let measure = |_: NodeId, d: usize| if d < 2 { (90.0, 30.0) } else { (110.0, 20.0) };
+    let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+    let obs = {
+        let mut o = Obstacles::new(&l.placed);
+        for (i, p) in l.placed.iter().enumerate() {
+            if let (Some(path), Some(par)) = (&l.curves[i], m.nodes[p.id].parent) {
+                for c in path.iter() {
+                    o.add_curve(par, p.id, c);
+                }
+            }
+        }
+        o
+    };
+    let busy = l.placed.iter().enumerate().filter(|(i, p)| match (&l.curves[*i], m.nodes[p.id].parent) {
+        (Some(path), Some(par)) => path_cost(&obs, path, par, p.id, &m) > 0.0,
+        _ => false,
+    });
+    assert_eq!(busy.count(), 0);
+}
+
+/// Beziehung zwischen Unterpunkten zweier Äste läuft um alle Punkte herum.
+/// Nur betroffene Linien neu führen ergibt genau dasselbe wie alles neu führen –
+/// auch wenn das Budget der Wegsuche erschöpft ist und Punkte sich verschieben.
+#[test]
+fn incremental_routing_matches_full() {
+    let mut m = Map::new("R");
+    let mut leaves = Vec::new();
+    for i in 0..8 {
+        let a = m.add_child(m.root, &format!("A{i}"));
+        for j in 0..14 {
+            let b = m.add_child(a, &format!("B{j}"));
+            if j % 2 == 0 {
+                m.nodes[b].offset = Some((50.0, 70.0 + j as f32));
+            }
+            leaves.push(b);
+        }
+    }
+    for k in 0..6 {
+        let (f, t) = (leaves[k * 3], leaves[k * 3 + 15]);
+        m.arrows.push(crate::model::Arrow { from: f, to: t, label: String::new(), color: None, bend: None, look: None });
+    }
+    let measure = |_: NodeId, _d: usize| (80.0, 22.0);
+    let full = |m: &Map| {
+        let l = crate::layout::compute(m, crate::model::LayoutKind::Mindmap, &measure);
+        let (key, sig) = route_keys(&l, m);
+        let memo = route_memo(&l, m, None, key, sig, false);
+        (l, memo)
+    };
+    let (_, mut memo) = full(&m);
+    let wants = memo.edges.iter().filter(|e| e.wants).count();
+    assert!(wants > ENGINE_BUDGET, "Budget wird erschöpft: {wants}");
+    type Step<'a> = Box<dyn Fn(&mut Map) + 'a>;
+    let steps: Vec<Step> = vec![
+        Box::new(|m| m.nodes[leaves[5]].bend = Some([(30.0, -40.0), (-20.0, 10.0)])),
+        Box::new(|m| m.nodes[leaves[5]].bend = Some([(60.0, -90.0), (-20.0, 40.0)])),
+        Box::new(|m| m.nodes[leaves[90]].bend = Some([(10.0, 120.0), (-50.0, -20.0)])),
+        Box::new(|m| m.arrows[3].bend = Some([(80.0, -60.0), (-30.0, 50.0)])),
+        Box::new(|m| m.arrows[3].bend = Some([(120.0, -20.0), (-30.0, 90.0)])),
+        Box::new(|m| m.arrows[1].bend = Some([(-150.0, 40.0), (150.0, -60.0)])),
+        Box::new(|m| m.nodes[leaves[9]].bend = Some([(-200.0, 80.0), (100.0, -120.0)])),
+        Box::new(|m| m.nodes[leaves[5]].bend = None),
+        Box::new(|m| m.nodes[leaves[40]].offset = Some((10.0, 200.0))),
+        Box::new(|m| m.nodes[leaves[41]].text = "ein viel längerer Text".into()),
+        Box::new(|m| m.arrows[3].bend = None),
+        // einen Punkt mitten auf eine Beziehung schieben: sie muss neu ausweichen
+        Box::new(|m| {
+            let l = crate::layout::compute(m, crate::model::LayoutKind::Mindmap, &measure);
+            let Some(path) = arrow_path(&l, 2) else { return };
+            let mid = at(&path[path.len() / 2], 0.5);
+            let id = leaves[60];
+            let Some(p) = l.get(id) else { return };
+            let c = p.rect.center();
+            let o = m.nodes[id].offset.unwrap_or((0.0, 0.0));
+            m.nodes[id].offset = Some((o.0 + mid.0 - c.0, o.1 + mid.1 - c.1));
+        }),
+    ];
+    for (k, step) in steps.iter().enumerate() {
+        step(&mut m);
+        let (l, want) = full(&m);
+        let (key, sig) = route_keys(&l, &m);
+        assert_eq!(sig, memo.sig, "Schritt {k}: gleicher Aufbau");
+        let got = route_memo(&l, &m, Some(&memo), key, sig, false);
+        for (i, (g, w)) in got.edges.iter().zip(&want.edges).enumerate() {
+            assert!(g.path == w.path, "Schritt {k}: Ast {i} weicht ab");
+        }
+        assert!(got.arrows == want.arrows, "Schritt {k}: Beziehungen weichen ab");
+        memo = got;
+    }
+    // Schnellmodus zwischendurch: die genaue Führung danach gleicht der vollen
+    for (k, step) in steps.iter().enumerate() {
+        step(&mut m);
+        set_quick(true);
+        let mut l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        set_quick(false);
+        if l.provisional {
+            crate::layout::reroute(&mut l, &m);
+        }
+        assert!(!l.provisional, "Schritt {k}: genau geführt");
+        let (_, want) = full(&m);
+        for (i, (g, w)) in l.curves.iter().zip(&want.edges).enumerate() {
+            assert!(g.as_deref() == w.path.as_deref(), "Schnell, Schritt {k}: Ast {i} weicht ab");
+        }
+        assert!(*l.arrow_paths == *want.arrows, "Schnell, Schritt {k}: Beziehungen weichen ab");
+    }
+}
+
+#[test]
+fn relationship_avoids_topics() {
+    let mut m = Map::new("Projekt");
+    let a = m.add_child(m.root, "Planung");
+    let a1 = m.add_child(a, "Ziele festlegen");
+    m.add_child(a, "Budget klären");
+    let b = m.add_child(m.root, "Umsetzung");
+    m.add_child(b, "Tests");
+    let b2 = m.add_child(b, "Rückmeldung einholen");
+    let c = m.add_child(m.root, "Team");
+    m.nodes[c].side = crate::model::Side::Left;
+    let c1 = m.add_child(c, "Entwicklung");
+    m.arrows.push(crate::model::Arrow { from: b2, to: a1, label: String::new(), color: None, bend: None, look: None });
+    m.arrows.push(crate::model::Arrow { from: c1, to: b2, label: String::new(), color: None, bend: None, look: None });
+    let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
+    let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
+    let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+    for (i, ar) in m.arrows.iter().enumerate() {
+        let path = arrow_path(&l, i).expect("Weg");
+        for p in &l.placed {
+            if p.id == ar.from || p.id == ar.to {
+                continue;
+            }
+            let r = p.rect;
+            let hit = path.iter().any(|c| sample(c, 40).iter().any(|&(x, y)| r.contains(x, y)));
+            assert!(!hit, "Beziehung {i} läuft durch „{}“", m.nodes[p.id].text);
+        }
+    }
+}
+
+#[test]
+fn bend_roundtrip() {
+    let c = with_bend((0.0, 0.0), (100.0, 50.0), [(10.0, 5.0), (-20.0, 3.0)]);
+    assert_eq!(bend_of(&c), [(10.0, 5.0), (-20.0, 3.0)]);
+}
+
+#[test]
+fn crossing() {
+    assert!(cross((0.0, 0.0), (10.0, 10.0), (0.0, 10.0), (10.0, 0.0)));
+    assert!(!cross((0.0, 0.0), (10.0, 0.0), (0.0, 5.0), (10.0, 5.0)));
+}
+
+#[test]
+fn border() {
+    let p = port(r(0.0, 0.0, 100.0, 20.0), (1.0, 0.0), (200.0, 10.0), 4.0);
+    assert!((p.0 - 104.0).abs() < 0.01 && (p.1 - 10.0).abs() < 0.01);
+}
+
+/// Beziehungen treten in der Seitenmitte senkrecht aus und senkrecht wieder ein,
+/// nie an einer Ecke.
+#[test]
+fn arrows_leave_and_enter_square() {
+    let (a, b) = (r(0.0, 0.0, 120.0, 30.0), r(400.0, 200.0, 120.0, 30.0));
+    let f = [false; 4];
+    for c in [default_arrow(a, b, f, f), default_arrow(b, a, f, f), default_arrow(a, r(30.0, 300.0, 80.0, 26.0), f, f)] {
+        // Ziehpunkte liegen senkrecht vor den Anschlussstellen
+        for (p, q) in [(c[0], c[1]), (c[3], c[2])] {
+            assert!((q.0 - p.0).abs() < 0.01 || (q.1 - p.1).abs() < 0.01, "{c:?}");
+        }
+    }
+    // nicht an der Ecke: oben/unten im mittleren Bereich
+    // belegte Seite wird gemieden, auch wenn sie die kürzeste wäre
+    let c = default_arrow(a, b, [false, true, false, false], f);
+    assert!(c[0].0 < 120.0 - 0.01 || c[0].1 < 0.0 || c[0].1 > 30.0, "{c:?}");
+    // Hin und zurück liegen nicht aufeinander
+    let (ab, ba) = (default_arrow(a, r(400.0, 0.0, 120.0, 30.0), f, f), default_arrow(r(400.0, 0.0, 120.0, 30.0), a, f, f));
+    let mid = |c: &Curve| sample(c, 2)[1];
+    assert!((mid(&ab).1 - mid(&ba).1).abs() > 6.0, "{ab:?} {ba:?}");
+    let c = default_arrow(a, r(0.0, 300.0, 120.0, 30.0), f, f);
+    assert!((c[0].0 - 60.0).abs() <= 30.0 && (c[3].0 - 60.0).abs() <= 30.0, "{c:?}");
+    assert!(c[0].1 >= 30.0 - 0.01 && c[3].1 <= 300.0, "{c:?}");
+}
