@@ -12,22 +12,18 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let other = crate::import::import_file(std::path::Path::new(path))?;
             match str_param(p, "as").unwrap_or("branch") {
                 "pages" => {
-                    let mut all = vec![other.clone()];
+                    // Seiten in Dateireihenfolge, die aktuelle an ihrem Platz, mit ihren Namen
+                    let titles = other.page_titles();
                     let mut o = other;
-                    all.extend(std::mem::take(&mut o.pages).into_iter().map(|pg| pg.map));
+                    let mut all: Vec<Map> = std::mem::take(&mut o.pages).into_iter().map(|pg| pg.map).collect();
+                    let at = o.page_index.min(all.len());
+                    all.insert(at, o);
                     let n = all.len();
                     for (k, mut m) in all.into_iter().enumerate() {
                         m.pages.clear();
-                        let title = if k == 0 {
-                            if o.page_title.is_empty() {
-                                m.nodes[m.root].text.clone()
-                            } else {
-                                o.page_title.clone()
-                            }
-                        } else {
-                            m.page_title.clone()
-                        };
+                        m.page_title.clear();
                         m.page_index = 0;
+                        let title = titles.get(k).cloned().unwrap_or_else(|| m.nodes[m.root].text.clone());
                         s.map.pages.push(crate::model::Page { title, map: m });
                     }
                     Ok(json!({"pages": n}))
@@ -106,8 +102,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let file = versions_dir(&path).join(name);
-            let t = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-            let m = crate::mm::parse(&t).map_err(|e| e.0)?;
+            // Sicherungen geschützter Maps sind verschlüsselt wie die Datei selbst
+            let data = std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+            let m = Session::from_bytes(&data, s.password.as_deref())?.map;
             s.map = m;
             s.sel = s.map.root;
             Ok(json!({"restored": name}))
@@ -162,8 +159,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 Ok(json!({"id": id}))
             } else {
                 let n = m.count();
+                // neues Dokument: ohne Datei, Kennwort und Verlauf der alten Map
                 s.map = m;
                 s.path = None;
+                s.password = None;
+                s.undo.clear();
+                s.redo.clear();
                 s.sel = s.map.root;
                 Ok(json!({"nodes": n}))
             }

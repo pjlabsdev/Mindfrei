@@ -79,8 +79,9 @@ pub fn unescape(s: &str) -> String {
         out.push_str(&rest[..i]);
         rest = &rest[i..];
         // Entitäten sind kurz: nur in den nächsten Zeichen nach „;“ suchen (sonst quadratische Laufzeit)
-        let window = rest.get(..rest.len().min(16)).unwrap_or(rest);
-        if let Some(j) = window.find(';') {
+        // Bytes statt Zeichen: Byte 16 kann mitten in einem Umlaut liegen
+        let window = &rest.as_bytes()[..rest.len().min(16)];
+        if let Some(j) = window.iter().position(|&b| b == b';') {
             let ent = &rest[1..j];
             if let Some(c) = entity(ent) {
                 out.push_str(&c);
