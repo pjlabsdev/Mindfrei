@@ -1,5 +1,6 @@
 //! Auswahl, Format übertragen, Links, Kontextmenüs und Übersichtskarte.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 impl Mindfrei {
@@ -172,6 +173,7 @@ impl Mindfrei {
         }
         ui.separator();
         ui.menu_button(crate::i18n::trc("Register", "Einfügen"), |ui| {
+            crate::app::syslook::menu_style(ui);
             for (label, id) in [
                 ("Notiz", "node.note"),
                 ("Link", "node.link"),
@@ -192,8 +194,10 @@ impl Mindfrei {
             }
         });
         ui.menu_button(crate::i18n::tr("Symbol"), |ui| {
+            crate::app::syslook::menu_style(ui);
             for g in mindfrei_core::model::ICON_GROUPS {
                 ui.menu_button(crate::i18n::tr(g.title), |ui| {
+                    crate::app::syslook::menu_style(ui);
                     ui.horizontal_wrapped(|ui| {
                         ui.set_max_width(9.0 * 23.0);
                         for (name, _) in g.icons {
@@ -209,6 +213,7 @@ impl Mindfrei {
             }
         });
         ui.menu_button(crate::i18n::tr("Markierung"), |ui| {
+            crate::app::syslook::menu_style(ui);
             for (name, col) in MARKERS {
                 if ui.button(crate::i18n::tr(name)).clicked() {
                     self.exec_sel("format.marker", json!({"color": col}));
@@ -270,14 +275,16 @@ impl Mindfrei {
         }
         ui.separator();
         ui.menu_button(crate::i18n::tr("Anordnung"), |ui| {
+            crate::app::syslook::menu_style(ui);
             for k in LayoutKind::ALL {
-                if ui.radio(self.s.map.style.layout == k, crate::i18n::tr(k.label())).clicked() {
+                if ui.sys_radio(self.s.map.style.layout == k, crate::i18n::tr(k.label())).clicked() {
                     self.set_layout(k);
                     ui.close();
                 }
             }
         });
         ui.menu_button(crate::i18n::tr("Design"), |ui| {
+            crate::app::syslook::menu_style(ui);
             for d in crate::theme::designs() {
                 if ui.button(crate::i18n::tr(d.name)).clicked() {
                     self.exec("style.design", json!({"name": d.name}));

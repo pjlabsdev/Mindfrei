@@ -1,5 +1,6 @@
 //! Seitenleiste mit den Eigenschaften des gewählten Punkts.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 impl Mindfrei {
@@ -26,6 +27,7 @@ impl Mindfrei {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // Aufzählungsformate wie in Word: Punkt, Zahl, römisch, Buchstaben, Klammern
                 ui.menu_button(egui::RichText::new(crate::i18n::tr("Aufzählung ▾")).small(), |ui| {
+                    crate::app::syslook::menu_style(ui);
                     for (style, label) in [
                         ("bullet", "• Punkt"),
                         ("dash", "– Strich"),
@@ -93,7 +95,7 @@ impl Mindfrei {
         });
         if depth >= 2 {
             let mut bold = self.s.map.nodes[id].bold;
-            if ui.checkbox(&mut bold, crate::i18n::tr("Fett")).changed() {
+            if ui.sys_checkbox(&mut bold, crate::i18n::tr("Fett")).changed() {
                 self.s.checkpoint("Änderung");
                 self.s.map.nodes[id].bold = bold;
             }
@@ -227,7 +229,7 @@ impl Mindfrei {
             ui.label(crate::i18n::tr("Fortschritt"));
             let mut p: f32 = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse().ok()).unwrap_or(0.0);
             let had = n.attr(crate::model::TASK_PROGRESS).is_some();
-            let r = ui.add(egui::Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
+            let r = ui.add(crate::app::syslook::Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
             if r.drag_started() || (r.changed() && !r.dragged()) {
                 self.s.checkpoint("Fortschritt");
             }

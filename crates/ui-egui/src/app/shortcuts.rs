@@ -84,6 +84,11 @@ impl Mindfrei {
 
     // ---------- Tastatur ----------
 
+    /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
+    pub(super) fn modal_open(&self) -> bool {
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some()
+    }
+
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
         let cmd = Modifiers::COMMAND;
         let shift_cmd = Modifiers::COMMAND | Modifiers::SHIFT;
@@ -91,7 +96,7 @@ impl Mindfrei {
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some();
+        let modal = self.modal_open();
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {

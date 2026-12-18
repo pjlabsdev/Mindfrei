@@ -1,23 +1,17 @@
 //! Dialogfenster nach dem Vorbild der Office-Dialoge (Word, Excel):
 //! eigene Titelleiste mit Schließen-Knopf (macOS links als Ampel mit zentriertem Titel,
-//! sonst Titel links und ✕ rechts), Inhalt mit festem Rand, Schaltflächen rechts unten
-//! in der Reihenfolge des Systems (Windows „OK  Abbrechen“, macOS „Abbrechen  OK“).
+//! GNOME/KDE Titel mittig und runder Knopf rechts, Windows Titel links und ✕ rechts),
+//! Inhalt mit festem Rand, Schaltflächen rechts unten in der Reihenfolge des Systems
+//! (Windows/KDE „OK  Abbrechen“, macOS/GNOME „Abbrechen  OK“).
 //! Die Standard-Schaltfläche ist farbig und reagiert auf die Eingabetaste,
 //! Esc und der Schließen-Knopf brechen ab. Modale Dialoge sperren die App dahinter,
 //! ohne sie abzudunkeln, und lassen sich an jeder freien Stelle verschieben.
 
 use super::ribbon::Tok;
+use super::syslook::Look;
 use egui::{vec2, Align, Align2, Color32, CornerRadius, FontId, Id, Key, Layout, Margin, Modifiers, Order, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
-/// Aussehen nach macOS (sonst nach Windows). Für Bildschirmfotos und Tests
-/// mit `MINDFREI_DIALOGS=mac` bzw. `win` umschaltbar.
-pub fn mac_style() -> bool {
-    match std::env::var("MINDFREI_DIALOGS").as_deref() {
-        Ok("mac") => true,
-        Ok("win") => false,
-        _ => cfg!(target_os = "macos"),
-    }
-}
+// Aussehen nach System: siehe syslook::Look (MINDFREI_DIALOGS=mac|win|gnome|kde).
 
 /// Aufgabe einer Schaltfläche in der Fußzeile.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -126,7 +120,7 @@ impl Dialog {
 
     pub fn show(self, ctx: &egui::Context, body: impl FnOnce(&mut Ui)) -> Reply {
         let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
-        let mac = mac_style();
+        let look = Look::system();
         let screen = ctx.content_rect();
         if self.modal {
             // Sperrt die App dahinter (Klicks gehen ins Leere), ohne sie abzudunkeln – wie in Office.
@@ -134,7 +128,7 @@ impl Dialog {
                 ui.allocate_rect(screen, Sense::click_and_drag());
             });
         }
-        let radius = if mac { 14 } else { 8 };
+        let radius = look.dialog_radius();
         let frame = egui::Frame::new()
             .fill(k.window)
             .stroke(Stroke::new(1.0, if k.dark { Color32::from_gray(80) } else { Color32::from_gray(200) }))
@@ -158,14 +152,14 @@ impl Dialog {
         let mut close = self.modal && !self.passive && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
         let resp = win.show(ctx, |ui| {
             ui.set_min_width(self.width + 2.0 * MARGIN_X as f32);
-            close |= title_bar(ui, &k, &self.title, mac);
+            close |= title_bar(ui, &k, &self.title, look);
             egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 6, bottom: 4 }).show(ui, |ui| {
                 ui.set_min_width(self.width);
                 body(ui);
             });
             if !self.buttons.is_empty() {
                 egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 12, bottom: 16 }).show(ui, |ui| {
-                    if let Some(p) = footer(ui, &k, &self.buttons, mac) {
+                    if let Some(p) = footer(ui, &k, &self.buttons, look) {
                         pressed = Some(p);
                     }
                 });
@@ -196,8 +190,13 @@ impl Dialog {
 }
 
 /// Titelleiste; gibt `true` zurück, wenn der Schließen-Knopf gedrückt wurde.
-fn title_bar(ui: &mut Ui, k: &Tok, title: &str, mac: bool) -> bool {
-    let h = if mac { 30.0 } else { 34.0 };
+fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
+    let mac = look == Look::Mac;
+    let h = match look {
+        Look::Mac => 30.0,
+        Look::Gnome => 46.0,
+        _ => 34.0,
+    };
     let w = ui.available_width().max(ui.min_rect().width());
     let (rect, _) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
     let p = ui.painter().clone();
@@ -226,6 +225,31 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, mac: bool) -> bool {
         let g = p.layout_no_wrap(title.to_string(), FontId::new(13.0, super::draw::ui_bold()), k.text);
         let x = (rect.center().x - g.size().x / 2.0).max(rect.left() + 76.0);
         p.galley(Pos2::new(x, rect.center().y - g.size().y / 2.0), g, k.text);
+    } else if look != Look::Windows {
+        // GNOME: Kopfleiste mit Titel fett in der Mitte, runder grauer Schließen-Knopf rechts;
+        // KDE: Titel mittig, runder Knopf, der beim Darüberfahren rot wird
+        let gnome = look == Look::Gnome;
+        let g = p.layout_no_wrap(title.to_string(), FontId::new(13.0, super::draw::ui_bold()), k.text);
+        p.galley(Pos2::new(rect.center().x - g.size().x / 2.0, rect.center().y - g.size().y / 2.0), g, k.text);
+        let r = if gnome { 12.0 } else { 9.0 };
+        let c = Pos2::new(rect.right() - if gnome { 10.0 } else { 8.0 } - r, rect.center().y);
+        let resp = ui.interact(Rect::from_center_size(c, vec2(2.0 * r + 4.0, 2.0 * r + 4.0)), ui.scope_id().with("schliessen"), Sense::click());
+        let hot = resp.hovered();
+        let down = resp.is_pointer_button_down_on();
+        let (fill, fg) = if gnome {
+            let a = if down { 46 } else if hot { 30 } else { 18 };
+            (if k.dark { Color32::from_white_alpha(a) } else { Color32::from_black_alpha(a) }, k.text)
+        } else if hot {
+            (Color32::from_rgb(0xDA, 0x44, 0x53), Color32::WHITE)
+        } else {
+            (Color32::TRANSPARENT, k.text)
+        };
+        p.circle_filled(c, r, fill);
+        let d = if gnome { 4.0 } else { 3.5 };
+        let s = Stroke::new(1.4, fg);
+        p.line_segment([c + vec2(-d, -d), c + vec2(d, d)], s);
+        p.line_segment([c + vec2(-d, d), c + vec2(d, -d)], s);
+        closed = resp.on_hover_text(crate::i18n::tr("Schließen")).clicked();
     } else {
         p.text(Pos2::new(rect.left() + 14.0, rect.center().y), Align2::LEFT_CENTER, title, font, k.text);
         // ✕ wie in Windows: 46 breit, rot beim Darüberfahren, Ecke rechts oben mitgerundet
@@ -247,7 +271,8 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, mac: bool) -> bool {
 }
 
 /// Fußzeile mit den Schaltflächen; gibt die gedrückte zurück.
-fn footer(ui: &mut Ui, k: &Tok, buttons: &[Btn], mac: bool) -> Option<&'static str> {
+fn footer(ui: &mut Ui, k: &Tok, buttons: &[Btn], look: Look) -> Option<&'static str> {
+    let mac = look.cancel_first();
     let mut pressed = None;
     // rechts in der Reihenfolge des Systems
     let rank = |r: Role| match (mac, r) {
@@ -263,13 +288,13 @@ fn footer(ui: &mut Ui, k: &Tok, buttons: &[Btn], mac: bool) -> Option<&'static s
     right.sort_by_key(|b| rank(b.role));
     ui.horizontal(|ui| {
         for b in buttons.iter().filter(|b| b.role == Role::Aside) {
-            if button(ui, k, b, mac) {
+            if button(ui, k, b, look) {
                 pressed = Some(b.key);
             }
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             for b in right.iter().rev() {
-                if button(ui, k, b, mac) {
+                if button(ui, k, b, look) {
                     pressed = Some(b.key);
                 }
             }
@@ -278,7 +303,7 @@ fn footer(ui: &mut Ui, k: &Tok, buttons: &[Btn], mac: bool) -> Option<&'static s
     pressed
 }
 
-fn button(ui: &mut Ui, k: &Tok, b: &Btn, mac: bool) -> bool {
+fn button(ui: &mut Ui, k: &Tok, b: &Btn, look: Look) -> bool {
     let primary = b.role == Role::Default;
     let text = crate::i18n::tr(b.key);
     let (fill, fg, stroke) = if primary && b.enabled {
@@ -286,9 +311,10 @@ fn button(ui: &mut Ui, k: &Tok, b: &Btn, mac: bool) -> bool {
     } else {
         (k.card, if b.enabled { k.text } else { k.disabled }, Stroke::new(1.0, k.input_border))
     };
-    let radius = if mac { CornerRadius::same((BTN_H / 2.0) as u8) } else { CornerRadius::same(4) };
+    let h = if look == Look::Gnome { 32.0 } else { BTN_H };
+    let radius = look.button_radius(h);
     let w = BTN_MIN_W.max(ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), FontId::proportional(13.0), fg).size().x) + 28.0);
-    let btn = egui::Button::new(RichText::new(text).size(13.0).color(fg)).fill(fill).stroke(stroke).corner_radius(radius).min_size(vec2(w, BTN_H));
+    let btn = egui::Button::new(RichText::new(text).size(13.0).color(fg)).fill(fill).stroke(stroke).corner_radius(radius).min_size(vec2(w, h));
     ui.add_enabled(b.enabled, btn).clicked()
 }
 

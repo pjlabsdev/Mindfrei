@@ -1,6 +1,7 @@
 //! Oberfläche der weiteren Befehle (`crate::more`): Auswählen, Themen-Werkzeuge, Spezial-Einfügen,
 //! mehrere Themen, Tag-Verwaltung, Anhänge, Versionen, Dateien zusammenführen und Stapelexport.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 use egui::RichText;
 
@@ -236,7 +237,7 @@ impl Mindfrei {
                     ui.add_space(4.0);
                     ui.label(RichText::new(crate::i18n::tr("Als:")).strong());
                     for (m, l) in [("outline", "Als Gliederung"), ("single", "Als ein Thema"), ("lines", "Jede Zeile ein Thema"), ("table", "Als Tabelle"), ("plain", "Nur Text in das Thema")] {
-                        ui.radio_value(mode, m, crate::i18n::tr(l));
+                        ui.sys_radio_value(mode, m, crate::i18n::tr(l));
                     }
                 });
                 open = !r.cancel;

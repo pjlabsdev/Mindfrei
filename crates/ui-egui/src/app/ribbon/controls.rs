@@ -1,5 +1,6 @@
 //! Schriftwahl, Größenfeld und Menüs für Thema, Linie, Füllung, Größe.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Auswahlliste der mitgelieferten Schriften, jede in ihrer eigenen Schrift.
@@ -237,12 +238,12 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
         ui.horizontal(|ui| {
             let cur = n.prop_f32(prop);
             let mut on = cur.is_some();
-            if ui.checkbox(&mut on, crate::i18n::tr(label)).changed() {
+            if ui.sys_checkbox(&mut on, crate::i18n::tr(label)).changed() {
                 let v = if on { serde_json::json!(cur.unwrap_or(if key == "padding" { 10.0 } else { lo * 4.0 })) } else { serde_json::Value::Null };
                 app.exec_sel("node.size", serde_json::json!({ key: v }));
             }
             if let Some(mut v) = cur {
-                if ui.add(egui::Slider::new(&mut v, lo..=hi).integer()).changed() {
+                if ui.add(crate::app::syslook::Slider::new(&mut v, lo..=hi).integer()).changed() {
                     app.exec_sel("node.size", serde_json::json!({ key: v }));
                 }
             }

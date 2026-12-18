@@ -1,5 +1,6 @@
 //! Weitere Ansichten: Gliederung, Gantt, Präsentation – und das Fenster „Suchen und Ersetzen“.
 
+use crate::app::syslook::SysUi as _;
 use super::draw::{self, Scene};
 use super::ribbon::Tok;
 use super::*;
@@ -34,8 +35,8 @@ impl Mindfrei {
                     ui.end_row();
                 });
                 ui.add_space(4.0);
-                ui.checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
-                ui.checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
+                ui.sys_checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
+                ui.sys_checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
                 super::dialog::hint(ui, crate::i18n::tr("„Ersetzen“ wirkt im ausgewählten Punkt."));
             });
         let open = !r.cancel;
