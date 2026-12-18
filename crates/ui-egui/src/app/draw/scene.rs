@@ -1,4 +1,4 @@
-//! Die Szene: Hintergrund, Rahmen und Reihenfolge des Zeichnens.
+//! Die Szene: Hintergrund, Rahmen, Reihenfolge des Zeichnens und Griffe zum Biegen.
 
 use super::*;
 
@@ -232,6 +232,68 @@ impl Scene<'_> {
             }
             let col = own.unwrap_or(self.theme.branches[1]);
             pen.rect(r, 12.0 * self.z, col.gamma_multiply(0.16), Some((1.4 * self.z.sqrt(), col)));
+        }
+    }
+}
+
+impl Scene<'_> {
+    /// Ziehpunkte zum Biegen: an der Linie des ausgewählten Punkts bzw. der ausgewählten Beziehung.
+    pub fn handle_curve(&self) -> Option<(BendTarget, [Pos2; 4])> {
+        if let Some(i) = self.sel_arrow {
+            return self.arrow_curve(i).map(|c| (BendTarget::Arrow(i), c));
+        }
+        let id = self.selected?;
+        if !self.multi.is_empty() {
+            return None;
+        }
+        let p = self.layout.get(id)?;
+        if !matches!(p.dir, Dir::Right | Dir::Left | Dir::Down | Dir::Up) || (self.layout.kind.brackets() && matches!(p.dir, Dir::Right | Dir::Left)) {
+            return None;
+        }
+        let c = self.layout.curve(id)?;
+        Some((BendTarget::Node(id), c.map(|(x, y)| self.s(x, y))))
+    }
+
+    /// Linienzug der ausgewählten Beziehung auf dem Bildschirm.
+    pub fn sel_arrow_points(&self) -> Option<Vec<Pos2>> {
+        let i = self.sel_arrow?;
+        let path = self.arrow_path(i)?;
+        Some(arrow_points(&path, &mindfrei_core::look::ArrowLook::of(self.map.arrows.get(i)?), self.z))
+    }
+
+    /// Griffe der ausgewählten Beziehung (Bildschirm): Anfang und Ende zum Umhängen, Beschriftung
+    /// zum Verschieben entlang der Linie, bei gewinkelter Form das Mittelstück.
+    pub fn arrow_parts(&self) -> Vec<(ArrowPart, Pos2)> {
+        let (Some(i), Some(pts)) = (self.sel_arrow, self.sel_arrow_points()) else { return Vec::new() };
+        let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { return Vec::new() };
+        let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+        let mut out = vec![(ArrowPart::From, first), (ArrowPart::To, end)];
+        if !self.map.arrows[i].label.is_empty() {
+            out.push((ArrowPart::Label, polyline_at(&pts, lk.label_at)));
+        }
+        if lk.shape == mindfrei_core::look::LineShape::Elbow && pts.len() == 4 {
+            out.push((ArrowPart::Mid, pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0)));
+        }
+        out
+    }
+
+    pub(super) fn bend_handles(&self, pen: &mut dyn Pen) {
+        for (part, p) in self.arrow_parts() {
+            let col = self.theme.select;
+            match part {
+                ArrowPart::From | ArrowPart::To => pen.rect(Rect::from_center_size(p, vec2(9.0, 9.0)), 1.5, self.theme.background, Some((1.8, col))),
+                ArrowPart::Label => pen.circle(p + vec2(0.0, -14.0 * self.z), 3.5, col, None),
+                ArrowPart::Mid => pen.rect(Rect::from_center_size(p, vec2(7.0, 14.0)), 3.0, self.theme.background, Some((1.8, col))),
+            }
+        }
+        if self.sel_arrow.is_some_and(|i| self.map.arrows.get(i).is_some_and(|a| mindfrei_core::look::ArrowLook::of(a).shape != mindfrei_core::look::LineShape::Curve)) {
+            return;
+        }
+        let Some((_, c)) = self.handle_curve() else { return };
+        let col = self.theme.select;
+        for (end, h) in [(c[0], c[1]), (c[3], c[2])] {
+            pen.polyline(&[end, h], 1.0, col.gamma_multiply(0.6), true);
+            pen.circle(h, 5.0, self.theme.background, Some((1.8, col)));
         }
     }
 }

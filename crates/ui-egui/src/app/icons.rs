@@ -12,6 +12,8 @@ use egui::epaint::{PathShape, PathStroke};
 use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
 
 mod own;
+mod own_insert;
+mod own_format;
 use own::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
