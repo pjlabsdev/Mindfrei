@@ -250,7 +250,7 @@ pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
 
 pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Optionen für Agenten (MCP)");
-    hint(ui, k, "Zeigt die Einstellung für Agenten wie Claude Desktop:");
+    hint(ui, k, "Zeigt die Einstellung für MCP-fähige Agenten:");
     let snippet = r#"{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;
     let mut s = snippet.to_string();
     ui.add(egui::TextEdit::multiline(&mut s).code_editor().desired_rows(2).desired_width(f32::INFINITY));
