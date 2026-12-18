@@ -1,0 +1,239 @@
+//! Menüleiste oben am Bildschirm auf macOS (Mindfrei, Ablage, Bearbeiten, Einfügen,
+//! Darstellung, Fenster, Hilfe), wie sie jedes Mac-Programm hat. Das Menüband bleibt.
+//!
+//! Einträge mit Tastenkürzel wirken wie der Tastendruck selbst ([`Item::Key`]): die Leiste
+//! zeigt das Kürzel, und Mindfrei bekommt dieselbe Taste wie bisher (auch in Textfeldern,
+//! etwa Kopieren und Rückgängig beim Schreiben). Einträge ohne Kürzel rufen den Befehl auf
+//! ([`Item::Run`]), aber nicht, solange ein Dialog offen ist.
+
+// Nur macOS hat die Leiste; die Tabelle wird überall geprüft (Tests).
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
+
+use egui::{Key, Modifiers};
+
+#[derive(Clone, Copy, Debug)]
+pub enum Item {
+    /// Text, Kürzel wie „Cmd+Shift+S“; wirkt als Tastendruck
+    Key(&'static str, &'static str),
+    /// Text, Befehl, optionales Kürzel (nur angezeigt und vom System ausgelöst)
+    Run(&'static str, &'static str, Option<&'static str>),
+    /// Eintrag des Systems: services, hide, hideOthers, showAll, minimize, zoom, fullscreen, bringAllToFront
+    System(&'static str),
+    Sep,
+}
+
+use Item::*;
+
+/// Menüs: Titel (übersetzt angezeigt) und Einträge. Das erste ist das Programm-Menü.
+pub const MENUS: &[(&str, &[Item])] = &[
+    (
+        "Mindfrei",
+        &[
+            Run("Über Mindfrei", "help.about", None),
+            Sep,
+            Run("Einstellungen …", "file.options", Some("Cmd+Comma")),
+            Sep,
+            System("services"),
+            Sep,
+            System("hide"),
+            System("hideOthers"),
+            System("showAll"),
+            Sep,
+            Run("Mindfrei beenden", "app.quit", Some("Cmd+KeyQ")),
+        ],
+    ),
+    (
+        "Ablage",
+        &[
+            Key("Neu", "Cmd+KeyN"),
+            Key("Öffnen …", "Cmd+KeyO"),
+            Run("Versionen …", "file.versions", None),
+            Sep,
+            Run("Fenster schließen", "app.close", Some("Cmd+KeyW")),
+            Key("Speichern", "Cmd+KeyS"),
+            Key("Speichern unter …", "Cmd+Shift+KeyS"),
+            Sep,
+            Run("Importieren …", "file.import", None),
+            Run("Exportieren …", "file.backstage", None),
+            Sep,
+            Key("Drucken …", "Cmd+KeyP"),
+        ],
+    ),
+    (
+        "Bearbeiten",
+        &[
+            Key("Rückgängig", "Cmd+KeyZ"),
+            Key("Wiederholen", "Cmd+Shift+KeyZ"),
+            Sep,
+            Key("Ausschneiden", "Cmd+KeyX"),
+            Key("Kopieren", "Cmd+KeyC"),
+            Key("Einsetzen", "Cmd+KeyV"),
+            Key("Format übertragen", "Cmd+Shift+KeyC"),
+            Key("Alles auswählen", "Cmd+KeyA"),
+            Sep,
+            Key("Suchen", "Cmd+KeyF"),
+            Run("Ersetzen …", "find.replace", None),
+            Run("Rechtschreibung …", "spell.dialog", None),
+        ],
+    ),
+    (
+        "Einfügen",
+        &[
+            Run("Unterpunkt", "node.child", None),
+            Run("Nachbarpunkt", "node.sibling", None),
+            Run("Hauptast", "node.main", None),
+            Run("Freies Thema", "node.floating", None),
+            Sep,
+            Key("Link …", "Cmd+KeyK"),
+            Run("Notiz", "node.note", None),
+            Run("Bild …", "node.imagePick", None),
+            Run("Anhang …", "node.attachment", None),
+            Run("Erinnerung …", "node.remindEdit", None),
+            Sep,
+            Run("Schriftkopf", "view.titleBlock", None),
+        ],
+    ),
+    (
+        "Darstellung",
+        &[
+            Run("Mindmap", "view.map", None),
+            Run("Gliederung", "view.outline", None),
+            Run("Gantt", "view.gantt", None),
+            Run("Folien", "view.slides", None),
+            Sep,
+            Key("Menüband ein/aus", "Cmd+Alt+KeyR"),
+            Run("Eigenschaften ein/aus", "view.panel", None),
+            Run("Dunkler Modus", "view.darkMode", None),
+            Sep,
+            Key("Vergrößern", "Cmd+Equal"),
+            Key("Verkleinern", "Cmd+Minus"),
+            Key("Einpassen", "Cmd+Digit0"),
+            Sep,
+            Key("Präsentation", "F5"),
+            System("fullscreen"),
+        ],
+    ),
+    ("Fenster", &[System("minimize"), System("zoom"), Sep, System("bringAllToFront")]),
+    (
+        "Hilfe",
+        &[
+            Run("Tastenkürzel", "help.keys", None),
+            Run("Nach Updates suchen …", "help.update", None),
+        ],
+    ),
+];
+
+/// Tastendruck zu einem Kürzel (wie es die Menüleiste meldet).
+pub fn key_of(accel: &str) -> Option<(Key, Modifiers)> {
+    let mut m = Modifiers::NONE;
+    let mut key = None;
+    for part in accel.split('+') {
+        match part {
+            "Cmd" => m |= Modifiers::COMMAND,
+            "Shift" => m |= Modifiers::SHIFT,
+            "Alt" => m |= Modifiers::ALT,
+            "Ctrl" => m |= Modifiers::CTRL,
+            "Comma" => key = Some(Key::Comma),
+            "Equal" => key = Some(Key::Equals),
+            "Minus" => key = Some(Key::Minus),
+            p => {
+                let name = p.strip_prefix("Key").or_else(|| p.strip_prefix("Digit")).unwrap_or(p);
+                key = Key::from_name(name);
+            }
+        }
+    }
+    key.map(|k| (k, m))
+}
+
+/// Ereignisse für einen Tastendruck; Kopieren, Ausschneiden und Einsetzen wie egui sie meldet.
+pub fn events_for(accel: &str, clipboard: impl FnOnce() -> Option<String>) -> Vec<egui::Event> {
+    let Some((key, modifiers)) = key_of(accel) else { return Vec::new() };
+    if modifiers == Modifiers::COMMAND {
+        match key {
+            Key::C => return vec![egui::Event::Copy],
+            Key::X => return vec![egui::Event::Cut],
+            Key::V => return clipboard().map(|t| vec![egui::Event::Paste(t)]).unwrap_or_default(),
+            _ => {}
+        }
+    }
+    let ev = |pressed| egui::Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers };
+    vec![ev(true), ev(false)]
+}
+
+/// Eintrag zu einer Kennung „Menü/Nummer“, wie sie die Leiste meldet.
+pub fn item(id: &str) -> Option<Item> {
+    let (m, i) = id.split_once('/')?;
+    let menu = MENUS.get(m.parse::<usize>().ok()?)?;
+    menu.1.get(i.parse::<usize>().ok()?).copied()
+}
+
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(target_os = "macos")]
+pub use mac::{install, poll};
+
+impl super::Mindfrei {
+    /// Vor dem Bild: gewählte Menüeinträge abholen (nur macOS).
+    pub(super) fn menubar_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        #[cfg(target_os = "macos")]
+        {
+            install(ctx);
+            for id in poll() {
+                match item(&id) {
+                    Some(Item::Key(_, accel)) => {
+                        let ev = events_for(accel, mac::pasteboard_text);
+                        raw.events.extend(ev);
+                    }
+                    Some(Item::Run(_, cmd, _)) => self.menu_cmds.push(cmd),
+                    _ => {}
+                }
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (ctx, raw);
+    }
+
+    /// Im Bild: Befehle aus der Menüleiste ausführen.
+    pub(super) fn menubar_run(&mut self, ctx: &egui::Context) {
+        for cmd in std::mem::take(&mut self.menu_cmds) {
+            match cmd {
+                "app.quit" | "app.close" => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                _ if self.modal_open() => {}
+                _ => self.run(cmd),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_menu_entry_works() {
+        let known: Vec<&str> = crate::app::chrome::COMMANDS.iter().map(|c| c.1).collect();
+        let extra = ["app.quit", "app.close", "help.about", "help.keys", "file.backstage", "find.replace", "spell.dialog", "view.map", "view.outline", "view.gantt", "view.slides", "view.titleBlock", "node.imagePick", "file.import", "help.update", "file.versions"];
+        for (_, items) in MENUS {
+            for it in *items {
+                match it {
+                    Item::Key(label, accel) => assert!(key_of(accel).is_some(), "{label}: {accel}"),
+                    Item::Run(label, cmd, accel) => {
+                        assert!(known.contains(cmd) || extra.contains(cmd), "{label}: {cmd}");
+                        if let Some(a) = accel {
+                            assert!(key_of(a).is_some(), "{label}: {a}");
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn copy_paste_become_clipboard_events() {
+        assert_eq!(events_for("Cmd+KeyC", || None), vec![egui::Event::Copy]);
+        assert_eq!(events_for("Cmd+KeyV", || Some("x".into())), vec![egui::Event::Paste("x".into())]);
+        assert_eq!(events_for("Cmd+Shift+KeyS", || None).len(), 2);
+        assert_eq!(item("1/0").map(|i| matches!(i, Item::Key("Neu", _))), Some(true));
+    }
+}

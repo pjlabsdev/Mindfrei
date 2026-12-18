@@ -135,6 +135,7 @@ impl Mindfrei {
             ui_font: settings.ui_font.clone(),
             ui_accent: settings.ui_accent.clone(),
             applied_accent: None,
+            menu_cmds: Vec::new(),
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
             show_panel: true,
@@ -279,11 +280,13 @@ impl Mindfrei {
         v.widgets.active.weak_bg_fill = k.pressed;
         v.widgets.active.bg_fill = k.pressed;
         v.widgets.open.weak_bg_fill = k.pressed;
+        // Rundungen nach System (Felder, Menüs, Hinweise)
+        let look = super::syslook::Look::system();
         for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
-            w.corner_radius = CornerRadius::same(3);
+            w.corner_radius = CornerRadius::same(look.field_radius());
         }
-        v.menu_corner_radius = CornerRadius::same(6);
-        v.window_corner_radius = CornerRadius::same(8);
+        v.menu_corner_radius = CornerRadius::same(look.menu_radius());
+        v.window_corner_radius = CornerRadius::same(look.dialog_radius());
         ctx.set_visuals(v);
         ctx.all_styles_mut(|s| {
             s.spacing.item_spacing = vec2(8.0, 6.0);

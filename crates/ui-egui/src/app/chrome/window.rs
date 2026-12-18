@@ -160,7 +160,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     }
                     let mut z = zoom;
                     ui.spacing_mut().slider_width = 110.0;
-                    if ui.add(egui::Slider::new(&mut z, 15.0..=400.0).show_value(false).logarithmic(true)).changed() {
+                    if ui.add(crate::app::syslook::Slider::new(&mut z, 15.0..=400.0).show_value(false).logarithmic(true)).changed() {
                         app.zoom = z / 100.0;
                     }
                     if icon_button(ui, &k, Icon::Minus, k.dim, "Verkleinern", vec2(18.0, 18.0)).clicked() {

@@ -1,5 +1,6 @@
 //! Anordnungs-, Design- und Farbgalerien.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
@@ -176,7 +177,7 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.label(RichText::new(crate::i18n::tr("Farben")).strong());
     ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
     let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
-    if ui.radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
+    if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
         if design.is_some() {
             app.exec("style.palette", serde_json::json!({"name": null}));
         } else {

@@ -42,6 +42,9 @@ mod views;
 mod updates;
 mod progress;
 mod accent;
+mod syslook;
+mod notify;
+mod menubar;
 use ribbon::MARKERS;
 
 mod settings;
@@ -254,6 +257,8 @@ pub struct Mindfrei {
     pub(crate) ui_accent: Option<String>,
     /// zuletzt angewandte Akzentfarbe und ob das Fenster vorne war (neu lesen beim Zurückkommen)
     applied_accent: Option<(Option<String>, bool)>,
+    /// Befehle aus der Menüleiste (macOS), im nächsten Bild ausgeführt
+    menu_cmds: Vec<&'static str>,
     /// zum Neuladen der Schriften, wenn sich die Oberflächenschrift ändert
     fonts_ctx: egui::Context,
     drag_pos: Option<Pos2>,

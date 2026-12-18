@@ -1,5 +1,6 @@
 //! „Als Vorlage speichern“: Vorschau links, Angaben rechts (wie „Als Vorlage speichern“ in Word).
 
+use crate::app::syslook::SysUi as _;
 use super::super::dialog::{hint, Dialog, Role};
 use super::*;
 use egui::RichText;
@@ -29,8 +30,8 @@ pub(super) fn window(app: &mut Mindfrei, ctx: &egui::Context, name: &mut String,
                 ui.label(tr("Beschreibung:"));
                 ui.add(egui::TextEdit::multiline(description).desired_width(350.0).desired_rows(3).hint_text(tr("wofür die Vorlage gedacht ist")));
                 ui.add_space(8.0);
-                ui.checkbox(paper, tr("Papierformat, Rand und Kopfzeile mitspeichern"));
-                ui.checkbox(make_default, tr("Als Standard für neue Maps festlegen"));
+                ui.sys_checkbox(paper, tr("Papierformat, Rand und Kopfzeile mitspeichern"));
+                ui.sys_checkbox(make_default, tr("Als Standard für neue Maps festlegen"));
                 if exists {
                     ui.add_space(4.0);
                     ui.label(RichText::new(tr("Eine eigene Vorlage mit diesem Namen wird ersetzt.")).size(12.0).color(Color32::from_rgb(0x9D, 0x5D, 0x00)));

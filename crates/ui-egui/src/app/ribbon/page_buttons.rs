@@ -1,5 +1,6 @@
 //! Knöpfe für Papier, Seite, Kopfzeile und Ausrichtung.
 
+use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Papierformat der Arbeitsfläche: Blatt in der Ansicht, gilt auch für Drucken und PDF.
@@ -47,7 +48,7 @@ pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Ausrichtung"));
             for (o, id, name) in [(Orientation::Auto, "auto", "Automatisch"), (Orientation::Portrait, "portrait", "Hoch"), (Orientation::Landscape, "landscape", "Quer")] {
-                if ui.radio(ps.orientation == o, crate::i18n::tr(name)).clicked() {
+                if ui.sys_radio(ps.orientation == o, crate::i18n::tr(name)).clicked() {
                     app.run(&format!("paper.{id}"));
                 }
             }
@@ -55,7 +56,7 @@ pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let mut m = ps.margin_mm;
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Rand"));
-            let r = ui.add(egui::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
+            let r = ui.add(crate::app::syslook::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
             if (r.drag_stopped() || (r.changed() && !r.dragged())) && (m - ps.margin_mm).abs() > 0.1 {
                 app.exec("style.paper", serde_json::json!({"margin": m}));
             }

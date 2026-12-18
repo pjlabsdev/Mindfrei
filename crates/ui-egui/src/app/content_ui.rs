@@ -84,6 +84,7 @@ impl Mindfrei {
         if let Ok(serde_json::Value::Array(due)) = self.s.execute("reminders.due", json!({"now": now, "after": after})) {
             for d in due {
                 let text = d["text"].as_str().unwrap_or("").lines().next().unwrap_or("").to_string();
+                super::notify::send(crate::i18n::tr("Erinnerung").to_string(), text.clone());
                 self.content.alerts.push((d["id"].as_u64().unwrap_or(0) as NodeId, text, d["at"].as_str().unwrap_or("").to_string()));
             }
         }

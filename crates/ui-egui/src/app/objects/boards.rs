@@ -43,6 +43,7 @@ impl Mindfrei {
                 action = Some(("page.switch", json!({"index": i})));
             }
             resp.on_hover_text(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+                crate::app::syslook::menu_style(ui);
                 if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
                     self.page_rename = Some((i, title.clone()));
                     ui.close();
@@ -130,6 +131,7 @@ impl Mindfrei {
                 if !brainstorm {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.menu_button(crate::i18n::tr("Sortieren"), |ui| {
+                            crate::app::syslook::menu_style(ui);
                             for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
                                 if ui.button(crate::i18n::tr(label)).clicked() {
                                     act.push(("kanban.sort", json!({"by": by})));
