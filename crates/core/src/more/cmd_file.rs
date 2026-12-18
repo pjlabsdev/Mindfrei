@@ -58,6 +58,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         };
         let sub = subtree(&s.map, id);
         let mut tmp = Session::new(sub);
+        // die geöffnete Datei bleibt geschützt
+        tmp.path = s.path.clone();
         let mut q = p.clone();
         if let Some(o) = q.as_object_mut() {
             o.remove("id");
@@ -115,26 +117,45 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Err("geht hier nicht".into())
         }
     }),
-    cmd!(query "file.exportBatch", "Stapelexport", ["Datei"], None, "{files: [Pfade], format: wie file.export, dir: Zielordner, pages?: current|all} – jede Datei einzeln exportieren", always, |_, p| {
+    cmd!(query "file.exportBatch", "Stapelexport", ["Datei"], None, "{files: [Pfade], format: wie file.export, dir: Zielordner, pages?: current|all} – jede Datei einzeln exportieren; vorhandene oder doppelte Namen bekommen „ (2)“, written = alle geschriebenen Dateien, exported = Zahl der Eingaben", always, |_, p| {
         let files: Vec<String> = p.get("files").and_then(Json::as_array).ok_or("`files` fehlt")?.iter().filter_map(|v| v.as_str().map(String::from)).collect();
         let fmt = str_param(p, "format").ok_or("`format` fehlt")?.to_lowercase();
         let dir = str_param(p, "dir").ok_or("`dir` fehlt")?;
         #[cfg(not(target_arch = "wasm32"))]
         {
             std::fs::create_dir_all(dir).map_err(|e| format!("{dir}: {e}"))?;
+            let fmt = crate::engine::norm_format(&fmt);
+            let scope = match str_param(p, "pages") {
+                None => crate::export::Scope::All,
+                Some(v) => crate::export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
+            };
+            // alle Eingaben sind geschützt; Namen werden im ganzen Stapel nur einmal vergeben
+            let sources: Vec<std::path::PathBuf> = files.iter().map(std::path::PathBuf::from).collect();
+            let mut reserved = std::collections::HashSet::new();
             let mut done = Vec::new();
             let mut failed = Vec::new();
-            for f in files {
-                let path = std::path::Path::new(&f);
+            let mut exported = 0usize;
+            for f in &files {
+                let path = std::path::Path::new(f);
                 let stem = path.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "map".into());
                 let out = std::path::Path::new(dir).join(format!("{stem}.{fmt}"));
                 let r = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) { Session::open(path) } else { crate::import::import_file(path).map(Session::new) };
-                match r.and_then(|mut s| s.execute("file.export", json!({"format": fmt, "path": out.display().to_string(), "pages": str_param(p, "pages").unwrap_or("all")}))) {
-                    Ok(_) => done.push(out.display().to_string()),
+                let r = r.and_then(|s| {
+                    let parts = crate::engine::export_parts(&s, &fmt, scope)?;
+                    crate::engine::write_parts(&s, &parts, &out, crate::export::Overwrite::Rename, &sources, &reserved)
+                });
+                match r {
+                    Ok(written) => {
+                        exported += 1;
+                        for w in written {
+                            done.push(w.display().to_string());
+                            reserved.insert(w);
+                        }
+                    }
                     Err(e) => failed.push(json!({"file": f, "error": e})),
                 }
             }
-            Ok(json!({"written": done, "failed": failed}))
+            Ok(json!({"written": done, "exported": exported, "failed": failed}))
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -165,6 +186,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 s.password = None;
                 s.undo.clear();
                 s.redo.clear();
+                s.new_document = true;
                 s.sel = s.map.root;
                 Ok(json!({"nodes": n}))
             }

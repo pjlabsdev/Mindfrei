@@ -71,14 +71,25 @@ impl Mindfrei {
                 return;
             }
         };
-        if let Some(p) = rfd::FileDialog::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
+        if let Some(p) = native::FileDlg::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
             let total = parts.len();
-            for (i, content) in parts.iter().enumerate() {
-                let target = export::numbered_path(&p, i, total);
-                if let Err(e) = std::fs::write(&target, content) {
-                    self.status = format!("Export fehlgeschlagen: {e}");
-                    return;
-                }
+            let sources: Vec<PathBuf> = self.s.path.iter().cloned().collect();
+            let none = Default::default();
+            // der Speicherdialog fragt nur nach dem Basisnamen; bei nummerierten Dateien nach genau diesen fragen
+            let (targets, mode) = match export::plan(&p, total, &sources, export::Overwrite::Chosen, &none) {
+                Ok(t) => (t, export::Overwrite::Chosen),
+                Err(e) => match export::plan(&p, total, &sources, export::Overwrite::All, &none) {
+                    Ok(t) if confirm_replace(&export::existing(&t)) => (t, export::Overwrite::All),
+                    Ok(_) => return,
+                    Err(_) => {
+                        self.status = format!("Export fehlgeschlagen: {e}");
+                        return;
+                    }
+                },
+            };
+            if let Err(e) = export::write(&targets, &parts, mode) {
+                self.status = format!("Export fehlgeschlagen: {e}");
+                return;
             }
             self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
         }
@@ -235,4 +246,11 @@ impl Mindfrei {
             Some((draw::svg_document(&build, &framed, &theme, no_bg), None))
         }
     }
+}
+
+/// Rückfrage vor dem Ersetzen genau dieser vorhandenen Dateien.
+#[cfg(not(target_arch = "wasm32"))]
+fn confirm_replace(files: &[PathBuf]) -> bool {
+    let names: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
+    native::confirm(crate::i18n::tr("Exportieren"), &format!("{}\n\n{}", crate::i18n::tr("Diese Dateien gibt es schon. Ersetzen?"), names.join("\n")))
 }
