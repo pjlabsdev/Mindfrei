@@ -61,6 +61,10 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         let first = ids[0];
         let sep = str_param(p, "sep").unwrap_or("\n").to_string();
+        // alle Beteiligten vor jeder Änderung prüfen – das Ziel ebenso wie die weiteren
+        if ids.iter().any(|&o| locked_in(&s.map, o, false)) {
+            return Err("ein Thema ist gesperrt".into());
+        }
         for &o in &ids[1..] {
             if o == s.map.root || s.map.is_ancestor(o, first) {
                 return Err("das zentrale Thema bzw. ein Elternpunkt des ersten lässt sich nicht hineinführen".into());

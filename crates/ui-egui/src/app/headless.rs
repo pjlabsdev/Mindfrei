@@ -567,3 +567,103 @@ fn every_symbol_has_a_glyph() {
     }
     assert!(missing.is_empty(), "{} Zeichen ohne Glyphe:\n{}", missing.len(), missing.join("\n"));
 }
+
+#[test]
+fn review_edit() {
+    let mut a = app(Map::new("Alpha"));
+    let id = a.s.map.root;
+    a.s.execute("node.lock",json!({"id":id,"locked":true})).unwrap();
+    a.start_edit(id,false,Some("Changed".into()));
+    a.commit_edit();
+    assert_eq!(a.s.map.nodes[id].text,"Alpha");
+}
+#[test]
+fn review_drag() {
+    let mut map = Map::new("Mitte");
+    let id = map.add_child(map.root, "Start");
+    map.nodes[id].free = Some((-260.0, 0.0));
+    let mut a = app(map);
+    a.s.execute("node.lock",json!({"id":id,"locked":true})).unwrap();
+    a.fit_next = false;
+    a.zoom = 1.25;
+    a.pan = Vec2::ZERO;
+    let ctx = a.ctx.clone().unwrap();
+    let frame = |a: &mut Mindfrei, events| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+        ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+    };
+    frame(&mut a, vec![]);
+    let layout = a.last_layout.as_ref().unwrap();
+    let original = layout.get(id).unwrap().rect;
+    let (x, y) = original.center();
+    let start = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
+    let end = start + vec2(650.0, 0.0);
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    frame(&mut a, vec![egui::Event::PointerMoved(start), button(start, true)]);
+    frame(&mut a, vec![egui::Event::PointerMoved(end)]);
+    frame(&mut a, vec![button(end, false)]);
+    frame(&mut a, vec![]);
+    assert_eq!(a.s.map.nodes[id].free, Some((-260.0, 0.0)));
+}
+
+#[cfg(not(target_arch="wasm32"))]
+fn review_dir(id:&str) -> std::path::PathBuf {
+    let d = std::env::temp_dir().join(format!("mf-review-{id}-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    std::fs::create_dir(&d).unwrap();
+    d
+}
+
+#[test]
+#[cfg(not(target_arch="wasm32"))]
+fn review_batch() {
+    register_renderer();
+    let d = review_dir("batch");
+    let mut files = vec![];
+    for title in ["A","B"] {
+        let dst = d.join(title);
+        std::fs::create_dir(&dst).unwrap();
+        let p = dst.join("Plan.mm");
+        Session::new(Map::new(title)).save_to(p.clone()).unwrap();
+        files.push(p);
+    }
+    let out = d.join("out");
+    let r = Session::default().execute("file.exportBatch",json!({"files":files,"format":"pdf","dir":out})).unwrap();
+    let n = std::fs::read_dir(out).unwrap().count();
+    std::fs::remove_dir_all(d).unwrap();
+    assert!(!r["written"].as_array().unwrap().is_empty(),"{r}");
+    assert_eq!(r["written"].as_array().unwrap().len(),n,"{r}");
+}
+
+
+#[test]
+#[cfg(not(target_arch="wasm32"))]
+fn review_pages() {
+    register_renderer();
+    let d = review_dir("pages");
+    let mut s = Session::new(Map::new("One"));
+    s.execute("page.add",json!({"title":"Two"})).unwrap();
+    let p = d.join("Plan.mm");
+    s.save_to(p.clone()).unwrap();
+    let out = d.join("out");
+    let r = s.execute("file.exportBatch",json!({"files":[p],"format":"svg","dir":out,"pages":"all"})).unwrap();
+    let actual:Vec<_> = std::fs::read_dir(out).unwrap().map(|e|e.unwrap().file_name()).collect();
+    let written = r["written"].as_array().unwrap();
+    let exists = written.iter().all(|v|std::path::Path::new(v.as_str().unwrap()).is_file());
+    std::fs::remove_dir_all(d).unwrap();
+    assert!(exists && written.len()==actual.len() && actual.len()==2,"{r} {actual:?}");
+}
+
+#[test]
+#[cfg(not(target_arch="wasm32"))]
+fn review_numbered() {
+    register_renderer();
+    let d = review_dir("numbered");
+    let mut s = Session::new(Map::new("One"));
+    s.execute("page.add",json!({"title":"Two"})).unwrap();
+    let existing = d.join("Plan-2.svg");
+    std::fs::write(&existing,b"previous").unwrap();
+    let r = s.execute("file.export",json!({"path":d.join("Plan.svg"),"format":"svg","pages":"all"}));
+    let intact = std::fs::read(&existing).unwrap()==b"previous";
+    std::fs::remove_dir_all(d).unwrap();
+    assert!(intact,"{r:?}");
+}

@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None }
+        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -90,6 +90,7 @@ impl Session {
         }
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         let path_before = self.path.clone();
+        self.new_document = false;
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
         match ran {
@@ -111,7 +112,7 @@ impl Session {
                 if let Some((map, _, _)) = before {
                     // nur echte Änderungen kommen in den Verlauf
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
-                    if map != self.map && !self.quiet && self.path == path_before {
+                    if map != self.map && !self.quiet && self.path == path_before && !self.new_document {
                         self.undo.push((spec.label.to_string(), map));
                         if self.undo.len() > MAX_UNDO {
                             self.undo.remove(0);

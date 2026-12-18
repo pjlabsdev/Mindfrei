@@ -48,7 +48,12 @@ impl Mindfrei {
         };
         if let Some(all) = action {
             if let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) {
-                self.status = format!("{} ersetzt", v["replaced"]);
+                let locked = v["locked"].as_array().map_or(0, Vec::len);
+                self.status = if locked > 0 {
+                    crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"].to_string(), &locked.to_string()])
+                } else {
+                    format!("{} ersetzt", v["replaced"])
+                };
             }
         }
         if open {

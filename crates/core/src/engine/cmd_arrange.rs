@@ -245,7 +245,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, notes?: bool}", always, |s, p| {
+        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
             let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
             let rep = str_param(p, "replace").unwrap_or("").to_string();
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
@@ -253,23 +253,34 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
             let replace_in = |t: &str| replace_counted(t, &find, &rep, all, case);
             let mut count = 0;
+            // gesperrte Treffer bleiben unverändert und werden gemeldet
+            let mut locked = Vec::new();
             let ids = if all { s.map.preorder() } else { vec![s.sel] };
             for id in ids {
-                if let Some((t, n)) = replace_in(&s.map.nodes[id].text) {
-                    s.map.nodes[id].text = t;
-                    count += n;
+                let n = &s.map.nodes[id];
+                let text = replace_in(&n.text);
+                let note = if notes { replace_in(&n.note) } else { None };
+                if text.is_none() && note.is_none() {
+                    continue;
                 }
-                if notes {
-                    if let Some((t, n)) = replace_in(&s.map.nodes[id].note) {
-                        s.map.nodes[id].note = t;
-                        count += n;
-                    }
+                if n.locked() {
+                    locked.push(id);
+                    continue;
+                }
+                let n = &mut s.map.nodes[id];
+                if let Some((t, k)) = text {
+                    n.text = t;
+                    count += k;
+                }
+                if let Some((t, k)) = note {
+                    n.note = t;
+                    count += k;
                 }
             }
             if count == 0 {
-                return Err("nichts gefunden".into());
+                return Err(if locked.is_empty() { "nichts gefunden".into() } else { "das Thema ist gesperrt (Start → Sperren hebt es auf)".into() });
             }
-            Ok(json!({"replaced": count}))
+            Ok(json!({"replaced": count, "locked": locked}))
         }),
         CommandSpec {
             id: "file.import",

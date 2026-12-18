@@ -89,7 +89,7 @@ impl Mindfrei {
             }
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
                     self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
                 }
             }
