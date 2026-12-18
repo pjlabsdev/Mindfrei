@@ -154,7 +154,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         let id = s.target(p)?;
         edit_kv(s, id, P_LINE, p, &[("width", "width"), ("dash", "dash"), ("arrow", "bool")])
     }),
-    cmd!("node.shape", "Form des Themas", ["Format", "Thema"], None, "{id|path|find?, shape: underline|rounded|rect|capsule|plain|ellipse|diamond|hexagon|cloud|sticky|parallelogram|octagon|arrow|speech|cylinder|wave|null} – eigene Form statt der des Designs", always, |s, p| {
+    cmd!("node.shape", "Form des Themas", ["Format", "Thema"], None, "{id|path|find?, shape: underline|rounded|rect|capsule|plain|ellipse|diamond|hexagon|cloud|sticky|parallelogram|octagon|arrow|speech|cylinder|wave|circle|flower|burst|heart|leaf|star|tag|triangle|null} – eigene Form statt der des Designs", always, |s, p| {
         let id = s.target(p)?;
         let v = match p.get("shape") {
             Some(Json::Null) | None => None,

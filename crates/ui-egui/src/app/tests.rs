@@ -172,6 +172,21 @@ fn render_thumbs() {
     }
 }
 
+/// Alle eigenen Formen nebeneinander: `MINDFREI_SHAPES_PNG=/tmp/formen.png cargo test -p mindfrei-ui-egui render_shapes`
+#[test]
+fn render_shapes() {
+    let Ok(out) = std::env::var("MINDFREI_SHAPES_PNG") else { return };
+    let mut s = crate::engine::Session::new(crate::model::Map::new("Formen"));
+    let r = s.map.root;
+    for k in mindfrei_core::more::SHAPES {
+        let c = s.map.add_child(r, k);
+        s.execute("node.shape", serde_json::json!({"id": c, "shape": k})).expect("Form");
+    }
+    let theme = crate::theme::themes().into_iter().next().expect("Thema");
+    let svg = draw::standalone_svg(&s.map, &theme, &draw::NoImages);
+    std::fs::write(out, render_png(&svg).expect("PNG")).expect("schreiben");
+}
+
 /// Sichtprüfung einer Datei: `MINDFREI_RENDER_FILE=x.emmx MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_file`
 #[test]
 fn render_file() {
