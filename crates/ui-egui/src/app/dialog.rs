@@ -61,6 +61,8 @@ pub struct Dialog {
     resizable: bool,
     corner: Option<(Align2, Vec2)>,
     buttons: Vec<Btn>,
+    passive: bool,
+    on_top: bool,
 }
 
 /// Maße
@@ -72,7 +74,7 @@ impl Dialog {
     /// `title` ist schon übersetzt.
     pub fn new(title: impl Into<String>) -> Self {
         let title = title.into();
-        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new() }
+        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false }
     }
     /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
     pub fn id(mut self, id: &'static str) -> Self {
@@ -82,6 +84,16 @@ impl Dialog {
     /// Nicht modal: die App bleibt bedienbar (wie „Suchen und Ersetzen“ in Word).
     pub fn modeless(mut self) -> Self {
         self.modal = false;
+        self
+    }
+    /// Liegt unter einer Rückfrage: keine Tasten, nicht nach oben holen.
+    pub fn passive(mut self, on: bool) -> Self {
+        self.passive = on;
+        self
+    }
+    /// Rückfrage über einem anderen Dialog: bleibt obenauf, auch wenn der darunter angeklickt wird.
+    pub fn above(mut self) -> Self {
+        self.on_top = true;
         self
     }
     /// Mindestbreite des Inhalts
@@ -142,7 +154,8 @@ impl Dialog {
             None => win.pivot(Align2::CENTER_CENTER).default_pos(screen.center() - vec2(0.0, screen.height() * 0.08)),
         };
         let mut pressed: Option<&'static str> = None;
-        let mut close = false;
+        // Esc schließt auch, wenn ein Textfeld die Taste sonst für sich nimmt (wie in Office)
+        let mut close = self.modal && !self.passive && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
         let resp = win.show(ctx, |ui| {
             ui.set_min_width(self.width + 2.0 * MARGIN_X as f32);
             close |= title_bar(ui, &k, &self.title, mac);
@@ -162,7 +175,12 @@ impl Dialog {
         });
         // Tasten: Esc bricht ab; die Eingabetaste löst die Standard-Schaltfläche aus.
         // Nicht modale Dialoge nur, wenn sie zuoberst liegen.
-        let on_top = self.modal || resp.as_ref().is_some_and(|r| ctx.top_layer_id() == Some(r.response.layer_id));
+        if self.on_top {
+            if let Some(r) = &resp {
+                ctx.move_to_top(r.response.layer_id);
+            }
+        }
+        let on_top = !self.passive && (self.modal || resp.as_ref().is_some_and(|r| ctx.top_layer_id() == Some(r.response.layer_id)));
         if on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             close = true;
         }

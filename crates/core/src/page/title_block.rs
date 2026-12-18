@@ -117,6 +117,17 @@ impl TitleBlock {
         }
     }
 
+    /// Breiten aller Felder, wie sie bei der eingestellten Breite tatsächlich stehen
+    /// (bei automatischer Aufteilung mit der passenden Spaltenzahl).
+    pub fn spans(&self) -> Vec<TbSpan> {
+        if self.custom_layout() {
+            return (0..self.fields.len()).map(|i| self.span_of(i)).collect();
+        }
+        let mut t = self.clone();
+        t.make_layout_explicit(self.width_mm * super::MM_TO_PT);
+        t.layout
+    }
+
     /// Schreibt die automatische Aufteilung als eigene aus, damit ein Feld eine Breite bekommt.
     pub fn make_layout_explicit(&mut self, width_pt: f32) {
         if self.custom_layout() {

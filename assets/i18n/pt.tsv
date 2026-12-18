@@ -2437,3 +2437,35 @@ Diese Dateien gibt es schon. Ersetzen?	Estes arquivos já existem. Substituí-lo
 Sicherung fehlgeschlagen:	Falha no backup:
 Das Thema ist gesperrt (Start › Sperren hebt es auf)	O tópico está bloqueado (Início › Bloquear o desbloqueia)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} substituídos, {} tópicos bloqueados ignorados
+Alle Felder …	Todos os campos …
+Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Editar todos os campos como tabela: rótulo, conteúdo, largura, tamanho, ordem
+Als Standard festlegen	Definir como padrão
+Als Standard für neue Maps festlegen	Definir como padrão para novos mapas
+Art	Tipo
+Automatisch anordnen	Organizar automaticamente
+Beschreibung:	Descrição:
+Bezeichnung, Inhalt, Breite in der Zeile und Größe jedes Felds. Felder stehen nebeneinander, bis 12 Zwölftel voll sind. Ein Klick in die Vorschau wählt ein Feld.	Rótulo, conteúdo, largura na linha e tamanho de cada campo. Os campos ficam lado a lado até completar 12 doze avos. Clique na pré-visualização para selecionar um campo.
+Das lässt sich nicht rückgängig machen.	Isso não pode ser desfeito.
+Felder des Schriftkopfs	Campos da legenda
+Ja	Sim
+Nein	Não
+Name der Vorlage:	Nome do modelo:
+Neuer Name:	Novo nome:
+Nr.	N.º
+Soll die Vorlage „{}“ endgültig gelöscht werden?	Excluir definitivamente o modelo “{}”?
+Umbenennen …	Renomear …
+Vorlage löschen	Excluir modelo
+Vorlage umbenennen	Renomear modelo
+unverändert	inalterado
+In dieser Map verwendet	Usado neste mapa
+Vorlagen suchen	Pesquisar modelos
+Standard für neue Maps	Padrão para novos mapas
+Keine passende Vorlage.	Nenhum modelo correspondente.
+Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Adicionar um arquivo de modelo (.normblatt) aos seus modelos
+Nur eigene Vorlagen lassen sich umbenennen	Só os seus próprios modelos podem ser renomeados
+Nur eigene Vorlagen lassen sich löschen	Só os seus próprios modelos podem ser excluídos
+Vorlage angewendet: {}	Modelo aplicado: {}
+Vorlagen verwalten …	Gerenciar modelos …
+Aktuelles Normblatt als Vorlage speichern …	Salvar a folha atual como modelo …
+Vorlage importieren …	Importar modelo …
+Aktuelles Normblatt exportieren …	Exportar a folha atual …

@@ -1,6 +1,8 @@
 //! Register Schriftkopf.
 
 use super::*;
+use crate::app::sheet_ui::office::{self, Lead};
+use crate::app::sheet_ui::SPANS;
 
 /// Kontext-Register „Schriftkopf“: Vorlagen, Lage, Felder.
 pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -22,7 +24,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             let all = small(ui, k, Icon::Paper, "Alle Vorlagen", "Alle mitgelieferten und eigenen Normblätter", false, true);
-            all_templates_menu(app, &all, &ps);
+            all_templates_menu(app, k, &all, &ps);
             if small(ui, k, Icon::Save, "Speichern …", "Schriftkopf und Rahmen als eigene Vorlage speichern", false, !tb.fields.is_empty()).clicked() {
                 app.commit_tb_edit();
                 app.open_sheet_save();
@@ -38,8 +40,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             let b = small(ui, k, Icon::Grid, ps.frame.kind.name(), "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457", ps.frame.on(), true);
             egui::Popup::menu(&b).show(|ui| {
+                ui.set_min_width(240.0);
                 for (kind, id, name) in FrameKind::ALL {
-                    if ui.selectable_label(ps.frame.kind == kind, crate::i18n::tr(name)).clicked() {
+                    if office::menu_row(ui, k, Lead::Frame(kind), crate::i18n::tr(name), "", ps.frame.kind == kind, true).clicked() {
                         app.exec("style.paper", serde_json::json!({"frame": id}));
                     }
                 }
@@ -80,8 +83,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             };
             let b = small(ui, k, Icon::Paper, label, tip, false, true);
             egui::Popup::menu(&b).show(|ui| {
+                ui.set_min_width(220.0);
                 for (pg, id, name) in TbPages::ALL {
-                    if ui.selectable_label(tb.pages == pg, crate::i18n::tr(name)).clicked() && tb.pages != pg {
+                    if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), "", tb.pages == pg, true).clicked() && tb.pages != pg {
                         app.exec("style.paper", serde_json::json!({"titleBlock": {"pages": id}}));
                     }
                 }
@@ -110,8 +114,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.tb_sel = if n > 1 { Some(i.min(n - 2)) } else { None };
                 }
             }
-            let all = small(ui, k, Icon::Outline, "Alle Felder", "Alle Felder als Liste bearbeiten", false, true);
-            all_fields_popup(app, ui, k, &all, &tb);
+            if small(ui, k, Icon::Outline, "Alle Felder …", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", false, true).clicked() {
+                app.open_fields_dialog();
+            }
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Up, "Nach vorne", "Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)", false, sel.is_some_and(|i| i > 0)).clicked() {
@@ -130,10 +135,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
             let ph = small(ui, k, Icon::Formula, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
             egui::Popup::menu(&ph).show(|ui| {
-                ui.set_min_width(260.0);
+                ui.set_min_width(300.0);
                 for (f, tip) in HEADER_FIELDS {
-                    let text = format!("{}  –  {}", f, crate::i18n::tr(tip));
-                    if ui.selectable_label(false, text).clicked() {
+                    if office::menu_row(ui, k, Lead::None, crate::i18n::tr(tip), f, false, true).clicked() {
                         if let Some(e) = app.tb_edit.as_mut() {
                             e.value.push_str(f);
                         } else if let Some(i) = sel {
@@ -145,11 +149,12 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
         column(ui, |ui| {
-            let cur = sel.map(|i| tb.span_of(i));
+            let cur = sel.and_then(|i| tb.spans().get(i).copied());
             let b = small(ui, k, Icon::Spacing, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
             egui::Popup::menu(&b).show(|ui| {
+                ui.set_min_width(200.0);
                 for (span, name) in SPANS {
-                    if ui.selectable_label(cur.is_some_and(|c| c.span == span), crate::i18n::tr(name)).clicked() {
+                    if office::menu_row(ui, k, Lead::Span(span), crate::i18n::tr(name), &format!("{span}/12"), cur.is_some_and(|c| c.span == span), true).clicked() {
                         if let Some(i) = sel {
                             app.commit_tb_edit();
                             app.exec("style.paper", serde_json::json!({"titleBlock": {"set": {"index": i, "span": span}}}));
@@ -180,33 +185,56 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Vorlagen der Galerie im Menüband (alle übrigen unter „Alle Vorlagen“).
 const GALLERY: [&str; 4] = ["standard", "iso7200", "technical", "building"];
 
-/// Breiten für ein Feld (Zwölftel des Kastens).
-const SPANS: [(u8, &str); 7] = [(2, "Ein Sechstel"), (3, "Ein Viertel"), (4, "Ein Drittel"), (6, "Halbe Breite"), (8, "Zwei Drittel"), (9, "Drei Viertel"), (12, "Ganze Breite")];
-
-/// Menü aller Vorlagen: mitgelieferte, eigene, Importieren/Exportieren.
-fn all_templates_menu(app: &mut Mindfrei, b: &egui::Response, ps: &crate::page::PageSetup) {
+/// „Alle Vorlagen“ als Galerie wie „Designs“ in Word: Abschnitte mit Blattvorschau,
+/// darunter Befehle zum Verwalten, Speichern, Importieren und Exportieren.
+fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crate::page::PageSetup) {
     egui::Popup::menu(b).show(|ui| {
-        ui.set_min_width(240.0);
         let dir = mindfrei_core::sheet::library_dir();
         let all = mindfrei_core::sheet::all_templates(dir.as_deref());
+        let default = dir.as_deref().and_then(mindfrei_core::sheet::default_template);
         let mut pick = None;
-        for (head, builtin) in [("Mitgeliefert", true), ("Eigene Vorlagen", false)] {
-            let list: Vec<_> = all.iter().filter(|t| t.builtin == builtin).collect();
-            if list.is_empty() {
-                continue;
-            }
-            ui.label(egui::RichText::new(crate::i18n::tr(head)).small().strong());
-            for t in list {
-                if ui.selectable_label(t.matches(ps), crate::app::sheet_ui::template_name(t)).on_hover_text(crate::i18n::tr_dyn(&t.description)).clicked() {
-                    pick = Some(t.id.clone());
+        ui.set_width(5.0 * 104.0 + 4.0 * 4.0 + 8.0);
+        egui::ScrollArea::vertical().max_height(470.0).show(ui, |ui| {
+            for (head, builtin) in [("Mitgeliefert", true), ("Eigene Vorlagen", false)] {
+                let list: Vec<_> = all.iter().filter(|t| t.builtin == builtin).collect();
+                if list.is_empty() {
+                    continue;
                 }
+                office::band(ui, k, crate::i18n::tr(head));
+                ui.add_space(4.0);
+                for chunk in list.chunks(5) {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
+                        ui.add_space(4.0);
+                        for t in chunk {
+                            let mut preview = ps.clone();
+                            t.apply(&mut preview);
+                            let name = crate::app::sheet_ui::template_name(t);
+                            let is_def = default.as_deref() == Some(t.id.as_str());
+                            let r = office::sheet_tile(ui, k, vec2(104.0, 92.0), &name, false, (is_def, t.matches(ps)), |p, r| crate::app::sheet_ui::paint_sheet_preview(p, r, &preview, k));
+                            if r.on_hover_text(crate::i18n::tr_dyn(&t.description)).clicked() {
+                                pick = Some(t.id.clone());
+                            }
+                        }
+                    });
+                }
+                ui.add_space(6.0);
             }
-            ui.separator();
+        });
+        ui.separator();
+        let tr = crate::i18n::tr;
+        if office::menu_row(ui, k, Lead::Icon(Icon::Settings), tr("Vorlagen verwalten …"), "", false, true).clicked() {
+            app.commit_tb_edit();
+            app.open_sheet_manager(None);
         }
-        if ui.button(crate::i18n::tr("Importieren …")).clicked() {
+        if office::menu_row(ui, k, Lead::Icon(Icon::Save), tr("Aktuelles Normblatt als Vorlage speichern …"), "", false, true).clicked() {
+            app.commit_tb_edit();
+            app.open_sheet_save();
+        }
+        if office::menu_row(ui, k, Lead::Icon(Icon::Import), tr("Vorlage importieren …"), "", false, true).clicked() {
             app.import_sheet();
         }
-        if ui.button(crate::i18n::tr("Exportieren …")).clicked() {
+        if office::menu_row(ui, k, Lead::Icon(Icon::Export), tr("Aktuelles Normblatt exportieren …"), "", false, true).clicked() {
             app.commit_tb_edit();
             app.export_sheet(None);
         }
@@ -285,87 +313,4 @@ pub(super) fn corner_button(ui: &mut Ui, k: &Tok, c: crate::page::Corner, on: bo
     let y = if c.bottom() { page.bottom() - 2.0 - s.y } else { page.top() + 2.0 };
     pt.rect_filled(Rect::from_min_size(pos2(x, y), s), 1.0, if on { k.accent } else { k.dim });
     resp.on_hover_text(crate::i18n::tr(tip))
-}
-
-/// Alle Felder als Liste: Bezeichnung und Inhalt nebeneinander.
-pub(super) fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egui::Response, tb: &crate::page::TitleBlock) {
-    use crate::page::{HEADER_FIELDS, TITLE_BLOCK_MAX};
-    type Row = (String, String, u8, bool);
-    let id = egui::Id::unique("pj_title_block_edit");
-    egui::Popup::menu(b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.set_min_width(500.0);
-        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
-        ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
-        // Bearbeitung mit übersetzten Bezeichnungen; unverändert bleibt der Schlüssel erhalten
-        let shown = |t: &crate::page::TitleBlock| t.fields.iter().enumerate().map(|(i, (l, v))| (crate::i18n::tr_dyn(l), v.clone(), t.span_of(i).span, t.span_of(i).big)).collect::<Vec<Row>>();
-        let mut rows: Vec<Row> = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| shown(tb));
-        let mut commit = false;
-        let mut layout_changed = false;
-        let mut remove = None;
-        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
-            egui::Grid::new("pj_tb_grid").num_columns(5).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
-                for h in ["Bezeichnung", "Inhalt", "Breite", "Groß"] {
-                    ui.label(RichText::new(crate::i18n::tr(h)).small().color(k.dim));
-                }
-                ui.end_row();
-                for (i, (l, v, span, big)) in rows.iter_mut().enumerate() {
-                    commit |= ui.add(egui::TextEdit::singleline(l).desired_width(140.0)).lost_focus();
-                    commit |= ui.add(egui::TextEdit::singleline(v).desired_width(200.0).hint_text(if i == 0 { "{titel}" } else { "" })).lost_focus();
-                    let r = ui.add(egui::DragValue::new(span).range(1..=12).suffix(" / 12")).on_hover_text(crate::i18n::tr("Breite in Zwölfteln des Schriftkopfs"));
-                    if r.drag_stopped() || (r.changed() && !r.dragged()) {
-                        commit = true;
-                        layout_changed = true;
-                    }
-                    if ui.checkbox(big, "").on_hover_text(crate::i18n::tr("Groß setzen")).changed() {
-                        commit = true;
-                        layout_changed = true;
-                    }
-                    if ui.small_button("✕").on_hover_text(crate::i18n::tr("Feld entfernen")).clicked() {
-                        remove = Some(i);
-                    }
-                    ui.end_row();
-                }
-            });
-        });
-        if let Some(i) = remove {
-            rows.remove(i);
-            commit = true;
-        }
-        if ui.add_enabled(rows.len() < TITLE_BLOCK_MAX, egui::Button::new(crate::i18n::tr("Feld hinzufügen"))).clicked() {
-            rows.push((crate::i18n::tr("Feld").to_string(), String::new(), 4, false));
-            commit = true;
-        }
-        ui.label(RichText::new(crate::i18n::tr("Felder stehen nebeneinander, bis 12 Zwölftel voll sind; das letzte Feld einer Zeile füllt sie. Platzhalter im Inhalt:")).small().color(k.dim));
-        ui.horizontal_wrapped(|ui| {
-            for (f, tip) in HEADER_FIELDS {
-                ui.label(RichText::new(*f).small().monospace()).on_hover_text(crate::i18n::tr(tip));
-            }
-        });
-        if rows.is_empty() {
-            return;
-        }
-        let fields: Vec<(String, String)> = rows
-            .iter()
-            .map(|(l, v, _, _)| match tb.fields.iter().find(|(ol, _)| crate::i18n::tr_dyn(ol) == *l) {
-                Some((ol, _)) => (ol.clone(), v.clone()),
-                None => (l.clone(), v.clone()),
-            })
-            .collect();
-        let spans: Vec<crate::page::TbSpan> = rows.iter().map(|r| crate::page::TbSpan::new(r.2, r.3)).collect();
-        let keep_layout = tb.custom_layout() || layout_changed;
-        let layout_differs = keep_layout && spans != tb.layout;
-        if commit && (fields != tb.fields || layout_differs) {
-            app.tb_edit = None;
-            let json: Vec<serde_json::Value> = fields
-                .iter()
-                .zip(&spans)
-                .map(|((l, v), s)| if keep_layout { serde_json::json!([l, v, s.span, s.big]) } else { serde_json::json!([l, v]) })
-                .collect();
-            app.exec("style.paper", serde_json::json!({"titleBlock": {"fields": json, "on": true}}));
-        }
-        ui.data_mut(|d| d.insert_temp(id, rows));
-    });
-    if !b.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(b)) {
-        ui.data_mut(|d| d.remove::<Vec<Row>>(id));
-    }
 }

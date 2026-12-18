@@ -72,6 +72,7 @@ fn library_save_rename_delete_default_import_export() {
     assert_eq!(user_templates(&dir).len(), 2);
     delete_template(&dir, &id).unwrap();
     assert_eq!(default_template(&dir), None);
+    assert!(!dir.join("Standard.txt").exists(), "Standard muss mit der Vorlage verschwinden");
     assert!(delete_template(&dir, "iso7200").is_err());
     assert!(delete_template(&dir, "user:../x").is_err());
     // fremde und kaputte Dateien
@@ -157,4 +158,23 @@ fn commands() {
     let j = s.execute("sheet.export", json!({"name": "Mein Blatt"})).unwrap();
     assert_eq!(j["format"], FORMAT);
     assert_eq!(SheetTemplate::from_json(&j).unwrap().name, "Mein Blatt");
+}
+
+#[test]
+fn header_and_narrow_spans() {
+    // leere Kopfzeile wird mit dem Papier gespeichert und überschreibt beim Anwenden
+    let ps = PageSetup { canvas: true, ..Default::default() };
+    let t = SheetTemplate::from_setup("Ohne Kopf", "", &ps, true);
+    assert_eq!(t.header, Some(ps.header.clone()));
+    let mut other = PageSetup { header: ["a".into(), "b".into(), "c".into()], ..Default::default() };
+    t.apply(&mut other);
+    assert!(!other.has_header());
+    assert_eq!(SheetTemplate::from_setup("x", "", &ps, false).header, None);
+    // schmaler Schriftkopf mit automatischer Aufteilung: zwei Spalten, also 6/12
+    let mut tb = crate::page::TitleBlock { fields: crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    assert!(tb.fields.len() > 2);
+    tb.width_mm = 100.0;
+    let sp = tb.spans();
+    assert_eq!(sp.len(), tb.fields.len());
+    assert_eq!(sp[1].span, 6);
 }
