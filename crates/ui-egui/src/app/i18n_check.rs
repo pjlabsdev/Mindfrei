@@ -103,6 +103,8 @@ impl Check {
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
         c.app.open_title_block(None);
         c.frames("Register Schriftkopf");
+        c.app.tb_sel = Some(1);
+        c.frames("Eigenschaften des Schriftkopfs");
         c.app.start_tb_edit(1);
         c.frames("Schriftkopf bearbeiten");
         c.app.close_title_block();
