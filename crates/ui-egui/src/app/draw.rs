@@ -9,6 +9,8 @@ use std::collections::HashSet;
 
 mod pens;
 mod shapes;
+mod edraw_shape;
+mod edraw_geo;
 mod node_size;
 mod icon_paint;
 mod icon_more;
@@ -24,6 +26,7 @@ mod clipart;
 mod clipart_more;
 pub use pens::*;
 pub use shapes::*;
+pub use edraw_shape::{design_kind, KINDS as EDRAW_KINDS};
 pub use node_size::*;
 pub use icon_paint::*;
 use industry::*;

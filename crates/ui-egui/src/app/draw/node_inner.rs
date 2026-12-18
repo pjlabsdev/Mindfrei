@@ -43,8 +43,6 @@ impl Scene<'_> {
                 (Some(pts), k) => {
                     if convex(k) {
                         pen.polygon(pts, fill);
-                    } else if k == "cloud" {
-                        pen.rect(r.shrink(r.height() * 0.12), r.height() / 2.0, fill, None);
                     } else if fill.a() > 0 {
                         pen.fill_shape(pts, fill);
                     }
@@ -208,7 +206,8 @@ impl Scene<'_> {
         let text_col = n.text_color.as_deref().and_then(parse_hex).unwrap_or(text_col);
         // Formen mit Rand um den Text (Raute, Ellipse …): Inhalt im inneren Rechteck
         let outer = r;
-        let r = shape_inner(own_shape, r);
+        let framed = frame_shape(map, p.id, d);
+        let r = shape_inner(framed, r);
         // Inhalt: Bild, Symbole, Text, Marker
         let pad = node_pad(map, p.id, d) * z;
         let mut img_h = 0.0;
@@ -258,7 +257,9 @@ impl Scene<'_> {
             r.left() + pad.x
         };
         // neben einem Bild steht der Text senkrecht in der Mitte
-        let top = if side_img { (r.center().y - lines.len().max(1) as f32 * lh / 2.0).max(r.top() + pad.y) } else { r.top() + pad.y + img_h };
+        // in Formen wie dem Kreis steht reiner Text senkrecht in der Mitte
+        let only_text = framed.is_some() && img_h == 0.0 && n.formula.is_none() && n.table.is_none() && n.tags().is_empty() && task_line(map, p.id).is_none();
+        let top = if side_img || only_text { (r.center().y - lines.len().max(1) as f32 * lh / 2.0).max(r.top() + pad.y) } else { r.top() + pad.y + img_h };
         for (i, ic) in icons.iter().enumerate() {
             let at = pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0);
             paint_icon(pen, ic, at, 15.0 * z);

@@ -310,7 +310,7 @@ pub fn specs() -> Vec<CommandSpec> {
 type Free = (NodeId, f32, f32, f32, f32);
 
 /// Formen, die ein Thema einzeln bekommen kann.
-pub const SHAPES: &[&str] = &["underline", "rounded", "rect", "capsule", "plain", "ellipse", "diamond", "hexagon", "cloud", "sticky", "parallelogram", "octagon", "arrow", "speech", "cylinder", "wave"];
+pub const SHAPES: &[&str] = &["underline", "rounded", "rect", "capsule", "plain", "ellipse", "diamond", "hexagon", "cloud", "sticky", "parallelogram", "octagon", "arrow", "speech", "cylinder", "wave", "circle", "flower", "burst", "heart", "leaf", "star", "tag", "triangle"];
 
 #[cfg(test)]
 mod tests;
