@@ -155,7 +155,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             }
 
             if app.tb_tab_shown() {
-                // Kontext-Register in Akzentfarbe (bleibt, solange ein Schriftkopf eingefügt ist)
+                // Kontext-Register in Akzentfarbe (nach dem Einfügen und solange der Schriftkopf angeklickt ist)
                 ui.add_space(6.0);
                 let name = crate::i18n::tr("Schriftkopf");
                 let active = app.ribbon_tab == TB_TAB;
