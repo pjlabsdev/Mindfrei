@@ -52,8 +52,8 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
-- **Format:** design themes, colors, map font, spacing, background and canvas.
-- **Layout:** arrangement of the branches, shape and line style, page and paper.
+- **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
+- **Layout:** arrangement of the branches, shape and line style.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
@@ -284,7 +284,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 If you like the styling of a map (design, colors, font, lines), open **Format › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
 
-# Arrangement and page {#gestalten}
+# Arrangement and lines {#gestalten}
 
 The **Layout** tab decides how the branches are arranged.
 
@@ -312,16 +312,7 @@ The arrangement applies to the whole map or, if you select a topic first, only t
 - **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
 - **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
 
-## Page and paper
-
-Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
-
-- With **Show the sheet on the canvas** you see the paper behind the map.
-- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
-- **Header:** text on the left, center and right of every sheet, also in print and PDF.
-- **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
-
-# Design and colors {#design}
+# Design, colors and page {#design}
 
 ## Designs
 
@@ -347,6 +338,15 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 ## Canvas
 
 **Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
+
+## Page and paper
+
+Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
+
+- With **Show the sheet on the canvas** you see the paper behind the map.
+- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
+- **Header:** text on the left, center and right of every sheet, also in print and PDF.
+- **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 
 ## Turning on the title block
 
-**Layout › Page › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
+**Format › Page › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
 
 ## Fields
 

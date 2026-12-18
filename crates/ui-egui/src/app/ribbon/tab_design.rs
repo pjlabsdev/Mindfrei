@@ -107,19 +107,15 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Seite", |ui| {
-        paper_button(app, ui, k);
-        page_extras(app, ui, k);
-    });
 }
 
-/// Aussehen der ganzen Map: Designvorlage, Text, Fläche, Arbeitsfläche.
+/// Aussehen der ganzen Map: Designvorlage, Text, Seite, Fläche, Arbeitsfläche.
 pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
         let designs = crate::theme::designs();
         let cur = app.current_design();
-        // die ersten vier direkt, alle in der Galerie
-        for d in designs.iter().take(4) {
+        // die ersten drei direkt, alle in der Galerie (Platz für die Gruppe Seite)
+        for d in designs.iter().take(3) {
             if design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(76.0, BIG_H)).clicked() {
                 app.exec("style.design", serde_json::json!({"name": d.name}));
             }
@@ -154,6 +150,11 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("font.allSmaller");
             }
         });
+    });
+    // Papierformat, Ausrichtung, Maßstab und Ränder: gehört wie das übrige Aussehen der Map hierher
+    group(ui, k, "Seite", |ui| {
+        paper_button(app, ui, k);
+        page_extras(app, ui, k);
     });
     group(ui, k, "Fläche", |ui| {
         let st = app.s.map.style.clone();

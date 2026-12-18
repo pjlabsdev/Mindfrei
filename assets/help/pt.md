@@ -52,8 +52,8 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
-- **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho.
-- **Layout:** organização dos ramos, forma e estilo das linhas, página e papel.
+- **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho, página e papel.
+- **Layout:** organização dos ramos, forma e estilo das linhas.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom e opções de exibição.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
@@ -284,7 +284,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Formatar › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
 
-# Layout e página {#gestalten}
+# Layout e linhas {#gestalten}
 
 A guia **Layout** define como os ramos são organizados.
 
@@ -312,16 +312,7 @@ O layout vale para o mapa inteiro ou, se você selecionar antes um tópico, só 
 - **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto.
 - **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor.
 
-## Página e papel
-
-Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
-
-- Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
-- **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
-- **Cabeçalho:** texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
-- **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
-
-# Design e cores {#design}
+# Design, cores e página {#design}
 
 ## Designs
 
@@ -347,6 +338,15 @@ A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas,
 ## Área de trabalho
 
 **Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro.
+
+## Página e papel
+
+Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
+
+- Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
+- **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
+- **Cabeçalho:** texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
+- **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 
 ## Ativar o carimbo
 
-**Layout › Página › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
+**Formatar › Página › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
 
 ## Campos
 
