@@ -133,6 +133,8 @@ impl Mindfrei {
             backup_secs: settings.backup_secs.clamp(15, 900),
             default_font: settings.default_font.clone(),
             ui_font: settings.ui_font.clone(),
+            ui_accent: settings.ui_accent.clone(),
+            applied_accent: None,
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
             show_panel: true,

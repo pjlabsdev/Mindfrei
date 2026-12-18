@@ -63,6 +63,12 @@ impl Mindfrei {
         }
     }
 
+    /// Register „Schriftkopf“ in der Leiste: solange ein Schriftkopf eingefügt ist (oder seine
+    /// Werkzeuge offen sind) – es verschwindet nicht wieder, wenn man daneben klickt.
+    pub(super) fn tb_tab_shown(&self) -> bool {
+        self.tb_tools || self.s.map.style.page.as_deref().is_some_and(|p| crate::page::PageSetup::decode(p).title_block.visible())
+    }
+
     /// Kontext-Register schließen, offene Bearbeitung übernehmen.
     pub(super) fn close_title_block(&mut self) {
         self.commit_tb_edit();

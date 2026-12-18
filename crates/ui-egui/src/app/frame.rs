@@ -64,6 +64,15 @@ impl Mindfrei {
         }
         let dark = self.ui_dark();
         ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        // Akzentfarbe: bei Änderung der Einstellung und wenn das Fenster wieder nach vorne kommt
+        // (die Farbe im System kann sich inzwischen geändert haben)
+        let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
+        let regain = matches!(&self.applied_accent, Some((_, false))) && focused;
+        if regain || self.applied_accent.as_ref().map(|a| &a.0) != Some(&self.ui_accent) {
+            accent::set_base(accent::resolve(self.ui_accent.as_deref()));
+            self.style_dirty = true;
+        }
+        self.applied_accent = Some((self.ui_accent.clone(), focused));
         if self.applied_anim != Some(self.animations) {
             let t = if self.animations { 0.083 } else { 0.0 };
             ctx.all_styles_mut(|s| s.animation_time = t);
@@ -221,6 +230,7 @@ impl Mindfrei {
             backup_secs: self.backup_secs,
             default_font: self.default_font.clone(),
             ui_font: self.ui_font.clone(),
+            ui_accent: self.ui_accent.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
             custom_keys: self.custom_keys.clone(),

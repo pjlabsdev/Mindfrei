@@ -29,7 +29,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
-                if app.ribbon_tab == TB_TAB && !app.tb_tools {
+                if app.ribbon_tab == TB_TAB && !app.tb_tab_shown() {
                     app.ribbon_tab = 2;
                 }
                 let tab = app.ribbon_tab;
@@ -154,8 +154,8 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                 }
             }
 
-            if app.tb_tools {
-                // Kontext-Register in Akzentfarbe
+            if app.tb_tab_shown() {
+                // Kontext-Register in Akzentfarbe (bleibt, solange ein Schriftkopf eingefügt ist)
                 ui.add_space(6.0);
                 let name = crate::i18n::tr("Schriftkopf");
                 let active = app.ribbon_tab == TB_TAB;
@@ -170,8 +170,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                     ui.painter().rect_filled(Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0)), 1.5, k.accent);
                 }
                 if resp.on_hover_text(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder")).clicked() {
-                    app.ribbon_tab = TB_TAB;
-                    app.ribbon_collapsed = false;
+                    app.open_title_block(None);
                 }
             }
 

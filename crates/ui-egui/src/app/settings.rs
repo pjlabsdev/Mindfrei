@@ -127,6 +127,9 @@ pub(super) struct Settings {
     /// Schrift der Oberfläche: `None` = wie Office (Systemschrift), sonst eine mitgelieferte Schrift
     #[serde(default)]
     pub(super) ui_font: Option<String>,
+    /// Akzentfarbe der Oberfläche: `None` = wie das System, `"mindfrei"` = Türkis, sonst `#RRGGBB`
+    #[serde(default)]
+    pub(super) ui_accent: Option<String>,
     #[serde(default)]
     pub(super) last_update_check: u64,
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
@@ -187,6 +190,7 @@ impl Default for Settings {
             backup_secs: 60,
             default_font: None,
             ui_font: None,
+            ui_accent: None,
             last_update_check: 0,
             free_move: true,
             custom_keys: Vec::new(),
@@ -216,6 +220,7 @@ impl Mindfrei {
         self.backup_secs = d.backup_secs;
         self.default_font = None;
         self.set_ui_font(None);
+        self.ui_accent = None;
         self.free_move = d.free_move;
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;

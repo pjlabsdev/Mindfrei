@@ -80,6 +80,12 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         ui.end_row();
+        ui.label(crate::i18n::tr("Akzentfarbe:"));
+        accent_choice(app, ui);
+        ui.end_row();
+        ui.label("");
+        hint(ui, k, "Schaltflächen, Auswahl, Register und Fortschrittsbalken. „Wie das System“ übernimmt die Farbe aus den Einstellungen des Betriebssystems.");
+        ui.end_row();
         ui.label(crate::i18n::tr("Arbeitsfläche:"));
         ui.horizontal(|ui| {
             for (m, l) in [(CanvasMode::Light, "Hell"), (CanvasMode::Dark, "Dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
@@ -262,4 +268,45 @@ pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if ui.button(crate::i18n::tr("Alle Einstellungen auf Standard")).clicked() {
         app.reset_settings();
     }
+}
+
+/// Akzentfarbe: wie das System, Türkis von Mindfrei oder eigene Farbe (Auswahl wie in den
+/// Systemeinstellungen plus Farbwähler).
+fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
+    use crate::app::accent;
+    ui.vertical(|ui| {
+        ui.horizontal(|ui| {
+            if ui.radio(app.ui_accent.is_none(), crate::i18n::tr("Wie das System")).clicked() {
+                app.ui_accent = None;
+            }
+            if ui.radio(app.ui_accent.as_deref() == Some(accent::MINDFREI), crate::i18n::tr("Türkis (Mindfrei)")).clicked() {
+                app.ui_accent = Some(accent::MINDFREI.into());
+            }
+        });
+        ui.horizontal(|ui| {
+            let cur = app.ui_accent.as_deref().and_then(accent::parse_hex);
+            for (name, v) in accent::SWATCHES {
+                let c = egui::Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8);
+                let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), egui::Sense::click());
+                let p = ui.painter();
+                p.circle_filled(rect.center(), 8.0, c);
+                if cur == Some(c) {
+                    p.circle_stroke(rect.center(), 9.5, egui::Stroke::new(1.5, ui.visuals().text_color()));
+                    p.circle_filled(rect.center(), 2.5, egui::Color32::WHITE);
+                }
+                if resp.on_hover_text(crate::i18n::tr(name)).clicked() {
+                    app.ui_accent = Some(accent::hex(c));
+                }
+            }
+            ui.add_space(6.0);
+            let mut c = cur.unwrap_or_else(accent::system);
+            let own = cur.is_some_and(|c| !accent::SWATCHES.iter().any(|(_, v)| accent::hex(c) == format!("#{v:06X}")));
+            if ui.radio(own, crate::i18n::tr("Eigene:")).clicked() && !own {
+                app.ui_accent = Some(accent::hex(c));
+            }
+            if ui.color_edit_button_srgba(&mut c).changed() {
+                app.ui_accent = Some(accent::hex(c));
+            }
+        });
+    });
 }
