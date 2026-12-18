@@ -133,7 +133,7 @@ crate, an egui interface and thin programs.
 
 | Path | Contents |
 |---|---|
-| `crates/core` | data model, layout, command engine (`engine.rs`), file formats (`mm`, `import`, `export`, `office`), pages, themes, templates, fonts |
+| `crates/core` | data model, layout, command engine (`engine.rs` and `engine/`), file formats (`mm`, `import`, `export`, `office`), pages, themes, templates, fonts |
 | `crates/mcp` | MCP server (JSON-RPC over stdio) on top of the engine |
 | `crates/ui-egui` | interface: ribbon, title bar, backstage, KeyTips, canvas, views, updates |
 | `apps/mindfrei` | the program (window, app icon) |
