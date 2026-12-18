@@ -43,6 +43,7 @@ use ribbon::MARKERS;
 mod settings;
 mod startup;
 mod commands;
+mod commands_view;
 mod files;
 mod output;
 mod editing;

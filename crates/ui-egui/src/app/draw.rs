@@ -11,6 +11,7 @@ mod pens;
 mod shapes;
 mod node_size;
 mod icon_paint;
+mod icon_more;
 mod industry;
 mod scene;
 mod scene_edges;
