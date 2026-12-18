@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod scrollbars;
+
 impl Mindfrei {
     pub(super) fn canvas(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
@@ -709,6 +711,12 @@ impl Mindfrei {
             }
         }
         self.finish_edit(finish, then_child);
+        // Scrollbalken: Blatt bzw. Map, im Fokus nur der Teilbaum
+        let content = sheet.as_ref().map_or_else(|| {
+            let b = layout.bounds;
+            Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h))
+        }, |s| s.block);
+        self.scrollbars(ui, area, content);
         if self.minimap {
             let t2 = t.clone();
             self.minimap(ui, area, &layout, &t2);
