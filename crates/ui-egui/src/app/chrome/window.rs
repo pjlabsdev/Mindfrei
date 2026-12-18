@@ -145,7 +145,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 app.page_tabs(ui, &k);
                 if !app.status.is_empty() {
                     ui.add_space(14.0);
-                    text(ui, crate::i18n::tr_dyn(&app.status));
+                    text(ui, crate::app::keys(&crate::i18n::tr_dyn(&app.status)));
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();

@@ -2469,3 +2469,16 @@ Vorlagen verwalten …	Manage templates …
 Aktuelles Normblatt als Vorlage speichern …	Save current sheet as template …
 Vorlage importieren …	Import template …
 Aktuelles Normblatt exportieren …	Export current sheet …
+{} MB von {} MB	{} MB of {} MB
+{} MB	{} MB
+Akzentfarbe:	Accent color:
+Türkis (Mindfrei)	Teal (Mindfrei)
+Eigene:	Custom:
+Blau	Blue
+Lila	Purple
+Rosa	Pink
+Rot	Red
+Orange	Orange
+Gelb	Yellow
+Grün	Green
+Schaltflächen, Auswahl, Register und Fortschrittsbalken. „Wie das System“ übernimmt die Farbe aus den Einstellungen des Betriebssystems.	Buttons, selection, tabs and progress bars. “Like the system” uses the color from the operating system’s settings.
