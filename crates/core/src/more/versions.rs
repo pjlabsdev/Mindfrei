@@ -39,10 +39,34 @@ pub(super) fn stamp() -> String {
 /// Legt eine Sicherung der gespeicherten Datei an und behält die neuesten `keep`.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn backup(path: &std::path::Path, keep: usize) -> Result<std::path::PathBuf> {
+    backup_at(path, keep, &stamp())
+}
+
+/// Sicherung mit vorgegebenem Zeitstempel. Name `<Zeit>-001.mm`, `-002` … : mehrere Sicherungen
+/// in derselben Sekunde bekommen je eine eigene Datei und bleiben chronologisch sortiert.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn backup_at(path: &std::path::Path, keep: usize, stamp: &str) -> Result<std::path::PathBuf> {
     let dir = versions_dir(path);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let target = dir.join(format!("{}.mm", stamp()));
-    std::fs::copy(path, &target).map_err(|e| format!("{}: {e}", target.display()))?;
+    let mut src = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut created = None;
+    for n in 1..=9999u32 {
+        let target = dir.join(format!("{stamp}-{n:03}.mm"));
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&target) {
+            Ok(f) => {
+                created = Some((target, f));
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("{}: {e}", target.display())),
+        }
+    }
+    let (target, mut f) = created.ok_or_else(|| format!("{}: kein freier Name", dir.display()))?;
+    if let Err(e) = std::io::copy(&mut src, &mut f).and_then(|_| f.sync_all()) {
+        drop(f);
+        let _ = std::fs::remove_file(&target);
+        return Err(format!("{}: {e}", target.display()));
+    }
     let mut list = list_versions(path);
     while list.len() > keep.max(1) {
         let old = list.remove(0);

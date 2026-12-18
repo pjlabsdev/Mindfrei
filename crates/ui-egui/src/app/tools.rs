@@ -134,7 +134,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.merge" | "file.mergePages" => {
                 self.commit_edit();
-                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_file() {
+                if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_file() {
                     let as_ = if id == "file.mergePages" { "pages" } else { "branch" };
                     if self.exec("file.merge", json!({"path": p.to_string_lossy(), "as": as_})).is_some() {
                         self.fit_next = true;
@@ -143,7 +143,7 @@ impl Mindfrei {
             }
             #[cfg(not(target_arch = "wasm32"))]
             "file.importFolder" => {
-                if let Some(p) = rfd::FileDialog::new().pick_folder() {
+                if let Some(p) = native::FileDlg::new().pick_folder() {
                     self.commit_edit();
                     if self.exec("file.importFolder", json!({"path": p.to_string_lossy(), "as": "branch"})).is_some() {
                         self.fit_next = true;
@@ -153,7 +153,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.exportBranch" => {
                 let name = sanitize(&self.s.map.nodes[self.s.sel].text);
-                let d = rfd::FileDialog::new()
+                let d = native::FileDlg::new()
                     .add_filter("Markdown", &["md"])
                     .add_filter("Mindmap (.mm)", &["mm"])
                     .add_filter("OPML", &["opml"])
@@ -171,7 +171,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.exportCalendar" => {
                 let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
-                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Kalender"), &["ics"]).set_file_name(format!("{name}.ics")).save_file() {
+                if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Kalender"), &["ics"]).set_file_name(format!("{name}.ics")).save_file() {
                     if self.exec("file.export", json!({"format": "ics", "path": p.to_string_lossy(), "pages": "all"})).is_some() {
                         self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), p.display());
                     }
@@ -180,7 +180,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.exportTasks" => {
                 let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
-                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Tabelle (.csv)"), &["csv"]).set_file_name(format!("{name}.csv")).save_file() {
+                if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Tabelle (.csv)"), &["csv"]).set_file_name(format!("{name}.csv")).save_file() {
                     if self.exec("file.export", json!({"format": "csv", "path": p.to_string_lossy(), "pages": "all"})).is_some() {
                         self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), p.display());
                     }
@@ -195,11 +195,11 @@ impl Mindfrei {
             }
             #[cfg(not(target_arch = "wasm32"))]
             "file.exportBatch" => {
-                let Some(files) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_files() else { return true };
-                let Some(dir) = rfd::FileDialog::new().set_title(crate::i18n::tr("Zielordner für den Stapelexport (PDF)")).pick_folder() else { return true };
+                let Some(files) = native::FileDlg::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_files() else { return true };
+                let Some(dir) = native::FileDlg::new().set_title(crate::i18n::tr("Zielordner für den Stapelexport (PDF)")).pick_folder() else { return true };
                 let files: Vec<String> = files.iter().map(|f| f.to_string_lossy().to_string()).collect();
                 match self.s.execute("file.exportBatch", json!({"files": files, "format": "pdf", "dir": dir.to_string_lossy()})) {
-                    Ok(v) => self.status = crate::i18n::trf("{} exportiert, {} fehlgeschlagen", &[&v["written"].as_array().map_or(0, Vec::len).to_string(), &v["failed"].as_array().map_or(0, Vec::len).to_string()]),
+                    Ok(v) => self.status = crate::i18n::trf("{} exportiert, {} fehlgeschlagen", &[&v["exported"].as_u64().unwrap_or(0).to_string(), &v["failed"].as_array().map_or(0, Vec::len).to_string()]),
                     Err(e) => self.status = e,
                 }
             }
@@ -339,7 +339,7 @@ impl Mindfrei {
                 #[cfg(not(target_arch = "wasm32"))]
                 match action {
                     Some(("add", _)) => {
-                        if let Some(p) = rfd::FileDialog::new().pick_file() {
+                        if let Some(p) = native::FileDlg::new().pick_file() {
                             self.exec("node.attachment", json!({"id": id, "file": p.to_string_lossy()}));
                         }
                     }
@@ -347,7 +347,7 @@ impl Mindfrei {
                         self.exec("node.attachment", json!({"id": id, "remove": n}));
                     }
                     Some(("save", n)) => {
-                        if let Some(p) = rfd::FileDialog::new().set_file_name(&n).save_file() {
+                        if let Some(p) = native::FileDlg::new().set_file_name(&n).save_file() {
                             self.exec("node.attachment", json!({"id": id, "save": n, "to": p.to_string_lossy()}));
                         }
                     }

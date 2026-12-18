@@ -109,27 +109,17 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Exportieren",
             menu: &["Datei"],
             shortcut: None,
-            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
+            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen)} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
             enabled: always,
             run: |s, p| {
-                let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
-                let fmt = if fmt == "jpeg" { "jpg".to_string() } else { fmt };
+                let fmt = norm_format(str_param(p, "format").unwrap_or("md"));
                 let scope = match str_param(p, "pages") {
                     None => export::Scope::Current,
                     Some(v) => export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
                 };
                 let path = str_param(p, "path");
-                let parts: Vec<Vec<u8>> = if export::RENDERED.contains(&fmt.as_str()) {
-                    let r = renderer().ok_or("Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli")?;
-                    r(s, &fmt, scope)?
-                } else if export::DOCUMENTS.contains(&fmt.as_str()) {
-                    // PowerPoint zeigt ein Bild der Map, wenn ein Zeichenkern da ist
-                    let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
-                    vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
-                } else {
-                    return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, json, km, ics, csv, enex, png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps)"));
-                };
-                let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg" | "json" | "km" | "ics" | "csv" | "enex" | "eps" | "ps");
+                let parts = export_parts(s, &fmt, scope)?;
+                let text = is_text(&fmt);
                 let Some(path) = path else {
                     return match parts.as_slice() {
                         [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
@@ -137,18 +127,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                         _ => Err("`path` fehlt (Binärformat)".into()),
                     };
                 };
-                let total = parts.len();
-                let mut written = Vec::new();
-                for (i, bytes) in parts.iter().enumerate() {
-                    let target = export::numbered_path(std::path::Path::new(path), i, total);
-                    std::fs::write(&target, bytes).map_err(|e| format!("{}: {e}", target.display()))?;
-                    written.push(target.display().to_string());
-                }
+                let mode = if p.get("overwrite").and_then(Json::as_bool) == Some(true) { export::Overwrite::All } else { export::Overwrite::Chosen };
+                let written = write_parts(s, &parts, std::path::Path::new(path), mode, &[], &Default::default())?;
                 let bytes: usize = parts.iter().map(Vec::len).sum();
-                if total == 1 {
-                    Ok(json!({"path": path, "bytes": bytes}))
+                if let [one] = written.as_slice() {
+                    Ok(json!({"path": one.display().to_string(), "bytes": bytes}))
                 } else {
-                    Ok(json!({"paths": written, "bytes": bytes}))
+                    Ok(json!({"paths": written.iter().map(|w| w.display().to_string()).collect::<Vec<_>>(), "bytes": bytes}))
                 }
             },
             undoable: false,

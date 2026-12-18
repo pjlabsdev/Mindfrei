@@ -183,6 +183,7 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         let status = p.app.status.clone();
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
         p.outside.clear();
+        native::take_requests();
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             p.click(at);
             p.frames(vec![], 3);
@@ -190,7 +191,9 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         if r.is_err() {
             return (None, format!("{name} [ABSTURZ]"), vec![]);
         }
-        let changed = p.app.s.undo.len() != undo || p.app.status != status || !p.outside.is_empty() || p.still() != base;
+        // ein angefordertes Dateifenster bzw. eine Rückfrage zählt als Wirkung
+        let asked = !native::take_requests().is_empty();
+        let changed = asked || p.app.s.undo.len() != undo || p.app.status != status || !p.outside.is_empty() || p.still() != base;
         if depth + 1 == path.len() {
             // gleich viele Bilder wie vor dem nächsten Klick, damit Rolllisten gleich stehen
             p.still();
@@ -206,13 +209,9 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
 /// Klicks, die in der Beispiel-Map zu Recht nichts ändern (schon gewählt, nichts zu tun) oder
 /// im Test nur ein Dateifenster des Systems öffnen würden.
 const EXPECTED_NO_EFFECT: &[&str] = &[
-    // Dateifenster des Systems (im Test ohne Bildschirm nicht vorhanden)
-    "Start: Speichern (Strg+S)",
-    "Einfügen: Bild",
-    "Folien: Power- Point",
-    // ausgegraut: nichts rückgängig zu machen
-    "Start: Rückgängig (Strg+Z)",
-    "Start: Wiederholen (Strg+Umschalt+Z)",
+    // ausgegraut: nichts rückgängig zu machen (Tastenkürzel je System verschieden, siehe `plain`)
+    "Start: Rückgängig",
+    "Start: Wiederholen",
     // ist schon so
     "Start: Seite 1",
     "Start: Mindmap",
@@ -234,6 +233,81 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Design: Wasserzeichen › Kein Wasserzeichen",
     "Format: Größe › 1",
 ];
+
+/// Name ohne angehängtes Tastenkürzel: „Start: Rückgängig (Strg+Z)“ bzw. „(⌘Z)“ → „Start: Rückgängig“.
+fn plain(name: &str) -> &str {
+    match name.rfind(" (") {
+        Some(i) if name.ends_with(')') && ["Strg", "Ctrl", "⌘", "⌥", "⇧"].iter().any(|k| name[i..].contains(k)) => &name[..i],
+        _ => name,
+    }
+}
+
+#[test]
+fn shortcut_suffix_is_ignored_for_expected_names() {
+    assert_eq!(plain("Start: Rückgängig (Strg+Z)"), "Start: Rückgängig");
+    assert_eq!(plain("Start: Wiederholen (⇧⌘Z)"), "Start: Wiederholen");
+    assert_eq!(plain("Datei: Mindmap (.mm)"), "Datei: Mindmap (.mm)");
+}
+
+/// Mit Verlauf sind Rückgängig und Wiederholen aktiv und wirken.
+#[test]
+fn undo_and_redo_buttons_work_with_history() {
+    let mut p = Probe::new(0);
+    p.app.s.execute("node.addChild", json!({"text": "neu"})).unwrap();
+    let click = |p: &mut Probe, label: &str| {
+        p.still();
+        let (_, texts) = p.frames(vec![], 1);
+        let ts = p.targets();
+        let t = ts.iter().find(|t| p.name_of(t, &texts).starts_with(crate::i18n::tr(label))).cloned().unwrap_or_else(|| panic!("keine Schaltfläche {label}"));
+        p.click(t.rect.center());
+        p.frames(vec![], 3);
+    };
+    click(&mut p, "Rückgängig");
+    assert_eq!((p.app.s.undo.len(), p.app.s.redo.len()), (0, 1));
+    click(&mut p, "Wiederholen");
+    assert_eq!((p.app.s.undo.len(), p.app.s.redo.len()), (1, 0));
+}
+
+/// Speichern unter fordert ein Speicherfenster für .mm an (im Test ohne Fenster, Abbruch).
+#[test]
+fn save_as_requests_the_matching_dialog() {
+    let mut p = Probe::new(0);
+    native::answer(None, false);
+    native::take_requests();
+    p.app.save(true);
+    let r = native::take_requests();
+    assert_eq!(r.len(), 1, "{r:?}");
+    assert_eq!(r[0].kind, Some(native::Kind::SaveFile));
+    assert!(r[0].file_name.ends_with(".mm") && r[0].filters.iter().any(|f| f.ends_with(": mm")), "{r:?}");
+    assert!(p.app.s.path.is_none());
+}
+
+/// Export mit nummerierten Dateien fragt nach genau den vorhandenen Dateien.
+#[test]
+fn numbered_export_asks_about_the_actual_files() {
+    register_renderer();
+    let d = std::env::temp_dir().join(format!("mf-abnahme-ui-nummer-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("Plan-2.svg"), "vorher").unwrap();
+    let mut p = Probe::new(0);
+    p.app.s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+    p.app.export_all_pages = true;
+    // Nein: nichts wird geschrieben
+    native::answer(Some(vec![d.join("Plan.svg")]), false);
+    native::take_requests();
+    p.app.export("svg");
+    let r = native::take_requests();
+    let kept = std::fs::read(d.join("Plan-2.svg")).unwrap() == b"vorher" && !d.join("Plan-1.svg").exists();
+    // Ja: beide Seiten
+    native::answer(Some(vec![d.join("Plan.svg")]), true);
+    p.app.export("svg");
+    let replaced = std::fs::read(d.join("Plan-2.svg")).unwrap() != b"vorher" && d.join("Plan-1.svg").exists();
+    native::answer(None, false);
+    let _ = std::fs::remove_dir_all(&d);
+    assert!(r.iter().any(|q| q.kind == Some(native::Kind::Confirm) && q.file_name.contains("Plan-2.svg") && !q.file_name.contains("Plan-1.svg")), "{r:?}");
+    assert!(kept && replaced);
+}
 
 #[test]
 #[ignore = "lang: klickt jede Schaltfläche einzeln (cargo test --release -- --ignored every_button)"]
@@ -304,7 +378,7 @@ fn every_button_does_something() {
     for c in &crashed {
         eprintln!("FEHLER {c}");
     }
-    let dead: Vec<&String> = dead.iter().filter(|d| !EXPECTED_NO_EFFECT.iter().any(|e| d.as_str() == *e || d.ends_with(&format!(" {e}")))).collect();
+    let dead: Vec<&String> = dead.iter().filter(|d| !EXPECTED_NO_EFFECT.iter().any(|e| plain(d) == *e || plain(d).ends_with(&format!(" {e}")))).collect();
     assert!(dead.is_empty() && crashed.is_empty(), "ohne Wirkung: {dead:?}\nFehler: {crashed:?}");
 }
 

@@ -53,6 +53,8 @@ mod measure;
 mod drags;
 mod canvas;
 mod confirm;
+#[cfg(not(target_arch = "wasm32"))]
+mod native;
 mod render;
 mod frame;
 pub(crate) use settings::*;
@@ -324,6 +326,9 @@ use std::rc::Rc;
 
 #[cfg(test)]
 mod headless;
+
+#[cfg(test)]
+mod bugreport_tests;
 
 #[cfg(test)]
 mod perf;
