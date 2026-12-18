@@ -184,7 +184,8 @@ impl Mindfrei {
         // Reste früherer Updates auch ohne automatische Prüfung entfernen
         static CLEANUP: std::sync::Once = std::sync::Once::new();
         CLEANUP.call_once(crate::update::cleanup);
-        if !self.auto_update || self.update_checked {
+        // Tests fragen nie im Netz nach: ein gefundenes Update öffnete sonst mitten im Test sein Fenster
+        if cfg!(test) || !self.auto_update || self.update_checked {
             return;
         }
         self.update_checked = true;

@@ -1171,9 +1171,8 @@ Aufgabe|Ende	Término
 Maßstab	Escala
 Auf ein Blatt verkleinern	Reduzir a uma folha
 Kopfzeile	Cabeçalho
-Maßstab {} %	Escala {} %
+Maßstab {}	Escala {}
 Maßstab: 1 Blatt	Escala: 1 folha
-Druckmaßstab: 100 % = Schrift so groß wie eingestellt; größer braucht mehr Seiten	Escala de impressão: 100 % = texto do tamanho definido; maior precisa de mais páginas
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Cabeçalho em cada folha: esquerda, centro, direita – também na impressão e no PDF
 Eigener:	Próprio:
 Mitte	Centro
@@ -1185,10 +1184,10 @@ Anzahl Seiten	número de páginas
 Dateiname	nome do arquivo
 Titel · Datum · Seite x von y	Título · data · página x de y
 Keine Kopfzeile	Sem cabeçalho
-{} × {} mm · Maßstab {} %	{} × {} mm · escala {} %
-{} × {} mm · {} Seiten · Maßstab {} %	{} × {} mm · {} páginas · escala {} %
+{} × {} mm · Maßstab {}	{} × {} mm · escala {}
+{} × {} mm · {} Seiten · Maßstab {}	{} × {} mm · {} páginas · escala {}
  · {} × {} = {} Seiten	 · {} × {} = {} páginas
-auf ein Blatt verkleinert ({} %)	reduzido a uma folha ({} %)
+auf ein Blatt verkleinert ({})	reduzido a uma folha ({})
 Markierte Punkte je eine Größe größer (Verhältnisse bleiben)	Cada tópico selecionado um tamanho maior (as proporções se mantêm)
 Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)	Cada tópico selecionado um tamanho menor (as proporções se mantêm)
 Alles größer	Aumentar tudo
@@ -2516,3 +2515,13 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: linha com as seman
 Gantt: Heute-Linie ein/aus	Gantt: linha de hoje liga/desliga
 Gantt: Jahr ein/aus	Gantt: ano liga/desliga
 Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
+Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
+Blätter	Folhas
+Gewähltes Feld	Campo selecionado
+Platzhalter ▾	Espaço reservado ▾
+Schriftkopf schließen	Fechar legenda
+Vorlage	Modelo
+Vorlagen …	Modelos …
+Eigene Aufteilung	Layout próprio
+Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Escala de impressão: 1:1 = texto no tamanho definido, 1:2 = metade, 2:1 = dobro (precisa de mais páginas)
+Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Proporção como nos desenhos, p. ex. 1:2 ou 2:1

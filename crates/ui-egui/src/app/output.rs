@@ -122,7 +122,7 @@ impl Mindfrei {
         } else {
             format!("{:.0} × {:.0} mm", sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT)
         };
-        crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: format!("{:.0} %", sheets.scale * 100.0), format }
+        crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: crate::page::scale_ratio(sheets.scale), format }
     }
 
     /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und

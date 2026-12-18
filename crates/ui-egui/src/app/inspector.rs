@@ -3,8 +3,15 @@
 use crate::app::syslook::SysUi as _;
 use super::*;
 
+mod title_block;
+
 impl Mindfrei {
     pub(super) fn inspector(&mut self, ui: &mut egui::Ui) {
+        // Schriftkopf-Werkzeuge offen (Klick auf den Schriftkopf): seine Eigenschaften zeigen
+        if self.tb_tools {
+            self.title_block_inspector(ui);
+            return;
+        }
         let id = self.s.sel;
         let depth = self.s.map.depth(id);
         ui.add_space(6.0);

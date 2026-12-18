@@ -63,7 +63,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"style": st.encode()}))
         }),
-        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Prozent 10–400 (Druckmaßstab, 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Maßstab als Verhältnis \"1:2\", \"2:1\" … oder Prozent 10–400 (Druckmaßstab, 1:1 = 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
             let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             if let Some(v) = str_param(p, "paper") {
                 if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("unbegrenzt") {
@@ -99,7 +99,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(f) = p.get("fitOne").and_then(Json::as_bool) {
                 ps.fit_one = f;
             }
-            if let Some(z) = num("scale") {
+            let scale = match p.get("scale") {
+                Some(Json::String(t)) => Some(crate::page::parse_scale(t).map(|f| f * 100.0).ok_or_else(|| format!("Maßstab „{t}“ nicht lesbar (z. B. 1:2 oder 2:1)"))?),
+                _ => num("scale"),
+            };
+            if let Some(z) = scale {
                 ps.scale_pct = z.clamp(10.0, 400.0);
                 ps.fit_one = false;
             }
@@ -109,7 +113,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
             }
             // Maßstab und Schriftkopf gelten fürs Blatt: dann auch das Blatt zeigen
-            if num("scale").is_some() || p.get("fitOne").is_some() || (p.get("header").is_some() && ps.has_header()) {
+            if scale.is_some() || p.get("fitOne").is_some() || (p.get("header").is_some() && ps.has_header()) {
                 ps.canvas = true;
             }
             crate::sheet::paper_params(&mut ps, p)?;
