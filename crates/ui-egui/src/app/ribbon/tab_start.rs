@@ -124,10 +124,15 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             });
             ui.horizontal(|ui| {
-                if small(ui, k, Icon::Up, "", &keys("Punkt nach oben verschieben (⌘↑)"), false, !is_root).clicked() {
+                // erster bzw. letzter Punkt einer Ebene kann nicht weiter nach oben bzw. unten
+                let (first, last) = match app.s.map.nodes[app.s.sel].parent.and_then(|p| app.s.map.nodes.get(p)) {
+                    Some(p) if app.multi.is_empty() => (p.children.first() == Some(&app.s.sel), p.children.last() == Some(&app.s.sel)),
+                    _ => (false, false),
+                };
+                if small(ui, k, Icon::Up, "", &keys("Punkt nach oben verschieben (⌘↑)"), false, !is_root && !first).clicked() {
                     app.run("node.up");
                 }
-                if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root).clicked() {
+                if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root && !last).clicked() {
                     app.run("node.down");
                 }
                 let more = small(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, sperren, ausrichten", false, true);

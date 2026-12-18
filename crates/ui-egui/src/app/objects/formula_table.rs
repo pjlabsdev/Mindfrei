@@ -245,12 +245,17 @@ impl Mindfrei {
                                 if r == 0 {
                                     te = te.font(FontId::new(14.0, draw::ui_bold()));
                                 }
-                                if selected {
-                                    te = te.background_color(k.accent_soft);
-                                } else if let Some(f) = e.t.fmt.fill(r, c).and_then(crate::theme::parse_hex) {
+                                // Zellfarbe auch bei gewählten Zellen zeigen, sonst sieht man „Färben“ erst
+                                // nach einem Klick woanders; die Auswahl zeigt ein Rahmen
+                                if let Some(f) = e.t.fmt.fill(r, c).and_then(crate::theme::parse_hex) {
                                     te = te.background_color(f.gamma_multiply(0.55));
+                                } else if selected {
+                                    te = te.background_color(k.accent_soft);
                                 }
                                 let resp = ui.add_sized([w, 22.0], te);
+                                if selected {
+                                    ui.painter().rect_stroke(resp.rect.expand(1.0), 3.0, egui::Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
+                                }
                                 if rs > 1 || cs > 1 {
                                     resp.clone().on_hover_text(crate::i18n::trf("Verbunden: {} × {} Zellen", &[&rs, &cs]));
                                 }
