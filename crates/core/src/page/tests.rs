@@ -195,3 +195,43 @@ fn norm_frame() {
     assert_eq!((s.lines.len(), s.labels.len()), (4, 0));
     assert_eq!(FrameKind::parse("iso"), Some(FrameKind::Norm));
 }
+
+/// Blatt fixieren (Standard): Zweig verschieben verschiebt das Blatt nicht; ragt die Map
+/// hinaus, kommen Blätter am Rand dazu, die vorhandenen bleiben liegen.
+#[test]
+fn fixed_sheet_stays_when_branches_move() {
+    let mut p = PageSetup { canvas: true, orientation: Orientation::Landscape, ..Default::default() };
+    assert!(p.fixed && p.pin.is_none());
+    let map = (0.0, 0.0, 400.0, 200.0);
+    let pin = p.pin_needed(map).expect("Lage festhalten");
+    p.pin = Some(pin);
+    assert!(p.pin_needed(map).is_none());
+    assert_eq!(p.sheets(map), pin);
+    // Zweig etwas nach rechts: Map wird breiter, Blatt bleibt
+    let moved = (0.0, 0.0, 500.0, 200.0);
+    assert_eq!(p.sheets(moved), pin);
+    assert_ne!(p.sheets_auto(moved).origin, pin.origin);
+    // weit nach rechts: eine Spalte mehr, gleicher Ursprung
+    let far = (0.0, 0.0, 400.0 + pin.page.0, 200.0);
+    let s = p.sheets(far);
+    assert_eq!((s.origin, s.cols, s.rows), (pin.origin, pin.cols + 1, pin.rows));
+    // weit nach links: Ursprung um genau ein Blatt verschoben
+    let left = (-pin.page.0, 0.0, 400.0 + pin.page.0, 200.0);
+    let s = p.sheets(left);
+    assert!((s.origin.0 - (pin.origin.0 - pin.page.0)).abs() < 0.01 && s.origin.1 == pin.origin.1 && s.cols == pin.cols + 1);
+    // Lage überlebt Speichern und Laden
+    let back = PageSetup::decode(&p.encode());
+    assert_eq!(back, p);
+    // anderes Papier oder anderer Maßstab: neu festhalten
+    let a3 = PageSetup { paper: "A3".into(), ..p.clone() };
+    assert!(a3.pin_needed(map).is_some());
+    let half = PageSetup { scale_pct: 50.0, ..p.clone() };
+    assert!(half.pin_needed(map).is_some());
+    // ausgeschaltet: Blatt folgt wieder der Map; das bleibt beim Speichern erhalten
+    let free = PageSetup { fixed: false, pin: None, ..p.clone() };
+    assert_eq!(free.sheets(moved), free.sheets_auto(moved));
+    assert!(free.pin_needed(map).is_none());
+    assert_eq!(PageSetup::decode(&free.encode()), free);
+    // ältere Dateien ohne Angabe: fixiert
+    assert!(PageSetup::decode("A3|500x300|auto|10|true|true").fixed);
+}

@@ -124,6 +124,8 @@ struct Sheet {
     block: Rect,
     /// innerhalb des äußeren Rands
     inner: Rect,
+    /// Lage des fixierten Blatts eben erst festgehalten: in die Map übernehmen
+    new_pin: bool,
 }
 
 /// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
@@ -349,6 +351,8 @@ mod headless;
 
 #[cfg(test)]
 mod bugreport_tests;
+#[cfg(test)]
+mod sheet_pin_tests;
 
 #[cfg(test)]
 mod perf;

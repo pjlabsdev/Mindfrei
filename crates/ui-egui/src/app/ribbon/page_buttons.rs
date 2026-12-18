@@ -61,6 +61,15 @@ pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.exec("style.paper", serde_json::json!({"margin": m}));
             }
         });
+        ui.separator();
+        let mut fixed = ps.fixed;
+        let can = ps.canvas && !ps.fit_one;
+        if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
+            app.run("paper.fix");
+        }
+        if ui.add_enabled(can && ps.fixed, egui::Button::new(crate::i18n::tr("Blatt neu an der Map ausrichten"))).clicked() {
+            app.run("paper.realign");
+        }
         ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
         if let Some(p) = pick {
             app.run(&format!("paper.{p}"));

@@ -44,10 +44,18 @@ impl Mindfrei {
 
         // Blatt im gewählten Papierformat (nicht im Fokus auf einen Teilbaum)
         let sheet = self.sheet_for(&painter, &lines, &layout);
+        // festgehaltene Lage still in die Map schreiben (kein eigener Rückgängig-Schritt)
+        if let Some(sh) = sheet.as_ref().filter(|s| s.new_pin) {
+            self.s.map.style.page = Some(sh.setup.encode());
+        }
         // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen
         {
             let key = egui::Id::unique("pj_sheet_shown");
-            let on = sheet.as_ref().map(|s| (s.sheets.cols, s.sheets.rows, (s.sheets.scale * 1000.0) as i32, (s.sheets.page.0 * 10.0) as i32));
+            // fixiertes Blatt: neue Blätter am Rand (Zweig hinausgezogen) springen die Ansicht nicht um
+            let on = sheet.as_ref().map(|s| {
+                let (c, r) = if s.setup.pins() { (0, 0) } else { (s.sheets.cols, s.sheets.rows) };
+                (c, r, (s.sheets.scale * 1000.0) as i32, (s.sheets.page.0 * 10.0) as i32)
+            });
             let before: Option<Option<(u32, u32, i32, i32)>> = ui.ctx().data(|d| d.get_temp(key));
             if before.is_some_and(|b| b != on) {
                 self.fit_next = true;

@@ -128,7 +128,7 @@ impl Mindfrei {
     /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und
     /// PDF die Map setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
     pub(super) fn sheet_for(&self, painter: &egui::Painter, lines: &Lines, layout: &Layout) -> Option<Sheet> {
-        let setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
+        let mut setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
         if !setup.canvas || self.view_root.is_some() {
             return None;
         }
@@ -157,13 +157,22 @@ impl Mindfrei {
         let e = probe.extent();
         let b = layout.bounds;
         let content = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
-        let sheets = setup.sheets((content.min.x, content.min.y, content.width(), content.height()));
+        let c = (content.min.x, content.min.y, content.width(), content.height());
+        // Blatt fixieren: Lage beim ersten Zeigen festhalten, danach wandert es nicht mehr mit
+        let new_pin = match setup.pin_needed(c) {
+            Some(p) => {
+                setup.pin = Some(p);
+                true
+            }
+            None => false,
+        };
+        let sheets = setup.sheets(c);
         let (ww, wh) = sheets.world_size();
         let block = Rect::from_min_size(pos2(sheets.origin.0, sheets.origin.1), vec2(ww, wh));
         let [l, t, r, b] = setup.insets();
         let z = sheets.scale;
         let inner = Rect::from_min_max(block.min + vec2(l, t) / z, block.max - vec2(r, b) / z);
-        Some(Sheet { setup, sheets, block, inner })
+        Some(Sheet { setup, sheets, block, inner, new_pin })
     }
 
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
