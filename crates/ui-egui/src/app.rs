@@ -39,6 +39,8 @@ mod slides_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
+mod progress;
+mod accent;
 use ribbon::MARKERS;
 
 mod settings;
@@ -247,6 +249,10 @@ pub struct Mindfrei {
     default_font: Option<String>,
     /// Schrift der Oberfläche (siehe Settings::ui_font)
     pub(crate) ui_font: Option<String>,
+    /// Akzentfarbe der Oberfläche (siehe Settings::ui_accent)
+    pub(crate) ui_accent: Option<String>,
+    /// zuletzt angewandte Akzentfarbe und ob das Fenster vorne war (neu lesen beim Zurückkommen)
+    applied_accent: Option<(Option<String>, bool)>,
     /// zum Neuladen der Schriften, wenn sich die Oberflächenschrift ändert
     fonts_ctx: egui::Context,
     drag_pos: Option<Pos2>,

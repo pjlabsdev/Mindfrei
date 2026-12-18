@@ -81,6 +81,7 @@ impl Tok {
             let v = if dark { d } else { l };
             Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
         };
+        let (accent, accent_soft, on_accent) = super::accent::derived(dark).unwrap_or((p(0x00838A, 0x4FD1C5), p(0xDDF4F3, 0x1D3D3B), p(0xFFFFFF, 0x062523)));
         Tok {
             dark,
             window: p(0xF3F3F3, 0x292929),
@@ -92,9 +93,9 @@ impl Tok {
             text: p(0x242424, 0xEEEEEE),
             dim: p(0x616161, 0xB0B0B0),
             disabled: p(0xB0B0B0, 0x707070),
-            accent: p(0x00838A, 0x4FD1C5),
-            accent_soft: p(0xDDF4F3, 0x1D3D3B),
-            on_accent: p(0xFFFFFF, 0x062523),
+            accent,
+            accent_soft,
+            on_accent,
             input_bg: p(0xFFFFFF, 0x1F1F1F),
             input_border: p(0xD1D1D1, 0x505050),
             menu_bg: p(0xFFFFFF, 0x303030),
