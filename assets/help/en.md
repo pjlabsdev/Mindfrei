@@ -368,6 +368,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - A task can be marked as a **milestone** (diamond).
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
+- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
 
 ## Brainstorming
 

@@ -57,6 +57,22 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.show_panel = !app.show_panel;
             }
         });
+        // in der Gantt-Ansicht: Zeitachse per Kontrollkästchen, wie Lineal und Gitternetzlinien
+        // im Register Ansicht von Word
+        if app.view == View::Gantt {
+            column(ui, |ui| {
+                let g = app.gantt;
+                if check(ui, "Heute-Linie", "Gantt: senkrechte rote Linie beim heutigen Datum", g.today) {
+                    app.run("view.ganttToday");
+                }
+                if check(ui, "Jahr", "Gantt: Zeile mit dem Jahr über den Monaten", g.year) {
+                    app.run("view.ganttYear");
+                }
+                if check(ui, "Kalenderwochen", "Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)", g.weeks) {
+                    app.run("view.ganttWeeks");
+                }
+            });
+        }
     });
     group(ui, k, "Zoom", |ui| {
         if big(ui, k, Icon::Zoom100, "Zoom auf\n100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", app.zoom * 100.0)]), false, true).clicked() {
@@ -78,7 +94,11 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    // Alles ein-/ausklappen steht im Register Start (Anordnen)
+    // Alles ein-/ausklappen steht im Register Start (Anordnen); die Gantt-Ansicht zeigt alle
+    // Aufgaben unabhängig vom Einklappen, dort steht stattdessen die Zeitachse unter Anzeigen
+    if app.view == View::Gantt {
+        return;
+    }
     group(ui, k, "Gliederung", |ui| {
         column(ui, |ui| {
             for lv in 1..=3 {

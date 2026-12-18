@@ -189,6 +189,23 @@ pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on
     resp.on_hover_text(tip)
 }
 
+/// Kontrollkästchen im Menüband (wie Lineal oder Gitternetzlinien im Register Ansicht von Word):
+/// so hoch wie eine kleine Schaltfläche, gibt `true` zurück, wenn es umgeschaltet wurde.
+pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
+    use crate::app::syslook::SysUi as _;
+    let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
+    let mut v = on;
+    let resp = ui
+        .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
+            ui.set_min_height(SMALL_H);
+            ui.add_space(4.0);
+            ui.sys_checkbox(&mut v, label)
+        })
+        .inner;
+    keytips::register(ui.ctx(), label, resp.rect);
+    resp.on_hover_text(tip).changed()
+}
+
 /// Welche Gruppen eines Registers gerade gezeichnet werden: alle, nur die vorderen (Zeile im
 /// Menüband) oder ein Bereich der hinteren (Liste „Weitere“). Breiten aus dem letzten Bild.
 #[derive(Default)]

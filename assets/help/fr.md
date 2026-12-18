@@ -368,6 +368,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - Une tâche peut être marquée comme **jalon** (losange).
 - « JO » signifie jours ouvrés (du lundi au vendredi).
 - **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
+- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601).
 
 ## Brainstorming
 

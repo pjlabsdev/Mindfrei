@@ -148,6 +148,9 @@ impl Mindfrei {
                 self.view = View::Map;
             }
             "view.minimap" => self.minimap = !self.minimap,
+            "view.ganttToday" => self.gantt.today = !self.gantt.today,
+            "view.ganttYear" => self.gantt.year = !self.gantt.year,
+            "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,
             "view.zen" => {
                 self.zen = !self.zen;
                 if let Some(c) = &self.ctx {

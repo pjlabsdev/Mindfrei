@@ -496,8 +496,10 @@ fn ribbon_fits_without_scrolling() {
     // auch das Kontext-Register „Schriftkopf“
     app.tb_tools = true;
     let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or("Schriftkopf");
-    for tab in 0..=ribbon::TB_TAB {
+    // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
+    for (tab, view) in (0..=ribbon::TB_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
+        app.view = view;
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

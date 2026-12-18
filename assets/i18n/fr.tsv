@@ -2506,3 +2506,13 @@ Menüband ein/aus	Afficher/masquer le ruban
 Nach Updates suchen …	Rechercher des mises à jour …
 Mindfrei	Mindfrei
 Ablage	Fichier
+Heute-Linie	Ligne d’aujourd’hui
+Jahr	Année
+Kalenderwochen	Semaines calendaires
+KW {}	S{}
+Gantt: senkrechte rote Linie beim heutigen Datum	Gantt : ligne rouge verticale à la date d’aujourd’hui
+Gantt: Zeile mit dem Jahr über den Monaten	Gantt : ligne avec l’année au-dessus des mois
+Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt : ligne avec les semaines calendaires (ISO 8601)
+Gantt: Heute-Linie ein/aus	Gantt : ligne d’aujourd’hui oui/non
+Gantt: Jahr ein/aus	Gantt : année oui/non
+Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
