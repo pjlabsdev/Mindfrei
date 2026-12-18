@@ -1,0 +1,189 @@
+//! Gliederungsansicht.
+
+use super::*;
+
+impl Mindfrei {
+    // ---------- Gliederung ----------
+
+    /// Thema für Ansichten, die auf der Fläche der Bedienoberfläche liegen (Gliederung, Gantt):
+    /// Schrift, Links und Astfarben passend zur hellen oder dunklen Oberfläche, nicht zum Papier.
+    pub(super) fn ui_theme(&self) -> (Theme, Tok) {
+        let mut t = self.theme().clone();
+        let k = Tok::of(&t);
+        t.background = k.card;
+        readable_on(&mut t, k.card);
+        t.text = k.text;
+        t.muted = k.dim;
+        t.root_fill = legible(t.root_fill, k.card);
+        for b in &mut t.branches {
+            *b = legible(*b, k.card);
+        }
+        (t, k)
+    }
+
+    pub(in crate::app) fn outline_view(&mut self, ui: &mut Ui) {
+        let (t, k) = self.ui_theme();
+        let rows = self.visible_order();
+        let mut finish: Option<bool> = None;
+        let mut then_child = false;
+        let narrow = self.outline_narrow;
+        let mut toggle = false;
+        // schmal: Blatt Papier in der Mitte auf grauem Grund; breit: über die ganze Fläche
+        egui::Frame::NONE.fill(if narrow { k.window } else { k.card }).show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            let full = ui.max_rect();
+            let seg = Rect::from_min_size(pos2(full.right() - 170.0, full.top() + 8.0), vec2(150.0, 24.0));
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                let avail = ui.available_width();
+                let w = if narrow { avail.min(780.0) } else { avail };
+                let paper = ui.painter().add(egui::Shape::Noop);
+                let top = ui.cursor().top();
+                ui.horizontal_top(|ui| {
+                ui.add_space((avail - w) / 2.0);
+                ui.vertical(|ui| {
+                ui.set_width(w);
+                ui.add_space(if narrow { 40.0 } else { 18.0 });
+                for id in rows {
+                    let d = self.depth_rel(id);
+                    let n = self.s.map.nodes[id].clone();
+                    let selected = self.s.sel == id;
+                    let fs = match d {
+                        0 => 20.0,
+                        1 => 16.0,
+                        _ => 14.0,
+                    };
+                    let h = fs * 1.55 + if n.has_task() || !n.tags().is_empty() { 16.0 } else { 0.0 };
+                    let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
+                    if self.center_on == Some(id) {
+                        ui.scroll_to_rect(row, None);
+                        self.center_on = None;
+                    }
+                    let painter = ui.painter().clone();
+                    let p = &painter;
+                    if selected {
+                        p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.accent_soft);
+                    } else if resp.hovered() {
+                        p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.hover);
+                    }
+                    let x0 = row.left() + 36.0 + d as f32 * 26.0;
+                    let cy = row.top() + fs * 0.78;
+                    let col = legible(draw::branch_color(&self.s.map, &t, id), k.card);
+                    // Aufklapp-Dreieck
+                    let tri = Rect::from_center_size(pos2(x0 - 14.0, cy), vec2(16.0, 16.0));
+                    if !n.children.is_empty() && d > 0 {
+                        let pts = if n.folded {
+                            vec![pos2(tri.left() + 5.0, tri.top() + 3.0), pos2(tri.right() - 4.0, tri.center().y), pos2(tri.left() + 5.0, tri.bottom() - 3.0)]
+                        } else {
+                            vec![pos2(tri.left() + 3.0, tri.top() + 5.0), pos2(tri.right() - 3.0, tri.top() + 5.0), pos2(tri.center().x, tri.bottom() - 4.0)]
+                        };
+                        p.add(egui::Shape::convex_polygon(pts, k.dim, Stroke::NONE));
+                    } else if d > 0 {
+                        p.circle_filled(pos2(tri.center().x, cy), 3.0, col);
+                    }
+                    let mut x = x0;
+                    if self.s.map.style.numbering {
+                        if let Some(num) = self.s.map.number(id) {
+                            let g = p.layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim);
+                            let w = g.size().x;
+                            p.galley(pos2(x, cy - g.size().y / 2.0), g, k.dim);
+                            x += w + 8.0;
+                        }
+                    }
+                    for ic in draw::icons_of(&self.s.map, id) {
+                        draw::paint_icon(&mut draw::EguiPen { painter: p }, &ic, pos2(x + 8.0, cy), 14.0);
+                        x += 18.0;
+                    }
+                    let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
+                    if editing {
+                        let r = Rect::from_min_max(pos2(x - 4.0, row.top() + 1.0), pos2(row.right() - 40.0, row.top() + fs * 1.5));
+                        let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
+                        let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
+                        let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                        if let Some(e) = &mut self.edit {
+                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(d <= 1))).desired_width(r.width()));
+                            if e.focus {
+                                out.request_focus();
+                                e.focus = false;
+                            } else if out.lost_focus() && !enter && !tab && !esc {
+                                finish = Some(true);
+                            }
+                        }
+                        if enter || tab {
+                            finish = Some(true);
+                            then_child = tab;
+                        }
+                        if esc {
+                            finish = Some(false);
+                        }
+                    } else {
+                        let color = if d == 1 { col } else { t.text };
+                        let text = n.text.replace('\n', " ");
+                        let g = p.layout_no_wrap(text, FontId::new(fs, family(draw::is_bold(&self.s.map, id, d))), color);
+                        let w = g.size().x;
+                        p.galley(pos2(x, cy - g.size().y / 2.0), g, color);
+                        let mut mx = x + w + 10.0;
+                        if !n.note.is_empty() {
+                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
+                            mx += 40.0;
+                        }
+                        if let Some(l) = &n.link {
+                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                        }
+                    }
+                    if n.has_task() || !n.tags().is_empty() {
+                        let mut parts = n.tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
+                        if let Some(tl) = draw::task_line(&self.s.map, id) {
+                            parts.push(tl);
+                        }
+                        p.text(pos2(x, row.top() + fs * 1.45), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim);
+                    }
+                    if resp.clicked() {
+                        if let Some(pos) = resp.interact_pointer_pos() {
+                            if tri.expand(4.0).contains(pos) && !n.children.is_empty() {
+                                self.toggle_fold(id);
+                                continue;
+                            }
+                        }
+                        if !editing {
+                            self.commit_edit();
+                        }
+                        self.s.sel = id;
+                    }
+                    if resp.double_clicked() {
+                        self.start_edit(id, false, None);
+                    }
+                }
+                ui.add_space(40.0);
+                });
+                });
+                if narrow {
+                    let left = ui.min_rect().left() + (avail - w) / 2.0;
+                    let r = Rect::from_min_max(pos2(left, top + 16.0), pos2(left + w, ui.min_rect().bottom()));
+                    let shadow = egui::epaint::Shadow { offset: [0, 2], blur: 12, spread: 0, color: Color32::from_black_alpha(40) }.as_shape(r, 4.0);
+                    ui.painter().set(paper, egui::Shape::Vec(vec![shadow.into(), egui::Shape::rect_filled(r, 4.0, k.card)]));
+                }
+            });
+            // Umschalter schmal/breit oben rechts
+            let p = ui.painter_at(full);
+            p.rect_filled(seg, 6.0, k.card);
+            p.rect_stroke(seg, 6.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
+            for (i, (label, on)) in [(crate::i18n::tr("Schmal"), narrow), (crate::i18n::tr("Breit"), !narrow)].into_iter().enumerate() {
+                let r = Rect::from_min_size(seg.min + vec2(i as f32 * seg.width() / 2.0, 0.0), vec2(seg.width() / 2.0, seg.height())).shrink(2.0);
+                let resp = ui.interact(r, egui::Id::unique("outline_width").with(i), Sense::click());
+                if on {
+                    p.rect_filled(r, 5.0, k.accent_soft);
+                } else if resp.hovered() {
+                    p.rect_filled(r, 5.0, k.hover);
+                }
+                p.text(r.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.0), if on { k.text } else { k.dim });
+                if resp.clicked() && !on {
+                    toggle = true;
+                }
+            }
+        });
+        if toggle {
+            self.run(if narrow { "view.outlineWide" } else { "view.outlineNarrow" });
+        }
+        self.finish_edit(finish, then_child);
+    }
+}

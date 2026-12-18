@@ -1,0 +1,238 @@
+//! Öffnen, Speichern und Anfragen von außen.
+
+use super::*;
+
+impl Mindfrei {
+    // ---------- Dateien ----------
+
+    pub(super) fn load(&mut self, path: PathBuf) {
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+            match self.s.execute("file.import", json!({"path": path.to_string_lossy()})) {
+                Ok(_) => {
+                    self.clear_saved_backups();
+                    self.after_document_change();
+                    self.status = format!("Importiert: {} – beim Speichern als .mm", path.display());
+                }
+                Err(e) => self.status = e,
+            }
+            return;
+        }
+        match Session::open(&path) {
+            Ok(sess) => self.opened(sess, &path),
+            // geschützte Datei: nach dem Kennwort fragen
+            Err(e) if e == crate::crypt::NEEDS_PASSWORD => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Open(path))),
+            Err(e) => self.status = format!("Konnte die Datei nicht öffnen: {e}"),
+        }
+    }
+
+    pub(super) fn opened(&mut self, sess: Session, path: &std::path::Path) {
+        self.s = sess;
+        self.clear_saved_backups();
+        self.after_document_change();
+        self.status = format!("Geöffnet: {} ({} Punkte)", path.display(), self.s.map.count());
+        self.remember(path);
+    }
+
+    pub(super) fn after_document_change(&mut self) {
+        self.fit_next = true;
+        self.open_fit = true;
+        self.edit = None;
+        self.view_root = None;
+        self.multi.clear();
+        self.link_from = None;
+        self.sel_arrow = None;
+        self.painter_from = None;
+        self.format_clip = None;
+        self.link_pick = None;
+        self.present = None;
+        self.drag_node = None;
+        self.drag_pos = None;
+        self.drag_bend = None;
+        self.drag_part = None;
+        self.last_layout = None;
+        self.center_on = None;
+        // Fenster, die sich auf Punkte der alten Map beziehen, schließen
+        self.formula_edit = None;
+        self.table_edit = None;
+        self.replace = None;
+        self.page_rename = None;
+        self.tb_edit = None;
+        self.comment_draft.clear();
+        self.board = Default::default();
+        if self.view == View::Gantt {
+            self.view = View::Map;
+        }
+        self.run_search();
+    }
+
+    /// Alle gemerkten Punkt-Kennungen prüfen (nach Rückgängig, Befehlen, Laden).
+    pub(crate) fn sanitize_ids(&mut self) {
+        let m = &self.s.map;
+        let ok = |id: NodeId| id < m.nodes.len() && m.nodes[id].alive;
+        let fix = |o: &mut Option<NodeId>| {
+            if o.is_some_and(|id| !ok(id)) {
+                *o = None;
+            }
+        };
+        fix(&mut self.view_root);
+        fix(&mut self.link_from);
+        fix(&mut self.painter_from);
+        fix(&mut self.format_clip);
+        fix(&mut self.link_pick);
+        fix(&mut self.center_on);
+        if self.drag_node.is_some_and(|id| !ok(id)) {
+            self.drag_node = None;
+            self.drag_pos = None;
+        }
+        self.multi.retain(|&id| ok(id));
+        self.hits.retain(|&id| ok(id));
+        if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
+            self.edit = None;
+        }
+        if self.sel_arrow.is_some_and(|i| i >= m.arrows.len()) {
+            self.sel_arrow = None;
+        }
+        if self.last_layout.as_ref().is_some_and(|l| l.placed.iter().any(|p| !ok(p.id))) {
+            self.last_layout = None;
+        }
+    }
+
+    pub(super) fn remember(&mut self, path: &std::path::Path) {
+        let s = path.to_string_lossy().to_string();
+        self.recent.retain(|r| r != &s);
+        self.recent.insert(0, s);
+        self.recent.truncate(8);
+    }
+
+    /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
+    pub(super) fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        let undo_before = self.s.undo.len();
+        let page_before = (self.s.map.page_index, self.s.map.page_count());
+        match self.s.execute(id, params) {
+            Ok(v) => {
+                // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
+                if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
+                    self.sel_arrow = None;
+                }
+                // ein Befehl hat die Map geändert: den betroffenen Punkt wieder als ausgewählt zeigen
+                if self.s.undo.len() != undo_before {
+                    self.deselected = None;
+                }
+                // Rückgängig über einen Seitenwechsel: Auswahl und Fenster gehören zur alten Seite
+                if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {
+                    self.s.sel = self.s.map.root;
+                    let view = self.view;
+                    self.after_document_change();
+                    self.view = view;
+                }
+                self.sanitize_ids();
+                self.handle_requests();
+                self.run_search();
+                Some(v)
+            }
+            Err(e) => {
+                self.status = e;
+                None
+            }
+        }
+    }
+
+    pub(super) fn handle_requests(&mut self) {
+        for r in std::mem::take(&mut self.s.ui_requests) {
+            match r {
+                engine::UiRequest::Dialog("open") => self.do_pending(Pending::Open),
+                engine::UiRequest::Dialog("password") => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Set)),
+                engine::UiRequest::Dialog(_) => {
+                    self.save(true);
+                }
+                engine::UiRequest::Edit(id) => self.start_edit(id, false, None),
+            }
+        }
+    }
+
+    /// Offene Eingaben (Punkttext, Schriftkopf, Kanban-Karte, Seitenname) gehören zu dem
+    /// Dokument, das gleich gespeichert, geschlossen oder ersetzt wird.
+    pub(super) fn commit_document_edits(&mut self) -> bool {
+        if self.formula_edit.is_some() || self.table_edit.is_some() {
+            let msg = crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").to_string();
+            self.status = msg.clone();
+            if self.confirm {
+                self.dialog_error = Some(msg);
+            }
+            return false;
+        }
+        self.commit_edit();
+        self.commit_tb_edit();
+        if let Some((id, text, _)) = self.board.edit.take() {
+            let text = text.trim();
+            if self.s.map.nodes.get(id).is_some_and(|n| n.alive) && !text.is_empty() && self.s.map.nodes[id].text != text {
+                self.exec("node.edit", json!({"id": id, "newText": text}));
+            }
+        }
+        if let Some(name) = self.board.new_col.take() {
+            if !name.trim().is_empty() {
+                self.exec("node.addMain", json!({"text": name.trim()}));
+            }
+        }
+        if let Some((index, title)) = self.page_rename.take() {
+            let title = title.trim();
+            if !title.is_empty() && self.s.map.page_titles().get(index).is_some_and(|old| old != title) && self.exec("page.rename", json!({"index": index, "title": title})).is_none() {
+                return false;
+            }
+        }
+        true
+    }
+
+    pub(super) fn save(&mut self, as_new: bool) -> bool {
+        if !self.commit_document_edits() {
+            return false;
+        }
+        let path = if as_new || self.s.path.is_none() {
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let mut d = rfd::FileDialog::new().add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"]);
+                d = d.set_file_name(format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)));
+                d.save_file()
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                None
+            }
+        } else {
+            self.s.path.clone()
+        };
+        let Some(mut path) = path else { return false };
+        if path.extension().is_none() {
+            path.set_extension("mm");
+        }
+        match self.s.save_to(path.clone()) {
+            Ok(()) => {
+                self.clear_saved_backups();
+                self.status = format!("Gespeichert: {}", path.display());
+                self.remember(&path);
+                // Versionsverlauf: jede gespeicherte Fassung (ohne Kennwortschutz) im Datenordner
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.s.password.is_none() {
+                    if let Some(dir) = extras::data_dir() {
+                        let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+                        let _ = crate::more::backup(&path, 50);
+                    }
+                }
+                true
+            }
+            Err(e) => {
+                self.status = format!("Speichern fehlgeschlagen: {e}");
+                if self.confirm {
+                    self.dialog_error = Some(self.status.clone());
+                }
+                false
+            }
+        }
+    }
+
+    /// Inhalt einer Exportdatei erzeugen (ohne Dialog), nur aktuelle Seite.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn export_bytes(&mut self, kind: &str) -> Result<Vec<u8>, String> {
+        self.export_pages(kind, export::Scope::Current)?.into_iter().next().ok_or_else(|| "nichts zu exportieren".to_string())
+    }
+}

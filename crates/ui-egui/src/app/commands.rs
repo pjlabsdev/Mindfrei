@@ -1,0 +1,223 @@
+//! Ausführen der Befehle aus Menüband, Tasten und Befehlssuche.
+
+use super::*;
+
+impl Mindfrei {
+    /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
+    pub(super) fn run(&mut self, id: &str) {
+        match id {
+            "node.child" => self.add_child(),
+            "node.sibling" => self.add_sibling(),
+            "node.main" => {
+                self.commit_edit();
+                self.s.sel = self.s.map.root;
+                self.add_child();
+            }
+            "node.edit" => self.start_edit(self.s.sel, false, None),
+            "node.delete" => self.delete_selected(),
+            "node.up" | "node.down" => {
+                self.exec(if id == "node.up" { "node.moveUp" } else { "node.moveDown" }, json!({}));
+            }
+            "node.indent" | "node.outdent" => {
+                self.commit_edit();
+                self.exec(id, json!({}));
+                self.center_on = Some(self.s.sel);
+            }
+            "node.home" => {
+                // zurück zum zentralen Thema (im Fokus: zum Fokuspunkt)
+                self.commit_edit();
+                self.multi.clear();
+                self.sel_arrow = None;
+                self.s.sel = self.view_root.unwrap_or(self.s.map.root);
+                self.center_on = Some(self.s.sel);
+            }
+            "node.fold" => self.toggle_fold(self.s.sel),
+            "node.bold" if self.multi.is_empty() && self.s.map.depth(self.s.sel) < 2 => {
+                // wie „format.bold“ und die Schaltfläche: zentrales Thema und Hauptthemen sind immer fett
+                self.status = "Zentrales Thema und Hauptthemen sind immer fett".into();
+            }
+            "node.bold" => {
+                // gemischte Auswahl: alle fett, sonst alle umschalten (wie Word)
+                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.nodes[i].bold);
+                self.exec_sel("node.font", json!({"bold": !all_bold}));
+            }
+            "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
+                self.commit_edit();
+                if id == "edit.paste" {
+                    self.paste_text(None);
+                } else if let Some(v) = self.exec(id, json!({})) {
+                    if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
+                        self.last_copy = t.to_string();
+                        self.pending_copy = Some(t.to_string());
+                    }
+                }
+            }
+            "node.note" => {
+                self.show_panel = true;
+                self.focus_note = true;
+            }
+            "node.link" => {
+                self.show_panel = true;
+                self.focus_link = true;
+            }
+            "node.floating" => {
+                self.commit_edit();
+                if let Some(v) = self.exec("node.addFloating", json!({})) {
+                    let id = v["id"].as_u64().unwrap_or(0) as usize;
+                    self.view = View::Map;
+                    self.start_edit(id, true, None);
+                }
+            }
+            "node.attach" => {
+                self.exec("node.attach", json!({}));
+            }
+            "node.detach" => {
+                self.exec("node.float", json!({"x": 280.0, "y": -240.0}));
+            }
+            "arrow.start" => {
+                self.commit_edit();
+                self.view = View::Map;
+                self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
+            }
+            "node.boundary" | "node.summary" => {
+                self.commit_edit();
+                self.exec(id, json!({}));
+            }
+            "node.linkPick" => {
+                self.view = View::Map;
+                self.link_pick = if self.link_pick.is_some() { None } else { Some(self.s.sel) };
+            }
+            "node.imagePick" => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(p) = rfd::FileDialog::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                    self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
+                }
+            }
+            "node.commentEdit" => {
+                self.show_panel = true;
+                self.focus_comment = true;
+            }
+            "node.callout" => self.exec_sel("node.callout", json!({})),
+            "node.italic" => {
+                let v = !self.s.map.nodes[self.s.sel].italic;
+                self.exec_sel("node.font", json!({"italic": v}));
+            }
+            "font.bigger" | "font.smaller" => {
+                // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
+                let delta = if id == "font.bigger" { 1 } else { -1 };
+                self.exec_sel("node.fontStep", json!({"delta": delta}));
+            }
+            "font.biggerPt" | "font.smallerPt" => {
+                // um einen Punkt wie Strg+] / Strg+[
+                let delta = if id == "font.biggerPt" { 1 } else { -1 };
+                self.exec_sel("node.fontStep", json!({"delta": delta, "points": true}));
+            }
+            "align.left" | "align.center" | "align.right" => {
+                // wie in Word: noch einmal drücken stellt die übliche Ausrichtung wieder her
+                let want = &id["align.".len()..];
+                let v = if self.s.map.nodes[self.s.sel].align.as_deref() == Some(want) { serde_json::Value::Null } else { json!(want) };
+                self.exec_sel("node.font", json!({"align": v}));
+            }
+            "format.clearChar" => self.exec_sel("format.clear", json!({})),
+            "format.copy" => {
+                self.format_clip = Some(self.s.sel);
+                self.status = "Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl".into();
+            }
+            "format.paste" => match self.format_clip {
+                Some(from) => {
+                    self.commit_edit();
+                    for id in self.targets() {
+                        self.apply_format(from, id);
+                    }
+                }
+                None => self.status = "Zuerst ein Format kopieren (⇧⌘C)".into(),
+            },
+            "font.allBigger" | "font.allSmaller" => {
+                let delta = if id == "font.allBigger" { 1 } else { -1 };
+                self.commit_edit();
+                self.exec("node.fontStep", json!({"all": true, "delta": delta}));
+            }
+            "format.painter" => {
+                self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };
+                self.painter_sticky = false;
+                self.view = View::Map;
+            }
+            "format.painterMulti" => {
+                self.painter_from = Some(self.s.sel);
+                self.painter_sticky = true;
+                self.view = View::Map;
+            }
+            "view.minimap" => self.minimap = !self.minimap,
+            "view.zen" => {
+                self.zen = !self.zen;
+                if let Some(c) = &self.ctx {
+                    c.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+                }
+            }
+            "view.selection" => {
+                if let (Some(l), Some(area)) = (&self.last_layout, self.canvas_rect) {
+                    let mut b: Option<layout::Rect> = None;
+                    for t in self.targets() {
+                        if let Some(r) = l.subtree_bounds(&self.s.map, t) {
+                            b = Some(b.map_or(r, |x| layout::union(x, r)));
+                        }
+                    }
+                    if let Some(b) = b {
+                        self.zoom = ((area.width() - 120.0) / b.w.max(1.0)).min((area.height() - 120.0) / b.h.max(1.0)).clamp(0.3, 2.0);
+                        self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
+                    }
+                }
+            }
+            "style.grid" => {
+                let v = !self.s.map.style.grid;
+                self.exec("style.set", json!({"grid": v}));
+            }
+            "node.taskEdit" => {
+                self.show_panel = true;
+                self.focus_task = true;
+            }
+            "node.tagsEdit" => {
+                self.show_panel = true;
+                self.focus_tags = true;
+            }
+            "view.outlineNarrow" | "view.outlineWide" => {
+                self.outline_narrow = id == "view.outlineNarrow";
+                self.run("view.outline");
+            }
+            "view.present" | "view.presentFrom" | "view.presentTraverse" => {
+                self.commit_edit();
+                self.present_traverse = id == "view.presentTraverse";
+                self.present_t0 = self.ctx.as_ref().map_or(0.0, |c| c.input(|i| i.time));
+                let start = if id == "view.presentTraverse" {
+                    0
+                } else if id == "view.presentFrom" {
+                    let list = mindfrei_core::slides::shown(&self.s.map);
+                    mindfrei_core::slides::slide_of(&self.s.map, &list, self.s.sel).unwrap_or(0)
+                } else {
+                    0
+                };
+                self.present = Some(start);
+                self.present_fit = true;
+                if let Some(c) = &self.ctx {
+                    c.send_viewport_cmd(egui::ViewportCommand::Fullscreen(true));
+                }
+            }
+            "view.focus" => {
+                self.view_root = if self.view_root.is_some() || self.s.sel == self.s.map.root { None } else { Some(self.s.sel) };
+                self.view = View::Map;
+                self.fit_next = true;
+            }
+            "find.replace" => {
+                if self.replace.is_none() {
+                    self.replace = Some((self.search.clone(), String::new()));
+                } else {
+                    self.replace = None;
+                }
+            }
+            "file.import" => self.request(Pending::Import),
+            "edit.undo" => self.undo(),
+            "edit.redo" => self.redo(),
+            other => self.run_view_file(other),
+        }
+    }
+}

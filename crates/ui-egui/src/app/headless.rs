@@ -1,0 +1,569 @@
+use super::*;
+
+pub(super) fn app(map: Map) -> Mindfrei {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+    out.textures_delta.clear();
+    app.s = Session::new(map);
+    app
+}
+
+#[test]
+fn failed_open_after_discard_keeps_unsaved_changes() {
+    let mut app = app(Map::new("Vorher"));
+    let root = app.s.map.root;
+    app.start_edit(root, false, Some("Noch nicht gespeichert".into()));
+    let missing = std::env::temp_dir().join(format!("mindfrei-missing-{}.mm", std::process::id()));
+    app.request(Pending::OpenPath(missing.to_string_lossy().into_owned()));
+    assert!(app.confirm);
+    app.resolve_confirmation(Decision::Discard);
+    assert!(app.s.dirty && !app.confirm && !app.allow_close);
+    assert_eq!(app.s.map.nodes[root].text, "Noch nicht gespeichert");
+    // eine zweite Rückfrage ersetzt die offene nicht
+    app.request(Pending::Close);
+    app.request(Pending::Template(0));
+    assert!(app.confirm && app.pending == Pending::Close);
+    app.resolve_confirmation(Decision::Cancel);
+    assert!(app.s.dirty && !app.allow_close && app.pending == Pending::None);
+}
+
+#[test]
+fn failed_save_keeps_dialog_until_retry_and_saves_current_edits() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-retry-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("neu").join("Plan.mm");
+    let mut map = Map::new("Plan");
+    let col = map.add_child(map.root, "Planung");
+    let card = map.add_child(col, "Alt");
+    let mut app = app(map);
+    app.s.path = Some(path.clone());
+    app.board.edit = Some((card, "Neue Karte".into(), false));
+    app.page_rename = Some((0, "Zeitplan".into()));
+    app.request(Pending::Close);
+    app.resolve_confirmation(Decision::Accept);
+    assert!(app.confirm && app.pending == Pending::Close && app.dialog_error.is_some());
+    assert!(!app.allow_close && app.s.dirty && !path.exists());
+    std::fs::create_dir(dir.join("neu")).unwrap();
+    app.resolve_confirmation(Decision::Accept);
+    assert!(app.allow_close && !app.s.dirty && !app.confirm && app.dialog_error.is_none());
+    let saved = Session::open(&path).unwrap();
+    assert!(saved.map.nodes.iter().any(|n| n.alive && n.text == "Neue Karte"));
+    assert_eq!(saved.map.title_of_page(), "Zeitplan");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn restart_commits_live_edits_and_preserves_recovered_original() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-restart-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let orig = dir.join("Original.mm");
+    let backup = dir.join("Sicherung.mm");
+    let mut a = app(Map::new("Alt"));
+    a.s.save_to(orig.clone()).unwrap();
+    a.start_edit(a.s.map.root, false, Some("Neu".into()));
+    assert!(!a.s.dirty);
+    assert!(a.keep_changes_for_restart());
+    assert_eq!(Session::open(&orig).unwrap().map.nodes[0].text, "Neu");
+    // wiederhergestellt, aber noch nicht gespeichert: das Original bleibt unberührt
+    a.recovery_file = Some(backup.clone());
+    std::fs::write(backup.with_extension("txt"), orig.to_string_lossy().as_bytes()).unwrap();
+    a.page_rename = Some((0, "Wiederhergestellt".into()));
+    assert!(a.keep_changes_for_restart());
+    assert!(a.s.dirty);
+    assert_eq!(Session::open(&orig).unwrap().map.title_of_page(), "Seite 1");
+    assert_eq!(Session::open(&backup).unwrap().map.title_of_page(), "Wiederhergestellt");
+    assert_eq!(std::fs::read_to_string(backup.with_extension("txt")).unwrap(), orig.to_string_lossy());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn recovery_preserves_backup_until_successful_save() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-recovery-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let mm = dir.join("Sicherung.mm");
+    let orig = dir.join("Original.mm");
+    let meta = mm.with_extension("txt");
+    std::fs::write(&mm, "<defekt>").unwrap();
+    std::fs::write(&meta, orig.to_string_lossy().as_bytes()).unwrap();
+    let mut app = app(Map::new("Unverändert"));
+    app.recovery = Some(orig.to_string_lossy().into_owned());
+    app.recovery_file = Some(mm.clone());
+    // unlesbare Sicherung: Fehler zeigen, nichts löschen
+    app.resolve_recovery(Decision::Accept);
+    assert!(app.recovery.is_some() && app.dialog_error.is_some());
+    assert_eq!(app.s.map.nodes[app.s.map.root].text, "Unverändert");
+    assert!(mm.exists() && meta.exists());
+    app.resolve_recovery(Decision::Cancel);
+    assert!(mm.exists() && meta.exists());
+    app.recovery = Some(orig.to_string_lossy().into_owned());
+    app.recovery_file = Some(mm.clone());
+    Session::new(Map::new("Gerettet")).save_to(mm.clone()).unwrap();
+    app.resolve_recovery(Decision::Accept);
+    assert!(app.s.dirty && app.recovery.is_none() && app.recovery_file.is_some());
+    assert!(mm.exists() && meta.exists() && !orig.exists());
+    assert!(app.save(false));
+    assert!(!mm.exists() && !meta.exists() && app.recovery_file.is_none());
+    let saved = Session::open(orig).unwrap();
+    assert_eq!(saved.map.nodes[saved.map.root].text, "Gerettet");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn fast_drag_stops_before_root_and_undo_restores_position() {
+    let mut map = Map::new("Mitte");
+    let id = map.add_child(map.root, "Start");
+    map.nodes[id].free = Some((-260.0, 0.0));
+    let mut a = app(map);
+    a.fit_next = false;
+    a.zoom = 1.25;
+    a.pan = Vec2::ZERO;
+    let ctx = a.ctx.clone().unwrap();
+    let frame = |a: &mut Mindfrei, events| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+        ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+    };
+    frame(&mut a, vec![]);
+    let layout = a.last_layout.as_ref().unwrap();
+    let original = layout.get(id).unwrap().rect;
+    let (x, y) = original.center();
+    let start = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
+    let end = start + vec2(650.0, 0.0);
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    frame(&mut a, vec![egui::Event::PointerMoved(start), button(start, true)]);
+    frame(&mut a, vec![egui::Event::PointerMoved(end)]);
+    frame(&mut a, vec![button(end, false)]);
+    frame(&mut a, vec![]);
+    let result = a.last_layout.as_ref().unwrap();
+    let moved = result.get(id).unwrap().rect;
+    assert!(moved.x > original.x);
+    assert!((result.get(a.s.map.root).unwrap().rect.x - moved.right() - 6.0).abs() < 0.01);
+    assert_eq!(a.s.undo.len(), 1);
+    a.undo();
+    assert_eq!(a.s.map.nodes[id].free, Some((-260.0, 0.0)));
+}
+
+/// Alle Koordinaten der SVG-Elemente (ohne den Hintergrund) und die Größe des Dokuments.
+pub(super) fn coords(svg: &str) -> ((f32, f32), Vec<(f32, f32)>) {
+    let num = |s: &str| s.trim().parse::<f32>().unwrap_or(f32::NAN);
+    let attr = |tag: &str, k: &str| -> Option<f32> {
+        let i = tag.find(&format!(" {k}=\""))? + k.len() + 3;
+        let j = tag[i..].find('"')? + i;
+        Some(num(&tag[i..j]))
+    };
+    let head = svg.lines().next().unwrap_or_default();
+    let size = (attr(head, "width").unwrap_or(0.0), attr(head, "height").unwrap_or(0.0));
+    let mut pts = Vec::new();
+    for tag in svg.lines().skip(2) {
+        if tag.starts_with("<rect") {
+            let (x, y, w, h) = (attr(tag, "x"), attr(tag, "y"), attr(tag, "width"), attr(tag, "height"));
+            if let (Some(x), Some(y), Some(w), Some(h)) = (x, y, w, h) {
+                pts.push((x, y));
+                pts.push((x + w, y + h));
+            }
+        } else if tag.starts_with("<circle") {
+            if let (Some(x), Some(y), Some(r)) = (attr(tag, "cx"), attr(tag, "cy"), attr(tag, "r")) {
+                pts.push((x - r, y - r));
+                pts.push((x + r, y + r));
+            }
+        } else if tag.starts_with("<text") {
+            if let (Some(x), Some(y)) = (attr(tag, "x"), attr(tag, "y")) {
+                pts.push((x, y));
+            }
+        } else if let Some(i) = tag.find(" points=\"").map(|i| i + 9).or_else(|| tag.find(" d=\"").map(|i| i + 4)) {
+            let j = tag[i..].find('"').map(|j| j + i).unwrap_or(i);
+            let ns: Vec<f32> = tag[i..j]
+                .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+                .filter(|s| !s.is_empty())
+                .map(num)
+                .collect();
+            // bei Kurven liegen die Stützpunkte außerhalb – nur Anfangs- und Endpunkt zählen sicher
+            if tag.starts_with("<path") && ns.len() == 8 {
+                let [x0, y0, x1, y1, x2, y2, x3, y3] = [ns[0], ns[1], ns[2], ns[3], ns[4], ns[5], ns[6], ns[7]];
+                for k in 0..=20 {
+                    let t = k as f32 / 20.0;
+                    let u = 1.0 - t;
+                    let b = |a: f32, b: f32, c: f32, d: f32| a * u * u * u + 3.0 * b * u * u * t + 3.0 * c * u * t * t + d * t * t * t;
+                    pts.push((b(x0, x1, x2, x3), b(y0, y1, y2, y3)));
+                }
+            } else {
+                for c in ns.chunks(2) {
+                    if let [x, y] = c {
+                        pts.push((*x, *y));
+                    }
+                }
+            }
+        }
+    }
+    (size, pts)
+}
+
+fn sample_map(layout: LayoutKind) -> Map {
+    let mut m = Map::new("Mitte");
+    let r = m.root;
+    let a = m.add_child(r, "Rechts oben");
+    let a1 = m.add_child(a, "Rechts unten tief");
+    let b = m.add_child(r, "Links");
+    m.nodes[b].side = Side::Left;
+    let b1 = m.add_child(b, "Links tief");
+    let c = m.add_child(r, "Dritter Ast");
+    let c1 = m.add_child(c, "Ganz unten");
+    m.nodes[a].boundary = Some("#3366ff".into());
+    m.nodes[c].summary = Some("Zusammenfassung".into());
+    m.nodes[b].summary = Some("Summe links".into());
+    m.nodes[b1].callout = Some("Sprechblase links".into());
+    m.nodes[a1].callout = Some("Sprechblase rechts".into());
+    m.nodes[c1].callout = Some("Unten".into());
+    m.nodes[c].callout = Some("Am Hauptast".into());
+    m.nodes[r].callout = Some("An der Mitte\nzweizeilig".into());
+    m.arrows.push(crate::model::Arrow { from: a1, to: b1, label: "Beziehung mit langer Beschriftung".into(), color: None, bend: None, look: None });
+    m.arrows.push(crate::model::Arrow { from: b1, to: c1, label: String::new(), color: None, bend: None, look: None });
+    m.arrows.push(crate::model::Arrow { from: a1, to: c1, label: "kurz".into(), color: None, bend: None, look: None });
+    m.style.layout = layout;
+    m
+}
+
+/// Punkte, Sprechblasen und Beschriftungen der Zusammenfassungen dürfen sich nicht überdecken.
+#[test]
+fn callouts_and_summaries_do_not_overlap() {
+    for layout in LayoutKind::ALL {
+        let mut app = app(sample_map(layout));
+        let ctx = app.ctx.clone().expect("ctx");
+        let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+        let lines = app.compute_lines(&painter);
+        let l = app.make_layout(&painter, &lines, app.s.map.root);
+        let mut boxes: Vec<(String, layout::Rect)> = Vec::new();
+        for p in &l.placed {
+            boxes.push((format!("Punkt {}", app.s.map.nodes[p.id].text), p.rect));
+            if let Some(c) = p.callout {
+                boxes.push((format!("Sprechblase an {}", app.s.map.nodes[p.id].text), c));
+            }
+        }
+        for sb in &l.summaries {
+            boxes.push((format!("Zusammenfassung an {}", app.s.map.nodes[sb.id].text), sb.label));
+        }
+        for (i, (na, a)) in boxes.iter().enumerate() {
+            for (nb, b) in &boxes[i + 1..] {
+                let hit = a.x < b.right() - 0.5 && b.x < a.right() - 0.5 && a.y < b.bottom() - 0.5 && b.y < a.bottom() - 0.5;
+                assert!(!hit, "{layout:?}: {na} überdeckt {nb}");
+            }
+        }
+    }
+}
+
+/// 3000 Ebenen: Anordnen, Zeichnen und Export laufen auf dem kleinen Test-Stapel (2 MB) ohne Absturz.
+#[test]
+fn three_thousand_levels() {
+    let mut m = Map::new("Mitte");
+    let mut id = m.root;
+    for i in 0..3000 {
+        id = m.add_child(id, &format!("Ebene {i}"));
+    }
+    m.nodes[id].callout = Some("ganz unten".into());
+    if let Some(&c) = m.nodes[m.root].children.first() {
+        m.nodes[c].summary = Some("Summe".into());
+    }
+    let mut app = app(m);
+    app.s.map.check_depth().expect("3000 Ebenen erlaubt");
+    for layout in [LayoutKind::Mindmap, LayoutKind::OrgChart, LayoutKind::Fishbone] {
+        app.s.map.style.layout = layout;
+        let svg = app.svg_string(false).expect("svg");
+        assert!(svg.matches("<text").count() >= 3000, "{layout:?}");
+    }
+    let png = render_png(&app.svg_string(false).expect("svg")).expect("png");
+    assert!(png.starts_with(b"\x89PNG"));
+    // Speichern und wieder öffnen
+    let text = crate::mm::write(&app.s.map);
+    let back = crate::mm::parse(&text).expect("mm");
+    assert_eq!(back.max_depth(), 3000);
+    assert!(crate::office::docx(&back).is_ok() && crate::office::xmind(&back).is_ok());
+}
+
+/// „Keine Farbe“: Themen ohne Füllung, Bild-Export ohne Hintergrundfläche.
+#[test]
+fn no_color_fills_and_background() {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "Ast");
+    let a1 = m.add_child(a, "Blatt");
+    let mut app = app(m);
+    let normal = app.svg_string(false).expect("svg");
+    assert!(normal.lines().nth(1).is_some_and(|l| l.starts_with("<rect width=\"100%\"")));
+    app.s.map.style.background = Some("none".into());
+    app.s.map.style.shape = crate::model::Shape::Rounded;
+    for id in [app.s.map.root, a, a1] {
+        app.s.map.nodes[id].background = Some("none".into());
+    }
+    let svg = app.svg_string(false).expect("svg");
+    assert!(!svg.contains("<rect width=\"100%\""), "kein Hintergrund");
+    // jedes Thema nur als Umriss: keine gefüllten Rechtecke mehr
+    let filled = svg.lines().filter(|l| l.starts_with("<rect") && !l.contains("fill=\"none\"")).count();
+    assert_eq!(filled, 0, "{svg}");
+    let png = render_png(&svg).expect("png");
+    let img = image::load_from_memory(&png).expect("png lesbar").to_rgba8();
+    assert_eq!(img.get_pixel(0, 0)[3], 0, "Ecke durchsichtig");
+    let jpg = convert_image(&png, "jpg").expect("jpg");
+    let img = image::load_from_memory(&jpg).expect("jpg lesbar").to_rgb8();
+    assert!(img.get_pixel(0, 0)[0] > 240, "JPEG auf Weiß");
+    // Ast ohne Farbe: Hauptthema ohne Füllung, neutrale Linie
+    app.s.map.nodes[a].background = None;
+    app.s.map.nodes[a].color = Some("none".into());
+    let t = app.view_theme();
+    assert_eq!(draw::branch_color(&app.s.map, &t, a1), draw::mix(t.muted, t.text, 0.3));
+    assert!(draw::branch_uncolored(&app.s.map, a1));
+}
+
+/// Menüband bei gegebener Fensterbreite zeichnen (zwei Bilder: messen, dann aufteilen).
+fn ribbon_at(app: &mut Mindfrei, ctx: &egui::Context, width: f32) {
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 800.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
+        out.textures_delta.clear();
+    }
+}
+
+/// Gewähltes Papierformat: Blatt auf der Arbeitsfläche umschließt die Map im selben
+/// Seitenverhältnis wie die PDF-Seite; „Unbegrenzt“ zeigt kein Blatt.
+#[test]
+fn paper_sheet_matches_print() {
+    let mut app = app(sample_map(LayoutKind::Mindmap));
+    let ctx = app.ctx.clone().unwrap();
+    let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+    let lines = app.compute_lines(&painter);
+    let layout = app.make_layout(&painter, &lines, app.s.map.root);
+    assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+    app.run("paper.A4");
+    app.run("paper.portrait");
+    let sh = app.sheet_for(&painter, &lines, &layout).expect("Blatt");
+    let b = layout.bounds;
+    let map = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
+    assert!(sh.inner.expand(0.5).contains_rect(map), "Map ragt über den Rand: {map:?} in {:?}", sh.inner);
+    // Originalgröße: ein A4-Blatt ist 595 Punkte der Arbeitsfläche breit
+    assert_eq!(sh.sheets.scale, 1.0);
+    let a4w = 210.0 * crate::page::MM_TO_PT;
+    assert!((sh.block.width() - sh.sheets.cols as f32 * a4w).abs() < 0.5);
+    let (svg, sheets) = app.svg_paged().unwrap();
+    assert_eq!(sheets, sh.sheets);
+    let ((pw, ph), _) = coords(&svg);
+    assert!((pw - sh.block.width()).abs() < 0.5 && (ph - sh.block.height()).abs() < 0.5, "SVG {pw}×{ph}, Blätter {:?}", sh.block);
+    // PDF hat eine Seite je Blatt
+    let pdf = render_pdf_pages(&svg, &sheets).unwrap();
+    assert!(String::from_utf8_lossy(&pdf).contains(&format!("/Count {}", sheets.count())));
+    // Maßstab 400 %: dieselbe Map braucht mehrere Seiten, das PDF auch
+    app.exec("style.paper", json!({"scale": 400}));
+    let (svg4, sheets4) = app.svg_paged().unwrap();
+    assert!(sheets4.count() > 1);
+    let pdf4 = render_pdf_pages(&svg4, &sheets4).unwrap();
+    assert!(String::from_utf8_lossy(&pdf4).contains(&format!("/Count {}", sheets4.count())));
+    // Maßstab 50 %: Blatt deckt doppelt so viel Arbeitsfläche
+    app.exec("style.paper", json!({"scale": 50}));
+    let half = app.sheet_for(&painter, &lines, &layout).unwrap();
+    assert!((half.block.width() / half.sheets.cols as f32 - 2.0 * a4w).abs() < 1.0);
+    // Kopfzeile landet im PDF-SVG
+    app.exec("style.paper", json!({"header": ["{titel}", "", "Seite {seite} von {seiten}"]}));
+    let (svg, sheets) = app.svg_paged().unwrap();
+    assert!(svg.contains(&format!("Seite 1 von {}", sheets.count())));
+    // Schriftkopf: im PDF-SVG mit eingesetzten Platzhaltern, die Map rückt von ihm weg
+    app.exec("style.paper", json!({"scale": 100, "titleBlock": {"on": true}}));
+    let sh = app.sheet_for(&painter, &lines, &layout).unwrap();
+    let (svg, sheets) = app.svg_paged().unwrap();
+    assert!(svg.contains("ERSTELLT VON") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
+    if sheets.count() == 1 {
+        let ((x, y, w, h), _) = sh.setup.title_block.cells(sh.sheets.page, sh.setup.margin_mm * crate::page::MM_TO_PT);
+        let z = sh.sheets.scale;
+        let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
+        assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
+    }
+    app.run("paper.none");
+    assert!(app.sheet_for(&painter, &lines, &layout).is_none());
+}
+
+/// Schriftkopf: Vorlage wählen öffnet das Kontext-Register, ein Feld wird direkt bearbeitet.
+#[test]
+fn title_block_tools_edit_field() {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    app.s = Session::new(Map::new("Mitte"));
+    app.run("paper.tb.compact");
+    assert!(app.tb_tools && app.ribbon_tab == ribbon::TB_TAB);
+    app.start_tb_edit(1);
+    app.tb_edit.as_mut().unwrap().value = "pj".into();
+    app.commit_tb_edit();
+    let tb = crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap()).title_block;
+    assert_eq!(tb.fields[1], ("Erstellt von".into(), "pj".into()));
+    app.close_title_block();
+    assert!(!app.tb_tools && app.ribbon_tab == 2);
+}
+
+/// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
+/// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
+/// Oberflächenschrift lässt sich umschalten; die Map bleibt bei ihrer Schrift.
+#[test]
+fn ui_font_switch() {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    app.s = Session::new(Map::new("Mitte"));
+    let first = |ctx: &egui::Context| ctx.fonts_mut(|f| f.definitions().families[&FontFamily::Proportional][0].clone());
+    app.set_ui_font(Some("lato".into()));
+    assert_eq!(app.ui_font.as_deref(), Some("Lato"));
+    ribbon_at(&mut app, &ctx, 1360.0);
+    assert_eq!(first(&ctx), "pj:Lato");
+    // Map-Text weiter in Fira Sans
+    assert_eq!(draw::family(false), FontFamily::Name(crate::fonts::family_name(crate::fonts::DEFAULT, false).into()));
+    app.set_ui_font(Some("keine Schrift".into()));
+    assert_eq!(app.ui_font, None);
+    app.set_ui_font(Some("Fira Sans".into()));
+    ribbon_at(&mut app, &ctx, 1360.0);
+    assert_eq!(first(&ctx), "fira");
+}
+
+#[test]
+fn ribbon_fits_without_scrolling() {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    app.s = Session::new(Map::new("Mitte"));
+    // auch das Kontext-Register „Schriftkopf“
+    app.tb_tools = true;
+    let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or("Schriftkopf");
+    for tab in 0..=ribbon::TB_TAB {
+        app.ribbon_tab = tab;
+        ribbon::take_too_tall();
+        ribbon_at(&mut app, &ctx, 4000.0);
+        // kein Inhalt ragt in die Gruppennamen darunter
+        let tall = ribbon::take_too_tall();
+        assert!(tall.is_empty(), "Register {}: Gruppen zu hoch: {tall:?}", name(tab));
+        let w = ribbon::group_widths(&ctx, tab);
+        let total: f32 = w.iter().sum();
+        eprintln!("Register {}: {:.0} px, Gruppen {:?}", name(tab), total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
+        // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für breitere Schriften
+        assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", name(tab));
+        assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
+        // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
+        let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
+        // passt alles, braucht es kein „Weitere“ (und keinen Platz dafür)
+        let all_fit = cut == w.len() && total <= 760.0 - 36.0;
+        assert!(all_fit || cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
+        ribbon_at(&mut app, &ctx, 760.0);
+    }
+}
+
+/// Dunkles Farbthema auf eigenem hellem Hintergrund (und umgekehrt): Schrift bleibt lesbar.
+#[test]
+fn text_readable_on_custom_background() {
+    let lum = |c: Color32| 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
+    for (theme, bg) in [(Some("Nacht"), "#fafafa"), (None, "#1e1e24")] {
+        let mut m = sample_map(LayoutKind::Mindmap);
+        m.style.theme = theme.map(String::from);
+        m.style.background = Some(bg.into());
+        let app = app(m);
+        let t = app.view_theme();
+        let contrast = (lum(t.text) - lum(t.background)).abs();
+        assert!(contrast > 120.0, "{theme:?} auf {bg}: Schrift {:?}", t.text);
+        assert!((lum(t.muted) - lum(t.background)).abs() > 60.0);
+    }
+}
+
+#[test]
+fn export_all_pages_and_engine_renderer() {
+    let mut m = Map::new("Erste");
+    m.add_child(m.root, "A");
+    let mut app = headless::app(m);
+    app.s.execute("page.add", json!({"title": "Zweite"})).unwrap();
+    app.s.execute("node.addChild", json!({"text": "B"})).unwrap();
+    let before = app.s.map.clone();
+    let pngs = app.export_pages("png", export::Scope::All).unwrap();
+    assert_eq!(pngs.len(), 2);
+    assert_eq!(app.s.map, before, "Export darf die Seiten nicht umstellen");
+    let pdf = app.export_pages("pdf", export::Scope::All).unwrap();
+    assert_eq!(pdf.len(), 1);
+    let count = |b: &[u8]| String::from_utf8_lossy(b).matches("/Type /Page\n").count() + String::from_utf8_lossy(b).matches("/Type /Page ").count() + String::from_utf8_lossy(b).matches("/Type /Page/").count();
+    assert!(count(&pdf[0]) >= 2 || String::from_utf8_lossy(&pdf[0]).contains("/Count 2"), "zwei PDF-Seiten");
+    assert_eq!(app.export_pages("svg", export::Scope::Current).unwrap().len(), 1);
+    // derselbe Zeichenkern über den Engine-Befehl (Kommandozeile, MCP)
+    register_renderer();
+    let dir = std::env::temp_dir().join(format!("mindfrei-render-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    let f = dir.join("karte.png");
+    let r = app.s.execute("file.export", json!({"format": "png", "pages": "all", "path": f.to_string_lossy()})).unwrap();
+    assert_eq!(r["paths"].as_array().map(|a| a.len()), Some(2));
+    assert!(std::fs::read(dir.join("karte-2.png")).unwrap().starts_with(b"\x89PNG"));
+    let svg = app.s.execute("file.export", json!({"format": "svg"})).unwrap();
+    assert!(svg["content"].as_str().unwrap().starts_with("<svg"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn export_keeps_relationship_arcs_inside() {
+    for layout in LayoutKind::ALL {
+        let mut app = app(sample_map(layout));
+        // Bild/SVG und Seite für PDF und Druck
+        for paged in [false, true] {
+            let svg = app.svg_string(paged).expect("svg");
+            if std::env::var("DUMP").is_ok() && !paged {
+                std::fs::write(format!("/tmp/dump_{layout:?}.png"), render_png(&svg).unwrap_or_default()).ok();
+            }
+            let ((w, h), pts) = coords(&svg);
+            assert!(w > 0.0 && h > 0.0);
+            for (x, y) in pts {
+                assert!(x >= -0.5 && y >= -0.5 && x <= w + 0.5 && y <= h + 0.5, "{layout:?} (Seite: {paged}): Punkt {x},{y} außerhalb {w}×{h}");
+            }
+        }
+    }
+}
+
+/// Jedes Zeichen aus den Texten von Oberfläche und Kern (Symbole, Pfeile, Emoji, Marker)
+/// muss eine Glyphe haben, sonst zeichnet egui ein leeres Kästchen.
+#[test]
+fn every_symbol_has_a_glyph() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut chars = std::collections::BTreeSet::new();
+    let mut stack = vec![root.join("ui-egui/src"), root.join("core/src")];
+    while let Some(dir) = stack.pop() {
+        for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                for line in std::fs::read_to_string(&p).unwrap_or_default().lines() {
+                    let code = line.trim_start();
+                    if code.starts_with("//") {
+                        continue;
+                    }
+                    // nur Zeichen in Zeichenketten und Zeichenliteralen
+                    let mut inside = false;
+                    for c in code.chars() {
+                        match c {
+                            '"' | '\'' => inside = !inside,
+                            c if inside && !c.is_ascii() && !c.is_control() && c != '\u{fe0f}' && c != '\u{200d}' => {
+                                chars.insert(c);
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(chars.len() > 20, "zu wenige Zeichen gefunden: {chars:?}");
+    // was man oft selbst eintippt
+    chars.extend("✓✔✗✘★☆→←↑↓↔⇒⚠❤♥☺😀😊👍👎🎉📌📎🔥💡✅❌⭐©®™§°±×÷½¼∞≈≠≤≥√∑∏∫€£¥•…–—„“”‚‘’«»αβγδπΩµ".chars());
+    // Chinesisch, Japanisch und Koreanisch kommen aus den Systemschriften (eframe `system_fonts`)
+    let cjk = |c: char| matches!(c as u32, 0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF);
+    chars.retain(|&c| !cjk(c));
+    let ctx = egui::Context::default();
+    install_fonts(&ctx, None);
+    let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+    out.textures_delta.clear();
+    let mut missing = Vec::new();
+    for fam in [FontFamily::Proportional, FontFamily::Name("bold".into())] {
+        let id = egui::FontId::new(14.0, fam.clone());
+        for &c in &chars {
+            if !ctx.fonts_mut(|f| f.has_glyph(&id, c)) {
+                missing.push(format!("{c} U+{:04X} ({fam:?})", c as u32));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{} Zeichen ohne Glyphe:\n{}", missing.len(), missing.join("\n"));
+}

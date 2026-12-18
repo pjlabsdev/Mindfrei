@@ -1,0 +1,264 @@
+//! Stifte für Bildschirm, Bild und SVG.
+
+use super::*;
+
+pub(super) fn bezier_points(p: [Pos2; 4], n: usize) -> Vec<Pos2> {
+    (0..=n)
+        .map(|i| {
+            let t = i as f32 / n as f32;
+            let u = 1.0 - t;
+            let v = p[0].to_vec2() * (u * u * u) + p[1].to_vec2() * (3.0 * u * u * t) + p[2].to_vec2() * (3.0 * u * t * t) + p[3].to_vec2() * (t * t * t);
+            v.to_pos2()
+        })
+        .collect()
+}
+
+impl Pen for EguiPen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        if dashed {
+            let pts = bezier_points(p, 32);
+            self.polyline(&pts, w, c, true);
+        } else {
+            self.painter.add(egui::epaint::CubicBezierShape::from_points_stroke(p, false, Color32::TRANSPARENT, egui::Stroke::new(w, c)));
+        }
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        if dashed {
+            self.painter.extend(egui::Shape::dashed_line(pts, egui::Stroke::new(w, c), 6.0 * w.max(1.0), 4.0 * w.max(1.0)));
+        } else {
+            self.painter.add(egui::Shape::line(pts.to_vec(), egui::Stroke::new(w, c)));
+        }
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        let cr = egui::CornerRadius::same(radius.clamp(0.0, 255.0) as u8);
+        if fill != Color32::TRANSPARENT {
+            self.painter.rect_filled(r, cr, fill);
+        }
+        if let Some((w, c)) = stroke {
+            self.painter.rect_stroke(r, cr, egui::Stroke::new(w, c), egui::StrokeKind::Inside);
+        }
+    }
+    fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        if fill != Color32::TRANSPARENT {
+            self.painter.circle_filled(c, r, fill);
+        }
+        if let Some((w, col)) = stroke {
+            self.painter.circle_stroke(c, r, egui::Stroke::new(w, col));
+        }
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        self.painter.add(egui::Shape::convex_polygon(pts.to_vec(), fill, egui::Stroke::NONE));
+    }
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        let mut mesh = egui::Mesh::default();
+        for p in pts {
+            mesh.colored_vertex(*p, fill);
+        }
+        for [a, b, c] in triangulate(pts) {
+            mesh.add_triangle(a as u32, b as u32, c as u32);
+        }
+        self.painter.add(egui::Shape::mesh(mesh));
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+    }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        egui_italic(self.painter, p, anchor, s, size, bold, c);
+    }
+}
+
+pub(super) fn egui_italic(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+    let mut job = egui::text::LayoutJob::default();
+    job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: true, ..Default::default() });
+    let g = painter.layout_job(job);
+    let r = anchor.anchor_size(p, g.size());
+    painter.galley(r.min, g, c);
+}
+
+/// Unter dieser Schriftgröße (Punkte am Bildschirm) ist Text nicht mehr lesbar.
+pub const TEXT_BAR_BELOW: f32 = 4.0;
+
+/// Stark verkleinerte Map: unlesbaren Text als schmalen Balken andeuten statt Buchstaben zu setzen.
+/// Spart bei großen Maps den Großteil der Zeichenzeit und sieht gleich aus.
+pub(super) fn text_bar(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, c: Color32) -> bool {
+    if size >= TEXT_BAR_BELOW || s.contains('\n') {
+        return false;
+    }
+    let n = s.chars().count();
+    if n == 0 {
+        return true;
+    }
+    let r = anchor.anchor_size(p, vec2(n as f32 * size * 0.52, size * 1.2));
+    let bar = Rect::from_center_size(r.center(), vec2(r.width(), size * 0.55));
+    painter.rect_filled(bar, size * 0.2, c.gamma_multiply(0.55));
+    true
+}
+
+/// Wie EguiPen, kann aber Bilder zeichnen.
+impl Pen for EguiImagePen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        EguiPen { painter: self.painter }.bezier(p, w, c, dashed)
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        EguiPen { painter: self.painter }.polyline(pts, w, c, dashed)
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        EguiPen { painter: self.painter }.rect(r, radius, fill, stroke)
+    }
+    fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        EguiPen { painter: self.painter }.circle(c, r, fill, stroke)
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        EguiPen { painter: self.painter }.polygon(pts, fill)
+    }
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        EguiPen { painter: self.painter }.fill_shape(pts, fill)
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        if !text_bar(self.painter, p, anchor, s, size, c) {
+            self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+        }
+    }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        if !text_bar(self.painter, p, anchor, s, size, c) {
+            egui_italic(self.painter, p, anchor, s, size, bold, c);
+        }
+    }
+    fn image(&mut self, r: Rect, key: &str) {
+        if let Some(t) = self.images.texture(key) {
+            self.painter.image(t, r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+        } else {
+            self.painter.rect_stroke(r, 3.0, egui::Stroke::new(1.0, Color32::GRAY), egui::StrokeKind::Inside);
+        }
+    }
+}
+
+pub(super) fn fnv(s: &str) -> u64 {
+    s.bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3))
+}
+
+/// Schreibt SVG-Elemente.
+pub struct SvgPen<'a> {
+    pub out: String,
+    pub images: &'a dyn Images,
+}
+
+pub(super) fn base64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::with_capacity(data.len().div_ceil(3) * 4);
+    for c in data.chunks(3) {
+        let b = [c[0], *c.get(1).unwrap_or(&0), *c.get(2).unwrap_or(&0)];
+        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
+        for i in 0..4 {
+            if i <= c.len() {
+                s.push(T[((n >> (18 - 6 * i)) & 63) as usize] as char);
+            } else {
+                s.push('=');
+            }
+        }
+    }
+    s
+}
+
+pub(super) fn rgba(c: Color32) -> String {
+    let a = c.a() as f32 / 255.0;
+    let (r, g, b) = if c.a() > 0 && c.a() < 255 {
+        // egui speichert vormultipliziert
+        ((c.r() as f32 / a) as u8, (c.g() as f32 / a) as u8, (c.b() as f32 / a) as u8)
+    } else {
+        (c.r(), c.g(), c.b())
+    };
+    if c.a() == 255 {
+        format!("#{r:02x}{g:02x}{b:02x}")
+    } else {
+        format!("rgba({r},{g},{b},{a:.3})")
+    }
+}
+
+pub(super) fn esc(s: &str) -> String {
+    crate::mm::escape(s)
+}
+
+/// Lesbare Schriftfarbe auf einer Füllung (dunkel auf hell, weiß auf dunkel).
+pub fn on(fill: Color32) -> Color32 {
+    let l = 0.299 * fill.r() as f32 + 0.587 * fill.g() as f32 + 0.114 * fill.b() as f32;
+    if l > 160.0 { Color32::from_rgb(0x24, 0x24, 0x24) } else { Color32::WHITE }
+}
+
+impl Pen for SvgPen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        let dash = if dashed { format!(" stroke-dasharray=\"{} {}\"", 6.0 * w, 4.0 * w) } else { String::new() };
+        self.out.push_str(&format!(
+            "<path d=\"M{:.1} {:.1} C{:.1} {:.1} {:.1} {:.1} {:.1} {:.1}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{w:.2}\" stroke-linecap=\"round\"{dash}/>\n",
+            p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y, rgba(c)
+        ));
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        let dash = if dashed { format!(" stroke-dasharray=\"{} {}\"", 6.0 * w, 4.0 * w) } else { String::new() };
+        let d: Vec<String> = pts.iter().map(|p| format!("{:.1},{:.1}", p.x, p.y)).collect();
+        self.out.push_str(&format!(
+            "<polyline points=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{w:.2}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"{dash}/>\n",
+            d.join(" "),
+            rgba(c)
+        ));
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        let f = if fill == Color32::TRANSPARENT { "none".into() } else { rgba(fill) };
+        let st = stroke.map(|(w, c)| format!(" stroke=\"{}\" stroke-width=\"{w:.2}\"", rgba(c))).unwrap_or_default();
+        self.out.push_str(&format!(
+            "<rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"{radius:.1}\" fill=\"{f}\"{st}/>\n",
+            r.min.x,
+            r.min.y,
+            r.width(),
+            r.height()
+        ));
+    }
+    fn circle(&mut self, c: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        let f = if fill == Color32::TRANSPARENT { "none".into() } else { rgba(fill) };
+        let st = stroke.map(|(w, col)| format!(" stroke=\"{}\" stroke-width=\"{w:.2}\"", rgba(col))).unwrap_or_default();
+        self.out.push_str(&format!("<circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{r:.1}\" fill=\"{f}\"{st}/>\n", c.x, c.y));
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        let d: Vec<String> = pts.iter().map(|p| format!("{:.1},{:.1}", p.x, p.y)).collect();
+        self.out.push_str(&format!("<polygon points=\"{}\" fill=\"{}\"/>\n", d.join(" "), rgba(fill)));
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        let ta = match anchor.x() {
+            egui::Align::Min => "start",
+            egui::Align::Center => "middle",
+            egui::Align::Max => "end",
+        };
+        // Grundlinie aus der oberen Kante bzw. Mitte ableiten
+        let y = match anchor.y() {
+            egui::Align::Min => p.y + size * 0.93,
+            egui::Align::Center => p.y + size * 0.36,
+            egui::Align::Max => p.y - size * 0.22,
+        };
+        self.out.push_str(&format!(
+            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\" text-anchor=\"{ta}\">{}</text>\n",
+            p.x,
+            current_font().unwrap_or(crate::fonts::DEFAULT),
+            if bold { 600 } else { 400 },
+            rgba(c),
+            esc(s)
+        ));
+    }
+    fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        let before = self.out.len();
+        self.text(p, anchor, s, size, bold, c);
+        let tail = self.out.split_off(before).replacen("<text ", "<text font-style=\"italic\" ", 1);
+        self.out.push_str(&tail);
+    }
+    fn image(&mut self, r: Rect, key: &str) {
+        if let Some((bytes, mime)) = self.images.bytes(key) {
+            self.out.push_str(&format!(
+                "<image x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" href=\"data:{mime};base64,{}\"/>\n",
+                r.min.x,
+                r.min.y,
+                r.width(),
+                r.height(),
+                base64(&bytes)
+            ));
+        }
+    }
+}

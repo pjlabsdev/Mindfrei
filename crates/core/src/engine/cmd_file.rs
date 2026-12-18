@@ -1,0 +1,310 @@
+//! Befehle für Datei und Einfügen (freie Themen, Beziehungen, Umrandung, Zusammenfassung).
+
+use super::*;
+
+pub(super) fn specs() -> Vec<CommandSpec> {
+    vec![
+        // ----- Datei -----
+        CommandSpec {
+            id: "file.new",
+            label: "Neu",
+            menu: &["Datei"],
+            shortcut: Some("Cmd+N"),
+            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu)}",
+            enabled: always,
+            run: |s, p| {
+                let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
+                if t >= crate::templates::TEMPLATES.len() {
+                    return Err(format!("Vorlage {t} gibt es nicht (0–{})", crate::templates::TEMPLATES.len() - 1));
+                }
+                let mut map = crate::templates::template(t);
+                if let Some(t) = str_param(p, "title") {
+                    map.nodes[map.root].text = t.into();
+                }
+                *s = Session::new(map);
+                Ok(json!({}))
+            },
+            undoable: false,
+        },
+        CommandSpec {
+            id: "file.open",
+            label: "Öffnen",
+            menu: &["Datei"],
+            shortcut: Some("Cmd+O"),
+            params: "{path: string, password?: string (bei geschützten Dateien)}",
+            enabled: always,
+            run: |s, p| {
+                let Some(path) = str_param(p, "path") else {
+                    s.ui_requests.push(UiRequest::Dialog("open"));
+                    return Ok(json!({}));
+                };
+                *s = Session::open_with(path, str_param(p, "password"))?;
+                Ok(json!({"nodes": s.map.count()}))
+            },
+            undoable: false,
+        },
+        CommandSpec {
+            id: "file.save",
+            label: "Speichern",
+            menu: &["Datei"],
+            shortcut: Some("Cmd+S"),
+            params: "{}",
+            enabled: always,
+            run: |s, _| {
+                let Some(path) = s.path.clone() else {
+                    s.ui_requests.push(UiRequest::Dialog("saveAs"));
+                    return Ok(json!({}));
+                };
+                s.save_to(path)?;
+                Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
+            },
+            undoable: false,
+        },
+        CommandSpec {
+            id: "file.saveAs",
+            label: "Speichern unter",
+            menu: &["Datei"],
+            shortcut: Some("Cmd+Shift+S"),
+            params: "{path: string}",
+            enabled: always,
+            run: |s, p| {
+                let Some(path) = str_param(p, "path") else {
+                    s.ui_requests.push(UiRequest::Dialog("saveAs"));
+                    return Ok(json!({}));
+                };
+                s.save_to(PathBuf::from(path))?;
+                Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
+            },
+            undoable: false,
+        },
+        CommandSpec {
+            id: "file.protect",
+            label: "Mit Kennwort schützen",
+            menu: &["Datei"],
+            shortcut: None,
+            params: "{password?: string, remove?: bool} – verschlüsselt die Datei beim nächsten Speichern (Argon2id + XChaCha20-Poly1305); remove: Schutz aufheben; ohne Angaben fragt die Oberfläche",
+            enabled: always,
+            run: |s, p| {
+                if p.get("remove").and_then(Json::as_bool).unwrap_or(false) {
+                    if s.password.take().is_some() {
+                        s.dirty = true;
+                    }
+                    return Ok(json!({"protected": false}));
+                }
+                let Some(pw) = str_param(p, "password") else {
+                    s.ui_requests.push(UiRequest::Dialog("password"));
+                    return Ok(json!({"protected": s.password.is_some()}));
+                };
+                if pw.is_empty() {
+                    return Err("Das Kennwort darf nicht leer sein – zum Aufheben `remove: true`".into());
+                }
+                s.password = Some(pw.to_string());
+                s.dirty = true;
+                Ok(json!({"protected": true}))
+            },
+            undoable: false,
+        },
+        CommandSpec {
+            id: "file.export",
+            label: "Exportieren",
+            menu: &["Datei"],
+            shortcut: None,
+            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen)} – ohne path kommt der Inhalt zurück (nur Textformate)",
+            enabled: always,
+            run: |s, p| {
+                let fmt = str_param(p, "format").unwrap_or("md").to_ascii_lowercase();
+                let fmt = if fmt == "jpeg" { "jpg".to_string() } else { fmt };
+                let scope = match str_param(p, "pages") {
+                    None => export::Scope::Current,
+                    Some(v) => export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
+                };
+                let path = str_param(p, "path");
+                let parts: Vec<Vec<u8>> = if export::RENDERED.contains(&fmt.as_str()) {
+                    let r = renderer().ok_or("Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli")?;
+                    r(s, &fmt, scope)?
+                } else if export::DOCUMENTS.contains(&fmt.as_str()) {
+                    // PowerPoint zeigt ein Bild der Map, wenn ein Zeichenkern da ist
+                    let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", scope).ok()) } else { None };
+                    vec![export::document(&s.map, &fmt, scope, pngs.as_deref())?]
+                } else {
+                    return Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, json, km, ics, csv, enex, png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps)"));
+                };
+                let text = matches!(fmt.as_str(), "md" | "markdown" | "opml" | "mm" | "txt" | "outline" | "html" | "svg" | "json" | "km" | "ics" | "csv" | "enex" | "eps" | "ps");
+                let Some(path) = path else {
+                    return match parts.as_slice() {
+                        [one] if text => Ok(json!({"content": String::from_utf8_lossy(one)})),
+                        _ if text => Ok(json!({"content": parts.iter().map(|b| String::from_utf8_lossy(b).into_owned()).collect::<Vec<_>>()})),
+                        _ => Err("`path` fehlt (Binärformat)".into()),
+                    };
+                };
+                let total = parts.len();
+                let mut written = Vec::new();
+                for (i, bytes) in parts.iter().enumerate() {
+                    let target = export::numbered_path(std::path::Path::new(path), i, total);
+                    std::fs::write(&target, bytes).map_err(|e| format!("{}: {e}", target.display()))?;
+                    written.push(target.display().to_string());
+                }
+                let bytes: usize = parts.iter().map(Vec::len).sum();
+                if total == 1 {
+                    Ok(json!({"path": path, "bytes": bytes}))
+                } else {
+                    Ok(json!({"paths": written, "bytes": bytes}))
+                }
+            },
+            undoable: false,
+        },
+        // ----- Einfügen: freie Themen, Beziehungen, Umrandung, Zusammenfassung -----
+        cmd!("node.addFloating", "Freies Thema", ["Einfügen", "Thema"], None, "{text?: string, x?: number, y?: number} – Lage relativ zur Mitte", always, |s, p| {
+            let root = s.map.root;
+            let n = s.map.nodes[root].children.iter().filter(|&&c| s.map.nodes[c].free.is_some()).count() as f64;
+            let x = coord(p, "x", 260.0 + 40.0 * n);
+            let y = coord(p, "y", -220.0 - 60.0 * n);
+            let id = s.map.add_child(root, str_param(p, "text").unwrap_or(""));
+            s.map.nodes[id].free = Some((x, y));
+            s.sel = id;
+            Ok(json!({"id": id}))
+        }),
+        cmd!("node.float", "Als freies Thema lösen", [], None, "{id|path|find?, x: number, y: number}", not_root, |s, p| {
+            let id = s.target(p)?;
+            let root = s.map.root;
+            let x = coord(p, "x", 250.0);
+            let y = coord(p, "y", -200.0);
+            if s.map.nodes[id].parent != Some(root) && !s.map.reparent(id, root) {
+                return Err("nicht möglich".into());
+            }
+            s.map.nodes[id].free = Some((x, y));
+            Ok(json!({}))
+        }),
+        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ); avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück", not_root, |s, p| {
+            let id = s.target(p)?;
+            let mut dx = coord(p, "dx", 0.0);
+            let mut dy = coord(p, "dy", 0.0);
+            if p.get("avoid").and_then(Json::as_bool) == Some(true) {
+                (dx, dy) = avoid_move(&s.map, id, (dx, dy));
+            }
+            let n = &mut s.map.nodes[id];
+            if let Some((x, y)) = n.free {
+                n.free = Some(((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX)));
+            } else {
+                let (x, y) = n.offset.unwrap_or((0.0, 0.0));
+                let (nx, ny) = ((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX));
+                n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
+            }
+            Ok(json!({"dx": dx, "dy": dy}))
+        }),
+        cmd!("node.resetPosition", "Lage zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt freie Verschiebungen auf (Teilbaum oder ganze Map)", always, |s, p| {
+            let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
+            let start = if all { s.map.root } else { s.target(p)? };
+            let mut stack = vec![start];
+            let mut count = 0;
+            while let Some(id) = stack.pop() {
+                if s.map.nodes[id].offset.take().is_some() {
+                    count += 1;
+                }
+                stack.extend(s.map.nodes[id].children.iter().copied());
+            }
+            Ok(json!({"reset": count}))
+        }),
+        cmd!("node.bend", "Ast biegen", [], None, "{id|path|find?, bend: [[x1, y1], [x2, y2]]|null} – Ziehpunkte der Linie zum Elternpunkt relativ zu ihrem Anfang bzw. Ende; null = automatische Führung", not_root, |s, p| {
+            let id = s.target(p)?;
+            s.map.nodes[id].bend = bend_param(p, "bend")?;
+            Ok(json!({}))
+        }),
+        cmd!("line.reset", "Linienform zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt von Hand gebogene Äste (Teilbaum oder ganze Map) und Beziehungen auf", always, |s, p| {
+            let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
+            let start = if all { s.map.root } else { s.target(p)? };
+            let mut stack = vec![start];
+            let mut inside = Vec::new();
+            let mut count = 0;
+            while let Some(id) = stack.pop() {
+                if s.map.nodes[id].bend.take().is_some() {
+                    count += 1;
+                }
+                inside.push(id);
+                stack.extend(s.map.nodes[id].children.iter().copied());
+            }
+            for a in s.map.arrows.iter_mut().filter(|a| all || inside.contains(&a.from) || inside.contains(&a.to)) {
+                if a.bend.take().is_some() {
+                    count += 1;
+                }
+            }
+            Ok(json!({"reset": count}))
+        }),
+        cmd!("node.attach", "Freies Thema anhängen", [], None, "{id|path|find?}", always, |s, p| {
+            let id = s.target(p)?;
+            s.map.nodes[id].free = None;
+            Ok(json!({}))
+        }),
+        cmd!("arrow.add", "Beziehung", ["Einfügen", "Beziehung"], None, "{from: id|path, to: id|path, label?: string}", always, |s, p| {
+            let from = if p.get("from").is_some() { s.node_ref(p.get("from"))? } else { s.sel };
+            let to = s.node_ref(p.get("to")).map_err(|e| format!("to: {e}"))?;
+            if from == to || !s.map.nodes[from].alive || !s.map.nodes[to].alive {
+                return Err("ungültige Punkte".into());
+            }
+            s.map.arrows.push(Arrow { from, to, label: str_param(p, "label").unwrap_or("").into(), color: None, bend: None, look: None });
+            Ok(json!({"index": s.map.arrows.len() - 1}))
+        }),
+        cmd!("arrow.set", "Beziehung ändern", [], None, "{index: number, label?: string, color?: \"#rrggbb\"|null, bend?: [[x1, y1], [x2, y2]]|null (Ziehpunkte relativ zur Mitte von Anfangs- und Zielpunkt; null = automatisch), from?: Punkt, to?: Punkt (Linie an einen anderen Punkt hängen)}", always, |s, p| {
+            let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+            let bend = if p.get("bend").is_some() { Some(bend_param(p, "bend")?) } else { None };
+            let from = p.get("from").map(|v| s.node_ref(Some(v))).transpose()?;
+            let to = p.get("to").map(|v| s.node_ref(Some(v))).transpose()?;
+            if let Some(a) = s.map.arrows.get(i) {
+                let (f, t) = (from.unwrap_or(a.from), to.unwrap_or(a.to));
+                if f == t {
+                    return Err("Anfang und Ende einer Beziehung müssen verschiedene Punkte sein".into());
+                }
+            }
+            let a = s.map.arrows.get_mut(i).ok_or("keine solche Beziehung")?;
+            if let Some(b) = bend {
+                a.bend = b;
+            }
+            if from.is_some_and(|f| f != a.from) || to.is_some_and(|t| t != a.to) {
+                // umgehängt: die alte Biegung passt nicht mehr
+                a.from = from.unwrap_or(a.from);
+                a.to = to.unwrap_or(a.to);
+                if bend.is_none() {
+                    a.bend = None;
+                }
+            }
+            if let Some(l) = str_param(p, "label") {
+                a.label = l.into();
+            }
+            if p.get("color").is_some() {
+                a.color = color_param(p, "color")?;
+            }
+            Ok(json!({}))
+        }),
+        cmd!("arrow.remove", "Beziehung löschen", [], None, "{index: number}", always, |s, p| {
+            let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
+            if i >= s.map.arrows.len() {
+                return Err("keine solche Beziehung".into());
+            }
+            s.map.arrows.remove(i);
+            Ok(json!({}))
+        }),
+        cmd!("node.boundary", "Umrandung", ["Einfügen", "Umrandung"], None, "{id|path|find?, color?: \"#rrggbb\"|null} – ohne color umschalten", always, |s, p| {
+            let id = s.target(p)?;
+            let n = &mut s.map.nodes[id];
+            n.boundary = match p.get("color") {
+                Some(Json::String(_)) => color_param(p, "color")?,
+                Some(Json::Null) => None,
+                _ => if n.boundary.is_some() { None } else { Some("#9ad7d3".into()) },
+            };
+            Ok(json!({"boundary": n.boundary}))
+        }),
+        cmd!("node.summary", "Zusammenfassung", ["Einfügen", "Zusammenfassung"], None, "{id|path|find?, text?: string|null} – fasst die Unterpunkte zusammen", always, |s, p| {
+            let id = s.target(p)?;
+            if s.map.nodes[id].children.is_empty() {
+                return Err("der Punkt hat keine Unterpunkte".into());
+            }
+            s.map.nodes[id].summary = match p.get("text") {
+                Some(Json::String(t)) if !t.trim().is_empty() => Some(t.clone()),
+                Some(Json::Null) => None,
+                Some(_) => None,
+                None => if s.map.nodes[id].summary.is_some() { None } else { Some("Zusammenfassung".into()) },
+            };
+            Ok(json!({}))
+        }),
+    ]
+}

@@ -1,0 +1,259 @@
+//! Bausteine der Seiten, Vorlagen, Zuletzt verwendet und Informationen.
+
+use super::*;
+
+/// Eintrag der linken Spalte (Aufgabe).
+pub(super) fn cat_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: bool) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(250.0, 52.0), Sense::click());
+    let p = ui.painter();
+    if selected {
+        p.rect_filled(r, 4.0, k.pressed);
+    } else if resp.hovered() {
+        p.rect_filled(r, 4.0, k.hover);
+    }
+    let ir = Rect::from_center_size(pos2(r.left() + 26.0, r.center().y), vec2(24.0, 24.0));
+    if icon == Icon::Print {
+        file_icon(p, Rect::from_center_size(ir.center(), vec2(22.0, 28.0)), "pdf", k);
+    } else {
+        icons::paint(p, ir, icon, k.text, k.accent);
+    }
+    p.text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(14.0), k.text);
+    resp
+}
+
+/// Dateitypen in zwei Spalten; der gewählte ist hinterlegt.
+pub(super) fn type_grid(ui: &mut Ui, k: &Tok, types: &[(&'static str, &str, &str)], sel: &mut &'static str) {
+    for row in types.chunks(2) {
+        ui.horizontal(|ui| {
+            for &(ext, name, desc) in row {
+                let (r, resp) = ui.allocate_exact_size(vec2(246.0, 58.0), Sense::click());
+                let p = ui.painter();
+                let on = *sel == ext;
+                if on {
+                    p.rect_filled(r, 4.0, k.pressed);
+                } else if resp.hovered() {
+                    p.rect_filled(r, 4.0, k.hover);
+                }
+                file_icon(p, Rect::from_center_size(pos2(r.left() + 22.0, r.top() + 26.0), vec2(24.0, 30.0)), ext, k);
+                p.text(pos2(r.left() + 44.0, r.top() + 12.0), Align2::LEFT_TOP, format!("{} (.{ext})", crate::i18n::tr(name)), FontId::new(13.5, draw::ui_bold()), k.text);
+                let wrapped = ui.fonts_mut(|f| f.layout(crate::i18n::tr(desc).to_string(), FontId::proportional(12.0), k.dim, 196.0));
+                ui.painter().galley(pos2(r.left() + 44.0, r.top() + 29.0), wrapped, k.dim);
+                if resp.clicked() {
+                    *sel = ext;
+                }
+            }
+        });
+        ui.add_space(4.0);
+    }
+}
+
+/// Dateisymbol: Blatt mit Eselsohr und farbigem Schild mit der Endung.
+pub(super) fn file_icon(p: &egui::Painter, r: Rect, ext: &str, k: &Tok) {
+    let color = match ext {
+        "docx" => Color32::from_rgb(0x2b, 0x57, 0x9a),
+        "xlsx" => Color32::from_rgb(0x21, 0x73, 0x46),
+        "pptx" => Color32::from_rgb(0xc4, 0x3e, 0x1c),
+        "pdf" => Color32::from_rgb(0xd1, 0x34, 0x38),
+        "xmind" | "mmap" | "mm" => k.accent,
+        "png" | "jpg" | "svg" | "webp" | "tiff" | "bmp" | "gif" | "eps" | "ps" => Color32::from_rgb(0x88, 0x5a, 0xc2),
+        _ => Color32::from_rgb(0x5a, 0x62, 0x70),
+    };
+    let fold = r.width() * 0.32;
+    let pts = vec![r.left_top(), pos2(r.right() - fold, r.top()), pos2(r.right(), r.top() + fold), r.right_bottom(), r.left_bottom()];
+    p.add(egui::Shape::convex_polygon(pts.clone(), k.card, Stroke::NONE));
+    p.add(egui::Shape::closed_line(pts, Stroke::new(1.2, k.dim)));
+    p.line_segment([pos2(r.right() - fold, r.top()), pos2(r.right() - fold, r.top() + fold)], Stroke::new(1.0, k.dim));
+    p.line_segment([pos2(r.right() - fold, r.top() + fold), pos2(r.right(), r.top() + fold)], Stroke::new(1.0, k.dim));
+    let label = ext.to_uppercase();
+    let size = (r.width() * 0.36).clamp(6.5, 10.0);
+    let w = (label.chars().count() as f32 * size * 0.62 + 4.0).max(r.width() * 0.7);
+    let badge = Rect::from_min_size(pos2(r.left() - 3.0, r.bottom() - r.height() * 0.45), vec2(w, size + 4.0));
+    p.rect_filled(badge, 2.0, color);
+    p.text(badge.center(), Align2::CENTER_CENTER, label, FontId::new(size, draw::ui_bold()), Color32::WHITE);
+}
+
+/// Große quadratische Schaltfläche mit Icon und Text darunter (wie in Word).
+pub(super) fn big_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(104.0, 104.0), Sense::click());
+    let p = ui.painter();
+    p.rect_filled(r, 4.0, if resp.is_pointer_button_down_on() { k.pressed } else if resp.hovered() { k.hover } else { k.card });
+    p.rect_stroke(r, 4.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+    let ir = Rect::from_center_size(pos2(r.center().x, r.top() + 34.0), vec2(34.0, 34.0));
+    if icon == Icon::Print {
+        file_icon(p, Rect::from_center_size(ir.center(), vec2(30.0, 38.0)), "pdf", k);
+    } else {
+        icons::paint(p, ir, icon, k.text, k.accent);
+    }
+    for (i, line) in crate::i18n::tr(label).split('\n').enumerate() {
+        p.text(pos2(r.center().x, r.top() + 66.0 + i as f32 * 16.0), Align2::CENTER_TOP, line, FontId::proportional(13.0), k.text);
+    }
+    resp
+}
+
+pub(super) fn ui_has_focus(ui: &Ui) -> bool {
+    ui.ctx().memory(|m| m.focused().is_some())
+}
+
+pub(super) fn greeting() -> String {
+    crate::i18n::tr("Willkommen").into()
+}
+
+pub(super) fn section(ui: &mut Ui, k: &Tok, title: &str) {
+    let title = crate::i18n::tr(title);
+    ui.label(RichText::new(title).size(15.0).strong().color(k.text));
+    ui.add_space(8.0);
+}
+
+pub(super) fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
+    let label = crate::i18n::tr(label);
+    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
+    if selected {
+        ui.painter().rect_filled(r, 0.0, sel);
+    } else if resp.hovered() {
+        ui.painter().rect_filled(r, 0.0, sel.gamma_multiply(0.6));
+    }
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(18.0, 18.0)), icon, text, text);
+    ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, label, FontId::proportional(14.0), text);
+    resp
+}
+
+pub(super) fn nav_separator(ui: &mut Ui, text: Color32) {
+    ui.add_space(8.0);
+    let (r, _) = ui.allocate_exact_size(vec2(NAV_W, 1.0), Sense::hover());
+    ui.painter().line_segment([pos2(r.left() + 20.0, r.center().y), pos2(r.right() - 20.0, r.center().y)], Stroke::new(1.0, text.gamma_multiply(0.35)));
+    ui.add_space(8.0);
+}
+
+/// Breite Zeile mit Icon, Titel und Beschreibung.
+pub(super) fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
+    let (title, desc) = (crate::i18n::tr(title), crate::i18n::tr(desc));
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 58.0), Sense::click());
+    let p = ui.painter();
+    p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });
+    p.rect_stroke(r, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+    icons::paint(p, Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(26.0, 26.0)), icon, k.text, k.accent);
+    p.text(pos2(r.left() + 58.0, r.top() + 19.0), Align2::LEFT_CENTER, title, FontId::new(14.0, draw::ui_bold()), k.text);
+    p.text(pos2(r.left() + 58.0, r.top() + 39.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.5), k.dim);
+    resp
+}
+
+pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, out: &mut Out, n: usize) {
+    use crate::templates::CATEGORIES;
+    // Kategorien als Reiter, nur auf der Seite „Neu“ (dort werden alle gezeigt)
+    let all = n >= TEMPLATES.len();
+    if all {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+            for (i, label) in std::iter::once("Alle").chain(CATEGORIES).enumerate() {
+                if ui.selectable_label(app.tpl_cat == i, crate::i18n::tr(label)).clicked() {
+                    app.tpl_cat = i;
+                }
+            }
+        });
+        ui.add_space(12.0);
+    }
+    let cat = (all && app.tpl_cat > 0).then(|| CATEGORIES[app.tpl_cat - 1]);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
+        for (i, tp) in TEMPLATES.iter().enumerate().take(n).filter(|(_, tp)| cat.is_none_or(|c| tp.category == c)) {
+            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 150.0), Sense::click());
+            if !ui.is_rect_visible(r) {
+                continue;
+            }
+            let thumb = Rect::from_min_size(r.min, vec2(168.0, 104.0));
+            let mut m = crate::templates::template(i);
+            for nd in m.nodes.iter_mut() {
+                nd.text = crate::i18n::tr(&nd.text).to_string();
+            }
+            super::super::ribbon::map_thumb(app, ui.painter(), thumb, &m);
+            let p = ui.painter();
+            p.rect_stroke(
+                thumb,
+                8.0,
+                Stroke::new(if resp.hovered() { 2.0 } else { 1.0 }, if resp.hovered() { k.accent } else { k.border }),
+                StrokeKind::Inside,
+            );
+            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.name), FontId::new(13.5, draw::ui_bold()), k.text);
+            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.desc), FontId::proportional(11.5), k.dim);
+            if resp.on_hover_text(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)])).clicked() {
+                app.request(Pending::Template(i));
+                out.close = true;
+            }
+        }
+    });
+}
+
+pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
+    if app.recent.is_empty() {
+        ui.label(RichText::new(crate::i18n::tr("Noch keine Dateien geöffnet.")).color(k.dim));
+        return;
+    }
+    for path in app.recent.clone() {
+        let pb = PathBuf::from(&path);
+        let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.clone());
+        let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
+        #[cfg(not(target_arch = "wasm32"))]
+        let exists = pb.exists();
+        #[cfg(target_arch = "wasm32")]
+        let exists = true;
+        let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 46.0), Sense::click());
+        let p = ui.painter();
+        if resp.hovered() {
+            p.rect_filled(r, 6.0, k.hover);
+        }
+        icons::paint(p, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), Icon::LayoutMind, k.text, k.accent);
+        p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
+        let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
+        p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
+        if resp.on_hover_text(&path).clicked() && exists {
+            app.request(Pending::OpenPath(path));
+            out.close = true;
+        }
+    }
+}
+
+pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let m = &app.s.map;
+    let ids = m.preorder();
+    let notes = ids.iter().filter(|&&i| !m.nodes[i].note.is_empty()).count();
+    let links = ids.iter().filter(|&&i| m.nodes[i].link.is_some()).count();
+    let depth = ids.iter().map(|&i| m.depth(i)).max().unwrap_or(0);
+    let marked = ids.iter().filter(|&&i| m.nodes[i].background.is_some() && !crate::theme::is_no_color(m.nodes[i].background.as_deref())).count();
+    let rows: Vec<(&str, String)> = vec![
+        ("Titel", m.nodes[m.root].text.replace('\n', " ")),
+        ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| crate::i18n::tr("noch nicht gespeichert").into())),
+        ("Zustand", crate::i18n::tr(if app.s.dirty { "ungespeicherte Änderungen" } else { "gespeichert" }).into()),
+        ("Punkte", ids.len().to_string()),
+        ("Hauptäste", m.nodes[m.root].children.len().to_string()),
+        ("Tiefste Ebene", depth.to_string()),
+        ("Notizen", notes.to_string()),
+        ("Links", links.to_string()),
+        ("Markierte Punkte", marked.to_string()),
+        ("Schutz", crate::i18n::tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else { "kein Kennwort" }).into()),
+    ];
+    egui::Grid::new("info").num_columns(2).spacing(vec2(28.0, 10.0)).show(ui, |ui| {
+        for (a, b) in rows {
+            ui.label(RichText::new(crate::i18n::trc("Info", a)).color(k.dim));
+            ui.label(RichText::new(b).color(k.text));
+            ui.end_row();
+        }
+    });
+    ui.add_space(22.0);
+    let (title, desc) = if app.s.password.is_some() {
+        ("Kennwort ändern oder aufheben …", "Die Datei wird beim Speichern mit dem Kennwort verschlüsselt")
+    } else {
+        ("Mit Kennwort schützen …", "Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort")
+    };
+    if tile_row(ui, k, Icon::Lock, title, desc).clicked() {
+        app.password_dlg = Some(super::super::protect::PasswordDlg::new(super::super::protect::PwKind::Set));
+    }
+    if tile_row(ui, k, Icon::Undo, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen").clicked() {
+        app.run("file.versions");
+    }
+    if tile_row(ui, k, Icon::Import, "Dateien zusammenführen …", "Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen").clicked() {
+        app.run("file.merge");
+    }
+    if tile_row(ui, k, Icon::Open, "Ordnerstruktur importieren …", "Ordner und Dateien als Ast einfügen").clicked() {
+        app.run("file.importFolder");
+    }
+}

@@ -1,0 +1,303 @@
+//! Rückgängig, Text bearbeiten, Punkte anlegen, Navigation.
+
+use super::*;
+
+impl Mindfrei {
+    // ---------- Bearbeiten ----------
+
+    pub(super) fn undo(&mut self) {
+        self.commit_edit();
+        self.sel_arrow = None;
+        if self.exec("edit.undo", json!({})).is_some() {
+            self.status = "Rückgängig".into();
+        }
+    }
+
+    pub(super) fn redo(&mut self) {
+        self.commit_edit();
+        self.sel_arrow = None;
+        if self.exec("edit.redo", json!({})).is_some() {
+            self.status = "Wiederholt".into();
+        }
+    }
+
+
+    /// Nach einem Klick ins Leere ist nichts ausgewählt (bis wieder ein Punkt gewählt wird).
+    pub(super) fn nothing_selected(&self) -> bool {
+        self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.sel_arrow.is_none() && self.edit.is_none()
+    }
+
+    pub(super) fn start_edit(&mut self, id: NodeId, created: bool, initial: Option<String>) {
+        self.deselected = None;
+        self.commit_edit();
+        let text = initial.unwrap_or_else(|| self.s.map.nodes[id].text.clone());
+        self.s.sel = id;
+        self.edit = Some(Edit { id, text, focus: true, created });
+        self.center_on = Some(id);
+    }
+
+    /// Schriftkopf einschalten und sein Kontext-Register zeigen; `field` gleich bearbeiten.
+    pub(super) fn open_title_block(&mut self, field: Option<usize>) {
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        if !ps.title_block.visible() {
+            self.exec("style.paper", json!({"titleBlock": {"on": true}}));
+        }
+        self.tb_tools = true;
+        self.ribbon_tab = ribbon::TB_TAB;
+        self.ribbon_collapsed = false;
+        if let Some(f) = field {
+            self.start_tb_edit(f);
+        }
+    }
+
+    /// Kontext-Register schließen, offene Bearbeitung übernehmen.
+    pub(super) fn close_title_block(&mut self) {
+        self.commit_tb_edit();
+        self.tb_tools = false;
+        self.tb_sel = None;
+        if self.ribbon_tab == ribbon::TB_TAB {
+            self.ribbon_tab = 2;
+        }
+    }
+
+    pub(super) fn start_tb_edit(&mut self, field: usize) {
+        self.commit_tb_edit();
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        if let Some((l, v)) = ps.title_block.fields.get(field) {
+            self.commit_edit();
+            self.tb_sel = Some(field);
+            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true });
+        }
+    }
+
+    /// Bearbeitetes Feld übernehmen (ein Rückgängig-Schritt).
+    pub(super) fn commit_tb_edit(&mut self) {
+        let Some(e) = self.tb_edit.take() else { return };
+        let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        let Some((ol, ov)) = ps.title_block.fields.get(e.field) else { return };
+        // unveränderte Bezeichnung behält ihren deutschen Schlüssel (wird übersetzt gezeichnet)
+        let label = if crate::i18n::tr_dyn(ol) == e.label.as_str() { ol.clone() } else { e.label.trim().to_string() };
+        if label != *ol || e.value != *ov {
+            self.exec("style.paper", json!({"titleBlock": {"set": {"index": e.field, "label": label, "value": e.value}}}));
+        }
+    }
+
+    pub(super) fn commit_edit(&mut self) {
+        if let Some(e) = self.edit.take() {
+            let new = e.text.trim_end().to_string();
+            if new != self.s.map.nodes[e.id].text {
+                if !e.created {
+                    self.s.checkpoint("Text ändern");
+                }
+                self.s.map.nodes[e.id].text = new;
+                self.s.dirty = true;
+                self.run_search();
+            }
+        }
+    }
+
+    pub(super) fn cancel_edit(&mut self) {
+        if let Some(e) = self.edit.take() {
+            let n = &self.s.map.nodes[e.id];
+            if e.created && n.text.is_empty() {
+                // eben angelegt und nichts eingegeben: den Schritt „Anlegen“ ganz zurücknehmen
+                let was_new = self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive);
+                // zurück zum Punkt, von dem aus angelegt wurde: eingerahmter Unterpunkt, sonst Elternpunkt
+                let back_to = n.children.first().copied().or(n.parent).unwrap_or(self.s.map.root);
+                if was_new {
+                    if let Some((_, m)) = self.s.undo.pop() {
+                        self.s.map = m;
+                        self.s.sel = back_to;
+                    }
+                } else if n.children.is_empty() {
+                    if let Some(next) = self.s.map.remove(e.id) {
+                        self.s.sel = next;
+                    }
+                }
+                self.s.fix_selection();
+                self.sanitize_ids();
+            }
+        }
+    }
+
+    pub(super) fn add_child(&mut self) {
+        self.commit_edit();
+        if let Some(v) = self.exec("node.addChild", json!({})) {
+            let id = v["id"].as_u64().unwrap_or(0) as usize;
+            self.start_edit(id, true, None);
+        }
+    }
+
+    pub(super) fn add_sibling(&mut self) {
+        self.commit_edit();
+        if let Some(v) = self.exec("node.addSibling", json!({})) {
+            let id = v["id"].as_u64().unwrap_or(0) as usize;
+            self.start_edit(id, true, None);
+        }
+    }
+
+    pub(super) fn clipboard(&mut self, id: &str, ctx: &egui::Context) {
+        self.commit_edit();
+        if let Some(v) = self.exec(id, json!({})) {
+            if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
+                self.last_copy = t.to_string();
+                ctx.copy_text(t.to_string());
+                self.status = if id == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
+            }
+        }
+    }
+
+    /// Einfügen: eigene Zwischenablage, wenn der Text von uns stammt (behält Notizen und Farben),
+    /// sonst Text als Gliederung.
+    pub(super) fn paste_text(&mut self, text: Option<String>) {
+        self.commit_edit();
+        let params = match text {
+            Some(t) if t != self.last_copy || self.s.clipboard.is_none() => json!({"text": t}),
+            _ => json!({}),
+        };
+        if let Some(v) = self.exec("edit.paste", params) {
+            self.status = format!("{} eingefügt", v["inserted"]);
+        }
+    }
+
+    pub(super) fn delete_selected(&mut self) {
+        self.commit_edit();
+        if self.multi.is_empty() {
+            self.exec("node.delete", json!({}));
+        } else {
+            self.exec_sel("node.delete", json!({}));
+        }
+    }
+
+    pub(super) fn toggle_fold(&mut self, id: NodeId) {
+        if self.s.map.nodes[id].children.is_empty() || id == self.s.map.root {
+            return;
+        }
+        self.s.sel = id;
+        self.exec("node.toggleFold", json!({"id": id}));
+    }
+
+    pub(super) fn set_fold_all(&mut self, folded: bool) {
+        self.commit_edit();
+        self.exec(if folded { "view.collapseAll" } else { "view.expandAll" }, json!({}));
+        self.fit_next = true;
+    }
+
+    pub(super) fn reveal(&mut self, id: NodeId) {
+        let mut p = self.s.map.nodes[id].parent;
+        while let Some(x) = p {
+            self.s.map.nodes[x].folded = false;
+            p = self.s.map.nodes[x].parent;
+        }
+    }
+
+    pub(super) fn run_search(&mut self) {
+        self.hits = self.s.map.find(&self.search);
+        self.hit_pos = 0;
+    }
+
+    pub(super) fn next_hit(&mut self) {
+        if self.hits.is_empty() {
+            return;
+        }
+        let id = self.hits[self.hit_pos % self.hits.len()];
+        self.hit_pos = (self.hit_pos + 1) % self.hits.len();
+        self.reveal(id);
+        self.s.sel = id;
+        self.center_on = Some(id);
+    }
+
+    /// Pfeiltasten: in der Map räumlich zum nächsten Punkt in dieser Richtung, in der Gliederung zeilenweise.
+    pub(super) fn navigate(&mut self, key: Key) {
+        if self.nothing_selected() {
+            // erster Pfeil nach einem Klick ins Leere zeigt wieder das zentrale Thema
+            self.deselected = None;
+            return;
+        }
+        if self.view != View::Map {
+            let order = self.visible_order();
+            let Some(pos) = order.iter().position(|&i| i == self.s.sel) else { return };
+            let t = match key {
+                Key::ArrowUp => pos.checked_sub(1).map(|p| order[p]),
+                Key::ArrowDown => order.get(pos + 1).copied(),
+                Key::ArrowLeft => self.s.map.nodes[self.s.sel].parent,
+                Key::ArrowRight => self.s.map.nodes[self.s.sel].children.first().copied().filter(|_| !self.s.map.nodes[self.s.sel].folded),
+                _ => None,
+            };
+            if let Some(t) = t {
+                self.s.sel = t;
+            }
+            return;
+        }
+        let Some(layout) = &self.last_layout else { return };
+        let Some(cur) = layout.get(self.s.sel) else { return };
+        let (cx, cy) = cur.rect.center();
+        let (dx, dy) = match key {
+            Key::ArrowRight => (1.0, 0.0),
+            Key::ArrowLeft => (-1.0, 0.0),
+            Key::ArrowDown => (0.0, 1.0),
+            _ => (0.0, -1.0),
+        };
+        let mut best: Option<(f32, NodeId)> = None;
+        for p in &layout.placed {
+            if p.id == self.s.sel {
+                continue;
+            }
+            let (px, py) = p.rect.center();
+            let (vx, vy) = (px - cx, py - cy);
+            let along = vx * dx + vy * dy;
+            if along <= 4.0 {
+                continue;
+            }
+            let across = (vx * dy - vy * dx).abs();
+            let score = along + across * 2.5;
+            if best.is_none_or(|(b, _)| score < b) {
+                best = Some((score, p.id));
+            }
+        }
+        if let Some((_, t)) = best {
+            self.s.sel = t;
+            self.center_on = Some(t);
+        }
+    }
+
+    /// Sichtbare Punkte in Lesereihenfolge (für Gliederung und Tastatur).
+    pub(super) fn visible_order(&self) -> Vec<NodeId> {
+        let mut out = Vec::new();
+        let mut stack = vec![self.view_root.unwrap_or(self.s.map.root)];
+        while let Some(n) = stack.pop() {
+            out.push(n);
+            if !self.s.map.nodes[n].folded {
+                for &c in self.s.map.nodes[n].children.iter().rev() {
+                    stack.push(c);
+                }
+            }
+        }
+        out
+    }
+}
+
+impl Mindfrei {
+    pub(super) fn finish_edit(&mut self, finish: Option<bool>, then_child: bool) {
+        match finish {
+            Some(true) => {
+                let id = self.edit.as_ref().map(|e| e.id);
+                let created = self.edit.as_ref().map(|e| e.created).unwrap_or(false);
+                let empty = self.edit.as_ref().map(|e| e.text.trim().is_empty()).unwrap_or(false);
+                if created && empty {
+                    self.cancel_edit();
+                } else {
+                    self.commit_edit();
+                    if then_child {
+                        if let Some(id) = id {
+                            self.s.sel = id;
+                            self.add_child();
+                        }
+                    }
+                }
+            }
+            Some(false) => self.cancel_edit(),
+            None => {}
+        }
+    }
+}

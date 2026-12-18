@@ -1,0 +1,200 @@
+//! Schreiben im mm-Format.
+
+use super::*;
+
+pub fn write(map: &Map) -> String {
+    // Kennungen für alle Punkte, auf die Beziehungen zeigen
+    let mut map = map.clone();
+    for a in map.arrows.clone() {
+        map.ensure_uid(a.to);
+        map.ensure_uid(a.from);
+    }
+    let map = &map;
+    let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
+    s.push_str("<!--Erstellt mit Mindfrei. Zum Ansehen in Freeplane oder Mindfrei öffnen.-->\n");
+    write_node(map, map.root, 0, &mut s);
+    // weitere Seiten: eigene Bäume in einem Element, das Freeplane überspringt
+    for p in &map.pages {
+        let mut pm = p.map.clone();
+        pm.pages.clear();
+        for a in pm.arrows.clone() {
+            pm.ensure_uid(a.to);
+            pm.ensure_uid(a.from);
+        }
+        s.push_str(&format!("<mindfrei_page TITLE=\"{}\">\n", escape(&p.title)));
+        write_node(&pm, pm.root, 0, &mut s);
+        s.push_str("</mindfrei_page>\n");
+    }
+    s.push_str("</map>\n");
+    s
+}
+
+pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
+    let n = &map.nodes[id];
+    let ind = "  ".repeat(depth);
+    s.push_str(&ind);
+    s.push_str("<node TEXT=\"");
+    s.push_str(&escape(&n.text));
+    s.push('"');
+    if !n.uid.is_empty() {
+        s.push_str(&format!(" ID=\"{}\"", escape(&n.uid)));
+    }
+    if depth == 1 {
+        s.push_str(if n.side == Side::Left { " POSITION=\"left\"" } else { " POSITION=\"right\"" });
+    }
+    if let Some((x, y)) = n.free {
+        s.push_str(&format!(" FREE=\"true\" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+    }
+    if let (None, Some((x, y))) = (n.free, n.offset) {
+        s.push_str(&format!(" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+    }
+    if let Some(b) = n.bend {
+        s.push_str(&format!(" MINDFREI_BEND=\"{}\"", encode_bend(b)));
+    }
+    if let Some(sm) = &n.summary {
+        s.push_str(&format!(" MINDFREI_SUMMARY=\"{}\"", escape(sm)));
+    }
+    if let Some(c) = &n.callout {
+        s.push_str(&format!(" MINDFREI_CALLOUT=\"{}\"", escape(c)));
+    }
+    if let Some(a) = &n.align {
+        s.push_str(&format!(" MINDFREI_ALIGN=\"{}\"", escape(a)));
+    }
+    if let Some(f) = &n.formula {
+        s.push_str(&format!(" MINDFREI_FORMULA=\"{}\"", escape(f)));
+    }
+    if let Some(t) = &n.table {
+        s.push_str(&format!(" MINDFREI_TABLE=\"{}\"", escape(&crate::model::encode_table(t))));
+    }
+    if depth == 0 && (!map.page_title.is_empty() || !map.pages.is_empty()) {
+        s.push_str(&format!(" MINDFREI_PAGE=\"{}\"", escape(&map.page_title)));
+        if map.page_index > 0 {
+            s.push_str(&format!(" MINDFREI_PAGE_INDEX=\"{}\"", map.page_index));
+        }
+    }
+    if let Some(c) = &n.text_color {
+        s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+    }
+    if depth == 0 && map.style != crate::model::MapStyle::default() {
+        s.push_str(&format!(" MINDFREI_STYLE=\"{}\"", escape(&map.style.encode())));
+    }
+    if n.folded && !n.children.is_empty() {
+        s.push_str(" FOLDED=\"true\"");
+    }
+    if crate::theme::is_no_color(n.background.as_deref()) {
+        s.push_str(" MINDFREI_BACKGROUND=\"none\"");
+    } else if let Some(b) = &n.background {
+        s.push_str(&format!(" BACKGROUND_COLOR=\"{}\"", escape(b)));
+    }
+    if crate::theme::is_no_color(n.color.as_deref()) {
+        s.push_str(" MINDFREI_BRANCH=\"none\"");
+    }
+    if let Some(l) = &n.link {
+        s.push_str(&format!(" LINK=\"{}\"", escape(l)));
+    }
+    for (k, v) in &n.extra_attrs {
+        if k == "COLOR" || k == "POSITION" || k.contains(':') {
+            continue;
+        }
+        s.push_str(&format!(" {}=\"{}\"", k, escape(v)));
+    }
+    s.push_str(">\n");
+    let edge_extra: Vec<_> = n.extra_attrs.iter().filter_map(|(k, v)| k.strip_prefix("edge:").map(|k| (k, v))).collect();
+    let edge_color = n.color.as_deref().filter(|c| !crate::theme::is_no_color(Some(c)));
+    if edge_color.is_some() || !edge_extra.is_empty() {
+        s.push_str(&format!("{ind}  <edge"));
+        if let Some(c) = edge_color {
+            s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+        }
+        for (k, v) in edge_extra {
+            s.push_str(&format!(" {k}=\"{}\"", escape(v)));
+        }
+        s.push_str("/>\n");
+    }
+    if n.bold || n.italic || n.font_scale.is_some() || n.font.is_some() || n.underline || n.strike {
+        s.push_str(&format!("{ind}  <font"));
+        if let Some(f) = &n.font {
+            s.push_str(&format!(" NAME=\"{}\"", escape(f)));
+        }
+        if n.bold {
+            s.push_str(" BOLD=\"true\"");
+        }
+        if n.italic {
+            s.push_str(" ITALIC=\"true\"");
+        }
+        if n.underline {
+            s.push_str(" UNDERLINE=\"true\"");
+        }
+        if n.strike {
+            s.push_str(" STRIKETHROUGH=\"true\"");
+        }
+        if let Some(f) = n.font_scale {
+            s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
+            // genaue Größe für Mindfrei (Freeplane kennt nur ganze Punkte)
+            s.push_str(&format!(" MINDFREI_SCALE=\"{f:.4}\""));
+        }
+        s.push_str("/>\n");
+    }
+    if let Some(img) = &n.image {
+        let uri = if img.contains("://") || crate::media::is_embedded(img) || crate::media::is_clipart(img) { img.clone() } else { format!("file:{img}") };
+        s.push_str(&format!("{ind}  <hook NAME=\"ExternalObject\" URI=\"{}\" SIZE=\"1.0\"/>\n", escape(&uri)));
+    }
+    for i in &n.icons {
+        s.push_str(&format!("{ind}  <icon BUILTIN=\"{}\"/>\n", escape(i)));
+    }
+    if let Some(c) = &n.boundary {
+        s.push_str(&format!("{ind}  <cloud COLOR=\"{}\" SHAPE=\"ROUND_RECT\"/>\n", escape(c)));
+    }
+    for (k, v) in &n.attributes {
+        s.push_str(&format!("{ind}  <attribute NAME=\"{}\" VALUE=\"{}\"/>\n", escape(k), escape(v)));
+    }
+    for a in map.arrows.iter().filter(|a| a.from == id) {
+        let lk = crate::look::ArrowLook::of(a);
+        s.push_str(&format!(
+            "{ind}  <arrowlink DESTINATION=\"{}\" STARTARROW=\"{}\" ENDARROW=\"{}\"",
+            escape(&map.nodes[a.to].uid),
+            if lk.start { "DEFAULT" } else { "NONE" },
+            if lk.end { "DEFAULT" } else { "NONE" }
+        ));
+        if let Some(l) = &a.look {
+            s.push_str(&format!(" MINDFREI_LOOK=\"{}\"", escape(l)));
+            if lk.shape == crate::look::LineShape::Straight {
+                s.push_str(" SHAPE=\"LINE\"");
+            }
+            if let Some(d) = lk.dash.freeplane() {
+                s.push_str(&format!(" DASH=\"{d}\""));
+            }
+            s.push_str(&format!(" WIDTH=\"{}\"", lk.width.round().max(1.0)));
+        }
+        if !a.label.is_empty() {
+            s.push_str(&format!(" MIDDLE_LABEL=\"{}\"", escape(&a.label)));
+        }
+        if let Some(c) = &a.color {
+            s.push_str(&format!(" COLOR=\"{}\"", escape(c)));
+        }
+        if let Some(b) = a.bend {
+            s.push_str(&format!(" MINDFREI_BEND=\"{}\"", encode_bend(b)));
+        }
+        s.push_str("/>\n");
+    }
+    if !n.note.is_empty() {
+        s.push_str(&format!("{ind}  <richcontent TYPE=\"NOTE\"><html><head></head><body>"));
+        for line in n.note.lines() {
+            s.push_str("<p>");
+            s.push_str(&escape(line));
+            s.push_str("</p>");
+        }
+        s.push_str("</body></html></richcontent>\n");
+    }
+    for raw in &n.raw_xml {
+        s.push_str(&ind);
+        s.push_str("  ");
+        s.push_str(raw.trim());
+        s.push('\n');
+    }
+    for &c in &n.children {
+        crate::model::deep(|| write_node(map, c, depth + 1, s));
+    }
+    s.push_str(&ind);
+    s.push_str("</node>\n");
+}

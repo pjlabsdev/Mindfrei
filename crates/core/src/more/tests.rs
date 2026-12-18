@@ -1,0 +1,173 @@
+use super::*;
+
+fn sample() -> Session {
+    let mut s = Session::default();
+    let a = s.map.add_child(0, "A");
+    let b = s.map.add_child(0, "B");
+    s.map.add_child(a, "A1");
+    s.map.add_child(a, "A2");
+    s.map.add_child(b, "B1");
+    s
+}
+
+#[test]
+fn selection_commands() {
+    let mut s = sample();
+    let r = s.execute("select.sameLevel", json!({"path": "0/0"})).unwrap();
+    assert_eq!(r["count"], 3);
+    let r = s.execute("select.nextLevel", json!({"ids": [0]})).unwrap();
+    assert_eq!(r["count"], 2);
+    let r = s.execute("select.sameType", json!({"path": "0"})).unwrap();
+    assert_eq!(r["count"], 2);
+    let r = s.execute("select.invert", json!({"ids": [0]})).unwrap();
+    assert_eq!(r["count"], 5);
+    let r = s.execute("select.branch", json!({"path": "0"})).unwrap();
+    assert_eq!(r["count"], 3);
+    s.execute("node.callout", json!({"path": "1", "text": "x"})).ok();
+    assert!(s.execute("select.with", json!({"what": "locked"})).is_err());
+}
+
+#[test]
+fn move_split_merge_lock() {
+    let mut s = sample();
+    s.execute("node.moveBottom", json!({"path": "0"})).unwrap();
+    assert_eq!(s.map.nodes[s.map.nodes[0].children[1]].text, "A");
+    s.execute("node.moveTop", json!({"find": "A"})).unwrap();
+    assert_eq!(s.map.nodes[s.map.nodes[0].children[0]].text, "A");
+    s.execute("node.edit", json!({"find": "A1", "newText": "x\ny\nz"})).unwrap();
+    let r = s.execute("node.split", json!({"find": "x\ny\nz"})).unwrap();
+    assert_eq!(r["ids"].as_array().unwrap().len(), 3);
+    let ids: Vec<u64> = r["ids"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect();
+    s.execute("node.merge", json!({"ids": ids, "sep": " "})).unwrap();
+    assert!(s.map.nodes.iter().any(|n| n.alive && n.text == "x y z"));
+    s.execute("node.lock", json!({"find": "B"})).unwrap();
+    assert!(s.execute("node.delete", json!({"find": "B"})).is_err());
+    assert!(s.execute("node.edit", json!({"find": "B", "newText": "C"})).is_err());
+    s.execute("node.lock", json!({"find": "B", "locked": false})).unwrap();
+    s.execute("node.edit", json!({"find": "B", "newText": "C"})).unwrap();
+    // gesperrter Unterpunkt schützt beim Löschen den Ast
+    s.execute("node.lock", json!({"find": "B1"})).unwrap();
+    assert!(s.execute("node.delete", json!({"find": "C"})).is_err());
+}
+
+#[test]
+fn paste_special_and_multiple() {
+    let mut s = sample();
+    let r = s.execute("edit.addMultiple", json!({"text": "eins\n  zwei\ndrei"})).unwrap();
+    assert_eq!(r["ids"].as_array().unwrap().len(), 2);
+    s.execute("edit.pasteSpecial", json!({"path": "0", "text": "a;b\n1;2", "as": "table"})).unwrap();
+    assert!(s.map.nodes.iter().any(|n| n.table.as_ref().is_some_and(|t| t.len() == 2)));
+    let r = s.execute("edit.pasteSpecial", json!({"path": "1", "text": "x\ny", "as": "lines"})).unwrap();
+    assert_eq!(r["ids"].as_array().unwrap().len(), 2);
+    s.execute("node.copyInto", json!({"path": "0", "to": "1"})).unwrap();
+    assert_eq!(s.map.nodes[s.map.nodes[0].children[1]].children.len(), 4);
+}
+
+#[test]
+fn script_and_props_roundtrip() {
+    assert_eq!(script_text("H2O x2", "sub").as_deref(), Some("H₂O x₂"));
+    assert_eq!(script_text("x²", "normal").as_deref(), Some("x2"));
+    assert_eq!(script_text("m2", "super").as_deref(), Some("m²"));
+    let mut s = sample();
+    s.execute("node.border", json!({"path": "0", "color": "#ff0000", "width": 2, "dash": "dashed"}))
+        .unwrap();
+    s.execute("node.shadow", json!({"path": "0"})).unwrap();
+    s.execute("node.size", json!({"path": "0", "width": 200})).unwrap();
+    s.execute("node.line", json!({"path": "0", "arrow": true, "dash": "dotted"})).unwrap();
+    s.execute("node.shape", json!({"path": "0", "shape": "hexagon"})).unwrap();
+    assert!(s.execute("node.border", json!({"path": "0", "dash": "wellig"})).is_err());
+    let text = crate::mm::write(&s.map);
+    let m = crate::mm::parse(&text).unwrap();
+    let n = &m.nodes[m.nodes[0].children[0]];
+    assert_eq!(n.prop(P_SHADOW), Some("true"));
+    assert_eq!(n.prop_f32(P_WIDTH), Some(200.0));
+    assert_eq!(kv_get(&kv(n.prop(P_BORDER)), "dash"), Some("dashed"));
+    assert_eq!(kv_get(&kv(n.prop(P_LINE)), "arrow"), Some("true"));
+    assert_eq!(n.prop(P_SHAPE), Some("hexagon"));
+}
+
+#[test]
+fn tags_links_formats() {
+    let mut s = sample();
+    s.execute("node.tags", json!({"find": "A", "tags": "rot, blau"})).unwrap();
+    s.execute("node.tags", json!({"find": "B", "tags": "Rot"})).unwrap();
+    let r = s.execute("inspect.tags", json!({})).unwrap();
+    assert_eq!(r[1]["count"], 2);
+    s.execute("tags.rename", json!({"from": "rot", "to": "grün"})).unwrap();
+    assert!(s.map.nodes.iter().filter(|n| n.alive).any(|n| n.tags() == vec!["grün", "blau"]));
+    s.execute("node.linkBoth", json!({"find": "A", "target": "1"})).unwrap();
+    let b = s.map.nodes[0].children[1];
+    assert!(s.map.nodes[b].link.as_deref().is_some_and(|l| l.starts_with('#')));
+    // JSON und km hin und zurück
+    let j = json_tree(&s.map);
+    let m = from_json_tree(&j).unwrap();
+    assert_eq!(m.count(), s.map.count());
+    let k: Json = serde_json::from_str(&km(&s.map)).unwrap();
+    assert_eq!(from_km(&k).unwrap().count(), s.map.count());
+    // Termine
+    s.execute("node.task", json!({"find": "A", "end": "2026-12-31"})).unwrap();
+    let cal = ics(&s.map);
+    assert!(cal.contains("DTEND;VALUE=DATE:20270101"));
+    assert!(cal.contains("SUMMARY:A"));
+}
+
+#[test]
+fn html_import() {
+    let m = from_html("<html><title>T</title><h1>Projekt</h1><h2>Teil &amp; Plan</h2><ul><li>eins<ul><li>zwei</li></ul></li><li>drei</li></ul><script>x</script></html>", "T");
+    let texts: Vec<&str> = m.preorder().into_iter().map(|i| m.nodes[i].text.as_str()).collect();
+    assert!(texts.contains(&"Teil & Plan"), "{texts:?}");
+    assert!(texts.contains(&"zwei"));
+    assert!(!texts.iter().any(|t| t.contains('x') && t.len() == 1));
+}
+
+#[test]
+fn align_free_topics() {
+    let mut s = Session::default();
+    let a = s.execute("node.addFloating", json!({"x": 10, "y": 0})).unwrap()["id"].as_u64().unwrap();
+    let b = s.execute("node.addFloating", json!({"x": 50, "y": 100})).unwrap()["id"].as_u64().unwrap();
+    let c = s.execute("node.addFloating", json!({"x": 90, "y": 400})).unwrap()["id"].as_u64().unwrap();
+    s.execute("node.alignFree", json!({"ids": [a, b, c], "mode": "left"})).unwrap();
+    assert!(s.map.nodes.iter().filter(|n| n.free.is_some()).all(|n| n.free.unwrap().0 == 10.0));
+    s.execute("node.alignFree", json!({"ids": [a, b, c], "mode": "distributeV"})).unwrap();
+    assert_eq!(s.map.nodes[b as usize].free.unwrap().1, 200.0);
+}
+
+#[test]
+fn versions_and_merge() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-more-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    let f = dir.join("a.mm");
+    let mut s = sample();
+    s.save_to(f.clone()).unwrap();
+    s.execute("file.backup", json!({})).unwrap();
+    let v = s.execute("file.versions", json!({})).unwrap();
+    let name = v["versions"][0].as_str().unwrap().to_string();
+    s.execute("node.edit", json!({"find": "A", "newText": "geändert"})).unwrap();
+    s.execute("file.restoreVersion", json!({"name": name})).unwrap();
+    assert!(s.map.nodes.iter().any(|n| n.alive && n.text == "A"));
+    assert!(s.execute("file.restoreVersion", json!({"name": "../x.mm"})).is_err());
+    let before = s.map.count();
+    s.execute("file.merge", json!({"path": f.display().to_string()})).unwrap();
+    assert_eq!(s.map.count(), before * 2);
+    s.execute("file.merge", json!({"path": f.display().to_string(), "as": "pages"})).unwrap();
+    assert_eq!(s.map.page_count(), 2);
+    let r = s
+        .execute("file.exportBatch", json!({"files": [f.display().to_string()], "format": "md", "dir": dir.join("out").display().to_string()}))
+        .unwrap();
+    assert_eq!(r["written"].as_array().unwrap().len(), 1);
+    let r = s.execute("file.exportBranch", json!({"branch": "0", "format": "md"})).unwrap();
+    assert!(r["content"].to_string().contains("A1"), "{r}");
+    let sub = dir.join("ordner");
+    std::fs::create_dir_all(sub.join("innen")).unwrap();
+    std::fs::write(sub.join("innen/datei.txt"), "x").unwrap();
+    s.execute("file.importFolder", json!({"path": sub.display().to_string()})).unwrap();
+    assert_eq!(s.map.count(), 3);
+    let att = dir.join("anhang.txt");
+    std::fs::write(&att, "Hallo").unwrap();
+    s.execute("node.attachment", json!({"file": att.display().to_string()})).unwrap();
+    let back = dir.join("zurueck.txt");
+    s.execute("node.attachment", json!({"save": "anhang.txt", "to": back.display().to_string()}))
+        .unwrap();
+    assert_eq!(std::fs::read_to_string(back).unwrap(), "Hallo");
+    let _ = std::fs::remove_dir_all(&dir);
+}

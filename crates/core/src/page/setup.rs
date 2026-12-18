@@ -1,0 +1,177 @@
+//! Seiteneinrichtung: Papier, Maßstab, Blätter und Kopfzeile.
+
+use super::*;
+
+impl PageSetup {
+    pub fn paper_mm(&self) -> (f32, f32) {
+        if self.paper == "custom" {
+            return (self.custom.0.clamp(20.0, 5000.0), self.custom.1.clamp(20.0, 5000.0));
+        }
+        PAPERS.iter().find(|p| p.id.eq_ignore_ascii_case(&self.paper)).map(|p| (p.w, p.h)).unwrap_or((210.0, 297.0))
+    }
+
+    /// Seitengröße in Punkt (1/72 Zoll), ausgerichtet nach Einstellung bzw. Form der Map.
+    pub fn page_pt(&self, content_w: f32, content_h: f32) -> (f32, f32) {
+        let (w, h) = self.paper_mm();
+        let (short, long) = (w.min(h), w.max(h));
+        let landscape = match self.orientation {
+            Orientation::Landscape => true,
+            Orientation::Portrait => false,
+            Orientation::Auto => content_w >= content_h,
+        };
+        let (pw, ph) = if self.paper == "custom" { (w, h) } else if landscape { (long, short) } else { (short, long) };
+        (pw * MM_TO_PT, ph * MM_TO_PT)
+    }
+
+    /// Blatt in Punkt und Maßstab, mit dem eine Map der Größe `content_w × content_h` (Punkte der
+    /// Arbeitsfläche) innerhalb der Ränder eingepasst wird – für Druck, PDF und Seitenansicht gleich.
+    pub fn fit(&self, content_w: f32, content_h: f32) -> (f32, f32, f32) {
+        let (pw, ph) = self.page_pt(content_w, content_h);
+        let m = self.margin_mm * MM_TO_PT;
+        let res = self.title_block.reserve(pw, m);
+        let z = ((pw - 2.0 * m) / content_w.max(1.0)).min((ph - 2.0 * m - res).max(10.0) / content_h.max(1.0)).clamp(0.01, 3.0);
+        (pw, ph, z)
+    }
+
+    /// Blätter für eine Map mit den Weltgrenzen `(x, y, w, h)`. Mit Blatt auf der Arbeitsfläche
+    /// bleibt die Map in Originalgröße (Schrift in pt wie eingestellt) und belegt so viele Seiten
+    /// wie nötig; „Automatisch“ wählt die Ausrichtung mit den wenigsten Seiten. Ohne Blatt
+    /// (unbegrenzt) oder mit „Auf ein Blatt verkleinern“ wird auf eine Seite eingepasst.
+    pub fn sheets(&self, content: (f32, f32, f32, f32)) -> Sheets {
+        let (x, y, w, h) = content;
+        let (w, h) = (w.max(1.0), h.max(1.0));
+        let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+        let m = self.margin_mm * MM_TO_PT;
+        // Platz für den Schriftkopf: die Map rückt von ihm weg
+        let reserve = |page: (f32, f32)| self.title_block.reserve(page.0, m);
+        let make = |page: (f32, f32), cols: u32, rows: u32, scale: f32| {
+            let (ww, wh) = (cols as f32 * page.0 / scale, rows as f32 * page.1 / scale);
+            let shift = reserve(page) / 2.0 / scale * if self.title_block.corner.bottom() { 1.0 } else { -1.0 };
+            Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0, cy - wh / 2.0 + shift) }
+        };
+        if self.fit_one || !self.canvas {
+            let (pw, ph, z) = self.fit(w, h);
+            return make((pw, ph), 1, 1, z);
+        }
+        let z = self.scale();
+        let tiles = |(pw, ph): (f32, f32)| {
+            let n = |len: f32, p: f32| (((len * z + 2.0 * m) / p).ceil() as u32).clamp(1, 400);
+            (n(w, pw), n(h + reserve((pw, ph)) / z, ph))
+        };
+        let pick = |landscape: bool| {
+            let mut o = self.clone();
+            o.orientation = if landscape { Orientation::Landscape } else { Orientation::Portrait };
+            o.page_pt(w, h)
+        };
+        let page = match self.orientation {
+            Orientation::Auto if self.paper != "custom" => {
+                let (a, b) = (pick(w >= h), pick(w < h));
+                let (ta, tb) = (tiles(a), tiles(b));
+                if tb.0 * tb.1 < ta.0 * ta.1 { b } else { a }
+            }
+            _ => self.page_pt(w, h),
+        };
+        let (cols, rows) = tiles(page);
+        make(page, cols, rows, z)
+    }
+
+    /// Maßstab als Faktor (pt auf Papier je Punkt der Arbeitsfläche)
+    pub fn scale(&self) -> f32 {
+        (self.scale_pct / 100.0).clamp(0.1, 4.0)
+    }
+
+    pub fn has_header(&self) -> bool {
+        self.header.iter().any(|h| !h.trim().is_empty())
+    }
+
+    /// Kopfzeile mit eingesetzten Platzhaltern (siehe [`PageVars::fill`]).
+    pub fn header_text(&self, part: usize, vars: &PageVars) -> String {
+        self.header.get(part).map_or_else(String::new, |h| vars.fill(h))
+    }
+
+    /// Kurzer Name für Menüband und Statuszeile, z. B. „A4 quer“ oder „Unbegrenzt“.
+    pub fn short_label(&self, content_w: f32, content_h: f32) -> String {
+        if !self.canvas {
+            return "Unbegrenzt".into();
+        }
+        self.short_label_for(self.sheets((0.0, 0.0, content_w, content_h)).page)
+    }
+
+    /// Kurzer Name für ein Blatt der Größe `page` (pt), z. B. „A4 quer“.
+    pub fn short_label_for(&self, page: (f32, f32)) -> String {
+        if !self.canvas {
+            return "Unbegrenzt".into();
+        }
+        let (pw, ph) = page;
+        let name = if self.paper == "custom" {
+            format!("{:.0} × {:.0} mm", self.custom.0, self.custom.1)
+        } else {
+            PAPERS.iter().find(|p| p.id.eq_ignore_ascii_case(&self.paper)).map_or_else(|| self.paper.clone(), |p| p.id.to_string())
+        };
+        if self.paper == "custom" {
+            name
+        } else {
+            format!("{name} {}", if pw > ph { "quer" } else { "hoch" })
+        }
+    }
+
+    pub fn encode(&self) -> String {
+        let o = match self.orientation {
+            Orientation::Auto => "auto",
+            Orientation::Portrait => "portrait",
+            Orientation::Landscape => "landscape",
+        };
+        let mut s = format!(
+            "{}|{}x{}|{o}|{}|{}|{}|{}|{}|{}|{}|{}",
+            self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
+        );
+        let (head, fields) = self.title_block.encode();
+        if !head.is_empty() {
+            s.push_str(&format!("|{head}|{fields}"));
+        }
+        s
+    }
+
+    pub fn decode(s: &str) -> Self {
+        let mut p = PageSetup::default();
+        let parts: Vec<&str> = s.split('|').collect();
+        if let Some(v) = parts.first().filter(|v| !v.is_empty()) {
+            p.paper = v.to_string();
+        }
+        if let Some((a, b)) = parts.get(1).and_then(|v| v.split_once('x')) {
+            let num = |v: &str, d: f32| v.parse::<f32>().ok().filter(|x| x.is_finite()).map_or(d, |x| x.clamp(20.0, 5000.0));
+            p.custom = (num(a, p.custom.0), num(b, p.custom.1));
+        }
+        p.orientation = match parts.get(2).copied() {
+            Some("portrait") => Orientation::Portrait,
+            Some("landscape") => Orientation::Landscape,
+            _ => Orientation::Auto,
+        };
+        if let Some(m) = parts.get(3).and_then(|v| v.parse::<f32>().ok()).filter(|m| m.is_finite()) {
+            p.margin_mm = m.clamp(0.0, 40.0);
+        }
+        if let Some(b) = parts.get(4) {
+            p.background = *b != "false";
+        }
+        p.canvas = parts.get(5).is_some_and(|c| *c == "true");
+        p.fit_one = parts.get(6).is_some_and(|c| *c == "true");
+        if let Some(z) = parts.get(7).and_then(|v| v.parse::<f32>().ok()).filter(|z| z.is_finite()) {
+            p.scale_pct = z.clamp(10.0, 400.0);
+        }
+        for (slot, h) in p.header.iter_mut().zip(parts.iter().skip(8)) {
+            *slot = unesc(h);
+        }
+        if let Some(head) = parts.get(11) {
+            p.title_block = TitleBlock::decode(head, parts.get(12).copied().unwrap_or_default());
+        }
+        p
+    }
+
+    pub fn label(&self) -> String {
+        if self.paper == "custom" {
+            format!("Frei ({:.0} × {:.0} mm)", self.custom.0, self.custom.1)
+        } else {
+            PAPERS.iter().find(|p| p.id == self.paper).map(|p| p.label.to_string()).unwrap_or_else(|| self.paper.clone())
+        }
+    }
+}
