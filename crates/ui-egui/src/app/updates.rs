@@ -132,9 +132,8 @@ impl Mindfrei {
                     }
                 }
                 UpdState::Downloading(a, b) => {
-                    let f = if *b > 0 { *a as f32 / *b as f32 } else { 0.0 };
                     ui.label(crate::i18n::tr("Lade die neue Version …"));
-                    ui.add(egui::ProgressBar::new(f).show_percentage());
+                    super::progress::download(ui, *a, *b);
                 }
                 UpdState::Installed(_) => {
                     ui.label(RichText::new(crate::i18n::tr("Die neue Version ist installiert.")).strong());
