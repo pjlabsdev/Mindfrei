@@ -57,7 +57,7 @@ impl SheetTemplate {
             paper: with_paper.then(|| (ps.paper.clone(), ps.orientation, ps.custom)),
             margin: with_paper.then_some(ps.margin_mm),
             frame: Some(ps.frame),
-            header: (with_paper && ps.has_header()).then(|| ps.header.clone()),
+            header: with_paper.then(|| ps.header.clone()),
             title_block: tb,
         }
     }

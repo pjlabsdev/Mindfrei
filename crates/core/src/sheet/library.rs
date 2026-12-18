@@ -154,8 +154,10 @@ pub fn save_template(dir: &Path, t: &SheetTemplate, overwrite: bool) -> Result<S
 /// Löscht eine eigene Vorlage (war sie Standard, gilt wieder keine).
 pub fn delete_template(dir: &Path, id: &str) -> Result<(), String> {
     let p = user_path(dir, id)?;
+    // vorher prüfen: default_template kennt nur vorhandene Vorlagen
+    let was_default = default_template(dir).as_deref() == Some(id);
     std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-    if default_template(dir).as_deref() == Some(id) {
+    if was_default {
         set_default_template(dir, None)?;
     }
     Ok(())

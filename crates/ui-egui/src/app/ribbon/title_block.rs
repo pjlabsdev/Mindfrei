@@ -145,7 +145,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
         column(ui, |ui| {
-            let cur = sel.map(|i| tb.span_of(i));
+            let cur = sel.and_then(|i| tb.spans().get(i).copied());
             let b = small(ui, k, Icon::Spacing, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
             egui::Popup::menu(&b).show(|ui| {
                 for (span, name) in SPANS {
@@ -297,7 +297,7 @@ pub(super) fn all_fields_popup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, b: &egu
         ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
         ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
         // Bearbeitung mit übersetzten Bezeichnungen; unverändert bleibt der Schlüssel erhalten
-        let shown = |t: &crate::page::TitleBlock| t.fields.iter().enumerate().map(|(i, (l, v))| (crate::i18n::tr_dyn(l), v.clone(), t.span_of(i).span, t.span_of(i).big)).collect::<Vec<Row>>();
+        let shown = |t: &crate::page::TitleBlock| t.fields.iter().zip(t.spans()).map(|((l, v), sp)| (crate::i18n::tr_dyn(l), v.clone(), sp.span, sp.big)).collect::<Vec<Row>>();
         let mut rows: Vec<Row> = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| shown(tb));
         let mut commit = false;
         let mut layout_changed = false;
