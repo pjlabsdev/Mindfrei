@@ -1,0 +1,232 @@
+//! Ein Bild der App: Fenster, Leisten, Dialoge, Einstellungen sichern.
+
+use super::*;
+
+impl Mindfrei {
+    /// Fenster und Rückfragen über der Arbeitsfläche (auch im Zen-Modus).
+    pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
+        self.replace_window(ctx);
+        self.formula_window(ctx);
+        self.table_window(ctx);
+        self.recovery_dialog(ctx);
+        self.password_dialog(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.auto_update_tick(ctx);
+            self.update_window(ctx);
+        }
+        self.confirm_dialog(ctx);
+        self.help_windows(ctx);
+        self.tools_window(ctx);
+        self.content_windows(ctx);
+        self.spell_window(ctx);
+        self.crop_window(ctx);
+        self.crash_window(ctx);
+        self.poll_reminders(ctx);
+        chrome::palette(self, ctx);
+    }
+}
+
+impl eframe::App for Mindfrei {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.frame_ui(root);
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.save_settings(storage);
+    }
+}
+
+impl Mindfrei {
+    /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
+    pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
+        let ctx = root.ctx().clone();
+        let ctx = &ctx;
+        if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
+            // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
+            if !self.commit_document_edits() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            } else if self.s.dirty {
+                if self.present.take().is_some() {
+                    // Präsentation beenden: Vollbild nur behalten, wenn der Zen-Modus es will
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+                }
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.request(Pending::Close);
+            }
+        }
+        let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
+        if self.last_title != title {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.last_title = title;
+        }
+        let dark = self.ui_dark();
+        ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        if self.applied_anim != Some(self.animations) {
+            let t = if self.animations { 0.083 } else { 0.0 };
+            ctx.all_styles_mut(|s| s.animation_time = t);
+            self.applied_anim = Some(self.animations);
+        }
+        if self.style_dirty || self.applied_dark != Some(dark) {
+            self.apply_style(ctx);
+            self.applied_dark = Some(dark);
+            self.applied_anim = None;
+            self.style_dirty = false;
+        }
+        // Das Programm-Icon folgt nur dem System (hell/dunkel), nie der Einstellung der Oberfläche.
+        // Ab dem zweiten Bild, damit eframe sein Start-Icon schon gesetzt hat.
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let sys_dark = crate::app_icon::system_dark(ctx);
+            if self.icon_dark != Some(sys_dark) && ctx.cumulative_frame_nr() > 1 {
+                crate::app_icon::set(ctx, sys_dark);
+                self.icon_dark = Some(sys_dark);
+            }
+        }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
+            self.palette = Some(String::new());
+            self.keytips.clear();
+            // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+        }
+        if self.palette.is_none() && self.present.is_none() {
+            keytips::KeyTips::process(self, ctx);
+        } else {
+            self.keytips.clear();
+        }
+        if !self.keytips.active() && self.palette.is_none() && self.present.is_none() && self.backstage.is_none() {
+            self.shortcuts(ctx);
+        }
+
+        let k = ribbon::Tok::of(self.theme());
+        let bg = self.theme().background;
+        if self.present.is_some() {
+            egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
+            return;
+        }
+        self.handle_drops(ctx);
+        self.backup_tick(ctx);
+        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F11)) {
+            self.run("view.zen");
+        }
+        if self.zen {
+            egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| match self.view {
+                View::Map => self.canvas(ui),
+                View::Outline => self.outline_view(ui),
+                View::Gantt => self.gantt_view(ui),
+                View::Brainstorm => self.brainstorm_view(ui),
+                View::Kanban => self.kanban_view(ui),
+            });
+            // Rückfragen und Fenster auch hier zeigen, sonst blockieren sie unsichtbar die Tasten
+            self.dialogs(ctx);
+            if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
+                self.run("view.zen");
+            }
+            return;
+        }
+        chrome::title_bar(self, root);
+        if self.backstage.is_some() {
+            // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
+            self.password_dialog(ctx);
+            backstage::show(self, root);
+            self.confirm_dialog(ctx);
+            // „Nach Updates suchen“ in den Optionen öffnet sein Fenster auch hier
+            #[cfg(not(target_arch = "wasm32"))]
+            self.update_window(ctx);
+            chrome::window_frame(self, ctx);
+            return;
+        }
+        ribbon::show(self, root);
+        chrome::status_bar(self, root);
+        if self.show_panel {
+            egui::Panel::right("inspector")
+                .default_size(280.0)
+                .show_separator_line(false)
+                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
+                .show(root, |ui| {
+                    egui::Frame::new()
+                        .fill(k.card)
+                        .stroke(Stroke::new(1.0, k.border))
+                        .corner_radius(10)
+                        .inner_margin(egui::Margin::same(14))
+                        .show(ui, |ui| {
+                            ui.set_min_height(ui.available_height());
+                            egui::ScrollArea::vertical().show(ui, |ui| self.inspector(ui));
+                        });
+                });
+        }
+        if self.slides.open {
+            egui::Panel::left("slides")
+                .default_size(250.0)
+                .show_separator_line(false)
+                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
+                .show(root, |ui| {
+                    egui::Frame::new()
+                        .fill(k.card)
+                        .stroke(Stroke::new(1.0, k.border))
+                        .corner_radius(10)
+                        .inner_margin(egui::Margin::same(12))
+                        .show(ui, |ui| {
+                            ui.set_min_height(ui.available_height());
+                            self.slide_panel(ui, &k);
+                        });
+                });
+        }
+        egui::CentralPanel::default()
+            .frame(egui::Frame::new().fill(bg))
+            .show(root, |ui| match self.view {
+                View::Map => self.canvas(ui),
+                View::Outline => self.outline_view(ui),
+                View::Gantt => self.gantt_view(ui),
+                View::Brainstorm => self.brainstorm_view(ui),
+                View::Kanban => self.kanban_view(ui),
+            });
+        self.dialogs(ctx);
+        chrome::window_frame(self, ctx);
+        // AutoSave: speichert, sobald eine Änderung abgeschlossen ist
+        let now = ctx.input(|i| i.time);
+        // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
+        // noch nicht ausdrücklich gespeicherten Map
+        if self.autosave && !self.confirm && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
+            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && self.board.edit.is_none() && self.board.new_col.is_none()
+            && self.page_rename.is_none() && self.tb_edit.is_none() && !self.panel_snapshot && self.drag_node.is_none()
+            && now >= self.autosave_pause_until && !self.save(false) {
+            // Schreibfehler: nicht in jedem Bild erneut versuchen
+            self.autosave_pause_until = now + 30.0;
+        }
+    }
+
+    pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
+        let s = Settings {
+            theme: self.theme,
+            layout: None,
+            recent: self.recent.clone(),
+            last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
+            ribbon_collapsed: self.ribbon_collapsed,
+            autosave: self.autosave,
+            last_light: self.last_light,
+            ui_mode: self.ui_mode,
+            canvas_mode: self.canvas_mode,
+            minimap: self.minimap,
+            author: Some(self.author.clone()),
+            auto_update: self.auto_update,
+            mini_toolbar: self.mini_toolbar,
+            language: None,
+            ui_language: self.language.clone(),
+            fit_on_open: self.fit_on_open,
+            animations: self.animations,
+            marquee_select: self.marquee_select,
+            backup_secs: self.backup_secs,
+            default_font: self.default_font.clone(),
+            ui_font: self.ui_font.clone(),
+            last_update_check: self.last_update_check,
+            free_move: self.free_move,
+            custom_keys: self.custom_keys.clone(),
+            outline_narrow: self.outline_narrow,
+            spell_check: self.spell_check,
+            spell_lang: self.spell_lang.clone(),
+            designs: self.designs.clone(),
+        };
+        eframe::set_value(storage, eframe::APP_KEY, &s);
+    }
+}

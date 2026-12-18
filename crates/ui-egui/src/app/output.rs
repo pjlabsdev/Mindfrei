@@ -1,0 +1,238 @@
+//! Export, Drucken und SVG-Erzeugung der Map.
+
+use super::*;
+
+impl Mindfrei {
+    /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn export_pages(&mut self, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+        let kind = if kind == "jpeg" { "jpg" } else { kind };
+        if !export::RENDERED.contains(&kind) {
+            let pngs = if kind == "pptx" { Some(self.export_pages("png", scope)?) } else { None };
+            return Ok(vec![export::document(&self.s.map, kind, scope, pngs.as_deref())?]);
+        }
+        // jede Seite kurz zur aktuellen machen und mit demselben Zeichenkern wie der Bildschirm setzen
+        let all = scope == export::Scope::All && self.s.map.page_count() > 1;
+        let n = if all { self.s.map.page_count() } else { 1 };
+        let back = self.s.map.page_index.min(self.s.map.pages.len());
+        let mut svgs: Vec<(String, Option<crate::page::Sheets>)> = Vec::new();
+        let mut err = None;
+        for j in 0..n {
+            if all {
+                if let Err(e) = self.s.map.switch_page(j) {
+                    err = Some(e);
+                    break;
+                }
+            }
+            let r = if kind == "pdf" { self.svg_paged().map(|(s, sh)| (s, Some(sh))) } else { self.svg_string(false).map(|s| (s, None)) };
+            match r {
+                Some(v) => svgs.push(v),
+                None => {
+                    err = Some("keine Ansicht".to_string());
+                    break;
+                }
+            }
+        }
+        if all {
+            let _ = self.s.map.switch_page(back);
+        }
+        if let Some(e) = err {
+            return Err(e);
+        }
+        match kind {
+            "pdf" => {
+                let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
+                Ok(vec![render_pdf_multi(&parts)?])
+            }
+            "svg" => Ok(svgs.into_iter().map(|(s, _)| s.into_bytes()).collect()),
+            _ => svgs
+                .iter()
+                .map(|(s, _)| {
+                    let png = render_png(s)?;
+                    match kind {
+                        "png" => Ok(png),
+                        "eps" | "ps" => postscript(&png, kind == "eps"),
+                        _ => convert_image(&png, kind),
+                    }
+                })
+                .collect(),
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn export(&mut self, kind: &str) {
+        self.commit_edit();
+        let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
+        let scope = if self.export_all_pages { export::Scope::All } else { export::Scope::Current };
+        let parts = match self.export_pages(kind, scope) {
+            Ok(b) => b,
+            Err(e) => {
+                self.status = format!("Export fehlgeschlagen: {e}");
+                return;
+            }
+        };
+        if let Some(p) = rfd::FileDialog::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
+            let total = parts.len();
+            for (i, content) in parts.iter().enumerate() {
+                let target = export::numbered_path(&p, i, total);
+                if let Err(e) = std::fs::write(&target, content) {
+                    self.status = format!("Export fehlgeschlagen: {e}");
+                    return;
+                }
+            }
+            self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
+        }
+    }
+
+    /// Drucken: PDF mit der Seiteneinrichtung erzeugen und im Standardprogramm öffnen.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn print(&mut self) {
+        self.commit_edit();
+        match self.export_bytes("pdf") {
+            Ok(pdf) => {
+                let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
+                if let Err(e) = std::fs::write(&path, pdf) {
+                    self.status = format!("Drucken fehlgeschlagen: {e}");
+                    return;
+                }
+                open_with_system(&path);
+                self.status = "Druckvorschau geöffnet – dort drucken".into();
+            }
+            Err(e) => self.status = format!("Drucken fehlgeschlagen: {e}"),
+        }
+    }
+
+    /// Werte der Platzhalter (Kopfzeile, Schriftkopf) für Blatt `n` von allen `sheets`.
+    pub(super) fn page_vars(&self, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, n: u32) -> crate::page::PageVars {
+        let title = self.s.map.nodes[self.s.map.root].text.lines().next().unwrap_or_default().to_string();
+        let file = self.s.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
+        let format = if page.canvas {
+            crate::i18n::tr_dyn(&page.short_label_for(sheets.page))
+        } else {
+            format!("{:.0} × {:.0} mm", sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT)
+        };
+        crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: format!("{:.0} %", sheets.scale * 100.0), format }
+    }
+
+    /// Blätter des gewählten Papierformats um die Map, in Weltkoordinaten – so, wie Drucken und
+    /// PDF die Map setzen. `None`, wenn die Arbeitsfläche unbegrenzt ist.
+    pub(super) fn sheet_for(&self, painter: &egui::Painter, lines: &Lines, layout: &Layout) -> Option<Sheet> {
+        let setup = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode)?;
+        if !setup.canvas || self.view_root.is_some() {
+            return None;
+        }
+        let theme = self.view_theme();
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let none = std::collections::HashSet::new();
+        let probe = draw::Scene {
+            map: &self.s.map,
+            layout,
+            theme: &theme,
+            lines: &lines_fn,
+            text_w: &tw,
+            z: 1.0,
+            origin: Pos2::ZERO,
+            selected: None,
+            multi: &none,
+            images: &self.images,
+            clip: None,
+            hits: &none,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+        };
+        let e = probe.extent();
+        let b = layout.bounds;
+        let content = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
+        let sheets = setup.sheets((content.min.x, content.min.y, content.width(), content.height()));
+        let (ww, wh) = sheets.world_size();
+        let block = Rect::from_min_size(pos2(sheets.origin.0, sheets.origin.1), vec2(ww, wh));
+        let inner = block.shrink(setup.margin_mm * crate::page::MM_TO_PT / sheets.scale);
+        Some(Sheet { setup, sheets, block, inner })
+    }
+
+    /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
+    pub(super) fn svg_string(&mut self, paged: bool) -> Option<String> {
+        self.svg_build(paged).map(|r| r.0)
+    }
+
+    /// Map auf ihren Blättern als SVG, mit der Seitenaufteilung für das PDF.
+    pub(super) fn svg_paged(&mut self) -> Option<(String, crate::page::Sheets)> {
+        self.svg_build(true).and_then(|(s, sh)| sh.map(|sh| (s, sh)))
+    }
+
+    pub(super) fn svg_build(&mut self, paged: bool) -> Option<(String, Option<crate::page::Sheets>)> {
+        let ctx = self.ctx.clone()?;
+        let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
+        let saved = self.view_root.take();
+        let lines = self.compute_lines(&painter);
+        let layout = self.make_layout(&painter, &lines, self.s.map.root);
+        self.view_root = saved;
+        let theme = self.view_theme();
+        let empty = Vec::new();
+        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let hits = std::collections::HashSet::new();
+        let empty_set = std::collections::HashSet::new();
+        let map = &self.s.map;
+        let build = |origin: Pos2, z: f32| {
+            let scene = draw::Scene {
+                map,
+                layout: &layout,
+                theme: &theme,
+                lines: &lines_fn,
+                text_w: &tw,
+                z,
+                origin,
+                selected: None,
+                multi: &empty_set,
+                images: &self.images,
+                clip: None,
+                hits: &hits,
+                sel_arrow: None,
+                hover: None,
+                ui: false,
+            };
+            let mut pen = draw::SvgPen { out: String::new(), images: &self.images };
+            scene.draw(&mut pen);
+            pen.out
+        };
+        // Rahmen aus allem, was gezeichnet wird – Beziehungsbögen und Sprechblasen ragen über die Punkte hinaus
+        let mut framed = layout.clone();
+        {
+            let probe = draw::Scene {
+                map,
+                layout: &layout,
+                theme: &theme,
+                lines: &lines_fn,
+                text_w: &tw,
+                z: 1.0,
+                origin: Pos2::ZERO,
+                selected: None,
+                multi: &empty_set,
+                images: &self.images,
+                clip: None,
+                hits: &hits,
+                sel_arrow: None,
+                hover: None,
+                ui: false,
+            };
+            let e = probe.extent();
+            if e.is_positive() {
+                framed.bounds = crate::layout::Rect { x: e.min.x, y: e.min.y, w: e.width(), h: e.height() };
+            }
+        }
+        let no_bg = crate::theme::is_no_color(self.s.map.style.background.as_deref());
+        if paged {
+            let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+            let b = framed.bounds;
+            let sheets = page.sheets((b.x, b.y, b.w, b.h));
+            let vars = |n: u32| self.page_vars(&page, &sheets, n);
+            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
+        } else {
+            Some((draw::svg_document(&build, &framed, &theme, no_bg), None))
+        }
+    }
+}

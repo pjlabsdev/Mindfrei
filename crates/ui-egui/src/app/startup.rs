@@ -1,0 +1,297 @@
+//! Start der App, Farbwelt der Oberfläche und Fenstertitel.
+
+use super::*;
+
+impl Mindfrei {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = extras::data_dir() {
+            let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
+            mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
+        }
+        let settings: Settings = cc
+            .storage
+            .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
+            .unwrap_or_default();
+        let last_file = settings.last_file.clone();
+        let mut app = Self::with_settings(&cc.egui_ctx, settings);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            app.crash_report = extras::take_crash_report();
+        }
+        let arg = std::env::args().nth(1).filter(|a| {
+            let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+            crate::import::IMPORT_EXT.contains(&ext.as_str())
+        });
+        if let Some(p) = arg.or(last_file) {
+            app.load(PathBuf::from(p));
+        }
+        app.check_recovery();
+        app
+    }
+
+    /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
+    pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        register_renderer();
+        install_fonts(egui_ctx, settings.ui_font.as_deref());
+        // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
+        let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
+        // vor der Willkommens-Map, damit sie schon in der richtigen Sprache entsteht
+        crate::i18n::set(language.as_deref());
+        let themes = theme::themes();
+        let mut app = Self {
+            s: Session::new(welcome_map()),
+            last_copy: String::new(),
+            images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
+            multi: Default::default(),
+            tools: Default::default(),
+            content: Default::default(),
+            custom_keys: settings.custom_keys.clone(),
+            key_rec: Default::default(),
+            designs: settings.designs.clone(),
+            design_name: String::new(),
+            painter_from: None,
+            painter_sticky: false,
+            format_clip: None,
+            link_pick: None,
+            zen: false,
+            minimap: settings.minimap,
+            canvas_rect: None,
+            last_backup: 0.0,
+            backup_written: false,
+            recovery: None,
+            comment_draft: String::new(),
+            focus_comment: false,
+            author: settings.author.clone().unwrap_or_else(|| std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default()),
+            ctx_world: (0.0, 0.0),
+            ctx_on_node: false,
+            keytips: Default::default(),
+            pending_copy: None,
+            edit: None,
+            pan: Vec2::ZERO,
+            zoom: 1.0,
+            fit_next: true,
+            center_on: None,
+            view_root: None,
+            ctx: Some(egui_ctx.clone()),
+            sel_arrow: None,
+            link_from: None,
+            drag_free_start: None,
+            view: View::Map,
+            present: None,
+            ink: Default::default(),
+            replace: None,
+            focus_task: false,
+            replace_case: false,
+            replace_notes: false,
+            focus_tags: false,
+            present_fit: false,
+            present_traverse: false,
+            present_t0: 0.0,
+            theme: settings.theme.min(themes.len() - 1),
+            themes,
+            search: String::new(),
+            hits: Vec::new(),
+            hit_pos: 0,
+            focus_search: false,
+            drag_node: None,
+            marquee: None,
+            drag_offset_start: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            updates: Default::default(),
+            auto_update: settings.auto_update,
+            last_update_check: settings.last_update_check,
+            update_checked: false,
+            recovery_file: None,
+            autosave_pause_until: 0.0,
+            last_heartbeat: -100.0,
+            drag_moving: false,
+            drag_snap_rest: Vec2::ZERO,
+            drag_bend: None,
+            drag_part: None,
+            drag_part_pos: None,
+            tpl_cat: 0,
+            free_move: settings.free_move,
+            spell_check: settings.spell_check,
+            spell_lang: settings.spell_lang.clone(),
+            spell: Default::default(),
+            outline_narrow: settings.outline_narrow,
+            crash_report: None,
+            img_crop: None,
+            mini_toolbar: settings.mini_toolbar,
+            mini_hidden_for: None,
+            deselected: None,
+            opt_cat: Default::default(),
+            open_fit: true,
+            applied_anim: None,
+            language,
+            fit_on_open: settings.fit_on_open,
+            animations: settings.animations,
+            marquee_select: settings.marquee_select,
+            backup_secs: settings.backup_secs.clamp(15, 900),
+            default_font: settings.default_font.clone(),
+            ui_font: settings.ui_font.clone(),
+            fonts_ctx: egui_ctx.clone(),
+            drag_pos: None,
+            show_panel: true,
+            status: "Willkommen bei Mindfrei".into(),
+            recent: settings.recent,
+            pending: Pending::None,
+            confirm: false,
+            dialog_error: None,
+            allow_close: false,
+            panel_snapshot: false,
+            last_layout: None,
+            ribbon_tab: 0,
+            ribbon_collapsed: settings.ribbon_collapsed,
+            tb_tools: false,
+            tb_sel: None,
+            tb_edit: None,
+            tb_cells: Vec::new(),
+            focus_note: false,
+            focus_link: false,
+            show_help: false,
+            show_about: false,
+            backstage: None,
+            autosave: settings.autosave,
+            palette: None,
+            style_dirty: false,
+            last_title: String::new(),
+            last_light: settings.last_light,
+            ui_mode: settings.ui_mode,
+            canvas_mode: settings.canvas_mode,
+            applied_dark: None,
+            icon_dark: None,
+            lines_memo: Vec::new(),
+            lines_ppp: 0.0,
+            widths: Default::default(),
+            layout_cache: None,
+            sizes: Default::default(),
+            formula_edit: None,
+            table_edit: None,
+            slides: Default::default(),
+            page_rename: None,
+            board: Default::default(),
+            obj_focus: false,
+            export_all_pages: false,
+            export_cat: Default::default(),
+            export_image: "png",
+            export_doc: "docx",
+            password_dlg: None,
+        };
+        // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie
+        app.mini_hidden_for = Some(app.s.sel);
+        crate::i18n::set(app.language.as_deref());
+        app.apply_style(egui_ctx);
+        app
+    }
+
+    /// Farbthema der Map: das Design der Datei, sonst passend zur Arbeitsfläche (hell/dunkel).
+    pub(super) fn theme(&self) -> &Theme {
+        if let Some(n) = &self.s.map.style.theme {
+            if let Some(t) = self.themes.iter().find(|t| t.name == *n) {
+                return t;
+            }
+        }
+        let dark = self.canvas_dark();
+        let t = &self.themes[self.theme.min(self.themes.len() - 1)];
+        if t.dark == dark {
+            t
+        } else {
+            self.themes.iter().find(|t| t.dark == dark).unwrap_or(t)
+        }
+    }
+
+    /// Farbthema einer Gestaltung: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,
+    /// bei gewähltem Farbschema mit dessen Astfarben.
+    pub(crate) fn style_theme(&self, st: &crate::model::MapStyle) -> Theme {
+        use mindfrei_core::edraw;
+        if let Some(d) = st.design.and_then(edraw::design) {
+            if let Some(pal) = st.palette.and_then(edraw::palette).or_else(|| edraw::palette(d.palette)) {
+                return d.theme(pal);
+            }
+        }
+        let mut t = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n)).cloned().unwrap_or_else(|| self.theme().clone());
+        if let Some(pal) = st.palette.and_then(edraw::palette) {
+            t.branches = pal.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect();
+        }
+        t
+    }
+
+    /// Thema für die Zeichenfläche, mit eigener Hintergrundfarbe der Map.
+    pub(super) fn view_theme(&self) -> Theme {
+        let mut t = self.style_theme(&self.s.map.style);
+        if let Some(bg) = self.s.map.style.background.as_deref().and_then(parse_hex) {
+            t.background = bg;
+            readable_on(&mut t, bg);
+            t.dots = draw::mix(bg, t.text, 0.09);
+        }
+        t
+    }
+
+    /// Ob die Arbeitsfläche dunkel ist; eigene Einstellung, nur bei „Wie die Oberfläche“ gekoppelt.
+    pub(super) fn canvas_dark(&self) -> bool {
+        match self.canvas_mode {
+            CanvasMode::Light => false,
+            CanvasMode::Dark => true,
+            CanvasMode::FollowUi => self.ui_dark(),
+        }
+    }
+
+    pub(crate) fn ui_dark(&self) -> bool {
+        match self.ui_mode {
+            UiMode::Light => false,
+            UiMode::Dark => true,
+            UiMode::System => self.ctx.as_ref().and_then(|c| c.system_theme()).is_some_and(|t| t == egui::Theme::Dark),
+        }
+    }
+
+    pub(super) fn current_design(&self) -> Option<String> {
+        self.s.map.style.design.and_then(mindfrei_core::edraw::design).map(|d| d.name.to_string())
+    }
+
+    pub(super) fn apply_style(&self, ctx: &egui::Context) {
+        // Farben der Oberfläche wie in GridCraft (theme.rs, MIT/Apache-2.0)
+        let k = ribbon::Tok::of(self.theme());
+        let mut v = if k.dark { egui::Visuals::dark() } else { egui::Visuals::light() };
+        v.panel_fill = k.window;
+        v.window_fill = k.menu_bg;
+        v.window_stroke = Stroke::new(1.0, k.border);
+        v.extreme_bg_color = k.input_bg;
+        v.faint_bg_color = k.window;
+        v.override_text_color = Some(k.text);
+        v.selection.bg_fill = k.accent_soft;
+        v.selection.stroke = Stroke::new(1.0, k.accent);
+        v.hyperlink_color = k.accent;
+        v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, k.separator);
+        v.widgets.inactive.weak_bg_fill = k.card;
+        v.widgets.inactive.bg_fill = k.separator;
+        v.widgets.inactive.bg_stroke = Stroke::new(1.0, k.input_border);
+        v.widgets.hovered.weak_bg_fill = k.hover;
+        v.widgets.hovered.bg_fill = k.hover;
+        v.widgets.hovered.bg_stroke = Stroke::new(1.0, k.input_border);
+        v.widgets.active.weak_bg_fill = k.pressed;
+        v.widgets.active.bg_fill = k.pressed;
+        v.widgets.open.weak_bg_fill = k.pressed;
+        for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+            w.corner_radius = CornerRadius::same(3);
+        }
+        v.menu_corner_radius = CornerRadius::same(6);
+        v.window_corner_radius = CornerRadius::same(8);
+        ctx.set_visuals(v);
+        ctx.all_styles_mut(|s| {
+            s.spacing.item_spacing = vec2(8.0, 6.0);
+            s.spacing.button_padding = vec2(10.0, 5.0);
+            s.spacing.menu_margin = egui::Margin::same(6);
+        });
+    }
+
+    pub(super) fn title_text(&self) -> String {
+        self.s.path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_else(|| format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)))
+    }
+}

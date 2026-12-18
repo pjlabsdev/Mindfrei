@@ -1,0 +1,203 @@
+use super::*;
+
+#[test]
+fn wrap_breaks_on_words() {
+    let w = |s: &str| s.chars().count() as f32 * 10.0;
+    let l = draw::wrap_text("eins zwei drei vier", 95.0, &w);
+    assert_eq!(l, vec!["eins zwei", "drei vier"]);
+    let l = draw::wrap_text("a\nb", 1000.0, &w);
+    assert_eq!(l, vec!["a", "b"]);
+}
+
+/// Der schnelle Umbruch (Wortbreiten schätzen, nur nahe der Grenze genau messen) bricht mit
+/// der echten Schrift genau wie das Messen jedes Zeilenanfangs.
+#[test]
+fn fast_wrap_matches_exact_wrap() {
+    fn exact(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
+        let mut out = Vec::new();
+        for para in text.split('\n') {
+            let mut line = String::new();
+            for word in para.split(' ') {
+                let cand = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
+                if !line.is_empty() && width(&cand) > max {
+                    out.push(std::mem::take(&mut line));
+                    line = word.to_string();
+                } else {
+                    line = cand;
+                }
+            }
+            out.push(line);
+        }
+        out
+    }
+    let app = super::headless::app(Map::new("x"));
+    let ctx = app.ctx.clone().expect("ctx");
+    let words = ["Blatt", "mit", "längerem", "Text,", "der", "umbricht", "WWW", "iii", "Äpfel", "Übergröße", "AV", "To", "fi", "", "Kostenvoranschlag", "a", "Rückmeldung", "einholen", "1.2.3", "–", "Ziele"];
+    let mut n = 0;
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let painter = ui.painter();
+        for seed in 0..300u32 {
+            let k = 3 + (seed as usize * 7) % 9;
+            let text: Vec<&str> = (0..k).map(|i| words[(seed as usize * 13 + i * 5 + i * i) % words.len()]).collect();
+            let text = text.join(" ");
+            let (size, bold) = ([11.0, 13.0, 15.0, 18.0][seed as usize % 4], seed % 3 == 0);
+            let w = |s: &str| app.widths.width_in(painter, None, s, size, bold);
+            for max in [60.0, 95.0, 120.0, 160.0, 200.0, 240.0] {
+                assert_eq!(draw::wrap_text(&text, max, &w), exact(&text, max, &w), "{text:?} bei {max}");
+                n += 1;
+            }
+        }
+    });
+    out.textures_delta.clear();
+    assert_eq!(n, 1800);
+}
+
+/// Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_layouts`
+#[test]
+fn render_layouts() {
+    let theme = crate::theme::themes().into_iter().next().expect("Thema");
+    for kind in crate::model::LayoutKind::ALL {
+        let mut m = crate::model::Map::new("Projekt");
+        for (i, t) in ["Planung", "Umsetzung", "Prüfung", "Abschluss", "Risiken", "Team"].iter().enumerate() {
+            let b = m.add_child(m.root, t);
+            m.nodes[b].side = if i % 2 == 0 { crate::model::Side::Right } else { crate::model::Side::Left };
+            for j in 0..(1 + i % 3) {
+                let c = m.add_child(b, &format!("{t} {}", j + 1));
+                if j == 0 && i % 2 == 0 {
+                    m.add_child(c, "Detail");
+                }
+            }
+        }
+        m.style.layout = kind;
+        let svg = draw::standalone_svg(&m, &theme, &draw::NoImages);
+        assert!(svg.starts_with("<svg"));
+        if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
+            let png = render_png(&svg).expect("PNG");
+            std::fs::write(format!("{dir}/{}.png", kind.id()), png).expect("schreiben");
+        }
+    }
+}
+
+/// Formeln, Tabellen, Cliparts und eingebettete Bilder in Bildschirm- und SVG-Ausgabe
+#[test]
+fn render_content() {
+    let theme = crate::theme::themes().into_iter().next().expect("Thema");
+    let mut s = crate::engine::Session::new(crate::model::Map::new("Inhalte"));
+    let r = s.map.root;
+    let a = s.map.add_child(r, "Formel");
+    s.execute("node.formula", serde_json::json!({"id": a, "tex": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"})).expect("Formel");
+    let b = s.map.add_child(r, "Tabelle");
+    s.execute("node.table", serde_json::json!({"id": b, "csv": "Monat;Umsatz;Ziel\nJänner;12.400;12.000\nFebruar;9.800;12.000"})).expect("Tabelle");
+    let c = s.map.add_child(r, "Cliparts");
+    for (i, (name, _)) in crate::media::CLIPARTS.iter().enumerate() {
+        let k = s.map.add_child(c, name);
+        s.execute("node.clipart", serde_json::json!({"id": k, "name": name})).expect("Clipart");
+        if i > 40 {
+            break;
+        }
+    }
+    let img = image::RgbImage::from_fn(64, 40, |x, y| image::Rgb([(x * 4) as u8, (y * 6) as u8, 160]));
+    let mut buf = std::io::Cursor::new(Vec::new());
+    img.write_to(&mut buf, image::ImageFormat::Png).expect("PNG");
+    let d = s.map.add_child(r, "Bild");
+    s.map.nodes[d].image = Some(crate::media::embed_bytes(&buf.into_inner()).expect("einbetten"));
+    let f = s.map.add_child(r, "");
+    s.execute("node.formula", serde_json::json!({"id": f, "tex": "\\sqrt{a^2+b^2}"})).expect("Formel");
+    s.map.style.layout = crate::model::LayoutKind::Logic;
+    let images = draw::ImageCache::default();
+    let svg = draw::standalone_svg(&s.map, &theme, &images);
+    assert!(svg.contains("data:image/png;base64,"), "eingebettetes Bild im SVG");
+    assert!(svg.contains("Jänner") && svg.contains("∑"));
+    if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
+        std::fs::write(format!("{dir}/inhalte.png"), render_png(&svg).expect("PNG")).expect("schreiben");
+    }
+}
+
+/// Designvorlagen wie EdrawMind: jedes Design zeichnet Mitte, Hauptäste und Unterpunkte in
+/// seinen Farben. Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_designs`
+#[test]
+fn render_designs() {
+    for d in mindfrei_core::edraw::designs() {
+        let mut s = crate::engine::Session::new(crate::model::Map::new("Hauptidee"));
+        let r = s.map.root;
+        for (i, t) in ["Planung", "Umsetzung", "Prüfung", "Abschluss"].iter().enumerate() {
+            let b = s.map.add_child(r, t);
+            s.map.nodes[b].side = if i < 2 { crate::model::Side::Right } else { crate::model::Side::Left };
+            for j in 0..2 {
+                let c = s.map.add_child(b, &format!("Punkt {}", j + 1));
+                if i == 0 && j == 0 {
+                    s.map.add_child(c, "Detail");
+                }
+            }
+        }
+        s.execute("style.design", serde_json::json!({"name": d.name})).expect("Design");
+        assert_eq!(s.map.style.design, Some(d.id));
+        let (dd, pal) = draw::design_of(&s.map).expect("Design der Map");
+        let theme = dd.theme(pal);
+        let svg = draw::standalone_svg(&s.map, &theme, &draw::NoImages);
+        // Hintergrund des Designs
+        assert!(svg.contains(&crate::theme::to_hex(theme.background)), "{}: Hintergrund", d.name);
+        if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
+            let png = render_png(&svg).expect("PNG");
+            std::fs::write(format!("{dir}/design-{:03}-{}.png", d.id, d.name.replace(' ', "_")), png).expect("schreiben");
+        }
+    }
+}
+
+/// Vergleich mit den Vorschaubildern von EdrawMind: `MINDFREI_THUMB_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_thumbs`
+#[test]
+fn render_thumbs() {
+    let Ok(dir) = std::env::var("MINDFREI_THUMB_DIR") else { return };
+    for d in mindfrei_core::edraw::designs() {
+        let mut s = crate::engine::Session::new(crate::model::Map::new("Hauptthema"));
+        let r = s.map.root;
+        let a = s.map.add_child(r, "Thema");
+        for _ in 0..2 {
+            s.map.add_child(a, "Unterthema");
+        }
+        s.map.nodes[a].summary = Some("Zusammenf.".into());
+        let m = s.map.add_child(r, "Thema");
+        s.map.nodes[m].callout = Some("Callout".into());
+        let c = s.map.add_child(r, "Thema");
+        s.map.nodes[c].boundary = Some(String::new());
+        for _ in 0..2 {
+            s.map.add_child(c, "Unterthema");
+        }
+        s.execute("style.design", serde_json::json!({"name": d.name})).expect("Design");
+        s.map.style.layout = crate::model::LayoutKind::Logic;
+        let (dd, pal) = draw::design_of(&s.map).expect("Design der Map");
+        let theme = dd.theme(pal);
+        let svg = draw::standalone_svg(&s.map, &theme, &draw::NoImages);
+        std::fs::write(format!("{dir}/{}.png", d.id), render_png(&svg).expect("PNG")).expect("schreiben");
+    }
+}
+
+/// Sichtprüfung einer Datei: `MINDFREI_RENDER_FILE=x.emmx MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_file`
+#[test]
+fn render_file() {
+    let (Ok(file), Ok(dir)) = (std::env::var("MINDFREI_RENDER_FILE"), std::env::var("MINDFREI_RENDER_DIR")) else { return };
+    let theme = crate::theme::themes().into_iter().next().expect("Thema");
+    let s = crate::engine::Session::open(&file).expect("öffnen");
+    let images = draw::ImageCache::default();
+    let mut m = s.map.clone();
+    for p in 0..m.page_count() {
+        m.switch_page(p).expect("Seite");
+        let svg = draw::standalone_svg(&m, &theme, &images);
+        std::fs::write(format!("{dir}/datei-{p}.png"), render_png(&svg).expect("PNG")).expect("schreiben");
+    }
+}
+
+#[test]
+fn sanitize_names() {
+    assert_eq!(sanitize("NISG 2026 / Lactosan"), "NISG 2026 Lactosan");
+    assert_eq!(sanitize(""), "Mindmap");
+}
+#[test]
+fn canvas_mode_separate_from_ui() {
+    // ältere Einstellungen ohne Feld: Arbeitsfläche hell, Oberfläche unverändert
+    let s: Settings = serde_json::from_str(r#"{"ui_mode":"Dark"}"#).unwrap_or_default();
+    assert!(s.ui_mode == UiMode::Dark && s.canvas_mode == CanvasMode::Light);
+    let j = serde_json::to_string(&Settings { canvas_mode: CanvasMode::FollowUi, ..Settings::default() }).unwrap_or_default();
+    let back: Settings = serde_json::from_str(&j).unwrap_or_default();
+    assert!(back.canvas_mode == CanvasMode::FollowUi);
+}

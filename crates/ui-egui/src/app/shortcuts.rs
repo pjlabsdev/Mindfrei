@@ -1,0 +1,389 @@
+//! Rückfragen vor Aktionen und Tastenkürzel.
+
+use super::*;
+
+impl Mindfrei {
+    pub(super) fn request(&mut self, p: Pending) {
+        // eine offene Rückfrage nicht durch eine zweite ersetzen
+        if self.confirm || self.recovery.is_some() {
+            return;
+        }
+        if !self.commit_document_edits() {
+            return;
+        }
+        if self.s.dirty {
+            self.pending = p;
+            self.dialog_error = None;
+            self.palette = None;
+            self.keytips.clear();
+            self.confirm = true;
+        } else {
+            self.do_pending(p);
+        }
+    }
+
+    pub(super) fn do_pending(&mut self, p: Pending) {
+        match p {
+            Pending::Open => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(p) = rfd::FileDialog::new()
+                    .add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT)
+                    .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
+                    .add_filter("EdrawMind (.emmx)", &["emmx"])
+                    .add_filter("XMind (.xmind)", &["xmind"])
+                    .add_filter("MindManager (.mmap)", &["mmap"])
+                    .pick_file()
+                {
+                    self.load(p);
+                }
+            }
+            Pending::OpenPath(p) => self.load(PathBuf::from(p)),
+            Pending::Import => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(p) = rfd::FileDialog::new()
+                    .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
+                    .pick_file()
+                {
+                    match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
+                        Ok(_) => {
+                            self.clear_saved_backups();
+                            self.after_document_change();
+                            self.status = format!("Importiert: {} ({} Punkte)", p.display(), self.s.map.count());
+                        }
+                        Err(e) => self.status = e,
+                    }
+                }
+            }
+            Pending::Template(i) => {
+                if let Err(e) = self.s.execute("file.new", json!({"template": i})) {
+                    self.status = e;
+                    return;
+                }
+                self.clear_saved_backups();
+                // Texte der Vorlage in der Sprache der Oberfläche
+                for n in self.s.map.nodes.iter_mut() {
+                    let t = crate::i18n::tr(&n.text);
+                    if t != n.text {
+                        n.text = t.to_string();
+                    }
+                }
+                if let Some(f) = self.default_font.clone() {
+                    self.s.map.style.font = Some(f);
+                    self.s.dirty = false;
+                }
+                self.after_document_change();
+                self.status = "Neue Mindmap".into();
+            }
+            Pending::Close => {
+                self.clear_saved_backups();
+                self.allow_close = true;
+            }
+            Pending::None => {}
+        }
+    }
+
+    // ---------- Tastatur ----------
+
+    pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
+        let cmd = Modifiers::COMMAND;
+        let shift_cmd = Modifiers::COMMAND | Modifiers::SHIFT;
+        let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
+
+        let text_focus = ctx.memory(|m| m.focused().is_some());
+        // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
+        let modal = self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some();
+
+        // Speichern geht immer
+        if consume(shift_cmd, Key::S) {
+            self.save(true);
+        }
+        if consume(cmd, Key::S) {
+            self.save(false);
+        }
+        if let Some(t) = self.pending_copy.take() {
+            ctx.copy_text(t);
+        }
+        if modal {
+            return;
+        }
+        // in einem Textfeld gehört Rückgängig dem Feld, nicht der Map
+        if self.edit.is_none() && !text_focus {
+            if consume(shift_cmd, Key::Z) {
+                self.redo();
+            }
+            if consume(cmd, Key::Z) {
+                self.undo();
+            }
+            if consume(cmd, Key::Y) {
+                self.redo();
+            }
+        }
+        if self.edit.is_none() && !text_focus && !self.key_rec.recording {
+            // eigene Tastenkürzel gehen den eingebauten vor
+            for (combo, id) in self.custom_keys.clone() {
+                if let Some((m, k)) = tools::parse_combo(&combo) {
+                    if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                        self.run(&id);
+                    }
+                }
+            }
+        }
+        if self.edit.is_none() && !text_focus {
+            // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
+            let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
+            let keys: [(Modifiers, Key, &str); 8] = [
+                (cmd_alt, Key::A, "select.nextLevel"),
+                (shift_cmd, Key::A, "select.sameLevel"),
+                (Modifiers::ALT, Key::A, "select.sameType"),
+                (shift_cmd, Key::Home, "node.moveTop"),
+                (shift_cmd, Key::End, "node.moveBottom"),
+                (cmd_alt, Key::V, "edit.pasteSpecial"),
+                (cmd, Key::M, "edit.addMultiple"),
+                (cmd, Key::Insert, "node.copyInto"),
+            ];
+            for (m, k, id) in keys {
+                if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                    self.run(id);
+                }
+            }
+        }
+        if consume(cmd, Key::O) {
+            self.request(Pending::Open);
+        }
+        if consume(cmd, Key::P) {
+            self.run("file.print");
+        }
+        if consume(Modifiers::NONE, Key::F12) {
+            self.save(true);
+        }
+        // Menüband ein-/ausblenden wie in Word: Strg+F1, auf dem Mac ⌥⌘R
+        if consume(cmd, Key::F1) || (cfg!(target_os = "macos") && consume(cmd | Modifiers::ALT, Key::R)) {
+            self.run("view.ribbon");
+        }
+        if consume(cmd, Key::N) {
+            // wie „Datei › Neu“: leere Vorlage mit der eingestellten Standardschrift
+            self.request(Pending::Template(0));
+        }
+        if consume(cmd | Modifiers::SHIFT, Key::F) {
+            self.run("view.focus");
+        }
+        if consume(cmd, Key::F) {
+            self.focus_search = true;
+        }
+        if consume(cmd, Key::H) {
+            self.run("find.replace");
+        }
+        if consume(Modifiers::SHIFT, Key::F5) {
+            self.run("view.presentFrom");
+        }
+        if consume(Modifiers::NONE, Key::F7) {
+            self.run("spell.dialog");
+        }
+        if consume(Modifiers::NONE, Key::F5) {
+            self.run("view.present");
+        }
+        if consume(cmd, Key::Num0) {
+            self.fit_next = true;
+        }
+        if consume(cmd, Key::Equals) || consume(cmd, Key::Plus) {
+            self.zoom = (self.zoom * 1.2).min(4.0);
+        }
+        if consume(cmd, Key::Minus) {
+            self.zoom = (self.zoom / 1.2).max(0.15);
+        }
+
+        if self.edit.is_some() || text_focus {
+            return;
+        }
+        // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen
+        let can_edit = matches!(self.view, View::Map | View::Outline);
+        // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
+        let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
+        // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
+        let clip = ctx.input_mut(|i| {
+            let mut out = None;
+            i.events.retain(|e| match e {
+                egui::Event::Copy => {
+                    out = Some(("edit.copy", None));
+                    false
+                }
+                egui::Event::Cut => {
+                    out = Some(("edit.cut", None));
+                    false
+                }
+                egui::Event::Paste(t) => {
+                    out = Some(("edit.paste", Some(t.clone())));
+                    false
+                }
+                _ => true,
+            });
+            out
+        });
+        match clip {
+            Some(("edit.paste", t)) => self.paste_text(t),
+            Some((id, _)) => self.clipboard(id, ctx),
+            None => {}
+        }
+        if consume(cmd, Key::PageDown) {
+            self.run("page.next");
+        }
+        if consume(cmd, Key::PageUp) {
+            self.run("page.prev");
+        }
+        if consume(cmd, Key::D) {
+            self.exec("edit.duplicate", json!({}));
+        }
+        if consume(cmd, Key::B) {
+            self.run("node.bold");
+        }
+        if consume(cmd, Key::A) {
+            self.run("edit.selectAll");
+        }
+        if consume(cmd, Key::I) {
+            self.run("node.italic");
+        }
+        if consume(cmd, Key::U) {
+            let u = self.s.map.nodes[self.s.sel].underline;
+            self.exec_sel("node.font", json!({"underline": !u}));
+        }
+        // Tastenkürzel wie in Word
+        if consume(shift_cmd, Key::C) {
+            self.run("format.copy");
+        }
+        if consume(shift_cmd, Key::V) {
+            self.run("format.paste");
+        }
+        if consume(shift_cmd, Key::Period) {
+            self.run("font.bigger");
+        }
+        if consume(shift_cmd, Key::Comma) {
+            self.run("font.smaller");
+        }
+        if consume(cmd, Key::CloseBracket) {
+            self.run("font.biggerPt");
+        }
+        if consume(cmd, Key::OpenBracket) {
+            self.run("font.smallerPt");
+        }
+        if consume(cmd, Key::L) {
+            self.run("align.left");
+        }
+        if consume(cmd, Key::E) {
+            self.run("align.center");
+        }
+        if consume(cmd, Key::R) {
+            self.run("align.right");
+        }
+        if consume(Modifiers::CTRL, Key::Space) {
+            self.run("format.clearChar");
+        }
+        if consume(cmd, Key::K) {
+            self.run("node.link");
+        }
+        if consume(cmd | Modifiers::ALT, Key::M) || (cfg!(target_os = "macos") && consume(cmd | Modifiers::ALT, Key::A)) {
+            self.run("node.commentEdit");
+        }
+        // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px) – vor Strg+Pfeil prüfen,
+        // denn egui übersieht beim Vergleich zusätzliche Alt-Tasten
+        for (k, dx, dy) in [(Key::ArrowUp, 0.0, -10.0), (Key::ArrowDown, 0.0, 10.0), (Key::ArrowLeft, -10.0, 0.0), (Key::ArrowRight, 10.0, 0.0)] {
+            if ctx.input(|i| i.modifiers.alt) && consume(Modifiers::COMMAND | Modifiers::ALT, k) && self.s.sel != self.s.map.root {
+                self.exec("node.move", json!({"dx": dx, "dy": dy}));
+            }
+        }
+        if consume(cmd, Key::ArrowUp) {
+            self.exec("node.moveUp", json!({}));
+        }
+        // Gliedern wie in einer Textgliederung: eine Ebene tiefer / höher
+        if consume(cmd, Key::ArrowRight) {
+            self.run("node.indent");
+        }
+        if consume(cmd, Key::ArrowLeft) || consume(Modifiers::SHIFT, Key::Tab) {
+            // Umschalt+Tab würde sonst zugleich den Tastaturfokus auf ein Feld setzen
+            ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
+            self.run("node.outdent");
+        }
+        if plain(Key::Home) {
+            self.run("node.home");
+        }
+        if consume(cmd, Key::ArrowDown) {
+            self.exec("node.moveDown", json!({}));
+        }
+        for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
+            if plain(k) {
+                self.navigate(k);
+            }
+        }
+        if !can_edit {
+            // Gantt/Präsentation: keine Bearbeitung per Tastatur
+        } else if self.nothing_selected() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
+            // nichts ausgewählt: Tab, Enter, Entf und Lostippen treffen keinen unsichtbaren Punkt
+        } else if plain(Key::Tab) || plain(Key::Insert) {
+            self.add_child();
+        } else if plain(Key::Enter) {
+            self.add_sibling();
+        } else if consume(Modifiers::SHIFT, Key::Enter) {
+            self.run("node.before");
+        } else if consume(cmd, Key::Enter) {
+            self.run("node.parent");
+        } else if plain(Key::F2) {
+            self.start_edit(self.s.sel, false, None);
+        } else if plain(Key::Delete) || plain(Key::Backspace) {
+            if let Some(i) = self.sel_arrow.take() {
+                self.exec("arrow.remove", json!({"index": i}));
+            } else {
+                self.delete_selected();
+            }
+        } else if plain(Key::Space) {
+            self.toggle_fold(self.s.sel);
+        } else if plain(Key::Escape) {
+            if self.tb_tools {
+                self.close_title_block();
+            } else if self.zen {
+                self.run("view.zen");
+            } else if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {
+            } else if !self.multi.is_empty() {
+                self.multi.clear();
+            } else if self.sel_arrow.take().is_some() {
+            } else if self.view_root.take().is_some() {
+                self.fit_next = true;
+            } else {
+                self.mini_hidden_for = Some(self.s.sel);
+                self.search.clear();
+                self.run_search();
+            }
+        } else {
+            // Direkt lostippen ersetzt den Text des gewählten Knotens
+            let typed = ctx.input_mut(|i| {
+                let mut t = None;
+                i.events.retain(|e| match e {
+                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && (cfg!(target_os = "macos") || !(i.modifiers.alt && !i.modifiers.ctrl)) => {
+                        t = Some(s.clone());
+                        false
+                    }
+                    _ => true,
+                });
+                t
+            });
+            if let Some(t) = typed {
+                // Verlaufsschritt entsteht erst beim Übernehmen, Esc verwirft ohne Spuren
+                self.start_edit(self.s.sel, false, Some(t));
+            }
+        }
+    }
+
+    // ---------- Oberfläche ----------
+
+    /// Verlaufsschritt erst bei der ersten echten Änderung, nicht schon beim Hineinklicken.
+    pub(super) fn panel_snap(&mut self, resp: &egui::Response) {
+        if resp.changed() {
+            if !self.panel_snapshot {
+                self.s.checkpoint("Eigenschaften");
+                self.panel_snapshot = true;
+            }
+            self.s.dirty = true;
+        }
+        if resp.lost_focus() || resp.drag_stopped() || (!resp.has_focus() && !resp.dragged() && resp.changed()) {
+            self.panel_snapshot = false;
+        }
+    }
+}
