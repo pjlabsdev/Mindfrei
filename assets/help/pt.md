@@ -368,6 +368,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - Uma tarefa pode ser marcada como **marco** (losango).
 - “DU” significa dias úteis (de segunda a sexta).
 - **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
+- Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas do calendário** (ISO 8601).
 
 ## Brainstorming
 

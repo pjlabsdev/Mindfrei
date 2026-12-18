@@ -21,3 +21,17 @@ fn dates_roundtrip() {
     assert_eq!(draw::day_number(1970, 1, 1), 0);
     assert_eq!(draw::parse_date("15.12.2026"), Some((2026, 12, 15)));
 }
+
+#[test]
+fn iso_calendar_weeks() {
+    use super::gantt::iso_week;
+    let w = |y, m, d| iso_week(draw::day_number(y, m, d));
+    // Stichtage nach ISO 8601
+    assert_eq!(w(2026, 12, 18), 51);
+    assert_eq!(w(2026, 1, 1), 1); // Donnerstag
+    assert_eq!(w(2027, 1, 1), 53); // Freitag gehört noch zur KW 53 von 2026
+    assert_eq!(w(2027, 1, 4), 1);
+    assert_eq!(w(2021, 1, 3), 53);
+    assert_eq!(w(2024, 12, 30), 1); // Montag der KW 1 von 2025
+    assert_eq!(w(2020, 12, 31), 53);
+}

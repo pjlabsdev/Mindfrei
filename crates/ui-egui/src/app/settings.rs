@@ -150,6 +150,15 @@ pub(super) struct Settings {
     /// Gliederung als schmales Blatt statt über die ganze Breite
     #[serde(default)]
     pub(super) outline_narrow: bool,
+    /// Gantt: senkrechte Linie für heute
+    #[serde(default = "yes")]
+    pub(super) gantt_today: bool,
+    /// Gantt: Zeile mit dem Jahr über den Monaten
+    #[serde(default = "yes")]
+    pub(super) gantt_year: bool,
+    /// Gantt: Zeile mit den Kalenderwochen (ISO 8601)
+    #[serde(default = "yes")]
+    pub(super) gantt_weeks: bool,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -198,6 +207,9 @@ impl Default for Settings {
             spell_check: true,
             spell_lang: None,
             outline_narrow: false,
+            gantt_today: true,
+            gantt_year: true,
+            gantt_weeks: true,
         }
     }
 }
@@ -224,6 +236,7 @@ impl Mindfrei {
         self.free_move = d.free_move;
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;
+        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks };
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }
