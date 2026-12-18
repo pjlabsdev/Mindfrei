@@ -27,9 +27,22 @@ impl Mindfrei {
         self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.sel_arrow.is_none() && self.edit.is_none()
     }
 
+    /// Lässt sich der Text von `id` bearbeiten (vorhanden, aktiv, nicht gesperrt)?
+    fn editable(&mut self, id: NodeId) -> bool {
+        let Some(n) = self.s.map.nodes.get(id).filter(|n| n.alive) else { return false };
+        if n.locked() {
+            self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
+            return false;
+        }
+        true
+    }
+
     pub(super) fn start_edit(&mut self, id: NodeId, created: bool, initial: Option<String>) {
         self.deselected = None;
         self.commit_edit();
+        if !self.editable(id) {
+            return;
+        }
         let text = initial.unwrap_or_else(|| self.s.map.nodes[id].text.clone());
         self.s.sel = id;
         self.edit = Some(Edit { id, text, focus: true, created });
@@ -83,16 +96,22 @@ impl Mindfrei {
     }
 
     pub(super) fn commit_edit(&mut self) {
-        if let Some(e) = self.edit.take() {
-            let new = e.text.trim_end().to_string();
-            if new != self.s.map.nodes[e.id].text {
-                if !e.created {
-                    self.s.checkpoint("Text ändern");
-                }
-                self.s.map.nodes[e.id].text = new;
-                self.s.dirty = true;
-                self.run_search();
-            }
+        let Some(e) = self.edit.take() else { return };
+        // inzwischen gelöscht oder gesperrt: die Eingabe verwerfen, ohne Verlaufseintrag
+        if !self.editable(e.id) {
+            return;
+        }
+        let new = e.text.trim_end().to_string();
+        if new == self.s.map.nodes[e.id].text {
+            return;
+        }
+        if e.created {
+            // eben angelegt: Anlegen und erster Text sind ein gemeinsamer Rückgängig-Schritt
+            self.s.map.nodes[e.id].text = new;
+            self.s.dirty = true;
+            self.run_search();
+        } else {
+            self.exec("node.edit", json!({"id": e.id, "newText": new}));
         }
     }
 

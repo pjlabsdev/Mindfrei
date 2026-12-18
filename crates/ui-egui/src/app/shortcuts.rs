@@ -26,7 +26,7 @@ impl Mindfrei {
         match p {
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = rfd::FileDialog::new()
+                if let Some(p) = native::FileDlg::new()
                     .add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT)
                     .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
                     .add_filter("EdrawMind (.emmx)", &["emmx"])
@@ -40,7 +40,7 @@ impl Mindfrei {
             Pending::OpenPath(p) => self.load(PathBuf::from(p)),
             Pending::Import => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = rfd::FileDialog::new()
+                if let Some(p) = native::FileDlg::new()
                     .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
                     .pick_file()
                 {

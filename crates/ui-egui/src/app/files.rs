@@ -190,7 +190,7 @@ impl Mindfrei {
         let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let mut d = rfd::FileDialog::new().add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"]);
+                let mut d = native::FileDlg::new().add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"]);
                 d = d.set_file_name(format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 d.save_file()
             }
@@ -215,7 +215,9 @@ impl Mindfrei {
                 if self.s.password.is_none() {
                     if let Some(dir) = extras::data_dir() {
                         let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
-                        let _ = crate::more::backup(&path, 50);
+                        if let Err(e) = crate::more::backup(&path, 50) {
+                            self.status = format!("{} – {} {e}", self.status, crate::i18n::tr("Sicherung fehlgeschlagen:"));
+                        }
                     }
                 }
                 true
