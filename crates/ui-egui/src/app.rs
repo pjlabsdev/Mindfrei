@@ -332,3 +332,6 @@ mod perf;
 /// Jeder Befehl der Befehlssuche auf einer vollen Map, auch zweimal und rückgängig, in allen Ansichten:
 /// nichts darf abstürzen.
 mod smoke;
+
+#[cfg(test)]
+mod buttons;
