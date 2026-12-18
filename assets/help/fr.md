@@ -52,8 +52,8 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
-- **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas.
-- **Disposition :** agencement des branches, forme et tracé des lignes, page et papier.
+- **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
+- **Disposition :** agencement des branches, forme et tracé des lignes.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
@@ -284,7 +284,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Format › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
 
-# Disposition et page {#gestalten}
+# Disposition et lignes {#gestalten}
 
 L’onglet **Disposition** détermine l’agencement des branches.
 
@@ -312,16 +312,7 @@ La disposition s’applique à toute la carte ou, si vous sélectionnez d’abor
 - **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
 - **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
 
-## Page et papier
-
-Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
-
-- **Afficher la feuille sur le canevas** montre le papier derrière la carte.
-- **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
-- **En-tête :** texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
-- **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
-
-# Design et couleurs {#design}
+# Design, couleurs et page {#design}
 
 ## Designs
 
@@ -347,6 +338,15 @@ L’onglet **Format** propose 55 thèmes de design. Un design définit les forme
 ## Canevas
 
 **Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
+
+## Page et papier
+
+Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
+
+- **Afficher la feuille sur le canevas** montre le papier derrière la carte.
+- **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
+- **En-tête :** texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
+- **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
 
 # Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -419,7 +419,7 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 
 ## Activer le cartouche
 
-**Disposition › Page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
+**Format › Page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
 
 ## Champs
 
