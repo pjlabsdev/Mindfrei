@@ -3437,9 +3437,9 @@ pub fn hachure(poly: &[Pos2], angle: f32, gap: f32) -> Vec<(Pos2, Pos2)> {
             }
         }
         xs.sort_by(f32::total_cmp);
-        for pair in xs.chunks_exact(2) {
-            if pair[1] - pair[0] > 1.0 {
-                out.push((back(pos2(pair[0], y)), back(pos2(pair[1], y))));
+        for &[x0, x1] in xs.as_chunks::<2>().0 {
+            if x1 - x0 > 1.0 {
+                out.push((back(pos2(x0, y)), back(pos2(x1, y))));
             }
         }
         y += gap;
