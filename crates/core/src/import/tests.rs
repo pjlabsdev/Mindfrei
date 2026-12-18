@@ -1,0 +1,216 @@
+use super::*;
+
+#[test]
+fn opml_import() {
+    let m = opml(r#"<opml><head><title>T</title></head><body><outline text="A" _note="n"><outline text="A1"/></outline><outline text="B"/></body></opml>"#).unwrap();
+    assert_eq!(m.nodes[m.root].text, "T");
+    assert_eq!(m.count(), 4);
+    assert_eq!(m.nodes[m.nodes[m.root].children[0]].note, "n");
+}
+
+#[test]
+fn emmx_xml_uses_document_order_then_archive_order() {
+    use std::io::Write;
+    for (order, expected) in [("2;1", vec!["Z", "B", "A"]), ("", vec!["B", "A", "Z"])] {
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let opts = zip::write::SimpleFileOptions::default();
+        z.start_file("document.xml", opts).unwrap();
+        write!(z, r#"<Document><Pages V="{order}"/></Document>"#).unwrap();
+        for (id, name) in [(1, "B"), (3, "A"), (2, "Z")] {
+            z.start_file(format!("Page/{id}.xml"), opts).unwrap();
+            write!(z, r#"<Page Name="{name}"><Topic Text="Mitte"><Topic Text="Ast"/></Topic></Page>"#).unwrap();
+        }
+        let m = emmx(&z.finish().unwrap().into_inner(), "Test").unwrap();
+        let titles: Vec<_> = std::iter::once(m.page_title.as_str()).chain(m.pages.iter().map(|p| p.title.as_str())).collect();
+        assert_eq!(titles, expected);
+    }
+}
+
+#[test]
+fn emmx_keeps_first_nonempty_link() {
+    let mut m = Map::new("Test");
+    let root = m.root;
+    let obj = serde_json::json!({"Hyper":{"hypers":[{"addr":" "},{"addr":"https://example.org"}]}});
+    fill_node(&mut m, root, &obj, &|_| None);
+    assert_eq!(m.nodes[root].link.as_deref(), Some("https://example.org"));
+}
+
+#[test]
+fn foreign_formats() {
+    // MindManager
+    let mm = mmap_doc(r#"<ap:Map xmlns:ap="x"><ap:OneTopic><ap:Topic><ap:Text PlainText="Zentrale"/><ap:SubTopics><ap:Topic><ap:Text PlainText="A"/><ap:Hyperlink Url="https://a"/></ap:Topic></ap:SubTopics></ap:Topic></ap:OneTopic></ap:Map>"#);
+    assert_eq!(mm.count(), 2);
+    // EdrawMind-artig: flach mit ParentID
+    let doc = parse_xml(r#"<Page><Shape ID="1"><Text><TextBlock>Mitte</TextBlock></Text></Shape><Shape ID="2" ParentID="1"><Text><TextBlock>Ast</TextBlock></Text></Shape><Shape ID="3" ParentID="2"><Text>Blatt</Text></Shape></Page>"#).unwrap();
+    let e = edraw_from_doc(&doc, "x").unwrap();
+    assert_eq!(e.nodes[e.root].text, "Mitte");
+    assert_eq!(e.count(), 3);
+    // EdrawMind-artig: verschachtelt
+    let doc = parse_xml(r#"<Doc><Topic Text="Mitte"><Topic Text="A"><Topic Text="A1"/></Topic><Topic Text="B"/></Topic></Doc>"#).unwrap();
+    assert_eq!(edraw_from_doc(&doc, "x").unwrap().count(), 4);
+    // MindMup
+    let m = mup(r#"{"formatVersion":3,"id":"root","ideas":{"1":{"title":"Mitte","ideas":{"1":{"title":"A"},"-1":{"title":"B"}}}}}"#).unwrap();
+    assert_eq!(m.count(), 3);
+    // altes XMind
+    let x = xmind_xml(r#"<xmap-content><sheet><topic><title>M</title><children><topics type="attached"><topic><title>A</title></topic></topics></children></topic></sheet></xmap-content>"#).unwrap();
+    assert_eq!(x.count(), 2);
+}
+
+fn mmap_doc(xml: &str) -> Map {
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    use std::io::Write;
+    z.start_file("Document.xml", zip::write::SimpleFileOptions::default()).unwrap();
+    z.write_all(xml.as_bytes()).unwrap();
+    mmap(&z.finish().unwrap().into_inner()).unwrap()
+}
+
+#[test]
+fn edraw_sublevel_and_ithoughts() {
+    let doc = parse_xml(r#"<Page><Shape ID="1" Type="MainIdea"><SubLevel V="2;3"/><Text><tp>Mitte</tp></Text></Shape><Shape ID="2" Type="MainTopic"><SubLevel V="4"/><Text><tp>Ast A</tp></Text></Shape><Shape ID="3" Type="MainTopic"><Text><tp>Ast B</tp></Text></Shape><Shape ID="4" Type="SubTopic"><Text><tp>Blatt A1</tp></Text></Shape><Shape ID="9" Type="MMConnector"><Text><tp>Linie</tp></Text></Shape></Page>"#).unwrap();
+    let m = edraw_from_doc(&doc, "x").unwrap();
+    assert_eq!(m.nodes[m.root].text, "Mitte");
+    assert_eq!(m.count(), 4);
+    let a = m.nodes[m.root].children[0];
+    assert_eq!(m.nodes[m.nodes[a].children[0]].text, "Blatt A1");
+
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    use std::io::Write;
+    z.start_file("mapdata.xml", zip::write::SimpleFileOptions::default()).unwrap();
+    z.write_all(br#"<iThoughts><topics><topic uuid="a" text="Mitte"><topic uuid="b" text="A"><topic uuid="c" text="A1"/></topic></topic></topics></iThoughts>"#).unwrap();
+    let m = itmz(&z.finish().unwrap().into_inner()).unwrap();
+    assert_eq!(m.nodes[m.root].text, "Mitte");
+    assert_eq!(m.count(), 3);
+}
+
+#[test]
+fn extremely_deep_files_are_refused() {
+    // tiefer als jede Grenze (Gliederung: MAX_DEPTH, XML-Elemente: 8 je Ebene)
+    let n = 8 * crate::model::MAX_DEPTH + 100;
+    let opml = format!("<opml><body>{}{}</body></opml>", "<outline text=\"x\">".repeat(n), "</outline>".repeat(n));
+    assert!(opml_text_guard(&opml));
+    let xml = format!("<a>{}{}</a>", "<b>".repeat(n), "</b>".repeat(n));
+    assert!(parse_xml(&xml).is_err());
+}
+
+fn opml_text_guard(t: &str) -> bool {
+    opml(t).is_err()
+}
+
+#[test]
+fn xmind8_xml_details() {
+    let xml = r#"<xmap-content><sheet id="s1"><topic id="r"><title>Mitte</title><children><topics type="attached"><topic id="a" branch="folded"><title>A</title><marker-refs><marker-ref marker-id="priority-2"/></marker-refs><children><topics type="attached"><topic id="a1"><title>A1</title></topic></topics></children></topic><topic id="b"><title>B</title></topic></topics></children></topic><relationships><relationship end1="a" end2="b"><title>hängt ab</title></relationship></relationships></sheet><sheet id="s2"><title>Zweites</title><topic id="z"><title>Z</title></topic></sheet></xmap-content>"#;
+    let m = xmind_xml(xml).unwrap();
+    let a = m.nodes[m.root].children[0];
+    assert!(m.nodes[a].folded);
+    assert_eq!(m.nodes[a].icons, vec!["full-2".to_string()]);
+    assert_eq!(m.arrows.len(), 1);
+    let z = *m.nodes[m.root].children.last().unwrap();
+    assert_eq!(m.nodes[z].text, "Zweites");
+    assert!(m.nodes[z].free.is_some());
+}
+
+#[test]
+fn opml_title_entity() {
+    let m = opml(r#"<opml><head><title>A &amp; B</title></head><body><outline text="x"/><outline text="y"/></body></opml>"#).unwrap();
+    assert_eq!(m.nodes[m.root].text, "A & B");
+}
+
+#[test]
+fn binary_plist() {
+    // {"canvas": {"mindMaps": [{"mainNode": {"title": "M", "subnodes": [{"title": "A"}]}}]}} – von Hand kodiert
+    let mut objs: Vec<Vec<u8>> = Vec::new();
+    let s = |t: &str| { let mut v = vec![0x50 | t.len() as u8]; v.extend(t.as_bytes()); v };
+    // 0 root dict {canvas:1}
+    objs.push(vec![0xD1, 2, 1]);
+    objs.push(vec![0xD1, 3, 4]); // 1 canvas dict {mindMaps:4}
+    objs.push(s("canvas")); // 2
+    objs.push(s("mindMaps")); // 3
+    objs.push(vec![0xA1, 5]); // 4 array [5]
+    objs.push(vec![0xD1, 6, 7]); // 5 {mainNode:7}
+    objs.push(s("mainNode")); // 6
+    objs.push(vec![0xD2, 8, 9, 10, 11]); // 7 {title:10, subnodes:11}
+    objs.push(s("title")); // 8
+    objs.push(s("subnodes")); // 9
+    objs.push(s("M")); // 10
+    objs.push(vec![0xA1, 12]); // 11 [12]
+    objs.push(vec![0xD1, 8, 13]); // 12 {title:13}
+    objs.push(s("A")); // 13
+    let mut b = b"bplist00".to_vec();
+    let mut offs = Vec::new();
+    for o in &objs { offs.push(b.len() as u8); b.extend(o); }
+    let table = b.len();
+    b.extend(&offs);
+    let mut trailer = vec![0u8; 6];
+    trailer.push(1); trailer.push(1);
+    trailer.extend((objs.len() as u64).to_be_bytes());
+    trailer.extend(0u64.to_be_bytes());
+    trailer.extend((table as u64).to_be_bytes());
+    b.extend(trailer);
+    let v = bplist(&b).unwrap();
+    let m = mindnode_value(&v).unwrap();
+    assert_eq!(m.nodes[m.root].text, "M");
+    assert_eq!(m.count(), 2);
+}
+
+#[test]
+fn markdown_roundtrip_and_structure() {
+    let md = "# Titel\n\nEinleitung als Notiz.\n\n## Kapitel 1\n\n- Punkt **a**\n  - Unter\n1. Nummer\n+ Plus\n\n### Unterkapitel\n\n- [Link](https://x.org)\n- **fett**\n\n## Kapitel 2\n";
+    let m = markdown(md, "x");
+    assert_eq!(m.nodes[m.root].text, "Titel");
+    assert_eq!(m.nodes[m.root].note, "Einleitung als Notiz.");
+    let k: Vec<_> = m.nodes[m.root].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+    assert_eq!(k, vec!["Kapitel 1", "Kapitel 2"]);
+    let k1 = m.nodes[m.root].children[0];
+    let names: Vec<_> = m.nodes[k1].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+    assert_eq!(names, vec!["Punkt **a**", "Nummer", "Plus", "Unterkapitel"]);
+    let uk = *m.nodes[k1].children.last().unwrap();
+    let l = m.nodes[uk].children[0];
+    assert_eq!((m.nodes[l].text.as_str(), m.nodes[l].link.as_deref()), ("Link", Some("https://x.org")));
+    assert!(m.nodes[m.nodes[uk].children[1]].bold);
+
+    // eigener Export zurück
+    let mut src = Map::new("Plan");
+    let a = src.add_child(src.root, "A *wichtig*");
+    src.nodes[a].note = "Notiz A".into();
+    let a1 = src.add_child(a, "A1");
+    src.nodes[a1].link = Some("https://example.com/a b".into());
+    src.nodes[a1].note = "zwei\nZeilen".into();
+    src.add_child(a1, "A1a");
+    src.add_child(src.root, "B");
+    let back = markdown(&crate::export::markdown(&src), "x");
+    assert_eq!(back.count(), src.count());
+    let a = back.nodes[back.root].children[0];
+    assert_eq!(back.nodes[a].text, "A *wichtig*");
+    assert_eq!(back.nodes[a].note, "Notiz A");
+    let a1 = back.nodes[a].children[0];
+    assert_eq!(back.nodes[a1].link.as_deref(), Some("https://example.com/a b"));
+    assert_eq!(back.nodes[a1].note, "zwei\nZeilen");
+}
+
+#[test]
+fn markdown_code_and_underlined_headings() {
+    // `#` im Codeblock ist keine Überschrift: die eine oberste Überschrift bleibt das zentrale Thema
+    let m = markdown("# Plan\n\n## A\n- a1\n\n```sh\n# Kommentar\n- keine Liste\n```\n## B\n", "x");
+    assert_eq!(m.nodes[m.root].text, "Plan");
+    let k: Vec<_> = m.nodes[m.root].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+    assert_eq!(k, vec!["A", "B"]);
+    let a = m.nodes[m.root].children[0];
+    assert_eq!(m.nodes[a].children.len(), 1);
+    // Code wird zur Notiz des Punkts davor
+    assert!(m.nodes[m.nodes[a].children[0]].note.contains("# Kommentar"));
+
+    // unterstrichene Überschriften
+    let m = markdown("Titel\n=====\n\nEinleitung\n\nKapitel\n-------\n- Punkt\n\n2024 Rückblick\n--------------\n", "x");
+    assert_eq!(m.nodes[m.root].text, "Titel");
+    assert_eq!(m.nodes[m.root].note, "Einleitung");
+    let k: Vec<_> = m.nodes[m.root].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
+    assert_eq!(k, vec!["Kapitel", "2024 Rückblick"]);
+    assert_eq!(m.nodes[m.nodes[m.root].children[0]].children.len(), 1);
+}
+
+#[test]
+fn markdown_import() {
+    let m = outline("# Plan\n## Ziele\n- Umsatz\n## Risiken\n", "x");
+    assert_eq!(m.nodes[m.root].text, "Plan");
+    assert_eq!(m.count(), 4);
+}
