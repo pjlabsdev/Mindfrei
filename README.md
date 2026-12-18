@@ -1,143 +1,159 @@
 <p align="center">
-  <img src="assets/app-icon/mindfrei-1024.png" width="128" alt="Mindfrei-App-Icon">
+  <img src="assets/app-icon/mindfrei-1024.png" width="128" alt="Mindfrei app icon">
 </p>
 
 <h1 align="center">Mindfrei</h1>
 
 <p align="center">
-Ein schneller, nativer Mindmap-Editor in Rust – eine Datei, kein Electron, kein Konto.<br>
-Läuft auf macOS, Windows und Linux und öffnet <code>.mm</code>-Dateien von Freeplane und FreeMind direkt.
-Oberfläche auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch (<a href="assets/i18n/README.md">weitere Sprachen hinzufügen</a>).
+A fast, native mind-map editor written in Rust: one program, no Electron, no account.<br>
+Runs on macOS, Windows and Linux and opens Freeplane and FreeMind <code>.mm</code> files directly.<br>
+Interface in English, German, Spanish, Portuguese and French (<a href="assets/i18n/README.md">add a language</a>).
 </p>
 
-![Mindfrei mit heller Oberfläche: Mindmap „Mindfrei 1.0 Launch“ mit Menüband, Aufgaben, Callout, Zusammenfassung und Beziehung](docs/screenshots/mindmap-hell.png)
+![Mindfrei in light mode: the mind map "Mindfrei 1.0 Launch" with ribbon, tasks, callout, summary, boundary and relationship](docs/screenshots/mindmap-light.png)
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/mindmap-dunkel.png" alt="Dunkle Oberfläche mit dem Design „Neon“"></td>
-    <td width="50%"><img src="docs/screenshots/kanban.png" alt="Dieselbe Map als Kanban-Tafel mit Fortschrittsbalken"></td>
+    <td width="50%"><img src="docs/screenshots/mindmap-dark.png" alt="The same map in dark mode"></td>
+    <td width="50%"><img src="docs/screenshots/gantt-light.png" alt="Gantt view with tasks, owners and progress"></td>
   </tr>
   <tr>
-    <td align="center"><b>Dunkel</b> – helle und dunkle Oberfläche, 27 Designvorlagen</td>
-    <td align="center"><b>Kanban</b> – Hauptäste als Spalten, Karten ziehen</td>
+    <td align="center"><b>Dark mode</b> for the interface and the canvas, set separately</td>
+    <td align="center"><b>Gantt</b> with milestones, working days and CSV export</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/gliederung.png" alt="Gliederungsansicht mit Symbolen, Aufgaben und Tags"></td>
-    <td width="50%" align="center"><img src="assets/app-icon/mindfrei-dark-1024.png" width="160" alt="Dunkle Icon-Variante"><br><br>Eine Map, viele Ansichten: Mindmap, Gliederung, Gantt, Kanban, Brainstorming, Präsentation</td>
+    <td width="50%"><img src="docs/screenshots/kanban-dark.png" alt="Kanban board in dark mode"></td>
+    <td width="50%"><img src="docs/screenshots/outline-light.png" alt="Outline view with symbols, tasks and tags"></td>
   </tr>
   <tr>
-    <td align="center"><b>Gliederung</b> – Aufgaben, Symbole und Tags im Überblick</td>
-    <td></td>
+    <td align="center"><b>Kanban</b>: main branches become columns, drag the cards</td>
+    <td align="center"><b>Outline</b>: tasks, symbols and tags at a glance</td>
   </tr>
 </table>
 
-## Funktionen
+One map, many views: mind map, outline, Gantt, Kanban, brainstorming and presentation.
 
-- **Oberfläche wie Office:** Titelleiste mit AutoSave, Schnellzugriff und Rückgängig-Liste, Menüband
-  (Start, Einfügen, Gestalten, Ansicht, Hilfe), Backstage unter „Datei“, KeyTips (Alt oder F10),
-  Befehlssuche (Alt+Q), Statusleiste mit Zoom, helle und dunkle Oberfläche
-- **29 Anordnungen:** Mindmap, rechts, links, Organigramm, Baum, Zeitachse (auch nach links), Fischgräte,
-  Matrix in Zeilen oder Spalten, Baumtabelle, vier Ecken, Sonnendiagramm, Blasen und weitere
-- **Frei positionieren:** jeden Punkt samt Ast mit Umschalt+Ziehen (oder „Freie Lage“) verschieben,
-  Strg+Alt+Pfeile in 10-px-Schritten, „Lage zurücksetzen“; freie Themen per Doppelklick ins Leere
-- **27 Designvorlagen** in sechs Gruppen (Klassisch, Bunt, Sanft, Business, Handschrift, Dunkel),
-  24 Farbthemen, 5 Formen, 4 Linienstile, Regenbogen, Nummerierung, Hintergrund, Raster
-- **20 Schriftarten** (Serifenlos, Serif, Festbreite, Handschrift) je Punkt oder für die ganze Map
-- **Inhalte:** Notizen, Links (auch auf Punkte), Bilder, Symbolbibliothek mit über 150 Symbolen (Priorität, Fortschritt, Pfeile, Ampeln, Industrie, Arbeitssicherheit,
-  Bewertungen, Balken, Kennzeichen …), Markierungen, Tags, Aufgaben mit
-  Start/Ende/Verantwortlich/Fortschritt, Kommentare, Callouts, Umrandungen, Zusammenfassungen,
-  Beziehungen mit Beschriftung, Anhänge (in der Datei), Klebezettel, Links in beide Richtungen,
-  hoch- und tiefgestellter Text
-- **Themen-Werkzeuge:** Auswählen nach Ebene, Typ oder Ast, Auswahl umkehren; an den Anfang/an das Ende,
-  in Unterthema kopieren, teilen, zusammenführen, sperren, freie Themen ausrichten und verteilen,
-  mehrere Themen auf einmal, Inhalte einfügen (als Gliederung, Tabelle, ein Thema oder Text)
-- **Aussehen je Thema:** Form (Ellipse, Raute, Sechseck, Wolke, Zettel …), Rahmen, Füllung mit Verlauf
-  oder Muster, Schatten, feste Textbreite, Mindesthöhe, Innenrand, Astlinie mit Stärke, Strichart und
-  Pfeil; eigene Designs speichern
-- **Versionen:** bei jedem Speichern eine Sicherung, frühere Fassungen ansehen und wiederherstellen;
-  Dateien zusammenführen, einen Ast allein exportieren, Stapelexport als PDF
-- **Ansichten:** Gliederung, Gantt (Meilensteine, Arbeitstage, CSV-Export), Kanban (filtern, sortieren),
-  Präsentation (F5, ab aktueller Folie Umschalt+F5) mit Laserpointer, Stift, Marker und Radierer,
-  Fokus auf einen Ast, Zen-Modus, Übersichtskarte
-- **Folienmodus:** Folien aus Themen oder automatisch (Übersicht, je Hauptast eine), Folienleiste zum
-  Ordnen, Umbenennen und Wählen der Tiefe; Präsentation und PowerPoint-Export folgen den Folien
-- **Tabellen im Punkt:** Zeilen und Spalten einfügen und löschen, Zellen verbinden und teilen,
-  Zeilen und Spalten tauschen, Rechnen (Summe, Mittelwert, Anzahl, Größter und Kleinster Wert),
-  Zellfarbe, Spaltenbreite
-- **Eigene Tastenkürzel** für jeden Befehl der Befehlssuche (Hilfe › Tastenkürzel)
-- **Seiten:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E oder frei, hoch/quer
-- **Export:** PNG, JPG, BMP, TIFF, WebP, PDF, SVG, HTML, Word, Excel, PowerPoint, XMind,
-  MindManager, Freeplane, Markdown, OPML, Text, JSON, KityMinder (.km), Kalender (.ics), Aufgaben (.csv)
-- **Import:** EdrawMind (.emmx, XML-Variante), XMind (neu und alt), MindManager, Freeplane/FreeMind,
-  iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km), OPML, Markdown, Text, Word (.docx), HTML,
-  JSON, Ordnerstrukturen
-- **Sicher:** atomisches Speichern, Absturzsicherung je Fenster, Freeplane-Inhalte (Stilvorlagen,
-  unbekannte Elemente) bleiben beim Speichern erhalten
-- **Aktualisierung:** Hilfe › Nach Updates suchen (GitHub-Releases), auf Wunsch einmal täglich beim Start
+## Features
 
-## Engine, Kommandozeile und MCP
+- **Office-style interface:** title bar with AutoSave, quick access and undo history, ribbon
+  (Home, Insert, Format, Layout, Design, View, Slides, Help), backstage under "File", KeyTips
+  (Alt or F10), command search (Alt+Q), status bar with zoom, light and dark mode
+- **29 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
+  columns, tree table, four corners, sunburst, bubbles and more
+- **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
+  position; double-click empty space for a floating topic; floating topics move out of the way
+- **55 design themes and 51 color schemes**, rainbow branches, numbering, backgrounds with
+  patterns, grid
+- **20 bundled fonts** (sans, serif, monospace, handwriting) per topic or for the whole map
+- **Content:** notes with bullet lists, links (also to topics), images with crop, rotate and flip,
+  a symbol library with more than 150 symbols (priority, progress, arrows, traffic lights,
+  industry, workplace safety, ratings …), cliparts, tags, tasks with start, end, owner and
+  progress, comments, callouts, boundaries, summaries, relationships with movable labels,
+  attachments stored in the file, sticky notes, superscript and subscript
+- **Topic tools:** select by level, type or branch, invert selection, move to start or end, copy
+  into a subtopic, split, merge, lock, align and distribute floating topics, paste as outline,
+  table, one topic or text
+- **Look of each topic:** shapes (ellipse, diamond, hexagon, cloud, note …), border, fill with
+  gradient, pattern or hand-drawn style, shadow, fixed text width, minimum height, padding, branch
+  line with width, dash and arrow; save your own designs
+- **Tables in topics:** insert and delete rows and columns, merge and split cells, swap rows and
+  columns, calculate (sum, average, count, max, min), cell color, column width
+- **Slides:** create slides from topics or automatically, reorder them in the slide panel;
+  presentation (F5, from the current slide Shift+F5) with laser pointer, pen, highlighter and
+  eraser, or branch by branch with a timer; PowerPoint export follows the slides
+- **36 templates** in 7 categories with live previews
+- **Spell check** (F7) with the Hunspell dictionaries installed on the system and a personal
+  dictionary
+- **Versions:** a backup on every save, view and restore earlier versions; merge files, export a
+  single branch, batch export to PDF; password protection
+- **Pages:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E or custom, portrait or
+  landscape, with header and footer
+- **Custom keyboard shortcuts** for every command (Help › Keyboard shortcuts)
+- **Export:** PNG, JPG, BMP, TIFF, WebP, GIF, PDF, SVG, EPS, PS, HTML, Word, Excel, PowerPoint,
+  XMind, MindManager, Freeplane, Markdown, OPML, text, JSON, KityMinder (.km), calendar (.ics),
+  tasks (.csv), Evernote (.enex)
+- **Import:** EdrawMind (.emmx), XMind (new and old), MindManager, Freeplane/FreeMind, iThoughts,
+  SimpleMind, MindNode, MindMup, KityMinder (.km), OPML, Markdown, text, Word (.docx), HTML, JSON,
+  PDF bookmarks, folder structures
+- **Safe:** atomic saving, crash recovery per window, crash report; Freeplane content Mindfrei
+  does not know (styles, unknown elements) is kept when saving
+- **Updates:** Help › Check for updates (GitHub releases), optionally once a day at startup
 
-Jede Aktion ist ein benannter Befehl (`node.addChild`, `edit.paste`, `format.bold`, `file.export` …)
-mit JSON-Parametern. Menüband, Tastenkürzel, KeyTips, Befehlssuche, Kommandozeile und MCP-Server
-rufen dieselbe Engine auf.
+## Engine, command line and MCP
+
+Every action is a named command (`node.addChild`, `edit.paste`, `format.bold`, `file.export` …)
+with JSON parameters. The ribbon, keyboard shortcuts, KeyTips, command search, the command line and
+the MCP server all call the same engine.
 
 ```sh
-mindfrei-cli commands                                   # alle Befehle
-mindfrei-cli new plan.mm "Projekt" 1                    # aus Vorlage „Projekt“
-mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap-Analyse"}'
-mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Lieferkette\n  Fernwartung"}'
-mindfrei-cli show plan.mm                               # Gliederung
+mindfrei-cli commands                                   # list all commands
+mindfrei-cli new plan.mm "Project" 1                    # new map from template 1
+mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap analysis"}'
+mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Supply chain\n  Remote maintenance"}'
+mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
-mindfrei-cli mcp plan.mm                                # MCP-Server über stdio
+mindfrei-cli mcp plan.mm                                # MCP server over stdio
 ```
 
-Punkte werden mit `id`, `path` (`"2/0"` = 3. Hauptast, dessen 1. Unterpunkt) oder `find`
-(exakter Text) angesprochen. Für Claude Desktop o. Ä.:
+Topics are addressed by `id`, `path` (`"2/0"` = 3rd main branch, its 1st subtopic) or `find`
+(exact text). Password-protected files take the password from the `MINDFREI_PASSWORD`
+environment variable. For Claude Desktop and similar clients:
 
 ```json
-{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }
+{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/path/to/map.mm"] } } }
 ```
 
-## Installieren
+## Download
 
-Fertige Programme für macOS, Windows und Linux gibt es unter
-[Releases](../../releases). Oder selbst bauen:
+Each [release](../../releases) contains four packages:
 
-```sh
-cargo run --release              # leere Begrüßungs-Mindmap
-cargo run --release -- datei.mm  # Datei direkt öffnen
-```
-
-Unter Linux werden `libxkbcommon-dev` und `libgtk-3-dev` benötigt.
-
-Mit früheren Versionen gespeicherte `.mm`-Dateien öffnen sich unverändert.
-
-## Aufbau
-
-Aufgebaut wie die Crafting Apps (GridCraft): ein Cargo-Workspace mit Kern ohne Oberfläche,
-eigenem MCP-Crate, egui-Oberfläche und schlanken Programmen.
-
-| Pfad | Inhalt |
+| Package | System |
 |---|---|
-| `crates/core` | Datenmodell, Layout, Befehls-Engine (`engine.rs`), Dateiformate (`mm`, `import`, `export`, `office`), Seiten, Themen, Vorlagen, Schriften |
-| `crates/mcp` | MCP-Server (JSON-RPC über stdio) auf der Engine |
-| `crates/ui-egui` | Oberfläche: Menüband, Titelleiste, Backstage, KeyTips, Zeichenfläche, Ansichten, Updates |
-| `apps/mindfrei` | Programm (Fenster, App-Icon) |
-| `apps/mindfrei-cli` | Kommandozeile und MCP-Einstieg |
-| `assets/app-icon` | App-Icons hell/dunkel (SVG, ICO, ICNS, hicolor) – `packaging/icons.py` |
-| `assets/fonts` | mitgelieferte Schriften mit Lizenzen |
+| `mindfrei-macos-arm64-app.zip` | macOS on Apple Silicon (`Mindfrei.app`) |
+| `mindfrei-macos-x86_64-app.zip` | macOS on Intel (`Mindfrei.app`) |
+| `mindfrei-windows-x86_64.zip` | Windows x64 (`mindfrei.exe`, `mindfrei-cli.exe`) |
+| `mindfrei-linux-x86_64.zip` | Linux x64 (`mindfrei`, `mindfrei-cli`, desktop file and icons) |
+
+The macOS app is signed ad hoc, not notarized. If macOS blocks the first launch, allow it under
+System Settings › Privacy & Security › "Open Anyway".
+
+## Building
 
 ```sh
-cargo test                                   # alle Tests
-cargo clippy --all-targets -- -D warnings    # wie die CI
-python3 packaging/icons.py                   # App-Icons neu erzeugen
+cargo run --release              # empty welcome map
+cargo run --release -- file.mm   # open a file directly
 ```
 
-## Lizenz
+On Linux, `libxkbcommon-dev` and `libgtk-3-dev` are required.
 
-Code: MIT oder Apache-2.0, nach Wahl.
-Oberfläche, Engine-Aufbau, KeyTips, MCP-Server und Farbpalette folgen
-[GridCraft](https://github.com/storytold/gridcraft) von ArtCraft (MIT/Apache-2.0);
-übernommene Teile sind im Quelltext gekennzeichnet.
-Schriften: alle SIL Open Font License 1.1 (`assets/fonts/licenses`), siehe `ATTRIBUTION.md`.
-App-Icon: eigene Gestaltung nach den Icon-Regeln der Crafting Apps (Kachel, drei Farben, gedrehtes Blatt).
+## Project layout
+
+Built like the Crafting Apps (GridCraft): a Cargo workspace with a core without UI, its own MCP
+crate, an egui interface and thin programs.
+
+| Path | Contents |
+|---|---|
+| `crates/core` | data model, layout, command engine (`engine.rs`), file formats (`mm`, `import`, `export`, `office`), pages, themes, templates, fonts |
+| `crates/mcp` | MCP server (JSON-RPC over stdio) on top of the engine |
+| `crates/ui-egui` | interface: ribbon, title bar, backstage, KeyTips, canvas, views, updates |
+| `apps/mindfrei` | the program (window, app icon) |
+| `apps/mindfrei-cli` | command line and MCP entry point |
+| `assets/app-icon` | app icons light and dark (SVG, ICO, ICNS, hicolor), made by `packaging/icons.py` |
+| `assets/fonts` | bundled fonts with their licenses |
+| `assets/i18n` | translations of the interface |
+
+```sh
+cargo test                                   # all tests
+cargo clippy --all-targets -- -D warnings    # as in CI
+python3 packaging/icons.py                   # regenerate the app icons
+```
+
+## License
+
+Code: MIT or Apache-2.0, at your option.
+The interface, engine structure, KeyTips, MCP server and color palette follow
+[GridCraft](https://github.com/storytold/gridcraft) by ArtCraft (MIT/Apache-2.0); adopted parts
+are marked in the source.
+Interface icons: [WordCraft](https://github.com/storytold/wordcraft) (MIT/Apache-2.0).
+Fonts: all SIL Open Font License 1.1 (`assets/fonts/licenses`), see `ATTRIBUTION.md`.
+App icon: original design following the icon rules of the Crafting Apps.
