@@ -2304,7 +2304,7 @@ Wiederherstellung fehlgeschlagen: {}	Échec de la restauration : {}
 Keine Tabellendaten	Aucune donnée de tableau
 Nicht geschlossenes Anführungszeichen	Guillemet non fermé
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Appliquez ou annulez les modifications avant de continuer.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Gestalten › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Mise en forme › Canevas
+Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Format › Canevas
 Unbekannter Befehl	Commande inconnue
 Alle Vorlagen	Tous les modèles
 Alle mitgelieferten und eigenen Normblätter	Toutes les feuilles normalisées fournies et personnelles
@@ -2537,3 +2537,6 @@ Vorlagen …	Modèles …
 Eigene Aufteilung	Disposition personnalisée
 Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Échelle d’impression : 1:1 = texte à la taille réglée, 1:2 = moitié, 2:1 = double (demande plus de pages)
 Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Rapport comme sur les dessins, p. ex. 1:2 ou 2:1
+Punktformat	Format du sujet
+Register|Punktformat	Format du sujet
+Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aspect des sujets sélectionnés : couleur de branche, marqueur, forme et icônes
