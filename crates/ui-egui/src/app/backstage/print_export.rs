@@ -83,6 +83,25 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.add_enabled(ps.canvas && !ps.fit_one, crate::app::syslook::Check::new(&mut ps.fixed, crate::i18n::tr("Blatt fixieren")))
                     .on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit"));
                 ui.end_row();
+                let on = ps.canvas && !ps.fit_one && ps.fixed;
+                ui.label(crate::i18n::tr("Map ragt hinaus"));
+                ui.add_enabled_ui(on, |ui| {
+                    egui::ComboBox::from_id_salt("pj_sheet_overflow").width(210.0).selected_text(crate::i18n::tr(crate::page::Overflow::ALL.iter().find(|o| o.0 == ps.overflow).map_or("", |o| o.2))).show_ui(ui, |ui| {
+                        for (o, _, name) in crate::page::Overflow::ALL {
+                            ui.selectable_value(&mut ps.overflow, o, crate::i18n::tr(name));
+                        }
+                    });
+                });
+                ui.end_row();
+                ui.label(crate::i18n::tr("Anderes Papier"));
+                ui.add_enabled_ui(on, |ui| {
+                    egui::ComboBox::from_id_salt("pj_sheet_change").width(210.0).selected_text(crate::i18n::tr(crate::page::OnChange::ALL.iter().find(|o| o.0 == ps.on_change).map_or("", |o| o.2))).show_ui(ui, |ui| {
+                        for (o, _, name) in crate::page::OnChange::ALL {
+                            ui.selectable_value(&mut ps.on_change, o, crate::i18n::tr(name));
+                        }
+                    });
+                });
+                ui.end_row();
             });
             ui.add_space(16.0);
             #[cfg(not(target_arch = "wasm32"))]
@@ -154,7 +173,8 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
         let info = if n > 1 { crate::i18n::trf("{} × {} mm · {} Seiten · Maßstab {}", &[&wmm, &hmm, &n, &ratio]) } else { crate::i18n::trf("{} × {} mm · Maßstab {}", &[&wmm, &hmm, &ratio]) };
         p.text(pos2(page.center().x, page.bottom() + 16.0), Align2::CENTER_CENTER, info, FontId::proportional(12.0), k.dim);
     });
-    if ps.fixed != before.fixed || ps.paper != before.paper || ps.orientation != before.orientation {
+    let moved = ps.paper != before.paper || ps.orientation != before.orientation;
+    if ps.fixed != before.fixed || (moved && ps.on_change == crate::page::OnChange::Center) {
         ps.pin = None;
     }
     if ps != before {

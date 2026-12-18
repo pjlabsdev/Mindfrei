@@ -344,7 +344,7 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
 
 - Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
-- **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo.
+- **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En el menú de papel y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
 - **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
 - **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
