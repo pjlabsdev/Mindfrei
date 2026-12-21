@@ -69,10 +69,13 @@ impl Mindfrei {
         self.tb_tools
     }
 
-    /// Kontext-Register Punktformat: solange Punkte ausgewählt sind, also immer außer beim
-    /// Bearbeiten des Schriftkopfs (dann zeigt Office nur dessen Werkzeuge).
+    /// Kontext-Register Punktformat: nur solange ein Punkt ausgewählt ist, dessen Aussehen es
+    /// ändert (wie „Formformat“ in Office). Nach einem Klick ins Leere, bei gewählter Beziehung
+    /// und beim Bearbeiten des Schriftkopfs verschwindet es.
     pub(super) fn pt_tab_shown(&self) -> bool {
-        !self.tb_tools
+        let arrow_only = self.sel_arrow.is_some() && self.multi.is_empty();
+        let has_topic = self.s.map.nodes.get(self.s.sel).is_some_and(|n| n.alive);
+        !self.tb_tools && has_topic && !arrow_only && !self.nothing_selected()
     }
 
     /// Kontext-Register schließen, offene Bearbeitung übernehmen.

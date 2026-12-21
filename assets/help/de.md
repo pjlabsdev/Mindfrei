@@ -57,7 +57,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
-- **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind.
+- **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
 Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.

@@ -171,6 +171,10 @@ impl KeyTips {
             match tab {
                 None => {
                     let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) else { continue };
+                    // Punktformat gibt es nur, solange ein Punkt ausgewählt ist
+                    if *target == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown() {
+                        continue;
+                    }
                     match target {
                         None => {
                             app.keytips.level = None;
