@@ -312,6 +312,7 @@ impl Mindfrei {
         });
         if let Some(id) = select {
             self.s.sel = id;
+            self.deselected = None;
             self.multi.clear();
         }
         let mut last: Option<NodeId> = None;
