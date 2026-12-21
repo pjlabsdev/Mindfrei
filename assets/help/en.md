@@ -206,7 +206,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Task
 
-**Task** turns the topic into a task with start, end, owner, priority and progress. Dates use the format YYYY-MM-DD, for example 2026-03-01. Tasks appear as bars in the Gantt view, as events in the calendar export (.ics) and in the task export (.csv).
+**Task** turns the topic into a task with start, end, owner, priority and progress. Type a date as 2026-12-30, 20261230 or 30.12.2026; it is saved as soon as it is complete. Tasks appear as bars in the Gantt view, as events in the calendar export (.ics) and in the task export (.csv).
 
 ## Reminder
 

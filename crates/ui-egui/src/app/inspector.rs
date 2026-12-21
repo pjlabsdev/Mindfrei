@@ -219,17 +219,21 @@ impl Mindfrei {
                     }
                     self.s.dirty = true;
                 }
-                // Datum erst beim Verlassen prüfen und übernehmen (TT.MM.JJJJ oder JJJJ-MM-TT)
+                // Ein vollständig getipptes Datum (20261230, 2026-12-30, 30.12.2026 …) gleich übernehmen,
+                // alles andere beim Verlassen des Feldes prüfen
                 if is_date {
+                    let k = if attr == crate::model::TASK_START { "start" } else { "end" };
                     if r.changed() {
-                        ui.data_mut(|d| d.insert_temp(key, v.clone()));
+                        if date_complete(&v) && self.exec("node.task", json!({"id": id, k: v})).is_some() {
+                            ui.data_mut(|d| d.remove_temp::<String>(key));
+                        } else {
+                            ui.data_mut(|d| d.insert_temp(key, v.clone()));
+                        }
                     }
                     if r.lost_focus() {
                         if let Some(t) = ui.data_mut(|d| d.remove_temp::<String>(key)) {
-                            let k = if attr == crate::model::TASK_START { "start" } else { "end" };
-                            if self.exec("node.task", json!({"id": id, k: t})).is_none() {
-                                self.status = format!("{}: {t}", crate::i18n::tr("Kein gültiges Datum"));
-                            }
+                            // bei einem Fehler nennt die Statuszeile den Grund (ungültig, Ende vor Start)
+                            self.exec("node.task", json!({"id": id, k: t}));
                         }
                     }
                 }
@@ -401,4 +405,18 @@ pub(super) fn sanitize(s: &str) -> String {
     } else {
         s.chars().take(60).collect()
     }
+}
+
+/// Ist das getippte Datum fertig? Teilweise Eingaben wie „2026-12-3“ (auf dem Weg zu 2026-12-30)
+/// sollen nicht schon als 3. Dezember gespeichert werden.
+fn date_complete(t: &str) -> bool {
+    let t = t.trim();
+    let parts: Vec<&str> = t.split(['-', '.', '/']).collect();
+    let full = match parts[..] {
+        [one] => one.len() == 8,
+        [a, b, c] if a.len() == 4 => b.len() == 2 && c.len() == 2,
+        [_, _, c] => c.len() == 4,
+        _ => false,
+    };
+    full && crate::model::normalize_date(t).is_some()
 }
