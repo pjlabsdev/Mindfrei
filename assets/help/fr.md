@@ -206,7 +206,7 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Tâche
 
-**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Les dates suivent le format AAAA-MM-JJ, par exemple 2026-03-01. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
+**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
 
 ## Rappel
 

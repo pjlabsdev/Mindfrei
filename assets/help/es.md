@@ -206,7 +206,7 @@ Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayuda
 
 ## Tarea
 
-**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Las fechas usan el formato AAAA-MM-DD, por ejemplo 2026-03-01. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
+**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
 
 ## Recordatorio
 

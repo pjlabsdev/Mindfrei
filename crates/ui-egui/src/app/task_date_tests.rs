@@ -30,16 +30,29 @@ fn typing_task_dates_in_the_panel() {
     for _ in 0..3 {
         frame(&mut a, vec![]);
     }
-    // Start tippen: das Feld zeigt den Text schon vor dem Übernehmen
-    let texts = frame(&mut a, vec![egui::Event::Text("1.3.2026".into())]);
-    let texts = if texts.iter().any(|s| s == "1.3.2026") { texts } else { frame(&mut a, vec![]) };
-    assert!(texts.iter().any(|s| s == "1.3.2026"), "getippter Start fehlt im Feld");
-    // Tab: weiter zum Enddatum, Start wird übernommen
+    // Start als reine Ziffern: wird übernommen, sobald es vollständig ist, ohne das Feld zu verlassen
+    frame(&mut a, vec![egui::Event::Text("2026123".into())]);
+    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_START), None, "halbes Datum noch nicht speichern");
+    let texts = frame(&mut a, vec![]);
+    assert!(texts.iter().any(|s| s == "2026123"), "getippter Start fehlt im Feld");
+    frame(&mut a, vec![egui::Event::Text("0".into())]);
+    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_START), Some("2026-12-30"));
+    // Tab: weiter zum Enddatum; „2027-01-1“ ist erst auf dem Weg zu 2027-01-15
     frame(&mut a, vec![key(egui::Key::Tab)]);
     frame(&mut a, vec![]);
-    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_START), Some("2026-03-01"));
-    frame(&mut a, vec![egui::Event::Text("2026-03-20".into())]);
-    frame(&mut a, vec![key(egui::Key::Enter)]);
+    frame(&mut a, vec![egui::Event::Text("2027-01-1".into())]);
+    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_END), None);
+    frame(&mut a, vec![egui::Event::Text("5".into())]);
+    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_END), Some("2027-01-15"));
+    // Ende vor dem Start: nicht übernommen, die Statuszeile sagt warum
+    frame(&mut a, vec![key(egui::Key::Tab)]);
     frame(&mut a, vec![]);
-    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_END), Some("2026-03-20"));
+    a.run("node.taskEdit");
+    frame(&mut a, vec![]);
+    frame(&mut a, vec![key(egui::Key::Tab)]);
+    frame(&mut a, vec![]);
+    let all = egui::Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
+    frame(&mut a, vec![all, egui::Event::Text("1.1.2026".into())]);
+    assert_eq!(a.s.map.nodes[id].attr(crate::model::TASK_END), Some("2027-01-15"));
+    assert!(a.status.contains("Ende liegt vor dem Start"), "{}", a.status);
 }
