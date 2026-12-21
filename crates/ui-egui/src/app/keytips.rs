@@ -140,6 +140,11 @@ impl KeyTips {
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };
+        // Punktformat verschwunden (z. B. Beziehung gewählt): seine KeyTips nicht mehr anbieten
+        if tab == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown() {
+            app.keytips.level = None;
+            return;
+        }
 
         // Buchstaben und Esc abfangen
         let typed: Vec<String> = ctx.input_mut(|i| {

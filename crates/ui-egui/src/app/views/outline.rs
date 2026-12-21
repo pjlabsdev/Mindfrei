@@ -148,6 +148,7 @@ impl Mindfrei {
                             self.commit_edit();
                         }
                         self.s.sel = id;
+                        self.deselected = None;
                     }
                     if resp.double_clicked() {
                         self.start_edit(id, false, None);

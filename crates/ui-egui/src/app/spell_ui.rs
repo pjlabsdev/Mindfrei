@@ -145,6 +145,7 @@ impl Mindfrei {
             let id = f.id;
             self.reveal(id);
             self.s.sel = id;
+            self.deselected = None;
             self.center_on = Some(id);
         }
     }

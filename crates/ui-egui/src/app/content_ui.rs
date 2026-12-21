@@ -178,6 +178,7 @@ impl Mindfrei {
             if let Some(id) = go.filter(|&i| i < self.s.map.nodes.len() && self.s.map.nodes[i].alive) {
                 self.reveal(id);
                 self.s.sel = id;
+                self.deselected = None;
                 self.center_on = Some(id);
                 close = true;
             }

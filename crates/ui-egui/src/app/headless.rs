@@ -494,6 +494,20 @@ fn point_format_tab_only_with_topic_selected() {
     app.deselected = Some(app.s.sel);
     ribbon_at(&mut app, &egui::Context::default(), 1360.0);
     assert_ne!(app.ribbon_tab, ribbon::PT_TAB);
+    // Zentrales Thema über die Suche (oder Pos1) wieder gewählt: Register ist zurück
+    app.hits = vec![app.s.map.root];
+    app.next_hit();
+    assert!(app.pt_tab_shown());
+    app.deselected = Some(app.s.sel);
+    app.run("node.home");
+    assert!(app.pt_tab_shown());
+    // offene KeyTips des Registers verfallen, sobald es verschwindet
+    let ctx = egui::Context::default();
+    app.keytips.level = Some((Some(ribbon::PT_TAB), String::new()));
+    app.sel_arrow = Some(0);
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| keytips::KeyTips::process(&mut app, ui.ctx()));
+    out.textures_delta.clear();
+    assert!(app.keytips.level.is_none());
 }
 
 /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,

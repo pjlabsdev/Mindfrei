@@ -242,6 +242,7 @@ impl Mindfrei {
         self.hit_pos = (self.hit_pos + 1) % self.hits.len();
         self.reveal(id);
         self.s.sel = id;
+        self.deselected = None;
         self.center_on = Some(id);
     }
 
