@@ -205,7 +205,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     match v.as_str().map(str::trim).filter(|t| !t.is_empty()) {
                         None => n.set_attr(attr, None),
                         Some(t) => {
-                            let d = crate::model::normalize_date(t).ok_or_else(|| format!("`{key}`: kein gültiges Datum „{t}“ (JJJJ-MM-TT oder TT.MM.JJJJ)"))?;
+                            let d = crate::model::normalize_date(t).ok_or_else(|| format!("`{key}`: kein gültiges Datum „{t}“ (z. B. 2026-12-30, 20261230 oder 30.12.2026)"))?;
                             n.set_attr(attr, Some(&d));
                         }
                     }

@@ -206,7 +206,7 @@ Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. *
 
 ## Aufgabe
 
-**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Datumsangaben im Format JJJJ-MM-TT, zum Beispiel 2026-03-01. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
+**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Ein Datum kannst du als 2026-12-30, 20261230 oder 30.12.2026 eintippen; es wird übernommen, sobald es vollständig ist. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
 
 ## Erinnerung
 

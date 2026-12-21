@@ -61,27 +61,63 @@ pub fn icon_label(name: &str) -> Option<&'static str> {
     ICON_GROUPS.iter().flat_map(|g| g.icons.iter()).find(|(n, _)| *n == name).map(|(_, l)| *l)
 }
 
-/// Datum als JJJJ-MM-TT oder TT.MM.JJJJ prüfen und als JJJJ-MM-TT zurückgeben.
+/// Datum in gängiger Schreibweise erkennen und als JJJJ-MM-TT zurückgeben: 2026-12-30, 20261230,
+/// 30.12.2026, 30.12.26, 30122026, 2026/12/30, 30/12/2026 oder 2026.12.30.
 pub fn normalize_date(s: &str) -> Option<String> {
     let s = s.trim();
-    let (y, m, d): (i32, u32, u32) = if let Some((y, rest)) = s.split_once('-') {
-        let (m, d) = rest.split_once('-')?;
-        (y.parse().ok()?, m.parse().ok()?, d.parse().ok()?)
+    let (y, m, d): (i32, u32, u32) = if s.chars().all(|c| c.is_ascii_digit()) {
+        // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ
+        if s.len() != 8 {
+            return None;
+        }
+        let n = |a: usize, b: usize| s[a..b].parse().ok();
+        let year_first: i32 = s[..4].parse().ok()?;
+        if (1900..=2200).contains(&year_first) && valid_ymd(year_first, n(4, 6)?, n(6, 8)?) {
+            (year_first, n(4, 6)?, n(6, 8)?)
+        } else {
+            (s[4..].parse().ok()?, n(2, 4)?, n(0, 2)?)
+        }
     } else {
-        let mut it = s.split('.').filter(|x| !x.is_empty());
-        let d = it.next()?.parse().ok()?;
-        let m = it.next()?.parse().ok()?;
-        let y = it.next()?.parse().ok()?;
-        (y, m, d)
+        let parts: Vec<&str> = s.split(['-', '.', '/']).map(str::trim).filter(|x| !x.is_empty()).collect();
+        let [a, b, c] = parts[..] else { return None };
+        if a.len() == 4 {
+            (a.parse().ok()?, b.parse().ok()?, c.parse().ok()?)
+        } else {
+            // TT.MM.JJ: zweistellige Jahre gehören ins 21. Jahrhundert
+            let y: i32 = c.parse().ok()?;
+            let y = if c.len() <= 2 { 2000 + y } else { y };
+            (y, b.parse().ok()?, a.parse().ok()?)
+        }
     };
+    valid_ymd(y, m, d).then(|| format!("{y:04}-{m:02}-{d:02}"))
+}
+
+fn valid_ymd(y: i32, m: u32, d: u32) -> bool {
     let days = match m {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
         2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
         2 => 28,
-        _ => return None,
+        _ => return false,
     };
-    ((1900..=2200).contains(&y) && (1..=days).contains(&d)).then(|| format!("{y:04}-{m:02}-{d:02}"))
+    (1900..=2200).contains(&y) && (1..=days).contains(&d)
+}
+
+#[cfg(test)]
+mod date_tests {
+    use super::normalize_date as n;
+
+    #[test]
+    fn date_spellings() {
+        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
+            assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
+        }
+        assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
+        assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
+        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
+            assert_eq!(n(t), None, "{t}");
+        }
+    }
 }
 
 /// Höchste Verschachtelungstiefe. Layout, Dateiformate und Exporte arbeiten rekursiv und holen sich
