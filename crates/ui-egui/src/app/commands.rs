@@ -29,6 +29,7 @@ impl Mindfrei {
                 self.multi.clear();
                 self.sel_arrow = None;
                 self.s.sel = self.view_root.unwrap_or(self.s.map.root);
+                self.deselected = None;
                 self.center_on = Some(self.s.sel);
             }
             "node.fold" => self.toggle_fold(self.s.sel),

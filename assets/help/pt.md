@@ -57,7 +57,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom e opções de exibição.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
-- **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados.
+- **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
 
 Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.

@@ -465,6 +465,58 @@ fn title_block_tools_edit_field() {
     assert!(!app.tb_tab_shown());
 }
 
+/// Punktformat erscheint nur, solange ein Punkt ausgewählt ist, dessen Aussehen es ändert.
+#[test]
+fn point_format_tab_only_with_topic_selected() {
+    let mut map = Map::new("Mitte");
+    let a = map.add_child(map.root, "A");
+    let mut app = app(map);
+    app.s.sel = a;
+    assert!(app.pt_tab_shown());
+    // Klick ins Leere: nichts ausgewählt
+    app.s.sel = app.s.map.root;
+    app.deselected = Some(app.s.sel);
+    assert!(!app.pt_tab_shown());
+    // wieder ein Punkt gewählt
+    app.deselected = None;
+    app.s.sel = a;
+    assert!(app.pt_tab_shown());
+    // nur eine Beziehung gewählt: Punktformat ändert sie nicht
+    app.sel_arrow = Some(0);
+    assert!(!app.pt_tab_shown());
+    app.sel_arrow = None;
+    // Schriftkopf in Bearbeitung
+    app.tb_tools = true;
+    assert!(!app.pt_tab_shown());
+    app.tb_tools = false;
+    // war das Register offen, springt das Menüband beim Abwählen auf ein festes Register
+    app.ribbon_tab = ribbon::PT_TAB;
+    app.deselected = Some(app.s.sel);
+    ribbon_at(&mut app, &egui::Context::default(), 1360.0);
+    assert_ne!(app.ribbon_tab, ribbon::PT_TAB);
+    // Zentrales Thema über die Suche (oder Pos1) wieder gewählt: Register ist zurück
+    app.hits = vec![app.s.map.root];
+    app.next_hit();
+    assert!(app.pt_tab_shown());
+    app.deselected = Some(app.s.sel);
+    app.run("node.home");
+    assert!(app.pt_tab_shown());
+    // offene KeyTips des Registers verfallen, sobald es verschwindet
+    let ctx = egui::Context::default();
+    app.keytips.level = Some((Some(ribbon::PT_TAB), String::new()));
+    app.sel_arrow = Some(0);
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| keytips::KeyTips::process(&mut app, ui.ctx()));
+    out.textures_delta.clear();
+    assert!(app.keytips.level.is_none());
+    // Nebenansichten kennen keine leere Auswahl und keine Beziehung: Punkt dort gewählt
+    app.deselected = Some(app.s.sel);
+    app.view = View::Gantt;
+    assert!(app.pt_tab_shown());
+    app.pick_topic(app.s.map.root);
+    app.view = View::Map;
+    assert!(app.pt_tab_shown());
+}
+
 /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
 /// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
 /// Oberflächenschrift lässt sich umschalten; die Map bleibt bei ihrer Schrift.

@@ -57,7 +57,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
-- **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés.
+- **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
 
 Un double-clic sur un onglet ou `⌘F1` masque et affiche le ruban. Quand la souris s’arrête sur un bouton, une info-bulle explique son rôle et indique son raccourci.

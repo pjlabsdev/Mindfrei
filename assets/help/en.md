@@ -57,7 +57,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
-- **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected.
+- **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
 - **Title block:** appears only while you edit a title block.
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.

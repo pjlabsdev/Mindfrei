@@ -189,10 +189,10 @@ impl Mindfrei {
                         p.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
                     }
                     if resp.clicked() {
-                        self.s.sel = *id;
+                        self.pick_topic(*id);
                     }
                     if resp.double_clicked() {
-                        self.s.sel = *id;
+                        self.pick_topic(*id);
                         self.run("node.taskEdit");
                     }
                 }
