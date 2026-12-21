@@ -508,6 +508,13 @@ fn point_format_tab_only_with_topic_selected() {
     let mut out = ctx.run_ui(egui::RawInput::default(), |ui| keytips::KeyTips::process(&mut app, ui.ctx()));
     out.textures_delta.clear();
     assert!(app.keytips.level.is_none());
+    // Nebenansichten kennen keine leere Auswahl und keine Beziehung: Punkt dort gewählt
+    app.deselected = Some(app.s.sel);
+    app.view = View::Gantt;
+    assert!(app.pt_tab_shown());
+    app.pick_topic(app.s.map.root);
+    app.view = View::Map;
+    assert!(app.pt_tab_shown());
 }
 
 /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,

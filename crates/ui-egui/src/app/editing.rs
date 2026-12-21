@@ -73,9 +73,21 @@ impl Mindfrei {
     /// ändert (wie „Formformat“ in Office). Nach einem Klick ins Leere, bei gewählter Beziehung
     /// und beim Bearbeiten des Schriftkopfs verschwindet es.
     pub(super) fn pt_tab_shown(&self) -> bool {
-        let arrow_only = self.sel_arrow.is_some() && self.multi.is_empty();
         let has_topic = self.s.map.nodes.get(self.s.sel).is_some_and(|n| n.alive);
-        !self.tb_tools && has_topic && !arrow_only && !self.nothing_selected()
+        if self.tb_tools || !has_topic {
+            return false;
+        }
+        // Leere Auswahl und gewählte Beziehungen gibt es nur auf der Map-Arbeitsfläche
+        let arrow_only = self.sel_arrow.is_some() && self.multi.is_empty();
+        self.view != View::Map || (!arrow_only && !self.nothing_selected())
+    }
+
+    /// Punkt in einer Nebenansicht (Gliederung, Gantt) wählen: hebt eine leere Auswahl und
+    /// eine gewählte Beziehung der Map auf.
+    pub(super) fn pick_topic(&mut self, id: NodeId) {
+        self.s.sel = id;
+        self.deselected = None;
+        self.sel_arrow = None;
     }
 
     /// Kontext-Register schließen, offene Bearbeitung übernehmen.
