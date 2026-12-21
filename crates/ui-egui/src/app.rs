@@ -361,6 +361,8 @@ mod bugreport_tests;
 mod behaviour_tests;
 #[cfg(test)]
 mod sheet_pin_tests;
+#[cfg(test)]
+mod task_date_tests;
 
 #[cfg(test)]
 mod perf;

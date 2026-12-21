@@ -202,13 +202,16 @@ impl Mindfrei {
                 ("Verantwortlich", crate::model::TASK_OWNER, "Name"),
             ] {
                 ui.label(crate::i18n::trc("Aufgabe", label));
-                let mut v = n.attr(attr).unwrap_or("").to_string();
+                let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
+                let key = ui.make_persistent_id(("pj_task_date", id, attr));
+                // Ein Datum wird erst beim Verlassen übernommen; bis dahin zeigt das Feld den getippten Text.
+                let typed = if is_date { ui.data(|d| d.get_temp::<String>(key)) } else { None };
+                let mut v = typed.unwrap_or_else(|| n.attr(attr).unwrap_or("").to_string());
                 let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(crate::i18n::tr(hint)).desired_width(150.0));
                 if open_task && attr == crate::model::TASK_START {
                     r.request_focus();
                 }
                 self.panel_snap(&r);
-                let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
                 if r.changed() && !is_date {
                     self.s.map.nodes[id].set_attr(attr, Some(&v));
                     if v.is_empty() {
@@ -218,7 +221,6 @@ impl Mindfrei {
                 }
                 // Datum erst beim Verlassen prüfen und übernehmen (TT.MM.JJJJ oder JJJJ-MM-TT)
                 if is_date {
-                    let key = ui.make_persistent_id(("pj_task_date", attr));
                     if r.changed() {
                         ui.data_mut(|d| d.insert_temp(key, v.clone()));
                     }
