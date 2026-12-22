@@ -254,7 +254,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Contorno
 
-**Contorno** desenha uma moldura em volta do tópico e dos subtópicos para mostrar o que vai junto. Você pode mudar a cor do contorno; outro clique o remove.
+**Contorno** desenha uma moldura em volta do tópico e dos subtópicos para mostrar o que vai junto. Você pode mudar a cor do contorno; outro clique o remove. A moldura fica livre de tudo o que não lhe pertence: os ramos vizinhos afastam-se.
 
 ## Resumo
 
@@ -300,12 +300,12 @@ A guia **Layout** define como os ramos são organizados.
 
 ## Layout
 
-O Mindfrei oferece 29 layouts, entre eles:
+O Mindfrei oferece 31 layouts, entre eles:
 
 - **Mapa mental:** ramos para os dois lados. **Direita** ou **Esquerda:** todos os ramos para um lado.
 - **Organograma** para baixo ou para cima, **Árvore** e **Tabela em árvore**.
 - **Linha do tempo** horizontal, vertical, de um lado só ou em linhas.
-- **Espinha de peixe** (causa e efeito) com a cabeça à direita ou à esquerda.
+- **Espinha de peixe** (causa e efeito) com a cabeça à direita, à esquerda, em cima ou em baixo (escolha em **Orientação**).
 - **Chave** à direita, à esquerda ou dos dois lados.
 - **Matriz** em linhas ou colunas, **Grade**, **Quatro cantos**, **Radial**, **Diagrama solar** e **Bolhas**.
 
@@ -315,6 +315,8 @@ O layout vale para o mapa inteiro ou, se você selecionar antes um tópico, só 
 - **Equilibrar:** distribui os tópicos principais igualmente pelos dois lados.
 - **Posição livre:** arrastar move os tópicos livremente em vez de pendurá-los em outro lugar (veja o capítulo “Criar e editar tópicos”).
 - **Redefinir posição** e **Redefinir forma da linha:** desfazem posições livres ou linhas curvadas.
+
+Ao mudar para outro layout, as posições livres e os ramos curvados são desfeitos para que nada se sobreponha. **Desfazer** recupera-os.
 
 ## Forma e linha
 

@@ -254,7 +254,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Boundary
 
-**Boundary** draws a frame around the topic and its subtopics to show what belongs together. You can change the color of the boundary; another click removes it.
+**Boundary** draws a frame around the topic and its subtopics to show what belongs together. You can change the color of the boundary; another click removes it. The frame stays clear of everything that does not belong to it: neighboring branches move aside.
 
 ## Summary
 
@@ -300,12 +300,12 @@ The **Layout** tab decides how the branches are arranged.
 
 ## Arrangement
 
-Mindfrei offers 29 arrangements, among them:
+Mindfrei offers 31 arrangements, among them:
 
 - **Mind map:** branches to both sides. **Right** or **Left:** all branches to one side.
 - **Org chart** downwards or upwards, **Tree** and **Tree table**.
 - **Timeline** horizontal, vertical, one-sided or in rows.
-- **Fishbone** (cause and effect) with the head on the right or left.
+- **Fishbone** (cause and effect) with the head on the right, left, top or bottom (choose under **Direction**).
 - **Bracket** right, left or on both sides.
 - **Matrix** in rows or columns, **Grid**, **Four corners**, **Round**, **Sunburst** and **Bubbles**.
 
@@ -315,6 +315,8 @@ The arrangement applies to the whole map or, if you select a topic first, only t
 - **Balance:** spreads the main branches evenly to both sides.
 - **Free position:** dragging moves topics freely instead of re-attaching them (see chapter “Creating and editing topics”).
 - **Reset position** and **Reset line shape:** remove free positions or bent lines.
+
+Switching to another arrangement removes free positions and bent branches so that nothing overlaps. **Undo** brings them back.
 
 ## Shape and line
 
