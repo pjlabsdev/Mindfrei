@@ -12,7 +12,7 @@ START='
   Xvfb :7 -screen 0 1280x800x24 > /dev/null 2>&1 &
   sleep 2
   export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
-  timeout 10 mindfrei; code=$?
+  code=0; timeout 10 mindfrei || code=$?
   test $code = 124 || { echo "mindfrei endete mit $code"; exit 1; }
 '
 DEB="apt-get update -q && apt-get install -yq xvfb libgl1-mesa-dri /pakete/mindfrei-linux-x86_64.deb && $START"
