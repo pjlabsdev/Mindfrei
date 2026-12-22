@@ -199,7 +199,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].icons.clear();
             Ok(json!({}))
         }),
-        cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT, owner?: string, progress?: 0-100} – leere Werte löschen", always, |s, p| {
+        cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT, owner?: string, progress?: 0-100} – leere Werte löschen; verknüpfte Nachfolger rücken bei Bedarf nach (`moved`)", always, |s, p| {
             let id = s.target(p)?;
             let n = &mut s.map.nodes[id];
             for (key, attr) in [("start", TASK_START), ("end", TASK_END)] {
@@ -232,7 +232,16 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 };
                 n.set_attr(TASK_PROGRESS, t.as_deref());
             }
-            Ok(json!({"task": n.attributes}))
+            // Abhängigkeiten: hinter die Vorgänger rücken, Nachfolger nachrücken lassen
+            use crate::plan::Change;
+            let given = |k: &str| p.get(k).is_some_and(|v| !v.is_null());
+            let moved = match (given("start"), given("end")) {
+                (true, true) => crate::plan::push(&mut s.map, id, Change::Move),
+                (true, false) => crate::plan::push(&mut s.map, id, Change::Start),
+                (false, true) => crate::plan::push(&mut s.map, id, Change::End),
+                _ => Vec::new(),
+            };
+            Ok(json!({"task": s.map.nodes[id].attributes, "moved": moved}))
         }),
         cmd!("node.tags", "Tags", ["Einfügen", "Tags"], None, "{id|path|find?, tags: string[] | \"a, b\"}", always, |s, p| {
             let id = s.target(p)?;

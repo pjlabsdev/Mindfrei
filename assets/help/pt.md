@@ -398,6 +398,10 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - Você cria tarefas com **Inserir › Tarefa**.
 - Uma tarefa pode ser marcada como **marco** (losango).
 - Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
+- **Vincular tarefas:** passe sobre uma linha e arraste o pequeno círculo à direita da barra até outra tarefa. Ela então só começa depois da primeira. Sem arrastar, use **Vincular**: selecione uma tarefa, pressione o botão e clique na segunda.
+- Se uma tarefa se alonga ou muda de data, as tarefas vinculadas seguintes se deslocam automaticamente. Os dias úteis continuam iguais e os intervalos ficam como folga.
+- Para remover um vínculo, clique na seta e pressione `Delete`.
+- **Caminho crítico** destaca em vermelho as tarefas que determinam o fim do plano.
 - “DU” significa dias úteis (de segunda a sexta).
 - **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
 - **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.

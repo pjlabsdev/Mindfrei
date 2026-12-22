@@ -255,6 +255,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Gantt: Heute-Linie ein/aus", "view.ganttToday"),
     ("Gantt: Jahr ein/aus", "view.ganttYear"),
     ("Gantt: Kalenderwochen ein/aus", "view.ganttWeeks"),
+    ("Gantt: kritischer Pfad ein/aus", "view.ganttCritical"),
+    ("Gantt: Verknüpfungen zu Vorgängern lösen", "task.unlink"),
     ("Gliederung breit", "view.outlineWide"),
     ("Präsentation ab aktueller Folie", "view.presentFrom"),
     ("Folie aus Thema", "slide.add"),

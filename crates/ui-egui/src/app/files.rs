@@ -123,10 +123,19 @@ impl Mindfrei {
     }
 
     fn exec_now(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        // betroffener Punkt für die Meldung über nachgerückte Aufgaben
+        let node = params.get("id").and_then(serde_json::Value::as_u64).map_or(self.s.sel, |i| i as usize);
         let undo_before = self.s.undo.len();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         match self.s.execute(id, params) {
             Ok(v) => {
+                if matches!(id, "node.task" | "task.link") {
+                    let own = v.get("to").and_then(serde_json::Value::as_u64).unwrap_or(node as u64);
+                    let n = v["moved"].as_array().map_or(0, |a| a.iter().filter(|m| m.as_u64() != Some(own)).count());
+                    if n > 0 {
+                        self.status = format!("Verknüpfte Aufgaben nachgerückt: {n}");
+                    }
+                }
                 // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
                 if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
                     self.sel_arrow = None;

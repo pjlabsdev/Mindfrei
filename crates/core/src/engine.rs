@@ -169,6 +169,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::grid::specs())
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
+            .chain(crate::plan::specs())
             .collect()
     })
 }

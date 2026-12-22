@@ -3,7 +3,10 @@
 use super::*;
 
 mod drag;
+mod links;
 pub(in crate::app) use drag::GanttDrag;
+pub(in crate::app) use links::GanttLinks;
+use std::collections::{HashMap, HashSet};
 use drag::Axis;
 #[cfg(test)]
 mod tests;
@@ -14,21 +17,28 @@ impl Mindfrei {
     pub(in crate::app) fn gantt_view(&mut self, ui: &mut Ui) {
         let (t, k) = self.ui_theme();
         self.gantt_drag_cancel(ui);
+        self.gantt_link_keys(ui);
         let drag = self.gantt_drag;
         let map = &self.s.map;
+        let mut links = crate::plan::links(map);
+        // beim Ziehen: die neuen Daten des Balkens und seiner nachrückenden Nachfolger
+        let preview: HashMap<NodeId, crate::plan::Dates> = drag.map(|d| std::iter::once((d.id, d.dates())).chain(d.pushed(map, &links)).collect()).unwrap_or_default();
         // Aufgaben mit Datum
         let mut rows: Vec<(NodeId, Option<i64>, Option<i64>, f32)> = Vec::new();
         for id in map.preorder() {
             let n = &map.nodes[id];
-            let s = n.attr(crate::model::TASK_START).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
-            let e = n.attr(crate::model::TASK_END).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
-            // gezogener Balken: schon mit den neuen Daten zeigen
-            let (s, e) = drag.filter(|d| d.id == id).map_or((s, e), |d| d.dates());
+            let (s, e) = preview.get(&id).copied().unwrap_or_else(|| crate::plan::dates_of(n));
             if s.is_some() || e.is_some() {
                 let p = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok()).unwrap_or(0.0);
                 rows.push((id, s, e, p / 100.0));
             }
         }
+        let critical: HashSet<NodeId> = if self.gantt.critical {
+            let tasks: Vec<_> = rows.iter().map(|r| (r.0, (r.1, r.2))).collect();
+            crate::plan::slack(&tasks, &links).into_iter().filter(|(_, n)| *n == 0).map(|(id, _)| id).collect()
+        } else {
+            HashSet::new()
+        };
         let paper = self.paper.clone();
         if let Some(pv) = &paper {
             // nur Aufgaben, die in den gewählten Zeitraum reichen
@@ -50,6 +60,16 @@ impl Mindfrei {
                     #[cfg(not(target_arch = "wasm32"))]
                     if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Diagramm exportieren …")).tip(crate::i18n::tr("Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar")).clicked() {
                         tool = Some("file.exportPage");
+                    }
+                    let linking = self.gantt_links.by_click;
+                    let ready = linking || rows.iter().any(|r| r.0 == self.s.sel);
+                    let link = ui.add_enabled_ui(ready, |ui| crate::app::syslook::pane_toggle(ui, linking, crate::i18n::tr("Verknüpfen"))).inner;
+                    if link.tip(crate::i18n::tr("Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten")).clicked() {
+                        self.gantt_link_toggle();
+                    }
+                    let mut show_critical = self.gantt.critical;
+                    if ui.sys_checkbox(&mut show_critical, crate::i18n::tr("Kritischer Pfad")).tip(crate::i18n::tr("Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles")).changed() {
+                        tool = Some("view.ganttCritical");
                     }
                     ui.label(RichText::new(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)")).size(11.5).color(k.dim));
                 });
@@ -199,7 +219,21 @@ impl Mindfrei {
                     let x = x0 + (today - min) as f32 * day_w + day_w / 2.0;
                     p.line_segment([pos2(x, top - 4.0), pos2(x, bottom)], Stroke::new(1.5, TODAY));
                 }
-                for (i, (id, s, e, prog)) in rows.iter().enumerate() {
+                // Lage aller Balken; ein Meilenstein ist eine Raute am Endtag
+                let place = |i: usize, id: NodeId, s: Option<i64>, e: Option<i64>| {
+                    let y = top + i as f32 * row_h;
+                    let sd = s.or(e).unwrap_or(min);
+                    let ed = e.or(s).unwrap_or(sd);
+                    if crate::more::is_milestone(&self.s.map.nodes[id]) {
+                        Rect::from_center_size(pos2(x0 + (ed.clamp(min, max) - min) as f32 * day_w + day_w / 2.0, y + row_h / 2.0), Vec2::splat(row_h - 12.0))
+                    } else {
+                        Rect::from_min_size(pos2(x0 + (sd - min) as f32 * day_w, y + 7.0), vec2(((ed - sd + 1) as f32 * day_w).max(day_w), row_h - 14.0))
+                    }
+                };
+                let bars: HashMap<NodeId, Rect> = rows.iter().enumerate().map(|(i, r)| (r.0, place(i, r.0, r.1, r.2))).collect();
+                // erst alle Zeilen, dann die Verknüpfungen, darüber Namen und Balken
+                let mut row_resp = Vec::with_capacity(rows.len());
+                for (i, (id, ..)) in rows.iter().enumerate() {
                     let y = top + i as f32 * row_h;
                     let row = Rect::from_min_size(pos2(area.left(), y), vec2(total.x, row_h));
                     let resp = ui.interact(row, ui.scope_id().with(("gantt", *id)), Sense::click());
@@ -209,24 +243,29 @@ impl Mindfrei {
                         p.rect_filled(row, 4.0, k.hover);
                     }
                     p.line_segment([pos2(area.left(), y + row_h), pos2(area.right(), y + row_h)], Stroke::new(0.5, k.border));
+                    row_resp.push(resp);
+                }
+                // auf Papier nur Pfeile, die ganz im gewählten Zeitraum liegen
+                links.retain(|l| paper.is_none() || [l.from, l.to].iter().all(|id| bars.get(id).is_some_and(|b| span.contains_rect(*b))));
+                self.gantt_links_draw(ui, &chart, &k, &links, &bars, &critical);
+                for ((i, (id, s, e, prog)), resp) in rows.iter().enumerate().zip(row_resp) {
+                    let y = top + i as f32 * row_h;
                     let d = self.s.map.depth(*id);
                     let name = self.s.map.nodes[*id].text.replace('\n', " ");
                     let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(draw::is_bold(&self.s.map, *id, d))), t.text);
                     job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - if paper.is_some() { 60.0 } else { 20.0 } - d as f32 * 14.0);
                     let g = p.layout_job(job);
                     p.galley(pos2(area.left() + 6.0 + d as f32 * 14.0, y + row_h / 2.0 - g.size().y / 2.0), g, t.text);
-                    let sd = s.or(*e).unwrap_or(min);
-                    let ed = e.or(*s).unwrap_or(sd);
-                    let bx = x0 + (sd - min) as f32 * day_w;
-                    let bw = ((ed - sd + 1) as f32 * day_w).max(day_w);
-                    let mut bar = Rect::from_min_size(pos2(bx, y + 7.0), vec2(bw, row_h - 14.0));
-                    let col = draw::branch_color(&self.s.map, &t, *id);
+                    let mut bar = bars[id];
+                    // mit kritischem Pfad treten alle übrigen Aufgaben grau zurück
+                    let col = match (self.gantt.critical, critical.contains(id)) {
+                        (false, _) => draw::branch_color(&self.s.map, &t, *id),
+                        (true, true) => links::CRITICAL,
+                        (true, false) => k.dim,
+                    };
                     if crate::more::is_milestone(&self.s.map.nodes[*id]) {
-                        // Meilenstein: Raute am Endtag
-                        let c = pos2(x0 + (ed.clamp(min, max) - min) as f32 * day_w + day_w / 2.0, y + row_h / 2.0);
-                        let h = (row_h - 12.0) / 2.0;
+                        let (c, h) = (bar.center(), bar.height() / 2.0);
                         chart.add(egui::Shape::convex_polygon(vec![c - vec2(0.0, h), c + vec2(h, 0.0), c + vec2(0.0, h), c - vec2(h, 0.0)], col, Stroke::NONE));
-                        bar = Rect::from_center_size(c, vec2(2.0 * h, 2.0 * h));
                     } else {
                         // Balken, die über den gewählten Zeitraum hinausreichen, enden an seinem Rand
                         let done = Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())).intersect(span);
@@ -241,27 +280,35 @@ impl Mindfrei {
                         p.text(pos2(x0 - 8.0, y + row_h / 2.0), Align2::RIGHT_CENTER, crate::i18n::trf("{} AT", &[&crate::more::workdays(*a, *b)]), FontId::proportional(10.5), k.dim);
                     }
                     if let Some(o) = self.s.map.nodes[*id].attr(crate::model::TASK_OWNER) {
-                        let r = chart.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
+                        // rechts neben dem Griff zum Verknüpfen
+                        let left = if paper.is_some() { bar.right() + 6.0 } else { links::handle(bar, false).right() + 3.0 };
+                        let r = chart.text(pos2(left, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
                         if let Some(a) = self.paper.as_mut().and_then(|pv| pv.area.as_mut()) {
                             a.max.x = a.max.x.max(r.right() + 6.0);
                         }
                     }
                     if paper.is_none() {
+                        self.gantt_link_handle(ui, &chart, &k, bar, *id, resp.contains_pointer());
                         self.gantt_bar_input(ui, bar, *id, (*s, *e), Axis { x0, min, max, day_w });
                     }
                     if resp.clicked() {
-                        self.pick_topic(*id);
+                        self.gantt_pick(*id);
                     }
                     if resp.double_clicked() {
                         self.pick_topic(*id);
                         self.run("node.taskEdit");
                     }
                 }
+                let target = ui.input(|i| i.pointer.latest_pos()).filter(|at| at.y >= top && at.y < bottom).and_then(|at| rows.get(((at.y - top) / row_h) as usize)).map(|r| r.0);
+                self.gantt_link_drag(ui, &chart, &k, &bars, target);
             });
         });
         // Ansicht gewechselt oder Punkt gelöscht, während gezogen wurde
         if !ui.input(|i| i.pointer.any_down()) {
             self.gantt_drag = None;
+            if !self.gantt_links.by_click {
+                self.gantt_links.from = None;
+            }
         }
         if let Some(cmd) = tool {
             self.run(cmd);
@@ -282,11 +329,13 @@ pub struct GanttShow {
     pub year: bool,
     /// Zeile mit den Kalenderwochen
     pub weeks: bool,
+    /// kritischen Pfad hervorheben
+    pub critical: bool,
 }
 
 impl Default for GanttShow {
     fn default() -> Self {
-        GanttShow { today: true, year: true, weeks: true }
+        GanttShow { today: true, year: true, weeks: true, critical: false }
     }
 }
 

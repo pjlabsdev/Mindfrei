@@ -152,6 +152,7 @@ pub fn icon_of(id: &str) -> Icon {
         "node.summary" => Icon::Summary,
         "node.callout" => Icon::Callout,
         "node.taskEdit" | "task.milestone" | "node.remindEdit" => Icon::Task,
+        "task.unlink" => Icon::Gantt,
         "node.tagsEdit" | "tags.manage" | "tags.groupsEdit" => Icon::Tag,
         "node.imagePick" | "style.bgImage" => Icon::Image,
         "node.commentEdit" => Icon::Comment,
