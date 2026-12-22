@@ -2611,6 +2611,28 @@ Umrandung entfernen; die Punkte bleiben	Retirer le contour ; les sujets restent
 Verlauf der Beziehungslinie	Tracé de la ligne de relation
 Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Lignes de la note en liste : puces, nombres, lettres …
 Zeit für das Brainstorming herunterzählen	Compte à rebours pour le remue-méninges
+Weitere Farben …	Plus de couleurs …
+Designfarben	Couleurs du design
+Standardfarben	Couleurs standard
+Eigene Farben	Couleurs personnalisées
+Bisher	Actuelle
+Farbton	Teinte
+Sättigung	Saturation
+Helligkeit	Luminosité
+Farbe {}	Couleur {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	En haut la nouvelle couleur, en bas l’actuelle. Un clic rétablit l’actuelle.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aucune pour l’instant. Réglez une couleur, nommez-la et enregistrez-la : elle apparaît alors dans chaque menu de couleurs.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Remplacer la couleur portant ce nom par celle réglée
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Enregistrer la couleur réglée comme modèle sous ce nom
+Farbe „{}“ gibt es schon	La couleur « {} » existe déjà
+Farbe „{}“ nicht gefunden	Couleur « {} » introuvable
+Name der Farbe fehlt	Le nom de la couleur manque
+höchstens {} eigene Farben	{} couleurs personnalisées au maximum
+Eigene Farben auflisten	Lister les couleurs personnalisées
+Eigene Farbe speichern	Enregistrer une couleur personnalisée
+Eigene Farbe umbenennen	Renommer une couleur personnalisée
+Eigene Farbe löschen	Supprimer une couleur personnalisée
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	Le sujet lié n’est plus dans la carte
 Link geöffnet: {}	Lien ouvert : {}
 Datei nicht gefunden: {}	Fichier introuvable : {}

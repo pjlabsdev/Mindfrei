@@ -176,14 +176,7 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     });
     if color {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Farbe"));
-        ui.horizontal(|ui| {
-            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#9aa0a6"] {
-                let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                if swatch(ui, col, get("color").as_deref() == Some(c), c).clicked() {
-                    app.exec_sel(cmd, serde_json::json!({"color": c}));
-                }
-            }
-        });
+        app.color_menu(ui, ColorTarget::Sel("node.border", "color"), get("color").as_deref(), MenuOpts::default());
     } else {
         let arrow = get("arrow").as_deref() == Some("true");
         if ui.selectable_label(arrow, crate::i18n::tr("Pfeil am Ende")).clicked() {
@@ -197,6 +190,9 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     }
 }
 
+/// Vorschläge für die zweite Farbe des Verlaufs
+const FILL_TO: [&str; 6] = ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"];
+
 /// Füllung: Verlauf mit zweiter Farbe und Muster.
 pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
@@ -209,12 +205,13 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
         }
     });
     ui.horizontal(|ui| {
-        for c in ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"] {
+        for c in FILL_TO {
             let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
             if swatch(ui, col, get("to").as_deref() == Some(c), c).clicked() {
                 app.exec_sel("node.fill", serde_json::json!({"to": c}));
             }
         }
+        app.color_wheel_window(ui, ColorTarget::Sel("node.fill", "to"), get("to").as_deref(), &FILL_TO);
     });
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Muster"));
     ui.horizontal(|ui| {

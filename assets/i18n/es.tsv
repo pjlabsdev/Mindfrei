@@ -2611,6 +2611,28 @@ Umrandung entfernen; die Punkte bleiben	Quitar el contorno; los puntos se conser
 Verlauf der Beziehungslinie	Forma de la línea de relación
 Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Líneas de la nota como lista: viñetas, números, letras …
 Zeit für das Brainstorming herunterzählen	Cuenta atrás para la lluvia de ideas
+Weitere Farben …	Más colores …
+Designfarben	Colores del diseño
+Standardfarben	Colores estándar
+Eigene Farben	Colores propios
+Bisher	Actual
+Farbton	Tono
+Sättigung	Saturación
+Helligkeit	Brillo
+Farbe {}	Color {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Arriba el color nuevo, abajo el actual. Un clic restaura el actual.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aún no hay ninguno. Ajuste un color, póngale nombre y guárdelo: aparecerá en todos los menús de color.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Reemplazar el color con este nombre por el ajustado
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Guardar el color ajustado como plantilla con este nombre
+Farbe „{}“ gibt es schon	El color «{}» ya existe
+Farbe „{}“ nicht gefunden	Color «{}» no encontrado
+Name der Farbe fehlt	Falta el nombre del color
+höchstens {} eigene Farben	como máximo {} colores propios
+Eigene Farben auflisten	Enumerar colores propios
+Eigene Farbe speichern	Guardar color propio
+Eigene Farbe umbenennen	Cambiar nombre de color propio
+Eigene Farbe löschen	Eliminar color propio
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	El tema enlazado ya no está en el mapa
 Link geöffnet: {}	Enlace abierto: {}
 Datei nicht gefunden: {}	Archivo no encontrado: {}

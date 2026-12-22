@@ -39,6 +39,11 @@ impl Mindfrei {
                 apply(self, json!({"end": !lk.end}));
             }
         });
+        ui.horizontal(|ui| {
+            ui.label(tr("Farbe"));
+            let cur = self.s.map.arrows[i].color.clone();
+            self.color_wheel(ui, colors_ui::ColorTarget::Exec("arrow.set", "color", json!({"index": i})), cur.as_deref(), &[], colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
+        });
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Stärke"));
             for w in [1.0f32, 1.6, 2.5, 4.0] {
@@ -78,6 +83,8 @@ impl Mindfrei {
                     self.exec("style.canvas", json!({"gradient": c}));
                 }
             }
+            let named = ["#dbe7f5", "#f5e6d3", "#dcefe0", "#eadcf2", "#2a3140"];
+            self.color_wheel_window(ui, colors_ui::ColorTarget::Exec("style.canvas", "gradient", json!({})), st.gradient.as_deref(), &named);
         });
         crate::app::syslook::menu_head(ui, tr("Muster"));
         ui.horizontal_wrapped(|ui| {

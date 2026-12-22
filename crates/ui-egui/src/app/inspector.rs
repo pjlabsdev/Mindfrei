@@ -104,6 +104,9 @@ impl Mindfrei {
                     self.s.map.nodes[id].background = col.map(String::from);
                 }
             }
+            let cur = self.s.map.nodes[id].background.clone();
+            let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
+            self.color_wheel(ui, colors_ui::ColorTarget::Exec("format.marker", "color", json!({"id": id})), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true });
         });
         if depth >= 2 {
             let mut bold = self.s.map.nodes[id].bold;
@@ -133,6 +136,7 @@ impl Mindfrei {
                         self.s.map.nodes[branch].color = Some(hex);
                     }
                 }
+                self.branch_wheel(ui, branch);
             });
         }
         if depth == 1 && self.s.map.style.layout.two_sided() {
@@ -307,12 +311,13 @@ impl Mindfrei {
         if n.boundary.is_some() {
             head(ui, "Umrandung");
             ui.horizontal_wrapped(|ui| {
-                for c in ["#9ad7d3", "#f6c3c3", "#fbe29a", "#bfe3c8", "#c6d9f5", "#dccbf3"] {
+                for c in BOUNDARIES {
                     let col = parse_hex(c).unwrap_or(Color32::GRAY);
                     if swatch(ui, col, n.boundary.as_deref() == Some(c), c).clicked() {
                         self.exec("node.boundary", json!({"id": id, "color": c}));
                     }
                 }
+                self.color_wheel(ui, colors_ui::ColorTarget::Exec("node.boundary", "color", json!({"id": id})), n.boundary.as_deref(), &BOUNDARIES, Default::default());
                 if pane_button(ui, Icon::Delete, crate::i18n::tr("Entfernen")).tip(crate::i18n::tr("Umrandung entfernen; die Punkte bleiben")).clicked() {
                     self.exec("node.boundary", json!({"id": id, "color": null}));
                 }
@@ -356,6 +361,9 @@ impl Mindfrei {
         self.s.map.depth(id).saturating_sub(base)
     }
 }
+
+/// Vorschläge für die Farbe einer Umrandung
+const BOUNDARIES: [&str; 6] = ["#9ad7d3", "#f6c3c3", "#fbe29a", "#bfe3c8", "#c6d9f5", "#dccbf3"];
 
 pub(super) fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());

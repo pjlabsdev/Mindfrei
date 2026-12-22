@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// Vorschläge für die Hintergrundfarbe der Map
+const PAPERS: [&str; 8] = ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"];
+
 pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnung", |ui| {
         let cur = app.s.map.style.layout;
@@ -172,7 +175,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let bgb = small_menu(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
             crate::app::syslook::popup(&bgb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                 ui.horizontal(|ui| {
-                    for c in ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"] {
+                    for c in PAPERS {
                         let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
                         if swatch(ui, col, st.background.as_deref() == Some(c), c).clicked() {
                             app.exec("style.set", serde_json::json!({"background": c}));
@@ -184,6 +187,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     {
                         app.exec("style.set", serde_json::json!({"background": crate::theme::NO_COLOR}));
                     }
+                    app.color_wheel_window(ui, ColorTarget::Exec("style.set", "background", serde_json::json!({})), st.background.as_deref(), &PAPERS);
                 });
                 if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
                     app.exec("style.set", serde_json::json!({"background": null}));

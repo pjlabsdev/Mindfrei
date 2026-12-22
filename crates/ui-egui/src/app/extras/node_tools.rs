@@ -4,6 +4,9 @@ use super::*;
 use crate::app::icons::Icon;
 use crate::app::syslook::{pane_button, pane_button_if, pane_toggle, pane_toggle_icon};
 
+/// Vorschläge für die Schriftfarbe
+const TEXT_COLORS: [&str; 8] = ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"];
+
 impl Mindfrei {
     /// Schrift, Bild, Callout, Kommentare, interner Link – in der Seitenleiste.
     pub(in crate::app) fn inspector_more(&mut self, ui: &mut Ui, id: NodeId) {
@@ -29,12 +32,13 @@ impl Mindfrei {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
+            for c in TEXT_COLORS {
                 let col = parse_hex(c).unwrap_or(Color32::GRAY);
                 if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
                     self.exec_sel("node.font", json!({"color": c}));
                 }
             }
+            self.color_wheel(ui, colors_ui::ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), &TEXT_COLORS, colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
             if pane_button(ui, Icon::ClearFormat, crate::i18n::tr("Standard")).tip(crate::i18n::tr("Größe, Farbe und Kursiv wieder wie im Design")).clicked() {
                 self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false}));
             }
@@ -113,7 +117,7 @@ impl Mindfrei {
         let id = self.s.sel;
         let n = self.s.map.nodes[id].clone();
         let depth = self.s.map.depth(id);
-        let w = 286.0;
+        let w = 308.0;
         let mut pos = pos2(node.center().x - w / 2.0, node.top() - 38.0);
         if pos.y < area.top() + 4.0 {
             pos.y = node.bottom() + 8.0;
@@ -160,6 +164,8 @@ impl Mindfrei {
                                 marker = Some(*c);
                             }
                         }
+                        let quick: Vec<&str> = super::super::ribbon::MARKERS.iter().filter_map(|m| m.1).collect();
+                        self.color_wheel_window(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), &quick);
                         ui.separator();
                         if b(ui, Icon::Note, "Notiz", !n.note.is_empty(), true).clicked() {
                             run = Some("node.note");

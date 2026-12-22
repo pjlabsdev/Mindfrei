@@ -280,6 +280,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.
 - **Marker:** colored background like a highlighter pen.
 
+## Choosing colors and saving them as templates
+
+Every color choice ends with the color wheel or **More colors …**. There you can set any RGB color: in the color field, as hue, saturation and brightness, as red, green and blue (0–255) or as a hex value.
+
+- **Save as a template:** set the color, enter a name under “Custom colors” and click **Save**. The color is then available in every color menu and in every map.
+- **Rename, replace, delete:** click the custom color in the window, change its name or color and choose the matching button.
+
 ## Saving your own designs
 
 If you like the styling of a map (design, colors, font, lines), open **Format › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.

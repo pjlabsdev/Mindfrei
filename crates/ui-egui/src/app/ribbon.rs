@@ -6,6 +6,7 @@
 
 use super::icons::{self, Icon};
 use super::draw;
+use super::colors_ui::{ColorTarget, MenuOpts};
 use crate::model::{LineStyle, Shape};
 use super::keytips;
 use super::*;
