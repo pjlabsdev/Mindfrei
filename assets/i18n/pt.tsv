@@ -2583,6 +2583,28 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Weitere Farben …	Mais cores …
+Designfarben	Cores do design
+Standardfarben	Cores padrão
+Eigene Farben	Cores próprias
+Bisher	Atual
+Farbton	Matiz
+Sättigung	Saturação
+Helligkeit	Brilho
+Farbe {}	Cor {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Substituir a cor com este nome pela ajustada
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Salvar a cor ajustada como modelo com este nome
+Farbe „{}“ gibt es schon	A cor “{}” já existe
+Farbe „{}“ nicht gefunden	Cor “{}” não encontrada
+Name der Farbe fehlt	Falta o nome da cor
+höchstens {} eigene Farben	no máximo {} cores próprias
+Eigene Farben auflisten	Listar cores próprias
+Eigene Farbe speichern	Salvar cor própria
+Eigene Farbe umbenennen	Renomear cor própria
+Eigene Farbe löschen	Excluir cor própria
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	O tópico do link não está mais no mapa
 Link geöffnet: {}	Link aberto: {}
 Datei nicht gefunden: {}	Arquivo não encontrado: {}
