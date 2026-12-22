@@ -72,14 +72,19 @@ impl Check {
             let app = &mut self.app;
             let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
             out.textures_delta.clear();
-            let mut texts = Vec::new();
-            for s in &out.shapes {
-                texts_of(&s.shape, &mut texts);
-            }
-            for t in texts {
-                for line in t.lines() {
-                    self.seen.entry(line.trim().to_string()).or_insert_with(|| what.to_string());
-                }
+            self.collect(what, &out.shapes);
+        }
+    }
+
+    /// Alle gezeichneten Texte merken, mit der Fläche, auf der sie zuerst standen.
+    fn collect(&mut self, what: &str, shapes: &[egui::epaint::ClippedShape]) {
+        let mut texts = Vec::new();
+        for s in shapes {
+            texts_of(&s.shape, &mut texts);
+        }
+        for t in texts {
+            for line in t.lines() {
+                self.seen.entry(line.trim().to_string()).or_insert_with(|| what.to_string());
             }
         }
     }
@@ -92,6 +97,18 @@ impl Check {
         out.textures_delta.clear();
     }
 
+    /// Menü „Tabelle“, Rechtsklickmenü und Rahmenmenü, als Fläche statt als Aufklappmenü gezeichnet.
+    fn table_menus(&mut self) {
+        for i in 0..2 {
+            let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 1200.0))), ..Default::default() };
+            let app = &mut self.app;
+            let mut out = self.ctx.run_ui(raw, |ui| if i == 0 { super::table_ui::table_menu(app, ui) } else { app.table_context_items(ui) });
+            out.textures_delta.clear();
+            self.app.tbl.preview = None;
+            self.collect("Tabellenmenü", &out.shapes);
+        }
+    }
+
     /// Geht alle Register, Ansichten, Fenster und Seiten der Datei-Ansicht durch.
     fn walk(lang: &str) -> std::collections::BTreeMap<String, String> {
         let mut c = Check::new(lang);
@@ -101,6 +118,24 @@ impl Check {
         }
         c.app.ribbon_tab = ribbon::PT_TAB;
         c.frames("Register Punktformat");
+        let sel = c.app.s.sel;
+        let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture());
+        c.app.ribbon_tab = ribbon::IM_TAB;
+        c.frames("Register Bildformat");
+        c.app.run("image.cropEdit");
+        c.frames("Bild zuschneiden");
+        c.app.img_crop = None;
+        c.app.s.map.nodes[sel].image = old;
+        for paper in ["none", "A4", "custom"] {
+            c.app.exec("style.paper", serde_json::json!({"paper": paper}));
+            c.app.open_page_tools();
+            c.frames("Register Papierformat");
+        }
+        c.app.open_grid_dialog();
+        c.frames("Raster");
+        c.app.grid_dlg = None;
+        c.app.close_page_tools();
+        c.app.exec("style.paper", serde_json::json!({"paper": "none"}));
         // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
         c.app.open_title_block(None);
@@ -130,6 +165,27 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
+        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom"] {
+            c.app.run(id);
+            c.frames(id);
+        }
+        c.app.details = None;
+        for source in super::quick::Source::all() {
+            c.app.run("quick.customize");
+            if let Some(e) = &mut c.app.quick_dlg {
+                e.source = source;
+            }
+            c.frames("Weitere Befehle");
+        }
+        c.app.quick_dlg = None;
+        c.app.quick.below = true;
+        c.frames("Schnellzugriff unter dem Menüband");
+        c.app.quick.below = false;
+        // Fenster „Farben“, leer und mit einer gewählten eigenen Farbe
+        c.app.recent_colors = vec!["#123456".into()];
+        c.app.open_colors(super::colors_ui::ColorTarget::Accent, Some("#336699"));
+        c.frames("Fenster Farben");
+        c.app.color_dlg = None;
         c.app.show_help = true;
         c.frames("Tastenkürzel");
         c.app.show_help = false;
@@ -160,9 +216,29 @@ impl Check {
         c.app.formula_edit = Some((sel, "x^2".into()));
         c.frames("Formel");
         c.app.formula_edit = None;
-        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
-        c.frames("Tabelle");
-        c.app.table_edit = None;
+        // Tabelle: Register, Menüs und Fenster
+        c.app.exec("table.create", serde_json::json!({"rows": 3, "cols": 3}));
+        let table = c.app.s.map.nodes.iter().position(|n| n.table.is_some()).unwrap();
+        c.app.enter_cell(table, (0, 0), super::table_ui::Caret::End);
+        c.quiet_frames();
+        for (tab, name) in [(ribbon::TD_TAB, "Register Tabellenentwurf"), (ribbon::TL_TAB, "Register Tabellenlayout")] {
+            c.app.ribbon_tab = tab;
+            c.frames(name);
+        }
+        c.app.ribbon_tab = 0;
+        c.table_menus();
+        for d in super::table_ui::TableDlg::samples() {
+            c.app.tbl.dlg = Some(d);
+            c.frames("Tabellenfenster");
+        }
+        for page in 0..4 {
+            c.app.open_table_props(page);
+            c.frames("Tabelleneigenschaften");
+        }
+        c.app.tbl.dlg = None;
+        c.app.leave_table();
+        c.app.exec("node.table", serde_json::json!({"id": table, "remove": true}));
+        c.app.s.sel = sel;
         c.app.s.dirty = true;
         c.app.confirm = true;
         c.app.pending = Pending::Close;
@@ -173,11 +249,37 @@ impl Check {
             c.app.backstage = Some(p);
             c.frames("Datei");
         }
+        // Auswahl für Export und Druck: jede Ansicht, einzelne Seiten, falsches Datum
+        c.app.exec("page.add", serde_json::json!({"title": "Beta"}));
+        c.app.exec("page.switch", serde_json::json!({"index": 0}));
+        for p in [backstage::Page::Export, backstage::Page::Print] {
+            c.app.backstage = Some(p);
+            for (v, ..) in crate::export::View::ALL {
+                c.app.export_choice.view = Some(v);
+                c.app.export_choice.pages = super::output::PagePick::Some(vec![0]);
+                c.frames("Auswahl für den Export");
+            }
+        }
+        for cat in [backstage::ExportCat::Image, backstage::ExportCat::FileType] {
+            c.app.backstage = Some(backstage::Page::Export);
+            c.app.export_cat = cat;
+            c.frames("Bild und Dateityp exportieren");
+        }
+        c.app.export_cat = backstage::ExportCat::Pdf;
+        c.app.export_choice.view = Some(crate::export::View::Gantt);
+        c.app.export_choice.from = "x".into();
+        c.frames("Falscher Zeitraum");
+        c.app.export_choice.from = "2030-01-01".into();
+        c.frames("Leerer Zeitraum");
+        c.app.export_choice = Default::default();
         for cat in backstage::OptCat::ALL {
             c.app.backstage = Some(backstage::Page::Options);
             c.app.opt_cat = cat;
             c.frames("Einstellungen");
         }
+        c.app.backstage = None;
+        c.app.run("file.exportBatch");
+        c.frames("Stapelexport");
         crate::i18n::set(Some("de"));
         c.seen
     }
@@ -201,10 +303,12 @@ fn neutral(t: &str) -> bool {
     // Tastenkürzel wie „Ctrl+Shift+S“ oder „Alt+Q“.
     let keys = t.contains('+') && t.split('+').all(|p| p.chars().count() <= 1 || en_values.contains(p) || ["Alt", "Ctrl", "Cmd", "Shift", "Tab", "Enter", "Esc", "F1", "F2", "F3", "F5", "F6", "F9", "F11"].contains(&p) || p.chars().all(|c| !c.is_lowercase()));
     letters < 2
-        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "pt", "min", "in"].contains(&t)
+        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
         || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")
+        // Zellformeln und Einheiten sind in jeder Sprache gleich
+        || t.starts_with('=') || t == "px"
         || t.trim_start().starts_with('{') || t.trim_start().starts_with('"')
         || t.contains(" × ") && t.ends_with(" mm")
         || t.strip_suffix(" mm").is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
@@ -217,6 +321,10 @@ fn neutral(t: &str) -> bool {
         // Bezeichnungen im Schriftkopf stehen in Großbuchstaben
         || t.chars().any(char::is_alphabetic) && !t.chars().any(char::is_lowercase) && en_values.iter().any(|v| v.to_uppercase() == t)
         || month_year
+        // Dateitypen mit Endung und ihre Kacheln wie „PNG“
+        || t.strip_suffix(')').and_then(|t| t.rsplit_once(" (.")).is_some_and(|(n, _)| en_values.contains(n) || ["JSON", "EPS", "Evernote", "PostScript", "KityMinder"].contains(&n))
+        || t.len() <= 5 && t.chars().all(|c| c.is_ascii_uppercase())
+        || t == "https://…"
         || keys
 }
 

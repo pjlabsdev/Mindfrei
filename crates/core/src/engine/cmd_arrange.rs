@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Gestalten und Ordnen -----
-        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
             let st = &mut s.map.style;
             if let Some(v) = str_param(p, "layout") {
                 st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -46,7 +46,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(v) = p.get("font") {
                 st.font = match v.as_str() {
                     None | Some("") => None,
-                    Some(f) => Some(crate::fonts::canonical(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
+                    Some(f) => Some(crate::fonts::choose(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
                 };
             }
             if let Some(v) = p.get("grid").and_then(Json::as_bool) {
@@ -63,7 +63,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"style": st.encode()}))
         }),
-        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Maßstab als Verhältnis \"1:2\", \"2:1\" … oder Prozent 10–400 (Druckmaßstab, 1:1 = 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}, fixed?: bool (Blatt fixieren: Verschieben von Zweigen verschiebt das Blatt nicht, Standard true), realign?: bool (Blatt neu mittig um die Map legen), overflow?: add|stay|follow (fixiertes Blatt, wenn die Map hinausragt: Blätter anfügen, Blatt bleibt, neu mittig), onChange?: center|keep (bei anderem Papier/Ausrichtung/Maßstab: neu mittig oder Mitte behalten)} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
+        cmd!("style.paper", "Papierformat", ["Design", "Arbeitsfläche"], None, "{paper?: A4|A3|Letter|…|custom|none (none = unbegrenzt), orientation?: auto|portrait|landscape, width?: mm, height?: mm (bei custom), margin?: mm, fitOne?: bool (auf ein Blatt verkleinern), scale?: Maßstab als Verhältnis \"1:2\", \"2:1\" … oder Prozent 10–400 (Druckmaßstab, 1:1 = 100 = Originalgröße), header?: [links, Mitte, rechts] mit {titel} {datum} {seite} {seiten} {datei} {maßstab} {format}, titleBlock?: {on?: bool, corner?: br|bl|tr|tl, pages?: all|first|last, fields?: [[Bezeichnung, Inhalt], …] (Inhalt mit Platzhaltern wie bei header; erstes Feld = Titel), reset?: bool (Standardfelder), preset?: standard|compact|iso7200|technical|workshop|building|quality|project|meeting|minimal (Vorlage, siehe auch sheet.apply), set?: {index, label?, value?} (ein Feld ändern), add?: [Bezeichnung, Inhalt] (Feld anhängen, at?: Position), remove?: index, move?: {from, to}, set.span?: 1–12 (Breite in Zwölfteln), set.big?: bool, autoLayout?: bool, width?: mm}, frame?: none|simple|norm oder {kind?, filing?: bool (Heftrand 20 mm), zones?: bool (Feldeinteilung)}, fixed?: bool (Blatt fixieren: Verschieben von Zweigen verschiebt das Blatt nicht, Standard true), realign?: bool (Blatt neu mittig um die Map legen), margins?: standard|normal|narrow|moderate|wide|none oder {left?, top?, right?, bottom?} in mm (0–60), color?: Papierfarbe \"#rrggbb\"|\"none\"|null (null = wie das Design), printColor?: bool (Papierfarbe mitdrucken), guides?: {margin?, breaks?, info?: bool} (Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche zeigen), overflow?: add|stay|follow (fixiertes Blatt, wenn die Map hinausragt: Blätter anfügen, Blatt bleibt, neu mittig), onChange?: center|keep (bei anderem Papier/Ausrichtung/Maßstab: neu mittig oder Mitte behalten)} – Format der Arbeitsfläche, gilt auch für Drucken und PDF", always, |s, p| {
             let mut ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             // anderes Papier oder andere Ausrichtung: fixiertes Blatt neu mittig um die Map legen
             if (p.get("paper").is_some() || p.get("orientation").is_some()) && ps.on_change == crate::page::OnChange::Center {
@@ -99,6 +99,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             if let Some(m) = num("margin") {
                 ps.margin_mm = m.clamp(0.0, 40.0);
+                ps.sides = None;
+            }
+            crate::page::look_params(&mut ps, p)?;
+            if let Some(v) = p.get("color") {
+                s.map.style.background = match v.as_str() {
+                    Some(c) => Some(crate::theme::valid_color(c).ok_or("Farbe als #rrggbb oder none")?),
+                    None => None,
+                };
             }
             if let Some(f) = p.get("fitOne").and_then(Json::as_bool) {
                 ps.fit_one = f;
@@ -170,7 +178,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.sort_children(id);
             Ok(json!({}))
         }),
-        cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten", always, |s, p| {
+        cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten; Fischgräte: left = Kopf rechts, right = Kopf links, down = Kopf oben, up = Kopf unten. Eine andere Anordnung hebt freie Lagen und gebogene Äste auf", always, |s, p| {
             let v = str_param(p, "dir").ok_or("`dir` fehlt")?;
             let dir = Direction::parse(v).ok_or_else(|| format!("unbekannte Ausrichtung „{v}“ (both, right, left, vertical, down, up)"))?;
             s.map.style.layout = s.map.style.layout.with_direction(dir);
@@ -288,8 +296,22 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.pages", "Seiten", [], None, "{} – alle Seiten der Datei", always, |s, _| {
             Ok(json!({"current": s.map.page_index, "pages": s.map.page_titles()}))
         }),
-        cmd!(query "inspect.fonts", "Schriften", [], None, "{} – alle mitgelieferten Schriftarten", always, |_, _| {
-            Ok(json!(crate::fonts::FONTS.iter().map(|f| json!({"name": f.0, "group": f.1})).collect::<Vec<_>>()))
+        cmd!(query "inspect.page", "Papierformat lesen", [], None, "{} – Papier, Ausrichtung, Ränder, Farbe, Maßstab und Hilfslinien (Namen wie bei style.paper); Raster: inspect.grid", always, |s, _| {
+            let ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+            let mut v = ps.describe();
+            v["color"] = json!(s.map.style.background);
+            Ok(v)
+        }),
+        cmd!(query "inspect.fonts", "Schriften", [], None, "{installed?: bool (auch die auf diesem Rechner installierten)} – alle mitgelieferten Schriftarten", always, |_, p| {
+            #[allow(unused_mut)]
+            let mut all: Vec<Json> = crate::fonts::FONTS.iter().map(|f| json!({"name": f.0, "group": f.1})).collect();
+            #[cfg(not(target_arch = "wasm32"))]
+            if p.get("installed").and_then(Json::as_bool) == Some(true) {
+                all.extend(crate::fonts::system().iter().map(|f| json!({"name": f.name, "group": "Auf diesem Computer"})));
+            }
+            #[cfg(target_arch = "wasm32")]
+            let _ = p;
+            Ok(json!(all))
         }),
         cmd!(query "inspect.stats", "Informationen", ["Datei"], None, "{}", always, |s, _| {
             let ids = s.map.preorder();

@@ -15,11 +15,11 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.redo();
         }
     });
-    group(ui, k, "Zwischenablage", |ui| {
+    let open = group_launch(ui, k, "Zwischenablage", "Inhalte einfügen: Text einfügen und die Art wählen", |ui| {
         // wie in Word: oberer Teil fügt ein, der untere (mit ▾) öffnet die Einfügeoptionen
         let r = big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen"), false, true);
         let c = r.rect.center_bottom() - vec2(0.0, 9.0);
-        ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -2.0), c + vec2(3.5, -2.0), c + vec2(0.0, 2.0)], k.dim, Stroke::NONE));
+        crate::app::syslook::chevron(ui.painter(), c, k.dim);
         let lower = r.interact_pointer_pos().is_some_and(|p| p.y > r.rect.top() + 36.0);
         let menu_id = r.id.with("paste_menu");
         if r.clicked() {
@@ -29,24 +29,29 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("edit.paste");
             }
         }
-        egui::Popup::from_response(&r).id(menu_id).open_memory(None).kind(egui::PopupKind::Menu).layout(Layout::top_down_justified(Align::Min)).gap(0.0).show(|ui| {
-            crate::app::syslook::menu_style(ui);
+        egui::Popup::from_response(&r).id(menu_id).open_memory(None).kind(egui::PopupKind::Menu).layout(Layout::top_down_justified(Align::Min)).gap(2.0).style(crate::app::syslook::office_style).show(|ui| {
             if ui.button(crate::i18n::tr("Einfügen")).clicked() {
                 app.run("edit.paste");
                 ui.close();
             }
-            if ui.button(crate::i18n::tr("Inhalte einfügen …")).clicked() {
-                app.run("edit.pasteSpecial");
-                ui.close();
-            }
+            ui.separator();
+            app.paste_menu(ui);
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Cut, "Ausschneiden", &keys("Ausschneiden (⌘X)"), false, !is_root).clicked() {
                 app.run("edit.cut");
             }
-            if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, true).clicked() {
-                app.run("edit.copy");
-            }
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, true).clicked() {
+                    app.run("edit.copy");
+                }
+                let r = menu_arrow(ui, k, "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt");
+                egui::Popup::menu(&r).show(|ui| {
+                    crate::app::syslook::menu_style(ui);
+                    app.copy_menu(ui);
+                });
+            });
             // Format übertragen gehört in Word zur Zwischenablage
             let r = small(ui, k, Icon::Brush, "Format übertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
             if r.double_clicked() {
@@ -56,16 +61,19 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Schriftart", |ui| {
+    if open {
+        app.run("edit.pasteSpecial");
+    }
+    let open = group_launch(ui, k, "Schriftart", "Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau", |ui| {
         let depth = app.s.map.depth(app.s.sel);
-        let n = app.s.map.nodes[app.s.sel].clone();
+        let n = app.format_node();
         column(ui, |ui| {
             // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 let map_font = app.s.map.style.font.clone();
                 let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
+                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true, true) {
                     app.exec_sel("node.font", serde_json::json!({"family": choice}));
                 }
                 let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
@@ -79,8 +87,8 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.run("font.smaller");
                 }
                 // wie Word: Groß-/Kleinschreibung und Alle Formatierungen löschen in Zeile 1
-                let cc = small(ui, k, Icon::ChangeCase, "", "Groß-/Kleinschreibung ändern", false, true);
-                egui::Popup::menu(&cc).show(|ui| {
+                let cc = small_menu(ui, k, Icon::ChangeCase, "", "Groß-/Kleinschreibung ändern", false, true);
+                crate::app::syslook::popup(&cc).show(|ui| {
                     for (mode, label) in [("sentence", "Satzanfang groß."), ("lower", "kleinbuchstaben"), ("upper", "GROSSBUCHSTABEN"), ("title", "Ersten Buchstaben Groß"), ("toggle", "gROSS/kLEIN umkehren")] {
                         if ui.button(crate::i18n::tr(label)).clicked() {
                             app.exec_sel("node.changeCase", serde_json::json!({"mode": mode}));
@@ -94,26 +102,29 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
+                // in einer Tabelle zählt die Zelle, sonst der Punkt
+                let bold = if app.cell_cursor().is_some() { n.bold } else { app.s.map.is_bold(app.s.sel, depth) };
+                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), bold, true).clicked() {
                     app.run("node.bold");
                 }
                 if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
                     app.run("node.italic");
                 }
                 if small(ui, k, Icon::Underline, "", &keys("Unterstrichen (⌘U)"), n.underline, true).clicked() {
-                    app.exec_sel("node.font", serde_json::json!({"underline": !n.underline}));
+                    app.run("node.underline");
                 }
                 if small(ui, k, Icon::Strike, "", "Durchgestrichen", n.strike, true).clicked() {
                     app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
                 }
                 ui.add_space(4.0);
-                let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
-                egui::Popup::menu(&hl).show(|ui| {
+                let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
+                crate::app::syslook::popup(&hl).show(|ui| {
                     ui.horizontal(|ui| marker_row(app, ui));
+                    app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true });
                 });
                 // wie x² und x₂ in Word (hier ein Knopf mit Auswahl)
-                let sc = small(ui, k, Icon::Superscript, "", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
-                egui::Popup::menu(&sc).show(|ui| {
+                let sc = small_menu(ui, k, Icon::Superscript, "", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
+                crate::app::syslook::popup(&sc).show(|ui| {
                     for (label, m) in [("Hochgestellt", "super"), ("Tiefgestellt", "sub"), ("Normal", "normal")] {
                         if ui.button(crate::i18n::tr(label)).clicked() {
                             app.run(&format!("format.script.{m}"));
@@ -122,26 +133,19 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 });
                 ui.add_space(4.0);
-                let tc = small(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
-                egui::Popup::menu(&tc).show(|ui| {
-                    ui.horizontal(|ui| {
-                        for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
-                            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                            if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
-                                app.exec_sel("node.font", serde_json::json!({"color": c}));
-                            }
-                        }
-                    });
-                    if ui.button(crate::i18n::tr("Automatisch")).clicked() {
-                        app.exec_sel("node.font", serde_json::json!({"color": null}));
-                    }
+                let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
+                crate::app::syslook::popup(&tc).show(|ui| {
+                    app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
                 });
             });
         });
     });
+    if open {
+        app.run("dialog.font");
+    }
     // wie „Absatz“ in Word: Ausrichtung, Reihenfolge, Sortieren, Gliederung
-    group(ui, k, "Absatz", |ui| {
-        let n = app.s.map.nodes[app.s.sel].clone();
+    let open = group_launch(ui, k, "Absatz", "Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand", |ui| {
+        let n = app.format_node();
         let has_kids = !n.children.is_empty();
         ui.vertical(|ui| {
             // drei Reihen à SMALL_H passen mit 1 px Abstand in BIG_H (mit 3 px ragten sie unter
@@ -167,8 +171,8 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root && !last).clicked() {
                     app.run("node.down");
                 }
-                let more = small(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
-                egui::Popup::menu(&more).show(|ui| arrange_menu(app, ui, has_kids));
+                let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
+                crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui, has_kids));
             });
             ui.horizontal(|ui| {
                 if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, has_kids && !is_root).clicked() {
@@ -183,6 +187,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
     });
+    if open {
+        app.run("dialog.paragraph");
+    }
     // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
     group(ui, k, "Bearbeiten", |ui| {
         if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {
@@ -192,8 +199,8 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
                 app.run("find.replace");
             }
-            let sel = small(ui, k, Icon::Selection, "Auswählen", "Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …", false, true);
-            egui::Popup::menu(&sel).show(|ui| select_menu(app, ui));
+            let sel = small_menu(ui, k, Icon::Selection, "Auswählen", "Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …", false, true);
+            crate::app::syslook::popup(&sel).show(|ui| select_menu(app, ui));
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
                 app.palette = Some(String::new());
             }
@@ -287,7 +294,7 @@ pub(super) fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui, has_kids: bool) {
         }
     }
     ui.separator();
-    ui.label(RichText::new(crate::i18n::tr("Freie Themen ausrichten")).weak());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Freie Themen ausrichten"));
     let free = app.targets().iter().filter(|&&i| app.s.map.nodes[i].free.is_some()).count() >= 2;
     ui.add_enabled_ui(free, |ui| {
         egui::Grid::new("align_free").show(ui, |ui| {

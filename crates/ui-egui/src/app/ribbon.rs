@@ -6,6 +6,7 @@
 
 use super::icons::{self, Icon};
 use super::draw;
+use super::colors_ui::{ColorTarget, MenuOpts};
 use crate::model::{LineStyle, Shape};
 use super::keytips;
 use super::*;
@@ -17,9 +18,12 @@ mod tab_insert;
 mod tab_design;
 mod page_buttons;
 mod title_block;
+mod tab_page;
 mod galleries;
 mod tab_view;
 mod controls;
+mod tab_picture;
+mod font_picker;
 pub use bar::*;
 use tab_start::*;
 pub use tab_insert::*;
@@ -27,9 +31,13 @@ use tab_design::*;
 use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
+use tab_page::*;
+pub(in crate::app) use tab_page::{mm_parse, mm_text};
+use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
-pub use controls::*;
+use controls::*;
+pub use font_picker::*;
 
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -45,6 +53,30 @@ pub const TB_TAB: usize = TABS.len();
 /// Kontext-Register „Punktformat“: Astfarbe, Markierung, Form und Symbole der ausgewählten
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
+
+/// Kontext-Register „Bildformat“: Bildbearbeitung, solange ein Punkt mit Bild ausgewählt ist.
+pub const IM_TAB: usize = TABS.len() + 2;
+/// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
+pub const TD_TAB: usize = TABS.len() + 4;
+pub const TL_TAB: usize = TABS.len() + 5;
+
+/// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
+#[cfg(test)]
+pub fn tab_label(tab: usize) -> &'static str {
+    match tab {
+        TB_TAB => "Schriftkopf",
+        PT_TAB => "Punktformat",
+        IM_TAB => "Bildformat",
+        TD_TAB => "Tabellenentwurf",
+        TL_TAB => "Tabellenlayout",
+        PP_TAB => "Papierformat",
+        _ => TABS.get(tab).copied().unwrap_or("?"),
+    }
+}
+
+/// Kontext-Register „Papierformat“: Papier, Ränder, Farbe, Hilfslinien und Raster. Öffnet sich
+/// über Format › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
+pub const PP_TAB: usize = TABS.len() + 3;
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
@@ -81,7 +113,8 @@ impl Tok {
     /// Farben der Oberfläche – hell oder dunkel nach der Einstellung „Dunkelmodus“,
     /// unabhängig vom Farbthema der Map.
     pub fn of(_t: &Theme) -> Self {
-        Self::palette(UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
+        // auf Papier immer hell
+        Self::palette(!super::output::on_paper() && UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
     }
     pub fn palette(dark: bool) -> Self {
         let p = |l: u32, d: u32| {
@@ -148,18 +181,35 @@ pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &T
     }
 }
 
+/// Kantenlänge der Symbole: das Raster der Symboldateien (20 Einheiten) geht damit bei einfacher und
+/// doppelter Auflösung genau in Bildpunkten auf, Linien bleiben scharf (bei 16 pt lagen sie dazwischen).
+pub(super) const ICON_SMALL: f32 = 20.0;
+/// Große Symbole: bei doppelter Auflösung genau 3 Bildpunkte je Einheit
+const ICON_BIG: f32 = 30.0;
+
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
-fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+pub(super) fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    big_with(ui, k, icon, label, tip, (on, enabled), false)
+}
+
+/// Große Schaltfläche, die ein Menü öffnet: Winkel unter bzw. neben der Beschriftung wie in Word.
+pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    big_with(ui, k, icon, label, tip, (on, enabled), true)
+}
+
+fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
+    let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
-    let tw = lines
-        .iter()
-        .map(|l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), k.text).size().x)
-        .fold(0.0f32, f32::max);
+    let line_w: Vec<f32> = lines.iter().map(|l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), k.text).size().x).collect();
+    // zweizeilig: Winkel rechts neben der zweiten Zeile
+    let beside = if menu && lines.len() > 1 { 12.0 } else { 0.0 };
+    let tw = line_w.iter().enumerate().map(|(i, w)| if i == 0 { *w } else { w + beside }).fold(0.0f32, f32::max);
     let w = (tw + 14.0).max(54.0);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, BIG_H), sense);
+    quick::note(ui, key, icon, rect);
     keytips::register(ui.ctx(), label, rect);
     paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
@@ -167,33 +217,72 @@ fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabl
         p.rect_stroke(rect, 5.0, Stroke::new(1.0, k.accent.gamma_multiply(0.6)), StrokeKind::Inside);
     }
     let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
-    icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(28.0, 28.0)), icon, c, a);
+    icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(ICON_BIG, ICON_BIG)), icon, c, a);
     let mut y = rect.top() + 39.0;
-    for l in &lines {
-        p.text(pos2(rect.center().x, y), Align2::CENTER_TOP, *l, font.clone(), c);
+    for (i, l) in lines.iter().enumerate() {
+        let shift = if i == 0 { 0.0 } else { beside / 2.0 };
+        p.text(pos2(rect.center().x - shift, y), Align2::CENTER_TOP, *l, font.clone(), c);
         y += 14.0;
     }
-    resp.on_hover_text(tip)
+    if menu {
+        let at = if beside > 0.0 { pos2(rect.center().x + line_w[lines.len() - 1] / 2.0 + 3.0, y - 6.0) } else { pos2(rect.center().x, rect.top() + 61.0) };
+        syslook::chevron(p, at, if enabled { k.dim } else { k.disabled });
+    }
+    resp.tip(tip)
 }
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
+/// Schmaler Pfeil neben einer kleinen Schaltfläche; öffnet deren Menü (wie der geteilte Knopf in Word).
+pub(super) fn menu_arrow(ui: &mut Ui, k: &Tok, tip: &str) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(14.0, 24.0), Sense::click());
+    paint_fill(ui, r, 4.0, &resp, k, false, true);
+    let c = r.center();
+    ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -2.0), c + vec2(3.5, -2.0), c + vec2(0.0, 2.0)], k.dim, Stroke::NONE));
+    resp.on_hover_text(crate::i18n::tr(tip))
+}
+
 pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    small_with(ui, k, icon, label, tip, (on, enabled), false)
+}
+
+/// Kleine Schaltfläche, die ein Menü öffnet: mit Winkel am Ende wie in Word.
+pub(super) fn small_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    small_with(ui, k, icon, label, tip, (on, enabled), true)
+}
+
+fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
+    let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
-    let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 8.0 };
+    let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 6.0 };
+    // reine Symbole schmaler (24 px wie in Office), damit neben den Winkeln Platz bleibt
+    let (icon_w, arrow) = match (label.is_empty(), menu) {
+        (true, false) => (24.0, 0.0),
+        (true, true) => (24.0, 8.0),
+        (false, false) => (26.0, 0.0),
+        (false, true) => (26.0, 10.0),
+    };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
-    let (rect, resp) = ui.allocate_exact_size(vec2(26.0 + tw, SMALL_H), sense);
+    let (rect, resp) = ui.allocate_exact_size(vec2(icon_w + tw + arrow, SMALL_H), sense);
+    quick::note(ui, key, icon, rect);
     if !label.is_empty() {
         keytips::register(ui.ctx(), label, rect);
     }
     paint_fill(ui, rect, 4.0, &resp, k, on, enabled);
     let p = ui.painter();
     let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
-    icons::paint(p, Rect::from_center_size(pos2(rect.left() + 13.0, rect.center().y), vec2(16.0, 16.0)), icon, c, a);
+    icons::paint(p, Rect::from_center_size(pos2(rect.left() + icon_w / 2.0, rect.center().y), vec2(ICON_SMALL, ICON_SMALL)), icon, c, a);
     if !label.is_empty() {
         p.text(pos2(rect.left() + 27.0, rect.center().y), Align2::LEFT_CENTER, label, font, c);
     }
-    resp.on_hover_text(tip)
+    if menu {
+        syslook::chevron(p, pos2(rect.right() - if label.is_empty() { 6.0 } else { 8.0 }, rect.center().y + 0.5), if enabled { k.dim } else { k.disabled });
+    }
+    if label.is_empty() {
+        resp.tip_icon(tip)
+    } else {
+        resp.tip(tip)
+    }
 }
 
 /// Kontrollkästchen im Menüband (wie Lineal oder Gitternetzlinien im Register Ansicht von Word):
@@ -205,6 +294,7 @@ pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
 /// Wie `check`, aber ausgegraut, solange die Einstellung nicht gilt (z. B. Heftrand ohne Rahmen).
 pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: bool) -> bool {
     use crate::app::syslook::SysUi as _;
+    let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let mut v = on;
     let resp = ui
@@ -215,7 +305,8 @@ pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: b
         })
         .inner;
     keytips::register(ui.ctx(), label, resp.rect);
-    resp.on_hover_text(tip).changed()
+    quick::note(ui, key, Icon::Settings, resp.rect);
+    resp.tip(tip).changed()
 }
 
 /// Welche Gruppen eines Registers gerade gezeichnet werden: alle, nur die vorderen (Zeile im
@@ -260,7 +351,20 @@ fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -
 }
 
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
-fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+    group_with(ui, k, name, None, add);
+}
+
+/// Wie `group`, mit dem kleinen Pfeil rechts unten (Startprogramm für das Dialogfeld in Office).
+/// `tip` sagt, welches Fenster er öffnet; gibt `true` zurück, wenn er geklickt wurde.
+pub(super) fn group_launch(ui: &mut Ui, k: &Tok, name: &str, tip: &str, add: impl FnOnce(&mut Ui)) -> bool {
+    group_with(ui, k, name, Some(tip), add)
+}
+
+/// Seitenlänge der Klickfläche des kleinen Pfeils
+const LAUNCH: f32 = 16.0;
+
+fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl FnOnce(&mut Ui)) -> bool {
     let idx = FLOW.with(|fl| {
         let mut fl = fl.borrow_mut();
         fl.n += 1;
@@ -268,7 +372,7 @@ fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     });
     let (from, to) = FLOW.with(|fl| (fl.borrow().from, fl.borrow().to));
     if idx < from || idx >= to {
-        return;
+        return false;
     }
     let x0 = ui.cursor().min.x;
     let name = crate::i18n::tr(name);
@@ -287,15 +391,18 @@ fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     if r.bottom() > label_y - galley.size().y / 2.0 - 1.0 {
         TOO_TALL.with(|t| t.borrow_mut().push(name.to_string()));
     }
-    if r.width() < lw + 8.0 {
-        ui.add_space(lw + 8.0 - r.width());
-        r.max.x = r.min.x + lw + 8.0;
+    // der Name bleibt mittig, der Pfeil braucht rechts (und links gleich viel) Platz
+    let need = lw + 8.0 + if launch.is_some() { 2.0 * LAUNCH } else { 0.0 };
+    if r.width() < need {
+        ui.add_space(need - r.width());
+        r.max.x = r.min.x + need;
     }
     ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
-    ui.add_space(8.0);
+    let clicked = launch.is_some_and(|tip| launcher(ui, k, Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH)), name, tip));
+    ui.add_space(6.0);
     let x = ui.cursor().min.x;
     ui.painter().line_segment([pos2(x, top + 4.0), pos2(x, label_y + 6.0)], Stroke::new(1.0, k.border));
-    ui.add_space(9.0);
+    ui.add_space(7.0);
     let w = ui.cursor().min.x - x0;
     FLOW.with(|fl| {
         let mut fl = fl.borrow_mut();
@@ -304,10 +411,27 @@ fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
         }
         fl.widths[idx] = w;
     });
+    clicked
+}
+
+/// Der kleine Pfeil: Winkel links oben, Pfeil nach rechts unten – wie in Word.
+fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str) -> bool {
+    let resp = ui.interact(r, ui.scope_id().with(("launcher", group)), Sense::click());
+    paint_fill(ui, r, 3.0, &resp, k, false, true);
+    let c = if resp.hovered() { k.text } else { k.dim };
+    let s = Stroke::new(1.0, c);
+    let p = ui.painter();
+    let o = r.center() - vec2(4.0, 4.0);
+    p.line_segment([o, o + vec2(5.0, 0.0)], s);
+    p.line_segment([o, o + vec2(0.0, 5.0)], s);
+    p.line_segment([o + vec2(3.0, 3.0), o + vec2(8.0, 8.0)], s);
+    p.line_segment([o + vec2(8.0, 4.0), o + vec2(8.0, 8.0)], s);
+    p.line_segment([o + vec2(4.0, 8.0), o + vec2(8.0, 8.0)], s);
+    resp.on_hover_text(crate::i18n::tr(tip)).clicked()
 }
 
 /// Spalte aus bis zu drei kleinen Schaltflächen.
-fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+pub(super) fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.allocate_ui_with_layout(vec2(0.0, BIG_H), Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         add(ui);

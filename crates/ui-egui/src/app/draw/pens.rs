@@ -58,21 +58,27 @@ impl Pen for EguiPen<'_> {
             mesh.add_triangle(a as u32, b as u32, c as u32);
         }
         self.painter.add(egui::Shape::mesh(mesh));
+        // das Netz hat harte Treppenkanten: Rand einen Bildpunkt breit in derselben Farbe glätten
+        // (halb durchsichtige Flächen nicht, dort wäre der Rand doppelt gedeckt)
+        if fill.is_opaque() {
+            let hair = 1.0 / self.painter.ctx().pixels_per_point();
+            self.painter.add(egui::Shape::closed_line(pts.to_vec(), egui::Stroke::new(hair, fill)));
+        }
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-        self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+        crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, false, c);
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-        egui_italic(self.painter, p, anchor, s, size, bold, c);
+        crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, true, c);
     }
-}
-
-pub(super) fn egui_italic(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-    let mut job = egui::text::LayoutJob::default();
-    job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: true, ..Default::default() });
-    let g = painter.layout_job(job);
-    let r = anchor.anchor_size(p, g.size());
-    painter.galley(r.min, g, c);
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, (bold, italic): (bool, bool), c: Color32, deg: f32) {
+        let mut job = egui::text::LayoutJob::default();
+        job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: italic, ..Default::default() });
+        let g = self.painter.layout_job(job);
+        let a = deg.to_radians();
+        let corner = center - egui::emath::Rot2::from_angle(a) * (g.size() / 2.0);
+        self.painter.add(egui::epaint::TextShape::new(corner, g, c).with_angle(a));
+    }
 }
 
 /// Unter dieser Schriftgröße (Punkte am Bildschirm) ist Text nicht mehr lesbar.
@@ -116,12 +122,17 @@ impl Pen for EguiImagePen<'_> {
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         if !text_bar(self.painter, p, anchor, s, size, c) {
-            self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+            crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, false, c);
         }
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         if !text_bar(self.painter, p, anchor, s, size, c) {
-            egui_italic(self.painter, p, anchor, s, size, bold, c);
+            crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, true, c);
+        }
+    }
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, style: (bool, bool), c: Color32, deg: f32) {
+        if size >= TEXT_BAR_BELOW {
+            EguiPen { painter: self.painter }.text_turned(center, s, size, style, c, deg)
         }
     }
     fn image(&mut self, r: Rect, key: &str) {
@@ -160,7 +171,7 @@ pub(super) fn base64(data: &[u8]) -> String {
     s
 }
 
-pub(super) fn rgba(c: Color32) -> String {
+pub(in crate::app) fn rgba(c: Color32) -> String {
     let a = c.a() as f32 / 255.0;
     let (r, g, b) = if c.a() > 0 && c.a() < 255 {
         // egui speichert vormultipliziert
@@ -175,7 +186,12 @@ pub(super) fn rgba(c: Color32) -> String {
     }
 }
 
-pub(super) fn esc(s: &str) -> String {
+/// Schriftname für `font-family`; mit Ziffern oder Sonderzeichen braucht er Anführungszeichen.
+pub(in crate::app) fn svg_family(name: &str) -> String {
+    if name.split(' ').all(|w| !w.is_empty() && w.chars().all(char::is_alphabetic)) { esc(name) } else { format!("&apos;{}&apos;", esc(&name.replace('\'', ""))) }
+}
+
+pub(in crate::app) fn esc(s: &str) -> String {
     crate::mm::escape(s)
 }
 
@@ -234,10 +250,13 @@ impl Pen for SvgPen<'_> {
             egui::Align::Center => p.y + size * 0.36,
             egui::Align::Max => p.y - size * 0.22,
         };
+        let font = current_font().unwrap_or(crate::fonts::DEFAULT);
+        // Schrift ohne fetten Schnitt: Umriss in Schriftfarbe wie am Bildschirm
+        let outline = if crate::app::fonts_rt::faux_bold(font, bold) { format!(" stroke=\"{}\" stroke-width=\"{:.2}\"", rgba(c), size * 0.035) } else { String::new() };
         self.out.push_str(&format!(
-            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\" text-anchor=\"{ta}\">{}</text>\n",
+            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\"{outline} text-anchor=\"{ta}\">{}</text>\n",
             p.x,
-            current_font().unwrap_or(crate::fonts::DEFAULT),
+            svg_family(font),
             if bold { 600 } else { 400 },
             rgba(c),
             esc(s)
@@ -246,8 +265,21 @@ impl Pen for SvgPen<'_> {
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         let before = self.out.len();
         self.text(p, anchor, s, size, bold, c);
-        let tail = self.out.split_off(before).replacen("<text ", "<text font-style=\"italic\" ", 1);
+        // Die Schriften haben keinen eigenen kursiven Schnitt: um die Grundlinie schräg stellen wie am
+        // Bildschirm. `font-style` allein bliebe in PDF und Bildern ohne Wirkung.
+        let tail = self.out.split_off(before);
+        let y = tail.split(" y=\"").nth(1).and_then(|t| t.split('"').next()).and_then(|t| t.parse::<f32>().ok()).unwrap_or(p.y);
+        let tail = tail.replacen("<text ", &format!("<text transform=\"matrix(1 0 -0.25 1 {:.2} 0)\" ", 0.25 * y), 1);
         self.out.push_str(&tail);
+    }
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, (bold, italic): (bool, bool), c: Color32, deg: f32) {
+        self.out.push_str(&format!("<g transform=\"rotate({deg} {:.1} {:.1})\">", center.x, center.y));
+        if italic {
+            self.text_italic(center, Align2::CENTER_CENTER, s, size, bold, c);
+        } else {
+            self.text(center, Align2::CENTER_CENTER, s, size, bold, c);
+        }
+        self.out.push_str("</g>\n");
     }
     fn image(&mut self, r: Rect, key: &str) {
         if let Some((bytes, mime)) = self.images.bytes(key) {
@@ -260,5 +292,11 @@ impl Pen for SvgPen<'_> {
                 base64(&bytes)
             ));
         }
+    }
+    fn alt_begin(&mut self, alt: &str) {
+        self.out.push_str(&format!("<g role=\"img\" aria-label=\"{0}\"><title>{0}</title>\n", esc(alt)));
+    }
+    fn alt_end(&mut self) {
+        self.out.push_str("</g>\n");
     }
 }

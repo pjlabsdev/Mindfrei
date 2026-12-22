@@ -13,8 +13,10 @@ use std::path::PathBuf;
 
 mod session;
 mod clip;
+mod clipboard;
 mod helpers;
 pub use clip::*;
+pub use clipboard::*;
 pub use helpers::*;
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
@@ -31,10 +33,10 @@ pub fn undo_limit() -> usize {
     UNDO_LIMIT.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Seiten)` → Dateiinhalte (PDF: eins für
+/// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Auswahl)` → Dateiinhalte (PDF: eins für
 /// alle Seiten; Bilder und SVG: eins je Seite). Der Kern hat keinen Zeichenkern; die Oberfläche
 /// meldet ihren mit [`set_renderer`] an (App und `mindfrei-cli` tun das beim Start).
-pub type Renderer = fn(&Session, &str, crate::export::Scope) -> Result<Vec<Vec<u8>>>;
+pub type Renderer = fn(&Session, &str, &crate::export::Selection) -> Result<Vec<Vec<u8>>>;
 
 static RENDERER: std::sync::OnceLock<Renderer> = std::sync::OnceLock::new();
 
@@ -44,6 +46,20 @@ pub fn set_renderer(r: Renderer) {
 
 pub fn renderer() -> Option<Renderer> {
     RENDERER.get().copied()
+}
+
+/// Misst die Lage aller sichtbaren Punkte (Eltern vor Kindern). Der Kern kennt keine Schriftmaße;
+/// die Oberfläche meldet ihre Messung wie den Zeichenkern an.
+pub type Measurer = fn(&Session) -> Vec<crate::grid::Spot>;
+
+static MEASURER: std::sync::OnceLock<Measurer> = std::sync::OnceLock::new();
+
+pub fn set_measurer(m: Measurer) {
+    let _ = MEASURER.set(m);
+}
+
+pub fn measurer() -> Option<Measurer> {
+    MEASURER.get().copied()
 }
 
 pub type Result<T> = std::result::Result<T, String>;
@@ -94,8 +110,8 @@ pub struct Session {
     pub sel: NodeId,
     pub undo: Vec<(String, Map)>,
     pub redo: Vec<(String, Map)>,
-    /// Ausgeschnittener oder kopierter Teilbaum (Wurzel = kopierter Punkt).
-    pub clipboard: Option<Clip>,
+    /// Ausgeschnittene oder kopierte Teilbäume oder ein einzelner Inhalt.
+    pub clipboard: Option<Clipboard>,
     pub ui_requests: Vec<UiRequest>,
     /// während `execute_many`: Einzelschritte nicht in den Verlauf
     pub quiet: bool,
@@ -137,17 +153,21 @@ pub fn command_specs() -> &'static [CommandSpec] {
     SPECS.get_or_init(|| {
         cmd_nodes::specs()
             .into_iter()
+            .chain(clipboard::specs())
             .chain(cmd_file::specs())
             .chain(cmd_objects::specs())
             .chain(cmd_ideas::specs())
             .chain(cmd_arrange::specs())
             .chain(crate::more::specs())
             .chain(crate::look::specs())
+            .chain(crate::textfmt::specs())
             .chain(crate::content::specs())
             .chain(crate::table::specs())
             .chain(crate::slides::specs())
             .chain(crate::spell::specs())
             .chain(crate::sheet::specs())
+            .chain(crate::grid::specs())
+            .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .collect()
     })
@@ -179,6 +199,12 @@ mod audit_tests;
 
 #[cfg(test)]
 mod behaviour_tests;
+
+#[cfg(test)]
+mod clipboard_tests;
+
+#[cfg(test)]
+mod center_tests;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod bugreport_tests;

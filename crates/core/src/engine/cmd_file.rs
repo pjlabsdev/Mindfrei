@@ -117,16 +117,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Exportieren",
             menu: &["Datei"],
             shortcut: None,
-            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen)} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
+            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all|[1, 3] (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen), view?: map|gantt|outline|kanban (gezeichnete Ansicht; bei Dokumenten beschränkt gantt auf Aufgaben mit Datum), branches?: [Punkte] (nur diese Äste, ein einzelner als eigene Map), levels?: Zahl der Ebenen, unfold?: bool (eingeklappte Äste aufklappen), omit?: [notes|comments|tasks|tags|links|attachments|icons|images|callouts|relations], from?/to?: Datum und timeline?: [today|year|weeks] für das Gantt-Diagramm} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
             enabled: always,
             run: |s, p| {
                 let fmt = norm_format(str_param(p, "format").unwrap_or("md"));
-                let scope = match str_param(p, "pages") {
-                    None => export::Scope::Current,
-                    Some(v) => export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
-                };
+                let sel = export::Selection::from_params(s, p, export::Scope::Current)?;
                 let path = str_param(p, "path");
-                let parts = export_parts(s, &fmt, scope)?;
+                let parts = export_parts(s, &fmt, &sel)?;
                 let text = is_text(&fmt);
                 let Some(path) = path else {
                     return match parts.as_slice() {
@@ -168,10 +165,15 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].free = Some((x, y));
             Ok(json!({}))
         }),
-        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ); avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück", not_root, |s, p| {
+        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ); avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück. Beim zentralen Thema bewegt sich nur das Thema, die Äste bleiben (ganze Map: map.move)", always, |s, p| {
             let id = s.target(p)?;
             let mut dx = coord(p, "dx", 0.0);
             let mut dy = coord(p, "dy", 0.0);
+            if id == s.map.root && !s.map.style.layout.center_moves_alone() {
+                // Mitte ist fester Teil der Zeichnung (Achse, Tabelle, Ringe): die ganze Map bewegt sich
+                s.map.move_all((dx, dy));
+                return Ok(json!({"dx": dx, "dy": dy, "map": true}));
+            }
             if p.get("avoid").and_then(Json::as_bool) == Some(true) {
                 (dx, dy) = avoid_move(&s.map, id, (dx, dy));
             }
@@ -185,11 +187,25 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"dx": dx, "dy": dy}))
         }),
-        cmd!("node.resetPosition", "Lage zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool} – hebt freie Verschiebungen auf (Teilbaum oder ganze Map)", always, |s, p| {
+        cmd!("map.move", "Map verschieben", [], None, "{dx: number, dy: number} – verschiebt die ganze Map (alle Punkte) auf der Arbeitsfläche; Blatt und Raster bleiben liegen", always, |s, p| {
+            let (dx, dy) = (coord(p, "dx", 0.0), coord(p, "dy", 0.0));
+            s.map.move_all((dx, dy));
+            let (x, y) = s.map.shift();
+            Ok(json!({"x": x, "y": y}))
+        }),
+        cmd!("node.resetPosition", "Lage zurücksetzen", ["Gestalten", "Anordnung"], None, "{id|path|find?, all?: bool, only?: bool} – hebt freie Verschiebungen auf (Teilbaum oder ganze Map; only: nur dieser Punkt); beim zentralen Thema auch die Verschiebung der ganzen Map", always, |s, p| {
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
             let start = if all { s.map.root } else { s.target(p)? };
-            let mut stack = vec![start];
             let mut count = 0;
+            if start == s.map.root && s.map.shift() != (0.0, 0.0) {
+                s.map.set_shift((0.0, 0.0));
+                count += 1;
+            }
+            if !all && p.get("only").and_then(Json::as_bool) == Some(true) {
+                count += usize::from(s.map.nodes[start].offset.take().is_some());
+                return Ok(json!({"reset": count}));
+            }
+            let mut stack = vec![start];
             while let Some(id) = stack.pop() {
                 if s.map.nodes[id].offset.take().is_some() {
                     count += 1;

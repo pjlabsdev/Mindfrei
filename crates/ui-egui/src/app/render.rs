@@ -12,17 +12,39 @@ pub(super) const FONT_SYMBOLS: &[u8] = include_bytes!("../../../../assets/fonts/
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn svg_options() -> resvg::usvg::Options<'static> {
-    let mut opt = resvg::usvg::Options::default();
-    let db = opt.fontdb_mut();
-    for (_, _, r, b) in crate::fonts::FONTS {
-        db.load_font_data(r.to_vec());
-        db.load_font_data(b.to_vec());
-    }
-    db.load_font_data(FONT_SYMBOLS.to_vec());
+    // einmal je Programmlauf: die Schriften des Systems zu lesen dauert
+    static DB: std::sync::OnceLock<std::sync::Arc<resvg::usvg::fontdb::Database>> = std::sync::OnceLock::new();
+    resvg::usvg::Options { fontdb: DB.get_or_init(|| std::sync::Arc::new(export_fonts())).clone(), ..Default::default() }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn export_fonts() -> resvg::usvg::fontdb::Database {
+    use resvg::usvg::fontdb::{Database, Language, Source, Weight};
+    let mut db = Database::new();
     // Emoji und Zeichen außerhalb des Katalogs aus dem System
     db.load_system_fonts();
-    db.set_sans_serif_family("Fira Sans");
-    opt
+    // mitgelieferte Schriften gelten vor gleichnamigen installierten, sonst passten die gemessenen
+    // Breiten nicht zum Export
+    let same: Vec<_> = db.faces().filter(|f| f.families.iter().any(|(n, _)| crate::fonts::canonical(n).is_some())).map(|f| f.id).collect();
+    for id in same {
+        db.remove_face(id);
+    }
+    for (name, _, r, b) in crate::fonts::FONTS {
+        for (data, weight) in [(r, Weight::NORMAL), (b, Weight::BOLD)].into_iter().filter(|x| !x.0.is_empty()) {
+            for id in db.load_font_source(Source::Binary(std::sync::Arc::new(*data))) {
+                // in manchen Dateien steht der Name eines anderen Schnitts („… Light“): Katalogname gilt
+                if let Some(mut face) = db.face(id).cloned() {
+                    face.families = vec![(name.to_string(), Language::English_UnitedStates)];
+                    face.weight = weight;
+                    db.remove_face(id);
+                    db.push_face_info(face);
+                }
+            }
+        }
+    }
+    db.load_font_data(FONT_SYMBOLS.to_vec());
+    db.set_sans_serif_family(crate::fonts::DEFAULT);
+    db
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -135,18 +157,29 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn register_renderer() {
     engine::set_renderer(render_headless);
+    engine::set_measurer(page_tools::measure_headless);
 }
 
 /// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+pub(super) fn render_headless(s: &Session, kind: &str, sel: &export::Selection) -> Result<Vec<Vec<u8>>, String> {
+    with_headless(s, |app, _| app.export_pages(kind, sel))
+}
+
+/// Führt `f` mit einer App ohne Fenster aus, die eine Kopie der Sitzung geöffnet hat.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui::Context) -> R) -> R {
     let lang = crate::i18n::current().code;
-    let ctx = egui::Context::default();
-    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
-    let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
-    out.textures_delta.clear();
-    app.s = s.clone();
-    let r = app.export_pages(kind, scope);
+    let r = fonts_rt::with_own_fonts(|| {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+        out.textures_delta.clear();
+        app.s = s.clone();
+        *app.images.base.borrow_mut() = s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+        app.load_map_fonts_now(&ctx);
+        f(&mut app, &ctx)
+    });
     // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
     crate::i18n::set(Some(lang));
     r
@@ -239,9 +272,7 @@ impl Mindfrei {
         if font != self.ui_font {
             self.ui_font = font;
             install_fonts(&self.fonts_ctx, self.ui_font.as_deref());
-            self.widths.clear();
-            self.lines_memo.clear();
-            self.sizes.get_mut().clear();
+            self.forget_text_sizes();
         }
     }
 
@@ -291,7 +322,8 @@ pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
         let r = format!("pj:{name}");
         let b = format!("pj:{name}:bold");
         fonts.font_data.insert(r.clone(), Arc::new(egui::FontData::from_static(regular)));
-        fonts.font_data.insert(b.clone(), Arc::new(egui::FontData::from_static(boldf)));
+        // ohne fetten Schnitt dient der normale, das Zeichnen macht ihn fetter (`fonts_rt::faux_bold`)
+        fonts.font_data.insert(b.clone(), Arc::new(egui::FontData::from_static(if boldf.is_empty() { regular } else { boldf })));
         let mut fam = vec![r];
         fam.extend(fallback.iter().cloned());
         fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, false).into()), fam);
@@ -299,6 +331,7 @@ pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
         famb.extend(bold.iter().cloned());
         fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, true).into()), famb);
     }
+    fonts_rt::register(&mut fonts, &fallback, &bold);
     // Fira selbst als benannte Familie: Standardschrift der Map (und Vorschau in Auswahllisten)
     fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback);
     fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", true).into()), bold);

@@ -81,7 +81,7 @@ pub(super) fn window_buttons(ctx: &egui::Context, k: &Tok, id: egui::Id, control
                         ui.painter().line_segment([m + vec2(5.0, -5.0), m - vec2(5.0, -5.0)], stroke);
                     }
                 }
-                if resp.on_hover_text(label).clicked() {
+                if resp.tip_icon(label).clicked() {
                     match kind {
                         "minimize" => ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
                         "maximize" => ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized)),
@@ -150,7 +150,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
                     let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
-                    if zl.on_hover_text(crate::i18n::tr("Auf 100 % setzen")).clicked() {
+                    if zl.tip(crate::i18n::tr("Auf 100 % setzen")).clicked() {
                         app.zoom = 1.0;
                         app.center_on = Some(app.s.sel);
                     }
@@ -178,8 +178,8 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         } else if resp.hovered() {
                             ui.painter().rect_filled(r, 3.0, k.hover);
                         }
-                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, k.dim, k.dim);
-                        if resp.on_hover_text(crate::i18n::tr(tip)).clicked() && app.s.map.style.layout != kind {
+                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(18.0, 18.0)), icon, k.dim, k.dim);
+                        if resp.tip_icon(crate::i18n::tr(tip)).clicked() && app.s.map.style.layout != kind {
                             app.set_layout(kind);
                         }
                     }

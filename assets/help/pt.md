@@ -41,13 +41,14 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 ## Barra de título
 
 - **Salvamento automático:** com a chave ligada, o Mindfrei grava cada alteração imediatamente no arquivo aberto. Só funciona em mapas que já têm arquivo.
-- **Acesso rápido:** Salvar, Desfazer e Refazer ficam sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
+- **Acesso rápido:** os comandos de que você mais precisa, sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
+- **Personalizar o acesso rápido:** o menu **⋯** liga e desliga os comandos comuns. **Mais comandos …** mostra todos os comandos por grupo: adicionar, remover, ordenar, inserir separadores, redefinir, importar e exportar como arquivo. Ali você também escolhe se a barra fica acima ou abaixo da faixa de opções. Mais rápido: clique com o botão direito em um botão da faixa de opções e escolha **Adicionar à barra de acesso rápido**.
 - **Título:** o nome do arquivo. Um ponto depois do nome indica alterações não salvas. Em mapas sem arquivo, aparece aqui o tópico central.
 - **Compartilhar:** exportar ou salvar uma cópia.
 
 ## Faixa de opções e guias
 
-A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde.
+A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
@@ -58,6 +59,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
 - **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
 
 Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.
@@ -117,6 +119,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
 - **Inserir › Virar principal** (também com o botão direito) transforma o tópico selecionado e seus subtópicos em tópico principal do tópico central. **Inserir › Tópico principal**, por outro lado, adiciona um novo e vazio.
 - Com o mouse: arraste o tópico. Se **Layout › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
+- O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Edição e seleção**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes.
 - `⌘⌥` mais as setas desloca um tópico livremente em pequenos passos.
 - **Layout › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
 
@@ -125,6 +128,8 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
 - Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”.
 - `⌘⌥V` (**Colar especial**) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples.
+- **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
+- `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico.
 - `⌘Insert` copia a seleção como subtópico dentro do tópico selecionado.
 - `⌘D` duplica o tópico com seu ramo.
 - **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos.
@@ -171,7 +176,7 @@ A interface e a área de trabalho são ajustadas separadamente:
 
 ## Mostrar
 
-- **Grade:** grade de pontos no fundo.
+- **Grade:** grade no fundo. A seta ao lado ativa o encaixe e abre as configurações da grade (capítulo sobre design, cores e página).
 - **Mapa geral:** pequena visão geral no canto inferior direito.
 - **Propriedades:** painel lateral com todos os dados do tópico selecionado.
 
@@ -194,6 +199,8 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 - **Imagem** insere uma imagem no tópico. Você também pode arrastar um arquivo de imagem para o tópico.
 - Quando o tópico tem imagem, o botão oferece mais ferramentas: girar, espelhar, cortar, tamanho e posição da imagem em relação ao texto.
+- Enquanto um tópico com imagem estiver selecionado, a guia **Formato de Imagem** aparece depois de todas as outras; um clique duplo na imagem a abre. Ela reúne brilho, contraste e saturação, cor, efeitos e transparência, estilos de imagem prontos, forma, borda e sombra, o texto alternativo, a posição em relação ao texto, girar, espelhar, recortar e o tamanho exato em centímetros.
+- Correções, estilos e bordas não alteram a imagem inserida: **Redefinir** a recupera. Girar, recortar e **Compactar** alteram os dados da imagem e podem ser desfeitos com `⌘Z`.
 - **Clip-art** oferece imagens incluídas em grupos, por exemplo ideia, estrela, foguete ou equipe.
 - **Incorporar imagens** copia as imagens vinculadas para dentro do arquivo do mapa, para que apareçam também em outros computadores.
 
@@ -223,14 +230,16 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Tabela
 
-**Inserir › Tabela** cria uma tabela dentro do tópico ou a abre para edição.
+**Inserir › Tabela** abre uma grade: passe pelos quadrados até o tamanho estar certo (o mapa já mostra a tabela como prévia) e clique. O menu oferece ainda **Inserir tabela …** com números exatos, **Desenhar tabela**, **Converter texto em tabela …** e **Tabelas rápidas**, como calendário ou detalhamento de custos.
 
-- A primeira linha é a linha de cabeçalho. Um clique seleciona uma célula, Shift-clique um intervalo.
-- Inserir linhas e colunas (acima, abaixo, à esquerda, à direita) e excluí-las.
-- **Mesclar** células e dividi-las de novo, trocar linhas e colunas.
-- **Calcular:** soma, média, contagem, máximo e mínimo de uma coluna (resultado abaixo) ou de uma linha (resultado à direita).
-- Definir a cor da célula e a largura da coluna.
-- **Colar de planilha:** cole células separadas por tabulação, ponto e vírgula ou vírgula; isso substitui a tabela.
+- **Escrever:** clique em uma célula e digite. `Tab` vai para a próxima célula e acrescenta uma linha depois da última, `Shift+Tab` volta, Enter cria um parágrafo na célula.
+- **Selecionar:** arraste sobre as células. Um clique à esquerda de uma linha ou acima de uma coluna a seleciona inteira; a alça no canto superior esquerdo, a tabela toda.
+- **Redimensionar:** arraste as linhas entre linhas ou colunas. Um clique duplo na linha de uma coluna ajusta a largura ao conteúdo.
+- **Inserir e excluir:** o ⊕ na borda da tabela, um clique com o botão direito ou a guia **Layout da tabela**. Backspace exclui as linhas ou colunas inteiras selecionadas, `Delete` apenas esvazia as células.
+- **Formatar:** enquanto uma tabela está selecionada, a guia **Design da tabela** oferece estilos, sombreamento e bordas. Negrito, itálico, sublinhado, tamanho, cor e alinhamento da guia Início valem para as células selecionadas.
+- **Calcular:** **Layout da tabela › Fórmula**, por exemplo `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcula.
+
+> `Esc` sai da tabela e seleciona o tópico novamente.
 
 ## Fórmula
 
@@ -252,17 +261,17 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Contorno
 
-**Contorno** desenha uma moldura em volta do tópico e dos subtópicos para mostrar o que vai junto. Você pode mudar a cor do contorno; outro clique o remove.
+**Contorno** desenha uma moldura em volta do tópico e dos subtópicos para mostrar o que vai junto. Você pode mudar a cor do contorno; outro clique o remove. A moldura fica livre de tudo o que não lhe pertence: os ramos vizinhos afastam-se.
 
 ## Resumo
 
-**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique duas vezes no rótulo para alterá-lo. Outro clique no botão remove o resumo.
+**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique no rótulo para alterá-lo; `Enter` confirma, `Esc` descarta. Negrito, itálico e sublinhado são ajustados no painel de propriedades. Outro clique no botão remove o resumo.
 
 # Formatar texto e tópicos {#format}
 
 ## Fonte (guia Página Inicial)
 
-- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 20 fontes (sem serifa, com serifa, monoespaçada, manuscrita), para que os mapas tenham a mesma aparência em qualquer computador.
+- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5.
 - `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
 - Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, tachado.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
@@ -281,6 +290,13 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.
 - **Marcador:** fundo colorido como com um marca-texto.
 
+## Escolher cores e salvá-las como modelo
+
+Toda escolha de cor termina com a roda de cores ou **Mais cores …**. Ali você ajusta qualquer cor RGB: no campo de cor, como matiz, saturação e brilho, como vermelho, verde e azul (0–255) ou como valor hexadecimal.
+
+- **Salvar como modelo:** ajuste a cor, digite um nome em “Cores próprias” e clique em **Salvar**. A cor fica disponível em todos os menus de cores e em todos os mapas.
+- **Renomear, substituir, excluir:** clique na cor própria na janela, altere o nome ou a cor e escolha o botão correspondente.
+
 ## Salvar designs próprios
 
 Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Formatar › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
@@ -291,12 +307,12 @@ A guia **Layout** define como os ramos são organizados.
 
 ## Layout
 
-O Mindfrei oferece 29 layouts, entre eles:
+O Mindfrei oferece 31 layouts, entre eles:
 
 - **Mapa mental:** ramos para os dois lados. **Direita** ou **Esquerda:** todos os ramos para um lado.
 - **Organograma** para baixo ou para cima, **Árvore** e **Tabela em árvore**.
 - **Linha do tempo** horizontal, vertical, de um lado só ou em linhas.
-- **Espinha de peixe** (causa e efeito) com a cabeça à direita ou à esquerda.
+- **Espinha de peixe** (causa e efeito) com a cabeça à direita, à esquerda, em cima ou em baixo (escolha em **Orientação**).
 - **Chave** à direita, à esquerda ou dos dois lados.
 - **Matriz** em linhas ou colunas, **Grade**, **Quatro cantos**, **Radial**, **Diagrama solar** e **Bolhas**.
 
@@ -306,6 +322,8 @@ O layout vale para o mapa inteiro ou, se você selecionar antes um tópico, só 
 - **Equilibrar:** distribui os tópicos principais igualmente pelos dois lados.
 - **Posição livre:** arrastar move os tópicos livremente em vez de pendurá-los em outro lugar (veja o capítulo “Criar e editar tópicos”).
 - **Redefinir posição** e **Redefinir forma da linha:** desfazem posições livres ou linhas curvadas.
+
+Ao mudar para outro layout, as posições livres e os ramos curvados são desfeitos para que nada se sobreponha. **Desfazer** recupera-os.
 
 ## Forma e linha
 
@@ -332,7 +350,7 @@ A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas,
 ## Fundo
 
 - **Espaçamento:** compacto, normal ou amplo entre os tópicos.
-- **Grade:** grade de pontos no fundo.
+- **Grade:** grade no fundo.
 - **Fundo:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
 - **Marca d’água:** texto como “Rascunho” ou “Confidencial” bem claro sobre o mapa inteiro, também na exportação e na impressão.
 
@@ -342,13 +360,25 @@ A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas,
 
 ## Página e papel
 
-Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
+Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** com todas as configurações da folha. Ela fica aberta até você clicar em um tópico, pressionar Esc ou escolher **Fechar papel**. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
 
-- Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
-- **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. No menu de papel e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
+- **Tamanho:** um tamanho da lista ou **Ilimitado** sem folha. **Largura** e **Altura** definem um tamanho próprio.
+- **Margens da página:** predefinições de estreita a larga ou valores próprios para cada lado.
+- **Cor do papel:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
+- **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
+- **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
 - **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
 - **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
 - **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
+
+## Grade
+
+**Ajustes da grade** abre a janela com visualização. Há pontos, linhas e cruzes, por exemplo como papel milimetrado.
+
+- **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes.
+- **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.
+- **Alinhar à grade:** tópicos movidos livremente encaixam ao arrastar. Ctrl ou ⌘ ao arrastar suspende.
+- **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade.
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -368,8 +398,10 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 
 - Você cria tarefas com **Inserir › Tarefa**.
 - Uma tarefa pode ser marcada como **marco** (losango).
+- Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - “DU” significa dias úteis (de segunda a sexta).
 - **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
+- **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas do calendário** (ISO 8601).
 
 ## Brainstorming
@@ -413,7 +445,7 @@ Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio m
 - Um clique em uma guia mostra a página, um clique duplo a renomeia.
 - O sinal de mais adiciona uma nova página.
 - Um clique com o botão direito oferece: renomear, copiar página, mover para a esquerda ou direita, excluir página.
-- Ao exportar, você escolhe **Somente a página atual** ou **Todas as páginas**. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem todas as páginas em um arquivo.
+- Ao exportar e imprimir, você escolhe em **Páginas** a página **atual**, **todas** ou páginas avulsas. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem as páginas em um arquivo.
 
 # Carimbo e folha normalizada {#schriftkopf}
 
@@ -491,14 +523,23 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 - **Office:** Word (esquema com títulos, notas e tarefas), Excel (uma linha por tópico), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides).
 - **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
-- **Exportar ramo:** apenas o tópico selecionado com seus subtópicos, em um arquivo próprio.
-- **Exportação em lote:** vários arquivos de mapa de uma vez como PDF.
+- **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).
+- **Exportação em lote:** vários arquivos de mapa de uma vez, com formato e conteúdo à escolha.
 
 O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino já existir, ele pergunta antes.
 
+### O que é exportado
+
+Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo. A visualização mostra exatamente o resultado:
+
+- **Conteúdo:** mapa mental, diagrama de Gantt, esquema ou quadro Kanban. Já vem escolhido o modo que está na tela.
+- **Abrangência** e **Níveis:** tudo ou somente os ramos selecionados, se quiser só até determinado nível.
+- **Período** e **Linha do tempo:** somente no diagrama de Gantt. Ele mostra então as tarefas que caem no período.
+- **Incluir:** deixe de fora notas, comentários, tarefas, tags, links, imagens e outros, um a um.
+
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações. Pressione `⌘P` ali mais uma vez para abrir logo a visualização de impressão do sistema.
 
 # Localizar, substituir, ortografia {#suchen}
 
@@ -517,14 +558,14 @@ O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino 
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio. Em **Dicas de tela** você ativa ou desativa as explicações que aparecem quando o mouse para sobre um controle: separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
-- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão).
+- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão). Também: o que arrastar o tópico central move, o que copiar inclui e como tópicos e imagens copiados são colados.
 - **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
 - **Atalhos de teclado:** atalhos próprios para qualquer comando.
-- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, o número de arquivos recentes (0 a 50) e as etapas para desfazer (10 a 1000).
+- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, o número de arquivos recentes (0 a 50) e as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
 
 **Todas as configurações para o padrão** restaura tudo.
 
@@ -549,7 +590,7 @@ O programa `mindfrei-cli` acompanha os pacotes para Windows e Linux. Exemplos:
 - `mindfrei-cli commands` lista todos os comandos.
 - `mindfrei-cli new plan.mm "Projeto" 1` cria um novo mapa a partir do modelo 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Análise"}'` executa um comando.
-- `mindfrei-cli show plan.mm` mostra o esquema, `mindfrei-cli export plan.mm md plan.md` exporta.
+- `mindfrei-cli show plan.mm` mostra o esquema, `mindfrei-cli export plan.mm md plan.md` exporta. Com `--view gantt`, desenha o diagrama de Gantt.
 
 Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do terceiro tópico principal) ou `find` (texto exato). Arquivos protegidos com senha a obtêm da variável de ambiente `MINDFREI_PASSWORD`.
 

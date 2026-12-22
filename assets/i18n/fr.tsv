@@ -165,7 +165,6 @@ Präsen-\ntation	Présen-\ntation
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Sélectionnez un sujet › Insertion › Tâche › indiquez début et fin (p. ex. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Supprimer le sujet et ses sous-sujets (Suppr)
 Punkte	Sujets
-Punktraster im Hintergrund	Grille de points en arrière-plan
 Rahmen um den Punkt und seine Unterpunkte	Cadre autour du sujet et de ses sous-sujets
 Rand	Marge
 Raster	Grille
@@ -237,7 +236,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Aller au résultat suivant (E
 Zurück	Retour
 Zusammen-\nfassung	Résu-\nmé
 Zwischenablage	Presse-papiers
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Ouvre l’aperçu avant impression du système avec cette mise en page
 Über\nMindfrei	À propos\nde Mindfrei
 Übersichtskarte	Vue d’ensemble
 Übersichtskarte unten rechts zeigen	Afficher la vue d’ensemble en bas à droite
@@ -379,6 +377,9 @@ Erste Schritte	Premiers pas
 AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)	Enregistrement auto : enregistrer après chaque modification (cartes avec fichier)
 Eine Ebene tiefer	Un niveau plus bas
 Eine Ebene höher	Un niveau plus haut
+Zum Hauptast machen	Transformer en sujet principal
+Zum Hauptast	En sujet principal
+Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen	Faire du sujet sélectionné et de ses sous-sujets un sujet principal du sujet central
 eine Ebene tiefer	un niveau plus bas
 eine Ebene höher	un niveau plus haut
 Zum zentralen Thema	Aller au sujet central
@@ -413,7 +414,6 @@ Umschalt	Maj
 Pfeil hoch	Flèche haut
 Pfeil runter	Flèche bas
 Willkommen bei Mindfrei	Bienvenue dans Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	Le sujet central et les sujets principaux sont toujours en gras
 Bilder	Images
 {} Bilder eingebettet	{} images incorporées
 Importiert: {} – beim Speichern als .mm	Importé : {} – enregistré en .mm
@@ -467,7 +467,6 @@ Punkt umgehängt	Sujet déplacé
 Seite wechseln	Changer de page
 (Alt-Klick öffnet den Link)	(Alt-clic ouvre le lien)
 Über Mindfrei	À propos de Mindfrei
-Schriften: {} (SIL Open Font License)	Polices : {} (SIL Open Font License)
 Ungespeicherte Änderungen	Modifications non enregistrées
 Keine Farbe	Aucune couleur
 Bild zu groß	Image trop grande
@@ -797,13 +796,11 @@ Normal	Normal
 Weit	Large
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparent : export d’image sans arrière-plan
 Papier	Papier
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Format du papier du canevas (A4, A3, Lettre, portrait ou paysage, illimité) – vaut aussi pour l’impression et le PDF
 Unbegrenzt (ohne Blatt)	Illimité (sans feuille)
-Drucken und PDF nutzen dasselbe Blatt.	L’impression et le PDF utilisent la même feuille.
 Blatt hochkant	Feuille en portrait
 Blatt im Querformat	Feuille en paysage
 Hoch oder quer, je nach Form der Map	Portrait ou paysage, selon la forme de la carte
-Alle 29 Anordnungen zeigen	Afficher les 29 dispositions
+Alle 31 Anordnungen zeigen	Afficher les 31 dispositions
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design « {} » – couleurs « {} », {}, {}, police {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Recueillir rapidement des idées et les glisser dans des groupes
@@ -911,7 +908,7 @@ Karte verschieben	Déplacer la carte
 nur Karten (Unterpunkte der Spalten) lassen sich verschieben	seules les cartes (sous-sujets des colonnes) peuvent être déplacées
 dorthin kann die Karte nicht	la carte ne peut pas aller là
 `size` muss eine Zahl sein	`size` doit être un nombre
-Schriftgröße von 6 bis 96	taille de police de 6 à 96
+Schriftgröße von 1 bis 400	taille de police de 1 à 400
 unbekannte Ausrichtung „{}“	alignement inconnu « {} »
 unbekannte Schrift „{}“	police inconnue « {} »
 `text` fehlt	`text` manquant
@@ -1011,6 +1008,12 @@ Klammer rechts	Accolade à droite
 Klammer links	Accolade à gauche
 Klammer beidseitig	Accolade des deux côtés
 Fischgräte links	Arête de poisson à gauche
+Fischgräte oben	Arête de poisson en haut
+Fischgräte unten	Arête de poisson en bas
+Kopf rechts	Tête à droite
+Kopf links	Tête à gauche
+Kopf oben	Tête en haut
+Kopf unten	Tête en bas
 Zeitachse senkrecht	Frise verticale
 Zeitachse in Zeilen	Frise en lignes
 Zeitachse einseitig	Frise d’un seul côté
@@ -1610,7 +1613,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	T
 Sperren	Verrouiller
 Sperren / Entsperren	Verrouiller / déverrouiller
 Stapelexport	Export par lot
-Stapelexport (PDF)	Export par lot (PDF)
 Stapelexport …	Export par lot …
 Streifen	Rayures
 Strichart	Type de trait
@@ -1640,7 +1642,6 @@ Waagrecht verteilen	Répartir horizontalement
 Weitere Exporte	Autres exports
 Word	Word
 Zettel	Fiche
-Zielordner für den Stapelexport (PDF)	Dossier cible de l’export par lot (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Mettre chiffres et + − = ( ) en exposant ou en indice
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Sélectionnez plusieurs sujets à fusionner (⌘-clic)
 Zurücksetzen	Réinitialiser
@@ -1894,7 +1895,6 @@ Folie aus Thema	Diapositive du sujet
 Folienübersicht	Vue des diapositives
 Folienleiste schließen	Fermer le volet des diapositives
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Suite automatique : vue d'ensemble, puis une diapositive par branche principale. Toute modification crée vos propres diapositives.
-+ Folie aus Thema	+ Diapositive du sujet
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Diapositive avec le sujet sélectionné et ses sous-sujets
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recréer les diapositives : vue d'ensemble, puis une par branche principale
 Klick zeigt das Thema, Doppelklick benennt um	Clic : afficher le sujet, double-clic : renommer
@@ -1907,7 +1907,6 @@ Folie nach vorn	Avancer la diapositive
 Folie nach hinten	Reculer la diapositive
 Präsentation ab dieser Folie	Présentation à partir de cette diapositive
 Alle löschen	Tout supprimer
-▶ Präsentation	▶ Présentation
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	La première ligne est l'en-tête. Clic : une cellule, Maj+clic : une plage.
 Zeilen und Spalten	Lignes et colonnes
 Zeile darüber	Ligne au-dessus
@@ -2286,7 +2285,6 @@ Breit	Large
 Gliederung schmal	Plan étroit
 Gliederung breit	Plan large
 Aufzählung in der Notiz	Liste dans la note
-Aufzählung ▾	Liste ▾
 • Punkt	• Puce
 – Strich	– Tiret
 ☐ Kästchen	☐ Case
@@ -2528,7 +2526,6 @@ Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
 Blätter	Feuilles
 Gewähltes Feld	Champ sélectionné
-Platzhalter ▾	Espace réservé ▾
 Schriftkopf schließen	Fermer le cartouche
 Vorlage	Modèle
 Vorlagen …	Modèles …
@@ -2583,11 +2580,655 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Tabelle zeichnen	Dessiner un tableau
+Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Sélectionner une cellule, une colonne, une ligne ou tout le tableau
+Zelle auswählen	Sélectionner la cellule
+Spalte auswählen	Sélectionner la colonne
+Zeile auswählen	Sélectionner la ligne
+Tabelle auswählen	Sélectionner le tableau
+Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)	Afficher les bordures absentes en pointillés (à l’écran seulement)
+Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite	Alignement, marges, hauteur de ligne et largeur de colonne
+Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen	Tracez des lignes dans le tableau pour fractionner des cellules ; faites glisser dans un espace vide pour dessiner un nouveau tableau
+Linien zwischen Zellen wegnehmen: die Zellen werden verbunden	Supprimer les lignes entre les cellules : les cellules sont fusionnées
+Darüber	Au-dessus
+Darunter	En dessous
+Zeilen oberhalb einfügen	Insérer des lignes au-dessus
+Zeilen unterhalb einfügen	Insérer des lignes en dessous
+Zellen …	Cellules …
+Einzelne Zellen einfügen und die übrigen verschieben	Insérer des cellules isolées et décaler les autres
+Spalten nach links einfügen	Insérer des colonnes à gauche
+Spalten nach rechts einfügen	Insérer des colonnes à droite
+Zellen, Spalten, Zeilen oder die Tabelle löschen	Supprimer des cellules, des colonnes, des lignes ou le tableau
+Zellen löschen …	Supprimer les cellules …
+Spalten löschen	Supprimer les colonnes
+Zeilen löschen	Supprimer les lignes
+Tabelle löschen	Supprimer le tableau
+Zusammenführen	Fusionner
+Markierte Zellen zu einer verbinden	Fusionner les cellules sélectionnées en une seule
+Markierte Zellen in mehrere teilen	Fractionner les cellules sélectionnées en plusieurs
+Tabelle teilen	Fractionner le tableau
+Ab dieser Zeile eine eigene Tabelle in einem neuen Thema	À partir de cette ligne, un tableau séparé dans un nouveau sujet
+Zellengröße	Taille de la cellule
+Auto-\nAnpassen	Ajustement\nauto
+Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajuster la largeur des colonnes au contenu ou à la fenêtre, ou la figer
+Inhalt automatisch anpassen	Ajuster au contenu
+Fenster automatisch anpassen	Ajuster à la fenêtre
+Feste Spaltenbreite	Largeur de colonne fixe
+Zeilenhöhe	Hauteur de ligne
+Zeilen gleichmäßig verteilen	Distribuer les lignes uniformément
+Spalten gleichmäßig verteilen	Distribuer les colonnes uniformément
+Text {} {}	Texte {} {}
+Text-\nrichtung	Orientation\ndu texte
+Textrichtung	Orientation du texte
+Text in den markierten Zellen drehen	Faire pivoter le texte des cellules sélectionnées
+Zellen-\nabstände	Marges de\nla cellule
+Abstand zwischen Rahmen und Text	Espace entre la bordure et le texte
+Zeilen nach bis zu drei Spalten sortieren	Trier les lignes selon trois colonnes au maximum
+In Text	En texte
+Tabelle in normalen Text umwandeln	Convertir le tableau en texte normal
+In der Zelle rechnen: Summe, Mittelwert, eigene Formel	Calculer dans la cellule : somme, moyenne, formule personnelle
+Transponieren	Transposer
+Zeilen und Spalten vertauschen	Permuter lignes et colonnes
+Spalte hier einfügen	Insérer une colonne ici
+Zeile hier einfügen	Insérer une ligne ici
+{}×{}-Tabelle	Tableau {}×{}
+Tabelle einfügen …	Insérer un tableau …
+Text in Tabelle umwandeln …	Convertir le texte en tableau …
+Text in Tabelle umwandeln	Convertir le texte en tableau
+Dafür zuerst eine Tabelle auswählen	Sélectionnez d’abord un tableau
+Zellen einfügen …	Insérer des cellules …
+Zellen teilen …	Fractionner les cellules …
+Tabelleneigenschaften …	Propriétés du tableau …
+Tabelleneigenschaften	Propriétés du tableau
+Wie das Thema	Comme le sujet
+Überschrift	Ligne d’en-tête
+Erste Zeile hervorheben	Mettre en évidence la première ligne
+Ergebniszeile	Ligne de total
+Letzte Zeile hervorheben	Mettre en évidence la dernière ligne
+Gebänderte Zeilen	Lignes à bandes
+Zeilen abwechselnd tönen	Ombrer une ligne sur deux
+Erste Spalte	Première colonne
+Erste Spalte hervorheben	Mettre en évidence la première colonne
+Letzte Spalte	Dernière colonne
+Letzte Spalte hervorheben	Mettre en évidence la dernière colonne
+Gebänderte Spalten	Colonnes à bandes
+Spalten abwechselnd tönen	Ombrer une colonne sur deux
+Alle Tabellenformatvorlagen	Tous les styles de tableau
+Hintergrundfarbe der markierten Zellen	Couleur de fond des cellules sélectionnées
+Wie die Formatvorlage	Comme le style
+Farbe der Rahmenlinien	Couleur des bordures
+Rahmenlinien der markierten Zellen setzen oder entfernen	Ajouter ou supprimer les bordures des cellules sélectionnées
+Rahmen\nübertragen	Reproduire\nla bordure
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Passez le stylet sur les lignes pour leur donner ce style, cette épaisseur et cette couleur
+Stiftart: Muster der Rahmenlinien	Style de stylet : motif des bordures
+Stiftstärke: Breite der Rahmenlinien	Épaisseur du stylet : largeur des bordures
+Stiftfarbe	Couleur du stylet
+Kein	Aucun
+Kein Rahmen	Aucune bordure
+{} Pt.	{} pt
+0,5	0,5
+Rahmenlinie unten	Bordure inférieure
+Rahmenlinie oben	Bordure supérieure
+Rahmenlinie links	Bordure gauche
+Rahmenlinie rechts	Bordure droite
+Alle Rahmenlinien	Toutes les bordures
+Rahmenlinien außen	Bordures extérieures
+Rahmenlinien innen	Bordures intérieures
+Innere horizontale Rahmenlinie	Bordure intérieure horizontale
+Innere vertikale Rahmenlinie	Bordure intérieure verticale
+Gitternetz	Quadrillage
+Gitternetzlinien anzeigen	Afficher le quadrillage
+Zellen nach rechts verschieben	Décaler les cellules vers la droite
+Zellen nach unten verschieben	Décaler les cellules vers le bas
+Ganze Zeile einfügen	Insérer une ligne entière
+Ganze Spalte einfügen	Insérer une colonne entière
+Zellen einfügen	Insérer des cellules
+Zellen nach links verschieben	Décaler les cellules vers la gauche
+Zellen nach oben verschieben	Décaler les cellules vers le haut
+Ganze Zeile löschen	Supprimer la ligne entière
+Ganze Spalte löschen	Supprimer la colonne entière
+Zellen löschen	Supprimer des cellules
+Tabellengröße	Taille du tableau
+Spaltenanzahl:	Nombre de colonnes :
+Zeilenanzahl:	Nombre de lignes :
+Einstellung für optimale Breite	Comportement de l’ajustement automatique
+Feste Spaltenbreite:	Largeur de colonne fixe :
+Optimale Breite: Inhalt	Ajuster au contenu
+Optimale Breite: Fenster	Ajuster à la fenêtre
+Abmessungen für neue Tabellen speichern	Mémoriser les dimensions pour les nouveaux tableaux
+Zellen vor dem Teilen zusammenführen	Fusionner les cellules avant de fractionner
+Ausrichtung im Thema	Alignement dans le sujet
+Standardmäßige Zellenbegrenzungen	Marges de cellule par défaut
+Eigene Abstände	Marges personnalisées
+Links und rechts:	Gauche et droite :
+Oben und unten:	Haut et bas :
+Zeile	Ligne
+Spalte	Colonne
+Spalten	Colonnes
+Zeile {}	Ligne {}
+Zeilen {} bis {}	Lignes {} à {}
+Mindesthöhe festlegen:	Définir la hauteur minimale :
+Spalte {}	Colonne {}
+Spalten {} bis {}	Colonnes {} à {}
+Bevorzugte Breite:	Largeur préférée :
+Vertikale Ausrichtung	Alignement vertical
+Sortieren nach	Trier par
+Anschließend nach	Puis par
+Aufsteigend	Croissant
+Absteigend	Décroissant
+(ohne)	(aucune)
+Zahl	Nombre
+Liste enthält	La liste contient
+Keine Überschrift	Pas de ligne d’en-tête
+Formel in Zelle	Formule dans la cellule
+Formel für Zelle {}:	Formule pour la cellule {} :
+Funktion einfügen	Insérer une fonction
+Funktion:	Fonction :
+Zahlenformat:	Format de nombre :
+Ergebnis: {}	Résultat : {}
+Zellen heißen wie in einer Tabellenkalkulation A1, B2:B5; ABOVE, BELOW, LEFT und RIGHT meinen die Zellen daneben. F9 rechnet neu.	Les cellules se nomment comme dans un tableur : A1, B2:B5 ; ABOVE, BELOW, LEFT et RIGHT désignent les cellules voisines. F9 recalcule.
+Tabelle in Text umwandeln	Convertir le tableau en texte
+Text trennen durch	Séparer le texte par
+Text trennen bei	Séparer le texte à
+Absatzmarken	Marques de paragraphe
+Tabstopps	Tabulations
+Semikolons	Points-virgules
+Kommas	Virgules
+Andere:	Autre :
+Formatvorlagen, Schattierung und Rahmen der Tabelle	Styles, trame de fond et bordures du tableau
+Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle	Lignes, colonnes, taille, alignement et données du tableau
+Tabelle einfügen: Größe im Raster aufziehen, zeichnen, aus Text oder als Schnelltabelle	Insérer un tableau : choisir la taille dans la grille, le dessiner, à partir de texte ou comme tableau rapide
+Tabellarische Liste	Liste tabulaire
+Gegenüberstellung	Comparaison
+Stundenplan	Emploi du temps
+Kostenaufstellung	Détail des coûts
+Schnelltabellen	Tableaux rapides
+Schlicht	Simple
+Raster hell	Grille claire
+Raster mit farbigem Kopf	Grille avec en-tête coloré
+Raster kräftig	Grille soutenue
+Liste mit farbigem Kopf	Liste avec en-tête coloré
+Liste auf Farbe	Liste sur couleur
+Liste mit farbigem Text	Liste avec texte coloré
+Grau	Gris
+Türkis	Turquoise
+Mo	Lun
+Di	Mar
+Mi	Mer
+Do	Jeu
+Fr	Ven
+Sa	Sam
+So	Dim
+Punkt A	Point A
+Punkt B	Point B
+Punkt C	Point C
+Posten	Poste
+Menge	Quantité
+Betrag	Montant
+Arbeit	Travail
+Versand	Livraison
+Kriterium	Critère
+Variante 1	Option 1
+Variante 2	Option 2
+Vorteile	Avantages
+Nachteile	Inconvénients
+Zeichnen	Dessiner
+Schattierung	Trame de fond
+Tabellenentwurf	Création de tableau
+Tabellenlayout	Disposition du tableau
+Tabellenformatoptionen	Options de style de tableau
+Tabellenformatvorlagen	Styles de tableau
+Tabellenformatvorlage	Style de tableau
+oben	en haut
+mittig	au milieu
+unten	en bas
+zentriert	centré
+Designfarben	Couleurs du thème
+Was drucken	Que faut-il imprimer
+Was exportieren	Que faut-il exporter
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exporter plusieurs fichiers de cartes mentales à la fois, format et contenu au choix
+Exportieren: Inhalt wählen	Exporter : choisir le contenu
+Diagramm exportieren …	Exporter le diagramme …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagramme de Gantt en PDF ou image, période et contenu au choix
+Gantt-Diagramm	Diagramme de Gantt
+Kanban-Tafel	Tableau Kanban
+Callouts	Bulles
+Alle Punkte	Tous les sujets
+Nur Aufgaben mit Datum	Uniquement les tâches datées
+Umfang	Étendue
+Alles	Tout
+Ausgewählte Äste ({})	Branches sélectionnées ({})
+Ausgewählter Ast	Branche sélectionnée
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Uniquement les sujets sélectionnés sur la surface de travail avec leurs sous-sujets
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Sélectionnez d’abord un sujet sur la surface de travail
+Ebenen	Niveaux
+Bis Ebene {}	Jusqu’au niveau {}
+Eingeklappte Äste aufklappen	Déplier les branches repliées
+Zeitraum	Période
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date comme 2026-12-30 ou 30.12.2026 ; vide = tout
+Mit ausgeben	Inclure
+Aktuelle	Actuelle
+Auswahl	Sélection
+Die Vorschau lässt sich nicht zeichnen	Impossible de dessiner l’aperçu
+„{}“ ist kein Datum	« {} » n’est pas une date
+Der Zeitraum endet vor seinem Beginn	La période se termine avant son début
+Keine Seite gewählt	Aucune page sélectionnée
+Keine Aufgaben mit Datum in dieser Auswahl	Aucune tâche datée dans cette sélection
+Dateien wählen …	Choisir des fichiers …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporte plusieurs fichiers de cartes mentales l’un après l’autre dans un dossier.
+PDF-Dokument	Document PDF
+Nur die zuletzt gezeigte	Uniquement la dernière affichée
+Zielordner für den Stapelexport	Dossier cible de l’export par lot
+{} von {}	{} sur {}
+bis	au
+Beginn	Début
+GIF-Bild	Image GIF
+Öffnet die Druckvorschau des Systems	Ouvre l’aperçu avant impression du système
+Abgerundet mit Schatten	Arrondi avec ombre
+Abgerundete Ecken	Coins arrondis
+Alternativtext	Texte de remplacement
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Utiliser une autre image ; taille, style et corrections sont conservés
+Anpassen	Ajuster
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Description de l'image pour les lecteurs d'écran ; figure aussi dans l'export HTML et SVG
+Bild als Datei speichern	Enregistrer l'image dans un fichier
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Rogner l'image selon une forme et adoucir les bords
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Modifier l'image du sujet sélectionné : corrections, couleur, styles, position et taille
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolorer l'image : niveaux de gris, sépia, noir et blanc et plus
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copier l'image dans le presse-papiers pour la coller dans d'autres programmes
+Bild komprimieren	Compresser l'image
+Bild kopieren	Copier l'image
+Bild kopiert	Image copiée
+Bild links drehen	Faire pivoter l'image à gauche
+Bild rechts drehen	Faire pivoter l'image à droite
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Enregistrer l'image avec ses corrections et sa forme en PNG ou JPEG
+Bild waagrecht spiegeln	Retourner l'image horizontalement
+Bild senkrecht spiegeln	Retourner l'image verticalement
+Bild um 90° nach links drehen	Faire pivoter l'image de 90° à gauche
+Bild um 90° nach rechts drehen	Faire pivoter l'image de 90° à droite
+Bild um {} KB verkleinert	Image réduite de {} Ko
+Bild verkleinern, damit die Map-Datei kleiner wird	Réduire l'image pour alléger le fichier de la carte
+Bild vom Punkt entfernen	Supprimer l'image du sujet
+Bild waagrecht oder senkrecht spiegeln	Retourner l'image horizontalement ou verticalement
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Afficher l'image à sa taille d'insertion
+Bild zurücksetzen	Réinitialiser l'image
+Bild\nändern …	Modifier\nl'image …
+Bildform	Forme de l'image
+Bildformat	Format de l'image
+Register|Bildformat	Format de l'image
+Bildkorrektur	Corrections de l'image
+Bildrahmen	Bordure de l'image
+Bildschatten ein/aus	Ombre de l'image oui/non
+Bildschirm	Écran
+Bildvorlage	Style d'image
+Bildvorlagen	Styles d'images
+Das Bild ist schon klein genug	L'image est déjà assez petite
+Effekte	Effets
+Einbetten	Incorporer
+Farbe, Stärke und Strichart des Bildrahmens	Couleur, épaisseur et type de trait de la bordure de l'image
+Graustufen	Niveaux de gris
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Saisir la taille ou faire glisser la souris ; les proportions sont conservées
+Helligkeit	Luminosité
+Helligkeit, Kontrast und Sättigung	Luminosité, contraste et saturation
+Hohe Qualität	Haute qualité
+Höhe	Hauteur
+Kein Effekt	Aucun effet
+Komprimieren	Compresser
+Korrek-\nturen	Correc-\ntions
+Korrekturen zurücksetzen	Réinitialiser les corrections
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Réinitialiser corrections, couleur, effets, forme, bordure, ombre et taille
+Wärmer	Plus chaud
+Kühler	Plus froid
+Lage des Bilds zum Text	Position de l'image par rapport au texte
+Links vom Text	À gauche du texte
+Rechts vom Text	À droite du texte
+Über dem Text	Au-dessus du texte
+Unter dem Text	Sous le texte
+Mit Schatten	Avec ombre
+Original	Original
+Originalfarben	Couleurs d'origine
+Oval	Ovale
+Register Bildformat öffnen	Ouvrir l'onglet Format de l'image
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Rogner les bords, librement ou avec des proportions fixes
+Schwarzer Rahmen	Bordure noire
+Schwarzweiß	Noir et blanc
+Schärfen	Accentuer la netteté
+Seitenverhältnis	Proportions
+Sepia	Sépia
+Spiegeln	Retourner
+Sättigung	Saturation
+Transparenz	Transparence
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Enregistrer le fichier image lié dans la carte ; l'image peut ensuite être pivotée et rognée
+Verpixeln	Pixelliser
+Was ist auf dem Bild zu sehen?	Que montre l'image ?
+Weiche Kanten	Bords adoucis
+Weicher Schatten unter dem Bild	Ombre douce sous l'image
+Weichzeichnen	Flouter
+Weichzeichnen, schärfen oder verpixeln	Flouter, accentuer la netteté ou pixelliser
+Weißer Rahmen mit Schatten	Bordure blanche avec ombre
+Wie stark der Hintergrund durch das Bild scheint	Dans quelle mesure l'arrière-plan apparaît à travers l'image
+Zuerst einen Punkt mit Bild auswählen	Sélectionnez d'abord un sujet avec image
+Zuschneiden	Rogner
+Passend zu Office-Schriften	Équivalentes aux polices Office
+Überschriften	Titres
+Auf diesem Computer	Sur cet ordinateur
+Schrift suchen …	Rechercher une police …
+Keine Schrift gefunden	Aucune police trouvée
+Freie Schrift im Stil von {}	Police libre dans le style de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Taille de police : saisissez un nombre de 1 à 400 et appuyez sur Entrée
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Polices : {} polices libres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Mettre en forme l’étiquette
+wie {}	comme {}
+Anfang und Ende der Beziehung tauschen	Intervertir le début et la fin de la relation
+Aufzählung	Puces
+Beziehung wieder wie im Design zeichnen	Dessiner à nouveau la relation comme dans le thème
+Bilddatei auswählen und in den Punkt einfügen	Choisir un fichier image et l’insérer dans le sujet
+Danach den Punkt anklicken, zu dem der Link führen soll	Cliquez ensuite sur le sujet vers lequel le lien doit mener
+Datum und Uhrzeit der Erinnerung wählen	Choisir la date et l’heure du rappel
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	L’info-bulle explique ce que fait un bouton ou une icône dès que la souris s’y arrête.
+Diese Beziehung löschen; die Punkte bleiben	Supprimer cette relation ; les sujets restent
+Erscheint nach	Apparaît après
+Freies Thema wird zum Hauptast	Le sujet libre devient un sujet principal
+Gruppen und ihre Tags anlegen, ändern oder löschen	Créer, modifier ou supprimer des groupes et leurs étiquettes
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Taille, couleur, italique et soulignement à nouveau comme dans le thème
+Hauptast links vom zentralen Thema	Sujet principal à gauche du sujet central
+Hauptast rechts vom zentralen Thema	Sujet principal à droite du sujet central
+Idee in die gewählte Gruppe legen	Placer l’idée dans le groupe choisi
+Infotext über Schaltflächen mit Beschriftung zeigen	Afficher une info-bulle sur les boutons avec libellé
+Infotext über Symbolen ohne Beschriftung zeigen	Afficher une info-bulle sur les icônes sans libellé
+Infotexte	Info-bulles
+Karten in jeder Spalte sortieren	Trier les cartes de chaque colonne
+Kommentar mit Name und Datum an den Punkt hängen	Joindre au sujet un commentaire avec nom et date
+Linienstärke in Punkt	Épaisseur du trait en points
+Neue Zeile für eine Tag-Gruppe	Nouvelle ligne pour un groupe d’étiquettes
+Pfeilspitze ein- oder ausschalten	Activer ou désactiver la pointe de flèche
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Supprimer début, fin, responsable et avancement ; le sujet reste
+Strichart der Beziehungslinie	Style de trait de la ligne de relation
+Tag am Punkt setzen oder entfernen	Ajouter ou retirer l’étiquette du sujet
+Timer anhalten	Arrêter le minuteur
+Umrandung entfernen; die Punkte bleiben	Retirer le contour ; les sujets restent
+Verlauf der Beziehungslinie	Tracé de la ligne de relation
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Lignes de la note en liste : puces, nombres, lettres …
+Zeit für das Brainstorming herunterzählen	Compte à rebours pour le remue-méninges
+Weitere Farben …	Plus de couleurs …
+Standardfarben	Couleurs standard
+Formeln neu berechnen	Recalculer les formules
+Groß-/Kleinschreibung in Zellen	Modifier la casse dans les cellules
+Schnelltabelle	Tableau rapide
+Schrift in Zellen größer oder kleiner	Agrandir ou réduire la police dans les cellules
+Tabelle sortieren	Trier le tableau
+Zeilen und Spalten verteilen	Distribuer lignes et colonnes
+Zelle bearbeiten	Modifier la cellule
+Zellen einfügen und füllen	Coller des cellules
+Zellen formatieren	Mettre en forme les cellules
+Zellen in mehrere teilen	Fractionner des cellules en plusieurs
+Zellinhalte löschen	Effacer le contenu des cellules
+der Punkt ist gesperrt	le sujet est verrouillé
+der Punkt hat keine Tabelle	le sujet n’a pas de tableau
+der Punkt hat schon eine Tabelle	le sujet a déjà un tableau
+höchstens {} Zeilen	{} lignes au maximum
+höchstens {} Spalten	{} colonnes au maximum
+höchstens {} Zeilen und {} Spalten	{} lignes et {} colonnes au maximum
+Zelle {}/{} liegt außerhalb der Tabelle ({} Zeilen, {} Spalten)	la cellule {}/{} est hors du tableau ({} lignes, {} colonnes)
+zum Verbinden mindestens zwei Zellen wählen	sélectionnez au moins deux cellules à fusionner
+der Bereich schneidet eine verbundene Zelle – zuerst teilen oder größer wählen	la plage coupe une cellule fusionnée – fractionnez-la d’abord ou élargissez la sélection
+die Zelle ist nicht verbunden	la cellule n’est pas fusionnée
+in diesem Bereich steht keine Zahl	aucun nombre dans cette plage
+nach dem Tauschen wären es mehr als {} Zeilen oder {} Spalten	après permutation, il y aurait plus de {} lignes ou {} colonnes
+in diesen Zeilen oder Spalten sind Zellen verbunden – zuerst teilen	des cellules sont fusionnées dans ces lignes ou colonnes – fractionnez-les d’abord
+die Formel ist leer	la formule est vide
+die Formel ist ab „{}“ nicht verständlich	la formule est incompréhensible à partir de « {} »
+die Formel teilt durch null oder wird zu groß	la formule divise par zéro ou donne un nombre trop grand
+die Formel ist zu tief verschachtelt	la formule est trop imbriquée
+in der Formel fehlt eine schließende Klammer	il manque une parenthèse fermante dans la formule
+in der Formel fehlt ein Wert	il manque une valeur dans la formule
+die Zelle {} gibt es nicht	la cellule {} n’existe pas
+„{}“ ist in einer Formel nicht bekannt	« {} » est inconnu dans une formule
+„{}“ ist keine Zahl	« {} » n’est pas un nombre
+nach {} fehlt die Klammer	il manque la parenthèse après {}
+„{}“ ist keine Zelle	« {} » n’est pas une cellule
+den Bereich {}:{} gibt es nicht	la plage {}:{} n’existe pas
+eine Spalte zum Sortieren angeben	indiquez une colonne de tri
+Tabellen mit verbundenen Zellen lassen sich nicht sortieren	les tableaux avec des cellules fusionnées ne peuvent pas être triés
+kein Text zum Umwandeln	aucun texte à convertir
+die Tabelle lässt sich nur zwischen zwei Zeilen teilen	le tableau ne peut être fractionné qu’entre deux lignes
+hier geht eine verbundene Zelle durch – zuerst teilen	une cellule fusionnée passe ici – fractionnez-la d’abord
+Zeilenhöhe in Pixeln	Hauteur de ligne en pixels
+Spaltenbreite in Pixeln	Largeur de colonne en pixels
+Eigene Farben	Couleurs personnalisées
+Bisher	Actuelle
+Farbton	Teinte
+Farbe {}	Couleur {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	En haut la nouvelle couleur, en bas l’actuelle. Un clic rétablit l’actuelle.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aucune pour l’instant. Réglez une couleur, nommez-la et enregistrez-la : elle apparaît alors dans chaque menu de couleurs.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Remplacer la couleur portant ce nom par celle réglée
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Enregistrer la couleur réglée comme modèle sous ce nom
+Farbe „{}“ gibt es schon	La couleur « {} » existe déjà
+Farbe „{}“ nicht gefunden	Couleur « {} » introuvable
+Name der Farbe fehlt	Le nom de la couleur manque
+höchstens {} eigene Farben	{} couleurs personnalisées au maximum
+Eigene Farben auflisten	Lister les couleurs personnalisées
+Eigene Farbe speichern	Enregistrer une couleur personnalisée
+Eigene Farbe umbenennen	Renommer une couleur personnalisée
+Eigene Farbe löschen	Supprimer une couleur personnalisée
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	Le sujet lié n’est plus dans la carte
 Link geöffnet: {}	Lien ouvert : {}
 Datei nicht gefunden: {}	Fichier introuvable : {}
 Der Punkt hat keinen Link	Le sujet n’a pas de lien
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Lien vers le sujet défini – un clic sur le symbole de lien y mène
-Zum Hauptast machen	Transformer en sujet principal
-Zum Hauptast	En sujet principal
-Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen	Faire du sujet sélectionné et de ses sous-sujets un sujet principal du sujet central
+Nur Text kopieren	Copier le texte uniquement
+Thema ohne Unterpunkte kopieren	Copier le sujet sans sous-sujets
+Nur Text einfügen	Coller le texte uniquement
+Einfügen mit Format des Ziels	Coller avec la mise en forme de destination
+Einfügen ohne Unterpunkte	Coller sans sous-sujets
+Einstellungen exportieren	Exporter les paramètres
+Einstellungen importieren	Importer les paramètres
+Einstellungen exportieren …	Exporter les paramètres…
+Einstellungen importieren …	Importer les paramètres…
+Einstellungen übertragen	Transférer les paramètres
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Enregistre tous les paramètres dans un fichier, y compris vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée. Les fichiers récents n’y figurent pas.
+Mindfrei-Einstellungen	Paramètres Mindfrei
+Einstellungsdatei	Fichier de paramètres
+Einstellungen exportiert: {}	Paramètres exportés : {}
+Einstellungen importiert	Paramètres importés
+nicht übernommen: {}	non appliqué : {}
+Was soll aus „{}“ übernommen werden?	Que faut-il reprendre de « {} » ?
+Einstellungen, Tastenkürzel und eigene Designs	Paramètres, raccourcis et thèmes personnels
+Eigene Wörter ({})	Mots personnels ({})
+Eigene Normblatt-Vorlagen ({})	Modèles personnels de feuille normalisée ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Les paramètres actuels sont remplacés. Les mots personnels sont ajoutés, les couleurs et modèles de même nom sont remplacés. La carte ouverte reste inchangée.
+Das ist keine Einstellungsdatei von Mindfrei	Ce n’est pas un fichier de paramètres Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	Le fichier est trop volumineux pour un fichier de paramètres
+Ziehen am zentralen Thema	Glisser le sujet central
+Nur das Thema verschieben	Déplacer uniquement le sujet
+Ganze Map verschieben	Déplacer toute la carte
+Arbeitsfläche verschieben	Déplacer le canevas
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours.
+Kopieren umfasst	La copie comprend
+Thema mit Unterpunkten	Sujet avec sous-sujets
+Kopierte Themen einfügen	Coller des sujets copiés
+Alles beibehalten	Tout conserver
+Format des Ziels	Mise en forme de destination
+Ohne Unterpunkte	Sans sous-sujets
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	S’applique à ⌘C et ⌘V. Pour une seule fois : « Copier comme » et « Coller comme » dans le menu contextuel ou sous Accueil › Presse-papiers.
+Bild aus der Zwischenablage einfügen	Coller une image du presse-papiers
+In das gewählte Thema	Dans le sujet sélectionné
+Als neuer Unterpunkt	Comme nouveau sous-sujet
+Kopieren als	Copier comme
+Einfügen als	Coller comme
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copier comme : texte uniquement, sujet uniquement ou un seul contenu
+Die Zwischenablage ist leer	Le presse-papiers est vide
+Bild eingefügt	Image collée
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Carte déplacée – « Réinitialiser la position » la ramène
+Bild aus der Zwischenablage	Image du presse-papiers
+Map verschieben	Déplacer la carte
+Eigene Farben ({})	Couleurs personnalisées ({})
+Abstand	Espacement
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Tous les réglages du papier dans leur propre onglet : taille, orientation, marges, couleur, échelle, repères et grille
+Alle Punkte der Map	Tous les sujets de la carte
+Am Raster ausgerichtet: {}	Alignés sur la grille : {}
+Am Raster ausrichten	Aligner sur la grille
+Am Raster liegt:	Sur la grille :
+Auch als Standard für neue Maps verwenden	Utiliser aussi par défaut pour les nouvelles cartes
+Auf dem Blatt	Sur la feuille
+Ausgewählte Punkte mit ihrem Zweig	Sujets sélectionnés avec leur branche
+Ausrichten	Aligner
+Aussehen	Apparence
+Auswahl am Raster ausrichten	Aligner la sélection sur la grille
+Beim Ziehen am Raster ausrichten (an/aus)	Aligner sur la grille en déplaçant (oui/non)
+Benutzerdefinierte Seitenränder	Marges personnalisées
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fixer la feuille, la réaligner et choisir ce qui se passe quand la carte dépasse
+Blatt quer	Feuille en paysage
+Blattangabe	Infos feuille
+Blattlage	Position feuille
+Breite und Höhe frei wählen	Choisir librement largeur et hauteur
+Creme	Crème
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Affichage, espacement, lignes principales, couleur, impression et alignement
+Deckkraft	Opacité
+Eigenes	Libre
+Eigenes Format	Format libre
+Eigenes Raster	Grille personnalisée
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Couleur du papier ou du canevas illimité
+Farbe drucken	Imprimer la couleur
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Format, dimensions et échelle sous la feuille ; non imprimé
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (Ctrl ou ⌘ suspend l’alignement)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espace libre autour de la carte : préréglages ou valeurs par côté
+Ganze Map am Raster ausrichten	Aligner toute la carte sur la grille
+Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	S’applique au déplacement libre. Ctrl ou ⌘ pendant le déplacement le suspend.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vaut pour les quatre côtés ; séparément dans l’onglet Format du papier
+Hauptlinien	Lignes principales
+Hellblau	Bleu clair
+Hellgelb	Jaune clair
+Hellgrau	Gris clair
+Hellgrün	Vert clair
+Hilfslinien	Repères
+In Druck, PDF und Bildern zeigen	Afficher à l’impression, en PDF et dans les images
+Jede {}. Linie	Toutes les {} lignes
+Jetzt ausrichten	Aligner maintenant
+Kariert 5 mm	Quadrillé 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Position des sujets inconnue ici (aucun moteur de rendu)
+Liegt schon am Raster	Déjà sur la grille
+Linke obere Ecke	Coin supérieur gauche
+Millimeterpapier	Papier millimétré
+Mitte des Punkts	Centre du sujet
+Nachtblau	Bleu nuit
+Naturweiß	Blanc cassé
+Oben / Unten / Links / Rechts	Haut / bas / gauche / droite
+Papierfarbe	Couleur du papier
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Couleur du papier aussi à l’impression et en PDF ; sinon papier blanc
+Papierformat lesen	Lire les réglages du papier
+Papierformat: alle Einstellungen	Format du papier : tous les réglages
+Papierformat\nschließen	Fermer\nle papier
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Format du papier du canevas, aussi pour l’impression et le PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Format, marges, couleur du papier, repères et grille
+Passend zum Papier	Assortie au papier
+Punkte 10 mm	Points 10 mm
+Punkte 5 mm	Points 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Placer les sujets sur la position libre la plus proche de la grille
+Punkte beim Ziehen am Raster ausrichten	Aligner les sujets sur la grille en les déplaçant
+Raster|Punkte	Points
+Raster anzeigen	Afficher la grille
+Raster einstellen	Régler la grille
+Raster einstellen …	Régler la grille …
+Raster im Hintergrund	Grille en arrière-plan
+Raster lesen	Lire la grille
+Raster\neinstellen	Réglages\nde grille
+Schwarz	Noir
+Seiten-\nränder	Marges\nde page
+Seitenrand	Marge de page
+Seitenrand|Oben	Haut
+Seitenrand|Unten	Bas
+Seitenrand|Links	Gauche
+Seitenrand|Rechts	Droite
+Seitenrand|Standard	Par défaut
+Seitenrand|Normal	Normales
+Seitenrand|Schmal	Étroites
+Seitenrand|Mittel	Modérées
+Seitenrand|Breit	Larges
+Seitenrand|Ohne Rand	Sans marge
+Seitenumbrüche	Sauts de page
+Standardwerte	Par défaut
+Weiß	Blanc
+Zeichenraster 5 mm mit Hauptlinien	Grille de dessin 5 mm avec lignes principales
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Retour à la carte (Échap ou clic sur un sujet)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	le sujet central reste au milieu – `all: true` aligne toute la carte
+unbekannte Rasterart „{}“ (dots, lines, crosses)	type de grille inconnu « {} » (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	marges inconnues « {} » ({})
+unbekannte Stelle „{}“ (corner, center)	ancrage inconnu « {} » (corner, center)
+unbekanntes Raster „{}“ ({})	grille inconnue « {} » ({})
+Überall gleich	Identique partout
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	le sujet est replié et n’a pas de position – dépliez-le d’abord
+Papiertöne	Teintes de papier
+<Trennzeichen>	<Séparateur>
+Alle Anpassungen exportieren …	Exporter toutes les personnalisations …
+Alle Befehle	Toutes les commandes
+Anpassungen:	Personnalisations :
+Anpassungsdatei importieren …	Importer un fichier de personnalisation …
+Aus Symbolleiste für den Schnellzugriff entfernen	Supprimer de la barre d’outils Accès rapide
+Ausrichtung:	Alignement :
+Befehle auswählen:	Choisir les commandes dans :
+Befehle nicht im Menüband	Commandes non présentes sur le ruban
+Befehlsbezeichnungen anzeigen	Afficher les étiquettes des commandes
+Befehlsbezeichnungen ausblenden	Masquer les étiquettes des commandes
+Befehlsbezeichnungen immer anzeigen	Toujours afficher les étiquettes
+Beispieltext	Exemple de texte
+Das ist keine Anpassungsdatei von Mindfrei.	Ce n’est pas un fichier de personnalisation Mindfrei.
+Farbe:	Couleur :
+Form und Füllung	Forme et remplissage
+Form und Linie der Map	Forme et lignes de la carte
+Form:	Forme :
+Füllung:	Remplissage :
+Ganze Map	Carte entière
+Hinzufügen »	Ajouter »
+Häufig verwendete Befehle	Commandes courantes
+Importieren/Exportieren ▾	Importer/Exporter ▾
+Importiert: Symbolleiste und eigene Tastenkürzel	Importé : barre d’outils et raccourcis personnels
+Linienführung:	Tracé des lignes :
+Menüband reduzieren	Réduire le ruban
+Mindfrei-Anpassung	Personnalisation Mindfrei
+Muster:	Motif :
+Nur Symbolleiste für den Schnellzugriff zurücksetzen	Réinitialiser uniquement la barre d’outils Accès rapide
+Prozent:	Pourcentage :
+Registerkarte „{}“	Onglet « {} »
+Schriftart:	Police :
+Schriftfarbe:	Couleur de police :
+Schriftgrad:	Taille :
+Schriftschnitt:	Style de police :
+Strichart:	Type de tiret :
+Symbolleiste für den Schnellzugriff	Barre d’outils Accès rapide
+Symbolleiste für den Schnellzugriff:	Barre d’outils Accès rapide :
+Symbolleiste für den Schnellzugriff anpassen …	Personnaliser la barre d’outils Accès rapide …
+Symbolleiste für den Schnellzugriff anpassen	Personnaliser la barre d’outils Accès rapide
+Symbolleiste für den Schnellzugriff anzeigen	Afficher la barre d’outils Accès rapide
+Symbolleiste für den Schnellzugriff ausblenden	Masquer la barre d’outils Accès rapide
+Symbolleistenposition:	Position de la barre :
+Thema formatieren	Mettre en forme le sujet
+Unter dem Menüband anzeigen	Afficher en dessous du ruban
+Unter dem Menüband	En dessous du ruban
+Über dem Menüband anzeigen	Afficher au-dessus du ruban
+Über dem Menüband	Au-dessus du ruban
+Verlauf:	Dégradé :
+Weitere Befehle …	Autres commandes …
+Weitere Steuerelemente	Autres contrôles
+Zeilenabstand:	Interligne :
+Zoommodus	Facteur de zoom
+Zu Symbolleiste für den Schnellzugriff hinzufügen	Ajouter à la barre d’outils Accès rapide
+Zweite Farbe:	Deuxième couleur :
+« Entfernen	« Supprimer
+Absatz-Dialog	Boîte de dialogue Paragraphe
+Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Paragraphe : alignement, interligne, largeur du texte et marge intérieure
+Form und Linie der Map: Form, Linienführung, Farben und Abstand	Forme et lignes de la carte : forme, tracé, couleurs et espacement
+Inhalte einfügen: Text einfügen und die Art wählen	Collage spécial : coller du texte et choisir le mode
+Neu aus Vorlage	Nouveau à partir d’un modèle
+Schnellzugriff ein- oder ausblenden	Afficher ou masquer l’accès rapide
+Schnellzugriff über oder unter dem Menüband	Accès rapide au-dessus ou en dessous du ruban
+Schriftart-Dialog	Boîte de dialogue Police
+Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Police : police, style, taille, couleur et effets avec aperçu
+Seitenansicht und Drucken	Aperçu et impression
+Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Mettre en forme le sujet : forme, remplissage, bordure, ombre, taille et ligne de branche
+Zoom-Dialog	Boîte de dialogue Zoom
+Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom : niveaux fixes, carte entière, sélection ou valeur libre
+Felder des Schriftkopfs bearbeiten	Modifier les champs du cartouche

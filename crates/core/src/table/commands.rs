@@ -1,6 +1,7 @@
 //! Befehle für Tabellen.
 
 use super::*;
+use super::structure::Shift;
 
 pub(super) fn usize_param(p: &Json, k: &str) -> Result<Option<usize>> {
     match p.get(k) {
@@ -11,6 +12,17 @@ pub(super) fn usize_param(p: &Json, k: &str) -> Result<Option<usize>> {
 
 pub(super) fn need(p: &Json, k: &str) -> Result<usize> {
     usize_param(p, k)?.ok_or_else(|| format!("`{k}` fehlt"))
+}
+
+/// Bereich aus `row`, `col`, `rows`, `cols`; ohne `row` und `col` die ganze Tabelle (`usize::MAX`).
+pub(super) fn area(p: &Json) -> Result<Merge> {
+    let (row, col) = (usize_param(p, "row")?, usize_param(p, "col")?);
+    let limit = |v: Option<usize>, max: usize| v.unwrap_or(1).clamp(1, max);
+    Ok(match (row, col) {
+        (None, None) => Merge { row: 0, col: 0, rows: MAX_ROWS, cols: MAX_COLS },
+        (Some(row), Some(col)) if row < MAX_ROWS && col < MAX_COLS => Merge { row, col, rows: limit(usize_param(p, "rows")?, MAX_ROWS), cols: limit(usize_param(p, "cols")?, MAX_COLS) },
+        _ => return Err("`row` und `col` zusammen angeben (oder beide weglassen für die ganze Tabelle)".into()),
+    })
 }
 
 /// Tabelle des Punkts aus den Parametern holen, ändern und zurückschreiben.
@@ -32,18 +44,42 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Zeile oder Spalte einfügen",
             menu: &["Tabelle"],
             shortcut: None,
-            params: "{id|path|find?, row?: n (neue Zeile an dieser Stelle) | col?: n (neue Spalte), after?: bool (dahinter statt davor)}",
+            params: "{id|path|find?, row?: n (neue Zeile an dieser Stelle) | col?: n (neue Spalte), after?: bool (dahinter statt davor), count?: n (Anzahl)} – neue Zellen übernehmen das Format der Nachbarzelle",
             enabled: always,
             undoable: true,
             run: |s, p| {
                 let after = usize::from(p.get("after").and_then(Json::as_bool) == Some(true));
                 let (row, col) = (usize_param(p, "row")?, usize_param(p, "col")?);
+                let count = usize_param(p, "count")?.unwrap_or(1).max(1);
                 with_table(s, p, |t| {
                     match (row, col) {
-                        (Some(r), None) => t.insert_row(r + after)?,
-                        (None, Some(c)) => t.insert_col(c + after)?,
+                        (Some(r), None) if t.rows() + count <= MAX_ROWS => (0..count).try_for_each(|_| t.insert_row_like(r + after, Some(r)))?,
+                        (None, Some(c)) if t.cols() + count <= MAX_COLS => (0..count).try_for_each(|_| t.insert_col_like(c + after, Some(c)))?,
+                        (Some(_), None) => return Err(format!("höchstens {MAX_ROWS} Zeilen")),
+                        (None, Some(_)) => return Err(format!("höchstens {MAX_COLS} Spalten")),
                         _ => return Err("genau eines von `row` oder `col` angeben".into()),
                     }
+                    Ok(json!({"rows": t.rows(), "cols": t.cols()}))
+                })
+            },
+        },
+        CommandSpec {
+            id: "table.insertCells",
+            label: "Zellen einfügen",
+            menu: &["Tabelle"],
+            shortcut: None,
+            params: "{id|path|find?, row, col, rows?: n, cols?: n, shift: right|down} – leere Zellen einfügen und die vorhandenen nach rechts oder unten verschieben",
+            enabled: always,
+            undoable: true,
+            run: |s, p| {
+                let a = area(p)?;
+                let shift = match str_param(p, "shift") {
+                    Some("right") => Shift::Right,
+                    Some("down") => Shift::Down,
+                    _ => return Err("shift: right oder down".into()),
+                };
+                with_table(s, p, |t| {
+                    t.shift_cells(a, shift)?;
                     Ok(json!({"rows": t.rows(), "cols": t.cols()}))
                 })
             },
@@ -53,18 +89,40 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Zeile oder Spalte löschen",
             menu: &["Tabelle"],
             shortcut: None,
-            params: "{id|path|find?, row?: n | col?: n}",
+            params: "{id|path|find?, row?: n | col?: n, count?: n (Anzahl)}",
             enabled: always,
             undoable: true,
             run: |s, p| {
                 let (row, col) = (usize_param(p, "row")?, usize_param(p, "col")?);
+                let count = usize_param(p, "count")?.unwrap_or(1).max(1);
                 with_table(s, p, |t| {
                     match (row, col) {
-                        (Some(r), None) => t.delete_row(r)?,
-                        (None, Some(c)) => t.delete_col(c)?,
+                        (Some(r), None) => (0..count.min(MAX_ROWS)).try_for_each(|_| t.delete_row(r))?,
+                        (None, Some(c)) => (0..count.min(MAX_COLS)).try_for_each(|_| t.delete_col(c))?,
                         _ => return Err("genau eines von `row` oder `col` angeben".into()),
                     }
                     Ok(json!({"rows": t.rows(), "cols": t.cols()}))
+                })
+            },
+        },
+        CommandSpec {
+            id: "table.deleteCells",
+            label: "Zellen löschen",
+            menu: &["Tabelle"],
+            shortcut: None,
+            params: "{id|path|find?, row, col, rows?: n, cols?: n, shift: left|up} – Zellen löschen und die übrigen nach links oder oben rücken",
+            enabled: always,
+            undoable: true,
+            run: |s, p| {
+                let a = area(p)?;
+                let shift = match str_param(p, "shift") {
+                    Some("left") => Shift::Left,
+                    Some("up") => Shift::Up,
+                    _ => return Err("shift: left oder up".into()),
+                };
+                with_table(s, p, |t| {
+                    t.shift_cells(a, shift)?;
+                    Ok(json!({}))
                 })
             },
         },
@@ -98,6 +156,32 @@ pub fn specs() -> Vec<CommandSpec> {
                 with_table(s, p, |t| {
                     t.split(row, col)?;
                     Ok(json!({}))
+                })
+            },
+        },
+        CommandSpec {
+            id: "table.splitCells",
+            label: "Zellen in mehrere teilen",
+            menu: &["Tabelle"],
+            shortcut: None,
+            params: "{id|path|find?, row, col, rows?: n (Zeilen, in die geteilt wird, Standard 1), cols?: n (Spalten, Standard 1), mergeRows?: n, mergeCols?: n (vorher so viele Zellen verbinden), each?: bool (nicht verbinden, sondern jede Zelle dieses Bereichs für sich teilen)}",
+            enabled: always,
+            undoable: true,
+            run: |s, p| {
+                let (row, col) = (need(p, "row")?, need(p, "col")?);
+                let (rows, cols) = (usize_param(p, "rows")?.unwrap_or(1), usize_param(p, "cols")?.unwrap_or(1));
+                let (mr, mc) = (usize_param(p, "mergeRows")?.unwrap_or(1).min(MAX_ROWS), usize_param(p, "mergeCols")?.unwrap_or(1).min(MAX_COLS));
+                let each = p.get("each").and_then(Json::as_bool) == Some(true);
+                with_table(s, p, |t| {
+                    if each {
+                        t.split_each(super::commands_look::clip(t, Merge { row, col, rows: mr.max(1), cols: mc.max(1) })?, rows, cols)?;
+                        return Ok(json!({"rows": t.rows(), "cols": t.cols()}));
+                    }
+                    if mr * mc > 1 {
+                        t.merge(row, col, mr, mc)?;
+                    }
+                    t.split_into(row, col, rows, cols)?;
+                    Ok(json!({"rows": t.rows(), "cols": t.cols()}))
                 })
             },
         },
@@ -144,41 +228,6 @@ pub fn specs() -> Vec<CommandSpec> {
                 with_table(s, p, |t| {
                     let (r, c, text) = t.calc_into(&f, col, row, at, &label)?;
                     Ok(json!({"row": r, "col": c, "text": text}))
-                })
-            },
-        },
-        CommandSpec {
-            id: "table.fill",
-            label: "Zellfarbe",
-            menu: &["Tabelle"],
-            shortcut: None,
-            params: "{id|path|find?, row, col, rows?: n, cols?: n, color: #rrggbb|null}",
-            enabled: always,
-            undoable: true,
-            run: |s, p| {
-                let (row, col) = (need(p, "row")?, need(p, "col")?);
-                let (rows, cols) = (usize_param(p, "rows")?.unwrap_or(1), usize_param(p, "cols")?.unwrap_or(1));
-                let color = str_param(p, "color").map(String::from);
-                with_table(s, p, |t| {
-                    t.set_fill(row, col, rows, cols, color.as_deref())?;
-                    Ok(json!({}))
-                })
-            },
-        },
-        CommandSpec {
-            id: "table.width",
-            label: "Spaltenbreite",
-            menu: &["Tabelle"],
-            shortcut: None,
-            params: "{id|path|find?, col, width: 20–600 px|null (automatisch)}",
-            enabled: always,
-            undoable: true,
-            run: |s, p| {
-                let col = need(p, "col")?;
-                let w = p.get("width").and_then(Json::as_f64).map(|x| x as f32);
-                with_table(s, p, |t| {
-                    t.set_width(col, w)?;
-                    Ok(json!({}))
                 })
             },
         },

@@ -165,7 +165,6 @@ Präsen-\ntation	Apresen-\ntação
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Selecione um tópico › Inserir › Tarefa › informe início e fim (p. ex. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Excluir o tópico e seus subtópicos (Delete)
 Punkte	Tópicos
-Punktraster im Hintergrund	Grade de pontos no fundo
 Rahmen um den Punkt und seine Unterpunkte	Moldura em volta do tópico e seus subtópicos
 Rand	Margem
 Raster	Grade
@@ -237,7 +236,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Ir para o próximo resultado 
 Zurück	Voltar
 Zusammen-\nfassung	Resu-\nmo
 Zwischenablage	Área de transferência
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Abre a visualização de impressão do sistema com esta configuração de página
 Über\nMindfrei	Sobre o\nMindfrei
 Übersichtskarte	Mapa geral
 Übersichtskarte unten rechts zeigen	Mostrar o mapa geral no canto inferior direito
@@ -379,6 +377,9 @@ Erste Schritte	Primeiros passos
 AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)	Salvamento automático: salvar após cada alteração (mapas com arquivo)
 Eine Ebene tiefer	Um nível abaixo
 Eine Ebene höher	Um nível acima
+Zum Hauptast machen	Transformar em tópico principal
+Zum Hauptast	Virar principal
+Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen	Transformar o tópico selecionado e seus subtópicos em tópico principal do tópico central
 eine Ebene tiefer	um nível abaixo
 eine Ebene höher	um nível acima
 Zum zentralen Thema	Ir para o tópico central
@@ -413,7 +414,6 @@ Umschalt	Shift
 Pfeil hoch	Seta para cima
 Pfeil runter	Seta para baixo
 Willkommen bei Mindfrei	Bem-vindo ao Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	O tópico central e os tópicos principais estão sempre em negrito
 Bilder	Imagens
 {} Bilder eingebettet	{} imagens incorporadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – será salvo como .mm
@@ -467,7 +467,6 @@ Punkt umgehängt	Tópico movido
 Seite wechseln	Mudar de página
 (Alt-Klick öffnet den Link)	(Alt-clique abre o link)
 Über Mindfrei	Sobre o Mindfrei
-Schriften: {} (SIL Open Font License)	Fontes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Alterações não salvas
 Keine Farbe	Sem cor
 Bild zu groß	Imagem demasiado grande
@@ -797,13 +796,11 @@ Normal	Normal
 Weit	Amplo
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparente: exportação de imagem sem fundo
 Papier	Papel
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho (A4, A3, Carta, vertical ou horizontal, ilimitado) – vale também para impressão e PDF
 Unbegrenzt (ohne Blatt)	Ilimitado (sem folha)
-Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
-Alle 29 Anordnungen zeigen	Mostrar os 29 layouts
+Alle 31 Anordnungen zeigen	Mostrar os 31 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – cores “{}”, {}, {}, fonte {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Reunir ideias rapidamente e arrastá-las para grupos
@@ -911,7 +908,7 @@ Karte verschieben	Mover cartão
 nur Karten (Unterpunkte der Spalten) lassen sich verschieben	somente cartões (subtópicos das colunas) podem ser movidos
 dorthin kann die Karte nicht	o cartão não pode ir para lá
 `size` muss eine Zahl sein	`size` deve ser um número
-Schriftgröße von 6 bis 96	tamanho da fonte de 6 a 96
+Schriftgröße von 1 bis 400	tamanho da fonte de 1 a 400
 unbekannte Ausrichtung „{}“	alinhamento desconhecido “{}”
 unbekannte Schrift „{}“	fonte desconhecida “{}”
 `text` fehlt	`text` ausente
@@ -1011,6 +1008,12 @@ Klammer rechts	Chave à direita
 Klammer links	Chave à esquerda
 Klammer beidseitig	Chave dos dois lados
 Fischgräte links	Espinha de peixe à esquerda
+Fischgräte oben	Espinha de peixe em cima
+Fischgräte unten	Espinha de peixe em baixo
+Kopf rechts	Cabeça à direita
+Kopf links	Cabeça à esquerda
+Kopf oben	Cabeça em cima
+Kopf unten	Cabeça em baixo
 Zeitachse senkrecht	Linha do tempo vertical
 Zeitachse in Zeilen	Linha do tempo em linhas
 Zeitachse einseitig	Linha do tempo de um lado
@@ -1610,7 +1613,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	O
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportação em lote
-Stapelexport (PDF)	Exportação em lote (PDF)
 Stapelexport …	Exportação em lote …
 Streifen	Listras
 Strichart	Tipo de traço
@@ -1640,7 +1642,6 @@ Waagrecht verteilen	Distribuir horizontalmente
 Weitere Exporte	Mais exportações
 Word	Word
 Zettel	Cartão
-Zielordner für den Stapelexport (PDF)	Pasta de destino da exportação em lote (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Elevar ou rebaixar dígitos e + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecione vários tópicos para mesclar (⌘-clique)
 Zurücksetzen	Redefinir
@@ -1894,7 +1895,6 @@ Folie aus Thema	Slide do tópico
 Folienübersicht	Visão dos slides
 Folienleiste schließen	Fechar painel de slides
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Sequência automática: visão geral e um slide por ramo principal. Qualquer alteração cria slides próprios.
-+ Folie aus Thema	+ Slide do tópico
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide com o tópico selecionado e seus subtópicos
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recriar slides: visão geral e um por ramo principal
 Klick zeigt das Thema, Doppelklick benennt um	Clique mostra o tópico, clique duplo renomeia
@@ -1907,7 +1907,6 @@ Folie nach vorn	Mover slide para frente
 Folie nach hinten	Mover slide para trás
 Präsentation ab dieser Folie	Apresentação a partir deste slide
 Alle löschen	Excluir tudo
-▶ Präsentation	▶ Apresentação
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	A primeira linha é o cabeçalho. Clique seleciona uma célula, Shift+clique um intervalo.
 Zeilen und Spalten	Linhas e colunas
 Zeile darüber	Linha acima
@@ -2286,7 +2285,6 @@ Breit	Largo
 Gliederung schmal	Estrutura estreita
 Gliederung breit	Estrutura larga
 Aufzählung in der Notiz	Lista na nota
-Aufzählung ▾	Lista ▾
 • Punkt	• Marcador
 – Strich	– Traço
 ☐ Kästchen	☐ Caixa
@@ -2528,7 +2526,6 @@ Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
 Blätter	Folhas
 Gewähltes Feld	Campo selecionado
-Platzhalter ▾	Espaço reservado ▾
 Schriftkopf schließen	Fechar legenda
 Vorlage	Modelo
 Vorlagen …	Modelos …
@@ -2583,11 +2580,655 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Tabelle zeichnen	Desenhar tabela
+Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Selecionar uma célula, coluna, linha ou a tabela inteira
+Zelle auswählen	Selecionar célula
+Spalte auswählen	Selecionar coluna
+Zeile auswählen	Selecionar linha
+Tabelle auswählen	Selecionar tabela
+Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)	Mostrar as bordas ausentes tracejadas (somente na tela)
+Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite	Alinhamento, margens, altura da linha e largura da coluna
+Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen	Trace linhas na tabela para dividir células; arraste em um espaço vazio para desenhar uma nova tabela
+Linien zwischen Zellen wegnehmen: die Zellen werden verbunden	Remover linhas entre células: as células são mescladas
+Darüber	Acima
+Darunter	Abaixo
+Zeilen oberhalb einfügen	Inserir linhas acima
+Zeilen unterhalb einfügen	Inserir linhas abaixo
+Zellen …	Células …
+Einzelne Zellen einfügen und die übrigen verschieben	Inserir células avulsas e deslocar as demais
+Spalten nach links einfügen	Inserir colunas à esquerda
+Spalten nach rechts einfügen	Inserir colunas à direita
+Zellen, Spalten, Zeilen oder die Tabelle löschen	Excluir células, colunas, linhas ou a tabela
+Zellen löschen …	Excluir células …
+Spalten löschen	Excluir colunas
+Zeilen löschen	Excluir linhas
+Tabelle löschen	Excluir tabela
+Zusammenführen	Mesclar
+Markierte Zellen zu einer verbinden	Mesclar as células selecionadas em uma
+Markierte Zellen in mehrere teilen	Dividir as células selecionadas em várias
+Tabelle teilen	Dividir tabela
+Ab dieser Zeile eine eigene Tabelle in einem neuen Thema	A partir desta linha, uma tabela própria em um novo tópico
+Zellengröße	Tamanho da célula
+Auto-\nAnpassen	Auto-\najustar
+Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajustar a largura das colunas ao conteúdo ou à janela, ou fixá-la
+Inhalt automatisch anpassen	Ajustar automaticamente ao conteúdo
+Fenster automatisch anpassen	Ajustar automaticamente à janela
+Feste Spaltenbreite	Largura de coluna fixa
+Zeilenhöhe	Altura da linha
+Zeilen gleichmäßig verteilen	Distribuir linhas uniformemente
+Spalten gleichmäßig verteilen	Distribuir colunas uniformemente
+Text {} {}	Texto {} {}
+Text-\nrichtung	Direção\ndo texto
+Textrichtung	Direção do texto
+Text in den markierten Zellen drehen	Girar o texto das células selecionadas
+Zellen-\nabstände	Margens\nda célula
+Abstand zwischen Rahmen und Text	Espaço entre a borda e o texto
+Zeilen nach bis zu drei Spalten sortieren	Classificar linhas por até três colunas
+In Text	Em texto
+Tabelle in normalen Text umwandeln	Converter a tabela em texto normal
+In der Zelle rechnen: Summe, Mittelwert, eigene Formel	Calcular na célula: soma, média, fórmula própria
+Transponieren	Transpor
+Zeilen und Spalten vertauschen	Trocar linhas e colunas
+Spalte hier einfügen	Inserir coluna aqui
+Zeile hier einfügen	Inserir linha aqui
+{}×{}-Tabelle	Tabela {}×{}
+Tabelle einfügen …	Inserir tabela …
+Text in Tabelle umwandeln …	Converter texto em tabela …
+Text in Tabelle umwandeln	Converter texto em tabela
+Dafür zuerst eine Tabelle auswählen	Selecione primeiro uma tabela
+Zellen einfügen …	Inserir células …
+Zellen teilen …	Dividir células …
+Tabelleneigenschaften …	Propriedades da tabela …
+Tabelleneigenschaften	Propriedades da tabela
+Wie das Thema	Igual ao tópico
+Überschrift	Linha de cabeçalho
+Erste Zeile hervorheben	Destacar a primeira linha
+Ergebniszeile	Linha de totais
+Letzte Zeile hervorheben	Destacar a última linha
+Gebänderte Zeilen	Linhas em tiras
+Zeilen abwechselnd tönen	Sombrear linhas alternadas
+Erste Spalte	Primeira coluna
+Erste Spalte hervorheben	Destacar a primeira coluna
+Letzte Spalte	Última coluna
+Letzte Spalte hervorheben	Destacar a última coluna
+Gebänderte Spalten	Colunas em tiras
+Spalten abwechselnd tönen	Sombrear colunas alternadas
+Alle Tabellenformatvorlagen	Todos os estilos de tabela
+Hintergrundfarbe der markierten Zellen	Cor de fundo das células selecionadas
+Wie die Formatvorlage	Igual ao estilo
+Farbe der Rahmenlinien	Cor das linhas de borda
+Rahmenlinien der markierten Zellen setzen oder entfernen	Definir ou remover as bordas das células selecionadas
+Rahmen\nübertragen	Pincel\nde borda
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Passe a caneta sobre as linhas para aplicar este tipo, espessura e cor
+Stiftart: Muster der Rahmenlinien	Estilo da caneta: padrão das linhas de borda
+Stiftstärke: Breite der Rahmenlinien	Espessura da caneta: largura das linhas de borda
+Stiftfarbe	Cor da caneta
+Kein	Nenhum
+Kein Rahmen	Sem borda
+{} Pt.	{} pt
+0,5	0,5
+Rahmenlinie unten	Borda inferior
+Rahmenlinie oben	Borda superior
+Rahmenlinie links	Borda esquerda
+Rahmenlinie rechts	Borda direita
+Alle Rahmenlinien	Todas as bordas
+Rahmenlinien außen	Bordas externas
+Rahmenlinien innen	Bordas internas
+Innere horizontale Rahmenlinie	Borda horizontal interna
+Innere vertikale Rahmenlinie	Borda vertical interna
+Gitternetz	Linhas de grade
+Gitternetzlinien anzeigen	Exibir linhas de grade
+Zellen nach rechts verschieben	Deslocar células para a direita
+Zellen nach unten verschieben	Deslocar células para baixo
+Ganze Zeile einfügen	Inserir linha inteira
+Ganze Spalte einfügen	Inserir coluna inteira
+Zellen einfügen	Inserir células
+Zellen nach links verschieben	Deslocar células para a esquerda
+Zellen nach oben verschieben	Deslocar células para cima
+Ganze Zeile löschen	Excluir linha inteira
+Ganze Spalte löschen	Excluir coluna inteira
+Zellen löschen	Excluir células
+Tabellengröße	Tamanho da tabela
+Spaltenanzahl:	Número de colunas:
+Zeilenanzahl:	Número de linhas:
+Einstellung für optimale Breite	Comportamento de ajuste automático
+Feste Spaltenbreite:	Largura de coluna fixa:
+Optimale Breite: Inhalt	Ajustar automaticamente ao conteúdo
+Optimale Breite: Fenster	Ajustar automaticamente à janela
+Abmessungen für neue Tabellen speichern	Lembrar dimensões para novas tabelas
+Zellen vor dem Teilen zusammenführen	Mesclar células antes de dividir
+Ausrichtung im Thema	Alinhamento no tópico
+Standardmäßige Zellenbegrenzungen	Margens padrão da célula
+Eigene Abstände	Margens personalizadas
+Links und rechts:	Esquerda e direita:
+Oben und unten:	Superior e inferior:
+Zeile	Linha
+Spalte	Coluna
+Spalten	Colunas
+Zeile {}	Linha {}
+Zeilen {} bis {}	Linhas {} a {}
+Mindesthöhe festlegen:	Definir altura mínima:
+Spalte {}	Coluna {}
+Spalten {} bis {}	Colunas {} a {}
+Bevorzugte Breite:	Largura preferida:
+Vertikale Ausrichtung	Alinhamento vertical
+Sortieren nach	Classificar por
+Anschließend nach	Depois por
+Aufsteigend	Crescente
+Absteigend	Decrescente
+(ohne)	(nenhuma)
+Zahl	Número
+Liste enthält	A lista tem
+Keine Überschrift	Sem linha de cabeçalho
+Formel in Zelle	Fórmula na célula
+Formel für Zelle {}:	Fórmula para a célula {}:
+Funktion einfügen	Colar função
+Funktion:	Função:
+Zahlenformat:	Formato do número:
+Ergebnis: {}	Resultado: {}
+Zellen heißen wie in einer Tabellenkalkulation A1, B2:B5; ABOVE, BELOW, LEFT und RIGHT meinen die Zellen daneben. F9 rechnet neu.	As células são nomeadas como em uma planilha: A1, B2:B5; ABOVE, BELOW, LEFT e RIGHT são as células vizinhas. F9 recalcula.
+Tabelle in Text umwandeln	Converter tabela em texto
+Text trennen durch	Separar texto com
+Text trennen bei	Separar texto em
+Absatzmarken	Marcas de parágrafo
+Tabstopps	Tabulações
+Semikolons	Pontos e vírgulas
+Kommas	Vírgulas
+Andere:	Outro:
+Formatvorlagen, Schattierung und Rahmen der Tabelle	Estilos, sombreamento e bordas da tabela
+Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle	Linhas, colunas, tamanho, alinhamento e dados da tabela
+Tabelle einfügen: Größe im Raster aufziehen, zeichnen, aus Text oder als Schnelltabelle	Inserir tabela: arraste o tamanho na grade, desenhe, a partir de texto ou como tabela rápida
+Tabellarische Liste	Lista tabular
+Gegenüberstellung	Comparação
+Stundenplan	Horário
+Kostenaufstellung	Detalhamento de custos
+Schnelltabellen	Tabelas rápidas
+Schlicht	Simples
+Raster hell	Grade clara
+Raster mit farbigem Kopf	Grade com cabeçalho colorido
+Raster kräftig	Grade intensa
+Liste mit farbigem Kopf	Lista com cabeçalho colorido
+Liste auf Farbe	Lista sobre cor
+Liste mit farbigem Text	Lista com texto colorido
+Grau	Cinza
+Türkis	Turquesa
+Mo	Seg
+Di	Ter
+Mi	Qua
+Do	Qui
+Fr	Sex
+Sa	Sáb
+So	Dom
+Punkt A	Item A
+Punkt B	Item B
+Punkt C	Item C
+Posten	Item
+Menge	Quantidade
+Betrag	Valor
+Arbeit	Mão de obra
+Versand	Frete
+Kriterium	Critério
+Variante 1	Opção 1
+Variante 2	Opção 2
+Vorteile	Vantagens
+Nachteile	Desvantagens
+Zeichnen	Desenhar
+Schattierung	Sombreamento
+Tabellenentwurf	Design da tabela
+Tabellenlayout	Layout da tabela
+Tabellenformatoptionen	Opções de estilo de tabela
+Tabellenformatvorlagen	Estilos de tabela
+Tabellenformatvorlage	Estilo de tabela
+oben	em cima
+mittig	no meio
+unten	embaixo
+zentriert	centralizado
+Designfarben	Cores do tema
+Was drucken	O que imprimir
+Was exportieren	O que exportar
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar vários arquivos de mapas mentais de uma vez, com formato e conteúdo à escolha
+Exportieren: Inhalt wählen	Exportar: escolher conteúdo
+Diagramm exportieren …	Exportar diagrama …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF ou imagem, com período e conteúdo à escolha
+Gantt-Diagramm	Diagrama de Gantt
+Kanban-Tafel	Quadro Kanban
+Callouts	Balões
+Alle Punkte	Todos os tópicos
+Nur Aufgaben mit Datum	Somente tarefas com data
+Umfang	Abrangência
+Alles	Tudo
+Ausgewählte Äste ({})	Ramos selecionados ({})
+Ausgewählter Ast	Ramo selecionado
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Somente os tópicos selecionados na área de trabalho com seus subtópicos
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Primeiro selecione um tópico na área de trabalho
+Ebenen	Níveis
+Bis Ebene {}	Até o nível {}
+Eingeklappte Äste aufklappen	Expandir ramos recolhidos
+Zeitraum	Período
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Mit ausgeben	Incluir
+Aktuelle	Atual
+Auswahl	Seleção
+Die Vorschau lässt sich nicht zeichnen	Não é possível desenhar a visualização
+„{}“ ist kein Datum	“{}” não é uma data
+Der Zeitraum endet vor seinem Beginn	O período termina antes de começar
+Keine Seite gewählt	Nenhuma página selecionada
+Keine Aufgaben mit Datum in dieser Auswahl	Nenhuma tarefa com data nesta seleção
+Dateien wählen …	Escolher arquivos …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta vários arquivos de mapas mentais, um após o outro, para uma pasta.
+PDF-Dokument	Documento PDF
+Nur die zuletzt gezeigte	Somente a última exibida
+Zielordner für den Stapelexport	Pasta de destino da exportação em lote
+{} von {}	{} de {}
+bis	até
+Beginn	Início
+GIF-Bild	Imagem GIF
+Öffnet die Druckvorschau des Systems	Abre a visualização de impressão do sistema
+Abgerundet mit Schatten	Arredondado com sombra
+Abgerundete Ecken	Cantos arredondados
+Alternativtext	Texto alternativo
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Usar outra imagem; tamanho, estilo e correções são mantidos
+Anpassen	Ajustar
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Descrição da imagem para leitores de tela; também incluída na exportação HTML e SVG
+Bild als Datei speichern	Salvar imagem como arquivo
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Recortar a imagem em uma forma e suavizar as bordas
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Editar a imagem do tópico selecionado: correções, cor, estilos, posição e tamanho
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolorir a imagem: tons de cinza, sépia, preto e branco e mais
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copiar a imagem para a área de transferência e colar em outros programas
+Bild komprimieren	Compactar imagem
+Bild kopieren	Copiar imagem
+Bild kopiert	Imagem copiada
+Bild links drehen	Girar imagem para a esquerda
+Bild rechts drehen	Girar imagem para a direita
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Salvar a imagem com correções e forma como arquivo PNG ou JPEG
+Bild waagrecht spiegeln	Espelhar imagem horizontalmente
+Bild senkrecht spiegeln	Espelhar imagem verticalmente
+Bild um 90° nach links drehen	Girar a imagem 90° para a esquerda
+Bild um 90° nach rechts drehen	Girar a imagem 90° para a direita
+Bild um {} KB verkleinert	Imagem reduzida em {} KB
+Bild verkleinern, damit die Map-Datei kleiner wird	Reduzir a imagem para diminuir o arquivo do mapa
+Bild vom Punkt entfernen	Remover a imagem do tópico
+Bild waagrecht oder senkrecht spiegeln	Espelhar a imagem horizontal ou verticalmente
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Mostrar a imagem no tamanho de quando foi inserida
+Bild zurücksetzen	Redefinir imagem
+Bild\nändern …	Alterar\nimagem …
+Bildform	Forma da imagem
+Bildformat	Formato de Imagem
+Register|Bildformat	Formato de Imagem
+Bildkorrektur	Correções da imagem
+Bildrahmen	Borda da imagem
+Bildschatten ein/aus	Sombra da imagem sim/não
+Bildschirm	Tela
+Bildvorlage	Estilo de imagem
+Bildvorlagen	Estilos de imagem
+Das Bild ist schon klein genug	A imagem já é pequena o suficiente
+Effekte	Efeitos
+Einbetten	Incorporar
+Farbe, Stärke und Strichart des Bildrahmens	Cor, espessura e tipo de traço da borda da imagem
+Graustufen	Tons de cinza
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Digite o tamanho ou arraste com o mouse; a proporção é mantida
+Helligkeit	Brilho
+Helligkeit, Kontrast und Sättigung	Brilho, contraste e saturação
+Hohe Qualität	Alta qualidade
+Höhe	Altura
+Kein Effekt	Sem efeito
+Komprimieren	Compactar
+Korrek-\nturen	Corre-\nções
+Korrekturen zurücksetzen	Redefinir correções
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Redefinir correções, cor, efeitos, forma, borda, sombra e tamanho
+Wärmer	Mais quente
+Kühler	Mais frio
+Lage des Bilds zum Text	Posição da imagem em relação ao texto
+Links vom Text	À esquerda do texto
+Rechts vom Text	À direita do texto
+Über dem Text	Acima do texto
+Unter dem Text	Abaixo do texto
+Mit Schatten	Com sombra
+Original	Original
+Originalfarben	Cores originais
+Oval	Oval
+Register Bildformat öffnen	Abrir a guia Formato de Imagem
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Cortar as bordas, livremente ou com proporção fixa
+Schwarzer Rahmen	Borda preta
+Schwarzweiß	Preto e branco
+Schärfen	Aumentar nitidez
+Seitenverhältnis	Proporção
+Sepia	Sépia
+Spiegeln	Espelhar
+Sättigung	Saturação
+Transparenz	Transparência
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Guardar no mapa o arquivo de imagem vinculado; depois a imagem pode ser girada e recortada
+Verpixeln	Pixelizar
+Was ist auf dem Bild zu sehen?	O que a imagem mostra?
+Weiche Kanten	Bordas suaves
+Weicher Schatten unter dem Bild	Sombra suave sob a imagem
+Weichzeichnen	Desfocar
+Weichzeichnen, schärfen oder verpixeln	Desfocar, aumentar a nitidez ou pixelizar
+Weißer Rahmen mit Schatten	Borda branca com sombra
+Wie stark der Hintergrund durch das Bild scheint	Quanto o fundo aparece através da imagem
+Zuerst einen Punkt mit Bild auswählen	Selecione primeiro um tópico com imagem
+Zuschneiden	Recortar
+Passend zu Office-Schriften	Equivalentes às fontes do Office
+Überschriften	Títulos
+Auf diesem Computer	Neste computador
+Schrift suchen …	Procurar fonte …
+Keine Schrift gefunden	Nenhuma fonte encontrada
+Freie Schrift im Stil von {}	Fonte livre no estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamanho da fonte: digite um número de 1 a 400 e pressione Enter
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fontes: {} fontes livres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Formatar rótulo
+wie {}	como {}
+Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
+Aufzählung	Marcadores
+Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
+Bilddatei auswählen und in den Punkt einfügen	Escolher um arquivo de imagem e inseri-lo no ponto
+Danach den Punkt anklicken, zu dem der Link führen soll	Depois, clique no ponto para o qual o link deve levar
+Datum und Uhrzeit der Erinnerung wählen	Escolher data e hora do lembrete
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	A dica explica o que um botão ou ícone faz quando o mouse para sobre ele.
+Diese Beziehung löschen; die Punkte bleiben	Excluir esta relação; os pontos permanecem
+Erscheint nach	Aparece após
+Freies Thema wird zum Hauptast	O tópico livre torna-se um tópico principal
+Gruppen und ihre Tags anlegen, ändern oder löschen	Criar, alterar ou excluir grupos e suas tags
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamanho, cor, itálico e sublinhado novamente como no design
+Hauptast links vom zentralen Thema	Tópico principal à esquerda do tópico central
+Hauptast rechts vom zentralen Thema	Tópico principal à direita do tópico central
+Idee in die gewählte Gruppe legen	Colocar a ideia no grupo escolhido
+Infotext über Schaltflächen mit Beschriftung zeigen	Mostrar dicas em botões com texto
+Infotext über Symbolen ohne Beschriftung zeigen	Mostrar dicas em ícones sem texto
+Infotexte	Dicas de tela
+Karten in jeder Spalte sortieren	Classificar os cartões de cada coluna
+Kommentar mit Name und Datum an den Punkt hängen	Anexar ao ponto um comentário com nome e data
+Linienstärke in Punkt	Espessura da linha em pontos
+Neue Zeile für eine Tag-Gruppe	Nova linha para um grupo de tags
+Pfeilspitze ein- oder ausschalten	Ativar ou desativar a ponta da seta
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Excluir início, fim, responsável e progresso; o ponto permanece
+Strichart der Beziehungslinie	Tipo de traço da linha de relação
+Tag am Punkt setzen oder entfernen	Definir ou remover a tag do ponto
+Timer anhalten	Parar o temporizador
+Umrandung entfernen; die Punkte bleiben	Remover o contorno; os pontos permanecem
+Verlauf der Beziehungslinie	Forma da linha de relação
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Linhas da nota como lista: marcadores, números, letras …
+Zeit für das Brainstorming herunterzählen	Contagem regressiva para o brainstorming
+Weitere Farben …	Mais cores …
+Standardfarben	Cores padrão
+Formeln neu berechnen	Recalcular fórmulas
+Groß-/Kleinschreibung in Zellen	Maiúsculas e minúsculas nas células
+Schnelltabelle	Tabela rápida
+Schrift in Zellen größer oder kleiner	Aumentar ou diminuir a fonte nas células
+Tabelle sortieren	Classificar tabela
+Zeilen und Spalten verteilen	Distribuir linhas e colunas
+Zelle bearbeiten	Editar célula
+Zellen einfügen und füllen	Colar células
+Zellen formatieren	Formatar células
+Zellen in mehrere teilen	Dividir células em várias
+Zellinhalte löschen	Limpar conteúdo das células
+der Punkt ist gesperrt	o tópico está bloqueado
+der Punkt hat keine Tabelle	o tópico não tem tabela
+der Punkt hat schon eine Tabelle	o tópico já tem uma tabela
+höchstens {} Zeilen	no máximo {} linhas
+höchstens {} Spalten	no máximo {} colunas
+höchstens {} Zeilen und {} Spalten	no máximo {} linhas e {} colunas
+Zelle {}/{} liegt außerhalb der Tabelle ({} Zeilen, {} Spalten)	a célula {}/{} está fora da tabela ({} linhas, {} colunas)
+zum Verbinden mindestens zwei Zellen wählen	selecione pelo menos duas células para mesclar
+der Bereich schneidet eine verbundene Zelle – zuerst teilen oder größer wählen	o intervalo corta uma célula mesclada – divida-a primeiro ou selecione mais
+die Zelle ist nicht verbunden	a célula não está mesclada
+in diesem Bereich steht keine Zahl	não há números neste intervalo
+nach dem Tauschen wären es mehr als {} Zeilen oder {} Spalten	após a troca haveria mais de {} linhas ou {} colunas
+in diesen Zeilen oder Spalten sind Zellen verbunden – zuerst teilen	há células mescladas nestas linhas ou colunas – divida-as primeiro
+die Formel ist leer	a fórmula está vazia
+die Formel ist ab „{}“ nicht verständlich	a fórmula não é compreensível a partir de “{}”
+die Formel teilt durch null oder wird zu groß	a fórmula divide por zero ou fica grande demais
+die Formel ist zu tief verschachtelt	a fórmula tem níveis demais
+in der Formel fehlt eine schließende Klammer	falta um parêntese de fechamento na fórmula
+in der Formel fehlt ein Wert	falta um valor na fórmula
+die Zelle {} gibt es nicht	a célula {} não existe
+„{}“ ist in einer Formel nicht bekannt	“{}” não é conhecido em uma fórmula
+„{}“ ist keine Zahl	“{}” não é um número
+nach {} fehlt die Klammer	falta o parêntese depois de {}
+„{}“ ist keine Zelle	“{}” não é uma célula
+den Bereich {}:{} gibt es nicht	o intervalo {}:{} não existe
+eine Spalte zum Sortieren angeben	informe uma coluna para classificar
+Tabellen mit verbundenen Zellen lassen sich nicht sortieren	tabelas com células mescladas não podem ser classificadas
+kein Text zum Umwandeln	nenhum texto para converter
+die Tabelle lässt sich nur zwischen zwei Zeilen teilen	a tabela só pode ser dividida entre duas linhas
+hier geht eine verbundene Zelle durch – zuerst teilen	uma célula mesclada passa por aqui – divida-a primeiro
+Zeilenhöhe in Pixeln	Altura da linha em pixels
+Spaltenbreite in Pixeln	Largura da coluna em pixels
+Eigene Farben	Cores próprias
+Bisher	Atual
+Farbton	Matiz
+Farbe {}	Cor {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Substituir a cor com este nome pela ajustada
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Salvar a cor ajustada como modelo com este nome
+Farbe „{}“ gibt es schon	A cor “{}” já existe
+Farbe „{}“ nicht gefunden	Cor “{}” não encontrada
+Name der Farbe fehlt	Falta o nome da cor
+höchstens {} eigene Farben	no máximo {} cores próprias
+Eigene Farben auflisten	Listar cores próprias
+Eigene Farbe speichern	Salvar cor própria
+Eigene Farbe umbenennen	Renomear cor própria
+Eigene Farbe löschen	Excluir cor própria
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	O tópico do link não está mais no mapa
 Link geöffnet: {}	Link aberto: {}
 Datei nicht gefunden: {}	Arquivo não encontrado: {}
 Der Punkt hat keinen Link	O tópico não tem link
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link para o tópico definido – um clique no símbolo de link salta até lá
-Zum Hauptast machen	Transformar em tópico principal
-Zum Hauptast	Virar principal
-Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen	Transformar o tópico selecionado e seus subtópicos em tópico principal do tópico central
+Nur Text kopieren	Copiar somente o texto
+Thema ohne Unterpunkte kopieren	Copiar tópico sem subtópicos
+Nur Text einfügen	Colar somente o texto
+Einfügen mit Format des Ziels	Colar com a formatação de destino
+Einfügen ohne Unterpunkte	Colar sem subtópicos
+Einstellungen exportieren	Exportar configurações
+Einstellungen importieren	Importar configurações
+Einstellungen exportieren …	Exportar configurações…
+Einstellungen importieren …	Importar configurações…
+Einstellungen übertragen	Transferir configurações
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Salva todas as configurações em um arquivo, incluindo seus atalhos, temas, cores, palavras e modelos de folha normalizada. Os arquivos recentes não são incluídos.
+Mindfrei-Einstellungen	Configurações do Mindfrei
+Einstellungsdatei	Arquivo de configurações
+Einstellungen exportiert: {}	Configurações exportadas: {}
+Einstellungen importiert	Configurações importadas
+nicht übernommen: {}	não aplicado: {}
+Was soll aus „{}“ übernommen werden?	O que deve ser importado de “{}”?
+Einstellungen, Tastenkürzel und eigene Designs	Configurações, atalhos e temas próprios
+Eigene Wörter ({})	Palavras próprias ({})
+Eigene Normblatt-Vorlagen ({})	Modelos próprios de folha normalizada ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	As configurações atuais são substituídas. As palavras próprias são adicionadas e as cores e os modelos com o mesmo nome são substituídos. O mapa aberto não muda.
+Das ist keine Einstellungsdatei von Mindfrei	Este não é um arquivo de configurações do Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	O arquivo é grande demais para um arquivo de configurações
+Ziehen am zentralen Thema	Arrastar o tópico central
+Nur das Thema verschieben	Mover somente o tópico
+Ganze Map verschieben	Mover o mapa inteiro
+Arbeitsfläche verschieben	Mover a área de trabalho
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move.
+Kopieren umfasst	Copiar inclui
+Thema mit Unterpunkten	Tópico com subtópicos
+Kopierte Themen einfügen	Colar tópicos copiados
+Alles beibehalten	Manter tudo
+Format des Ziels	Formatação de destino
+Ohne Unterpunkte	Sem subtópicos
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Vale para ⌘C e ⌘V. Para uma única vez: “Copiar como” e “Colar como” no menu de contexto ou em Página Inicial › Área de transferência.
+Bild aus der Zwischenablage einfügen	Colar uma imagem da área de transferência
+In das gewählte Thema	No tópico selecionado
+Als neuer Unterpunkt	Como novo subtópico
+Kopieren als	Copiar como
+Einfügen als	Colar como
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copiar como: somente texto, somente o tópico ou um único conteúdo
+Die Zwischenablage ist leer	A área de transferência está vazia
+Bild eingefügt	Imagem colada
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido – “Redefinir posição” o traz de volta
+Bild aus der Zwischenablage	Imagem da área de transferência
+Map verschieben	Mover mapa
+Eigene Farben ({})	Cores próprias ({})
+Abstand	Espaçamento
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Todas as configurações do papel em uma guia própria: tamanho, orientação, margens, cor, escala, guias e grade
+Alle Punkte der Map	Todos os tópicos do mapa
+Am Raster ausgerichtet: {}	Alinhados à grade: {}
+Am Raster ausrichten	Alinhar à grade
+Am Raster liegt:	Na grade:
+Auch als Standard für neue Maps verwenden	Usar também como padrão para novos mapas
+Auf dem Blatt	Na folha
+Ausgewählte Punkte mit ihrem Zweig	Tópicos selecionados com seu ramo
+Ausrichten	Alinhar
+Aussehen	Aparência
+Auswahl am Raster ausrichten	Alinhar a seleção à grade
+Beim Ziehen am Raster ausrichten (an/aus)	Alinhar à grade ao arrastar (sim/não)
+Benutzerdefinierte Seitenränder	Margens personalizadas
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fixar a folha, realinhá-la e o que acontece quando o mapa a ultrapassa
+Blatt quer	Folha em paisagem
+Blattangabe	Dados da folha
+Blattlage	Posição da folha
+Breite und Höhe frei wählen	Escolher largura e altura livremente
+Creme	Creme
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Exibição, espaçamento, linhas principais, cor, impressão e encaixe
+Deckkraft	Opacidade
+Eigenes	Próprio
+Eigenes Format	Tamanho próprio
+Eigenes Raster	Grade própria
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Cor do papel ou da área de trabalho ilimitada
+Farbe drucken	Imprimir cor
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, dimensões e escala abaixo da folha; não é impresso
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (Ctrl ou ⌘ suspende)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espaço livre em torno do mapa: predefinições ou valores próprios por lado
+Ganze Map am Raster ausrichten	Alinhar o mapa inteiro à grade
+Gemessen bei Maßstab 1:1	Medido na escala 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Vale ao mover livremente. Ctrl ou ⌘ ao arrastar suspende.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
+Hauptlinien	Linhas principais
+Hellblau	Azul-claro
+Hellgelb	Amarelo-claro
+Hellgrau	Cinza-claro
+Hellgrün	Verde-claro
+Hilfslinien	Guias
+In Druck, PDF und Bildern zeigen	Mostrar na impressão, no PDF e em imagens
+Jede {}. Linie	A cada {} linhas
+Jetzt ausrichten	Alinhar agora
+Kariert 5 mm	Quadriculado 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	A posição dos tópicos não é conhecida aqui (sem mecanismo de desenho)
+Liegt schon am Raster	Já está na grade
+Linke obere Ecke	Canto superior esquerdo
+Millimeterpapier	Papel milimetrado
+Mitte des Punkts	Centro do tópico
+Nachtblau	Azul-noite
+Naturweiß	Branco natural
+Oben / Unten / Links / Rechts	Superior / inferior / esquerda / direita
+Papierfarbe	Cor do papel
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Cor do papel também na impressão e no PDF; senão papel branco
+Papierformat lesen	Ler configurações do papel
+Papierformat: alle Einstellungen	Tamanho do papel: todas as configurações
+Papierformat\nschließen	Fechar\npapel
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho, também para impressão e PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Tamanho, margens, cor do papel, guias e grade
+Passend zum Papier	Conforme o papel
+Punkte 10 mm	Pontos 10 mm
+Punkte 5 mm	Pontos 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Colocar os tópicos na posição livre mais próxima da grade
+Punkte beim Ziehen am Raster ausrichten	Alinhar os tópicos à grade ao arrastar
+Raster|Punkte	Pontos
+Raster anzeigen	Mostrar grade
+Raster einstellen	Configurar grade
+Raster einstellen …	Configurar grade …
+Raster im Hintergrund	Grade no fundo
+Raster lesen	Ler grade
+Raster\neinstellen	Ajustes\nda grade
+Schwarz	Preto
+Seiten-\nränder	Margens\nda página
+Seitenrand	Margem da página
+Seitenrand|Oben	Superior
+Seitenrand|Unten	Inferior
+Seitenrand|Links	Esquerda
+Seitenrand|Rechts	Direita
+Seitenrand|Standard	Padrão
+Seitenrand|Normal	Normal
+Seitenrand|Schmal	Estreita
+Seitenrand|Mittel	Moderada
+Seitenrand|Breit	Larga
+Seitenrand|Ohne Rand	Sem margem
+Seitenumbrüche	Quebras de página
+Standardwerte	Padrões
+Weiß	Branco
+Zeichenraster 5 mm mit Hauptlinien	Grade de desenho 5 mm com linhas principais
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Voltar ao mapa (Esc ou clique em um tópico)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	o tópico central fica no meio – `all: true` alinha o mapa inteiro
+unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de grade desconhecido “{}” (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	margens desconhecidas “{}” ({})
+unbekannte Stelle „{}“ (corner, center)	ponto desconhecido “{}” (corner, center)
+unbekanntes Raster „{}“ ({})	grade desconhecida “{}” ({})
+Überall gleich	Igual em todos os lados
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	o tópico está recolhido e não tem posição – expanda-o primeiro
+Papiertöne	Tons de papel
+<Trennzeichen>	<Separador>
+Alle Anpassungen exportieren …	Exportar todas as personalizações …
+Alle Befehle	Todos os comandos
+Anpassungen:	Personalizações:
+Anpassungsdatei importieren …	Importar arquivo de personalização …
+Aus Symbolleiste für den Schnellzugriff entfernen	Remover da barra de acesso rápido
+Ausrichtung:	Alinhamento:
+Befehle auswählen:	Escolher comandos em:
+Befehle nicht im Menüband	Comandos fora da faixa de opções
+Befehlsbezeichnungen anzeigen	Mostrar rótulos dos comandos
+Befehlsbezeichnungen ausblenden	Ocultar rótulos dos comandos
+Befehlsbezeichnungen immer anzeigen	Sempre mostrar os rótulos
+Beispieltext	Texto de exemplo
+Das ist keine Anpassungsdatei von Mindfrei.	Este não é um arquivo de personalização do Mindfrei.
+Farbe:	Cor:
+Form und Füllung	Forma e preenchimento
+Form und Linie der Map	Forma e linhas do mapa
+Form:	Forma:
+Füllung:	Preenchimento:
+Ganze Map	Mapa inteiro
+Hinzufügen »	Adicionar »
+Häufig verwendete Befehle	Comandos mais usados
+Importieren/Exportieren ▾	Importar/Exportar ▾
+Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra e atalhos próprios
+Linienführung:	Traçado das linhas:
+Menüband reduzieren	Recolher a faixa de opções
+Mindfrei-Anpassung	Personalização do Mindfrei
+Muster:	Padrão:
+Nur Symbolleiste für den Schnellzugriff zurücksetzen	Redefinir somente a barra de acesso rápido
+Prozent:	Porcentagem:
+Registerkarte „{}“	Guia “{}”
+Schriftart:	Fonte:
+Schriftfarbe:	Cor da fonte:
+Schriftgrad:	Tamanho:
+Schriftschnitt:	Estilo da fonte:
+Strichart:	Tipo de traço:
+Symbolleiste für den Schnellzugriff	Barra de acesso rápido
+Symbolleiste für den Schnellzugriff:	Barra de acesso rápido:
+Symbolleiste für den Schnellzugriff anpassen …	Personalizar barra de acesso rápido …
+Symbolleiste für den Schnellzugriff anpassen	Personalizar barra de acesso rápido
+Symbolleiste für den Schnellzugriff anzeigen	Mostrar barra de acesso rápido
+Symbolleiste für den Schnellzugriff ausblenden	Ocultar barra de acesso rápido
+Symbolleistenposition:	Posição da barra:
+Thema formatieren	Formatar tópico
+Unter dem Menüband anzeigen	Mostrar abaixo da faixa de opções
+Unter dem Menüband	Abaixo da faixa de opções
+Über dem Menüband anzeigen	Mostrar acima da faixa de opções
+Über dem Menüband	Acima da faixa de opções
+Verlauf:	Gradiente:
+Weitere Befehle …	Mais comandos …
+Weitere Steuerelemente	Mais controles
+Zeilenabstand:	Espaçamento entre linhas:
+Zoommodus	Aplicar zoom de
+Zu Symbolleiste für den Schnellzugriff hinzufügen	Adicionar à barra de acesso rápido
+Zweite Farbe:	Segunda cor:
+« Entfernen	« Remover
+Absatz-Dialog	Caixa de diálogo Parágrafo
+Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Parágrafo: alinhamento, espaçamento, largura do texto e margem interna
+Form und Linie der Map: Form, Linienführung, Farben und Abstand	Forma e linhas do mapa: forma, traçado, cores e espaçamento
+Inhalte einfügen: Text einfügen und die Art wählen	Colar especial: colar texto e escolher o modo
+Neu aus Vorlage	Novo a partir de modelo
+Schnellzugriff ein- oder ausblenden	Mostrar ou ocultar o acesso rápido
+Schnellzugriff über oder unter dem Menüband	Acesso rápido acima ou abaixo da faixa de opções
+Schriftart-Dialog	Caixa de diálogo Fonte
+Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Fonte: tipo, estilo, tamanho, cor e efeitos com visualização
+Seitenansicht und Drucken	Visualizar impressão e imprimir
+Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Formatar tópico: forma, preenchimento, borda, sombra, tamanho e linha do ramo
+Zoom-Dialog	Caixa de diálogo Zoom
+Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: níveis fixos, mapa inteiro, seleção ou valor próprio
+Felder des Schriftkopfs bearbeiten	Editar os campos do carimbo

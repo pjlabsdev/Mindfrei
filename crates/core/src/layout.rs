@@ -7,11 +7,20 @@ pub use crate::model::LayoutKind;
 mod blocks;
 mod special;
 mod compute;
+mod finish;
+mod fish;
+mod frames;
+mod rings;
 use blocks::*;
+use finish::*;
+use fish::*;
+use frames::*;
+use rings::*;
 use special::*;
+pub use frames::{Frame, FRAME_PAD};
 pub use compute::*;
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Rect {
     pub x: f32,
     pub y: f32,
@@ -82,11 +91,16 @@ pub struct Layout {
     pub bounds: Rect,
     pub kind: LayoutKind,
     pub root: NodeId,
+    /// Heimatlage der Mitte: Bezugspunkt freier Themen, auch wenn das zentrale Thema selbst
+    /// verschoben ist
+    pub anchor: (f32, f32),
     pub summaries: Vec<SummaryBox>,
     /// Achsen (Zeitachse in Zeilen, Zeilen, senkrechte Zeitachse) als Linienzüge
     pub axes: Vec<Vec<(f32, f32)>>,
-    /// eigene Kantenführung zu einem Punkt (Linienzug vom Elternpunkt zum Punkt)
+    /// eigene Kantenführung zu einem Punkt (Linienzug vom Elternpunkt zum Punkt), nach Punkt sortiert
     pub links: Vec<(NodeId, Vec<(f32, f32)>)>,
+    /// Umrandungen, äußere vor inneren
+    pub frames: Vec<Frame>,
     /// Weg jedes Asts zum Elternpunkt (Index wie `placed`), ausweichend oder von Hand gebogen
     pub curves: crate::route::Curves,
     /// Weg jeder Beziehung (Index wie `map.arrows`)
@@ -111,7 +125,7 @@ impl Layout {
 
     /// Eigene Kantenführung zu `id`, falls die Anordnung eine vorgibt.
     pub fn link(&self, id: NodeId) -> Option<&[(f32, f32)]> {
-        self.links.iter().find(|(i, _)| *i == id).map(|(_, p)| p.as_slice())
+        self.links.binary_search_by_key(&id, |l| l.0).ok().map(|i| self.links[i].1.as_slice())
     }
 
     /// Dieselbe Anordnung, aber nur mit den Punkten, für die `keep` gilt (an derselben Stelle);
@@ -133,15 +147,20 @@ impl Layout {
                 if keep(a.from) && keep(a.to) { self.arrow_paths.get(i).cloned().flatten() } else { None }
             })
             .collect();
+        let summaries: Vec<SummaryBox> = self.summaries.iter().filter(|s| keep(s.id)).cloned().collect();
+        // Umrandungen nur um das, was schon zu sehen ist
+        let frames = frames::frames(map, self.root, self.kind, &placed, &summaries);
         Layout {
             placed,
             index,
             bounds: self.bounds,
             kind: self.kind,
             root: self.root,
-            summaries: self.summaries.iter().filter(|s| keep(s.id)).cloned().collect(),
+            anchor: self.anchor,
+            summaries,
             axes: self.axes.clone(),
             links: self.links.iter().filter(|(i, _)| keep(*i)).cloned().collect(),
+            frames,
             curves: std::sync::Arc::new(curves),
             arrow_paths: std::sync::Arc::new(arrows),
             plain_bounds: self.plain_bounds,
@@ -176,6 +195,9 @@ impl Layout {
             if s.id == id || map.is_ancestor(id, s.id) {
                 r = union(r, s.label);
             }
+        }
+        if let Some(f) = self.frames.iter().find(|f| f.id == id) {
+            r = union(r, f.rect);
         }
         Some(r)
     }
@@ -239,12 +261,11 @@ pub fn reroute(l: &mut Layout, map: &Map) {
     }
 }
 
-/// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten.
+/// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten; beim Thema in der
+/// Mitte nur für dieses Thema, die Äste bleiben liegen.
 pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: impl Iterator<Item = Rect>, tolerance: f64) -> Option<crate::bewegung::Ausrichtung> {
     use crate::bewegung::{ausrichten, Flaeche};
-    if id == layout.root || layout.get(id).is_none() {
-        return None;
-    }
+    layout.get(id)?;
     let mut moving = Vec::new();
     let mut obstacles = Vec::new();
     let mut branch = vec![false; map.nodes.len()];
@@ -254,6 +275,9 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
             continue;
         }
         branch[n] = true;
+        if id == layout.root {
+            break;
+        }
         stack.extend(map.nodes[n].children.iter().copied());
     }
     let area = |r: Rect| Flaeche::neu(r.x.into(), r.y.into(), r.w.into(), r.h.into());
@@ -265,7 +289,8 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
         }
     }
     for s in &layout.summaries {
-        let list = if branch[s.id] { &mut moving } else { &mut obstacles };
+        // die Zusammenfassung der Mitte steht bei den Ästen und bleibt mit ihnen liegen
+        let list = if branch[s.id] && s.id != layout.root { &mut moving } else { &mut obstacles };
         list.push(area(s.label));
         let offset = if matches!(s.dir, Dir::Left | Dir::Up) { -12.0 } else { 0.0 };
         let start = s.span.0.min(s.span.1);
@@ -277,8 +302,34 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
         };
         list.push(area(brace));
     }
+    // Umrandungen: die eigenen wandern mit, fremde halten den Ast auf. Umrandungen um den Ast
+    // selbst wachsen mit und sind kein Hindernis.
+    for f in &layout.frames {
+        if branch[f.id] {
+            moving.push(area(f.rect));
+        } else if f.outline.is_empty() && !map.is_ancestor(f.id, id) {
+            obstacles.push(area(f.rect));
+        }
+    }
     obstacles.extend(fixed.map(area));
     ausrichten(&moving, &obstacles, (delta.0.into(), delta.1.into()), 6.0, tolerance)
+}
+
+/// Schritt beim Ziehen am Raster: die Verschiebung, mit der `id` auf einer Rasterstelle nahe dem
+/// Mausweg `delta` liegt. Ist der Weg dorthin versperrt, zählt nur die freie Achse, sonst nichts.
+pub fn drag_on_grid(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: &[Rect], grid: &crate::grid::GridSetup) -> (f32, f32) {
+    let Some(p) = layout.get(id) else { return (0.0, 0.0) };
+    let want = grid.snap_delta(&p.rect, delta);
+    for t in [want, (want.0, 0.0), (0.0, want.1)] {
+        if t.0.abs() < 0.01 && t.1.abs() < 0.01 {
+            continue;
+        }
+        let got = drag_delta(map, layout, id, t, fixed.iter().copied(), 0.0).map(|a| a.zug.versatz);
+        if got.is_some_and(|g| (g.0 as f32 - t.0).abs() < 0.05 && (g.1 as f32 - t.1).abs() < 0.05) {
+            return t;
+        }
+    }
+    (0.0, 0.0)
 }
 
 #[cfg(test)]

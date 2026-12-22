@@ -37,6 +37,7 @@ impl Mindfrei {
         self.fit_next = true;
         self.open_fit = true;
         self.edit = None;
+        self.label_edit = None;
         self.view_root = None;
         self.multi.clear();
         self.link_from = None;
@@ -53,7 +54,12 @@ impl Mindfrei {
         self.center_on = None;
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;
-        self.table_edit = None;
+        self.tbl.cur = None;
+        self.tbl.drag = None;
+        self.tbl.dlg = None;
+        self.tbl.preview = None;
+        self.color_dlg = None;
+        self.details = None;
         self.replace = None;
         self.page_rename = None;
         self.tb_edit = None;
@@ -88,6 +94,7 @@ impl Mindfrei {
         self.hits.retain(|&id| ok(id));
         if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
             self.edit = None;
+        self.label_edit = None;
         }
         if self.sel_arrow.is_some_and(|i| i >= m.arrows.len()) {
             self.sel_arrow = None;
@@ -106,6 +113,16 @@ impl Mindfrei {
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     pub(super) fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        // jeder andere Befehl beendet das Zusammenfassen der Reglerschritte
+        self.img_live = None;
+        // Text einer Tabellenzelle, in der gerade geschrieben wird, gehört vorher in den Verlauf
+        self.flush_cell();
+        let out = self.exec_now(id, params);
+        self.sync_cell();
+        out
+    }
+
+    fn exec_now(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         let undo_before = self.s.undo.len();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         match self.s.execute(id, params) {
@@ -153,7 +170,7 @@ impl Mindfrei {
     /// Offene Eingaben (Punkttext, Schriftkopf, Kanban-Karte, Seitenname) gehören zu dem
     /// Dokument, das gleich gespeichert, geschlossen oder ersetzt wird.
     pub(super) fn commit_document_edits(&mut self) -> bool {
-        if self.formula_edit.is_some() || self.table_edit.is_some() {
+        if self.formula_edit.is_some() || self.tbl.dlg.is_some() {
             let msg = crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").to_string();
             self.status = msg.clone();
             if self.confirm {
@@ -230,11 +247,5 @@ impl Mindfrei {
                 false
             }
         }
-    }
-
-    /// Inhalt einer Exportdatei erzeugen (ohne Dialog), nur aktuelle Seite.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub(super) fn export_bytes(&mut self, kind: &str) -> Result<Vec<u8>, String> {
-        self.export_pages(kind, export::Scope::Current)?.into_iter().next().ok_or_else(|| "nichts zu exportieren".to_string())
     }
 }

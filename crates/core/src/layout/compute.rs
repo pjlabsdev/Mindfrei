@@ -27,12 +27,13 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             return;
         }
         let blocks: Vec<Block> = group.iter().map(|&c| cx.block(c, dir)).collect();
+        let room = cx.frame_room(&group);
         match dir {
             Dir::Right | Dir::Left => {
                 let gap = SIBLING_GAP[0] * map.style.spacing;
                 let total: f32 = blocks.iter().map(|k| k.bbox.h).sum::<f32>() + gap * (blocks.len() - 1) as f32;
                 let mut cursor = -total / 2.0;
-                let x = if dir == Dir::Right { rw / 2.0 + LEVEL_GAP[0] * map.style.spacing } else { -rw / 2.0 - LEVEL_GAP[0] * map.style.spacing };
+                let x = if dir == Dir::Right { rw / 2.0 + LEVEL_GAP[0] * map.style.spacing + room } else { -rw / 2.0 - LEVEL_GAP[0] * map.style.spacing - room };
                 for mut k in blocks {
                     let dy = cursor - k.bbox.y;
                     cursor += k.bbox.h + gap;
@@ -45,11 +46,11 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
                 let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * (blocks.len() - 1) as f32;
                 let mut cursor = -total / 2.0;
                 let y = if dir == Dir::Up { -rh / 2.0 - 60.0 } else { rh / 2.0 + 60.0 };
+                // Hauptäste in einer Reihe, auch wenn einer eine Umrandung oder Sprechblase hat
+                let dy = level_shift(&blocks, y, dir == Dir::Up);
                 for mut k in blocks {
                     let dx = cursor - k.bbox.x;
                     cursor += k.bbox.w + gap;
-                    // nach unten: Oberkante an y, nach oben: Unterkante an y
-                    let dy = if dir == Dir::Up { y - k.bbox.bottom() } else { y - k.bbox.y };
                     k.shift(dx, dy);
                     all.absorb(k);
                 }
@@ -58,6 +59,8 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
     };
     let mut axes: Vec<Vec<(f32, f32)>> = Vec::new();
     let mut links: Vec<(NodeId, Vec<(f32, f32)>)> = Vec::new();
+    // Gelenke der Fischgräte; ihre Linien entstehen erst aus den fertigen Lagen
+    let mut joints = Joints::new();
     // Hauptäste der Reihe nach auf zwei Seiten (erste Hälfte rechts bzw. unten)
     let halves = |kids: &[NodeId]| -> (Vec<NodeId>, Vec<NodeId>) {
         let n = kids.len().div_ceil(2);
@@ -85,7 +88,7 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
                 if group.is_empty() {
                     continue;
                 }
-                let mut side = Block { items: Vec::new(), summaries: Vec::new(), callouts: Vec::new(), bbox: root_rect };
+                let mut side = Block { items: Vec::new(), summaries: Vec::new(), callouts: Vec::new(), frames: Vec::new(), bbox: root_rect };
                 stack_side(group.clone(), dir, &mut side);
                 // Hauptäste auf einem Bogen: Mitte weit außen, oben und unten nah an der Mitte
                 let blocks = split_by_branch(side, &group);
@@ -129,47 +132,40 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * blocks.len().saturating_sub(1) as f32;
             let mut cursor = -total / 2.0;
             let y = if up { -rh / 2.0 - 56.0 } else { rh / 2.0 + 56.0 };
+            let dy = level_shift(&blocks, y, up);
             for mut k in blocks {
                 let dx = cursor - k.bbox.x;
                 cursor += k.bbox.w + gap;
-                let dy = if up { y - k.bbox.bottom() } else { y - k.bbox.y };
                 k.shift(dx, dy);
                 all.absorb(k);
             }
         }
-        LayoutKind::Timeline | LayoutKind::TimelineBelow | LayoutKind::TimelineLeft | LayoutKind::Fishbone | LayoutKind::FishboneLeft => {
+        LayoutKind::Fishbone | LayoutKind::FishboneLeft | LayoutKind::FishboneTop | LayoutKind::FishboneBottom => {
+            let (spine, at) = fishbone(&cx, &kids, kind, (rw, rh), &mut all);
+            if !spine.is_empty() {
+                axes.push(spine);
+            }
+            joints = at;
+        }
+        LayoutKind::Timeline | LayoutKind::TimelineBelow | LayoutKind::TimelineLeft => {
             // Achse durch die Mitte; Hauptäste nebeneinander, Unterpunkte abwechselnd unten/oben
-            let fish = matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft);
-            let leftward = matches!(kind, LayoutKind::Fishbone | LayoutKind::TimelineLeft);
+            let leftward = kind == LayoutKind::TimelineLeft;
             let sign = if leftward { -1.0 } else { 1.0 };
-            let mut cursor = if leftward { -rw / 2.0 - 60.0 } else { rw / 2.0 + 60.0 };
+            let mut cursor = sign * (rw / 2.0 + 60.0);
             for (i, &c) in kids.iter().enumerate() {
                 let below = i % 2 == 0 || kind == LayoutKind::TimelineBelow;
                 let (w, h) = cx.size(c);
-                // Fischgräte: Hauptast versetzt über/unter der Achse; Zeitachse: auf der Achse
-                let off = if fish { if below { 46.0 + h / 2.0 } else { -46.0 - h / 2.0 } } else { 0.0 };
-                let node_x = if leftward { cursor - w } else { cursor };
-                let mut b = spine_column(&cx, c, node_x, off, below);
-                let node = Rect { x: node_x, y: off - h / 2.0, w, h };
-                // Sprechblase: Zeitachse auf der Seite ohne Unterpunkte, Fischgräte nach links neben dem Hauptast
+                let node = Rect { x: if leftward { cursor - w } else { cursor }, y: -h / 2.0, w, h };
+                let mut b = spine_column(&cx, c, node.x, 0.0, below);
+                // Sprechblase auf der Seite ohne Unterpunkte
                 if let Some((cw, ch)) = cx.callout_size(c) {
-                    let r = if leftward {
-                        Rect { x: node.x - cw - CALLOUT_GAP, y: node.center().1 - ch / 2.0, w: cw, h: ch }
-                    } else if below {
-                        Rect { x: node.x + 10.0, y: node.y - CALLOUT_GAP - ch, w: cw, h: ch }
-                    } else {
-                        Rect { x: node.x + 10.0, y: node.bottom() + CALLOUT_GAP, w: cw, h: ch }
-                    };
-                    b.put_callout(c, r);
+                    let y = if below { node.y - CALLOUT_GAP - ch } else { node.bottom() + CALLOUT_GAP };
+                    b.put_callout(c, Rect { x: node.x + 10.0, y, w: cw, h: ch });
                 }
-                // Spalte an der Schreibmarke ausrichten: nach links endet sie am Hauptast
-                if leftward {
-                    let dx = cursor - b.bbox.right();
-                    b.shift(dx, 0.0);
-                } else if b.bbox.x < cursor {
-                    let dx = cursor - b.bbox.x;
-                    b.shift(dx, 0.0);
-                }
+                cx.frame(&mut b, c);
+                // Spalte an der Schreibmarke ausrichten
+                let dx = if leftward { cursor - b.bbox.right() } else { cursor - b.bbox.x };
+                b.shift(dx, 0.0);
                 let width = b.bbox.w;
                 all.absorb(b);
                 cursor += sign * (width + 34.0);
@@ -178,7 +174,19 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         LayoutKind::TimelineWave => {
             // Zeitachse in Zeilen zu je vier Hauptästen, abwechselnd nach rechts und nach links
             const PER: usize = 4;
-            let cols: Vec<Block> = kids.iter().map(|&c| spine_column(&cx, c, 0.0, 0.0, true)).collect();
+            let cols: Vec<Block> = kids
+                .iter()
+                .map(|&c| {
+                    let mut b = spine_column(&cx, c, 0.0, 0.0, true);
+                    if let Some((cw, ch)) = cx.callout_size(c) {
+                        let node = b.items[0].1;
+                        b.put_callout(c, Rect { x: node.x + 10.0, y: node.y - CALLOUT_GAP - ch, w: cw, h: ch });
+                    }
+                    cx.frame(&mut b, c);
+                    b.shift(-b.bbox.x, 0.0);
+                    b
+                })
+                .collect();
             let colw = cols.iter().map(|b| b.bbox.w).fold(0.0f32, f32::max);
             let x0 = rw / 2.0 + 60.0;
             let step = colw + 34.0;
@@ -228,7 +236,8 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
                 let mut b = cx.block(c, dir);
                 let ty = (if right { cur_r } else { cur_l }).max(last + 34.0);
                 let dy = ty - b.bbox.y;
-                b.shift(if right { 40.0 } else { -40.0 }, dy);
+                let x = 40.0 + cx.frame_room(&kids);
+                b.shift(if right { x } else { -x }, dy);
                 let node = b.items[0].1;
                 last = node.y;
                 if right {
@@ -248,24 +257,47 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         LayoutKind::Rows => {
             // Mitte oben links; Hauptäste untereinander, ihre Unterpunkte als Spalten daneben
             let shift_root = (-rw / 2.0, -rh / 2.0);
-            let mut b = Block { items: vec![(root, Rect { x: 0.0, y: 0.0, w: rw, h: rh }, Dir::Right, 0)], summaries: Vec::new(), callouts: Vec::new(), bbox: Rect { x: 0.0, y: 0.0, w: rw, h: rh } };
+            let mut b = Block::new(root, Rect { x: 0.0, y: 0.0, w: rw, h: rh }, Dir::Right, 0);
+            let indent = LIST_INDENT + cx.frame_room(&kids);
             let mut y = rh + 18.0;
             for &c in &kids {
                 let (w, h) = cx.size(c);
-                let node = Rect { x: LIST_INDENT, y, w, h };
-                let mut row = Block { items: vec![(c, node, Dir::List, 1)], summaries: Vec::new(), callouts: Vec::new(), bbox: node };
+                let node = Rect { x: indent, y: 0.0, w, h };
+                let mut row = Block::new(c, node, Dir::List, 1);
                 let mut x = node.right() + 40.0;
+                let (mut y0, mut y1) = (f32::MAX, f32::MIN);
                 for k in cx.kids(c) {
                     let mut kb = cx.block(k, Dir::List);
                     kb.items[0].2 = Dir::Spine;
                     // Unterpunkt steht auf der Achse der Zeile (Unterstrich = Achse)
                     let kh = kb.items[0].1.h;
-                    kb.shift(x, node.center().1 - kh);
+                    let dx = x - kb.bbox.x;
+                    kb.shift(dx, node.center().1 - kh);
                     x = kb.bbox.right() + 28.0;
+                    (y0, y1) = (y0.min(kb.bbox.y), y1.max(kb.bbox.bottom()));
                     row.absorb(kb);
                 }
-                if row.items.len() > 1 {
-                    axes.push(vec![(node.right() + shift_root.0, node.center().1 + shift_root.1), (x - 28.0 + shift_root.0, node.center().1 + shift_root.1)]);
+                let end = x - 28.0;
+                if y1 > y0 {
+                    if let Some((sw, sh)) = cx.summary_size(c) {
+                        let at = end + SUMMARY_GAP / 2.0;
+                        let label = Rect { x: at + SUMMARY_GAP, y: (y0 + y1) / 2.0 - sh / 2.0, w: sw, h: sh };
+                        row.bbox = union(row.bbox, label);
+                        row.summaries.push(SummaryBox { id: c, span: (y0, y1), at, dir: Dir::Right, label });
+                    }
+                }
+                if let Some((cw, ch)) = cx.callout_size(c) {
+                    // über der Zeile, damit weder Achse noch Unterpunkte verdeckt werden
+                    let r = Rect { x: node.x + 10.0, y: row.bbox.y.min(node.y) - CALLOUT_GAP - ch, w: cw, h: ch };
+                    row.put_callout(c, r);
+                }
+                cx.frame(&mut row, c);
+                // Unterpunkte und Umrandungen können über den Hauptast hinausragen
+                let dy = y - row.bbox.y;
+                row.shift(0.0, dy);
+                let mid = node.center().1 + dy;
+                if y1 > y0 {
+                    axes.push(vec![(node.right() + shift_root.0, mid + shift_root.1), (end + shift_root.0, mid + shift_root.1)]);
                 }
                 y = row.bbox.bottom() + 22.0;
                 b.absorb(row);
@@ -331,7 +363,7 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         LayoutKind::FourCorners => {
             // Hauptäste reihum in die vier Ecken: rechts oben, rechts unten, links unten, links oben
             let gap = SIBLING_GAP[0] * map.style.spacing;
-            let x = rw / 2.0 + LEVEL_GAP[0] * map.style.spacing * 0.6;
+            let x = rw / 2.0 + LEVEL_GAP[0] * map.style.spacing * 0.6 + cx.frame_room(&kids);
             let mut cursor = [-rh / 2.0 - gap, rh / 2.0 + gap, rh / 2.0 + gap, -rh / 2.0 - gap];
             for (i, &c) in kids.iter().enumerate() {
                 let q = i % 4;
@@ -346,31 +378,39 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             }
         }
         LayoutKind::Sunburst | LayoutKind::Bubble => {
-            let (b, extra_axes, extra_links) = rings(&cx, root, root_rect, kind == LayoutKind::Sunburst);
+            let (b, extra_axes) = rings(&cx, root, root_rect, kind == LayoutKind::Sunburst);
             all = b;
             axes.extend(extra_axes);
-            links.extend(extra_links);
         }
     }
 
     // Sprechblase am zentralen Thema: darüber, notfalls über allen Ästen
-    let taken: Vec<Rect> = all.items.iter().skip(1).map(|it| it.1).chain(all.summaries.iter().map(|s| s.label)).chain(all.callouts.iter().map(|c| c.1)).collect();
+    let taken: Vec<Rect> = all.areas().split_off(1);
     if let Some(r) = cx.callout_rect(root, root_rect, Dir::Right, &taken) {
         all.put_callout(root, r);
     }
 
     // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle. Liegt er auf schon
     // gesetzten Punkten, weicht er nach unten aus, bis nichts mehr verdeckt wird.
+    // Die Umrandung der Mitte umfasst sie nicht und hält sie außen.
+    let around = map.nodes[root].boundary.as_ref().and_then(|_| {
+        let (placed, _) = place(map.nodes.len(), &all.items, &all.callouts);
+        frames(map, root, kind, &placed, &all.summaries).into_iter().find(|f| f.id == root)
+    });
     for &c in &map.nodes[root].children {
         if let Some((fx, fy)) = map.nodes[c].free {
             let mut b = cx.block(c, Dir::Right);
             b.items[0].2 = Dir::Free;
             b.shift(fx, fy);
-            let step = 12.0;
+            // Punkte, Sprechblasen, Zusammenfassungen und Umrandungen zählen als belegt
+            let taken = all.areas();
             for _ in 0..400 {
-                let hit = b.items.iter().filter_map(|it| all.items.iter().filter(|o| overlaps(&grow_rect(it.1, 6.0), &o.1)).map(|o| o.1.bottom() + 6.0 - it.1.y).reduce(f32::max)).reduce(f32::max);
+                let own = b.areas();
+                let hit = own.iter().filter_map(|r| taken.iter().filter(|o| overlaps(&grow_rect(*r, 6.0), o)).map(|o| o.bottom() + 6.0 - r.y).reduce(f32::max)).reduce(f32::max);
+                let out = around.iter().flat_map(|f| own.iter().map(|r| f.way_out(&grow_rect(*r, 6.0), false, false))).fold(0.0, f32::max);
+                let hit = if out > 0.0 { Some(hit.map_or(out, |h| h.max(out))) } else { hit };
                 match hit {
-                    Some(dy) => b.shift(0.0, dy.max(step)),
+                    Some(dy) => b.shift(0.0, dy.max(12.0)),
                     None => break,
                 }
             }
@@ -378,76 +418,5 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         }
     }
 
-    let n = map.nodes.len();
-    let mut index = vec![None; n];
-    let mut placed = Vec::with_capacity(all.items.len());
-    for (id, rect, dir, depth) in all.items {
-        index[id] = Some(placed.len());
-        placed.push(Placed { id, rect, depth, dir, callout: None });
-    }
-    for (id, r) in all.callouts {
-        if let Some(p) = index.get(id).copied().flatten().and_then(|i| placed.get_mut(i)) {
-            p.callout = Some(r);
-        }
-    }
-    let mut summaries = all.summaries;
-    let mut bounds = all.bbox;
-    // Frei verschobene Punkte: Teilbaum um die gespeicherte Verschiebung versetzen.
-    // Verschachtelte Verschiebungen addieren sich, weil jeder Nachfahre mitwandert.
-    let mut offsets: Option<Vec<(f32, f32)>> = None;
-    if placed.iter().any(|p| p.id != root && map.nodes[p.id].offset.is_some()) {
-        let mut acc = vec![(0.0f32, 0.0f32); n];
-        // `placed` ist in Vorordnung (Eltern vor Kindern) – Verschiebung von oben nach unten aufsummieren
-        for p in &placed {
-            let own = if p.id == root { (0.0, 0.0) } else { map.nodes[p.id].offset.unwrap_or((0.0, 0.0)) };
-            let inherited = match map.nodes[p.id].parent {
-                Some(par) if p.id != root && index[par].is_some() => acc[par],
-                _ => (0.0, 0.0),
-            };
-            acc[p.id] = (inherited.0 + own.0, inherited.1 + own.1);
-        }
-        for p in placed.iter_mut() {
-            let (dx, dy) = acc[p.id];
-            p.rect.x += dx;
-            p.rect.y += dy;
-            if let Some(c) = p.callout.as_mut() {
-                c.x += dx;
-                c.y += dy;
-            }
-        }
-        for sb in summaries.iter_mut() {
-            let (dx, dy) = acc.get(sb.id).copied().unwrap_or((0.0, 0.0));
-            sb.label.x += dx;
-            sb.label.y += dy;
-            match sb.dir {
-                Dir::Right | Dir::Left => {
-                    sb.span = (sb.span.0 + dy, sb.span.1 + dy);
-                    sb.at += dx;
-                }
-                _ => {
-                    sb.span = (sb.span.0 + dx, sb.span.1 + dx);
-                    sb.at += dy;
-                }
-            }
-        }
-        bounds = placed.iter().fold(placed[0].rect, |b, p| p.callout.map_or(union(b, p.rect), |c| union(union(b, p.rect), c)));
-        for sb in &summaries {
-            bounds = union(bounds, sb.label);
-        }
-        offsets = Some(acc);
-    }
-    for (id, pts) in links.iter_mut() {
-        if let (Some(last), Some(&(dx, dy))) = (pts.last_mut(), offsets.as_ref().and_then(|a| a.get(*id))) {
-            last.0 += dx;
-            last.1 += dy;
-        }
-    }
-    for a in &axes {
-        for &(x, y) in a {
-            bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
-        }
-    }
-    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
-    reroute(&mut l, map);
-    l
+    finish(map, root, kind, all, axes, links, joints)
 }

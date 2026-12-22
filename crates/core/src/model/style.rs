@@ -26,6 +26,9 @@ pub struct MapStyle {
     /// Punktraster im Hintergrund
     #[serde(default = "yes")]
     pub grid: bool,
+    /// Aussehen des Rasters und Ausrichten daran
+    #[serde(default)]
+    pub grid_setup: crate::grid::GridSetup,
     /// eigene Hintergrundfarbe
     #[serde(default)]
     pub background: Option<String>,
@@ -66,7 +69,7 @@ pub(super) fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, background: None, font: None, watermark: None, hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, grid_setup: Default::default(), background: None, font: None, watermark: None, hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
     }
 }
 
@@ -92,6 +95,9 @@ impl MapStyle {
         }
         if !self.grid {
             s.push_str(";grid=false");
+        }
+        if self.grid_setup != Default::default() {
+            s.push_str(&format!(";gridSetup={}", self.grid_setup.encode()));
         }
         if let Some(b) = &self.background {
             s.push_str(&format!(";background={b}"));
@@ -137,8 +143,10 @@ impl MapStyle {
                 "page" => st.page = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "spacing" => st.spacing = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(1.0).clamp(0.4, 3.0),
                 "grid" => st.grid = v.trim() != "false",
+                "gridSetup" => st.grid_setup = crate::grid::GridSetup::decode(v),
                 "background" => st.background = crate::theme::valid_color(v),
-                "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
+                // auch hier fehlende Schriften behalten: auf dem anderen Rechner sind sie vielleicht da
+                "font" => st.font = Some(v.trim().to_string()).filter(|f| !f.is_empty()).map(|f| crate::fonts::choose(&f).map(String::from).unwrap_or(f)),
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "handDrawn" => st.hand_drawn = v.trim() == "true",
                 "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),

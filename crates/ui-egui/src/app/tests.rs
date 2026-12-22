@@ -216,3 +216,35 @@ fn canvas_mode_separate_from_ui() {
     let back: Settings = serde_json::from_str(&j).unwrap_or_default();
     assert!(back.canvas_mode == CanvasMode::FollowUi);
 }
+
+/// Tabellen mit Formatvorlage, Rahmen, Ausrichtung, Textrichtung und Umbruch in der Bildausgabe.
+/// Sichtprüfung: `MINDFREI_RENDER_DIR=/tmp/x cargo test -p mindfrei-ui-egui render_tables`
+#[test]
+fn render_tables() {
+    use serde_json::json;
+    let theme = crate::theme::themes().into_iter().next().expect("Thema");
+    let mut s = crate::engine::Session::new(crate::model::Map::new("Tabellen"));
+    let r = s.map.root;
+    for (i, (fam, name)) in mindfrei_core::table::FAMILIES.iter().enumerate() {
+        let b = s.map.add_child(r, name);
+        s.map.nodes[b].side = if i % 2 == 0 { crate::model::Side::Right } else { crate::model::Side::Left };
+        s.execute("node.table", json!({"id": b, "csv": "Monat;Umsatz;Ziel\nJänner;12.400;12.000\nFebruar;9.800;12.000\nMärz;14.100;12.000"})).expect("Tabelle");
+        s.execute("table.formula", json!({"id": b, "row": 3, "col": 1, "formula": "=SUM(ABOVE)"})).expect("Formel");
+        s.execute("table.style", json!({"id": b, "style": format!("{fam}-{}", i % 7), "total": i % 2 == 1, "firstCol": true})).expect("Vorlage");
+    }
+    let x = s.map.add_child(r, "Frei gestaltet");
+    s.execute("node.table", json!({"id": x, "cells": [["Gedreht", "Ein langer Satz, der in der festen Spaltenbreite umbricht"], ["", "Donaudampfschifffahrtsgesellschaft"], ["zwei\nZeilen", "rechts unten"]]})).expect("Tabelle");
+    s.execute("table.merge", json!({"id": x, "row": 0, "col": 0, "rows": 2})).expect("verbinden");
+    s.execute("table.format", json!({"id": x, "row": 0, "col": 0, "turn": 270, "align": "center"})).expect("drehen");
+    s.execute("table.width", json!({"id": x, "col": 1, "width": 120})).expect("Breite");
+    s.execute("table.height", json!({"id": x, "row": 2, "height": 70})).expect("Höhe");
+    s.execute("table.format", json!({"id": x, "row": 2, "col": 1, "align": "right", "valign": "bottom", "italic": true, "underline": true, "strike": true})).expect("Format");
+    s.execute("table.border", json!({"id": x, "row": 0, "col": 0, "rows": 3, "cols": 2, "which": "outside", "line": "double", "width": 2.25, "color": "#ffffff"})).expect("Rahmen");
+    s.execute("table.border", json!({"id": x, "row": 0, "col": 0, "rows": 3, "cols": 2, "which": "insideH", "line": "dashed", "color": "#ffffff"})).expect("Rahmen");
+    s.execute("table.border", json!({"id": x, "row": 0, "col": 0, "rows": 3, "cols": 2, "which": "insideV", "line": "dotted", "color": "#ffffff"})).expect("Rahmen");
+    let svg = draw::standalone_svg(&s.map, &theme, &draw::ImageCache::default());
+    assert!(svg.contains("rotate(270") && svg.contains("22.200") && !svg.contains(">Donaudampfschifffahrtsgesellschaft<"));
+    if let Ok(dir) = std::env::var("MINDFREI_RENDER_DIR") {
+        std::fs::write(format!("{dir}/tabellen.png"), render_png(&svg).expect("PNG")).expect("schreiben");
+    }
+}

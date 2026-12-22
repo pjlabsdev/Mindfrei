@@ -41,13 +41,14 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 ## Title bar
 
 - **AutoSave:** when the switch is on, Mindfrei writes every change to the open file right away. It only works for maps that already have a file.
-- **Quick access:** Save, Undo and Redo are always one click away. The small arrow next to Undo shows the history; clicking an entry undoes every step up to it.
+- **Quick access:** the commands you need most, always one click away. The small arrow next to Undo shows the history; clicking an entry undoes every step up to it.
+- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists all commands by group: add, remove, reorder, insert separators, reset, import and export as a file. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button in the ribbon: **Add to Quick Access Toolbar**.
 - **Title:** the file name. A dot after the name means there are unsaved changes. Maps without a file show the central topic here.
 - **Share:** export or save a copy.
 
 ## Ribbon and tabs
 
-The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost.
+The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph and Editing.
@@ -58,6 +59,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.
@@ -117,6 +119,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
 - With the mouse: drag the topic. When **Layout › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
+- The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Editing and selection** you choose what applies without a key, including moving the canvas as before.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
 - **Layout › Reset position** removes the free position again (with `Shift`: for the whole map).
 
@@ -125,6 +128,8 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
 - `⌘⌥V` (**Paste special**) asks how to paste: as an outline, as a table, as a single topic or as plain text.
+- **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
+- `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
 - `⌘Insert` copies the selection as a subtopic into the selected topic.
 - `⌘D` duplicates the topic with its branch.
 - **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets.
@@ -171,7 +176,7 @@ The interface and the canvas can be set separately:
 
 ## Show
 
-- **Grid:** dot grid in the background.
+- **Grid:** grid in the background. The arrow next to it turns snapping on and opens the grid settings (chapter “Design, colors and page”).
 - **Overview map:** small overview at the bottom right.
 - **Properties:** side panel with all details of the selected topic.
 
@@ -194,6 +199,8 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 - **Picture** inserts a picture into the topic. You can also simply drag an image file onto the topic.
 - When a topic has an image, the button offers more tools: rotate, flip, crop, size and position of the image relative to the text.
+- While a topic with a picture is selected, the **Picture Format** tab appears at the end of the tabs; double-clicking the picture opens it. It holds brightness, contrast and saturation, color, effects and transparency, ready-made picture styles, shape, border and shadow, the alt text, the position relative to the text, rotating, flipping, cropping and the exact size in centimeters.
+- Corrections, styles and borders do not change the inserted picture: **Reset** restores it. Rotating, cropping and **Compress** change the picture data and can be undone with `⌘Z`.
 - **Clip art** offers built-in pictures in groups, for example idea, star, rocket or team.
 - **Embed images** copies linked image files into the map file so they show up on other computers too.
 
@@ -223,14 +230,16 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Table
 
-**Insert › Table** creates a table inside the topic or opens it for editing.
+**Insert › Table** opens a grid: move over the boxes until the size is right (the map already previews the table), then click. The menu also offers **Insert table …** with exact numbers, **Draw table**, **Convert text to table …** and **Quick tables** such as a calendar or a cost breakdown.
 
-- The first row is the header row. A click selects a cell, Shift-click a range.
-- Insert rows and columns (above, below, left, right) and delete them.
-- **Merge** cells and split them again, swap rows and columns.
-- **Calculate:** sum, average, count, maximum, minimum for a column (result below) or a row (result to the right).
-- Set the cell color and column width.
-- **Paste from spreadsheet:** paste cells separated by tab, semicolon or comma; this replaces the table.
+- **Writing:** click a cell and type. `Tab` moves to the next cell and adds a row after the last one, `Shift+Tab` goes back, Enter starts a new paragraph in the cell.
+- **Selecting:** drag over cells. A click to the left of a row or above a column selects all of it, the handle at the top left selects the whole table.
+- **Resizing:** drag the lines between rows or columns. Double-click a column line to fit the width to the contents.
+- **Inserting and deleting:** the ⊕ at the edge of the table, a right-click or the **Table layout** tab. Backspace deletes selected entire rows or columns, `Delete` only clears the cells.
+- **Formatting:** while a table is selected, the **Table design** tab offers styles, shading and borders. Bold, italic, underline, font size, colour and alignment on the Home tab apply to the selected cells.
+- **Calculating:** **Table layout › Formula**, for example `=SUM(ABOVE)` or `=B2*C2`. `F9` recalculates.
+
+> `Esc` leaves the table and selects the topic again.
 
 ## Formula
 
@@ -252,17 +261,17 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Boundary
 
-**Boundary** draws a frame around the topic and its subtopics to show what belongs together. You can change the color of the boundary; another click removes it.
+**Boundary** draws a frame around the topic and its subtopics to show what belongs together. You can change the color of the boundary; another click removes it. The frame stays clear of everything that does not belong to it: neighboring branches move aside.
 
 ## Summary
 
-**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Double-click the label to change it. Another click on the button removes the summary.
+**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set bold, italic and underline in the properties pane. Another click on the button removes the summary.
 
 # Formatting text and topics {#format}
 
 ## Font (Home tab)
 
-- Font and font size for the selected topics. Mindfrei ships 20 fonts (sans serif, serif, monospace, handwriting), so maps look the same on every computer.
+- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5.
 - `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
 - Bold `⌘B`, italic `⌘I`, underline `⌘U`, strikethrough.
 - Font color and highlight (fill color of the topic, also “No color”).
@@ -281,6 +290,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.
 - **Marker:** colored background like a highlighter pen.
 
+## Choosing colors and saving them as templates
+
+Every color choice ends with the color wheel or **More colors …**. There you can set any RGB color: in the color field, as hue, saturation and brightness, as red, green and blue (0–255) or as a hex value.
+
+- **Save as a template:** set the color, enter a name under “Custom colors” and click **Save**. The color is then available in every color menu and in every map.
+- **Rename, replace, delete:** click the custom color in the window, change its name or color and choose the matching button.
+
 ## Saving your own designs
 
 If you like the styling of a map (design, colors, font, lines), open **Format › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
@@ -291,12 +307,12 @@ The **Layout** tab decides how the branches are arranged.
 
 ## Arrangement
 
-Mindfrei offers 29 arrangements, among them:
+Mindfrei offers 31 arrangements, among them:
 
 - **Mind map:** branches to both sides. **Right** or **Left:** all branches to one side.
 - **Org chart** downwards or upwards, **Tree** and **Tree table**.
 - **Timeline** horizontal, vertical, one-sided or in rows.
-- **Fishbone** (cause and effect) with the head on the right or left.
+- **Fishbone** (cause and effect) with the head on the right, left, top or bottom (choose under **Direction**).
 - **Bracket** right, left or on both sides.
 - **Matrix** in rows or columns, **Grid**, **Four corners**, **Round**, **Sunburst** and **Bubbles**.
 
@@ -306,6 +322,8 @@ The arrangement applies to the whole map or, if you select a topic first, only t
 - **Balance:** spreads the main branches evenly to both sides.
 - **Free position:** dragging moves topics freely instead of re-attaching them (see chapter “Creating and editing topics”).
 - **Reset position** and **Reset line shape:** remove free positions or bent lines.
+
+Switching to another arrangement removes free positions and bent branches so that nothing overlaps. **Undo** brings them back.
 
 ## Shape and line
 
@@ -332,7 +350,7 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 ## Background
 
 - **Spacing:** compact, normal or wide between topics.
-- **Grid:** dot grid in the background.
+- **Grid:** grid in the background.
 - **Background:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
 - **Watermark:** text such as “Draft” or “Confidential” faintly across the whole map, also in export and print.
 
@@ -342,13 +360,25 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 
 ## Page and paper
 
-Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
+Clicking **Paper** (Format › Page) opens the **Paper size** tab with all settings of the sheet. It stays open until you click a topic, press Esc or choose **Close paper size**. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
 
-- With **Show the sheet on the canvas** you see the paper behind the map.
-- **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. In the paper menu and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
+- **Size:** a paper size from the list, or **Unlimited** without a sheet. **Width** and **Height** set a custom size.
+- **Page margins:** presets from narrow to wide or custom values for each side.
+- **Paper color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
+- **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
+- **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
 - **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
+
+## Grid
+
+**Grid settings** opens the window with a preview. There are dots, lines and crosses, for example as graph paper.
+
+- **Spacing** and **Major lines:** grid width in millimeters and which lines are stronger.
+- **Color** and **Opacity:** match the paper or use a custom color. If you like, the grid also appears in print, PDF and images.
+- **Snap to grid:** topics you move freely snap to the grid while dragging. Ctrl or ⌘ while dragging suspends it.
+- **Align now:** places the selected topics or the whole map on the grid.
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -368,8 +398,10 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 
 - You create tasks with **Insert › Task**.
 - A task can be marked as a **milestone** (diamond).
+- Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
+- **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
 
 ## Brainstorming
@@ -413,7 +445,7 @@ A map file can contain several **pages**, each with its own map, similar to the 
 - Click a tab to show the page, double-click to rename it.
 - The plus adds a new page.
 - A right-click offers: rename, copy page, move left or right, delete page.
-- When exporting you choose **Current page only** or **All pages**. Images and SVG give one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats put all pages into one file.
+- When exporting and printing you choose the **current** page, **all** or single pages under **Pages**. Images and SVG give one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats put the pages into one file.
 
 # Title block and drawing sheet {#schriftkopf}
 
@@ -491,14 +523,23 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 - **Office:** Word (outline with headings, notes and tasks), Excel (one row per topic), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
-- **Export branch:** only the selected topic with its subtopics as a file of its own.
-- **Batch export:** several map files at once as PDF.
+- **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
+- **Batch export:** several map files at once, with a choice of format and content.
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
+### What is exported
+
+Under **What to export** (**What to print** when printing) you set the content. The preview shows exactly the result:
+
+- **Content:** mind map, Gantt chart, outline or Kanban board. The view you are looking at is preselected.
+- **Scope** and **Levels:** everything or only selected branches, if you like only down to a certain level.
+- **Period** and **Timeline:** only for the Gantt chart. It then shows the tasks that fall into the period.
+- **Include:** leave out notes, comments, tasks, tags, links, images and more one by one.
+
 ## Printing
 
-**File › Print** (`⌘P`) shows paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings. Press `⌘P` there once more to go straight to the system's print preview.
 
 # Find, replace, spelling {#suchen}
 
@@ -517,14 +558,14 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map.
+- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
-- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default).
+- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default). Also: what dragging the central topic moves, what copying includes, and how copied topics and images are pasted.
 - **Saving and recovery:** AutoSave and the crash recovery interval.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000).
+- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
 
 **All settings to default** sets everything back.
 
@@ -549,7 +590,7 @@ The `mindfrei-cli` program comes with the Windows and Linux packages. Examples:
 - `mindfrei-cli commands` lists all commands.
 - `mindfrei-cli new plan.mm "Project" 1` creates a new map from template 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analysis"}'` runs a command.
-- `mindfrei-cli show plan.mm` prints the outline, `mindfrei-cli export plan.mm md plan.md` exports.
+- `mindfrei-cli show plan.mm` prints the outline, `mindfrei-cli export plan.mm md plan.md` exports. With `--view gantt` it draws the Gantt chart.
 
 Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third main branch) or `find` (exact text). Password-protected files take the password from the `MINDFREI_PASSWORD` environment variable.
 

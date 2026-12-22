@@ -83,7 +83,7 @@ pub fn km(map: &Map) -> String {
     let layout = match map.style.layout {
         crate::model::LayoutKind::Logic => "right",
         crate::model::LayoutKind::OrgChart => "bottom",
-        crate::model::LayoutKind::Fishbone | crate::model::LayoutKind::FishboneLeft => "fish-bone",
+        k if k.fishbone() => "fish-bone",
         crate::model::LayoutKind::Tree => "filetree",
         _ => "mind",
     };

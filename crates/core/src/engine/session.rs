@@ -178,6 +178,56 @@ impl Session {
         Ok(ok)
     }
 
+    /// Führt mehrere Befehle als einen Schritt im Verlauf aus – alle oder keinen.
+    pub fn execute_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Result<Vec<Json>> {
+        let (before, sel, dirty) = (self.map.clone(), self.sel, self.dirty);
+        self.quiet = true;
+        let ran: Result<Vec<Json>> = steps.into_iter().map(|(id, p)| self.execute(id, p)).collect();
+        self.quiet = false;
+        if ran.is_err() {
+            (self.map, self.sel, self.dirty) = (before, sel, dirty);
+        } else if before != self.map {
+            self.undo.push((label.to_string(), before));
+            self.trim_undo();
+            self.redo.clear();
+            self.dirty = true;
+        }
+        ran
+    }
+
+    /// Mehrere Befehle als ein Verlaufsschritt (OK in einem Dialog). Jeder Schritt gilt für alle
+    /// `ids`, ohne `ids` einmal für die ganze Map. Schlägt einer fehl, bleibt die Map unverändert.
+    pub fn execute_batch(&mut self, label: &str, ids: &[NodeId], steps: &[(&str, Json)]) -> Result<()> {
+        let before = (self.map.clone(), self.sel, self.dirty);
+        let was_quiet = std::mem::replace(&mut self.quiet, true);
+        let mut res = Ok(());
+        'steps: for (id, params) in steps {
+            let targets: Vec<Option<NodeId>> = if ids.is_empty() { vec![None] } else { ids.iter().copied().map(Some).collect() };
+            for t in targets {
+                let mut p = params.clone();
+                if let (Some(n), Some(o)) = (t, p.as_object_mut()) {
+                    o.insert("id".into(), json!(n));
+                }
+                if let Err(e) = self.execute(id, p) {
+                    res = Err(e);
+                    break 'steps;
+                }
+            }
+        }
+        self.quiet = was_quiet;
+        if res.is_err() {
+            (self.map, self.sel, self.dirty) = before;
+            return res;
+        }
+        if before.0 != self.map && !self.quiet {
+            self.undo.push((label.to_string(), before.0));
+            self.trim_undo();
+            self.redo.clear();
+            self.dirty = true;
+        }
+        Ok(())
+    }
+
     /// Für Aufrufer ohne Oberfläche (CLI, MCP): Dateidialoge sind dort Fehler.
     pub fn execute_headless(&mut self, id: &str, params: Json) -> Result<Json> {
         let r = self.execute(id, params)?;
@@ -285,6 +335,8 @@ impl Session {
         }
         if n.bold {
             o.insert("bold".into(), json!(true));
+        } else if n.not_bold {
+            o.insert("bold".into(), json!(false));
         }
         if n.folded {
             o.insert("folded".into(), json!(true));
@@ -298,6 +350,11 @@ impl Session {
         if let Some(img) = &n.image {
             let shown = if let Some((b, mime)) = crate::media::data_uri_bytes(img) { format!("eingebettet ({mime}, {} KB)", b.len().div_ceil(1024)) } else { img.clone() };
             o.insert("image".into(), json!(shown));
+            for (k, v) in [("imageLook", n.prop(crate::imaging::P_IMG_FX)), ("imageFrame", n.prop(crate::imaging::P_IMG_FRAME)), ("imageAlt", n.prop(crate::imaging::P_IMG_ALT))] {
+                if let Some(v) = v {
+                    o.insert(k.into(), json!(v));
+                }
+            }
         }
         if let Some(f) = &n.formula {
             o.insert("formula".into(), json!(f));

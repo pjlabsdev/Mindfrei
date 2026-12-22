@@ -133,7 +133,7 @@ fn layout_ids_roundtrip() {
         assert_eq!(LayoutKind::parse(kind.id()), Some(kind));
         assert_eq!(LayoutKind::parse(kind.label()), Some(kind));
     }
-    assert_eq!(LayoutKind::ALL.len(), 29);
+    assert_eq!(LayoutKind::ALL.len(), 31);
 }
 
 #[test]
@@ -144,3 +144,5 @@ fn folded_hides_children() {
     let l = compute(&m, LayoutKind::Mindmap, &|_, _| (80.0, 20.0));
     assert_eq!(l.placed.len(), m.count() - 3);
 }
+
+mod arrange;

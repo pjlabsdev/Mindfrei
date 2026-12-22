@@ -323,7 +323,17 @@ impl Pen for SketchPen<'_> {
         let c = self.ink_for(c);
         self.inner.text_italic(p, anchor, s, size, bold, c);
     }
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, style: (bool, bool), c: Color32, deg: f32) {
+        let c = self.ink_for(c);
+        self.inner.text_turned(center, s, size, style, c, deg);
+    }
     fn image(&mut self, r: Rect, key: &str) {
         self.inner.image(r, key);
+    }
+    fn alt_begin(&mut self, alt: &str) {
+        self.inner.alt_begin(alt);
+    }
+    fn alt_end(&mut self) {
+        self.inner.alt_end();
     }
 }

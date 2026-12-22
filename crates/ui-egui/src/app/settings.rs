@@ -141,6 +141,9 @@ pub(super) struct Settings {
     /// eigene Designs: (Name, Gestaltung wie in der Datei)
     #[serde(default)]
     pub(super) designs: Vec<(String, String)>,
+    /// zuletzt im Fenster „Farben“ gewählte Farben (`#rrggbb`)
+    #[serde(default)]
+    pub(super) recent_colors: Vec<String>,
     /// falsch geschriebene Wörter beim Schreiben unterstreichen
     #[serde(default = "yes")]
     pub(super) spell_check: bool,
@@ -159,9 +162,15 @@ pub(super) struct Settings {
     /// Gantt: Zeile mit den Kalenderwochen (ISO 8601)
     #[serde(default = "yes")]
     pub(super) gantt_weeks: bool,
+    /// Seitenleiste mit Text, Notiz, Aufgabe …
+    #[serde(default = "yes")]
+    pub(super) show_panel: bool,
     /// Doppelklick, Einfügen, Start, Bilder, Links, zuletzt verwendet, Rückgängig
     #[serde(default)]
     pub(super) behaviour: Behaviour,
+    /// Symbolleiste für den Schnellzugriff: Befehle, Lage, Beschriftung
+    #[serde(default)]
+    pub(super) quick: quick::QuickAccess,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -207,13 +216,16 @@ impl Default for Settings {
             free_move: true,
             custom_keys: Vec::new(),
             designs: Vec::new(),
+            recent_colors: Vec::new(),
             spell_check: true,
             spell_lang: None,
             outline_narrow: false,
             gantt_today: true,
             gantt_year: true,
             gantt_weeks: true,
+            show_panel: true,
             behaviour: Behaviour::default(),
+            quick: Default::default(),
         }
     }
 }
@@ -241,7 +253,9 @@ impl Mindfrei {
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;
         self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks };
+        self.show_panel = d.show_panel;
         self.beh = d.behaviour;
+        self.quick = d.quick;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }

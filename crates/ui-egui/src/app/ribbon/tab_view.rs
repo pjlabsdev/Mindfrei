@@ -47,9 +47,13 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anzeigen", |ui| {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen
         column(ui, |ui| {
-            if check(ui, "Raster", "Punktraster im Hintergrund", app.s.map.style.grid) {
-                app.run("style.grid");
-            }
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
+                    app.run("style.grid");
+                }
+                grid_menu(app, ui, k);
+            });
             if check(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap) {
                 app.run("view.minimap");
             }
@@ -74,7 +78,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         }
     });
-    group(ui, k, "Zoom", |ui| {
+    let open = group_launch(ui, k, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", |ui| {
         if big(ui, k, Icon::Zoom100, "Zoom auf\n100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", app.zoom * 100.0)]), false, true).clicked() {
             app.zoom = 1.0;
             app.center_on = Some(app.s.sel);
@@ -94,6 +98,9 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    if open {
+        app.run("dialog.zoom");
+    }
     // Alles ein-/ausklappen steht im Register Start (Anordnen); die Gantt-Ansicht zeigt alle
     // Aufgaben unabhängig vom Einklappen, dort steht stattdessen die Zeitachse unter Anzeigen
     if app.view == View::Gantt {

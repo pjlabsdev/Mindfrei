@@ -6,6 +6,13 @@ mod scrollbars;
 
 impl Mindfrei {
     pub(super) fn canvas(&mut self, ui: &mut egui::Ui) {
+        // Vorschau aus dem Raster „Tabelle“: nur für dieses Bild in der Map
+        let preview = self.show_preview();
+        self.canvas_now(ui);
+        self.hide_preview(preview);
+    }
+
+    fn canvas_now(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         self.tb_editor(&ctx);
         let t = self.view_theme();
@@ -19,6 +26,7 @@ impl Mindfrei {
             if *self.images.base.borrow() != base {
                 *self.images.base.borrow_mut() = base;
                 self.images.entries.borrow_mut().clear();
+                self.images.derived.borrow_mut().clear();
             }
         }
         // Bearbeitung oder Auswahl außerhalb des Fokus: Fokus beenden, damit nichts unsichtbar bleibt
@@ -112,7 +120,8 @@ impl Mindfrei {
         }
 
         // Zoom und Pan per Eingabe
-        if resp.hovered() {
+        // auch über Tabellen, die eigene Klickflächen haben
+        if resp.contains_pointer() {
             let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
             if zoom_delta != 1.0 {
                 let new = (self.zoom * zoom_delta).clamp(0.15, 4.0);
@@ -145,21 +154,28 @@ impl Mindfrei {
             painter.rect_filled(area, 0.0, desk);
             painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if self.ui_dark() { 110 } else { 45 }));
             painter.rect_filled(paper, 2.0, t.background);
+            if self.s.map.style.grid {
+                let clip = paper.intersect(area);
+                draw::paint_grid(&painter.with_clip_rect(clip), clip, origin, z, &self.s.map.style.grid_setup, &t);
+            }
             painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
             let sc = sh.sheets.scale;
             let (pw, ph) = (sh.sheets.page.0 / sc * z, sh.sheets.page.1 / sc * z);
             let brk = Stroke::new(1.2, t.text.gamma_multiply(0.35));
-            for c in 1..sh.sheets.cols {
+            let guides = sh.setup.guides;
+            for c in (1..sh.sheets.cols).filter(|_| guides.breaks) {
                 let x = paper.left() + c as f32 * pw;
                 painter.add(egui::Shape::dashed_line(&[pos2(x, paper.top()), pos2(x, paper.bottom())], brk, 8.0, 5.0));
             }
-            for r in 1..sh.sheets.rows {
+            for r in (1..sh.sheets.rows).filter(|_| guides.breaks) {
                 let y = paper.top() + r as f32 * ph;
                 painter.add(egui::Shape::dashed_line(&[pos2(paper.left(), y), pos2(paper.right(), y)], brk, 8.0, 5.0));
             }
             let dash = Stroke::new(1.0, t.dots.gamma_multiply(0.9));
             for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
-                painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+                if guides.margin {
+                    painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+                }
             }
             let k = z / sc;
             if sh.setup.has_header() || sh.setup.title_block.visible() || sh.setup.frame.on() {
@@ -206,36 +222,24 @@ impl Mindfrei {
             let ratio = crate::page::scale_ratio(sc);
             let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({})", &[&ratio]) } else { crate::i18n::trf("Maßstab {}", &[&ratio]) };
             let label = format!("{name} · {:.0} × {:.0} mm{pages} · {scale}", ps.0 / crate::page::MM_TO_PT, ps.1 / crate::page::MM_TO_PT);
-            painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });
+            if guides.info {
+                painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });
+            }
             paper
         });
 
         self.tb_cells = tb_cells;
-        // Punktraster
-        let step = 28.0 * z;
         self.canvas_rect = Some(area);
-        if step > 8.0 && self.s.map.style.grid {
-            let painter = sheet_screen.map_or_else(|| painter.clone(), |r| painter.with_clip_rect(r.intersect(area)));
-            let start = pos2(area.left() + (origin.x - area.left()).rem_euclid(step), area.top() + (origin.y - area.top()).rem_euclid(step));
-            let mut y = start.y;
-            while y < area.bottom() {
-                let mut x = start.x;
-                while x < area.right() {
-                    // nicht in den Schriftkopf
-                    if !self.tb_cells.iter().any(|(r, _)| r.expand(1.5).contains(pos2(x, y))) {
-                        painter.circle_filled(pos2(x, y), 1.0, t.dots);
-                    }
-                    x += step;
-                }
-                y += step;
-            }
+        // Raster auf der unbegrenzten Arbeitsfläche; auf einem Blatt liegt es schon unter Rahmen und Schriftkopf
+        if sheet_screen.is_none() && self.s.map.style.grid {
+            draw::paint_grid(&painter, area, origin, z, &self.s.map.style.grid_setup, &t);
         }
 
         // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let scene = draw::Scene {
             map: &self.s.map,
             layout: &layout,
@@ -243,7 +247,8 @@ impl Mindfrei {
             lines: &lines_fn,
             text_w: &tw,
             z,
-            origin,
+            // beim Ziehen der ganzen Map wandert nur die Zeichnung, Blatt und Raster bleiben
+            origin: origin + self.drag_map.unwrap_or_default() * z,
             selected: (!self.nothing_selected()).then_some(self.s.sel),
             multi: &self.multi,
             images: &self.images,
@@ -298,6 +303,8 @@ impl Mindfrei {
             }
         }
 
+        self.table_layer(ui, &painter, area, &t);
+
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
             Some(crate::i18n::tr(if self.painter_sticky { "Format übertragen: Zielpunkte anklicken – Esc beendet" } else { "Format übertragen: Zielpunkt anklicken – Esc bricht ab" }).to_string())
@@ -318,15 +325,21 @@ impl Mindfrei {
 
         // Interaktion
         let shape = self.s.map.style.shape;
+        let handle = self.table_handle();
+        let on_handle = |pos: Pos2| handle.filter(|h| h.1.contains(pos)).map(|h| h.0);
         let hit_node = |pos: Pos2| -> Option<NodeId> {
             let (x, y) = to_world(pos);
-            layout.hit(x, y)
+            layout.hit(x, y).or_else(|| on_handle(pos))
         };
         let tb_hit = |pos: Pos2| -> Option<usize> { if hit_node(pos).is_some() { None } else { self.tb_cells.iter().find(|(r, _)| r.contains(pos)).map(|c| c.1) } };
         let tb_click = if resp.clicked() || resp.double_clicked() { pointer.and_then(tb_hit) } else { None };
         if resp.clicked() && tb_click.is_none() && self.tb_tools && self.link_from.is_none() {
             // woanders hingeklickt: Schriftkopf-Werkzeuge schließen (wie Bildtools in Office)
             self.close_title_block();
+        }
+        if resp.clicked() && self.page_tools && pointer.is_some_and(|p| hit_node(p).is_some() || arrow_under.is_some()) {
+            // Punkt oder Beziehung angeklickt: Papier-Werkzeuge schließen; aufs Papier klicken lässt sie offen
+            self.close_page_tools();
         }
         if let Some(f) = tb_click {
             if resp.double_clicked() {
@@ -349,6 +362,14 @@ impl Mindfrei {
             })
         };
 
+        // Zusammenfassung oder Callout unter dem Zeiger: ein Klick öffnet das Textfeld
+        let label_under = pointer.filter(|&p| hit_node(p).is_none() && over_handle.is_none()).and_then(|p| {
+            let (x, y) = to_world(p);
+            label_edit::label_at(&self.s.map, &layout, x, y)
+        });
+        if label_under.is_some() && self.drag_node.is_none() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Text);
+        }
         // Link-Zeichen unter dem Zeiger, wenn ein einfacher Klick es öffnen soll
         let link_opens = self.beh.link_mark_opens;
         let link_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| link_opens && n == draw::LINK_MARK).map(|(i, _)| i) };
@@ -382,6 +403,8 @@ impl Mindfrei {
                     self.mini_hidden_for = None;
                     self.deselected = None;
                     if self.pick_click(id) {
+                    } else if on_handle(pos) == Some(id) {
+                        self.select_table(id);
                     } else if link_hit(pos) == Some(id) && resp.double_clicked() {
                         // zweiter Klick eines Doppelklicks: der Link ist schon offen
                     } else if alt || link_hit(pos) == Some(id) {
@@ -391,6 +414,8 @@ impl Mindfrei {
                     } else {
                         self.select_click(id, cmd, shift);
                     }
+                } else if let Some((id, kind)) = label_under {
+                    self.start_label_edit(id, kind);
                 } else if let Some(i) = arrow_under {
                     self.commit_edit();
                     self.sel_arrow = Some(i);
@@ -447,11 +472,20 @@ impl Mindfrei {
             if pointer.and_then(link_hit).is_some() {
                 // Doppelklick auf das Link-Zeichen öffnet nur den Link
             } else if let Some(id) = pointer.and_then(hit_node) {
-                self.start_edit(id, false, None);
+                if pointer.and_then(draw::icon_hit).is_some_and(|(i, n)| i == id && n == draw::IMAGE_MARK) {
+                    // Doppelklick auf das Bild öffnet wie in Office seine Werkzeuge, auf den Text das Bearbeiten
+                    self.commit_edit();
+                    self.s.sel = id;
+                    self.open_picture_tab();
+                } else {
+                    self.start_edit(id, false, None);
+                }
+            } else if label_under.is_some() {
+                // das Textfeld ist seit dem ersten Klick offen
             } else if let Some(pos) = pointer {
                 // Doppelklick ins Leere: freies Thema, Einpassen oder nichts (Datei › Optionen)
                 let (x, y) = to_world(pos);
-                let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                let rp = layout.anchor;
                 self.empty_double_click((x - rp.0, y - rp.1));
             }
         }
@@ -463,7 +497,8 @@ impl Mindfrei {
         }
         if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
             if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
-                if id != root && self.s.map.nodes[id].locked() {
+                let center = id == root && id == self.s.map.root && self.beh.root_drag != behaviour::RootDrag::Canvas;
+                if (id != root || center) && self.s.map.nodes[id].locked() {
                     // gesperrt: auswählbar, aber nicht verschiebbar
                     self.commit_edit();
                     self.s.sel = id;
@@ -476,22 +511,46 @@ impl Mindfrei {
                     self.drag_offset_start = self.s.map.nodes[id].offset;
                     self.drag_snap_rest = Vec2::ZERO;
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
+                } else if center {
+                    self.commit_edit();
+                    let swap = ui.input(|i| i.modifiers.shift);
+                    let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag == behaviour::RootDrag::Topic) != swap);
+                    self.drag_node = Some(id);
+                    self.s.sel = id;
+                    self.drag_free_start = None;
+                    self.drag_offset_start = self.s.map.nodes[id].offset;
+                    self.drag_snap_rest = Vec2::ZERO;
+                    self.drag_moving = true;
+                    self.drag_map = (!alone).then_some(Vec2::ZERO);
                 }
             }
         }
         if resp.dragged() {
-            if let Some(id) = self.drag_node {
+            if let Some(d) = self.drag_map.as_mut() {
+                *d += resp.drag_delta() / z;
+                self.drag_pos = pointer;
+            } else if let Some(id) = self.drag_node {
                 self.drag_pos = pointer;
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
-                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && !ui.input(|i| i.modifiers.alt) {
+                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !ui.input(|i| i.modifiers.alt)) {
                     let d = resp.drag_delta() / z + self.drag_snap_rest;
-                    let fixed = self.tb_cells.iter().map(|(r, _)| {
-                        let (x, y) = to_world(r.min);
-                        layout::Rect { x, y, w: r.width() / z, h: r.height() / z }
-                    });
-                    let hint = layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed, 4.0 / f64::from(z));
-                    let (dx, dy) = hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32));
-                    self.drag_snap_rest = Vec2::ZERO;
+                    let fixed: Vec<layout::Rect> = self
+                        .tb_cells
+                        .iter()
+                        .map(|(r, _)| {
+                            let (x, y) = to_world(r.min);
+                            layout::Rect { x, y, w: r.width() / z, h: r.height() / z }
+                        })
+                        .collect();
+                    // am Raster ausrichten (Strg bzw. ⌘ setzt es aus), sonst Hilfslinien an Nachbarn
+                    let on_grid = self.s.map.style.grid_setup.snap && !ui.input(|i| i.modifiers.command);
+                    let hint = if on_grid { None } else { layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed.iter().copied(), 4.0 / f64::from(z)) };
+                    let (dx, dy) = if on_grid {
+                        self.grid_drag(&layout, id, d, &fixed)
+                    } else {
+                        self.drag_snap_rest = Vec2::ZERO;
+                        hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
+                    };
                     if let Some(h) = hint {
                         // Nur den Einrastversatz mitnehmen. Blockierte Bewegung nie nachholen.
                         let [r, g, blue] = mindfrei_core::bewegung::HILFSFARBE;
@@ -561,9 +620,20 @@ impl Mindfrei {
                 self.marquee = None;
             }
         }
-        if let (Some(id), Some(pos)) = (self.drag_node, self.drag_pos) {
+        if resp.drag_stopped() {
+            if let Some(d) = self.drag_map.take() {
+                self.drag_node = None;
+                self.drag_pos = None;
+                self.drag_moving = false;
+                if self.exec("map.move", json!({"dx": d.x, "dy": d.y})).is_some() {
+                    self.status = "Map verschoben – „Lage zurücksetzen“ holt sie zurück".into();
+                }
+            }
+        }
+        if let (Some(id), Some(pos), None) = (self.drag_node, self.drag_pos, self.drag_map) {
             let floating = self.s.map.nodes[id].free.is_some() || self.drag_moving;
-            let alt = ui.input(|i| i.modifiers.alt);
+            // das zentrale Thema lässt sich nicht umhängen
+            let alt = id != self.s.map.root && ui.input(|i| i.modifiers.alt);
             let target = hit_node(pos).filter(|&tg| tg != id && !self.s.map.is_ancestor(id, tg));
             if !floating || alt {
                 if let Some(tid) = target {
@@ -603,7 +673,7 @@ impl Mindfrei {
                     }
                 } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout.two_sided() {
                     let (wx, _) = to_world(pos);
-                    let side = if wx < 0.0 { Side::Left } else { Side::Right };
+                    let side = if wx < layout.anchor.0 { Side::Left } else { Side::Right };
                     if self.s.map.nodes[id].side != side {
                         self.s.checkpoint("Seite wechseln");
                         self.s.map.nodes[id].side = side;
@@ -611,7 +681,7 @@ impl Mindfrei {
                 } else if !floating && ui.input(|i| i.modifiers.shift) {
                     // Umschalt beim Loslassen im Leeren: wird zum freien Thema
                     let (x, y) = to_world(pos);
-                    let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                    let rp = layout.anchor;
                     self.exec("node.float", json!({"id": id, "x": x - rp.0, "y": y - rp.1}));
                 }
                 self.drag_node = None;
@@ -621,12 +691,13 @@ impl Mindfrei {
         }
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
+            self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
-        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.tbl.cur.is_none() && self.tbl.preview.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {
@@ -689,15 +760,16 @@ impl Mindfrei {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth))));
+                let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
+                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 // falsch geschriebene Wörter rot unterstreichen
                 let lay_font = font.clone();
                 let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
                     let job = match &live {
-                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap),
-                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap),
+                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap / k),
+                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap / k),
                     };
-                    ui.fonts_mut(|f| f.layout_job(job))
+                    fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };
                 let out = ui.put(
                     r,
@@ -728,6 +800,7 @@ impl Mindfrei {
             }
         }
         self.finish_edit(finish, then_child);
+        self.label_editor(ui, &layout, z, &srect, &t);
         // Scrollbalken: Blatt bzw. Map, im Fokus nur der Teilbaum
         let content = sheet.as_ref().map_or_else(|| {
             let b = layout.bounds;

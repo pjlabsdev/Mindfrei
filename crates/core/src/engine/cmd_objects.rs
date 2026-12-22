@@ -21,6 +21,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 _ => None,
             };
+            if s.map.nodes[id].image.is_none() {
+                crate::imaging::clear(&mut s.map.nodes[id]);
+            }
             Ok(json!({}))
         }),
         cmd!("node.clipart", "Clipart", ["Einfügen", "Clipart"], None, "{id|path|find?, name: Name|null} – eingebautes Clipart (inspect.cliparts)", always, |s, p| {
@@ -38,6 +41,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 None => None,
             };
+            if s.map.nodes[id].image.is_none() {
+                crate::imaging::clear(&mut s.map.nodes[id]);
+            }
             Ok(json!({}))
         }),
         cmd!("file.embedImages", "Bilder einbetten", ["Einfügen", "Bild"], None, "{} – alle verknüpften Bilddateien (aller Seiten) in die Datei übernehmen", always, |s, _| {
@@ -74,6 +80,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Ok(json!({}))
         }),
         cmd!("node.table", "Tabelle", ["Einfügen", "Tabelle"], None, "{id|path|find?, rows?: n, cols?: n (neue leere Tabelle), cells?: [[Text]], csv?: Text (Trennzeichen ; , oder Tab), format?: Gestaltung (table.*: verbundene Zellen, Farben, Breiten), set?: {row, col, text}, addRow?: bool, addCol?: bool, deleteRow?: n, deleteCol?: n, remove?: bool}", always, |s, p| {
+            use crate::table::{MAX_COLS, MAX_ROWS};
             let id = s.target(p)?;
             let mut t = s.map.nodes[id].table.clone();
             if p.get("remove").and_then(Json::as_bool) == Some(true) {
@@ -95,8 +102,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 t = crate::model::decode_table(&crate::model::encode_table(&rows));
                 fresh = true;
             } else if let (Some(r), Some(c)) = (p.get("rows").and_then(Json::as_u64), p.get("cols").and_then(Json::as_u64)) {
-                if !(1..=50).contains(&r) || !(1..=20).contains(&c) {
-                    return Err("1–50 Zeilen und 1–20 Spalten".into());
+                if !(1..=MAX_ROWS as u64).contains(&r) || !(1..=MAX_COLS as u64).contains(&c) {
+                    return Err(format!("1–{MAX_ROWS} Zeilen und 1–{MAX_COLS} Spalten"));
                 }
                 t = Some(vec![vec![String::new(); c as usize]; r as usize]);
                 fresh = true;
@@ -127,8 +134,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let cell = t.cells.get_mut(r).and_then(|row| row.get_mut(c)).ok_or("Zelle außerhalb der Tabelle")?;
                 *cell = set.get("text").and_then(Json::as_str).unwrap_or("").replace(['\t', '\n', '\r'], " ");
             }
-            if t.rows() > 50 || t.cols() > 20 {
-                return Err("höchstens 50 Zeilen und 20 Spalten".into());
+            if t.rows() > MAX_ROWS || t.cols() > MAX_COLS {
+                return Err(format!("höchstens {MAX_ROWS} Zeilen und {MAX_COLS} Spalten"));
             }
             t.store(&mut s.map.nodes[id]);
             Ok(json!({}))

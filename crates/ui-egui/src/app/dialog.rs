@@ -8,7 +8,7 @@
 //! ohne sie abzudunkeln, und lassen sich an jeder freien Stelle verschieben.
 
 use super::ribbon::Tok;
-use super::syslook::Look;
+use super::syslook::{Look, Tips as _};
 use egui::{vec2, Align, Align2, Color32, CornerRadius, FontId, Id, Key, Layout, Margin, Modifiers, Order, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 // Aussehen nach System: siehe syslook::Look (MINDFREI_DIALOGS=mac|win|gnome|kde).
@@ -52,7 +52,6 @@ pub struct Dialog {
     modal: bool,
     width: f32,
     enter: bool,
-    resizable: bool,
     corner: Option<(Align2, Vec2)>,
     buttons: Vec<Btn>,
     passive: bool,
@@ -68,7 +67,7 @@ impl Dialog {
     /// `title` ist schon übersetzt.
     pub fn new(title: impl Into<String>) -> Self {
         let title = title.into();
-        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false }
+        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, corner: None, buttons: Vec::new(), passive: false, on_top: false }
     }
     /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
     pub fn id(mut self, id: &'static str) -> Self {
@@ -98,10 +97,6 @@ impl Dialog {
     /// Eingabetaste löst die Standard-Schaltfläche nicht aus (mehrzeilige Felder).
     pub fn no_enter(mut self) -> Self {
         self.enter = false;
-        self
-    }
-    pub fn resizable(mut self) -> Self {
-        self.resizable = true;
         self
     }
     /// An eine Ecke des Fensters heften (z. B. Erinnerungen rechts unten).
@@ -139,7 +134,7 @@ impl Dialog {
             .id(self.id)
             .title_bar(false)
             .collapsible(false)
-            .resizable(self.resizable)
+            .resizable(false)
             .frame(frame)
             .order(Order::Foreground)
             .min_width(self.width);
@@ -221,7 +216,7 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
         for i in 1..3 {
             p.circle(c0 + vec2(23.0 * i as f32 * 0.87, 0.0), r, grey, Stroke::NONE);
         }
-        closed = resp.on_hover_text(crate::i18n::tr("Schließen")).clicked();
+        closed = resp.tip_icon(crate::i18n::tr("Schließen")).clicked();
         let g = p.layout_no_wrap(title.to_string(), FontId::new(13.0, super::draw::ui_bold()), k.text);
         let x = (rect.center().x - g.size().x / 2.0).max(rect.left() + 76.0);
         p.galley(Pos2::new(x, rect.center().y - g.size().y / 2.0), g, k.text);
@@ -249,7 +244,7 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
         let s = Stroke::new(1.4, fg);
         p.line_segment([c + vec2(-d, -d), c + vec2(d, d)], s);
         p.line_segment([c + vec2(-d, d), c + vec2(d, -d)], s);
-        closed = resp.on_hover_text(crate::i18n::tr("Schließen")).clicked();
+        closed = resp.tip_icon(crate::i18n::tr("Schließen")).clicked();
     } else {
         p.text(Pos2::new(rect.left() + 14.0, rect.center().y), Align2::LEFT_CENTER, title, font, k.text);
         // ✕ wie in Windows: 46 breit, rot beim Darüberfahren, Ecke rechts oben mitgerundet
@@ -265,7 +260,7 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
         let s = Stroke::new(1.0, if hot { Color32::WHITE } else { k.text });
         p.line_segment([c + vec2(-d, -d), c + vec2(d, d)], s);
         p.line_segment([c + vec2(-d, d), c + vec2(d, -d)], s);
-        closed = resp.on_hover_text(crate::i18n::tr("Schließen")).clicked();
+        closed = resp.tip_icon(crate::i18n::tr("Schließen")).clicked();
     }
     closed
 }

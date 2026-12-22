@@ -63,7 +63,17 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.html" => self.export("html"),
             #[cfg(not(target_arch = "wasm32"))]
-            "file.print" => self.print(),
+            "file.print" if self.backstage == Some(backstage::Page::Print) => self.print(),
+            // Tastenkürzel und Menü zeigen wie in Word zuerst Auswahl und Vorschau
+            "file.print" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Print);
+            }
+            "file.exportPage" | "file.exportBranch" => {
+                self.commit_edit();
+                self.export_choice.only_selected = id == "file.exportBranch";
+                self.backstage = Some(backstage::Page::Export);
+            }
             #[cfg(not(target_arch = "wasm32"))]
             other if other.starts_with("file.export.") => {
                 let k = other.trim_start_matches("file.export.").to_string();
@@ -120,6 +130,10 @@ impl Mindfrei {
                 self.commit_edit();
                 self.backstage = Some(backstage::Page::Options);
             }
+            "file.printPage" | "file.newPage" => {
+                self.commit_edit();
+                self.backstage = Some(if id == "file.printPage" { backstage::Page::Print } else { backstage::Page::New });
+            }
             "help.keys" => self.show_help = true,
             "help.manual" => {
                 let at = manual::chapter_for(self.ribbon_tab, self.view, self.backstage.is_some());
@@ -155,7 +169,10 @@ impl Mindfrei {
                     self.updates.check(&c, false);
                 }
             }
+            other if self.run_quick(other) => {}
+            other if self.run_details(other) => {}
             other if self.run_slides(other) => {}
+            other if self.run_page_tools(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}
@@ -187,6 +204,8 @@ impl Mindfrei {
                     self.open_title_block(None);
                 } else if other == "view.sheetManager" {
                     self.open_sheet_manager(None);
+                } else if other == "view.sheetFields" {
+                    self.open_fields_dialog();
                 } else if other == "view.sheetSave" {
                     self.open_sheet_save();
                 } else if other == "view.sheetImport" {

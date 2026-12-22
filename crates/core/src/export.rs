@@ -3,11 +3,13 @@
 use crate::mm::escape;
 use crate::model::{Map, NodeId};
 
+mod selection;
 mod targets;
+pub use selection::{Part, Selection, Timeline, View, SELECTION_KEYS};
 pub use targets::{existing, plan, same_file, write, Overwrite};
 
 /// Welche Seiten einer Datei exportiert werden.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Scope {
     /// nur die gerade offene Seite
     #[default]
@@ -149,7 +151,7 @@ pub fn markdown(map: &Map) -> String {
                 s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
             }
             if let Some(t) = &n.table {
-                let cell = |c: &String| md_escape(c).replace('|', "\\|");
+                let cell = |c: &String| md_escape(c).replace('|', "\\|").replace('\n', "<br>");
                 for (i, row) in t.iter().enumerate() {
                     s.push_str(&format!("{pad}| {} |\n", row.iter().map(cell).collect::<Vec<_>>().join(" | ")));
                     if i == 0 {
@@ -210,34 +212,15 @@ pub fn opml_pages(maps: &[&Map]) -> String {
 fn objects_html(n: &crate::model::Node) -> String {
     let mut s = String::new();
     if let Some(img) = n.image.as_deref().filter(|i| crate::media::is_embedded(i) || i.starts_with("https://")) {
-        s.push_str(&format!("<div class=\"leaf\"><img src=\"{}\" alt=\"\" style=\"max-width:320px;max-height:240px\"></div>", escape(img)));
+        let shown = crate::imaging::rendered_uri(n);
+        let alt = escape(crate::imaging::alt(n));
+        s.push_str(&format!("<div class=\"leaf\"><img src=\"{}\" alt=\"{alt}\" style=\"max-width:320px;max-height:240px\"></div>", escape(shown.as_deref().unwrap_or(img))));
     }
     if let Some(f) = &n.formula {
         s.push_str(&format!("<div class=\"leaf\" title=\"{}\"><i>{}</i></div>", escape(f), escape(&crate::formula::to_text(f))));
     }
-    if let Some(t) = &n.table {
-        s.push_str("<table class=\"leaf\" style=\"border-collapse:collapse\">");
-        let fmt = crate::table::fmt_of(n);
-        for (i, row) in t.iter().enumerate() {
-            s.push_str("<tr>");
-            for (j, c) in row.iter().enumerate() {
-                // verdeckte Zellen verbundener Bereiche fallen weg
-                let Some((rs, cs)) = fmt.span(i, j) else { continue };
-                let tag = if i == 0 { "th" } else { "td" };
-                let mut attrs = String::new();
-                if rs > 1 {
-                    attrs.push_str(&format!(" rowspan=\"{rs}\""));
-                }
-                if cs > 1 {
-                    attrs.push_str(&format!(" colspan=\"{cs}\""));
-                }
-                let bg = fmt.fill(i, j).map(|f| format!(";background:{f}")).unwrap_or_default();
-                let w = fmt.width(j).filter(|_| cs == 1).map(|w| format!(";width:{w}px")).unwrap_or_default();
-                s.push_str(&format!("<{tag}{attrs} style=\"border:1px solid #ccc;padding:2px 8px{bg}{w}\">{}</{tag}>", escape(c)));
-            }
-            s.push_str("</tr>");
-        }
-        s.push_str("</table>");
+    if let Some(t) = crate::table::Table::of(n) {
+        s.push_str(&t.html());
     }
     s
 }

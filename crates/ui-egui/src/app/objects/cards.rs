@@ -34,7 +34,7 @@ impl Mindfrei {
         }
         let (r, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
         let p = ui.painter();
-        let sel = self.s.sel == id;
+        let sel = self.s.sel == id && self.paper.is_none();
         let dragging = self.board.drag == Some(id);
         let fill = if sticky {
             // Haftnotiz in der Farbe der Gruppe, aufgehellt

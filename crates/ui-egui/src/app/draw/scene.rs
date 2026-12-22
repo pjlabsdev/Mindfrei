@@ -47,6 +47,7 @@ impl Scene<'_> {
     pub fn draw(&self, pen: &mut dyn Pen) {
         if self.ui {
             ICON_HITS.with(|h| h.borrow_mut().clear());
+            TABLE_HITS.with(|h| h.borrow_mut().clear());
         }
         if self.map.style.hand_drawn {
             let fill = self.map.style.sketch_fill.as_deref().filter(|f| *f != "solid");
@@ -211,27 +212,41 @@ impl Scene<'_> {
         }
     }
 
+    /// Umrandungen: Flächen aus der Anordnung (dort von allem Fremden freigehalten).
     pub(super) fn boundaries(&self, pen: &mut dyn Pen) {
-        for p in &self.layout.placed {
-            let Some(c) = self.map.nodes[p.id].boundary.as_deref() else { continue };
-            let own = parse_hex(c);
-            let Some(b) = self.layout.subtree_bounds(self.map, p.id) else { continue };
-            let r = self.r(&b).expand(10.0 * self.z);
+        for f in &self.layout.frames {
+            let Some(own) = self.map.nodes[f.id].boundary.as_deref().map(parse_hex) else { continue };
+            let r = self.r(&f.rect);
             // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)
-            if let Some((d, _)) = design_of(self.map) {
-                let bx = d.boundary;
-                let line = own.or_else(|| design_paint(self.map, p.id, bx.line)).unwrap_or(self.theme.branches[1]);
+            let des = design_of(self.map).map(|(d, _)| d.boundary);
+            let line = own.or_else(|| des.and_then(|bx| design_paint(self.map, f.id, bx.line))).unwrap_or(self.theme.branches[1]);
+            let (fill, width, radius, dash) = match des {
                 // EdrawMind legt die Füllung der Umrandung durchscheinend über die Fläche
-                let fill = if own.is_some() { Some(line.gamma_multiply(0.16)) } else { design_paint(self.map, p.id, bx.fill).map(|c| c.gamma_multiply(0.3)) };
-                let radius = bx.round.max(4.0) * self.z;
-                if let Some(f) = fill {
-                    pen.rect(r, radius, f, None);
+                Some(bx) => (
+                    if own.is_some() { Some(line.gamma_multiply(0.16)) } else { design_paint(self.map, f.id, bx.fill).map(|c| c.gamma_multiply(0.3)) },
+                    bx.lw.max(1.0),
+                    bx.round.max(4.0) * self.z,
+                    bx.dash,
+                ),
+                None => (Some(line.gamma_multiply(0.16)), 1.4, 12.0 * self.z, false),
+            };
+            let width = width * self.z.sqrt();
+            if !f.outline.is_empty() {
+                let pts: Vec<Pos2> = f.outline.iter().map(|&(x, y)| self.s(x, y)).collect();
+                let mut ring = round_polygon(&pts, radius);
+                if let Some(c) = fill {
+                    pen.polygon(&ring, c);
                 }
-                pen.polyline(&rounded_ring(r, radius), bx.lw.max(1.0) * self.z.sqrt(), line, bx.dash);
-                continue;
+                ring.extend(ring.first().copied());
+                pen.polyline(&ring, width, line, dash);
+            } else if des.is_some() {
+                if let Some(c) = fill {
+                    pen.rect(r, radius, c, None);
+                }
+                pen.polyline(&rounded_ring(r, radius), width, line, dash);
+            } else {
+                pen.rect(r, radius, fill.unwrap_or(Color32::TRANSPARENT), Some((width, line)));
             }
-            let col = own.unwrap_or(self.theme.branches[1]);
-            pen.rect(r, 12.0 * self.z, col.gamma_multiply(0.16), Some((1.4 * self.z.sqrt(), col)));
         }
     }
 }

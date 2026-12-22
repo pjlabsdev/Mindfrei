@@ -55,6 +55,7 @@ impl Mindfrei {
         if !ps.title_block.visible() {
             self.exec("style.paper", json!({"titleBlock": {"on": true}}));
         }
+        self.page_tools = false;
         self.tb_tools = true;
         self.ribbon_tab = ribbon::TB_TAB;
         self.ribbon_collapsed = false;
@@ -80,6 +81,19 @@ impl Mindfrei {
         // Leere Auswahl und gewählte Beziehungen gibt es nur auf der Map-Arbeitsfläche
         let arrow_only = self.sel_arrow.is_some() && self.multi.is_empty();
         self.view != View::Map || (!arrow_only && !self.nothing_selected())
+    }
+
+    /// Kontext-Register Bildformat: nur solange der ausgewählte Punkt ein Bild oder Clipart hat.
+    pub(super) fn im_tab_shown(&self) -> bool {
+        self.pt_tab_shown() && self.s.map.nodes[self.s.sel].image.is_some()
+    }
+
+    /// Register Bildformat aufschlagen (nach dem Einfügen und beim Doppelklick auf ein Bild).
+    pub(super) fn open_picture_tab(&mut self) {
+        if self.im_tab_shown() {
+            self.ribbon_tab = ribbon::IM_TAB;
+            self.ribbon_collapsed = false;
+        }
     }
 
     /// Punkt in einer Nebenansicht (Gliederung, Gantt) wählen: hebt eine leere Auswahl und
@@ -123,6 +137,8 @@ impl Mindfrei {
     }
 
     pub(super) fn commit_edit(&mut self) {
+        self.flush_cell();
+        self.commit_label_edit();
         let Some(e) = self.edit.take() else { return };
         // inzwischen gelöscht oder gesperrt: die Eingabe verwerfen, ohne Verlaufseintrag
         if !self.editable(e.id) {
@@ -179,34 +195,6 @@ impl Mindfrei {
         if let Some(v) = self.exec("node.addSibling", json!({})) {
             let id = v["id"].as_u64().unwrap_or(0) as usize;
             self.start_edit(id, true, None);
-        }
-    }
-
-    pub(super) fn clipboard(&mut self, id: &str, ctx: &egui::Context) {
-        self.commit_edit();
-        if let Some(v) = self.exec(id, json!({})) {
-            if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
-                self.last_copy = t.to_string();
-                ctx.copy_text(t.to_string());
-                self.status = if id == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
-            }
-        }
-    }
-
-    /// Einfügen: eigene Zwischenablage, wenn der Text von uns stammt (behält Notizen und Farben),
-    /// sonst fremden Text wie in den Optionen gewählt (Gliederung, ein Punkt oder fragen).
-    pub(super) fn paste_text(&mut self, text: Option<String>) {
-        self.commit_edit();
-        if let Some(t) = text.filter(|t| t != &self.last_copy || self.s.clipboard.is_none()) {
-            match self.beh.paste_text {
-                behaviour::PasteText::Ask if behaviour::several_lines(&t) => self.paste_ask = Some(t),
-                behaviour::PasteText::One => self.paste_foreign(t, true),
-                _ => self.paste_foreign(t, false),
-            }
-            return;
-        }
-        if let Some(v) = self.exec("edit.paste", json!({})) {
-            self.status = format!("{} eingefügt", v["inserted"]);
         }
     }
 

@@ -111,13 +111,15 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         s.push_str("/>\n");
     }
-    if n.bold || n.italic || n.font_scale.is_some() || n.font.is_some() || n.underline || n.strike {
+    if n.bold || n.not_bold || n.italic || n.font_scale.is_some() || n.font.is_some() || n.underline || n.strike {
         s.push_str(&format!("{ind}  <font"));
         if let Some(f) = &n.font {
             s.push_str(&format!(" NAME=\"{}\"", escape(f)));
         }
         if n.bold {
             s.push_str(" BOLD=\"true\"");
+        } else if n.not_bold {
+            s.push_str(" BOLD=\"false\"");
         }
         if n.italic {
             s.push_str(" ITALIC=\"true\"");
