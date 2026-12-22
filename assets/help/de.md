@@ -161,7 +161,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘0` (**Einpassen**) zeigt die ganze Map im Fenster.
 - **Zoom** öffnet ein Fenster mit festen Stufen, ganzer Map, Auswahl oder eigenem Wert; ein Klick auf die Prozentzahl in der Statusleiste ebenso. **100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
 - **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
-- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird.
+- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird. Dabei wird nur verkleinert: Kleine Maps erscheinen mit 100 %, damit Schriftgrößen so groß wirken wie in einer Textverarbeitung. `⌘0` vergrößert kleine Maps auch darüber hinaus.
 
 ## Fokus und Zen-Modus
 

@@ -39,6 +39,7 @@ impl Mindfrei {
         self.autosave_pause_until = 0.0;
         self.fit_next = true;
         self.open_fit = true;
+        self.fit_grow = false;
         self.edit = None;
         self.label_edit = None;
         self.view_root = None;

@@ -103,3 +103,6 @@ pub(super) fn labels(files: &[String]) -> Vec<String> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;
