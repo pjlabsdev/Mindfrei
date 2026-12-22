@@ -179,6 +179,10 @@ impl Mindfrei {
             "view.ganttToday" => self.gantt.today = !self.gantt.today,
             "view.ganttYear" => self.gantt.year = !self.gantt.year,
             "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,
+            "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
+            "task.unlink" => {
+                self.exec("task.unlink", json!({"to": self.s.sel}));
+            }
             "view.zen" => {
                 self.zen = !self.zen;
                 if let Some(c) = &self.ctx {

@@ -3229,3 +3229,18 @@ Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format
 Zoom-Dialog	Zoom dialog
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: fixed steps, whole map, selection or your own value
 Felder des Schriftkopfs bearbeiten	Edit title block fields
+Aufgaben verknüpfen	Link tasks
+Verknüpfung lösen	Remove link
+Verknüpfen	Link
+Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten	Link the selected task to the next one you click: the second starts only after the first
+Kritischer Pfad	Critical path
+Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles	Highlight the tasks that determine the end of the plan: if one is late, everything is late
+„{}“ beginnt nach „{}“ (anklicken und Entf löst die Verknüpfung)	“{}” starts after “{}” (click and press Delete to remove the link)
+Auf eine andere Aufgabe ziehen: sie beginnt dann erst nach dieser	Drag to another task: it will then start only after this one
+Die Aufgabe beginnt erst nach ihrem Vorgänger	The task starts only after its predecessor
+Verknüpfte Aufgaben nachgerückt: {}	Linked tasks moved along: {}
+Gantt: kritischer Pfad ein/aus	Gantt: critical path on/off
+Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: remove links to predecessors
+Die Aufgaben würden im Kreis voneinander abhängen	The tasks would depend on each other in a circle
+Die Aufgabe hat keinen solchen Vorgänger	The task has no such predecessor
+„{}“ hat noch kein Datum	“{}” has no date yet

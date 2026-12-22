@@ -95,6 +95,26 @@ fn gantt_follows_branches_and_period() {
 }
 
 #[test]
+fn gantt_links_and_critical_path_reach_the_paper() {
+    let mut a = app(plan(2));
+    let arrows = |t: &str| t.matches("<polyline").count();
+    assert_eq!(arrows(&svg(&mut a, &view(Shown::Gantt))), 0);
+    let (from, to) = (find(&a, "Rohbau-1"), find(&a, "Ausbau-2"));
+    a.exec("task.link", json!({"from": from, "to": to}));
+    let plain = svg(&mut a, &view(Shown::Gantt));
+    assert_eq!(arrows(&plain), 1);
+    a.gantt.critical = true;
+    assert_ne!(svg(&mut a, &view(Shown::Gantt)), plain, "kritischer Pfad fehlt");
+    if let Ok(dir) = std::env::var("MINDFREI_SAVE") {
+        std::fs::write(format!("{dir}/links.png"), &a.export_pages("png", &view(Shown::Gantt)).unwrap()[0]).unwrap();
+    }
+    // liegt der Vorgänger vor dem gewählten Zeitraum, entfällt der Pfeil
+    let mut s = view(Shown::Gantt);
+    s.from = Some("2026-04-01".into());
+    assert_eq!(arrows(&svg(&mut a, &s)), 0);
+}
+
+#[test]
 fn export_leaves_the_open_map_alone() {
     let mut a = app(plan(3));
     a.view = View::Map;

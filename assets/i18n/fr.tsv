@@ -3229,3 +3229,18 @@ Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Mettre
 Zoom-Dialog	Boîte de dialogue Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom : niveaux fixes, carte entière, sélection ou valeur libre
 Felder des Schriftkopfs bearbeiten	Modifier les champs du cartouche
+Aufgaben verknüpfen	Lier des tâches
+Verknüpfung lösen	Supprimer la liaison
+Verknüpfen	Lier
+Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten	Lier la tâche sélectionnée à la prochaine cliquée : la seconde ne commence qu’après la première
+Kritischer Pfad	Chemin critique
+Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles	Mettre en évidence les tâches qui déterminent la fin du plan : si l’une prend du retard, tout prend du retard
+„{}“ beginnt nach „{}“ (anklicken und Entf löst die Verknüpfung)	« {} » commence après « {} » (cliquez puis appuyez sur Suppr pour supprimer la liaison)
+Auf eine andere Aufgabe ziehen: sie beginnt dann erst nach dieser	Faites glisser vers une autre tâche : elle ne commencera qu’après celle-ci
+Die Aufgabe beginnt erst nach ihrem Vorgänger	La tâche ne commence qu’après son prédécesseur
+Verknüpfte Aufgaben nachgerückt: {}	Tâches liées décalées : {}
+Gantt: kritischer Pfad ein/aus	Gantt : chemin critique oui/non
+Gantt: Verknüpfungen zu Vorgängern lösen	Gantt : supprimer les liaisons vers les prédécesseurs
+Die Aufgaben würden im Kreis voneinander abhängen	Les tâches dépendraient les unes des autres en boucle
+Die Aufgabe hat keinen solchen Vorgänger	La tâche n’a pas ce prédécesseur
+„{}“ hat noch kein Datum	« {} » n’a pas encore de date

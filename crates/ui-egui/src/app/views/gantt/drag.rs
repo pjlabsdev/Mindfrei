@@ -36,6 +36,17 @@ impl GanttDrag {
     pub fn dates(&self) -> (Option<i64>, Option<i64>) {
         dragged(self.start, self.end, self.part, self.delta)
     }
+
+    /// Aufgaben, die durch das Ziehen hinter ihre Vorgänger rücken (auch die gezogene selbst).
+    pub fn pushed(&self, map: &crate::model::Map, links: &[crate::plan::Link]) -> Vec<(NodeId, crate::plan::Dates)> {
+        use crate::plan::Change;
+        let change = match self.part {
+            Part::Move => Change::Move,
+            Part::Start => Change::Start,
+            Part::End => Change::End,
+        };
+        if self.delta == 0 { Vec::new() } else { crate::plan::pushed(map, links, self.id, self.dates(), change) }
+    }
 }
 
 /// Neue Daten nach `delta` Tagen. Verschieben ändert nur vorhandene Daten; ein gezogenes Ende
@@ -50,12 +61,6 @@ pub(super) fn dragged(start: Option<i64>, end: Option<i64>, part: Part, delta: i
         Part::Start => (Some((s + delta).min(e)), Some(e)),
         Part::End => (Some(s), Some((e + delta).max(s))),
     }
-}
-
-/// Tagnummer als JJJJ-MM-TT.
-fn iso(day: i64) -> String {
-    let (y, m, d) = civil(day);
-    format!("{y:04}-{m:02}-{d:02}")
 }
 
 /// Zeitraum eines Balkens als Text, mit Arbeitstagen.
@@ -100,7 +105,7 @@ impl Mindfrei {
             };
             let r = r.on_hover_and_drag_cursor(cursor);
             if r.clicked() {
-                self.pick_topic(id);
+                self.gantt_pick(id);
             }
             if r.double_clicked() {
                 self.pick_topic(id);
@@ -110,6 +115,7 @@ impl Mindfrei {
             if r.drag_started_by(egui::PointerButton::Primary) {
                 if let Some(p) = ui.input(|i| i.pointer.press_origin()) {
                     self.pick_topic(id);
+                    self.gantt_links = GanttLinks::default();
                     self.gantt_drag = Some(GanttDrag { id, part, start: s, end: e, grab: day_at(p.x), delta: 0, min: ax.min, max: ax.max, day_w: ax.day_w });
                 }
             }
@@ -130,17 +136,23 @@ impl Mindfrei {
                     scroll_along(ui, p);
                 }
             }
-            let (ns, ne) = drag.dates();
+            // hinter einen Vorgänger kommt der Balken nicht zurück
+            let map = &self.s.map;
+            let held = drag.pushed(map, &crate::plan::links(map)).into_iter().find(|(i, _)| *i == id).map(|(_, d)| d);
+            let (ns, ne) = held.unwrap_or_else(|| drag.dates());
             if r.drag_stopped() {
                 self.gantt_drag = None;
                 let mut params = json!({"id": id});
                 for (key, old, new) in [("start", drag.start, ns), ("end", drag.end, ne)] {
                     if let Some(d) = new.filter(|_| new != old) {
-                        params[key] = json!(iso(d));
+                        params[key] = json!(crate::plan::day_iso(d));
                     }
                 }
                 if (ns, ne) != (drag.start, drag.end) {
                     self.exec("node.task", params);
+                }
+                if held.is_some() {
+                    self.status = "Die Aufgabe beginnt erst nach ihrem Vorgänger".into();
                 }
             } else if let (Some(a), Some(b)) = (ns.or(ne), ne.or(ns)) {
                 // am rechten Rand nicht umbrechen

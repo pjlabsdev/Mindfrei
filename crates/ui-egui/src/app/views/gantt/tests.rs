@@ -143,3 +143,58 @@ fn one_day_task_can_grow_again() {
     r.button(to, false);
     assert_eq!(r.dates(), ("2026-12-28", "2026-12-31"));
 }
+
+/// Zwei Aufgaben nacheinander, die erste ist `r.id`.
+fn two() -> (Rig, NodeId) {
+    let mut r = Rig::new("2027-01-04", "2027-01-08");
+    let b = r.a.s.map.add_child(r.a.s.map.root, "Danach");
+    r.a.s.map.nodes[b].set_attr(TASK_START, Some("2027-01-06"));
+    r.a.s.map.nodes[b].set_attr(TASK_END, Some("2027-01-07"));
+    r.frame(vec![]);
+    r.frame(vec![]);
+    (r, b)
+}
+
+#[test]
+fn handle_links_tasks_and_followers_move_along() {
+    let (mut r, b) = two();
+    let bar = r.zone(Part::Move);
+    let from = links::handle(bar, false).center();
+    let to = from + vec2(-60.0, 30.0);
+    r.frame(vec![egui::Event::PointerMoved(from)]);
+    r.button(from, true);
+    r.frame(vec![egui::Event::PointerMoved(from + vec2(0.0, 12.0))]);
+    assert_eq!(r.a.gantt_links.from, Some(r.id));
+    r.frame(vec![egui::Event::PointerMoved(to)]);
+    r.button(to, false);
+    r.frame(vec![]);
+    let l = crate::plan::links(&r.a.s.map);
+    assert_eq!(l.len(), 1);
+    assert_eq!((l[0].from, l[0].to), (r.id, b));
+    let start = |r: &Rig| r.a.s.map.nodes[b].attr(TASK_START).unwrap_or("").to_string();
+    assert_eq!(start(&r), "2027-01-11");
+    // Vorgänger verlängern: der Nachfolger rückt mit, alles in einem Schritt zurücknehmbar
+    r.drag(Part::End, 4.0);
+    assert_eq!(r.dates(), ("2027-01-04", "2027-01-12"));
+    assert_eq!(start(&r), "2027-01-13");
+    assert!(r.a.status.contains("nachgerückt"), "{}", r.a.status);
+    r.a.run("edit.undo");
+    assert_eq!((r.dates().1, start(&r).as_str()), ("2027-01-08", "2027-01-11"));
+    // ausgewählte Verknüpfung mit Entf lösen
+    r.a.gantt_links.sel = Some((r.id, b));
+    r.frame(vec![egui::Event::Key { key: Key::Delete, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+    assert!(crate::plan::links(&r.a.s.map).is_empty());
+    assert_eq!(r.a.s.map.count(), 3, "Entf löscht keine Aufgabe");
+}
+
+#[test]
+fn link_button_takes_next_click() {
+    let (mut r, b) = two();
+    r.a.s.sel = r.id;
+    r.a.gantt_link_toggle();
+    r.a.gantt_pick(b);
+    assert_eq!(crate::plan::links(&r.a.s.map).len(), 1);
+    assert!(r.a.gantt_links.from.is_none());
+    r.a.run("view.ganttCritical");
+    r.frame(vec![]);
+}

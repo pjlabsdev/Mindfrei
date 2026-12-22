@@ -398,6 +398,10 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - You create tasks with **Insert › Task**.
 - A task can be marked as a **milestone** (diamond).
 - Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
+- **Link tasks:** move over a row and drag the small circle to the right of the bar onto another task. That task then starts only after the first one. Without dragging, use **Link**: select a task, press the button, click the second task.
+- If a task gets longer or moves, the linked tasks after it move along automatically. Their working days stay the same, and gaps remain as buffer.
+- To remove a link, click the arrow and press `Delete`.
+- **Critical path** highlights in red the tasks that determine the end of the plan.
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
