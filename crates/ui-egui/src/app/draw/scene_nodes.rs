@@ -1,6 +1,7 @@
 //! Designformen, Wasserzeichen, Legenden und Beziehungspfeile.
 
 use super::*;
+use mindfrei_core::textfmt;
 
 impl Scene<'_> {
     /// Punkt nach der Designvorlage zeichnen (Form, Füllung, Rand je Ebene wie in EdrawMind);
@@ -193,7 +194,7 @@ impl Scene<'_> {
 
     /// Eine Zeile einer Beschriftung mit fett, kursiv und unterstrichen; `size` in Weltmaß.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn label_text(&self, pen: &mut dyn Pen, at: Pos2, anchor: Align2, s: &str, size: f32, f: mindfrei_core::textfmt::TextFmt, col: Color32) {
+    pub(super) fn label_text(&self, pen: &mut dyn Pen, at: Pos2, anchor: Align2, s: &str, size: f32, f: textfmt::TextFmt, col: Color32) {
         let fs = size * self.z;
         if f.italic {
             pen.text_italic(at, anchor, s, fs, f.bold, col);
@@ -234,10 +235,12 @@ impl Scene<'_> {
             pen.polygon(&[pos2(edge, cy - 7.0 * z), pos2(edge, cy + 7.0 * z), pos2(tip_x, r.center().y)], col);
         }
         pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
+        let f = textfmt::callout(&self.map.nodes[p.id]);
+        let size = f.pt(textfmt::CALLOUT_PT);
         let mut y = b.top() + 6.0 * z;
         for l in text.lines() {
-            self.label_text(pen, pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5, mindfrei_core::textfmt::callout(&self.map.nodes[p.id]), tcol);
-            y += crate::layout::CALLOUT_LINE * z;
+            self.label_text(pen, pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, size, f, tcol);
+            y += crate::layout::CALLOUT_LINE * z * size / textfmt::CALLOUT_PT;
         }
     }
 
@@ -281,11 +284,12 @@ impl Scene<'_> {
             }
             if !a.label.is_empty() {
                 let m = polyline_at(&pts, lk.label_at);
-                let fs = 12.0 * z;
-                let w = (self.text_w)(&a.label, 12.0, lk.text.bold) * z + 12.0 * z;
+                let size = lk.text.pt(textfmt::ARROW_PT);
+                let fs = size * z;
+                let w = (self.text_w)(&a.label, size, lk.text.bold) * z + 12.0 * z;
                 let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
                 pen.rect(r, 5.0 * z, self.theme.background, Some((1.0, col)));
-                self.label_text(pen, m, Align2::CENTER_CENTER, &a.label, 12.0, lk.text, self.theme.text);
+                self.label_text(pen, m, Align2::CENTER_CENTER, &a.label, size, lk.text, self.theme.text);
             }
         }
     }

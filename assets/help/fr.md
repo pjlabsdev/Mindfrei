@@ -267,7 +267,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Résumé
 
-**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` annule. Le gras, l’italique et le souligné se règlent dans le volet des propriétés. Un nouveau clic sur le bouton retire le résumé.
+**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` annule. La taille de police, le gras, l’italique et le souligné se règlent dans le volet des propriétés, de même pour les bulles et l’étiquette d’une relation. Un nouveau clic sur le bouton retire le résumé.
 
 # Mettre en forme le texte et les sujets {#format}
 

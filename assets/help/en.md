@@ -267,7 +267,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Summary
 
-**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set bold, italic and underline in the properties pane. Another click on the button removes the summary.
+**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set the font size, bold, italic and underline in the properties pane; the same goes for callouts and the label of a relationship. Another click on the button removes the summary.
 
 # Formatting text and topics {#format}
 

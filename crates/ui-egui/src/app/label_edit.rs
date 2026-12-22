@@ -1,5 +1,5 @@
 //! Text einer Zusammenfassung oder eines Callouts direkt in der Map bearbeiten und die
-//! Schaltflächen fett, kursiv, unterstrichen für Beschriftungen.
+//! Zeile mit Größe, fett, kursiv, unterstrichen für Beschriftungen.
 
 use super::*;
 use mindfrei_core::textfmt::{self, TextFmt};
@@ -71,9 +71,10 @@ impl Mindfrei {
         let Some(rect) = rect else { return self.commit_label_edit() };
         let node = &self.s.map.nodes[e.id];
         let (size, fmt) = match e.kind {
-            LabelKind::Summary => (13.0, textfmt::summary(node)),
-            LabelKind::Callout => (12.5, textfmt::callout(node)),
+            LabelKind::Summary => (textfmt::SUMMARY_PT, textfmt::summary(node)),
+            LabelKind::Callout => (textfmt::CALLOUT_PT, textfmt::callout(node)),
         };
+        let size = fmt.pt(size);
         let r = screen(&rect).expand(2.0);
         let r = Rect::from_min_size(r.min, vec2(r.width().max(150.0), r.height().max(26.0)));
         let enter = ui.input_mut(|i| {
@@ -108,11 +109,17 @@ impl Mindfrei {
         }
     }
 
-    /// Fett, kursiv, unterstrichen für eine Beschriftung; `target` benennt sie für `text.format`.
+    /// Größe, fett, kursiv, unterstrichen für eine Beschriftung; `target` benennt sie für `text.format`.
     pub(super) fn label_format_row(&mut self, ui: &mut egui::Ui, fmt: TextFmt, target: serde_json::Value) {
         use syslook::Tips as _;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
+            let pt = fmt.pt(textfmt::default_pt(target["part"].as_str().unwrap_or_default()));
+            if let Some(v) = syslook::size_box(ui, target.to_string(), pt, syslook::Take::Leave) {
+                let mut p = target.clone();
+                p["size"] = json!(v);
+                self.exec("text.format", p);
+            }
             for (icon, tip, key, on) in [
                 (icons::Icon::Bold, "Fett", "bold", fmt.bold),
                 (icons::Icon::Italic, "Kursiv", "italic", fmt.italic),

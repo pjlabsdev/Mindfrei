@@ -267,7 +267,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Resumen
 
-**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` descarta. La negrita, la cursiva y el subrayado se ajustan en el panel de propiedades. Otro clic en el botón quita el resumen.
+**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` descarta. El tamaño de fuente, la negrita, la cursiva y el subrayado se ajustan en el panel de propiedades, igual que en los globos y en la etiqueta de una relación. Otro clic en el botón quita el resumen.
 
 # Formato de texto y temas {#format}
 

@@ -267,7 +267,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Resumo
 
-**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique no rótulo para alterá-lo; `Enter` confirma, `Esc` descarta. Negrito, itálico e sublinhado são ajustados no painel de propriedades. Outro clique no botão remove o resumo.
+**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique no rótulo para alterá-lo; `Enter` confirma, `Esc` descarta. O tamanho da fonte, negrito, itálico e sublinhado são ajustados no painel de propriedades, assim como nos balões e no rótulo de uma relação. Outro clique no botão remove o resumo.
 
 # Formatar texto e tópicos {#format}
 

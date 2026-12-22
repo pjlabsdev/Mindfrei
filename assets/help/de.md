@@ -267,7 +267,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Zusammenfassung
 
-**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
+**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Schriftgröße, fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein, genauso bei Callouts und der Beschriftung einer Beziehung. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
 
 # Text und Punkte formatieren {#format}
 

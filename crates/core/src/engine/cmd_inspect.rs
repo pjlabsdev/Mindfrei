@@ -59,10 +59,6 @@ fn image_name(img: &str) -> String {
     }
 }
 
-fn fmt_json(f: crate::textfmt::TextFmt) -> Json {
-    json!({"bold": f.bold, "italic": f.italic, "underline": f.underline})
-}
-
 fn points(b: &[(f32, f32); 2]) -> Json {
     json!(b.map(|(x, y)| [x, y]))
 }
@@ -77,7 +73,7 @@ fn arrow_json(s: &Session, index: usize, a: &Arrow) -> Json {
     };
     json!({
         "index": index, "from": end(a.from), "to": end(a.to), "label": a.label, "color": a.color, "bend": a.bend.as_ref().map(points),
-        "shape": shape, "dash": l.dash.id(), "start": l.start, "end": l.end, "width": l.width, "labelAt": l.label_at, "mid": l.mid, "labelFormat": fmt_json(l.text),
+        "shape": shape, "dash": l.dash.id(), "start": l.start, "end": l.end, "width": l.width, "labelAt": l.label_at, "mid": l.mid, "labelFormat": l.text.json(crate::textfmt::ARROW_PT),
     })
 }
 
@@ -182,11 +178,11 @@ impl Session {
         put("boundary", n.boundary.as_ref().map(|c| json!(c)));
         if let Some(t) = &n.summary {
             put("summary", Some(json!(t)));
-            put("summaryFormat", Some(fmt_json(crate::textfmt::summary(n))));
+            put("summaryFormat", Some(crate::textfmt::summary(n).json(crate::textfmt::SUMMARY_PT)));
         }
         if let Some(t) = &n.callout {
             put("callout", Some(json!(t)));
-            put("calloutFormat", Some(fmt_json(crate::textfmt::callout(n))));
+            put("calloutFormat", Some(crate::textfmt::callout(n).json(crate::textfmt::CALLOUT_PT)));
         }
         if let Some(img) = &n.image {
             put("image", Some(json!(image_name(img))));
