@@ -335,11 +335,11 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Format** tab offers 55 design themes. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 70 design themes, 15 of them in the **Creative** group: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, with its own background, lines and a matching font. Choose another pattern or none under **Background**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
-**Colors** changes only the color scheme (51 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (66 to choose from); shapes and lines stay.
 
 ## Text of the whole map
 

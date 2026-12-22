@@ -335,11 +335,11 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Formatar** oferece 70 temas de design, 15 deles no grupo **Criativos**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, com fundo e linhas próprios e uma fonte combinando. Escolha outro padrão ou nenhum em **Fundo**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
 
 ## Cores
 
-**Cores** troca apenas o esquema de cores (51 à escolha); formas e linhas permanecem.
+**Cores** troca apenas o esquema de cores (66 à escolha); formas e linhas permanecem.
 
 ## Texto do mapa inteiro
 

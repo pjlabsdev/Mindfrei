@@ -335,11 +335,11 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 70 temas de diseño, 15 de ellos en el grupo **Creativos**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, con fondo y líneas propios y una fuente a juego. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (51 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (66 para elegir); formas y líneas se mantienen.
 
 ## Texto de todo el mapa
 

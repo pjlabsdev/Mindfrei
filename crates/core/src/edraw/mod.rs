@@ -4,12 +4,15 @@
 //! Unterpunkt, tiefere Ebenen, freier Punkt) Form, Füllung, Rand, Textfarbe und die Linie zum
 //! Elternpunkt fest; die Farben beziehen sich auf ein Farbschema (Weiß, Schwarz, Akzent 1–10)
 //! und lassen sich darum wie in EdrawMind über „Farben“ austauschen.
+//! Davor stehen die eigenen Designs von Mindfrei mit eigenem Farbschema ([`own`]).
 
 mod data;
+pub mod own;
 
 use crate::model::{LineStyle, Shape};
 use crate::theme::Theme;
 use ecolor::Color32;
+use std::sync::LazyLock;
 
 /// Farbe eines Designs: Farbschema-Eintrag (1 = Weiß, 2 = Schwarz, 3–12 = Akzent 1–10) mit
 /// Aufhellung (`tint` > 0), Abdunklung (`tint` < 0 oder `shade`) – oder eine feste Farbe.
@@ -98,7 +101,7 @@ pub enum Conn {
 }
 
 /// Designvorlage.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct D {
     /// Nummer des Designs in EdrawMind (`PresetThemes.xml`)
     pub id: u16,
@@ -130,7 +133,7 @@ pub struct D {
 }
 
 /// Farbschema: zehn Akzentfarben.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Pal {
     pub id: u16,
     pub name: &'static str,
@@ -139,12 +142,16 @@ pub struct Pal {
     pub acc: [u32; 10],
 }
 
+/// Alle Designs: erst die eigenen, dann die übrigen.
 pub fn designs() -> &'static [D] {
-    data::DESIGNS
+    static ALL: LazyLock<Vec<D>> = LazyLock::new(|| own::DESIGNS.iter().chain(data::DESIGNS).cloned().collect());
+    &ALL
 }
 
+/// Alle Farbschemata: erst die der eigenen Designs, dann die übrigen.
 pub fn palettes() -> &'static [Pal] {
-    data::PALETTES
+    static ALL: LazyLock<Vec<Pal>> = LazyLock::new(|| own::PALETTES.iter().chain(data::PALETTES).cloned().collect());
+    &ALL
 }
 
 pub fn design(id: u16) -> Option<&'static D> {
@@ -338,19 +345,41 @@ mod tests {
 
     #[test]
     fn all_designs_and_palettes() {
-        assert_eq!(designs().len(), 55);
-        assert_eq!(palettes().len(), 51);
+        assert_eq!((own::DESIGNS.len(), data::DESIGNS.len()), (15, 55));
+        assert_eq!((own::PALETTES.len(), data::PALETTES.len()), (15, 51));
         let mut names: Vec<&str> = designs().iter().map(|d| d.name).collect();
         names.sort();
         names.dedup();
-        assert_eq!(names.len(), 55, "Namen eindeutig");
+        assert_eq!(names.len(), 70, "Namen eindeutig");
         for d in designs() {
             assert!(palette(d.palette).is_some(), "{}", d.name);
             for t in crate::theme::themes() {
                 assert!(!t.name.eq_ignore_ascii_case(d.name) || t.name == d.name, "Name {} doppelt", d.name);
             }
         }
-        assert_eq!(designs().iter().filter(|d| is_dark(d)).count(), 15);
+        assert_eq!(data::DESIGNS.iter().filter(|d| is_dark(d)).count(), 15);
+    }
+
+    /// Jedes eigene Design hat Motiv, Farbschema und eine mitgelieferte Schrift; die Schrift hebt
+    /// sich auf jeder Ebene von Fläche oder Hintergrund ab.
+    #[test]
+    fn own_designs_are_complete_and_readable() {
+        for d in own::DESIGNS {
+            assert!(own::motif(d.id).is_some(), "{}", d.name);
+            assert!(own::font(d.id).and_then(crate::fonts::canonical).is_some(), "{}: Schrift", d.name);
+            let pal = palette(d.palette).unwrap();
+            assert_eq!(pal.name, d.name);
+            let bg = d.bg_color(pal);
+            for (i, l) in d.levels.iter().enumerate() {
+                for b in 0..d.cycle as usize {
+                    let r = if i == 0 { d.rainbow.then_some(ROOT) } else { d.shift(b) };
+                    let ground = l.fill.resolve(pal, r, d.cycle).unwrap_or(bg);
+                    let text = l.text.resolve(pal, r, d.cycle).unwrap();
+                    assert!((lum(ground) - lum(text)).abs() > 0.28, "{} Ebene {i} Ast {b}: {ground:?} {text:?}", d.name);
+                }
+            }
+        }
+        assert!(own::motif(88).is_none() && own::motif(1000).is_none() && own::motif(1016).is_none());
     }
 
     /// Aufhellen/Abdunkeln ergibt die Werte, die EdrawMind selbst in die Vorlagen schreibt.

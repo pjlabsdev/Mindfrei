@@ -65,12 +65,12 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
 
 /// Ganze Map als SVG-Dokument in natürlicher Größe.
 /// `under`: zeichnet unter der Map (Raster), `transparent`: Hintergrund der Map auf „Keine Farbe“ – das Bild bekommt keine Hintergrundfläche.
-pub fn svg_document(build: &dyn Fn(Pos2, f32) -> String, under: &dyn Fn((f32, f32), Pos2, f32) -> String, layout: &Layout, theme: &Theme, transparent: bool) -> String {
+pub fn svg_document(build: &dyn Fn((f32, f32), Pos2, f32) -> String, under: &dyn Fn((f32, f32), Pos2, f32) -> String, layout: &Layout, theme: &Theme, transparent: bool) -> String {
     let b = layout.bounds;
     let m = 40.0;
     let (w, h) = (b.w + 2.0 * m, b.h + 2.0 * m);
     let origin = pos2(-b.x + m, -b.y + m);
-    let body = under((w, h), origin, 1.0) + &build(origin, 1.0);
+    let body = under((w, h), origin, 1.0) + &build((w, h), origin, 1.0);
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.0} {h:.0}\">\n{}{body}</svg>\n",
         if transparent { String::new() } else { format!("<rect width=\"100%\" height=\"100%\" fill=\"{}\"/>\n", rgba(theme.background)) }
@@ -249,11 +249,11 @@ pub(super) fn svg_frame(out: &mut String, page: &crate::page::PageSetup, sheet: 
 /// Map auf ihre Blätter gesetzt (Maße in Punkt), für PDF und Druck: ein SVG über alle Blätter,
 /// das `render_pdf_pages` in Seiten schneidet. `vars(n)` liefert die Platzhalter für Blatt `n`.
 #[allow(clippy::too_many_arguments)]
-pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, under: &dyn Fn((f32, f32), Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, vars: &dyn Fn(u32) -> crate::page::PageVars) -> String {
+pub fn svg_page(build: &dyn Fn((f32, f32), Pos2, f32) -> String, under: &dyn Fn((f32, f32), Pos2, f32) -> String, theme: &Theme, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, transparent: bool, vars: &dyn Fn(u32) -> crate::page::PageVars) -> String {
     let z = sheets.scale;
     let (pw, ph) = (sheets.cols as f32 * sheets.page.0, sheets.rows as f32 * sheets.page.1);
     let origin = pos2(-sheets.origin.0 * z, -sheets.origin.1 * z);
-    let mut body = under((pw, ph), origin, z) + &build(origin, z);
+    let mut body = under((pw, ph), origin, z) + &build((pw, ph), origin, z);
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
     if page.has_header() || page.title_block.visible() || page.frame.on() {
         let font = &svg_family(current_font().unwrap_or(crate::fonts::DEFAULT));

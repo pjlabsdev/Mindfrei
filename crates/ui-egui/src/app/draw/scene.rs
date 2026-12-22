@@ -82,6 +82,15 @@ impl Scene<'_> {
             }
         }
         let Some(tex) = self.map.style.texture.as_deref() else { return };
+        if tex == "design" {
+            // Hintergrund des Designs; ohne Hintergrund („Keine Farbe“) und auf einem Bild bleibt er weg
+            let free = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE).is_none() && !crate::theme::is_no_color(self.map.style.background.as_deref());
+            if let Some(m) = self.motif().filter(|_| free) {
+                let area = self.clip.or_else(|| pen.canvas()).unwrap_or(area);
+                self.motif_backdrop(pen, m, area);
+            }
+            return;
+        }
         let c = self.theme.text.gamma_multiply(if self.theme.dark { 0.10 } else { 0.07 });
         let step = (18.0 * z).max(10.0);
         let max_lines = 1500.0;

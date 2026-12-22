@@ -14,6 +14,9 @@ pub(super) fn bezier_points(p: [Pos2; 4], n: usize) -> Vec<Pos2> {
 }
 
 impl Pen for EguiPen<'_> {
+    fn canvas(&self) -> Option<Rect> {
+        Some(self.painter.clip_rect()).filter(|r| r.is_finite())
+    }
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
         if dashed {
             let pts = bezier_points(p, 32);
@@ -102,6 +105,9 @@ pub(super) fn text_bar(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str
 
 /// Wie EguiPen, kann aber Bilder zeichnen.
 impl Pen for EguiImagePen<'_> {
+    fn canvas(&self) -> Option<Rect> {
+        EguiPen { painter: self.painter }.canvas()
+    }
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
         EguiPen { painter: self.painter }.bezier(p, w, c, dashed)
     }
@@ -152,6 +158,8 @@ pub(super) fn fnv(s: &str) -> u64 {
 pub struct SvgPen<'a> {
     pub out: String,
     pub images: &'a dyn Images,
+    /// Größe des Bilds bzw. aller Blätter, links oben bei null
+    pub size: Option<(f32, f32)>,
 }
 
 pub(super) fn base64(data: &[u8]) -> String {
@@ -202,6 +210,9 @@ pub fn on(fill: Color32) -> Color32 {
 }
 
 impl Pen for SvgPen<'_> {
+    fn canvas(&self) -> Option<Rect> {
+        self.size.map(|(w, h)| Rect::from_min_size(Pos2::ZERO, vec2(w, h)))
+    }
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
         let dash = if dashed { format!(" stroke-dasharray=\"{} {}\"", 6.0 * w, 4.0 * w) } else { String::new() };
         self.out.push_str(&format!(
