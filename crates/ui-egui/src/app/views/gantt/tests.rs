@@ -1,0 +1,143 @@
+//! Zeitbalken ziehen: Rechenregeln und echte Mausbedienung.
+
+use super::super::super::headless::app;
+use super::drag::{dragged, Part};
+use super::*;
+use crate::model::{Map, TASK_END, TASK_START};
+
+#[test]
+fn drag_rules() {
+    let (s, e) = (Some(10), Some(14));
+    assert_eq!(dragged(s, e, Part::Move, 3), (Some(13), Some(17)));
+    assert_eq!(dragged(s, e, Part::Start, -2), (Some(8), e));
+    assert_eq!(dragged(s, e, Part::Start, 9), (Some(14), e), "Start überholt das Ende nicht");
+    assert_eq!(dragged(s, e, Part::End, -9), (s, Some(10)));
+    // nur ein Datum: Verschieben ergänzt nichts, ein gezogenes Ende schon
+    assert_eq!(dragged(s, None, Part::Move, 1), (Some(11), None));
+    assert_eq!(dragged(s, None, Part::End, 4), (s, Some(14)));
+    assert_eq!(dragged(None, e, Part::Start, -4), (Some(10), e));
+    assert_eq!(dragged(s, None, Part::End, 0), (s, None));
+}
+
+struct Rig {
+    a: Mindfrei,
+    id: NodeId,
+    t: f64,
+}
+
+impl Rig {
+    fn new(start: &str, end: &str) -> Rig {
+        let mut map = Map::new("Projekt");
+        let id = map.add_child(map.root, "Aufgabe");
+        map.nodes[id].set_attr(TASK_START, Some(start));
+        map.nodes[id].set_attr(TASK_END, Some(end));
+        let mut a = app(map);
+        a.view = View::Gantt;
+        let mut r = Rig { a, id, t: 0.0 };
+        r.frame(vec![]);
+        r.frame(vec![]);
+        r
+    }
+
+    fn frame(&mut self, events: Vec<egui::Event>) {
+        self.t += 0.1;
+        let ctx = self.a.ctx.clone().unwrap();
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(self.t), events, ..Default::default() };
+        let a = &mut self.a;
+        let mut out = ctx.run_ui(input, |ui| a.frame_ui(ui));
+        out.textures_delta.clear();
+    }
+
+    /// Fläche eines Griffs aus dem letzten Bild.
+    fn zone(&self, part: Part) -> Rect {
+        let ctx = self.a.ctx.clone().unwrap();
+        let want = egui::Sense::click_and_drag();
+        let bar = ctx.viewport(|v| {
+            let mut all: Vec<Rect> = v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).filter(|w| w.sense == want && (16.0..=18.0).contains(&w.rect.height())).map(|w| w.rect).collect();
+            all.sort_by(|a, b| b.width().total_cmp(&a.width()));
+            all[0]
+        });
+        match part {
+            Part::Move => bar,
+            Part::Start => Rect::from_min_max(bar.min, pos2(bar.left() + 4.0, bar.bottom())),
+            Part::End => Rect::from_min_max(pos2(bar.right() - 4.0, bar.top()), bar.max),
+        }
+    }
+
+    fn button(&mut self, pos: Pos2, pressed: bool) {
+        self.frame(vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE }]);
+    }
+
+    /// Am Griff anfassen und um `days` Tage ziehen, noch ohne loszulassen.
+    fn grab(&mut self, part: Part, days: f32) -> Pos2 {
+        let from = self.zone(part).center();
+        self.frame(vec![egui::Event::PointerMoved(from)]);
+        self.button(from, true);
+        let step = vec2(20.0, 0.0) * days.signum();
+        self.frame(vec![egui::Event::PointerMoved(from + step)]);
+        let w = self.a.gantt_drag.expect("Ziehen hat nicht begonnen").day_w;
+        let to = from + vec2(days * w, 0.0);
+        self.frame(vec![egui::Event::PointerMoved(to)]);
+        to
+    }
+
+    fn drag(&mut self, part: Part, days: f32) {
+        let to = self.grab(part, days);
+        self.button(to, false);
+        self.frame(vec![]);
+        assert!(self.a.gantt_drag.is_none());
+    }
+
+    fn dates(&self) -> (&str, &str) {
+        let n = &self.a.s.map.nodes[self.id];
+        (n.attr(TASK_START).unwrap_or(""), n.attr(TASK_END).unwrap_or(""))
+    }
+}
+
+#[test]
+fn mouse_moves_and_resizes_bars() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    r.drag(Part::Move, 3.0);
+    assert_eq!(r.dates(), ("2026-12-31", "2027-01-08"));
+    assert_eq!(r.a.s.sel, r.id, "gezogene Aufgabe ist ausgewählt");
+    r.drag(Part::End, 2.0);
+    assert_eq!(r.dates(), ("2026-12-31", "2027-01-10"));
+    r.drag(Part::Start, 4.0);
+    assert_eq!(r.dates(), ("2027-01-04", "2027-01-10"));
+    // ein Zug ist ein Schritt im Verlauf
+    assert_eq!(r.a.s.undo.len(), 3);
+    r.a.run("edit.undo");
+    assert_eq!(r.dates(), ("2026-12-31", "2027-01-10"));
+}
+
+#[test]
+fn escape_and_click_change_nothing() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let to = r.grab(Part::Move, 5.0);
+    r.frame(vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+    r.button(to, false);
+    r.frame(vec![]);
+    assert_eq!(r.dates(), ("2026-12-28", "2027-01-05"));
+    r.a.s.sel = r.a.s.map.root;
+    let at = r.zone(Part::Move).center();
+    r.button(at, true);
+    r.button(at, false);
+    assert_eq!(r.a.s.sel, r.id, "Klick auf den Balken wählt die Aufgabe");
+    assert!(r.a.s.undo.is_empty());
+}
+
+#[test]
+fn one_day_task_can_grow_again() {
+    // ein Tag wird als Raute gezeigt; gezogen wird knapp daneben
+    let mut r = Rig::new("2026-12-28", "2026-12-28");
+    let c = r.zone(Part::Move);
+    let from = pos2(c.right() + 4.0, c.center().y);
+    r.frame(vec![egui::Event::PointerMoved(from)]);
+    r.button(from, true);
+    r.frame(vec![egui::Event::PointerMoved(from + vec2(20.0, 0.0))]);
+    let w = r.a.gantt_drag.expect("Ziehen hat nicht begonnen").day_w;
+    let to = from + vec2(3.0 * w, 0.0);
+    r.frame(vec![egui::Event::PointerMoved(to)]);
+    r.button(to, false);
+    assert_eq!(r.dates(), ("2026-12-28", "2026-12-31"));
+}

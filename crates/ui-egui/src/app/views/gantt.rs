@@ -2,11 +2,19 @@
 
 use super::*;
 
+mod drag;
+pub(in crate::app) use drag::GanttDrag;
+use drag::Axis;
+#[cfg(test)]
+mod tests;
+
 impl Mindfrei {
     // ---------- Gantt ----------
 
     pub(in crate::app) fn gantt_view(&mut self, ui: &mut Ui) {
         let (t, k) = self.ui_theme();
+        self.gantt_drag_cancel(ui);
+        let drag = self.gantt_drag;
         let map = &self.s.map;
         // Aufgaben mit Datum
         let mut rows: Vec<(NodeId, Option<i64>, Option<i64>, f32)> = Vec::new();
@@ -14,6 +22,8 @@ impl Mindfrei {
             let n = &map.nodes[id];
             let s = n.attr(crate::model::TASK_START).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
             let e = n.attr(crate::model::TASK_END).and_then(draw::parse_date).map(|(y, m, d)| draw::day_number(y, m, d));
+            // gezogener Balken: schon mit den neuen Daten zeigen
+            let (s, e) = drag.filter(|d| d.id == id).map_or((s, e), |d| d.dates());
             if s.is_some() || e.is_some() {
                 let p = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok()).unwrap_or(0.0);
                 rows.push((id, s, e, p / 100.0));
@@ -44,10 +54,12 @@ impl Mindfrei {
             }
             let min = rows.iter().filter_map(|r| r.1.or(r.2)).min().unwrap_or(0) - 2;
             let max = (rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3).min(min + 3650);
+            // beim Ziehen bleibt die Zeitachse stehen und wächst nur nach rechts
+            let (min, max) = drag.map_or((min, max), |d| (d.min, max.max(d.max).min(d.min + 3650)));
             let days = (max - min).max(7) as f32;
             let name_w = 280.0;
             let avail = ui.available_width() - name_w - 10.0;
-            let day_w = (avail / days).clamp(6.0, 40.0);
+            let day_w = drag.map_or((avail / days).clamp(6.0, 40.0), |d| d.day_w);
             let row_h = 30.0;
             let show = self.gantt;
             // Kopfzeilen von oben: Jahr, Monat, Kalenderwoche, Tag (Jahr und KW abschaltbar)
@@ -61,6 +73,8 @@ impl Mindfrei {
                 let painter = ui.painter().clone();
                 let p = &painter;
                 let x0 = area.left() + name_w;
+                // Balken laufen beim Ziehen nicht über die Namensspalte
+                let chart = painter.with_clip_rect(painter.clip_rect().intersect(Rect::everything_right_of(x0)));
                 let top = area.top() + head;
                 let bottom = top + rows.len() as f32 * row_h;
                 let year_y = area.top() + 2.0;
@@ -155,7 +169,7 @@ impl Mindfrei {
                     let resp = ui.interact(row, ui.scope_id().with(("gantt", *id)), Sense::click());
                     if self.s.sel == *id {
                         p.rect_filled(row, 4.0, k.accent_soft);
-                    } else if resp.hovered() {
+                    } else if resp.contains_pointer() {
                         p.rect_filled(row, 4.0, k.hover);
                     }
                     p.line_segment([pos2(area.left(), y + row_h), pos2(area.right(), y + row_h)], Stroke::new(0.5, k.border));
@@ -175,19 +189,20 @@ impl Mindfrei {
                         // Meilenstein: Raute am Endtag
                         let c = pos2(x0 + (ed - min) as f32 * day_w + day_w / 2.0, y + row_h / 2.0);
                         let h = (row_h - 12.0) / 2.0;
-                        p.add(egui::Shape::convex_polygon(vec![c - vec2(0.0, h), c + vec2(h, 0.0), c + vec2(0.0, h), c - vec2(h, 0.0)], col, Stroke::NONE));
+                        chart.add(egui::Shape::convex_polygon(vec![c - vec2(0.0, h), c + vec2(h, 0.0), c + vec2(0.0, h), c - vec2(h, 0.0)], col, Stroke::NONE));
                         bar = Rect::from_center_size(c, vec2(2.0 * h, 2.0 * h));
                     } else {
-                        p.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
-                        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())), 4.0, col);
+                        chart.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
+                        chart.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * prog.clamp(0.0, 1.0), bar.height())), 4.0, col);
                     }
                     // Arbeitstage rechts in der Namensspalte
                     if let (Some(a), Some(b)) = (s, e) {
                         p.text(pos2(x0 - 8.0, y + row_h / 2.0), Align2::RIGHT_CENTER, crate::i18n::trf("{} AT", &[&crate::more::workdays(*a, *b)]), FontId::proportional(10.5), k.dim);
                     }
                     if let Some(o) = self.s.map.nodes[*id].attr(crate::model::TASK_OWNER) {
-                        p.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
+                        chart.text(pos2(bar.right() + 6.0, bar.center().y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
                     }
+                    self.gantt_bar_input(ui, bar, *id, (*s, *e), Axis { x0, min, max, day_w });
                     if resp.clicked() {
                         self.pick_topic(*id);
                     }
@@ -198,6 +213,10 @@ impl Mindfrei {
                 }
             });
         });
+        // Ansicht gewechselt oder Punkt gelöscht, während gezogen wurde
+        if !ui.input(|i| i.pointer.any_down()) {
+            self.gantt_drag = None;
+        }
         if let Some(cmd) = tool {
             self.run(cmd);
         }
