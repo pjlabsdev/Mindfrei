@@ -1,6 +1,7 @@
 //! Zwischenspeicher der geführten Linien und geänderte Bereiche.
 
 use super::*;
+use std::sync::Arc;
 
 pub(super) const STEPS: [f32; 7] = [0.5, 0.35, 0.2, 0.06, 0.65, 0.8, 0.94];
 
@@ -22,8 +23,8 @@ pub fn set_quick(on: bool) -> bool {
 
 /// Letzte genaue Führung und die letzte vorläufige (für gleiche Lage im nächsten Bild).
 pub(super) struct Memos {
-    pub(super) exact: Option<Memo>,
-    pub(super) quick: Option<Memo>,
+    pub(super) exact: Option<Arc<Memo>>,
+    pub(super) quick: Option<Arc<Memo>>,
 }
 
 pub(super) fn paths_of(memo: &Memo) -> (Curves, Paths, bool) {
@@ -58,21 +59,65 @@ pub fn route_all(layout: &Layout, map: &Map) -> (Curves, Paths, bool) {
             if let Some(hit) = m.quick.as_ref().filter(|memo| memo.key == key) {
                 return paths_of(hit);
             }
-            let memo = route_memo(layout, map, m.exact.as_ref().filter(|memo| memo.sig == sig), key, sig, true);
+            let memo = route_memo(layout, map, m.exact.as_deref().filter(|memo| memo.sig == sig), key, sig, true);
             let out = paths_of(&memo);
             if memo.provisional {
-                m.quick = Some(memo);
+                m.quick = Some(Arc::new(memo));
             } else {
-                (m.exact, m.quick) = (Some(memo), None);
+                (m.exact, m.quick) = (Some(Arc::new(memo)), None);
             }
             return out;
         }
         let prev = m.exact.take().filter(|memo| memo.sig == sig);
-        let memo = route_memo(layout, map, prev.as_ref(), key, sig, false);
+        let memo = route_memo(layout, map, prev.as_deref(), key, sig, false);
         let out = paths_of(&memo);
-        (m.exact, m.quick) = (Some(memo), None);
+        (m.exact, m.quick) = (Some(Arc::new(memo)), None);
         out
     })
+}
+
+/// Liegen die genauen Wege für diese Lage schon vor?
+pub fn is_exact(layout: &Layout, map: &Map) -> bool {
+    let (key, _) = route_keys(layout, map);
+    MEMO.with(|m| m.borrow().exact.as_ref().is_some_and(|memo| memo.key == key))
+}
+
+/// Vergisst die letzten Wege, etwa nach einem Wechsel der Anordnung: dort passen sie nicht
+/// einmal vorläufig.
+pub fn forget() {
+    MEMO.with(|m| *m.borrow_mut() = Memos { exact: None, quick: None });
+}
+
+/// Genaue Führung einer Anordnung, die auf einem anderen Thread rechnen kann. Ausgangspunkt sind
+/// die letzten genauen Wege des Threads, der den Auftrag anlegt; das Ergebnis ist dasselbe wie
+/// mit `layout::reroute` ohne Schnellmodus.
+pub struct Job {
+    layout: Layout,
+    map: Map,
+    prev: Option<Arc<Memo>>,
+}
+
+impl Job {
+    pub fn new(layout: &Layout, map: &Map) -> Job {
+        Job { layout: layout.clone(), map: map.clone(), prev: MEMO.with(|m| m.borrow().exact.clone()) }
+    }
+
+    pub fn run(self) -> Routed {
+        let (key, sig) = route_keys(&self.layout, &self.map);
+        let prev = self.prev.filter(|memo| memo.sig == sig);
+        Routed(Arc::new(route_memo(&self.layout, &self.map, prev.as_deref(), key, sig, false)))
+    }
+}
+
+/// Ergebnis eines [`Job`].
+pub struct Routed(Arc<Memo>);
+
+impl Routed {
+    /// Übernimmt die Wege für diesen Thread. Für die Lage, aus der sie entstanden, liefert
+    /// `layout::reroute` sie danach sofort; für jede spätere sind sie der neue Ausgangspunkt.
+    pub fn keep(self) {
+        MEMO.with(|m| *m.borrow_mut() = Memos { exact: Some(self.0), quick: None });
+    }
 }
 
 /// Schlüssel der ganzen Lage (`key`) und ihres Aufbaus ohne Maße und Biegungen (`sig`).

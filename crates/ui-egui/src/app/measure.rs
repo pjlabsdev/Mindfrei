@@ -92,7 +92,9 @@ impl Mindfrei {
                     if c.layout.provisional {
                         let quiet = now - c.changed_at;
                         if quiet >= QUIET_ROUTING {
-                            layout::reroute(Rc::make_mut(&mut c.layout), m);
+                            if exact_routing(&mut self.routing, self.routing_wait, painter.ctx(), &c.layout, m) {
+                                layout::reroute(Rc::make_mut(&mut c.layout), m);
+                            }
                         } else {
                             painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING - quiet));
                         }
@@ -125,9 +127,16 @@ impl Mindfrei {
         let lines = Rc::new(self.compute_lines(painter));
         // Änderungen gehen sofort auf den Bildschirm; Umwege der Linien folgen, sobald Ruhe ist.
         // Bei anderer Anordnung gleich genau: alte Wege passen dort nicht einmal vorläufig.
-        let was = route::set_quick(!relayout);
-        let layout = Rc::new(self.make_layout(painter, &lines, root));
+        if relayout {
+            route::forget();
+            self.routing = None;
+        }
+        let was = route::set_quick(true);
+        let mut layout = Rc::new(self.make_layout(painter, &lines, root));
         route::set_quick(was);
+        if relayout && layout.provisional && exact_routing(&mut self.routing, self.routing_wait, painter.ctx(), &layout, &self.s.map) {
+            layout::reroute(Rc::make_mut(&mut layout), &self.s.map);
+        }
         if layout.provisional {
             painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING));
         }
@@ -198,3 +207,55 @@ pub(super) type SizeMemo = (usize, Rc<Vec<String>>, (f32, f32));
 
 /// So lange Ruhe (Sekunden), bevor vorläufig geführte Linien genau geführt werden.
 pub(super) const QUIET_ROUTING: f64 = 0.25;
+
+/// Genaue Führung, die gerade im Hintergrund läuft.
+pub(super) type Routing = std::sync::mpsc::Receiver<route::Routed>;
+
+/// So lange wartet ein Bild höchstens auf die genaue Führung; kleine Maps sind so im selben Bild fertig.
+pub(super) const ROUTING_WAIT: std::time::Duration = std::time::Duration::from_millis(if cfg!(test) { 60_000 } else { 12 });
+
+/// Führt die Linien im Hintergrund genau: bei vielen weit gespannten Beziehungen dauert das
+/// Sekunden, so lange bleibt die App bedienbar und zeigt die vorläufigen Linien. `true`, sobald
+/// Wege vorliegen: `layout::reroute` ist dann sofort oder nach einem kleinen Rest fertig.
+fn exact_routing(running: &mut Option<Routing>, wait: std::time::Duration, ctx: &egui::Context, layout: &Layout, map: &Map) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = (running, wait, ctx, layout, map);
+        true
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use std::sync::mpsc::RecvTimeoutError;
+        let mut fresh = false;
+        let rx = running.get_or_insert_with(|| {
+            fresh = true;
+            start_routing(ctx, route::Job::new(layout, map))
+        });
+        let patience = if fresh { wait } else { std::time::Duration::ZERO };
+        match rx.recv_timeout(patience) {
+            Ok(routed) => {
+                *running = None;
+                routed.keep();
+                // inzwischen geändert: der nächste Auftrag beginnt bei diesen Wegen
+                fresh || route::is_exact(layout, map) || exact_routing(running, wait, ctx, layout, map)
+            }
+            Err(RecvTimeoutError::Timeout) => false,
+            // Thread nicht gestartet oder abgebrochen: hier führen
+            Err(RecvTimeoutError::Disconnected) => {
+                *running = None;
+                true
+            }
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn start_routing(ctx: &egui::Context, job: route::Job) -> Routing {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let ctx = ctx.clone();
+    let _ = std::thread::Builder::new().name("linien".into()).spawn(move || {
+        let _ = tx.send(job.run());
+        ctx.request_repaint();
+    });
+    rx
+}
