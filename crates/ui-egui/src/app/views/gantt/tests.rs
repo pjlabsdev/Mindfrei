@@ -262,3 +262,22 @@ fn overdue_needs_past_end_and_open_work() {
     assert!(!r.a.gantt_overdue(&row(0.5), Some(12)), "der letzte Tag zählt noch");
     assert!(!r.a.gantt_overdue(&row(1.0), Some(13)));
 }
+
+#[test]
+fn dragging_past_the_left_edge_adds_earlier_days() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let first = r.grab(Part::Move, -1.0);
+    let min = r.a.gantt_drag.unwrap().min;
+    // Zeiger links neben dem Diagramm halten: die Zeitachse wächst von selbst weiter
+    let edge = pos2(100.0, first.y);
+    r.frame(vec![egui::Event::PointerMoved(edge)]);
+    let before = r.a.gantt_drag.unwrap().delta;
+    for _ in 0..200 {
+        r.frame(vec![]);
+    }
+    let d = r.a.gantt_drag.unwrap();
+    assert!(d.min < min - 20 && d.delta < before - 20, "{d:?}");
+    r.button(edge, false);
+    r.frame(vec![]);
+    assert!(r.dates().0 < "2026-12-01", "{:?}", r.dates());
+}
