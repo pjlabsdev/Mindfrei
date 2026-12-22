@@ -117,6 +117,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⇧⌘Home` and `⇧⌘End` move it to the start or the end.
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - With the mouse: drag the topic. When **Layout › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
+- The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Editing and selection** you choose what applies without a key, including moving the canvas as before.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
 - **Layout › Reset position** removes the free position again (with `Shift`: for the whole map).
 
@@ -125,6 +126,8 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
 - `⌘⌥V` (**Paste special**) asks how to paste: as an outline, as a table, as a single topic or as plain text.
+- **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
+- `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
 - `⌘Insert` copies the selection as a subtopic into the selected topic.
 - `⌘D` duplicates the topic with its branch.
 - **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets.
@@ -542,11 +545,11 @@ Under **What to export** (**What to print** when printing) you set the content. 
 - **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
-- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default).
+- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default). Also: what dragging the central topic moves, what copying includes, and how copied topics and images are pasted.
 - **Saving and recovery:** AutoSave and the crash recovery interval.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000).
+- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
 
 **All settings to default** sets everything back.
 

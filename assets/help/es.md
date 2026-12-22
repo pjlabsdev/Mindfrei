@@ -117,6 +117,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⇧⌘Inicio` y `⇧⌘Fin` lo llevan al principio o al final.
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
 - Con el ratón: arrastre el tema. Si **Disposición › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
+- El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Edición y selección**, elige qué se aplica sin tecla, también mover el lienzo como antes.
 - `⌘⌥` más las flechas desplaza un tema libremente en pasos pequeños.
 - **Disposición › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).
 
@@ -125,6 +126,8 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas.
 - El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez».
 - `⌘⌥V` (**Pegado especial**) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato.
+- **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
+- `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema.
 - `⌘Insert` copia la selección como subtema dentro del tema seleccionado.
 - `⌘D` duplica el tema con su rama.
 - **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos.
@@ -542,11 +545,11 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 - **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
-- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada).
+- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada). También: qué mueve arrastrar el tema central, qué incluye copiar y cómo se pegan los temas e imágenes copiados.
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000).
+- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 

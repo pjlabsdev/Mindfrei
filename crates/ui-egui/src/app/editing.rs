@@ -196,34 +196,6 @@ impl Mindfrei {
         }
     }
 
-    pub(super) fn clipboard(&mut self, id: &str, ctx: &egui::Context) {
-        self.commit_edit();
-        if let Some(v) = self.exec(id, json!({})) {
-            if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
-                self.last_copy = t.to_string();
-                ctx.copy_text(t.to_string());
-                self.status = if id == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
-            }
-        }
-    }
-
-    /// Einfügen: eigene Zwischenablage, wenn der Text von uns stammt (behält Notizen und Farben),
-    /// sonst fremden Text wie in den Optionen gewählt (Gliederung, ein Punkt oder fragen).
-    pub(super) fn paste_text(&mut self, text: Option<String>) {
-        self.commit_edit();
-        if let Some(t) = text.filter(|t| t != &self.last_copy || self.s.clipboard.is_none()) {
-            match self.beh.paste_text {
-                behaviour::PasteText::Ask if behaviour::several_lines(&t) => self.paste_ask = Some(t),
-                behaviour::PasteText::One => self.paste_foreign(t, true),
-                _ => self.paste_foreign(t, false),
-            }
-            return;
-        }
-        if let Some(v) = self.exec("edit.paste", json!({})) {
-            self.status = format!("{} eingefügt", v["inserted"]);
-        }
-    }
-
     pub(super) fn delete_selected(&mut self) {
         self.commit_edit();
         if self.multi.is_empty() {

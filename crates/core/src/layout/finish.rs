@@ -21,7 +21,7 @@ pub(super) fn place(n: usize, items: &[(NodeId, Rect, Dir, usize)], callouts: &[
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, axes: Vec<Vec<(f32, f32)>>, mut links: Links, joints: Joints) -> Layout {
+pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, mut axes: Vec<Vec<(f32, f32)>>, mut links: Links, joints: Joints) -> Layout {
     let n = map.nodes.len();
     let (mut placed, index) = place(n, &all.items, &all.callouts);
     let mut summaries = all.summaries;
@@ -63,6 +63,26 @@ pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, axes
             }
         }
     }
+    // Heimatlage der Mitte: Bezugspunkt freier Themen
+    let mut anchor = index[root].and_then(|i| placed.get(i)).map_or((0.0, 0.0), |p| p.rect.center());
+    // Das zentrale Thema bewegt sich allein: seine Äste bleiben liegen, nur ihre Linien folgen
+    let center = if root == map.root && kind.center_moves_alone() { map.nodes[root].offset } else { None };
+    if let (Some(d), Some(i)) = (center, index[root]) {
+        placed[i].shift(d);
+        bounds = placed.iter().fold(placed[0].rect, |b, p| p.callout.map_or(union(b, p.rect), |c| union(union(b, p.rect), c)));
+        for sb in &summaries {
+            bounds = union(bounds, sb.label);
+        }
+        for (_, pts) in links.iter_mut().filter(|l| map.nodes[l.0].parent == Some(root)) {
+            // der Anfang geht mit, das erste Stück bleibt senkrecht
+            if let Some(&home) = pts.first() {
+                pts[0] = (home.0 + d.0, home.1 + d.1);
+                if let Some(q) = pts.get_mut(1).filter(|q| q.0 == home.0) {
+                    q.0 += d.0;
+                }
+            }
+        }
+    }
     // Linien, die ganz aus den fertigen Lagen folgen
     if kind.fishbone() {
         links = fish_links(map, &placed, &index, &joints, matches!(kind, LayoutKind::FishboneTop | LayoutKind::FishboneBottom));
@@ -71,6 +91,18 @@ pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, axes
     }
     // nach Punkt sortiert, damit `Layout::link` schnell sucht
     links.sort_by_key(|l| l.0);
+    // Verschiebung der ganzen Map
+    let shift = if root == map.root { map.shift() } else { (0.0, 0.0) };
+    if shift != (0.0, 0.0) {
+        placed.iter_mut().for_each(|p| p.shift(shift));
+        summaries.iter_mut().for_each(|s| s.shift(shift));
+        for q in axes.iter_mut().flatten().chain(links.iter_mut().flat_map(|l| l.1.iter_mut())) {
+            *q = (q.0 + shift.0, q.1 + shift.1);
+        }
+        bounds.x += shift.0;
+        bounds.y += shift.1;
+        anchor = (anchor.0 + shift.0, anchor.1 + shift.1);
+    }
     for a in axes.iter().chain(links.iter().map(|l| &l.1)) {
         for &(x, y) in a {
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
@@ -85,7 +117,7 @@ pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, axes
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, frames, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
+    let mut l = Layout { placed, index, bounds, kind, root, anchor, summaries, axes, links, frames, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
     reroute(&mut l, map);
     l
 }

@@ -218,6 +218,15 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
 }
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
+/// Schmaler Pfeil neben einer kleinen Schaltfläche; öffnet deren Menü (wie der geteilte Knopf in Word).
+pub(super) fn menu_arrow(ui: &mut Ui, k: &Tok, tip: &str) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(14.0, 24.0), Sense::click());
+    paint_fill(ui, r, 4.0, &resp, k, false, true);
+    let c = r.center();
+    ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -2.0), c + vec2(3.5, -2.0), c + vec2(0.0, 2.0)], k.dim, Stroke::NONE));
+    resp.on_hover_text(crate::i18n::tr(tip))
+}
+
 pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     small_with(ui, k, icon, label, tip, (on, enabled), false)
 }
