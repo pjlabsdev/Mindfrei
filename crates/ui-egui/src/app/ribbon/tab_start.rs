@@ -63,6 +63,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let depth = app.s.map.depth(app.s.sel);
         let n = app.format_node();
         column(ui, |ui| {
+            // zwei Reihen auf die Höhe von dreien verteilt, mit Luft dazwischen wie in Word
+            ui.spacing_mut().item_spacing.y = 11.0;
+            ui.add_space(4.0);
             // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
