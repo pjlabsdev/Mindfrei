@@ -44,6 +44,11 @@ pub(super) fn subtree_ids(map: &Map, id: NodeId) -> (Map, Vec<Option<NodeId>>) {
     let mut out = Map::new("");
     let mut ids = vec![None; map.nodes.len()];
     out.nodes[0] = map.nodes[id].clone();
+    if id == map.root {
+        // Lage des zentralen Themas und der ganzen Map gilt nicht für die Kopie
+        out.nodes[0].offset = None;
+        out.nodes[0].set_prop(crate::model::P_MAP_SHIFT, None);
+    }
     out.nodes[0].parent = None;
     out.nodes[0].children.clear();
     ids[id] = Some(0);
@@ -104,6 +109,11 @@ pub fn cut_subtree(map: &mut Map, id: NodeId) -> Option<(Clip, NodeId)> {
 /// Sonst entsteht eine Kopie mit eigenen Kennungen; Links und Beziehungen innerhalb der
 /// Kopie zeigen auf die kopierten Punkte.
 pub fn paste_clip(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usize>) -> NodeId {
+    paste_clip_ids(map, parent, clip, index)[clip.map.root]
+}
+
+/// Wie [`paste_clip`], liefert die Zuordnung Index in `clip.map` → neuer Index.
+pub(super) fn paste_clip_ids(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usize>) -> Vec<NodeId> {
     let root_uid = &clip.map.nodes[clip.map.root].uid;
     let alive = |map: &Map, uid: &str| map.nodes.iter().position(|n| n.alive && n.uid == uid);
     let moving = clip.cut && !root_uid.is_empty() && alive(map, root_uid).is_none();
@@ -117,7 +127,7 @@ pub fn paste_clip(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usiz
             }
         }
     }
-    ids[clip.map.root]
+    ids
 }
 
 /// Hängt `sub` als letztes Kind unter `parent` ein und gibt die neue Wurzel zurück.

@@ -1,7 +1,7 @@
 //! Kontext-Register „Papierformat“ öffnen und schließen, Einrasten am Raster, Dialog „Raster“.
 
 use super::dialog::{Dialog, Role};
-use super::syslook::SysUi as _;
+use super::syslook::{SysUi as _, Tips as _};
 use super::*;
 use crate::i18n::tr;
 use mindfrei_core::grid::{Anchor, GridKind, GridSetup, MAJOR_MAX, PRESETS, STEP_MM};
@@ -93,12 +93,14 @@ impl Mindfrei {
         let Some(mut dlg) = self.grid_dlg.take() else { return };
         let k = ribbon::Tok::of(self.theme());
         let paper = self.view_theme();
-        let r = Dialog::new(tr("Raster")).width(560.0).button("Standardwerte", Role::Aside).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let mut pick = None;
+        let below = self.color_dlg.is_some();
+        let r = Dialog::new(tr("Raster")).passive(below).width(560.0).button("Standardwerte", Role::Aside).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             ui.set_max_width(560.0);
             ui.horizontal_top(|ui| {
                 ui.vertical(|ui| {
                     ui.set_width(340.0);
-                    dlg.fields(ui, &k, &paper);
+                    pick = dlg.fields(self, ui, &k, &paper);
                 });
                 ui.add_space(16.0);
                 ui.vertical(|ui| {
@@ -126,12 +128,23 @@ impl Mindfrei {
             }
         } else if !r.cancel {
             self.grid_dlg = Some(dlg);
+            if let Some(p) = pick {
+                let cur = self.grid_dlg.as_ref().and_then(|d| d.setup.color.clone());
+                self.apply_pick(colors_ui::ColorTarget::Grid, cur.as_deref(), p);
+            }
         }
     }
 }
 
 impl GridDlg {
-    fn fields(&mut self, ui: &mut egui::Ui, k: &ribbon::Tok, paper: &Theme) {
+    /// Farbe aus dem Farbmenü oder dem Fenster „Farben“; `None` = passend zum Papier.
+    pub(super) fn set_color(&mut self, color: Option<&str>) {
+        self.setup.color = color.filter(|c| !theme::is_no_color(Some(c))).map(str::to_string);
+    }
+
+    /// Felder des Dialogs; gibt die Wahl im Farbmenü zurück.
+    fn fields(&mut self, app: &mut Mindfrei, ui: &mut egui::Ui, k: &ribbon::Tok, paper: &Theme) -> Option<colors_ui::Pick> {
+        let mut pick = None;
         let g = &mut self.setup;
         let head = |ui: &mut egui::Ui, t: &str| {
             ui.add_space(6.0);
@@ -143,7 +156,7 @@ impl GridDlg {
         egui::Grid::new("pj_grid_look").num_columns(2).spacing(vec2(12.0, 8.0)).show(ui, |ui| {
             ui.label(tr("Vorlage"));
             let name = PRESETS.iter().find(|p| g.is_preset(p.0)).map_or("Eigenes Raster", |p| p.1);
-            egui::ComboBox::from_id_salt("pj_grid_preset").width(220.0).selected_text(tr(name)).show_ui(ui, |ui| {
+            syslook::combo("pj_grid_preset").width(220.0).selected_text(tr(name)).show_ui(ui, |ui| {
                 for (id, name, kind, step, major) in PRESETS {
                     if ui.selectable_label(g.is_preset(id), tr(name)).clicked() {
                         (g.kind, g.step_mm, g.major) = (kind, step, major);
@@ -160,11 +173,11 @@ impl GridDlg {
             });
             ui.end_row();
             ui.label(tr("Abstand"));
-            ui.add(egui::DragValue::new(&mut g.step_mm).range(STEP_MM.0..=STEP_MM.1).speed(0.1).max_decimals(1).suffix(" mm").custom_formatter(|v, _| ribbon::mm_text(v)).custom_parser(ribbon::mm_parse)).on_hover_text(tr("Gemessen bei Maßstab 1:1"));
+            ui.add(egui::DragValue::new(&mut g.step_mm).range(STEP_MM.0..=STEP_MM.1).speed(0.1).max_decimals(1).suffix(" mm").custom_formatter(|v, _| ribbon::mm_text(v)).custom_parser(ribbon::mm_parse)).tip(tr("Gemessen bei Maßstab 1:1"));
             ui.end_row();
             ui.label(tr("Hauptlinien"));
             let major = |n: u32| if n == 0 { tr("Keine").to_string() } else { crate::i18n::trf("Jede {}. Linie", &[&n]) };
-            egui::ComboBox::from_id_salt("pj_grid_major").width(130.0).selected_text(major(g.major)).show_ui(ui, |ui| {
+            syslook::combo("pj_grid_major").width(130.0).selected_text(major(g.major)).show_ui(ui, |ui| {
                 for n in [0, 2, 4, 5, 8, 10, MAJOR_MAX] {
                     ui.selectable_value(&mut g.major, n, major(n));
                 }
@@ -175,10 +188,17 @@ impl GridDlg {
                 if ui.sys_radio(g.color.is_none(), tr("Passend zum Papier")).clicked() {
                     g.color = None;
                 }
-                let mut c = g.color.as_deref().and_then(parse_hex).unwrap_or(paper.link);
-                if ui.sys_radio(g.color.is_some(), tr("Eigene:")).clicked() || ui.color_edit_button_srgba(&mut c).changed() {
-                    g.color = Some(to_hex(c));
+                let own = g.color.as_deref().and_then(parse_hex);
+                if ui.sys_radio(own.is_some(), tr("Eigene:")).clicked() && own.is_none() {
+                    g.color = Some(to_hex(paper.link));
                 }
+                let b = colors_ui::wheel(ui, own);
+                syslook::popup(&b).show(|ui| {
+                    pick = pick.take().or_else(|| app.color_grid(ui, g.color.as_deref(), colors_ui::MenuOpts::default()));
+                    if pick.is_some() {
+                        ui.close();
+                    }
+                });
             });
             ui.end_row();
             ui.label(tr("Deckkraft"));
@@ -197,6 +217,7 @@ impl GridDlg {
         ui.label(egui::RichText::new(tr("Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.")).small().color(k.dim));
         ui.add_space(6.0);
         ui.sys_checkbox(&mut self.default, tr("Auch als Standard für neue Maps verwenden"));
+        pick
     }
 }
 

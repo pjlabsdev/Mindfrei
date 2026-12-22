@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Gestalten und Ordnen -----
-        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
             let st = &mut s.map.style;
             if let Some(v) = str_param(p, "layout") {
                 st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -46,7 +46,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(v) = p.get("font") {
                 st.font = match v.as_str() {
                     None | Some("") => None,
-                    Some(f) => Some(crate::fonts::canonical(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
+                    Some(f) => Some(crate::fonts::choose(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
                 };
             }
             if let Some(v) = p.get("grid").and_then(Json::as_bool) {
@@ -178,7 +178,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.sort_children(id);
             Ok(json!({}))
         }),
-        cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten", always, |s, p| {
+        cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten; Fischgräte: left = Kopf rechts, right = Kopf links, down = Kopf oben, up = Kopf unten. Eine andere Anordnung hebt freie Lagen und gebogene Äste auf", always, |s, p| {
             let v = str_param(p, "dir").ok_or("`dir` fehlt")?;
             let dir = Direction::parse(v).ok_or_else(|| format!("unbekannte Ausrichtung „{v}“ (both, right, left, vertical, down, up)"))?;
             s.map.style.layout = s.map.style.layout.with_direction(dir);
@@ -274,6 +274,19 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.palettes", "Farbschemata", [], None, "{} – alle Farbschemata (für style.palette)", always, |_, _| {
             Ok(json!(crate::edraw::palettes().iter().map(|p| json!({"name": p.name, "id": p.id, "colors": p.acc.iter().map(|c| format!("#{c:06x}")).collect::<Vec<_>>()})).collect::<Vec<_>>()))
         }),
+        cmd!(query "node.openLink", "Link öffnen", [], None, "{id|path|find?} – Ziel des Links: {kind: topic|url|file, target, exists?}; die App öffnet es, Kommandozeile und MCP geben es zurück", always, |s, p| {
+            use crate::links::{resolve, LinkTarget};
+            let id = s.target(p)?;
+            let link = s.map.nodes[id].link.clone().ok_or("der Punkt hat keinen Link")?;
+            Ok(match resolve(&link, s.path.as_deref().and_then(std::path::Path::parent)).ok_or("der Link ist leer")? {
+                LinkTarget::Topic(uid) => {
+                    let t = s.map.nodes.iter().position(|n| n.alive && n.uid == uid).ok_or("der verlinkte Punkt ist nicht mehr in der Map")?;
+                    json!({"kind": "topic", "target": t, "path": s.path_of(t)})
+                }
+                LinkTarget::Url(u) => json!({"kind": "url", "target": u}),
+                LinkTarget::File(f) => json!({"kind": "file", "target": f.to_string_lossy(), "exists": f.exists()}),
+            })
+        }),
         cmd!(query "inspect.cliparts", "Cliparts", [], None, "{} – alle eingebauten Cliparts (für node.clipart)", always, |_, _| {
             Ok(json!(crate::media::CLIPARTS.iter().map(|(k, l)| json!({"name": k, "label": l})).collect::<Vec<_>>()))
         }),
@@ -289,8 +302,16 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             v["color"] = json!(s.map.style.background);
             Ok(v)
         }),
-        cmd!(query "inspect.fonts", "Schriften", [], None, "{} – alle mitgelieferten Schriftarten", always, |_, _| {
-            Ok(json!(crate::fonts::FONTS.iter().map(|f| json!({"name": f.0, "group": f.1})).collect::<Vec<_>>()))
+        cmd!(query "inspect.fonts", "Schriften", [], None, "{installed?: bool (auch die auf diesem Rechner installierten)} – alle mitgelieferten Schriftarten", always, |_, p| {
+            #[allow(unused_mut)]
+            let mut all: Vec<Json> = crate::fonts::FONTS.iter().map(|f| json!({"name": f.0, "group": f.1})).collect();
+            #[cfg(not(target_arch = "wasm32"))]
+            if p.get("installed").and_then(Json::as_bool) == Some(true) {
+                all.extend(crate::fonts::system().iter().map(|f| json!({"name": f.name, "group": "Auf diesem Computer"})));
+            }
+            #[cfg(target_arch = "wasm32")]
+            let _ = p;
+            Ok(json!(all))
         }),
         cmd!(query "inspect.stats", "Informationen", ["Datei"], None, "{}", always, |s, _| {
             let ids = s.map.preorder();

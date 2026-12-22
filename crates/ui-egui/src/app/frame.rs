@@ -17,6 +17,8 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.paste_ask_dialog(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.settings_import_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
@@ -24,6 +26,7 @@ impl Mindfrei {
         self.sheet_window(ctx);
         self.grid_window(ctx);
         self.crop_window(ctx);
+        self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
@@ -50,6 +53,7 @@ impl Mindfrei {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         self.apply_behaviour();
+        self.sync_fonts(ctx);
         self.menubar_run(ctx);
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
@@ -80,6 +84,7 @@ impl Mindfrei {
             self.style_dirty = true;
         }
         self.applied_accent = Some((self.ui_accent.clone(), focused));
+        syslook::set_tips(ctx, self.beh.tip_buttons, self.beh.tip_icons, self.beh.tip_delay);
         if self.applied_anim != Some(self.animations) {
             let t = if self.animations { 0.083 } else { 0.0 };
             ctx.all_styles_mut(|s| s.animation_time = t);
@@ -155,6 +160,9 @@ impl Mindfrei {
         if self.backstage.is_some() {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
+            self.color_window(ctx);
+            #[cfg(not(target_arch = "wasm32"))]
+            self.settings_import_dialog(ctx);
             self.manual_pane(root);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
@@ -164,6 +172,9 @@ impl Mindfrei {
             chrome::window_frame(self, ctx);
             return;
         }
+        // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
+        self.export_choice = Default::default();
+        self.export_preview = Default::default();
         ribbon::show(self, root);
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
@@ -227,7 +238,12 @@ impl Mindfrei {
     }
 
     pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
-        let s = Settings {
+        eframe::set_value(storage, eframe::APP_KEY, &self.current_settings());
+    }
+
+    /// Alle Einstellungen, wie sie gerade gelten: zum Speichern und für den Export.
+    pub(super) fn current_settings(&self) -> Settings {
+        Settings {
             theme: self.theme,
             layout: None,
             recent: self.recent.clone(),
@@ -260,8 +276,9 @@ impl Mindfrei {
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
+            recent_colors: self.recent_colors.clone(),
+            show_panel: self.show_panel,
             behaviour: self.beh.clone(),
-        };
-        eframe::set_value(storage, eframe::APP_KEY, &s);
+        }
     }
 }

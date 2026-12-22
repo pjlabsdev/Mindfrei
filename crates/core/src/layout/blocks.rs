@@ -9,6 +9,8 @@ pub(super) struct Block {
     pub(super) items: Vec<(NodeId, Rect, Dir, usize)>,
     pub(super) summaries: Vec<SummaryBox>,
     pub(super) callouts: Vec<(NodeId, Rect)>,
+    /// Umrandungen im Block (Punkt samt allem, was dazugehört, mit Rand)
+    pub(super) frames: Vec<Rect>,
     pub(super) bbox: Rect,
 }
 
@@ -36,6 +38,10 @@ impl Block {
             c.1.x += dx;
             c.1.y += dy;
         }
+        for f in &mut self.frames {
+            f.x += dx;
+            f.y += dy;
+        }
         self.bbox.x += dx;
         self.bbox.y += dy;
     }
@@ -44,9 +50,14 @@ impl Block {
         self.items.extend(other.items);
         self.summaries.extend(other.summaries);
         self.callouts.extend(other.callouts);
+        self.frames.extend(other.frames);
     }
     pub(super) fn new(id: NodeId, node: Rect, dir: Dir, depth: usize) -> Block {
-        Block { items: vec![(id, node, dir, depth)], summaries: Vec::new(), callouts: Vec::new(), bbox: node }
+        Block { items: vec![(id, node, dir, depth)], summaries: Vec::new(), callouts: Vec::new(), frames: Vec::new(), bbox: node }
+    }
+    /// Belegte Flächen: Punkte, Sprechblasen, Zusammenfassungen und Umrandungen.
+    pub(super) fn areas(&self) -> Vec<Rect> {
+        self.items.iter().map(|i| i.1).chain(self.callouts.iter().map(|c| c.1)).chain(self.summaries.iter().map(|s| s.label)).chain(self.frames.iter().copied()).collect()
     }
     /// Sprechblase festlegen und ihren Platz zum Block nehmen.
     pub(super) fn put_callout(&mut self, id: NodeId, r: Rect) {
@@ -63,6 +74,22 @@ pub(super) struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    /// Hat der Punkt eine Umrandung?
+    pub(super) fn framed(&self, id: NodeId) -> bool {
+        self.map.nodes[id].boundary.is_some()
+    }
+    /// Zusätzlicher Abstand zum Elternpunkt, wenn einer der Punkte eine Umrandung hat
+    /// (für alle gleich, damit Geschwister in einer Flucht bleiben).
+    pub(super) fn frame_room(&self, ids: &[NodeId]) -> f32 {
+        if ids.iter().any(|&c| self.framed(c)) { FRAME_PAD } else { 0.0 }
+    }
+    /// Rand der Umrandung um den fertigen Block von `id` freihalten.
+    pub(super) fn frame(&self, b: &mut Block, id: NodeId) {
+        if self.framed(id) {
+            b.bbox = grow_rect(b.bbox, FRAME_PAD);
+            b.frames.push(b.bbox);
+        }
+    }
     pub(super) fn kids(&self, id: NodeId) -> Vec<NodeId> {
         if self.map.nodes[id].folded {
             Vec::new()
@@ -135,15 +162,17 @@ impl Ctx<'_> {
             if let Some(r) = self.callout_rect(id, node, dir, &[]) {
                 b.put_callout(id, r);
             }
+            self.frame(&mut b, id);
             return b;
         }
         let blocks: Vec<Block> = kids.iter().map(|&c| crate::model::deep(|| self.block(c, dir))).collect();
+        let room = self.frame_room(&kids);
         match dir {
             Dir::Right | Dir::Left => {
                 let gap = g(&SIBLING_GAP, d + 1);
                 let total: f32 = blocks.iter().map(|k| k.bbox.h).sum::<f32>() + gap * (blocks.len() - 1) as f32;
                 let mut cursor = -total / 2.0;
-                let x = if dir == Dir::Right { w + g(&LEVEL_GAP, d) } else { -w - g(&LEVEL_GAP, d) };
+                let x = if dir == Dir::Right { w + g(&LEVEL_GAP, d) + room } else { -w - g(&LEVEL_GAP, d) - room };
                 let mut far = x;
                 for mut k in blocks {
                     let dy = cursor - k.bbox.y;
@@ -167,11 +196,12 @@ impl Ctx<'_> {
                 let lg = g(&LEVEL_GAP, d).min(56.0);
                 let y = if dir == Dir::Down { h + lg } else { -h - lg };
                 let mut far = y;
+                // Sprechblasen und Umrandungen brauchen Platz zwischen den Ebenen; alle Geschwister
+                // rücken gleich weit, damit sie in einer Reihe bleiben
+                let dy = level_shift(&blocks, y, dir == Dir::Up);
                 for mut k in blocks {
                     let dx = cursor - k.bbox.x;
                     cursor += k.bbox.w + gap;
-                    // Sprechblasen über (bzw. unter) dem Unterpunkt brauchen Platz zwischen den Ebenen
-                    let dy = if dir == Dir::Down { y - k.bbox.y } else { y - k.bbox.bottom() };
                     k.shift(dx, dy);
                     far = if dir == Dir::Down { far.max(k.bbox.bottom()) } else { far.min(k.bbox.y) };
                     b.absorb(k);
@@ -192,7 +222,7 @@ impl Ctx<'_> {
                 for mut k in blocks {
                     // Bezugspunkt eines List-Blocks ist seine obere (ListUp: untere) linke Ecke
                     let dy = if up { cursor - k.bbox.bottom() } else { cursor - k.bbox.y };
-                    k.shift(LIST_INDENT, dy);
+                    k.shift(LIST_INDENT + room, dy);
                     y0 = y0.min(k.bbox.y);
                     y1 = y1.max(k.bbox.bottom());
                     right = right.max(k.bbox.right());
@@ -208,10 +238,20 @@ impl Ctx<'_> {
             }
             Dir::Free | Dir::Spine => {}
         }
-        let taken: Vec<Rect> = b.items.iter().skip(1).map(|it| it.1).chain(b.summaries.iter().map(|s| s.label)).chain(b.callouts.iter().map(|c| c.1)).collect();
+        let taken: Vec<Rect> = b.areas().split_off(1);
         if let Some(r) = self.callout_rect(id, node, dir, &taken) {
             b.put_callout(id, r);
         }
+        self.frame(&mut b, id);
         b
+    }
+}
+
+/// Gemeinsamer Versatz einer Reihe von Blöcken: der oberste (nach oben: der unterste) Rand liegt an `y`.
+pub(super) fn level_shift(blocks: &[Block], y: f32, up: bool) -> f32 {
+    if up {
+        y - blocks.iter().map(|k| k.bbox.bottom()).fold(f32::MIN, f32::max)
+    } else {
+        y - blocks.iter().map(|k| k.bbox.y).fold(f32::MAX, f32::min)
     }
 }

@@ -47,7 +47,7 @@ pub(super) fn paper_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::p
 pub(super) fn sheet_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let mut fixed = ps.fixed;
     let can = ps.canvas && !ps.fit_one;
-    if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
+    if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).tip(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
         app.run("paper.fix");
     }
     if can && ps.fixed {
@@ -81,8 +81,8 @@ pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Druckmaßstab: übliche Verhältnisse, eigener Wert, auf ein Blatt verkleinern.
 pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
-    let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
-    egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+    let sb = small_menu(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
+    crate::app::syslook::popup(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(200.0);
         for (f, name) in crate::page::SCALES {
             let v = f * 100.0;
@@ -109,10 +109,10 @@ pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate:
 /// Kopfzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
 pub(super) fn header_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     use crate::page::HEADER_FIELDS;
-    let hb = small(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
-    egui::Popup::menu(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+    let hb = small_menu(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
+    crate::app::syslook::popup(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(320.0);
-        ui.label(RichText::new(crate::i18n::tr("Kopfzeile")).strong());
+        crate::app::syslook::menu_head(ui, crate::i18n::tr("Kopfzeile"));
         let id = egui::Id::unique("pj_header_edit");
         let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
         let mut commit = false;
@@ -131,7 +131,7 @@ pub(super) fn header_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate
         ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
         ui.horizontal_wrapped(|ui| {
             for (f, tip) in HEADER_FIELDS {
-                if ui.small_button(*f).on_hover_text(crate::i18n::tr(tip)).clicked() {
+                if ui.small_button(*f).tip(crate::i18n::tr(tip)).clicked() {
                     h[2].push_str(f);
                     commit = true;
                 }
@@ -177,8 +177,8 @@ pub(super) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         Orientation::Landscape => (Icon::Landscape, "Querformat"),
         Orientation::Auto => (Icon::Fit, "Automatisch"),
     };
-    let b = small(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
-    egui::Popup::menu(&b).show(|ui| {
+    let b = small_menu(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
+    crate::app::syslook::popup(&b).show(|ui| {
         for (o, id, name) in [(Orientation::Portrait, "portrait", "Hochformat"), (Orientation::Landscape, "landscape", "Querformat"), (Orientation::Auto, "auto", "Hoch/quer automatisch")] {
             if ui.selectable_label(ps.orientation == o, crate::i18n::tr(name)).clicked() {
                 app.run(&format!("paper.{id}"));
@@ -193,7 +193,7 @@ pub(in crate::app) fn scale_picker(ui: &mut Ui, salt: &str, pct: f32) -> Option<
     let id = egui::Id::unique(("pj_scale_picker", salt.to_string()));
     let current = crate::page::scale_ratio(pct / 100.0);
     let mut text: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| current.clone());
-    let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(70.0)).on_hover_text(crate::i18n::tr("Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1"));
+    let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(70.0)).tip(crate::i18n::tr("Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1"));
     if r.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text));
         return None;

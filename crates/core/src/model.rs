@@ -56,6 +56,9 @@ pub struct Node {
     /// Schriftgröße relativ (1.0 = Standard)
     #[serde(default)]
     pub font_scale: Option<f32>,
+    /// Ausdrücklich nicht fett: gilt für zentrales Thema und Hauptäste, die von sich aus fett sind
+    #[serde(default)]
+    pub not_bold: bool,
     #[serde(default)]
     pub italic: bool,
     #[serde(default)]
@@ -114,6 +117,7 @@ impl Node {
             uid: String::new(),
             image: None,
             font_scale: None,
+            not_bold: false,
             italic: false,
             underline: false,
             strike: false,
@@ -206,6 +210,8 @@ pub const P_REMIND: &str = "MINDFREI_REMIND";
 pub const P_BG_IMAGE: &str = "MINDFREI_BGIMAGE";
 /// Aufgabe ist ein Meilenstein
 pub const P_MILESTONE: &str = "MINDFREI_MILESTONE";
+/// Verschiebung der ganzen Map auf der Arbeitsfläche („x y“, am zentralen Thema)
+pub const P_MAP_SHIFT: &str = "MINDFREI_MAP_SHIFT";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";

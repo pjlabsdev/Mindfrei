@@ -6,6 +6,8 @@ use super::*;
 use egui::RichText;
 
 mod keys;
+#[cfg(not(target_arch = "wasm32"))]
+mod batch;
 pub use keys::*;
 
 /// Offene Fenster der Werkzeuge.
@@ -32,6 +34,9 @@ enum Dlg {
     Versions(Vec<String>),
     /// Anhänge des Themas
     Attach,
+    /// Stapelexport: Format und Inhalt
+    #[cfg(not(target_arch = "wasm32"))]
+    Batch(batch::Batch),
 }
 
 /// Ids aus einem Ergebnis `{"ids": [...]}`.
@@ -40,6 +45,15 @@ fn ids_of(v: &serde_json::Value) -> Vec<NodeId> {
 }
 
 impl Mindfrei {
+    /// „Inhalte einfügen“ mit dem Text der Zwischenablage vorbelegen, solange nichts getippt ist.
+    pub(super) fn fill_paste_dialog(&mut self, t: &str) {
+        if let Some(Dlg::Paste(text, _)) = &mut self.tools.dlg {
+            if text.is_empty() {
+                *text = t.to_string();
+            }
+        }
+    }
+
     /// Auswahl aus einem Befehlsergebnis übernehmen.
     fn take_selection(&mut self, v: &serde_json::Value) {
         let ids = ids_of(v);
@@ -117,7 +131,10 @@ impl Mindfrei {
                 self.exec_sel("node.shape", json!({"shape": if k == "auto" { serde_json::Value::Null } else { json!(k) }}));
             }
             "edit.addMultiple" => self.tools.dlg = Some(Dlg::Multi(String::new())),
-            "edit.pasteSpecial" => self.tools.dlg = Some(Dlg::Paste(String::new(), "outline")),
+            "edit.pasteSpecial" => {
+                self.tools.dlg = Some(Dlg::Paste(String::new(), "outline"));
+                self.request_paste_text();
+            }
             "tags.manage" => {
                 let list = self.s.execute("inspect.tags", json!({})).unwrap_or_default();
                 let tags = list.as_array().map(|a| a.iter().map(|t| (t["tag"].as_str().unwrap_or("").to_string(), t["tag"].as_str().unwrap_or("").to_string(), t["count"].as_u64().unwrap_or(0) as usize)).collect()).unwrap_or_default();
@@ -152,24 +169,6 @@ impl Mindfrei {
                 }
             }
             #[cfg(not(target_arch = "wasm32"))]
-            "file.exportBranch" => {
-                let name = sanitize(&self.s.map.nodes[self.s.sel].text);
-                let d = native::FileDlg::new()
-                    .add_filter("Markdown", &["md"])
-                    .add_filter("Mindmap (.mm)", &["mm"])
-                    .add_filter("OPML", &["opml"])
-                    .add_filter("Word", &["docx"])
-                    .add_filter("JSON", &["json"])
-                    .add_filter("HTML", &["html"])
-                    .set_file_name(format!("{name}.md"));
-                if let Some(p) = d.save_file() {
-                    let fmt = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_else(|| "md".into());
-                    if self.exec("file.exportBranch", json!({"id": self.s.sel, "format": fmt, "path": p.to_string_lossy()})).is_some() {
-                        self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), p.display());
-                    }
-                }
-            }
-            #[cfg(not(target_arch = "wasm32"))]
             "file.exportCalendar" => {
                 let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
                 if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Kalender"), &["ics"]).set_file_name(format!("{name}.ics")).save_file() {
@@ -195,15 +194,7 @@ impl Mindfrei {
                 self.exec("kanban.sort", json!({"by": by}));
             }
             #[cfg(not(target_arch = "wasm32"))]
-            "file.exportBatch" => {
-                let Some(files) = native::FileDlg::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_files() else { return true };
-                let Some(dir) = native::FileDlg::new().set_title(crate::i18n::tr("Zielordner für den Stapelexport (PDF)")).pick_folder() else { return true };
-                let files: Vec<String> = files.iter().map(|f| f.to_string_lossy().to_string()).collect();
-                match self.s.execute("file.exportBatch", json!({"files": files, "format": "pdf", "dir": dir.to_string_lossy()})) {
-                    Ok(v) => self.status = crate::i18n::trf("{} exportiert, {} fehlgeschlagen", &[&v["exported"].as_u64().unwrap_or(0).to_string(), &v["failed"].as_array().map_or(0, Vec::len).to_string()]),
-                    Err(e) => self.status = e,
-                }
-            }
+            "file.exportBatch" => self.tools.dlg = Some(Dlg::Batch(Default::default())),
             _ => return false,
         }
         true
@@ -308,6 +299,13 @@ impl Mindfrei {
                         self.fit_next = true;
                         done = true;
                     }
+                }
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            Dlg::Batch(b) => {
+                (open, done) = b.show(ctx);
+                if done {
+                    self.run_batch(b);
                 }
             }
             Dlg::Attach => {

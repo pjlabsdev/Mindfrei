@@ -1,9 +1,20 @@
 //! Optionen für einstellbares Verhalten: Start, Doppelklick ins Leere, Einfügen von Text, Links,
 //! Bilder, zuletzt verwendete Dateien und Rückgängig.
 
-use crate::app::behaviour::{EmptyDoubleClick, PasteText, StartWith};
+use crate::app::behaviour::{CopyWhat, EmptyDoubleClick, PasteImage, PasteOwn, PasteText, RootDrag, StartWith};
 use crate::app::syslook::SysUi as _;
 use super::*;
+
+/// Auswahl aus wenigen Möglichkeiten nebeneinander.
+fn choice<T: PartialEq + Copy>(ui: &mut Ui, cur: &mut T, options: &[(T, &'static str)]) {
+    ui.horizontal_wrapped(|ui| {
+        for &(v, l) in options {
+            if ui.sys_radio(*cur == v, crate::i18n::tr(l)).clicked() {
+                *cur = v;
+            }
+        }
+    });
+}
 
 /// Datei › Optionen › Allgemein: was beim Start erscheint.
 pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -20,6 +31,21 @@ pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.");
 }
 
+/// Datei › Optionen › Allgemein: Infotexte unter der Maus, für Schaltflächen und Symbole getrennt.
+pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Infotexte");
+    ui.sys_checkbox(&mut app.beh.tip_buttons, crate::i18n::tr("Infotext über Schaltflächen mit Beschriftung zeigen"));
+    ui.sys_checkbox(&mut app.beh.tip_icons, crate::i18n::tr("Infotext über Symbolen ohne Beschriftung zeigen"));
+    ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Erscheint nach"));
+            ui.add(egui::DragValue::new(&mut app.beh.tip_delay).range(0.0..=3.0).speed(0.05).max_decimals(1));
+            ui.label(crate::i18n::tr("Sekunden"));
+        });
+    });
+    hint(ui, k, "Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.");
+}
+
 /// Datei › Optionen › Bearbeiten und Auswahl: Doppelklick, Einfügen, Links, Bilder.
 pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Doppelklick auf eine leere Stelle");
@@ -31,18 +57,26 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     ui.add_space(10.0);
+    section(ui, k, "Ziehen am zentralen Thema");
+    choice(ui, &mut app.beh.root_drag, &[(RootDrag::Topic, "Nur das Thema verschieben"), (RootDrag::Map, "Ganze Map verschieben"), (RootDrag::Canvas, "Arbeitsfläche verschieben")]);
+    hint(ui, k, "Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.");
+    ui.add_space(10.0);
+    section(ui, k, "Kopieren umfasst");
+    choice(ui, &mut app.beh.copy_what, &[(CopyWhat::Branch, "Thema mit Unterpunkten"), (CopyWhat::Topic, "Nur das Thema"), (CopyWhat::Text, "Nur Text")]);
+    ui.add_space(10.0);
+    section(ui, k, "Kopierte Themen einfügen");
+    choice(ui, &mut app.beh.paste_own, &[(PasteOwn::All, "Alles beibehalten"), (PasteOwn::Target, "Format des Ziels"), (PasteOwn::Text, "Nur Text")]);
+    hint_keys(ui, k, "Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.");
+    ui.add_space(10.0);
+    section(ui, k, "Bild aus der Zwischenablage einfügen");
+    choice(ui, &mut app.beh.paste_image, &[(PasteImage::Topic, "In das gewählte Thema"), (PasteImage::Child, "Als neuer Unterpunkt")]);
+    ui.add_space(10.0);
     section(ui, k, "Text aus anderen Programmen einfügen");
-    ui.horizontal_wrapped(|ui| {
-        for (v, l) in [(PasteText::Outline, "Als Gliederung"), (PasteText::One, "Als ein Punkt"), (PasteText::Ask, "Jedes Mal fragen")] {
-            if ui.sys_radio(app.beh.paste_text == v, crate::i18n::tr(l)).clicked() {
-                app.beh.paste_text = v;
-            }
-        }
-    });
+    choice(ui, &mut app.beh.paste_text, &[(PasteText::Outline, "Als Gliederung"), (PasteText::One, "Als ein Punkt"), (PasteText::Ask, "Jedes Mal fragen")]);
     hint(ui, k, "Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.");
     ui.add_space(10.0);
     section(ui, k, "Links öffnen");
-    ui.sys_checkbox(&mut app.beh.link_click, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
+    ui.sys_checkbox(&mut app.beh.link_mark_opens, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
     hint(ui, k, "Alt-Klick auf den Punkt öffnet den Link immer.");
     ui.add_space(10.0);
     section(ui, k, "Bilder");

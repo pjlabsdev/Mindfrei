@@ -60,7 +60,10 @@ impl Mindfrei {
                     }
                     let painter = ui.painter().clone();
                     let p = &painter;
-                    if selected {
+                    if let Some(pv) = &mut self.paper {
+                        pv.breaks.push(row.top());
+                    }
+                    if selected && self.paper.is_none() {
                         p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.accent_soft);
                     } else if resp.hovered() {
                         p.rect_filled(row.shrink2(vec2(12.0, 0.0)), 5.0, k.hover);
@@ -81,6 +84,8 @@ impl Mindfrei {
                         p.circle_filled(pos2(tri.center().x, cy), 3.0, col);
                     }
                     let mut x = x0;
+                    // rechte Kante des Gezeichneten, für das Papier
+                    let mut end = x0;
                     if self.s.map.style.numbering {
                         if let Some(num) = self.s.map.number(id) {
                             let g = p.layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim);
@@ -100,7 +105,7 @@ impl Mindfrei {
                         let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                         if let Some(e) = &mut self.edit {
-                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(d <= 1))).desired_width(r.width()));
+                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(draw::is_bold(&self.s.map, id, d)))).desired_width(r.width()));
                             if e.focus {
                                 out.request_focus();
                                 e.focus = false;
@@ -122,12 +127,30 @@ impl Mindfrei {
                         let w = g.size().x;
                         p.galley(pos2(x, cy - g.size().y / 2.0), g, color);
                         let mut mx = x + w + 10.0;
+                        end = x + w;
                         if !n.note.is_empty() {
                             p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
                             mx += 40.0;
+                            end = mx;
                         }
                         if let Some(l) = &n.link {
-                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                            end = lr.right();
+                            let lr = lr.intersect(row);
+                            // Klick auf die Adresse öffnet den Link
+                            if resp.hover_pos().is_some_and(|q| lr.contains(q)) {
+                                p.hline(lr.x_range(), lr.bottom(), Stroke::new(1.0, t.link));
+                                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                            }
+                            if resp.clicked() && resp.interact_pointer_pos().is_some_and(|q| lr.contains(q)) {
+                                let ctx = ui.ctx().clone();
+                                self.pick_topic(id);
+                                // zweiter Klick eines Doppelklicks: der Link ist schon offen
+                                if !resp.double_clicked() {
+                                    self.follow_link(&ctx, id);
+                                }
+                                continue;
+                            }
                         }
                     }
                     if n.has_task() || !n.tags().is_empty() {
@@ -135,7 +158,11 @@ impl Mindfrei {
                         if let Some(tl) = draw::task_line(&self.s.map, id) {
                             parts.push(tl);
                         }
-                        p.text(pos2(x, row.top() + fs * 1.45), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim);
+                        end = end.max(p.text(pos2(x, row.top() + fs * 1.45), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());
+                    }
+                    if let Some(pv) = &mut self.paper {
+                        let r = Rect::from_min_max(pos2(row.left() + 14.0, row.top()), pos2(end + 6.0, row.bottom()));
+                        pv.area = Some(pv.area.map_or(r, |a| a.union(r)));
                     }
                     if resp.clicked() {
                         if let Some(pos) = resp.interact_pointer_pos() {
@@ -163,6 +190,9 @@ impl Mindfrei {
                     ui.painter().set(paper, egui::Shape::Vec(vec![shadow.into(), egui::Shape::rect_filled(r, 4.0, k.card)]));
                 }
             });
+            if self.paper.is_some() {
+                return;
+            }
             // Umschalter schmal/breit oben rechts
             let p = ui.painter_at(full);
             p.rect_filled(seg, 6.0, k.card);

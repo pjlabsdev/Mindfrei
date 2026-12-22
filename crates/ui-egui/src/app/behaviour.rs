@@ -26,6 +26,72 @@ pub(super) enum PasteText {
     Ask,
 }
 
+/// Was „Kopieren“ (⌘C) von einem Thema nimmt.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum CopyWhat {
+    /// Thema mit allen Unterpunkten (wie bisher)
+    #[default]
+    Branch,
+    /// nur das Thema selbst
+    Topic,
+    /// nur die Texte
+    Text,
+}
+
+impl CopyWhat {
+    pub(super) fn id(self) -> &'static str {
+        match self {
+            CopyWhat::Branch => "all",
+            CopyWhat::Topic => "topic",
+            CopyWhat::Text => "text",
+        }
+    }
+}
+
+/// Wie „Einfügen“ (⌘V) eigene Themen einsetzt.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum PasteOwn {
+    /// Inhalte und Aussehen behalten (wie bisher)
+    #[default]
+    All,
+    /// Inhalte behalten, Aussehen vom Ziel
+    Target,
+    /// nur die Texte
+    Text,
+}
+
+impl PasteOwn {
+    pub(super) fn id(self) -> &'static str {
+        match self {
+            PasteOwn::All => "all",
+            PasteOwn::Target => "target",
+            PasteOwn::Text => "text",
+        }
+    }
+}
+
+/// Wohin ein Bild aus der Zwischenablage kommt.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum PasteImage {
+    /// in das gewählte Thema; hat es schon ein Bild, in einen neuen Unterpunkt
+    #[default]
+    Topic,
+    /// immer in einen neuen Unterpunkt
+    Child,
+}
+
+/// Was das Ziehen am zentralen Thema bewegt; Umschalt tauscht Thema und ganze Map.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum RootDrag {
+    /// nur das zentrale Thema; Äste und Arbeitsfläche bleiben liegen
+    #[default]
+    Topic,
+    /// die ganze Map; Blatt und Raster bleiben liegen
+    Map,
+    /// die Arbeitsfläche (wie früher)
+    Canvas,
+}
+
 /// Was beim Start von Mindfrei erscheint, wenn keine Datei übergeben wurde.
 #[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub(super) enum StartWith {
@@ -43,17 +109,28 @@ pub(super) enum StartWith {
 pub(super) struct Behaviour {
     pub(super) empty_dblclick: EmptyDoubleClick,
     pub(super) paste_text: PasteText,
+    pub(super) copy_what: CopyWhat,
+    pub(super) paste_own: PasteOwn,
+    pub(super) paste_image: PasteImage,
+    pub(super) root_drag: RootDrag,
     pub(super) start: StartWith,
     /// größte Kantenlänge eingefügter Bilder in Pixeln; 0 = nicht verkleinern
     pub(super) image_edge: u32,
-    /// einfacher Klick auf das Link-Zeichen öffnet den Link (Alt-Klick geht immer)
-    pub(super) link_click: bool,
+    /// einfacher Klick auf das Link-Zeichen öffnet den Link (Alt-Klick geht immer). Hieß früher
+    /// `link_click` und war aus; der neue Name schaltet es auch bei gespeicherten Einstellungen ein.
+    pub(super) link_mark_opens: bool,
     /// Einträge unter „Zuletzt verwendet“ (0–50)
     pub(super) recent_max: usize,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
     /// Raster neuer Maps („sichtbar|Einstellungen“); None = Standard
     pub(super) grid: Option<String>,
+    /// Infotext über Schaltflächen mit Beschriftung
+    pub(super) tip_buttons: bool,
+    /// Infotext über Symbolen ohne Beschriftung
+    pub(super) tip_icons: bool,
+    /// Sekunden, die die Maus bis zum Infotext ruhen muss (0–3)
+    pub(super) tip_delay: f32,
 }
 
 impl Default for Behaviour {
@@ -61,17 +138,35 @@ impl Default for Behaviour {
         Behaviour {
             empty_dblclick: EmptyDoubleClick::default(),
             paste_text: PasteText::default(),
+            copy_what: CopyWhat::default(),
+            paste_own: PasteOwn::default(),
+            paste_image: PasteImage::default(),
+            root_drag: RootDrag::default(),
             start: StartWith::default(),
             image_edge: crate::media::MAX_EMBED_EDGE,
-            link_click: false,
+            link_mark_opens: true,
             recent_max: 8,
             undo_max: engine::MAX_UNDO,
             grid: None,
+            tip_buttons: true,
+            tip_icons: true,
+            tip_delay: 0.6,
         }
     }
 }
 
 impl Behaviour {
+    /// Zahlen in ihre Grenzen bringen (von Hand geänderte oder fremde Einstellungsdatei).
+    pub(super) fn checked(mut self) -> Self {
+        if self.image_edge > 0 {
+            self.image_edge = self.image_edge.clamp(200, 8000);
+        }
+        self.recent_max = self.recent_max.min(50);
+        self.undo_max = self.undo_max.clamp(10, 1000);
+        self.tip_delay = self.tip_delay.clamp(0.0, 3.0);
+        self
+    }
+
     /// Grenzen an den Kern weitergeben (Bilder, Rückgängig); billig, läuft in jedem Bild.
     pub(super) fn apply(&self) {
         engine::set_undo_limit(self.undo_max);

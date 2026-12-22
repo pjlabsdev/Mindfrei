@@ -221,10 +221,20 @@ impl Scene<'_> {
                 "bottom" => Rect::from_center_size(pos2(r.center().x, r.bottom() - pad.y - size.y / 2.0), size),
                 _ => Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + size.y / 2.0), size),
             };
+            let alt = mindfrei_core::imaging::alt(n);
+            if !alt.is_empty() {
+                pen.alt_begin(alt);
+            }
             if let Some(name) = key.strip_prefix("clip:") {
                 clipart(pen, ir, name, col, t.dark);
             } else {
-                pen.image(ir, key);
+                node_image(pen, ir, key, n, z);
+            }
+            if !alt.is_empty() {
+                pen.alt_end();
+            }
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((ir, p.id, IMAGE_MARK.to_string())));
             }
             // Text und Symbole kommen in den Rest des Punkts
             match mindfrei_core::imaging::position(n) {
@@ -365,11 +375,14 @@ impl Scene<'_> {
         }
         if n.link.is_some() {
             if self.ui {
-                ICON_HITS.with(|h| h.borrow_mut().push((Rect::from_center_size(pos2(mx, my), vec2(16.0, 12.0) * z), p.id, LINK_MARK.to_string())));
+                // etwas größer als das Zeichen, damit es leicht zu treffen ist
+                ICON_HITS.with(|h| h.borrow_mut().push((Rect::from_center_size(pos2(mx + 2.0 * z, my), vec2(LINK_W, 20.0) * z), p.id, LINK_MARK.to_string())));
             }
-            pen.rect(Rect::from_center_size(pos2(mx - 2.0 * z, my), vec2(7.0, 5.0) * z), 2.5 * z, Color32::TRANSPARENT, Some((1.2 * z.sqrt(), mark_col)));
-            pen.rect(Rect::from_center_size(pos2(mx + 2.0 * z, my), vec2(7.0, 5.0) * z), 2.5 * z, Color32::TRANSPARENT, Some((1.2 * z.sqrt(), mark_col)));
-            mx += 14.0 * z;
+            let link_col = if d <= 1 || free { text_col } else { t.link };
+            for line in link_glyph(pos2(mx + 2.0 * z, my), 15.0 * z) {
+                pen.polyline(&line, 1.5 * z, link_col, false);
+            }
+            mx += LINK_W * z;
         }
         let nc = n.comments().len();
         if nc > 0 {

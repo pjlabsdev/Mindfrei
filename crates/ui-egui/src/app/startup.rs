@@ -9,6 +9,9 @@ impl Mindfrei {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
             mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
             mindfrei_core::sheet::set_library_dir(dir.join("Normblätter"));
+            if std::env::var_os("MINDFREI_FARBEN").is_none() {
+                mindfrei_core::colors::set_file(dir.join("Farben.json"));
+            }
         }
         let settings: Settings = cc
             .storage
@@ -36,12 +39,16 @@ impl Mindfrei {
     }
 
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
-    pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+    pub(super) fn with_settings(egui_ctx: &egui::Context, mut settings: Settings) -> Self {
+        settings.behaviour = settings.behaviour.checked();
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
         // auch im Browser, wo es den Export über den Kern nicht gibt
         #[cfg(target_arch = "wasm32")]
         engine::set_measurer(page_tools::measure_headless);
+        // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
+        #[cfg(test)]
+        mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -54,6 +61,10 @@ impl Mindfrei {
             beh: settings.behaviour.clone(),
             paste_ask: None,
             last_copy: String::new(),
+            clip: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            settings_import: None,
+            settings_note: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
@@ -80,6 +91,7 @@ impl Mindfrei {
             keytips: Default::default(),
             pending_copy: None,
             edit: None,
+            label_edit: None,
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,
@@ -118,6 +130,7 @@ impl Mindfrei {
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
             drag_moving: false,
+            drag_map: None,
             drag_snap_rest: Vec2::ZERO,
             drag_bend: None,
             drag_part: None,
@@ -129,8 +142,10 @@ impl Mindfrei {
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
             gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks },
+            gantt_drag: None,
             crash_report: None,
             img_crop: None,
+            img_live: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             deselected: None,
@@ -149,7 +164,7 @@ impl Mindfrei {
             menu_cmds: Vec::new(),
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
-            show_panel: true,
+            show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
@@ -166,6 +181,9 @@ impl Mindfrei {
             tb_sel: None,
             tb_edit: None,
             sheet_dlg: None,
+            color_dlg: None,
+            own_colors: Default::default(),
+            recent_colors: settings.recent_colors.clone(),
             tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,
@@ -193,7 +211,9 @@ impl Mindfrei {
             page_rename: None,
             board: Default::default(),
             obj_focus: false,
-            export_all_pages: false,
+            export_choice: Default::default(),
+            export_preview: Default::default(),
+            paper: None,
             export_cat: Default::default(),
             export_image: "png",
             export_doc: "docx",
@@ -220,6 +240,25 @@ impl Mindfrei {
         } else {
             self.themes.iter().find(|t| t.dark == dark).unwrap_or(t)
         }
+    }
+
+    /// Astfarben zur Auswahl (höchstens acht, ohne doppelte): die Akzente des Farbschemas, sonst die
+    /// Astfarben des Farbthemas. Designs ohne Regenbogen haben davon nur ein oder zwei.
+    pub(super) fn branch_choices(&self) -> Vec<Color32> {
+        use mindfrei_core::edraw;
+        let st = &self.s.map.style;
+        let pal = st.palette.and_then(edraw::palette).or_else(|| st.design.and_then(edraw::design).and_then(|d| edraw::palette(d.palette)));
+        let all: Vec<Color32> = match pal {
+            Some(p) => p.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect(),
+            None => self.theme().branches.clone(),
+        };
+        let mut out: Vec<Color32> = Vec::new();
+        for c in all {
+            if !out.contains(&c) && out.len() < 8 {
+                out.push(c);
+            }
+        }
+        out
     }
 
     /// Farbthema einer Gestaltung: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,

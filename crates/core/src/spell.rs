@@ -153,7 +153,8 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
     made
 }
 
-fn personal_words() -> Vec<String> {
+/// Wörter im eigenen Wörterbuch.
+pub fn personal_words() -> Vec<String> {
     PERSONAL.get().and_then(|p| std::fs::read_to_string(p).ok()).map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default()
 }
 

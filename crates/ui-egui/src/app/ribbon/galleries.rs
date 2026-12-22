@@ -4,7 +4,7 @@ use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
-/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 29 Anordnungen.
+/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle Anordnungen.
 pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     // „▾“ fehlt in der Oberflächenschrift; der Pfeil wird deshalb als Symbol gezeichnet
     let label = crate::i18n::tr("Weitere");
@@ -15,7 +15,7 @@ pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Resp
     layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
     icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 61.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
-    resp.on_hover_text(crate::i18n::tr("Alle 29 Anordnungen zeigen"))
+    resp.tip(crate::i18n::tr("Alle 31 Anordnungen zeigen"))
 }
 
 pub(super) fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
@@ -25,7 +25,18 @@ pub(super) fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> e
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
     layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(kind.label()), FontId::proportional(11.0), k.text);
-    resp.on_hover_text(crate::i18n::tr(kind.label()))
+    resp.tip(crate::i18n::tr(kind.label()))
+}
+
+/// Name einer Ausrichtung; bei der Fischgräte zählt, wo der Kopf liegt.
+pub(super) fn direction_label(dir: crate::model::Direction, kind: LayoutKind) -> &'static str {
+    match kind {
+        LayoutKind::Fishbone => "Kopf rechts",
+        LayoutKind::FishboneLeft => "Kopf links",
+        LayoutKind::FishboneTop => "Kopf oben",
+        LayoutKind::FishboneBottom => "Kopf unten",
+        _ => dir.label(),
+    }
 }
 
 pub(super) fn direction_card(ui: &mut Ui, k: &Tok, dir: crate::model::Direction, kind: LayoutKind, on: bool) -> egui::Response {
@@ -34,8 +45,8 @@ pub(super) fn direction_card(ui: &mut Ui, k: &Tok, dir: crate::model::Direction,
     let p = ui.painter();
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
     layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(dir.label()), FontId::proportional(11.0), k.text);
-    resp.on_hover_text(crate::i18n::tr(kind.label()))
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(direction_label(dir, kind)), FontId::proportional(11.0), k.text);
+    resp.tip(crate::i18n::tr(kind.label()))
 }
 
 /// Vorschau einer Anordnung: dieselbe Berechnung wie die Map, an einer kleinen Beispiel-Map.
@@ -69,13 +80,8 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
         } else if q.dir == Dir::Spine {
             if kind == LayoutKind::TimelineLeft {
                 p.line_segment([tp(q.rect.right(), q.rect.center().1), tp(pp.rect.x, pp.rect.center().1)], Stroke::new(1.6, accent));
-            } else if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
-                p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
             } else if l.axes.is_empty() {
-                let y = pp.rect.center().1;
-                let x = q.rect.center().0;
-                p.line_segment([tp(pp.rect.center().0.min(x).max(l.bounds.x), y), tp(pp.rect.center().0.max(x).min(l.bounds.right()), y)], Stroke::new(1.6, accent));
-                p.line_segment([tp(x, y), tp(x, q.rect.center().1)], stroke);
+                p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
             }
         } else if let Some((a, c)) = draw::edge_points(pp, q, crate::model::Shape::Rect) {
             let (a, c) = (tp(a.0, a.1), tp(c.0, c.1));
@@ -128,17 +134,17 @@ pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, groups: &[(&str, V
 pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let designs = crate::theme::designs();
     let cur = app.current_design();
-    ui.label(RichText::new(crate::i18n::tr("Designvorlagen")).strong());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Designvorlagen"));
     // eigene Designs: gespeicherte Gestaltung der ganzen Map
     ui.label(RichText::new(crate::i18n::tr("Eigene Designs")).small().color(k.dim));
     let mut apply = None;
     let mut remove = None;
     for (i, (name, st)) in app.designs.iter().enumerate() {
         ui.horizontal(|ui| {
-            if ui.button(name).on_hover_text(crate::i18n::tr("Dieses Design auf die Map anwenden")).clicked() {
+            if ui.button(name).tip(crate::i18n::tr("Dieses Design auf die Map anwenden")).clicked() {
                 apply = Some(st.clone());
             }
-            if ui.small_button("✕").on_hover_text(crate::i18n::tr("Entfernen")).clicked() {
+            if ui.small_button("✕").tip_icon(crate::i18n::tr("Entfernen")).clicked() {
                 remove = Some(i);
             }
         });
@@ -165,6 +171,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let picked = gallery_grid(ui, k, "designs", &groups, |ui, d| design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD).clicked());
     if let Some(i) = picked {
         app.exec("style.design", serde_json::json!({"name": all[i].name}));
+        ui.close();
     }
 }
 
@@ -174,7 +181,7 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use mindfrei_core::edraw;
     let st = app.s.map.style.clone();
     let design = st.design.and_then(edraw::design);
-    ui.label(RichText::new(crate::i18n::tr("Farben")).strong());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Farben"));
     ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
     let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
     if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
@@ -205,7 +212,7 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let mut s2 = st.clone();
             s2.palette = Some(p.id);
             let on = cur_pal == Some(p.id) && (design.is_some() || st.palette.is_some());
-            let r = gallery_card(app, ui, k, p.name, &s2, on, GALLERY_CARD).on_hover_text(crate::i18n::trf("Farbschema „{}“", &[&crate::i18n::tr(p.name)]));
+            let r = gallery_card(app, ui, k, p.name, &s2, on, GALLERY_CARD).tip(crate::i18n::trf("Farbschema „{}“", &[&crate::i18n::tr(p.name)]));
             if r.clicked() {
                 picked = Some(serde_json::json!({"name": p.name}));
             }
@@ -216,7 +223,7 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             s2.theme = Some(n.to_string());
             s2.palette = None;
             let on = st.palette.is_none() && st.theme.as_deref() == Some(n);
-            let r = gallery_card(app, ui, k, n, &s2, on, GALLERY_CARD).on_hover_text(crate::i18n::trf("Farbthema „{}“", &[&crate::i18n::tr(n)]));
+            let r = gallery_card(app, ui, k, n, &s2, on, GALLERY_CARD).tip(crate::i18n::trf("Farbthema „{}“", &[&crate::i18n::tr(n)]));
             if r.clicked() {
                 picked_theme = Some(n);
             }
@@ -327,5 +334,5 @@ pub(super) fn design_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &crate::theme
     let pal = mindfrei_core::edraw::design(d.edraw).and_then(|e| mindfrei_core::edraw::palette(e.palette)).map_or("", |p| p.name);
     let resp = gallery_card(app, ui, k, d.name, &st, on, size);
     use crate::i18n::tr;
-    resp.on_hover_text(crate::i18n::trf("Design „{}“ – Farbschema „{}“", &[&tr(d.name), &tr(pal)]))
+    resp.tip(crate::i18n::trf("Design „{}“ – Farbschema „{}“", &[&tr(d.name), &tr(pal)]))
 }

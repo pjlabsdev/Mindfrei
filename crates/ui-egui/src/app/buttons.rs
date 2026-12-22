@@ -41,11 +41,13 @@ fn sample() -> Map {
 impl Probe {
     fn new(tab: usize) -> Self {
         let ctx = egui::Context::default();
-        ctx.global_style_mut(|s| s.interaction.tooltip_delay = 0.0);
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
-        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
         app.s = Session::new(sample());
         app.s.sel = 3;
+        if tab == ribbon::IM_TAB {
+            app.s.map.nodes[3].image = Some(headless::sample_picture());
+        }
         app.ribbon_tab = tab;
         app.page_tools = tab == ribbon::PP_TAB;
         app.mini_toolbar = false;
@@ -240,7 +242,20 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Papierformat: Raster einstellen › Passend zum Papier",
     "Papierformat: Raster einstellen › Linke obere Ecke",
     "Papierformat: Raster einstellen › Standardwerte",
+    // Testbild ist unbearbeitet und hat 3:2
+    "Bildformat: Ohne",
+    "Bildformat: Mindmap",
+    "Bildformat: Bildform › Position Rechteck",
+    "Bildformat: Rahmen › Kein Rahmen",
+    "Bildformat: Zuschneiden › Original",
+    "Bildformat: Zuschneiden › 3:2",
+    "Einfügen: Clipart › Objekte Zeichen",
+    "Format: Hintergrund › Keiner",
+    "Format: Hintergrund › Keines",
 ];
+
+/// Regler für Helligkeit, Kontrast und Sättigung stehen schon auf 0: der Klick trifft genau die Mitte.
+const CENTERED_SLIDERS: &str = "Bildformat: Korrek- turen › (ohne Text";
 
 /// Name ohne angehängtes Tastenkürzel: „Start: Rückgängig (Strg+Z)“ bzw. „(⌘Z)“ → „Start: Rückgängig“.
 fn plain(name: &str) -> &str {
@@ -301,7 +316,8 @@ fn numbered_export_asks_about_the_actual_files() {
     std::fs::write(d.join("Plan-2.svg"), "vorher").unwrap();
     let mut p = Probe::new(0);
     p.app.s.execute("page.add", json!({"title": "Zwei"})).unwrap();
-    p.app.export_all_pages = true;
+    p.app.backstage = Some(backstage::Page::Export);
+    p.app.export_choice.pages = output::PagePick::All;
     // Nein: nichts wird geschrieben
     native::answer(Some(vec![d.join("Plan.svg")]), false);
     native::take_requests();
@@ -343,7 +359,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }
@@ -387,7 +403,7 @@ fn every_button_does_something() {
     for c in &crashed {
         eprintln!("FEHLER {c}");
     }
-    let dead: Vec<&String> = dead.iter().filter(|d| !EXPECTED_NO_EFFECT.iter().any(|e| plain(d) == *e || plain(d).ends_with(&format!(" {e}")))).collect();
+    let dead: Vec<&String> = dead.iter().filter(|d| !d.starts_with(CENTERED_SLIDERS) && !EXPECTED_NO_EFFECT.iter().any(|e| plain(d) == *e || plain(d).ends_with(&format!(" {e}")))).collect();
     assert!(dead.is_empty() && crashed.is_empty(), "ohne Wirkung: {dead:?}\nFehler: {crashed:?}");
 }
 
@@ -395,7 +411,7 @@ fn every_button_does_something() {
 /// Stelle an, die ihn ausführt.
 #[test]
 fn every_palette_command_is_known() {
-    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
+    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
     let mut unknown = Vec::new();
     for (_, id) in chrome::COMMANDS {
         if skip.contains(id) || id.starts_with("file.export") || id.starts_with("file.batch") {
@@ -412,5 +428,5 @@ fn every_palette_command_is_known() {
 }
 
 fn tab_name(tab: usize) -> &'static str {
-    ribbon::TABS.get(tab).copied().unwrap_or(if tab == ribbon::PP_TAB { "Papierformat" } else { "Punktformat" })
+    ribbon::tab_label(tab)
 }

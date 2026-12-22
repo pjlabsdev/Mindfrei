@@ -1,7 +1,9 @@
 //! Folienmodus: Folienleiste links (Folien anlegen, umbenennen, ordnen, Tiefe, löschen) und die
 //! Befehle des Registers „Folien“. Die Folien selbst verwaltet der Kern (`slide.*`).
 
+use super::icons::Icon;
 use super::ribbon::Tok;
+use super::syslook::{pane_button, pane_button_if};
 use super::*;
 use egui::{RichText, Ui};
 use mindfrei_core::slides;
@@ -62,7 +64,7 @@ impl Mindfrei {
             ui.label(RichText::new(crate::i18n::tr("Folien")).strong().size(15.0));
             ui.label(RichText::new(format!("{}", list.len())).color(k.dim));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.small_button("×").on_hover_text(crate::i18n::tr("Folienleiste schließen")).clicked() {
+                if pane_button(ui, Icon::Close, "").tip_icon(crate::i18n::tr("Folienleiste schließen")).clicked() {
                     self.slides.open = false;
                 }
             });
@@ -72,10 +74,10 @@ impl Mindfrei {
         }
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
-            if ui.button(crate::i18n::tr("+ Folie aus Thema")).on_hover_text(crate::i18n::tr("Folie mit dem ausgewählten Thema und seinen Unterpunkten")).clicked() {
+            if pane_button(ui, Icon::Plus, crate::i18n::tr("Folie aus Thema")).tip(crate::i18n::tr("Folie mit dem ausgewählten Thema und seinen Unterpunkten")).clicked() {
                 self.run("slide.add");
             }
-            if ui.button(crate::i18n::tr("Automatisch")).on_hover_text(crate::i18n::tr("Folien neu erstellen: Übersicht, dann je Hauptast eine Folie")).clicked() {
+            if pane_button(ui, None, crate::i18n::tr("Automatisch")).tip(crate::i18n::tr("Folien neu erstellen: Übersicht, dann je Hauptast eine Folie")).clicked() {
                 self.run("slide.auto");
             }
         });
@@ -127,28 +129,28 @@ impl Mindfrei {
                                 self.slides.rename = Some((i, sl.title.clone()));
                                 self.slides.focus_rename = true;
                             }
-                            r.on_hover_text(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um"));
+                            r.tip(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um"));
                         }
                     });
                     ui.horizontal(|ui| {
                         let cur = LEVELS.iter().find(|(l, _)| *l == sl.levels).map_or("Alle Ebenen", |(_, n)| n);
-                        egui::ComboBox::from_id_salt(("slide_levels", i)).width(110.0).selected_text(crate::i18n::tr(cur)).show_ui(ui, |ui| {
+                        crate::app::syslook::combo(("slide_levels", i)).width(110.0).selected_text(crate::i18n::tr(cur)).show_ui(ui, |ui| {
                             for (l, name) in LEVELS {
                                 if ui.selectable_label(sl.levels == l, crate::i18n::tr(name)).clicked() {
                                     action = Some(("slide.set", json!({"index": own_i, "levels": l})));
                                 }
                             }
                         });
-                        if ui.add_enabled(i > 0, egui::Button::new("↑").small()).on_hover_text(crate::i18n::tr("Folie nach vorn")).clicked() {
+                        if pane_button_if(ui, i > 0, Icon::Up, "").tip_icon(crate::i18n::tr("Folie nach vorn")).clicked() {
                             action = Some(("slide.move", json!({"index": own_i, "to": idx[i - 1]})));
                         }
-                        if ui.add_enabled(i + 1 < list.len(), egui::Button::new("↓").small()).on_hover_text(crate::i18n::tr("Folie nach hinten")).clicked() {
+                        if pane_button_if(ui, i + 1 < list.len(), Icon::Down, "").tip_icon(crate::i18n::tr("Folie nach hinten")).clicked() {
                             action = Some(("slide.move", json!({"index": own_i, "to": idx[i + 1]})));
                         }
-                        if ui.small_button("▶").on_hover_text(crate::i18n::tr("Präsentation ab dieser Folie")).clicked() {
+                        if pane_button(ui, Icon::Present, "").tip_icon(crate::i18n::tr("Präsentation ab dieser Folie")).clicked() {
                             present_at = Some(i);
                         }
-                        if ui.small_button("×").on_hover_text(crate::i18n::tr("Folie löschen")).clicked() {
+                        if pane_button(ui, Icon::Delete, "").tip_icon(crate::i18n::tr("Folie löschen")).clicked() {
                             action = Some(("slide.remove", json!({"index": own_i})));
                         }
                     });
@@ -165,10 +167,10 @@ impl Mindfrei {
         }
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if ui.add_enabled(own, egui::Button::new(crate::i18n::tr("Alle löschen"))).on_hover_text(crate::i18n::tr("Eigene Folien löschen, zurück zur automatischen Folge")).clicked() {
+            if pane_button_if(ui, own, Icon::Delete, crate::i18n::tr("Alle löschen")).tip(crate::i18n::tr("Eigene Folien löschen, zurück zur automatischen Folge")).clicked() {
                 self.run("slide.clear");
             }
-            if ui.button(crate::i18n::tr("▶ Präsentation")).clicked() {
+            if pane_button(ui, Icon::Present, crate::i18n::tr("Präsentation")).tip(crate::i18n::tr("Folien im Vollbild zeigen (F5)")).clicked() {
                 self.run("view.present");
             }
         });

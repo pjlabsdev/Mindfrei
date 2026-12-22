@@ -10,8 +10,14 @@ impl Mindfrei {
             "node.sibling" => self.add_sibling(),
             "node.main" => {
                 self.commit_edit();
-                self.s.sel = self.s.map.root;
-                self.add_child();
+                self.multi.clear();
+                self.sel_arrow = None;
+                // der neue Hauptast hängt an der Mitte und läge außerhalb des Fokus
+                self.view_root = None;
+                if let Some(v) = self.exec("node.addMain", json!({})) {
+                    let id = v["id"].as_u64().unwrap_or(0) as usize;
+                    self.start_edit(id, true, None);
+                }
             }
             "node.edit" => self.start_edit(self.s.sel, false, None),
             "node.delete" => self.delete_selected(),
@@ -33,26 +39,24 @@ impl Mindfrei {
                 self.center_on = Some(self.s.sel);
             }
             "node.fold" => self.toggle_fold(self.s.sel),
-            "node.bold" if self.multi.is_empty() && self.s.map.depth(self.s.sel) < 2 => {
-                // wie „format.bold“ und die Schaltfläche: zentrales Thema und Hauptthemen sind immer fett
-                self.status = "Zentrales Thema und Hauptthemen sind immer fett".into();
-            }
             "node.bold" => {
                 // gemischte Auswahl: alle fett, sonst alle umschalten (wie Word)
-                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.nodes[i].bold);
+                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.is_bold(i, self.s.map.depth(i)));
                 self.exec_sel("node.font", json!({"bold": !all_bold}));
             }
-            "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
+            "edit.duplicate" => {
                 self.commit_edit();
-                if id == "edit.paste" {
-                    self.paste_text(None);
-                } else if let Some(v) = self.exec(id, json!({})) {
-                    if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
-                        self.last_copy = t.to_string();
-                        self.pending_copy = Some(t.to_string());
-                    }
-                }
+                self.exec(id, json!({}));
             }
+            "edit.copy" => self.copy(None),
+            "edit.cut" => self.cut(),
+            "edit.paste" => self.request_paste(None),
+            _ if id.starts_with("edit.copy.") => self.copy(id.strip_prefix("edit.copy.")),
+            _ if id.starts_with("edit.paste.") => self.request_paste(id.strip_prefix("edit.paste.")),
+            #[cfg(not(target_arch = "wasm32"))]
+            "settings.export" => self.export_settings(),
+            #[cfg(not(target_arch = "wasm32"))]
+            "settings.import" => self.pick_settings(),
             "node.note" => {
                 self.show_panel = true;
                 self.focus_note = true;
@@ -60,6 +64,13 @@ impl Mindfrei {
             "node.link" => {
                 self.show_panel = true;
                 self.focus_link = true;
+            }
+            "node.openLink" => {
+                if self.s.map.nodes[self.s.sel].link.is_none() {
+                    self.status = crate::i18n::tr("Der Punkt hat keinen Link").into();
+                } else if let Some(ctx) = self.ctx.clone() {
+                    self.follow_link(&ctx, self.s.sel);
+                }
             }
             "node.floating" => {
                 self.commit_edit();
@@ -91,7 +102,12 @@ impl Mindfrei {
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                    let before = self.s.undo.len();
                     self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
+                    if self.s.undo.len() != before {
+                        // wie in Office: nach dem Einfügen stehen die Bildwerkzeuge bereit
+                        self.open_picture_tab();
+                    }
                 }
             }
             "node.commentEdit" => {
@@ -102,6 +118,10 @@ impl Mindfrei {
             "node.italic" => {
                 let v = !self.s.map.nodes[self.s.sel].italic;
                 self.exec_sel("node.font", json!({"italic": v}));
+            }
+            "node.underline" => {
+                let v = !self.s.map.nodes[self.s.sel].underline;
+                self.exec_sel("node.font", json!({"underline": v}));
             }
             "font.bigger" | "font.smaller" => {
                 // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben

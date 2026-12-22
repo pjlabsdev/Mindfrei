@@ -31,7 +31,7 @@ const CH: f32 = 30.0;
 /// Breite eines Symbolknopfs in der Titelleiste
 const CW: f32 = 32.0;
 /// Symbolgröße in der Titelleiste
-const ICON: f32 = 19.0;
+const ICON: f32 = 20.0;
 pub const CONTROL_W: f32 = 46.0;
 const RESIZE_BAND: f32 = 5.0;
 const TITLE_GAP: f32 = 12.0;
@@ -181,7 +181,7 @@ fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size
     super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     let s = (size.x.min(size.y) - 10.0).clamp(10.0, ICON);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, color, color);
-    resp.on_hover_text(crate::i18n::tr(tip))
+    resp.tip_icon(crate::i18n::tr(tip))
 }
 
 #[cfg(test)]

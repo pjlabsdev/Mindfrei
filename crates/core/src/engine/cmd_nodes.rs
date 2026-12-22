@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// Abstand eines neuen Nachbarn über bzw. unter einem freien Thema.
+const FREE_STEP: f32 = 70.0;
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Punkte -----
@@ -16,6 +19,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!("node.addSibling", "Nachbarpunkt anlegen", ["Start", "Punkte"], Some("Enter"), "{id|path|find?: Bezugspunkt, text?: string}", always, |s, p| {
             let at = s.target(p)?;
             let id = if at == s.map.root { s.map.add_child(at, "") } else { s.map.add_sibling(at, "").ok_or("kein Elternpunkt")? };
+            // Nachbar eines freien Themas ist wieder ein freies Thema (darunter), kein Hauptast
+            s.map.nodes[id].free = s.map.nodes[at].free.map(|(x, y)| (x, y + FREE_STEP));
             set_text(s, id, p);
             set_extras(s, id, p);
             s.sel = id;
@@ -31,6 +36,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let pos = kids.iter().position(|&c| c == at).unwrap_or(0);
             kids.insert(pos, id);
             s.map.nodes[id].side = s.map.nodes[at].side;
+            s.map.nodes[id].free = s.map.nodes[at].free.map(|(x, y)| (x, y - FREE_STEP));
             set_text(s, id, p);
             set_extras(s, id, p);
             s.sel = id;
@@ -79,6 +85,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if p.get("newText").is_some() && s.map.nodes[id].locked() {
                 return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
             }
+            let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];
             if let Some(t) = str_param(p, "newText") {
                 n.text = t.into();
@@ -91,6 +98,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             if let Some(b) = p.get("bold").and_then(Json::as_bool) {
                 n.bold = b;
+                n.not_bold = !b && depth <= 1;
             }
             if p.get("background").is_some() {
                 n.background = color_param(p, "background")?;
@@ -181,11 +189,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             undoable: false,
         },
         // ----- Format -----
-        cmd!("format.bold", "Fett", ["Start", "Format"], Some("Cmd+B"), "{id|path?}", deep, |s, p| {
+        cmd!("format.bold", "Fett", ["Start", "Format"], Some("Cmd+B"), "{id|path?}", always, |s, p| {
             let id = s.target(p)?;
-            let n = &mut s.map.nodes[id];
-            n.bold = !n.bold;
-            Ok(json!({"bold": n.bold}))
+            let bold = !s.map.is_bold(id, s.map.depth(id));
+            s.map.set_bold(id, bold);
+            Ok(json!({"bold": bold}))
         }),
         cmd!("format.marker", "Markierung", ["Start", "Format"], None, "{color: \"#rrggbb\"|\"none\"|null} – none: keine Füllung, null: wie das Design", always, |s, p| {
             let id = s.target(p)?;
@@ -220,43 +228,6 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.dirty = true;
             s.fix_selection();
             Ok(json!({}))
-        }),
-        cmd!(query "edit.copy", "Kopieren", ["Start", "Zwischenablage"], Some("Cmd+C"), "{id|path?}", always, |s, p| {
-            let id = s.target(p)?;
-            s.clipboard = Some(Clip::copy(subtree(&s.map, id)));
-            Ok(json!({"text": outline_text(&s.map, id)}))
-        }),
-        cmd!("edit.cut", "Ausschneiden", ["Start", "Zwischenablage"], Some("Cmd+X"), "{id|path?}", not_root, |s, p| {
-            let id = s.target(p)?;
-            if id == s.map.root {
-                return Err("das zentrale Thema kann nicht ausgeschnitten werden".into());
-            }
-            let text = outline_text(&s.map, id);
-            let (clip, next) = cut_subtree(&mut s.map, id).ok_or("kein Elternpunkt")?;
-            s.clipboard = Some(clip);
-            s.sel = next;
-            Ok(json!({"text": text}))
-        }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, text?: Gliederung, as?: \"outline\"|\"one\" (one: ganzer Text als ein Punkt)}", always, |s, p| {
-            let parent = s.target(p)?;
-            let subs: Vec<Clip> = match str_param(p, "text") {
-                Some(t) if str_param(p, "as") == Some("one") => {
-                    let t = t.trim();
-                    if t.is_empty() { Vec::new() } else { vec![Clip::copy(Map::new(t))] }
-                }
-                Some(t) => parse_outline(t).into_iter().map(Clip::copy).collect(),
-                None => s.clipboard.clone().into_iter().collect(),
-            };
-            if subs.is_empty() {
-                return Err("nichts zum Einfügen".into());
-            }
-            let mut last = parent;
-            for sub in &subs {
-                last = paste_clip(&mut s.map, parent, sub, None);
-            }
-            s.map.nodes[parent].folded = false;
-            s.sel = last;
-            Ok(json!({"inserted": subs.len(), "id": last}))
         }),
         cmd!("edit.duplicate", "Duplizieren", ["Start", "Zwischenablage"], Some("Cmd+D"), "{id|path?}", not_root, |s, p| {
             let id = s.target(p)?;
