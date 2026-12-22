@@ -136,6 +136,24 @@ pub fn current() -> &'static Lang {
     &all[cur().min(all.len() - 1)]
 }
 
+/// Zahl mit höchstens `places` Nachkommastellen, mit Dezimalkomma außer auf Englisch.
+pub fn number(v: f64, places: i32) -> String {
+    let f = 10f64.powi(places);
+    localized(format!("{}", (v * f).round() / f))
+}
+
+/// Setzt in einer fertig geschriebenen Zahl das Dezimalkomma der Sprache.
+pub fn localized(t: String) -> String {
+    if current().code == "en" { t } else { t.replace('.', ",") }
+}
+
+/// Eingabe mit Komma oder Punkt; eine Einheit dahinter stört nicht.
+pub fn parse_number(t: &str) -> Option<f64> {
+    let t = t.trim().replace('−', "-");
+    let end = t.find(|c: char| !(c.is_ascii_digit() || matches!(c, '-' | '+' | '.' | ','))).unwrap_or(t.len());
+    t[..end].replace(',', ".").parse().ok()
+}
+
 fn english() -> Option<&'static Lang> {
     languages().iter().find(|l| l.code == "en")
 }
@@ -353,6 +371,16 @@ mod tests {
             }
         }
         assert!(problems.is_empty(), "{} Probleme:\n{}", problems.len(), problems.join("\n"));
+    }
+
+    #[test]
+    fn numbers_follow_the_language() {
+        set(Some("de"));
+        assert_eq!((number(1.15f32.into(), 2), number(2.0, 2)), ("1,15".into(), "2".into()));
+        assert_eq!((parse_number("1,5"), parse_number(" 12.5 mm"), parse_number("abc")), (Some(1.5), Some(12.5), None));
+        set(Some("en"));
+        assert_eq!(number(1.15f32.into(), 2), "1.15");
+        set(Some("de"));
     }
 
     #[test]

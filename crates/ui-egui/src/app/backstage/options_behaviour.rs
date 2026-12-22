@@ -39,7 +39,7 @@ pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Erscheint nach"));
-            ui.add(egui::DragValue::new(&mut app.beh.tip_delay).range(0.0..=3.0).speed(0.05).max_decimals(1));
+            ui.add(crate::app::syslook::number_field(&mut app.beh.tip_delay).range(0.0..=3.0).speed(0.05).max_decimals(1));
             ui.label(crate::i18n::tr("Sekunden"));
         });
     });

@@ -154,6 +154,9 @@ pub fn from_freeplane(shape: Option<&str>, dash: Option<&str>, width: Option<&st
     (l != ArrowLook::default()).then(|| l.encode())
 }
 
+/// Übliche Zeilenabstände für die Auswahl in Fenstern und Menüs.
+pub const LINE_SPACINGS: [f32; 4] = [1.0, 1.15, 1.5, 2.0];
+
 /// Zeilenabstand eines Punkts (Faktor, 1 = normal).
 pub fn line_spacing(n: &crate::model::Node) -> f32 {
     n.prop_f32(P_LINE_SPACING).map_or(1.0, |v| v.clamp(0.8, 3.0))

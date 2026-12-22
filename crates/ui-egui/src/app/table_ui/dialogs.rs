@@ -213,7 +213,7 @@ impl Mindfrei {
                             for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
                                 ui.horizontal(|ui| {
                                     ui.add_sized([120.0, 20.0], egui::Label::new(tr(l)).halign(egui::Align::Min));
-                                    ui.add(egui::DragValue::new(v).range(0.0..=60.0).speed(0.2).suffix(" px").max_decimals(1));
+                                    ui.add(crate::app::syslook::number_field(v).range(0.0..=60.0).speed(0.2).suffix(" px").max_decimals(1));
                                 });
                             }
                         });

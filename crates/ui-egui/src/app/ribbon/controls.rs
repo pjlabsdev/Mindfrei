@@ -178,8 +178,8 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
     ui.horizontal(|ui| {
         ui.label(crate::i18n::tr("Zeilenabstand"));
         let cur = mindfrei_core::look::line_spacing(n);
-        for v in [1.0f32, 1.15, 1.5, 2.0] {
-            if ui.selectable_label((cur - v).abs() < 0.01, format!("{v}")).clicked() {
+        for v in mindfrei_core::look::LINE_SPACINGS {
+            if ui.selectable_label((cur - v).abs() < 0.01, crate::i18n::number(f64::from(v), 2)).clicked() {
                 app.exec_sel("node.lineSpacing", serde_json::json!({"value": v}));
             }
         }

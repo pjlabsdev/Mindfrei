@@ -33,6 +33,10 @@ pub(in crate::app) struct TopicFormat {
     pub underline: bool,
     pub strike: bool,
     pub color: Option<String>,
+    /// `super`, `sub` oder `normal`
+    pub script: &'static str,
+    /// Hoch- und Tiefgestellt gelten für den Text des Themas, nicht für Tabellenzellen
+    pub can_script: bool,
     // Absatz
     pub align: Option<String>,
     pub spacing: f32,
@@ -70,6 +74,8 @@ impl TopicFormat {
             underline: n.underline,
             strike: n.strike,
             color: n.text_color.clone(),
+            script: crate::more::script_mode(&n.text),
+            can_script: true,
             align: n.align.clone(),
             spacing: mindfrei_core::look::line_spacing(n),
             width: n.prop_f32(P_WIDTH),
@@ -92,7 +98,7 @@ impl TopicFormat {
     /// Schrift einer Tabellenzelle statt der des Themas; `n` = `format_node()`.
     pub fn use_cell(&mut self, n: &crate::model::Node, depth: usize) {
         self.size = (crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0) * 10.0).round() / 10.0;
-        (self.bold, self.always_bold) = (n.bold, false);
+        (self.bold, self.always_bold, self.can_script) = (n.bold, false, false);
         (self.italic, self.underline, self.strike) = (n.italic, n.underline, n.strike);
         self.color = n.text_color.clone();
     }
@@ -131,6 +137,7 @@ impl TopicFormat {
             put(p, "color", &self.color, &old.color);
             put(p, "align", &self.align, &old.align);
         });
+        add("format.script", &|p| put(p, "mode", &self.script, &old.script));
         add("node.lineSpacing", &|p| put(p, "value", &self.spacing, &old.spacing));
         add("node.size", &|p| {
             put(p, "width", &self.width, &old.width);

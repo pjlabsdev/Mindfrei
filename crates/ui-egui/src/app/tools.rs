@@ -125,7 +125,12 @@ impl Mindfrei {
                 let heights: Vec<f32> = free.iter().map(|&i| size(i).1).collect();
                 self.exec("node.alignFree", json!({"ids": free, "mode": mode, "widths": widths, "heights": heights}));
             }
-            _ if id.starts_with("format.script.") => self.exec_sel("format.script", json!({"mode": id.trim_start_matches("format.script.")})),
+            _ if id.starts_with("format.script.") => {
+                // noch einmal gedrückt hebt es wieder auf, wie x² und x₂ in Word
+                let want = id.trim_start_matches("format.script.");
+                let on = crate::more::script_mode(&self.s.map.nodes[self.s.sel].text) == want;
+                self.exec_sel("format.script", json!({"mode": if on { "normal" } else { want }}));
+            }
             _ if id.starts_with("node.shape.") => {
                 let k = id.trim_start_matches("node.shape.");
                 self.exec_sel("node.shape", json!({"shape": if k == "auto" { serde_json::Value::Null } else { json!(k) }}));

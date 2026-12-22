@@ -22,7 +22,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
             Shown::Gantt if !drawn => tr("Nur Aufgaben mit Datum"),
             v => tr(v.name()),
         };
-        egui::ComboBox::from_id_salt("pj_export_view").width(230.0).selected_text(name(if drawn || view == Shown::Gantt { view } else { Shown::Map })).show_ui(ui, |ui| {
+        crate::app::syslook::combo("pj_export_view").width(230.0).selected_text(name(if drawn || view == Shown::Gantt { view } else { Shown::Map })).show_ui(ui, |ui| {
             for (v, ..) in Shown::ALL.into_iter().filter(|v| drawn || matches!(v.0, Shown::Map | Shown::Gantt)) {
                 if ui.selectable_label(view == v, name(v)).clicked() {
                     c.view = Some(v);
@@ -50,7 +50,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         ui.label(tr("Ebenen"));
         ui.horizontal(|ui| {
             let text = |n: Option<usize>| n.map_or(tr("Alle Ebenen").to_string(), |n| trf("Bis Ebene {}", &[&n]));
-            egui::ComboBox::from_id_salt("pj_export_levels").width(120.0).selected_text(text(c.levels)).show_ui(ui, |ui| {
+            crate::app::syslook::combo("pj_export_levels").width(120.0).selected_text(text(c.levels)).show_ui(ui, |ui| {
                 ui.selectable_value(&mut c.levels, None, text(None));
                 for n in 1..=app.s.map.max_depth().clamp(1, 9) {
                     ui.selectable_value(&mut c.levels, Some(n), text(Some(n)));

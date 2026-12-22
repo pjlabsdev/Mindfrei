@@ -47,10 +47,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.run("edit.copy");
                 }
                 let r = menu_arrow(ui, k, "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt");
-                egui::Popup::menu(&r).show(|ui| {
-                    crate::app::syslook::menu_style(ui);
-                    app.copy_menu(ui);
-                });
+                crate::app::syslook::popup(&r).show(|ui| app.copy_menu(ui));
             });
             // Format übertragen gehört in Word zur Zwischenablage
             let r = small(ui, k, Icon::Brush, "Format übertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
@@ -122,16 +119,12 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ui.horizontal(|ui| marker_row(app, ui));
                     app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true });
                 });
-                // wie x² und x₂ in Word (hier ein Knopf mit Auswahl)
-                let sc = small_menu(ui, k, Icon::Superscript, "", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
-                crate::app::syslook::popup(&sc).show(|ui| {
-                    for (label, m) in [("Hochgestellt", "super"), ("Tiefgestellt", "sub"), ("Normal", "normal")] {
-                        if ui.button(crate::i18n::tr(label)).clicked() {
-                            app.run(&format!("format.script.{m}"));
-                            ui.close();
-                        }
+                let script = crate::more::script_mode(&n.text);
+                for (icon, m, tip) in [(Icon::Subscript, "sub", "Tiefgestellt: Ziffern und + − = ( )"), (Icon::Superscript, "super", "Hochgestellt: Ziffern und + − = ( )")] {
+                    if small(ui, k, icon, "", tip, script == m, app.cell_cursor().is_none()).clicked() {
+                        app.run(&format!("format.script.{m}"));
                     }
-                });
+                }
                 ui.add_space(4.0);
                 let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
                 crate::app::syslook::popup(&tc).show(|ui| {
@@ -158,6 +151,8 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.run(&format!("align.{a}"));
                     }
                 }
+                let sp = small_menu(ui, k, Icon::LineSpacing, "", "Zeilenabstand", false, app.cell_cursor().is_none());
+                crate::app::syslook::popup(&sp).show(|ui| spacing_menu(app, ui, mindfrei_core::look::line_spacing(&n)));
             });
             ui.horizontal(|ui| {
                 // erster bzw. letzter Punkt einer Ebene kann nicht weiter nach oben bzw. unten
@@ -165,14 +160,21 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     Some(p) if app.multi.is_empty() => (p.children.first() == Some(&app.s.sel), p.children.last() == Some(&app.s.sel)),
                     _ => (false, false),
                 };
+                // Einzug wie in Word; in der Map wandert der Punkt eine Ebene höher bzw. tiefer
+                let deep = app.s.map.depth(app.s.sel) >= 2;
+                let has_prev = app.s.map.nodes[app.s.sel].parent.is_some_and(|p| app.s.map.nodes[p].children.first() != Some(&app.s.sel));
+                if small(ui, k, Icon::Outdent, "", &keys("Einzug verkleinern: eine Ebene höher (⌘←)"), false, deep).clicked() {
+                    app.run("node.outdent");
+                }
+                if small(ui, k, Icon::Indent, "", &keys("Einzug vergrößern: eine Ebene tiefer (⌘→)"), false, !is_root && has_prev).clicked() {
+                    app.run("node.indent");
+                }
                 if small(ui, k, Icon::Up, "", &keys("Punkt nach oben verschieben (⌘↑)"), false, !is_root && !first).clicked() {
                     app.run("node.up");
                 }
                 if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root && !last).clicked() {
                     app.run("node.down");
                 }
-                let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
-                crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui, has_kids));
             });
             ui.horizontal(|ui| {
                 if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, has_kids && !is_root).clicked() {
@@ -184,6 +186,8 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, true).clicked() {
                     app.set_fold_all(false);
                 }
+                let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
+                crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui, has_kids));
             });
         });
     });
@@ -272,6 +276,22 @@ pub(super) fn select_menu(app: &mut Mindfrei, ui: &mut Ui) {
     }
     ui.separator();
     ui.menu_button(crate::i18n::tr("Nach Tag"), |ui| app.select_by_tag_menu(ui));
+}
+
+/// Menü „Zeilenabstand“ (Start → Absatz) mit den Stufen aus Word.
+fn spacing_menu(app: &mut Mindfrei, ui: &mut Ui, cur: f32) {
+    for v in [1.0f32, 1.15, 1.5, 2.0, 2.5, 3.0] {
+        let text = crate::i18n::localized(if v == 1.15 { "1.15".into() } else { format!("{v:.1}") });
+        if ui.selectable_label((cur - v).abs() < 0.01, text).clicked() {
+            app.exec_sel("node.lineSpacing", serde_json::json!({"value": v}));
+            ui.close();
+        }
+    }
+    ui.separator();
+    if ui.button(crate::i18n::tr("Zeilenabstandsoptionen …")).clicked() {
+        app.run("dialog.paragraph");
+        ui.close();
+    }
 }
 
 /// Menü zum Ordnen (Start → Absatz).

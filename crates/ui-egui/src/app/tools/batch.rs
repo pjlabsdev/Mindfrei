@@ -32,7 +32,7 @@ impl Batch {
                 let all = || std::iter::once(("pdf", "PDF-Dokument")).chain(IMAGE_TYPES.iter().map(|t| (t.0, t.1))).chain(FILE_TYPES.iter().flat_map(|g| g.1).map(|t| (t.0, t.1)));
                 ui.label(tr("Format"));
                 let now = all().find(|t| t.0 == self.format).map_or(String::new(), |t| with_ext(t.0, t.1));
-                egui::ComboBox::from_id_salt("pj_batch_fmt").width(240.0).selected_text(now).show_ui(ui, |ui| {
+                crate::app::syslook::combo("pj_batch_fmt").width(240.0).selected_text(now).show_ui(ui, |ui| {
                     for (ext, name) in all() {
                         ui.selectable_value(&mut self.format, ext, with_ext(ext, name));
                     }
@@ -41,7 +41,7 @@ impl Batch {
                 ui.label(tr("Inhalt"));
                 ui.add_enabled_ui(self.drawn(), |ui| {
                     let shown = if self.drawn() { self.view } else { Shown::Map };
-                    egui::ComboBox::from_id_salt("pj_batch_view").width(240.0).selected_text(tr(if self.drawn() { shown.name() } else { "Alle Punkte" })).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_batch_view").width(240.0).selected_text(tr(if self.drawn() { shown.name() } else { "Alle Punkte" })).show_ui(ui, |ui| {
                         for (v, _, name) in Shown::ALL {
                             ui.selectable_value(&mut self.view, v, tr(name));
                         }

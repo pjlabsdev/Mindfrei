@@ -157,7 +157,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Zoom
 
 - `⌘0` (**Ajustar**) mostra o mapa inteiro na janela.
-- **Zoom 100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
+- **Zoom** abre uma janela com níveis fixos, mapa inteiro, seleção ou valor próprio; um clique na porcentagem da barra de status também. **100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
 - **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse.
 - Nas configurações você define se o mapa é ajustado à janela ao abrir.
 
@@ -247,7 +247,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Sobrescrito e subscrito
 
-**Página Inicial › Fonte › x²** eleva ou rebaixa dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O.
+**Página Inicial › Fonte › x²** e **x₂** elevam ou rebaixam dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O. Um segundo clique desfaz. Ambos também estão na janela **Fonte**.
 
 # Ligações e grupos {#verbindungen}
 
@@ -277,7 +277,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
 - **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.
 - **Limpar toda a formatação** (`⌃Espaço` para a formatação de caracteres) devolve o tópico ao design.
-- Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas.
+- Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas. **Diminuir recuo** e **Aumentar recuo** movem o tópico um nível acima ou abaixo.
 
 ## Aparência do tópico (guia Formato do tópico)
 

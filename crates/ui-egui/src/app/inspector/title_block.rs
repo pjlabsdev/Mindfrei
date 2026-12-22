@@ -182,7 +182,7 @@ impl Mindfrei {
             ui.end_row();
             ui.label(tr("Breite"));
             let mut w = tb.width_mm;
-            let r = ui.add(egui::DragValue::new(&mut w).range(60.0..=400.0).speed(1.0).suffix(" mm"));
+            let r = ui.add(crate::app::syslook::number_field(&mut w).range(60.0..=400.0).speed(1.0).suffix(" mm"));
             // live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe
             self.panel_snap(&r);
             if r.changed() && (w - tb.width_mm).abs() > 0.01 {
