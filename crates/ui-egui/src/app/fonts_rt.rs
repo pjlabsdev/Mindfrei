@@ -173,6 +173,26 @@ pub(super) fn raster_size(ctx: &egui::Context, size: f32) -> (f32, f32) {
     if size > max { (max, size / max) } else { (size, 1.0) }
 }
 
+/// Vergrößert gesetzten Text samt Glyphenlagen, damit in einem Textfeld auch Cursor und
+/// Markierung stimmen (`TextShape::transform` lässt die Glyphen aus).
+pub(super) fn scaled_galley(galley: Arc<egui::Galley>, k: f32) -> Arc<egui::Galley> {
+    if k <= 1.0 {
+        return galley;
+    }
+    let mut shape = egui::epaint::TextShape::new(Pos2::ZERO, galley, Color32::WHITE);
+    shape.transform(egui::emath::TSTransform::from_scaling(k));
+    let mut galley = shape.galley;
+    for placed in &mut Arc::make_mut(&mut galley).rows {
+        for g in &mut Arc::make_mut(&mut placed.row).glyphs {
+            g.pos = (g.pos.to_vec2() * k).to_pos2();
+            for v in [&mut g.advance_width, &mut g.line_height, &mut g.font_ascent, &mut g.font_height, &mut g.font_face_ascent, &mut g.font_face_height] {
+                *v *= k;
+            }
+        }
+    }
+    galley
+}
+
 /// Breite von `s` in der Schrift des aktuellen Punkts.
 pub fn text_width(painter: &egui::Painter, s: &str, size: f32, bold: bool) -> f32 {
     let (fs, k) = raster_size(painter.ctx(), size);
@@ -195,5 +215,32 @@ pub(super) fn paint_text(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &s
         }
         shape.pos += r.min.to_vec2() + vec2(dx, 0.0);
         painter.add(shape);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaled_text_keeps_cursor_and_size_in_step() {
+        let ctx = egui::Context::default();
+        install_fonts(&ctx, None);
+        ctx.run_ui(egui::RawInput::default(), |_| {}).textures_delta.clear();
+        let set = |size: f32, wrap: f32| {
+            let font = FontId::new(size, draw::family(false));
+            ctx.fonts_mut(|f| f.layout_job(egui::text::LayoutJob::simple("Große Schrift".into(), font, Color32::WHITE, wrap)))
+        };
+        let (fs, k) = raster_size(&ctx, 600.0);
+        assert!(fs < 600.0 && (fs * k - 600.0).abs() < 0.1);
+        let small = set(fs, 2000.0 / k);
+        let big = scaled_galley(small.clone(), k);
+        assert_eq!(big.rows.len(), 2, "Umbruch wie bei voller Größe");
+        assert!((big.size() - small.size() * k).length() < 0.5);
+        for i in [0, 3, 13] {
+            let c = egui::text::CCursor::new(i);
+            let (a, b) = (small.pos_from_cursor(c), big.pos_from_cursor(c));
+            assert!((a.min.to_vec2() * k - b.min.to_vec2()).length() < 0.5 && (a.height() * k - b.height()).abs() < 0.5, "Cursor {i}");
+        }
     }
 }

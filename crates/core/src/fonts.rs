@@ -200,7 +200,12 @@ pub fn resolve(name: &str) -> Option<&'static str> {
         let r = canonical(name)
             .or_else(|| installed(name))
             .or_else(|| SUBSTITUTES.iter().find(|s| s.0.eq_ignore_ascii_case(name.trim())).and_then(|s| canonical(s.1)));
-        k.borrow_mut().insert(name.to_string(), r);
+        let mut known = k.borrow_mut();
+        // Namen stammen aus fremden Dateien: Speicher begrenzen
+        if known.len() >= 512 {
+            known.clear();
+        }
+        known.insert(name.to_string(), r);
         r
     })
 }

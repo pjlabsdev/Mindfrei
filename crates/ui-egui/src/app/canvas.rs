@@ -690,15 +690,16 @@ impl Mindfrei {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z).0, family(draw::is_bold(&self.s.map, e.id, p.depth))));
+                let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
+                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 // falsch geschriebene Wörter rot unterstreichen
                 let lay_font = font.clone();
                 let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
                     let job = match &live {
-                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap),
-                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap),
+                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap / k),
+                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap / k),
                     };
-                    ui.fonts_mut(|f| f.layout_job(job))
+                    fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };
                 let out = ui.put(
                     r,
