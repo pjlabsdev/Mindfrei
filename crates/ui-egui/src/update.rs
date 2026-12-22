@@ -7,6 +7,11 @@
 //! | macOS `.app` | neues Bundle neben das alte entpacken, umbenennen, alte Kopie entfernen |
 //! | Windows `.exe` | laufende exe in `.old` umbenennen (Windows sperrt sie), neue daneben legen |
 //! | Linux Binärdatei | wie Windows (Umbenennen geht auch während des Laufs) |
+//! | Windows-Installer | laufende exe umbenennen, neuen Installer ausführen |
+//! | Linux AppImage | die eine Datei ersetzen |
+//! | Linux deb/rpm | gar nicht: das ist Sache der Paketverwaltung |
+//!
+//! Ein Paket wird erst angerührt, wenn seine SHA-256-Prüfsumme stimmt (siehe `verify`).
 
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -15,6 +20,11 @@ pub const REPO: &str = "pjlabsdev/Mindfrei";
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
 const MAX_DOWNLOAD: u64 = 400 << 20;
 
+mod place;
+mod verify;
+pub use place::*;
+pub use verify::*;
+
 #[derive(Clone, Debug)]
 pub struct Asset {
     pub name: String,
@@ -22,6 +32,8 @@ pub struct Asset {
     /// API-Adresse (für private Repos mit Token)
     pub api_url: String,
     pub size: u64,
+    /// Prüfsumme, die GitHub zu jeder Datei nennt („sha256:…“)
+    pub digest: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -73,6 +85,7 @@ pub fn parse_release(v: &Value) -> Option<Release> {
                             url: x["browser_download_url"].as_str().unwrap_or("").to_string(),
                             api_url: x["url"].as_str().unwrap_or("").to_string(),
                             size: x["size"].as_u64().unwrap_or(0),
+                            digest: x["digest"].as_str().map(str::to_string),
                         })
                     })
                     .collect()
@@ -81,23 +94,34 @@ pub fn parse_release(v: &Value) -> Option<Release> {
     })
 }
 
-/// Paketname dieser Plattform, wie ihn die CI veröffentlicht.
-pub fn platform_suffixes() -> &'static [&'static str] {
+/// Paketname für eine Art der Installation, wie ihn die CI veröffentlicht; `None` = kein Paket zum Selbsteinsetzen.
+pub fn package_suffix(inst: &Install) -> Option<&'static str> {
+    Some(match inst {
+        Install::System => return None,
+        Install::AppImage(_) => "linux-x86_64.AppImage",
+        Install::Msi(_) => "windows-x86_64.msi",
+        Install::MacApp(_) | Install::Exe(_) => platform_suffix(),
+    })
+}
+
+/// Zip-Paket dieser Plattform.
+fn platform_suffix() -> &'static str {
     if cfg!(target_os = "macos") {
-        if cfg!(target_arch = "aarch64") { &["macos-arm64-app.zip"] } else { &["macos-x86_64-app.zip"] }
+        if cfg!(target_arch = "aarch64") { "macos-arm64-app.zip" } else { "macos-x86_64-app.zip" }
     } else if cfg!(windows) {
-        &["windows-x86_64.zip"]
+        "windows-x86_64.zip"
     } else if cfg!(target_arch = "aarch64") {
-        &["linux-aarch64.zip"]
+        "linux-aarch64.zip"
     } else {
-        &["linux-x86_64.zip"]
+        "linux-x86_64.zip"
     }
 }
 
 const NAMES: [&str; 2] = ["mindfrei", "mindfrei-cli"];
 
-pub fn pick_asset(assets: &[Asset]) -> Option<&Asset> {
-    platform_suffixes().iter().find_map(|suf| assets.iter().find(|a| a.name.ends_with(&format!("mindfrei-{suf}"))))
+pub fn pick_asset<'a>(assets: &'a [Asset], inst: &Install) -> Option<&'a Asset> {
+    let want = format!("mindfrei-{}", package_suffix(inst)?);
+    assets.iter().find(|a| a.name == want)
 }
 
 fn token() -> Option<String> {
@@ -133,8 +157,22 @@ pub fn check() -> Result<Option<Release>, String> {
     Ok(is_newer(&rel.version, CURRENT).then_some(rel))
 }
 
-/// Paket herunterladen (mit Größenprüfung).
-pub fn download(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
+/// Paket herunterladen und prüfen: Größe, Prüfsumme und Dateiart.
+pub fn download(rel: &Release, a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
+    // erst die Liste: ohne Prüfsumme lohnt der große Download nicht
+    let sums = match rel.assets.iter().find(|x| x.name == SUMS_FILE) {
+        Some(x) => Some(String::from_utf8_lossy(&fetch(x, &|_, _| {})?).into_owned()),
+        None => None,
+    };
+    let want = expected_sums(a, sums.as_deref())?;
+    let out = fetch(a, progress)?;
+    check_sum(&out, &want)?;
+    check_kind(&a.name, &out)?;
+    Ok(out)
+}
+
+/// Eine Datei des Releases laden (mit Größenprüfung).
+fn fetch(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
     use std::io::Read;
     let (url, api) = match token() {
         Some(_) if !a.api_url.is_empty() => (a.api_url.as_str(), true),
@@ -162,13 +200,11 @@ pub fn download(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, Strin
     if a.size > 0 && out.len() as u64 != a.size {
         return Err(format!("Download unvollständig ({} von {} Bytes)", out.len(), a.size));
     }
-    if !out.starts_with(b"PK") {
-        return Err("Download ist kein ZIP-Paket".into());
-    }
     Ok(out)
 }
 
 /// Pfad ohne `.` und `..` (rein textuell, ohne das Dateisystem zu fragen); `None`, wenn `..` über die Wurzel hinausgeht.
+#[cfg(unix)]
 fn normalize(p: &Path) -> Option<PathBuf> {
     use std::path::Component;
     let mut out = PathBuf::new();
@@ -253,111 +289,6 @@ pub fn unzip(bytes: &[u8], dest: &Path) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-/// Wie diese Kopie installiert ist.
-#[derive(Debug, Clone)]
-pub enum Install {
-    MacApp(PathBuf),
-    Exe(PathBuf),
-}
-
-pub fn this_install() -> Option<Install> {
-    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
-    if cfg!(target_os = "macos") {
-        if let Some(app) = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app")) {
-            return Some(Install::MacApp(app.to_path_buf()));
-        }
-    }
-    Some(Install::Exe(exe))
-}
-
-/// Neue Version an die Stelle der laufenden setzen. Rückgabe: Programm für den Neustart.
-pub fn install(bytes: &[u8]) -> Result<PathBuf, String> {
-    let inst = this_install().ok_or("Installationsort nicht gefunden")?;
-    let base = match &inst {
-        Install::MacApp(app) => app.parent().map(Path::to_path_buf),
-        Install::Exe(exe) => exe.parent().map(Path::to_path_buf),
-    }
-    .ok_or("Installationsort nicht gefunden")?;
-    let stage = base.join(format!(".mindfrei-update-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&stage);
-    std::fs::create_dir_all(&stage).map_err(|e| format!("{}: {e}", stage.display()))?;
-    let result = (|| {
-        unzip(bytes, &stage)?;
-        match &inst {
-            Install::MacApp(app) => {
-                let new_app = std::fs::read_dir(&stage)
-                    .map_err(|e| e.to_string())?
-                    .flatten()
-                    .map(|e| e.path())
-                    .find(|p| p.extension().is_some_and(|e| e == "app"))
-                    .ok_or("im Paket fehlt die App")?;
-                let old = app.with_extension("app.alt");
-                let _ = std::fs::remove_dir_all(&old);
-                std::fs::rename(app, &old).map_err(|e| format!("alte Version nicht verschiebbar: {e}"))?;
-                if let Err(e) = std::fs::rename(&new_app, app) {
-                    let _ = std::fs::rename(&old, app);
-                    return Err(format!("neue Version nicht einsetzbar: {e}"));
-                }
-                let _ = std::fs::remove_dir_all(&old);
-                Ok(app.clone())
-            }
-            Install::Exe(exe) => {
-                let dir = exe.parent().ok_or("kein Ordner")?;
-                let exe_name = |n: &str| if cfg!(windows) { format!("{n}.exe") } else { n.to_string() };
-                // ohne die laufende Datei im Paket wäre „installiert“ gelogen
-                let own = exe.file_name().ok_or("kein Dateiname")?.to_string_lossy().to_string();
-                if !stage.join(&own).exists() {
-                    return Err(format!("im Paket fehlt {own}"));
-                }
-                for name in NAMES {
-                    let file = exe_name(name);
-                    let new = stage.join(&file);
-                    if !new.exists() {
-                        continue;
-                    }
-                    let target = dir.join(&file);
-                    let old = target.with_extension("old");
-                    let _ = std::fs::remove_file(&old);
-                    if target.exists() {
-                        std::fs::rename(&target, &old).map_err(|e| format!("{}: {e}", target.display()))?;
-                    }
-                    if let Err(e) = std::fs::rename(&new, &target).or_else(|_| std::fs::copy(&new, &target).map(|_| ())) {
-                        let _ = std::fs::rename(&old, &target);
-                        return Err(format!("{}: {e}", target.display()));
-                    }
-                }
-                Ok(dir.join(own))
-            }
-        }
-    })();
-    let _ = std::fs::remove_dir_all(&stage);
-    result
-}
-
-/// Neue Version starten (die laufende beendet sich danach selbst).
-pub fn relaunch(target: &Path) -> Result<(), String> {
-    let mut cmd = if cfg!(target_os = "macos") && target.extension().is_some_and(|e| e == "app") {
-        let mut c = std::process::Command::new("open");
-        c.arg("-n").arg(target);
-        c
-    } else {
-        std::process::Command::new(target)
-    };
-    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
-}
-
-/// Reste eines früheren Updates (.old-Dateien) aufräumen.
-pub fn cleanup() {
-    if let Some(Install::Exe(exe)) = this_install() {
-        for name in NAMES {
-            let file = format!("{name}.old");
-            if let Some(d) = exe.parent() {
-                let _ = std::fs::remove_file(d.join(file));
-            }
-        }
-    }
 }
 
 #[cfg(test)]
