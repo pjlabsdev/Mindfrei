@@ -3276,3 +3276,11 @@ Gantt: jetzigen Plan festhalten	Gantt : mémoriser le plan actuel
 Gantt: festgehaltenen Plan löschen	Gantt : supprimer le plan mémorisé
 Gantt: ursprünglichen Plan ein/aus	Gantt : plan initial oui/non
 Gantt: Überfälliges rot ein/aus	Gantt : retards en rouge oui/non
+Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Non enregistré : un autre programme a modifié le fichier
+Unter anderem Namen speichern	Enregistrer sous un autre nom
+Überschreiben	Remplacer
+„{}“ wurde inzwischen von einem anderen Programm geändert.	« {} » a été modifié entre-temps par un autre programme.
+Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten.	Remplacer fait perdre les modifications de l’autre programme. Un autre nom conserve les deux versions.
+Beziehungen auflisten	Lister les relations
+Gestaltung lesen	Lire la mise en forme
+Symbole auflisten	Lister les symboles

@@ -3276,3 +3276,11 @@ Gantt: jetzigen Plan festhalten	Gantt: guardar o plano atual
 Gantt: festgehaltenen Plan löschen	Gantt: excluir plano guardado
 Gantt: ursprünglichen Plan ein/aus	Gantt: plano original liga/desliga
 Gantt: Überfälliges rot ein/aus	Gantt: atrasos em vermelho liga/desliga
+Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Não salvo: outro programa alterou o arquivo
+Unter anderem Namen speichern	Salvar com outro nome
+Überschreiben	Substituir
+„{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” foi entretanto alterado por outro programa.
+Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten.	Ao substituir, perdem-se as alterações do outro programa. Com outro nome, as duas versões são mantidas.
+Beziehungen auflisten	Listar relações
+Gestaltung lesen	Ler design
+Symbole auflisten	Listar ícones

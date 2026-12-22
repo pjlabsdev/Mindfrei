@@ -594,7 +594,7 @@ Every action in Mindfrei is a named command, for example `node.addChild`, `edit.
 
 ## mindfrei-cli
 
-The `mindfrei-cli` program comes with the Windows and Linux packages. Examples:
+The `mindfrei-cli` program comes with every package: next to the program on Windows and Linux, in `/Applications/Mindfrei.app/Contents/MacOS/` on the Mac. Examples:
 
 - `mindfrei-cli commands` lists all commands.
 - `mindfrei-cli new plan.mm "Project" 1` creates a new map from template 1.
@@ -606,6 +606,10 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 ## MCP server
 
 `mindfrei-cli mcp plan.mm` starts an MCP server over standard input and output. AI assistants that support the Model Context Protocol can then read and edit maps.
+
+The assistant sees all properties of the topics, the relationships and the design. The ready-made setup to copy is under **File › Settings › Advanced**.
+
+The assistant works on the saved file, not in the open window. If it or another program has changed the file while it is open here, Mindfrei asks when saving: **Save under another name** keeps both versions, **Overwrite** replaces the other one. Likewise, the assistant does not simply overwrite your changes.
 
 # Tips and solutions {#tipps}
 

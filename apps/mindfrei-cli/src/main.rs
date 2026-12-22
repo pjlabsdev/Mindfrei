@@ -84,7 +84,7 @@ fn save_if_changed(s: &mut Session, orig: &str, replaced: bool) -> Result<(), St
         if !is_mm {
             return Err(format!("{orig} ist keine .mm-Datei – Ergebnis mit file.saveAs {{\"path\":\"ziel.mm\"}} speichern"));
         }
-        s.execute_headless("file.saveAs", json!({"path": orig}))?;
+        s.execute_headless("file.saveAs", json!({"path": orig, "overwrite": true}))?;
     } else if s.dirty {
         s.execute_headless("file.save", json!({}))?;
     }
@@ -193,7 +193,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 p["template"] = json!(t.parse::<u64>().map_err(|_| "Vorlage: Nummer ab 0")?);
             }
             s.execute_headless("file.new", p)?;
-            s.execute_headless("file.saveAs", json!({"path": path}))?;
+            s.execute_headless("file.saveAs", json!({"path": path, "overwrite": true}))?;
             println!("angelegt: {path}");
         }
         "mcp" => {

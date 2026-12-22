@@ -246,6 +246,8 @@ pub struct Mindfrei {
     update_checked: bool,
     recovery_file: Option<std::path::PathBuf>,
     autosave_pause_until: f64,
+    /// Speichern ist gescheitert, weil ein anderes Programm die Datei geändert hat: Rückfrage offen
+    disk_conflict: bool,
     last_heartbeat: f64,
     drag_moving: bool,
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten

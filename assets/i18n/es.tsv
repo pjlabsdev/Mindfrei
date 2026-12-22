@@ -3276,3 +3276,11 @@ Gantt: jetzigen Plan festhalten	Gantt: guardar el plan actual
 Gantt: festgehaltenen Plan löschen	Gantt: eliminar plan guardado
 Gantt: ursprünglichen Plan ein/aus	Gantt: plan original sí/no
 Gantt: Überfälliges rot ein/aus	Gantt: atrasos en rojo sí/no
+Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	No se guardó: otro programa ha modificado el archivo
+Unter anderem Namen speichern	Guardar con otro nombre
+Überschreiben	Sobrescribir
+„{}“ wurde inzwischen von einem anderen Programm geändert.	Otro programa ha modificado «{}» mientras tanto.
+Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten.	Al sobrescribir se pierden los cambios del otro programa. Con otro nombre se conservan ambas versiones.
+Beziehungen auflisten	Enumerar relaciones
+Gestaltung lesen	Leer diseño
+Symbole auflisten	Enumerar iconos
