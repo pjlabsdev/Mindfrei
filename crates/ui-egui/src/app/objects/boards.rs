@@ -111,7 +111,11 @@ impl Mindfrei {
         if self.board.group.is_some_and(|g| !self.alive(g) || self.s.map.nodes[g].parent != Some(root)) {
             self.board.group = None;
         }
-        if self.board.drag.is_some_and(|d| !self.alive(d)) {
+        if self.board.drag.is_some_and(|d| !self.alive(d.id)) || self.paper.is_some() {
+            self.board.drag = None;
+        }
+        // Esc: Karte bleibt, wo sie war
+        if self.board.drag.is_some() && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             self.board.drag = None;
         }
         if self.board.edit.as_ref().is_some_and(|e| !self.alive(e.0)) {
@@ -205,9 +209,12 @@ impl Mindfrei {
             // Spalten
             let col_w = if brainstorm { 220.0 } else { 260.0 };
             let pointer = ui.input(|i| i.pointer.interact_pos());
-            let released = ui.input(|i| i.pointer.any_released());
-            let mut drop_target: Option<(NodeId, usize)> = None;
+            // Zielstelle der gezogenen Karte in diesem Bild; die Lücke steht an der des letzten
+            let mut to: Option<CardSlot> = None;
+            let held = self.board.drag;
+            let gap = held.and_then(|d| d.to.or_else(|| self.card_home(d.id)));
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                let area = ui.clip_rect();
                 let board = ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing = vec2(12.0, 8.0);
                     for &c in &cols {
@@ -236,15 +243,23 @@ impl Mindfrei {
                                 self.card_editor(ui, hr, &mut act);
                             }
                             ui.add_space(4.0);
-                            // (Mitte der Karte, Platz in der Spalte) – gefilterte Karten fehlen
-                            let mut slots: Vec<(f32, usize)> = Vec::new();
+                            // (Mitte ohne die Lücken, Karte) – gezogene und gefilterte Karten fehlen
+                            let mut slots: Vec<(f32, NodeId)> = Vec::new();
+                            let mut shift = 0.0;
                             let filter = if brainstorm { String::new() } else { self.board.filter.trim().to_lowercase() };
-                            for (i, &id) in cards.iter().enumerate() {
-                                if !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
+                            for &id in &cards {
+                                if held.is_some_and(|d| d.id == id) || !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
                                     continue;
                                 }
+                                if let Some(d) = held {
+                                    let slot = (c, Some(id));
+                                    shift += Self::card_gap(ui, &k, d, slot, gap == Some(slot), col_w);
+                                }
                                 let r = self.card(ui, &k, &t, id, col, col_w, brainstorm, &mut act, &mut select);
-                                slots.push((r.center().y, i));
+                                slots.push((r.center().y - shift, id));
+                            }
+                            if let Some(d) = held {
+                                Self::card_gap(ui, &k, d, (c, None), gap == Some((c, None)), col_w);
                             }
                             // Karte hinzufügen
                             ui.add_space(2.0);
@@ -255,13 +270,11 @@ impl Mindfrei {
                             slots
                         }).inner);
                         let rect = fr.response.rect;
-                        if let (Some(d), Some(p)) = (self.board.drag, pointer) {
-                            if rect.contains(p) && d != c {
-                                let slots = &fr.inner;
-                                let n = self.s.map.nodes[c].children.len();
-                                let idx = slots.iter().find(|s| s.0 >= p.y).map_or(n, |s| s.1);
-                                drop_target = Some((c, idx));
-                                ui.painter().rect_stroke(rect, 10.0, Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
+                        if let (Some(d), Some(p)) = (held, pointer) {
+                            // die Spalte gilt in voller Höhe der Tafel, auch unter ihrer letzten Karte
+                            if area.contains(p) && rect.expand(6.0).x_range().contains(p.x) {
+                                let top = p.y - d.grab.y;
+                                to = Some((c, fr.inner.iter().find(|s| s.0 >= top).map(|s| s.1)));
                             }
                         }
                     }
@@ -287,35 +300,25 @@ impl Mindfrei {
                         }
                     });
                 });
+                if let (Some(_), Some(p)) = (held, pointer) {
+                    scroll_at_edge(ui, area, p);
+                }
                 if let Some(pv) = &mut self.paper {
                     pv.area = Some(board.response.rect.expand(2.0));
                 }
             });
-            // Ziehen beenden
-            if let Some(d) = self.board.drag {
-                if let Some(p) = pointer {
-                    let label = self.s.map.nodes[d].text.clone();
-                    let layer = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("board_drag")));
-                    let g = layer.layout(label, FontId::proportional(14.0), k.text, col_w - 24.0);
-                    let r = Rect::from_min_size(p + vec2(8.0, 8.0), g.size() + vec2(20.0, 16.0));
-                    layer.rect_filled(r, 8.0, k.card);
-                    layer.rect_stroke(r, 8.0, Stroke::new(1.5, k.accent), egui::StrokeKind::Inside);
-                    layer.galley(r.min + vec2(10.0, 8.0), g, k.text);
+            // Karte unter dem Zeiger mitführen, beim Loslassen ablegen
+            if let (Some(mut d), Some(p)) = (held, pointer) {
+                if d.to != to {
+                    d.to = to;
+                    ui.ctx().request_repaint();
                 }
-                if released {
-                    if let Some((c, idx)) = drop_target {
-                        // Platz in der Zielspalte: ohne die Karte selbst zählen
-                        let same = self.s.map.nodes[d].parent == Some(c);
-                        let mut i = idx;
-                        if same {
-                            let pos = self.s.map.nodes[c].children.iter().position(|&x| x == d).unwrap_or(0);
-                            if pos < i {
-                                i -= 1;
-                            }
-                        }
-                        act.push(("kanban.move", json!({"id": d, "column": c, "index": i})));
-                    }
-                    self.board.drag = None;
+                let (down, released) = ui.input(|i| (i.pointer.primary_down(), i.pointer.primary_released()));
+                self.board.drag = down.then_some(d);
+                if down {
+                    self.card_lifted(ui, &k, &t, d, p, col_w, brainstorm);
+                } else if released {
+                    act.extend(self.card_drop(d));
                 }
             }
         });

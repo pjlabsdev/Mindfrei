@@ -423,7 +423,7 @@ Reúna ideias rapidamente: digite uma ideia na caixa **Nova ideia** e pressione 
 
 ## Kanban
 
-Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
+Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. O espaço vazio mostra onde o cartão vai ficar; Esc cancela. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
 
 # Slides e apresentação {#folien}
 
