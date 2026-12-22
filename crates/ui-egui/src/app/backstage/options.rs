@@ -128,6 +128,8 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_space(14.0);
     super::options_behaviour::opt_start(app, ui, k);
     ui.add_space(14.0);
+    super::options_behaviour::opt_tips(app, ui, k);
+    ui.add_space(14.0);
     section(ui, k, "Ansicht");
     ui.sys_checkbox(&mut app.minimap, crate::i18n::tr("Übersichtskarte unten rechts zeigen"));
     ui.sys_checkbox(&mut app.mini_toolbar, crate::i18n::tr("Kleine Formatleiste über dem ausgewählten Punkt zeigen"));
@@ -171,7 +173,7 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.set_ui_font(Some(crate::fonts::DEFAULT.to_string()));
                 }
                 let cur = own.unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-                if let Some(Some(c)) = super::super::ribbon::font_picker(ui, "opt_ui_font_pick", &cur, false, false) {
+                if let Some(Some(c)) = super::super::ribbon::font_picker(ui, "opt_ui_font_pick", &cur, false, false, false) {
                     app.set_ui_font(Some(c));
                 }
             });
@@ -186,7 +188,7 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     egui::Grid::new("opt_fonts").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Standardschrift neuer Maps"));
         let cur = app.default_font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-        if let Some(c) = super::super::ribbon::font_picker(ui, "opt_default_font", &cur, false, false) {
+        if let Some(c) = super::super::ribbon::font_picker(ui, "opt_default_font", &cur, false, false, true) {
             app.default_font = c.filter(|c| c != crate::fonts::DEFAULT);
         }
         ui.end_row();
@@ -225,7 +227,7 @@ pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(crate::i18n::tr("Wörterbuch:"));
         let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
         let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
-        egui::ComboBox::from_id_salt("spell_lang").selected_text(shown).show_ui(ui, |ui| {
+        crate::app::syslook::combo("spell_lang").selected_text(shown).show_ui(ui, |ui| {
             ui.selectable_value(&mut app.spell_lang, None, auto);
             for d in &dicts {
                 ui.selectable_value(&mut app.spell_lang, Some(d.lang.clone()), &d.lang);
@@ -330,7 +332,7 @@ fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
                     p.circle_stroke(rect.center(), 9.5, egui::Stroke::new(1.5, ui.visuals().text_color()));
                     p.circle_filled(rect.center(), 2.5, egui::Color32::WHITE);
                 }
-                if resp.on_hover_text(crate::i18n::tr(name)).clicked() {
+                if resp.tip_icon(crate::i18n::tr(name)).clicked() {
                     app.ui_accent = Some(accent::hex(c));
                 }
             }
@@ -342,7 +344,7 @@ fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
             }
             let hex = accent::hex(c);
             let w = crate::app::colors_ui::wheel(ui, own.then_some(c));
-            egui::Popup::menu(&w).show(|ui| app.color_menu(ui, crate::app::colors_ui::ColorTarget::Accent, Some(&hex), Default::default()));
+            crate::app::syslook::popup(&w).show(|ui| app.color_menu(ui, crate::app::colors_ui::ColorTarget::Accent, Some(&hex), Default::default()));
         });
     });
 }

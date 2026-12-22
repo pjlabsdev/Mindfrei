@@ -89,6 +89,9 @@ pub(super) fn route_keys(layout: &Layout, map: &Map) -> (u64, u64) {
         n.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut k);
         p.callout.map(|c| [c.x, c.y, c.w, c.h].map(f32::to_bits)).hash(&mut k);
     }
+    for f in &layout.frames {
+        (f.id, [f.rect.x, f.rect.y, f.rect.w, f.rect.h].map(f32::to_bits)).hash(&mut k);
+    }
     for a in &map.arrows {
         (a.from, a.to).hash(&mut s);
         a.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut k);
@@ -123,6 +126,8 @@ pub(super) struct Memo {
     pub(super) sig: u64,
     /// Rechteck und Sprechblase je Punkt (Index wie `layout.placed`)
     pub(super) rects: Vec<(Rect, Option<Rect>)>,
+    /// Umrandungen: Beziehungen laufen um fremde herum
+    pub(super) frames: Vec<crate::layout::Frame>,
     pub(super) edges: Vec<EdgeMemo>,
     /// Ende-Rechtecke und Biegung je Beziehung
     pub(super) arrow_in: Vec<Option<(Rect, Rect, Option<Bend>)>>,

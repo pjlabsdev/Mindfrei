@@ -59,7 +59,7 @@ impl Mindfrei {
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new(combo).monospace());
                 ui.label(names(id));
-                if ui.small_button("✕").on_hover_text(crate::i18n::tr("Entfernen")).clicked() {
+                if ui.small_button("✕").tip_icon(crate::i18n::tr("Entfernen")).clicked() {
                     remove = Some(i);
                 }
             });
@@ -99,7 +99,7 @@ impl Mindfrei {
             ui.add(egui::TextEdit::singleline(&mut self.key_rec.filter).hint_text(crate::i18n::tr("Befehl suchen …")).desired_width(160.0));
             let sel = self.key_rec.cmd.and_then(|i| super::super::chrome::COMMANDS.get(i)).map_or(crate::i18n::tr("Befehl wählen").to_string(), |c| crate::i18n::tr(c.0).to_string());
             let f = self.key_rec.filter.to_lowercase();
-            egui::ComboBox::from_id_salt("custom_key_cmd").selected_text(sel).width(220.0).show_ui(ui, |ui| {
+            crate::app::syslook::combo("custom_key_cmd").selected_text(sel).width(220.0).show_ui(ui, |ui| {
                 for (i, (label, _)) in super::super::chrome::COMMANDS.iter().enumerate() {
                     let t = crate::i18n::tr(label);
                     if f.is_empty() || t.to_lowercase().contains(&f) {

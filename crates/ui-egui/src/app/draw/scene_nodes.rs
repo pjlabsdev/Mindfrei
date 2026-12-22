@@ -157,18 +157,20 @@ impl Scene<'_> {
                 b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
             }
         }
-        // Gitter der Tabellen und Ringe des Sonnendiagramms
-        if self.layout.kind.plain_axes() {
-            for &(x, y) in self.layout.axes.iter().flatten() {
-                b = b.union(Rect::from_center_size(self.s(x, y), vec2(4.0, 4.0) * self.z));
-            }
+        // Achsen, Gitter und Ringe (Rand für Strichstärke, Pfeilspitze und Schwanzflosse)
+        let rim = if self.layout.kind.plain_axes() { 4.0 } else if self.layout.kind.fishbone() { 44.0 } else { 24.0 };
+        for &(x, y) in self.layout.axes.iter().flatten() {
+            b = b.union(Rect::from_center_size(self.s(x, y), vec2(rim, rim) * self.z));
         }
-        // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
-        if self.layout.kind == LayoutKind::Fishbone {
-            if let Some(rp) = self.layout.get(self.layout.root) {
-                let min_x = self.layout.placed.iter().filter(|p| p.dir == Dir::Spine).map(|p| p.rect.x).fold(rp.rect.x, f32::min);
-                let y = rp.rect.center().1;
-                b = b.union(Rect::from_two_pos(self.s(min_x - 30.0, y - 4.0), self.s(rp.rect.x, y + 4.0)));
+        for &(x, y) in self.layout.links.iter().flat_map(|l| &l.1) {
+            b = b.union(Rect::from_center_size(self.s(x, y), vec2(6.0, 6.0) * self.z));
+        }
+        for f in &self.layout.frames {
+            if f.outline.is_empty() {
+                b = b.union(self.r(&f.rect).expand(2.0 * self.z));
+            }
+            for &(x, y) in &f.outline {
+                b = b.union(Rect::from_center_size(self.s(x, y), vec2(4.0, 4.0) * self.z));
             }
         }
         for i in 0..self.map.arrows.len() {
@@ -187,6 +189,22 @@ impl Scene<'_> {
             }
         }
         b
+    }
+
+    /// Eine Zeile einer Beschriftung mit fett, kursiv und unterstrichen; `size` in Weltmaß.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn label_text(&self, pen: &mut dyn Pen, at: Pos2, anchor: Align2, s: &str, size: f32, f: mindfrei_core::textfmt::TextFmt, col: Color32) {
+        let fs = size * self.z;
+        if f.italic {
+            pen.text_italic(at, anchor, s, fs, f.bold, col);
+        } else {
+            pen.text(at, anchor, s, fs, f.bold, col);
+        }
+        if f.underline {
+            let r = anchor.anchor_size(at, vec2((self.text_w)(s, size, f.bold) * self.z, fs * 1.2));
+            let y = r.top() + fs * 1.12;
+            pen.polyline(&[pos2(r.left(), y), pos2(r.right(), y)], (fs / 14.0).max(0.8), col, false);
+        }
     }
 
     pub(super) fn callout(&self, pen: &mut dyn Pen, p: &Placed) {
@@ -218,7 +236,7 @@ impl Scene<'_> {
         pen.rect(b, 8.0 * z, fill, Some((1.4 * z.sqrt(), col)));
         let mut y = b.top() + 6.0 * z;
         for l in text.lines() {
-            pen.text(pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5 * z, false, tcol);
+            self.label_text(pen, pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, 12.5, mindfrei_core::textfmt::callout(&self.map.nodes[p.id]), tcol);
             y += crate::layout::CALLOUT_LINE * z;
         }
     }
@@ -264,10 +282,10 @@ impl Scene<'_> {
             if !a.label.is_empty() {
                 let m = polyline_at(&pts, lk.label_at);
                 let fs = 12.0 * z;
-                let w = (self.text_w)(&a.label, 12.0, false) * z + 12.0 * z;
+                let w = (self.text_w)(&a.label, 12.0, lk.text.bold) * z + 12.0 * z;
                 let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
                 pen.rect(r, 5.0 * z, self.theme.background, Some((1.0, col)));
-                pen.text(m, Align2::CENTER_CENTER, &a.label, fs, false, self.theme.text);
+                self.label_text(pen, m, Align2::CENTER_CENTER, &a.label, 12.0, lk.text, self.theme.text);
             }
         }
     }

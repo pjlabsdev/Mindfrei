@@ -214,7 +214,7 @@ impl Mindfrei {
             s, images, last_copy, clip, multi, format_clip, comment_draft, zen, view, view_root, pan, zoom, slides, board, manual,
             canvas_rect, last_backup, backup_written, recovery, recovery_file, crash_report, updates, update_checked, autosave_pause_until,
             last_heartbeat, last_title, icon_dark, menu_cmds, ribbon_tab, tb_tools, tb_sel, backstage, opt_cat, search, hits, hit_pos,
-            export_all_pages, export_cat, export_image, export_doc, deselected, mini_hidden_for,
+            export_choice, export_preview, paper, export_cat, export_image, export_doc, deselected, mini_hidden_for,
         );
         new.fit_next = false;
         new.open_fit = false;

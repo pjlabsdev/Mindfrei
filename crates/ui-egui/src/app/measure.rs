@@ -120,10 +120,12 @@ impl Mindfrei {
         if !reuse_sizes {
             self.sizes.get_mut().clear();
         }
+        let relayout = self.layout_cache.as_ref().is_some_and(|c| c.map.style.layout != self.s.map.style.layout);
         let kept = if same_map { self.layout_cache.take().map(|c| c.map) } else { None };
         let lines = Rc::new(self.compute_lines(painter));
-        // Änderungen gehen sofort auf den Bildschirm; Umwege der Linien folgen, sobald Ruhe ist
-        let was = route::set_quick(true);
+        // Änderungen gehen sofort auf den Bildschirm; Umwege der Linien folgen, sobald Ruhe ist.
+        // Bei anderer Anordnung gleich genau: alte Wege passen dort nicht einmal vorläufig.
+        let was = route::set_quick(!relayout);
         let layout = Rc::new(self.make_layout(painter, &lines, root));
         route::set_quick(was);
         if layout.provisional {

@@ -170,7 +170,7 @@ impl Mindfrei {
         let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         Scene {
             map: &self.s.map,
@@ -276,7 +276,7 @@ impl Mindfrei {
         let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         Scene {
             map: &self.s.map,

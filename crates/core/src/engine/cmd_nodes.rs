@@ -85,6 +85,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if p.get("newText").is_some() && s.map.nodes[id].locked() {
                 return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
             }
+            let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];
             if let Some(t) = str_param(p, "newText") {
                 n.text = t.into();
@@ -97,6 +98,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             if let Some(b) = p.get("bold").and_then(Json::as_bool) {
                 n.bold = b;
+                n.not_bold = !b && depth <= 1;
             }
             if p.get("background").is_some() {
                 n.background = color_param(p, "background")?;
@@ -187,11 +189,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             undoable: false,
         },
         // ----- Format -----
-        cmd!("format.bold", "Fett", ["Start", "Format"], Some("Cmd+B"), "{id|path?}", deep, |s, p| {
+        cmd!("format.bold", "Fett", ["Start", "Format"], Some("Cmd+B"), "{id|path?}", always, |s, p| {
             let id = s.target(p)?;
-            let n = &mut s.map.nodes[id];
-            n.bold = !n.bold;
-            Ok(json!({"bold": n.bold}))
+            let bold = !s.map.is_bold(id, s.map.depth(id));
+            s.map.set_bold(id, bold);
+            Ok(json!({"bold": bold}))
         }),
         cmd!("format.marker", "Markierung", ["Start", "Format"], None, "{color: \"#rrggbb\"|\"none\"|null} – none: keine Füllung, null: wie das Design", always, |s, p| {
             let id = s.target(p)?;

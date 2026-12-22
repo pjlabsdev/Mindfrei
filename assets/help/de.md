@@ -58,6 +58,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
 Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.
@@ -196,6 +197,8 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 - **Bild** fügt ein Bild in den Punkt ein. Sie können eine Bilddatei auch einfach auf den Punkt ziehen.
 - Hat ein Punkt ein Bild, bietet der Knopf weitere Werkzeuge: drehen, spiegeln, zuschneiden, Größe und Lage des Bilds zum Text.
+- Ist ein Punkt mit Bild ausgewählt, steht am Schluss der Register zusätzlich **Bildformat**; ein Doppelklick auf das Bild öffnet es. Dort finden Sie Helligkeit, Kontrast und Sättigung, Farbe, Effekte und Transparenz, fertige Bildvorlagen, Form, Rahmen und Schatten, den Alternativtext, die Lage zum Text, Drehen, Spiegeln, Zuschneiden und die genaue Größe in Zentimetern.
+- Korrekturen, Vorlagen und Rahmen verändern das eingefügte Bild nicht: **Zurücksetzen** stellt es wieder her. Drehen, Zuschneiden und **Komprimieren** ändern die Bilddaten und lassen sich mit `⌘Z` zurücknehmen.
 - **Clipart** bietet eingebaute Bilder in Gruppen, zum Beispiel Idee, Stern, Rakete oder Team.
 - **Bilder einbetten** übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
 
@@ -254,17 +257,17 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Umrandung
 
-**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie.
+**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie. Der Rahmen hält sich von allem frei, was nicht dazugehört: Nachbaräste rücken zur Seite.
 
 ## Zusammenfassung
 
-**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Doppelklicken Sie auf die Beschriftung, um sie zu ändern. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
+**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
 
 # Text und Punkte formatieren {#format}
 
 ## Schrift (Register Start)
 
-- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 20 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift), so dass Maps auf jedem Rechner gleich aussehen.
+- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5.
 - `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
 - Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, durchgestrichen.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
@@ -300,12 +303,12 @@ Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
 
 ## Anordnung
 
-Mindfrei kennt 29 Anordnungen, unter anderem:
+Mindfrei kennt 31 Anordnungen, unter anderem:
 
 - **Mindmap:** Äste nach beiden Seiten. **Rechts** oder **Links:** alle Äste zu einer Seite.
 - **Organigramm** nach unten oder oben, **Baum** und **Baumtabelle**.
 - **Zeitachse** waagerecht, senkrecht, einseitig oder in Zeilen.
-- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts oder links.
+- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts, links, oben oder unten (wählbar unter **Ausrichtung**).
 - **Klammer** rechts, links oder beidseitig.
 - **Matrix** in Zeilen oder Spalten, **Raster**, **Vier Ecken**, **Rund**, **Sonnendiagramm** und **Blasen**.
 
@@ -315,6 +318,8 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Ausgleichen:** verteilt die Hauptäste gleichmäßig auf beide Seiten.
 - **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
 - **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
+
+Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste aufgehoben, damit nichts aufeinanderliegt. **Rückgängig** stellt sie wieder her.
 
 ## Form und Linie
 
@@ -377,8 +382,10 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 
 - Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
 - Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
+- Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
 - **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
+- **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (KW nach ISO 8601) ein und aus.
 
 ## Brainstorming
@@ -422,7 +429,7 @@ Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich
 - Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
 - Das Plus legt eine neue Seite an.
 - Rechtsklick bietet: umbenennen, Seite kopieren, nach links oder rechts verschieben, Seite löschen.
-- Beim Export wählen Sie **Nur aktuelle Seite** oder **Alle Seiten**. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen alle Seiten in einer Datei zusammen.
+- Beim Export und beim Drucken wählen Sie unter **Seiten** die **aktuelle**, **alle** oder einzelne Seiten. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen die Seiten in einer Datei zusammen.
 
 # Schriftkopf und Normblatt {#schriftkopf}
 
@@ -500,14 +507,23 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 - **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (eine Zeile je Punkt), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
-- **Ast exportieren:** nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei.
-- **Stapelexport:** mehrere Map-Dateien auf einmal als PDF.
+- **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
+- **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
+### Was exportiert wird
+
+Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
+
+- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung oder Kanban-Tafel. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Umfang** und **Ebenen:** alles oder nur ausgewählte Äste, auf Wunsch nur bis zu einer bestimmten Ebene.
+- **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
+- **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.
+
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, öffnet sich gleich die Druckvorschau des Systems.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 
@@ -526,7 +542,7 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
 - **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
@@ -558,7 +574,7 @@ Das Programm `mindfrei-cli` liegt den Paketen für Windows und Linux bei. Beispi
 - `mindfrei-cli commands` listet alle Befehle.
 - `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analyse"}'` führt einen Befehl aus.
-- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert.
+- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert. Mit `--view gantt` wird das Gantt-Diagramm gezeichnet.
 
 Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten Hauptasts) oder `find` (genauer Text) angesprochen. Kennwortgeschützte Dateien lesen das Kennwort aus der Umgebungsvariablen `MINDFREI_PASSWORD`.
 

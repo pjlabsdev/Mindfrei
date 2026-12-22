@@ -1,0 +1,151 @@
+//! „Was exportieren“ bzw. „Was drucken“: Ansicht, Umfang, Seiten, Ebenen und Bestandteile.
+
+use super::*;
+use crate::app::output::PagePick;
+use crate::app::syslook::{Check, SysUi as _};
+use crate::export::{Part, Timeline, View as Shown};
+
+/// Gemeinsamer Block der Seiten Exportieren und Drucken. `drawn`: Das Ziel wird gezeichnet (PDF, Bild,
+/// Druck); bei Textformaten beschränkt „Gantt-Diagramm“ den Inhalt auf Aufgaben mit Datum.
+pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &str, drawn: bool) {
+    use crate::i18n::{tr, tr_dyn, trf};
+    let mut c = app.export_choice.clone();
+    let view = c.view.unwrap_or_else(|| app.shown_view());
+    let branches = app.chosen_branches();
+    // die Auswahl kann inzwischen weg sein
+    c.only_selected &= !branches.is_empty();
+    section(ui, k, title);
+    egui::Grid::new("pj_export_what").num_columns(2).spacing(vec2(12.0, 9.0)).show(ui, |ui| {
+        ui.label(tr("Inhalt"));
+        let name = |v: Shown| match v {
+            Shown::Map if !drawn => tr("Alle Punkte"),
+            Shown::Gantt if !drawn => tr("Nur Aufgaben mit Datum"),
+            v => tr(v.name()),
+        };
+        egui::ComboBox::from_id_salt("pj_export_view").width(230.0).selected_text(name(if drawn || view == Shown::Gantt { view } else { Shown::Map })).show_ui(ui, |ui| {
+            for (v, ..) in Shown::ALL.into_iter().filter(|v| drawn || matches!(v.0, Shown::Map | Shown::Gantt)) {
+                if ui.selectable_label(view == v, name(v)).clicked() {
+                    c.view = Some(v);
+                }
+            }
+        });
+        ui.end_row();
+
+        ui.label(tr("Umfang"));
+        ui.horizontal(|ui| {
+            ui.sys_radio_value(&mut c.only_selected, false, tr("Alles"));
+            let label = if branches.len() > 1 { trf("Ausgewählte Äste ({})", &[&branches.len()]) } else { tr("Ausgewählter Ast").to_string() };
+            ui.add_enabled_ui(!branches.is_empty(), |ui| {
+                ui.sys_radio_value(&mut c.only_selected, true, label).on_hover_text(tr("Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten")).on_disabled_hover_text(tr("Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen"));
+            });
+        });
+        ui.end_row();
+
+        if app.s.map.page_count() > 1 {
+            ui.label(tr("Seiten"));
+            ui.add_enabled_ui(!c.only_selected, |ui| pages(app, ui, &mut c.pages));
+            ui.end_row();
+        }
+
+        ui.label(tr("Ebenen"));
+        ui.horizontal(|ui| {
+            let text = |n: Option<usize>| n.map_or(tr("Alle Ebenen").to_string(), |n| trf("Bis Ebene {}", &[&n]));
+            egui::ComboBox::from_id_salt("pj_export_levels").width(120.0).selected_text(text(c.levels)).show_ui(ui, |ui| {
+                ui.selectable_value(&mut c.levels, None, text(None));
+                for n in 1..=app.s.map.max_depth().clamp(1, 9) {
+                    ui.selectable_value(&mut c.levels, Some(n), text(Some(n)));
+                }
+            });
+            // Textformate und das Gantt-Diagramm zeigen eingeklappte Punkte immer
+            if drawn && matches!(view, Shown::Map | Shown::Outline) {
+                ui.sys_checkbox(&mut c.unfold, tr("Eingeklappte Äste aufklappen"));
+            }
+        });
+        ui.end_row();
+
+        if view == Shown::Gantt {
+            ui.label(tr("Zeitraum"));
+            ui.horizontal(|ui| {
+                for (t, hint) in [(&mut c.from, "Beginn"), (&mut c.to, "Ende")] {
+                    let bad = !t.trim().is_empty() && crate::model::normalize_date(t).is_none();
+                    let mut e = egui::TextEdit::singleline(t).hint_text(tr(hint)).desired_width(96.0);
+                    if bad {
+                        e = e.text_color(Color32::from_rgb(0xC4, 0x2B, 0x1C));
+                    }
+                    ui.add(e).on_hover_text(tr("Datum wie 2026-12-30 oder 30.12.2026; leer = alles"));
+                    if hint == "Beginn" {
+                        ui.label(tr("bis"));
+                    }
+                }
+            });
+            ui.end_row();
+            if drawn {
+                ui.label(tr("Zeitachse"));
+                let mut t = c.timeline.unwrap_or(Timeline { today: app.gantt.today, year: app.gantt.year, weeks: app.gantt.weeks });
+                let before = t;
+                ui.horizontal(|ui| {
+                    ui.sys_checkbox(&mut t.today, tr("Heute-Linie"));
+                    ui.sys_checkbox(&mut t.year, tr("Jahr"));
+                    ui.sys_checkbox(&mut t.weeks, tr("Kalenderwochen"));
+                });
+                if t != before {
+                    c.timeline = Some(t);
+                }
+                ui.end_row();
+            }
+        }
+    });
+    // Bestandteile; das Gantt-Diagramm zeigt nur Name, Balken und Verantwortliche
+    if !(drawn && view == Shown::Gantt) {
+        ui.add_space(8.0);
+        ui.label(RichText::new(tr("Mit ausgeben")).color(k.text));
+        ui.add_space(2.0);
+        egui::Grid::new("pj_export_parts").num_columns(3).spacing(vec2(14.0, 5.0)).show(ui, |ui| {
+            let used = Part::ALL.into_iter().filter(|(p, ..)| !(*p == Part::Tasks && view == Shown::Gantt));
+            for (i, (p, _, label)) in used.enumerate() {
+                let mut on = !c.omit.contains(&p);
+                if ui.add(Check::new(&mut on, tr(label))).changed() {
+                    c.omit.retain(|x| *x != p);
+                    if !on {
+                        c.omit.push(p);
+                    }
+                }
+                if i % 3 == 2 {
+                    ui.end_row();
+                }
+            }
+        });
+    }
+    if let Err(e) = app.export_selection() {
+        ui.add_space(4.0);
+        ui.label(RichText::new(tr_dyn(&e)).color(Color32::from_rgb(0xC4, 0x2B, 0x1C)));
+    }
+    app.export_choice = c;
+}
+
+/// Seiten einer Datei: aktuelle, alle oder einzeln angekreuzt.
+fn pages(app: &Mindfrei, ui: &mut Ui, pick: &mut PagePick) {
+    use crate::i18n::{tr, tr_dyn};
+    ui.vertical(|ui| {
+        ui.horizontal(|ui| {
+            ui.sys_radio_value(pick, PagePick::Current, tr("Aktuelle"));
+            ui.sys_radio_value(pick, PagePick::All, tr("Alle"));
+            let listed = matches!(pick, PagePick::Some(_));
+            if ui.sys_radio(listed, tr("Auswahl")).clicked() && !listed {
+                *pick = PagePick::Some(vec![app.s.map.page_index.min(app.s.map.pages.len())]);
+            }
+        });
+        if let PagePick::Some(v) = pick {
+            for (i, title) in app.s.map.page_titles().iter().enumerate() {
+                let mut on = v.contains(&i);
+                if ui.sys_checkbox(&mut on, tr_dyn(title)).changed() {
+                    v.retain(|&x| x != i);
+                    if on {
+                        v.push(i);
+                        v.sort_unstable();
+                    }
+                }
+            }
+        }
+    });
+}

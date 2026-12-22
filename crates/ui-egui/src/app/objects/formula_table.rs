@@ -43,7 +43,7 @@ impl Mindfrei {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for (name, s) in FORMULA_SAMPLES {
-                        if ui.small_button(crate::i18n::tr(name)).on_hover_text(*s).clicked() {
+                        if ui.small_button(crate::i18n::tr(name)).tip(*s).clicked() {
                             if !tex.trim().is_empty() {
                                 tex.push(' ');
                             }
@@ -59,7 +59,7 @@ impl Mindfrei {
                 match &parsed {
                     Ok(m) if !tex.trim().is_empty() => {
                         let painter = ui.painter().clone();
-                        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+                        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
                         let fb = crate::formula::layout(m, 22.0, &tw);
                         let z = ((rect.width() - 24.0) / fb.w.max(1.0)).min((rect.height() - 16.0) / (fb.asc + fb.desc).max(1.0)).min(1.0);
                         let fx = rect.center().x - fb.w * z / 2.0;
@@ -161,15 +161,15 @@ impl Mindfrei {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(crate::i18n::tr("Zellen")).strong().size(12.0));
                     let several = r1 > r0 || c1 > c0;
-                    if ui.add_enabled(several, egui::Button::new(crate::i18n::tr("Verbinden"))).on_hover_text(crate::i18n::tr("Gewählte Zellen zu einer verbinden; die Texte kommen in die erste Zelle")).clicked() {
+                    if ui.add_enabled(several, egui::Button::new(crate::i18n::tr("Verbinden"))).tip(crate::i18n::tr("Gewählte Zellen zu einer verbinden; die Texte kommen in die erste Zelle")).clicked() {
                         result = e.t.merge(r0, c0, r1 - r0 + 1, c1 - c0 + 1);
                         e.sel = (r0, c0, r0, c0);
                     }
                     let merged = e.t.fmt.merge_at(r0, c0).is_some();
-                    if ui.add_enabled(merged, egui::Button::new(crate::i18n::tr("Teilen"))).on_hover_text(crate::i18n::tr("Verbundene Zelle wieder in einzelne Zellen teilen")).clicked() {
+                    if ui.add_enabled(merged, egui::Button::new(crate::i18n::tr("Teilen"))).tip(crate::i18n::tr("Verbundene Zelle wieder in einzelne Zellen teilen")).clicked() {
                         result = e.t.split(r0, c0);
                     }
-                    if ui.add_enabled(e.t.cols() <= MAX_ROWS && e.t.rows() <= MAX_COLS, egui::Button::new(crate::i18n::tr("Zeilen ↔ Spalten"))).on_hover_text(crate::i18n::tr("Tabelle transponieren: Zeilen werden Spalten")).clicked() {
+                    if ui.add_enabled(e.t.cols() <= MAX_ROWS && e.t.rows() <= MAX_COLS, egui::Button::new(crate::i18n::tr("Zeilen ↔ Spalten"))).tip(crate::i18n::tr("Tabelle transponieren: Zeilen werden Spalten")).clicked() {
                         result = e.t.transpose();
                         e.sel = (c0, r0, c1, r1);
                     }
@@ -177,7 +177,7 @@ impl Mindfrei {
                     ui.label(crate::i18n::tr("Zellfarbe"));
                     let cell = e.t.fmt.fill(r0, c0).map(String::from);
                     let w = colors_ui::wheel(ui, Some(crate::theme::parse_hex(cell.as_deref().unwrap_or(&e.color)).unwrap_or(Color32::GRAY)));
-                    egui::Popup::menu(&w).show(|ui| {
+                    crate::app::syslook::popup(&w).show(|ui| {
                         if let Some(p) = self.color_grid(ui, cell.as_deref(), Default::default()) {
                             picked = Some(p);
                             ui.close();
@@ -203,17 +203,17 @@ impl Mindfrei {
                     }
                     ui.separator();
                     ui.label(RichText::new(crate::i18n::tr("Rechnen")).strong().size(12.0));
-                    egui::ComboBox::from_id_salt("table_calc").selected_text(crate::i18n::tr(calc_label(CALCS[e.calc]))).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("table_calc").selected_text(crate::i18n::tr(calc_label(CALCS[e.calc]))).show_ui(ui, |ui| {
                         for (i, f) in CALCS.iter().enumerate() {
                             ui.selectable_value(&mut e.calc, i, crate::i18n::tr(calc_label(f)));
                         }
                     });
                     let f = CALCS[e.calc];
                     let label = crate::i18n::tr(calc_label(f)).to_string();
-                    if ui.button(crate::i18n::tr("Für Spalte")).on_hover_text(crate::i18n::tr("Ergebnis der gewählten Spalte in einer Zeile unten")).clicked() {
+                    if ui.button(crate::i18n::tr("Für Spalte")).tip(crate::i18n::tr("Ergebnis der gewählten Spalte in einer Zeile unten")).clicked() {
                         result = e.t.calc_into(f, Some(c0), None, None, &label).map(|(r, c, _)| e.sel = (r, c, r, c));
                     }
-                    if ui.button(crate::i18n::tr("Für Zeile")).on_hover_text(crate::i18n::tr("Ergebnis der gewählten Zeile in einer Spalte rechts")).clicked() {
+                    if ui.button(crate::i18n::tr("Für Zeile")).tip(crate::i18n::tr("Ergebnis der gewählten Zeile in einer Spalte rechts")).clicked() {
                         result = e.t.calc_into(f, None, Some(r0), None, &label).map(|(r, c, _)| e.sel = (r, c, r, c));
                     }
                 });

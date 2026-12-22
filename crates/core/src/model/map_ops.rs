@@ -81,6 +81,20 @@ impl Map {
         }
     }
 
+    /// Ist der Text eines Punkts auf Ebene `depth` fett? Zentrales Thema und Hauptäste sind es von
+    /// sich aus (außer bei Designvorlagen, die keine fette Schrift setzen).
+    pub fn is_bold(&self, id: NodeId, depth: usize) -> bool {
+        let n = &self.nodes[id];
+        n.bold || (depth <= 1 && self.style.design.is_none() && !n.not_bold)
+    }
+
+    pub fn set_bold(&mut self, id: NodeId, bold: bool) {
+        let top = self.depth(id) <= 1;
+        let n = &mut self.nodes[id];
+        n.bold = bold;
+        n.not_bold = !bold && top;
+    }
+
     pub fn depth(&self, mut id: NodeId) -> usize {
         let mut d = 0;
         while let Some(p) = self.nodes[id].parent {

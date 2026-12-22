@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Ir para o próximo resultado 
 Zurück	Voltar
 Zusammen-\nfassung	Resu-\nmo
 Zwischenablage	Área de transferência
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Abre a visualização de impressão do sistema com esta configuração de página
 Über\nMindfrei	Sobre o\nMindfrei
 Übersichtskarte	Mapa geral
 Übersichtskarte unten rechts zeigen	Mostrar o mapa geral no canto inferior direito
@@ -413,7 +412,6 @@ Umschalt	Shift
 Pfeil hoch	Seta para cima
 Pfeil runter	Seta para baixo
 Willkommen bei Mindfrei	Bem-vindo ao Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	O tópico central e os tópicos principais estão sempre em negrito
 Bilder	Imagens
 {} Bilder eingebettet	{} imagens incorporadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – será salvo como .mm
@@ -467,7 +465,6 @@ Punkt umgehängt	Tópico movido
 Seite wechseln	Mudar de página
 (Alt-Klick öffnet den Link)	(Alt-clique abre o link)
 Über Mindfrei	Sobre o Mindfrei
-Schriften: {} (SIL Open Font License)	Fontes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Alterações não salvas
 Keine Farbe	Sem cor
 Bild zu groß	Imagem demasiado grande
@@ -803,7 +800,7 @@ Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
-Alle 29 Anordnungen zeigen	Mostrar os 29 layouts
+Alle 31 Anordnungen zeigen	Mostrar os 31 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – cores “{}”, {}, {}, fonte {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Reunir ideias rapidamente e arrastá-las para grupos
@@ -1011,6 +1008,12 @@ Klammer rechts	Chave à direita
 Klammer links	Chave à esquerda
 Klammer beidseitig	Chave dos dois lados
 Fischgräte links	Espinha de peixe à esquerda
+Fischgräte oben	Espinha de peixe em cima
+Fischgräte unten	Espinha de peixe em baixo
+Kopf rechts	Cabeça à direita
+Kopf links	Cabeça à esquerda
+Kopf oben	Cabeça em cima
+Kopf unten	Cabeça em baixo
 Zeitachse senkrecht	Linha do tempo vertical
 Zeitachse in Zeilen	Linha do tempo em linhas
 Zeitachse einseitig	Linha do tempo de um lado
@@ -1610,7 +1613,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	O
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportação em lote
-Stapelexport (PDF)	Exportação em lote (PDF)
 Stapelexport …	Exportação em lote …
 Streifen	Listras
 Strichart	Tipo de traço
@@ -1640,7 +1642,6 @@ Waagrecht verteilen	Distribuir horizontalmente
 Weitere Exporte	Mais exportações
 Word	Word
 Zettel	Cartão
-Zielordner für den Stapelexport (PDF)	Pasta de destino da exportação em lote (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Elevar ou rebaixar dígitos e + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecione vários tópicos para mesclar (⌘-clique)
 Zurücksetzen	Redefinir
@@ -1894,7 +1895,6 @@ Folie aus Thema	Slide do tópico
 Folienübersicht	Visão dos slides
 Folienleiste schließen	Fechar painel de slides
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Sequência automática: visão geral e um slide por ramo principal. Qualquer alteração cria slides próprios.
-+ Folie aus Thema	+ Slide do tópico
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide com o tópico selecionado e seus subtópicos
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recriar slides: visão geral e um por ramo principal
 Klick zeigt das Thema, Doppelklick benennt um	Clique mostra o tópico, clique duplo renomeia
@@ -1907,7 +1907,6 @@ Folie nach vorn	Mover slide para frente
 Folie nach hinten	Mover slide para trás
 Präsentation ab dieser Folie	Apresentação a partir deste slide
 Alle löschen	Excluir tudo
-▶ Präsentation	▶ Apresentação
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	A primeira linha é o cabeçalho. Clique seleciona uma célula, Shift+clique um intervalo.
 Zeilen und Spalten	Linhas e colunas
 Zeile darüber	Linha acima
@@ -2286,7 +2285,6 @@ Breit	Largo
 Gliederung schmal	Estrutura estreita
 Gliederung breit	Estrutura larga
 Aufzählung in der Notiz	Lista na nota
-Aufzählung ▾	Lista ▾
 • Punkt	• Marcador
 – Strich	– Traço
 ☐ Kästchen	☐ Caixa
@@ -2528,7 +2526,6 @@ Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
 Blätter	Folhas
 Gewähltes Feld	Campo selecionado
-Platzhalter ▾	Espaço reservado ▾
 Schriftkopf schließen	Fechar legenda
 Vorlage	Modelo
 Vorlagen …	Modelos …
@@ -2583,14 +2580,178 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Was drucken	O que imprimir
+Was exportieren	O que exportar
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar vários arquivos de mapas mentais de uma vez, com formato e conteúdo à escolha
+Exportieren: Inhalt wählen	Exportar: escolher conteúdo
+Diagramm exportieren …	Exportar diagrama …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF ou imagem, com período e conteúdo à escolha
+Gantt-Diagramm	Diagrama de Gantt
+Kanban-Tafel	Quadro Kanban
+Callouts	Balões
+Alle Punkte	Todos os tópicos
+Nur Aufgaben mit Datum	Somente tarefas com data
+Umfang	Abrangência
+Alles	Tudo
+Ausgewählte Äste ({})	Ramos selecionados ({})
+Ausgewählter Ast	Ramo selecionado
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Somente os tópicos selecionados na área de trabalho com seus subtópicos
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Primeiro selecione um tópico na área de trabalho
+Ebenen	Níveis
+Bis Ebene {}	Até o nível {}
+Eingeklappte Äste aufklappen	Expandir ramos recolhidos
+Zeitraum	Período
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Mit ausgeben	Incluir
+Aktuelle	Atual
+Auswahl	Seleção
+Die Vorschau lässt sich nicht zeichnen	Não é possível desenhar a visualização
+„{}“ ist kein Datum	“{}” não é uma data
+Der Zeitraum endet vor seinem Beginn	O período termina antes de começar
+Keine Seite gewählt	Nenhuma página selecionada
+Keine Aufgaben mit Datum in dieser Auswahl	Nenhuma tarefa com data nesta seleção
+Dateien wählen …	Escolher arquivos …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta vários arquivos de mapas mentais, um após o outro, para uma pasta.
+PDF-Dokument	Documento PDF
+Nur die zuletzt gezeigte	Somente a última exibida
+Zielordner für den Stapelexport	Pasta de destino da exportação em lote
+{} von {}	{} de {}
+bis	até
+Beginn	Início
+GIF-Bild	Imagem GIF
+Öffnet die Druckvorschau des Systems	Abre a visualização de impressão do sistema
+Abgerundet mit Schatten	Arredondado com sombra
+Abgerundete Ecken	Cantos arredondados
+Alternativtext	Texto alternativo
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Usar outra imagem; tamanho, estilo e correções são mantidos
+Anpassen	Ajustar
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Descrição da imagem para leitores de tela; também incluída na exportação HTML e SVG
+Bild als Datei speichern	Salvar imagem como arquivo
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Recortar a imagem em uma forma e suavizar as bordas
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Editar a imagem do tópico selecionado: correções, cor, estilos, posição e tamanho
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolorir a imagem: tons de cinza, sépia, preto e branco e mais
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copiar a imagem para a área de transferência e colar em outros programas
+Bild komprimieren	Compactar imagem
+Bild kopieren	Copiar imagem
+Bild kopiert	Imagem copiada
+Bild links drehen	Girar imagem para a esquerda
+Bild rechts drehen	Girar imagem para a direita
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Salvar a imagem com correções e forma como arquivo PNG ou JPEG
+Bild waagrecht spiegeln	Espelhar imagem horizontalmente
+Bild senkrecht spiegeln	Espelhar imagem verticalmente
+Bild um 90° nach links drehen	Girar a imagem 90° para a esquerda
+Bild um 90° nach rechts drehen	Girar a imagem 90° para a direita
+Bild um {} KB verkleinert	Imagem reduzida em {} KB
+Bild verkleinern, damit die Map-Datei kleiner wird	Reduzir a imagem para diminuir o arquivo do mapa
+Bild vom Punkt entfernen	Remover a imagem do tópico
+Bild waagrecht oder senkrecht spiegeln	Espelhar a imagem horizontal ou verticalmente
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Mostrar a imagem no tamanho de quando foi inserida
+Bild zurücksetzen	Redefinir imagem
+Bild\nändern …	Alterar\nimagem …
+Bildform	Forma da imagem
+Bildformat	Formato de Imagem
+Register|Bildformat	Formato de Imagem
+Bildkorrektur	Correções da imagem
+Bildrahmen	Borda da imagem
+Bildschatten ein/aus	Sombra da imagem sim/não
+Bildschirm	Tela
+Bildvorlage	Estilo de imagem
+Bildvorlagen	Estilos de imagem
+Das Bild ist schon klein genug	A imagem já é pequena o suficiente
+Effekte	Efeitos
+Einbetten	Incorporar
+Farbe, Stärke und Strichart des Bildrahmens	Cor, espessura e tipo de traço da borda da imagem
+Graustufen	Tons de cinza
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Digite o tamanho ou arraste com o mouse; a proporção é mantida
+Helligkeit	Brilho
+Helligkeit, Kontrast und Sättigung	Brilho, contraste e saturação
+Hohe Qualität	Alta qualidade
+Höhe	Altura
+Kein Effekt	Sem efeito
+Kein Rahmen	Sem borda
+Komprimieren	Compactar
+Korrek-\nturen	Corre-\nções
+Korrekturen zurücksetzen	Redefinir correções
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Redefinir correções, cor, efeitos, forma, borda, sombra e tamanho
+Wärmer	Mais quente
+Kühler	Mais frio
+Lage des Bilds zum Text	Posição da imagem em relação ao texto
+Links vom Text	À esquerda do texto
+Rechts vom Text	À direita do texto
+Über dem Text	Acima do texto
+Unter dem Text	Abaixo do texto
+Mit Schatten	Com sombra
+Original	Original
+Originalfarben	Cores originais
+Oval	Oval
+Register Bildformat öffnen	Abrir a guia Formato de Imagem
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Cortar as bordas, livremente ou com proporção fixa
+Schwarzer Rahmen	Borda preta
+Schwarzweiß	Preto e branco
+Schärfen	Aumentar nitidez
+Seitenverhältnis	Proporção
+Sepia	Sépia
+Spiegeln	Espelhar
+Sättigung	Saturação
+Transparenz	Transparência
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Guardar no mapa o arquivo de imagem vinculado; depois a imagem pode ser girada e recortada
+Verpixeln	Pixelizar
+Was ist auf dem Bild zu sehen?	O que a imagem mostra?
+Weiche Kanten	Bordas suaves
+Weicher Schatten unter dem Bild	Sombra suave sob a imagem
+Weichzeichnen	Desfocar
+Weichzeichnen, schärfen oder verpixeln	Desfocar, aumentar a nitidez ou pixelizar
+Weißer Rahmen mit Schatten	Borda branca com sombra
+Wie stark der Hintergrund durch das Bild scheint	Quanto o fundo aparece através da imagem
+Zuerst einen Punkt mit Bild auswählen	Selecione primeiro um tópico com imagem
+Zuschneiden	Recortar
+Passend zu Office-Schriften	Equivalentes às fontes do Office
+Überschriften	Títulos
+Auf diesem Computer	Neste computador
+Schrift suchen …	Procurar fonte …
+Keine Schrift gefunden	Nenhuma fonte encontrada
+Freie Schrift im Stil von {}	Fonte livre no estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamanho da fonte: digite um número de 1 a 400 e pressione Enter
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fontes: {} fontes livres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Formatar rótulo
+wie {}	como {}
+Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
+Aufzählung	Marcadores
+Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
+Bilddatei auswählen und in den Punkt einfügen	Escolher um arquivo de imagem e inseri-lo no ponto
+Danach den Punkt anklicken, zu dem der Link führen soll	Depois, clique no ponto para o qual o link deve levar
+Datum und Uhrzeit der Erinnerung wählen	Escolher data e hora do lembrete
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	A dica explica o que um botão ou ícone faz quando o mouse para sobre ele.
+Diese Beziehung löschen; die Punkte bleiben	Excluir esta relação; os pontos permanecem
+Erscheint nach	Aparece após
+Freies Thema wird zum Hauptast	O tópico livre torna-se um tópico principal
+Gruppen und ihre Tags anlegen, ändern oder löschen	Criar, alterar ou excluir grupos e suas tags
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamanho, cor, itálico e sublinhado novamente como no design
+Hauptast links vom zentralen Thema	Tópico principal à esquerda do tópico central
+Hauptast rechts vom zentralen Thema	Tópico principal à direita do tópico central
+Idee in die gewählte Gruppe legen	Colocar a ideia no grupo escolhido
+Infotext über Schaltflächen mit Beschriftung zeigen	Mostrar dicas em botões com texto
+Infotext über Symbolen ohne Beschriftung zeigen	Mostrar dicas em ícones sem texto
+Infotexte	Dicas de tela
+Karten in jeder Spalte sortieren	Classificar os cartões de cada coluna
+Kommentar mit Name und Datum an den Punkt hängen	Anexar ao ponto um comentário com nome e data
+Linienstärke in Punkt	Espessura da linha em pontos
+Neue Zeile für eine Tag-Gruppe	Nova linha para um grupo de tags
+Pfeilspitze ein- oder ausschalten	Ativar ou desativar a ponta da seta
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Excluir início, fim, responsável e progresso; o ponto permanece
+Strichart der Beziehungslinie	Tipo de traço da linha de relação
+Tag am Punkt setzen oder entfernen	Definir ou remover a tag do ponto
+Timer anhalten	Parar o temporizador
+Umrandung entfernen; die Punkte bleiben	Remover o contorno; os pontos permanecem
+Verlauf der Beziehungslinie	Forma da linha de relação
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Linhas da nota como lista: marcadores, números, letras …
+Zeit für das Brainstorming herunterzählen	Contagem regressiva para o brainstorming
 Weitere Farben …	Mais cores …
 Designfarben	Cores do design
 Standardfarben	Cores padrão
 Eigene Farben	Cores próprias
 Bisher	Atual
 Farbton	Matiz
-Sättigung	Saturação
-Helligkeit	Brilho
 Farbe {}	Cor {}
 Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
 Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.

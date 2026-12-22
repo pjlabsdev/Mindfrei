@@ -117,16 +117,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Exportieren",
             menu: &["Datei"],
             shortcut: None,
-            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen)} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
+            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all|[1, 3] (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen), view?: map|gantt|outline|kanban (gezeichnete Ansicht; bei Dokumenten beschränkt gantt auf Aufgaben mit Datum), branches?: [Punkte] (nur diese Äste, ein einzelner als eigene Map), levels?: Zahl der Ebenen, unfold?: bool (eingeklappte Äste aufklappen), omit?: [notes|comments|tasks|tags|links|attachments|icons|images|callouts|relations], from?/to?: Datum und timeline?: [today|year|weeks] für das Gantt-Diagramm} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
             enabled: always,
             run: |s, p| {
                 let fmt = norm_format(str_param(p, "format").unwrap_or("md"));
-                let scope = match str_param(p, "pages") {
-                    None => export::Scope::Current,
-                    Some(v) => export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
-                };
+                let sel = export::Selection::from_params(s, p, export::Scope::Current)?;
                 let path = str_param(p, "path");
-                let parts = export_parts(s, &fmt, scope)?;
+                let parts = export_parts(s, &fmt, &sel)?;
                 let text = is_text(&fmt);
                 let Some(path) = path else {
                     return match parts.as_slice() {

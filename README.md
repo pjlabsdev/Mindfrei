@@ -38,13 +38,13 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Office-style interface:** title bar with AutoSave, quick access and undo history, ribbon
   (Home, Insert, Format, Layout, View, Slides, Help, plus Topic Format for the selected topics), backstage under "File", KeyTips
   (Alt or F10), command search (Alt+Q), status bar with zoom, light and dark mode
-- **29 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
+- **31 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
 - **55 design themes and 51 color schemes**, rainbow branches, numbering, backgrounds with
   patterns, grid
-- **20 bundled fonts** (sans, serif, monospace, handwriting) per topic or for the whole map
+- **100 bundled fonts** (sans, serif, monospace, handwriting, headings) plus the fonts installed on the computer, per topic or for the whole map
 - **Content:** notes with bullet lists, links (also to topics), images with crop, rotate and flip,
   a symbol library with more than 150 symbols (priority, progress, arrows, traffic lights,
   industry, workplace safety, ratings …), cliparts, tags, tasks with start, end, owner and
@@ -65,13 +65,14 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Spell check** (F7) with the Hunspell dictionaries installed on the system and a personal
   dictionary
 - **Versions:** a backup on every save, view and restore earlier versions; merge files, export a
-  single branch, batch export to PDF; password protection
+  single branch, batch export to any format; password protection
 - **Pages:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E or custom, portrait or
   landscape, with header and footer
 - **Custom keyboard shortcuts** for every command (Help › Keyboard shortcuts)
 - **Export:** PNG, JPG, BMP, TIFF, WebP, GIF, PDF, SVG, EPS, PS, HTML, Word, Excel, PowerPoint,
   XMind, MindManager, Freeplane, Markdown, OPML, text, JSON, KityMinder (.km), calendar (.ics),
-  tasks (.csv), Evernote (.enex)
+  tasks (.csv), Evernote (.enex); choose view (mind map, Gantt chart, outline, Kanban), branches,
+  levels, pages and parts with a preview, also for printing
 - **Import:** EdrawMind (.emmx), XMind (new and old), MindManager, Freeplane/FreeMind, iThoughts,
   SimpleMind, MindNode, MindMup, KityMinder (.km), OPML, Markdown, text, Word (.docx), HTML, JSON,
   PDF bookmarks, folder structures
@@ -92,6 +93,7 @@ mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap analysis"}'
 mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Supply chain\n  Remote maintenance"}'
 mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
+mindfrei-cli export plan.mm pdf gantt.pdf --view gantt  # Gantt chart instead of the mind map
 mindfrei-cli mcp plan.mm                                # MCP server over stdio
 ```
 
@@ -159,5 +161,5 @@ The interface, engine structure, KeyTips, MCP server and color palette follow
 [GridCraft](https://github.com/storytold/gridcraft) by ArtCraft (MIT/Apache-2.0); adopted parts
 are marked in the source.
 Interface icons: [WordCraft](https://github.com/storytold/wordcraft) (MIT/Apache-2.0).
-Fonts: all SIL Open Font License 1.1 (`assets/fonts/licenses`), see `ATTRIBUTION.md`.
+Fonts: SIL Open Font License 1.1 or Apache License 2.0 (`assets/fonts/licenses`), see `ATTRIBUTION.md`.
 App icon: original design following the icon rules of the Crafting Apps.

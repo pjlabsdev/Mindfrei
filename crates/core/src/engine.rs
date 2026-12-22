@@ -33,10 +33,10 @@ pub fn undo_limit() -> usize {
     UNDO_LIMIT.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Seiten)` → Dateiinhalte (PDF: eins für
+/// Zeichnet Bild-, SVG- und PDF-Exporte: `(Sitzung, Format, Auswahl)` → Dateiinhalte (PDF: eins für
 /// alle Seiten; Bilder und SVG: eins je Seite). Der Kern hat keinen Zeichenkern; die Oberfläche
 /// meldet ihren mit [`set_renderer`] an (App und `mindfrei-cli` tun das beim Start).
-pub type Renderer = fn(&Session, &str, crate::export::Scope) -> Result<Vec<Vec<u8>>>;
+pub type Renderer = fn(&Session, &str, &crate::export::Selection) -> Result<Vec<Vec<u8>>>;
 
 static RENDERER: std::sync::OnceLock<Renderer> = std::sync::OnceLock::new();
 
@@ -146,6 +146,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(cmd_arrange::specs())
             .chain(crate::more::specs())
             .chain(crate::look::specs())
+            .chain(crate::textfmt::specs())
             .chain(crate::content::specs())
             .chain(crate::table::specs())
             .chain(crate::slides::specs())

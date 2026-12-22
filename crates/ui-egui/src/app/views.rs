@@ -11,6 +11,7 @@ mod gantt;
 mod presentation;
 pub use presentation::*;
 pub use gantt::GanttShow;
+pub(super) use gantt::GanttDrag;
 
 impl Mindfrei {
 

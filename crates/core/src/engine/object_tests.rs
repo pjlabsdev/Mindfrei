@@ -79,11 +79,11 @@ fn font_step_keeps_proportions() {
     // um einen Punkt (Strg+] / Strg+[)
     s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
     assert_eq!(size(&s, a), 7.0);
-    s.execute("node.font", json!({"id": a, "size": 96})).unwrap();
+    s.execute("node.font", json!({"id": a, "size": 400})).unwrap();
     s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
-    assert_eq!(size(&s, a), 96.0);
+    assert_eq!(size(&s, a), 400.0);
     s.execute("node.fontStep", json!({"id": a, "delta": -1, "points": true})).unwrap();
-    assert_eq!(size(&s, a), 95.0);
+    assert_eq!(size(&s, a), 399.0);
 }
 
 #[test]

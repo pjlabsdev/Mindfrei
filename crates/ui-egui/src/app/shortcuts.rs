@@ -230,8 +230,7 @@ impl Mindfrei {
             self.run("node.italic");
         }
         if consume(cmd, Key::U) {
-            let u = self.s.map.nodes[self.s.sel].underline;
-            self.exec_sel("node.font", json!({"underline": !u}));
+            self.run("node.underline");
         }
         // Tastenkürzel wie in Word
         if consume(shift_cmd, Key::C) {

@@ -82,6 +82,19 @@ impl Mindfrei {
         self.view != View::Map || (!arrow_only && !self.nothing_selected())
     }
 
+    /// Kontext-Register Bildformat: nur solange der ausgewählte Punkt ein Bild oder Clipart hat.
+    pub(super) fn im_tab_shown(&self) -> bool {
+        self.pt_tab_shown() && self.s.map.nodes[self.s.sel].image.is_some()
+    }
+
+    /// Register Bildformat aufschlagen (nach dem Einfügen und beim Doppelklick auf ein Bild).
+    pub(super) fn open_picture_tab(&mut self) {
+        if self.im_tab_shown() {
+            self.ribbon_tab = ribbon::IM_TAB;
+            self.ribbon_collapsed = false;
+        }
+    }
+
     /// Punkt in einer Nebenansicht (Gliederung, Gantt) wählen: hebt eine leere Auswahl und
     /// eine gewählte Beziehung der Map auf.
     pub(super) fn pick_topic(&mut self, id: NodeId) {
@@ -123,6 +136,7 @@ impl Mindfrei {
     }
 
     pub(super) fn commit_edit(&mut self) {
+        self.commit_label_edit();
         let Some(e) = self.edit.take() else { return };
         // inzwischen gelöscht oder gesperrt: die Eingabe verwerfen, ohne Verlaufseintrag
         if !self.editable(e.id) {

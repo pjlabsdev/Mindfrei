@@ -15,11 +15,14 @@ Verwendung:
   mindfrei-cli info <datei.mm>                  Kennzahlen als JSON
   mindfrei-cli run <datei.mm> <befehl> [json]   einen Befehl ausführen; Änderungen werden gespeichert
   mindfrei-cli batch <datei.mm>                 Befehle zeilenweise von stdin: <befehl> [json]
-  mindfrei-cli export <datei.mm> <format> [ziel] [--pages all]
+  mindfrei-cli export <datei.mm> <format> [ziel] [--pages all] [--view gantt] [--options json]
                                                 Format: md, opml, txt, mm, html, docx, xlsx, pptx,
                                                 xmind, mmap, json, km, ics, csv, enex,
                                                 png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps;
                                                 --pages all: alle Seiten (Bilder/SVG: Datei je Seite)
+                                                --view: map, gantt, outline oder kanban
+                                                --options: weitere Angaben von file.export, z. B.
+                                                '{\"branches\":[\"0\"],\"levels\":2,\"omit\":[\"notes\"]}'
   mindfrei-cli new <datei.mm> [titel] [vorlage 0-35] [--force]
   mindfrei-cli update-check                     auf GitHub nach einer neuen Version suchen
   mindfrei-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
@@ -152,19 +155,25 @@ fn run(args: &[String]) -> Result<(), String> {
         "export" => {
             let mut s = open(need_file()?)?;
             let mut rest: Vec<&String> = Vec::new();
-            let mut pages = "current".to_string();
+            let mut p = json!({"pages": "current"});
             let mut it = args.iter().skip(2);
             while let Some(a) = it.next() {
-                if a == "--pages" {
-                    pages = it.next().ok_or("--pages braucht current oder all")?.clone();
-                } else if let Some(v) = a.strip_prefix("--pages=") {
-                    pages = v.to_string();
-                } else {
+                let (key, inline) = a.split_once('=').map_or((a.as_str(), None), |(k, v)| (k, Some(v.to_string())));
+                if !matches!(key, "--pages" | "--view" | "--options") {
                     rest.push(a);
+                    continue;
+                }
+                let v = inline.or_else(|| it.next().cloned()).ok_or_else(|| format!("{key} braucht einen Wert"))?;
+                if key == "--options" {
+                    for (k, x) in params(Some(&v))?.as_object().ok_or("--options braucht ein JSON-Objekt")? {
+                        p[k] = x.clone();
+                    }
+                } else {
+                    p[key.trim_start_matches('-')] = json!(v);
                 }
             }
             let fmt = rest.first().ok_or("Format fehlt (md, opml, txt, mm, html, docx, xlsx, pptx, xmind, mmap, json, km, ics, csv, enex, png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps)")?;
-            let mut p = json!({"format": fmt, "pages": pages});
+            p["format"] = json!(fmt);
             if let Some(t) = rest.get(1) {
                 p["path"] = json!(t);
             }

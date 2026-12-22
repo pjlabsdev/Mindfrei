@@ -1,21 +1,28 @@
 //! Export, Drucken und SVG-Erzeugung der Map.
 
 use super::*;
+use crate::export::Selection;
+
+#[cfg(not(target_arch = "wasm32"))]
+mod shapes;
+mod views;
+mod choice;
+pub(crate) use choice::{ExportChoice, PagePick};
+pub(crate) use views::{on_paper, PaperView};
+
+/// Gezeichnete Seite als SVG, bei PDF und Druck mit ihrer Blattaufteilung.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) type Drawn = (String, Option<crate::page::Sheets>);
 
 impl Mindfrei {
-    /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
+    /// Die gewählten Seiten der Map als SVG: `paged` mit Seitenaufteilung, sonst als Bild.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn export_pages(&mut self, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
-        let kind = if kind == "jpeg" { "jpg" } else { kind };
-        if !export::RENDERED.contains(&kind) {
-            let pngs = if kind == "pptx" { Some(self.export_pages("png", scope)?) } else { None };
-            return Ok(vec![export::document(&self.s.map, kind, scope, pngs.as_deref())?]);
-        }
+    fn map_svgs(&mut self, scope: export::Scope, paged: bool) -> Result<Vec<Drawn>, String> {
         // jede Seite kurz zur aktuellen machen und mit demselben Zeichenkern wie der Bildschirm setzen
         let all = scope == export::Scope::All && self.s.map.page_count() > 1;
         let n = if all { self.s.map.page_count() } else { 1 };
         let back = self.s.map.page_index.min(self.s.map.pages.len());
-        let mut svgs: Vec<(String, Option<crate::page::Sheets>)> = Vec::new();
+        let mut svgs = Vec::new();
         let mut err = None;
         for j in 0..n {
             if all {
@@ -24,7 +31,7 @@ impl Mindfrei {
                     break;
                 }
             }
-            let r = if kind == "pdf" { self.svg_paged().map(|(s, sh)| (s, Some(sh))) } else { self.svg_string(false).map(|s| (s, None)) };
+            let r = if paged { self.svg_paged().map(|(s, sh)| (s, Some(sh))) } else { self.svg_string(false).map(|s| (s, None)) };
             match r {
                 Some(v) => svgs.push(v),
                 None => {
@@ -36,9 +43,81 @@ impl Mindfrei {
         if all {
             let _ = self.s.map.switch_page(back);
         }
-        if let Some(e) = err {
-            return Err(e);
+        err.map_or(Ok(svgs), Err)
+    }
+
+    /// Hilfs-App ohne Fenster mit der gewählten Map; helle Oberfläche, Schriften wie im Export.
+    /// Die laufende App (Auswahl, Zwischenspeicher, Seite) bleibt dabei unberührt.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn paper_app(&self, sel: &Selection) -> Result<(Mindfrei, export::Scope), String> {
+        let lang = crate::i18n::current().code;
+        let ui_font = render::UI_FONT.with(|c| c.get());
+        let ctx = egui::Context::default();
+        let settings = Settings {
+            theme: self.theme,
+            canvas_mode: if self.canvas_dark() { CanvasMode::Dark } else { CanvasMode::Light },
+            ui_mode: UiMode::Light,
+            ui_font: Some(crate::fonts::DEFAULT.into()),
+            ui_accent: self.ui_accent.clone(),
+            behaviour: self.beh.clone(),
+            ..Default::default()
+        };
+        let mut app = Mindfrei::with_settings(&ctx, settings);
+        crate::i18n::set(Some(lang));
+        render::UI_FONT.with(|c| c.set(ui_font));
+        let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
+        out.textures_delta.clear();
+        let mut map = self.s.map.clone();
+        // die Astfarben hängen an der Reihenfolge der Hauptäste: festhalten, bevor welche wegfallen
+        // ein einzelner Ast wird als Mindmap neu eingefärbt, in Diagrammen und Listen behält er seine Farbe
+        let keep = match sel.branches[..] {
+            [] => Vec::new(),
+            [one] if sel.view == export::View::Map || map.nodes.get(one).is_none_or(|n| !n.alive) => Vec::new(),
+            [one] => map.nodes[one].children.clone(),
+            _ => map.nodes[map.root].children.clone(),
+        };
+        if !keep.is_empty() && draw::design_of(&map).is_none() {
+            let theme = self.view_theme();
+            for id in keep {
+                if map.nodes[id].color.is_none() {
+                    map.nodes[id].color = Some(to_hex(branch_color(&map, &theme, id)));
+                }
+            }
         }
+        let (map, scope) = sel.apply(&map, false)?;
+        app.s = Session::new(map);
+        app.s.path = self.s.path.clone();
+        *app.images.base.borrow_mut() = self.s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+        app.load_map_fonts_now(&ctx);
+        Ok((app, scope))
+    }
+
+    /// Das Gewählte gezeichnet: `paged` auf Blättern (PDF, Druck, Vorschau), sonst ein Bild je Seite.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn drawn(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
+        if sel.view == export::View::Map && sel.keeps_map() {
+            return self.map_svgs(sel.scope, paged);
+        }
+        fonts_rt::with_own_fonts(|| {
+            let (mut app, scope) = self.paper_app(sel)?;
+            if sel.view == export::View::Map {
+                app.map_svgs(scope, paged)
+            } else {
+                app.view_svgs(sel, scope, paged)
+            }
+        })
+    }
+
+    /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn export_pages(&mut self, kind: &str, sel: &Selection) -> Result<Vec<Vec<u8>>, String> {
+        let kind = if kind == "jpeg" { "jpg" } else { kind };
+        if !export::RENDERED.contains(&kind) {
+            let pngs = if kind == "pptx" { Some(self.export_pages("png", sel)?) } else { None };
+            let (map, scope) = sel.apply(&self.s.map, true)?;
+            return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
+        }
+        let svgs = self.drawn(sel, kind == "pdf")?;
         match kind {
             "pdf" => {
                 let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
@@ -63,8 +142,18 @@ impl Mindfrei {
     pub(crate) fn export(&mut self, kind: &str) {
         self.commit_edit();
         let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
-        let scope = if self.export_all_pages { export::Scope::All } else { export::Scope::Current };
-        let parts = match self.export_pages(kind, scope) {
+        let sel = match self.selection_for(kind) {
+            Ok(s) => s,
+            Err(e) => {
+                self.status = format!("Export fehlgeschlagen: {e}");
+                return;
+            }
+        };
+        let base = match sel.view {
+            export::View::Map => base,
+            v => format!("{base} – {}", crate::i18n::tr(v.name())),
+        };
+        let parts = match self.export_pages(kind, &sel) {
             Ok(b) => b,
             Err(e) => {
                 self.status = format!("Export fehlgeschlagen: {e}");
@@ -99,7 +188,8 @@ impl Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn print(&mut self) {
         self.commit_edit();
-        match self.export_bytes("pdf") {
+        let pdf = self.export_selection().and_then(|sel| self.export_pages("pdf", &sel)).and_then(|v| v.into_iter().next().ok_or_else(|| "nichts zu drucken".into()));
+        match pdf {
             Ok(pdf) => {
                 let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 if let Err(e) = std::fs::write(&path, pdf) {
@@ -135,7 +225,7 @@ impl Mindfrei {
         let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
         let none = std::collections::HashSet::new();
         let probe = draw::Scene {
             map: &self.s.map,
@@ -189,13 +279,15 @@ impl Mindfrei {
         let ctx = self.ctx.clone()?;
         let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
         let saved = self.view_root.take();
+        // Größen können noch von einer anderen Anordnung stammen (Blasen brauchen mehr Platz)
+        self.sizes.get_mut().clear();
         let lines = self.compute_lines(&painter);
         let layout = self.make_layout(&painter, &lines, self.s.map.root);
         self.view_root = saved;
         let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
         let map = &self.s.map;

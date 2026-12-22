@@ -9,6 +9,23 @@ pub struct ImageCache {
     pub ctx: Option<egui::Context>,
     /// Ordner der Map: relative Bildpfade (Freeplane) gelten relativ dazu
     pub base: std::cell::RefCell<Option<std::path::PathBuf>>,
+    /// Schlüssel berechneter Bilder (Korrekturen, Form, Schatten), älteste zuerst
+    pub(crate) derived: std::cell::RefCell<std::collections::VecDeque<String>>,
+}
+
+/// So viele berechnete Bilder bleiben im Speicher; beim Ziehen eines Reglers entsteht je Stufe eines.
+const DERIVED_MAX: usize = 64;
+
+/// Schlüssel im Zwischenspeicher. Berechnete Bilder heißen nach Aussehen und Prüfsumme: ein
+/// eingebettetes Bild steht ganz in seinem Schlüssel und läge sonst je Reglerstufe erneut im Speicher.
+fn slot(key: &str) -> std::borrow::Cow<'_, str> {
+    use std::hash::{Hash, Hasher};
+    let Some((look, base)) = key.strip_prefix("fx:").and_then(|k| k.split_once('|')) else {
+        return key.into();
+    };
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    base.hash(&mut h);
+    format!("fx:{look}|{}-{:016x}", base.len(), h.finish()).into()
 }
 
 pub(crate) struct ImageEntry {
@@ -19,9 +36,42 @@ pub(crate) struct ImageEntry {
     pub(super) rgba: Option<egui::ColorImage>,
 }
 
+/// Kleine Bilder bleiben, wie sie sind, große auf höchstens `side` Pixel je Seite.
+fn shrink(img: &image::DynamicImage, side: u32) -> image::RgbaImage {
+    if img.width().max(img.height()) > side { img.thumbnail(side, side).to_rgba8() } else { img.to_rgba8() }
+}
+
+/// Längste Seite für ein weiteres Bild, wenn schon `pixels` Bildpunkte im Speicher liegen (je 4 Byte):
+/// scharf auf hochauflösenden Bildschirmen, bei Maps mit sehr vielen Bildern sparsamer.
+fn side_for(pixels: usize) -> u32 {
+    match pixels / (1024 * 1024) {
+        0..=23 => 2048,
+        24..=47 => 1024,
+        _ => 720,
+    }
+}
+
 impl ImageCache {
+    fn max_side(&self) -> u32 {
+        let area = |[w, h]: [usize; 2]| w * h;
+        let pixels = self.entries.borrow().values().flatten().map(|e| e.tex.as_ref().map(|t| area(t.resolution())).or(e.rgba.as_ref().map(|c| area(c.resolution()))).unwrap_or(0)).sum();
+        side_for(pixels)
+    }
     pub(super) fn load(&self, key: &str) {
-        if self.entries.borrow().contains_key(key) {
+        let slot = slot(key);
+        if self.entries.borrow().contains_key(slot.as_ref()) {
+            return;
+        }
+        if let Some((fx, base)) = mindfrei_core::imaging::split_key(key) {
+            let entry = self.derive(&fx, base);
+            self.entries.borrow_mut().insert(slot.to_string(), entry);
+            let mut old = self.derived.borrow_mut();
+            old.push_back(slot.into_owned());
+            if old.len() > DERIVED_MAX {
+                if let Some(k) = old.pop_front() {
+                    self.entries.borrow_mut().remove(&k);
+                }
+            }
             return;
         }
         let entry = (|| {
@@ -37,7 +87,7 @@ impl ImageCache {
                     img.write_to(&mut out, image::ImageFormat::Png).ok()?;
                     (out.into_inner(), "image/png")
                 };
-                let small = img.thumbnail(720, 560).to_rgba8();
+                let small = shrink(&img, self.max_side());
                 let size = (img.width() as f32, img.height() as f32);
                 let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
                 return Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) });
@@ -60,7 +110,7 @@ impl ImageCache {
                 } else {
                     (bytes, mime)
                 };
-                let small = img.thumbnail(720, 560).to_rgba8();
+                let small = shrink(&img, self.max_side());
                 let size = (img.width() as f32, img.height() as f32);
                 let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
                 Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) })
@@ -75,15 +125,37 @@ impl ImageCache {
     }
 }
 
+impl ImageCache {
+    /// Vorschau eines Bilds mit Korrekturen; die volle Auflösung berechnet erst der Export (`bytes`).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn derive(&self, fx: &mindfrei_core::imaging::Fx, base: &str) -> Option<ImageEntry> {
+        self.load(base);
+        let (size, img) = {
+            let map = self.entries.borrow();
+            let e = map.get(base)?.as_ref()?;
+            (e.size, image::load_from_memory(&e.bytes).ok()?)
+        };
+        let img = if img.width() > 720 || img.height() > 560 { img.thumbnail(720, 560) } else { img };
+        let out = mindfrei_core::imaging::apply(&img, fx);
+        let ci = egui::ColorImage::from_rgba_unmultiplied([out.width() as usize, out.height() as usize], out.as_raw());
+        Some(ImageEntry { size, tex: None, bytes: Vec::new(), mime: "image/png", rgba: Some(ci) })
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn derive(&self, _: &mindfrei_core::imaging::Fx, _: &str) -> Option<ImageEntry> {
+        None
+    }
+}
+
 impl Images for ImageCache {
     fn size(&self, key: &str) -> Option<(f32, f32)> {
         self.load(key);
-        self.entries.borrow().get(key)?.as_ref().map(|e| e.size)
+        self.entries.borrow().get(slot(key).as_ref())?.as_ref().map(|e| e.size)
     }
     fn texture(&self, key: &str) -> Option<egui::TextureId> {
         self.load(key);
         let mut map = self.entries.borrow_mut();
-        let e = map.get_mut(key)?.as_mut()?;
+        let e = map.get_mut(slot(key).as_ref())?.as_mut()?;
         if e.tex.is_none() {
             let ctx = self.ctx.as_ref()?;
             let img = e.rgba.take()?;
@@ -94,8 +166,13 @@ impl Images for ImageCache {
         e.tex.as_ref().map(|t| t.id())
     }
     fn bytes(&self, key: &str) -> Option<(Vec<u8>, &'static str)> {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some((fx, base)) = mindfrei_core::imaging::split_key(key) {
+            let img = image::load_from_memory(&self.bytes(base)?.0).ok()?;
+            return Some((mindfrei_core::imaging::png(&mindfrei_core::imaging::apply(&img, &fx))?, "image/png"));
+        }
         self.load(key);
-        self.entries.borrow().get(key)?.as_ref().map(|e| (e.bytes.clone(), e.mime))
+        self.entries.borrow().get(slot(key).as_ref())?.as_ref().map(|e| (e.bytes.clone(), e.mime))
     }
 }
 
@@ -147,4 +224,19 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         pen.out
     };
     svg_document(&build, &framed, theme, crate::theme::is_no_color(map.style.background.as_deref()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn many_images_use_less_memory_each() {
+        let big = image::DynamicImage::new_rgba8(3000, 1500);
+        assert_eq!(shrink(&big, side_for(0)).dimensions(), (2048, 1024));
+        assert_eq!(shrink(&big, side_for(30 << 20)).width(), 1024);
+        assert_eq!(shrink(&big, side_for(500 << 20)).width(), 720);
+        let small = image::DynamicImage::new_rgba8(300, 200);
+        assert_eq!(shrink(&small, 2048).dimensions(), (300, 200));
+    }
 }
