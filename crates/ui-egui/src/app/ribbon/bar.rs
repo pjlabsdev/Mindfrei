@@ -29,7 +29,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
-                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) {
+                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (matches!(app.ribbon_tab, TD_TAB | TL_TAB) && !app.table_tabs_shown()) {
                     app.ribbon_tab = 2;
                 }
                 let tab = app.ribbon_tab;
@@ -105,6 +105,8 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         5 => tab_slides(app, ui, k),
         6 => tab_help(app, ui, k),
         PT_TAB => tab_format(app, ui, k),
+        TD_TAB => crate::app::table_ui::tab_table_design(app, ui, k),
+        TL_TAB => crate::app::table_ui::tab_table_layout(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }
@@ -165,6 +167,15 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                     } else {
                         app.ribbon_tab = PT_TAB;
                         app.ribbon_collapsed = false;
+                    }
+                }
+            }
+            if app.table_tabs_shown() {
+                for (tab, name, tip) in [(TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"), (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle")] {
+                    let resp = context_tab(app, ui, k, tab, name, &mut tab_rects);
+                    if resp.on_hover_text(crate::i18n::tr(tip)).clicked() {
+                        app.ribbon_collapsed = app.ribbon_tab == tab && !app.ribbon_collapsed;
+                        app.ribbon_tab = tab;
                     }
                 }
             }

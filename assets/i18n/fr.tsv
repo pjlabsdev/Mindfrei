@@ -2585,3 +2585,252 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Tabelle zeichnen	Dessiner un tableau
+Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Sélectionner une cellule, une colonne, une ligne ou tout le tableau
+Zelle auswählen	Sélectionner la cellule
+Spalte auswählen	Sélectionner la colonne
+Zeile auswählen	Sélectionner la ligne
+Tabelle auswählen	Sélectionner le tableau
+Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)	Afficher les bordures absentes en pointillés (à l’écran seulement)
+Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite	Alignement, marges, hauteur de ligne et largeur de colonne
+Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen	Tracez des lignes dans le tableau pour fractionner des cellules ; faites glisser dans un espace vide pour dessiner un nouveau tableau
+Linien zwischen Zellen wegnehmen: die Zellen werden verbunden	Supprimer les lignes entre les cellules : les cellules sont fusionnées
+Darüber	Au-dessus
+Darunter	En dessous
+Zeilen oberhalb einfügen	Insérer des lignes au-dessus
+Zeilen unterhalb einfügen	Insérer des lignes en dessous
+Zellen …	Cellules …
+Einzelne Zellen einfügen und die übrigen verschieben	Insérer des cellules isolées et décaler les autres
+Spalten nach links einfügen	Insérer des colonnes à gauche
+Spalten nach rechts einfügen	Insérer des colonnes à droite
+Zellen, Spalten, Zeilen oder die Tabelle löschen	Supprimer des cellules, des colonnes, des lignes ou le tableau
+Zellen löschen …	Supprimer les cellules …
+Spalten löschen	Supprimer les colonnes
+Zeilen löschen	Supprimer les lignes
+Tabelle löschen	Supprimer le tableau
+Zusammenführen	Fusionner
+Markierte Zellen zu einer verbinden	Fusionner les cellules sélectionnées en une seule
+Markierte Zellen in mehrere teilen	Fractionner les cellules sélectionnées en plusieurs
+Tabelle teilen	Fractionner le tableau
+Ab dieser Zeile eine eigene Tabelle in einem neuen Thema	À partir de cette ligne, un tableau séparé dans un nouveau sujet
+Zellengröße	Taille de la cellule
+Auto-\nAnpassen	Ajustement\nauto
+Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajuster la largeur des colonnes au contenu ou à la fenêtre, ou la figer
+Inhalt automatisch anpassen	Ajuster au contenu
+Fenster automatisch anpassen	Ajuster à la fenêtre
+Feste Spaltenbreite	Largeur de colonne fixe
+Zeilenhöhe	Hauteur de ligne
+Zeilen gleichmäßig verteilen	Distribuer les lignes uniformément
+Spalten gleichmäßig verteilen	Distribuer les colonnes uniformément
+Text {} {}	Texte {} {}
+Text-\nrichtung	Orientation\ndu texte
+Textrichtung	Orientation du texte
+Text in den markierten Zellen drehen	Faire pivoter le texte des cellules sélectionnées
+Zellen-\nabstände	Marges de\nla cellule
+Abstand zwischen Rahmen und Text	Espace entre la bordure et le texte
+Zeilen nach bis zu drei Spalten sortieren	Trier les lignes selon trois colonnes au maximum
+In Text	En texte
+Tabelle in normalen Text umwandeln	Convertir le tableau en texte normal
+In der Zelle rechnen: Summe, Mittelwert, eigene Formel	Calculer dans la cellule : somme, moyenne, formule personnelle
+Transponieren	Transposer
+Zeilen und Spalten vertauschen	Permuter lignes et colonnes
+Spalte hier einfügen	Insérer une colonne ici
+Zeile hier einfügen	Insérer une ligne ici
+{}×{}-Tabelle	Tableau {}×{}
+Tabelle einfügen …	Insérer un tableau …
+Text in Tabelle umwandeln …	Convertir le texte en tableau …
+Text in Tabelle umwandeln	Convertir le texte en tableau
+Dafür zuerst eine Tabelle auswählen	Sélectionnez d’abord un tableau
+Zellen einfügen …	Insérer des cellules …
+Zellen teilen …	Fractionner les cellules …
+Tabelleneigenschaften …	Propriétés du tableau …
+Tabelleneigenschaften	Propriétés du tableau
+Weitere Farben:	Autres couleurs :
+Wie das Thema	Comme le sujet
+Überschrift	Ligne d’en-tête
+Erste Zeile hervorheben	Mettre en évidence la première ligne
+Ergebniszeile	Ligne de total
+Letzte Zeile hervorheben	Mettre en évidence la dernière ligne
+Gebänderte Zeilen	Lignes à bandes
+Zeilen abwechselnd tönen	Ombrer une ligne sur deux
+Erste Spalte	Première colonne
+Erste Spalte hervorheben	Mettre en évidence la première colonne
+Letzte Spalte	Dernière colonne
+Letzte Spalte hervorheben	Mettre en évidence la dernière colonne
+Gebänderte Spalten	Colonnes à bandes
+Spalten abwechselnd tönen	Ombrer une colonne sur deux
+Alle Tabellenformatvorlagen	Tous les styles de tableau
+Hintergrundfarbe der markierten Zellen	Couleur de fond des cellules sélectionnées
+Wie die Formatvorlage	Comme le style
+Farbe der Rahmenlinien	Couleur des bordures
+Rahmenlinien der markierten Zellen setzen oder entfernen	Ajouter ou supprimer les bordures des cellules sélectionnées
+Rahmen\nübertragen	Reproduire\nla bordure
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Passez le stylet sur les lignes pour leur donner ce style, cette épaisseur et cette couleur
+Stiftart: Muster der Rahmenlinien	Style de stylet : motif des bordures
+Stiftstärke: Breite der Rahmenlinien	Épaisseur du stylet : largeur des bordures
+Stiftfarbe	Couleur du stylet
+Kein	Aucun
+Kein Rahmen	Aucune bordure
+{} Pt.	{} pt
+0,5	0,5
+Rahmenlinie unten	Bordure inférieure
+Rahmenlinie oben	Bordure supérieure
+Rahmenlinie links	Bordure gauche
+Rahmenlinie rechts	Bordure droite
+Alle Rahmenlinien	Toutes les bordures
+Rahmenlinien außen	Bordures extérieures
+Rahmenlinien innen	Bordures intérieures
+Innere horizontale Rahmenlinie	Bordure intérieure horizontale
+Innere vertikale Rahmenlinie	Bordure intérieure verticale
+Gitternetz	Quadrillage
+Gitternetzlinien anzeigen	Afficher le quadrillage
+Zellen nach rechts verschieben	Décaler les cellules vers la droite
+Zellen nach unten verschieben	Décaler les cellules vers le bas
+Ganze Zeile einfügen	Insérer une ligne entière
+Ganze Spalte einfügen	Insérer une colonne entière
+Zellen einfügen	Insérer des cellules
+Zellen nach links verschieben	Décaler les cellules vers la gauche
+Zellen nach oben verschieben	Décaler les cellules vers le haut
+Ganze Zeile löschen	Supprimer la ligne entière
+Ganze Spalte löschen	Supprimer la colonne entière
+Zellen löschen	Supprimer des cellules
+Tabellengröße	Taille du tableau
+Spaltenanzahl:	Nombre de colonnes :
+Zeilenanzahl:	Nombre de lignes :
+Einstellung für optimale Breite	Comportement de l’ajustement automatique
+Feste Spaltenbreite:	Largeur de colonne fixe :
+Optimale Breite: Inhalt	Ajuster au contenu
+Optimale Breite: Fenster	Ajuster à la fenêtre
+Abmessungen für neue Tabellen speichern	Mémoriser les dimensions pour les nouveaux tableaux
+Zellen vor dem Teilen zusammenführen	Fusionner les cellules avant de fractionner
+Ausrichtung im Thema	Alignement dans le sujet
+Standardmäßige Zellenbegrenzungen	Marges de cellule par défaut
+Eigene Abstände	Marges personnalisées
+Links und rechts:	Gauche et droite :
+Oben und unten:	Haut et bas :
+Zeile	Ligne
+Spalte	Colonne
+Spalten	Colonnes
+Zeile {}	Ligne {}
+Zeilen {} bis {}	Lignes {} à {}
+Mindesthöhe festlegen:	Définir la hauteur minimale :
+Spalte {}	Colonne {}
+Spalten {} bis {}	Colonnes {} à {}
+Bevorzugte Breite:	Largeur préférée :
+Vertikale Ausrichtung	Alignement vertical
+Sortieren nach	Trier par
+Anschließend nach	Puis par
+Aufsteigend	Croissant
+Absteigend	Décroissant
+(ohne)	(aucune)
+Zahl	Nombre
+Liste enthält	La liste contient
+Keine Überschrift	Pas de ligne d’en-tête
+Formel in Zelle	Formule dans la cellule
+Formel für Zelle {}:	Formule pour la cellule {} :
+Funktion einfügen	Insérer une fonction
+Funktion:	Fonction :
+Zahlenformat:	Format de nombre :
+Ergebnis: {}	Résultat : {}
+Zellen heißen wie in einer Tabellenkalkulation A1, B2:B5; ABOVE, BELOW, LEFT und RIGHT meinen die Zellen daneben. F9 rechnet neu.	Les cellules se nomment comme dans un tableur : A1, B2:B5 ; ABOVE, BELOW, LEFT et RIGHT désignent les cellules voisines. F9 recalcule.
+Tabelle in Text umwandeln	Convertir le tableau en texte
+Text trennen durch	Séparer le texte par
+Text trennen bei	Séparer le texte à
+Absatzmarken	Marques de paragraphe
+Tabstopps	Tabulations
+Semikolons	Points-virgules
+Kommas	Virgules
+Andere:	Autre :
+Formatvorlagen, Schattierung und Rahmen der Tabelle	Styles, trame de fond et bordures du tableau
+Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle	Lignes, colonnes, taille, alignement et données du tableau
+Tabelle einfügen: Größe im Raster aufziehen, zeichnen, aus Text oder als Schnelltabelle	Insérer un tableau : choisir la taille dans la grille, le dessiner, à partir de texte ou comme tableau rapide
+Tabellarische Liste	Liste tabulaire
+Gegenüberstellung	Comparaison
+Stundenplan	Emploi du temps
+Kostenaufstellung	Détail des coûts
+Schnelltabellen	Tableaux rapides
+Schlicht	Simple
+Raster hell	Grille claire
+Raster mit farbigem Kopf	Grille avec en-tête coloré
+Raster kräftig	Grille soutenue
+Liste mit farbigem Kopf	Liste avec en-tête coloré
+Liste auf Farbe	Liste sur couleur
+Liste mit farbigem Text	Liste avec texte coloré
+Grau	Gris
+Türkis	Turquoise
+Mo	Lun
+Di	Mar
+Mi	Mer
+Do	Jeu
+Fr	Ven
+Sa	Sam
+So	Dim
+Punkt A	Point A
+Punkt B	Point B
+Punkt C	Point C
+Posten	Poste
+Menge	Quantité
+Betrag	Montant
+Arbeit	Travail
+Versand	Livraison
+Kriterium	Critère
+Variante 1	Option 1
+Variante 2	Option 2
+Vorteile	Avantages
+Nachteile	Inconvénients
+Zeichnen	Dessiner
+Schattierung	Trame de fond
+Tabellenentwurf	Création de tableau
+Tabellenlayout	Disposition du tableau
+Tabellenformatoptionen	Options de style de tableau
+Tabellenformatvorlagen	Styles de tableau
+Tabellenformatvorlage	Style de tableau
+oben	en haut
+mittig	au milieu
+unten	en bas
+zentriert	centré
+Designfarben	Couleurs du thème
+Standardfarben	Couleurs standard
+Formeln neu berechnen	Recalculer les formules
+Groß-/Kleinschreibung in Zellen	Modifier la casse dans les cellules
+Schnelltabelle	Tableau rapide
+Schrift in Zellen größer oder kleiner	Agrandir ou réduire la police dans les cellules
+Tabelle sortieren	Trier le tableau
+Zeilen und Spalten verteilen	Distribuer lignes et colonnes
+Zelle bearbeiten	Modifier la cellule
+Zellen einfügen und füllen	Coller des cellules
+Zellen formatieren	Mettre en forme les cellules
+Zellen in mehrere teilen	Fractionner des cellules en plusieurs
+Zellinhalte löschen	Effacer le contenu des cellules
+der Punkt ist gesperrt	le sujet est verrouillé
+der Punkt hat keine Tabelle	le sujet n’a pas de tableau
+der Punkt hat schon eine Tabelle	le sujet a déjà un tableau
+höchstens {} Zeilen	{} lignes au maximum
+höchstens {} Spalten	{} colonnes au maximum
+höchstens {} Zeilen und {} Spalten	{} lignes et {} colonnes au maximum
+Zelle {}/{} liegt außerhalb der Tabelle ({} Zeilen, {} Spalten)	la cellule {}/{} est hors du tableau ({} lignes, {} colonnes)
+zum Verbinden mindestens zwei Zellen wählen	sélectionnez au moins deux cellules à fusionner
+der Bereich schneidet eine verbundene Zelle – zuerst teilen oder größer wählen	la plage coupe une cellule fusionnée – fractionnez-la d’abord ou élargissez la sélection
+die Zelle ist nicht verbunden	la cellule n’est pas fusionnée
+in diesem Bereich steht keine Zahl	aucun nombre dans cette plage
+nach dem Tauschen wären es mehr als {} Zeilen oder {} Spalten	après permutation, il y aurait plus de {} lignes ou {} colonnes
+in diesen Zeilen oder Spalten sind Zellen verbunden – zuerst teilen	des cellules sont fusionnées dans ces lignes ou colonnes – fractionnez-les d’abord
+die Formel ist leer	la formule est vide
+die Formel ist ab „{}“ nicht verständlich	la formule est incompréhensible à partir de « {} »
+die Formel teilt durch null oder wird zu groß	la formule divise par zéro ou donne un nombre trop grand
+die Formel ist zu tief verschachtelt	la formule est trop imbriquée
+in der Formel fehlt eine schließende Klammer	il manque une parenthèse fermante dans la formule
+in der Formel fehlt ein Wert	il manque une valeur dans la formule
+die Zelle {} gibt es nicht	la cellule {} n’existe pas
+„{}“ ist in einer Formel nicht bekannt	« {} » est inconnu dans une formule
+„{}“ ist keine Zahl	« {} » n’est pas un nombre
+nach {} fehlt die Klammer	il manque la parenthèse après {}
+„{}“ ist keine Zelle	« {} » n’est pas une cellule
+den Bereich {}:{} gibt es nicht	la plage {}:{} n’existe pas
+eine Spalte zum Sortieren angeben	indiquez une colonne de tri
+Tabellen mit verbundenen Zellen lassen sich nicht sortieren	les tableaux avec des cellules fusionnées ne peuvent pas être triés
+kein Text zum Umwandeln	aucun texte à convertir
+die Tabelle lässt sich nur zwischen zwei Zeilen teilen	le tableau ne peut être fractionné qu’entre deux lignes
+hier geht eine verbundene Zelle durch – zuerst teilen	une cellule fusionnée passe ici – fractionnez-la d’abord
+Zeilenhöhe in Pixeln	Hauteur de ligne en pixels
+Spaltenbreite in Pixeln	Largeur de colonne en pixels

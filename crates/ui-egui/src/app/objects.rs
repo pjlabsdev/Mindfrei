@@ -9,7 +9,7 @@ use super::*;
 use egui::{RichText, Ui};
 use serde_json::Value as Json;
 
-mod formula_table;
+mod formula_win;
 mod boards;
 mod cards;
 use cards::*;
@@ -33,44 +33,6 @@ pub struct Board {
     pub focus_idea: bool,
     /// Filter der Kanban-Karten (Text, Tag, Verantwortliche)
     pub filter: String,
-}
-
-/// Offenes Tabellenfenster: Tabelle (mit Gestaltung), gewählter Bereich, Einfügetext.
-pub struct TableEdit {
-    pub id: NodeId,
-    pub t: mindfrei_core::table::Table,
-    pub paste: String,
-    /// Anker (Zeile, Spalte) und Ende (Zeile, Spalte) der Auswahl
-    pub sel: (usize, usize, usize, usize),
-    pub color: [u8; 3],
-    /// gewählte Rechenart (Index in `CALCS`)
-    pub calc: usize,
-    /// letzte Fehlermeldung
-    pub msg: String,
-}
-
-impl TableEdit {
-    /// Gewählter Bereich (oben, links, unten, rechts), um verbundene Zellen erweitert.
-    pub fn range(&self) -> (usize, usize, usize, usize) {
-        let (mut r0, mut c0) = (self.sel.0.min(self.sel.2), self.sel.1.min(self.sel.3));
-        let (mut r1, mut c1) = (self.sel.0.max(self.sel.2), self.sel.1.max(self.sel.3));
-        loop {
-            let mut grew = false;
-            for m in &self.t.fmt.merges {
-                let inter = m.row <= r1 && r0 < m.row + m.rows && m.col <= c1 && c0 < m.col + m.cols;
-                if inter && (m.row < r0 || m.col < c0 || m.row + m.rows - 1 > r1 || m.col + m.cols - 1 > c1) {
-                    r0 = r0.min(m.row);
-                    c0 = c0.min(m.col);
-                    r1 = r1.max(m.row + m.rows - 1);
-                    c1 = c1.max(m.col + m.cols - 1);
-                    grew = true;
-                }
-            }
-            if !grew {
-                return (r0, c0, r1, c1);
-            }
-        }
-    }
 }
 
 /// Beispiele für das Formelfenster.

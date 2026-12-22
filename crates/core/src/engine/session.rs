@@ -178,6 +178,23 @@ impl Session {
         Ok(ok)
     }
 
+    /// Führt mehrere Befehle als einen Schritt im Verlauf aus – alle oder keinen.
+    pub fn execute_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Result<Vec<Json>> {
+        let (before, sel, dirty) = (self.map.clone(), self.sel, self.dirty);
+        self.quiet = true;
+        let ran: Result<Vec<Json>> = steps.into_iter().map(|(id, p)| self.execute(id, p)).collect();
+        self.quiet = false;
+        if ran.is_err() {
+            (self.map, self.sel, self.dirty) = (before, sel, dirty);
+        } else if before != self.map {
+            self.undo.push((label.to_string(), before));
+            self.trim_undo();
+            self.redo.clear();
+            self.dirty = true;
+        }
+        ran
+    }
+
     /// Für Aufrufer ohne Oberfläche (CLI, MCP): Dateidialoge sind dort Fehler.
     pub fn execute_headless(&mut self, id: &str, params: Json) -> Result<Json> {
         let r = self.execute(id, params)?;

@@ -222,14 +222,16 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Tabela
 
-**Inserir › Tabela** cria uma tabela dentro do tópico ou a abre para edição.
+**Inserir › Tabela** abre uma grade: passe pelos quadrados até o tamanho estar certo (o mapa já mostra a tabela como prévia) e clique. O menu oferece ainda **Inserir tabela …** com números exatos, **Desenhar tabela**, **Converter texto em tabela …** e **Tabelas rápidas**, como calendário ou detalhamento de custos.
 
-- A primeira linha é a linha de cabeçalho. Um clique seleciona uma célula, Shift-clique um intervalo.
-- Inserir linhas e colunas (acima, abaixo, à esquerda, à direita) e excluí-las.
-- **Mesclar** células e dividi-las de novo, trocar linhas e colunas.
-- **Calcular:** soma, média, contagem, máximo e mínimo de uma coluna (resultado abaixo) ou de uma linha (resultado à direita).
-- Definir a cor da célula e a largura da coluna.
-- **Colar de planilha:** cole células separadas por tabulação, ponto e vírgula ou vírgula; isso substitui a tabela.
+- **Escrever:** clique em uma célula e digite. `Tab` vai para a próxima célula e acrescenta uma linha depois da última, `Shift+Tab` volta, Enter cria um parágrafo na célula.
+- **Selecionar:** arraste sobre as células. Um clique à esquerda de uma linha ou acima de uma coluna a seleciona inteira; a alça no canto superior esquerdo, a tabela toda.
+- **Redimensionar:** arraste as linhas entre linhas ou colunas. Um clique duplo na linha de uma coluna ajusta a largura ao conteúdo.
+- **Inserir e excluir:** o ⊕ na borda da tabela, um clique com o botão direito ou a guia **Layout da tabela**. Backspace exclui as linhas ou colunas inteiras selecionadas, `Delete` apenas esvazia as células.
+- **Formatar:** enquanto uma tabela está selecionada, a guia **Design da tabela** oferece estilos, sombreamento e bordas. Negrito, itálico, sublinhado, tamanho, cor e alinhamento da guia Início valem para as células selecionadas.
+- **Calcular:** **Layout da tabela › Fórmula**, por exemplo `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcula.
+
+> `Esc` sai da tabela e seleciona o tópico novamente.
 
 ## Fórmula
 

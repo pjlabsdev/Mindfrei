@@ -5,6 +5,9 @@ use super::*;
 impl Mindfrei {
     /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
     pub(super) fn run(&mut self, id: &str) {
+        if self.table_run(id) {
+            return;
+        }
         match id {
             "node.child" => self.add_child(),
             "node.sibling" => self.add_sibling(),

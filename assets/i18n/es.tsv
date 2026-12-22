@@ -2585,3 +2585,252 @@ Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
 Schritte für Rückgängig:	Pasos para deshacer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
 Links öffnen	Abrir enlaces
+Tabelle zeichnen	Dibujar tabla
+Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Seleccionar una celda, columna, fila o toda la tabla
+Zelle auswählen	Seleccionar celda
+Spalte auswählen	Seleccionar columna
+Zeile auswählen	Seleccionar fila
+Tabelle auswählen	Seleccionar tabla
+Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)	Mostrar los bordes que faltan con líneas discontinuas (solo en pantalla)
+Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite	Alineación, márgenes, alto de fila y ancho de columna
+Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen	Trace líneas en la tabla para dividir celdas; arrastre en un espacio vacío para dibujar una tabla nueva
+Linien zwischen Zellen wegnehmen: die Zellen werden verbunden	Quitar líneas entre celdas: las celdas se combinan
+Darüber	Encima
+Darunter	Debajo
+Zeilen oberhalb einfügen	Insertar filas encima
+Zeilen unterhalb einfügen	Insertar filas debajo
+Zellen …	Celdas …
+Einzelne Zellen einfügen und die übrigen verschieben	Insertar celdas sueltas y desplazar las demás
+Spalten nach links einfügen	Insertar columnas a la izquierda
+Spalten nach rechts einfügen	Insertar columnas a la derecha
+Zellen, Spalten, Zeilen oder die Tabelle löschen	Eliminar celdas, columnas, filas o la tabla
+Zellen löschen …	Eliminar celdas …
+Spalten löschen	Eliminar columnas
+Zeilen löschen	Eliminar filas
+Tabelle löschen	Eliminar tabla
+Zusammenführen	Combinar
+Markierte Zellen zu einer verbinden	Combinar las celdas seleccionadas en una
+Markierte Zellen in mehrere teilen	Dividir las celdas seleccionadas en varias
+Tabelle teilen	Dividir tabla
+Ab dieser Zeile eine eigene Tabelle in einem neuen Thema	A partir de esta fila, una tabla propia en un tema nuevo
+Zellengröße	Tamaño de celda
+Auto-\nAnpassen	Auto-\najustar
+Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajustar el ancho de columna al contenido o a la ventana, o fijarlo
+Inhalt automatisch anpassen	Autoajustar al contenido
+Fenster automatisch anpassen	Autoajustar a la ventana
+Feste Spaltenbreite	Ancho de columna fijo
+Zeilenhöhe	Alto de fila
+Zeilen gleichmäßig verteilen	Distribuir filas uniformemente
+Spalten gleichmäßig verteilen	Distribuir columnas uniformemente
+Text {} {}	Texto {} {}
+Text-\nrichtung	Dirección\ndel texto
+Textrichtung	Dirección del texto
+Text in den markierten Zellen drehen	Girar el texto de las celdas seleccionadas
+Zellen-\nabstände	Márgenes\nde celda
+Abstand zwischen Rahmen und Text	Espacio entre el borde y el texto
+Zeilen nach bis zu drei Spalten sortieren	Ordenar filas por hasta tres columnas
+In Text	A texto
+Tabelle in normalen Text umwandeln	Convertir la tabla en texto normal
+In der Zelle rechnen: Summe, Mittelwert, eigene Formel	Calcular en la celda: suma, promedio, fórmula propia
+Transponieren	Transponer
+Zeilen und Spalten vertauschen	Intercambiar filas y columnas
+Spalte hier einfügen	Insertar columna aquí
+Zeile hier einfügen	Insertar fila aquí
+{}×{}-Tabelle	Tabla de {}×{}
+Tabelle einfügen …	Insertar tabla …
+Text in Tabelle umwandeln …	Convertir texto en tabla …
+Text in Tabelle umwandeln	Convertir texto en tabla
+Dafür zuerst eine Tabelle auswählen	Seleccione primero una tabla
+Zellen einfügen …	Insertar celdas …
+Zellen teilen …	Dividir celdas …
+Tabelleneigenschaften …	Propiedades de la tabla …
+Tabelleneigenschaften	Propiedades de la tabla
+Weitere Farben:	Más colores:
+Wie das Thema	Igual que el tema
+Überschrift	Fila de encabezado
+Erste Zeile hervorheben	Resaltar la primera fila
+Ergebniszeile	Fila de totales
+Letzte Zeile hervorheben	Resaltar la última fila
+Gebänderte Zeilen	Filas con bandas
+Zeilen abwechselnd tönen	Sombrear filas alternas
+Erste Spalte	Primera columna
+Erste Spalte hervorheben	Resaltar la primera columna
+Letzte Spalte	Última columna
+Letzte Spalte hervorheben	Resaltar la última columna
+Gebänderte Spalten	Columnas con bandas
+Spalten abwechselnd tönen	Sombrear columnas alternas
+Alle Tabellenformatvorlagen	Todos los estilos de tabla
+Hintergrundfarbe der markierten Zellen	Color de fondo de las celdas seleccionadas
+Wie die Formatvorlage	Igual que el estilo
+Farbe der Rahmenlinien	Color de las líneas de borde
+Rahmenlinien der markierten Zellen setzen oder entfernen	Poner o quitar los bordes de las celdas seleccionadas
+Rahmen\nübertragen	Copiar\nborde
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Pase el lápiz por las líneas para darles este tipo, grosor y color
+Stiftart: Muster der Rahmenlinien	Estilo de pluma: patrón de las líneas de borde
+Stiftstärke: Breite der Rahmenlinien	Grosor de pluma: ancho de las líneas de borde
+Stiftfarbe	Color de pluma
+Kein	Ninguno
+Kein Rahmen	Sin borde
+{} Pt.	{} pto
+0,5	0,5
+Rahmenlinie unten	Borde inferior
+Rahmenlinie oben	Borde superior
+Rahmenlinie links	Borde izquierdo
+Rahmenlinie rechts	Borde derecho
+Alle Rahmenlinien	Todos los bordes
+Rahmenlinien außen	Bordes externos
+Rahmenlinien innen	Bordes internos
+Innere horizontale Rahmenlinie	Borde horizontal interno
+Innere vertikale Rahmenlinie	Borde vertical interno
+Gitternetz	Cuadrícula
+Gitternetzlinien anzeigen	Ver cuadrícula
+Zellen nach rechts verschieben	Desplazar celdas a la derecha
+Zellen nach unten verschieben	Desplazar celdas hacia abajo
+Ganze Zeile einfügen	Insertar toda la fila
+Ganze Spalte einfügen	Insertar toda la columna
+Zellen einfügen	Insertar celdas
+Zellen nach links verschieben	Desplazar celdas a la izquierda
+Zellen nach oben verschieben	Desplazar celdas hacia arriba
+Ganze Zeile löschen	Eliminar toda la fila
+Ganze Spalte löschen	Eliminar toda la columna
+Zellen löschen	Eliminar celdas
+Tabellengröße	Tamaño de la tabla
+Spaltenanzahl:	Número de columnas:
+Zeilenanzahl:	Número de filas:
+Einstellung für optimale Breite	Comportamiento de autoajuste
+Feste Spaltenbreite:	Ancho de columna fijo:
+Optimale Breite: Inhalt	Autoajustar al contenido
+Optimale Breite: Fenster	Autoajustar a la ventana
+Abmessungen für neue Tabellen speichern	Recordar dimensiones para tablas nuevas
+Zellen vor dem Teilen zusammenführen	Combinar celdas antes de dividir
+Ausrichtung im Thema	Alineación en el tema
+Standardmäßige Zellenbegrenzungen	Márgenes de celda predeterminados
+Eigene Abstände	Márgenes propios
+Links und rechts:	Izquierda y derecha:
+Oben und unten:	Arriba y abajo:
+Zeile	Fila
+Spalte	Columna
+Spalten	Columnas
+Zeile {}	Fila {}
+Zeilen {} bis {}	Filas {} a {}
+Mindesthöhe festlegen:	Fijar alto mínimo:
+Spalte {}	Columna {}
+Spalten {} bis {}	Columnas {} a {}
+Bevorzugte Breite:	Ancho preferido:
+Vertikale Ausrichtung	Alineación vertical
+Sortieren nach	Ordenar por
+Anschließend nach	Luego por
+Aufsteigend	Ascendente
+Absteigend	Descendente
+(ohne)	(ninguna)
+Zahl	Número
+Liste enthält	La lista tiene
+Keine Überschrift	Sin fila de encabezado
+Formel in Zelle	Fórmula en la celda
+Formel für Zelle {}:	Fórmula para la celda {}:
+Funktion einfügen	Pegar función
+Funktion:	Función:
+Zahlenformat:	Formato de número:
+Ergebnis: {}	Resultado: {}
+Zellen heißen wie in einer Tabellenkalkulation A1, B2:B5; ABOVE, BELOW, LEFT und RIGHT meinen die Zellen daneben. F9 rechnet neu.	Las celdas se nombran como en una hoja de cálculo: A1, B2:B5; ABOVE, BELOW, LEFT y RIGHT son las celdas contiguas. F9 recalcula.
+Tabelle in Text umwandeln	Convertir tabla en texto
+Text trennen durch	Separar texto con
+Text trennen bei	Separar texto en
+Absatzmarken	Marcas de párrafo
+Tabstopps	Tabulaciones
+Semikolons	Puntos y comas
+Kommas	Comas
+Andere:	Otro:
+Formatvorlagen, Schattierung und Rahmen der Tabelle	Estilos, sombreado y bordes de la tabla
+Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle	Filas, columnas, tamaño, alineación y datos de la tabla
+Tabelle einfügen: Größe im Raster aufziehen, zeichnen, aus Text oder als Schnelltabelle	Insertar una tabla: elija el tamaño en la cuadrícula, dibújela, desde texto o como tabla rápida
+Tabellarische Liste	Lista tabular
+Gegenüberstellung	Comparación
+Stundenplan	Horario
+Kostenaufstellung	Desglose de costes
+Schnelltabellen	Tablas rápidas
+Schlicht	Sencilla
+Raster hell	Cuadrícula clara
+Raster mit farbigem Kopf	Cuadrícula con encabezado de color
+Raster kräftig	Cuadrícula intensa
+Liste mit farbigem Kopf	Lista con encabezado de color
+Liste auf Farbe	Lista sobre color
+Liste mit farbigem Text	Lista con texto de color
+Grau	Gris
+Türkis	Turquesa
+Mo	Lu
+Di	Ma
+Mi	Mi
+Do	Ju
+Fr	Vi
+Sa	Sá
+So	Do
+Punkt A	Punto A
+Punkt B	Punto B
+Punkt C	Punto C
+Posten	Concepto
+Menge	Cantidad
+Betrag	Importe
+Arbeit	Trabajo
+Versand	Envío
+Kriterium	Criterio
+Variante 1	Opción 1
+Variante 2	Opción 2
+Vorteile	Ventajas
+Nachteile	Desventajas
+Zeichnen	Dibujar
+Schattierung	Sombreado
+Tabellenentwurf	Diseño de tabla
+Tabellenlayout	Disposición de tabla
+Tabellenformatoptionen	Opciones de estilo de tabla
+Tabellenformatvorlagen	Estilos de tabla
+Tabellenformatvorlage	Estilo de tabla
+oben	arriba
+mittig	en el centro
+unten	abajo
+zentriert	centrado
+Designfarben	Colores del tema
+Standardfarben	Colores estándar
+Formeln neu berechnen	Recalcular fórmulas
+Groß-/Kleinschreibung in Zellen	Cambiar mayúsculas y minúsculas en celdas
+Schnelltabelle	Tabla rápida
+Schrift in Zellen größer oder kleiner	Aumentar o reducir la fuente en celdas
+Tabelle sortieren	Ordenar tabla
+Zeilen und Spalten verteilen	Distribuir filas y columnas
+Zelle bearbeiten	Editar celda
+Zellen einfügen und füllen	Pegar celdas
+Zellen formatieren	Dar formato a celdas
+Zellen in mehrere teilen	Dividir celdas en varias
+Zellinhalte löschen	Borrar contenido de las celdas
+der Punkt ist gesperrt	el tema está bloqueado
+der Punkt hat keine Tabelle	el tema no tiene tabla
+der Punkt hat schon eine Tabelle	el tema ya tiene una tabla
+höchstens {} Zeilen	como máximo {} filas
+höchstens {} Spalten	como máximo {} columnas
+höchstens {} Zeilen und {} Spalten	como máximo {} filas y {} columnas
+Zelle {}/{} liegt außerhalb der Tabelle ({} Zeilen, {} Spalten)	la celda {}/{} está fuera de la tabla ({} filas, {} columnas)
+zum Verbinden mindestens zwei Zellen wählen	seleccione al menos dos celdas para combinar
+der Bereich schneidet eine verbundene Zelle – zuerst teilen oder größer wählen	el rango corta una celda combinada: divídala primero o seleccione más
+die Zelle ist nicht verbunden	la celda no está combinada
+in diesem Bereich steht keine Zahl	no hay ningún número en este rango
+nach dem Tauschen wären es mehr als {} Zeilen oder {} Spalten	tras el intercambio habría más de {} filas o {} columnas
+in diesen Zeilen oder Spalten sind Zellen verbunden – zuerst teilen	hay celdas combinadas en estas filas o columnas: divídalas primero
+die Formel ist leer	la fórmula está vacía
+die Formel ist ab „{}“ nicht verständlich	la fórmula no se entiende a partir de «{}»
+die Formel teilt durch null oder wird zu groß	la fórmula divide por cero o da un número demasiado grande
+die Formel ist zu tief verschachtelt	la fórmula tiene demasiados niveles
+in der Formel fehlt eine schließende Klammer	falta un paréntesis de cierre en la fórmula
+in der Formel fehlt ein Wert	falta un valor en la fórmula
+die Zelle {} gibt es nicht	la celda {} no existe
+„{}“ ist in einer Formel nicht bekannt	«{}» no se reconoce en una fórmula
+„{}“ ist keine Zahl	«{}» no es un número
+nach {} fehlt die Klammer	falta el paréntesis después de {}
+„{}“ ist keine Zelle	«{}» no es una celda
+den Bereich {}:{} gibt es nicht	el rango {}:{} no existe
+eine Spalte zum Sortieren angeben	indique una columna para ordenar
+Tabellen mit verbundenen Zellen lassen sich nicht sortieren	las tablas con celdas combinadas no se pueden ordenar
+kein Text zum Umwandeln	no hay texto que convertir
+die Tabelle lässt sich nur zwischen zwei Zeilen teilen	la tabla solo se puede dividir entre dos filas
+hier geht eine verbundene Zelle durch – zuerst teilen	una celda combinada pasa por aquí: divídala primero
+Zeilenhöhe in Pixeln	Alto de fila en píxeles
+Spaltenbreite in Pixeln	Ancho de columna en píxeles

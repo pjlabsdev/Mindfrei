@@ -222,14 +222,16 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Tableau
 
-**Insertion › Tableau** crée un tableau dans le sujet ou l’ouvre pour le modifier.
+**Insertion › Tableau** ouvre une grille : survolez les cases jusqu’à la bonne taille (la carte affiche déjà un aperçu du tableau), puis cliquez. Le menu propose aussi **Insérer un tableau …** avec des nombres exacts, **Dessiner un tableau**, **Convertir le texte en tableau …** et des **Tableaux rapides** comme un calendrier ou un détail des coûts.
 
-- La première ligne est la ligne d’en-tête. Un clic sélectionne une cellule, Maj-clic une plage.
-- Insérer des lignes et des colonnes (au-dessus, en dessous, à gauche, à droite) et les supprimer.
-- **Fusionner** des cellules et les rediviser, échanger lignes et colonnes.
-- **Calculer :** somme, moyenne, nombre, maximum, minimum pour une colonne (résultat en dessous) ou une ligne (résultat à droite).
-- Régler la couleur de cellule et la largeur de colonne.
-- **Coller depuis un tableur :** collez des cellules séparées par tabulation, point-virgule ou virgule ; cela remplace le tableau.
+- **Écrire :** cliquez dans une cellule et tapez. `Tab` passe à la cellule suivante et ajoute une ligne après la dernière, `Maj+Tab` revient en arrière, Entrée crée un paragraphe dans la cellule.
+- **Sélectionner :** faites glisser sur les cellules. Un clic à gauche d’une ligne ou au-dessus d’une colonne la sélectionne en entier, la poignée en haut à gauche tout le tableau.
+- **Redimensionner :** faites glisser les lignes entre les rangées ou les colonnes. Un double-clic sur la ligne d’une colonne ajuste la largeur au contenu.
+- **Insérer et supprimer :** le ⊕ au bord du tableau, un clic droit ou l’onglet **Disposition du tableau**. Retour arrière supprime les lignes ou colonnes entières sélectionnées, `Suppr` vide seulement les cellules.
+- **Mettre en forme :** tant qu’un tableau est sélectionné, l’onglet **Création de tableau** propose styles, trame de fond et bordures. Gras, italique, souligné, taille, couleur et alignement de l’onglet Accueil s’appliquent aux cellules sélectionnées.
+- **Calculer :** **Disposition du tableau › Formule**, par exemple `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcule.
+
+> `Esc` quitte le tableau et sélectionne à nouveau le sujet.
 
 ## Formule
 

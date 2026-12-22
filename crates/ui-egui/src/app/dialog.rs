@@ -52,7 +52,6 @@ pub struct Dialog {
     modal: bool,
     width: f32,
     enter: bool,
-    resizable: bool,
     corner: Option<(Align2, Vec2)>,
     buttons: Vec<Btn>,
     passive: bool,
@@ -68,7 +67,7 @@ impl Dialog {
     /// `title` ist schon übersetzt.
     pub fn new(title: impl Into<String>) -> Self {
         let title = title.into();
-        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, resizable: false, corner: None, buttons: Vec::new(), passive: false, on_top: false }
+        Dialog { id: Id::unique(("pj_dialog", title.clone())), title, modal: true, width: 360.0, enter: true, corner: None, buttons: Vec::new(), passive: false, on_top: false }
     }
     /// Kennung, wenn der Titel wechselt (z. B. Kennwort setzen/ändern)
     pub fn id(mut self, id: &'static str) -> Self {
@@ -98,10 +97,6 @@ impl Dialog {
     /// Eingabetaste löst die Standard-Schaltfläche nicht aus (mehrzeilige Felder).
     pub fn no_enter(mut self) -> Self {
         self.enter = false;
-        self
-    }
-    pub fn resizable(mut self) -> Self {
-        self.resizable = true;
         self
     }
     /// An eine Ecke des Fensters heften (z. B. Erinnerungen rechts unten).
@@ -139,7 +134,7 @@ impl Dialog {
             .id(self.id)
             .title_bar(false)
             .collapsible(false)
-            .resizable(self.resizable)
+            .resizable(false)
             .frame(frame)
             .order(Order::Foreground)
             .min_width(self.width);

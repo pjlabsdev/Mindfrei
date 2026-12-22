@@ -65,6 +65,14 @@ impl Pen for EguiPen<'_> {
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         egui_italic(self.painter, p, anchor, s, size, bold, c);
     }
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, (bold, italic): (bool, bool), c: Color32, deg: f32) {
+        let mut job = egui::text::LayoutJob::default();
+        job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: italic, ..Default::default() });
+        let g = self.painter.layout_job(job);
+        let a = deg.to_radians();
+        let corner = center - egui::emath::Rot2::from_angle(a) * (g.size() / 2.0);
+        self.painter.add(egui::epaint::TextShape::new(corner, g, c).with_angle(a));
+    }
 }
 
 pub(super) fn egui_italic(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
@@ -122,6 +130,11 @@ impl Pen for EguiImagePen<'_> {
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         if !text_bar(self.painter, p, anchor, s, size, c) {
             egui_italic(self.painter, p, anchor, s, size, bold, c);
+        }
+    }
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, style: (bool, bool), c: Color32, deg: f32) {
+        if size >= TEXT_BAR_BELOW {
+            EguiPen { painter: self.painter }.text_turned(center, s, size, style, c, deg)
         }
     }
     fn image(&mut self, r: Rect, key: &str) {
@@ -248,6 +261,15 @@ impl Pen for SvgPen<'_> {
         self.text(p, anchor, s, size, bold, c);
         let tail = self.out.split_off(before).replacen("<text ", "<text font-style=\"italic\" ", 1);
         self.out.push_str(&tail);
+    }
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, (bold, italic): (bool, bool), c: Color32, deg: f32) {
+        self.out.push_str(&format!("<g transform=\"rotate({deg} {:.1} {:.1})\">", center.x, center.y));
+        if italic {
+            self.text_italic(center, Align2::CENTER_CENTER, s, size, bold, c);
+        } else {
+            self.text(center, Align2::CENTER_CENTER, s, size, bold, c);
+        }
+        self.out.push_str("</g>\n");
     }
     fn image(&mut self, r: Rect, key: &str) {
         if let Some((bytes, mime)) = self.images.bytes(key) {

@@ -183,7 +183,7 @@ impl Mindfrei {
             layout_cache: None,
             sizes: Default::default(),
             formula_edit: None,
-            table_edit: None,
+            tbl: Default::default(),
             slides: Default::default(),
             page_rename: None,
             board: Default::default(),

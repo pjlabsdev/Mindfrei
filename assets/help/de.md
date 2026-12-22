@@ -222,14 +222,16 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Tabelle
 
-**Einfügen › Tabelle** legt eine Tabelle im Punkt an oder öffnet sie zum Bearbeiten.
+**Einfügen › Tabelle** öffnet ein Raster: über die Kästchen fahren, bis die Größe stimmt (die Map zeigt die Tabelle schon als Vorschau), und klicken. Das Menü bietet außerdem **Tabelle einfügen …** mit genauen Zahlen, **Tabelle zeichnen**, **Text in Tabelle umwandeln …** und **Schnelltabellen** wie Kalender oder Kostenaufstellung.
 
-- Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt-Klick einen Bereich.
-- Zeilen und Spalten einfügen (darüber, darunter, links, rechts) und löschen.
-- Zellen **verbinden** und wieder teilen, Zeilen und Spalten tauschen.
-- **Berechnen:** Summe, Mittelwert, Anzahl, Maximum, Minimum für eine Spalte (Ergebnis darunter) oder eine Zeile (Ergebnis rechts).
-- Zellfarbe und Spaltenbreite einstellen.
-- **Aus Tabellenkalkulation einfügen:** Zellen mit Tab, Semikolon oder Komma getrennt einfügen; das ersetzt die Tabelle.
+- **Schreiben:** in eine Zelle klicken und tippen. `Tab` springt zur nächsten Zelle und hängt nach der letzten eine Zeile an, `Umschalt+Tab` geht zurück, die Eingabetaste macht einen Absatz in der Zelle.
+- **Markieren:** über Zellen ziehen. Ein Klick links neben eine Zeile oder über eine Spalte markiert sie ganz, der Griff oben links die ganze Tabelle.
+- **Größe ändern:** Linien zwischen Zeilen oder Spalten ziehen. Ein Doppelklick auf eine Spaltenlinie passt die Breite an den Inhalt an.
+- **Einfügen und löschen:** das ⊕ am Rand der Tabelle, ein Rechtsklick oder das Register **Tabellenlayout**. Die Rücktaste löscht markierte ganze Zeilen oder Spalten, `Entf` leert nur die Zellen.
+- **Gestalten:** Solange eine Tabelle ausgewählt ist, gibt es das Register **Tabellenentwurf** mit Formatvorlagen, Schattierung und Rahmen. Fett, Kursiv, Unterstrichen, Schriftgröße, Farbe und Ausrichtung im Register Start gelten für die markierten Zellen.
+- **Rechnen:** **Tabellenlayout › Formel**, zum Beispiel `=SUM(ABOVE)` oder `=B2*C2`. `F9` rechnet neu.
+
+> `Esc` verlässt die Tabelle und wählt wieder den Punkt aus.
 
 ## Formel
 

@@ -48,6 +48,11 @@ impl Probe {
         app.s.sel = 3;
         app.ribbon_tab = tab;
         app.mini_toolbar = false;
+        if matches!(tab, ribbon::TD_TAB | ribbon::TL_TAB) {
+            app.s.execute("node.table", json!({"id": 3, "cells": [["a", "1"], ["b", "2"], ["c", "3"]]})).unwrap();
+            // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
+            app.select_cells(3, (1, 0), (1, 1));
+        }
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
         p.frames(vec![], 4);
         p
@@ -229,8 +234,17 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Ansicht: Einpassen",
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
-    "Einfügen: Tabelle › Keine Farbe",
-    "Zeilen ↔ Spalten",
+    // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt
+    "Tabellenentwurf: ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– –––",
+    "Tabellenlayout: Eigenschaften › Tabelle",
+    "Tabellenlayout: Eigenschaften › Automatisch",
+    "Tabellenlayout: Zellen … › Zellen nach unten verschieben",
+    "Tabellenlayout: Zellen- abstände › Tabelle",
+    "Tabellenlayout: Zellen- abstände › Automatisch",
+    "Tabellenlayout: Sortieren › Aufsteigend",
+    "Tabellenlayout: Sortieren › Überschrift",
+    "Tabellenlayout: In Text › Tabstopps",
+    "Tabellenlayout: Formel › =SUM(ABOVE)",
     "Format: Wasserzeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
 ];
@@ -336,7 +350,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }
@@ -405,5 +419,9 @@ fn every_palette_command_is_known() {
 }
 
 fn tab_name(tab: usize) -> &'static str {
-    ribbon::TABS.get(tab).copied().unwrap_or("Punktformat")
+    ribbon::TABS.get(tab).copied().unwrap_or(match tab {
+        ribbon::TD_TAB => "Tabellenentwurf",
+        ribbon::TL_TAB => "Tabellenlayout",
+        _ => "Punktformat",
+    })
 }

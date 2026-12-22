@@ -1,0 +1,304 @@
+//! Inhalte: mehrere Zellen füllen, leeren, sortieren, in Text umwandeln und zurück, Schnelltabellen.
+
+use super::*;
+
+/// Wonach „Sortieren“ eine Spalte ordnet.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SortKind {
+    #[default]
+    Text,
+    Number,
+    Date,
+}
+
+impl SortKind {
+    pub fn from_id(s: &str) -> Option<Self> {
+        Some(match s {
+            "text" => SortKind::Text,
+            "number" => SortKind::Number,
+            "date" => SortKind::Date,
+            _ => return None,
+        })
+    }
+}
+
+/// Ein Sortierschlüssel: Spalte, Art, absteigend.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SortKey {
+    pub col: usize,
+    pub kind: SortKind,
+    pub desc: bool,
+}
+
+/// Datum als vergleichbare Zahl: `31.12.2026`, `31.12.26`, `2026-12-31`, `12/31/2026`.
+fn date_key(s: &str) -> Option<i64> {
+    let n: Vec<i64> = s.trim().split(['.', '-', '/']).map(|x| x.trim().parse().ok()).collect::<Option<_>>()?;
+    let [a, b, c] = n[..] else { return None };
+    let (y, m, d) = if s.contains('-') && a > 31 {
+        (a, b, c)
+    } else if s.contains('/') {
+        (c, a, b)
+    } else {
+        (c, b, a)
+    };
+    let y = if y < 100 { y + 2000 } else { y };
+    ((1..=12).contains(&m) && (1..=31).contains(&d) && (0..10_000).contains(&y)).then_some(y * 10_000 + m * 100 + d)
+}
+
+/// Text für die alphabetische Reihenfolge: Groß/klein egal, Umlaute beim Grundbuchstaben.
+fn text_key(s: &str) -> String {
+    s.trim().to_lowercase().replace('ä', "a").replace('ö', "o").replace('ü', "u").replace('ß', "ss")
+}
+
+/// Trennzeichen beim Umwandeln
+pub fn separator(id: &str) -> Option<String> {
+    Some(match id {
+        "tab" => "\t".into(),
+        "paragraph" => "\n".into(),
+        "semicolon" => ";".into(),
+        "comma" => ",".into(),
+        s if s.chars().count() == 1 => s.into(),
+        _ => return None,
+    })
+}
+
+/// Schnelltabellen: Kennung und deutscher Name
+pub const QUICK: [(&str, &str); 6] =
+    [("calendar", "Kalender"), ("schedule", "Stundenplan"), ("matrix", "Matrix"), ("costs", "Kostenaufstellung"), ("list", "Tabellarische Liste"), ("compare", "Gegenüberstellung")];
+
+/// Der laufende Monat als JJJJ-MM (Kalender ohne eigene Angabe).
+pub fn this_month() -> String {
+    let today = crate::engine::today_string();
+    let mut p = today.split('.').skip(1);
+    match (p.next(), p.next()) {
+        (Some(m), Some(y)) => format!("{y}-{m}"),
+        _ => String::new(),
+    }
+}
+
+impl Table {
+    pub fn new(rows: usize, cols: usize) -> Table {
+        Table { cells: vec![vec![String::new(); cols.clamp(1, MAX_COLS)]; rows.clamp(1, MAX_ROWS)], fmt: TableFmt::default() }
+    }
+
+    /// Zellinhalt setzen; eine Formel in der Zelle ist damit überschrieben.
+    pub fn set_text(&mut self, r: usize, c: usize, text: &str) -> Result<()> {
+        self.check_cell(r, c)?;
+        let (r, c) = self.fmt.anchor(r, c);
+        let text = text.replace("\r\n", "\n").replace(['\t', '\r'], " ");
+        if self.cells[r][c] != text {
+            self.cells[r][c] = text;
+            if let Some(f) = self.fmt.cells.get_mut(&(r, c)) {
+                *f = f.without_formula();
+            }
+        }
+        Ok(())
+    }
+
+    /// Mehrere Zellen ab (r, c) füllen; die Tabelle wächst bei Bedarf nach unten und rechts.
+    pub fn paste(&mut self, r: usize, c: usize, cells: &[Vec<String>]) -> Result<()> {
+        let wide = cells.iter().map(Vec::len).max().unwrap_or(0);
+        if r + cells.len() > MAX_ROWS || c + wide > MAX_COLS {
+            return Err(format!("höchstens {MAX_ROWS} Zeilen und {MAX_COLS} Spalten"));
+        }
+        while self.rows() < r + cells.len() {
+            self.insert_row_like(self.rows(), Some(self.rows() - 1))?;
+        }
+        while self.cols() < c + wide {
+            self.insert_col_like(self.cols(), Some(self.cols() - 1))?;
+        }
+        for (i, row) in cells.iter().enumerate() {
+            for (j, text) in row.iter().enumerate() {
+                if self.fmt.span(r + i, c + j).is_some() {
+                    self.set_text(r + i, c + j, text)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Inhalte eines Bereichs löschen (das Format bleibt), wie Entf in Word.
+    pub fn clear(&mut self, a: Merge) {
+        for r in a.row..(a.row + a.rows).min(self.rows()) {
+            for c in a.col..(a.col + a.cols).min(self.cols()) {
+                self.cells[r][c].clear();
+                if let Some(f) = self.fmt.cells.get_mut(&(r, c)) {
+                    *f = f.without_formula();
+                }
+            }
+        }
+    }
+
+    /// Zeilen sortieren; `header`: die erste Zeile bleibt stehen. Leere Zellen kommen ans Ende.
+    pub fn sort(&mut self, keys: &[SortKey], header: bool) -> Result<()> {
+        if keys.is_empty() {
+            return Err("eine Spalte zum Sortieren angeben".into());
+        }
+        for k in keys {
+            self.check_cell(0, k.col)?;
+        }
+        let from = usize::from(header);
+        if self.fmt.merges.iter().any(|m| m.row + m.rows > from) {
+            return Err("Tabellen mit verbundenen Zellen lassen sich nicht sortieren".into());
+        }
+        let mut order: Vec<usize> = (from..self.rows()).collect();
+        order.sort_by(|&a, &b| {
+            use std::cmp::Ordering::*;
+            for k in keys {
+                let (x, y) = (self.cells[a][k.col].as_str(), self.cells[b][k.col].as_str());
+                let empty = x.trim().is_empty().cmp(&y.trim().is_empty());
+                if empty != Equal {
+                    return empty;
+                }
+                let num = |s: &str| match k.kind {
+                    SortKind::Date => date_key(s).map(|d| d as f64),
+                    _ => parse_number(s).map(|n| n.0),
+                };
+                let o = match k.kind {
+                    SortKind::Text => text_key(x).cmp(&text_key(y)),
+                    // Text ohne Zahl bzw. Datum vor die Zahlen, wie in Word
+                    _ => match (num(x), num(y)) {
+                        (Some(p), Some(q)) => p.total_cmp(&q),
+                        (p, q) => p.is_some().cmp(&q.is_some()).then_with(|| text_key(x).cmp(&text_key(y))),
+                    },
+                };
+                let o = if k.desc { o.reverse() } else { o };
+                if o != Equal {
+                    return o;
+                }
+            }
+            Equal
+        });
+        let mut rows: Vec<Vec<String>> = std::mem::take(&mut self.cells);
+        let mut out: Vec<Vec<String>> = rows.drain(..from).collect();
+        let mut rest: Vec<Option<Vec<String>>> = rows.into_iter().map(Some).collect();
+        out.extend(order.iter().filter_map(|&o| rest[o - from].take()));
+        self.cells = out;
+        // Zellformat und Höhe wandern mit ihrer Zeile
+        let mut to = vec![0usize; self.rows()];
+        for (new, &old) in order.iter().enumerate() {
+            to[old] = new + from;
+        }
+        for f in &mut self.fmt.fills {
+            f.0 = to.get(f.0).copied().unwrap_or(f.0);
+        }
+        for h in &mut self.fmt.heights {
+            h.0 = to.get(h.0).copied().unwrap_or(h.0);
+        }
+        self.fmt.cells = std::mem::take(&mut self.fmt.cells).into_iter().map(|((r, c), f)| ((to.get(r).copied().unwrap_or(r), c), f)).collect();
+        self.recalc();
+        Ok(())
+    }
+
+    /// Tabelle als Text: Zellen durch `sep`, Zeilen durch Zeilenumbruch getrennt.
+    pub fn to_text(&self, sep: &str) -> String {
+        let line = |s: &String| s.replace('\n', " ");
+        self.cells.iter().enumerate().map(|(r, row)| row.iter().enumerate().filter(|(c, _)| self.fmt.span(r, *c).is_some()).map(|(_, s)| line(s)).collect::<Vec<_>>().join(sep)).collect::<Vec<_>>().join("\n")
+    }
+
+    /// Text in eine Tabelle umwandeln. `cols`: Spaltenzahl (sonst nach den Trennzeichen); beim
+    /// Trennen nach Absätzen füllt jeder Absatz eine Zelle.
+    pub fn from_text(text: &str, sep: &str, cols: Option<usize>) -> Result<Table> {
+        let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+        if lines.is_empty() {
+            return Err("kein Text zum Umwandeln".into());
+        }
+        let clean = |s: &str| s.trim().replace('\t', " ");
+        let mut cells: Vec<Vec<String>> = if sep == "\n" {
+            lines.chunks(cols.unwrap_or(1).clamp(1, MAX_COLS)).map(|c| c.iter().map(|s| clean(s)).collect()).collect()
+        } else {
+            lines.iter().map(|l| l.split(sep).map(clean).collect()).collect()
+        };
+        let wide = cols.or_else(|| cells.iter().map(Vec::len).max()).unwrap_or(1).max(1);
+        if wide > MAX_COLS || cells.len() > MAX_ROWS {
+            return Err(format!("höchstens {MAX_ROWS} Zeilen und {MAX_COLS} Spalten"));
+        }
+        for r in &mut cells {
+            // mehr Teile als Spalten: der Rest bleibt in der letzten Zelle stehen
+            if r.len() > wide {
+                let rest = r.split_off(wide - 1).join(sep);
+                r.push(rest);
+            }
+            r.resize(wide, String::new());
+        }
+        Ok(Table { cells, fmt: TableFmt::default() })
+    }
+
+    /// Schnelltabelle nach Kennung; `month`: Monat des Kalenders als `JJJJ-MM`.
+    pub fn quick(id: &str, month: &str) -> Result<Table> {
+        let grid = |rows: &[&[&str]]| -> Vec<Vec<String>> { rows.iter().map(|r| r.iter().map(|s| s.to_string()).collect()).collect() };
+        let mut t = Table::new(1, 1);
+        t.fmt.style = "head-1".into();
+        match id {
+            "calendar" => return Table::calendar(month),
+            "schedule" => {
+                t.cells = grid(&[&["Zeit", "Mo", "Di", "Mi", "Do", "Fr"], &["8–9"], &["9–10"], &["10–11"], &["11–12"], &["13–14"], &["14–15"]]);
+                t.fmt.options.first_col = true;
+            }
+            "matrix" => {
+                t.cells = grid(&[&["", "Punkt A", "Punkt B", "Punkt C"], &["Punkt A", "–"], &["Punkt B", "", "–"], &["Punkt C", "", "", "–"]]);
+                t.fmt.style = "light-1".into();
+                t.fmt.options.first_col = true;
+            }
+            "costs" => {
+                t.cells = grid(&[&["Posten", "Menge", "Preis", "Betrag"], &["Material", "2", "120,00", ""], &["Arbeit", "8", "65,00", ""], &["Versand", "1", "18,50", ""], &["Summe", "", "", ""]]);
+                t.fmt.options.total = true;
+            }
+            "list" => {
+                t.cells = grid(&[&["Name", "Aufgabe", "Termin"], &[""], &[""], &[""]]);
+                t.fmt.style = "list-1".into();
+            }
+            "compare" => {
+                t.cells = grid(&[&["Kriterium", "Variante 1", "Variante 2"], &["Vorteile"], &["Nachteile"], &["Kosten"]]);
+                t.fmt.style = "listhead-1".into();
+                t.fmt.options.first_col = true;
+            }
+            _ => return Err(format!("unbekannte Schnelltabelle „{id}“ ({})", QUICK.map(|q| q.0).join(", "))),
+        }
+        let cols = t.cells[0].len();
+        t.cells.iter_mut().for_each(|r| r.resize(cols, String::new()));
+        if id == "costs" {
+            for r in 0..t.rows() {
+                for c in 1..4 {
+                    t.fmt.cells.insert((r, c), CellFmt { h: Some(HAlign::Right), ..Default::default() });
+                }
+            }
+            for r in 1..4 {
+                t.set_formula(r, 3, Some(&format!("=B{0}*C{0}", r + 1)), Some("#.##0,00"))?;
+            }
+            t.set_formula(4, 3, Some("=SUM(ABOVE)"), Some("#.##0,00"))?;
+        }
+        Ok(t)
+    }
+
+    fn calendar(month: &str) -> Result<Table> {
+        let bad = || format!("Monat als JJJJ-MM, nicht „{month}“");
+        let (y, m) = month.split_once('-').and_then(|(y, m)| Some((y.parse::<i64>().ok()?, m.parse::<usize>().ok()?))).filter(|(y, m)| (1..=9999).contains(y) && (1..=12).contains(m)).ok_or_else(bad)?;
+        const NAMES: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+        let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+        let len = [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+        // Wochentag des Monatsersten (Sakamoto), 0 = Montag
+        let yy = if m < 3 { y - 1 } else { y };
+        let first = ((yy + yy / 4 - yy / 100 + yy / 400 + [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][m - 1] + 1 + 6) % 7) as usize;
+        let weeks = (first + len).div_ceil(7);
+        let mut t = Table::new(2 + weeks, 7);
+        t.cells[0][0] = format!("{} {y}", NAMES[m - 1]);
+        for (c, d) in ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].iter().enumerate() {
+            t.cells[1][c] = d.to_string();
+        }
+        for d in 0..len {
+            t.cells[2 + (first + d) / 7][(first + d) % 7] = (d + 1).to_string();
+        }
+        t.fmt.merges.push(Merge { row: 0, col: 0, rows: 1, cols: 7 });
+        t.fmt.style = "head-1".into();
+        t.fmt.options.band_rows = false;
+        for r in 0..t.rows() {
+            for c in 0..7 {
+                if t.fmt.span(r, c).is_some() {
+                    t.fmt.cells.insert((r, c), CellFmt { h: Some(HAlign::Center), bold: (r == 1).then_some(true), ..Default::default() });
+                }
+            }
+        }
+        Ok(t)
+    }
+}

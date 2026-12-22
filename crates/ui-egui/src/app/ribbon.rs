@@ -46,6 +46,10 @@ pub const TB_TAB: usize = TABS.len();
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
 
+/// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
+pub const TD_TAB: usize = TABS.len() + 2;
+pub const TL_TAB: usize = TABS.len() + 3;
+
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
 /// Abstand zwischen Registerzeile und Menüband-Karte
@@ -149,7 +153,7 @@ pub fn paint_fill(ui: &Ui, rect: Rect, radius: f32, resp: &egui::Response, k: &T
 }
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
-fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+pub(super) fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
@@ -260,7 +264,7 @@ fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -
 }
 
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
-fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     let idx = FLOW.with(|fl| {
         let mut fl = fl.borrow_mut();
         fl.n += 1;
@@ -307,7 +311,7 @@ fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
 }
 
 /// Spalte aus bis zu drei kleinen Schaltflächen.
-fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+pub(super) fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.allocate_ui_with_layout(vec2(0.0, BIG_H), Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         add(ui);

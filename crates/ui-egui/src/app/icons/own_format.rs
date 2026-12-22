@@ -218,6 +218,6 @@ pub(super) fn paint_own_format(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.fill(&[(5.0, 10.5), (8.0, 13.0), (5.5, 14.0), (3.5, 12.0)], c);
             g.rect(1.0, 14.0, 14.0, 1.8, 0.5, Some(accent), None);
         }
-        _ => {}
+        _ => super::own_table::paint_own_table(p, r, icon, c, accent),
     }
 }

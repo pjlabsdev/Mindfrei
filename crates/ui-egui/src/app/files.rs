@@ -53,7 +53,10 @@ impl Mindfrei {
         self.center_on = None;
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;
-        self.table_edit = None;
+        self.tbl.cur = None;
+        self.tbl.drag = None;
+        self.tbl.dlg = None;
+        self.tbl.preview = None;
         self.replace = None;
         self.page_rename = None;
         self.tb_edit = None;
@@ -106,6 +109,14 @@ impl Mindfrei {
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     pub(super) fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        // Text einer Tabellenzelle, in der gerade geschrieben wird, gehört vorher in den Verlauf
+        self.flush_cell();
+        let out = self.exec_now(id, params);
+        self.sync_cell();
+        out
+    }
+
+    fn exec_now(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         let undo_before = self.s.undo.len();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         match self.s.execute(id, params) {
@@ -153,7 +164,7 @@ impl Mindfrei {
     /// Offene Eingaben (Punkttext, Schriftkopf, Kanban-Karte, Seitenname) gehören zu dem
     /// Dokument, das gleich gespeichert, geschlossen oder ersetzt wird.
     pub(super) fn commit_document_edits(&mut self) -> bool {
-        if self.formula_edit.is_some() || self.table_edit.is_some() {
+        if self.formula_edit.is_some() || self.tbl.dlg.is_some() {
             let msg = crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").to_string();
             self.status = msg.clone();
             if self.confirm {

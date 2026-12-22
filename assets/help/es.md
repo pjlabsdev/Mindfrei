@@ -222,14 +222,16 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Tabla
 
-**Insertar › Tabla** crea una tabla dentro del tema o la abre para editarla.
+**Insertar › Tabla** abre una cuadrícula: pase por las casillas hasta que el tamaño sea correcto (el mapa ya muestra la tabla como vista previa) y haga clic. El menú ofrece además **Insertar tabla …** con números exactos, **Dibujar tabla**, **Convertir texto en tabla …** y **Tablas rápidas**, como un calendario o un desglose de costes.
 
-- La primera fila es la fila de encabezado. Un clic selecciona una celda, Mayús-clic un rango.
-- Insertar filas y columnas (arriba, abajo, izquierda, derecha) y eliminarlas.
-- **Combinar** celdas y volver a dividirlas, intercambiar filas y columnas.
-- **Calcular:** suma, promedio, recuento, máximo y mínimo de una columna (resultado debajo) o de una fila (resultado a la derecha).
-- Ajustar el color de celda y el ancho de columna.
-- **Pegar desde hoja de cálculo:** pegue celdas separadas por tabulador, punto y coma o coma; esto sustituye la tabla.
+- **Escribir:** haga clic en una celda y escriba. `Tab` pasa a la celda siguiente y añade una fila tras la última, `Mayús+Tab` vuelve atrás, Intro crea un párrafo dentro de la celda.
+- **Seleccionar:** arrastre sobre las celdas. Un clic a la izquierda de una fila o encima de una columna la selecciona entera; el controlador de arriba a la izquierda, toda la tabla.
+- **Cambiar el tamaño:** arrastre las líneas entre filas o columnas. Un doble clic en la línea de una columna ajusta el ancho al contenido.
+- **Insertar y eliminar:** el ⊕ en el borde de la tabla, un clic derecho o la pestaña **Disposición de tabla**. Retroceso elimina las filas o columnas enteras seleccionadas, `Supr` solo vacía las celdas.
+- **Dar formato:** mientras haya una tabla seleccionada, la pestaña **Diseño de tabla** ofrece estilos, sombreado y bordes. Negrita, cursiva, subrayado, tamaño, color y alineación de la pestaña Inicio se aplican a las celdas seleccionadas.
+- **Calcular:** **Disposición de tabla › Fórmula**, por ejemplo `=SUM(ABOVE)` o `=B2*C2`. `F9` recalcula.
+
+> `Esc` sale de la tabla y vuelve a seleccionar el tema.
 
 ## Fórmula
 

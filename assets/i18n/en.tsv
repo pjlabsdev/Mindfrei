@@ -2585,3 +2585,252 @@ Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
 Links öffnen	Opening links
+Tabelle zeichnen	Draw table
+Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Select a cell, column, row or the whole table
+Zelle auswählen	Select cell
+Spalte auswählen	Select column
+Zeile auswählen	Select row
+Tabelle auswählen	Select table
+Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)	Show missing borders as dashed lines (on screen only)
+Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite	Alignment, margins, row height and column width
+Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen	Drag lines in the table to split cells; drag on an empty spot to draw a new table
+Linien zwischen Zellen wegnehmen: die Zellen werden verbunden	Remove lines between cells: the cells are merged
+Darüber	Above
+Darunter	Below
+Zeilen oberhalb einfügen	Insert rows above
+Zeilen unterhalb einfügen	Insert rows below
+Zellen …	Cells …
+Einzelne Zellen einfügen und die übrigen verschieben	Insert single cells and shift the others
+Spalten nach links einfügen	Insert columns to the left
+Spalten nach rechts einfügen	Insert columns to the right
+Zellen, Spalten, Zeilen oder die Tabelle löschen	Delete cells, columns, rows or the table
+Zellen löschen …	Delete cells …
+Spalten löschen	Delete columns
+Zeilen löschen	Delete rows
+Tabelle löschen	Delete table
+Zusammenführen	Merge
+Markierte Zellen zu einer verbinden	Merge the selected cells into one
+Markierte Zellen in mehrere teilen	Split the selected cells into several
+Tabelle teilen	Split table
+Ab dieser Zeile eine eigene Tabelle in einem neuen Thema	From this row on, a separate table in a new topic
+Zellengröße	Cell size
+Auto-\nAnpassen	Auto-\nfit
+Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Fit column widths to contents or window, or fix them
+Inhalt automatisch anpassen	AutoFit contents
+Fenster automatisch anpassen	AutoFit window
+Feste Spaltenbreite	Fixed column width
+Zeilenhöhe	Row height
+Zeilen gleichmäßig verteilen	Distribute rows evenly
+Spalten gleichmäßig verteilen	Distribute columns evenly
+Text {} {}	Text {} {}
+Text-\nrichtung	Text\ndirection
+Textrichtung	Text direction
+Text in den markierten Zellen drehen	Rotate the text in the selected cells
+Zellen-\nabstände	Cell\nmargins
+Abstand zwischen Rahmen und Text	Space between border and text
+Zeilen nach bis zu drei Spalten sortieren	Sort rows by up to three columns
+In Text	To text
+Tabelle in normalen Text umwandeln	Convert the table to plain text
+In der Zelle rechnen: Summe, Mittelwert, eigene Formel	Calculate in the cell: sum, average, your own formula
+Transponieren	Transpose
+Zeilen und Spalten vertauschen	Swap rows and columns
+Spalte hier einfügen	Insert column here
+Zeile hier einfügen	Insert row here
+{}×{}-Tabelle	{}×{} table
+Tabelle einfügen …	Insert table …
+Text in Tabelle umwandeln …	Convert text to table …
+Text in Tabelle umwandeln	Convert text to table
+Dafür zuerst eine Tabelle auswählen	Select a table first
+Zellen einfügen …	Insert cells …
+Zellen teilen …	Split cells …
+Tabelleneigenschaften …	Table properties …
+Tabelleneigenschaften	Table properties
+Weitere Farben:	More colours:
+Wie das Thema	Same as the topic
+Überschrift	Header row
+Erste Zeile hervorheben	Highlight the first row
+Ergebniszeile	Total row
+Letzte Zeile hervorheben	Highlight the last row
+Gebänderte Zeilen	Banded rows
+Zeilen abwechselnd tönen	Shade rows alternately
+Erste Spalte	First column
+Erste Spalte hervorheben	Highlight the first column
+Letzte Spalte	Last column
+Letzte Spalte hervorheben	Highlight the last column
+Gebänderte Spalten	Banded columns
+Spalten abwechselnd tönen	Shade columns alternately
+Alle Tabellenformatvorlagen	All table styles
+Hintergrundfarbe der markierten Zellen	Background colour of the selected cells
+Wie die Formatvorlage	Same as the style
+Farbe der Rahmenlinien	Colour of the border lines
+Rahmenlinien der markierten Zellen setzen oder entfernen	Set or remove borders of the selected cells
+Rahmen\nübertragen	Border\npainter
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Drag the pen over lines to give them this style, width and colour
+Stiftart: Muster der Rahmenlinien	Pen style: pattern of the border lines
+Stiftstärke: Breite der Rahmenlinien	Pen weight: width of the border lines
+Stiftfarbe	Pen colour
+Kein	None
+Kein Rahmen	No border
+{} Pt.	{} pt
+0,5	0.5
+Rahmenlinie unten	Bottom border
+Rahmenlinie oben	Top border
+Rahmenlinie links	Left border
+Rahmenlinie rechts	Right border
+Alle Rahmenlinien	All borders
+Rahmenlinien außen	Outside borders
+Rahmenlinien innen	Inside borders
+Innere horizontale Rahmenlinie	Inside horizontal border
+Innere vertikale Rahmenlinie	Inside vertical border
+Gitternetz	Gridlines
+Gitternetzlinien anzeigen	View gridlines
+Zellen nach rechts verschieben	Shift cells right
+Zellen nach unten verschieben	Shift cells down
+Ganze Zeile einfügen	Insert entire row
+Ganze Spalte einfügen	Insert entire column
+Zellen einfügen	Insert cells
+Zellen nach links verschieben	Shift cells left
+Zellen nach oben verschieben	Shift cells up
+Ganze Zeile löschen	Delete entire row
+Ganze Spalte löschen	Delete entire column
+Zellen löschen	Delete cells
+Tabellengröße	Table size
+Spaltenanzahl:	Number of columns:
+Zeilenanzahl:	Number of rows:
+Einstellung für optimale Breite	AutoFit behaviour
+Feste Spaltenbreite:	Fixed column width:
+Optimale Breite: Inhalt	AutoFit to contents
+Optimale Breite: Fenster	AutoFit to window
+Abmessungen für neue Tabellen speichern	Remember dimensions for new tables
+Zellen vor dem Teilen zusammenführen	Merge cells before split
+Ausrichtung im Thema	Alignment in the topic
+Standardmäßige Zellenbegrenzungen	Default cell margins
+Eigene Abstände	Custom margins
+Links und rechts:	Left and right:
+Oben und unten:	Top and bottom:
+Zeile	Row
+Spalte	Column
+Spalten	Columns
+Zeile {}	Row {}
+Zeilen {} bis {}	Rows {} to {}
+Mindesthöhe festlegen:	Set minimum height:
+Spalte {}	Column {}
+Spalten {} bis {}	Columns {} to {}
+Bevorzugte Breite:	Preferred width:
+Vertikale Ausrichtung	Vertical alignment
+Sortieren nach	Sort by
+Anschließend nach	Then by
+Aufsteigend	Ascending
+Absteigend	Descending
+(ohne)	(none)
+Zahl	Number
+Liste enthält	My list has
+Keine Überschrift	No header row
+Formel in Zelle	Formula in cell
+Formel für Zelle {}:	Formula for cell {}:
+Funktion einfügen	Paste function
+Funktion:	Function:
+Zahlenformat:	Number format:
+Ergebnis: {}	Result: {}
+Zellen heißen wie in einer Tabellenkalkulation A1, B2:B5; ABOVE, BELOW, LEFT und RIGHT meinen die Zellen daneben. F9 rechnet neu.	Cells are named as in a spreadsheet: A1, B2:B5; ABOVE, BELOW, LEFT and RIGHT mean the adjacent cells. F9 recalculates.
+Tabelle in Text umwandeln	Convert table to text
+Text trennen durch	Separate text with
+Text trennen bei	Separate text at
+Absatzmarken	Paragraph marks
+Tabstopps	Tabs
+Semikolons	Semicolons
+Kommas	Commas
+Andere:	Other:
+Formatvorlagen, Schattierung und Rahmen der Tabelle	Styles, shading and borders of the table
+Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle	Rows, columns, size, alignment and data of the table
+Tabelle einfügen: Größe im Raster aufziehen, zeichnen, aus Text oder als Schnelltabelle	Insert a table: drag the size in the grid, draw it, from text or as a quick table
+Tabellarische Liste	Tabular list
+Gegenüberstellung	Comparison
+Stundenplan	Timetable
+Kostenaufstellung	Cost breakdown
+Schnelltabellen	Quick tables
+Schlicht	Plain
+Raster hell	Light grid
+Raster mit farbigem Kopf	Grid with coloured header
+Raster kräftig	Bold grid
+Liste mit farbigem Kopf	List with coloured header
+Liste auf Farbe	List on colour
+Liste mit farbigem Text	List with coloured text
+Grau	Grey
+Türkis	Teal
+Mo	Mon
+Di	Tue
+Mi	Wed
+Do	Thu
+Fr	Fri
+Sa	Sat
+So	Sun
+Punkt A	Item A
+Punkt B	Item B
+Punkt C	Item C
+Posten	Item
+Menge	Quantity
+Betrag	Amount
+Arbeit	Labour
+Versand	Shipping
+Kriterium	Criterion
+Variante 1	Option 1
+Variante 2	Option 2
+Vorteile	Advantages
+Nachteile	Disadvantages
+Zeichnen	Draw
+Schattierung	Shading
+Tabellenentwurf	Table design
+Tabellenlayout	Table layout
+Tabellenformatoptionen	Table style options
+Tabellenformatvorlagen	Table styles
+Tabellenformatvorlage	Table style
+oben	top
+mittig	middle
+unten	bottom
+zentriert	centred
+Designfarben	Theme colours
+Standardfarben	Standard colours
+Formeln neu berechnen	Recalculate formulas
+Groß-/Kleinschreibung in Zellen	Change case in cells
+Schnelltabelle	Quick table
+Schrift in Zellen größer oder kleiner	Grow or shrink font in cells
+Tabelle sortieren	Sort table
+Zeilen und Spalten verteilen	Distribute rows and columns
+Zelle bearbeiten	Edit cell
+Zellen einfügen und füllen	Paste cells
+Zellen formatieren	Format cells
+Zellen in mehrere teilen	Split cells into several
+Zellinhalte löschen	Clear cell contents
+der Punkt ist gesperrt	the topic is locked
+der Punkt hat keine Tabelle	the topic has no table
+der Punkt hat schon eine Tabelle	the topic already has a table
+höchstens {} Zeilen	at most {} rows
+höchstens {} Spalten	at most {} columns
+höchstens {} Zeilen und {} Spalten	at most {} rows and {} columns
+Zelle {}/{} liegt außerhalb der Tabelle ({} Zeilen, {} Spalten)	cell {}/{} is outside the table ({} rows, {} columns)
+zum Verbinden mindestens zwei Zellen wählen	select at least two cells to merge
+der Bereich schneidet eine verbundene Zelle – zuerst teilen oder größer wählen	the range cuts through a merged cell – split it first or select more
+die Zelle ist nicht verbunden	the cell is not merged
+in diesem Bereich steht keine Zahl	there is no number in this range
+nach dem Tauschen wären es mehr als {} Zeilen oder {} Spalten	after swapping there would be more than {} rows or {} columns
+in diesen Zeilen oder Spalten sind Zellen verbunden – zuerst teilen	cells in these rows or columns are merged – split them first
+die Formel ist leer	the formula is empty
+die Formel ist ab „{}“ nicht verständlich	the formula cannot be understood from “{}” on
+die Formel teilt durch null oder wird zu groß	the formula divides by zero or gets too large
+die Formel ist zu tief verschachtelt	the formula is nested too deeply
+in der Formel fehlt eine schließende Klammer	a closing bracket is missing in the formula
+in der Formel fehlt ein Wert	a value is missing in the formula
+die Zelle {} gibt es nicht	cell {} does not exist
+„{}“ ist in einer Formel nicht bekannt	“{}” is not known in a formula
+„{}“ ist keine Zahl	“{}” is not a number
+nach {} fehlt die Klammer	the bracket after {} is missing
+„{}“ ist keine Zelle	“{}” is not a cell
+den Bereich {}:{} gibt es nicht	the range {}:{} does not exist
+eine Spalte zum Sortieren angeben	choose a column to sort by
+Tabellen mit verbundenen Zellen lassen sich nicht sortieren	tables with merged cells cannot be sorted
+kein Text zum Umwandeln	no text to convert
+die Tabelle lässt sich nur zwischen zwei Zeilen teilen	the table can only be split between two rows
+hier geht eine verbundene Zelle durch – zuerst teilen	a merged cell runs through here – split it first
+Zeilenhöhe in Pixeln	Row height in pixels
+Spaltenbreite in Pixeln	Column width in pixels

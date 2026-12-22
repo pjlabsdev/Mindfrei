@@ -58,7 +58,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Schriftart", |ui| {
         let depth = app.s.map.depth(app.s.sel);
-        let n = app.s.map.nodes[app.s.sel].clone();
+        let n = app.format_node();
         column(ui, |ui| {
             // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
             ui.horizontal(|ui| {
@@ -94,7 +94,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
+                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2 || app.cell_cursor().is_some()).clicked() {
                     app.run("node.bold");
                 }
                 if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
@@ -141,7 +141,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     // wie „Absatz“ in Word: Ausrichtung, Reihenfolge, Sortieren, Gliederung
     group(ui, k, "Absatz", |ui| {
-        let n = app.s.map.nodes[app.s.sel].clone();
+        let n = app.format_node();
         let has_kids = !n.children.is_empty();
         ui.vertical(|ui| {
             // drei Reihen à SMALL_H passen mit 1 px Abstand in BIG_H (mit 3 px ragten sie unter

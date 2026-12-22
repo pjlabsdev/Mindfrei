@@ -116,3 +116,212 @@ fn format_survives_garbage() {
     assert_eq!(g.merges.len(), 1);
     assert!(g.fills.is_empty() && g.widths.is_empty());
 }
+
+#[test]
+fn cell_format_borders_and_style_survive_the_file() {
+    let (mut s, id) = sample();
+    s.execute("table.style", json!({"id": id, "style": "head-1", "total": true})).unwrap();
+    s.execute("table.format", json!({"id": id, "row": 1, "col": 1, "rows": 3, "cols": 2, "align": "right", "bold": true, "color": "#AA0000", "size": 14, "turn": 90})).unwrap();
+    s.execute("table.border", json!({"id": id, "row": 1, "col": 1, "which": "outside", "line": "double", "width": 1.5, "color": "#112233"})).unwrap();
+    s.execute("table.height", json!({"id": id, "row": 2, "height": 60})).unwrap();
+    s.execute("table.layout", json!({"id": id, "align": "center", "marginX": 12})).unwrap();
+    s.execute("table.cell", json!({"id": id, "row": 1, "col": 0, "text": "zwei\nZeilen"})).unwrap();
+    let f = fmt_of(&s.map.nodes[id]);
+    let l = f.look(1, 1, 4, 3);
+    assert_eq!((l.bold, l.h, l.color, l.size, l.turn), (true, HAlign::Right, Some([0xaa, 0, 0]), Some(14.0), 90));
+    assert!(matches!(f.edge_h(1, 1, 4, 3), Edge::Line(l) if l.kind == LineKind::Double && l.width == 1.5 && l.color == "#112233"));
+    let m = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+    let n = m.preorder().into_iter().find(|&i| m.nodes[i].text == "Zahlen").unwrap();
+    assert_eq!(fmt_of(&m.nodes[n]), f);
+    assert_eq!(m.nodes[n].table, s.map.nodes[id].table);
+    assert_eq!(m.nodes[n].table.as_ref().unwrap()[1][0], "zwei\nZeilen");
+    // Zurücksetzen lässt die Ausrichtung stehen
+    s.execute("table.style", json!({"id": id, "style": null, "reset": true})).unwrap();
+    let f = fmt_of(&s.map.nodes[id]);
+    assert!(f.lines_h.is_empty() && f.look(1, 1, 4, 3).color.is_none() && f.look(1, 1, 4, 3).h == HAlign::Right);
+    for bad in [json!({"id": id, "style": "gibtsnicht"}), json!({"id": id, "style": "head-9"})] {
+        assert!(s.execute("table.style", bad).is_err());
+    }
+}
+
+#[test]
+fn rows_and_columns_carry_their_format_along() {
+    let mut t = Table::new(3, 3);
+    t.set_fill(1, 1, 1, 1, Some("#ff0000")).unwrap();
+    t.format(Merge { row: 1, col: 0, rows: 1, cols: 3 }, |f| f.bold = Some(true));
+    t.border(Merge { row: 0, col: 0, rows: 3, cols: 3 }, "all", Some(Line::new(LineKind::Solid, 1.0, "#000000"))).unwrap();
+    let full = |t: &Table| t.fmt.lines_h.len() == (t.rows() + 1) * t.cols() && t.fmt.lines_v.len() == t.rows() * (t.cols() + 1);
+    assert!(full(&t));
+    t.insert_row_like(2, Some(1)).unwrap();
+    assert_eq!((t.fmt.fill(1, 1), t.fmt.fill(2, 1)), (Some("#ff0000"), Some("#ff0000")));
+    assert_eq!(t.fmt.cells[&(2, 0)].bold, Some(true));
+    assert!(full(&t), "{:?}", t.fmt.lines_h.keys());
+    t.insert_col_like(0, Some(0)).unwrap();
+    t.insert_col_like(4, Some(3)).unwrap();
+    assert!(full(&t));
+    assert_eq!(t.fmt.fill(1, 2), Some("#ff0000"));
+    for _ in 0..3 {
+        t.delete_row(t.rows() - 1).unwrap();
+        assert!(full(&t));
+    }
+    for _ in 0..4 {
+        t.delete_col(0).unwrap();
+        assert!(full(&t));
+    }
+    // Löschen der ersten Zeile einer verbundenen Zelle behält Text und Farbe
+    let mut t = Table::new(3, 2);
+    t.set_text(0, 0, "bleibt").unwrap();
+    t.set_fill(0, 0, 1, 1, Some("#00ff00")).unwrap();
+    t.merge(0, 0, 3, 1).unwrap();
+    t.delete_row(0).unwrap();
+    assert_eq!((t.cells[0][0].as_str(), t.fmt.fill(0, 0), t.fmt.span(0, 0)), ("bleibt", Some("#00ff00"), Some((2, 1))));
+}
+
+#[test]
+fn split_a_cell_like_word() {
+    let mut t = Table::new(2, 2);
+    t.set_text(0, 0, "oben").unwrap();
+    t.set_text(1, 0, "unten").unwrap();
+    t.set_text(0, 1, "rechts").unwrap();
+    t.split_into(0, 0, 2, 3).unwrap();
+    assert_eq!((t.rows(), t.cols()), (3, 4));
+    // die geteilte Zelle: 2 × 3 einzelne Zellen, Text links oben
+    for r in 0..2 {
+        for c in 0..3 {
+            assert_eq!(t.fmt.span(r, c), Some((1, 1)));
+        }
+    }
+    assert_eq!(t.cells[0][0], "oben");
+    // Nachbarn erstrecken sich über das neue Raster
+    assert_eq!((t.fmt.span(0, 3), t.cells[0][3].as_str()), (Some((2, 1)), "rechts"));
+    assert_eq!((t.fmt.span(2, 0), t.cells[2][0].as_str()), (Some((1, 3)), "unten"));
+    // verbundene Zelle wieder aufteilen: braucht keine neuen Spalten
+    t.split_into(2, 0, 1, 2).unwrap();
+    assert_eq!((t.rows(), t.cols()), (3, 4));
+    assert_eq!((t.fmt.span(2, 0), t.fmt.span(2, 1)), (Some((1, 1)), Some((1, 2))));
+    assert!(t.split_into(0, 0, 1, MAX_COLS + 1).is_err());
+}
+
+#[test]
+fn cells_move_when_inserted_or_deleted() {
+    let row = |t: &Table, r: usize| t.cells[r].join("|");
+    let mut t = Table::new(2, 3);
+    t.paste(0, 0, &[vec!["a".into(), "b".into(), "c".into()], vec!["d".into(), "e".into(), "f".into()]]).unwrap();
+    let one = |row, col| Merge { row, col, rows: 1, cols: 1 };
+    t.shift_cells(one(0, 0), super::structure::Shift::Left).unwrap();
+    assert_eq!((row(&t, 0), row(&t, 1)), ("b|c|".into(), "d|e|f".into()));
+    t.shift_cells(one(1, 1), super::structure::Shift::Right).unwrap();
+    assert_eq!((row(&t, 0), row(&t, 1)), ("b|c||".into(), "d||e|f".into()));
+    t.shift_cells(one(0, 0), super::structure::Shift::Up).unwrap();
+    assert_eq!((row(&t, 0), row(&t, 1)), ("d|c||".into(), "||e|f".into()));
+    t.shift_cells(one(0, 1), super::structure::Shift::Down).unwrap();
+    assert_eq!((t.rows(), row(&t, 0), row(&t, 1)), (2, "d|||".into(), "|c|e|f".into()));
+    // Einfügen über den Rand hinaus vergrößert die Tabelle
+    t.paste(1, 3, &[vec!["x".into(), "y".into()], vec!["z".into()]]).unwrap();
+    assert_eq!((t.rows(), t.cols(), t.cells[2][3].as_str()), (3, 5, "z"));
+}
+
+#[test]
+fn formulas_like_word() {
+    let mut t = Table::new(4, 3);
+    t.paste(0, 0, &[vec!["Posten".into(), "2".into(), "1,5".into()], vec!["A".into(), "10".into(), "2,5".into()], vec!["B".into(), "20".into(), "".into()]]).unwrap();
+    let v = |f: &str| eval_formula(&t, (3, 1), f).map(|x| x.0);
+    assert_eq!(v("=SUM(ABOVE)"), Ok(32.0));
+    assert_eq!(v("=summe(über)"), Ok(32.0));
+    assert_eq!(v("=B2*C2+1"), Ok(26.0));
+    assert_eq!(v("=AVERAGE(B1:C2)"), Ok(4.0));
+    assert_eq!(v("=ROUND(10/3;2)"), Ok(3.33));
+    assert_eq!(v("=2^3^2-1,5"), Ok(510.5));
+    assert_eq!(v("=-(B1-5)*10%"), Ok(0.30000000000000004));
+    assert_eq!(v("=COUNT(LEFT)"), Ok(0.0));
+    for bad in ["", "=", "=1/0", "=SUM(", "=Z99", "=FOO(1)", "=1+", "=((((1", "=A1:B2", "=1 2"] {
+        assert!(v(bad).is_err(), "{bad}");
+    }
+    assert!(v(&format!("={}1", "(".repeat(5000))).is_err());
+    assert!(v(&format!("={}1", "-".repeat(5000))).is_ok());
+    assert_eq!(t.set_formula(3, 1, Some("SUM(ABOVE)"), Some("#.##0,00 €")).unwrap(), "32,00 €");
+    t.set_text(1, 1, "1000").unwrap();
+    assert_eq!(t.recalc(), 0);
+    assert_eq!(t.cells[3][1], "1.022,00 €");
+    // Text eintippen überschreibt die Formel
+    t.set_text(3, 1, "fest").unwrap();
+    assert_eq!((t.recalc(), t.cells[3][1].as_str()), (0, "fest"));
+    assert_eq!((format_as(-0.001, "0,00", true), format_as(1234567.5, "#.##0", true), format_as(12.0, "0 %", true)), ("0,00".into(), "1.234.568".into(), "12 %".into()));
+}
+
+#[test]
+fn sort_text_numbers_and_dates() {
+    let mut t = Table::new(1, 1);
+    let rows: Vec<Vec<String>> = ["Name;Zahl;Tag", "Öl;10;1.2.2026", "apfel;9;15.1.2026", "Zimt;;3.3.2025", "Apfel;100;"].iter().map(|l| l.split(';').map(String::from).collect()).collect();
+    t.paste(0, 0, &rows).unwrap();
+    t.set_fill(1, 0, 1, 1, Some("#ff0000")).unwrap();
+    let col = |t: &Table, c: usize| t.cells.iter().skip(1).map(|r| r[c].clone()).collect::<Vec<_>>().join(",");
+    let key = |col, kind, desc| SortKey { col, kind, desc };
+    t.sort(&[key(0, SortKind::Text, false), key(1, SortKind::Number, true)], true).unwrap();
+    assert_eq!((col(&t, 0), col(&t, 1)), ("Apfel,apfel,Öl,Zimt".into(), "100,9,10,".into()));
+    assert_eq!(t.fmt.fill(3, 0), Some("#ff0000"));
+    t.sort(&[key(1, SortKind::Number, false)], true).unwrap();
+    assert_eq!(col(&t, 1), "9,10,100,");
+    t.sort(&[key(2, SortKind::Date, true)], true).unwrap();
+    assert_eq!(col(&t, 2), "1.2.2026,15.1.2026,3.3.2025,");
+    t.merge(1, 0, 2, 1).unwrap();
+    assert!(t.sort(&[key(0, SortKind::Text, false)], true).is_err());
+}
+
+#[test]
+fn text_to_table_and_back() {
+    let mut s = Session::new(Map::new("Mitte"));
+    s.execute("node.addChild", json!({"text": "Name;Ort\nAda;Wien;mehr\nBob"})).unwrap();
+    let id = s.sel;
+    s.execute("table.fromText", json!({"id": id, "cols": 2})).unwrap();
+    assert_eq!(cells(&s, id), vec![vec!["Name", "Ort"], vec!["Ada", "Wien;mehr"], vec!["Bob", ""]]);
+    assert_eq!(s.map.nodes[id].text, "");
+    let new = s.execute("table.splitTable", json!({"id": id, "row": 2})).unwrap()["id"].as_u64().unwrap() as usize;
+    assert_eq!((cells(&s, id).len(), cells(&s, new)), (2, vec![vec!["Bob".to_string(), String::new()]]));
+    assert_eq!(s.map.nodes[s.map.root].children, vec![id, new]);
+    s.execute("table.toText", json!({"id": id, "separator": "semicolon"})).unwrap();
+    assert_eq!(s.map.nodes[id].text, "Name;Ort\nAda;Wien;mehr");
+    assert!(s.map.nodes[id].table.is_none());
+}
+
+#[test]
+fn quick_tables_and_exports() {
+    for (id, _) in QUICK {
+        let t = Table::quick(id, "2026-12").unwrap();
+        assert!(t.cells.iter().all(|r| r.len() == t.cols()), "{id}");
+        let (h, d) = (t.html(), t.docx());
+        assert_eq!(h.matches("<tr").count(), t.rows());
+        for tag in ["w:tbl", "w:tr", "w:tc", "w:p", "w:r", "w:tcPr", "w:tcBorders"] {
+            let open = d.matches(&format!("<{tag}>")).count();
+            assert_eq!(open, d.matches(&format!("</{tag}>")).count(), "{id}: {tag}");
+        }
+    }
+    let t = Table::quick("calendar", "2026-12").unwrap();
+    // 1. Dezember 2026 ist ein Dienstag
+    assert_eq!((t.cells[2][0].as_str(), t.cells[2][1].as_str(), t.rows()), ("", "1", 7));
+    assert_eq!(Table::quick("calendar", "2027-02").unwrap().rows(), 6);
+    assert!(Table::quick("calendar", "2026-13").is_err());
+    assert!(Table::quick("calendar", &this_month()).is_ok());
+    assert_eq!(Table::quick("costs", "").unwrap().cells[4][3], "778,50");
+    // alle Vorlagen liefern zu jeder Zelle lesbare Schrift
+    let mut t = Table::new(4, 4);
+    t.fmt.options = Options { header: true, total: true, band_rows: true, first_col: true, last_col: true, band_cols: true };
+    for id in style_ids() {
+        t.fmt.style = id.clone();
+        let l = t.fmt.look(0, 0, 4, 4);
+        assert!(l.fill.is_some() && l.color.is_some() && l.fill != l.color, "{id}");
+        assert_eq!(TableFmt::decode(&t.fmt.encode()), t.fmt);
+    }
+}
+
+#[test]
+fn split_every_cell_of_a_range() {
+    let mut t = Table::new(2, 2);
+    for (i, c) in t.cells.iter_mut().flatten().enumerate() {
+        *c = i.to_string();
+    }
+    t.split_each(Merge { row: 0, col: 0, rows: 2, cols: 2 }, 2, 3).expect("teilen");
+    assert_eq!((t.rows(), t.cols()), (4, 6));
+    assert!(t.fmt.merges.is_empty(), "{:?}", t.fmt.merges);
+    assert_eq!((t.cells[0][0].as_str(), t.cells[0][3].as_str(), t.cells[2][0].as_str(), t.cells[2][3].as_str()), ("0", "1", "2", "3"));
+}

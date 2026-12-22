@@ -47,6 +47,7 @@ impl Scene<'_> {
     pub fn draw(&self, pen: &mut dyn Pen) {
         if self.ui {
             ICON_HITS.with(|h| h.borrow_mut().clear());
+            TABLE_HITS.with(|h| h.borrow_mut().clear());
         }
         if self.map.style.hand_drawn {
             let fill = self.map.style.sketch_fill.as_deref().filter(|f| *f != "solid");

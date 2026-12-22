@@ -7,7 +7,7 @@ use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Ansicht, Folien, Hilfe und das
 /// Kontext-Register Punktformat.
-pub const TAB_KEYS: [(&str, Option<usize>); 9] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB))];
+pub const TAB_KEYS: [(&str, Option<usize>); 11] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -141,7 +141,7 @@ impl KeyTips {
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };
         // Punktformat verschwunden (z. B. Beziehung gewählt): seine KeyTips nicht mehr anbieten
-        if tab == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown() {
+        if (tab == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown()) || (matches!(tab, Some(super::ribbon::TD_TAB | super::ribbon::TL_TAB)) && !app.table_tabs_shown()) {
             app.keytips.level = None;
             return;
         }
@@ -177,7 +177,7 @@ impl KeyTips {
                 None => {
                     let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) else { continue };
                     // Punktformat gibt es nur, solange ein Punkt ausgewählt ist
-                    if *target == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown() {
+                    if (*target == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown()) || (matches!(target, Some(super::ribbon::TD_TAB | super::ribbon::TL_TAB)) && !app.table_tabs_shown()) {
                         continue;
                     }
                     match target {

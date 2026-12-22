@@ -20,6 +20,7 @@ mod scene_edges;
 mod scene_nodes;
 mod node_inner;
 mod sketch;
+mod table;
 mod pages;
 mod images;
 mod clipart;
@@ -32,6 +33,7 @@ pub use icon_paint::*;
 use industry::*;
 pub use scene::*;
 pub use sketch::*;
+pub use table::*;
 pub use pages::*;
 pub use images::*;
 pub use clipart::*;
@@ -53,6 +55,10 @@ pub trait Pen {
     /// Text mit Kursivschrift (Standard: wie `text`)
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         self.text(p, anchor, s, size, bold, c);
+    }
+    /// Um seine Mitte gedrehter Text (Grad im Uhrzeigersinn); `style` = fett, kursiv
+    fn text_turned(&mut self, center: Pos2, s: &str, size: f32, style: (bool, bool), c: Color32, _deg: f32) {
+        self.text(center, Align2::CENTER_CENTER, s, size, style.0, c);
     }
     /// Bild (Schlüssel = Pfad) in ein Rechteck
     fn image(&mut self, _r: Rect, _key: &str) {}

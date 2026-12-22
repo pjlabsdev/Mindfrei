@@ -1,0 +1,266 @@
+//! Dialoge für Tabellen: einfügen, Zellen einfügen, löschen und teilen, Eigenschaften.
+
+use super::super::dialog::{Dialog, Role};
+use super::super::syslook::SysUi as _;
+use super::*;
+use crate::i18n::tr;
+use egui::{RichText, Ui};
+use mindfrei_core::table::{HAlign, VAlign, HEIGHT_RANGE, MAX_COLS, MAX_ROWS, WIDTH_RANGE};
+
+/// Offener Dialog mit seinen Eingaben.
+pub(in crate::app) enum TableDlg {
+    /// Spalten, Zeilen, Art der Breite, feste Breite, merken
+    Insert { cols: usize, rows: usize, fit: usize, width: f32, keep: bool },
+    InsertCells(usize),
+    DeleteCells(usize),
+    Split { cols: usize, rows: usize, merge: bool, several: bool },
+    Props(Props),
+    Sort(super::dialogs_text::Sort),
+    Formula { text: String, number: String, focus: bool },
+    /// Trennzeichen (Index) und eigenes Zeichen
+    ToText { sep: usize, other: String },
+    FromText { cols: usize, sep: usize, other: String },
+}
+
+#[cfg(test)]
+impl TableDlg {
+    /// Jeder Dialog einmal (Übersetzungsprüfung); die Eigenschaften kommen über `open_table_props`.
+    pub(in crate::app) fn samples() -> Vec<TableDlg> {
+        vec![
+            TableDlg::Insert { cols: 5, rows: 2, fit: 1, width: 100.0, keep: false },
+            TableDlg::InsertCells(0),
+            TableDlg::DeleteCells(0),
+            TableDlg::Split { cols: 2, rows: 1, merge: true, several: true },
+            TableDlg::Sort(super::dialogs_text::Sort { keys: [(Some(0), 0, false); 3], header: false }),
+            TableDlg::Formula { text: "=SUM(LEFT)".into(), number: String::new(), focus: true },
+            TableDlg::ToText { sep: 1, other: String::new() },
+            TableDlg::FromText { cols: 2, sep: 1, other: String::new() },
+        ]
+    }
+}
+
+/// Eingaben im Dialog „Tabelleneigenschaften“.
+#[derive(Clone, PartialEq)]
+pub(in crate::app) struct Props {
+    page: usize,
+    align: Option<HAlign>,
+    margin: Option<(f32, f32)>,
+    /// Breite der Spalten bzw. Höhe der Zeilen des Bereichs (`None` = automatisch)
+    width: Option<f32>,
+    height: Option<f32>,
+    valign: VAlign,
+}
+
+/// Zahlenfeld mit Beschriftung links, die Felder stehen untereinander.
+pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) {
+    ui.horizontal(|ui| {
+        ui.add_sized([150.0, 20.0], egui::Label::new(tr(label)).halign(egui::Align::Min));
+        ui.add_sized([70.0, 22.0], egui::DragValue::new(v).range(1..=max));
+    });
+}
+
+pub(super) fn heading(ui: &mut Ui, text: &str) {
+    ui.add_space(4.0);
+    ui.label(RichText::new(tr(text)).strong().size(12.5));
+}
+
+fn size_field(ui: &mut Ui, label: &str, v: &mut Option<f32>, range: (f32, f32), default: f32) {
+    ui.horizontal(|ui| {
+        let mut on = v.is_some();
+        if ui.sys_checkbox(&mut on, tr(label)).changed() {
+            *v = on.then_some(default);
+        }
+        let mut x = v.unwrap_or(default);
+        if ui.add_enabled(on, egui::DragValue::new(&mut x).range(range.0..=range.1).suffix(" px").max_decimals(0)).changed() {
+            *v = Some(x);
+        }
+    });
+}
+
+impl Mindfrei {
+    pub(in crate::app) fn table_dialogs(&mut self, ctx: &egui::Context) {
+        let Some(d) = self.tbl.dlg.take() else { return };
+        self.tbl.dlg = match d {
+            TableDlg::Insert { cols, rows, fit, width, keep } => self.insert_dialog(ctx, (cols, rows), fit, width, keep),
+            TableDlg::InsertCells(i) => {
+                let labels = ["Zellen nach rechts verschieben", "Zellen nach unten verschieben", "Ganze Zeile einfügen", "Ganze Spalte einfügen"];
+                self.choice_dialog(ctx, "Zellen einfügen", labels, i).map(TableDlg::InsertCells)
+            }
+            TableDlg::DeleteCells(i) => {
+                let labels = ["Zellen nach links verschieben", "Zellen nach oben verschieben", "Ganze Zeile löschen", "Ganze Spalte löschen"];
+                self.choice_dialog(ctx, "Zellen löschen", labels, i).map(TableDlg::DeleteCells)
+            }
+            TableDlg::Split { cols, rows, merge, several } => self.split_dialog(ctx, (cols, rows), merge, several),
+            TableDlg::Props(p) => self.props_dialog(ctx, p),
+            TableDlg::Sort(s) => self.sort_dialog(ctx, s),
+            TableDlg::Formula { text, number, focus } => self.formula_dialog(ctx, text, number, focus),
+            TableDlg::ToText { sep, other } => self.text_target_dialog(ctx, sep, other),
+            TableDlg::FromText { cols, sep, other } => self.text_source_dialog(ctx, cols, sep, other),
+        };
+    }
+
+    fn insert_dialog(&mut self, ctx: &egui::Context, size: (usize, usize), mut fit: usize, mut width: f32, mut keep: bool) -> Option<TableDlg> {
+        let (mut cols, mut rows) = size;
+        let r = Dialog::new(tr("Tabelle einfügen")).width(300.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            heading(ui, "Tabellengröße");
+            number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            number(ui, "Zeilenanzahl:", &mut rows, MAX_ROWS);
+            heading(ui, "Einstellung für optimale Breite");
+            ui.horizontal(|ui| {
+                ui.sys_radio_value(&mut fit, 0, tr("Feste Spaltenbreite:"));
+                ui.add_enabled(fit == 0, egui::DragValue::new(&mut width).range(WIDTH_RANGE.0..=WIDTH_RANGE.1).suffix(" px").max_decimals(0));
+            });
+            ui.sys_radio_value(&mut fit, 1, tr("Optimale Breite: Inhalt"));
+            ui.sys_radio_value(&mut fit, 2, tr("Optimale Breite: Fenster"));
+            ui.add_space(6.0);
+            ui.sys_checkbox(&mut keep, tr("Abmessungen für neue Tabellen speichern"));
+        });
+        if r.is("OK") {
+            if keep {
+                self.tbl.default_size = (cols, rows);
+            }
+            let mut p = json!({"rows": rows, "cols": cols});
+            match fit {
+                0 => p["colWidth"] = json!(width),
+                2 => p["width"] = json!(self.window_width()),
+                _ => {}
+            }
+            self.insert_table(p);
+            return None;
+        }
+        (!r.cancel).then_some(TableDlg::Insert { cols, rows, fit, width, keep })
+    }
+
+    /// Breite „wie das Fenster“ in Pixeln der Map: der sichtbare Teil der Arbeitsfläche.
+    pub(super) fn window_width(&self) -> f32 {
+        self.canvas_rect.map_or(800.0, |r| ((r.width() - 80.0) / self.zoom).clamp(200.0, 1600.0))
+    }
+
+    fn choice_dialog(&mut self, ctx: &egui::Context, title: &'static str, labels: [&str; 4], mut pick: usize) -> Option<usize> {
+        let r = Dialog::new(tr(title)).width(270.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            for (i, l) in labels.iter().enumerate() {
+                ui.sys_radio_value(&mut pick, i, tr(l));
+            }
+        });
+        if !r.is("OK") {
+            return (!r.cancel).then_some(pick);
+        }
+        let insert = title == "Zellen einfügen";
+        match (insert, pick) {
+            (true, 0) => drop(self.exec_cells("table.insertCells", json!({"shift": "right"}))),
+            (true, 1) => drop(self.exec_cells("table.insertCells", json!({"shift": "down"}))),
+            (true, 2) => self.run("table.rowAbove"),
+            (true, _) => self.run("table.colLeft"),
+            (_, 0) => drop(self.exec_cells("table.deleteCells", json!({"shift": "left"}))),
+            (_, 1) => drop(self.exec_cells("table.deleteCells", json!({"shift": "up"}))),
+            (_, 2) => self.run("table.deleteRows"),
+            (_, _) => self.run("table.deleteCols"),
+        }
+        None
+    }
+
+    fn split_dialog(&mut self, ctx: &egui::Context, size: (usize, usize), mut merge: bool, several: bool) -> Option<TableDlg> {
+        let (mut cols, mut rows) = size;
+        let r = Dialog::new(tr("Zellen teilen")).width(270.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            number(ui, "Zeilenanzahl:", &mut rows, MAX_ROWS);
+            ui.add_space(4.0);
+            ui.add_enabled_ui(several, |ui| ui.sys_checkbox(&mut merge, tr("Zellen vor dem Teilen zusammenführen")));
+        });
+        if r.is("OK") {
+            if let Some((id, a)) = self.table_target() {
+                self.exec("table.splitCells", json!({"id": id, "row": a.0, "col": a.1, "rows": rows, "cols": cols, "mergeRows": a.2 - a.0 + 1, "mergeCols": a.3 - a.1 + 1, "each": several && !merge}));
+            }
+            return None;
+        }
+        (!r.cancel).then_some(TableDlg::Split { cols, rows, merge, several })
+    }
+
+    pub(in crate::app) fn open_table_props(&mut self, page: usize) {
+        let Some((id, a)) = self.table_target() else { return };
+        let Some(t) = self.table_of(id) else { return };
+        let look = t.fmt.look(a.0, a.1, t.rows(), t.cols());
+        self.tbl.dlg = Some(TableDlg::Props(Props { page, align: t.fmt.align, margin: t.fmt.margins, width: t.fmt.width(a.1), height: t.fmt.height(a.0), valign: look.v }));
+    }
+
+    fn props_dialog(&mut self, ctx: &egui::Context, mut p: Props) -> Option<TableDlg> {
+        let before = p.clone();
+        let (id, a) = self.table_target()?;
+        let r = Dialog::new(tr("Tabelleneigenschaften")).width(360.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                for (i, l) in ["Tabelle", "Zeile", "Spalte", "Zelle"].iter().enumerate() {
+                    ui.selectable_value(&mut p.page, i, tr(l));
+                }
+            });
+            ui.separator();
+            ui.allocate_ui(vec2(360.0, 150.0), |ui| {
+                ui.set_min_height(150.0);
+                match p.page {
+                    0 => {
+                        heading(ui, "Ausrichtung im Thema");
+                        ui.horizontal(|ui| {
+                            for (l, v) in [("Automatisch", None), ("Links", Some(HAlign::Left)), ("Zentriert", Some(HAlign::Center)), ("Rechts", Some(HAlign::Right))] {
+                                ui.sys_radio_value(&mut p.align, v, tr(l));
+                            }
+                        });
+                        heading(ui, "Standardmäßige Zellenbegrenzungen");
+                        let mut own = p.margin.is_some();
+                        if ui.sys_checkbox(&mut own, tr("Eigene Abstände")).changed() {
+                            p.margin = own.then_some((7.0, 2.4));
+                        }
+                        let mut m = p.margin.unwrap_or((7.0, 2.4));
+                        ui.add_enabled_ui(own, |ui| {
+                            for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
+                                ui.horizontal(|ui| {
+                                    ui.add_sized([120.0, 20.0], egui::Label::new(tr(l)).halign(egui::Align::Min));
+                                    ui.add(egui::DragValue::new(v).range(0.0..=60.0).speed(0.2).suffix(" px").max_decimals(1));
+                                });
+                            }
+                        });
+                        p.margin = own.then_some(m);
+                    }
+                    1 => {
+                        ui.label(if a.0 == a.2 { crate::i18n::trf("Zeile {}", &[&(a.0 + 1)]) } else { crate::i18n::trf("Zeilen {} bis {}", &[&(a.0 + 1), &(a.2 + 1)]) });
+                        size_field(ui, "Mindesthöhe festlegen:", &mut p.height, HEIGHT_RANGE, 24.0);
+                    }
+                    2 => {
+                        ui.label(if a.1 == a.3 { crate::i18n::trf("Spalte {}", &[&(a.1 + 1)]) } else { crate::i18n::trf("Spalten {} bis {}", &[&(a.1 + 1), &(a.3 + 1)]) });
+                        size_field(ui, "Bevorzugte Breite:", &mut p.width, WIDTH_RANGE, 100.0);
+                    }
+                    _ => {
+                        heading(ui, "Vertikale Ausrichtung");
+                        for (l, v) in [("Oben", VAlign::Top), ("Mitte", VAlign::Middle), ("Unten", VAlign::Bottom)] {
+                            ui.sys_radio_value(&mut p.valign, v, tr(l));
+                        }
+                    }
+                }
+            });
+        });
+        if !r.is("OK") {
+            return (!r.cancel).then_some(TableDlg::Props(p));
+        }
+        let mut steps = Vec::new();
+        if (p.align, p.margin) != (before.align, before.margin) || p.page == 0 {
+            let mut x = json!({"id": id, "align": p.align.map(HAlign::id)});
+            match p.margin {
+                Some((h, v)) => {
+                    x["marginX"] = json!(h);
+                    x["marginY"] = json!(v);
+                }
+                None => x["margins"] = Json::Null,
+            }
+            steps.push(("table.layout", x));
+        }
+        if p.height != before.height || p.page == 1 {
+            steps.push(("table.height", json!({"id": id, "row": a.0, "rows": a.2 - a.0 + 1, "height": p.height})));
+        }
+        if p.width != before.width || p.page == 2 {
+            steps.push(("table.width", json!({"id": id, "col": a.1, "cols": a.3 - a.1 + 1, "width": p.width})));
+        }
+        if p.valign != before.valign || p.page == 3 {
+            steps.push(("table.format", json!({"id": id, "row": a.0, "col": a.1, "rows": a.2 - a.0 + 1, "cols": a.3 - a.1 + 1, "valign": p.valign.id()})));
+        }
+        self.exec_steps(tr("Tabelleneigenschaften"), steps);
+        None
+    }
+}
