@@ -64,7 +64,7 @@ impl Mindfrei {
         let themes = theme::themes();
         settings.behaviour.apply();
         let mut app = Self {
-            s: Session::new(welcome_map()),
+            s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
             quick: settings.quick.clone(),
             quick_dlg: None,
@@ -109,6 +109,7 @@ impl Mindfrei {
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,
+            fit_grow: false,
             center_on: None,
             view_root: None,
             ctx: Some(egui_ctx.clone()),

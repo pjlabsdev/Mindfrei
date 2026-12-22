@@ -80,6 +80,7 @@ mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod render;
+mod welcome;
 mod fonts_rt;
 mod label_edit;
 mod frame;
@@ -219,6 +220,8 @@ pub struct Mindfrei {
     pan: Vec2,
     zoom: f32,
     fit_next: bool,
+    /// das Einpassen wurde ausdrücklich verlangt und darf kleine Maps über 100 % vergrößern
+    fit_grow: bool,
     center_on: Option<NodeId>,
     view_root: Option<NodeId>,
     ctx: Option<egui::Context>,

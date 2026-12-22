@@ -144,7 +144,7 @@ warns about it, choose "More info" › "Run anyway".
 ## Building
 
 ```sh
-cargo run --release              # empty welcome map
+cargo run --release              # sample project as start map
 cargo run --release -- file.mm   # open a file directly
 ```
 

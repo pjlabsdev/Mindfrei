@@ -3381,6 +3381,80 @@ Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	Não há 
 Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	A soma de verificação do pacote não confere. Nada foi instalado.
 Der Download ist kein gültiges Paket.	O download não é um pacote válido.
 Menüband	Faixa de opções
+Neuer Onlineshop	Nova loja virtual
+Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Projeto de exemplo: Exibir › Gantt mostra o mesmo plano como cronograma com dependências e marcos. Tudo pode ser alterado ou excluído.
+Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Exibir › Gantt mostra o cronograma da página “Projeto”
+Ziel: vor der Hauptsaison online	Meta: no ar antes da alta temporada
+Projektauftrag abstimmen	Definir o termo de abertura
+Markt und Wettbewerb analysieren	Analisar mercado e concorrência
+Anforderungen aufnehmen	Levantar requisitos
+Muss, Soll und Kann getrennt erfassen und je Anforderung eine Ansprechperson festhalten.	Separar o obrigatório, o importante e o opcional e anotar um contato para cada requisito.
+Shopsystem auswählen	Escolher o sistema da loja
+Kriterien: Kosten über fünf Jahre, Schnittstellen, Bedienung, Betrieb in der EU.	Critérios: custo em cinco anos, interfaces, facilidade de uso, hospedagem na UE.
+Projekt freigegeben	Projeto aprovado
+Konzept und Design	Conceito e design
+Seitenstruktur und Nutzerwege	Estrutura do site e jornadas
+Entwürfe für alle Seitentypen	Layouts para todos os tipos de página
+Klickbaren Prototyp testen	Testar o protótipo clicável
+Acht Testpersonen, fünf Aufgaben. Ergebnis: Die Kasse braucht einen Schritt weniger.	Oito participantes, cinco tarefas. Resultado: o checkout precisa de um passo a menos.
+Gestaltungsrichtlinien festlegen	Definir o guia de estilo
+Design freigegeben	Design aprovado
+Server und Testumgebung einrichten	Preparar servidor e ambiente de testes
+Shopsystem installieren und anpassen	Instalar e adaptar a loja
+Produktkatalog und Suche	Catálogo de produtos e busca
+Warenkorb und Kasse	Carrinho e checkout
+Bestellen auch ohne Kundenkonto, höchstens drei Schritte bis zur Bestätigung.	Pedidos também sem conta, no máximo três passos até a confirmação.
+Zahlungsarten anbinden	Integrar formas de pagamento
+Karte, Rechnung, Lastschrift und Sofortüberweisung. Die Freischaltung beim Anbieter dauert bis zu zwei Wochen.	Cartão, fatura, débito automático e transferência imediata. A liberação pelo provedor leva até duas semanas.
+Warenwirtschaft und Versand anbinden	Integrar estoque e envio
+Alle Funktionen fertig	Todas as funções prontas
+Inhalte und Recht	Conteúdo e jurídico
+Produktfotos aufnehmen	Fotografar os produtos
+Produkttexte schreiben	Escrever textos dos produtos
+AGB, Widerruf und Datenschutz prüfen	Revisar termos, devolução e privacidade
+Auch Impressum, Cookie-Hinweis und Preisangaben prüfen lassen.	Revisar também o aviso legal, o aviso de cookies e os preços.
+Suchmaschinen: Titel, Texte, Weiterleitungen	Buscadores: títulos, textos, redirecionamentos
+Test und Abnahme	Testes e aceitação
+Testfälle schreiben	Escrever casos de teste
+Funktions- und Lasttest	Testes funcionais e de carga
+Ziel: 500 gleichzeitige Besuche ohne spürbare Verzögerung.	Meta: 500 visitas simultâneas sem atraso perceptível.
+Barrierefreiheit prüfen	Verificar a acessibilidade
+Fehler beheben und nachtesten	Corrigir erros e retestar
+Abnahme durch die Geschäftsführung	Aprovação da diretoria
+Markteinführung	Lançamento
+Newsletter und Anzeigen vorbereiten	Preparar newsletter e anúncios
+Kundenservice schulen	Treinar o atendimento
+Livegang	Entrada no ar
+Betrieb eng begleiten	Acompanhar a operação de perto
+Auswertung und Abschlussbericht	Avaliação e relatório final
+Ziele und Umfang	Metas e escopo
+5000 Bestellungen im ersten Jahr	5000 pedidos no primeiro ano
+Ein Drittel weniger Aufwand je Bestellung	Um terço menos trabalho por pedido
+Seiten laden in unter zwei Sekunden	Páginas carregam em menos de dois segundos
+Im Umfang	No escopo
+1200 Produkte in drei Sprachen	1200 produtos em três idiomas
+Kundenkonto, Retouren, Gutscheine	Conta do cliente, devoluções, vales
+Nicht im Umfang	Fora do escopo
+Kassen in den Filialen	Caixas das lojas físicas
+Eigene App	Aplicativo próprio
+Kosten in tausend Euro	Custos em milhares de euros
+Planung und Design	Planejamento e design
+Bereich	Área
+Geplant	Previsto
+Ausgegeben	Gasto
+Gesamt	Total
+Entwicklung	Desenvolvimento
+Konzept und Gestaltung	Conceito e design
+Technik und Betrieb	Técnica e operação
+Inhalte und Marketing	Conteúdo e marketing
+Produktdaten sind unvollständig	Dados de produtos incompletos
+Fehlende Daten wöchentlich mit dem Einkauf klären	Resolver toda semana com compras os dados que faltam
+Zahlungsanbieter schaltet zu spät frei	Provedor de pagamento libera tarde
+Antrag sofort stellen, zweiten Anbieter bereithalten	Solicitar já e ter outro provedor pronto
+Ausfall in der Entwicklung	Ausência na equipe de desenvolvimento
+Wissen teilen, Vertretung ist benannt	Compartilhar conhecimento, substituto definido
+Risiko	Risco
+betrifft	afeta
 Fußzeile: Datei · Seite	Rodapé: arquivo · página
 Fußzeile entfernen	Remover rodapé
 Seitenzahl unten in der Mitte	Número de página embaixo ao centro

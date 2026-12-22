@@ -33,7 +33,7 @@ impl Mindfrei {
             "view.fit" | "view.zoom100" if self.view == View::Gantt => self.gantt.day_w = 0.0,
             "view.zoomIn" if self.view == View::Gantt => self.gantt_zoom(1.25),
             "view.zoomOut" if self.view == View::Gantt => self.gantt_zoom(0.8),
-            "view.fit" => self.fit_next = true,
+            "view.fit" => (self.fit_next, self.fit_grow) = (true, true),
             "view.zoomIn" => self.zoom = (self.zoom * 1.2).min(4.0),
             "view.zoomOut" => self.zoom = (self.zoom / 1.2).max(0.15),
             "view.zoom100" => {
