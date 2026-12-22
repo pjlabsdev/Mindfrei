@@ -54,10 +54,11 @@ impl Mindfrei {
                 return;
             }
             let min = rows.iter().filter_map(|r| r.1.or(r.2)).min().unwrap_or(0) - 2;
-            let max = (rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3).min(min + 3650);
-            // auf Papier gilt der gewählte Zeitraum genau
-            let min = paper.as_ref().and_then(|p| p.from).unwrap_or(min);
-            let max = paper.as_ref().and_then(|p| p.to).map_or(max, |t| t + 1).max(min + 1);
+            // auf Papier gilt der gewählte Zeitraum genau (außer er beginnt Jahre vor der ersten Aufgabe)
+            let min = paper.as_ref().and_then(|p| p.from).filter(|&f| f > min - 3000).unwrap_or(min);
+            let last = rows.iter().filter_map(|r| r.2.or(r.1)).max().unwrap_or(min + 30) + 3;
+            // höchstens zehn Jahre ab dem gezeigten Anfang
+            let max = paper.as_ref().and_then(|p| p.to).map_or(last, |t| t + 1).min(min + 3650).max(min + 1);
             let days = if paper.as_ref().is_some_and(|p| p.from.is_some() && p.to.is_some()) { max - min } else { (max - min).max(7) } as f32;
             // auf Papier lässt sich kein Name durch Zeigen lesen: Spalte so breit wie der längste
             let name_w = if paper.is_some() {

@@ -193,3 +193,20 @@ fn powerpoint_gets_one_picture_per_page_with_tasks() {
     assert_eq!((n, s.apply(&a.s.map, true).unwrap().0.page_count()), (1, 1));
     assert!(!a.export_pages("pptx", &s).unwrap()[0].is_empty());
 }
+
+#[test]
+fn period_far_from_the_first_task_still_shows_the_later_ones() {
+    let mut a = app(plan(2));
+    let late = find(&a, "Ausbau-2");
+    a.s.map.nodes[late].set_attr(TASK_START, Some("2040-05-01"));
+    a.s.map.nodes[late].set_attr(TASK_END, Some("2040-07-30"));
+    let bars = |s: &str| s.lines().filter(|l| l.starts_with("<rect") && l.contains("rx=\"4.00\"")).count();
+    let mut s = view(Shown::Gantt);
+    s.from = Some("2039-01-01".into());
+    let t = svg(&mut a, &s);
+    assert!(t.contains(">2040<") && bars(&t) == 1);
+    // ein Beginn weit davor verdrängt die Aufgaben nicht
+    s.from = Some("1950-01-01".into());
+    s.to = Some("2026-12-31".into());
+    assert_eq!(bars(&svg(&mut a, &s)), 3);
+}
