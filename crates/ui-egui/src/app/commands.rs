@@ -32,6 +32,14 @@ impl Mindfrei {
                 self.exec(id, json!({}));
                 self.center_on = Some(self.s.sel);
             }
+            "node.makeMain" => {
+                self.commit_edit();
+                if self.exec(id, json!({})).is_some() {
+                    // hängt jetzt an der Mitte und läge außerhalb des Fokus
+                    self.view_root = None;
+                    self.center_on = Some(self.s.sel);
+                }
+            }
             "node.home" => {
                 // zurück zum zentralen Thema (im Fokus: zum Fokuspunkt)
                 self.commit_edit();

@@ -135,6 +135,40 @@ fn bends_reset_when_the_line_changes_place() {
 }
 
 #[test]
+fn make_main_moves_the_topic_itself() {
+    let mut s = Session::default();
+    let id = |v: serde_json::Value| v["id"].as_u64().unwrap() as usize;
+    let a = id(s.execute("node.addChild", json!({"text": "A"})).unwrap());
+    let b = id(s.execute("node.addChild", json!({"text": "B"})).unwrap());
+    let c = id(s.execute("node.addChild", json!({"text": "C"})).unwrap());
+    let d = id(s.execute("node.addChild", json!({"text": "D"})).unwrap());
+    s.execute("node.addMain", json!({"text": "Z"})).unwrap();
+    s.execute("node.set", json!({"id": a, "side": "left"})).unwrap();
+    s.execute("node.move", json!({"id": c, "dx": 40, "dy": 20})).unwrap();
+    let before = s.map.nodes.iter().filter(|n| n.alive).count();
+    // tief liegender Punkt: samt Unterpunkt direkt hinter den bisherigen Hauptast, gleiche Seite
+    let v = s.execute("node.makeMain", json!({"id": c})).unwrap();
+    assert_eq!(v, json!({"id": c, "path": "1"}));
+    assert_eq!((s.sel, s.map.nodes[c].parent, s.map.nodes[d].parent), (c, Some(s.map.root), Some(c)));
+    assert_eq!((s.map.nodes[c].side, s.map.nodes[c].offset), (s.map.nodes[a].side, None));
+    assert!(s.map.nodes[b].children.is_empty());
+    assert_eq!(s.map.nodes[s.resolve_path("2").unwrap()].text, "Z");
+    assert_eq!(s.map.nodes.iter().filter(|n| n.alive).count(), before, "es entsteht kein neuer Punkt");
+    // schon Hauptast oder zentrales Thema: Hinweis statt Verlaufsschritt
+    assert!(s.execute("node.makeMain", json!({"id": c})).is_err());
+    assert!(s.execute("node.makeMain", json!({"id": s.map.root})).is_err());
+    s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(s.path_of(c), "0/0/0");
+    // freies Thema wird angehängt
+    let f = id(s.execute("node.addFloating", json!({"text": "Frei", "x": 300, "y": 100})).unwrap());
+    s.execute("node.makeMain", json!({"id": f})).unwrap();
+    assert_eq!((s.map.nodes[f].free, s.map.nodes[f].parent), (None, Some(s.map.root)));
+    // gesperrte Punkte bleiben, wo sie sind
+    s.execute("node.lock", json!({"id": c})).unwrap();
+    assert!(s.execute("node.makeMain", json!({"id": c})).is_err());
+}
+
+#[test]
 fn indent_and_outdent() {
     let mut s = Session::default();
     s.execute("node.addChild", json!({"text": "A"})).unwrap();

@@ -275,6 +275,10 @@ impl Mindfrei {
             self.fit_next = true;
             ui.close();
         }
+        if ui.add_enabled(one && self.s.can("node.makeMain"), egui::Button::new(crate::i18n::tr("Zum Hauptast machen"))).clicked() {
+            self.run("node.makeMain");
+            ui.close();
+        }
         if ui.add_enabled(one && self.s.sel != self.s.map.root, egui::Button::new(crate::i18n::tr("Als freies Thema lösen"))).clicked() {
             self.run("node.detach");
             ui.close();
