@@ -103,23 +103,6 @@ fn valid_ymd(y: i32, m: u32, d: u32) -> bool {
     (1900..=2200).contains(&y) && (1..=days).contains(&d)
 }
 
-#[cfg(test)]
-mod date_tests {
-    use super::normalize_date as n;
-
-    #[test]
-    fn date_spellings() {
-        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
-            assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
-        }
-        assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
-        assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
-        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
-            assert_eq!(n(t), None, "{t}");
-        }
-    }
-}
-
 /// Höchste Verschachtelungstiefe. Layout, Dateiformate und Exporte arbeiten rekursiv und holen sich
 /// über [`deep`] bei Bedarf mehr Stapel – die Grenze schützt nur vor unsinnig tiefen Dateien.
 pub const MAX_DEPTH: usize = 10_000;
@@ -184,4 +167,21 @@ pub fn clean_text(s: &str) -> String {
             c => Some(c),
         })
         .collect()
+}
+
+#[cfg(test)]
+mod date_tests {
+    use super::normalize_date as n;
+
+    #[test]
+    fn date_spellings() {
+        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
+            assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
+        }
+        assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
+        assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
+        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
+            assert_eq!(n(t), None, "{t}");
+        }
+    }
 }

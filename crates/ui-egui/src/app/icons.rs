@@ -14,6 +14,7 @@ use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
 mod own;
 mod own_insert;
 mod own_format;
+mod own_picture;
 use own::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -131,6 +132,16 @@ pub enum Icon {
     Portrait,
     Landscape,
     ChangeCase,
+    Crop,
+    RotateRight,
+    RotateLeft,
+    Flip,
+    Brightness,
+    Effects,
+    Transparency,
+    Compress,
+    AltText,
+    PicturePos,
 }
 
 struct G<'a> {

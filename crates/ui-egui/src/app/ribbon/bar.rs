@@ -32,6 +32,10 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                 if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) {
                     app.ribbon_tab = 2;
                 }
+                if app.ribbon_tab == IM_TAB && !app.im_tab_shown() {
+                    // Punkt ohne Bild gewählt (oder Bild entfernt): weiter beim Aussehen des Punkts
+                    app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { 2 };
+                }
                 let tab = app.ribbon_tab;
                 let key = egui::Id::unique(("pj_ribbon_widths", tab));
                 let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
@@ -105,6 +109,7 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         5 => tab_slides(app, ui, k),
         6 => tab_help(app, ui, k),
         PT_TAB => tab_format(app, ui, k),
+        IM_TAB => tab_picture(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }
@@ -160,18 +165,19 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                 let resp = context_tab(app, ui, k, PT_TAB, "Punktformat", &mut tab_rects);
                 if resp.on_hover_text(crate::i18n::tr("Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole")).clicked() {
                     // wie die übrigen Register: zweiter Klick blendet das Menüband aus
-                    if app.ribbon_tab == PT_TAB && !app.ribbon_collapsed {
-                        app.ribbon_collapsed = true;
-                    } else {
-                        app.ribbon_tab = PT_TAB;
-                        app.ribbon_collapsed = false;
-                    }
+                    toggle_tab(app, PT_TAB);
                 }
             }
             if app.tb_tab_shown() {
                 let resp = context_tab(app, ui, k, TB_TAB, "Schriftkopf", &mut tab_rects);
                 if resp.on_hover_text(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder")).clicked() {
                     app.open_title_block(None);
+                }
+            }
+            if app.im_tab_shown() {
+                let resp = context_tab(app, ui, k, IM_TAB, "Bildformat", &mut tab_rects);
+                if resp.on_hover_text(crate::i18n::tr("Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe")).clicked() {
+                    toggle_tab(app, IM_TAB);
                 }
             }
 
@@ -225,7 +231,17 @@ pub(super) fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     r
 }
 
-/// Ein Kontext-Register (Punktformat, Schriftkopf): Name in Akzentfarbe auf zartem Grund.
+/// Kontext-Register öffnen; ist es schon offen, blendet der Klick das Menüband aus.
+fn toggle_tab(app: &mut Mindfrei, tab: usize) {
+    if app.ribbon_tab == tab && !app.ribbon_collapsed {
+        app.ribbon_collapsed = true;
+    } else {
+        app.ribbon_tab = tab;
+        app.ribbon_collapsed = false;
+    }
+}
+
+/// Ein Kontext-Register (Punktformat, Schriftkopf, Bildformat): Name in Akzentfarbe auf zartem Grund.
 fn context_tab(app: &Mindfrei, ui: &mut Ui, k: &Tok, tab: usize, name: &str, tab_rects: &mut Vec<(usize, Rect)>) -> egui::Response {
     let name = crate::i18n::trc("Register", name);
     let active = app.ribbon_tab == tab;

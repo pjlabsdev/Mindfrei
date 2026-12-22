@@ -436,7 +436,14 @@ impl Mindfrei {
             }
         } else if resp.double_clicked() && tb_click.is_none() {
             if let Some(id) = pointer.and_then(hit_node) {
-                self.start_edit(id, false, None);
+                if pointer.and_then(draw::icon_hit).is_some_and(|(i, n)| i == id && n == draw::IMAGE_MARK) {
+                    // Doppelklick auf das Bild öffnet wie in Office seine Werkzeuge, auf den Text das Bearbeiten
+                    self.commit_edit();
+                    self.s.sel = id;
+                    self.open_picture_tab();
+                } else {
+                    self.start_edit(id, false, None);
+                }
             } else if let Some(pos) = pointer {
                 // Doppelklick ins Leere: freies Thema, Einpassen oder nichts (Datei › Optionen)
                 let (x, y) = to_world(pos);

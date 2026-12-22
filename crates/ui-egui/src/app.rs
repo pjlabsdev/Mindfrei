@@ -246,6 +246,8 @@ pub struct Mindfrei {
     crash_report: Option<(PathBuf, String)>,
     /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
     img_crop: Option<(NodeId, [f32; 4])>,
+    /// letzte Änderung mit einem Regler am Bild (Befehl, Zeit): eine Ziehbewegung = ein Schritt im Verlauf
+    img_live: Option<(String, f64)>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
@@ -354,6 +356,8 @@ use std::rc::Rc;
 
 #[cfg(test)]
 mod headless;
+#[cfg(test)]
+mod picture_tests;
 
 #[cfg(test)]
 mod bugreport_tests;

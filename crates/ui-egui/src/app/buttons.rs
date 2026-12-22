@@ -46,6 +46,9 @@ impl Probe {
         let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
         app.s = Session::new(sample());
         app.s.sel = 3;
+        if tab == ribbon::IM_TAB {
+            app.s.map.nodes[3].image = Some(headless::sample_picture());
+        }
         app.ribbon_tab = tab;
         app.mini_toolbar = false;
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
@@ -336,7 +339,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }
@@ -388,7 +391,7 @@ fn every_button_does_something() {
 /// Stelle an, die ihn ausführt.
 #[test]
 fn every_palette_command_is_known() {
-    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
+    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
     let mut unknown = Vec::new();
     for (_, id) in chrome::COMMANDS {
         if skip.contains(id) || id.starts_with("file.export") || id.starts_with("file.batch") {
@@ -405,5 +408,5 @@ fn every_palette_command_is_known() {
 }
 
 fn tab_name(tab: usize) -> &'static str {
-    ribbon::TABS.get(tab).copied().unwrap_or("Punktformat")
+    ribbon::tab_label(tab)
 }

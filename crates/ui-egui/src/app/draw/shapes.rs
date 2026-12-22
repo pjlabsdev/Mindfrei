@@ -354,6 +354,9 @@ thread_local! {
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
 
+/// Kennung des Bilds eines Punkts in den Trefferflächen.
+pub const IMAGE_MARK: &str = "image-mark";
+
 pub fn icon_hit(pos: Pos2) -> Option<(NodeId, String)> {
     ICON_HITS.with(|h| h.borrow().iter().find(|(r, _, _)| r.contains(pos)).map(|(_, id, n)| (*id, n.clone())))
 }

@@ -326,4 +326,7 @@ impl Pen for SketchPen<'_> {
     fn image(&mut self, r: Rect, key: &str) {
         self.inner.image(r, key);
     }
+    fn image_alt(&mut self, r: Rect, key: &str, alt: &str) {
+        self.inner.image_alt(r, key, alt);
+    }
 }

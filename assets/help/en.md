@@ -58,6 +58,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.
@@ -193,6 +194,8 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 - **Picture** inserts a picture into the topic. You can also simply drag an image file onto the topic.
 - When a topic has an image, the button offers more tools: rotate, flip, crop, size and position of the image relative to the text.
+- While a topic with a picture is selected, the **Picture Format** tab appears at the end of the tabs; double-clicking the picture opens it. It holds brightness, contrast and saturation, color, effects and transparency, ready-made picture styles, shape, border and shadow, the alt text, the position relative to the text, rotating, flipping, cropping and the exact size in centimeters.
+- Corrections, styles and borders do not change the inserted picture: **Reset** restores it. Rotating, cropping and **Compress** change the picture data and can be undone with `⌘Z`.
 - **Clip art** offers built-in pictures in groups, for example idea, star, rocket or team.
 - **Embed images** copies linked image files into the map file so they show up on other computers too.
 

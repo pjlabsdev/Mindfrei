@@ -224,7 +224,10 @@ impl Scene<'_> {
             if let Some(name) = key.strip_prefix("clip:") {
                 clipart(pen, ir, name, col, t.dark);
             } else {
-                pen.image(ir, key);
+                node_image(pen, ir, key, n, z);
+            }
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((ir, p.id, IMAGE_MARK.to_string())));
             }
             // Text und Symbole kommen in den Rest des Punkts
             match mindfrei_core::imaging::position(n) {
