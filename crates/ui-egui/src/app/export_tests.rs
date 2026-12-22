@@ -342,3 +342,38 @@ fn own_slides_keep_their_title_and_depth() {
     assert!(s.contains("Erster Abschnitt") && !s.contains("Rohbau-1"));
     assert_eq!(crate::mm::write(&a.s.map), before);
 }
+
+#[test]
+fn excel_gets_its_own_sheets_for_gantt_and_kanban() {
+    let sheets = |b: &[u8]| {
+        let mut z = zip::ZipArchive::new(std::io::Cursor::new(b)).unwrap();
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut z.by_name("xl/workbook.xml").unwrap(), &mut s).unwrap();
+        s
+    };
+    let mut a = app(plan(2));
+    a.backstage = Some(backstage::Page::Export);
+    a.export_cat = backstage::ExportCat::FileType;
+    a.export_doc = "xlsx";
+    for (v, name) in [(Shown::Gantt, "\"Gantt\""), (Shown::Kanban, "\"Kanban\""), (Shown::Map, "\"Mindmap\"")] {
+        a.export_choice.pick(v);
+        frame(&mut a);
+        let sel = a.selection_for("xlsx").unwrap();
+        assert_eq!(sel.view, v);
+        assert!(sheets(&a.export_pages("xlsx", &sel).unwrap()[0]).contains(name), "{name}");
+    }
+    // eine Ansicht ohne eigenes Blatt ergibt die Liste
+    a.export_choice.pick(Shown::Outline);
+    assert_eq!(a.selection_for("xlsx").unwrap().view, Shown::Map);
+
+    // „Als Tabelle exportieren“ in der Gantt-Ansicht: Excel, auf Wunsch CSV
+    let dir = std::env::temp_dir().join(format!("mindfrei-tabelle-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (file, magic) in [("a.xlsx", &b"PK"[..]), ("b.csv", "\u{feff}Thema".as_bytes())] {
+        native::answer(Some(vec![dir.join(file)]), true);
+        a.run("file.exportTasks");
+        assert!(std::fs::read(dir.join(file)).unwrap().starts_with(magic), "{file}");
+    }
+    native::answer(None, false);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -210,7 +210,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Exportieren: Inhalt wählen", "file.exportPage"),
     ("Ast exportieren", "file.exportBranch"),
     ("Termine als Kalender exportieren (.ics)", "file.exportCalendar"),
-    ("Aufgaben als Tabelle exportieren (.csv)", "file.exportTasks"),
+    ("Aufgaben als Tabelle exportieren (Excel oder .csv)", "file.exportTasks"),
     ("Meilenstein", "task.milestone"),
     ("Kanban: nach Name sortieren", "kanban.sort.text"),
     ("Kanban: nach Termin sortieren", "kanban.sort.due"),

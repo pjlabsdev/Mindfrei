@@ -8,6 +8,9 @@ use crate::more::{day_number, workdays};
 use serde_json::{json, Value as Json};
 use std::collections::{HashMap, HashSet, VecDeque};
 
+mod rows;
+pub use rows::{rows, Row};
+
 /// `to` beginnt erst nach dem Ende von `from`, dazwischen mindestens `lag` Arbeitstage.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Link {

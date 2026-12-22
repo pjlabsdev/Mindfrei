@@ -413,7 +413,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Plan y real › Guardar el plan actual** recuerda todas las fechas. Una fina barra gris muestra después el plan original, y la indicación de la barra dice la diferencia en días laborables.
 - Las tareas cuyo fin ha pasado y que aún no están al 100 % aparecen en rojo (se desactiva en el mismo menú).
 - «DL» significa días laborables (de lunes a viernes).
-- **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
+- **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601).
 
@@ -533,7 +533,7 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 - **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes.
 - **Imágenes:** PNG (nítido, con transparencia), JPEG, SVG (ampliable sin límite), WebP, TIFF, BMP, GIF, EPS y PostScript.
-- **Office:** Word (esquema con títulos, notas y tareas), Excel (una fila por tema), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
+- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).

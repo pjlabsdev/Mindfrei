@@ -97,6 +97,16 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
     })
 }
 
+/// Excel-Arbeitsmappe mit den gewählten Ansichten; `None` bei allen anderen Formaten.
+pub fn workbook(map: &Map, format: &str, sel: &Selection) -> Option<Result<Vec<u8>, String>> {
+    #[cfg(not(target_arch = "wasm32"))]
+    if format == "xlsx" {
+        return Some(crate::office::workbook(map, sel));
+    }
+    let _ = (map, format, sel);
+    None
+}
+
 /// Dateiname der Seite `i` von `total`: bei mehreren Dateien `name-1.png`, `name-2.png` …
 pub fn numbered_path(path: &std::path::Path, i: usize, total: usize) -> std::path::PathBuf {
     if total <= 1 {

@@ -413,7 +413,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
 - Tasks whose end has passed and that are not yet at 100 % appear in red (can be turned off in the same menu).
 - “WD” stands for working days (Monday to Friday).
-- **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
+- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
 
@@ -533,7 +533,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 - **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
-- **Office:** Word (outline with headings, notes and tasks), Excel (one row per topic), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
+- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).

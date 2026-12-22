@@ -67,7 +67,7 @@ impl Mindfrei {
                         tool = Some("task.milestone");
                     }
                     #[cfg(not(target_arch = "wasm32"))]
-                    if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Als Tabelle exportieren …")).tip(crate::i18n::tr("Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme")).clicked() {
+                    if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Als Tabelle exportieren …")).tip(crate::i18n::tr("Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme")).clicked() {
                         tool = Some("file.exportTasks");
                     }
                     #[cfg(not(target_arch = "wasm32"))]

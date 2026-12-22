@@ -502,7 +502,7 @@ Kompakt für Webseiten	Compact for websites
 Word (.docx)	Word (.docx)
 Gliederung mit Überschriften, Listen, Notizen und Aufgaben	Outline with headings, lists, notes and tasks
 Excel (.xlsx)	Excel (.xlsx)
-Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags	One row per topic with level, number, note, link, task, tags
+Alle Punkte als Liste, Gantt-Diagramm oder Kanban-Tafel	All topics as a list, Gantt chart or Kanban board
 PowerPoint (.pptx)	PowerPoint (.pptx)
 Titelfolie, Bild der Map und eine Folie je Hauptast	Title slide, image of the map and one slide per main topic
 Für XMind 2020 und neuer	For XMind 2020 and newer
@@ -1660,7 +1660,8 @@ Radierer	Eraser
 Leeren	Clear
 Tabelle (.csv)	Table (.csv)
 Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tasks with workdays as CSV for spreadsheet apps
-Aufgaben als Tabelle exportieren (.csv)	Export tasks as table (.csv)
+Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tasks with a timeline for Excel, or as CSV for other spreadsheet apps
+Aufgaben als Tabelle exportieren (Excel oder .csv)	Export tasks as table (Excel or .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Mark the selected task as a milestone (diamond)
 Als Tabelle exportieren …	Export as table …
 AT = Arbeitstage (Montag bis Freitag)	WD = workdays (Monday to Friday)

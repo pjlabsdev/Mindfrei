@@ -177,7 +177,7 @@ pub(crate) const FILE_TYPES: [(&str, &[FileType]); 3] = [
         "Office-Dateitypen",
         &[
             ("docx", "Word-Dokument", "Gliederung mit Überschriften, Listen, Notizen und Aufgaben"),
-            ("xlsx", "Excel-Arbeitsmappe", "Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags"),
+            ("xlsx", "Excel-Arbeitsmappe", "Alle Punkte als Liste, Gantt-Diagramm oder Kanban-Tafel"),
             ("pptx", "PowerPoint-Präsentation", "Titelfolie, Bild der Map und eine Folie je Hauptast"),
         ],
     ),

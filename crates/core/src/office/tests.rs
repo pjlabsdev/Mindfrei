@@ -105,10 +105,3 @@ fn deep_xmind_roundtrip() {
         .join()
         .unwrap();
 }
-
-#[test]
-fn columns() {
-    assert_eq!(col_name(0), "A");
-    assert_eq!(col_name(25), "Z");
-    assert_eq!(col_name(26), "AA");
-}

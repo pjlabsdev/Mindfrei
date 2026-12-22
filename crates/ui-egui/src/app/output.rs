@@ -10,7 +10,7 @@ mod slides;
 mod details;
 mod views;
 mod choice;
-pub(crate) use choice::{ExportChoice, PagePick};
+pub(crate) use choice::{ExportChoice, PagePick, IN_EXCEL};
 pub(crate) use views::{on_paper, PaperView};
 
 /// Gezeichnete Seite als SVG, bei PDF und Druck mit ihrer Blattaufteilung.
@@ -128,10 +128,30 @@ impl Mindfrei {
         })
     }
 
+    /// Farben der Hauptäste, wie sie die Arbeitsfläche zeigt, fest eintragen.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn fix_branch_colors(&self, map: &mut crate::model::Map) {
+        if draw::design_of(map).is_some() {
+            return;
+        }
+        let theme = self.view_theme();
+        for id in map.nodes[map.root].children.clone() {
+            if map.nodes[id].color.is_none() {
+                map.nodes[id].color = Some(to_hex(branch_color(map, &theme, id)));
+            }
+        }
+    }
+
     /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn export_pages(&mut self, kind: &str, sel: &Selection) -> Result<Vec<Vec<u8>>, String> {
         let kind = if kind == "jpeg" { "jpg" } else { kind };
+        if kind == "xlsx" {
+            // Balken und Karten in den Farben, die gerade zu sehen sind
+            let mut map = self.s.map.clone();
+            self.fix_branch_colors(&mut map);
+            return export::workbook(&map, kind, sel).unwrap_or_else(|| Err(kind.into())).map(|b| vec![b]);
+        }
         if !export::RENDERED.contains(&kind) {
             let pngs = if kind == "pptx" { Some(self.export_pages("png", &sel.one_per_page())?) } else { None };
             let (map, scope) = sel.apply(&self.s.map, true)?;

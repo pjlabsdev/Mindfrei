@@ -1,7 +1,7 @@
 //! „Was exportieren“ bzw. „Was drucken“: Ansicht, Umfang, Seiten, Ebenen und Bestandteile.
 
 use super::*;
-use crate::app::output::PagePick;
+use crate::app::output::{PagePick, IN_EXCEL};
 use crate::app::syslook::{Check, SysUi as _};
 use crate::export::{Part, Timeline, View as Shown};
 
@@ -9,6 +9,9 @@ use crate::export::{Part, Timeline, View as Shown};
 /// Druck); bei Textformaten beschränkt „Gantt-Diagramm“ den Inhalt auf Aufgaben mit Datum.
 pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &str, drawn: bool) {
     use crate::i18n::{tr, tr_dyn, trf};
+    // Excel hat eigene Blätter für Gantt-Diagramm und Tafeln
+    let excel = !drawn && app.export_doc == "xlsx";
+    let offered = |v: Shown| drawn || if excel { IN_EXCEL.contains(&v) } else { matches!(v, Shown::All | Shown::Map | Shown::Gantt) };
     let mut c = app.export_choice.clone();
     let view = c.view.unwrap_or_else(|| app.shown_view());
     let branches = app.chosen_branches();
@@ -19,12 +22,12 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         ui.label(tr("Inhalt"));
         let name = |v: Shown| match v {
             Shown::Map if !drawn => tr("Alle Punkte"),
-            Shown::Gantt if !drawn => tr("Nur Aufgaben mit Datum"),
-            Shown::All if !drawn => tr("Alles (alle Seiten)"),
+            Shown::Gantt if !drawn && !excel => tr("Nur Aufgaben mit Datum"),
+            Shown::All if !drawn && !excel => tr("Alles (alle Seiten)"),
             v => tr(v.name()),
         };
-        crate::app::syslook::combo("pj_export_view").width(230.0).selected_text(name(if drawn || matches!(view, Shown::Gantt | Shown::All) { view } else { Shown::Map })).show_ui(ui, |ui| {
-            for (v, ..) in Shown::ALL.into_iter().filter(|v| drawn || matches!(v.0, Shown::All | Shown::Map | Shown::Gantt)) {
+        crate::app::syslook::combo("pj_export_view").width(230.0).selected_text(name(if offered(view) { view } else { Shown::Map })).show_ui(ui, |ui| {
+            for (v, ..) in Shown::ALL.into_iter().filter(|v| offered(v.0)) {
                 if ui.selectable_label(view == v, name(v)).clicked() {
                     c.pick(v);
                 }
@@ -86,7 +89,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         });
         ui.end_row();
 
-        if view == Shown::Gantt || (drawn && view == Shown::All && !c.skip.contains(&Shown::Gantt)) {
+        if view == Shown::Gantt || ((drawn || excel) && view == Shown::All && !c.skip.contains(&Shown::Gantt)) {
             ui.label(tr("Zeitraum"));
             ui.horizontal(|ui| {
                 for (t, hint) in [(&mut c.from, "Beginn"), (&mut c.to, "Ende")] {
@@ -102,7 +105,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                 }
             });
             ui.end_row();
-            if drawn {
+            if drawn || excel {
                 ui.label(tr("Zeitachse"));
                 let mut t = c.timeline.unwrap_or(Timeline { today: app.gantt.today, year: app.gantt.year, weeks: app.gantt.weeks });
                 let before = t;
