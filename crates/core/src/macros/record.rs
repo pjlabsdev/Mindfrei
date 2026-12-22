@@ -225,6 +225,12 @@ impl Session {
             if let Some(list) = o.get_mut("ids").and_then(Json::as_array_mut) {
                 list.iter_mut().for_each(|v| *v = way(v));
             }
+            if let Some(v) = column_param(cmd).and_then(|key| o.get_mut(key)) {
+                let name = v.as_u64().map(|n| n as usize).filter(|&n| alive(n)).map(|n| map.nodes[n].text.trim()).filter(|t| !t.is_empty());
+                if let Some(t) = name {
+                    *v = json!(t);
+                }
+            }
         }
         // `path` und `find` nennen das Thema schon selbst
         let named = !has_id && ["path", "find"].iter().any(|k| params.get(*k).is_some());

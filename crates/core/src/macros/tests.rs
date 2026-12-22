@@ -227,6 +227,66 @@ fn topics_in_params_are_relative() {
     assert_eq!(s.map.nodes[b2].parent, Some(b1));
 }
 
+/// Eine Karte in eine Spalte ziehen meint die Spalte mit diesem Namen, auch in einer anderen Map.
+#[test]
+fn columns_go_by_name() {
+    let (mut s, [a, b, c]) = session();
+    let a1 = child(&s, a, 0);
+    s.sel = a1;
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "kanban.move", json!({"id": a1, "column": c, "index": 0}));
+    run(&mut s, "macro.stop", json!({"name": "Nach C"}));
+    let b2 = child(&s, b, 1);
+    run(&mut s, "macro.run", json!({"name": "Nach C", "id": b2}));
+    assert_eq!(texts(&s, c), ["b2", "a1"]);
+    let mut other = Session::new(Map::new("Leer"));
+    let x = other.map.add_child(other.map.root, "X");
+    let card = other.map.add_child(x, "Karte");
+    run(&mut other, "macro.run", json!({"name": "Nach C", "id": card}));
+    assert_eq!(texts(&other, other.map.root), ["X", "C"]);
+}
+
+/// Was der ganzen Map gilt, gilt ihr auch beim Abspielen; `sheet.apply` nennt mit `id` eine Vorlage.
+#[test]
+fn whole_map_steps_stay_whole() {
+    let (mut s, [a, b, _]) = session();
+    for n in [a, b] {
+        run(&mut s, "node.comment", json!({"id": n, "text": "K", "author": "P", "date": "1.1."}));
+    }
+    let mut again = s.clone();
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "comment.clear", json!({}));
+    run(&mut s, "sheet.apply", json!({"id": "iso7200"}));
+    run(&mut s, "macro.stop", json!({"name": "Aufräumen"}));
+    assert!(s.map.all_comments().is_empty() && s.map.style.page.is_some());
+    run(&mut again, "macro.run", json!({"name": "Aufräumen"}));
+    assert_eq!(again.map, s.map);
+}
+
+/// Beim Abspielen bekommt jeder Befehl, der an einem Thema hängt, dessen `id`. Bedeutet sie etwas
+/// anderes als keine (nur dieses Thema statt der ganzen Map), gehört er in `for_map`.
+#[test]
+fn an_id_means_the_selection() {
+    let (mut s, [a, ..]) = session();
+    for n in s.map.preorder() {
+        for (cmd, p) in [
+            ("node.comment", json!({"id": n, "text": "K", "author": "P", "date": "1.1."})),
+            ("node.note", json!({"id": n, "text": "Notiz"})),
+            ("node.tags", json!({"id": n, "tags": ["t"]})),
+            ("node.font", json!({"id": n, "bold": true, "size": 20})),
+            ("node.shadow", json!({"id": n, "shadow": true})),
+        ] {
+            let _ = s.execute(cmd, p);
+        }
+    }
+    for spec in crate::engine::command_specs().iter().filter(|c| allowed(c.id) && !for_map(c.id)) {
+        let (mut without, mut with) = (s.clone(), s.clone());
+        let (x, y) = (without.execute(spec.id, json!({})), with.execute(spec.id, json!({"id": a})));
+        assert_eq!(x.is_ok(), y.is_ok(), "{}: {x:?} {y:?}", spec.id);
+        assert!(without.map == with.map, "{} gehört in for_map", spec.id);
+    }
+}
+
 /// Gelöschte Themen: Danach geht es beim Elternthema weiter.
 #[test]
 fn delete_inside_a_macro() {

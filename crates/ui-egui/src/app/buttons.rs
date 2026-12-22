@@ -1,6 +1,7 @@
 //! Klickt jede Schaltfläche des Menübands (und jeden Eintrag der Menüs, die sie öffnen) wie ein
 //! Mensch mit der Maus an und prüft, dass danach etwas anders aussieht. Eine Schaltfläche, nach
-//! deren Klick das Bild gleich bleibt, tut nichts.
+//! deren Klick das Bild gleich bleibt, tut nichts. Ändert sie die Map, muss sich das auch als
+//! Makro aufzeichnen und wieder abspielen lassen.
 
 use super::*;
 use std::hash::{Hash, Hasher};
@@ -175,6 +176,24 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
     }
 }
 
+/// Spielt sich die Änderung seit `before` als Makro genauso ab?
+fn check_macro(before: Session, app: &mut Mindfrei) -> Result<(), String> {
+    let Some(r) = app.s.recorder.take().filter(|_| app.s.map != before.map) else { return Ok(()) };
+    if r.is_empty() || r.skipped() > 0 {
+        return Err("nicht aufgezeichnet".into());
+    }
+    let mut again = before;
+    again.recorder = None;
+    again.execute("macro.save", json!({"name": "Probe", "steps": r.steps(), "replace": true}))?;
+    again.execute("macro.run", json!({"name": "Probe"}))?;
+    // wo das Blatt liegt, hält die Oberfläche erst beim Zeigen fest
+    let unpinned = |mut m: Map| {
+        m.style.page = m.style.page.as_deref().map(|p| crate::page::PageSetup { pin: None, ..crate::page::PageSetup::decode(p) }.encode());
+        m
+    };
+    if unpinned(again.map) == unpinned(app.s.map.clone()) { Ok(()) } else { Err(format!("ergibt etwas anderes: {}", json!(r.steps()))) }
+}
+
 /// Klickt nacheinander auf die Punkte `path` (Schaltfläche, dann Menüeintrag); hat sich nach dem
 /// letzten Klick etwas geändert?
 fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
@@ -199,12 +218,17 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
         p.outside.clear();
         native::take_requests();
+        let before = p.app.s.clone();
+        p.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(before.sel));
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             p.click(at);
             p.frames(vec![], 3);
         }));
         if r.is_err() {
             return (None, format!("{name} [ABSTURZ]"), vec![]);
+        }
+        if let Err(e) = check_macro(before, &mut p.app) {
+            return (None, format!("{name} [MAKRO {e}]"), vec![]);
         }
         // ein angefordertes Dateifenster bzw. eine Rückfrage zählt als Wirkung
         let asked = !native::take_requests().is_empty();
@@ -237,7 +261,10 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
     "Punktformat: Automatisch",
+    // „A“ in der Seitenleiste: Farbe automatisch
+    "Start: A",
     "Punktformat: A",
+    "Bildformat: A",
     "Gestalten: Unterstrichen",
     "Gestalten: Ausgleichen",
     "Format: Papier hell",

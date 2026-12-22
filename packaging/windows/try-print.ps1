@@ -4,7 +4,11 @@ einem Datei-Anschluss), und zählt die Seiten.
 #>
 $ErrorActionPreference = 'Stop'
 $Name = 'Mindfrei-Probe'
-$File = Join-Path $env:TEMP 'mindfrei-probe.pdf'
+# Der Druckdienst darf nicht in die Ordner des Benutzers schreiben: ein eigener, offen für alle
+$Dir = Join-Path $env:SystemDrive 'mindfrei-probe'
+New-Item -ItemType Directory -Force $Dir | Out-Null
+icacls $Dir /grant '*S-1-1-0:(OI)(CI)M' | Out-Null
+$File = Join-Path $Dir 'probe.pdf'
 Remove-Item $File -ErrorAction SilentlyContinue
 
 Set-Service Spooler -StartupType Manual
@@ -20,6 +24,10 @@ try {
   foreach ($i in 1..30) {
     if ((Test-Path $File) -and (Get-Item $File).Length -gt 0 -and -not (Get-PrintJob -PrinterName $Name)) { break }
     Start-Sleep 1
+  }
+  if (-not (Test-Path $File)) {
+    Get-PrintJob -PrinterName $Name | Format-List DocumentName, JobStatus, TotalPages, PagesPrinted
+    throw 'der Druckauftrag kam nicht an'
   }
   $text = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes($File))
   $pages = [regex]::Matches($text, '/Type\s*/Page\b').Count

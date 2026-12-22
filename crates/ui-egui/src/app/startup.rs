@@ -49,9 +49,13 @@ impl Mindfrei {
         // auch im Browser, wo es den Export über den Kern nicht gibt
         #[cfg(target_arch = "wasm32")]
         engine::set_measurer(page_tools::measure_headless);
-        // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
+        // Tests lesen und schreiben nie die eigenen Farben und Makros des angemeldeten Benutzers
         #[cfg(test)]
-        mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
+        {
+            let own = |name: &str| std::env::temp_dir().join(format!("mindfrei-test-{name}-{}.json", std::process::id()));
+            mindfrei_core::colors::set_file(own("farben"));
+            mindfrei_core::macros::set_file(own("makros"));
+        }
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));

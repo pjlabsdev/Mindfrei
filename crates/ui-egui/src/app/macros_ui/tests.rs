@@ -1,19 +1,9 @@
 use super::*;
 use crate::app::headless::app;
 
-fn setup() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        let f = std::env::temp_dir().join(format!("mindfrei-makros-ui-{}", std::process::id())).join("Makros.json");
-        let _ = std::fs::remove_file(&f);
-        macros::set_file(f);
-    });
-}
-
 /// Wie mit Tastatur und Maus: Unterpunkt anlegen, tippen, fett; dann auf zwei andere Themen.
 #[test]
 fn record_by_hand_and_play_on_a_selection() {
-    setup();
     let mut m = Map::new("Mitte");
     let ids: Vec<_> = ["A", "B", "C"].iter().map(|t| m.add_child(m.root, t)).collect();
     let mut a = app(m);
@@ -47,7 +37,6 @@ fn record_by_hand_and_play_on_a_selection() {
 /// Eine andere Datei zu öffnen beendet die Aufnahme nicht.
 #[test]
 fn recording_survives_opening_a_file() {
-    setup();
     let mut a = app(Map::new("Eins"));
     a.run("macro.record");
     a.exec("node.addMain", json!({"text": "x"}));
@@ -61,7 +50,6 @@ fn recording_survives_opening_a_file() {
 /// Alle Fenster zeichnen und mit der Eingabetaste bestätigen, ohne Absturz.
 #[test]
 fn windows_open_and_close() {
-    setup();
     for dlg in MacroUi::samples() {
         let mut a = app(Map::new("Mitte"));
         a.macros = dlg;
@@ -81,7 +69,6 @@ fn windows_open_and_close() {
 /// Seitenleiste und Ziehen ändern die Map ohne Umweg über das Menüband und kommen trotzdem ins Makro.
 #[test]
 fn record_the_side_panel_and_dragging() {
-    setup();
     let mut m = Map::new("Mitte");
     let [a1, b1] = ["A", "B"].map(|t| {
         let branch = m.add_child(m.root, t);
