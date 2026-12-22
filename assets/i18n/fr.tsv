@@ -3041,7 +3041,8 @@ Ziehen am zentralen Thema	Glisser le sujet central
 Nur das Thema verschieben	Déplacer uniquement le sujet
 Ganze Map verschieben	Déplacer toute la carte
 Arbeitsfläche verschieben	Déplacer le canevas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours. Si « Position libre » est désactivée, le sujet reste fixe et seul Maj + glisser le déplace.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Position libre désactivée : Maj + glisser déplace le sujet central
 Kopieren umfasst	La copie comprend
 Thema mit Unterpunkten	Sujet avec sous-sujets
 Kopierte Themen einfügen	Coller des sujets copiés
