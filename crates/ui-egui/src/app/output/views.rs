@@ -154,7 +154,9 @@ impl Mindfrei {
                 out.extend(self.view_sheets(sel).into_iter().map(|(s, sh)| (s, Some(sh))));
             } else {
                 for c in self.captures(sel, IMAGE_WIDTH) {
-                    let (w, h) = (c.area.width() + 2.0 * IMAGE_MARGIN, c.area.height() + 2.0 * IMAGE_MARGIN);
+                    // Folien bringen ihren Rand mit
+                    let m = if c.fill { 0.0 } else { IMAGE_MARGIN };
+                    let (w, h) = (c.area.width() + 2.0 * m, c.area.height() + 2.0 * m);
                     // Folien stehen auf dem Hintergrund der Map, die anderen Ansichten auf Weiß
                     let bg = match c.fill {
                         true if crate::theme::is_no_color(self.s.map.style.background.as_deref()) => "none".into(),
@@ -164,7 +166,7 @@ impl Mindfrei {
                     out.push((
                         format!(
                             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.2} {h:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{}</svg>\n",
-                            band(&c, 0, c.area.top(), c.area.bottom(), pos2(IMAGE_MARGIN, IMAGE_MARGIN), 1.0)
+                            band(&c, 0, c.area.top(), c.area.bottom(), pos2(m, m), 1.0)
                         ),
                         None,
                     ));

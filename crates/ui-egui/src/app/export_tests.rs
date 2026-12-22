@@ -354,3 +354,17 @@ fn own_slides_keep_their_title_and_depth() {
     assert!(s.contains("Erster Abschnitt") && !s.contains("Rohbau-1"));
     assert_eq!(crate::mm::write(&a.s.map), before);
 }
+
+/// Der Hintergrund eines Designs deckt die ganze Folie, auch wenn ihr Ausschnitt nicht bei (0, 0) liegt.
+#[test]
+fn design_background_covers_the_whole_slide() {
+    let mut a = app(plan(2));
+    a.s.execute("style.design", json!({"name": "1002"})).unwrap();
+    let s = String::from_utf8(a.export_pages("svg", &view(Shown::Slides)).unwrap().swap_remove(0)).unwrap();
+    let num = |s: &str, k: &str| s.split(&format!(" {k}=\"")).nth(1).unwrap().split('"').next().unwrap().parse::<f32>().unwrap();
+    let (w, h) = (num(&s, "width"), num(&s, "height"));
+    assert!((w / h - 16.0 / 9.0).abs() < 0.02, "{w} × {h}");
+    // erstes Band des Verlaufs: ab der linken oberen Ecke und so breit wie die Folie
+    let band = s.split("<rect").find(|r| !r.contains("100%") && r.contains("fill=")).unwrap();
+    assert!(num(band, "x").abs() < 0.1 && num(band, "y").abs() < 0.1 && (num(band, "width") - w).abs() < 1.0, "{w}: {band}");
+}
