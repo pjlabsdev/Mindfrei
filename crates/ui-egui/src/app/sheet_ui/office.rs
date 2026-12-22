@@ -37,7 +37,7 @@ pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, check
         p.rect_filled(r, 3.0, k.hover);
     }
     let fg = if enabled { k.text } else { k.disabled };
-    let lead_rect = Rect::from_center_size(pos2(r.left() + 18.0, r.center().y), vec2(18.0, 16.0));
+    let lead_rect = Rect::from_center_size(pos2(r.left() + 18.0, r.center().y), vec2(20.0, 20.0));
     match lead {
         Lead::None => {
             if checked {
@@ -99,7 +99,7 @@ pub fn tool_button(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, enabled: bool) 
         p.rect_filled(r, 4.0, k.hover);
     }
     let fg = if enabled { k.text } else { k.disabled };
-    icons::paint(p, Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(16.0, 16.0)), icon, fg, if enabled { k.accent } else { k.disabled });
+    icons::paint(p, Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(20.0, 20.0)), icon, fg, if enabled { k.accent } else { k.disabled });
     p.text(pos2(r.left() + 28.0, r.center().y), Align2::LEFT_CENTER, text, font, fg);
     resp
 }
@@ -121,7 +121,7 @@ pub fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, count: usize, sele
     } else if resp.hovered() {
         p.rect_filled(r, 4.0, k.hover);
     }
-    icons::paint(p, Rect::from_center_size(pos2(r.left() + 20.0, r.center().y), vec2(16.0, 16.0)), icon, k.text, k.accent);
+    icons::paint(p, Rect::from_center_size(pos2(r.left() + 20.0, r.center().y), vec2(20.0, 20.0)), icon, k.text, k.accent);
     let font = FontId::proportional(13.0);
     p.text(pos2(r.left() + 36.0, r.center().y), Align2::LEFT_CENTER, text, font.clone(), k.text);
     p.text(pos2(r.right() - 8.0, r.center().y), Align2::RIGHT_CENTER, count.to_string(), FontId::proportional(12.0), k.dim);

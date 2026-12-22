@@ -41,9 +41,8 @@ fn sample() -> Map {
 impl Probe {
     fn new(tab: usize) -> Self {
         let ctx = egui::Context::default();
-        ctx.global_style_mut(|s| s.interaction.tooltip_delay = 0.0);
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
-        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
         app.s = Session::new(sample());
         app.s.sel = 3;
         app.ribbon_tab = tab;

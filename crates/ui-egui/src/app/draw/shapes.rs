@@ -310,17 +310,7 @@ pub(super) fn star_points(c: Pos2, r: f32) -> Vec<Pos2> {
         .collect()
 }
 
-/// Konvexe Teilstücke eines Sterns: das innere Fünfeck und die fünf Zacken.
-pub(super) fn star_pieces(c: Pos2, r: f32) -> Vec<Vec<Pos2>> {
-    let p = star_points(c, r);
-    let mut v = vec![(0..5).map(|k| p[2 * k + 1]).collect::<Vec<_>>()];
-    for k in 0..5 {
-        v.push(vec![p[(2 * k + 9) % 10], p[2 * k], p[2 * k + 1]]);
-    }
-    v
-}
-
-/// Schneidet ein konvexes Vieleck an der Senkrechten `x = xmax` ab (behält die linke Seite).
+/// Schneidet ein Vieleck an der Senkrechten `x = xmax` ab (behält die linke Seite).
 pub(super) fn clip_left(pts: &[Pos2], xmax: f32) -> Vec<Pos2> {
     let mut out = Vec::new();
     for i in 0..pts.len() {

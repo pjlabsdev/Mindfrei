@@ -1896,7 +1896,6 @@ Folie aus Thema	Diapositive du sujet
 Folienübersicht	Vue des diapositives
 Folienleiste schließen	Fermer le volet des diapositives
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Suite automatique : vue d'ensemble, puis une diapositive par branche principale. Toute modification crée vos propres diapositives.
-+ Folie aus Thema	+ Diapositive du sujet
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Diapositive avec le sujet sélectionné et ses sous-sujets
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recréer les diapositives : vue d'ensemble, puis une par branche principale
 Klick zeigt das Thema, Doppelklick benennt um	Clic : afficher le sujet, double-clic : renommer
@@ -1909,7 +1908,6 @@ Folie nach vorn	Avancer la diapositive
 Folie nach hinten	Reculer la diapositive
 Präsentation ab dieser Folie	Présentation à partir de cette diapositive
 Alle löschen	Tout supprimer
-▶ Präsentation	▶ Présentation
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	La première ligne est l'en-tête. Clic : une cellule, Maj+clic : une plage.
 Zeilen und Spalten	Lignes et colonnes
 Zeile darüber	Ligne au-dessus
@@ -2288,7 +2286,6 @@ Breit	Large
 Gliederung schmal	Plan étroit
 Gliederung breit	Plan large
 Aufzählung in der Notiz	Liste dans la note
-Aufzählung ▾	Liste ▾
 • Punkt	• Puce
 – Strich	– Tiret
 ☐ Kästchen	☐ Case
@@ -2530,7 +2527,6 @@ Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
 Blätter	Feuilles
 Gewähltes Feld	Champ sélectionné
-Platzhalter ▾	Espace réservé ▾
 Schriftkopf schließen	Fermer le cartouche
 Vorlage	Modèle
 Vorlagen …	Modèles …
@@ -2585,3 +2581,35 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Anfang und Ende der Beziehung tauschen	Intervertir le début et la fin de la relation
+Aufzählung	Puces
+Beziehung wieder wie im Design zeichnen	Dessiner à nouveau la relation comme dans le thème
+Bild vom Punkt entfernen	Retirer l’image du sujet
+Bilddatei auswählen und in den Punkt einfügen	Choisir un fichier image et l’insérer dans le sujet
+Danach den Punkt anklicken, zu dem der Link führen soll	Cliquez ensuite sur le sujet vers lequel le lien doit mener
+Datum und Uhrzeit der Erinnerung wählen	Choisir la date et l’heure du rappel
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	L’info-bulle explique ce que fait un bouton ou une icône dès que la souris s’y arrête.
+Diese Beziehung löschen; die Punkte bleiben	Supprimer cette relation ; les sujets restent
+Erscheint nach	Apparaît après
+Freies Thema wird zum Hauptast	Le sujet libre devient un sujet principal
+Gruppen und ihre Tags anlegen, ändern oder löschen	Créer, modifier ou supprimer des groupes et leurs étiquettes
+Größe, Farbe und Kursiv wieder wie im Design	Taille, couleur et italique à nouveau comme dans le thème
+Hauptast links vom zentralen Thema	Sujet principal à gauche du sujet central
+Hauptast rechts vom zentralen Thema	Sujet principal à droite du sujet central
+Idee in die gewählte Gruppe legen	Placer l’idée dans le groupe choisi
+Infotext über Schaltflächen mit Beschriftung zeigen	Afficher une info-bulle sur les boutons avec libellé
+Infotext über Symbolen ohne Beschriftung zeigen	Afficher une info-bulle sur les icônes sans libellé
+Infotexte	Info-bulles
+Karten in jeder Spalte sortieren	Trier les cartes de chaque colonne
+Kommentar mit Name und Datum an den Punkt hängen	Joindre au sujet un commentaire avec nom et date
+Linienstärke in Punkt	Épaisseur du trait en points
+Neue Zeile für eine Tag-Gruppe	Nouvelle ligne pour un groupe d’étiquettes
+Pfeilspitze ein- oder ausschalten	Activer ou désactiver la pointe de flèche
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Supprimer début, fin, responsable et avancement ; le sujet reste
+Strichart der Beziehungslinie	Style de trait de la ligne de relation
+Tag am Punkt setzen oder entfernen	Ajouter ou retirer l’étiquette du sujet
+Timer anhalten	Arrêter le minuteur
+Umrandung entfernen; die Punkte bleiben	Retirer le contour ; les sujets restent
+Verlauf der Beziehungslinie	Tracé de la ligne de relation
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Lignes de la note en liste : puces, nombres, lettres …
+Zeit für das Brainstorming herunterzählen	Compte à rebours pour le remue-méninges

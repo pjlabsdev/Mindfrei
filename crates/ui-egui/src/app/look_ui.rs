@@ -2,6 +2,7 @@
 //! Hintergrundmuster, Hintergrundbild und handgezeichneter Stil.
 
 use super::*;
+use super::syslook::{pane_button, pane_toggle};
 use egui::Ui;
 use mindfrei_core::look::{ArrowLook, LineShape};
 
@@ -18,34 +19,34 @@ impl Mindfrei {
         };
         ui.horizontal_wrapped(|ui| {
             for (s, id, label) in [(LineShape::Curve, "curve", "Gebogen"), (LineShape::Straight, "straight", "Gerade"), (LineShape::Elbow, "elbow", "Gewinkelt")] {
-                if ui.selectable_label(lk.shape == s, tr(label)).clicked() {
+                if pane_toggle(ui, lk.shape == s, tr(label)).tip(tr("Verlauf der Beziehungslinie")).clicked() {
                     apply(self, json!({"shape": id}));
                 }
             }
         });
         ui.horizontal_wrapped(|ui| {
             for (id, label) in DASHES {
-                if ui.selectable_label(lk.dash.id() == id, tr(label)).clicked() {
+                if pane_toggle(ui, lk.dash.id() == id, tr(label)).tip(tr("Strichart der Beziehungslinie")).clicked() {
                     apply(self, json!({"dash": id}));
                 }
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if ui.selectable_label(lk.start, tr("Pfeil am Anfang")).clicked() {
+            if pane_toggle(ui, lk.start, tr("Pfeil am Anfang")).tip(tr("Pfeilspitze ein- oder ausschalten")).clicked() {
                 apply(self, json!({"start": !lk.start}));
             }
-            if ui.selectable_label(lk.end, tr("Pfeil am Ende")).clicked() {
+            if pane_toggle(ui, lk.end, tr("Pfeil am Ende")).tip(tr("Pfeilspitze ein- oder ausschalten")).clicked() {
                 apply(self, json!({"end": !lk.end}));
             }
         });
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Stärke"));
             for w in [1.0f32, 1.6, 2.5, 4.0] {
-                if ui.selectable_label((lk.width - w).abs() < 0.05, format!("{w}")).clicked() {
+                if pane_toggle(ui, (lk.width - w).abs() < 0.05, &format!("{w}")).tip(tr("Linienstärke in Punkt")).clicked() {
                     apply(self, json!({"width": w}));
                 }
             }
-            if ui.small_button(tr("Zurücksetzen")).clicked() {
+            if pane_button(ui, None, tr("Zurücksetzen")).tip(tr("Beziehung wieder wie im Design zeichnen")).clicked() {
                 apply(self, json!({"reset": true}));
             }
         });
@@ -55,11 +56,11 @@ impl Mindfrei {
     pub(super) fn canvas_menu(&mut self, ui: &mut Ui) {
         let tr = crate::i18n::tr;
         let st = self.s.map.style.clone();
-        if ui.selectable_label(st.hand_drawn, tr("Handgezeichnet")).on_hover_text(tr("Linien und Formen wie von Hand gezeichnet")).clicked() {
+        if ui.selectable_label(st.hand_drawn, tr("Handgezeichnet")).tip(tr("Linien und Formen wie von Hand gezeichnet")).clicked() {
             self.exec("style.canvas", json!({"handDrawn": !st.hand_drawn}));
         }
         if st.hand_drawn {
-            ui.label(egui::RichText::new(tr("Füllung von Hand")).weak());
+            crate::app::syslook::menu_head(ui, tr("Füllung von Hand"));
             ui.horizontal_wrapped(|ui| {
                 for (id, label) in [("solid", "Voll"), ("hachure", "Schraffur"), ("crosshatch", "Kreuzschraffur"), ("zigzag", "Zickzack"), ("dots", "Punkte")] {
                     let on = st.sketch_fill.as_deref().unwrap_or("solid") == id;
@@ -69,7 +70,7 @@ impl Mindfrei {
                 }
             });
         }
-        ui.label(egui::RichText::new(tr("Verlauf")).weak());
+        crate::app::syslook::menu_head(ui, tr("Verlauf"));
         ui.horizontal_wrapped(|ui| {
             for (c, label) in [(None, "Keiner"), (Some("#dbe7f5"), "Himmel"), (Some("#f5e6d3"), "Sand"), (Some("#dcefe0"), "Minze"), (Some("#eadcf2"), "Flieder"), (Some("#2a3140"), "Nacht")] {
                 let on = st.gradient.as_deref() == c;
@@ -78,7 +79,7 @@ impl Mindfrei {
                 }
             }
         });
-        ui.label(egui::RichText::new(tr("Muster")).weak());
+        crate::app::syslook::menu_head(ui, tr("Muster"));
         ui.horizontal_wrapped(|ui| {
             for (id, label) in [("none", "Keines"), ("dots", "Punkte"), ("lines", "Linien"), ("grid", "Kästchen"), ("paper", "Papier"), ("linen", "Leinen"), ("diagonal", "Schräg"), ("waves", "Wellen"), ("herringbone", "Fischgrät"), ("triangles", "Dreiecke"), ("crosses", "Kreuze")] {
                 let on = st.texture.as_deref().unwrap_or("none") == id;

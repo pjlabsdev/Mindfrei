@@ -6,11 +6,17 @@
 use egui::CornerRadius;
 
 mod controls;
+mod dropdown;
 mod menus;
+mod pane;
 mod spinner;
+mod tips;
 pub use controls::*;
+pub use dropdown::*;
 pub use menus::*;
+pub use pane::*;
 pub use spinner::*;
+pub use tips::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Look {

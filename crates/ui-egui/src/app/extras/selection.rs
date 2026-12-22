@@ -204,7 +204,7 @@ impl Mindfrei {
                             let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
                             ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
                             draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-                            if resp.on_hover_text(ribbon::icon_label(name)).clicked() {
+                            if resp.tip_icon(ribbon::icon_label(name)).clicked() {
                                 self.exec_sel("node.icon", json!({"icon": name}));
                             }
                         }

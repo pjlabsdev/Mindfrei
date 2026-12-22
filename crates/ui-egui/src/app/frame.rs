@@ -79,6 +79,7 @@ impl Mindfrei {
             self.style_dirty = true;
         }
         self.applied_accent = Some((self.ui_accent.clone(), focused));
+        syslook::set_tips(ctx, self.beh.tip_buttons, self.beh.tip_icons, self.beh.tip_delay);
         if self.applied_anim != Some(self.animations) {
             let t = if self.animations { 0.083 } else { 0.0 };
             ctx.all_styles_mut(|s| s.animation_time = t);

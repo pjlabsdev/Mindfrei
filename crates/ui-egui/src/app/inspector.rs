@@ -1,6 +1,7 @@
 //! Seitenleiste mit den Eigenschaften des gewählten Punkts.
 
-use crate::app::syslook::SysUi as _;
+use crate::app::syslook::{pane_button, pane_menu, pane_toggle, popup, SysUi as _};
+use super::icons::Icon;
 use super::*;
 
 mod title_block;
@@ -33,8 +34,8 @@ impl Mindfrei {
             ui.label(crate::i18n::tr("Notiz"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // Aufzählungsformate wie in Word: Punkt, Zahl, römisch, Buchstaben, Klammern
-                ui.menu_button(egui::RichText::new(crate::i18n::tr("Aufzählung ▾")).small(), |ui| {
-                    crate::app::syslook::menu_style(ui);
+                let list = pane_menu(ui, crate::i18n::tr("Aufzählung")).tip(crate::i18n::tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));
+                popup(&list).show(|ui| {
                     for (style, label) in [
                         ("bullet", "• Punkt"),
                         ("dash", "– Strich"),
@@ -85,7 +86,7 @@ impl Mindfrei {
             self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
         }
         if let Some(l) = self.s.map.nodes[id].link.clone() {
-            ui.hyperlink_to(crate::i18n::tr("Link öffnen ↗"), l);
+            ui.hyperlink_to(crate::i18n::tr("Link öffnen ↗"), l.clone()).tip(l);
         }
 
         ui.add_space(8.0);
@@ -134,11 +135,11 @@ impl Mindfrei {
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr("Seite"));
                 let side = self.s.map.nodes[id].side;
-                if ui.selectable_label(side == Side::Left, crate::i18n::tr("links")).clicked() && side != Side::Left {
+                if pane_toggle(ui, side == Side::Left, crate::i18n::tr("links")).tip(crate::i18n::tr("Hauptast links vom zentralen Thema")).clicked() && side != Side::Left {
                     self.s.checkpoint("Änderung");
                     self.s.map.nodes[id].side = Side::Left;
                 }
-                if ui.selectable_label(side == Side::Right, crate::i18n::tr("rechts")).clicked() && side != Side::Right {
+                if pane_toggle(ui, side == Side::Right, crate::i18n::tr("rechts")).tip(crate::i18n::tr("Hauptast rechts vom zentralen Thema")).clicked() && side != Side::Right {
                     self.s.checkpoint("Änderung");
                     self.s.map.nodes[id].side = Side::Right;
                 }
@@ -179,12 +180,12 @@ impl Mindfrei {
             }
             self.arrow_look_ui(ui, i);
             ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Umkehren")).clicked() {
+                if pane_button(ui, None, crate::i18n::tr("Umkehren")).tip(crate::i18n::tr("Anfang und Ende der Beziehung tauschen")).clicked() {
                     self.s.checkpoint("Beziehung umkehren");
                     let ar = &mut self.s.map.arrows[i];
                     std::mem::swap(&mut ar.from, &mut ar.to);
                 }
-                if ui.button(crate::i18n::tr("Löschen")).clicked() {
+                if pane_button(ui, Icon::Delete, crate::i18n::tr("Löschen")).tip(crate::i18n::tr("Diese Beziehung löschen; die Punkte bleiben")).clicked() {
                     self.exec("arrow.remove", json!({"index": i}));
                     self.sel_arrow = None;
                 }
@@ -252,7 +253,7 @@ impl Mindfrei {
             }
             ui.end_row();
         });
-        if n.has_task() && ui.small_button(crate::i18n::tr("Aufgabe entfernen")).clicked() {
+        if n.has_task() && pane_button(ui, Icon::Delete, crate::i18n::tr("Aufgabe entfernen")).tip(crate::i18n::tr("Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt")).clicked() {
             self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
         }
 
@@ -279,7 +280,7 @@ impl Mindfrei {
                         ui.painter().rect_filled(r, 4.0, k.hover);
                     }
                     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, &ic, r.center(), 17.0);
-                    if resp.on_hover_text(format!("{} – Klick entfernt", ribbon::icon_label(&ic))).clicked() {
+                    if resp.tip_icon(format!("{} – Klick entfernt", ribbon::icon_label(&ic))).clicked() {
                         self.exec("node.icon", json!({"id": id, "icon": ic}));
                     }
                 }
@@ -308,7 +309,7 @@ impl Mindfrei {
                         self.exec("node.boundary", json!({"id": id, "color": c}));
                     }
                 }
-                if ui.small_button(crate::i18n::tr("Entfernen")).clicked() {
+                if pane_button(ui, Icon::Delete, crate::i18n::tr("Entfernen")).tip(crate::i18n::tr("Umrandung entfernen; die Punkte bleiben")).clicked() {
                     self.exec("node.boundary", json!({"id": id, "color": null}));
                 }
             });
@@ -333,7 +334,7 @@ impl Mindfrei {
         // Freies Thema
         if n.free.is_some() {
             head(ui, "Freies Thema");
-            if ui.button(crate::i18n::tr("An das zentrale Thema anhängen")).clicked() {
+            if pane_button(ui, Icon::MainBranch, crate::i18n::tr("An das zentrale Thema anhängen")).tip(crate::i18n::tr("Freies Thema wird zum Hauptast")).clicked() {
                 self.exec("node.attach", json!({"id": id}));
             }
         }
@@ -361,11 +362,13 @@ pub(super) fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -
         p.text(rect.center(), egui::Align2::CENTER_CENTER, "A", egui::FontId::proportional(10.0), ui.visuals().weak_text_color());
     } else {
         p.circle_filled(rect.center(), 8.0, c);
+        // feiner Rand, damit auch Weiß auf Weiß zu sehen ist
+        p.circle_stroke(rect.center(), 8.0, Stroke::new(1.0, ui.visuals().weak_text_color().gamma_multiply(0.5)));
     }
     if selected {
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
-    resp.on_hover_text(crate::i18n::tr(tip))
+    resp.tip_icon(crate::i18n::tr(tip))
 }
 
 /// Feld „Keine Farbe“: weißer Kreis mit roter Diagonale.
@@ -379,7 +382,7 @@ pub(super) fn swatch_none(ui: &mut egui::Ui, selected: bool) -> egui::Response {
     if selected {
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
-    resp.on_hover_text(crate::i18n::tr("Keine Farbe"))
+    resp.tip_icon(crate::i18n::tr("Keine Farbe"))
 }
 
 /// Farbfeld zu einem gespeicherten Wert: `None` automatisch, „none“ keine Farbe, sonst die Farbe.

@@ -79,10 +79,9 @@ pub(super) fn paint_own_insert(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.line(&[(10.5, 12.0), (15.0, 12.0)], accent, 1.4);
         }
         Icon::Floating => {
-            g.rect(1.0, 9.0, 5.5, 3.5, 1.5, Some(c), None);
-            g.rect(8.5, 2.0, 6.5, 4.0, 2.0, None, Some(accent));
-            g.line(&[(11.8, 3.2), (11.8, 4.8)], accent, 1.0);
-            g.line(&[(11.0, 4.0), (12.6, 4.0)], accent, 1.0);
+            // verbundenes Thema unten, daneben ein loses ohne Linie
+            g.rect(0.8, 9.6, 8.0, 4.8, 1.6, Some(c), None);
+            g.rect(5.6, 1.6, 9.6, 5.6, 1.6, None, Some(accent));
         }
         Icon::Relation => {
             g.rect(0.5, 10.0, 5.0, 4.0, 1.0, Some(c), None);
@@ -175,6 +174,11 @@ pub(super) fn paint_own_insert(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.rect(3.0, 3.0, 6.0, 2.6, 1.0, Some(accent), None);
             g.rect(6.0, 7.0, 7.0, 2.6, 1.0, Some(accent.gamma_multiply(0.7)), None);
             g.rect(9.0, 11.0, 5.0, 2.0, 1.0, Some(c), None);
+        }
+        Icon::Shadow => {
+            // Karte mit Schatten rechts unten
+            g.line(&[(14.2, 5.0), (14.2, 13.4), (4.0, 13.4)], c.gamma_multiply(0.45), 2.0);
+            g.rect(1.6, 2.4, 11.0, 9.4, 1.2, None, Some(accent));
         }
         Icon::Present => {
             g.rect(1.0, 2.0, 14.0, 9.5, 1.0, None, Some(c));

@@ -37,7 +37,8 @@ impl ImageCache {
                     img.write_to(&mut out, image::ImageFormat::Png).ok()?;
                     (out.into_inner(), "image/png")
                 };
-                let small = img.thumbnail(720, 560).to_rgba8();
+                // groß genug für hochauflösende Bildschirme und vergrößerte Maps; kleine Bilder bleiben, wie sie sind
+                let small = if img.width().max(img.height()) > 2048 { img.thumbnail(2048, 2048).to_rgba8() } else { img.to_rgba8() };
                 let size = (img.width() as f32, img.height() as f32);
                 let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
                 return Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) });
@@ -60,7 +61,8 @@ impl ImageCache {
                 } else {
                     (bytes, mime)
                 };
-                let small = img.thumbnail(720, 560).to_rgba8();
+                // groß genug für hochauflösende Bildschirme und vergrößerte Maps; kleine Bilder bleiben, wie sie sind
+                let small = if img.width().max(img.height()) > 2048 { img.thumbnail(2048, 2048).to_rgba8() } else { img.to_rgba8() };
                 let size = (img.width() as f32, img.height() as f32);
                 let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
                 Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) })

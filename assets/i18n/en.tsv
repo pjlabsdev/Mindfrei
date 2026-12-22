@@ -1896,7 +1896,6 @@ Folie aus Thema	Slide from topic
 Folienübersicht	Slide overview
 Folienleiste schließen	Close slide pane
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Automatic sequence: overview, then one slide per main branch. Any change creates your own slides.
-+ Folie aus Thema	+ Slide from topic
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide with the selected topic and its subtopics
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recreate slides: overview, then one slide per main branch
 Klick zeigt das Thema, Doppelklick benennt um	Click shows the topic, double-click renames
@@ -1909,7 +1908,6 @@ Folie nach vorn	Move slide forward
 Folie nach hinten	Move slide back
 Präsentation ab dieser Folie	Presentation from this slide
 Alle löschen	Delete all
-▶ Präsentation	▶ Presentation
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	The first row is the header. Click selects a cell, Shift+click a range.
 Zeilen und Spalten	Rows and columns
 Zeile darüber	Row above
@@ -2288,7 +2286,6 @@ Breit	Wide
 Gliederung schmal	Narrow outline
 Gliederung breit	Wide outline
 Aufzählung in der Notiz	List in the note
-Aufzählung ▾	List ▾
 • Punkt	• Bullet
 – Strich	– Dash
 ☐ Kästchen	☐ Checkbox
@@ -2530,7 +2527,6 @@ Animationen:	Animations:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
 Blätter	Sheets
 Gewähltes Feld	Selected field
-Platzhalter ▾	Placeholder ▾
 Schriftkopf schließen	Close title block
 Vorlage	Template
 Vorlagen …	Templates …
@@ -2585,3 +2581,35 @@ Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
 Links öffnen	Opening links
+Anfang und Ende der Beziehung tauschen	Swap start and end of the relationship
+Aufzählung	Bullets
+Beziehung wieder wie im Design zeichnen	Draw the relationship as in the design again
+Bild vom Punkt entfernen	Remove the picture from the topic
+Bilddatei auswählen und in den Punkt einfügen	Choose a picture file and insert it into the topic
+Danach den Punkt anklicken, zu dem der Link führen soll	Then click the topic the link should lead to
+Datum und Uhrzeit der Erinnerung wählen	Choose date and time of the reminder
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	The tip explains what a button or icon does once the mouse rests on it.
+Diese Beziehung löschen; die Punkte bleiben	Delete this relationship; the topics stay
+Erscheint nach	Appears after
+Freies Thema wird zum Hauptast	The floating topic becomes a main branch
+Gruppen und ihre Tags anlegen, ändern oder löschen	Create, change or delete groups and their tags
+Größe, Farbe und Kursiv wieder wie im Design	Size, color and italic as in the design again
+Hauptast links vom zentralen Thema	Main branch left of the central topic
+Hauptast rechts vom zentralen Thema	Main branch right of the central topic
+Idee in die gewählte Gruppe legen	Put the idea into the selected group
+Infotext über Schaltflächen mit Beschriftung zeigen	Show tips on buttons with a label
+Infotext über Symbolen ohne Beschriftung zeigen	Show tips on icons without a label
+Infotexte	Tooltips
+Karten in jeder Spalte sortieren	Sort the cards in every column
+Kommentar mit Name und Datum an den Punkt hängen	Attach a comment with name and date to the topic
+Linienstärke in Punkt	Line width in points
+Neue Zeile für eine Tag-Gruppe	New row for a tag group
+Pfeilspitze ein- oder ausschalten	Turn the arrowhead on or off
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Delete start, end, owner and progress; the topic stays
+Strichart der Beziehungslinie	Dash style of the relationship line
+Tag am Punkt setzen oder entfernen	Set or remove the tag on the topic
+Timer anhalten	Stop the timer
+Umrandung entfernen; die Punkte bleiben	Remove the boundary; the topics stay
+Verlauf der Beziehungslinie	Shape of the relationship line
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Lines of the note as a list: bullets, numbers, letters …
+Zeit für das Brainstorming herunterzählen	Count down the time for brainstorming

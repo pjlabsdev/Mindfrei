@@ -1,6 +1,7 @@
 //! Hilfebereich rechts im Fenster wie in Word und Excel: Kopfzeile mit Schließen, Zurück und
 //! Startseite, Suchfeld, Startseite mit Themen, Artikel und Suchergebnisse.
 
+use crate::app::syslook::Tips as _;
 use super::article::{article, bold, text};
 use super::content::search;
 use super::*;
@@ -77,7 +78,7 @@ fn pane(ui: &mut Ui, k: &Tok, m: &mut Manual) {
         ui.label(RichText::new(tr("Hilfe")).family(bold()).size(16.0).color(k.text));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_space(10.0);
-            if tool(ui, k, Icon::Close, true).on_hover_text(tr("Hilfe schließen")).clicked() {
+            if tool(ui, k, Icon::Close, true).tip_icon(tr("Hilfe schließen")).clicked() {
                 m.open = false;
             }
         });
@@ -85,10 +86,10 @@ fn pane(ui: &mut Ui, k: &Tok, m: &mut Manual) {
     // Zurück und Startseite
     ui.horizontal(|ui| {
         ui.add_space(10.0);
-        if tool(ui, k, Icon::Back, !m.history.is_empty()).on_hover_text(tr("Zurück")).clicked() {
+        if tool(ui, k, Icon::Back, !m.history.is_empty()).tip_icon(tr("Zurück")).clicked() {
             m.back();
         }
-        if tool(ui, k, Icon::Home, !m.chapter.is_empty() || !m.query.is_empty()).on_hover_text(tr("Startseite")).clicked() {
+        if tool(ui, k, Icon::Home, !m.chapter.is_empty() || !m.query.is_empty()).tip_icon(tr("Startseite")).clicked() {
             m.home();
         }
     });

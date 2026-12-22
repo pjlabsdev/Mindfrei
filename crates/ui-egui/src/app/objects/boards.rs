@@ -42,7 +42,7 @@ impl Mindfrei {
             } else if resp.clicked() && !on {
                 action = Some(("page.switch", json!({"index": i})));
             }
-            resp.on_hover_text(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+            resp.tip(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
                 crate::app::syslook::menu_style(ui);
                 if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
                     self.page_rename = Some((i, title.clone()));
@@ -75,7 +75,7 @@ impl Mindfrei {
             ui.painter().rect_filled(r, 4.0, k.hover);
         }
         ui.painter().text(r.center(), Align2::CENTER_CENTER, "+", FontId::proportional(15.0), k.dim);
-        if resp.on_hover_text(crate::i18n::tr("Neue Seite")).clicked() {
+        if resp.tip_icon(crate::i18n::tr("Neue Seite")).clicked() {
             action = Some(("page.add", json!({})));
         }
         if let Some((cmd, p)) = action {
@@ -130,8 +130,8 @@ impl Mindfrei {
                 ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
                 if !brainstorm {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.menu_button(crate::i18n::tr("Sortieren"), |ui| {
-                            crate::app::syslook::menu_style(ui);
+                        let sort = crate::app::syslook::pane_menu(ui, crate::i18n::tr("Sortieren")).tip(crate::i18n::tr("Karten in jeder Spalte sortieren"));
+                        crate::app::syslook::popup(&sort).show(|ui| {
                             for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
                                 if ui.button(crate::i18n::tr(label)).clicked() {
                                     act.push(("kanban.sort", json!({"by": by})));
@@ -152,7 +152,7 @@ impl Mindfrei {
                         self.board.focus_idea = false;
                     }
                     let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                    if (enter || ui.button(crate::i18n::tr("Hinzufügen")).clicked()) && !self.board.idea.trim().is_empty() {
+                    if (enter || crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Hinzufügen")).tip(crate::i18n::tr("Idee in die gewählte Gruppe legen")).clicked()) && !self.board.idea.trim().is_empty() {
                         let group = self.board.group.map(|g| json!(g)).unwrap_or(Json::Null);
                         act.push(("brainstorm.idea", json!({"text": self.board.idea.trim(), "group": group})));
                         self.board.idea.clear();
@@ -161,7 +161,7 @@ impl Mindfrei {
                     ui.label(RichText::new(crate::i18n::tr("in")).color(k.dim));
                     let name = |g: Option<NodeId>| g.map(|g| self.s.map.nodes[g].text.clone()).unwrap_or_else(|| crate::i18n::tr("Ideen").to_string());
                     let mut g = self.board.group;
-                    egui::ComboBox::from_id_salt("idea_group").selected_text(name(g)).width(160.0).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("idea_group").selected_text(name(g)).width(160.0).show_ui(ui, |ui| {
                         ui.selectable_value(&mut g, None, crate::i18n::tr("Ideen"));
                         for &c in &cols {
                             ui.selectable_value(&mut g, Some(c), self.s.map.nodes[c].text.clone());
@@ -175,14 +175,14 @@ impl Mindfrei {
                         Some(end) if end > now => {
                             let left = (end - now).ceil() as u64;
                             ui.label(RichText::new(format!("{}:{:02}", left / 60, left % 60)).size(16.0).color(k.accent).monospace());
-                            if ui.button(crate::i18n::tr("Stopp")).clicked() {
+                            if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Stopp")).tip(crate::i18n::tr("Timer anhalten")).clicked() {
                                 self.board.timer_end = None;
                             }
                             ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
                         }
                         Some(_) => {
                             ui.label(RichText::new(crate::i18n::tr("Zeit ist um")).size(15.0).color(Color32::from_rgb(210, 80, 50)));
-                            if ui.button(crate::i18n::tr("OK")).clicked() {
+                            if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("OK")).clicked() {
                                 self.board.timer_end = None;
                             }
                         }
@@ -191,7 +191,7 @@ impl Mindfrei {
                                 self.board.timer_min = 10;
                             }
                             ui.add(egui::DragValue::new(&mut self.board.timer_min).range(1..=120).suffix(" min"));
-                            if ui.button(crate::i18n::tr("Timer starten")).clicked() {
+                            if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Timer starten")).tip(crate::i18n::tr("Zeit für das Brainstorming herunterzählen")).clicked() {
                                 self.board.timer_end = Some(now + self.board.timer_min as f64 * 60.0);
                             }
                         }

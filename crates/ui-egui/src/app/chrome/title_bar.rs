@@ -54,7 +54,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
                 let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
                 ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
-                if resp.on_hover_text(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
+                if resp.tip(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
                     app.autosave = !app.autosave;
                     app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
                 }
@@ -74,7 +74,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                     app.undo();
                 }
                 let list = icon_button(ui, &k, Icon::Chevron, k.dim, "Rückgängig-Liste", vec2(18.0, CH));
-                egui::Popup::menu(&list).show(|ui| {
+                crate::app::syslook::popup(&list).show(|ui| {
                     if app.s.undo.is_empty() {
                         ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
                     }
@@ -93,7 +93,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                     app.redo();
                 }
                 let more = icon_button(ui, &k, Icon::More, k.dim, "Weitere Befehle", vec2(CW, CH));
-                egui::Popup::menu(&more).show(|ui| {
+                crate::app::syslook::popup(&more).show(|ui| {
                     for (label, id) in [
                         ("Neue Mindmap", "file.new"),
                         ("Öffnen …", "file.open"),
@@ -123,7 +123,7 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
             app.palette = Some(String::new());
         }
         let share = small_text_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Teilen") } else { "" }, crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
-        egui::Popup::menu(&share).show(|ui| {
+        crate::app::syslook::popup(&share).show(|ui| {
             for (label, id) in [
                 ("Als Markdown exportieren (.md) …", "file.export.md"),
                 ("Als OPML exportieren (.opml) …", "file.export.opml"),
@@ -182,10 +182,10 @@ pub(super) fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, t
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 50.0, CH), Sense::click());
     super::super::ribbon::paint_fill(ui, r, 5.0, &resp, k, false, true);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON - 1.0, ICON - 1.0)), icon, k.text, k.text);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON, ICON)), icon, k.text, k.text);
     ui.painter().text(pos2(r.left() + 29.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
     icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(11.0, 11.0)), Icon::Chevron, k.dim, k.dim);
-    resp.on_hover_text(tip)
+    resp.tip(tip)
 }
 
 pub(super) fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {

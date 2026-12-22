@@ -1896,7 +1896,6 @@ Folie aus Thema	Diapositiva del tema
 Folienübersicht	Vista de diapositivas
 Folienleiste schließen	Cerrar panel de diapositivas
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Secuencia automática: resumen y una diapositiva por rama principal. Cualquier cambio crea diapositivas propias.
-+ Folie aus Thema	+ Diapositiva del tema
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Diapositiva con el tema seleccionado y sus subtemas
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recrear diapositivas: resumen y una por rama principal
 Klick zeigt das Thema, Doppelklick benennt um	Clic muestra el tema, doble clic cambia el nombre
@@ -1909,7 +1908,6 @@ Folie nach vorn	Mover diapositiva adelante
 Folie nach hinten	Mover diapositiva atrás
 Präsentation ab dieser Folie	Presentación desde esta diapositiva
 Alle löschen	Eliminar todo
-▶ Präsentation	▶ Presentación
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	La primera fila es el encabezado. Clic selecciona una celda, Mayús+clic un rango.
 Zeilen und Spalten	Filas y columnas
 Zeile darüber	Fila encima
@@ -2288,7 +2286,6 @@ Breit	Ancho
 Gliederung schmal	Esquema estrecho
 Gliederung breit	Esquema ancho
 Aufzählung in der Notiz	Lista en la nota
-Aufzählung ▾	Lista ▾
 • Punkt	• Viñeta
 – Strich	– Guion
 ☐ Kästchen	☐ Casilla
@@ -2530,7 +2527,6 @@ Animationen:	Animaciones:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Haga clic en un campo del cajetín para editarlo aquí.
 Blätter	Hojas
 Gewähltes Feld	Campo seleccionado
-Platzhalter ▾	Marcador ▾
 Schriftkopf schließen	Cerrar cajetín
 Vorlage	Plantilla
 Vorlagen …	Plantillas …
@@ -2585,3 +2581,35 @@ Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
 Schritte für Rückgängig:	Pasos para deshacer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
 Links öffnen	Abrir enlaces
+Anfang und Ende der Beziehung tauschen	Intercambiar inicio y fin de la relación
+Aufzählung	Viñetas
+Beziehung wieder wie im Design zeichnen	Dibujar la relación de nuevo como en el diseño
+Bild vom Punkt entfernen	Quitar la imagen del punto
+Bilddatei auswählen und in den Punkt einfügen	Elegir un archivo de imagen e insertarlo en el punto
+Danach den Punkt anklicken, zu dem der Link führen soll	Después, haga clic en el punto al que debe llevar el enlace
+Datum und Uhrzeit der Erinnerung wählen	Elegir fecha y hora del recordatorio
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	La información explica qué hace un botón o icono cuando el ratón se detiene sobre él.
+Diese Beziehung löschen; die Punkte bleiben	Eliminar esta relación; los puntos se conservan
+Erscheint nach	Aparece después de
+Freies Thema wird zum Hauptast	El tema libre se convierte en tema principal
+Gruppen und ihre Tags anlegen, ändern oder löschen	Crear, cambiar o eliminar grupos y sus etiquetas
+Größe, Farbe und Kursiv wieder wie im Design	Tamaño, color y cursiva de nuevo como en el diseño
+Hauptast links vom zentralen Thema	Tema principal a la izquierda del tema central
+Hauptast rechts vom zentralen Thema	Tema principal a la derecha del tema central
+Idee in die gewählte Gruppe legen	Poner la idea en el grupo elegido
+Infotext über Schaltflächen mit Beschriftung zeigen	Mostrar información sobre los botones con texto
+Infotext über Symbolen ohne Beschriftung zeigen	Mostrar información sobre los iconos sin texto
+Infotexte	Información emergente
+Karten in jeder Spalte sortieren	Ordenar las tarjetas de cada columna
+Kommentar mit Name und Datum an den Punkt hängen	Añadir al punto un comentario con nombre y fecha
+Linienstärke in Punkt	Grosor de línea en puntos
+Neue Zeile für eine Tag-Gruppe	Nueva fila para un grupo de etiquetas
+Pfeilspitze ein- oder ausschalten	Activar o desactivar la punta de flecha
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Eliminar inicio, fin, responsable y progreso; el punto se conserva
+Strichart der Beziehungslinie	Tipo de trazo de la línea de relación
+Tag am Punkt setzen oder entfernen	Poner o quitar la etiqueta del punto
+Timer anhalten	Detener el temporizador
+Umrandung entfernen; die Punkte bleiben	Quitar el contorno; los puntos se conservan
+Verlauf der Beziehungslinie	Forma de la línea de relación
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Líneas de la nota como lista: viñetas, números, letras …
+Zeit für das Brainstorming herunterzählen	Cuenta atrás para la lluvia de ideas
