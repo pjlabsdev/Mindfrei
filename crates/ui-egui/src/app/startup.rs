@@ -133,6 +133,7 @@ impl Mindfrei {
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
             gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks },
+            gantt_drag: None,
             crash_report: None,
             img_crop: None,
             img_live: None,

@@ -377,6 +377,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 
 - Você cria tarefas com **Inserir › Tarefa**.
 - Uma tarefa pode ser marcada como **marco** (losango).
+- Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - “DU” significa dias úteis (de segunda a sexta).
 - **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas do calendário** (ISO 8601).
