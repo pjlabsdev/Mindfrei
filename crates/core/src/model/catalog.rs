@@ -103,23 +103,6 @@ fn valid_ymd(y: i32, m: u32, d: u32) -> bool {
     (1900..=2200).contains(&y) && (1..=days).contains(&d)
 }
 
-#[cfg(test)]
-mod date_tests {
-    use super::normalize_date as n;
-
-    #[test]
-    fn date_spellings() {
-        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
-            assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
-        }
-        assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
-        assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
-        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
-            assert_eq!(n(t), None, "{t}");
-        }
-    }
-}
-
 /// Höchste Verschachtelungstiefe. Layout, Dateiformate und Exporte arbeiten rekursiv und holen sich
 /// über [`deep`] bei Bedarf mehr Stapel – die Grenze schützt nur vor unsinnig tiefen Dateien.
 pub const MAX_DEPTH: usize = 10_000;
@@ -153,7 +136,7 @@ pub fn font_step(cur: f32, delta: i64) -> f32 {
     let mut v = cur;
     for _ in 0..delta.unsigned_abs().min(20) {
         v = if delta > 0 {
-            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or(v.max(96.0))
+            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or(v.clamp(96.0, FONT_PT_MAX))
         } else {
             FONT_SIZES.iter().rev().copied().find(|&x| x < v - 0.25).unwrap_or(v.min(6.0))
         };
@@ -161,12 +144,23 @@ pub fn font_step(cur: f32, delta: i64) -> f32 {
     v
 }
 
-/// Bereich des Schriftfaktors: alles, was 6–96 pt auf irgendeiner Ebene ergeben (6 pt am
-/// zentralen Thema bis 96 pt an einem Unterpunkt). Lesen und Setzen nutzen denselben Bereich,
-/// sonst änderte Speichern und Öffnen die Größe.
-pub const FONT_SCALE_MIN: f32 = 6.0 / 22.0;
+/// Freie Eingabe der Schriftgröße in Punkt (die Liste reicht von 8 bis 72).
+pub const FONT_PT_MIN: f32 = 1.0;
+pub const FONT_PT_MAX: f32 = 400.0;
 
-pub const FONT_SCALE_MAX: f32 = 96.0 / 14.0;
+/// Liest eine eingetippte Größe: „11,5“, „11.5“ oder „24 pt“. None = keine Zahl im Bereich.
+pub fn parse_pt(s: &str) -> Option<f32> {
+    let s = s.trim().to_lowercase();
+    let s = s.trim_end_matches('.').trim_end_matches("pt").trim().replace(',', ".");
+    s.parse::<f32>().ok().filter(|v| (FONT_PT_MIN..=FONT_PT_MAX).contains(v))
+}
+
+/// Bereich des Schriftfaktors: alles, was `FONT_PT_MIN`–`FONT_PT_MAX` auf irgendeiner Ebene
+/// ergeben (kleinste Größe am zentralen Thema bis größte an einem Unterpunkt). Lesen und Setzen nutzen denselben Bereich,
+/// sonst änderte Speichern und Öffnen die Größe.
+pub const FONT_SCALE_MIN: f32 = FONT_PT_MIN / 22.0;
+
+pub const FONT_SCALE_MAX: f32 = FONT_PT_MAX / 14.0;
 
 pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
 
@@ -184,4 +178,21 @@ pub fn clean_text(s: &str) -> String {
             c => Some(c),
         })
         .collect()
+}
+
+#[cfg(test)]
+mod date_tests {
+    use super::normalize_date as n;
+
+    #[test]
+    fn date_spellings() {
+        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
+            assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
+        }
+        assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
+        assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
+        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
+            assert_eq!(n(t), None, "{t}");
+        }
+    }
 }

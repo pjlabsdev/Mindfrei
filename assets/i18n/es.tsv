@@ -413,7 +413,6 @@ Umschalt	Mayús
 Pfeil hoch	Flecha arriba
 Pfeil runter	Flecha abajo
 Willkommen bei Mindfrei	Bienvenido a Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	El tema central y los temas principales siempre van en negrita
 Bilder	Imágenes
 {} Bilder eingebettet	{} imágenes incrustadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – se guarda como .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Tema movido
 Seite wechseln	Cambiar de página
 (Alt-Klick öffnet den Link)	(Alt-clic abre el enlace)
 Über Mindfrei	Acerca de Mindfrei
-Schriften: {} (SIL Open Font License)	Fuentes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Cambios sin guardar
 Keine Farbe	Sin color
 Bild zu groß	Imagen demasiado grande
@@ -2585,3 +2583,13 @@ Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
 Schritte für Rückgängig:	Pasos para deshacer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
 Links öffnen	Abrir enlaces
+Passend zu Office-Schriften	Equivalentes a las fuentes de Office
+Überschriften	Títulos
+Auf diesem Computer	En este equipo
+Schrift suchen …	Buscar fuente …
+Keine Schrift gefunden	No se encontró ninguna fuente
+Freie Schrift im Stil von {}	Fuente libre al estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamaño de fuente: escriba un número de 1 a 400 y pulse Intro
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fuentes: {} fuentes libres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Dar formato a la etiqueta
+wie {}	como {}

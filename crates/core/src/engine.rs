@@ -143,6 +143,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(cmd_arrange::specs())
             .chain(crate::more::specs())
             .chain(crate::look::specs())
+            .chain(crate::textfmt::specs())
             .chain(crate::content::specs())
             .chain(crate::table::specs())
             .chain(crate::slides::specs())

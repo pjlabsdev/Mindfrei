@@ -65,7 +65,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 let map_font = app.s.map.style.font.clone();
                 let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true) {
+                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true, true) {
                     app.exec_sel("node.font", serde_json::json!({"family": choice}));
                 }
                 let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
@@ -94,14 +94,14 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), n.bold, depth >= 2).clicked() {
+                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), app.s.map.is_bold(app.s.sel, depth), true).clicked() {
                     app.run("node.bold");
                 }
                 if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
                     app.run("node.italic");
                 }
                 if small(ui, k, Icon::Underline, "", &keys("Unterstrichen (⌘U)"), n.underline, true).clicked() {
-                    app.exec_sel("node.font", serde_json::json!({"underline": !n.underline}));
+                    app.run("node.underline");
                 }
                 if small(ui, k, Icon::Strike, "", "Durchgestrichen", n.strike, true).clicked() {
                     app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));

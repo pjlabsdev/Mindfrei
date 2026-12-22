@@ -77,6 +77,7 @@ impl Mindfrei {
             keytips: Default::default(),
             pending_copy: None,
             edit: None,
+            label_edit: None,
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,

@@ -100,13 +100,6 @@ impl Mindfrei {
                 }
             }
         });
-        if depth >= 2 {
-            let mut bold = self.s.map.nodes[id].bold;
-            if ui.sys_checkbox(&mut bold, crate::i18n::tr("Fett")).changed() {
-                self.s.checkpoint("Änderung");
-                self.s.map.nodes[id].bold = bold;
-            }
-        }
         if depth >= 1 {
             let branch = self.s.map.branch_of(id).unwrap_or(id);
             ui.label(crate::i18n::tr("Astfarbe"));
@@ -176,6 +169,9 @@ impl Mindfrei {
             if r.changed() {
                 self.s.map.arrows[i].label = label;
                 self.s.dirty = true;
+            }
+            if !self.s.map.arrows[i].label.is_empty() {
+                self.label_format_row(ui, mindfrei_core::textfmt::arrow(&a), json!({"part": "arrow", "index": i}));
             }
             self.arrow_look_ui(ui, i);
             ui.horizontal(|ui| {
@@ -296,6 +292,7 @@ impl Mindfrei {
                 self.s.map.nodes[id].summary = Some(t);
                 self.s.dirty = true;
             }
+            self.label_format_row(ui, mindfrei_core::textfmt::summary(&n), json!({"part": "summary", "id": id}));
         }
 
         // Umrandung

@@ -134,7 +134,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.spacing_mut().item_spacing.y = 3.0;
             ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr("Schrift der ganzen Map")).size(11.5).color(k.dim)).extend());
             let cur = app.s.map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-            if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false) {
+            if let Some(choice) = font_picker(ui, "pj_font_map", &cur, false, false, true) {
                 let v = choice.filter(|c| c != crate::fonts::DEFAULT);
                 app.exec("style.set", serde_json::json!({"font": v}));
             }

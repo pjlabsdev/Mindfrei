@@ -1,0 +1,199 @@
+//! Installierte Schriften bei Bedarf laden, Text in Map-Schrift messen und zeichnen.
+//!
+//! egui kennt eine Schrift erst ab dem Bild, nach dem sie angemeldet wurde. Bis dahin zeichnet die
+//! Standardschrift: `family_of` merkt den Wunsch vor, `Mindfrei::sync_fonts` erfüllt ihn.
+
+use super::*;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+/// Größer als so viele Bildschirmpixel wird keine Glyphe gerastert, sonst sprengen riesige
+/// Schriften die Glyphentextur; darüber wird das Schriftbild vergrößert.
+const MAX_GLYPH_PX: f32 = 300.0;
+
+type Faces = (Arc<egui::FontData>, Arc<egui::FontData>);
+
+#[derive(Default)]
+struct State {
+    wanted: BTreeSet<&'static str>,
+    /// angemeldet, ab dem nächsten Bild benutzbar
+    pending: BTreeSet<&'static str>,
+    ready: BTreeSet<&'static str>,
+    data: BTreeMap<&'static str, Option<Faces>>,
+    no_bold: BTreeMap<&'static str, bool>,
+}
+
+thread_local! {
+    static STATE: std::cell::RefCell<State> = std::cell::RefCell::default();
+}
+
+fn is_bundled(name: &str) -> bool {
+    crate::fonts::canonical(name).is_some()
+}
+
+/// egui-Familie zum Zeichnen; eine noch nicht geladene Schrift wird vorgemerkt.
+pub(super) fn family_of(name: &'static str, bold: bool) -> FontFamily {
+    let usable = STATE.with_borrow(|s| s.ready.contains(name)) || is_bundled(name);
+    if !usable {
+        want(name);
+    }
+    FontFamily::Name(crate::fonts::family_name(if usable { name } else { crate::fonts::DEFAULT }, bold).into())
+}
+
+/// Schrift für die nächsten Bilder vormerken.
+pub(super) fn want(name: &'static str) {
+    STATE.with_borrow_mut(|s| {
+        if !s.ready.contains(name) && !s.pending.contains(name) && !matches!(s.data.get(name), Some(None)) && !is_bundled(name) {
+            s.wanted.insert(name);
+        }
+    });
+}
+
+/// Fett ohne eigenen fetten Schnitt: wird beim Zeichnen nachgebildet.
+pub(super) fn faux_bold(name: &'static str, bold: bool) -> bool {
+    bold && STATE.with_borrow_mut(|s| *s.no_bold.entry(name).or_insert_with(|| !crate::fonts::has_bold(name)))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn read(name: &str) -> Option<Faces> {
+    let f = crate::fonts::system().iter().find(|f| f.name == name)?;
+    let load = |file: &crate::fonts::FontFile| {
+        let mut d = egui::FontData::from_owned(std::fs::read(&file.path).ok()?);
+        d.index = file.index;
+        Some(Arc::new(d))
+    };
+    let regular = load(&f.regular)?;
+    let bold = f.bold.as_ref().and_then(load).unwrap_or_else(|| regular.clone());
+    Some((regular, bold))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn read(_: &str) -> Option<Faces> {
+    None
+}
+
+/// Geladene installierte Schriften bei egui eintragen (Teil von `install_fonts`).
+pub(super) fn register(fonts: &mut egui::FontDefinitions, regular_fallback: &[String], bold_fallback: &[String]) {
+    STATE.with_borrow(|s| {
+        for name in s.ready.iter().chain(&s.pending) {
+            let Some(Some((r, b))) = s.data.get(name) else { continue };
+            for (bold, data, fallback) in [(false, r, regular_fallback), (true, b, bold_fallback)] {
+                let fam = crate::fonts::family_name(name, bold);
+                let key = format!("sys:{fam}");
+                fonts.font_data.insert(key.clone(), data.clone());
+                fonts.families.insert(FontFamily::Name(fam.into()), std::iter::once(key).chain(fallback.iter().cloned()).collect());
+            }
+        }
+    });
+}
+
+/// Vorgemerkte Schriften einlesen; true, wenn egui neue bekommen muss.
+fn load_wanted() -> bool {
+    STATE.with_borrow_mut(|s| {
+        for name in std::mem::take(&mut s.wanted) {
+            let faces = read(name);
+            if faces.is_some() {
+                s.pending.insert(name);
+            }
+            s.data.insert(name, faces);
+        }
+        !s.pending.is_empty()
+    })
+}
+
+fn finish_pending() -> bool {
+    STATE.with_borrow_mut(|s| {
+        let new = std::mem::take(&mut s.pending);
+        let any = !new.is_empty();
+        s.ready.extend(new);
+        any
+    })
+}
+
+/// Führt `f` mit einem eigenen egui-Kontext aus; dort geladene Schriften gelten danach nicht als
+/// geladen, denn der Kontext des Fensters kennt sie noch nicht.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn with_own_fonts<R>(f: impl FnOnce() -> R) -> R {
+    let (ready, pending) = STATE.with_borrow(|s| (s.ready.clone(), s.pending.clone()));
+    let r = f();
+    STATE.with_borrow_mut(|s| {
+        s.ready = ready;
+        s.pending = pending;
+    });
+    r
+}
+
+impl Mindfrei {
+    /// Am Anfang jedes Bilds: Schriften der Map (alle Seiten) und Vorschauen nachladen.
+    pub(super) fn sync_fonts(&mut self, ctx: &egui::Context) {
+        if finish_pending() {
+            self.forget_text_sizes();
+        }
+        self.want_map_fonts();
+        if load_wanted() {
+            install_fonts(ctx, self.ui_font.as_deref());
+            ctx.request_repaint();
+        }
+    }
+
+    fn want_map_fonts(&self) {
+        let m = &self.s.map;
+        let pages = m.pages.iter().flat_map(|p| p.map.nodes.iter().map(|n| &n.font).chain(std::iter::once(&p.map.style.font)));
+        for name in m.nodes.iter().map(|n| &n.font).chain(std::iter::once(&m.style.font)).chain(pages).flatten() {
+            if let Some(f) = crate::fonts::resolve(name) {
+                want(f);
+            }
+        }
+    }
+
+    /// Alle Schriften der Map sofort laden (Zeichnen ohne Fenster).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn load_map_fonts_now(&mut self, ctx: &egui::Context) {
+        self.want_map_fonts();
+        if load_wanted() {
+            install_fonts(ctx, self.ui_font.as_deref());
+            ctx.run_ui(egui::RawInput::default(), |_| {}).textures_delta.clear();
+            finish_pending();
+            self.forget_text_sizes();
+        }
+    }
+
+    /// Nach einem Schriftwechsel alles neu messen und anordnen.
+    pub(super) fn forget_text_sizes(&mut self) {
+        self.widths.clear();
+        self.lines_memo.clear();
+        self.sizes.get_mut().clear();
+        self.layout_cache = None;
+    }
+}
+
+/// Zum Rastern geeignete Größe und der Faktor zurück auf die gewünschte.
+pub(super) fn raster_size(ctx: &egui::Context, size: f32) -> (f32, f32) {
+    let max = MAX_GLYPH_PX / ctx.pixels_per_point();
+    if size > max { (max, size / max) } else { (size, 1.0) }
+}
+
+/// Breite von `s` in der Schrift des aktuellen Punkts.
+pub fn text_width(painter: &egui::Painter, s: &str, size: f32, bold: bool) -> f32 {
+    let (fs, k) = raster_size(painter.ctx(), size);
+    painter.layout_no_wrap(s.to_string(), FontId::new(fs, draw::family(bold)), Color32::WHITE).size().x * k
+}
+
+/// Zeichnet Text in der Schrift des aktuellen Punkts, auch sehr groß, kursiv und fett ohne
+/// eigenen fetten Schnitt.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_text(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, italic: bool, c: Color32) {
+    let (fs, k) = raster_size(painter.ctx(), size);
+    let faux = faux_bold(draw::current_font().unwrap_or(crate::fonts::DEFAULT), bold);
+    let format = egui::TextFormat { font_id: FontId::new(fs, draw::family(bold)), color: c, italics: italic, ..Default::default() };
+    let galley = painter.layout_job(egui::text::LayoutJob::single_section(s.to_string(), format));
+    let r = anchor.anchor_size(p, galley.size() * k);
+    for dx in [0.0, size * 0.035].into_iter().take(if faux { 2 } else { 1 }) {
+        let mut shape = egui::epaint::TextShape::new(Pos2::ZERO, galley.clone(), c);
+        if k > 1.0 {
+            shape.transform(egui::emath::TSTransform::from_scaling(k));
+        }
+        shape.pos += r.min.to_vec2() + vec2(dx, 0.0);
+        painter.add(shape);
+    }
+}

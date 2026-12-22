@@ -413,7 +413,6 @@ Umschalt	Maj
 Pfeil hoch	Flèche haut
 Pfeil runter	Flèche bas
 Willkommen bei Mindfrei	Bienvenue dans Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	Le sujet central et les sujets principaux sont toujours en gras
 Bilder	Images
 {} Bilder eingebettet	{} images incorporées
 Importiert: {} – beim Speichern als .mm	Importé : {} – enregistré en .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Sujet déplacé
 Seite wechseln	Changer de page
 (Alt-Klick öffnet den Link)	(Alt-clic ouvre le lien)
 Über Mindfrei	À propos de Mindfrei
-Schriften: {} (SIL Open Font License)	Polices : {} (SIL Open Font License)
 Ungespeicherte Änderungen	Modifications non enregistrées
 Keine Farbe	Aucune couleur
 Bild zu groß	Image trop grande
@@ -2585,3 +2583,13 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Passend zu Office-Schriften	Équivalentes aux polices Office
+Überschriften	Titres
+Auf diesem Computer	Sur cet ordinateur
+Schrift suchen …	Rechercher une police …
+Keine Schrift gefunden	Aucune police trouvée
+Freie Schrift im Stil von {}	Police libre dans le style de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Taille de police : saisissez un nombre de 1 à 400 et appuyez sur Entrée
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Polices : {} polices libres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Mettre en forme l’étiquette
+wie {}	comme {}

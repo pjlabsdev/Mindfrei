@@ -413,7 +413,6 @@ Umschalt	Shift
 Pfeil hoch	Up arrow
 Pfeil runter	Down arrow
 Willkommen bei Mindfrei	Welcome to Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	The central topic and main topics are always bold
 Bilder	Images
 {} Bilder eingebettet	{} images embedded
 Importiert: {} – beim Speichern als .mm	Imported: {} – saved as .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Topic moved
 Seite wechseln	Switch page
 (Alt-Klick öffnet den Link)	(Alt-click opens the link)
 Über Mindfrei	About Mindfrei
-Schriften: {} (SIL Open Font License)	Fonts: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Unsaved changes
 Keine Farbe	No color
 Bild zu groß	Image too large
@@ -2585,3 +2583,13 @@ Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
 Links öffnen	Opening links
+Passend zu Office-Schriften	Matching Office fonts
+Überschriften	Headings
+Auf diesem Computer	On this computer
+Schrift suchen …	Search fonts …
+Keine Schrift gefunden	No font found
+Freie Schrift im Stil von {}	Free font in the style of {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Font size: type a number from 1 to 400 and press Enter
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fonts: {} free fonts (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Format label
+wie {}	like {}
