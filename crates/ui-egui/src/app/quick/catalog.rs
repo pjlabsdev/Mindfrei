@@ -23,13 +23,13 @@ pub fn name_of(id: &str) -> &str {
 }
 
 /// Einträge des Menüs „⋯“ (in Word: Automatisch speichern, Neu, Öffnen, Speichern … Wiederholen).
-pub const MENU: [&str; 13] = [
-    "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "table.insertDialog", "view.fit", "view.present",
+pub const MENU: [&str; 14] = [
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.recent", "file.save", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "table.insertDialog", "view.fit", "view.present",
 ];
 
 /// „Häufig verwendete Befehle“
 const POPULAR: &[&str] = &[
-    "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.saveAs", "file.print", "file.printPage", "file.exportPage", "file.export.pdf", "edit.undo", "edit.redo", "edit.cut", "edit.copy",
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.recent", "file.save", "file.saveAs", "file.print", "file.printPage", "file.exportPage", "file.export.pdf", "edit.undo", "edit.redo", "edit.cut", "edit.copy",
     "edit.paste", "edit.pasteSpecial", "format.painter", "node.child", "node.sibling", "node.main", "node.floating", "arrow.start", "node.boundary", "node.summary", "node.note", "node.link", "node.imagePick",
     "table.insertDialog", "node.taskEdit", "node.bold", "node.italic", "node.underline", "font.bigger", "font.smaller", "align.left", "align.center", "align.right", "dialog.font", "dialog.paragraph", "find",
     "find.replace", "spell.dialog", "view.fit", "view.zoom100", "view.collapseAll", "view.expandAll", "view.present", "file.options",
@@ -124,7 +124,7 @@ pub fn icon_of(id: &str) -> Icon {
         "file.autosave" | "file.save" | "file.saveAs" | "file.backup" => Icon::Save,
         "file.backstage" => Icon::Home,
         "file.new" | "file.newPage" | "page.add" => Icon::New,
-        "file.open" => Icon::Open,
+        "file.open" | "file.recent" => Icon::Open,
         "file.print" | "file.printPage" => Icon::Print,
         "view.paperLight" => Icon::PaperLight,
         "file.options" => Icon::Settings,

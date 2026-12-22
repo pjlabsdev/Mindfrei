@@ -19,6 +19,8 @@ pub enum Item {
     Run(&'static str, &'static str, Option<&'static str>),
     /// Eintrag des Systems: services, hide, hideOthers, showAll, minimize, zoom, fullscreen, bringAllToFront
     System(&'static str),
+    /// Untermenü mit den zuletzt geöffneten Mindmaps (nur bei eingeschalteter Liste wählbar)
+    Recent,
     Sep,
 }
 
@@ -47,6 +49,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
         &[
             Key("Neu", "Cmd+KeyN"),
             Key("Öffnen …", "Cmd+KeyO"),
+            Recent,
             Run("Versionen …", "file.versions", None),
             Sep,
             Run("Fenster schließen", "app.close", Some("Cmd+KeyW")),
@@ -236,6 +239,21 @@ pub fn item(id: &str) -> Option<Item> {
     menu.1.get(i.parse::<usize>().ok()?).copied()
 }
 
+/// Auswahl im Untermenü „Zuletzt geöffnete Mindmaps“.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecentPick {
+    Open(usize),
+    Clear,
+}
+
+/// Kennung „recent/Nummer“ oder „recent/clear“ aus der Leiste.
+pub fn recent_pick(id: &str) -> Option<RecentPick> {
+    match id.strip_prefix("recent/")? {
+        "clear" => Some(RecentPick::Clear),
+        n => n.parse().ok().map(RecentPick::Open),
+    }
+}
+
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
@@ -247,7 +265,13 @@ impl super::Mindfrei {
         #[cfg(target_os = "macos")]
         {
             install(ctx);
-            for id in poll() {
+            // zuerst abholen: die Nummern gelten für die Liste, die noch im Menü steht
+            let picked = poll();
+            for id in picked {
+                if let Some(p) = recent_pick(&id) {
+                    self.menu_recent(p);
+                    continue;
+                }
                 match item(&id) {
                     Some(Item::Key(_, accel)) => {
                         let ev = events_for(accel, mac::pasteboard_text);
@@ -261,9 +285,22 @@ impl super::Mindfrei {
                     _ => {}
                 }
             }
+            mac::sync_recent(self.recent_files());
         }
         #[cfg(not(target_os = "macos"))]
         let _ = (ctx, raw);
+    }
+
+    /// Auswahl aus dem Untermenü der zuletzt geöffneten Mindmaps.
+    fn menu_recent(&mut self, p: RecentPick) {
+        match p {
+            _ if self.modal_open() => {}
+            RecentPick::Open(i) => {
+                self.backstage = None;
+                self.open_recent(i);
+            }
+            RecentPick::Clear => self.recent.clear(),
+        }
     }
 
     /// Im Bild: Befehle aus der Menüleiste ausführen.
@@ -300,6 +337,14 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn recent_entries_open_and_clear() {
+        assert_eq!(recent_pick("recent/2"), Some(RecentPick::Open(2)));
+        assert_eq!(recent_pick("recent/clear"), Some(RecentPick::Clear));
+        assert!(recent_pick("1/2").is_none() && recent_pick("recent/x").is_none());
+        assert!(item("recent/2").is_none());
     }
 
     #[test]

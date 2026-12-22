@@ -134,6 +134,8 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_space(14.0);
     super::options_behaviour::opt_start(app, ui, k);
     ui.add_space(14.0);
+    super::options_behaviour::opt_recent(app, ui, k);
+    ui.add_space(14.0);
     super::options_behaviour::opt_tips(app, ui, k);
     ui.add_space(14.0);
     section(ui, k, "Ansicht");

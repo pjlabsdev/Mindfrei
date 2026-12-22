@@ -31,6 +31,23 @@ pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.");
 }
 
+/// Datei › Optionen › Allgemein: zuletzt geöffnete Mindmaps ein- und ausschalten.
+pub(super) fn opt_recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Zuletzt geöffnete Mindmaps");
+    ui.sys_checkbox(&mut app.beh.recent_on, crate::i18n::tr("Zuletzt geöffnete Mindmaps merken und anzeigen"));
+    ui.horizontal(|ui| {
+        ui.add_enabled_ui(app.beh.recent_on, |ui| {
+            ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
+            ui.add(egui::DragValue::new(&mut app.beh.recent_max).range(1..=50));
+        });
+        ui.add_space(12.0);
+        if ui.add_enabled(!app.recent.is_empty(), egui::Button::new(crate::i18n::tr("Liste leeren"))).clicked() {
+            app.recent.clear();
+        }
+    });
+    hint(ui, k, "Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.");
+}
+
 /// Datei › Optionen › Allgemein: Infotexte unter der Maus, für Schaltflächen und Symbole getrennt.
 pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Infotexte");
@@ -94,13 +111,10 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.");
 }
 
-/// Datei › Optionen › Erweitert: zuletzt verwendete Dateien und Rückgängig.
+/// Datei › Optionen › Erweitert: Rückgängig.
 pub(super) fn opt_advanced_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Anzeige und Verlauf");
     egui::Grid::new("opt_history").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
-        ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
-        ui.add(egui::DragValue::new(&mut app.beh.recent_max).range(0..=50));
-        ui.end_row();
         ui.label(crate::i18n::tr("Schritte für Rückgängig:"));
         ui.add(egui::DragValue::new(&mut app.beh.undo_max).range(10..=1000).speed(5));
         ui.end_row();

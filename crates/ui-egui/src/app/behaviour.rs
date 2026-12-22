@@ -105,6 +105,9 @@ pub(super) enum StartWith {
     Blank,
 }
 
+/// Länge der Liste der zuletzt geöffneten Mindmaps ohne eigene Einstellung
+const RECENT_DEFAULT: usize = 8;
+
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(super) struct Behaviour {
@@ -120,7 +123,9 @@ pub(super) struct Behaviour {
     /// einfacher Klick auf das Link-Zeichen öffnet den Link (Alt-Klick geht immer). Hieß früher
     /// `link_click` und war aus; der neue Name schaltet es auch bei gespeicherten Einstellungen ein.
     pub(super) link_mark_opens: bool,
-    /// Einträge unter „Zuletzt verwendet“ (0–50)
+    /// zuletzt geöffnete Mindmaps merken und zeigen
+    pub(super) recent_on: bool,
+    /// Einträge unter „Zuletzt verwendet“ (1–50)
     pub(super) recent_max: usize,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
@@ -146,7 +151,8 @@ impl Default for Behaviour {
             start: StartWith::default(),
             image_edge: crate::media::MAX_EMBED_EDGE,
             link_mark_opens: true,
-            recent_max: 8,
+            recent_on: true,
+            recent_max: RECENT_DEFAULT,
             undo_max: engine::MAX_UNDO,
             grid: None,
             tip_buttons: true,
@@ -161,6 +167,11 @@ impl Behaviour {
     pub(super) fn checked(mut self) -> Self {
         if self.image_edge > 0 {
             self.image_edge = self.image_edge.clamp(200, 8000);
+        }
+        // früher hieß 0 Einträge „aus“
+        if self.recent_max == 0 {
+            self.recent_on = false;
+            self.recent_max = RECENT_DEFAULT;
         }
         self.recent_max = self.recent_max.min(50);
         self.undo_max = self.undo_max.clamp(10, 1000);

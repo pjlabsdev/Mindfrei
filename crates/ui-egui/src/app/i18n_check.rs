@@ -245,6 +245,7 @@ impl Check {
         c.frames("Rückfrage");
         c.app.confirm = false;
         c.app.pending = Pending::None;
+        c.app.recent = vec!["/Users/Alpha/Alpha.mm".into()];
         for p in [backstage::Page::Home, backstage::Page::New, backstage::Page::Open, backstage::Page::Info, backstage::Page::SaveAs, backstage::Page::Export, backstage::Page::Print] {
             c.app.backstage = Some(p);
             c.frames("Datei");

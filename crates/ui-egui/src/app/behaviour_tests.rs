@@ -59,3 +59,45 @@ fn recent_list_and_old_settings() {
     assert_eq!(a.recent.len(), 3);
     assert!(a.recent[0].ends_with("karte-5.mm"));
 }
+
+#[test]
+fn recent_list_can_be_switched_off() {
+    let mut a = app(Map::new("Mitte"));
+    a.remember(std::path::Path::new("/tmp/a.mm"));
+    assert_eq!(a.recent_files().len(), 1);
+    a.beh.recent_on = false;
+    a.remember(std::path::Path::new("/tmp/b.mm"));
+    assert!(a.recent_files().is_empty() && !a.command_enabled("file.recent"));
+    a.open_recent(0);
+    assert!(a.s.path.is_none());
+    // wieder an: die alte Liste ist noch da, die Datei von vorhin nicht
+    a.beh.recent_on = true;
+    assert_eq!(a.recent_files().len(), 1);
+    assert!(a.recent[0].ends_with("a.mm"));
+    // früher bedeutete 0 Einträge „aus“
+    let old: behaviour::Behaviour = serde_json::from_str(r#"{"recent_max": 0}"#).unwrap();
+    let old = old.checked();
+    assert_eq!((old.recent_on, old.recent_max), (false, 8));
+}
+
+#[test]
+fn recent_entries_open_and_imports_count() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-recent-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (mm, md) = (dir.join("Plan.mm"), dir.join("Notizen.md"));
+    Session::new(Map::new("Plan")).save_to(mm.clone()).unwrap();
+    std::fs::write(&md, "# Notizen\n\n- Eins\n").unwrap();
+    let mut a = app(Map::new("Mitte"));
+    a.load(mm.clone());
+    a.load(md);
+    assert_eq!(recent::labels(a.recent_files()), ["Notizen.md", "Plan.mm"]);
+    a.s.dirty = false;
+    a.open_recent(1);
+    assert_eq!(a.s.path.as_deref(), Some(mm.as_path()));
+    assert!(a.recent[0].ends_with("Plan.mm"), "geöffnet steht oben");
+    // gleiche Namen: der Ordner unterscheidet sie
+    let l = recent::labels(&["/x/Plan.mm".into(), "/y/Plan.mm".into(), "/y/Ziel.mm".into()]);
+    assert!(l[0].starts_with("Plan.mm – ") && l[0] != l[1] && l[2] == "Ziel.mm");
+    std::fs::remove_dir_all(dir).unwrap();
+}

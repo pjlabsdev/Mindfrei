@@ -65,6 +65,7 @@ mod startup;
 mod commands;
 mod commands_view;
 mod files;
+mod recent;
 mod output;
 mod editing;
 mod shortcuts;

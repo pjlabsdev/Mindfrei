@@ -498,7 +498,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) muestra los archivos usados recientemente y abre otros. Mindfrei lee directamente:
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
@@ -572,14 +572,14 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
 - **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada). También: qué mueve arrastrar el tema central, qué incluye copiar y cómo se pegan los temas e imágenes copiados.
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
+- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 

@@ -6,6 +6,7 @@ const BTN: f32 = 32.0;
 const BTN_H: f32 = 30.0;
 const GAP: f32 = 3.0;
 const SWITCH: f32 = 36.0;
+const ARROW: f32 = 12.0;
 
 /// Breite eines Eintrags samt Abstand; `text` misst eine Beschriftung.
 fn width(id: &str, labels: bool, autosave_text: bool, text: &dyn Fn(&str) -> f32) -> f32 {
@@ -15,6 +16,7 @@ fn width(id: &str, labels: bool, autosave_text: bool, text: &dyn Fn(&str) -> f32
         "file.autosave" => SWITCH + 8.0 + if autosave_text { text(crate::i18n::tr("AutoSpeichern")) + 6.0 } else { 0.0 },
         // mit Pfeil für die Rückgängig-Liste
         "edit.undo" => BTN + GAP + 18.0 + if labels { label(id) } else { 0.0 },
+        "file.recent" => BTN + ARROW + if labels { label(id) } else { 0.0 },
         _ => BTN + if labels { label(id) } else { 0.0 },
     }
 }
@@ -131,6 +133,10 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
     let (on, enabled) = (app.command_on(id), app.command_enabled(id));
     let color = if enabled { k.dim } else { k.disabled };
     let label = labels.then(|| name_of(id));
+    if id == "file.recent" {
+        recent_button(app, ui, k, index, label, color, enabled);
+        return;
+    }
     let bg = ui.painter().add(egui::Shape::Noop);
     let resp = icon_btn(ui, k, icon_of(id), color, label, tip(id));
     if on {
@@ -143,6 +149,23 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
     if id == "edit.undo" {
         undo_list(app, ui, k);
     }
+}
+
+/// „Zuletzt geöffnete Mindmaps“: der ganze Knopf klappt die Liste auf.
+fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: Option<&str>, color: Color32, enabled: bool) {
+    let id = "file.recent";
+    let resp = ui.scope(|ui| {
+        // der Pfeil gehört noch zur Schaltfläche
+        let resp = icon_btn(ui, k, icon_of(id), color, label, tip(id));
+        let (arrow, _) = ui.allocate_exact_size(vec2(ARROW - GAP, BTN_H), Sense::hover());
+        syslook::chevron(ui.painter(), arrow.center() - vec2(GAP, 0.0), color);
+        resp.union(ui.interact(arrow, ui.scope_id().with("arrow"), Sense::click()))
+    });
+    let resp = resp.inner;
+    if enabled {
+        syslook::popup(&resp).show(|ui| app.recent_menu(ui));
+    }
+    egui::Popup::context_menu(&resp).show(|ui| item_menu(app, ui, index));
 }
 
 /// Kleiner Pfeil neben Rückgängig: mehrere Schritte auf einmal zurücknehmen.

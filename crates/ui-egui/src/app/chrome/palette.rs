@@ -116,6 +116,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Voriger Treffer", "find.prev"),
     ("Neue Mindmap", "file.new"),
     ("Öffnen", "file.open"),
+    ("Zuletzt geöffnete Mindmaps", "file.recent"),
     ("Speichern", "file.save"),
     ("Speichern unter", "file.saveAs"),
     ("Exportieren als Markdown", "file.export.md"),

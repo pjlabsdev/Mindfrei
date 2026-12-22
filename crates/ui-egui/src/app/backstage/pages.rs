@@ -187,6 +187,10 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
 }
 
 pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
+    if !app.beh.recent_on {
+        return;
+    }
+    section(ui, k, "Zuletzt geöffnete Mindmaps");
     if app.recent.is_empty() {
         ui.label(RichText::new(crate::i18n::tr("Noch keine Dateien geöffnet.")).color(k.dim));
         return;
@@ -208,10 +212,25 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
         let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
         p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
-        if resp.tip(&path).clicked() && exists {
-            app.request(Pending::OpenPath(path));
+        let resp = resp.tip(&path);
+        if resp.clicked() && exists {
+            app.request(Pending::OpenPath(path.clone()));
             out.close = true;
         }
+        egui::Popup::context_menu(&resp).show(|ui| {
+            syslook::menu_style(ui);
+            if syslook::icon_item(ui, Icon::Open, "Öffnen", exists).clicked() {
+                app.request(Pending::OpenPath(path.clone()));
+                out.close = true;
+            }
+            if syslook::icon_item(ui, Icon::Close, "Aus Liste entfernen", true).clicked() {
+                app.recent.retain(|r| *r != path);
+            }
+            ui.separator();
+            if syslook::icon_item(ui, Icon::Delete, "Liste leeren", true).clicked() {
+                app.recent.clear();
+            }
+        });
     }
 }
 
