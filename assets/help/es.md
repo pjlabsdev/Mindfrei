@@ -545,7 +545,9 @@ Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino
 
 En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vista previa muestra exactamente el resultado:
 
-- **Contenido:** mapa mental, diagrama de Gantt, esquema o tablero Kanban. Aparece elegida la vista que está viendo.
+- **Contenido:** mapa mental, diagrama de Gantt, esquema, tablero Kanban, lluvia de ideas, diapositivas o **Notas y detalles**. Aparece elegida la vista que está viendo.
+- **Todo (todas las vistas):** saca todas las vistas una tras otra, con todas las páginas, todos los niveles y las ramas desplegadas. Puede desmarcar vistas; las vistas sin contenido se omiten. En PDF y al imprimir sale un solo documento; con imágenes, un archivo por página y vista.
+- **Notas y detalles:** el texto completo de notas, comentarios, enlaces, adjuntos (nombres) y atributos propios. En el mapa solo aparecen como símbolos.
 - **Alcance** y **Niveles:** todo o solo las ramas seleccionadas, si lo desea solo hasta un nivel determinado.
 - **Período** y **Línea de tiempo:** solo en el diagrama de Gantt. Muestra entonces las tareas que caen en el período.
 - **Incluir:** omita por separado notas, comentarios, tareas, etiquetas, enlaces, imágenes y más.

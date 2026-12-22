@@ -30,22 +30,42 @@ pub(crate) fn on_paper() -> bool {
 }
 
 /// Gezeichnete Ansicht: SVG-Stücke mit ihrer Fläche.
-struct Captured {
+pub(super) struct Captured {
     shapes: Vec<(Rect, String)>,
     area: Rect,
     /// Höhe des Kopfs ab Oberkante
     head: f32,
     breaks: Vec<f32>,
+    /// füllt ihr Blatt allein und mittig (Folien)
+    fill: bool,
+}
+
+impl Captured {
+    /// Eine Folie, schon als SVG gezeichnet.
+    pub(super) fn slide(area: Rect, svg: String) -> Captured {
+        Captured { shapes: vec![(area, svg)], area, head: 0.0, breaks: Vec::new(), fill: true }
+    }
 }
 
 /// Breite einer Ansicht für Bilder (Punkte)
 const IMAGE_WIDTH: f32 = 1500.0;
 const IMAGE_MARGIN: f32 = 24.0;
+/// So weit werden kleine Folien höchstens vergrößert.
+const SLIDE_ZOOM: f32 = 1.4;
+
+/// Meldung, wenn es für eine Ansicht nichts zu zeichnen gibt.
+pub(super) fn nothing_in(v: Shown) -> &'static str {
+    match v {
+        Shown::Gantt => "Keine Aufgaben mit Datum in dieser Auswahl",
+        Shown::Details => "Keine Notizen, Kommentare, Links oder Anhänge in dieser Auswahl",
+        _ => "In dieser Auswahl gibt es nichts zu zeigen",
+    }
+}
 
 /// Verkleinerung auf Papier bei Maßstab 1:1, damit die Schrift etwa 8–10 pt groß ist.
 fn paper_scale(v: Shown) -> f32 {
     match v {
-        Shown::Outline => 0.75,
+        Shown::Outline | Shown::Details => 0.75,
         _ => 0.65,
     }
 }
@@ -70,10 +90,12 @@ impl Mindfrei {
                 let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), ..Default::default() };
                 let mut out = ctx.run_ui(input, |ui| {
                     egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| match sel.view {
-                        Shown::Map => {}
+                        Shown::Map | Shown::Slides | Shown::All => {}
                         Shown::Gantt => self.gantt_view(ui),
                         Shown::Outline => self.outline_view(ui),
                         Shown::Kanban => self.kanban_view(ui),
+                        Shown::Brainstorm => self.brainstorm_view(ui),
+                        Shown::Details => self.details_sheet(ui),
                     });
                 });
                 out.textures_delta.clear();
@@ -98,15 +120,27 @@ impl Mindfrei {
             shapes::push(&c.shape, &mut shapes);
         }
         shapes.retain(|(r, _)| r.intersects(area));
-        Captured { shapes, area, head: done.head.map_or(0.0, |y| y - area.top()), breaks: done.breaks }
+        Captured { shapes, area, head: done.head.map_or(0.0, |y| y - area.top()), breaks: done.breaks, fill: false }
     }
 
     /// Hat die aktuelle Seite etwas für diese Ansicht?
     fn shows_something(&self, sel: &Selection) -> bool {
-        sel.view != Shown::Gantt || self.s.map.preorder().into_iter().any(|id| sel.in_range(&self.s.map, id))
+        let m = &self.s.map;
+        match sel.view {
+            Shown::Gantt => m.preorder().into_iter().any(|id| sel.in_range(m, id)),
+            Shown::Details => m.preorder().into_iter().any(|id| export::has_details(&m.nodes[id])),
+            Shown::Kanban | Shown::Brainstorm => !m.nodes[m.root].children.is_empty(),
+            _ => true,
+        }
     }
 
-    /// Die gewählte Ansicht jeder Seite als SVG: `paged` auf Blättern, sonst ein Bild je Seite.
+    /// Die Ansicht der aktuellen Seite: ein Stück, bei Folien eines je Folie.
+    fn captures(&mut self, sel: &Selection, width: f32) -> Vec<Captured> {
+        if sel.view == Shown::Slides { self.slide_captures() } else { vec![self.capture(sel, width)] }
+    }
+
+    /// Die gewählte Ansicht jeder Seite als SVG: `paged` auf Blättern, sonst ein Bild je Seite bzw. Folie.
+    /// Seiten, die für die Ansicht nichts enthalten, fehlen.
     pub(super) fn view_svgs(&mut self, sel: &Selection, scope: export::Scope, paged: bool) -> Result<Vec<(String, Option<Sheets>)>, String> {
         let list: Vec<usize> = if scope == export::Scope::All { (0..self.s.map.page_count()).collect() } else { vec![self.s.map.page_index.min(self.s.map.pages.len())] };
         let mut out = Vec::new();
@@ -119,19 +153,23 @@ impl Mindfrei {
             if paged {
                 out.extend(self.view_sheets(sel).into_iter().map(|(s, sh)| (s, Some(sh))));
             } else {
-                let c = self.capture(sel, IMAGE_WIDTH);
-                let (w, h) = (c.area.width() + 2.0 * IMAGE_MARGIN, c.area.height() + 2.0 * IMAGE_MARGIN);
-                out.push((
-                    format!(
-                        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.2} {h:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"#ffffff\"/>\n{}</svg>\n",
-                        band(&c, 0, c.area.top(), c.area.bottom(), pos2(IMAGE_MARGIN, IMAGE_MARGIN), 1.0)
-                    ),
-                    None,
-                ));
+                for c in self.captures(sel, IMAGE_WIDTH) {
+                    let (w, h) = (c.area.width() + 2.0 * IMAGE_MARGIN, c.area.height() + 2.0 * IMAGE_MARGIN);
+                    // Folien stehen auf dem Hintergrund der Map, die anderen Ansichten auf Weiß
+                    let bg = match c.fill {
+                        true if crate::theme::is_no_color(self.s.map.style.background.as_deref()) => "none".into(),
+                        true => draw::rgba(self.view_theme().background),
+                        false => "#ffffff".to_string(),
+                    };
+                    out.push((
+                        format!(
+                            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.0}\" height=\"{h:.0}\" viewBox=\"0 0 {w:.2} {h:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{}</svg>\n",
+                            band(&c, 0, c.area.top(), c.area.bottom(), pos2(IMAGE_MARGIN, IMAGE_MARGIN), 1.0)
+                        ),
+                        None,
+                    ));
+                }
             }
-        }
-        if out.is_empty() {
-            return Err(crate::i18n::tr("Keine Aufgaben mit Datum in dieser Auswahl").into());
         }
         Ok(out)
     }
@@ -140,10 +178,10 @@ impl Mindfrei {
     /// der Kopf der Zeitachse steht auf jedem Blatt.
     fn view_sheets(&mut self, sel: &Selection) -> Vec<(String, Sheets)> {
         let mut setup = self.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-        // die Ansicht liegt auf weißem Papier, nicht auf dem Hintergrund der Map
-        setup.background = false;
+        // die Ansicht liegt auf weißem Papier, nicht auf dem Hintergrund der Map; Folien zeigen die Map
+        setup.background &= sel.view == Shown::Slides;
         if setup.orientation == Orientation::Auto && setup.paper != "custom" {
-            setup.orientation = if sel.view == Shown::Outline { Orientation::Portrait } else { Orientation::Landscape };
+            setup.orientation = if matches!(sel.view, Shown::Outline | Shown::Details) { Orientation::Portrait } else { Orientation::Landscape };
         }
         let page = setup.page_pt(1.0, 1.0);
         let [l, t, r, b] = setup.insets();
@@ -151,32 +189,35 @@ impl Mindfrei {
         let top = t + if setup.title_block.corner.bottom() { 0.0 } else { reserve };
         let (aw, ah) = ((page.0 - l - r).max(20.0), (page.1 - t - b - reserve).max(20.0));
         let wish = paper_scale(sel.view) * setup.scale();
-        let c = self.capture(sel, aw / wish);
-        let mut z = wish.min(aw / c.area.width());
-        let one = setup.fit_one || c.breaks.is_empty();
-        if one {
-            z = z.min(ah / c.area.height());
-        }
-        // Blätter: erste und letzte Kante der Zeilen
+        let parts = self.captures(sel, aw / wish);
+        // Blätter: Stück, Maßstab, erste und letzte Kante der Zeilen
         let mut cuts = Vec::new();
-        if one {
-            cuts.push((c.area.top() + c.head, c.area.bottom()));
-        } else {
+        for (part, c) in parts.iter().enumerate() {
+            let one = setup.fit_one || c.breaks.is_empty();
+            let mut z = if c.fill { SLIDE_ZOOM } else { wish }.min(aw / c.area.width());
+            if one {
+                z = z.min(ah / c.area.height());
+                cuts.push((part, z, c.area.top() + c.head, c.area.bottom()));
+                continue;
+            }
             let room = ah / z - c.head;
             let end = |i: usize| c.breaks.get(i + 1).copied().unwrap_or(c.area.bottom());
             let mut from = c.breaks[0];
             for (i, &y) in c.breaks.iter().enumerate() {
                 if end(i) - from > room && y > from {
-                    cuts.push((from, y));
+                    cuts.push((part, z, from, y));
                     from = y;
                 }
             }
-            cuts.push((from, c.area.bottom()));
+            cuts.push((part, z, from, c.area.bottom()));
         }
         let total = cuts.len() as u32;
         let theme = self.view_theme();
+        let clear = crate::theme::is_no_color(self.s.map.style.background.as_deref());
         let mut out = Vec::new();
-        for (i, (y0, y1)) in cuts.into_iter().enumerate() {
+        for (i, (part, z, y0, y1)) in cuts.into_iter().enumerate() {
+            let c = &parts[part];
+            let (l, top) = if c.fill { (l + (aw - c.area.width() * z) / 2.0, top + (ah - c.area.height() * z) / 2.0) } else { (l, top) };
             let n = i as u32 + 1;
             let mut ps = setup.clone();
             ps.title_block.on = setup.title_block.on_page(n, total);
@@ -192,14 +233,14 @@ impl Mindfrei {
             let build = |_: Pos2, _: f32| {
                 let mut s = String::new();
                 if c.head > 0.0 {
-                    s.push_str(&band(&c, 2 * i, c.area.top(), c.area.top() + c.head, pos2(l, top), z));
+                    s.push_str(&band(c, 2 * i, c.area.top(), c.area.top() + c.head, pos2(l, top), z));
                 }
                 // sehr hohe Zeilen am Blattende abschneiden statt in den Rand zu laufen
                 let y1 = y1.min(y0 + ah / z - c.head + 0.5);
-                s.push_str(&band(&c, 2 * i + 1, y0, y1, pos2(l, top + c.head * z), z));
+                s.push_str(&band(c, 2 * i + 1, y0, y1, pos2(l, top + c.head * z), z));
                 s
             };
-            out.push((draw::svg_page(&build, &|_, _, _| String::new(), &theme, &ps, &sheets, false, &vars), sheets));
+            out.push((draw::svg_page(&build, &|_, _, _| String::new(), &theme, &ps, &sheets, clear, &vars), sheets));
         }
         out
     }

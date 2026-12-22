@@ -1,0 +1,52 @@
+//! Was an einem Punkt hängt, aber auf der Map nur als Symbol zu sehen ist: Notiz, Kommentare, Link,
+//! Anhänge und eigene Attribute, im Wortlaut für Papier und Dokumente.
+
+use crate::model::{Node, COMMENT, TAGS, TASK_KEYS, TASK_PROGRESS};
+
+/// Hat der Punkt etwas, das auf der Map nur als Symbol oder gar nicht zu sehen ist?
+pub fn has_details(n: &Node) -> bool {
+    !n.note.trim().is_empty() || n.link.is_some() || !rest(n, false).is_empty()
+}
+
+/// Kommentare, Anhänge und eigene Attribute als (Bezeichnung, Inhalt); mit `tasks` auch Aufgabe und Tags.
+pub fn rest(n: &Node, tasks: bool) -> Vec<(String, String)> {
+    let mut v: Vec<(String, String)> = Vec::new();
+    if tasks {
+        v.extend(TASK_KEYS.iter().filter_map(|k| Some((k.to_string(), n.attr(k)?.to_string()))));
+        let tags = n.tags();
+        if !tags.is_empty() {
+            v.push((TAGS.into(), tags.join(", ")));
+        }
+    }
+    v.extend(n.attributes.iter().filter(|(k, _)| k == COMMENT).cloned());
+    v.extend(crate::more::attachments(n).into_iter().map(|(name, _)| ("Anhang".to_string(), name)));
+    v.extend(n.attributes.iter().filter(|(k, _)| k != COMMENT && k != TAGS && !TASK_KEYS.contains(&k.as_str())).cloned());
+    v.retain(|(_, t)| !t.trim().is_empty());
+    v
+}
+
+/// Alles im Wortlaut, beginnend mit Notiz und Link.
+pub fn details(n: &Node) -> Vec<(String, String)> {
+    let mut v = Vec::new();
+    if !n.note.trim().is_empty() {
+        v.push(("Notiz".to_string(), n.note.clone()));
+    }
+    if let Some(l) = &n.link {
+        v.push(("Link".to_string(), l.clone()));
+    }
+    let task: Vec<String> = TASK_KEYS
+        .iter()
+        .filter_map(|&k| Some((k, n.attr(k)?.trim())))
+        .filter(|(_, t)| !t.is_empty())
+        .map(|(k, t)| if k == TASK_PROGRESS { format!("{} %", t.trim_end_matches('%').trim_end()) } else { t.to_string() })
+        .collect();
+    if !task.is_empty() {
+        v.push(("Aufgabe".to_string(), task.join(" · ")));
+    }
+    let tags = n.tags();
+    if !tags.is_empty() {
+        v.push((TAGS.to_string(), tags.join(", ")));
+    }
+    v.extend(rest(n, false));
+    v
+}

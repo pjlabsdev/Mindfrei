@@ -17,8 +17,14 @@ pub fn json_tree(map: &Map) -> Json {
         if !n.icons.is_empty() {
             o.insert("icons".into(), json!(n.icons));
         }
-        if !n.attributes.is_empty() {
-            o.insert("attributes".into(), Json::Object(n.attributes.iter().map(|(k, v)| (k.clone(), json!(v))).collect()));
+        let is_comment = |k: &str| k == crate::model::COMMENT;
+        if n.attributes.iter().any(|(k, _)| !is_comment(k)) {
+            o.insert("attributes".into(), Json::Object(n.attributes.iter().filter(|(k, _)| !is_comment(k)).map(|(k, v)| (k.clone(), json!(v))).collect()));
+        }
+        // ein Punkt kann mehrere Kommentare haben, deshalb eine Liste
+        let comments: Vec<&str> = n.attributes.iter().filter(|(k, _)| is_comment(k)).map(|(_, v)| v.as_str()).collect();
+        if !comments.is_empty() {
+            o.insert("comments".into(), json!(comments));
         }
         if let Some(c) = &n.color {
             o.insert("color".into(), json!(c));
@@ -50,6 +56,7 @@ pub fn from_json_tree(v: &Json) -> Result<Map> {
         if let Some(o) = v["attributes"].as_object() {
             n.attributes = o.iter().map(|(k, x)| (k.clone(), x.as_str().unwrap_or("").to_string())).collect();
         }
+        n.attributes.extend(v["comments"].as_array().into_iter().flatten().filter_map(|c| Some((crate::model::COMMENT.to_string(), c.as_str()?.to_string()))));
         n.color = v["color"].as_str().and_then(crate::theme::valid_color);
         n.folded = v["folded"].as_bool().unwrap_or(false);
         for c in v["children"].as_array().into_iter().flatten() {
