@@ -419,7 +419,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
 
 # Folien und Präsentation {#folien}
 

@@ -32,10 +32,12 @@ impl Mindfrei {
         if editing {
             h = h.max(64.0);
         }
-        let (r, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
+        // Kennung am Punkt statt an der Reihenfolge: beim Ziehen rücken die Karten nach
+        let (_, r) = ui.allocate_space(vec2(w, h));
+        let resp = ui.interact(r, egui::Id::unique(("pj_card", id)), Sense::click_and_drag());
         let p = ui.painter();
         let sel = self.s.sel == id && self.paper.is_none();
-        let dragging = self.board.drag == Some(id);
+        let dragging = self.board.drag.is_some_and(|d| d.id == id);
         let fill = if sticky {
             // Haftnotiz in der Farbe der Gruppe, aufgehellt
             let a = if k.dark { 0.30 } else { 0.22 };
@@ -46,11 +48,15 @@ impl Mindfrei {
         } else {
             Color32::WHITE
         };
-        if !dragging {
+        if dragging {
+            // angehoben: weiter Schatten unter der mitgeführten Karte
+            p.add(egui::epaint::Shadow { offset: [0, 6], blur: 18, spread: 1, color: Color32::from_black_alpha(if k.dark { 150 } else { 70 }) }.as_shape(r, 8.0));
+        } else {
             p.rect_filled(r.translate(vec2(0.0, 1.5)), 8.0, Color32::from_black_alpha(if k.dark { 60 } else { 18 }));
         }
-        p.rect_filled(r, 8.0, if dragging { fill.gamma_multiply(0.4) } else { fill });
-        p.rect_stroke(r, 8.0, Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { k.accent } else { k.border }), egui::StrokeKind::Inside);
+        p.rect_filled(r, 8.0, fill);
+        let strong = sel || dragging;
+        p.rect_stroke(r, 8.0, Stroke::new(if strong { 2.0 } else { 1.0 }, if strong { k.accent } else { k.border }), egui::StrokeKind::Inside);
         if !sticky {
             p.rect_filled(Rect::from_min_size(r.min + vec2(0.0, 6.0), vec2(3.0, r.height() - 12.0)), 1.5, col);
         }
@@ -117,8 +123,11 @@ impl Mindfrei {
         if editing {
             self.card_editor(ui, Rect::from_min_size(pos2(r.left() + 6.0, r.top() + 6.0), vec2(w - 12.0, r.height() - 12.0)), act);
         } else {
-            if resp.drag_started() && self.board.edit.is_none() {
-                self.board.drag = Some(id);
+            if resp.drag_started_by(egui::PointerButton::Primary) && self.board.edit.is_none() {
+                if let Some(at) = ui.input(|i| i.pointer.press_origin()) {
+                    self.board.drag = Some(CardDrag { id, grab: at - r.min, height: r.height(), to: self.card_home(id) });
+                    *select = Some(id);
+                }
             }
             if resp.double_clicked() {
                 self.board.edit = Some((id, n.text.clone(), true));
@@ -147,6 +156,54 @@ impl Mindfrei {
         r
     }
 
+    /// Karte passt zum Filter der Kanban-Ansicht (ohne Filter jede).
+    fn card_shown(&self, id: NodeId) -> bool {
+        let filter = self.board.filter.trim().to_lowercase();
+        self.view == View::Brainstorm || filter.is_empty() || card_matches(&self.s.map.nodes[id], &filter)
+    }
+
+    /// Platz, an dem die Karte gerade liegt.
+    pub(super) fn card_home(&self, id: NodeId) -> Option<CardSlot> {
+        let col = self.s.map.nodes[id].parent?;
+        let next = self.s.map.nodes[col].children.iter().copied().skip_while(|&c| c != id).skip(1).find(|&c| self.card_shown(c));
+        Some((col, next))
+    }
+
+    /// Lücke an der Stelle, an der die gezogene Karte landet.
+    pub(super) fn card_gap(ui: &mut Ui, k: &Tok, w: f32, h: f32) {
+        let (_, r) = ui.allocate_space(vec2(w, h));
+        ui.painter().rect_filled(r, 8.0, k.accent.gamma_multiply(0.16));
+        let r = r.shrink(1.0);
+        let edge = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
+        ui.painter().extend(egui::Shape::dashed_line(&edge, Stroke::new(1.5, k.accent), 6.0, 4.0));
+    }
+
+    /// Mitgeführte Karte unter dem Zeiger, über allem anderen.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn card_lifted(&mut self, ui: &mut Ui, k: &Tok, t: &Theme, drag: CardDrag, at: Pos2, w: f32, sticky: bool) {
+        let Some(col) = self.s.map.nodes[drag.id].parent else { return };
+        let col = draw::branch_color(&self.s.map, t, col);
+        let rect = Rect::from_min_size(at - drag.grab, vec2(w, drag.height));
+        let layer = egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("board_drag"));
+        let mut top = ui.new_child(egui::UiBuilder::new().layer_id(layer).max_rect(rect));
+        top.set_clip_rect(ui.ctx().content_rect());
+        top.set_opacity(0.94);
+        self.card(&mut top, k, t, drag.id, col, w, sticky, &mut Vec::new(), &mut None);
+        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+    }
+
+    /// Gezogene Karte ablegen: nur wenn sie wirklich an einen anderen Platz kommt.
+    pub(super) fn card_drop(&self, drag: CardDrag) -> Option<(&'static str, serde_json::Value)> {
+        let (col, before) = drag.to?;
+        if self.card_home(drag.id) == drag.to {
+            return None;
+        }
+        // Platz in der Zielspalte: ohne die Karte selbst zählen
+        let rest: Vec<NodeId> = self.s.map.nodes[col].children.iter().copied().filter(|&c| c != drag.id).collect();
+        let index = before.and_then(|b| rest.iter().position(|&c| c == b)).unwrap_or(rest.len());
+        Some(("kanban.move", json!({"id": drag.id, "column": col, "index": index})))
+    }
+
     /// Textfeld über einer Karte oder einem Spaltenkopf.
     pub(super) fn card_editor(&mut self, ui: &mut Ui, r: Rect, act: &mut Vec<(&'static str, serde_json::Value)>) {
         let Some((id, text, focus)) = &mut self.board.edit else { return };
@@ -167,6 +224,16 @@ impl Mindfrei {
             }
             self.board.edit = None;
         }
+    }
+}
+
+/// Zeiger nahe am Rand der Tafel: beim Ziehen langsam mitrollen.
+pub(super) fn scroll_at_edge(ui: &Ui, area: Rect, p: Pos2) {
+    let step = |v: f32, lo: f32, hi: f32| ((lo + 32.0 - v).max(0.0) - (v - hi + 32.0).max(0.0)).clamp(-32.0, 32.0) * 0.3;
+    let d = vec2(step(p.x, area.left(), area.right()), step(p.y, area.top(), area.bottom()));
+    if d != egui::Vec2::ZERO {
+        ui.scroll_with_delta_animation(d, egui::style::ScrollAnimation::none());
+        ui.ctx().request_repaint();
     }
 }
 

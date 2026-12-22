@@ -13,12 +13,29 @@ mod formula_win;
 mod boards;
 mod cards;
 use cards::*;
+#[cfg(test)]
+mod drag_tests;
+
+/// Eine Karte, die gerade gezogen wird.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct CardDrag {
+    pub id: NodeId,
+    /// Griffpunkt innerhalb der Karte: sie bleibt beim Ziehen unter dem Zeiger liegen
+    pub grab: egui::Vec2,
+    /// Höhe der Karte und damit der Lücke an der Zielstelle
+    pub height: f32,
+    /// Zielstelle, None = außerhalb der Tafel (Karte kehrt zurück)
+    pub to: Option<CardSlot>,
+}
+
+/// Platz auf der Tafel: Spalte und die sichtbare Karte darunter (None = unten anfügen).
+pub type CardSlot = (NodeId, Option<NodeId>);
 
 /// Zustand der Brainstorming- und Kanban-Ansicht.
 #[derive(Default)]
 pub struct Board {
     /// gezogene Karte
-    pub drag: Option<NodeId>,
+    pub drag: Option<CardDrag>,
     /// Karte im Bearbeiten: Punkt, Text, Fokus noch setzen
     pub edit: Option<(NodeId, String, bool)>,
     /// Eingabezeile im Brainstorming

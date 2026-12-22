@@ -1,0 +1,117 @@
+//! Karten in der Kanban-Ansicht ziehen: Karte und Zielstelle sind schon vor dem Loslassen zu sehen.
+
+use super::*;
+use crate::app::headless::app;
+
+struct Board3 {
+    a: Mindfrei,
+    ctx: egui::Context,
+    t: f64,
+    cols: [NodeId; 2],
+    cards: [NodeId; 3],
+}
+
+fn button(pos: Pos2, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
+}
+
+impl Board3 {
+    fn new() -> Self {
+        let mut map = Map::new("Mitte");
+        let left = map.add_child(map.root, "Offen");
+        let right = map.add_child(map.root, "Fertig");
+        let cards = ["Karte eins", "Karte zwei", "Karte drei"].map(|s| map.add_child(left, s));
+        let mut a = app(map);
+        a.mini_toolbar = false;
+        a.view = View::Kanban;
+        let ctx = a.ctx.clone().unwrap();
+        let mut b = Board3 { a, ctx, t: 0.0, cols: [left, right], cards };
+        for _ in 0..3 {
+            b.frame(vec![]);
+        }
+        b
+    }
+
+    /// Ein Bild; gibt alle Texte mit ihrer Lage zurück.
+    fn frame(&mut self, events: Vec<egui::Event>) -> Vec<(Pos2, String)> {
+        self.t += 0.1;
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(self.t), events, ..Default::default() };
+        let a = &mut self.a;
+        let mut out = self.ctx.run_ui(input, |ui| a.frame_ui(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.pos, t.galley.text().to_string())) } else { None }).collect()
+    }
+
+    fn at(&mut self, text: &str) -> Pos2 {
+        // weit rechts liegt der Eigenschaftenbereich, der denselben Text zeigen kann
+        let all = self.frame(vec![]);
+        all.iter().find(|(p, s)| s == text && p.y > 150.0 && p.x < 1000.0).unwrap_or_else(|| panic!("{text} fehlt")).0
+    }
+
+    /// Karte greifen und in Schritten zum Ziel führen, ohne loszulassen.
+    fn lift(&mut self, text: &str, by: egui::Vec2) -> (Pos2, Pos2) {
+        let from = self.at(text) + vec2(20.0, 8.0);
+        self.frame(vec![egui::Event::PointerMoved(from)]);
+        self.frame(vec![button(from, true)]);
+        for i in 1..=4 {
+            self.frame(vec![egui::Event::PointerMoved(from + by * (i as f32 / 4.0))]);
+        }
+        self.frame(vec![]);
+        (from, from + by)
+    }
+
+    fn order(&self, col: usize) -> Vec<NodeId> {
+        self.a.s.map.nodes[self.cols[col]].children.clone()
+    }
+}
+
+#[test]
+fn dragged_card_and_target_show_before_release() {
+    let mut b = Board3::new();
+    let [one, two, three] = b.cards;
+    let home = b.at("Karte eins");
+    let below = b.at("Karte zwei");
+    // weit unter die kurze, leere Spalte rechts: sie nimmt die Karte trotzdem an
+    let by = vec2(290.0, 300.0);
+    let (_, end) = b.lift("Karte eins", by);
+    assert_eq!(b.a.board.drag.and_then(|d| d.to), Some((b.cols[1], None)), "Zielstelle steht vor dem Loslassen fest");
+    let shown = b.at("Karte eins");
+    assert!((shown - (home + by)).length() < 2.0, "Karte liegt unter dem Zeiger: {shown:?}");
+    assert!((b.at("Karte zwei") - home).length() < 2.0, "die übrigen Karten rücken nach");
+    assert_eq!(b.order(0), [one, two, three], "noch nichts verschoben");
+    b.frame(vec![button(end, false)]);
+    assert_eq!((b.order(0), b.order(1)), (vec![two, three], vec![one]));
+    assert!(b.a.board.drag.is_none());
+    assert!(below.y > home.y);
+}
+
+#[test]
+fn sorting_in_a_column_opens_a_gap() {
+    let mut b = Board3::new();
+    let [one, two, three] = b.cards;
+    let step = b.at("Karte zwei").y - b.at("Karte eins").y;
+    let (_, end) = b.lift("Karte eins", vec2(0.0, step * 1.1));
+    assert_eq!(b.a.board.drag.and_then(|d| d.to), Some((b.cols[0], Some(three))));
+    let (y2, y3) = (b.at("Karte zwei").y, b.at("Karte drei").y);
+    assert!((y3 - y2 - 2.0 * step).abs() < 2.0, "Lücke zwischen zwei und drei: {}", y3 - y2);
+    b.frame(vec![button(end, false)]);
+    assert_eq!(b.order(0), [two, one, three]);
+}
+
+#[test]
+fn small_move_and_escape_change_nothing() {
+    let mut b = Board3::new();
+    let before = b.order(0);
+    let undo = b.a.s.undo.len();
+    let (_, end) = b.lift("Karte zwei", vec2(12.0, 6.0));
+    assert!(b.a.board.drag.is_some());
+    b.frame(vec![button(end, false)]);
+    assert_eq!(b.order(0), before);
+    let (_, end) = b.lift("Karte zwei", vec2(290.0, 0.0));
+    b.frame(vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+    assert!(b.a.board.drag.is_none(), "Esc bricht ab");
+    b.frame(vec![button(end, false)]);
+    assert_eq!(b.order(0), before);
+    assert!(b.a.view == View::Kanban);
+    assert_eq!(b.a.s.undo.len(), undo, "kein leerer Schritt im Verlauf");
+}
