@@ -184,8 +184,9 @@ impl Scene<'_> {
                 // Beschriftung an ihrer Stelle auf dem Weg
                 if !self.map.arrows[i].label.is_empty() {
                     let mid = polyline_at(&pts, lk.label_at);
-                    let w = (self.text_w)(&self.map.arrows[i].label, 12.0, false) * self.z + 16.0 * self.z;
-                    b = b.union(Rect::from_center_size(mid, vec2(w, 24.0 * self.z)));
+                    let size = lk.text.pt(textfmt::ARROW_PT);
+                    let w = (self.text_w)(&self.map.arrows[i].label, size, lk.text.bold) + 16.0;
+                    b = b.union(Rect::from_center_size(mid, vec2(w, size + 12.0) * self.z));
                 }
             }
         }
