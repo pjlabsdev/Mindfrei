@@ -91,7 +91,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "view.collapseAll" | "view.expandAll" | "node.fold" | "node.up" | "node.down" | "node.bold" | "node.italic" | "node.underline" | "node.strike" | "node.lock" | "node.delete" | "node.moveTop"
         | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
         | "find" | "find.replace" => "Start",
-        "view.sheetManager" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
+        "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
         "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel" | "view.ganttToday"
         | "view.ganttYear" | "view.ganttWeeks" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
@@ -185,7 +185,7 @@ pub fn icon_of(id: &str) -> Icon {
         "view.expandAll" => Icon::ExpandAll,
         "view.panel" | "view.paperUi" | "view.slides" => Icon::Panel,
         "view.ribbon" => Icon::Ribbon,
-        "view.outline" | "view.outlineNarrow" | "view.outlineWide" => Icon::Outline,
+        "view.outline" | "view.outlineNarrow" | "view.outlineWide" | "view.sheetFields" => Icon::Outline,
         "view.brainstorm" => Icon::Brainstorm,
         "view.kanban" => Icon::Kanban,
         "view.present" | "view.presentFrom" => Icon::Present,
@@ -277,6 +277,7 @@ const BUTTONS: &[(&str, &str)] = &[
     ("Tabelle", "node.tableEdit"),
     ("Formel", "node.formulaEdit"),
     ("Schriftkopf", "view.titleBlock"),
+    ("Alle Felder …", "view.sheetFields"),
     ("Rechts", "layout.right"),
     ("Organigramm", "layout.org"),
     ("Freie Lage", "layout.freeMove"),

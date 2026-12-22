@@ -73,13 +73,19 @@ impl QuickAccess {
     }
 }
 
+/// Kennzahl der Anpassungsdatei; andere Fassungen werden beim Import abgelehnt.
+const CUSTOMIZATION: u32 = 1;
+
 pub fn export_text(q: &QuickAccess, keys: &[(String, String)]) -> String {
-    serde_json::to_string_pretty(&Customization { mindfrei_customization: 1, quick: q.clone(), keys: keys.to_vec() }).unwrap_or_default()
+    serde_json::to_string_pretty(&Customization { mindfrei_customization: CUSTOMIZATION, quick: q.clone(), keys: keys.to_vec() }).unwrap_or_default()
 }
 
 /// Symbolleiste und Tastenkürzel aus einer Anpassungsdatei; `None`, wenn es keine ist.
 pub fn import_text(text: &str) -> Option<(QuickAccess, Vec<(String, String)>)> {
     let c: Customization = serde_json::from_str(text).ok()?;
+    if c.mindfrei_customization != CUSTOMIZATION {
+        return None;
+    }
     let keys = c.keys.into_iter().filter(|(k, id)| tools::parse_combo(k).is_some() && label_of(id).is_some()).collect();
     Some((c.quick.cleaned(), keys))
 }

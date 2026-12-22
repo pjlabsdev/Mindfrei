@@ -164,9 +164,19 @@ fn customization_file_round_trip() {
     let keys = vec![("Cmd+Shift+K".to_string(), "node.note".to_string())];
     assert_eq!(import_text(&export_text(&q, &keys)), Some((q.clone(), keys)));
     assert_eq!(import_text("{\"a\": 1}"), None);
+    let newer = export_text(&q, &[]).replace("\"mindfrei_customization\": 1", "\"mindfrei_customization\": 2");
+    assert_eq!(import_text(&newer), None);
     let odd = export_text(&QuickAccess { items: vec!["gibt.es.nicht".into(), "edit.copy".into(), "edit.copy".into()], ..q }, &[("Quatsch".into(), "edit.copy".into())]);
     let (q, keys) = import_text(&odd).unwrap();
     assert_eq!((q.items, keys.len()), (vec!["edit.copy".to_string()], 0));
+}
+
+/// „Alle Felder …“ im Register Schriftkopf lässt sich per Rechtsklick aufnehmen.
+#[test]
+fn title_block_fields_can_be_added() {
+    let id = command_of(crate::app::ribbon::TB_TAB, "Alle Felder …", Icon::Outline);
+    assert_eq!(id, Some("view.sheetFields"));
+    assert!(Source::All.commands().contains(&"view.sheetFields"));
 }
 
 /// Viele Befehle: was nicht passt, kommt hinter », und die Titelleiste bleibt heil.

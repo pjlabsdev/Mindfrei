@@ -82,6 +82,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Schriftkopf-Vorlage: Dokumentenlenkung", "paper.tb.quality"),
     ("Schriftkopf-Vorlage: Besprechung", "paper.tb.meeting"),
     ("Normblatt-Vorlagen verwalten", "view.sheetManager"),
+    ("Felder des Schriftkopfs bearbeiten", "view.sheetFields"),
     ("Als Normblatt-Vorlage speichern", "view.sheetSave"),
     ("Normblatt-Vorlage importieren", "view.sheetImport"),
     ("Normblatt-Vorlage exportieren", "view.sheetExport"),
