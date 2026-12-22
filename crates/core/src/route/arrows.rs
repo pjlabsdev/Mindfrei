@@ -33,6 +33,12 @@ pub(super) fn stretch(path: &Path, (oa, na): (Rect, Rect), (ob, nb): (Rect, Rect
         .collect()
 }
 
+/// Umrandungen, zu denen keines der beiden Enden gehört: die Beziehung läuft außen herum.
+fn foreign_frames<'a>(layout: &'a Layout, map: &'a Map, from: NodeId, to: NodeId) -> impl Iterator<Item = Rect> + 'a {
+    let has = move |f: NodeId, id: NodeId| f == id || map.is_ancestor(f, id);
+    layout.frames.iter().filter(move |f| f.outline.is_empty() && !has(f.id, from) && !has(f.id, to)).map(|f| f.rect)
+}
+
 /// Weg einer Beziehung bei gegebenen Hindernissen (Äste und die Beziehungen davor).
 pub(super) fn route_arrow(layout: &Layout, map: &Map, obs: &Obstacles, i: usize) -> Option<Path> {
     let a = &map.arrows[i];
@@ -48,13 +54,15 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, obs: &Obstacles, i: usize)
     // der übliche flache Bogen, wenn er frei ist; sonst zählen Berührungen und Schönheit
     let (busy_a, busy_b) = (busy_sides(layout, map, a.from), busy_sides(layout, map, a.to));
     let flat = default_arrow(pa.rect, pb.rect, busy_a, busy_b);
-    if s_cost <= 0.0 && simple == Some(flat) {
+    let crosses = |c: &Curve| foreign_frames(layout, map, from, to).any(|r| sample(c, 60).iter().any(|&(x, y)| r.contains(x, y)));
+    if s_cost <= 0.0 && simple == Some(flat) && !crosses(&flat) {
         return simple.map(|c| vec![c]);
     }
     let span = crate::layout::union(pa.rect, pb.rect);
     let m = 300.0 + 0.6 * span.w.max(span.h);
     let area = Rect { x: span.x - m, y: span.y - m, w: span.w + 2.0 * m, h: span.h + 2.0 * m };
-    let (rects, lines) = scene_near(layout, obs, area, &|sp, sc| sp == from || sc == from || sp == to || sc == to);
+    let (mut rects, lines) = scene_near(layout, obs, area, &|sp, sc| sp == from || sc == from || sp == to || sc == to);
+    rects.extend(foreign_frames(layout, map, from, to).filter(|r| overlaps(*r, area)));
     let eng = crate::router::connect(&crate::router::Scene { rects: &rects, lines: &lines }, pa.rect, pb.rect, busy_a, busy_b);
     let total = |p: &Path| score(p) * 8.0 + crate::router::ugliness(p);
     // durch einen Punkt hindurch ist immer schlechter als außen herum
@@ -225,6 +233,7 @@ pub(super) fn simple_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Curve
         .iter()
         .filter(|p| p.id != a.from && p.id != a.to && p.rect.x < bx.right() && p.rect.right() > bx.x && p.rect.y < bx.bottom() && p.rect.bottom() > bx.y)
         .map(|p| p.rect)
+        .chain(foreign_frames(layout, map, a.from, a.to).filter(|r| overlaps(*r, bx)))
         .collect();
     // dicht abtasten: auch das kurze Stück vor der Spitze darf durch keinen Punkt laufen
     let arcs = port_arcs(pa.rect, pb.rect, busy_a, busy_b, &near);

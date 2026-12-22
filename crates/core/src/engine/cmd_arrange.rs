@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Gestalten und Ordnen -----
-        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone, shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
             let st = &mut s.map.style;
             if let Some(v) = str_param(p, "layout") {
                 st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -170,7 +170,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.sort_children(id);
             Ok(json!({}))
         }),
-        cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten", always, |s, p| {
+        cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten; Fischgräte: left = Kopf rechts, right = Kopf links, down = Kopf oben, up = Kopf unten. Eine andere Anordnung hebt freie Lagen und gebogene Äste auf", always, |s, p| {
             let v = str_param(p, "dir").ok_or("`dir` fehlt")?;
             let dir = Direction::parse(v).ok_or_else(|| format!("unbekannte Ausrichtung „{v}“ (both, right, left, vertical, down, up)"))?;
             s.map.style.layout = s.map.style.layout.with_direction(dir);

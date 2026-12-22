@@ -7,29 +7,16 @@ impl Scene<'_> {
         let z = self.z;
         let style = self.map.style.line;
         let kind = self.layout.kind;
-        // Achse der Fischgräte (Kopf rechts bzw. links)
-        if matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
-            if let Some(rp) = self.layout.get(self.layout.root) {
-                let y = rp.rect.center().1;
-                let spines = self.layout.placed.iter().filter(|p| p.dir == Dir::Spine);
-                if kind == LayoutKind::Fishbone {
-                    let min_x = spines.map(|p| p.rect.x).fold(rp.rect.x, f32::min);
-                    pen.polyline(&[self.s(min_x - 30.0, y), self.s(rp.rect.x, y)], 4.0 * z.sqrt(), self.theme.root_fill, false);
-                    pen.polygon(&[self.s(rp.rect.x + 2.0, y), self.s(rp.rect.x - 12.0, y - 7.0), self.s(rp.rect.x - 12.0, y + 7.0)], self.theme.root_fill);
-                } else {
-                    let max_x = spines.map(|p| p.rect.right()).fold(rp.rect.right(), f32::max);
-                    pen.polyline(&[self.s(rp.rect.right(), y), self.s(max_x + 30.0, y)], 4.0 * z.sqrt(), self.theme.root_fill, false);
-                    let r = rp.rect.right();
-                    pen.polygon(&[self.s(r - 2.0, y), self.s(r + 12.0, y - 7.0), self.s(r + 12.0, y + 7.0)], self.theme.root_fill);
-                }
-            }
-        }
         // Achsen der Anordnung (Zeitachse in Zeilen, senkrechte Zeitachse, Zeilen)
         for (i, axis) in self.layout.axes.iter().enumerate() {
             let pts: Vec<Pos2> = axis.iter().map(|&(x, y)| self.s(x, y)).collect();
             if kind.plain_axes() {
                 // Gitter und Ringe: feine Linien ohne Pfeil
                 pen.polyline(&pts, 1.2 * z.sqrt(), self.theme.root_fill.gamma_multiply(0.45), false);
+                continue;
+            }
+            if kind.fishbone() {
+                self.fish_spine(pen, &pts);
                 continue;
             }
             let main = !matches!(kind, LayoutKind::Rows);
@@ -94,15 +81,6 @@ impl Scene<'_> {
             }
             if p.dir == Dir::Spine {
                 match kind {
-                    LayoutKind::Fishbone | LayoutKind::FishboneLeft => {
-                        // Gräte schräg von der Achse zum Hauptast
-                        let y = pp.rect.center().1;
-                        let below = p.rect.center().1 > y;
-                        let ex = if kind == LayoutKind::Fishbone { p.rect.right() - 10.0 } else { p.rect.x + 10.0 };
-                        let end = if below { (ex, p.rect.y) } else { (ex, p.rect.bottom()) };
-                        let start = (if kind == LayoutKind::Fishbone { end.0 + 34.0 } else { end.0 - 34.0 }, y);
-                        pen.polyline(&[self.s(start.0, start.1), self.s(end.0, end.1)], w, col, false);
-                    }
                     LayoutKind::Timeline | LayoutKind::TimelineBelow => {
                         // Zeitachse: waagrechte Linie; Pfeil am Ende
                         let a = (pp.rect.right(), pp.rect.center().1);
@@ -224,6 +202,25 @@ impl Scene<'_> {
                     }
                 }
             }
+        }
+    }
+
+    /// Rückgrat der Fischgräte: wird zum Kopf hin kräftiger, mit Spitze am Kopf und Flosse am Schwanz.
+    fn fish_spine(&self, pen: &mut dyn Pen, pts: &[Pos2]) {
+        let (Some(&tail), Some(&head)) = (pts.first(), pts.last()) else { return };
+        if (head - tail).length() < 1.0 {
+            return;
+        }
+        let z = self.z;
+        let col = self.theme.root_fill;
+        let d = (head - tail).normalized();
+        let n = egui::vec2(-d.y, d.x);
+        let neck = head - d * 14.0 * z;
+        pen.polygon(&[tail + n * 1.2 * z, neck + n * 3.0 * z, neck - n * 3.0 * z, tail - n * 1.2 * z], col);
+        pen.polygon(&[head + d * 2.0 * z, neck + n * 9.0 * z, neck - n * 9.0 * z], col);
+        for s in [1.0, -1.0] {
+            // zwei Lappen der Schwanzflosse
+            pen.polygon(&[tail + d * 16.0 * z, tail - d * 16.0 * z + n * s * 20.0 * z, tail - d * 6.0 * z], col);
         }
     }
 

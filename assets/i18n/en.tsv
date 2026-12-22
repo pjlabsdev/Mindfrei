@@ -805,7 +805,7 @@ Drucken und PDF nutzen dasselbe Blatt.	Printing and PDF use the same sheet.
 Blatt hochkant	Sheet in portrait
 Blatt im Querformat	Sheet in landscape
 Hoch oder quer, je nach Form der Map	Portrait or landscape, depending on the shape of the map
-Alle 29 Anordnungen zeigen	Show all 29 layouts
+Alle 31 Anordnungen zeigen	Show all 31 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – colors “{}”, {}, {}, font {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Quickly collect ideas and drag them into groups
@@ -1013,6 +1013,12 @@ Klammer rechts	Bracket right
 Klammer links	Bracket left
 Klammer beidseitig	Bracket both sides
 Fischgräte links	Fishbone left
+Fischgräte oben	Fishbone top
+Fischgräte unten	Fishbone bottom
+Kopf rechts	Head right
+Kopf links	Head left
+Kopf oben	Head at top
+Kopf unten	Head at bottom
 Zeitachse senkrecht	Vertical timeline
 Zeitachse in Zeilen	Timeline in rows
 Zeitachse einseitig	One-sided timeline

@@ -77,6 +77,10 @@ pub enum LayoutKind {
     Bubble,
     /// Zeitachse nach links
     TimelineLeft,
+    /// Fischgräte mit Kopf oben, Gräten nach unten
+    FishboneTop,
+    /// Fischgräte mit Kopf unten, Gräten nach oben
+    FishboneBottom,
 }
 
 impl LayoutKind {
@@ -85,7 +89,7 @@ impl LayoutKind {
         matches!(self, LayoutKind::Matrix | LayoutKind::MatrixColumns | LayoutKind::TreeTable | LayoutKind::Sunburst)
     }
 
-    pub const ALL: [LayoutKind; 29] = [
+    pub const ALL: [LayoutKind; 31] = [
         LayoutKind::Mindmap,
         LayoutKind::Clockwise,
         LayoutKind::Radial,
@@ -108,6 +112,8 @@ impl LayoutKind {
         LayoutKind::TimelineWave,
         LayoutKind::Fishbone,
         LayoutKind::FishboneLeft,
+        LayoutKind::FishboneTop,
+        LayoutKind::FishboneBottom,
         LayoutKind::TimelineLeft,
         LayoutKind::Matrix,
         LayoutKind::MatrixColumns,
@@ -147,6 +153,8 @@ impl LayoutKind {
             LayoutKind::Sunburst => "Sonnendiagramm",
             LayoutKind::Bubble => "Blasen",
             LayoutKind::TimelineLeft => "Zeitachse nach links",
+            LayoutKind::FishboneTop => "Fischgräte oben",
+            LayoutKind::FishboneBottom => "Fischgräte unten",
         }
     }
     pub fn id(self) -> &'static str {
@@ -180,6 +188,8 @@ impl LayoutKind {
             LayoutKind::Sunburst => "sunburst",
             LayoutKind::Bubble => "bubble",
             LayoutKind::TimelineLeft => "timelineLeft",
+            LayoutKind::FishboneTop => "fishboneTop",
+            LayoutKind::FishboneBottom => "fishboneBottom",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -189,6 +199,14 @@ impl LayoutKind {
     /// Klammern statt Linien zu den Unterpunkten
     pub fn brackets(self) -> bool {
         matches!(self, LayoutKind::BracketRight | LayoutKind::BracketLeft | LayoutKind::Bracket)
+    }
+    /// Fischgräte in einer der vier Richtungen
+    pub fn fishbone(self) -> bool {
+        matches!(self, LayoutKind::Fishbone | LayoutKind::FishboneLeft | LayoutKind::FishboneTop | LayoutKind::FishboneBottom)
+    }
+    /// Punkte auf Ringen um die Mitte
+    pub fn rings(self) -> bool {
+        matches!(self, LayoutKind::Sunburst | LayoutKind::Bubble)
     }
     /// Hauptäste links und rechts der Mitte frei wählbar (Seite des Punkts zählt)
     pub fn two_sided(self) -> bool {
@@ -247,8 +265,8 @@ impl LayoutKind {
             L::Logic | L::BracketRight | L::Timeline | L::TimelineBelow | L::TimelineWave | L::FishboneLeft => Direction::Right,
             L::Left | L::BracketLeft | L::Fishbone => Direction::Left,
             L::UpDown => Direction::Vertical,
-            L::OrgChart | L::Tree | L::TimelineVertical => Direction::Down,
-            L::OrgUp | L::TreeUp => Direction::Up,
+            L::OrgChart | L::Tree | L::TimelineVertical | L::FishboneTop => Direction::Down,
+            L::OrgUp | L::TreeUp | L::FishboneBottom => Direction::Up,
             L::Rows | L::Grid | L::Outline | L::Matrix | L::MatrixColumns | L::TreeTable => return None,
         })
     }
@@ -264,8 +282,10 @@ impl LayoutKind {
             (L::Tree | L::TreeUp, D::Down) => Some(L::Tree),
             (L::Tree | L::TreeUp, D::Up) => Some(L::TreeUp),
             // Fischgräte: Kopf rechts heißt Gräten nach links
-            (L::Fishbone | L::FishboneLeft, D::Left) => Some(L::Fishbone),
-            (L::Fishbone | L::FishboneLeft, D::Right) => Some(L::FishboneLeft),
+            (k, D::Left) if k.fishbone() => Some(L::Fishbone),
+            (k, D::Right) if k.fishbone() => Some(L::FishboneLeft),
+            (k, D::Down) if k.fishbone() => Some(L::FishboneTop),
+            (k, D::Up) if k.fishbone() => Some(L::FishboneBottom),
             (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft, D::Right) => Some(if matches!(self, L::TimelineVertical | L::TimelineLeft) { L::Timeline } else { self }),
             (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft, D::Down) => Some(L::TimelineVertical),
             (L::Timeline | L::TimelineBelow | L::TimelineWave | L::TimelineVertical | L::TimelineLeft, D::Left) => Some(L::TimelineLeft),

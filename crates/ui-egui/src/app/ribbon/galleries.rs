@@ -4,7 +4,7 @@ use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
-/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle 29 Anordnungen.
+/// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle Anordnungen.
 pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
     // „▾“ fehlt in der Oberflächenschrift; der Pfeil wird deshalb als Symbol gezeichnet
     let label = crate::i18n::tr("Weitere");
@@ -15,7 +15,7 @@ pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Resp
     layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
     icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 61.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
-    resp.on_hover_text(crate::i18n::tr("Alle 29 Anordnungen zeigen"))
+    resp.on_hover_text(crate::i18n::tr("Alle 31 Anordnungen zeigen"))
 }
 
 pub(super) fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> egui::Response {
@@ -28,13 +28,24 @@ pub(super) fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> e
     resp.on_hover_text(crate::i18n::tr(kind.label()))
 }
 
+/// Name einer Ausrichtung; bei der Fischgräte zählt, wo der Kopf liegt.
+pub(super) fn direction_label(dir: crate::model::Direction, kind: LayoutKind) -> &'static str {
+    match kind {
+        LayoutKind::Fishbone => "Kopf rechts",
+        LayoutKind::FishboneLeft => "Kopf links",
+        LayoutKind::FishboneTop => "Kopf oben",
+        LayoutKind::FishboneBottom => "Kopf unten",
+        _ => dir.label(),
+    }
+}
+
 pub(super) fn direction_card(ui: &mut Ui, k: &Tok, dir: crate::model::Direction, kind: LayoutKind, on: bool) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(96.0, 78.0), Sense::click());
     paint_fill(ui, rect, 6.0, &resp, k, on, true);
     let p = ui.painter();
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
     layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(dir.label()), FontId::proportional(11.0), k.text);
+    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(direction_label(dir, kind)), FontId::proportional(11.0), k.text);
     resp.on_hover_text(crate::i18n::tr(kind.label()))
 }
 
@@ -69,13 +80,8 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
         } else if q.dir == Dir::Spine {
             if kind == LayoutKind::TimelineLeft {
                 p.line_segment([tp(q.rect.right(), q.rect.center().1), tp(pp.rect.x, pp.rect.center().1)], Stroke::new(1.6, accent));
-            } else if l.axes.is_empty() && !matches!(kind, LayoutKind::Fishbone | LayoutKind::FishboneLeft) {
-                p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
             } else if l.axes.is_empty() {
-                let y = pp.rect.center().1;
-                let x = q.rect.center().0;
-                p.line_segment([tp(pp.rect.center().0.min(x).max(l.bounds.x), y), tp(pp.rect.center().0.max(x).min(l.bounds.right()), y)], Stroke::new(1.6, accent));
-                p.line_segment([tp(x, y), tp(x, q.rect.center().1)], stroke);
+                p.line_segment([tp(pp.rect.right(), pp.rect.center().1), tp(q.rect.x, q.rect.center().1)], Stroke::new(1.6, accent));
             }
         } else if let Some((a, c)) = draw::edge_points(pp, q, crate::model::Shape::Rect) {
             let (a, c) = (tp(a.0, a.1), tp(c.0, c.1));

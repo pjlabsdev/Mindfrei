@@ -33,8 +33,9 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             egui::Popup::menu(&dir).show(|ui| {
                 ui.label(RichText::new(crate::i18n::trc("Anordnung", "Ausrichtung")).strong());
                 egui::Grid::new("directions").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                    for (i, d) in crate::model::Direction::ALL.into_iter().enumerate() {
-                        let kind = cur.with_direction(d);
+                    // Fischgräte: nur die vier Lagen des Kopfs, alles andere wäre eine andere Anordnung
+                    let dirs = crate::model::Direction::ALL.into_iter().map(|d| (d, cur.with_direction(d))).filter(|(_, k)| !cur.fishbone() || k.fishbone());
+                    for (i, (d, kind)) in dirs.enumerate() {
                         if direction_card(ui, k, d, kind, cur.direction() == Some(d)).clicked() {
                             app.exec("layout.direction", serde_json::json!({"dir": d.id()}));
                             app.fit_next = true;

@@ -360,6 +360,8 @@ mod bugreport_tests;
 #[cfg(test)]
 mod behaviour_tests;
 #[cfg(test)]
+mod arrange_tests;
+#[cfg(test)]
 mod sheet_pin_tests;
 #[cfg(test)]
 mod task_date_tests;

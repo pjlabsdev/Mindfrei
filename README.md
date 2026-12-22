@@ -38,7 +38,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Office-style interface:** title bar with AutoSave, quick access and undo history, ribbon
   (Home, Insert, Format, Layout, View, Slides, Help, plus Topic Format for the selected topics), backstage under "File", KeyTips
   (Alt or F10), command search (Alt+Q), status bar with zoom, light and dark mode
-- **29 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
+- **31 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way

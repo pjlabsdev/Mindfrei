@@ -31,6 +31,9 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     let mut shift: Vec<Option<P>> = vec![None; n];
     let mut provisional = false;
     if let Some(pm) = prev {
+        if pm.frames != layout.frames {
+            changed.extend(pm.frames.iter().chain(&layout.frames).map(|f| grow(f.rect, 2.0 * PAD)));
+        }
         for i in 0..n {
             let ((r0, c0), (r1, c1)) = (pm.rects[i], rects[i]);
             if !same_rect(r0, r1) || c0.map(|c| (c.x, c.y, c.w, c.h)) != c1.map(|c| (c.x, c.y, c.w, c.h)) {
@@ -178,7 +181,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     let prev = prev.filter(|_| changed.len() <= MAX_CHANGES);
     let (arrow_in, arrows, interim) = route_arrows(layout, map, &edges, prev, &mut changed, quick);
     let curves = std::sync::Arc::new(edges.iter().map(|e| e.path.clone()).collect());
-    Memo { key, sig, rects, edges, arrow_in, arrows: std::sync::Arc::new(arrows), curves, provisional: provisional || interim }
+    Memo { key, sig, rects, frames: layout.frames.clone(), edges, arrow_in, arrows: std::sync::Arc::new(arrows), curves, provisional: provisional || interim }
 }
 
 /// Punkte und Linienstücke rund um einen Bereich für die Engine.

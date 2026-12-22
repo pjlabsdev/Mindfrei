@@ -251,7 +251,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Umrandung
 
-**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie.
+**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie. Der Rahmen hält sich von allem frei, was nicht dazugehört: Nachbaräste rücken zur Seite.
 
 ## Zusammenfassung
 
@@ -290,12 +290,12 @@ Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
 
 ## Anordnung
 
-Mindfrei kennt 29 Anordnungen, unter anderem:
+Mindfrei kennt 31 Anordnungen, unter anderem:
 
 - **Mindmap:** Äste nach beiden Seiten. **Rechts** oder **Links:** alle Äste zu einer Seite.
 - **Organigramm** nach unten oder oben, **Baum** und **Baumtabelle**.
 - **Zeitachse** waagerecht, senkrecht, einseitig oder in Zeilen.
-- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts oder links.
+- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts, links, oben oder unten (wählbar unter **Ausrichtung**).
 - **Klammer** rechts, links oder beidseitig.
 - **Matrix** in Zeilen oder Spalten, **Raster**, **Vier Ecken**, **Rund**, **Sonnendiagramm** und **Blasen**.
 
@@ -305,6 +305,8 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Ausgleichen:** verteilt die Hauptäste gleichmäßig auf beide Seiten.
 - **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
 - **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
+
+Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste aufgehoben, damit nichts aufeinanderliegt. **Rückgängig** stellt sie wieder her.
 
 ## Form und Linie
 

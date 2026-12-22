@@ -189,6 +189,8 @@ impl Mindfrei {
         let ctx = self.ctx.clone()?;
         let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
         let saved = self.view_root.take();
+        // Größen können noch von einer anderen Anordnung stammen (Blasen brauchen mehr Platz)
+        self.sizes.get_mut().clear();
         let lines = self.compute_lines(&painter);
         let layout = self.make_layout(&painter, &lines, self.s.map.root);
         self.view_root = saved;

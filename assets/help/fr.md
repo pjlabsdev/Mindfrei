@@ -251,7 +251,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Contour
 
-**Contour** trace un cadre autour du sujet et de ses sous-sujets pour montrer ce qui va ensemble. Vous pouvez changer la couleur du contour ; un nouveau clic le retire.
+**Contour** trace un cadre autour du sujet et de ses sous-sujets pour montrer ce qui va ensemble. Vous pouvez changer la couleur du contour ; un nouveau clic le retire. Le cadre reste libre de tout ce qui n’en fait pas partie : les branches voisines s’écartent.
 
 ## Résumé
 
@@ -290,12 +290,12 @@ L’onglet **Disposition** détermine l’agencement des branches.
 
 ## Disposition
 
-Mindfrei propose 29 dispositions, notamment :
+Mindfrei propose 31 dispositions, notamment :
 
 - **Carte mentale :** branches des deux côtés. **Droite** ou **Gauche :** toutes les branches d’un côté.
 - **Organigramme** vers le bas ou vers le haut, **Arbre** et **Tableau arborescent**.
 - **Frise chronologique** horizontale, verticale, d’un seul côté ou en lignes.
-- **Arête de poisson** (cause et effet) avec la tête à droite ou à gauche.
+- **Arête de poisson** (cause et effet) avec la tête à droite, à gauche, en haut ou en bas (au choix sous **Orientation**).
 - **Accolade** à droite, à gauche ou des deux côtés.
 - **Matrice** en lignes ou en colonnes, **Grille**, **Quatre coins**, **Radial**, **Diagramme en soleil** et **Bulles**.
 
@@ -305,6 +305,8 @@ La disposition s’applique à toute la carte ou, si vous sélectionnez d’abor
 - **Équilibrer :** répartit les sujets principaux équitablement des deux côtés.
 - **Position libre :** glisser déplace les sujets librement au lieu de les rattacher (voir le chapitre « Créer et modifier des sujets »).
 - **Réinitialiser la position** et **Réinitialiser la forme de la ligne :** annulent les positions libres ou les lignes courbées.
+
+Passer à une autre disposition annule les positions libres et les branches courbées, pour que rien ne se chevauche. **Annuler** les rétablit.
 
 ## Forme et ligne
 
