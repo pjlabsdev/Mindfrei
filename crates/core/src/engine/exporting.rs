@@ -40,9 +40,11 @@ pub fn write_parts(s: &Session, parts: &[Vec<u8>], path: &Path, mode: Overwrite,
 /// Normiertes Format: Kleinbuchstaben, `jpeg` → `jpg`.
 pub(crate) fn norm_format(fmt: &str) -> String {
     let f = fmt.to_ascii_lowercase();
-    if f == "jpeg" {
-        "jpg".into()
-    } else {
-        f
+    match f.as_str() {
+        "jpeg" => "jpg".into(),
+        "tif" => "tiff".into(),
+        "htm" => "html".into(),
+        "markdown" => "md".into(),
+        _ => f,
     }
 }

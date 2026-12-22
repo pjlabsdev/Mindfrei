@@ -55,7 +55,8 @@ impl PageSetup {
         // mit Rahmen liegt der Kasten an der Rahmenlinie, der Rand ist schon abgezogen
         if self.frame.on() {
             let m = self.margins();
-            (r - if self.title_block.corner.bottom() { m[3] } else { m[1] } * MM_TO_PT).max(0.0)
+            let footer = if self.footer_above_title() { FOOTER_LINE_PT } else { 0.0 };
+            (r + footer - if self.title_block.corner.bottom() { m[3] } else { m[1] } * MM_TO_PT).max(0.0)
         } else {
             r
         }
@@ -133,6 +134,20 @@ impl PageSetup {
         self.header.iter().any(|h| !h.trim().is_empty())
     }
 
+    pub fn has_footer(&self) -> bool {
+        self.footer.iter().any(|h| !h.trim().is_empty())
+    }
+
+    /// Fußzeile mit eingesetzten Platzhaltern (siehe [`PageVars::fill`]).
+    pub fn footer_text(&self, part: usize, vars: &PageVars) -> String {
+        self.footer.get(part).map_or_else(String::new, |h| vars.fill(h))
+    }
+
+    /// Der Schriftkopf liegt unten bündig im Rahmen: die Fußzeile steht dann darüber.
+    pub fn footer_above_title(&self) -> bool {
+        self.has_footer() && self.frame.on() && self.title_block.visible() && self.title_block.corner.bottom()
+    }
+
     /// Kopfzeile mit eingesetzten Platzhaltern (siehe [`PageVars::fill`]).
     pub fn header_text(&self, part: usize, vars: &PageVars) -> String {
         self.header.get(part).map_or_else(String::new, |h| vars.fill(h))
@@ -177,7 +192,7 @@ impl PageSetup {
         let (head, fields) = self.title_block.encode();
         // Teile, die der Standard sind, fehlen am Ende; stehen spätere dahinter, bleiben sie leer
         let frame = if self.frame == Frame::default() { String::new() } else { self.frame.encode() };
-        let mut rest = vec![head, fields, frame, self.encode_pin(), self.encode_pin_options(), self.encode_sides(), self.encode_guides()];
+        let mut rest = vec![head, fields, frame, self.encode_pin(), self.encode_pin_options(), self.encode_sides(), self.encode_guides(), esc(&self.footer[0]), esc(&self.footer[1]), esc(&self.footer[2])];
         while rest.last().is_some_and(String::is_empty) {
             rest.pop();
         }
@@ -234,6 +249,9 @@ impl PageSetup {
         }
         if let Some(f) = parts.get(17) {
             p.decode_guides(f);
+        }
+        for (slot, f) in p.footer.iter_mut().zip(parts.iter().skip(18)) {
+            *slot = unesc(f);
         }
         p
     }

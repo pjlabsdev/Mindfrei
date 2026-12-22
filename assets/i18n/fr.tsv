@@ -745,7 +745,6 @@ Neu, Öffnen, Speichern, Exportieren	Nouveau, Ouvrir, Enregistrer, Exporter
 Einfügen (⌘V): Punkte oder Text als Gliederung	Coller (⌘V) : sujets ou texte sous forme de plan
 Ausschneiden (⌘X)	Couper (⌘X)
 Kopieren (⌘C) – auch als Text für andere Programme	Copier (⌘C) – aussi en texte pour d’autres logiciels
-Duplizieren (⌘D)	Dupliquer (⌘D)
 Punkt nach oben verschieben (⌘↑)	Monter le sujet (⌘↑)
 Punkt nach unten verschieben (⌘↓)	Descendre le sujet (⌘↓)
 Im Text suchen (⌘F)	Rechercher dans le texte (⌘F)
@@ -1586,7 +1585,7 @@ Links beidseitig	Lien dans les deux sens
 Links in beide Richtungen	Liens dans les deux sens
 Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exporter plusieurs cartes en PDF en une fois
 Mehrere Themen	Plusieurs sujets
-Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Plusieurs sous-sujets à la fois : une ligne par sujet (⌘M)
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘⌥Enter)	Plusieurs sous-sujets à la fois : une ligne par sujet (⌘⌥Entrée)
 Mindesthöhe	Hauteur minimale
 Mindmap (.mm)	Carte mentale (.mm)
 Mittig	Au milieu
@@ -3049,7 +3048,8 @@ Ziehen am zentralen Thema	Glisser le sujet central
 Nur das Thema verschieben	Déplacer uniquement le sujet
 Ganze Map verschieben	Déplacer toute la carte
 Arbeitsfläche verschieben	Déplacer le canevas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours. Si « Position libre » est désactivée, le sujet reste fixe et seul Maj + glisser le déplace.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Position libre désactivée : Maj + glisser déplace le sujet central
 Kopieren umfasst	La copie comprend
 Thema mit Unterpunkten	Sujet avec sous-sujets
 Kopierte Themen einfügen	Coller des sujets copiés
@@ -3113,7 +3113,6 @@ Hellgrün	Vert clair
 Hilfslinien	Repères
 In Druck, PDF und Bildern zeigen	Afficher à l’impression, en PDF et dans les images
 Jede {}. Linie	Toutes les {} lignes
-Jetzt ausrichten	Aligner maintenant
 Kariert 5 mm	Quadrillé 5 mm
 Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Position des sujets inconnue ici (aucun moteur de rendu)
 Liegt schon am Raster	Déjà sur la grille
@@ -3155,7 +3154,7 @@ Seitenrand|Schmal	Étroites
 Seitenrand|Mittel	Modérées
 Seitenrand|Breit	Larges
 Seitenrand|Ohne Rand	Sans marge
-Seitenumbrüche	Sauts de page
+Umbrüche	Sauts
 Standardwerte	Par défaut
 Weiß	Blanc
 Zeichenraster 5 mm mit Hauptlinien	Grille de dessin 5 mm avec lignes principales
@@ -3299,3 +3298,75 @@ Symbole auflisten	Lister les symboles
 Bild speichern …	Enregistrer l’image …
 Schriftart …	Police …
 Absatz …	Paragraphe …
+Fußzeile: Datei · Seite	Pied de page : fichier · page
+Fußzeile entfernen	Supprimer le pied de page
+Seitenzahl unten in der Mitte	Numéro de page en bas au centre
+Seitenzahlen entfernen	Supprimer les numéros de page
+Voriger Treffer	Résultat précédent
+Kommentare anzeigen	Afficher les commentaires
+Nächster Kommentar	Commentaire suivant
+Voriger Kommentar	Commentaire précédent
+Alle Kommentare des Punkts löschen	Supprimer tous les commentaires du sujet
+Alle Kommentare der Map löschen	Supprimer tous les commentaires de la carte
+Alle Kommentare löschen	Supprimer tous les commentaires
+Fundstellen	Trouver les occurrences
+Kommentare auflisten	Lister les commentaires
+Wörter zählen	Compter les mots
+Wörter zählen …	Compter les mots …
+Fenster im Dock oder in der Taskleiste ablegen	Réduire la fenêtre dans le Dock ou la barre des tâches
+Recht-\nschreibung	Orthographe
+Neuer Kommentar	Nouveau commentaire
+Neuer\nKommentar	Nouveau\ncommentaire
+Kommentare\nanzeigen	Afficher les\ncommentaires
+Version\nsichern	Enregistrer\nla version
+Thema formatieren …	Mettre en forme le sujet …
+Form und Linie der Map …	Forme et lignes de la carte …
+Papierformat …	Format du papier …
+Extras	Outils
+Tabelle in Text umwandeln …	Convertir le tableau en texte …
+Sortieren …	Trier …
+Formel …	Formule …
+Fußzeile	Pied de page
+Die Map hat keine Kommentare.	La carte ne contient aucun commentaire.
+Ausgewählte Punkte	Sujets sélectionnés
+Wörter	Mots
+Zeichen (ohne Leerzeichen)	Caractères (sans les espaces)
+Zeichen (mit Leerzeichen)	Caractères (espaces compris)
+Notizen, Callouts und Kommentare mitzählen	Inclure les notes, les bulles et les commentaires
+Suchergebnisse	Résultats de la recherche
+Suchergebnisse schließen	Fermer les résultats
+Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	Aucun résultat. La recherche porte sur les textes, tableaux, notes, bulles, commentaires et étiquettes.
+{} weitere Treffer	{} autres résultats
+Kommentare schließen	Fermer les commentaires
+Neuer Kommentar am ausgewählten Punkt	Nouveau commentaire sur le sujet sélectionné
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Pied de page sur chaque feuille : gauche, centre, droite – aussi à l’impression et en PDF
+Keine Fußzeile	Pas de pied de page
+Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Numéro de page sur chaque feuille, en haut ou en bas – aussi à l’impression et en PDF
+Seitenanfang	Haut de page
+Seitenende	Bas de page
+Mit Gesamtzahl (Seite 1 von 3)	Avec le total (page 1 sur 3)
+Schrift-\nkopf	Cartouche
+Wörterbuch für die Rechtschreibprüfung wählen	Choisir le dictionnaire du correcteur orthographique
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Compter les sujets, mots et caractères de la carte ou de la sélection
+Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Joindre un commentaire avec nom et date au sujet sélectionné
+Kommentar löschen, alle des Punkts oder alle der Map	Supprimer le commentaire, tous ceux du sujet ou de la carte
+Zum vorigen Kommentar	Aller au commentaire précédent
+Zum nächsten Kommentar	Aller au commentaire suivant
+Alle Kommentare der Map links als Liste zeigen	Afficher tous les commentaires de la carte dans une liste à gauche
+Frühere Stände der Datei ansehen und wiederherstellen	Consulter et restaurer des états antérieurs du fichier
+Jetzigen Stand der Datei als Version behalten	Conserver l’état actuel du fichier comme version
+Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Verrouiller des sujets ou chiffrer le fichier avec un mot de passe
+Punkt entsperren	Déverrouiller le sujet
+Punkt sperren	Verrouiller le sujet
+Duplizieren (⇧⌘D)	Dupliquer (⇧⌘D)
+⌘⌥F	⌘⌥F
+⇧⌘D	⇧⌘D
+⌘D / ⇧⌘F	⌘D / ⇧⌘F
+Fenster „Schriftart“	Fenêtre « Police »
+⌘⌥Enter	⌘⌥Entrée
+⌘M / ⇧⌘M	⌘M / ⇧⌘M
+eine Ebene tiefer / höher	un niveau plus bas / plus haut
+Vorheriger	Précédent
+Nächster	Suivant
+Seite {seite} von {seiten}	Page {seite} sur {seiten}
+Jetzt ausrichten	Aligner maintenant

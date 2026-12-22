@@ -49,3 +49,31 @@ fn paste_at_root_balances_sides() {
     let new = *s.map.nodes[s.map.root].children.last().unwrap();
     assert_eq!(s.map.nodes[new].side, Side::Left);
 }
+
+/// Ein verschobenes Thema, das frei gelegt wird, liegt genau am Ziel und nach dem Öffnen auch.
+#[test]
+fn free_topics_keep_their_place() {
+    let mut s = Session::default();
+    let id = s.execute("node.addMain", json!({"text": "A"})).unwrap()["id"].as_u64().unwrap() as usize;
+    s.map.nodes[id].offset = Some((30.0, -20.0));
+    s.execute("node.float", json!({"id": id, "x": 400, "y": 120})).unwrap();
+    assert_eq!((s.map.nodes[id].free, s.map.nodes[id].offset), (Some((400.0, 120.0)), None));
+    // eine Verschiebung aus älteren Sitzungen geht beim Speichern nicht verloren
+    s.map.nodes[id].offset = Some((10.0, 5.0));
+    let back = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+    let n = back.nodes.iter().find(|n| n.text == "A").unwrap();
+    assert_eq!((n.free, n.offset), (Some((410.0, 125.0)), None));
+}
+
+/// Unsinnig große Zahlen ergeben eine Meldung statt eines Absturzes.
+#[test]
+fn huge_numbers_are_refused() {
+    let mut s = Session::default();
+    let max = u64::MAX;
+    for (cmd, p) in [("page.delete", json!({"index": max})), ("page.rename", json!({"index": max, "title": "x"})), ("page.move", json!({"to": max})), ("spell.replace", json!({"word": "abc", "with": "x", "at": max}))] {
+        assert!(s.execute(cmd, p).is_err(), "{cmd}");
+    }
+    s.execute("table.insert", json!({"rows": 2, "cols": 2})).ok();
+    s.execute("table.width", json!({"col": max, "cols": 3, "width": 50})).ok();
+    s.execute("table.height", json!({"row": max, "rows": 3, "height": 50})).ok();
+}

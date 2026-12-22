@@ -197,7 +197,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
     group(ui, k, "Bearbeiten", |ui| {
         if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {
-            app.focus_search = true;
+            app.open_search();
         }
         column(ui, |ui| {
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
@@ -210,15 +210,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Spelling, "Rechtschreibung", "Rechtschreibung der ganzen Map prüfen (F7)", false, true).clicked() {
-                app.run("spell.dialog");
-            }
-            if small(ui, k, Icon::Spelling, "Beim Schreiben prüfen", "Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen", app.spell_check, true).clicked() {
-                app.run("spell.toggle");
-            }
-        });
-        column(ui, |ui| {
-            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⌘D)"), false, !is_root).clicked() {
+            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⇧⌘D)"), false, !is_root).clicked() {
                 app.run("edit.duplicate");
             }
             if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, !is_root).clicked() {

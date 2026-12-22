@@ -117,7 +117,7 @@ pub fn safe_link(l: &str) -> Option<&str> {
     ok.then_some(l.trim())
 }
 
-fn md_escape(t: &str) -> String {
+pub(crate) fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
     for c in t.chars() {
         if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#') {
@@ -205,6 +205,9 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         s.push_str(&format!("<outline text=\"{}\"", escape(&n.text)));
         if !n.note.is_empty() {
             s.push_str(&format!(" _note=\"{}\"", escape(&n.note)));
+        }
+        if let Some(l) = n.link.as_deref().and_then(safe_link) {
+            s.push_str(&format!(" url=\"{}\"", escape(l)));
         }
         if n.children.is_empty() {
             s.push_str("/>\n");
