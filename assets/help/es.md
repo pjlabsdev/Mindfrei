@@ -337,11 +337,11 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 82 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (51 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (78 para elegir); formas y líneas se mantienen.
 
 ## Texto de todo el mapa
 
@@ -415,7 +415,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
-- En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601).
+- En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas** (semanas del calendario, ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
 
 ## Lluvia de ideas
 

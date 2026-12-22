@@ -57,7 +57,7 @@ impl Mindfrei {
         let themes = theme::themes();
         settings.behaviour.apply();
         let mut app = Self {
-            s: Session::new(welcome_map()),
+            s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
             quick: settings.quick.clone(),
             quick_dlg: None,
@@ -149,7 +149,7 @@ impl Mindfrei {
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
-            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, day_w: settings.gantt_day_w },
+            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, week_label: settings.gantt_week_label, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, day_w: settings.gantt_day_w },
             gantt_drag: None,
             gantt_links: Default::default(),
             gantt_view: Default::default(),

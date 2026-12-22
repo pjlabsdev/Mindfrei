@@ -45,7 +45,7 @@ impl Mindfrei {
             let e = scene.extent();
             let b = layout.bounds;
             let mut area = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
-            let mut pen = draw::SvgPen { out: String::new(), images: &self.images };
+            let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(area.size().into()) };
             scene.draw(&mut pen);
             let mut svg = pen.out;
             // eigener Titel, wenn er vom Text des Themas abweicht
