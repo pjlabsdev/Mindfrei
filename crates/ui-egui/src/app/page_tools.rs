@@ -226,7 +226,10 @@ pub(super) fn measure_headless(s: &Session) -> Vec<mindfrei_core::grid::Spot> {
     render::with_headless(s, |app, ctx| {
         let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), Rect::EVERYTHING);
         let lines = app.compute_lines(&painter);
+        // gebraucht werden nur die Plätze der Themen, keine Umwege der Linien
+        let was = route::set_quick(true);
         let layout = app.make_layout(&painter, &lines, app.s.map.root);
+        route::set_quick(was);
         layout.placed.iter().map(|p| mindfrei_core::grid::Spot { id: p.id, rect: p.rect, callout: p.callout }).collect()
     })
 }
