@@ -98,7 +98,8 @@ impl Mindfrei {
         let tr = crate::i18n::tr;
         use super::dialog::{Dialog, Role};
         if let Some(mut at) = self.content.edit.take() {
-            let valid = mindfrei_core::content::parse_when(&at).is_some();
+            let when = |at: &str| mindfrei_core::content::parse_when_after(at, &local_now());
+            let valid = when(&at).is_some();
             let r = Dialog::new(tr("Erinnerung"))
                 .width(320.0)
                 .button_if("OK", Role::Default, valid)
@@ -107,15 +108,22 @@ impl Mindfrei {
                 .show(ctx, |ui| {
                     ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
                     ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("JJJJ-MM-TT HH:MM")).desired_width(180.0));
-                    if mindfrei_core::content::parse_when(&at).is_none() {
-                        ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als JJJJ-MM-TT HH:MM eingeben"));
+                    match when(&at) {
+                        None => {
+                            ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als JJJJ-MM-TT HH:MM eingeben"));
+                        }
+                        // Jahr oder Uhrzeit ergänzt: zeigen, was gilt
+                        Some(t) if t != at.trim() => {
+                            ui.weak(t);
+                        }
+                        _ => {}
                     }
                     super::dialog::hint(ui, tr("Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics)."));
                 });
             let mut done = r.cancel;
-            if r.is("OK") && mindfrei_core::content::parse_when(&at).is_some() {
+            if let Some(t) = when(&at).filter(|_| r.is("OK")) {
                 let ids = self.targets();
-                self.exec("node.remind", json!({"ids": ids, "at": at}));
+                self.exec("node.remind", json!({"ids": ids, "at": t}));
                 done = true;
             }
             if r.is("Erinnerung löschen") {

@@ -38,15 +38,25 @@ fn grid(ui: &mut Ui, id: &str, add: impl FnOnce(&mut Ui)) {
     egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).min_col_width(110.0).show(ui, add);
 }
 
+/// Einheit eines Zahlenfelds: Maße in Zentimetern, Linienstärken in Punkt (wie in Word)
+#[derive(Clone, Copy)]
+enum Unit {
+    Cm,
+    Pt,
+}
+
 /// Kontrollkästchen mit Zahlenfeld: aus = wie das Design
-fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: std::ops::RangeInclusive<f32>, unit: &str) {
+fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: std::ops::RangeInclusive<f32>, unit: Unit) {
     let mut on = v.is_some();
     if ui.sys_checkbox(&mut on, tr(label)).changed() {
         *v = on.then_some(start);
     }
     match v {
         Some(x) => {
-            ui.add(syslook::number_field(x).range(range).speed(0.5).max_decimals(1).suffix(format!(" {unit}")));
+            match unit {
+                Unit::Cm => syslook::cm_field(ui, x, range),
+                Unit::Pt => syslook::spin(ui, x, range, 0.5, 78.0, |d| d.max_decimals(1).suffix(" Pt.")),
+            };
         }
         None => {
             ui.label(RichText::new(tr("Automatisch")).weak());
@@ -73,18 +83,13 @@ impl TopicFormat {
             }
             ui.end_row();
             ui.label(tr("Schriftschnitt:"));
-            ui.horizontal(|ui| {
-                ui.add_enabled_ui(!self.always_bold, |ui| ui.sys_checkbox(&mut self.bold, tr("Fett")))
-                    .response
-                    .tip(if self.always_bold { tr("Zentrales Thema und Hauptthemen sind immer fett") } else { tr("Fett") });
-                ui.sys_checkbox(&mut self.italic, tr("Kursiv"));
-            });
+            self.style_choice(ui);
             ui.end_row();
             ui.label(tr("Schriftgrad:"));
             ui.horizontal(|ui| {
                 // Zahlenfeld statt des Größenfelds im Menüband: übernimmt auch beim Klick auf OK
                 let range = crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX;
-                ui.add(syslook::number_field(&mut self.size).range(range).speed(0.25).custom_formatter(|v, _| crate::i18n::number(v, 1)).suffix(" pt"));
+                syslook::spin(ui, &mut self.size, range, 1.0, 78.0, |d| d.max_decimals(1));
                 ui.spacing_mut().combo_width = 0.0;
                 syslook::combo("dlg_font_size").width(0.0).selected_text("").show_ui(ui, |ui| {
                     for s in crate::model::FONT_SIZES {
@@ -94,7 +99,7 @@ impl TopicFormat {
             });
             ui.end_row();
             ui.label(tr("Schriftfarbe:"));
-            color_choice(app, ui, &mut self.color, Slot::Text, false);
+            color_list(app, ui, &mut self.color, Slot::Text);
             ui.end_row();
         });
         heading(ui, "Effekte");
@@ -117,6 +122,30 @@ impl TopicFormat {
         });
         heading(ui, "Vorschau");
         self.preview(ui);
+    }
+
+    /// Schriftschnitt als Liste wie in Word: Standard, Kursiv, Fett, Fett Kursiv
+    fn style_choice(&mut self, ui: &mut Ui) {
+        const STYLES: [(&str, (bool, bool)); 4] = [("Standard", (false, false)), ("Kursiv", (false, true)), ("Fett", (true, false)), ("Fett Kursiv", (true, true))];
+        // Zentrales Thema und Hauptthemen sind immer fett: nur die fetten Schnitte anbieten
+        let items: Vec<_> = STYLES.into_iter().filter(|s| s.1.0 || !self.always_bold).collect();
+        let mut cur = (self.bold || self.always_bold, self.italic);
+        let shown = items.iter().find(|s| s.1 == cur).map_or("–", |s| crate::i18n::trc("Schriftschnitt", s.0));
+        let before = cur;
+        let r = syslook::combo("dlg_font_style").width(150.0).selected_text(shown).show_ui(ui, |ui| {
+            for (l, v) in items {
+                ui.selectable_value(&mut cur, v, crate::i18n::trc("Schriftschnitt", l));
+            }
+        });
+        if self.always_bold {
+            r.response.tip(tr("Zentrales Thema und Hauptthemen sind immer fett"));
+        }
+        if cur != before {
+            self.italic = cur.1;
+            if !self.always_bold {
+                self.bold = cur.0;
+            }
+        }
     }
 
     /// Beispieltext in der gewählten Schrift, höchstens so groß, dass er in den Rahmen passt
@@ -144,7 +173,7 @@ impl TopicFormat {
             ui.end_row();
             ui.label(tr("Zeilenabstand:"));
             ui.horizontal(|ui| {
-                ui.add(syslook::number_field(&mut self.spacing).range(0.8..=3.0).speed(0.01).max_decimals(2));
+                syslook::spin(ui, &mut self.spacing, 0.8..=3.0, 0.05, 70.0, |d| d.max_decimals(2));
                 for v in mindfrei_core::look::LINE_SPACINGS {
                     if ui.selectable_label((self.spacing - v).abs() < 0.01, crate::i18n::number(f64::from(v), 2)).clicked() {
                         self.spacing = v;
@@ -159,9 +188,9 @@ impl TopicFormat {
 
     fn size_rows(&mut self, ui: &mut Ui) {
         grid(ui, "dlg_size", |ui| {
-            optional(ui, "Textbreite", &mut self.width, 160.0, 20.0..=2000.0, "px");
-            optional(ui, "Mindesthöhe", &mut self.height, 40.0, 8.0..=2000.0, "px");
-            optional(ui, "Innenrand", &mut self.padding, 10.0, 0.0..=80.0, "px");
+            optional(ui, "Textbreite", &mut self.width, 160.0, 20.0..=2000.0, Unit::Cm);
+            optional(ui, "Mindesthöhe", &mut self.height, 40.0, 8.0..=2000.0, Unit::Cm);
+            optional(ui, "Innenrand", &mut self.padding, 10.0, 0.0..=80.0, Unit::Cm);
         });
     }
 
@@ -216,7 +245,7 @@ impl TopicFormat {
 }
 
 fn line_rows(ui: &mut Ui, id: &str, l: &mut Line) {
-    optional(ui, "Stärke", &mut l.width, 1.0, 0.0..=20.0, "pt");
+    optional(ui, "Stärke", &mut l.width, 1.0, 0.0..=20.0, Unit::Pt);
     ui.label(tr("Strichart:"));
     choice(ui, id, &mut l.dash, &[("Wie das Design", None), ("Durchgezogen", some("solid")), ("Gestrichelt", some("dashed")), ("Gepunktet", some("dotted"))]);
     ui.end_row();

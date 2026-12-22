@@ -562,6 +562,7 @@ fn ribbon_fits_without_scrolling() {
     let root = app.s.map.root;
     app.s.map.nodes[root].image = Some(sample_picture());
     let name = ribbon::tab_label;
+    let mut wide = Vec::new();
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
     for (tab, view) in (0..=ribbon::TL_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
@@ -578,7 +579,9 @@ fn ribbon_fits_without_scrolling() {
         let total: f32 = w.iter().sum();
         eprintln!("Register {}: {:.0} px, Gruppen {:?}", name(tab), total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
         // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für breitere Schriften
-        assert!(total <= 1360.0 - 36.0 - 60.0, "Register {} zu breit: {total:.0} px", name(tab));
+        if total > 1360.0 - 36.0 - 60.0 {
+            wide.push(format!("{} {total:.0} px", name(tab)));
+        }
         assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
         // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
         let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
@@ -587,6 +590,7 @@ fn ribbon_fits_without_scrolling() {
         assert!(all_fit || cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
         ribbon_at(&mut app, &ctx, 760.0);
     }
+    assert!(wide.is_empty(), "Register zu breit: {wide:?}");
 }
 
 /// Dunkles Farbthema auf eigenem hellem Hintergrund (und umgekehrt): Schrift bleibt lesbar.

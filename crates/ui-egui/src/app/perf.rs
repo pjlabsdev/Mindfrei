@@ -199,10 +199,14 @@ fn view_frame_times() {
     }
     m.style.numbering = true;
     let ids = m.preorder();
-    for i in 0..100 {
+    // `PERF_ARROWS=300`: noch mehr weit gespannte Beziehungen
+    let arrows = std::env::var("PERF_ARROWS").ok().and_then(|v| v.parse().ok()).unwrap_or(100);
+    for i in 0..arrows {
         m.arrows.push(crate::model::Arrow { from: ids[(i * 7919 + 1) % ids.len()], to: ids[(i * 104729 + 3) % ids.len()], label: String::new(), color: None, bend: None, look: None });
     }
     let mut app = app(m);
+    // wie in der App: Bilder warten nur kurz auf die genaue Linienführung
+    app.routing_wait = std::time::Duration::from_millis(12);
     let ctx = app.ctx.clone().expect("ctx");
     let mut time = 0.0;
     let mut frame = |app: &mut Mindfrei, step: f64| {
@@ -228,4 +232,48 @@ fn view_frame_times() {
         let after = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
         println!("{view:<16} erstes Bild {first:8.1} ms, Nachführen {settle:8.1} ms, Ruhe {idle:7.1} ms, nach Änderung {edit:7.1} ms, danach {after:8.1} ms");
     }
+}
+
+/// Genaue Linien rechnen im Hintergrund: ändert sich die Map unterdessen, gilt am Ende trotzdem
+/// die Führung der neuen Lage, genau wie ohne Hintergrund.
+#[test]
+fn background_routing_ends_with_the_current_map() {
+    let mut m = Map::new("Mitte");
+    let mut ids = Vec::new();
+    for i in 0..8 {
+        let a = m.add_child(m.root, &format!("Ast {i}"));
+        ids.extend((0..8).map(|j| m.add_child(a, &format!("Punkt {i}.{j}"))));
+    }
+    for i in 0..20 {
+        m.arrows.push(crate::model::Arrow { from: ids[i * 3], to: ids[63 - i * 2], label: String::new(), color: None, bend: None, look: None });
+    }
+    let mut a = app(m);
+    let ctx = a.ctx.clone().unwrap_or_default();
+    let mut time = 0.0;
+    let mut frame = |a: &mut Mindfrei, step: f64| {
+        time += step;
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 900.0))), time: Some(time), ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| a.canvas(ui));
+        out.textures_delta.clear();
+        a.layout_cache.as_ref().unwrap().layout.clone()
+    };
+    let quick = frame(&mut a, 0.02);
+    assert!(quick.provisional, "das erste Bild wartet nicht auf Umwege");
+    // Auftrag läuft für den alten Stand, dann ändert sich der Text
+    a.routing = Some(measure::start_routing(&ctx, route::Job::new(&quick, &a.s.map)));
+    a.s.map.nodes[ids[10]].text = "ein deutlich längerer Text als vorher".into();
+    frame(&mut a, 0.02);
+    let mut last = frame(&mut a, 0.3);
+    for _ in 0..200 {
+        if !last.provisional {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        last = frame(&mut a, 0.3);
+    }
+    assert!(!last.provisional && a.routing.is_none());
+    let mut want = (*last).clone();
+    route::forget();
+    crate::layout::reroute(&mut want, &a.s.map);
+    assert!(want.arrow_paths == last.arrow_paths && want.curves == last.curves, "gleiche Linien wie ohne Hintergrund");
 }

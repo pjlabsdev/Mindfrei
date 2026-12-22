@@ -1,12 +1,12 @@
 //! Symbole der Oberfläche (Menüband, Titelleiste, Datei-Seite).
 //!
-//! Die Symbole sind die von WordCraft (github.com/storytold/wordcraft, MIT OR Apache-2.0,
-//! `assets/ui-icons`), gezeichnet wie in Word: Umriss in der Textfarbe (`currentColor`),
-//! sparsame Farbakzente (Blau, Rot, Gelb …). Jedes Symbol ist dem Word-Befehl zugeordnet, der
-//! dasselbe tut (`svg_name`). resvg rastert sie in genau der Bildschirmgröße und speichert sie
-//! zwischen. Ohne Gegenstück (Vorschau von Punktform und Linienart, Mindmap-Befehle wie Unterpunkt,
-//! Hauptast, Beziehung, Umrandung – dort findet pj die eigenen verständlicher) und auf wasm zeichnen eigene
-//! Vektor-Icons auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
+//! Die Symboldateien (`assets/ui-icons`) sind eigene Zeichnungen im Stil von Word: dünner Umriss in
+//! der Textfarbe (`currentColor`), sparsame Akzente (Blau, Orange, Grün, Violett, Rot). Jedes Symbol
+//! ist dem Befehl zugeordnet, der dasselbe tut (`svg_name`). `svg.rs` rastert sie in genau der
+//! Bildschirmgröße mit Strichen von einem Punkt und speichert sie zwischen. Ohne Symboldatei
+//! (Vorschau von Punktform und Linienart, Mindmap-Befehle wie Unterpunkt, Hauptast, Beziehung,
+//! Umrandung – dort findet pj die eigenen verständlicher) und auf wasm zeichnen eigene Vektor-Icons
+//! auf einem 16×16-Raster (Technik nach GridCraft, MIT/Apache-2.0).
 
 use egui::epaint::{PathShape, PathStroke};
 use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
@@ -108,7 +108,8 @@ pub enum Icon {
     Replace,
     Import,
     Balance,
-    Level,
+    /// Ebene 1 bis 3
+    Level(u8),
     Image,
     Comment,
     Callout,
@@ -186,6 +187,38 @@ pub enum Icon {
     Compress,
     AltText,
     PicturePos,
+    /// eigene Symbole für Befehle, die sich vorher eins geteilt haben
+    AutoColor,
+    AutoSlides,
+    BorderBrush,
+    CellsDelete,
+    CellsInsert,
+    ColsDelete,
+    RowsDelete,
+    Design,
+    Fields,
+    Frame,
+    Fx,
+    Margins,
+    Minimap,
+    PictureColor,
+    Placeholder,
+    PresentHere,
+    Protect,
+    ResetLine,
+    ResetPos,
+    SlideSorter,
+    SnapGrid,
+    TableDraw,
+    TableGrid,
+    TableProps,
+    ThemeColors,
+    TopicSize,
+    Transpose,
+    Traverse,
+    AutoOrient,
+    PenColor,
+    ColoredLines,
 }
 
 struct G<'a> {
@@ -199,7 +232,8 @@ impl G<'_> {
         pos2(self.r.left() + x * self.s, self.r.top() + y * self.s)
     }
     fn w(&self, w: f32) -> f32 {
-        w * self.s.clamp(1.0, 2.0)
+        // rund 1 Punkt bei den üblichen Größen (20 und 30), wie die Symboldateien
+        w * 0.85 * (self.s / 2.0).max(1.0)
     }
     fn line(&self, pts: &[(f32, f32)], c: Color32, w: f32) {
         let v = pts.iter().map(|&(x, y)| self.pt(x, y)).collect();
@@ -255,6 +289,14 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
     if svg::paint(p, r, icon, c, accent) {
         return;
     }
+    // Akzent wie in den Symboldateien, damit eigene Zeichnungen daneben gleich aussehen
+    let accent = if c == accent {
+        accent
+    } else if u32::from(c.r()) + u32::from(c.g()) + u32::from(c.b()) > 3 * 128 {
+        Color32::from_rgb(0x6F, 0xB3, 0xF2)
+    } else {
+        Color32::from_rgb(0x1E, 0x6F, 0xD9)
+    };
     paint_own(p, r, icon, c, accent);
 }
 
@@ -296,9 +338,9 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Ribbon => "chevronUp",
         Icon::Search => "find",
         Icon::Next => "chevronRight",
-        Icon::Keyboard => "launcher",
+        Icon::Keyboard => "keyboard",
         Icon::Info => "info",
-        Icon::Manual => "researcher",
+        Icon::Manual => "help",
         Icon::Marker => "pageColor",
         Icon::Back => "railBack",
         Icon::Home => "railHome",
@@ -309,17 +351,17 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Minus => "minus",
         Icon::Share => "share",
         Icon::Moon => "darkMode",
-        Icon::Command => "search",
-        Icon::Lock => "protect",
+        Icon::Command => "commandSearch",
+        Icon::Lock => "lock",
         Icon::Paste => "paste",
         Icon::Cut => "cut",
         Icon::Copy => "copy",
-        Icon::Duplicate => "newWindow",
+        Icon::Duplicate => "duplicate",
         Icon::Task => "ccCheckBox",
         Icon::Tag => "labels",
         Icon::Smiley => "symbol",
         Icon::Numbering => "numbering",
-        Icon::Rainbow => "colors",
+        Icon::Rainbow => "rainbow",
         Icon::Outline => "outline",
         Icon::Gantt => "gantt",
         Icon::Shadow => "shapeEffects",
@@ -328,8 +370,10 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Sort => "sort",
         Icon::Replace => "replace",
         Icon::Import => "object",
-        Icon::Balance => "distributeCols",
-        Icon::Level => "outlineBody",
+        Icon::Balance => "balance",
+        Icon::Level(1) => "level1",
+        Icon::Level(2) => "level2",
+        Icon::Level(_) => "level3",
         Icon::Image => "picture",
         Icon::Comment => "newComment",
         Icon::Brush => "painter",
@@ -345,13 +389,13 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Formula => "equation",
         Icon::Table => "table",
         Icon::Clipart => "icons",
-        Icon::Brainstorm => "researcher",
+        Icon::Brainstorm => "brainstorm",
         Icon::Kanban => "columns",
         Icon::Embed => "onlinePicture",
         Icon::Update => "update",
         Icon::Paper => "size",
-        Icon::Portrait => "orientation",
-        Icon::Landscape => "orientation",
+        Icon::Portrait => "portrait",
+        Icon::Landscape => "landscape",
         Icon::ChangeCase => "case",
         Icon::Superscript => "superscript",
         Icon::Subscript => "subscript",
@@ -372,6 +416,54 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::CommentsShow => "showComments",
         Icon::Compare => "compare",
         Icon::PaperLight => "printLayout",
+        Icon::AutoColor => "autoColor",
+        Icon::AutoSlides => "autoSlides",
+        Icon::BorderBrush => "borderPainter",
+        Icon::CellsDelete => "cellsDelete",
+        Icon::CellsInsert => "cellsInsert",
+        Icon::ColsDelete => "colsDelete",
+        Icon::RowsDelete => "rowsDelete",
+        Icon::Design => "design",
+        Icon::Fields => "fields",
+        Icon::Frame => "sheetFrame",
+        Icon::Fx => "fx",
+        Icon::Margins => "margins",
+        Icon::Minimap => "minimap",
+        Icon::PictureColor => "pictureColor",
+        Icon::Placeholder => "placeholder",
+        Icon::PresentHere => "presentHere",
+        Icon::Protect => "protect",
+        Icon::ResetLine => "resetLine",
+        Icon::ResetPos => "resetPos",
+        Icon::SlideSorter => "slideSorter",
+        Icon::SnapGrid => "snapGrid",
+        Icon::TableDraw => "tableDraw",
+        Icon::TableGrid => "tableGrid",
+        Icon::TableProps => "tableProps",
+        Icon::ThemeColors => "themeColors",
+        Icon::TopicSize => "shapeSize",
+        Icon::Transpose => "transpose",
+        Icon::Traverse => "traverse",
+        Icon::AutoOrient => "orientation",
+        Icon::PenColor => "penColor",
+        Icon::ColoredLines => "coloredLines",
+        Icon::Eraser => "eraser",
+        Icon::TableDelete => "tableDelete",
+        Icon::RowAbove => "rowAbove",
+        Icon::RowBelow => "rowBelow",
+        Icon::ColLeft => "colLeft",
+        Icon::ColRight => "colRight",
+        Icon::CellMerge => "cellMerge",
+        Icon::CellSplit => "cellSplit",
+        Icon::TableSplit => "tableSplit",
+        Icon::TableFit => "tableFit",
+        Icon::RowsEven => "rowsEven",
+        Icon::ColsEven => "colsEven",
+        Icon::TextTurn => "textTurn",
+        Icon::CellMargins => "cellMargins",
+        Icon::TableText => "tableText",
+        Icon::Shading => "shading",
+        Icon::Borders => "borders",
         _ => return None,
     })
 }

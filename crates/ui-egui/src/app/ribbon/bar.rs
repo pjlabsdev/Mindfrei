@@ -149,9 +149,9 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                     // Unterstrich gleitet zum neuen Register (wie in Office)
                     let ctx = ui.ctx().clone();
                     let x = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_x"), r.center().x, 0.16);
-                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw.clamp(20.0, 40.0), 0.16);
-                    let ul = Rect::from_center_size(pos2(x, r.bottom() - 3.0), vec2(w, 3.0));
-                    ui.painter().rect_filled(ul, 1.5, k.accent);
+                    let w = ctx.animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), tw, 0.16);
+                    let ul = Rect::from_center_size(pos2(x, r.bottom() - 3.0), vec2(w, 2.0));
+                    ui.painter().rect_filled(ul, 1.0, k.text);
                 }
                 if resp.double_clicked() {
                     app.ribbon_collapsed = !app.ribbon_collapsed;
@@ -165,7 +165,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                 }
             }
 
-            // Kontext-Register in Akzentfarbe hinter den festen Registern
+            // Kontext-Register hinter den festen Registern, wie in Word ohne eigene Farbe
             ui.add_space(6.0);
             if app.pt_tab_shown() {
                 let resp = context_tab(app, ui, k, PT_TAB, "Punktformat", &mut tab_rects);
@@ -243,14 +243,13 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
 }
 
 pub(super) fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
-    let font = FontId::new(13.5, draw::ui_bold());
-    let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.accent).size().x;
+    let font = FontId::proportional(13.5);
+    let tw = ui.painter().layout_no_wrap(crate::i18n::tr("Datei").into(), font.clone(), k.text).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 24.0, 28.0), Sense::click());
     if resp.hovered() {
         ui.painter().rect_filled(r.shrink2(vec2(2.0, 2.0)), 5.0, k.hover);
     }
-    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), FontId::proportional(13.5), k.accent);
-    let _ = font;
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), font, k.dim);
     if resp.tip(crate::i18n::tr("Neu, Öffnen, Speichern, Exportieren")).clicked() {
         app.commit_edit();
         app.backstage = Some(super::super::backstage::Page::Home);
@@ -269,19 +268,18 @@ fn toggle_tab(app: &mut Mindfrei, tab: usize) {
     }
 }
 
-/// Ein Kontext-Register (Punktformat, Papierformat, Schriftkopf, Bildformat): Name in Akzentfarbe auf zartem Grund.
+/// Ein Kontext-Register (Punktformat, Papierformat, Schriftkopf, Bildformat): sieht aus wie die festen Register.
 fn context_tab(app: &Mindfrei, ui: &mut Ui, k: &Tok, tab: usize, name: &str, tab_rects: &mut Vec<(usize, Rect)>) -> egui::Response {
     let name = crate::i18n::trc("Register", name);
     let active = app.ribbon_tab == tab;
-    let font = FontId::new(13.5, draw::ui_bold());
-    let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.accent).size().x;
-    let (r, resp) = ui.allocate_exact_size(vec2(tw + 26.0, 30.0), Sense::click());
+    let font = FontId::new(13.5, if active { draw::ui_bold() } else { FontFamily::Proportional });
+    let tw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.text).size().x;
+    let (r, resp) = ui.allocate_exact_size(vec2(tw + 22.0, 30.0), Sense::click());
     tab_rects.push((tab, r));
-    let bg = r.shrink2(vec2(1.0, 3.0));
-    ui.painter().rect_filled(bg, 5.0, if resp.hovered() { mix_c(k.accent_soft, k.accent, 0.12) } else { k.accent_soft });
-    ui.painter().text(r.center(), Align2::CENTER_CENTER, name, font, k.accent);
+    paint_fill(ui, r.shrink2(vec2(2.0, 4.0)), 5.0, &resp, k, false, !active);
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, name, font, if active { k.text } else { k.dim });
     if active && !app.ribbon_collapsed {
-        ui.painter().rect_filled(Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.clamp(20.0, 40.0), 3.0)), 1.5, k.accent);
+        ui.painter().rect_filled(Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw, 2.0)), 1.0, k.text);
     }
     resp
 }

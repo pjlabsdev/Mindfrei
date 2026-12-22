@@ -1,5 +1,5 @@
 //! Fett, Kursiv und Unterstrichen zeigen wie in Word den Anfangsbuchstaben der Sprache
-//! (deutsch F K U, französisch G I S); englisch bleiben es die Symbole B I U.
+//! (nur Fett selbst ist fett; deutsch F K U, französisch G I S); englisch bleiben es die Symbole B I U.
 
 use super::Icon;
 use egui::{vec2, Align2, Color32, FontId, Painter, Rect, Stroke};
@@ -25,7 +25,7 @@ pub(super) fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) -> bool {
     };
     let Some(l) = letters(crate::i18n::current().code) else { return false };
     let s = r.width() / 20.0;
-    let format = egui::TextFormat { font_id: FontId::new(15.0 * s, crate::app::draw::ui_bold()), color: c, italics: i == 1, ..Default::default() };
+    let format = egui::TextFormat { font_id: FontId::new(15.0 * s, if i == 0 { crate::app::draw::ui_bold() } else { egui::FontFamily::Proportional }), color: c, italics: i == 1, ..Default::default() };
     let g = p.layout_job(egui::text::LayoutJob::single_section(l[i].into(), format));
     // auf den Buchstaben selbst mitteln, nicht auf die Zeilenhöhe der Schrift
     let ink = g.mesh_bounds;
@@ -34,7 +34,7 @@ pub(super) fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) -> bool {
     p.galley(at, g, c);
     if i == 2 {
         let y = at.y + ink.max.y + 2.2 * s;
-        p.hline((r.center().x - 5.2 * s)..=(r.center().x + 5.2 * s), y, Stroke::new(1.4 * s, c));
+        p.hline((r.center().x - 5.2 * s)..=(r.center().x + 5.2 * s), y, Stroke::new(1.0 * s, c));
     }
     true
 }

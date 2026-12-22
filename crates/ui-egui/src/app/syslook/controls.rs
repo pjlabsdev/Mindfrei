@@ -12,6 +12,11 @@ fn tok(ui: &Ui) -> Tok {
     Tok::palette(ui.visuals().dark_mode)
 }
 
+fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
 /// Seitenlänge von Kästchen und Optionsfeld
 fn box_size(look: Look) -> f32 {
     match look {
@@ -63,11 +68,17 @@ fn tick(ui: &Ui, b: Rect, color: Color32, w: f32) {
 pub struct Check<'a> {
     on: &'a mut bool,
     text: WidgetText,
+    grey: bool,
 }
 
 impl<'a> Check<'a> {
     pub fn new(on: &'a mut bool, text: impl Into<WidgetText>) -> Self {
-        Check { on, text: text.into() }
+        Check { on, text: text.into(), grey: false }
+    }
+    /// Ohne Akzentfarbe wie im Menüband von Word: graues Kästchen mit Haken in der Textfarbe.
+    pub fn grey(mut self) -> Self {
+        self.grey = true;
+        self
     }
 }
 
@@ -92,7 +103,16 @@ impl Widget for Check<'_> {
         });
         let p = ui.painter();
         let dim = |c: Color32| if ui.is_enabled() { c } else { c.gamma_multiply(0.45) };
-        if on && look != Look::Kde {
+        if self.grey {
+            let fill = if k.dark { mix(k.window, k.text, if hot { 0.10 } else { 0.03 }) } else if hot { k.hover } else { Color32::WHITE };
+            p.rect(b, r, dim(fill), Stroke::new(1.0, dim(if k.dark { Color32::from_gray(0x5C) } else { Color32::from_gray(0x9A) })), StrokeKind::Inside);
+            if on {
+                // der Haken ragt wie in Word oben rechts etwas über das Kästchen
+                let s = b.width();
+                let at = |x: f32, y: f32| pos2(b.left() + s * x, b.top() + s * y);
+                p.add(egui::Shape::line(vec![at(0.20, 0.52), at(0.43, 0.80), at(0.90, 0.08)], Stroke::new(1.8, dim(k.text))));
+            }
+        } else if on && look != Look::Kde {
             let fill = if hot { k.accent.gamma_multiply(0.9) } else { k.accent };
             p.rect_filled(b, r, dim(fill));
             tick(ui, b, dim(k.on_accent), if look == Look::Mac { 1.8 } else { 1.6 });

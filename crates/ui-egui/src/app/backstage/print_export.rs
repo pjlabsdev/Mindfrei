@@ -47,9 +47,9 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 if ps.paper == "custom" {
                     ui.label(crate::i18n::tr("Größe (mm)"));
                     ui.horizontal(|ui| {
-                        ui.add(crate::app::syslook::number_field(&mut ps.custom.0).range(20.0..=5000.0).suffix(" mm"));
+                        crate::app::syslook::spin(ui, &mut ps.custom.0, 20.0..=5000.0, 1.0, 88.0, |d| d.max_decimals(1).suffix(" mm"));
                         ui.label(crate::i18n::tr("×"));
-                        ui.add(crate::app::syslook::number_field(&mut ps.custom.1).range(20.0..=5000.0).suffix(" mm"));
+                        crate::app::syslook::spin(ui, &mut ps.custom.1, 20.0..=5000.0, 1.0, 88.0, |d| d.max_decimals(1).suffix(" mm"));
                     });
                     ui.end_row();
                 }
