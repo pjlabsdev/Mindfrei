@@ -69,6 +69,8 @@ impl Probe {
         }
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
         p.frames(vec![], 4);
+        // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
+        p.app.zoom = 0.9;
         p
     }
 
@@ -297,7 +299,6 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Gestalten: Ausgleichen",
     "Format: Papier hell",
     "Format: Normal",
-    "Ansicht: Einpassen",
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
     // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt
