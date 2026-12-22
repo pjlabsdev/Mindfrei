@@ -555,17 +555,19 @@ fn ribbon_fits_without_scrolling() {
     let ctx = egui::Context::default();
     let mut app = Mindfrei::with_settings(&ctx, Settings::default());
     app.s = Session::new(Map::new("Mitte"));
+    // Tabellen-Register brauchen eine ausgewählte Tabelle
+    app.s.execute("node.table", json!({"rows": 3, "cols": 3})).unwrap();
     // auch das Kontext-Register „Schriftkopf“
     app.tb_tools = true;
     let root = app.s.map.root;
     app.s.map.nodes[root].image = Some(sample_picture());
     let name = ribbon::tab_label;
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::PP_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::TL_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
-        app.tb_tools = !matches!(tab, ribbon::PT_TAB | ribbon::IM_TAB);
+        app.tb_tools = tab < ribbon::PT_TAB;
         app.page_tools = tab == ribbon::PP_TAB;
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);

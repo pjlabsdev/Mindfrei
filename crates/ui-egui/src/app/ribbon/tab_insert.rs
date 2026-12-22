@@ -121,9 +121,8 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Objekte", |ui| {
         let n = app.s.map.nodes[app.s.sel].clone();
-        if big(ui, k, Icon::Table, "Tabelle", "Tabelle im Punkt anlegen oder bearbeiten", n.table.is_some(), true).clicked() {
-            app.run("node.tableEdit");
-        }
+        let tb = big_menu(ui, k, Icon::Table, "Tabelle", "Tabelle einfügen: Größe im Raster aufziehen, zeichnen, aus Text oder als Schnelltabelle", n.table.is_some(), true);
+        crate::app::syslook::popup(&tb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| crate::app::table_ui::table_menu(app, ui));
         column(ui, |ui| {
         if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), true).clicked() {
             app.run("node.formulaEdit");

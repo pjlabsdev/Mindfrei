@@ -306,12 +306,12 @@ fn chip(ui: &mut Ui, c: &SavedColor, on: bool) -> egui::Response {
 impl Mindfrei {
     pub(in crate::app) fn color_window(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.color_dlg.take() else { return };
-        // das Fenster dahinter ist zu: nichts mehr zu färben
-        if d.for_cells() && self.table_edit.is_none() || d.for_grid() && self.grid_dlg.is_none() || d.for_details() && self.details.is_none() {
+        // Tabelle nicht mehr ausgewählt oder Fenster dahinter zu: nichts mehr zu färben
+        if d.for_cells() && self.table_target().is_none() || d.for_grid() && self.grid_dlg.is_none() || d.for_details() && self.details.is_none() {
             return;
         }
         let mut dlg = Dialog::new(tr("Farben")).id("farben").width(520.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel);
-        if d.for_cells() || d.for_grid() || d.for_details() {
+        if d.for_grid() || d.for_details() {
             dlg = dlg.above();
         }
         // im Namensfeld speichert die Eingabetaste die Vorlage, statt das Fenster zu schließen

@@ -6,6 +6,13 @@ mod scrollbars;
 
 impl Mindfrei {
     pub(super) fn canvas(&mut self, ui: &mut egui::Ui) {
+        // Vorschau aus dem Raster „Tabelle“: nur für dieses Bild in der Map
+        let preview = self.show_preview();
+        self.canvas_now(ui);
+        self.hide_preview(preview);
+    }
+
+    fn canvas_now(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         self.tb_editor(&ctx);
         let t = self.view_theme();
@@ -113,7 +120,8 @@ impl Mindfrei {
         }
 
         // Zoom und Pan per Eingabe
-        if resp.hovered() {
+        // auch über Tabellen, die eigene Klickflächen haben
+        if resp.contains_pointer() {
             let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
             if zoom_delta != 1.0 {
                 let new = (self.zoom * zoom_delta).clamp(0.15, 4.0);
@@ -295,6 +303,8 @@ impl Mindfrei {
             }
         }
 
+        self.table_layer(ui, &painter, area, &t);
+
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
             Some(crate::i18n::tr(if self.painter_sticky { "Format übertragen: Zielpunkte anklicken – Esc beendet" } else { "Format übertragen: Zielpunkt anklicken – Esc bricht ab" }).to_string())
@@ -315,9 +325,11 @@ impl Mindfrei {
 
         // Interaktion
         let shape = self.s.map.style.shape;
+        let handle = self.table_handle();
+        let on_handle = |pos: Pos2| handle.filter(|h| h.1.contains(pos)).map(|h| h.0);
         let hit_node = |pos: Pos2| -> Option<NodeId> {
             let (x, y) = to_world(pos);
-            layout.hit(x, y)
+            layout.hit(x, y).or_else(|| on_handle(pos))
         };
         let tb_hit = |pos: Pos2| -> Option<usize> { if hit_node(pos).is_some() { None } else { self.tb_cells.iter().find(|(r, _)| r.contains(pos)).map(|c| c.1) } };
         let tb_click = if resp.clicked() || resp.double_clicked() { pointer.and_then(tb_hit) } else { None };
@@ -391,6 +403,8 @@ impl Mindfrei {
                     self.mini_hidden_for = None;
                     self.deselected = None;
                     if self.pick_click(id) {
+                    } else if on_handle(pos) == Some(id) {
+                        self.select_table(id);
                     } else if link_hit(pos) == Some(id) && resp.double_clicked() {
                         // zweiter Klick eines Doppelklicks: der Link ist schon offen
                     } else if alt || link_hit(pos) == Some(id) {
@@ -679,11 +693,11 @@ impl Mindfrei {
             self.drag_node = None;
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
-        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.tbl.cur.is_none() && self.tbl.preview.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {

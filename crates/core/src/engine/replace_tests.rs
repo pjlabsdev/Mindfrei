@@ -20,13 +20,13 @@ fn table_paste_preserves_quotes_and_rolls_back_invalid_input() {
     let saved = s.map.clone();
     let table = saved.nodes[saved.root].table.as_ref().unwrap();
     assert_eq!(table[1], ["x;y,z", "a\"b"]);
-    for csv in ["\"offen".to_string(), "a;".repeat(20), "a\n".repeat(51)] {
+    for csv in ["\"offen".to_string(), "a;".repeat(crate::table::MAX_COLS), "a\n".repeat(crate::table::MAX_ROWS + 1)] {
         assert!(s.execute("node.table", json!({"csv":csv})).is_err());
         assert_eq!(s.map, saved);
         assert_eq!(s.undo.len(), 1);
     }
     let rows = crate::model::parse_table("A\tB\r\n\"a\nb\"\tc\r\n").unwrap();
-    assert_eq!(rows[1], ["a b", "c"]);
+    assert_eq!(rows[1], ["a\nb", "c"]);
     s.execute("node.table", json!({"cells":[["A"],[""]]})).unwrap();
     assert_eq!(s.map.nodes[s.map.root].table.as_ref().unwrap().len(), 2);
     let saved = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();

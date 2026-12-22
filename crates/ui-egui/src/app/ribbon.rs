@@ -55,8 +55,10 @@ pub const TB_TAB: usize = TABS.len();
 pub const PT_TAB: usize = TABS.len() + 1;
 
 /// Kontext-Register „Bildformat“: Bildbearbeitung, solange ein Punkt mit Bild ausgewählt ist.
-/// Steht wie in Office ganz am Schluss.
 pub const IM_TAB: usize = TABS.len() + 2;
+/// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
+pub const TD_TAB: usize = TABS.len() + 4;
+pub const TL_TAB: usize = TABS.len() + 5;
 
 /// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
 #[cfg(test)]
@@ -65,6 +67,8 @@ pub fn tab_label(tab: usize) -> &'static str {
         TB_TAB => "Schriftkopf",
         PT_TAB => "Punktformat",
         IM_TAB => "Bildformat",
+        TD_TAB => "Tabellenentwurf",
+        TL_TAB => "Tabellenlayout",
         PP_TAB => "Papierformat",
         _ => TABS.get(tab).copied().unwrap_or("?"),
     }
@@ -184,12 +188,12 @@ pub(super) const ICON_SMALL: f32 = 20.0;
 const ICON_BIG: f32 = 30.0;
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
-fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+pub(super) fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     big_with(ui, k, icon, label, tip, (on, enabled), false)
 }
 
 /// Große Schaltfläche, die ein Menü öffnet: Winkel unter bzw. neben der Beschriftung wie in Word.
-fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
+pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     big_with(ui, k, icon, label, tip, (on, enabled), true)
 }
 
@@ -347,13 +351,13 @@ fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -
 }
 
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
-fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     group_with(ui, k, name, None, add);
 }
 
 /// Wie `group`, mit dem kleinen Pfeil rechts unten (Startprogramm für das Dialogfeld in Office).
 /// `tip` sagt, welches Fenster er öffnet; gibt `true` zurück, wenn er geklickt wurde.
-fn group_launch(ui: &mut Ui, k: &Tok, name: &str, tip: &str, add: impl FnOnce(&mut Ui)) -> bool {
+pub(super) fn group_launch(ui: &mut Ui, k: &Tok, name: &str, tip: &str, add: impl FnOnce(&mut Ui)) -> bool {
     group_with(ui, k, name, Some(tip), add)
 }
 
@@ -427,7 +431,7 @@ fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str) -> bool {
 }
 
 /// Spalte aus bis zu drei kleinen Schaltflächen.
-fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+pub(super) fn column(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.allocate_ui_with_layout(vec2(0.0, BIG_H), Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         add(ui);

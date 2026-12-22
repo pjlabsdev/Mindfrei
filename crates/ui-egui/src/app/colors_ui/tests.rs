@@ -130,18 +130,20 @@ fn free_name_skips_taken_ones() {
     assert_eq!(free_name(&[c("farbe 1"), c("Farbe 3")]), "Farbe 2");
 }
 
-/// Tabelle: die Farbe aus dem Fenster kommt in die gewählten Zellen, das Tabellenfenster bleibt offen.
+/// Tabelle: die Farbe aus dem Fenster kommt in die markierten Zellen, die Markierung bleibt.
 #[test]
 fn window_colors_table_cells() {
     let (ctx, mut app) = app();
     app.multi.clear();
-    app.open_table();
-    app.table_edit.as_mut().expect("offen").sel = (0, 0, 1, 1);
+    let id = app.s.sel;
+    app.s.execute("node.table", json!({"id": id, "rows": 3, "cols": 3})).unwrap();
+    app.select_cells(id, (0, 0), (1, 1));
     app.open_colors(ColorTarget::Cells, Some("#abcdef"));
     for _ in 0..3 {
         frame(&ctx, &mut app, vec![]);
     }
     frame(&ctx, &mut app, key(Key::Enter));
-    let e = app.table_edit.as_ref().expect("Tabelle bleibt offen");
-    assert_eq!((e.t.fmt.fill(0, 0), e.t.fmt.fill(1, 1), e.t.fmt.fill(2, 2)), (Some("#abcdef"), Some("#abcdef"), None));
+    let t = app.table_of(id).expect("Tabelle");
+    assert_eq!((t.fmt.fill(0, 0), t.fmt.fill(1, 1), t.fmt.fill(2, 2)), (Some("#abcdef"), Some("#abcdef"), None));
+    assert_eq!(app.cell_cursor().map(|c| c.head), Some((1, 1)));
 }

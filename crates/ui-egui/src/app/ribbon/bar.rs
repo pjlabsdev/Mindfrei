@@ -30,7 +30,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
-                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (app.ribbon_tab == PP_TAB && !app.page_tools) {
+                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (matches!(app.ribbon_tab, TD_TAB | TL_TAB) && !app.table_tabs_shown()) || (app.ribbon_tab == PP_TAB && !app.page_tools) {
                     app.ribbon_tab = 2;
                 }
                 if app.ribbon_tab == IM_TAB && !app.im_tab_shown() {
@@ -112,6 +112,8 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         6 => tab_help(app, ui, k),
         PT_TAB => tab_format(app, ui, k),
         IM_TAB => tab_picture(app, ui, k),
+        TD_TAB => crate::app::table_ui::tab_table_design(app, ui, k),
+        TL_TAB => crate::app::table_ui::tab_table_layout(app, ui, k),
         PP_TAB => tab_page(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
@@ -169,6 +171,15 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                 if resp.tip(crate::i18n::tr("Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole")).clicked() {
                     // wie die übrigen Register: zweiter Klick blendet das Menüband aus
                     toggle_tab(app, PT_TAB);
+                }
+            }
+            if app.table_tabs_shown() {
+                for (tab, name, tip) in [(TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"), (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle")] {
+                    let resp = context_tab(app, ui, k, tab, name, &mut tab_rects);
+                    if resp.tip(crate::i18n::tr(tip)).clicked() {
+                        app.ribbon_collapsed = app.ribbon_tab == tab && !app.ribbon_collapsed;
+                        app.ribbon_tab = tab;
+                    }
                 }
             }
             if app.page_tools {

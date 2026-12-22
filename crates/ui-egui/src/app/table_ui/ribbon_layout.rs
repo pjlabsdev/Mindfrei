@@ -1,0 +1,185 @@
+//! Kontext-Register „Tabellenlayout“: auswählen, zeichnen, Zeilen und Spalten, verbinden,
+//! Größe, Ausrichtung und Daten – Gruppen in der Reihenfolge von Word.
+
+use super::super::icons::Icon;
+use super::super::ribbon::{big, big_menu, column, group, group_launch, paint_fill, small, small_menu, Tok};
+use super::insert_menu::item;
+use super::menu::drawn_sizes;
+use super::*;
+use crate::i18n::tr;
+use egui::Ui;
+use mindfrei_core::table::{HAlign, VAlign, HEIGHT_RANGE, WIDTH_RANGE};
+
+fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, width: f32, items: &[(Icon, &str, &str, bool)]) {
+    ui.set_min_width(width);
+    for (icon, label, id, ok) in items {
+        if item(ui, k, *icon, label, *ok).clicked() {
+            app.run(id);
+            ui.close();
+        }
+    }
+}
+
+pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let Some((id, a)) = app.table_target() else { return };
+    let Some(t) = app.table_of(id) else { return };
+    let (rows, cols) = (t.rows(), t.cols());
+    group(ui, k, "Tabelle", |ui| {
+        column(ui, |ui| {
+            let s = small_menu(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
+            crate::app::syslook::popup(&s).show(|ui| {
+                menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
+            });
+            if small(ui, k, Icon::Grid, "Gitternetz", "Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)", app.tbl.gridlines, true).clicked() {
+                app.run("table.gridlines");
+            }
+            if small(ui, k, Icon::Settings, "Eigenschaften", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", false, true).clicked() {
+                app.run("table.props");
+            }
+        });
+    });
+    group(ui, k, "Zeichnen", |ui| {
+        column(ui, |ui| {
+            if small(ui, k, Icon::Edit, "Stift", "Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen", app.tbl.tool == DrawTool::Pen, true).clicked() {
+                app.run("table.draw");
+            }
+            if small(ui, k, Icon::Eraser, "Radierer", "Linien zwischen Zellen wegnehmen: die Zellen werden verbunden", app.tbl.tool == DrawTool::Eraser, true).clicked() {
+                app.run("table.erase");
+            }
+        });
+    });
+    group(ui, k, "Zeilen und Spalten", |ui| {
+        column(ui, |ui| {
+            for (icon, label, tip, cmd) in [
+                (Icon::RowAbove, "Darüber", "Zeilen oberhalb einfügen", "table.rowAbove"),
+                (Icon::RowBelow, "Darunter", "Zeilen unterhalb einfügen", "table.rowBelow"),
+                (Icon::More, "Zellen …", "Einzelne Zellen einfügen und die übrigen verschieben", "table.insertCellsDialog"),
+            ] {
+                if small(ui, k, icon, label, tip, false, true).clicked() {
+                    app.run(cmd);
+                }
+            }
+        });
+        column(ui, |ui| {
+            for (icon, label, tip, cmd) in [(Icon::ColLeft, "Links", "Spalten nach links einfügen", "table.colLeft"), (Icon::ColRight, "Rechts", "Spalten nach rechts einfügen", "table.colRight")] {
+                if small(ui, k, icon, label, tip, false, true).clicked() {
+                    app.run(cmd);
+                }
+            }
+            let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
+            crate::app::syslook::popup(&d).show(|ui| {
+                menu(app, ui, k, 180.0, &[(Icon::CellMerge, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsEven, "Spalten löschen", "table.deleteCols", true), (Icon::RowsEven, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
+            });
+        });
+    });
+    group(ui, k, "Zusammenführen", |ui| {
+        let one = t.fmt.span(a.0, a.1) == Some((a.2 - a.0 + 1, a.3 - a.1 + 1));
+        column(ui, |ui| {
+            if small(ui, k, Icon::CellMerge, "Zellen verbinden", "Markierte Zellen zu einer verbinden", false, !one && app.cell_cursor().is_some()).clicked() {
+                app.run("table.mergeCells");
+            }
+            if small(ui, k, Icon::CellSplit, "Zellen teilen", "Markierte Zellen in mehrere teilen", false, app.cell_cursor().is_some()).clicked() {
+                app.run("table.splitDialog");
+            }
+            if small(ui, k, Icon::TableSplit, "Tabelle teilen", "Ab dieser Zeile eine eigene Tabelle in einem neuen Thema", false, app.cell_cursor().is_some() && a.0 > 0).clicked() {
+                app.run("table.splitHere");
+            }
+        });
+    });
+    let open = group_launch(ui, k, "Zellengröße", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", |ui| {
+        let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
+        crate::app::syslook::popup(&f).show(|ui| {
+            menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
+        });
+        let (w, h) = drawn_sizes(id).unwrap_or_default();
+        column(ui, |ui| {
+            for (icon, tip, now, range, is_row) in [
+                (Icon::RowsEven, "Zeilenhöhe in Pixeln", h.get(a.0).copied(), HEIGHT_RANGE, true),
+                (Icon::ColsEven, "Spaltenbreite in Pixeln", w.get(a.1).copied(), WIDTH_RANGE, false),
+            ] {
+                if let Some(v) = size_field(ui, k, icon, tip, now, range) {
+                    if is_row {
+                        app.exec("table.height", json!({"id": id, "row": a.0, "rows": a.2 - a.0 + 1, "height": v}));
+                    } else {
+                        app.exec("table.width", json!({"id": id, "col": a.1, "cols": a.3 - a.1 + 1, "width": v}));
+                    }
+                }
+            }
+        });
+        column(ui, |ui| {
+            if small(ui, k, Icon::RowsEven, "Zeilen", "Zeilen gleichmäßig verteilen", false, rows > 1).clicked() {
+                app.run("table.distributeRows");
+            }
+            if small(ui, k, Icon::ColsEven, "Spalten", "Spalten gleichmäßig verteilen", false, cols > 1).clicked() {
+                app.run("table.distributeCols");
+            }
+        });
+    });
+    if open {
+        app.run("table.props");
+    }
+    group(ui, k, "Ausrichtung", |ui| {
+        let l = t.fmt.look(a.0, a.1, rows, cols);
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing = vec2(1.0, 0.0);
+            for (y, (v, vn)) in [(VAlign::Top, "oben"), (VAlign::Middle, "mittig"), (VAlign::Bottom, "unten")].into_iter().enumerate() {
+                ui.horizontal(|ui| {
+                    for (x, (h, hn)) in [(HAlign::Left, "links"), (HAlign::Center, "zentriert"), (HAlign::Right, "rechts")].into_iter().enumerate() {
+                        let (r, resp) = ui.allocate_exact_size(vec2(22.0, 23.0), Sense::click());
+                        let on = (l.h, l.v) == (h, v);
+                        paint_fill(ui, r, 3.0, &resp, k, on, true);
+                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(17.0, 17.0)), Icon::CellAlign(x as u8, y as u8), k.text, k.accent);
+                        if resp.tip_icon(crate::i18n::trf("Text {} {}", &[&tr(vn), &tr(hn)])).clicked() {
+                            app.exec_cells("table.format", json!({"align": h.id(), "valign": v.id()}));
+                        }
+                    }
+                });
+            }
+        });
+        if big(ui, k, Icon::TextTurn, "Text-\nrichtung", "Text in den markierten Zellen drehen", l.turn != 0, true).clicked() {
+            app.run("table.turn");
+        }
+        if big(ui, k, Icon::CellMargins, "Zellen-\nabstände", "Abstand zwischen Rahmen und Text", t.fmt.margins.is_some(), true).clicked() {
+            app.run("table.margins");
+        }
+    });
+    group(ui, k, "Daten", |ui| {
+        if big(ui, k, Icon::Sort, "Sortieren", "Zeilen nach bis zu drei Spalten sortieren", false, rows > 1).clicked() {
+            app.run("table.sortDialog");
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::TableText, "In Text", "Tabelle in normalen Text umwandeln", false, true).clicked() {
+                app.run("table.toTextDialog");
+            }
+            if small(ui, k, Icon::Formula, "Formel", "In der Zelle rechnen: Summe, Mittelwert, eigene Formel", t.fmt.cells.get(&(a.0, a.1)).is_some_and(|f| f.formula.is_some()), true).clicked() {
+                app.run("table.formulaDialog");
+            }
+            if small(ui, k, Icon::Balance, "Transponieren", "Zeilen und Spalten vertauschen", false, true).clicked() {
+                app.run("table.transpose");
+            }
+        });
+    });
+}
+
+/// Zahlenfeld für Höhe bzw. Breite; gibt den Wert zurück, sobald die Eingabe fertig ist.
+fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, range: (f32, f32)) -> Option<f32> {
+    ui.horizontal(|ui| {
+        let (r, _) = ui.allocate_exact_size(vec2(18.0, 23.0), Sense::hover());
+        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(15.0, 15.0)), icon, k.text, k.accent);
+        let id = egui::Id::unique(("pj_table_size", tip));
+        let held: Option<f32> = ui.data(|d| d.get_temp(id));
+        let mut v = held.or(now).unwrap_or(range.0);
+        let resp = ui.add_sized([42.0, 21.0], egui::DragValue::new(&mut v).range(range.0..=range.1).max_decimals(0)).tip_icon(tr(tip));
+        if resp.changed() {
+            ui.data_mut(|d| d.insert_temp(id, v));
+        }
+        // beim Ziehen und Tippen erst am Ende übernehmen: ein Schritt im Verlauf
+        let busy = resp.dragged() || resp.has_focus();
+        let done = held.is_some() && !busy;
+        if done {
+            ui.data_mut(|d| d.remove::<f32>(id));
+        }
+        done.then_some(v)
+    })
+    .inner
+}

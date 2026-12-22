@@ -84,6 +84,6 @@ pub(super) fn paint_own_picture(p: &Painter, r: Rect, icon: Icon, c: Color32, ac
                 g.line(&[(x, y), (14.5, y)], c, 1.1);
             }
         }
-        _ => {}
+        _ => super::own_table::paint_own_table(p, r, icon, c, accent),
     }
 }

@@ -219,14 +219,18 @@ pub const TASK_OWNER: &str = "Verantwortlich";
 pub const TASK_PROGRESS: &str = "Fortschritt";
 pub const TASK_KEYS: [&str; 4] = [TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS];
 
+/// Zeilenumbruch in einer Zelle, wie er in der Datei steht (Zeilen der Tabelle trennt `\n`).
+const CELL_BREAK: char = '\u{2028}';
+
 /// Tabelle als Text: Zellen durch Tabulator, Zeilen durch Zeilenumbruch getrennt.
 pub fn encode_table(t: &[Vec<String>]) -> String {
-    t.iter().map(|r| r.iter().map(|c| c.replace(['\t', '\n', '\r'], " ")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n")
+    t.iter().map(|r| r.iter().map(|c| c.replace(['\t', '\r'], " ").replace('\n', "\u{2028}")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n")
 }
 
 /// Gemeinsamer Import für Tabelleneditor und Befehl. Trennzeichen in
 /// Anführungszeichen sind Zellinhalt, doppelte Anführungszeichen ein Zeichen.
 pub fn parse_table(input: &str) -> Result<Vec<Vec<String>>, String> {
+    use crate::table::{MAX_COLS, MAX_ROWS};
     let input = input.trim_matches(['\r', '\n']);
     if input.trim().is_empty() {
         return Err("Keine Tabellendaten".into());
@@ -260,14 +264,15 @@ pub fn parse_table(input: &str) -> Result<Vec<Vec<String>>, String> {
             _ if !quoted && (ch == sep || matches!(ch, '\n' | '\r')) => {
                 row.push(cell.trim().to_owned());
                 cell.clear();
-                if row.len() > 20 || rows.len() >= 50 {
-                    return Err("höchstens 50 Zeilen und 20 Spalten".into());
+                if row.len() > MAX_COLS || rows.len() >= MAX_ROWS {
+                    return Err(format!("höchstens {MAX_ROWS} Zeilen und {MAX_COLS} Spalten"));
                 }
                 if ch != sep {
                     rows.push(std::mem::take(&mut row));
                 }
             }
-            '\n' | '\r' | '\t' => cell.push(' '),
+            '\n' | '\r' => cell.push('\n'),
+            '\t' => cell.push(' '),
             _ => cell.push(ch),
         }
     }
@@ -283,7 +288,7 @@ pub fn parse_table(input: &str) -> Result<Vec<Vec<String>>, String> {
 
 /// Gegenstück zu [`encode_table`]; alle Zeilen werden auf gleiche Breite gebracht.
 pub fn decode_table(s: &str) -> Option<Vec<Vec<String>>> {
-    let mut rows: Vec<Vec<String>> = s.split('\n').map(|l| l.split('\t').map(|c| c.trim().to_string()).collect()).collect();
+    let mut rows: Vec<Vec<String>> = s.split('\n').map(|l| l.split('\t').map(|c| c.trim().replace(CELL_BREAK, "\n")).collect()).collect();
     let cols = rows.iter().map(Vec::len).max()?;
     // Tabellen in Knoten sind klein; riesige Angaben in einer Datei nicht aufblähen
     if cols == 0 || rows.is_empty() || cols > 200 || rows.len() > 2000 {

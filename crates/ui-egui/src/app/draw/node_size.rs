@@ -14,53 +14,12 @@ pub fn node_font(map: &Map, id: NodeId, depth: usize) -> f32 {
 /// Größe eines Cliparts im Punkt.
 pub const CLIP: f32 = 56.0;
 
-pub(super) const TABLE_FS: f32 = 12.5;
-
-pub(super) const TABLE_ROW: f32 = 21.0;
-
 /// Gesetzte Formel eines Punkts (Größe etwas über der Schrift des Punkts).
 pub fn formula_box(map: &Map, id: NodeId, depth: usize, text_w: &dyn Fn(&str, f32, bool) -> f32) -> Option<crate::formula::Boxed> {
     let tex = map.nodes[id].formula.as_deref()?;
     let m = crate::formula::parse(tex).unwrap_or_else(|_| crate::formula::Math::Text(tex.to_string(), false));
     let fs = node_font(map, id, depth).max(13.0) * 1.1;
     Some(crate::formula::layout(&m, fs, &|s, size, _| text_w(s, size, false)))
-}
-
-/// Spaltenbreiten und Gesamtgröße einer Tabelle im Punkt (mit fester Breite, verbundenen Zellen).
-pub fn table_box(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32) -> Option<(Vec<f32>, f32, f32)> {
-    let t = map.nodes[id].table.as_ref()?;
-    let cols = t.first().map(Vec::len).unwrap_or(0);
-    if cols == 0 {
-        return None;
-    }
-    let fmt = mindfrei_core::table::fmt_of(&map.nodes[id]);
-    let mut w = vec![28.0f32; cols];
-    let mut wide = Vec::new();
-    for (ri, r) in t.iter().enumerate() {
-        for (c, cell) in r.iter().enumerate().take(cols) {
-            match fmt.span(ri, c) {
-                Some((_, 1)) => w[c] = w[c].max(text_w(cell, TABLE_FS, ri == 0) + 14.0),
-                Some((_, n)) => wide.push((c, n.min(cols - c), text_w(cell, TABLE_FS, ri == 0) + 14.0)),
-                None => {}
-            }
-        }
-    }
-    // verbundene Zellen über mehrere Spalten: fehlende Breite gleichmäßig verteilen
-    for (c, n, need) in wide {
-        let have: f32 = w[c..c + n].iter().sum();
-        if need > have {
-            for x in &mut w[c..c + n] {
-                *x += (need - have) / n as f32;
-            }
-        }
-    }
-    for (c, x) in w.iter_mut().enumerate() {
-        if let Some(fw) = fmt.width(c) {
-            *x = fw;
-        }
-    }
-    let total = w.iter().sum();
-    Some((w, total, t.len() as f32 * TABLE_ROW))
 }
 
 /// Bildgröße im Punkt (höchstens 180 × 140, mal dem Faktor des Bilds; kleine Bilder nicht vergrößert).
@@ -192,7 +151,7 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
     let r2 = row2_width(map, id, text_w);
     let img = image_box(map, id, images);
     let fb = formula_box(map, id, depth, text_w);
-    let tb = table_box(map, id, text_w);
+    let tb = TableGrid::of(map, id, text_w).map(|g| g.size());
     // Bild links oder rechts neben dem Text statt darüber/darunter
     let side_img = img.filter(|_| matches!(mindfrei_core::imaging::position(n), "left" | "right"));
     let img = if side_img.is_some() { None } else { img };
@@ -200,14 +159,14 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
         .max(r2)
         .max(img.map(|i| i.0).unwrap_or(0.0))
         .max(fb.as_ref().map(|b| b.w).unwrap_or(0.0))
-        .max(tb.as_ref().map(|t| t.1).unwrap_or(0.0))
+        .max(tb.map(|t| t.0).unwrap_or(0.0))
         .max(if depth == 0 { 80.0 } else { 24.0 });
     let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some() || side_img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 * mindfrei_core::look::line_spacing(n) };
     let h = text_h
         + if r2 > 0.0 { ROW2 } else { 0.0 }
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
-        + tb.as_ref().map(|t| t.2 + 6.0).unwrap_or(0.0);
+        + tb.map(|t| t.1 + 6.0).unwrap_or(0.0);
     let (w, h) = match side_img {
         Some((iw, ih)) => (w + iw + 8.0, h.max(ih)),
         None => (w, h),

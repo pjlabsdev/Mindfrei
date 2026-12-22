@@ -89,6 +89,14 @@ impl TopicFormat {
         }
     }
 
+    /// Schrift einer Tabellenzelle statt der des Themas; `n` = `format_node()`.
+    pub fn use_cell(&mut self, n: &crate::model::Node, depth: usize) {
+        self.size = (crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0) * 10.0).round() / 10.0;
+        (self.bold, self.always_bold) = (n.bold, false);
+        (self.italic, self.underline, self.strike) = (n.italic, n.underline, n.strike);
+        self.color = n.text_color.clone();
+    }
+
     pub fn color_mut(&mut self, slot: Slot) -> &mut Option<String> {
         match slot {
             Slot::Text => &mut self.color,

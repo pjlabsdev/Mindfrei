@@ -322,44 +322,24 @@ impl Scene<'_> {
             y += (fb.asc + fb.desc + 6.0) * z;
         }
         // Tabelle unter Text und Formel
-        if let (Some(tbl), Some((cw, w, h))) = (n.table.as_ref(), table_box(map, p.id, self.text_w)) {
-            let tx0 = if centered { r.center().x - w * z / 2.0 } else if p.dir == Dir::Left { r.right() - pad.x - w * z } else { r.left() + pad.x };
-            let tr = Rect::from_min_size(pos2(tx0, y + 3.0 * z), vec2(w, h) * z);
-            let grid = if d <= 1 || free { text_col.gamma_multiply(0.6) } else { col };
-            let cell_bg = if d <= 1 || free { Color32::from_white_alpha(40) } else { t.background };
-            let fmt = mindfrei_core::table::fmt_of(n);
-            pen.rect(tr, 3.0 * z, cell_bg, Some((1.0 * z.sqrt(), grid)));
-            pen.rect(Rect::from_min_size(tr.min, vec2(w, TABLE_ROW) * z), 3.0 * z, grid.gamma_multiply(0.25), None);
-            let xs: Vec<f32> = std::iter::once(0.0).chain(cw.iter().scan(0.0, |a, x| {
-                *a += x;
-                Some(*a)
-            })).collect();
-            let cols = cw.len();
-            for (ri, row) in tbl.iter().enumerate() {
-                for (c, cell) in row.iter().enumerate().take(cols) {
-                    let Some((rs, cs)) = fmt.span(ri, c) else { continue };
-                    let (rs, cs) = (rs.min(tbl.len() - ri), cs.min(cols - c));
-                    let cr = Rect::from_min_max(
-                        pos2(tr.left() + xs[c] * z, tr.top() + ri as f32 * TABLE_ROW * z),
-                        pos2(tr.left() + xs[c + cs] * z, tr.top() + (ri + rs) as f32 * TABLE_ROW * z),
-                    );
-                    if let Some(f) = fmt.fill(ri, c).and_then(parse_hex) {
-                        pen.rect(cr.shrink(0.5), 0.0, f, None);
-                    }
-                    // Linie links und oben, außer am Rand der Tabelle
-                    if c > 0 {
-                        pen.polyline(&[cr.left_top(), cr.left_bottom()], 0.8 * z.sqrt(), grid, false);
-                    }
-                    if ri > 0 {
-                        pen.polyline(&[cr.left_top(), cr.right_top()], 0.8 * z.sqrt(), grid, false);
-                    }
-                    if !cell.is_empty() {
-                        let fill = fmt.fill(ri, c).and_then(parse_hex);
-                        let tc = fill.map_or(text_col, |f| if f.r() as u32 * 299 + f.g() as u32 * 587 + f.b() as u32 * 114 > 140_000 { Color32::from_gray(25) } else { Color32::WHITE });
-                        let (pos, al) = if cs > 1 || rs > 1 { (cr.center(), Align2::CENTER_CENTER) } else { (pos2(cr.left() + 7.0 * z, cr.center().y), Align2::LEFT_CENTER) };
-                        pen.text(pos, al, cell, TABLE_FS * z, ri == 0, tc);
-                    }
-                }
+        if let Some(g) = TableGrid::of(map, p.id, self.text_w) {
+            use mindfrei_core::table::HAlign;
+            let (w, h) = g.size();
+            let auto = if centered { HAlign::Center } else if p.dir == Dir::Left { HAlign::Right } else { HAlign::Left };
+            let tx0 = match g.fmt.align.unwrap_or(auto) {
+                HAlign::Center => r.center().x - w * z / 2.0,
+                HAlign::Right => r.right() - pad.x - w * z,
+                HAlign::Left => r.left() + pad.x,
+            };
+            let ink = TableInk {
+                text: text_col,
+                grid: if d <= 1 || free { text_col.gamma_multiply(0.6) } else { col },
+                ground: if d <= 1 || free { Color32::from_white_alpha(40) } else { t.background },
+            };
+            let o = pos2(tx0, y + 3.0 * z);
+            paint_table(pen, &g, o, z, &ink, p.id, self.text_w);
+            if self.ui {
+                TABLE_HITS.with(|x| x.borrow_mut().push(TableHit { id: p.id, origin: o, z, grid: g, text: ink.text, ground: ink.ground }));
             }
             y += (h + 6.0) * z;
         }

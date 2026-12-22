@@ -19,6 +19,9 @@ impl Mindfrei {
     pub(in crate::app) fn exec_sel(&mut self, id: &str, params: serde_json::Value) {
         self.commit_edit();
         self.img_live = None;
+        if self.table_redirect(id, &params) {
+            return;
+        }
         if self.multi.is_empty() {
             let mut p = params;
             if let Some(o) = p.as_object_mut() {

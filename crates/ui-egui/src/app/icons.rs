@@ -14,6 +14,7 @@ use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
 mod own;
 mod own_insert;
 mod own_format;
+mod own_table;
 mod own_picture;
 use own::*;
 
@@ -133,6 +134,27 @@ pub enum Icon {
     Portrait,
     Landscape,
     ChangeCase,
+    /// Tabellen: Griff, Zeichnen, Struktur und Layout
+    MoveAll,
+    Eraser,
+    TableDelete,
+    RowAbove,
+    RowBelow,
+    ColLeft,
+    ColRight,
+    CellMerge,
+    CellSplit,
+    TableSplit,
+    TableFit,
+    RowsEven,
+    ColsEven,
+    TextTurn,
+    CellMargins,
+    TableText,
+    Shading,
+    Borders,
+    /// Text in der Zelle: waagrecht und senkrecht je 0 (links/oben) bis 2 (rechts/unten)
+    CellAlign(u8, u8),
     Crop,
     RotateRight,
     RotateLeft,
