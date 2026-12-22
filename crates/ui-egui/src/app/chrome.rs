@@ -149,31 +149,41 @@ pub enum Density {
     Full,
     /// ohne Text bei AutoSpeichern und Teilen
     Compact,
-    /// nur Speichern, Rückgängig, Wiederholen, Teilen und Befehlssuche
+    /// rechts nur Teilen und Befehlssuche
     Minimal,
 }
 
-/// Breite der Bedienelemente links und rechts je Stufe (ohne Ränder)
-fn widths(d: Density, autosave_w: f32, share_w: f32) -> (f32, f32) {
-    let toggle = 36.0 + 3.0;
-    let buttons = |n: f32| n * (CW + 3.0);
+/// Mindestplatz für den Titel in der Mitte
+const MIN_TITLE: f32 = 160.0;
+/// So viel bekommt die Symbolleiste mindestens, bevor die rechte Seite Platz macht. Was darüber
+/// hinaus nicht passt, kommt hinter „Weitere Steuerelemente“ – viele eigene Befehle verdrängen
+/// nicht die übrige Titelleiste.
+const QUICK_MIN: f32 = 330.0;
+
+/// Breite der Bedienelemente rechts je Stufe (ohne Rand)
+fn right_width(d: Density, share_w: f32) -> f32 {
     match d {
-        Density::Full => (autosave_w + 6.0 + toggle + 10.0 + buttons(5.0) + 18.0, CW + share_w + CW + 3.0 * 3.0 + 8.0),
-        Density::Compact => (toggle + 10.0 + buttons(5.0) + 18.0, CW + (CW + 14.0) + CW + 3.0 * 3.0 + 8.0),
-        Density::Minimal => (buttons(3.0), CW + (CW + 14.0) + 3.0 * 2.0 + 8.0),
+        Density::Full => CW + share_w + CW + 3.0 * 3.0 + 8.0,
+        Density::Compact => CW + (CW + 14.0) + CW + 3.0 * 3.0 + 8.0,
+        Density::Minimal => CW + (CW + 14.0) + 3.0 * 2.0 + 8.0,
     }
 }
 
-/// Größte Stufe, bei der links und rechts samt Mindestplatz für den Titel passen
-fn density_for(width: f32, ins: Insets, autosave_w: f32, share_w: f32) -> Density {
-    const MIN_TITLE: f32 = 160.0;
-    for d in [Density::Full, Density::Compact] {
-        let (l, r) = widths(d, autosave_w, share_w);
-        if ins.left + l + MIN_TITLE + r + ins.right <= width {
+/// Größte Stufe, bei der links und rechts samt Mindestplatz für den Titel passen. `quick_full` und
+/// `quick_short`: Wunschbreite der Symbolleiste mit und ohne „AutoSpeichern“ als Text.
+fn density_for(width: f32, ins: Insets, quick_full: f32, quick_short: f32, share_w: f32) -> Density {
+    for (d, quick) in [(Density::Full, quick_full), (Density::Compact, quick_short)] {
+        if ins.left + quick.min(QUICK_MIN) + MIN_TITLE + right_width(d, share_w) + ins.right <= width {
             return d;
         }
     }
     Density::Minimal
+}
+
+/// Platz für die Symbolleiste links vom Titel
+fn left_space(width: f32, ins: Insets, d: Density, share_w: f32) -> f32 {
+    let title = if d == Density::Minimal { 90.0 } else { MIN_TITLE };
+    (width - ins.left - ins.right - right_width(d, share_w) - title).max(0.0)
 }
 
 fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {

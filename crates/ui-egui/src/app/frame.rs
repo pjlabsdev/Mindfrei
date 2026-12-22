@@ -17,6 +17,8 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.paste_ask_dialog(ctx);
+        self.quick_window(ctx);
+        self.details_window(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
@@ -164,6 +166,7 @@ impl Mindfrei {
             return;
         }
         ribbon::show(self, root);
+        quick::below_bar(self, root);
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);
@@ -260,6 +263,7 @@ impl Mindfrei {
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
             behaviour: self.beh.clone(),
+            quick: self.quick.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);
     }

@@ -83,7 +83,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         }
     });
-    group(ui, k, "Linie", |ui| {
+    let open = group_launch(ui, k, "Linie", "Form und Linie der Map: Form, Linienführung, Farben und Abstand", |ui| {
         let cur = app.s.map.style.line;
         let st = app.s.map.style.clone();
         let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
@@ -107,6 +107,9 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    if open {
+        app.run("dialog.mapLook");
+    }
 }
 
 /// Aussehen der ganzen Map: Designvorlage, Text, Seite, Fläche, Arbeitsfläche.

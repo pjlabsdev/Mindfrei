@@ -260,6 +260,23 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Tastenkürzel anzeigen", "help.keys"),
     ("Bedienungshilfe", "help.manual"),
     ("Über Mindfrei", "help.about"),
+    ("Seitenansicht und Drucken", "file.printPage"),
+    ("Exportieren …", "file.exportPage"),
+    ("Neu aus Vorlage", "file.newPage"),
+    ("Unterstrichen", "node.underline"),
+    ("Durchgestrichen", "node.strike"),
+    ("Ausgleichen", "layout.balance"),
+    ("Lage zurücksetzen", "node.resetPosition"),
+    ("Linienform zurücksetzen", "line.reset"),
+    ("Symbole entfernen", "node.clearIcons"),
+    ("Schriftart-Dialog", "dialog.font"),
+    ("Absatz-Dialog", "dialog.paragraph"),
+    ("Thema formatieren", "dialog.topic"),
+    ("Form und Linie der Map", "dialog.mapLook"),
+    ("Zoom-Dialog", "dialog.zoom"),
+    ("Symbolleiste für den Schnellzugriff anpassen", "quick.customize"),
+    ("Schnellzugriff über oder unter dem Menüband", "quick.below"),
+    ("Schnellzugriff ein- oder ausblenden", "quick.toggle"),
 ];
 
 pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {

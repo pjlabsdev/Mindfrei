@@ -130,6 +130,22 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
+        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom"] {
+            c.app.run(id);
+            c.frames(id);
+        }
+        c.app.details = None;
+        for source in super::quick::Source::all() {
+            c.app.run("quick.customize");
+            if let Some(e) = &mut c.app.quick_dlg {
+                e.source = source;
+            }
+            c.frames("Weitere Befehle");
+        }
+        c.app.quick_dlg = None;
+        c.app.quick.below = true;
+        c.frames("Schnellzugriff unter dem Menüband");
+        c.app.quick.below = false;
         c.app.show_help = true;
         c.frames("Tastenkürzel");
         c.app.show_help = false;

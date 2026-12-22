@@ -120,6 +120,14 @@ impl Mindfrei {
                 self.commit_edit();
                 self.backstage = Some(backstage::Page::Options);
             }
+            "file.printPage" | "file.exportPage" | "file.newPage" => {
+                self.commit_edit();
+                self.backstage = Some(match id {
+                    "file.printPage" => backstage::Page::Print,
+                    "file.exportPage" => backstage::Page::Export,
+                    _ => backstage::Page::New,
+                });
+            }
             "help.keys" => self.show_help = true,
             "help.manual" => {
                 let at = manual::chapter_for(self.ribbon_tab, self.view, self.backstage.is_some());
@@ -155,6 +163,8 @@ impl Mindfrei {
                     self.updates.check(&c, false);
                 }
             }
+            other if self.run_quick(other) => {}
+            other if self.run_details(other) => {}
             other if self.run_slides(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
@@ -187,6 +197,8 @@ impl Mindfrei {
                     self.open_title_block(None);
                 } else if other == "view.sheetManager" {
                     self.open_sheet_manager(None);
+                } else if other == "view.sheetFields" {
+                    self.open_fields_dialog();
                 } else if other == "view.sheetSave" {
                     self.open_sheet_save();
                 } else if other == "view.sheetImport" {
