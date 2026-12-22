@@ -86,7 +86,11 @@ impl Mindfrei {
             self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
         }
         if let Some(l) = self.s.map.nodes[id].link.clone() {
-            ui.hyperlink_to(crate::i18n::tr("Link öffnen ↗"), l.clone()).tip(l);
+            // über denselben Weg wie in der Map: auch Punkte, Dateien und Adressen ohne https://
+            if ui.link(crate::i18n::tr("Link öffnen ↗")).tip(l).clicked() {
+                let ctx = ui.ctx().clone();
+                self.follow_link(&ctx, id);
+            }
         }
 
         ui.add_space(8.0);
@@ -112,7 +116,7 @@ impl Mindfrei {
             let branch = self.s.map.branch_of(id).unwrap_or(id);
             ui.label(crate::i18n::tr("Astfarbe"));
             ui.horizontal_wrapped(|ui| {
-                let palette = self.theme().branches.clone();
+                let palette = self.branch_choices();
                 if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
                     self.s.checkpoint("Änderung");
                     self.s.map.nodes[branch].color = None;

@@ -134,10 +134,10 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
             let border = crate::more::kv(n.prop(crate::model::P_BORDER));
             let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
-            crate::app::syslook::popup(&b).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
+            crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
             let fill = crate::more::kv(n.prop(crate::model::P_FILL));
             let f = small_menu(ui, k, Icon::Highlight, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
-            crate::app::syslook::popup(&f).show(|ui| fill_menu(app, ui, &fill));
+            crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
         });
         column(ui, |ui| {
             let shadow = n.prop(crate::model::P_SHADOW) == Some("true");
@@ -149,7 +149,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             crate::app::syslook::popup(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
             let line = crate::more::kv(n.prop(crate::model::P_LINE));
             let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
-            crate::app::syslook::popup(&l).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
+            crate::app::syslook::popup(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
         });
     });
 }

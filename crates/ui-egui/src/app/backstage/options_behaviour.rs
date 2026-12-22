@@ -57,7 +57,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.");
     ui.add_space(10.0);
     section(ui, k, "Links öffnen");
-    ui.sys_checkbox(&mut app.beh.link_click, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
+    ui.sys_checkbox(&mut app.beh.link_mark_opens, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
     hint(ui, k, "Alt-Klick auf den Punkt öffnet den Link immer.");
     ui.add_space(10.0);
     section(ui, k, "Bilder");

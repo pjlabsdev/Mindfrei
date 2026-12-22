@@ -340,10 +340,30 @@ thread_local! {
     pub(super) static ICON_HITS: std::cell::RefCell<Vec<(Rect, NodeId, String)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
 
+/// Platz für das Link-Zeichen hinter dem Text.
+pub(super) const LINK_W: f32 = 19.0;
+
+/// Kettensymbol: zwei schräge, offene Kettenglieder mit Steg – wie das Link-Symbol im Menüband.
+pub(crate) fn link_glyph(c: Pos2, size: f32) -> [Vec<Pos2>; 3] {
+    // waagrecht in einem Feld von 20 × 20 gezeichnet, dann um 45° nach oben gedreht
+    let k = size / 20.0 * std::f32::consts::FRAC_1_SQRT_2;
+    let at = |x: f32, y: f32| c + vec2(x + y, y - x) * k;
+    let half = |s: f32| {
+        let mut v = vec![at(s * 2.0, -3.5)];
+        v.extend((0..=12).map(|i| {
+            let a = std::f32::consts::PI * i as f32 / 12.0;
+            at(s * (5.0 + 3.5 * a.sin()), -3.5 * a.cos())
+        }));
+        v.push(at(s * 2.0, 3.5));
+        v
+    };
+    [half(-1.0), half(1.0), vec![at(-3.25, 0.0), at(3.25, 0.0)]]
+}
+
+/// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
 pub fn icon_hit(pos: Pos2) -> Option<(NodeId, String)> {
     ICON_HITS.with(|h| h.borrow().iter().find(|(r, _, _)| r.contains(pos)).map(|(_, id, n)| (*id, n.clone())))
 }

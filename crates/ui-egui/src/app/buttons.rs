@@ -232,6 +232,9 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Zeilen ↔ Spalten",
     "Format: Wasserzeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
+    "Einfügen: Clipart › Objekte Zeichen",
+    "Format: Hintergrund › Keiner",
+    "Format: Hintergrund › Keines",
 ];
 
 /// Name ohne angehängtes Tastenkürzel: „Start: Rückgängig (Strg+Z)“ bzw. „(⌘Z)“ → „Start: Rückgängig“.
