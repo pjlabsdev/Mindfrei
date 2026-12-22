@@ -107,6 +107,8 @@ fn gantt_links_and_critical_path_reach_the_paper() {
     assert_ne!(svg(&mut a, &view(Shown::Gantt)), plain, "kritischer Pfad fehlt");
     if let Ok(dir) = std::env::var("MINDFREI_SAVE") {
         std::fs::write(format!("{dir}/links.png"), &a.export_pages("png", &view(Shown::Gantt)).unwrap()[0]).unwrap();
+        let cut = Selection { from: Some("2026-03-04".into()), to: Some("2026-04-04".into()), ..view(Shown::Gantt) };
+        std::fs::write(format!("{dir}/cut.png"), &a.export_pages("png", &cut).unwrap()[0]).unwrap();
     }
     // liegt der Vorgänger vor dem gewählten Zeitraum, entfällt der Pfeil
     let mut s = view(Shown::Gantt);

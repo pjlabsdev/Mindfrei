@@ -168,6 +168,9 @@ pub(super) struct Settings {
     /// Gantt: kritischen Pfad hervorheben
     #[serde(default)]
     pub(super) gantt_critical: bool,
+    /// Gantt: Breite eines Tages; 0 = ganzer Plan
+    #[serde(default)]
+    pub(super) gantt_day_w: f32,
     /// Doppelklick, Einfügen, Start, Bilder, Links, zuletzt verwendet, Rückgängig
     #[serde(default)]
     pub(super) behaviour: Behaviour,
@@ -228,6 +231,7 @@ impl Default for Settings {
             gantt_weeks: true,
             show_panel: true,
             gantt_critical: false,
+            gantt_day_w: 0.0,
             behaviour: Behaviour::default(),
             quick: Default::default(),
         }
@@ -256,7 +260,7 @@ impl Mindfrei {
         self.free_move = d.free_move;
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;
-        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, critical: d.gantt_critical };
+        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, critical: d.gantt_critical, day_w: d.gantt_day_w };
         self.show_panel = d.show_panel;
         self.beh = d.behaviour;
         self.quick = d.quick;

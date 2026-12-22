@@ -402,6 +402,8 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - Si una tarea se alarga o se mueve, las tareas vinculadas siguientes se desplazan automáticamente. Sus días laborables no cambian y los huecos se conservan como margen.
 - Para quitar un vínculo, haga clic en la flecha y pulse `Supr`.
 - **Ruta crítica** resalta en rojo las tareas que determinan el final del plan.
+- Los temas que tienen tareas debajo muestran una **barra de resumen** desde el primer inicio hasta el último fin. El triángulo delante del nombre oculta y muestra las tareas inferiores.
+- La escala de tiempo se ajusta a **Todo el plan**, **Días**, **Semanas** o **Meses**, o sin pasos con `⌘` y la rueda del ratón. **Hoy** desplaza hasta el día de hoy. Los nombres y la cabecera quedan fijos al desplazarse.
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.

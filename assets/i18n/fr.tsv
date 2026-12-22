@@ -3244,3 +3244,17 @@ Gantt: Verknüpfungen zu Vorgängern lösen	Gantt : supprimer les liaisons vers 
 Die Aufgaben würden im Kreis voneinander abhängen	Les tâches dépendraient les unes des autres en boucle
 Die Aufgabe hat keinen solchen Vorgänger	La tâche n’a pas ce prédécesseur
 „{}“ hat noch kein Datum	« {} » n’a pas encore de date
+Ganzer Plan	Plan entier
+Tage	Jours
+Wochen	Semaines
+Monate	Mois
+Eigene Skala	Échelle personnalisée
+Zeitskala; stufenlos mit ⌘ und Mausrad	Échelle de temps ; en continu avec ⌘ et la molette
+Zum heutigen Tag rollen	Aller à aujourd’hui
+Aufgaben darunter zeigen	Afficher les tâches en dessous
+Aufgaben darunter ausblenden	Masquer les tâches en dessous
+Gantt: Zeitskala ganzer Plan	Gantt : échelle plan entier
+Gantt: Zeitskala Tage	Gantt : échelle jours
+Gantt: Zeitskala Wochen	Gantt : échelle semaines
+Gantt: Zeitskala Monate	Gantt : échelle mois
+Gantt: zum heutigen Tag rollen	Gantt : aller à aujourd’hui

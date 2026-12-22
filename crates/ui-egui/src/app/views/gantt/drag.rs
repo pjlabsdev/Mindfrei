@@ -73,18 +73,9 @@ fn span_text(s: i64, e: i64) -> String {
     if s == e { format!("{} · {days}", t(s)) } else { format!("{} – {} · {days}", t(s), t(e)) }
 }
 
-/// Lage der Zeitachse im aktuellen Bild.
-#[derive(Clone, Copy)]
-pub(super) struct Axis {
-    pub x0: f32,
-    pub min: i64,
-    pub max: i64,
-    pub day_w: f32,
-}
-
 impl Mindfrei {
     /// Mausbedienung eines Balkens. `s`/`e` sind die gezeigten Daten (beim Ziehen die neuen).
-    pub(super) fn gantt_bar_input(&mut self, ui: &mut Ui, bar: Rect, id: NodeId, (s, e): (Option<i64>, Option<i64>), ax: Axis) {
+    pub(super) fn gantt_bar_input(&mut self, ui: &mut Ui, chart: &egui::Painter, bar: Rect, id: NodeId, (s, e): (Option<i64>, Option<i64>), ax: Axis) {
         let node = &self.s.map.nodes[id];
         let diamond = crate::more::is_milestone(node);
         // ein markierter Meilenstein hat keine Dauer zum Ziehen; ein eintägiger Balken (auch als
@@ -95,6 +86,11 @@ impl Mindfrei {
         let right = Rect::from_min_max(pos2(bar.right() - inner, bar.top()), pos2(bar.right() + out, bar.bottom()));
         let zones = [(Part::Move, bar), (Part::Start, left), (Part::End, right)];
         for (part, rect) in zones.into_iter().take(if marked { 1 } else { 3 }) {
+            // unter der stehenden Namensspalte und dem Kopf ist nichts anzufassen
+            let rect = rect.intersect(chart.clip_rect());
+            if !rect.is_positive() && self.gantt_drag.is_none_or(|d| d.id != id) {
+                continue;
+            }
             let r = ui.interact(rect, ui.scope_id().with(("gantt-bar", id, part)), Sense::click_and_drag());
             let cursor = if part != Part::Move {
                 egui::CursorIcon::ResizeHorizontal
@@ -133,7 +129,7 @@ impl Mindfrei {
                     ui.ctx().request_repaint();
                 }
                 if r.dragged() {
-                    scroll_along(ui, p);
+                    scroll_along(ui, chart.clip_rect(), p);
                 }
             }
             // hinter einen Vorgänger kommt der Balken nicht zurück
@@ -172,17 +168,15 @@ impl Mindfrei {
     }
 }
 
-/// Zeiger links oder rechts außerhalb der Fläche: Zeitachse langsam mitrollen.
-fn scroll_along(ui: &Ui, p: Pos2) {
-    let clip = ui.clip_rect();
-    let x = if p.x > clip.right() {
-        clip.right() + (p.x - clip.right()).min(6.0)
-    } else if p.x < clip.left() {
-        clip.left() - (clip.left() - p.x).min(6.0)
+/// Zeiger links oder rechts außerhalb des Diagramms: Zeitachse langsam mitrollen.
+fn scroll_along(ui: &Ui, chart: Rect, p: Pos2) {
+    let step = if p.x > chart.right() {
+        -(p.x - chart.right()).min(6.0)
+    } else if p.x < chart.left() {
+        (chart.left() - p.x).min(6.0)
     } else {
         return;
     };
-    let at = Rect::from_center_size(pos2(x, clip.center().y), vec2(1.0, 1.0));
-    ui.scroll_to_rect_animation(at, None, egui::style::ScrollAnimation::none());
+    ui.scroll_with_delta_animation(vec2(step, 0.0), egui::style::ScrollAnimation::none());
     ui.ctx().request_repaint();
 }
