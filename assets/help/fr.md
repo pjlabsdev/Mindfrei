@@ -161,7 +161,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
 - **Zoom** ouvre une fenêtre avec des niveaux fixes, la carte entière, la sélection ou une valeur libre ; un clic sur le pourcentage dans la barre d’état fait de même. **100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
 - **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
-- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture.
+- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture. Le zoom est alors seulement réduit : les petites cartes s’affichent à 100 %, afin que les tailles de police paraissent les mêmes que dans un traitement de texte. `⌘0` peut agrandir les petites cartes au-delà.
 
 ## Focus et mode zen
 
