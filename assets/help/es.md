@@ -58,6 +58,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
 - **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
 
 Un doble clic en una pestaña o `⌘F1` oculta y muestra la cinta. Si el ratón se detiene sobre un botón, una indicación explica qué hace y nombra su atajo.
@@ -193,6 +194,8 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 - **Imagen** inserta una imagen en el tema. También puede arrastrar un archivo de imagen sobre el tema.
 - Si un tema tiene imagen, el botón ofrece más herramientas: girar, voltear, recortar, tamaño y posición de la imagen respecto al texto.
+- Mientras haya seleccionado un tema con imagen, aparece al final la pestaña **Formato de imagen**; un doble clic en la imagen la abre. Contiene brillo, contraste y saturación, color, efectos y transparencia, estilos de imagen listos para usar, forma, borde y sombra, el texto alternativo, la posición respecto al texto, girar, voltear, recortar y el tamaño exacto en centímetros.
+- Las correcciones, los estilos y los bordes no modifican la imagen insertada: **Restablecer** la recupera. Girar, recortar y **Comprimir** cambian los datos de la imagen y se pueden deshacer con `⌘Z`.
 - **Imágenes prediseñadas** ofrece imágenes incluidas en grupos, por ejemplo idea, estrella, cohete o equipo.
 - **Incrustar imágenes** copia las imágenes vinculadas dentro del archivo del mapa para que se vean también en otros equipos.
 
@@ -255,13 +258,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Resumen
 
-**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga doble clic en la etiqueta para cambiarla. Otro clic en el botón quita el resumen.
+**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` descarta. La negrita, la cursiva y el subrayado se ajustan en el panel de propiedades. Otro clic en el botón quita el resumen.
 
 # Formato de texto y temas {#format}
 
 ## Fuente (pestaña Inicio)
 
-- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 20 fuentes (sin serifa, con serifa, monoespaciada, manuscrita), para que los mapas se vean igual en cualquier equipo.
+- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5.
 - `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, tachado.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
@@ -376,8 +379,10 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 
 - Las tareas se crean con **Insertar › Tarea**.
 - Una tarea se puede marcar como **hito** (rombo).
+- Arrastre una barra con el ratón para mover la tarea; arrastre el extremo izquierdo o derecho para cambiar solo **Inicio** o **Fin**. Al arrastrar se ve la nueva fecha; `Esc` cancela.
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
+- **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601).
 
 ## Lluvia de ideas
@@ -421,7 +426,7 @@ Un archivo de mapa puede contener varias **páginas**, cada una con su propio ma
 - Un clic en una pestaña muestra la página, un doble clic le cambia el nombre.
 - El signo más añade una página nueva.
 - Un clic derecho ofrece: cambiar nombre, copiar página, mover a la izquierda o a la derecha, eliminar página.
-- Al exportar elige **Solo la página actual** o **Todas las páginas**. Las imágenes y SVG dan un archivo por página; PDF, Word, Excel, PowerPoint, XMind y los formatos de texto reúnen todas las páginas en un archivo.
+- Al exportar e imprimir elige en **Páginas** la página **actual**, **todas** o páginas sueltas. Las imágenes y SVG dan un archivo por página; PDF, Word, Excel, PowerPoint, XMind y los formatos de texto reúnen las páginas en un archivo.
 
 # Cajetín y hoja normalizada {#schriftkopf}
 
@@ -499,14 +504,23 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 - **Office:** Word (esquema con títulos, notas y tareas), Excel (una fila por tema), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
-- **Exportar rama:** solo el tema seleccionado con sus subtemas como archivo propio.
-- **Exportación por lotes:** varios archivos de mapa a la vez como PDF.
+- **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).
+- **Exportación por lotes:** varios archivos de mapa a la vez, con formato y contenido a elegir.
 
 Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino ya existe, pregunta antes.
 
+### Qué se exporta
+
+En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vista previa muestra exactamente el resultado:
+
+- **Contenido:** mapa mental, diagrama de Gantt, esquema o tablero Kanban. Aparece elegida la vista que está viendo.
+- **Alcance** y **Niveles:** todo o solo las ramas seleccionadas, si lo desea solo hasta un nivel determinado.
+- **Período** y **Línea de tiempo:** solo en el diagrama de Gantt. Muestra entonces las tareas que caen en el período.
+- **Incluir:** omita por separado notas, comentarios, tareas, etiquetas, enlaces, imágenes y más.
+
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración. Pulse allí `⌘P` otra vez para abrir enseguida la vista previa de impresión del sistema.
 
 # Buscar, reemplazar, ortografía {#suchen}
 
@@ -557,7 +571,7 @@ El programa `mindfrei-cli` se incluye en los paquetes de Windows y Linux. Ejempl
 - `mindfrei-cli commands` lista todos los comandos.
 - `mindfrei-cli new plan.mm "Proyecto" 1` crea un mapa nuevo a partir de la plantilla 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Análisis"}'` ejecuta un comando.
-- `mindfrei-cli show plan.mm` muestra el esquema, `mindfrei-cli export plan.mm md plan.md` exporta.
+- `mindfrei-cli show plan.mm` muestra el esquema, `mindfrei-cli export plan.mm md plan.md` exporta. Con `--view gantt` dibuja el diagrama de Gantt.
 
 Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer tema principal) o `find` (texto exacto). Los archivos protegidos con contraseña la toman de la variable de entorno `MINDFREI_PASSWORD`.
 

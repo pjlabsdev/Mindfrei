@@ -56,6 +56,9 @@ pub struct Node {
     /// Schriftgröße relativ (1.0 = Standard)
     #[serde(default)]
     pub font_scale: Option<f32>,
+    /// Ausdrücklich nicht fett: gilt für zentrales Thema und Hauptäste, die von sich aus fett sind
+    #[serde(default)]
+    pub not_bold: bool,
     #[serde(default)]
     pub italic: bool,
     #[serde(default)]
@@ -114,6 +117,7 @@ impl Node {
             uid: String::new(),
             image: None,
             font_scale: None,
+            not_bold: false,
             italic: false,
             underline: false,
             strike: false,

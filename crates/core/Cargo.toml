@@ -19,6 +19,8 @@ spellbook.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 zip.workspace = true
+fontdb = "0.23"
+ttf-parser = "0.25"
 image.workspace = true
 lopdf = { version = "0.48", default-features = false }
 

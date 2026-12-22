@@ -32,12 +32,12 @@ fn bent_lines_kept() {
 
 #[test]
 fn extreme_font_sizes_survive_saving() {
-    // 6 und 96 pt auf jeder Ebene: nach Speichern und Öffnen dieselbe Größe
+    // kleinste und größte Größe auf jeder Ebene: nach Speichern und Öffnen dieselbe Größe
     let mut s = crate::engine::Session::default();
     s.execute("node.addChild", serde_json::json!({"text": "A"})).unwrap();
     s.execute("node.addChild", serde_json::json!({"text": "A1"})).unwrap();
     let ids = [s.map.root, s.resolve_path("0").unwrap(), s.resolve_path("0/0").unwrap()];
-    for pt in [6.0f32, 96.0] {
+    for pt in [1.0f32, 6.0, 11.5, 96.0, 400.0] {
         for &id in &ids {
             s.execute("node.font", serde_json::json!({"id": id, "size": pt})).unwrap();
         }
@@ -205,4 +205,31 @@ fn reads_files_from_before_rename() {
     let out = write(&m);
     assert!(!out.contains(LEGACY_ATTR) && !out.contains(LEGACY_PAGE));
     assert!(out.contains("MINDFREI_SUMMARY") && out.contains("<mindfrei_page"));
+}
+
+#[test]
+fn not_bold_and_missing_fonts_survive_saving() {
+    let mut s = crate::engine::Session::default();
+    s.execute("node.addChild", serde_json::json!({"text": "A"})).unwrap();
+    let (r, a) = (s.map.root, s.resolve_path("0").unwrap());
+    assert!(s.map.is_bold(r, 0) && s.map.is_bold(a, 1));
+    s.execute("format.bold", serde_json::json!({"id": r})).unwrap();
+    s.execute("node.font", serde_json::json!({"id": a, "bold": false, "family": "Calibri"})).unwrap();
+    s.map.style.font = Some("Nur bei Anna".into());
+    let m = parse(&write(&s.map)).unwrap();
+    let a = m.nodes[m.root].children[0];
+    assert!(!m.is_bold(m.root, 0) && !m.is_bold(a, 1));
+    assert_eq!(m.nodes[a].font.as_deref(), Some("Calibri"));
+    assert_eq!(m.style.font.as_deref(), Some("Nur bei Anna"), "fehlende Schrift bleibt in der Datei");
+    s.execute("format.bold", serde_json::json!({"id": r})).unwrap();
+    assert!(s.map.is_bold(r, 0));
+}
+
+#[test]
+fn typed_font_sizes() {
+    use crate::model::parse_pt;
+    assert_eq!(parse_pt(" 11,5 "), Some(11.5));
+    assert_eq!(parse_pt("24 pt"), Some(24.0));
+    assert_eq!(parse_pt("400"), Some(400.0));
+    assert!(parse_pt("0").is_none() && parse_pt("401").is_none() && parse_pt("groß").is_none() && parse_pt("NaN").is_none());
 }

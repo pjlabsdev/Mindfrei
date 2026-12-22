@@ -165,7 +165,7 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.set_ui_font(Some(crate::fonts::DEFAULT.to_string()));
                 }
                 let cur = own.unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-                if let Some(Some(c)) = super::super::ribbon::font_picker(ui, "opt_ui_font_pick", &cur, false, false) {
+                if let Some(Some(c)) = super::super::ribbon::font_picker(ui, "opt_ui_font_pick", &cur, false, false, false) {
                     app.set_ui_font(Some(c));
                 }
             });
@@ -180,7 +180,7 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     egui::Grid::new("opt_fonts").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Standardschrift neuer Maps"));
         let cur = app.default_font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-        if let Some(c) = super::super::ribbon::font_picker(ui, "opt_default_font", &cur, false, false) {
+        if let Some(c) = super::super::ribbon::font_picker(ui, "opt_default_font", &cur, false, false, true) {
             app.default_font = c.filter(|c| c != crate::fonts::DEFAULT);
         }
         ui.end_row();

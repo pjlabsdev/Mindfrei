@@ -59,7 +59,7 @@ impl Mindfrei {
                 match &parsed {
                     Ok(m) if !tex.trim().is_empty() => {
                         let painter = ui.painter().clone();
-                        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+                        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
                         let fb = crate::formula::layout(m, 22.0, &tw);
                         let z = ((rect.width() - 24.0) / fb.w.max(1.0)).min((rect.height() - 16.0) / (fb.asc + fb.desc).max(1.0)).min(1.0);
                         let fx = rect.center().x - fb.w * z / 2.0;

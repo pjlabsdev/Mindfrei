@@ -149,6 +149,7 @@ pub(super) fn parse_page(xml: &str) -> Result<Map, MmError> {
                             for (k, v) in attrs(e) {
                                 match k.as_str() {
                                     "BOLD" if v == "true" => map.nodes[cur].bold = true,
+                                    "BOLD" if v == "false" => map.nodes[cur].not_bold = true,
                                     "ITALIC" if v == "true" => map.nodes[cur].italic = true,
                                     "NAME" if !v.is_empty() => map.nodes[cur].font = Some(v),
                                     "UNDERLINE" | "UNDERLINED" if v == "true" => map.nodes[cur].underline = true,

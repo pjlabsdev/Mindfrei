@@ -50,6 +50,7 @@ impl Mindfrei {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         self.apply_behaviour();
+        self.sync_fonts(ctx);
         self.menubar_run(ctx);
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
@@ -166,6 +167,9 @@ impl Mindfrei {
             chrome::window_frame(self, ctx);
             return;
         }
+        // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
+        self.export_choice = Default::default();
+        self.export_preview = Default::default();
         ribbon::show(self, root);
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word

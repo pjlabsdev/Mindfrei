@@ -58,6 +58,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
+- **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
 
 Un double-clic sur un onglet ou `⌘F1` masque et affiche le ruban. Quand la souris s’arrête sur un bouton, une info-bulle explique son rôle et indique son raccourci.
@@ -193,6 +194,8 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 - **Image** insère une image dans le sujet. Vous pouvez aussi faire glisser un fichier image sur le sujet.
 - Quand un sujet a une image, le bouton propose d’autres outils : faire pivoter, retourner, rogner, taille et position de l’image par rapport au texte.
+- Tant qu’un sujet avec image est sélectionné, l’onglet **Format de l'image** apparaît après tous les autres ; un double-clic sur l’image l’ouvre. Il réunit luminosité, contraste et saturation, couleur, effets et transparence, des styles d’images prêts à l’emploi, forme, bordure et ombre, le texte de remplacement, la position par rapport au texte, la rotation, le retournement, le rognage et la taille exacte en centimètres.
+- Corrections, styles et bordures ne modifient pas l’image insérée : **Réinitialiser** la rétablit. La rotation, le rognage et **Compresser** modifient les données de l’image et s’annulent avec `⌘Z`.
 - **Clipart** propose des images intégrées par groupes, par exemple idée, étoile, fusée ou équipe.
 - **Incorporer les images** copie les fichiers image liés dans le fichier de la carte, pour qu’ils s’affichent aussi sur d’autres ordinateurs.
 
@@ -255,13 +258,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Résumé
 
-**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Double-cliquez sur l’étiquette pour la modifier. Un nouveau clic sur le bouton retire le résumé.
+**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` annule. Le gras, l’italique et le souligné se règlent dans le volet des propriétés. Un nouveau clic sur le bouton retire le résumé.
 
 # Mettre en forme le texte et les sujets {#format}
 
 ## Police (onglet Accueil)
 
-- Police et taille de police des sujets sélectionnés. Mindfrei fournit 20 polices (sans empattement, avec empattement, chasse fixe, manuscrite), pour que les cartes aient le même aspect sur tous les ordinateurs.
+- Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5.
 - `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
 - Gras `⌘B`, italique `⌘I`, souligné `⌘U`, barré.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
@@ -376,8 +379,10 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 
 - Vous créez des tâches avec **Insertion › Tâche**.
 - Une tâche peut être marquée comme **jalon** (losange).
+- Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
 - « JO » signifie jours ouvrés (du lundi au vendredi).
 - **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
+- **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
 - Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601).
 
 ## Brainstorming
@@ -421,7 +426,7 @@ Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre ca
 - Un clic sur un onglet affiche la page, un double-clic la renomme.
 - Le plus ajoute une nouvelle page.
 - Un clic droit propose : renommer, copier la page, déplacer à gauche ou à droite, supprimer la page.
-- À l’export, vous choisissez **Page actuelle uniquement** ou **Toutes les pages**. Les images et le SVG donnent un fichier par page ; PDF, Word, Excel, PowerPoint, XMind et les formats texte réunissent toutes les pages dans un fichier.
+- À l’export et à l’impression, vous choisissez sous **Pages** la page **actuelle**, **toutes** les pages ou des pages précises. Les images et le SVG donnent un fichier par page ; PDF, Word, Excel, PowerPoint, XMind et les formats texte réunissent les pages dans un fichier.
 
 # Cartouche et feuille normalisée {#schriftkopf}
 
@@ -499,14 +504,23 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 - **Office :** Word (plan avec titres, notes et tâches), Excel (une ligne par sujet), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
-- **Exporter la branche :** seulement le sujet sélectionné avec ses sous-sujets, dans un fichier à part.
-- **Export par lot :** plusieurs fichiers de carte d’un coup en PDF.
+- **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
+- **Export par lot :** plusieurs fichiers de carte d’un coup, format et contenu au choix.
 
 Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier cible existe déjà, il demande d’abord.
 
+### Ce qui est exporté
+
+Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous définissez le contenu. L’aperçu montre exactement le résultat :
+
+- **Contenu :** carte mentale, diagramme de Gantt, plan ou tableau Kanban. La vue affichée est présélectionnée.
+- **Étendue** et **Niveaux :** tout ou seulement les branches sélectionnées, au besoin jusqu’à un certain niveau.
+- **Période** et **Échelle de temps :** seulement pour le diagramme de Gantt. Il montre alors les tâches comprises dans la période.
+- **Inclure :** omettez au choix notes, commentaires, tâches, étiquettes, liens, images et autres.
+
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) affiche format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages. Appuyez-y encore une fois sur `⌘P` pour ouvrir aussitôt l’aperçu avant impression du système.
 
 # Rechercher, remplacer, orthographe {#suchen}
 
@@ -557,7 +571,7 @@ Le programme `mindfrei-cli` est fourni avec les paquets Windows et Linux. Exempl
 - `mindfrei-cli commands` liste toutes les commandes.
 - `mindfrei-cli new plan.mm "Projet" 1` crée une nouvelle carte à partir du modèle 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analyse"}'` exécute une commande.
-- `mindfrei-cli show plan.mm` affiche le plan, `mindfrei-cli export plan.mm md plan.md` exporte.
+- `mindfrei-cli show plan.mm` affiche le plan, `mindfrei-cli export plan.mm md plan.md` exporte. Avec `--view gantt`, elle dessine le diagramme de Gantt.
 
 Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet du troisième sujet principal) ou `find` (texte exact). Les fichiers protégés lisent le mot de passe dans la variable d’environnement `MINDFREI_PASSWORD`.
 

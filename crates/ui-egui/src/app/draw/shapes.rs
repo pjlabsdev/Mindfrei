@@ -359,6 +359,9 @@ thread_local! {
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
 
+/// Kennung des Bilds eines Punkts in den Trefferflächen.
+pub const IMAGE_MARK: &str = "image-mark";
+
 /// Platz für das Link-Zeichen hinter dem Text.
 pub(super) const LINK_W: f32 = 19.0;
 

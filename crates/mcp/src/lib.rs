@@ -95,7 +95,17 @@ pub fn tool_definitions() -> Vec<Value> {
     let mut p = serde_json::Map::new();
     p.insert("format".into(), json!({"type": "string", "enum": ["md", "opml", "mm", "txt", "html", "docx", "xlsx", "pptx", "xmind", "mmap", "png", "jpg", "bmp", "tiff", "webp", "svg", "pdf"]}));
     p.insert("path".into(), s("Zieldatei; ohne Angabe kommt der Inhalt zurück (nur Textformate und SVG)"));
-    p.insert("pages".into(), json!({"type": "string", "enum": ["current", "all"], "description": "Nur die aktuelle Seite (Standard) oder alle Seiten; Bilder und SVG bei all: eine Datei je Seite"}));
+    p.insert("pages".into(), json!({"description": "\"current\" (Standard), \"all\" oder Seitennummern wie [1, 3]; Bilder und SVG: eine Datei je Seite", "anyOf": [{"type": "string", "enum": ["current", "all"]}, {"type": "array", "items": {"type": "integer", "minimum": 1}}]}));
+    let one_of = |all: Vec<&str>, desc: &str| json!({"type": "array", "items": {"type": "string", "enum": all}, "description": desc});
+    p.insert("overwrite".into(), json!({"type": "boolean", "description": "Vorhandene nummerierte Dateien ersetzen"}));
+    p.insert("view".into(), json!({"type": "string", "enum": mindfrei_core::export::View::ALL.map(|v| v.1), "description": "Gezeichnete Ansicht (Standard map); bei Textformaten beschränkt gantt auf Aufgaben mit Datum"}));
+    p.insert("branches".into(), json!({"type": "array", "items": {"type": ["integer", "string"]}, "description": "Nur diese Äste (id oder Pfad)"}));
+    p.insert("levels".into(), n("Zahl der Ebenen unter dem zentralen Thema"));
+    p.insert("unfold".into(), json!({"type": "boolean", "description": "Eingeklappte Äste aufklappen"}));
+    p.insert("omit".into(), one_of(mindfrei_core::export::Part::ALL.iter().map(|x| x.1).collect(), "Weglassen"));
+    p.insert("from".into(), s("Gantt: Beginn des Zeitraums (JJJJ-MM-TT)"));
+    p.insert("to".into(), s("Gantt: Ende des Zeitraums (JJJJ-MM-TT)"));
+    p.insert("timeline".into(), one_of(vec!["today", "year", "weeks"], "Gantt: Zusätze der Zeitachse (Standard alle)"));
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
@@ -174,7 +184,10 @@ impl Server {
                 self.exec("edit.paste", p)
             }
             "find_nodes" => self.exec("inspect.find", pick(a, &["query"])),
-            "export_map" => self.exec("file.export", pick(a, &["format", "path", "pages"])),
+            "export_map" => {
+                let keys: Vec<&str> = ["format", "path", "overwrite"].into_iter().chain(mindfrei_core::export::SELECTION_KEYS).collect();
+                self.exec("file.export", pick(a, &keys))
+            }
             "undo" => self.exec("edit.undo", json!({})),
             "redo" => self.exec("edit.redo", json!({})),
             "list_commands" => self.exec("inspect.commands", json!({})),

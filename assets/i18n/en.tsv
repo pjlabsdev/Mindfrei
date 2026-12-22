@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Jump to the next match (Enter
 Zurück	Back
 Zusammen-\nfassung	Sum-\nmary
 Zwischenablage	Clipboard
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Opens the system print preview with this page setup
 Über\nMindfrei	About\nMindfrei
 Übersichtskarte	Overview map
 Übersichtskarte unten rechts zeigen	Show the overview map at the bottom right
@@ -413,7 +412,6 @@ Umschalt	Shift
 Pfeil hoch	Up arrow
 Pfeil runter	Down arrow
 Willkommen bei Mindfrei	Welcome to Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	The central topic and main topics are always bold
 Bilder	Images
 {} Bilder eingebettet	{} images embedded
 Importiert: {} – beim Speichern als .mm	Imported: {} – saved as .mm
@@ -467,7 +465,6 @@ Punkt umgehängt	Topic moved
 Seite wechseln	Switch page
 (Alt-Klick öffnet den Link)	(Alt-click opens the link)
 Über Mindfrei	About Mindfrei
-Schriften: {} (SIL Open Font License)	Fonts: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Unsaved changes
 Keine Farbe	No color
 Bild zu groß	Image too large
@@ -1616,7 +1613,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	S
 Sperren	Lock
 Sperren / Entsperren	Lock / unlock
 Stapelexport	Batch export
-Stapelexport (PDF)	Batch export (PDF)
 Stapelexport …	Batch export …
 Streifen	Stripes
 Strichart	Dash style
@@ -1646,7 +1642,6 @@ Waagrecht verteilen	Distribute horizontally
 Weitere Exporte	More exports
 Word	Word
 Zettel	Note card
-Zielordner für den Stapelexport (PDF)	Target folder for the batch export (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Raise or lower digits and + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Select several topics to merge (⌘-click)
 Zurücksetzen	Reset
@@ -2585,10 +2580,144 @@ Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
 Links öffnen	Opening links
+Was drucken	What to print
+Was exportieren	What to export
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Export several mind map files at once, with a choice of format and content
+Exportieren: Inhalt wählen	Export: choose content
+Diagramm exportieren …	Export chart …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Gantt chart as PDF or image, with a choice of period and content
+Gantt-Diagramm	Gantt chart
+Kanban-Tafel	Kanban board
+Callouts	Callouts
+Alle Punkte	All topics
+Nur Aufgaben mit Datum	Only tasks with a date
+Umfang	Scope
+Alles	Everything
+Ausgewählte Äste ({})	Selected branches ({})
+Ausgewählter Ast	Selected branch
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Only the topics selected on the canvas with their subtopics
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	First select a topic on the canvas
+Ebenen	Levels
+Bis Ebene {}	Up to level {}
+Eingeklappte Äste aufklappen	Expand collapsed branches
+Zeitraum	Period
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date such as 2026-12-30 or 30.12.2026; empty = everything
+Mit ausgeben	Include
+Aktuelle	Current
+Auswahl	Selection
+Die Vorschau lässt sich nicht zeichnen	The preview cannot be drawn
+„{}“ ist kein Datum	“{}” is not a date
+Der Zeitraum endet vor seinem Beginn	The period ends before it starts
+Keine Seite gewählt	No page selected
+Keine Aufgaben mit Datum in dieser Auswahl	No tasks with a date in this selection
+Dateien wählen …	Choose files …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exports several mind map files one after another into a folder.
+PDF-Dokument	PDF document
+Nur die zuletzt gezeigte	Only the one shown last
+Zielordner für den Stapelexport	Target folder for the batch export
+{} von {}	{} of {}
+bis	to
+Beginn	Start
+GIF-Bild	GIF image
+Öffnet die Druckvorschau des Systems	Opens the system’s print preview
+Abgerundet mit Schatten	Rounded with shadow
+Abgerundete Ecken	Rounded corners
+Alternativtext	Alt text
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Use another picture; size, style and corrections are kept
+Anpassen	Adjust
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Description of the picture for screen readers; also included in HTML and SVG export
+Bild als Datei speichern	Save picture as file
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Crop the picture to a shape and fade out its edges
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Edit the picture of the selected topic: corrections, color, styles, position and size
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolor the picture: grayscale, sepia, black and white and more
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copy the picture to the clipboard to paste it into other programs
+Bild komprimieren	Compress picture
+Bild kopieren	Copy picture
+Bild kopiert	Picture copied
+Bild links drehen	Rotate picture left
+Bild rechts drehen	Rotate picture right
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Save the picture with corrections and shape as a PNG or JPEG file
+Bild waagrecht spiegeln	Flip picture horizontally
+Bild senkrecht spiegeln	Flip picture vertically
+Bild um 90° nach links drehen	Rotate the picture 90° to the left
+Bild um 90° nach rechts drehen	Rotate the picture 90° to the right
+Bild um {} KB verkleinert	Picture reduced by {} KB
+Bild verkleinern, damit die Map-Datei kleiner wird	Reduce the picture so that the map file gets smaller
+Bild vom Punkt entfernen	Remove the picture from the topic
+Bild waagrecht oder senkrecht spiegeln	Flip the picture horizontally or vertically
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Show the picture at the size it had when inserted
+Bild zurücksetzen	Reset picture
+Bild\nändern …	Change\npicture …
+Bildform	Picture shape
+Bildformat	Picture Format
+Register|Bildformat	Picture Format
+Bildkorrektur	Picture corrections
+Bildrahmen	Picture border
+Bildschatten ein/aus	Picture shadow on/off
+Bildschirm	Screen
+Bildvorlage	Picture style
+Bildvorlagen	Picture styles
+Das Bild ist schon klein genug	The picture is already small enough
+Effekte	Effects
+Einbetten	Embed
+Farbe, Stärke und Strichart des Bildrahmens	Color, weight and dash style of the picture border
+Graustufen	Grayscale
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Type a size or drag with the mouse; the aspect ratio is kept
+Helligkeit	Brightness
+Helligkeit, Kontrast und Sättigung	Brightness, contrast and saturation
+Hohe Qualität	High quality
+Höhe	Height
+Kein Effekt	No effect
+Kein Rahmen	No border
+Komprimieren	Compress
+Korrek-\nturen	Correc-\ntions
+Korrekturen zurücksetzen	Reset corrections
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Reset corrections, color, effects, shape, border, shadow and size
+Wärmer	Warmer
+Kühler	Cooler
+Lage des Bilds zum Text	Position of the picture relative to the text
+Links vom Text	Left of text
+Rechts vom Text	Right of text
+Über dem Text	Above text
+Unter dem Text	Below text
+Mit Schatten	With shadow
+Original	Original
+Originalfarben	Original colors
+Oval	Oval
+Register Bildformat öffnen	Open Picture Format tab
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Cut off the edges, freely or with a fixed aspect ratio
+Schwarzer Rahmen	Black border
+Schwarzweiß	Black and white
+Schärfen	Sharpen
+Seitenverhältnis	Aspect ratio
+Sepia	Sepia
+Spiegeln	Flip
+Sättigung	Saturation
+Transparenz	Transparency
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Store the linked picture file in the map; the picture can then be rotated and cropped
+Verpixeln	Pixelate
+Was ist auf dem Bild zu sehen?	What does the picture show?
+Weiche Kanten	Soft edges
+Weicher Schatten unter dem Bild	Soft shadow below the picture
+Weichzeichnen	Blur
+Weichzeichnen, schärfen oder verpixeln	Blur, sharpen or pixelate
+Weißer Rahmen mit Schatten	White border with shadow
+Wie stark der Hintergrund durch das Bild scheint	How much the background shows through the picture
+Zuerst einen Punkt mit Bild auswählen	Select a topic with a picture first
+Zuschneiden	Crop
+Passend zu Office-Schriften	Matching Office fonts
+Überschriften	Headings
+Auf diesem Computer	On this computer
+Schrift suchen …	Search fonts …
+Keine Schrift gefunden	No font found
+Freie Schrift im Stil von {}	Free font in the style of {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Font size: type a number from 1 to 400 and press Enter
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fonts: {} free fonts (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Format label
+wie {}	like {}
 Anfang und Ende der Beziehung tauschen	Swap start and end of the relationship
 Aufzählung	Bullets
 Beziehung wieder wie im Design zeichnen	Draw the relationship as in the design again
-Bild vom Punkt entfernen	Remove the picture from the topic
 Bilddatei auswählen und in den Punkt einfügen	Choose a picture file and insert it into the topic
 Danach den Punkt anklicken, zu dem der Link führen soll	Then click the topic the link should lead to
 Datum und Uhrzeit der Erinnerung wählen	Choose date and time of the reminder
@@ -2597,7 +2726,7 @@ Diese Beziehung löschen; die Punkte bleiben	Delete this relationship; the topic
 Erscheint nach	Appears after
 Freies Thema wird zum Hauptast	The floating topic becomes a main branch
 Gruppen und ihre Tags anlegen, ändern oder löschen	Create, change or delete groups and their tags
-Größe, Farbe und Kursiv wieder wie im Design	Size, color and italic as in the design again
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Size, color, italic and underline as in the design again
 Hauptast links vom zentralen Thema	Main branch left of the central topic
 Hauptast rechts vom zentralen Thema	Main branch right of the central topic
 Idee in die gewählte Gruppe legen	Put the idea into the selected group
@@ -2623,8 +2752,6 @@ Standardfarben	Standard colors
 Eigene Farben	Custom colors
 Bisher	Current
 Farbton	Hue
-Sättigung	Saturation
-Helligkeit	Brightness
 Farbe {}	Color {}
 Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	New color on top, current color below. Click to go back to the current color.
 Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	None yet. Set a color, name it and save it: it then appears in every color menu.

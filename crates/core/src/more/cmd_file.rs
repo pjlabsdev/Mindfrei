@@ -45,7 +45,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Err("geht hier nicht".into())
         }
     }),
-    cmd!(query "file.exportBranch", "Ast exportieren", ["Datei"], None, "{id|branch|find?: Ast (branch = Pfad wie „2/1“), format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics, path?: Zieldatei} – nur dieser Ast als eigene Map", always, |s, p| {
+    cmd!(query "file.exportBranch", "Ast exportieren", ["Datei"], None, "{id|branch|find?: Ast (branch = Pfad wie „2/1“), format und weitere Angaben wie file.export, path?: Zieldatei} – nur dieser Ast als eigene Map", always, |s, p| {
         let id = match p.get("branch") {
             Some(b) => s.node_ref(Some(b)).map_err(|e| format!("branch: {e}"))?,
             None => {
@@ -56,18 +56,15 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 s.target(&t)?
             }
         };
-        let sub = subtree(&s.map, id);
-        let mut tmp = Session::new(sub);
-        // die geöffnete Datei bleibt geschützt
-        tmp.path = s.path.clone();
         let mut q = p.clone();
         if let Some(o) = q.as_object_mut() {
             o.remove("id");
             o.remove("find");
             o.remove("branch");
             o.insert("pages".into(), json!("current"));
+            o.insert("branches".into(), json!([id]));
         }
-        tmp.execute("file.export", q)
+        s.execute("file.export", q)
     }),
     cmd!(query "file.versions", "Versionen", ["Datei"], None, "{} – Sicherungen der gespeicherten Datei (älteste zuerst)", always, |s, _| {
         let path = s.path.clone().ok_or("die Map ist noch nicht gespeichert")?;
@@ -117,7 +114,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Err("geht hier nicht".into())
         }
     }),
-    cmd!(query "file.exportBatch", "Stapelexport", ["Datei"], None, "{files: [Pfade], format: wie file.export, dir: Zielordner, pages?: current|all} – jede Datei einzeln exportieren; vorhandene oder doppelte Namen bekommen „ (2)“, written = alle geschriebenen Dateien, exported = Zahl der Eingaben", always, |_, p| {
+    cmd!(query "file.exportBatch", "Stapelexport", ["Datei"], None, "{files: [Pfade], format: wie file.export, dir: Zielordner, pages?: current|all (Standard all), view?, levels?, unfold?, omit?, from?, to?, timeline? wie file.export} – jede Datei einzeln exportieren; vorhandene oder doppelte Namen bekommen „ (2)“, written = alle geschriebenen Dateien, exported = Zahl der Eingaben", always, |_, p| {
         let files: Vec<String> = p.get("files").and_then(Json::as_array).ok_or("`files` fehlt")?.iter().filter_map(|v| v.as_str().map(String::from)).collect();
         let fmt = str_param(p, "format").ok_or("`format` fehlt")?.to_lowercase();
         let dir = str_param(p, "dir").ok_or("`dir` fehlt")?;
@@ -125,10 +122,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         {
             std::fs::create_dir_all(dir).map_err(|e| format!("{dir}: {e}"))?;
             let fmt = crate::engine::norm_format(&fmt);
-            let scope = match str_param(p, "pages") {
-                None => crate::export::Scope::All,
-                Some(v) => crate::export::Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all)"))?,
-            };
+            if p.get("branches").is_some() {
+                return Err("`branches` geht im Stapel nicht: die Punkte sind in jeder Datei andere".into());
+            }
             // alle Eingaben sind geschützt; Namen werden im ganzen Stapel nur einmal vergeben
             let sources: Vec<std::path::PathBuf> = files.iter().map(std::path::PathBuf::from).collect();
             let mut reserved = std::collections::HashSet::new();
@@ -141,7 +137,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let out = std::path::Path::new(dir).join(format!("{stem}.{fmt}"));
                 let r = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) { Session::open(path) } else { crate::import::import_file(path).map(Session::new) };
                 let r = r.and_then(|s| {
-                    let parts = crate::engine::export_parts(&s, &fmt, scope)?;
+                    let sel = crate::export::Selection::from_params(&s, p, crate::export::Scope::All)?;
+                    let parts = crate::engine::export_parts(&s, &fmt, &sel)?;
                     crate::engine::write_parts(&s, &parts, &out, crate::export::Overwrite::Rename, &sources, &reserved)
                 });
                 match r {

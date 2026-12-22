@@ -21,6 +21,8 @@ mod title_block;
 mod galleries;
 mod tab_view;
 mod controls;
+mod tab_picture;
+mod font_picker;
 pub use bar::*;
 use tab_start::*;
 pub use tab_insert::*;
@@ -28,9 +30,11 @@ use tab_design::*;
 use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
+use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
-pub use controls::*;
+use controls::*;
+pub use font_picker::*;
 
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -46,6 +50,21 @@ pub const TB_TAB: usize = TABS.len();
 /// Kontext-Register „Punktformat“: Astfarbe, Markierung, Form und Symbole der ausgewählten
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
+
+/// Kontext-Register „Bildformat“: Bildbearbeitung, solange ein Punkt mit Bild ausgewählt ist.
+/// Steht wie in Office ganz am Schluss.
+pub const IM_TAB: usize = TABS.len() + 2;
+
+/// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
+#[cfg(test)]
+pub fn tab_label(tab: usize) -> &'static str {
+    match tab {
+        TB_TAB => "Schriftkopf",
+        PT_TAB => "Punktformat",
+        IM_TAB => "Bildformat",
+        _ => TABS.get(tab).copied().unwrap_or("?"),
+    }
+}
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
@@ -82,7 +101,8 @@ impl Tok {
     /// Farben der Oberfläche – hell oder dunkel nach der Einstellung „Dunkelmodus“,
     /// unabhängig vom Farbthema der Map.
     pub fn of(_t: &Theme) -> Self {
-        Self::palette(UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
+        // auf Papier immer hell
+        Self::palette(!super::output::on_paper() && UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
     }
     pub fn palette(dark: bool) -> Self {
         let p = |l: u32, d: u32| {

@@ -14,8 +14,8 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
     let (fd, td) = (map.depth(from), map.depth(to));
     let src = &map.nodes[from];
     let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
-    // 6–96 pt wie bei „Schrift“; im Bereich, den die Datei kennt, damit Speichern nichts ändert
-    let scale = (pt.clamp(6.0, 96.0) / crate::model::base_font_size(td)).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX);
+    // derselbe Bereich wie bei „Schrift“; im Bereich, den die Datei kennt, damit Speichern nichts ändert
+    let scale = (pt.clamp(crate::model::FONT_PT_MIN, crate::model::FONT_PT_MAX) / crate::model::base_font_size(td)).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX);
     // sichtbare Ausrichtung der Quelle; fest gesetzt nur, wo das Ziel sie nicht ohnehin hätte.
     // Ohne Angabe der automatischen Ausrichtungen bleibt die gespeicherte Angabe unverändert.
     let align = match (src.align.clone(), auto[0], auto[1]) {
@@ -24,8 +24,10 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
         (None, Some(f), Some(t)) if f != t => Some(f.to_string()),
         (None, _, _) => None,
     };
+    // sichtbar fett: Hauptthemen sind es von sich aus
+    let bold_src = map.is_bold(from, fd);
     let (font, bold, italic, underline, strike, text_color, background) =
-        (src.font.clone(), src.bold, src.italic, src.underline, src.strike, src.text_color.clone(), src.background.clone());
+        (src.font.clone(), bold_src, src.italic, src.underline, src.strike, src.text_color.clone(), src.background.clone());
     // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
     let auto = |m: &Map, b: NodeId| -> Option<String> {
         let idx = if m.style.rainbow { m.nodes[m.root].children.iter().position(|&c| c == b).unwrap_or(0) } else { 0 };
@@ -48,6 +50,7 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
     n.font = font;
     n.font_scale = ((scale - 1.0).abs() > 1e-3).then_some(scale);
     n.bold = bold;
+    n.not_bold = !bold && td <= 1;
     n.italic = italic;
     n.underline = underline;
     n.strike = strike;

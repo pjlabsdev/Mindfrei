@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Ir a la siguiente coincidenci
 Zurück	Atrás
 Zusammen-\nfassung	Resu-\nmen
 Zwischenablage	Portapapeles
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Abre la vista previa de impresión del sistema con esta configuración de página
 Über\nMindfrei	Acerca de\nMindfrei
 Übersichtskarte	Mapa general
 Übersichtskarte unten rechts zeigen	Mostrar el mapa general abajo a la derecha
@@ -413,7 +412,6 @@ Umschalt	Mayús
 Pfeil hoch	Flecha arriba
 Pfeil runter	Flecha abajo
 Willkommen bei Mindfrei	Bienvenido a Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	El tema central y los temas principales siempre van en negrita
 Bilder	Imágenes
 {} Bilder eingebettet	{} imágenes incrustadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – se guarda como .mm
@@ -467,7 +465,6 @@ Punkt umgehängt	Tema movido
 Seite wechseln	Cambiar de página
 (Alt-Klick öffnet den Link)	(Alt-clic abre el enlace)
 Über Mindfrei	Acerca de Mindfrei
-Schriften: {} (SIL Open Font License)	Fuentes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Cambios sin guardar
 Keine Farbe	Sin color
 Bild zu groß	Imagen demasiado grande
@@ -1616,7 +1613,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	O
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportación por lotes
-Stapelexport (PDF)	Exportación por lotes (PDF)
 Stapelexport …	Exportación por lotes …
 Streifen	Rayas
 Strichart	Tipo de trazo
@@ -1646,7 +1642,6 @@ Waagrecht verteilen	Distribuir horizontalmente
 Weitere Exporte	Más exportaciones
 Word	Word
 Zettel	Nota
-Zielordner für den Stapelexport (PDF)	Carpeta de destino de la exportación por lotes (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Subir o bajar cifras y + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecciona varios temas para combinar (⌘-clic)
 Zurücksetzen	Restablecer
@@ -2585,10 +2580,144 @@ Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
 Schritte für Rückgängig:	Pasos para deshacer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
 Links öffnen	Abrir enlaces
+Was drucken	Qué imprimir
+Was exportieren	Qué exportar
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar varios archivos de mapas mentales a la vez, con formato y contenido a elegir
+Exportieren: Inhalt wählen	Exportar: elegir contenido
+Diagramm exportieren …	Exportar diagrama …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF o imagen, con período y contenido a elegir
+Gantt-Diagramm	Diagrama de Gantt
+Kanban-Tafel	Tablero Kanban
+Callouts	Globos
+Alle Punkte	Todos los temas
+Nur Aufgaben mit Datum	Solo tareas con fecha
+Umfang	Alcance
+Alles	Todo
+Ausgewählte Äste ({})	Ramas seleccionadas ({})
+Ausgewählter Ast	Rama seleccionada
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Solo los temas seleccionados en el lienzo con sus subtemas
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Seleccione primero un tema en el lienzo
+Ebenen	Niveles
+Bis Ebene {}	Hasta el nivel {}
+Eingeklappte Äste aufklappen	Desplegar ramas contraídas
+Zeitraum	Período
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Fecha como 2026-12-30 o 30.12.2026; vacío = todo
+Mit ausgeben	Incluir
+Aktuelle	Actual
+Auswahl	Selección
+Die Vorschau lässt sich nicht zeichnen	No se puede dibujar la vista previa
+„{}“ ist kein Datum	«{}» no es una fecha
+Der Zeitraum endet vor seinem Beginn	El período termina antes de empezar
+Keine Seite gewählt	Ninguna página seleccionada
+Keine Aufgaben mit Datum in dieser Auswahl	No hay tareas con fecha en esta selección
+Dateien wählen …	Elegir archivos …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta varios archivos de mapas mentales uno tras otro a una carpeta.
+PDF-Dokument	Documento PDF
+Nur die zuletzt gezeigte	Solo la última mostrada
+Zielordner für den Stapelexport	Carpeta de destino de la exportación por lotes
+{} von {}	{} de {}
+bis	hasta
+Beginn	Inicio
+GIF-Bild	Imagen GIF
+Öffnet die Druckvorschau des Systems	Abre la vista previa de impresión del sistema
+Abgerundet mit Schatten	Redondeado con sombra
+Abgerundete Ecken	Esquinas redondeadas
+Alternativtext	Texto alternativo
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Usar otra imagen; se conservan tamaño, estilo y correcciones
+Anpassen	Ajustar
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Descripción de la imagen para lectores de pantalla; también se incluye al exportar a HTML y SVG
+Bild als Datei speichern	Guardar imagen como archivo
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Recortar la imagen a una forma y suavizar los bordes
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Editar la imagen del tema seleccionado: correcciones, color, estilos, posición y tamaño
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Cambiar el color de la imagen: escala de grises, sepia, blanco y negro y más
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copiar la imagen al portapapeles para pegarla en otros programas
+Bild komprimieren	Comprimir imagen
+Bild kopieren	Copiar imagen
+Bild kopiert	Imagen copiada
+Bild links drehen	Girar imagen a la izquierda
+Bild rechts drehen	Girar imagen a la derecha
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Guardar la imagen con correcciones y forma como archivo PNG o JPEG
+Bild waagrecht spiegeln	Voltear imagen horizontalmente
+Bild senkrecht spiegeln	Voltear imagen verticalmente
+Bild um 90° nach links drehen	Girar la imagen 90° a la izquierda
+Bild um 90° nach rechts drehen	Girar la imagen 90° a la derecha
+Bild um {} KB verkleinert	Imagen reducida en {} KB
+Bild verkleinern, damit die Map-Datei kleiner wird	Reducir la imagen para que el archivo del mapa ocupe menos
+Bild vom Punkt entfernen	Quitar la imagen del tema
+Bild waagrecht oder senkrecht spiegeln	Voltear la imagen horizontal o verticalmente
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Mostrar la imagen con el tamaño que tenía al insertarla
+Bild zurücksetzen	Restablecer imagen
+Bild\nändern …	Cambiar\nimagen …
+Bildform	Forma de imagen
+Bildformat	Formato de imagen
+Register|Bildformat	Formato de imagen
+Bildkorrektur	Correcciones de imagen
+Bildrahmen	Borde de imagen
+Bildschatten ein/aus	Sombra de imagen sí/no
+Bildschirm	Pantalla
+Bildvorlage	Estilo de imagen
+Bildvorlagen	Estilos de imagen
+Das Bild ist schon klein genug	La imagen ya es bastante pequeña
+Effekte	Efectos
+Einbetten	Incrustar
+Farbe, Stärke und Strichart des Bildrahmens	Color, grosor y tipo de línea del borde de la imagen
+Graustufen	Escala de grises
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Escriba el tamaño o arrastre con el ratón; se conserva la proporción
+Helligkeit	Brillo
+Helligkeit, Kontrast und Sättigung	Brillo, contraste y saturación
+Hohe Qualität	Alta calidad
+Höhe	Alto
+Kein Effekt	Sin efecto
+Kein Rahmen	Sin borde
+Komprimieren	Comprimir
+Korrek-\nturen	Correc-\nciones
+Korrekturen zurücksetzen	Restablecer correcciones
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Restablecer correcciones, color, efectos, forma, borde, sombra y tamaño
+Wärmer	Más cálido
+Kühler	Más frío
+Lage des Bilds zum Text	Posición de la imagen respecto al texto
+Links vom Text	A la izquierda del texto
+Rechts vom Text	A la derecha del texto
+Über dem Text	Encima del texto
+Unter dem Text	Debajo del texto
+Mit Schatten	Con sombra
+Original	Original
+Originalfarben	Colores originales
+Oval	Óvalo
+Register Bildformat öffnen	Abrir la pestaña Formato de imagen
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Recortar los bordes, libremente o con una proporción fija
+Schwarzer Rahmen	Borde negro
+Schwarzweiß	Blanco y negro
+Schärfen	Enfocar
+Seitenverhältnis	Proporción
+Sepia	Sepia
+Spiegeln	Voltear
+Sättigung	Saturación
+Transparenz	Transparencia
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Guardar en el mapa el archivo de imagen vinculado; después se podrá girar y recortar
+Verpixeln	Pixelar
+Was ist auf dem Bild zu sehen?	¿Qué se ve en la imagen?
+Weiche Kanten	Bordes suaves
+Weicher Schatten unter dem Bild	Sombra suave bajo la imagen
+Weichzeichnen	Desenfocar
+Weichzeichnen, schärfen oder verpixeln	Desenfocar, enfocar o pixelar
+Weißer Rahmen mit Schatten	Borde blanco con sombra
+Wie stark der Hintergrund durch das Bild scheint	Cuánto se ve el fondo a través de la imagen
+Zuerst einen Punkt mit Bild auswählen	Seleccione primero un tema con imagen
+Zuschneiden	Recortar
+Passend zu Office-Schriften	Equivalentes a las fuentes de Office
+Überschriften	Títulos
+Auf diesem Computer	En este equipo
+Schrift suchen …	Buscar fuente …
+Keine Schrift gefunden	No se encontró ninguna fuente
+Freie Schrift im Stil von {}	Fuente libre al estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamaño de fuente: escriba un número de 1 a 400 y pulse Intro
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fuentes: {} fuentes libres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Dar formato a la etiqueta
+wie {}	como {}
 Anfang und Ende der Beziehung tauschen	Intercambiar inicio y fin de la relación
 Aufzählung	Viñetas
 Beziehung wieder wie im Design zeichnen	Dibujar la relación de nuevo como en el diseño
-Bild vom Punkt entfernen	Quitar la imagen del punto
 Bilddatei auswählen und in den Punkt einfügen	Elegir un archivo de imagen e insertarlo en el punto
 Danach den Punkt anklicken, zu dem der Link führen soll	Después, haga clic en el punto al que debe llevar el enlace
 Datum und Uhrzeit der Erinnerung wählen	Elegir fecha y hora del recordatorio
@@ -2597,7 +2726,7 @@ Diese Beziehung löschen; die Punkte bleiben	Eliminar esta relación; los puntos
 Erscheint nach	Aparece después de
 Freies Thema wird zum Hauptast	El tema libre se convierte en tema principal
 Gruppen und ihre Tags anlegen, ändern oder löschen	Crear, cambiar o eliminar grupos y sus etiquetas
-Größe, Farbe und Kursiv wieder wie im Design	Tamaño, color y cursiva de nuevo como en el diseño
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamaño, color, cursiva y subrayado de nuevo como en el diseño
 Hauptast links vom zentralen Thema	Tema principal a la izquierda del tema central
 Hauptast rechts vom zentralen Thema	Tema principal a la derecha del tema central
 Idee in die gewählte Gruppe legen	Poner la idea en el grupo elegido
@@ -2623,8 +2752,6 @@ Standardfarben	Colores estándar
 Eigene Farben	Colores propios
 Bisher	Actual
 Farbton	Tono
-Sättigung	Saturación
-Helligkeit	Brillo
 Farbe {}	Color {}
 Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Arriba el color nuevo, abajo el actual. Un clic restaura el actual.
 Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aún no hay ninguno. Ajuste un color, póngale nombre y guárdelo: aparecerá en todos los menús de color.

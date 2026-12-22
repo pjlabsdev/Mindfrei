@@ -39,13 +39,9 @@ impl Mindfrei {
                 self.center_on = Some(self.s.sel);
             }
             "node.fold" => self.toggle_fold(self.s.sel),
-            "node.bold" if self.multi.is_empty() && self.s.map.depth(self.s.sel) < 2 => {
-                // wie „format.bold“ und die Schaltfläche: zentrales Thema und Hauptthemen sind immer fett
-                self.status = "Zentrales Thema und Hauptthemen sind immer fett".into();
-            }
             "node.bold" => {
                 // gemischte Auswahl: alle fett, sonst alle umschalten (wie Word)
-                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.nodes[i].bold);
+                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.is_bold(i, self.s.map.depth(i)));
                 self.exec_sel("node.font", json!({"bold": !all_bold}));
             }
             "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
@@ -104,7 +100,12 @@ impl Mindfrei {
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                    let before = self.s.undo.len();
                     self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
+                    if self.s.undo.len() != before {
+                        // wie in Office: nach dem Einfügen stehen die Bildwerkzeuge bereit
+                        self.open_picture_tab();
+                    }
                 }
             }
             "node.commentEdit" => {
@@ -115,6 +116,10 @@ impl Mindfrei {
             "node.italic" => {
                 let v = !self.s.map.nodes[self.s.sel].italic;
                 self.exec_sel("node.font", json!({"italic": v}));
+            }
+            "node.underline" => {
+                let v = !self.s.map.nodes[self.s.sel].underline;
+                self.exec_sel("node.font", json!({"underline": v}));
             }
             "font.bigger" | "font.smaller" => {
                 // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
