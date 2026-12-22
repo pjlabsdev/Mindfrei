@@ -25,6 +25,7 @@ mod controls;
 mod tab_picture;
 mod tab_review;
 mod font_picker;
+mod style_gallery;
 pub use bar::*;
 use tab_start::*;
 pub use tab_insert::*;
@@ -39,6 +40,7 @@ pub use galleries::*;
 pub use tab_view::*;
 use tab_review::*;
 use controls::*;
+use style_gallery::*;
 pub use font_picker::*;
 
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).

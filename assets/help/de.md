@@ -51,7 +51,7 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
-- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
+- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
 - **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
 - **Gestalten:** Anordnung der Äste, Form und Linienführung.
@@ -279,6 +279,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
 - **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.
+- **Formatvorlagen** setzen Schrift, Größe, Farben und Rahmen mit einem Klick, zum Beispiel **Überschrift**, **Markiert**, **Wichtig** oder **Erledigt**. Der Pfeil neben den Kacheln zeigt alle zehn; **Standard** setzt den Punkt wieder auf das Design zurück.
 - Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand. **Einzug verkleinern** und **Einzug vergrößern** rücken den Punkt eine Ebene höher oder tiefer.
 
 ## Aussehen des Punkts (Register Punktformat)

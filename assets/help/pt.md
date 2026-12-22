@@ -51,7 +51,7 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
-- **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
+- **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
 - **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho, página e papel.
 - **Layout:** organização dos ramos, forma e estilo das linhas.
@@ -279,6 +279,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
 - **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.
 - **Limpar toda a formatação** (`⌃Espaço` para a formatação de caracteres) devolve o tópico ao design.
+- **Estilos** define fonte, tamanho, cores e borda com um clique, por exemplo **Cabeçalho**, **Destaque**, **Importante** ou **Concluído**. A seta ao lado das amostras mostra os dez; **Normal** devolve o tópico ao design.
 - Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas. **Diminuir recuo** e **Aumentar recuo** movem o tópico um nível acima ou abaixo.
 
 ## Aparência do tópico (guia Formato do tópico)

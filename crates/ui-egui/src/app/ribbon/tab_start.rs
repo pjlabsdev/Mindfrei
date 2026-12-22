@@ -195,6 +195,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("dialog.paragraph");
     }
+    style_group(app, ui, k);
     // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
     group(ui, k, "Bearbeiten", |ui| {
         if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {

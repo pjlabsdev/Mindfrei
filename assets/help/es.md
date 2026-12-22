@@ -51,7 +51,7 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
-- **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo y Edición.
+- **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
 - **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo, página y papel.
 - **Disposición:** distribución de las ramas, forma y estilo de línea.
@@ -279,6 +279,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
 - **Cambiar mayúsculas y minúsculas:** tipo oración, minúsculas, MAYÚSCULAS, Primera Letra En Mayúscula, invertir.
 - **Borrar todo el formato** (`⌃Espacio` para el formato de caracteres) devuelve el tema al diseño.
+- **Estilos** fija fuente, tamaño, colores y borde con un clic, por ejemplo **Encabezado**, **Destacado**, **Importante** o **Hecho**. La flecha junto a las muestras enseña los diez; **Normal** devuelve el tema al diseño.
 - Párrafo: alinear a la izquierda `⌘L`, centrar `⌘E`, alinear a la derecha `⌘R`, interlineado. **Disminuir sangría** y **Aumentar sangría** mueven el tema un nivel hacia arriba o hacia abajo.
 
 ## Aspecto del tema (pestaña Formato de tema)

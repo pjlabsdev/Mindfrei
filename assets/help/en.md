@@ -51,7 +51,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
-- **Home:** Undo, Clipboard, Font, Paragraph and Editing.
+- **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
 - **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
 - **Layout:** arrangement of the branches, shape and line style.
@@ -279,6 +279,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - Font color and highlight (fill color of the topic, also “No color”).
 - **Change case:** sentence case, lowercase, UPPERCASE, Capitalize Each Word, toggle case.
 - **Clear all formatting** (`⌃Space` for character formatting) resets the topic to the design.
+- **Styles** set font, size, colors and border with one click, for example **Heading**, **Highlight**, **Important** or **Done**. The arrow next to the tiles shows all ten; **Normal** returns the topic to the design.
 - Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing. **Decrease indent** and **Increase indent** move the topic one level up or down.
 
 ## Look of the topic (Topic Format tab)
