@@ -62,11 +62,14 @@ pub fn icon_label(name: &str) -> Option<&'static str> {
 }
 
 /// Datum in gängiger Schreibweise erkennen und als JJJJ-MM-TT zurückgeben: 2026-12-30, 20261230,
-/// 30.12.2026, 30.12.26, 30122026, 2026/12/30, 30/12/2026 oder 2026.12.30.
+/// 30.12.2026, 30.12.26, 30122026, 301226, 2026/12/30, 30/12/2026 oder 2026.12.30.
 pub fn normalize_date(s: &str) -> Option<String> {
     let s = s.trim();
     let (y, m, d): (i32, u32, u32) = if s.chars().all(|c| c.is_ascii_digit()) {
-        // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ
+        // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ; mit kurzem Jahr TTMMJJ
+        if s.len() == 6 {
+            return normalize_date(&format!("{}.{}.{}", &s[..2], &s[2..4], &s[4..]));
+        }
         if s.len() != 8 {
             return None;
         }
@@ -186,12 +189,12 @@ mod date_tests {
 
     #[test]
     fn date_spellings() {
-        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
+        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "301226", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
             assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
         }
         assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
         assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
-        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
+        for t in ["", "2026", "2026-13-01", "20261332", "202612", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
             assert_eq!(n(t), None, "{t}");
         }
     }

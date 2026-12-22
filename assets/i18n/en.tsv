@@ -2848,7 +2848,8 @@ Ebenen	Levels
 Bis Ebene {}	Up to level {}
 Eingeklappte Äste aufklappen	Expand collapsed branches
 Zeitraum	Period
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date such as 2026-12-30 or 30.12.2026; empty = everything
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date such as 30.12.2026 or just 30.12; empty = everything
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date such as 30.12.2026 or just 30.12; Mindfrei adds the year
 Mit ausgeben	Include
 Aktuelle	Current
 Auswahl	Selection

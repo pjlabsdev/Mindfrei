@@ -2804,7 +2804,8 @@ Ebenen	Níveis
 Bis Ebene {}	Até o nível {}
 Eingeklappte Äste aufklappen	Expandir ramos recolhidos
 Zeitraum	Período
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Data como 30.12.2026 ou só 30.12; vazio = tudo
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Data como 30.12.2026 ou só 30.12; o Mindfrei completa o ano
 Mit ausgeben	Incluir
 Aktuelle	Atual
 Auswahl	Seleção

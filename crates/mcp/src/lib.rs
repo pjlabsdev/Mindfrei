@@ -105,8 +105,8 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("levels".into(), n("Zahl der Ebenen unter dem zentralen Thema"));
     p.insert("unfold".into(), json!({"type": "boolean", "description": "Eingeklappte Äste aufklappen"}));
     p.insert("omit".into(), one_of(mindfrei_core::export::Part::ALL.iter().map(|x| x.1).collect(), "Weglassen"));
-    p.insert("from".into(), s("Gantt: Beginn des Zeitraums (JJJJ-MM-TT)"));
-    p.insert("to".into(), s("Gantt: Ende des Zeitraums (JJJJ-MM-TT)"));
+    p.insert("from".into(), s("Gantt: Beginn des Zeitraums (JJJJ-MM-TT, auch 30.12)"));
+    p.insert("to".into(), s("Gantt: Ende des Zeitraums (JJJJ-MM-TT, auch 30.12)"));
     p.insert("timeline".into(), one_of(vec!["today", "year", "weeks"], "Gantt: Zusätze der Zeitachse (Standard alle)"));
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));

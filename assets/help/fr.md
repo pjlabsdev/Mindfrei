@@ -214,11 +214,11 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Tâche
 
-**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
+**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Vous pouvez omettre l’année : pour 30.12 ou 3012, l’année adaptée apparaît en gris à la suite et s’applique avec Tab, Entrée ou un clic à côté. Pour la fin, c’est la prochaine fois après le début ; sinon, la date remonte au plus à trois mois. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
 
 ## Rappel
 
-Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
+Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte. Ici aussi, l’année est facultative : 30.12 14:00 désigne la prochaine fois.
 
 ## Commentaire
 

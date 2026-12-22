@@ -17,6 +17,7 @@ use views::GanttShow;
 
 mod backstage;
 mod chrome;
+mod date_field;
 mod dialog;
 mod extras;
 pub mod draw;
@@ -221,6 +222,7 @@ pub struct Mindfrei {
     ink: views::Ink,
     replace: Option<(String, String)>,
     focus_task: bool,
+    date_typing: Option<date_field::DateTyping>,
     replace_case: bool,
     replace_notes: bool,
     focus_tags: bool,
