@@ -15,7 +15,7 @@ pub enum LinkTarget {
 /// Endungen, die nach Datei aussehen und keine Adresse im Netz sind („Bericht.pdf“).
 const FILE_EXT: &[&str] = &[
     "mm", "xmind", "opml", "md", "txt", "rtf", "pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "png", "jpg", "jpeg", "gif", "bmp", "svg", "webp", "tif", "tiff", "heic",
-    "zip", "rar", "gz", "tar", "json", "xml", "html", "htm", "mp3", "wav", "mp4", "mov", "avi", "mkv", "dwg", "dxf", "step", "stp", "app", "exe", "dmg", "pages", "numbers", "key",
+    "zip", "rar", "gz", "tar", "json", "xml", "html", "htm", "mp3", "wav", "mp4", "mov", "avi", "mkv", "dwg", "dxf", "step", "stp", "exe", "dmg", "pages", "numbers", "key",
 ];
 
 /// Wohin führt der Link `l`? `base` ist der Ordner der Map (für relative Pfade).
@@ -44,7 +44,7 @@ pub fn resolve(l: &str, base: Option<&Path>) -> Option<LinkTarget> {
     }
     if is_web(l) {
         // der eigene Rechner antwortet meist ohne Verschlüsselung
-        let scheme = if l.to_ascii_lowercase().starts_with("localhost") { "http" } else { "https" };
+        let scheme = if low.split([':', '/', '?', '#']).next() == Some("localhost") { "http" } else { "https" };
         return Some(LinkTarget::Url(format!("{scheme}://{l}")));
     }
     Some(LinkTarget::File(path))
@@ -63,7 +63,13 @@ fn file_path(l: &str, base: Option<&Path>) -> PathBuf {
 
 /// Pfad aus dem Teil nach `file:` – mit `%20` und Ähnlichem oder unverändert geschrieben.
 fn file_url_path(rest: &str) -> PathBuf {
-    let rest = rest.strip_prefix("//localhost/").map(|r| format!("/{r}")).unwrap_or_else(|| rest.strip_prefix("//").unwrap_or(rest).to_string());
+    let rest = match rest.strip_prefix("//") {
+        Some(r) if r.starts_with("localhost/") => r["localhost".len()..].to_string(),
+        // Netzwerkfreigabe: file://server/freigabe/… (nicht file:///… und nicht file://C:\…)
+        Some(r) if r.split_once('/').is_some_and(|(host, _)| !host.is_empty() && !host.contains([':', '\\', '~']) && !host.starts_with('.')) => format!("//{r}"),
+        Some(r) => r.to_string(),
+        None => rest.to_string(),
+    };
     // Windows: file:///C:/Ordner
     let b = rest.as_bytes();
     let rest = if b.len() > 2 && b[0] == b'/' && b[1].is_ascii_alphabetic() && b[2] == b':' { rest[1..].to_string() } else { rest };
@@ -137,6 +143,8 @@ mod tests {
         assert_eq!(url(" www.pjlabs.dev ").as_deref(), Some("https://www.pjlabs.dev"));
         assert_eq!(url("pjlabs.dev/seite?a=1").as_deref(), Some("https://pjlabs.dev/seite?a=1"));
         assert_eq!(url("localhost:8080/a").as_deref(), Some("http://localhost:8080/a"));
+        assert_eq!(url("localhost.beispiel.de/a").as_deref(), Some("https://localhost.beispiel.de/a"));
+        assert_eq!(url("beispiel.app").as_deref(), Some("https://beispiel.app"));
         assert_eq!(url("info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
         assert_eq!(url("mailto:info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
         assert_eq!(resolve("  ", None), None);
@@ -149,6 +157,8 @@ mod tests {
         assert_eq!(resolve("Bericht.pdf", Some(base)), Some(LinkTarget::File("/karten/Bericht.pdf".into())));
         assert_eq!(resolve("file:///tmp/Mein%20Plan%20100%25.mm", None), Some(LinkTarget::File("/tmp/Mein Plan 100%.mm".into())));
         assert_eq!(resolve("file:///C:/Ordner/a.txt", None), Some(LinkTarget::File("C:/Ordner/a.txt".into())));
+        assert_eq!(resolve("file://server/freigabe/a.mm", None), Some(LinkTarget::File("//server/freigabe/a.mm".into())));
+        assert_eq!(resolve("file://localhost/tmp/a.mm", None), Some(LinkTarget::File("/tmp/a.mm".into())));
         // eine vorhandene Datei gewinnt gegen eine Adresse
         let dir = std::env::temp_dir().join(format!("mindfrei-links-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();

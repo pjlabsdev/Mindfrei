@@ -136,7 +136,10 @@ impl Mindfrei {
                             if resp.clicked() && resp.interact_pointer_pos().is_some_and(|q| lr.contains(q)) {
                                 let ctx = ui.ctx().clone();
                                 self.pick_topic(id);
-                                self.follow_link(&ctx, id);
+                                // zweiter Klick eines Doppelklicks: der Link ist schon offen
+                                if !resp.double_clicked() {
+                                    self.follow_link(&ctx, id);
+                                }
                                 continue;
                             }
                         }
