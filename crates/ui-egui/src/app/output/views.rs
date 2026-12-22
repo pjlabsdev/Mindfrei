@@ -165,10 +165,10 @@ impl Mindfrei {
             let room = ah / z - c.head;
             let end = |i: usize| c.breaks.get(i + 1).copied().unwrap_or(c.area.bottom());
             let mut from = c.breaks[0];
-            for i in 0..c.breaks.len() {
-                if end(i) - from > room && c.breaks[i] > from {
-                    cuts.push((from, c.breaks[i]));
-                    from = c.breaks[i];
+            for (i, &y) in c.breaks.iter().enumerate() {
+                if end(i) - from > room && y > from {
+                    cuts.push((from, y));
+                    from = y;
                 }
             }
             cuts.push((from, c.area.bottom()));
