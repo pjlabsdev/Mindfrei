@@ -317,7 +317,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 }
                 let n = &mut s.map.nodes[id];
                 let t = if str_param(p, "field") == Some("note") { &mut n.note } else { &mut n.text };
-                if t.get(at..at + word.len()) != Some(word) {
+                if t.get(at..at.saturating_add(word.len())) != Some(word) {
                     return Err("das Wort steht dort nicht mehr".into());
                 }
                 t.replace_range(at..at + word.len(), with);

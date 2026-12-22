@@ -175,6 +175,12 @@ fn incremental_routing_matches_full() {
         set_quick(true);
         let mut l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
         set_quick(false);
+        if l.provisional && k % 2 == 0 {
+            // auf einem anderen Thread, mit den Wegen dieses Threads als Ausgangspunkt
+            let job = Job::new(&l, &m);
+            std::thread::spawn(move || job.run()).join().unwrap().keep();
+            assert!(is_exact(&l, &m), "Schritt {k}: Ergebnis gilt für diese Lage");
+        }
         if l.provisional {
             crate::layout::reroute(&mut l, &m);
         }

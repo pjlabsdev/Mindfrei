@@ -191,7 +191,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let (col, cols) = (need(p, "col")?, usize_param(p, "cols")?.unwrap_or(1).clamp(1, MAX_COLS));
                 let w = p.get("width").and_then(Json::as_f64).map(|x| x as f32);
                 with_table(s, p, |t| {
-                    (col..col + cols).try_for_each(|c| t.set_width(c, w))?;
+                    (col..col.saturating_add(cols)).try_for_each(|c| t.set_width(c, w))?;
                     Ok(json!({}))
                 })
             },
@@ -208,7 +208,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let (row, rows) = (need(p, "row")?, usize_param(p, "rows")?.unwrap_or(1).clamp(1, MAX_ROWS));
                 let h = p.get("height").and_then(Json::as_f64).map(|x| x as f32);
                 with_table(s, p, |t| {
-                    (row..row + rows).try_for_each(|r| t.set_height(r, h))?;
+                    (row..row.saturating_add(rows)).try_for_each(|r| t.set_height(r, h))?;
                     Ok(json!({}))
                 })
             },

@@ -379,6 +379,10 @@ pub struct Mindfrei {
     widths: draw::WidthCache,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
+    /// genaue Linienführung, die im Hintergrund läuft
+    routing: Option<measure::Routing>,
+    /// so lange wartet ein Bild darauf
+    routing_wait: std::time::Duration,
     /// gemessene Größe je Punkt (Tiefe, Zeilen, Größe); gilt, solange die Map gleich bleibt
     /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
     sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
@@ -448,3 +452,5 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod monkey;

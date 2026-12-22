@@ -52,9 +52,27 @@ pub(super) fn open_with_system(path: &std::path::Path) {
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg(path).spawn();
     #[cfg(target_os = "windows")]
-    let _ = std::process::Command::new("cmd").args(["/C", "start", ""]).arg(path).spawn();
+    shell_open(path);
     #[cfg(all(unix, not(target_os = "macos")))]
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+}
+
+/// Öffnet eine Datei mit dem zugeordneten Programm. Nicht über `cmd /C start`: dort hätten
+/// Zeichen wie `&` oder `%` im Dateinamen eine eigene Bedeutung.
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+fn shell_open(path: &std::path::Path) {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(hwnd: *mut std::ffi::c_void, verb: *const u16, file: *const u16, args: *const u16, dir: *const u16, show: i32) -> *mut std::ffi::c_void;
+    }
+    let wide = |s: &std::ffi::OsStr| s.encode_wide().chain(Some(0)).collect::<Vec<u16>>();
+    let (verb, file) = (wide("open".as_ref()), wide(path.as_os_str()));
+    // SAFETY: beide Zeichenketten sind mit 0 abgeschlossen und leben bis nach dem Aufruf.
+    unsafe {
+        ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 1);
+    }
 }
 
 /// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.

@@ -201,7 +201,10 @@ pub(super) fn avoid_move(map: &Map, id: NodeId, delta: (f32, f32)) -> (f32, f32)
         let width = map.nodes[n].text.lines().map(crate::layout::estimate_text_width).fold(0.0, f32::max) * size / 13.0;
         (width + 24.0, lines * size * 1.3 + 14.0)
     };
+    // gebraucht werden nur die Plätze der Themen, keine Umwege der Linien
+    let was = crate::route::set_quick(true);
     let layout = crate::layout::compute(map, map.style.layout, &measure);
+    crate::route::set_quick(was);
     crate::layout::drag_delta(map, &layout, id, delta, std::iter::empty(), 0.0).map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
 }
 

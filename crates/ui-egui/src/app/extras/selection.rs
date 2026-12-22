@@ -173,6 +173,10 @@ impl Mindfrei {
         p.rect_filled(mm, 8.0, k.card.gamma_multiply(0.94));
         p.rect_stroke(mm, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
         for pl in &layout.placed {
+            // Esc beim neuen Thema nimmt es in diesem Bild zurück, die Anordnung kennt es noch
+            if !self.s.map.nodes.get(pl.id).is_some_and(|n| n.alive) {
+                continue;
+            }
             let r = Rect::from_min_size(off + vec2(pl.rect.x, pl.rect.y) * s, vec2(pl.rect.w, pl.rect.h) * s);
             let col = if pl.depth == 0 { theme.root_fill } else { draw::branch_color(&self.s.map, theme, pl.id) };
             p.rect_filled(r.expand(0.5), 1.0, col.gamma_multiply(if pl.depth >= 2 { 0.55 } else { 1.0 }));

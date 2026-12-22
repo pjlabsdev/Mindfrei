@@ -155,25 +155,45 @@ pub fn folder(path: &std::path::Path, max: usize) -> Result<Map> {
 
 /// Text in eine Map: Überschriften und Listen aus HTML.
 pub fn from_html(html: &str, title: &str) -> Map {
+    const NOTE: &str = "> ";
     // Überschriften und Listenpunkte als eingerückte Gliederung, dann wie Markdown
     let mut out = String::new();
+    // Tiefe in Listen und in aufklappbaren Abschnitten (<details>, so exportiert auch Mindfrei)
     let mut depth_list = 0usize;
+    let mut depth_details = 0usize;
     let mut i = 0;
     let b = html.as_bytes();
     let mut text = String::new();
     let mut prefix: Option<String> = None;
     let lower = html.to_ascii_lowercase();
+    // Ziel, wenn der Punkt mit einem Link beginnt
+    let link = std::cell::RefCell::new(None::<String>);
     let flush = |out: &mut String, prefix: &mut Option<String>, text: &mut String| {
-        let t = decode_entities(text.split_whitespace().collect::<Vec<_>>().join(" ").trim());
-        if let (Some(p), false) = (prefix.take(), t.is_empty()) {
-            out.push_str(&p);
-            out.push_str(&t);
-            out.push('\n');
+        let link = link.take();
+        if let Some(p) = prefix.take() {
+            // Notizen behalten ihre Zeilen, alles andere ist eine Zeile
+            if p == NOTE {
+                decode_entities(text.trim()).lines().for_each(|l| out.push_str(&format!("{p}{}\n", l.trim_end())));
+            } else {
+                let t = decode_entities(&text.split_whitespace().collect::<Vec<_>>().join(" "));
+                if !t.is_empty() {
+                    // Sternchen und Klammern sind hier Text, keine Auszeichnung
+                    let t = crate::export::md_escape(&t);
+                    out.push_str(&match link.filter(|l| !l.contains(['<', '>', '\n', ')'])) {
+                        Some(l) => format!("{p}[{t}](<{l}>)\n"),
+                        None => format!("{p}{t}\n"),
+                    });
+                }
+            }
         }
         text.clear();
     };
     while i < b.len() {
         if b[i] == b'<' {
+            if lower[i..].starts_with("<!--") {
+                i = lower[i..].find("-->").map_or(b.len(), |e| i + e + 3);
+                continue;
+            }
             let end = lower[i..].find('>').map_or(b.len(), |e| i + e + 1);
             let tag = &lower[i + 1..end.saturating_sub(1).max(i + 1)];
             let name: String = tag.trim_start_matches('/').chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
@@ -195,8 +215,30 @@ pub fn from_html(html: &str, title: &str) -> Map {
             } else if name == "li" {
                 flush(&mut out, &mut prefix, &mut text);
                 if !closing {
-                    prefix = Some(format!("{}- ", "  ".repeat(depth_list.saturating_sub(1))));
+                    prefix = Some(format!("{}- ", "  ".repeat(depth_details + depth_list.saturating_sub(1))));
                 }
+            } else if name == "a" && !closing {
+                if prefix.is_some() && text.trim().is_empty() {
+                    let href = lower[i..end].find("href=\"").map(|h| i + h + 6);
+                    let target = href.and_then(|h| Some(decode_entities(&html[h..h + html[h..end].find('"')?])));
+                    *link.borrow_mut() = target.filter(|l| crate::export::safe_link(l).is_some());
+                }
+            } else if name == "details" {
+                flush(&mut out, &mut prefix, &mut text);
+                depth_details = if closing { depth_details.saturating_sub(1) } else { depth_details + 1 };
+            } else if name == "summary" {
+                flush(&mut out, &mut prefix, &mut text);
+                if !closing {
+                    prefix = Some(format!("{}- ", "  ".repeat(depth_details.saturating_sub(1) + depth_list)));
+                }
+            } else if name == "div" && tag.contains("class=\"leaf\"") && !tag.contains(" title=") {
+                flush(&mut out, &mut prefix, &mut text);
+                prefix = Some(format!("{}- ", "  ".repeat(depth_details + depth_list)));
+            } else if tag.contains("class=\"note\"") {
+                flush(&mut out, &mut prefix, &mut text);
+                prefix = Some(NOTE.into());
+            } else if name == "span" && (tag.contains("\"tag\"") || tag.contains("\"task\"")) {
+                text.push(' ');
             } else if name == "title" && !closing {
                 flush(&mut out, &mut prefix, &mut text);
             } else if matches!(name.as_str(), "p" | "br" | "div" | "tr") {
@@ -217,22 +259,46 @@ pub fn from_html(html: &str, title: &str) -> Map {
 }
 
 pub(super) fn decode_entities(t: &str) -> String {
-    let mut s = t
-        .replace("&nbsp;", " ")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&apos;", "'");
-    // Zahlenzeichen &#123; und &#x1F;
-    while let Some(a) = s.find("&#") {
-        let Some(len) = s[a..].find(';') else { break };
-        let code = &s[a + 2..a + len];
-        let c = if let Some(h) = code.strip_prefix(['x', 'X']) { u32::from_str_radix(h, 16).ok() } else { code.parse().ok() };
-        let rep = c.and_then(char::from_u32).map(String::from).unwrap_or_default();
-        s.replace_range(a..a + len + 1, &rep);
+    let mut out = String::with_capacity(t.len());
+    let mut rest = t;
+    while let Some(a) = rest.find('&') {
+        out.push_str(&rest[..a]);
+        rest = &rest[a..];
+        // ein Zeichen wird nur einmal ersetzt: „&amp;lt;“ ist der Text „&lt;“
+        match rest.char_indices().take(12).find(|(_, c)| *c == ';').and_then(|(e, _)| Some((e, entity(&rest[1..e])?))) {
+            Some((e, c)) => {
+                out.push(c);
+                rest = &rest[e + 1..];
+            }
+            None => {
+                out.push('&');
+                rest = &rest[1..];
+            }
+        }
     }
-    s.replace("&amp;", "&")
+    out.push_str(rest);
+    out
+}
+
+/// Zeichen zu einem HTML-Kürzel ohne `&` und `;`.
+fn entity(name: &str) -> Option<char> {
+    if let Some(code) = name.strip_prefix('#') {
+        let n = match code.strip_prefix(['x', 'X']) {
+            Some(h) => u32::from_str_radix(h, 16),
+            None => code.parse(),
+        };
+        return n.ok().and_then(char::from_u32);
+    }
+    const NAMES: &[(&str, char)] = &[
+        ("amp", '&'), ("lt", '<'), ("gt", '>'), ("quot", '"'), ("apos", '\''), ("nbsp", ' '),
+        ("auml", 'ä'), ("ouml", 'ö'), ("uuml", 'ü'), ("Auml", 'Ä'), ("Ouml", 'Ö'), ("Uuml", 'Ü'), ("szlig", 'ß'),
+        ("eacute", 'é'), ("egrave", 'è'), ("ecirc", 'ê'), ("agrave", 'à'), ("aacute", 'á'), ("acirc", 'â'), ("ccedil", 'ç'),
+        ("iacute", 'í'), ("oacute", 'ó'), ("ocirc", 'ô'), ("uacute", 'ú'), ("ugrave", 'ù'), ("ntilde", 'ñ'), ("atilde", 'ã'), ("otilde", 'õ'),
+        ("ndash", '–'), ("mdash", '—'), ("hellip", '…'), ("bdquo", '„'), ("ldquo", '“'), ("rdquo", '”'), ("lsquo", '‘'), ("rsquo", '’'),
+        ("sbquo", '‚'), ("laquo", '«'), ("raquo", '»'), ("bull", '•'), ("middot", '·'), ("deg", '°'), ("sect", '§'), ("euro", '€'),
+        ("copy", '©'), ("reg", '®'), ("trade", '™'), ("times", '×'), ("rarr", '→'), ("larr", '←'),
+    ];
+    NAMES.iter().find(|(n, _)| *n == name).map(|(_, c)| *c)
 }
 
 /// Word-Dokument: Überschriften werden Ebenen, Listenabsätze Unterpunkte, Text Notizen.
@@ -272,7 +338,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
         if style == "title" || style == "titel" {
             out.push_str(&format!("# {text}\n"));
         } else if let Some(h) = heading {
-            out.push_str(&format!("{} {text}\n", "#".repeat((h + 1).min(6))));
+            out.push_str(&format!("{} {text}\n", "#".repeat(h.saturating_add(1).min(6))));
         } else if let Some(l) = ilvl.or(if style.contains("list") || style.contains("liste") { Some(0) } else { None }) {
             out.push_str(&format!("{}- {text}\n", "  ".repeat(l.min(8))));
         } else {
