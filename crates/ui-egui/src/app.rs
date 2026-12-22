@@ -440,3 +440,5 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod monkey;

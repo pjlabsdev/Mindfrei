@@ -212,6 +212,16 @@ impl Mindfrei {
     }
 
     pub(super) fn save(&mut self, as_new: bool) -> bool {
+        self.save_with(as_new, 0)
+    }
+
+    /// AutoSpeichern: höchstens alle zehn Minuten eine Fassung im Versionsverlauf, sonst
+    /// verdrängen wenige Minuten Arbeit alle älteren Fassungen.
+    pub(super) fn save_auto(&mut self) -> bool {
+        self.save_with(false, 600)
+    }
+
+    fn save_with(&mut self, as_new: bool, version_every: u64) -> bool {
         if !self.commit_document_edits() {
             return false;
         }
@@ -247,8 +257,10 @@ impl Mindfrei {
                 if self.s.password.is_none() {
                     if let Some(dir) = extras::data_dir() {
                         let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
-                        if let Err(e) = crate::more::backup(&path, 50) {
-                            self.status = format!("{} – {} {e}", self.status, crate::i18n::tr("Sicherung fehlgeschlagen:"));
+                        if !crate::more::version_within(&path, version_every) {
+                            if let Err(e) = crate::more::backup(&path, 50) {
+                                self.status = format!("{} – {} {e}", self.status, crate::i18n::tr("Sicherung fehlgeschlagen:"));
+                            }
                         }
                     }
                 }

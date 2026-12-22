@@ -102,3 +102,15 @@ fn grid_commands() {
     assert_eq!(s.map.style.grid_setup.step_mm, STEP_MM.1);
     assert!(s.execute("grid.align", json!({})).is_err(), "zentrales Thema");
 }
+
+/// Ein freies Thema trägt seine Lage selbst: am Raster ausgerichtet ändert sich diese.
+#[test]
+fn free_topics_align_by_their_own_place() {
+    let (mut m, spots) = sample();
+    let id = spots.iter().find(|s| s.id != m.root).unwrap().id;
+    m.nodes[id].free = Some((3.0, 4.0));
+    m.nodes[id].offset = None;
+    align(&mut m, &GridSetup::default(), &spots, None);
+    assert!(m.nodes[id].offset.is_none());
+    assert_ne!(m.nodes[id].free, Some((3.0, 4.0)));
+}

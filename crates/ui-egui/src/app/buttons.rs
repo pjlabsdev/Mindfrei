@@ -223,6 +223,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Wiederholen",
     // ist schon so
     "Start: Seite 1",
+    // das Suchfeld hat beim Öffnen der Liste schon den Cursor
+    "Schrift suchen …",
     "Start: Mindmap",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",

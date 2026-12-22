@@ -43,6 +43,9 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str(if n.side == Side::Left { " POSITION=\"left\"" } else { " POSITION=\"right\"" });
     }
     if let Some((x, y)) = n.free {
+        // die Datei kennt für freie Themen nur eine Lage: eine zusätzliche Verschiebung gehört dazu
+        let (dx, dy) = n.offset.unwrap_or_default();
+        let (x, y) = (x + dx, y + dy);
         s.push_str(&format!(" FREE=\"true\" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
     }
     if let (None, Some((x, y))) = (n.free, n.offset) {

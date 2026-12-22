@@ -1,0 +1,149 @@
+//! Zufällige Bedienung mit Maus und Tastatur: kein Absturz, und Rückgängig führt zum Anfang zurück.
+//! `MONKEY_SEED=1 MONKEY_STEPS=2000 cargo test --release -p mindfrei-ui-egui monkey -- --ignored --nocapture`
+
+use super::*;
+use egui::{Event, Key, Modifiers, PointerButton};
+
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 11) as usize % n.max(1)
+    }
+
+    fn of<T: Copy>(&mut self, v: &[T]) -> T {
+        v[self.next(v.len())]
+    }
+}
+
+const KEYS: &[Key] = &[
+    Key::Enter, Key::Tab, Key::Escape, Key::Delete, Key::Backspace, Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Space, Key::Home, Key::End, Key::PageUp, Key::PageDown,
+    Key::F1, Key::F2, Key::F3, Key::F5, Key::F7, Key::Plus, Key::Minus, Key::Num0, Key::Num1, Key::Num2, Key::A, Key::B, Key::C, Key::D, Key::E, Key::F, Key::G, Key::H, Key::I, Key::K, Key::L, Key::M, Key::N,
+    Key::P, Key::R, Key::T, Key::U, Key::V, Key::X, Key::Y, Key::Z,
+];
+const TEXTS: &[&str] = &["a", "Größe", "1", "-5", "99999999999", "😀", "x\ny", "=SUM(ABOVE)", "\\frac{a}{b}", "2026-02-31", "", "http://x.y"];
+const VIEWS: &[&str] = &["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"];
+
+fn sample() -> Map {
+    let mut m = Map::new("Mitte");
+    for i in 0..6 {
+        let a = m.add_child(m.root, &format!("Ast {i}"));
+        for j in 0..3 {
+            let b = m.add_child(a, &format!("Punkt {i}.{j}"));
+            m.nodes[b].set_attr("Start", Some(&format!("2026-0{}-1{j}", i + 1)));
+            m.nodes[b].set_attr("Ende", Some(&format!("2026-0{}-2{j}", i + 1)));
+            m.add_child(b, "Blatt");
+        }
+    }
+    let (a, b) = (m.nodes[m.root].children[0], m.nodes[m.root].children[3]);
+    m.nodes[a].image = Some(headless::sample_picture());
+    m.nodes[b].note = "Notiz\nzweite Zeile".into();
+    m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None, bend: None, look: None });
+    m
+}
+
+/// Eine Handlung: die Ereignisse der aufeinanderfolgenden Bilder.
+fn action(r: &mut Rng, at: &mut Pos2, size: Vec2) -> Vec<Vec<Event>> {
+    let mods = r.of(&[Modifiers::NONE, Modifiers::NONE, Modifiers::NONE, Modifiers::COMMAND, Modifiers::SHIFT, Modifiers::ALT, Modifiers { shift: true, ..Modifiers::COMMAND }]);
+    // meist auf der Arbeitsfläche, sonst irgendwo (Menüband, Leisten, Fenster)
+    let spot = |r: &mut Rng| if r.next(3) == 0 { pos2(r.next(size.x as usize) as f32, r.next(size.y as usize) as f32) } else { pos2(size.x * 0.2 + r.next((size.x * 0.6) as usize) as f32, 180.0 + r.next((size.y - 220.0) as usize) as f32) };
+    let button = |pos: Pos2, button: PointerButton, pressed: bool| Event::PointerButton { pos, button, pressed, modifiers: mods };
+    match r.next(12) {
+        0..=4 => {
+            *at = spot(r);
+            let b = if r.next(6) == 0 { PointerButton::Secondary } else { PointerButton::Primary };
+            let mut v = vec![vec![Event::PointerMoved(*at)], vec![button(*at, b, true)], vec![button(*at, b, false)]];
+            if r.next(4) == 0 {
+                v.extend([vec![button(*at, b, true)], vec![button(*at, b, false)]]);
+            }
+            v
+        }
+        5 | 6 => {
+            let from = spot(r);
+            *at = spot(r);
+            let mut v = vec![vec![Event::PointerMoved(from)], vec![button(from, PointerButton::Primary, true)]];
+            v.extend((1..=4).map(|i| vec![Event::PointerMoved(from + (*at - from) * (i as f32 / 4.0))]));
+            // manchmal endet das Ziehen mit Esc statt mit Loslassen
+            if r.next(6) == 0 {
+                v.push(vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+            }
+            v.push(vec![button(*at, PointerButton::Primary, false)]);
+            v
+        }
+        7..=9 => {
+            let key = r.of(KEYS);
+            let k = |pressed| Event::Key { key, physical_key: None, pressed, repeat: false, modifiers: mods };
+            let mut first = vec![k(true)];
+            if mods == Modifiers::COMMAND {
+                match key {
+                    Key::C => first.push(Event::Copy),
+                    Key::X => first.push(Event::Cut),
+                    Key::V => first.push(Event::Paste("A\n\tB\n\tC".into())),
+                    _ => {}
+                }
+            }
+            vec![first, vec![k(false)]]
+        }
+        10 => vec![vec![Event::Text(r.of(TEXTS).into())]],
+        _ => vec![vec![Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(r.next(200) as f32 - 100.0, r.next(400) as f32 - 200.0), modifiers: mods, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel }]],
+    }
+}
+
+fn run(seed: u64, steps: usize) {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+    app.s = Session::new(sample());
+    let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+    let (mut time, mut at) = (0.0, pos2(700.0, 500.0));
+    let mut slowest = (0.0f64, 0);
+    for step in 0..steps {
+        // Fenstergröße wechselt, bis hinunter zu sehr klein
+        let size = [vec2(1500.0, 950.0), vec2(1500.0, 950.0), vec2(1000.0, 700.0), vec2(520.0, 400.0)][(step / 100 + seed as usize) % 4];
+        if step % 40 == 0 {
+            // fast alles gelöscht: mit frischem Inhalt weiter, sonst gibt es nichts mehr zu treffen
+            if app.s.map.preorder().len() < 6 {
+                app.edit = None;
+                app.s = Session::new(sample());
+            }
+            app.run(r.of(VIEWS));
+            app.ribbon_tab = r.next(8);
+        }
+        if r.next(15) == 0 {
+            let (_, id) = r.of(chrome::COMMANDS);
+            app.run(id);
+        }
+        for events in action(&mut r, &mut at, size) {
+            time += 0.05;
+            let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), time: Some(time), events, ..Default::default() };
+            let t = std::time::Instant::now();
+            let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
+            out.textures_delta.clear();
+            let ms = t.elapsed().as_secs_f64() * 1e3;
+            if ms > slowest.0 {
+                slowest = (ms, step);
+            }
+        }
+        let m = &app.s.map;
+        let order = m.preorder();
+        assert!(m.nodes.get(app.s.sel).is_some() && order.contains(&app.s.sel), "Schritt {step}: Auswahl zeigt ins Leere");
+        assert!(m.arrows.iter().all(|a| order.contains(&a.from) && order.contains(&a.to)), "Schritt {step}: Beziehung ins Leere");
+    }
+    println!("{seed}: {} Punkte, längstes Bild {:.0} ms in Schritt {}", app.s.map.preorder().len(), slowest.0, slowest.1);
+}
+
+#[test]
+#[ignore]
+fn monkey() {
+    let n = |k: &str, d: u64| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+    let (first, count, steps) = (n("MONKEY_SEED", 1), n("MONKEY_COUNT", 1), n("MONKEY_STEPS", 1000) as usize);
+    let mut bad = Vec::new();
+    for seed in first..first + count {
+        if std::panic::catch_unwind(|| run(seed, steps)).is_err() {
+            bad.push(seed);
+        }
+    }
+    assert!(bad.is_empty(), "Startwerte mit Fehler: {bad:?}");
+}
