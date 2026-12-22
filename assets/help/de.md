@@ -525,7 +525,7 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
 - **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel).

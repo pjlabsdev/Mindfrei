@@ -63,7 +63,7 @@ impl Mindfrei {
                 self.exec_sel("image.scale", json!({"value": null}));
             }
         });
-        ui.label(egui::RichText::new(tr("Lage zum Text")).small().weak());
+        crate::app::syslook::menu_head(ui, tr("Lage zum Text"));
         let cur = mindfrei_core::imaging::position(&n);
         ui.horizontal(|ui| {
             for (at, label) in [("top", "Oben"), ("bottom", "Unten"), ("left", "Links"), ("right", "Rechts")] {

@@ -268,7 +268,7 @@ impl Mindfrei {
                         painter.line_segment([place(i) - d, place(i) + d], Stroke::new(1.4, c));
                     }
                 }
-                if plus.on_hover_text(crate::i18n::tr(tip)).clicked() {
+                if plus.tip_icon(crate::i18n::tr(tip)).clicked() {
                     let key = if col { "col" } else { "row" };
                     let (n, after) = if i == 0 { (0, false) } else { (i - 1, true) };
                     self.exec("table.insert", json!({"id": h.id, key: n, "after": after}));

@@ -150,7 +150,7 @@ impl ColorDlg {
                 if let (true, Some(o)) = (resp.clicked(), self.old) {
                     self.set_rgb([o.r(), o.g(), o.b()]);
                 }
-                resp.on_hover_text(tr("Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her."));
+                resp.tip_icon(tr("Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her."));
                 ui.vertical(|ui| {
                     ui.add_space(6.0);
                     ui.label(tr("Neu"));
@@ -238,7 +238,7 @@ impl ColorDlg {
             };
             let can = known.is_none_or(|c| c.color != color);
             // Eingabetaste legt nur Neues an; Ersetzen braucht den Klick
-            if ui.add_enabled(can, egui::Button::new(tr(label))).on_hover_text(tr(tip)).clicked() || (enter && known.is_none()) {
+            if ui.add_enabled(can, egui::Button::new(tr(label))).tip(tr(tip)).clicked() || (enter && known.is_none()) {
                 let r = app.color_cmd("color.save", json!({"name": name, "color": color, "replace": known.is_some()}));
                 self.done(r, Some(name.clone()));
             }
@@ -291,7 +291,7 @@ fn chip(ui: &mut Ui, c: &SavedColor, on: bool) -> egui::Response {
     job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 32.0);
     let g = p.layout_job(job);
     p.galley(pos2(rect.left() + 26.0, rect.center().y - g.size().y / 2.0), g, k.text);
-    resp.on_hover_text(format!("{} ({})", c.name, c.color))
+    resp.tip_icon(format!("{} ({})", c.name, c.color))
 }
 
 impl Mindfrei {

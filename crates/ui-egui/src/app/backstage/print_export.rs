@@ -14,7 +14,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             ui.add_space(8.0);
             egui::Grid::new("page").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
                 ui.label(crate::i18n::tr("Papierformat"));
-                egui::ComboBox::from_id_salt("paper").width(210.0).selected_text(crate::i18n::tr_dyn(&ps.label())).show_ui(ui, |ui| {
+                crate::app::syslook::combo("paper").width(210.0).selected_text(crate::i18n::tr_dyn(&ps.label())).show_ui(ui, |ui| {
                     for group in [("DIN A", "A"), ("DIN B", "B")] {
                         ui.label(RichText::new(crate::i18n::tr(group.0)).small().color(k.dim));
                         for p in PAPERS.iter().filter(|p| p.id.starts_with(group.1) && p.id.len() == 2) {
@@ -68,7 +68,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 ui.label(crate::i18n::tr("Zeichnungsrahmen"));
                 ui.horizontal(|ui| {
-                    egui::ComboBox::from_id_salt("pj_frame_kind").selected_text(crate::i18n::tr(ps.frame.kind.name())).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_frame_kind").selected_text(crate::i18n::tr(ps.frame.kind.name())).show_ui(ui, |ui| {
                         for (kind, _, name) in crate::page::FrameKind::ALL {
                             ui.selectable_value(&mut ps.frame.kind, kind, crate::i18n::tr(name));
                         }
@@ -81,12 +81,12 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 ui.label("");
                 ui.add_enabled(ps.canvas && !ps.fit_one, crate::app::syslook::Check::new(&mut ps.fixed, crate::i18n::tr("Blatt fixieren")))
-                    .on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit"));
+                    .tip(crate::i18n::tr("Zweige verschieben das Blatt nicht mit"));
                 ui.end_row();
                 let on = ps.canvas && !ps.fit_one && ps.fixed;
                 ui.label(crate::i18n::tr("Map ragt hinaus"));
                 ui.add_enabled_ui(on, |ui| {
-                    egui::ComboBox::from_id_salt("pj_sheet_overflow").width(210.0).selected_text(crate::i18n::tr(crate::page::Overflow::ALL.iter().find(|o| o.0 == ps.overflow).map_or("", |o| o.2))).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_sheet_overflow").width(210.0).selected_text(crate::i18n::tr(crate::page::Overflow::ALL.iter().find(|o| o.0 == ps.overflow).map_or("", |o| o.2))).show_ui(ui, |ui| {
                         for (o, _, name) in crate::page::Overflow::ALL {
                             ui.selectable_value(&mut ps.overflow, o, crate::i18n::tr(name));
                         }
@@ -95,7 +95,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 ui.label(crate::i18n::tr("Anderes Papier"));
                 ui.add_enabled_ui(on, |ui| {
-                    egui::ComboBox::from_id_salt("pj_sheet_change").width(210.0).selected_text(crate::i18n::tr(crate::page::OnChange::ALL.iter().find(|o| o.0 == ps.on_change).map_or("", |o| o.2))).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_sheet_change").width(210.0).selected_text(crate::i18n::tr(crate::page::OnChange::ALL.iter().find(|o| o.0 == ps.on_change).map_or("", |o| o.2))).show_ui(ui, |ui| {
                         for (o, _, name) in crate::page::OnChange::ALL {
                             ui.selectable_value(&mut ps.on_change, o, crate::i18n::tr(name));
                         }

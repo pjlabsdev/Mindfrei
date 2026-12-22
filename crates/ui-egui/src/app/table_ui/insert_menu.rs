@@ -14,7 +14,6 @@ const GAP: f32 = 3.0;
 
 /// Inhalt des Menüs unter der Schaltfläche „Tabelle“.
 pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
-    crate::app::syslook::menu_style(ui);
     let k = Tok::of(app.theme());
     ui.set_min_width(GRID.1 as f32 * (CELL + GAP) + 12.0);
     let title_at = ui.allocate_exact_size(vec2(GRID.1 as f32 * (CELL + GAP), 22.0), Sense::hover()).0;
@@ -60,7 +59,6 @@ pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
         }
     }
     ui.menu_button(RichText::new(format!("       {}", crate::i18n::tr("Schnelltabellen"))), |ui| {
-        crate::app::syslook::menu_style(ui);
         egui::Grid::new("pj_quick_tables").spacing(vec2(8.0, 8.0)).show(ui, |ui| {
             for (i, (id, name)) in QUICK.iter().enumerate() {
                 if quick_card(ui, &k, id, name).clicked() {

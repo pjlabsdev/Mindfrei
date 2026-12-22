@@ -56,7 +56,7 @@ impl Mindfrei {
                     ui.horizontal(|ui| {
                         let (col, kind, desc) = &mut s.keys[i];
                         let shown = col.map_or(tr("(ohne)").to_string(), |c| name(c, s.header));
-                        egui::ComboBox::from_id_salt(("pj_sort_col", i)).width(150.0).selected_text(shown).show_ui(ui, |ui| {
+                        crate::app::syslook::combo(("pj_sort_col", i)).width(150.0).selected_text(shown).show_ui(ui, |ui| {
                             if i > 0 {
                                 ui.selectable_value(col, None, tr("(ohne)"));
                             }
@@ -64,7 +64,7 @@ impl Mindfrei {
                                 ui.selectable_value(col, Some(c), name(c, s.header));
                             }
                         });
-                        egui::ComboBox::from_id_salt(("pj_sort_kind", i)).width(80.0).selected_text(tr(KINDS[*kind].1)).show_ui(ui, |ui| {
+                        crate::app::syslook::combo(("pj_sort_kind", i)).width(80.0).selected_text(tr(KINDS[*kind].1)).show_ui(ui, |ui| {
                             for (k, (_, l)) in KINDS.iter().enumerate() {
                                 ui.selectable_value(kind, k, tr(l));
                             }
@@ -130,16 +130,16 @@ impl Mindfrei {
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     ui.label(tr("Zahlenformat:"));
-                    egui::ComboBox::from_id_salt("pj_formula_number").width(110.0).selected_text(if number.is_empty() { tr("Automatisch") } else { &number }).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_formula_number").width(110.0).selected_text(if number.is_empty() { tr("Automatisch") } else { &number }).show_ui(ui, |ui| {
                         for n in NUMBERS {
                             ui.selectable_value(&mut number, n.to_string(), if n.is_empty() { tr("Automatisch") } else { n });
                         }
                     });
                     ui.add_space(8.0);
                     ui.label(tr("Funktion:"));
-                    egui::ComboBox::from_id_salt("pj_formula_fn").width(110.0).selected_text(tr("Funktion einfügen")).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_formula_fn").width(110.0).selected_text(tr("Funktion einfügen")).show_ui(ui, |ui| {
                         for (f, what) in FORMULA_FUNCTIONS {
-                            if ui.selectable_label(false, f).on_hover_text(tr(what)).clicked() {
+                            if ui.selectable_label(false, f).tip(tr(what)).clicked() {
                                 if text.trim().is_empty() {
                                     text = "=".into();
                                 }

@@ -4,6 +4,7 @@
 use crate::app::sheet_ui::SPANS;
 use crate::i18n::{tr, tr_dyn};
 use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BLOCK_MAX};
+use crate::app::syslook::{pane_button, pane_button_if, pane_menu, popup};
 use super::*;
 use egui::RichText;
 
@@ -46,7 +47,7 @@ impl Mindfrei {
             ui.label(RichText::new(tr("Vorlage")).color(k.dim));
             ui.label(current.as_ref().map_or_else(|| tr("Eigene Aufteilung").to_string(), crate::app::sheet_ui::template_name));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.small_button(tr("Vorlagen …")).on_hover_text(tr("Vorlagen ansehen, anwenden, umbenennen, löschen, als Standard festlegen, importieren und exportieren")).clicked() {
+                if pane_button(ui, None, tr("Vorlagen …")).tip(tr("Vorlagen ansehen, anwenden, umbenennen, löschen, als Standard festlegen, importieren und exportieren")).clicked() {
                     self.commit_tb_edit();
                     self.open_sheet_manager(None);
                 }
@@ -74,8 +75,8 @@ impl Mindfrei {
                 ui.horizontal(|ui| {
                     ui.label(tr("Inhalt"));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.menu_button(RichText::new(tr("Platzhalter ▾")).small(), |ui| {
-                            crate::app::syslook::menu_style(ui);
+                        let ph = pane_menu(ui, tr("Platzhalter")).tip(tr("Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …"));
+                        popup(&ph).show(|ui| {
                             for (f, tip) in HEADER_FIELDS {
                                 if ui.button(format!("{}   {f}", tr(tip))).clicked() {
                                     self.tb_edit = None;
@@ -97,7 +98,7 @@ impl Mindfrei {
                 ui.horizontal(|ui| {
                     ui.label(tr("Breite"));
                     let name = SPANS.iter().find(|s| s.0 == cur.span).map_or_else(|| format!("{}/12", cur.span), |s| tr(s.1).to_string());
-                    egui::ComboBox::from_id_salt("pj_tb_insp_span").selected_text(name).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("pj_tb_insp_span").selected_text(name).show_ui(ui, |ui| {
                         for (s, label) in SPANS {
                             if ui.selectable_label(cur.span == s, tr(label)).clicked() && cur.span != s {
                                 self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "span": s}}}));
@@ -105,20 +106,20 @@ impl Mindfrei {
                         }
                     });
                     let mut big = cur.big;
-                    if ui.sys_checkbox(&mut big, tr("Groß")).on_hover_text(tr("Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher")).changed() {
+                    if ui.sys_checkbox(&mut big, tr("Groß")).tip(tr("Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher")).changed() {
                         self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "big": big}}}));
                     }
                 });
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(i > 0, egui::Button::new(tr("Nach vorne"))).clicked() {
+                ui.horizontal_wrapped(|ui| {
+                    if pane_button_if(ui, i > 0, Icon::Up, tr("Nach vorne")).tip(tr("Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)")).clicked() {
                         self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i - 1}}}));
                         self.tb_sel = Some(i - 1);
                     }
-                    if ui.add_enabled(i + 1 < n, egui::Button::new(tr("Nach hinten"))).clicked() {
+                    if pane_button_if(ui, i + 1 < n, Icon::Down, tr("Nach hinten")).tip(tr("Gewähltes Feld eine Stelle nach hinten")).clicked() {
                         self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i + 1}}}));
                         self.tb_sel = Some(i + 1);
                     }
-                    if ui.add_enabled(n > 1, egui::Button::new(tr("Entfernen"))).clicked() {
+                    if pane_button_if(ui, n > 1, Icon::Delete, tr("Entfernen")).tip(tr("Gewähltes Feld aus dem Schriftkopf entfernen")).clicked() {
                         self.tb_edit = None;
                         self.exec("style.paper", json!({"titleBlock": {"remove": i}}));
                         self.tb_sel = Some(i.min(n.saturating_sub(2)));
@@ -143,15 +144,15 @@ impl Mindfrei {
                 self.tb_sel = Some(i);
             }
         }
-        ui.horizontal(|ui| {
-            if ui.add_enabled(n < TITLE_BLOCK_MAX, egui::Button::new(tr("Feld hinzufügen"))).clicked() {
+        ui.horizontal_wrapped(|ui| {
+            if pane_button_if(ui, n < TITLE_BLOCK_MAX, Icon::Plus, tr("Feld hinzufügen")).tip(tr("Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften")).clicked() {
                 self.commit_tb_edit();
                 let at = sel.map_or(n, |i| i + 1);
                 if self.exec("style.paper", json!({"titleBlock": {"add": [tr("Feld").to_string(), ""], "at": at}})).is_some() {
                     self.tb_sel = Some(at);
                 }
             }
-            if ui.button(tr("Alle Felder …")).clicked() {
+            if pane_button(ui, Icon::Outline, tr("Alle Felder …")).tip(tr("Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge")).clicked() {
                 self.open_fields_dialog();
             }
         });
@@ -161,7 +162,7 @@ impl Mindfrei {
         egui::Grid::new("pj_tb_insp_pos").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
             ui.label(tr("Ecke"));
             let cname = Corner::ALL.iter().find(|c| c.0 == tb.corner).map_or("", |c| c.2);
-            egui::ComboBox::from_id_salt("pj_tb_insp_corner").selected_text(tr(cname)).show_ui(ui, |ui| {
+            crate::app::syslook::combo("pj_tb_insp_corner").selected_text(tr(cname)).show_ui(ui, |ui| {
                 for (c, id, name) in Corner::ALL {
                     if ui.selectable_label(tb.corner == c, tr(name)).clicked() && tb.corner != c {
                         self.exec("style.paper", json!({"titleBlock": {"corner": id}}));
@@ -171,7 +172,7 @@ impl Mindfrei {
             ui.end_row();
             ui.label(tr("Blätter"));
             let pname = TbPages::ALL.iter().find(|c| c.0 == tb.pages).map_or("", |c| c.2);
-            egui::ComboBox::from_id_salt("pj_tb_insp_pages").selected_text(tr(pname)).show_ui(ui, |ui| {
+            crate::app::syslook::combo("pj_tb_insp_pages").selected_text(tr(pname)).show_ui(ui, |ui| {
                 for (pg, id, name) in TbPages::ALL {
                     if ui.selectable_label(tb.pages == pg, tr(name)).clicked() && tb.pages != pg {
                         self.exec("style.paper", json!({"titleBlock": {"pages": id}}));
@@ -194,7 +195,7 @@ impl Mindfrei {
 
         // Zeichnungsrahmen
         section(ui, &k, "Zeichnungsrahmen");
-        egui::ComboBox::from_id_salt("pj_tb_insp_frame").selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
+        crate::app::syslook::combo("pj_tb_insp_frame").selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
             for (kind, id, name) in FrameKind::ALL {
                 if ui.selectable_label(ps.frame.kind == kind, tr(name)).clicked() && ps.frame.kind != kind {
                     self.exec("style.paper", json!({"frame": id}));
@@ -202,7 +203,7 @@ impl Mindfrei {
             }
         });
         let mut filing = ps.frame.filing;
-        if ui.add_enabled_ui(ps.frame.on(), |ui| ui.sys_checkbox(&mut filing, tr("Heftrand"))).inner.on_hover_text(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)")).changed() {
+        if ui.add_enabled_ui(ps.frame.on(), |ui| ui.sys_checkbox(&mut filing, tr("Heftrand"))).inner.tip(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)")).changed() {
             self.exec("style.paper", json!({"frame": {"filing": filing}}));
         }
         let mut zones = ps.frame.zones;
@@ -211,7 +212,7 @@ impl Mindfrei {
         }
         ui.add_space(10.0);
         ui.separator();
-        if ui.button(tr("Schriftkopf schließen")).on_hover_text(tr("Zurück zur Map (Esc oder Klick neben den Schriftkopf)")).clicked() {
+        if pane_button(ui, Icon::Close, tr("Schriftkopf schließen")).tip(tr("Zurück zur Map (Esc oder Klick neben den Schriftkopf)")).clicked() {
             self.close_title_block();
         }
     }

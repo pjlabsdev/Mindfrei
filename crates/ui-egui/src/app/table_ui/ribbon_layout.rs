@@ -2,7 +2,7 @@
 //! Größe, Ausrichtung und Daten – Gruppen in der Reihenfolge von Word.
 
 use super::super::icons::Icon;
-use super::super::ribbon::{big, column, group, paint_fill, small, Tok};
+use super::super::ribbon::{big, big_menu, column, group, paint_fill, small, small_menu, Tok};
 use super::insert_menu::item;
 use super::menu::drawn_sizes;
 use super::*;
@@ -11,7 +11,6 @@ use egui::Ui;
 use mindfrei_core::table::{HAlign, VAlign, HEIGHT_RANGE, WIDTH_RANGE};
 
 fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, width: f32, items: &[(Icon, &str, &str, bool)]) {
-    crate::app::syslook::menu_style(ui);
     ui.set_min_width(width);
     for (icon, label, id, ok) in items {
         if item(ui, k, *icon, label, *ok).clicked() {
@@ -27,8 +26,8 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     let (rows, cols) = (t.rows(), t.cols());
     group(ui, k, "Tabelle", |ui| {
         column(ui, |ui| {
-            let s = small(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
-            egui::Popup::menu(&s).show(|ui| {
+            let s = small_menu(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
+            crate::app::syslook::popup(&s).show(|ui| {
                 menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
             });
             if small(ui, k, Icon::Grid, "Gitternetz", "Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)", app.tbl.gridlines, true).clicked() {
@@ -67,8 +66,8 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
                     app.run(cmd);
                 }
             }
-            let d = small(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
-            egui::Popup::menu(&d).show(|ui| {
+            let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
+            crate::app::syslook::popup(&d).show(|ui| {
                 menu(app, ui, k, 180.0, &[(Icon::CellMerge, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsEven, "Spalten löschen", "table.deleteCols", true), (Icon::RowsEven, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
             });
         });
@@ -88,8 +87,8 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         });
     });
     group(ui, k, "Zellengröße", |ui| {
-        let f = big(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
-        egui::Popup::menu(&f).show(|ui| {
+        let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
+        crate::app::syslook::popup(&f).show(|ui| {
             menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
         });
         let (w, h) = drawn_sizes(id).unwrap_or_default();
@@ -127,7 +126,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
                         let on = (l.h, l.v) == (h, v);
                         paint_fill(ui, r, 3.0, &resp, k, on, true);
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(17.0, 17.0)), Icon::CellAlign(x as u8, y as u8), k.text, k.accent);
-                        if resp.on_hover_text(crate::i18n::trf("Text {} {}", &[&tr(vn), &tr(hn)])).clicked() {
+                        if resp.tip_icon(crate::i18n::trf("Text {} {}", &[&tr(vn), &tr(hn)])).clicked() {
                             app.exec_cells("table.format", json!({"align": h.id(), "valign": v.id()}));
                         }
                     }
@@ -167,7 +166,7 @@ fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, ran
         let id = egui::Id::unique(("pj_table_size", tip));
         let held: Option<f32> = ui.data(|d| d.get_temp(id));
         let mut v = held.or(now).unwrap_or(range.0);
-        let resp = ui.add_sized([42.0, 21.0], egui::DragValue::new(&mut v).range(range.0..=range.1).max_decimals(0)).on_hover_text(tr(tip));
+        let resp = ui.add_sized([42.0, 21.0], egui::DragValue::new(&mut v).range(range.0..=range.1).max_decimals(0)).tip_icon(tr(tip));
         if resp.changed() {
             ui.data_mut(|d| d.insert_temp(id, v));
         }
