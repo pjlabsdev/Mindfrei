@@ -273,7 +273,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Fonte (guia Página Inicial)
 
-- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5.
+- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5. O mesmo campo com a lista está na minibarra acima do tópico selecionado, na janela **Fonte** e no painel **Propriedades** à direita.
 - `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
 - Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, tachado.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).

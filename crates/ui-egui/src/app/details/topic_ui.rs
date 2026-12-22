@@ -86,17 +86,10 @@ impl TopicFormat {
             self.style_choice(ui);
             ui.end_row();
             ui.label(tr("Schriftgrad:"));
-            ui.horizontal(|ui| {
-                // Zahlenfeld statt des Größenfelds im Menüband: übernimmt auch beim Klick auf OK
-                let range = crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX;
-                syslook::spin(ui, &mut self.size, range, 1.0, 78.0, |d| d.max_decimals(1));
-                ui.spacing_mut().combo_width = 0.0;
-                syslook::combo("dlg_font_size").width(0.0).selected_text("").show_ui(ui, |ui| {
-                    for s in crate::model::FONT_SIZES {
-                        ui.selectable_value(&mut self.size, s, format!("{s}"));
-                    }
-                });
-            });
+            // gilt schon beim Tippen, damit ein Klick auf OK die Größe übernimmt
+            if let Some(v) = syslook::size_box(ui, (), self.size, syslook::Take::Typing) {
+                self.size = v;
+            }
             ui.end_row();
             ui.label(tr("Schriftfarbe:"));
             color_list(app, ui, &mut self.color, Slot::Text);

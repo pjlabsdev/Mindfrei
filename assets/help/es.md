@@ -273,7 +273,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Fuente (pestaña Inicio)
 
-- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5.
+- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5. El mismo cuadro con su lista está en la minibarra sobre el tema seleccionado, en la ventana **Fuente** y en el panel **Propiedades** de la derecha.
 - `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, tachado.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).

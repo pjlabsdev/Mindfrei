@@ -1,4 +1,4 @@
-//! Schriftart-Auswahl mit Suche und das Größenfeld.
+//! Schriftart-Auswahl mit Suche.
 
 use super::*;
 use crate::app::fonts_rt;
@@ -113,66 +113,6 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
     out
 }
 
-/// Größenfeld wie in Word: beliebige Zahl eintippen (Eingabe- oder Tabtaste übernimmt), oder aus
-/// der Liste wählen. Gleicher Rahmen, gleiche Höhe und Schrift wie die Schriftart-Auswahl daneben.
-pub(super) fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
-    let mut out = None;
-    let current = format!("{}", (pt * 10.0).round() / 10.0).replace('.', if crate::i18n::current().code == "en" { "." } else { "," });
-    let id = ui.make_persistent_id("pj_size_box");
-    let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
-    let pad = ui.spacing().button_padding;
-    let h = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Button) + 2.0 * pad.y);
-    let (rect, frame) = ui.allocate_exact_size(vec2(54.0, h), Sense::hover());
-    let arrow_w = ui.spacing().icon_width + pad.x;
-    let text_rect = Rect::from_min_max(rect.min + vec2(pad.x, 0.0), pos2(rect.right() - arrow_w, rect.bottom()));
-    let arrow_rect = Rect::from_min_max(pos2(rect.right() - arrow_w, rect.top()), rect.max);
-    let edit = egui::TextEdit::singleline(&mut text)
-        .frame(egui::Frame::NONE)
-        .font(egui::TextStyle::Button)
-        .margin(egui::Margin::ZERO)
-        .align(egui::Align2::LEFT_CENTER)
-        .id(id.with("edit"));
-    let r = ui.put(text_rect, edit);
-    ui.advance_cursor_after_rect(rect);
-    if r.gained_focus() {
-        // wie in Word: die alte Größe ist markiert, Tippen ersetzt sie
-        let mut state = egui::TextEdit::load_state(ui.ctx(), r.id).unwrap_or_default();
-        let end = egui::text::CCursor::new(text.chars().count());
-        state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), end)));
-        state.store(ui.ctx(), r.id);
-    }
-    let arrow = ui.interact(arrow_rect, id.with("arrow"), Sense::click());
-    // Rahmen wie bei der Auswahlliste: Zustand aus Feld und Pfeil zusammen
-    let hovered = frame.hovered() || r.hovered() || arrow.hovered();
-    let w = ui.visuals().widgets.clone();
-    let style = if r.has_focus() || arrow.is_pointer_button_down_on() { &w.active } else if hovered { &w.hovered } else { &w.inactive };
-    let painter = ui.painter();
-    painter.rect(rect, style.corner_radius, egui::Color32::TRANSPARENT, if r.has_focus() { ui.visuals().selection.stroke } else { style.bg_stroke }, StrokeKind::Inside);
-    let c = arrow_rect.center() - vec2(pad.x * 0.5, 0.0);
-    crate::app::syslook::chevron(painter, c, ui.visuals().text_color());
-    if r.has_focus() {
-        ui.data_mut(|d| d.insert_temp(id, text.clone()));
-    }
-    if r.lost_focus() {
-        ui.data_mut(|d| d.remove::<String>(id));
-        if text != current && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Tab)) {
-            out = crate::model::parse_pt(&text);
-        }
-    }
-    let tip = crate::i18n::tr("Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken");
-    r.tip_icon(tip);
-    let arrow = arrow.tip_icon(tip);
-    crate::app::syslook::popup(&arrow).show(|ui| {
-        ui.set_min_width(46.0);
-        for v in crate::model::FONT_SIZES {
-            if ui.selectable_label((v - pt).abs() < 0.25, format!("{}", v as i32)).clicked() {
-                out = Some(v);
-            }
-        }
-    });
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -183,26 +123,5 @@ mod tests {
         assert_eq!(names("calibri"), ["Carlito"]);
         assert_eq!(names("").len(), crate::fonts::FONTS.len());
         assert!(names("gibtesnicht").is_empty());
-    }
-
-    #[test]
-    fn typed_size_is_taken_over() {
-        let ctx = egui::Context::default();
-        let run = |events: Vec<egui::Event>| {
-            let mut got = None;
-            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(400.0, 200.0))), events, ..Default::default() };
-            ctx.run_ui(input, |ui| got = size_box(ui, 14.0)).textures_delta.clear();
-            got
-        };
-        run(vec![]);
-        let at = pos2(14.0, 14.0);
-        let press = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
-        run(vec![egui::Event::PointerMoved(at)]);
-        run(vec![press(true)]);
-        run(vec![press(false)]);
-        run(vec![]);
-        run(vec![egui::Event::Text("133,5".into())]);
-        let key = egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
-        assert_eq!(run(vec![key]), Some(133.5));
     }
 }

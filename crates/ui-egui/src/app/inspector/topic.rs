@@ -115,11 +115,9 @@ impl Mindfrei {
         caption(ui, "Schrift");
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            // Größe in Punkt; ändert sich nur durch Eingabe (kein Einrasten beim bloßen Anzeigen)
             let depth = self.s.map.depth(id);
-            let pt0 = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
-            let pt = (pt0 * 2.0).round() / 2.0;
-            if let Some(pt) = number(ui, "pj_font_pt", pt, crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX, 1.0, " pt") {
+            let pt = crate::model::base_font_size(depth) * self.format_node().font_scale.unwrap_or(1.0);
+            if let Some(pt) = crate::app::syslook::size_box(ui, id, pt, crate::app::syslook::Take::Leave) {
                 self.exec_sel("node.font", json!({"size": pt}));
             }
             for (icon, tip, cmd, on) in [
