@@ -204,14 +204,16 @@ impl Session {
         }
         let alive = |n: NodeId| n < map.nodes.len() && map.nodes[n].alive;
         let focus = r.focus.filter(|&n| alive(n)).unwrap_or(target);
-        let has_id = params.get("id").is_some_and(|v| !v.is_null());
+        let has_id = !own_id(cmd) && params.get("id").is_some_and(|v| !v.is_null());
         let mut p = params.clone();
         if let Some(o) = p.as_object_mut() {
             let way = |v: &Json| match v.as_u64().map(|n| n as usize) {
                 Some(n) if alive(n) => json!({"at": Way::between(map, focus, n)}),
                 _ => v.clone(),
             };
-            o.remove("id");
+            if !own_id(cmd) {
+                o.remove("id");
+            }
             if has_id && for_map(cmd) {
                 o.insert("id".into(), way(&json!(target)));
             }

@@ -57,12 +57,17 @@ pub fn allowed(cmd: &str) -> bool {
 
 /// Befehle für die ganze Map oder mit eigenem Ziel: Sie hängen an keinem Thema.
 fn for_map(cmd: &str) -> bool {
-    const PREFIXES: [&str; 7] = ["style.", "page.", "map.", "view.", "tags.", "kanban.", "layout."];
-    const IDS: [&str; 12] = [
+    const PREFIXES: [&str; 8] = ["style.", "page.", "map.", "view.", "tags.", "kanban.", "layout.", "sheet."];
+    const IDS: [&str; 19] = [
         "arrow.add", "arrow.set", "arrow.remove", "arrow.style", "task.keepPlan", "task.dropPlan", "node.addFloating", "node.addMain", "node.sticky", "grid.set", "edit.replace",
-        "brainstorm.idea",
+        "brainstorm.idea", "comment.clear", "spell.ignore", "slide.auto", "slide.set", "slide.move", "slide.remove", "slide.clear",
     ];
     IDS.contains(&cmd) || PREFIXES.iter().any(|p| cmd.starts_with(p))
+}
+
+/// Befehle, deren `id` kein Thema nennt, sondern eine Vorlage.
+fn own_id(cmd: &str) -> bool {
+    cmd.starts_with("sheet.")
 }
 
 /// Parameter, die andere Themen nennen (außer `id` und `ids`).
@@ -74,6 +79,8 @@ fn topic_params(cmd: &str) -> &'static [&'static str] {
         "node.linkTo" | "node.linkBoth" => &["target"],
         "node.copyInto" => &["to"],
         "slide.set" => &["node"],
+        "kanban.move" | "kanban.sort" => &["column"],
+        "brainstorm.idea" => &["group"],
         _ => &[],
     }
 }
