@@ -249,13 +249,13 @@ impl Table {
             }
         }
         let cols = self.cols();
-        for r in a.row..a.row + a.rows {
+        for row in self.cells.iter_mut().skip(a.row).take(a.rows) {
             if insert {
-                self.cells[r].splice(a.col..a.col, (0..a.cols).map(|_| String::new()));
-                self.cells[r].truncate(cols);
+                row.splice(a.col..a.col, (0..a.cols).map(|_| String::new()));
+                row.truncate(cols);
             } else {
-                self.cells[r].drain(a.col..a.col + a.cols);
-                self.cells[r].resize(cols, String::new());
+                row.drain(a.col..a.col + a.cols);
+                row.resize(cols, String::new());
             }
         }
         self.fmt.remap(|r, c| {

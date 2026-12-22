@@ -82,8 +82,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let mode = str_param(p, "mode").unwrap_or("").to_string();
                 with_table(s, p, |t| {
                     let a = clip(t, a)?;
-                    for r in a.row..a.row + a.rows {
-                        for x in &mut t.cells[r][a.col..a.col + a.cols] {
+                    for row in t.cells.iter_mut().skip(a.row).take(a.rows) {
+                        for x in &mut row[a.col..a.col + a.cols] {
                             *x = crate::engine::change_case(x, &mode).ok_or_else(|| format!("unbekannte Schreibweise „{mode}“"))?;
                         }
                     }
