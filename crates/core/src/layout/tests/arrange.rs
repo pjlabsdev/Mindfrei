@@ -180,6 +180,88 @@ fn moved_topic_pushes_neighbours_out_of_the_frame() {
     assert_no_overlap(&l, "verschoben");
 }
 
+/// Freie Themen bleiben außerhalb der Umrandung der Mitte, auch nach einer Verschiebung.
+#[test]
+fn free_topics_stay_outside_the_root_frame() {
+    for seed in 1..=20 {
+        let mut m = dressed(seed);
+        m.nodes[m.root].boundary = Some("#3366ff".into());
+        let kid = m.nodes[m.root].children[0];
+        for (i, at) in [(160.0, 60.0), (-300.0, 10.0), (20.0, -90.0)].into_iter().enumerate() {
+            let f = m.add_child(m.root, &format!("Frei {i}"));
+            m.nodes[f].free = Some(at);
+        }
+        for offset in [None, Some((60.0, 500.0))] {
+            m.nodes[kid].offset = offset;
+            for kind in LayoutKind::ALL {
+                let l = compute(&m, kind, &measure);
+                let f = l.frames.iter().find(|f| f.id == m.root).unwrap();
+                for p in l.placed.iter().filter(|p| m.nodes[p.id].free.is_some()) {
+                    assert!(!in_frame(f, &p.rect), "{kind:?}, Map {seed}, {offset:?}: {} liegt in der Umrandung", p.id);
+                }
+            }
+        }
+    }
+}
+
+/// Präsentation Ast für Ast: die Umrandung umschließt nur, was schon zu sehen ist.
+#[test]
+fn frames_grow_with_the_presentation() {
+    let mut m = sample();
+    let a = m.nodes[m.root].children[0];
+    m.nodes[a].boundary = Some("#3366ff".into());
+    for kind in LayoutKind::ALL {
+        let l = compute(&m, kind, &|_, _| (80.0, 24.0));
+        let first = l.only(&m, &|id| id == m.root || id == a);
+        assert_eq!(first.frames.len(), 1, "{kind:?}");
+        assert_eq!(first.frames[0].rect, grow_rect(l.get(a).unwrap().rect, FRAME_PAD), "{kind:?}");
+        assert_eq!(l.only(&m, &|_| true).frames, l.frames, "{kind:?}");
+    }
+}
+
+/// Ringe: nur wer den Umriss selbst berührt, weicht aus, nicht wer in der Ecke seines Rechtecks liegt.
+#[test]
+fn ring_frames_use_their_outline() {
+    let outline = vec![(50.0, 0.0), (100.0, 50.0), (50.0, 100.0), (0.0, 50.0)];
+    let f = Frame { id: 0, rect: Rect { x: 0.0, y: 0.0, w: 100.0, h: 100.0 }, outline };
+    let at = |x: f32, y: f32| Rect { x, y, w: 10.0, h: 10.0 };
+    assert_eq!(f.way_out(&at(2.0, 2.0), false, true), 0.0);
+    assert!((f.way_out(&at(20.0, 30.0), false, true) - 20.0).abs() < 0.01);
+    assert!((f.way_out(&at(45.0, 45.0), true, false) - 55.0).abs() < 0.01);
+    let tiles = f.tiles();
+    assert!(tiles.iter().any(|r| r.contains(50.0, 50.0)) && !tiles.iter().any(|r| r.contains(10.0, 10.0)));
+    assert!(tiles.iter().all(|r| poly_hits(&f.outline, r)));
+}
+
+/// Beziehungen gehen auch um die Umrisse der Ringanordnungen herum.
+#[test]
+fn arrows_avoid_ring_frames() {
+    let mut hits = Vec::new();
+    let mut total = 0;
+    for seed in 1..=20 {
+        for kind in [LayoutKind::Bubble, LayoutKind::Sunburst] {
+            let mut m = dressed(seed);
+            let kids = m.nodes[m.root].children.clone();
+            for n in &mut m.nodes {
+                n.boundary = None;
+            }
+            if kids.len() < 3 {
+                continue;
+            }
+            m.nodes[kids[1]].boundary = Some("#3366ff".into());
+            m.arrows.push(crate::model::Arrow { from: kids[0], to: kids[2], label: String::new(), color: None, bend: None, look: None });
+            let l = compute(&m, kind, &measure);
+            let tiles = l.frames[0].tiles();
+            total += 1;
+            if crate::route::arrow_path(&l, 0).unwrap().iter().flat_map(|c| crate::route::sample(c, 60)).any(|(x, y)| tiles.iter().any(|r| r.contains(x, y))) {
+                hits.push(format!("{kind:?}, Map {seed}"));
+            }
+        }
+    }
+    // ein Fall bleibt: dort ist zwischen den Ringen kein Weg frei
+    assert!(hits.len() <= 1, "{} von {total} Beziehungen laufen durch eine Umrandung: {hits:?}", hits.len());
+}
+
 #[test]
 fn another_layout_drops_free_positions() {
     let mut s = Session::new(sample());

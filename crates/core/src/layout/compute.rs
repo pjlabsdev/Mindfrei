@@ -392,6 +392,11 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
 
     // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle. Liegt er auf schon
     // gesetzten Punkten, weicht er nach unten aus, bis nichts mehr verdeckt wird.
+    // Die Umrandung der Mitte umfasst sie nicht und hält sie außen.
+    let around = map.nodes[root].boundary.as_ref().and_then(|_| {
+        let (placed, _) = place(map.nodes.len(), &all.items, &all.callouts);
+        frames(map, root, kind, &placed, &all.summaries).into_iter().find(|f| f.id == root)
+    });
     for &c in &map.nodes[root].children {
         if let Some((fx, fy)) = map.nodes[c].free {
             let mut b = cx.block(c, Dir::Right);
@@ -402,6 +407,8 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             for _ in 0..400 {
                 let own = b.areas();
                 let hit = own.iter().filter_map(|r| taken.iter().filter(|o| overlaps(&grow_rect(*r, 6.0), o)).map(|o| o.bottom() + 6.0 - r.y).reduce(f32::max)).reduce(f32::max);
+                let out = around.iter().flat_map(|f| own.iter().map(|r| f.way_out(&grow_rect(*r, 6.0), false, false))).fold(0.0, f32::max);
+                let hit = if out > 0.0 { Some(hit.map_or(out, |h| h.max(out))) } else { hit };
                 match hit {
                     Some(dy) => b.shift(0.0, dy.max(12.0)),
                     None => break,

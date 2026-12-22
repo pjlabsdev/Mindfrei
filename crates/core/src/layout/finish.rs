@@ -4,20 +4,26 @@ use super::*;
 
 pub(super) type Links = Vec<(NodeId, Vec<(f32, f32)>)>;
 
-#[allow(clippy::too_many_arguments)]
-pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, axes: Vec<Vec<(f32, f32)>>, mut links: Links, joints: Joints) -> Layout {
-    let n = map.nodes.len();
+/// Punkte eines Blocks mit ihren Sprechblasen, dazu der Index je Punkt.
+pub(super) fn place(n: usize, items: &[(NodeId, Rect, Dir, usize)], callouts: &[(NodeId, Rect)]) -> (Vec<Placed>, Vec<Option<usize>>) {
     let mut index = vec![None; n];
-    let mut placed = Vec::with_capacity(all.items.len());
-    for (id, rect, dir, depth) in all.items {
+    let mut placed = Vec::with_capacity(items.len());
+    for &(id, rect, dir, depth) in items {
         index[id] = Some(placed.len());
         placed.push(Placed { id, rect, depth, dir, callout: None });
     }
-    for (id, r) in all.callouts {
+    for &(id, r) in callouts {
         if let Some(p) = index.get(id).copied().flatten().and_then(|i| placed.get_mut(i)) {
             p.callout = Some(r);
         }
     }
+    (placed, index)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, axes: Vec<Vec<(f32, f32)>>, mut links: Links, joints: Joints) -> Layout {
+    let n = map.nodes.len();
+    let (mut placed, index) = place(n, &all.items, &all.callouts);
     let mut summaries = all.summaries;
     let mut bounds = all.bbox;
     // Frei verschobene Punkte: Teilbaum um die gespeicherte Verschiebung versetzen.

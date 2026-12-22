@@ -14,6 +14,61 @@ pub struct Frame {
     pub outline: Vec<(f32, f32)>,
 }
 
+impl Frame {
+    /// Bereich der Fläche über dem Streifen `lo..hi`: waagrecht über einem Streifen in y
+    /// (`across`), sonst senkrecht über einem Streifen in x. None: der Streifen liegt daneben.
+    pub(crate) fn span(&self, lo: f32, hi: f32, across: bool) -> Option<(f32, f32)> {
+        let r = self.rect;
+        if self.outline.is_empty() {
+            let (along, range) = if across { ((r.y, r.bottom()), (r.x, r.right())) } else { ((r.x, r.right()), (r.y, r.bottom())) };
+            return (along.0 < hi && along.1 > lo).then_some(range);
+        }
+        let mut out: Option<(f32, f32)> = None;
+        for (i, &a) in self.outline.iter().enumerate() {
+            let b = self.outline[(i + 1) % self.outline.len()];
+            // u läuft über den Streifen, v ist der gesuchte Bereich
+            let ((au, av), (bu, bv)) = if across { ((a.1, a.0), (b.1, b.0)) } else { (a, b) };
+            if au.max(bu) < lo || au.min(bu) > hi {
+                continue;
+            }
+            let at = |u: f32| if (bu - au).abs() < 1e-3 { av } else { av + (bv - av) * (u - au) / (bu - au) };
+            let ends = if (bu - au).abs() < 1e-3 { [av, bv] } else { [at(au.clamp(lo, hi)), at(bu.clamp(lo, hi))] };
+            for v in ends {
+                out = Some(out.map_or((v, v), |(x, y)| (x.min(v), y.max(v))));
+            }
+        }
+        out
+    }
+
+    /// Weg, um den `r` ausweichen muss, bis es die Fläche nicht mehr berührt (0 = berührt nicht).
+    pub(super) fn way_out(&self, r: &Rect, across: bool, back: bool) -> f32 {
+        let (lo, hi, a, b) = if across { (r.y, r.bottom(), r.x, r.right()) } else { (r.x, r.right(), r.y, r.bottom()) };
+        match self.span(lo, hi, across) {
+            Some((p, q)) if a < q && b > p => if back { b - p } else { q - a },
+            _ => 0.0,
+        }
+    }
+
+    /// Die Fläche als Rechtecke für die Linienführung; ein Umriss wird in Streifen zerlegt.
+    pub(crate) fn tiles(&self) -> Vec<Rect> {
+        if self.outline.is_empty() {
+            return vec![self.rect];
+        }
+        let (y0, y1) = self.outline.iter().fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.1), b.max(p.1)));
+        let n = ((y1 - y0) / 14.0).ceil().clamp(1.0, 48.0);
+        let h = (y1 - y0) / n;
+        (0..n as usize)
+            .filter_map(|i| {
+                let y = y0 + h * i as f32;
+                // nur was in ganzer Höhe innen liegt: so ragt kein Streifen über den Umriss
+                let ((a, b), (c, d)) = (self.span(y, y, true)?, self.span(y + h, y + h, true)?);
+                let (x0, x1) = (a.max(c), b.min(d));
+                (x1 > x0).then_some(Rect { x: x0, y, w: x1 - x0, h })
+            })
+            .collect()
+    }
+}
+
 /// Klammer und Beschriftung einer Zusammenfassung.
 pub(super) fn summary_area(s: &SummaryBox) -> Rect {
     let (a, b) = (s.span.0.min(s.span.1), s.span.0.max(s.span.1));
@@ -50,7 +105,7 @@ pub(super) fn frames(map: &Map, root: NodeId, kind: LayoutKind, placed: &[Placed
             let mut outline = Vec::new();
             if round {
                 nested[p.id] += 1;
-                outline = hull(map, placed, p.id, FRAME_PAD * nested[p.id] as f32);
+                outline = hull(map, root, placed, p.id, FRAME_PAD * nested[p.id] as f32);
             }
             out.push(Frame { id: p.id, rect: r, outline });
         }
@@ -72,11 +127,11 @@ impl Placed {
 }
 
 /// Konvexe Hülle um den Teilbaum von `id`, mit Rand.
-fn hull(map: &Map, placed: &[Placed], id: NodeId, pad: f32) -> Vec<(f32, f32)> {
+fn hull(map: &Map, root: NodeId, placed: &[Placed], id: NodeId, pad: f32) -> Vec<(f32, f32)> {
     let mut inside = std::collections::HashSet::from([id]);
     let mut pts = Vec::new();
     for p in placed {
-        if p.id != id && !map.nodes[p.id].parent.is_some_and(|q| inside.contains(&q)) {
+        if p.id != id && !(p.dir_kept(map, root) && map.nodes[p.id].parent.is_some_and(|q| inside.contains(&q))) {
             continue;
         }
         inside.insert(p.id);
@@ -111,6 +166,18 @@ pub(super) fn settle(map: &Map, root: NodeId, kind: LayoutKind, placed: &mut [Pl
         let all = frames(map, root, kind, placed, summaries);
         let mut pushed = false;
         'frames: for f in &all {
+            // freie Themen gehören nicht zur Umrandung der Mitte
+            if f.id == root {
+                for &s in map.nodes[root].children.iter().filter(|&&s| map.nodes[s].free.is_some() && index[s].is_some()) {
+                    let areas = branch_areas(map, placed, index, summaries, s);
+                    let by = clearance(&areas, f, false, false);
+                    if by > 0.0 {
+                        push(map, placed, index, summaries, moved, s, (0.0, by), &mut Vec::new());
+                        pushed = true;
+                        break 'frames;
+                    }
+                }
+            }
             let mut inner = f.id;
             while let Some(par) = map.nodes[inner].parent.filter(|&p| inner != root && index[p].is_some()) {
                 for &s in map.nodes[par].children.iter().filter(|&&s| s != inner) {
@@ -119,7 +186,7 @@ pub(super) fn settle(map: &Map, root: NodeId, kind: LayoutKind, placed: &mut [Pl
                     let areas = branch_areas(map, placed, index, summaries, s);
                     let across = matches!(own.1, Dir::Down | Dir::Up | Dir::Spine);
                     let back = if across { own.0.center().0 < node.center().0 } else { own.0.center().1 < node.center().1 };
-                    let by = clearance(&areas, f.rect, across, back);
+                    let by = clearance(&areas, f, across, back);
                     if by > 0.0 {
                         let by = if back { -by } else { by };
                         push(map, placed, index, summaries, moved, s, if across { (by, 0.0) } else { (0.0, by) }, &mut vec![inner]);
@@ -139,22 +206,15 @@ pub(super) fn settle(map: &Map, root: NodeId, kind: LayoutKind, placed: &mut [Pl
     }
 }
 
-/// Weg, um den `areas` in eine Richtung rücken müssen, bis keine mehr `r` berührt.
-fn clearance(areas: &[Rect], r: Rect, across: bool, back: bool) -> f32 {
+/// Weg, um den `areas` in eine Richtung rücken müssen, bis keine mehr die Umrandung berührt.
+fn clearance(areas: &[Rect], f: &Frame, across: bool, back: bool) -> f32 {
     let mut by = 0.0f32;
     for _ in 0..64 {
         let sign = if back { -by } else { by };
         let (dx, dy) = if across { (sign, 0.0) } else { (0.0, sign) };
         let more = areas
             .iter()
-            .map(|a| Rect { x: a.x + dx, y: a.y + dy, ..*a })
-            .filter(|a| overlaps(a, &r))
-            .map(|a| match (across, back) {
-                (true, true) => a.right() - r.x,
-                (true, false) => r.right() - a.x,
-                (false, true) => a.bottom() - r.y,
-                (false, false) => r.bottom() - a.y,
-            })
+            .map(|a| f.way_out(&Rect { x: a.x + dx, y: a.y + dy, ..*a }, across, back))
             .fold(0.0, f32::max);
         if more <= 0.0 {
             break;

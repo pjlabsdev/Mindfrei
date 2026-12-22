@@ -36,7 +36,7 @@ pub(super) fn stretch(path: &Path, (oa, na): (Rect, Rect), (ob, nb): (Rect, Rect
 /// Umrandungen, zu denen keines der beiden Enden gehört: die Beziehung läuft außen herum.
 fn foreign_frames<'a>(layout: &'a Layout, map: &'a Map, from: NodeId, to: NodeId) -> impl Iterator<Item = Rect> + 'a {
     let has = move |f: NodeId, id: NodeId| f == id || map.is_ancestor(f, id);
-    layout.frames.iter().filter(move |f| f.outline.is_empty() && !has(f.id, from) && !has(f.id, to)).map(|f| f.rect)
+    layout.frames.iter().filter(move |f| !has(f.id, from) && !has(f.id, to)).flat_map(|f| f.tiles())
 }
 
 /// Weg einer Beziehung bei gegebenen Hindernissen (Äste und die Beziehungen davor).

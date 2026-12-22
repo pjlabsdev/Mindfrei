@@ -144,16 +144,19 @@ impl Layout {
                 if keep(a.from) && keep(a.to) { self.arrow_paths.get(i).cloned().flatten() } else { None }
             })
             .collect();
+        let summaries: Vec<SummaryBox> = self.summaries.iter().filter(|s| keep(s.id)).cloned().collect();
+        // Umrandungen nur um das, was schon zu sehen ist
+        let frames = frames::frames(map, self.root, self.kind, &placed, &summaries);
         Layout {
             placed,
             index,
             bounds: self.bounds,
             kind: self.kind,
             root: self.root,
-            summaries: self.summaries.iter().filter(|s| keep(s.id)).cloned().collect(),
+            summaries,
             axes: self.axes.clone(),
             links: self.links.iter().filter(|(i, _)| keep(*i)).cloned().collect(),
-            frames: self.frames.iter().filter(|f| keep(f.id)).cloned().collect(),
+            frames,
             curves: std::sync::Arc::new(curves),
             arrow_paths: std::sync::Arc::new(arrows),
             plain_bounds: self.plain_bounds,
