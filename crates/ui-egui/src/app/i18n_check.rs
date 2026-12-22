@@ -62,6 +62,7 @@ impl Check {
         app.s = Session::new(m);
         app.s.sel = a;
         app.show_panel = true;
+        super::inspector::open_all(&ctx);
         app.slides.open = true;
         Check { ctx, app, seen: Default::default() }
     }

@@ -442,10 +442,8 @@ MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Mapas mentales y esquemas
 Importiert: {} ({} Punkte)	Importado: {} ({} temas)
 Neue Mindmap	Nuevo mapa mental
-Link öffnen ↗	Abrir enlace ↗
 Füllung	Relleno
 Änderung	Cambio
-Ebene {} · {} Unterpunkte · {} Punkte gesamt	Nivel {} · {} subtemas · {} temas en total
 Beziehung umkehren	Invertir relación
 Ende	Fin
 Verantwortlich	Responsable
@@ -2936,7 +2934,6 @@ Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Ma
 Diese Beziehung löschen; die Punkte bleiben	Eliminar esta relación; los puntos se conservan
 Erscheint nach	Aparece después de
 Freies Thema wird zum Hauptast	El tema libre se convierte en tema principal
-Gruppen und ihre Tags anlegen, ändern oder löschen	Crear, cambiar o eliminar grupos y sus etiquetas
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamaño, color, cursiva y subrayado de nuevo como en el diseño
 Hauptast links vom zentralen Thema	Tema principal a la izquierda del tema central
 Hauptast rechts vom zentralen Thema	Tema principal a la derecha del tema central
@@ -2946,7 +2943,6 @@ Infotext über Symbolen ohne Beschriftung zeigen	Mostrar información sobre los 
 Infotexte	Información emergente
 Karten in jeder Spalte sortieren	Ordenar las tarjetas de cada columna
 Kommentar mit Name und Datum an den Punkt hängen	Añadir al punto un comentario con nombre y fecha
-Linienstärke in Punkt	Grosor de línea en puntos
 Neue Zeile für eine Tag-Gruppe	Nueva fila para un grupo de etiquetas
 Pfeilspitze ein- oder ausschalten	Activar o desactivar la punta de flecha
 Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Eliminar inicio, fin, responsable y progreso; el punto se conserva
@@ -3371,3 +3367,5 @@ Vorheriger	Anterior
 Nächster	Siguiente
 Seite {seite} von {seiten}	Página {seite} de {seiten}
 Jetzt ausrichten	Alinear ahora
+Eigenschaften schließen	Cerrar propiedades
+Ast|Seite	Lado

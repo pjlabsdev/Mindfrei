@@ -1,0 +1,85 @@
+//! Abschnitte „Aufgabe“ (mit Erinnerung) und „Tags“.
+
+use super::*;
+use crate::app::syslook::{pane_button, pane_toggle, Slider};
+use crate::i18n::{tr, trc};
+use egui::{TextEdit, Ui};
+
+impl Mindfrei {
+    pub(super) fn task_section(&mut self, ui: &mut Ui, id: NodeId) {
+        let focus = std::mem::take(&mut self.focus_task);
+        let n = self.s.map.nodes[id].clone();
+        let progress = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok());
+        let owner = n.attr(crate::model::TASK_OWNER).unwrap_or("").to_string();
+        let hint = [owner.clone(), progress.map(|p| format!("{p:.0} %")).unwrap_or_default()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" · ");
+        section(ui, "Aufgabe", Sec { reveal: focus, hint, ..Sec::open() }, |ui| {
+            for (label, end) in [("Start", false), ("Ende", true)] {
+                row(ui, trc("Aufgabe", label), |ui| self.task_date_field(ui, id, end, focus && !end));
+            }
+            row(ui, trc("Aufgabe", "Verantwortlich"), |ui| {
+                let mut v = owner;
+                let r = ui.add(TextEdit::singleline(&mut v).hint_text(tr("Name")).desired_width(ui.available_width()));
+                self.panel_snap(&r);
+                if r.changed() {
+                    self.s.map.nodes[id].set_attr(crate::model::TASK_OWNER, (!v.is_empty()).then_some(v.as_str()));
+                    self.s.dirty = true;
+                }
+            });
+            row(ui, tr("Fortschritt"), |ui| {
+                let mut p = progress.unwrap_or(0.0);
+                let had = n.attr(crate::model::TASK_PROGRESS).is_some();
+                // Regler und Zahl füllen zusammen die Spalte der Felder
+                ui.spacing_mut().slider_width = (ui.available_width() - 52.0).max(40.0);
+                let r = ui.add(Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
+                if r.drag_started() || (r.changed() && !r.dragged()) {
+                    self.s.checkpoint("Fortschritt");
+                }
+                if r.changed() || (r.clicked() && !had) {
+                    self.s.map.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(&format!("{p:.0}")));
+                    self.s.dirty = true;
+                }
+            });
+            let remind = n.prop(crate::model::P_REMIND);
+            row(ui, tr("Erinnerung"), |ui| {
+                if pane_button(ui, None, remind.unwrap_or(tr("Festlegen …"))).tip(tr("Datum und Uhrzeit der Erinnerung wählen")).clicked() {
+                    self.run("node.remindEdit");
+                }
+            });
+            if n.has_task() && pane_button(ui, Icon::Delete, tr("Aufgabe entfernen")).tip(tr("Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt")).clicked() {
+                self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
+            }
+        });
+    }
+
+    pub(super) fn tags_section(&mut self, ui: &mut Ui, id: NodeId) {
+        let have = self.s.map.nodes[id].tags();
+        let focus = std::mem::take(&mut self.focus_tags);
+        section(ui, "Tags", Sec { reveal: focus, hint: have.join(", "), ..Sec::open() }, |ui| {
+            let mut tags = self.s.map.nodes[id].attr(crate::model::TAGS).unwrap_or("").to_string();
+            let r = ui.add(TextEdit::singleline(&mut tags).hint_text(tr("mit Komma trennen")).desired_width(f32::INFINITY));
+            if focus {
+                r.request_focus();
+            }
+            self.panel_snap(&r);
+            if r.changed() {
+                self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));
+                self.s.dirty = true;
+            }
+            for (group, tags) in mindfrei_core::content::tag_groups(&self.s.map) {
+                ui.label(egui::RichText::new(group).size(12.0).weak());
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    for t in tags {
+                        if pane_toggle(ui, have.contains(&t), &t).tip(tr("Tag am Punkt setzen oder entfernen")).clicked() {
+                            let ids = self.targets();
+                            self.exec("node.tag", json!({"ids": ids, "tag": t}));
+                        }
+                    }
+                });
+            }
+            if pane_button(ui, Icon::Tag, tr("Tag-Gruppen bearbeiten …")).tip(tr("Feste Auswahl von Tags, z. B. Status oder Priorität.")).clicked() {
+                self.run("tags.groupsEdit");
+            }
+        });
+    }
+}

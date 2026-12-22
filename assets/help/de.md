@@ -85,7 +85,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
 - Unten rechts finden Sie den Zoom-Regler mit Prozentanzeige.
-- **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten.
+- **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
 
 # Punkte anlegen und bearbeiten {#bearbeiten}

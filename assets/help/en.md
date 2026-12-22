@@ -85,7 +85,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
 - At the bottom right you find the zoom slider with the percentage.
-- **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic.
+- **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
 # Creating and editing topics {#bearbeiten}

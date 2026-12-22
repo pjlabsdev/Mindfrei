@@ -442,10 +442,8 @@ MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Cartes mentales et plans
 Importiert: {} ({} Punkte)	Importé : {} ({} sujets)
 Neue Mindmap	Nouvelle carte mentale
-Link öffnen ↗	Ouvrir le lien ↗
 Füllung	Remplissage
 Änderung	Modification
-Ebene {} · {} Unterpunkte · {} Punkte gesamt	Niveau {} · {} sous-sujets · {} sujets au total
 Beziehung umkehren	Inverser la relation
 Ende	Fin
 Verantwortlich	Responsable
@@ -2936,7 +2934,6 @@ Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Ma
 Diese Beziehung löschen; die Punkte bleiben	Supprimer cette relation ; les sujets restent
 Erscheint nach	Apparaît après
 Freies Thema wird zum Hauptast	Le sujet libre devient un sujet principal
-Gruppen und ihre Tags anlegen, ändern oder löschen	Créer, modifier ou supprimer des groupes et leurs étiquettes
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Taille, couleur, italique et soulignement à nouveau comme dans le thème
 Hauptast links vom zentralen Thema	Sujet principal à gauche du sujet central
 Hauptast rechts vom zentralen Thema	Sujet principal à droite du sujet central
@@ -2946,7 +2943,6 @@ Infotext über Symbolen ohne Beschriftung zeigen	Afficher une info-bulle sur les
 Infotexte	Info-bulles
 Karten in jeder Spalte sortieren	Trier les cartes de chaque colonne
 Kommentar mit Name und Datum an den Punkt hängen	Joindre au sujet un commentaire avec nom et date
-Linienstärke in Punkt	Épaisseur du trait en points
 Neue Zeile für eine Tag-Gruppe	Nouvelle ligne pour un groupe d’étiquettes
 Pfeilspitze ein- oder ausschalten	Activer ou désactiver la pointe de flèche
 Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Supprimer début, fin, responsable et avancement ; le sujet reste
@@ -3371,3 +3367,5 @@ Vorheriger	Précédent
 Nächster	Suivant
 Seite {seite} von {seiten}	Page {seite} sur {seiten}
 Jetzt ausrichten	Aligner maintenant
+Eigenschaften schließen	Fermer les propriétés
+Ast|Seite	Côté

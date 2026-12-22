@@ -1,10 +1,19 @@
-//! Seitenleiste mit den Eigenschaften des gewählten Punkts.
+//! Seitenleiste mit den Eigenschaften des gewählten Punkts, aufgebaut wie die Aufgabenbereiche
+//! in Office: fester Kopf, darunter aufklappbare Abschnitte.
 
-use crate::app::syslook::{pane_button, pane_menu, pane_toggle, popup, SysUi as _};
 use super::icons::Icon;
 use super::*;
 
+mod arrow;
+mod extras;
+mod parts;
+mod plan;
 mod title_block;
+mod topic;
+
+#[cfg(test)]
+pub(super) use parts::open_all;
+use parts::{caption, colors, number, pane_head, row, scroll, section, Sec};
 
 impl Mindfrei {
     pub(super) fn inspector(&mut self, ui: &mut egui::Ui) {
@@ -14,307 +23,35 @@ impl Mindfrei {
             return;
         }
         let id = self.s.sel;
-        let depth = self.s.map.depth(id);
-        ui.add_space(6.0);
-        ui.heading(crate::i18n::tr("Eigenschaften"));
-        ui.add_space(4.0);
-
-
-        ui.label(crate::i18n::tr("Text"));
-        let mut text = self.s.map.nodes[id].text.clone();
-        let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
-        self.panel_snap(&r);
-        if r.changed() {
-            self.s.map.nodes[id].text = text;
-            self.run_search();
+        if pane_head(ui, crate::i18n::tr("Eigenschaften"), |ui| self.topic_card(ui, id)) {
+            self.show_panel = false;
         }
-
-        ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.label(crate::i18n::tr("Notiz"));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                // Aufzählungsformate wie in Word: Punkt, Zahl, römisch, Buchstaben, Klammern
-                let list = pane_menu(ui, crate::i18n::tr("Aufzählung")).tip(crate::i18n::tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));
-                popup(&list).show(|ui| {
-                    for (style, label) in [
-                        ("bullet", "• Punkt"),
-                        ("dash", "– Strich"),
-                        ("check", "☐ Kästchen"),
-                        ("number", "1. 2. 3."),
-                        ("paren", "1) 2) 3)"),
-                        ("parens", "(1) (2) (3)"),
-                        ("roman", "I. II. III."),
-                        ("romanLower", "i. ii. iii."),
-                        ("letter", "A. B. C."),
-                        ("letterLower", "a) b) c)"),
-                        ("none", "Ohne Aufzählung"),
-                    ] {
-                        if ui.button(crate::i18n::tr(label)).clicked() {
-                            self.exec_sel("note.list", json!({"style": style}));
-                            ui.close();
-                        }
-                    }
-                });
-            });
+        scroll(ui, |ui| {
+            self.arrow_section(ui);
+            self.content_section(ui, id);
+            self.task_section(ui, id);
+            self.format_section(ui, id);
+            self.tags_section(ui, id);
+            self.object_sections(ui, id);
+            self.picture_section(ui, id);
+            self.callout_section(ui, id);
+            self.comments_section(ui, id);
         });
-        let mut note = self.s.map.nodes[id].note.clone();
-        let r = ui.add(
-            egui::TextEdit::multiline(&mut note)
-                .desired_rows(5)
-                .desired_width(f32::INFINITY)
-                .hint_text(crate::i18n::tr("Details, Quellen, Gedanken …")),
-        );
-        if self.focus_note {
-            r.request_focus();
-            self.focus_note = false;
-        }
-        self.panel_snap(&r);
-        if r.changed() {
-            self.s.map.nodes[id].note = note;
-        }
-
-        ui.add_space(4.0);
-        ui.label(crate::i18n::tr("Link"));
-        let mut link = self.s.map.nodes[id].link.clone().unwrap_or_default();
-        let r = ui.add(egui::TextEdit::singleline(&mut link).hint_text(crate::i18n::tr("https://…")).desired_width(f32::INFINITY));
-        if self.focus_link {
-            r.request_focus();
-            self.focus_link = false;
-        }
-        self.panel_snap(&r);
-        if r.changed() {
-            self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
-        }
-        if let Some(l) = self.s.map.nodes[id].link.clone() {
-            // über denselben Weg wie in der Map: auch Punkte, Dateien und Adressen ohne https://
-            if ui.link(crate::i18n::tr("Link öffnen ↗")).tip(l).clicked() {
-                let ctx = ui.ctx().clone();
-                self.follow_link(&ctx, id);
-            }
-        }
-
-        ui.add_space(8.0);
-        ui.separator();
-        ui.label(crate::i18n::tr(if depth >= 2 { "Markierung" } else { "Füllung" }));
-        ui.horizontal_wrapped(|ui| {
-            for (name, col) in MARKERS {
-                let current = self.s.map.nodes[id].background.as_deref() == col;
-                if swatch_value(ui, col, current, name).clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].background = col.map(String::from);
-                }
-            }
-            let cur = self.s.map.nodes[id].background.clone();
-            let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
-            self.color_wheel(ui, colors_ui::ColorTarget::Exec("format.marker", "color", json!({"id": id})), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true });
-        });
-        if depth >= 1 {
-            let branch = self.s.map.branch_of(id).unwrap_or(id);
-            ui.label(crate::i18n::tr("Astfarbe"));
-            ui.horizontal_wrapped(|ui| {
-                let palette = self.branch_choices();
-                if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[branch].color = None;
-                }
-                if swatch_none(ui, theme::is_no_color(self.s.map.nodes[branch].color.as_deref())).clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[branch].color = Some(theme::NO_COLOR.into());
-                }
-                for c in palette {
-                    let hex = to_hex(c);
-                    let current = self.s.map.nodes[branch].color.as_deref().map(|s| s.eq_ignore_ascii_case(&hex)).unwrap_or(false);
-                    if swatch(ui, c, current, &hex).clicked() {
-                        self.s.checkpoint("Änderung");
-                        self.s.map.nodes[branch].color = Some(hex);
-                    }
-                }
-                self.branch_wheel(ui, branch);
-            });
-        }
-        if depth == 1 && self.s.map.style.layout.two_sided() {
-            ui.horizontal(|ui| {
-                ui.label(crate::i18n::tr("Seite"));
-                let side = self.s.map.nodes[id].side;
-                if pane_toggle(ui, side == Side::Left, crate::i18n::tr("links")).tip(crate::i18n::tr("Hauptast links vom zentralen Thema")).clicked() && side != Side::Left {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].side = Side::Left;
-                }
-                if pane_toggle(ui, side == Side::Right, crate::i18n::tr("rechts")).tip(crate::i18n::tr("Hauptast rechts vom zentralen Thema")).clicked() && side != Side::Right {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].side = Side::Right;
-                }
-            });
-        }
-        self.inspector_extras(ui, id);
-        self.inspector_more(ui, id);
-        self.inspector_content(ui, id);
-        ui.add_space(8.0);
-        ui.separator();
-        ui.small(crate::i18n::trf("Ebene {} · {} Unterpunkte · {} Punkte gesamt", &[&depth, &self.s.map.nodes[id].children.len(), &self.s.map.count()]));
     }
 
-    /// Aufgabe, Tags, Symbole, Zusammenfassung, Umrandung, Beziehungen.
-    pub(super) fn inspector_extras(&mut self, ui: &mut egui::Ui, id: NodeId) {
+    /// Welcher Punkt gemeint ist: Astfarbe, Text, Ebene und Zahl der Unterpunkte.
+    fn topic_card(&self, ui: &mut egui::Ui, id: NodeId) {
         let k = ribbon::Tok::of(self.theme());
-        let head = |ui: &mut egui::Ui, t: &str| {
-            ui.add_space(8.0);
-            ui.separator();
-            ui.label(egui::RichText::new(crate::i18n::tr(t)).strong());
+        let n = &self.s.map.nodes[id];
+        let depth = self.s.map.depth(id);
+        let kind = match depth {
+            _ if n.free.is_some() => crate::i18n::tr("Freies Thema").to_string(),
+            0 => crate::i18n::tr("Zentrales Thema").to_string(),
+            1 => crate::i18n::tr("Hauptast").to_string(),
+            _ => crate::i18n::trf("Ebene {}", &[&depth]),
         };
-
-        // Beziehung (ausgewählter Pfeil)
-        if let Some(i) = self.sel_arrow.filter(|&i| i < self.s.map.arrows.len()) {
-            head(ui, "Beziehung");
-            let a = self.s.map.arrows[i].clone();
-            ui.small(format!(
-                "{}  →  {}",
-                self.s.map.nodes[a.from].text.lines().next().unwrap_or(""),
-                self.s.map.nodes[a.to].text.lines().next().unwrap_or("")
-            ));
-            let mut label = a.label.clone();
-            let r = ui.add(egui::TextEdit::singleline(&mut label).hint_text(crate::i18n::tr("Beschriftung")).desired_width(f32::INFINITY));
-            self.panel_snap(&r);
-            if r.changed() {
-                self.s.map.arrows[i].label = label;
-                self.s.dirty = true;
-            }
-            if !self.s.map.arrows[i].label.is_empty() {
-                self.label_format_row(ui, mindfrei_core::textfmt::arrow(&a), json!({"part": "arrow", "index": i}));
-            }
-            self.arrow_look_ui(ui, i);
-            ui.horizontal(|ui| {
-                if pane_button(ui, None, crate::i18n::tr("Umkehren")).tip(crate::i18n::tr("Anfang und Ende der Beziehung tauschen")).clicked() {
-                    self.s.checkpoint("Beziehung umkehren");
-                    let ar = &mut self.s.map.arrows[i];
-                    std::mem::swap(&mut ar.from, &mut ar.to);
-                }
-                if pane_button(ui, Icon::Delete, crate::i18n::tr("Löschen")).tip(crate::i18n::tr("Diese Beziehung löschen; die Punkte bleiben")).clicked() {
-                    self.exec("arrow.remove", json!({"index": i}));
-                    self.sel_arrow = None;
-                }
-            });
-        }
-
-        // Aufgabe
-        head(ui, "Aufgabe");
-        let open_task = std::mem::take(&mut self.focus_task);
-        let n = self.s.map.nodes[id].clone();
-        egui::Grid::new("task").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-            for (label, end) in [("Start", false), ("Ende", true)] {
-                ui.label(crate::i18n::trc("Aufgabe", label));
-                self.task_date_field(ui, id, end, open_task && !end);
-                ui.end_row();
-            }
-            ui.label(crate::i18n::trc("Aufgabe", "Verantwortlich"));
-            let mut v = n.attr(crate::model::TASK_OWNER).unwrap_or("").to_string();
-            let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(crate::i18n::tr("Name")).desired_width(150.0));
-            self.panel_snap(&r);
-            if r.changed() {
-                self.s.map.nodes[id].set_attr(crate::model::TASK_OWNER, (!v.is_empty()).then_some(v.as_str()));
-                self.s.dirty = true;
-            }
-            ui.end_row();
-            ui.label(crate::i18n::tr("Fortschritt"));
-            let mut p: f32 = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse().ok()).unwrap_or(0.0);
-            let had = n.attr(crate::model::TASK_PROGRESS).is_some();
-            let r = ui.add(crate::app::syslook::Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
-            if r.drag_started() || (r.changed() && !r.dragged()) {
-                self.s.checkpoint("Fortschritt");
-            }
-            if r.changed() || (r.clicked() && !had) {
-                self.s.map.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(&format!("{p:.0}")));
-                self.s.dirty = true;
-            }
-            ui.end_row();
-        });
-        if n.has_task() && pane_button(ui, Icon::Delete, crate::i18n::tr("Aufgabe entfernen")).tip(crate::i18n::tr("Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt")).clicked() {
-            self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
-        }
-
-        // Tags
-        head(ui, "Tags");
-        let mut tags = n.attr(crate::model::TAGS).unwrap_or("").to_string();
-        let r = ui.add(egui::TextEdit::singleline(&mut tags).hint_text(crate::i18n::tr("mit Komma trennen")).desired_width(f32::INFINITY));
-        if std::mem::take(&mut self.focus_tags) {
-            r.request_focus();
-        }
-        self.panel_snap(&r);
-        if r.changed() {
-            self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));
-            self.s.dirty = true;
-        }
-
-        // Symbole
-        if !n.icons.is_empty() {
-            head(ui, "Symbole");
-            ui.horizontal_wrapped(|ui| {
-                for ic in n.icons.clone() {
-                    let (r, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
-                    if resp.hovered() {
-                        ui.painter().rect_filled(r, 4.0, k.hover);
-                    }
-                    draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, &ic, r.center(), 17.0);
-                    if resp.tip_icon(format!("{} – Klick entfernt", ribbon::icon_label(&ic))).clicked() {
-                        self.exec("node.icon", json!({"id": id, "icon": ic}));
-                    }
-                }
-            });
-        }
-
-        // Zusammenfassung
-        if let Some(sm) = n.summary.clone() {
-            head(ui, "Zusammenfassung");
-            let mut t = sm;
-            let r = ui.add(egui::TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY));
-            self.panel_snap(&r);
-            if r.changed() {
-                self.s.map.nodes[id].summary = Some(t);
-                self.s.dirty = true;
-            }
-            self.label_format_row(ui, mindfrei_core::textfmt::summary(&n), json!({"part": "summary", "id": id}));
-        }
-
-        // Umrandung
-        if n.boundary.is_some() {
-            head(ui, "Umrandung");
-            ui.horizontal_wrapped(|ui| {
-                for c in BOUNDARIES {
-                    let col = parse_hex(c).unwrap_or(Color32::GRAY);
-                    if swatch(ui, col, n.boundary.as_deref() == Some(c), c).clicked() {
-                        self.exec("node.boundary", json!({"id": id, "color": c}));
-                    }
-                }
-                self.color_wheel(ui, colors_ui::ColorTarget::Exec("node.boundary", "color", json!({"id": id})), n.boundary.as_deref(), &BOUNDARIES, Default::default());
-                if pane_button(ui, Icon::Delete, crate::i18n::tr("Entfernen")).tip(crate::i18n::tr("Umrandung entfernen; die Punkte bleiben")).clicked() {
-                    self.exec("node.boundary", json!({"id": id, "color": null}));
-                }
-            });
-        }
-
-        // Beziehungen dieses Punkts
-        let rel: Vec<usize> = (0..self.s.map.arrows.len()).filter(|&i| self.s.map.arrows[i].from == id || self.s.map.arrows[i].to == id).collect();
-        if !rel.is_empty() {
-            head(ui, "Beziehungen");
-            for i in rel {
-                let a = &self.s.map.arrows[i];
-                let other = if a.from == id { a.to } else { a.from };
-                let arrow = if a.from == id { "→" } else { "←" };
-                let label = if a.label.is_empty() { String::new() } else { format!(" ({})", a.label) };
-                let txt = format!("{arrow} {}{label}", self.s.map.nodes[other].text.lines().next().unwrap_or(""));
-                if ui.selectable_label(self.sel_arrow == Some(i), txt).clicked() {
-                    self.sel_arrow = Some(i);
-                }
-            }
-        }
-
-        // Freies Thema
-        if n.free.is_some() {
-            head(ui, "Freies Thema");
-            if pane_button(ui, Icon::MainBranch, crate::i18n::tr("An das zentrale Thema anhängen")).tip(crate::i18n::tr("Freies Thema wird zum Hauptast")).clicked() {
-                self.exec("node.attach", json!({"id": id}));
-            }
-        }
+        let sub = format!("{kind} · {}", crate::i18n::trf("Unterpunkte: {}", &[&n.children.len()]));
+        parts::card(ui, &k, draw::branch_color(&self.s.map, self.theme(), id), n.text.lines().next().unwrap_or(""), &sub);
     }
 
     pub(super) fn set_layout(&mut self, kind: LayoutKind) {
@@ -329,9 +66,6 @@ impl Mindfrei {
         self.s.map.depth(id).saturating_sub(base)
     }
 }
-
-/// Vorschläge für die Farbe einer Umrandung
-const BOUNDARIES: [&str; 6] = ["#9ad7d3", "#f6c3c3", "#fbe29a", "#bfe3c8", "#c6d9f5", "#dccbf3"];
 
 pub(super) fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
@@ -389,3 +123,6 @@ pub(super) fn sanitize(s: &str) -> String {
         s.chars().take(60).collect()
     }
 }
+
+#[cfg(test)]
+mod tests;

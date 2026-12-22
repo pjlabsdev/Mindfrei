@@ -32,9 +32,8 @@ impl Panel {
         let texts = self.frame(vec![]);
         // im Seitenbereich, nicht der Reiter „Start“ im Menüband
         let row = texts.iter().filter(|(s, r)| s == label && r.left() > 1200.0).map(|(_, r)| r.center().y).next_back().expect("Feld fehlt");
-        let name = texts.iter().find(|(s, _)| s == "Verantwortlich").expect("Aufgabe fehlt").1;
-        // rechts am Knopf: dort darf der Rollbalken nicht darüberliegen
-        self.click(pos2(name.left() + 94.0 + 150.0 - 8.0, row))
+        // rechts am Knopf (22 Rand der Leiste): dort darf der Rollbalken nicht darüberliegen
+        self.click(pos2(1600.0 - 22.0 - 8.0, row))
     }
 }
 
