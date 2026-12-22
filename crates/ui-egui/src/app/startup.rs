@@ -9,6 +9,9 @@ impl Mindfrei {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
             mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
             mindfrei_core::sheet::set_library_dir(dir.join("Normblätter"));
+            if std::env::var_os("MINDFREI_FARBEN").is_none() {
+                mindfrei_core::colors::set_file(dir.join("Farben.json"));
+            }
         }
         let settings: Settings = cc
             .storage
@@ -39,6 +42,9 @@ impl Mindfrei {
     pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
+        // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
+        #[cfg(test)]
+        mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -161,6 +167,9 @@ impl Mindfrei {
             tb_sel: None,
             tb_edit: None,
             sheet_dlg: None,
+            color_dlg: None,
+            own_colors: Default::default(),
+            recent_colors: settings.recent_colors.clone(),
             tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,
@@ -215,6 +224,25 @@ impl Mindfrei {
         } else {
             self.themes.iter().find(|t| t.dark == dark).unwrap_or(t)
         }
+    }
+
+    /// Astfarben zur Auswahl (höchstens acht, ohne doppelte): die Akzente des Farbschemas, sonst die
+    /// Astfarben des Farbthemas. Designs ohne Regenbogen haben davon nur ein oder zwei.
+    pub(super) fn branch_choices(&self) -> Vec<Color32> {
+        use mindfrei_core::edraw;
+        let st = &self.s.map.style;
+        let pal = st.palette.and_then(edraw::palette).or_else(|| st.design.and_then(edraw::design).and_then(|d| edraw::palette(d.palette)));
+        let all: Vec<Color32> = match pal {
+            Some(p) => p.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect(),
+            None => self.theme().branches.clone(),
+        };
+        let mut out: Vec<Color32> = Vec::new();
+        for c in all {
+            if !out.contains(&c) && out.len() < 8 {
+                out.push(c);
+            }
+        }
+        out
     }
 
     /// Farbthema einer Gestaltung: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,

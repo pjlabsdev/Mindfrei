@@ -184,7 +184,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Lien et pièce jointe
 
-- **Lien** enregistre une adresse web ou un fichier. Un `Alt`-clic sur le sujet (ou un clic sur l’icône du lien) l’ouvre. `⌘K` insère un lien.
+- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien.
 - **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
@@ -279,6 +279,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Ligne de branche :** épaisseur, type de trait et flèche de la ligne qui mène à ce sujet.
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
 - **Marqueur :** fond coloré comme avec un surligneur.
+
+## Choisir des couleurs et les enregistrer comme modèles
+
+Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs …**. Vous y réglez n’importe quelle couleur RVB : dans le champ de couleur, par teinte, saturation et luminosité, par rouge, vert et bleu (0–255) ou par valeur hexadécimale.
+
+- **Enregistrer comme modèle :** réglez la couleur, saisissez un nom sous « Couleurs personnalisées » et cliquez sur **Enregistrer**. La couleur est alors disponible dans chaque menu de couleurs et dans chaque carte.
+- **Renommer, remplacer, supprimer :** cliquez sur la couleur personnalisée dans la fenêtre, modifiez son nom ou sa couleur et choisissez le bouton correspondant.
 
 ## Enregistrer vos propres designs
 
@@ -518,7 +525,7 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut).

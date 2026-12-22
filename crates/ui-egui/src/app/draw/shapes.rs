@@ -326,17 +326,7 @@ pub(super) fn star_points(c: Pos2, r: f32) -> Vec<Pos2> {
         .collect()
 }
 
-/// Konvexe Teilstücke eines Sterns: das innere Fünfeck und die fünf Zacken.
-pub(super) fn star_pieces(c: Pos2, r: f32) -> Vec<Vec<Pos2>> {
-    let p = star_points(c, r);
-    let mut v = vec![(0..5).map(|k| p[2 * k + 1]).collect::<Vec<_>>()];
-    for k in 0..5 {
-        v.push(vec![p[(2 * k + 9) % 10], p[2 * k], p[2 * k + 1]]);
-    }
-    v
-}
-
-/// Schneidet ein konvexes Vieleck an der Senkrechten `x = xmax` ab (behält die linke Seite).
+/// Schneidet ein Vieleck an der Senkrechten `x = xmax` ab (behält die linke Seite).
 pub(super) fn clip_left(pts: &[Pos2], xmax: f32) -> Vec<Pos2> {
     let mut out = Vec::new();
     for i in 0..pts.len() {
@@ -366,10 +356,30 @@ thread_local! {
     pub(super) static ICON_HITS: std::cell::RefCell<Vec<(Rect, NodeId, String)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
 
+/// Platz für das Link-Zeichen hinter dem Text.
+pub(super) const LINK_W: f32 = 19.0;
+
+/// Kettensymbol: zwei schräge, offene Kettenglieder mit Steg – wie das Link-Symbol im Menüband.
+pub(crate) fn link_glyph(c: Pos2, size: f32) -> [Vec<Pos2>; 3] {
+    // waagrecht in einem Feld von 20 × 20 gezeichnet, dann um 45° nach oben gedreht
+    let k = size / 20.0 * std::f32::consts::FRAC_1_SQRT_2;
+    let at = |x: f32, y: f32| c + vec2(x + y, y - x) * k;
+    let half = |s: f32| {
+        let mut v = vec![at(s * 2.0, -3.5)];
+        v.extend((0..=12).map(|i| {
+            let a = std::f32::consts::PI * i as f32 / 12.0;
+            at(s * (5.0 + 3.5 * a.sin()), -3.5 * a.cos())
+        }));
+        v.push(at(s * 2.0, 3.5));
+        v
+    };
+    [half(-1.0), half(1.0), vec![at(-3.25, 0.0), at(3.25, 0.0)]]
+}
+
+/// Welches Symbol liegt unter dem Zeiger (aus dem letzten Bild)?
 pub fn icon_hit(pos: Pos2) -> Option<(NodeId, String)> {
     ICON_HITS.with(|h| h.borrow().iter().find(|(r, _, _)| r.contains(pos)).map(|(_, id, n)| (*id, n.clone())))
 }

@@ -487,7 +487,6 @@ Themen: Papier, Nacht, Klar	Temas: Papel, Noite, Claro
 Markierungen in Farbe	Destaques coloridos
 Notizen an jedem Punkt	Notas em cada tópico
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	As notas aparecem ao passar o mouse e no painel de propriedades.
-Links mit Alt-Klick öffnen	Abrir links com Alt+clique
 Punkte per Ziehen umhängen	Mover tópicos arrastando
 noch nicht gespeichert	ainda não salvo
 Aktuell: {}	Atual: {}
@@ -670,7 +669,6 @@ Zeichen	Sinais
 Gesichter	Rostos
 Sonstiges	Outros
 {} Punkte geändert	{} tópicos alterados
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Link para o tópico definido – ⌘/Ctrl-clique salta até lá
 Nachbarpunkt einfügen	Inserir tópico irmão
 Link zu Punkt …	Link para tópico …
 Bild …	Imagem …
@@ -1902,7 +1900,6 @@ Folie aus Thema	Slide do tópico
 Folienübersicht	Visão dos slides
 Folienleiste schließen	Fechar painel de slides
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Sequência automática: visão geral e um slide por ramo principal. Qualquer alteração cria slides próprios.
-+ Folie aus Thema	+ Slide do tópico
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide com o tópico selecionado e seus subtópicos
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recriar slides: visão geral e um por ramo principal
 Klick zeigt das Thema, Doppelklick benennt um	Clique mostra o tópico, clique duplo renomeia
@@ -1915,7 +1912,6 @@ Folie nach vorn	Mover slide para frente
 Folie nach hinten	Mover slide para trás
 Präsentation ab dieser Folie	Apresentação a partir deste slide
 Alle löschen	Excluir tudo
-▶ Präsentation	▶ Apresentação
 Die erste Zeile ist die Kopfzeile. Klick wählt eine Zelle, Umschalt+Klick einen Bereich.	A primeira linha é o cabeçalho. Clique seleciona uma célula, Shift+clique um intervalo.
 Zeilen und Spalten	Linhas e colunas
 Zeile darüber	Linha acima
@@ -2294,7 +2290,6 @@ Breit	Largo
 Gliederung schmal	Estrutura estreita
 Gliederung breit	Estrutura larga
 Aufzählung in der Notiz	Lista na nota
-Aufzählung ▾	Lista ▾
 • Punkt	• Marcador
 – Strich	– Traço
 ☐ Kästchen	☐ Caixa
@@ -2536,7 +2531,6 @@ Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
 Blätter	Folhas
 Gewähltes Feld	Campo selecionado
-Platzhalter ▾	Espaço reservado ▾
 Schriftkopf schließen	Fechar legenda
 Vorlage	Modelo
 Vorlagen …	Modelos …
@@ -2591,3 +2585,62 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
+Aufzählung	Marcadores
+Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
+Bild vom Punkt entfernen	Remover a imagem do ponto
+Bilddatei auswählen und in den Punkt einfügen	Escolher um arquivo de imagem e inseri-lo no ponto
+Danach den Punkt anklicken, zu dem der Link führen soll	Depois, clique no ponto para o qual o link deve levar
+Datum und Uhrzeit der Erinnerung wählen	Escolher data e hora do lembrete
+Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	A dica explica o que um botão ou ícone faz quando o mouse para sobre ele.
+Diese Beziehung löschen; die Punkte bleiben	Excluir esta relação; os pontos permanecem
+Erscheint nach	Aparece após
+Freies Thema wird zum Hauptast	O tópico livre torna-se um tópico principal
+Gruppen und ihre Tags anlegen, ändern oder löschen	Criar, alterar ou excluir grupos e suas tags
+Größe, Farbe und Kursiv wieder wie im Design	Tamanho, cor e itálico novamente como no design
+Hauptast links vom zentralen Thema	Tópico principal à esquerda do tópico central
+Hauptast rechts vom zentralen Thema	Tópico principal à direita do tópico central
+Idee in die gewählte Gruppe legen	Colocar a ideia no grupo escolhido
+Infotext über Schaltflächen mit Beschriftung zeigen	Mostrar dicas em botões com texto
+Infotext über Symbolen ohne Beschriftung zeigen	Mostrar dicas em ícones sem texto
+Infotexte	Dicas de tela
+Karten in jeder Spalte sortieren	Classificar os cartões de cada coluna
+Kommentar mit Name und Datum an den Punkt hängen	Anexar ao ponto um comentário com nome e data
+Linienstärke in Punkt	Espessura da linha em pontos
+Neue Zeile für eine Tag-Gruppe	Nova linha para um grupo de tags
+Pfeilspitze ein- oder ausschalten	Ativar ou desativar a ponta da seta
+Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt	Excluir início, fim, responsável e progresso; o ponto permanece
+Strichart der Beziehungslinie	Tipo de traço da linha de relação
+Tag am Punkt setzen oder entfernen	Definir ou remover a tag do ponto
+Timer anhalten	Parar o temporizador
+Umrandung entfernen; die Punkte bleiben	Remover o contorno; os pontos permanecem
+Verlauf der Beziehungslinie	Forma da linha de relação
+Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …	Linhas da nota como lista: marcadores, números, letras …
+Zeit für das Brainstorming herunterzählen	Contagem regressiva para o brainstorming
+Weitere Farben …	Mais cores …
+Designfarben	Cores do design
+Standardfarben	Cores padrão
+Eigene Farben	Cores próprias
+Bisher	Atual
+Farbton	Matiz
+Sättigung	Saturação
+Helligkeit	Brilho
+Farbe {}	Cor {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Substituir a cor com este nome pela ajustada
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Salvar a cor ajustada como modelo com este nome
+Farbe „{}“ gibt es schon	A cor “{}” já existe
+Farbe „{}“ nicht gefunden	Cor “{}” não encontrada
+Name der Farbe fehlt	Falta o nome da cor
+höchstens {} eigene Farben	no máximo {} cores próprias
+Eigene Farben auflisten	Listar cores próprias
+Eigene Farbe speichern	Salvar cor própria
+Eigene Farbe umbenennen	Renomear cor própria
+Eigene Farbe löschen	Excluir cor própria
+Hex	Hex
+Der verlinkte Punkt ist nicht mehr in der Map	O tópico do link não está mais no mapa
+Link geöffnet: {}	Link aberto: {}
+Datei nicht gefunden: {}	Arquivo não encontrado: {}
+Der Punkt hat keinen Link	O tópico não tem link
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link para o tópico definido – um clique no símbolo de link salta até lá
