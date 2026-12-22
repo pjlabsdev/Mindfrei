@@ -165,7 +165,6 @@ Präsen-\ntation	Presen-\ntation
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Select a topic › Insert › Task › enter start and end (e.g. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Delete the topic and its subtopics (Del)
 Punkte	Topics
-Punktraster im Hintergrund	Dot grid in the background
 Rahmen um den Punkt und seine Unterpunkte	Frame around the topic and its subtopics
 Rand	Margin
 Raster	Grid
@@ -794,9 +793,7 @@ Normal	Normal
 Weit	Wide
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparent: image export without background
 Papier	Paper
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Paper size of the canvas (A4, A3, Letter, portrait or landscape, unlimited) – also used for printing and PDF
 Unbegrenzt (ohne Blatt)	Unlimited (no sheet)
-Drucken und PDF nutzen dasselbe Blatt.	Printing and PDF use the same sheet.
 Blatt hochkant	Sheet in portrait
 Blatt im Querformat	Sheet in landscape
 Hoch oder quer, je nach Form der Map	Portrait or landscape, depending on the shape of the map
@@ -3063,3 +3060,102 @@ Map verschoben – „Lage zurücksetzen“ holt sie zurück	Map moved – “Re
 Bild aus der Zwischenablage	Image from the clipboard
 Map verschieben	Move map
 Eigene Farben ({})	Your own colors ({})
+Abstand	Spacing
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	All paper settings in their own tab: size, orientation, margins, color, scale, guides and grid
+Alle Punkte der Map	All topics of the map
+Am Raster ausgerichtet: {}	Aligned to the grid: {}
+Am Raster ausrichten	Snap to grid
+Am Raster liegt:	On the grid:
+Auch als Standard für neue Maps verwenden	Also use as default for new maps
+Auf dem Blatt	On the sheet
+Ausgewählte Punkte mit ihrem Zweig	Selected topics with their branch
+Ausrichten	Align
+Aussehen	Appearance
+Auswahl am Raster ausrichten	Align selection to the grid
+Beim Ziehen am Raster ausrichten (an/aus)	Snap to grid while dragging (on/off)
+Benutzerdefinierte Seitenränder	Custom margins
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fix the sheet, realign it, and what happens when the map extends past it
+Blatt quer	Sheet in landscape
+Blattangabe	Sheet info
+Blattlage	Sheet position
+Breite und Höhe frei wählen	Choose width and height freely
+Creme	Cream
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Display, spacing, major lines, color, printing and snapping
+Deckkraft	Opacity
+Eigenes	Custom
+Eigenes Format	Custom size
+Eigenes Raster	Custom grid
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Color of the paper or the unlimited canvas
+Farbe drucken	Print color
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Paper size, dimensions and scale below the sheet; not printed
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Freely moved topics snap to the grid while dragging (Ctrl or ⌘ suspends it)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Free space around the map: presets or custom values per side
+Ganze Map am Raster ausrichten	Align the whole map to the grid
+Gemessen bei Maßstab 1:1	Measured at scale 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Dashed line at the page margin; not printed
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Dashed lines between the sheets; not printed
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Applies when moving topics freely. Ctrl or ⌘ while dragging suspends it.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Applies to all four sides; set them individually in the Paper size tab
+Hauptlinien	Major lines
+Hellblau	Light blue
+Hellgelb	Light yellow
+Hellgrau	Light gray
+Hellgrün	Light green
+Hilfslinien	Guides
+In Druck, PDF und Bildern zeigen	Show in print, PDF and images
+Jede {}. Linie	Every {} lines
+Jetzt ausrichten	Align now
+Kariert 5 mm	Squared 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Topic positions are not known here (no renderer registered)
+Liegt schon am Raster	Already on the grid
+Linke obere Ecke	Top left corner
+Millimeterpapier	Graph paper
+Mitte des Punkts	Center of the topic
+Nachtblau	Night blue
+Naturweiß	Off-white
+Oben / Unten / Links / Rechts	Top / bottom / left / right
+Papierfarbe	Paper color
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Paper color also in print and PDF; otherwise white paper
+Papierformat lesen	Read paper settings
+Papierformat: alle Einstellungen	Paper size: all settings
+Papierformat\nschließen	Close\npaper size
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Paper size of the canvas, also used for printing and PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Paper size, margins, paper color, guides and grid
+Passend zum Papier	Match the paper
+Punkte 10 mm	Dots 10 mm
+Punkte 5 mm	Dots 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Place topics on the nearest free grid position
+Punkte beim Ziehen am Raster ausrichten	Snap topics to the grid while dragging
+Raster|Punkte	Dots
+Raster anzeigen	Show grid
+Raster einstellen	Set up grid
+Raster einstellen …	Set up grid …
+Raster im Hintergrund	Grid in the background
+Raster lesen	Read grid
+Raster\neinstellen	Grid\nsettings
+Schwarz	Black
+Seiten-\nränder	Page\nmargins
+Seitenrand	Page margin
+Seitenrand|Oben	Top
+Seitenrand|Unten	Bottom
+Seitenrand|Links	Left
+Seitenrand|Rechts	Right
+Seitenrand|Standard	Default
+Seitenrand|Normal	Normal
+Seitenrand|Schmal	Narrow
+Seitenrand|Mittel	Moderate
+Seitenrand|Breit	Wide
+Seitenrand|Ohne Rand	No margin
+Seitenumbrüche	Page breaks
+Standardwerte	Defaults
+Weiß	White
+Zeichenraster 5 mm mit Hauptlinien	Drawing grid 5 mm with major lines
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Back to the map (Esc or click a topic)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	the central topic stays in the middle – `all: true` aligns the whole map
+unbekannte Rasterart „{}“ (dots, lines, crosses)	unknown grid type “{}” (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	unknown margins “{}” ({})
+unbekannte Stelle „{}“ (corner, center)	unknown anchor “{}” (corner, center)
+unbekanntes Raster „{}“ ({})	unknown grid “{}” ({})
+Überall gleich	Same on all sides
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	the topic is collapsed and has no position – expand it first
+Papiertöne	Paper tones

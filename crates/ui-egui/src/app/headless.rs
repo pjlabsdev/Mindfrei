@@ -568,6 +568,7 @@ fn ribbon_fits_without_scrolling() {
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = tab < ribbon::PT_TAB;
+        app.page_tools = tab == ribbon::PP_TAB;
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

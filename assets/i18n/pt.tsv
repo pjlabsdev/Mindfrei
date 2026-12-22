@@ -165,7 +165,6 @@ Präsen-\ntation	Apresen-\ntação
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Selecione um tópico › Inserir › Tarefa › informe início e fim (p. ex. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Excluir o tópico e seus subtópicos (Delete)
 Punkte	Tópicos
-Punktraster im Hintergrund	Grade de pontos no fundo
 Rahmen um den Punkt und seine Unterpunkte	Moldura em volta do tópico e seus subtópicos
 Rand	Margem
 Raster	Grade
@@ -794,9 +793,7 @@ Normal	Normal
 Weit	Amplo
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparente: exportação de imagem sem fundo
 Papier	Papel
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho (A4, A3, Carta, vertical ou horizontal, ilimitado) – vale também para impressão e PDF
 Unbegrenzt (ohne Blatt)	Ilimitado (sem folha)
-Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
@@ -3063,3 +3060,102 @@ Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido – “
 Bild aus der Zwischenablage	Imagem da área de transferência
 Map verschieben	Mover mapa
 Eigene Farben ({})	Cores próprias ({})
+Abstand	Espaçamento
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Todas as configurações do papel em uma guia própria: tamanho, orientação, margens, cor, escala, guias e grade
+Alle Punkte der Map	Todos os tópicos do mapa
+Am Raster ausgerichtet: {}	Alinhados à grade: {}
+Am Raster ausrichten	Alinhar à grade
+Am Raster liegt:	Na grade:
+Auch als Standard für neue Maps verwenden	Usar também como padrão para novos mapas
+Auf dem Blatt	Na folha
+Ausgewählte Punkte mit ihrem Zweig	Tópicos selecionados com seu ramo
+Ausrichten	Alinhar
+Aussehen	Aparência
+Auswahl am Raster ausrichten	Alinhar a seleção à grade
+Beim Ziehen am Raster ausrichten (an/aus)	Alinhar à grade ao arrastar (sim/não)
+Benutzerdefinierte Seitenränder	Margens personalizadas
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fixar a folha, realinhá-la e o que acontece quando o mapa a ultrapassa
+Blatt quer	Folha em paisagem
+Blattangabe	Dados da folha
+Blattlage	Posição da folha
+Breite und Höhe frei wählen	Escolher largura e altura livremente
+Creme	Creme
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Exibição, espaçamento, linhas principais, cor, impressão e encaixe
+Deckkraft	Opacidade
+Eigenes	Próprio
+Eigenes Format	Tamanho próprio
+Eigenes Raster	Grade própria
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Cor do papel ou da área de trabalho ilimitada
+Farbe drucken	Imprimir cor
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, dimensões e escala abaixo da folha; não é impresso
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (Ctrl ou ⌘ suspende)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espaço livre em torno do mapa: predefinições ou valores próprios por lado
+Ganze Map am Raster ausrichten	Alinhar o mapa inteiro à grade
+Gemessen bei Maßstab 1:1	Medido na escala 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Vale ao mover livremente. Ctrl ou ⌘ ao arrastar suspende.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
+Hauptlinien	Linhas principais
+Hellblau	Azul-claro
+Hellgelb	Amarelo-claro
+Hellgrau	Cinza-claro
+Hellgrün	Verde-claro
+Hilfslinien	Guias
+In Druck, PDF und Bildern zeigen	Mostrar na impressão, no PDF e em imagens
+Jede {}. Linie	A cada {} linhas
+Jetzt ausrichten	Alinhar agora
+Kariert 5 mm	Quadriculado 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	A posição dos tópicos não é conhecida aqui (sem mecanismo de desenho)
+Liegt schon am Raster	Já está na grade
+Linke obere Ecke	Canto superior esquerdo
+Millimeterpapier	Papel milimetrado
+Mitte des Punkts	Centro do tópico
+Nachtblau	Azul-noite
+Naturweiß	Branco natural
+Oben / Unten / Links / Rechts	Superior / inferior / esquerda / direita
+Papierfarbe	Cor do papel
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Cor do papel também na impressão e no PDF; senão papel branco
+Papierformat lesen	Ler configurações do papel
+Papierformat: alle Einstellungen	Tamanho do papel: todas as configurações
+Papierformat\nschließen	Fechar\npapel
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho, também para impressão e PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Tamanho, margens, cor do papel, guias e grade
+Passend zum Papier	Conforme o papel
+Punkte 10 mm	Pontos 10 mm
+Punkte 5 mm	Pontos 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Colocar os tópicos na posição livre mais próxima da grade
+Punkte beim Ziehen am Raster ausrichten	Alinhar os tópicos à grade ao arrastar
+Raster|Punkte	Pontos
+Raster anzeigen	Mostrar grade
+Raster einstellen	Configurar grade
+Raster einstellen …	Configurar grade …
+Raster im Hintergrund	Grade no fundo
+Raster lesen	Ler grade
+Raster\neinstellen	Ajustes\nda grade
+Schwarz	Preto
+Seiten-\nränder	Margens\nda página
+Seitenrand	Margem da página
+Seitenrand|Oben	Superior
+Seitenrand|Unten	Inferior
+Seitenrand|Links	Esquerda
+Seitenrand|Rechts	Direita
+Seitenrand|Standard	Padrão
+Seitenrand|Normal	Normal
+Seitenrand|Schmal	Estreita
+Seitenrand|Mittel	Moderada
+Seitenrand|Breit	Larga
+Seitenrand|Ohne Rand	Sem margem
+Seitenumbrüche	Quebras de página
+Standardwerte	Padrões
+Weiß	Branco
+Zeichenraster 5 mm mit Hauptlinien	Grade de desenho 5 mm com linhas principais
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Voltar ao mapa (Esc ou clique em um tópico)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	o tópico central fica no meio – `all: true` alinha o mapa inteiro
+unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de grade desconhecido “{}” (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	margens desconhecidas “{}” ({})
+unbekannte Stelle „{}“ (corner, center)	ponto desconhecido “{}” (corner, center)
+unbekanntes Raster „{}“ ({})	grade desconhecida “{}” ({})
+Überall gleich	Igual em todos os lados
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	o tópico está recolhido e não tem posição – expanda-o primeiro
+Papiertöne	Tons de papel

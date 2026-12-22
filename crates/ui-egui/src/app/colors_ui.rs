@@ -31,6 +31,8 @@ pub(super) enum ColorTarget {
     Cells,
     /// Stiftfarbe für Rahmenlinien in Tabellen
     Pen,
+    /// Farbe im Dialog „Raster“
+    Grid,
     /// Akzentfarbe der Oberfläche
     Accent,
 }
@@ -111,6 +113,11 @@ impl Mindfrei {
                 self.exec_cells("table.fill", json!({ "color": color }));
             }
             ColorTarget::Pen => self.tbl.line.color = color.filter(|c| !theme::is_no_color(Some(c))).unwrap_or("#000000").into(),
+            ColorTarget::Grid => {
+                if let Some(d) = &mut self.grid_dlg {
+                    d.set_color(color);
+                }
+            }
             ColorTarget::Accent => self.ui_accent = color.map(str::to_string),
         }
     }

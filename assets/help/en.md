@@ -174,7 +174,7 @@ The interface and the canvas can be set separately:
 
 ## Show
 
-- **Grid:** dot grid in the background.
+- **Grid:** grid in the background. The arrow next to it turns snapping on and opens the grid settings (chapter “Design, colors and page”).
 - **Overview map:** small overview at the bottom right.
 - **Properties:** side panel with all details of the selected topic.
 
@@ -348,7 +348,7 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 ## Background
 
 - **Spacing:** compact, normal or wide between topics.
-- **Grid:** dot grid in the background.
+- **Grid:** grid in the background.
 - **Background:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
 - **Watermark:** text such as “Draft” or “Confidential” faintly across the whole map, also in export and print.
 
@@ -358,13 +358,25 @@ The **Format** tab offers 55 design themes. A design sets the shapes, lines, col
 
 ## Page and paper
 
-Under **Page** you choose paper size and orientation. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
+Clicking **Paper** (Format › Page) opens the **Paper size** tab with all settings of the sheet. It stays open until you click a topic, press Esc or choose **Close paper size**. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
 
-- With **Show the sheet on the canvas** you see the paper behind the map.
-- **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. In the paper menu and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
+- **Size:** a paper size from the list, or **Unlimited** without a sheet. **Width** and **Height** set a custom size.
+- **Page margins:** presets from narrow to wide or custom values for each side.
+- **Paper color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
+- **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
+- **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
 - **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
+
+## Grid
+
+**Grid settings** opens the window with a preview. There are dots, lines and crosses, for example as graph paper.
+
+- **Spacing** and **Major lines:** grid width in millimeters and which lines are stronger.
+- **Color** and **Opacity:** match the paper or use a custom color. If you like, the grid also appears in print, PDF and images.
+- **Snap to grid:** topics you move freely snap to the grid while dragging. Ctrl or ⌘ while dragging suspends it.
+- **Align now:** places the selected topics or the whole map on the grid.
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
 

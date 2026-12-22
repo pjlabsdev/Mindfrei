@@ -174,7 +174,7 @@ A interface e a área de trabalho são ajustadas separadamente:
 
 ## Mostrar
 
-- **Grade:** grade de pontos no fundo.
+- **Grade:** grade no fundo. A seta ao lado ativa o encaixe e abre as configurações da grade (capítulo sobre design, cores e página).
 - **Mapa geral:** pequena visão geral no canto inferior direito.
 - **Propriedades:** painel lateral com todos os dados do tópico selecionado.
 
@@ -348,7 +348,7 @@ A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas,
 ## Fundo
 
 - **Espaçamento:** compacto, normal ou amplo entre os tópicos.
-- **Grade:** grade de pontos no fundo.
+- **Grade:** grade no fundo.
 - **Fundo:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
 - **Marca d’água:** texto como “Rascunho” ou “Confidencial” bem claro sobre o mapa inteiro, também na exportação e na impressão.
 
@@ -358,13 +358,25 @@ A guia **Formatar** oferece 55 temas de design. Um design define formas, linhas,
 
 ## Página e papel
 
-Em **Página** você escolhe o tamanho e a orientação do papel. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
+Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** com todas as configurações da folha. Ela fica aberta até você clicar em um tópico, pressionar Esc ou escolher **Fechar papel**. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
 
-- Com **Mostrar a folha na área de trabalho** você vê o papel atrás do mapa.
-- **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. No menu de papel e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
+- **Tamanho:** um tamanho da lista ou **Ilimitado** sem folha. **Largura** e **Altura** definem um tamanho próprio.
+- **Margens da página:** predefinições de estreita a larga ou valores próprios para cada lado.
+- **Cor do papel:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
+- **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
+- **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
 - **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
 - **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
 - **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
+
+## Grade
+
+**Ajustes da grade** abre a janela com visualização. Há pontos, linhas e cruzes, por exemplo como papel milimetrado.
+
+- **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes.
+- **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.
+- **Alinhar à grade:** tópicos movidos livremente encaixam ao arrastar. Ctrl ou ⌘ ao arrastar suspende.
+- **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade.
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
 

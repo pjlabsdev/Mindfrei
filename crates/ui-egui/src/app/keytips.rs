@@ -6,8 +6,8 @@ use super::ribbon::{Tok, TABS};
 use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Ansicht, Folien, Hilfe und das
-/// Kontext-Register Punktformat, Bildformat und Tabelle.
-pub const TAB_KEYS: [(&str, Option<usize>); 12] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB))];
+/// Kontext-Register Punktformat, Bildformat, Papierformat und Tabelle.
+pub const TAB_KEYS: [(&str, Option<usize>); 13] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -62,6 +62,13 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::IM_TAB, "R", "image.rotateRight", "Rechts drehen"),
     (super::ribbon::IM_TAB, "L", "image.rotateLeft", "Links drehen"),
     (super::ribbon::IM_TAB, "Z", "image.cropEdit", "Zuschneiden"),
+    (super::ribbon::PP_TAB, "H", "paper.portrait", "Hochformat"),
+    (super::ribbon::PP_TAB, "Q", "paper.landscape", "Querformat"),
+    (super::ribbon::PP_TAB, "A", "paper.auto", "Automatisch"),
+    (super::ribbon::PP_TAB, "R", "style.grid", "Raster"),
+    (super::ribbon::PP_TAB, "E", "style.gridSnap", "Am Raster ausrichten"),
+    (super::ribbon::PP_TAB, "T", "view.gridSettings", "Raster\neinstellen"),
+    (4, "RT", "view.gridSettings", "Raster\neinstellen"),
     (4, "E", "view.fit", "Einpassen"),
     (4, "MM", "view.map", "Mindmap"),
     (4, "GL", "view.outline", "Gliede-\nrung"),
@@ -116,6 +123,7 @@ fn context_shown(app: &Mindfrei, tab: usize) -> bool {
         super::ribbon::PT_TAB => app.pt_tab_shown(),
         super::ribbon::IM_TAB => app.im_tab_shown(),
         super::ribbon::TD_TAB | super::ribbon::TL_TAB => app.table_tabs_shown(),
+        super::ribbon::PP_TAB => app.page_tools,
         _ => true,
     }
 }

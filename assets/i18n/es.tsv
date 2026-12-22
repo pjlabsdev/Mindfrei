@@ -165,7 +165,6 @@ Präsen-\ntation	Presen-\ntación
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Seleccione un tema › Insertar › Tarea › indique inicio y fin (p. ej. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Eliminar el tema y sus subtemas (Supr)
 Punkte	Temas
-Punktraster im Hintergrund	Cuadrícula de puntos en el fondo
 Rahmen um den Punkt und seine Unterpunkte	Marco alrededor del tema y sus subtemas
 Rand	Margen
 Raster	Cuadrícula
@@ -794,9 +793,7 @@ Normal	Normal
 Weit	Amplio
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparente: exportar imagen sin fondo
 Papier	Papel
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Tamaño de papel del lienzo (A4, A3, Carta, vertical u horizontal, ilimitado): también para imprimir y PDF
 Unbegrenzt (ohne Blatt)	Ilimitado (sin hoja)
-Drucken und PDF nutzen dasselbe Blatt.	La impresión y el PDF usan la misma hoja.
 Blatt hochkant	Hoja vertical
 Blatt im Querformat	Hoja horizontal
 Hoch oder quer, je nach Form der Map	Vertical u horizontal, según la forma del mapa
@@ -3063,3 +3060,102 @@ Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido: «Rest
 Bild aus der Zwischenablage	Imagen del portapapeles
 Map verschieben	Mover mapa
 Eigene Farben ({})	Colores propios ({})
+Abstand	Separación
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Todos los ajustes del papel en su propia pestaña: tamaño, orientación, márgenes, color, escala, guías y cuadrícula
+Alle Punkte der Map	Todos los temas del mapa
+Am Raster ausgerichtet: {}	Alineados a la cuadrícula: {}
+Am Raster ausrichten	Ajustar a la cuadrícula
+Am Raster liegt:	En la cuadrícula:
+Auch als Standard für neue Maps verwenden	Usar también como predeterminado para mapas nuevos
+Auf dem Blatt	En la hoja
+Ausgewählte Punkte mit ihrem Zweig	Temas seleccionados con su rama
+Ausrichten	Alinear
+Aussehen	Apariencia
+Auswahl am Raster ausrichten	Alinear la selección a la cuadrícula
+Beim Ziehen am Raster ausrichten (an/aus)	Ajustar a la cuadrícula al arrastrar (sí/no)
+Benutzerdefinierte Seitenränder	Márgenes personalizados
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fijar la hoja, volver a alinearla y qué ocurre cuando el mapa sobresale
+Blatt quer	Hoja en horizontal
+Blattangabe	Datos de la hoja
+Blattlage	Posición de hoja
+Breite und Höhe frei wählen	Elegir ancho y alto libremente
+Creme	Crema
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Presentación, separación, líneas principales, color, impresión y ajuste
+Deckkraft	Opacidad
+Eigenes	Propio
+Eigenes Format	Tamaño propio
+Eigenes Raster	Cuadrícula propia
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Color del papel o del lienzo ilimitado
+Farbe drucken	Imprimir color
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, medidas y escala debajo de la hoja; no se imprime
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Los temas movidos libremente se ajustan a la cuadrícula al arrastrar (Ctrl o ⌘ lo suspende)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espacio libre alrededor del mapa: valores predefinidos o propios por lado
+Ganze Map am Raster ausrichten	Alinear todo el mapa a la cuadrícula
+Gemessen bei Maßstab 1:1	Medido a escala 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Línea discontinua en el margen; no se imprime
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Líneas discontinuas entre las hojas; no se imprimen
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Se aplica al mover libremente. Ctrl o ⌘ al arrastrar lo suspende.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para los cuatro lados; por separado en la pestaña Tamaño de papel
+Hauptlinien	Líneas principales
+Hellblau	Azul claro
+Hellgelb	Amarillo claro
+Hellgrau	Gris claro
+Hellgrün	Verde claro
+Hilfslinien	Guías
+In Druck, PDF und Bildern zeigen	Mostrar al imprimir, en PDF e imágenes
+Jede {}. Linie	Cada {} líneas
+Jetzt ausrichten	Alinear ahora
+Kariert 5 mm	Cuadros 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Aquí no se conoce la posición de los temas (sin motor de dibujo)
+Liegt schon am Raster	Ya está en la cuadrícula
+Linke obere Ecke	Esquina superior izquierda
+Millimeterpapier	Papel milimetrado
+Mitte des Punkts	Centro del tema
+Nachtblau	Azul noche
+Naturweiß	Blanco natural
+Oben / Unten / Links / Rechts	Arriba / abajo / izquierda / derecha
+Papierfarbe	Color del papel
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Color del papel también al imprimir y en PDF; si no, papel blanco
+Papierformat lesen	Leer ajustes del papel
+Papierformat: alle Einstellungen	Tamaño de papel: todos los ajustes
+Papierformat\nschließen	Cerrar\npapel
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamaño del papel del lienzo, también para imprimir y PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Tamaño, márgenes, color del papel, guías y cuadrícula
+Passend zum Papier	Según el papel
+Punkte 10 mm	Puntos 10 mm
+Punkte 5 mm	Puntos 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Colocar los temas en la posición libre más cercana de la cuadrícula
+Punkte beim Ziehen am Raster ausrichten	Ajustar los temas a la cuadrícula al arrastrar
+Raster|Punkte	Puntos
+Raster anzeigen	Mostrar cuadrícula
+Raster einstellen	Configurar cuadrícula
+Raster einstellen …	Configurar cuadrícula …
+Raster im Hintergrund	Cuadrícula en el fondo
+Raster lesen	Leer cuadrícula
+Raster\neinstellen	Ajustes de\ncuadrícula
+Schwarz	Negro
+Seiten-\nränder	Márgenes\nde página
+Seitenrand	Margen de página
+Seitenrand|Oben	Arriba
+Seitenrand|Unten	Abajo
+Seitenrand|Links	Izquierda
+Seitenrand|Rechts	Derecha
+Seitenrand|Standard	Predeterminado
+Seitenrand|Normal	Normal
+Seitenrand|Schmal	Estrecho
+Seitenrand|Mittel	Moderado
+Seitenrand|Breit	Ancho
+Seitenrand|Ohne Rand	Sin margen
+Seitenumbrüche	Saltos de página
+Standardwerte	Predeterminados
+Weiß	Blanco
+Zeichenraster 5 mm mit Hauptlinien	Cuadrícula de dibujo 5 mm con líneas principales
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Volver al mapa (Esc o clic en un tema)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	el tema central permanece en el centro: `all: true` alinea todo el mapa
+unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de cuadrícula desconocido «{}» (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	márgenes desconocidos «{}» ({})
+unbekannte Stelle „{}“ (corner, center)	punto desconocido «{}» (corner, center)
+unbekanntes Raster „{}“ ({})	cuadrícula desconocida «{}» ({})
+Überall gleich	Igual en todos los lados
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	el tema está contraído y no tiene posición: expándalo primero
+Papiertöne	Tonos de papel

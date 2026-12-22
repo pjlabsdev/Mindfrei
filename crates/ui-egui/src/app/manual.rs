@@ -94,6 +94,7 @@ pub fn chapter_for(tab: usize, view: super::View, backstage: bool) -> &'static s
         super::ribbon::TB_TAB => "schriftkopf",
         super::ribbon::PT_TAB => "format",
         super::ribbon::IM_TAB | super::ribbon::TD_TAB | super::ribbon::TL_TAB => "inhalte",
+        super::ribbon::PP_TAB => "design",
         _ => "start",
     }
 }

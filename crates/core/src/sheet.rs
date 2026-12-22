@@ -29,6 +29,8 @@ pub struct SheetTemplate {
     /// Papier-ID (oder "custom") mit Ausrichtung und freier Größe; `None` lässt das Papier der Map
     pub paper: Option<(String, Orientation, (f32, f32))>,
     pub margin: Option<f32>,
+    /// Ränder je Seite (links, oben, rechts, unten), wenn sie nicht überall gleich sind
+    pub sides: Option<[f32; 4]>,
     /// `None` lässt den Rahmen der Map
     pub frame: Option<Frame>,
     pub header: Option<[String; 3]>,
@@ -42,7 +44,7 @@ fn clean(s: &str) -> String {
 impl SheetTemplate {
     pub fn from_preset(p: &TbPreset) -> Self {
         let tb = TitleBlock { on: true, fields: p.fields_owned(), layout: p.layout_owned(), ..Default::default() };
-        SheetTemplate { id: p.id.into(), name: p.name.into(), description: p.tip.into(), builtin: true, paper: None, margin: None, frame: p.frame, header: None, title_block: tb }
+        SheetTemplate { id: p.id.into(), name: p.name.into(), description: p.tip.into(), builtin: true, paper: None, margin: None, sides: None, frame: p.frame, header: None, title_block: tb }
     }
 
     /// Vorlage aus der Seiteneinrichtung einer Map; `with_paper` nimmt Papier, Rand und Kopfzeile mit.
@@ -56,6 +58,7 @@ impl SheetTemplate {
             builtin: false,
             paper: with_paper.then(|| (ps.paper.clone(), ps.orientation, ps.custom)),
             margin: with_paper.then_some(ps.margin_mm),
+            sides: ps.sides.filter(|_| with_paper),
             frame: Some(ps.frame),
             header: with_paper.then(|| ps.header.clone()),
             title_block: tb,
@@ -93,6 +96,10 @@ impl SheetTemplate {
         }
         if let Some(m) = self.margin {
             ps.margin_mm = m.clamp(0.0, 40.0);
+            ps.sides = None;
+        }
+        if let Some(s) = self.sides {
+            ps.set_margins(s);
         }
         if let Some(h) = &self.header {
             ps.header = h.clone();
@@ -138,6 +145,7 @@ impl SheetTemplate {
             "description": self.description,
             "paper": self.paper.as_ref().map(|(p, or, c)| json!({"id": p, "orientation": o(*or), "width": c.0, "height": c.1})),
             "margin": self.margin,
+            "margins": self.sides,
             "frame": self.frame.map(|f| json!({"kind": f.kind.id(), "filing": f.filing, "zones": f.zones})),
             "header": self.header,
             "titleBlock": {"corner": tb.corner.id(), "pages": tb.pages.id(), "width": tb.width_mm, "fields": fields},
@@ -216,7 +224,8 @@ impl SheetTemplate {
             out
         });
         let margin = v.get("margin").and_then(Json::as_f64).filter(|m| m.is_finite()).map(|m| (m as f32).clamp(0.0, 40.0));
-        Ok(SheetTemplate { id: String::new(), name, description: s("description"), builtin: false, paper, margin, frame, header, title_block: tb })
+        let sides = v.get("margins").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_f64).map(|x| (x as f32).clamp(0.0, crate::page::MARGIN_MAX)).collect::<Vec<_>>()).and_then(|a| <[f32; 4]>::try_from(a).ok());
+        Ok(SheetTemplate { id: String::new(), name, description: s("description"), builtin: false, paper, margin, sides, frame, header, title_block: tb })
     }
 
     /// Kurzinfo für Listen (Befehl `sheet.list`).

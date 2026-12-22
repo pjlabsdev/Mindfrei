@@ -18,6 +18,7 @@ mod tab_insert;
 mod tab_design;
 mod page_buttons;
 mod title_block;
+mod tab_page;
 mod galleries;
 mod tab_view;
 mod controls;
@@ -30,6 +31,8 @@ use tab_design::*;
 use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
+use tab_page::*;
+pub(in crate::app) use tab_page::{mm_parse, mm_text};
 use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
@@ -54,8 +57,8 @@ pub const PT_TAB: usize = TABS.len() + 1;
 /// Kontext-Register „Bildformat“: Bildbearbeitung, solange ein Punkt mit Bild ausgewählt ist.
 pub const IM_TAB: usize = TABS.len() + 2;
 /// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
-pub const TD_TAB: usize = TABS.len() + 3;
-pub const TL_TAB: usize = TABS.len() + 4;
+pub const TD_TAB: usize = TABS.len() + 4;
+pub const TL_TAB: usize = TABS.len() + 5;
 
 /// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
 #[cfg(test)]
@@ -66,9 +69,14 @@ pub fn tab_label(tab: usize) -> &'static str {
         IM_TAB => "Bildformat",
         TD_TAB => "Tabellenentwurf",
         TL_TAB => "Tabellenlayout",
+        PP_TAB => "Papierformat",
         _ => TABS.get(tab).copied().unwrap_or("?"),
     }
 }
+
+/// Kontext-Register „Papierformat“: Papier, Ränder, Farbe, Hilfslinien und Raster. Öffnet sich
+/// über Format › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
+pub const PP_TAB: usize = TABS.len() + 3;
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;

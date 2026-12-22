@@ -120,18 +120,22 @@ impl PageSetup {
         Sheets { cols, rows, origin: (ox - left as f32 * pw, oy - up as f32 * ph), ..pin }
     }
 
-    /// Teile 15 und 16 der Seiteneinrichtung (leer, wenn alles Standard ist).
+    /// Teil 15 der Seiteneinrichtung: Lage des Blatts (leer = Standard).
     pub(super) fn encode_pin(&self) -> String {
         let flag = if self.fixed { "fix" } else { "free" };
-        let mut s = match self.pin {
+        match self.pin {
             Some(p) => format!("{flag}:{}:{}:{}:{}:{}:{}:{}", p.origin.0, p.origin.1, p.cols, p.rows, p.page.0, p.page.1, p.scale),
             None if self.fixed => String::new(),
             None => flag.into(),
-        };
-        if self.overflow != Overflow::default() || self.on_change != OnChange::default() {
-            s.push_str(&format!("|{}:{}", self.overflow.id(), self.on_change.id()));
         }
-        s
+    }
+
+    /// Teil 16: Verhalten des fixierten Blatts (leer = Standard).
+    pub(super) fn encode_pin_options(&self) -> String {
+        if self.overflow == Overflow::default() && self.on_change == OnChange::default() {
+            return String::new();
+        }
+        format!("{}:{}", self.overflow.id(), self.on_change.id())
     }
 
     pub(super) fn decode_pin_options(&mut self, s: &str) {

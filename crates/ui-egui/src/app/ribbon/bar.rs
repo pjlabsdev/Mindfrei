@@ -29,7 +29,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let inner = card.shrink2(vec2(10.0, 6.0));
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
-                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (matches!(app.ribbon_tab, TD_TAB | TL_TAB) && !app.table_tabs_shown()) {
+                if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (matches!(app.ribbon_tab, TD_TAB | TL_TAB) && !app.table_tabs_shown()) || (app.ribbon_tab == PP_TAB && !app.page_tools) {
                     app.ribbon_tab = 2;
                 }
                 if app.ribbon_tab == IM_TAB && !app.im_tab_shown() {
@@ -112,6 +112,7 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         IM_TAB => tab_picture(app, ui, k),
         TD_TAB => crate::app::table_ui::tab_table_design(app, ui, k),
         TL_TAB => crate::app::table_ui::tab_table_layout(app, ui, k),
+        PP_TAB => tab_page(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }
@@ -173,9 +174,19 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             if app.table_tabs_shown() {
                 for (tab, name, tip) in [(TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"), (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle")] {
                     let resp = context_tab(app, ui, k, tab, name, &mut tab_rects);
-                    if resp.on_hover_text(crate::i18n::tr(tip)).clicked() {
+                    if resp.tip(crate::i18n::tr(tip)).clicked() {
                         app.ribbon_collapsed = app.ribbon_tab == tab && !app.ribbon_collapsed;
                         app.ribbon_tab = tab;
+                    }
+                }
+            }
+            if app.page_tools {
+                let resp = context_tab(app, ui, k, PP_TAB, "Papierformat", &mut tab_rects);
+                if resp.tip(crate::i18n::tr("Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster")).clicked() {
+                    if app.ribbon_tab == PP_TAB && !app.ribbon_collapsed {
+                        app.ribbon_collapsed = true;
+                    } else {
+                        app.open_page_tools();
                     }
                 }
             }
@@ -187,7 +198,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             }
             if app.im_tab_shown() {
                 let resp = context_tab(app, ui, k, IM_TAB, "Bildformat", &mut tab_rects);
-                if resp.on_hover_text(crate::i18n::tr("Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe")).clicked() {
+                if resp.tip(crate::i18n::tr("Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe")).clicked() {
                     toggle_tab(app, IM_TAB);
                 }
             }
@@ -252,7 +263,7 @@ fn toggle_tab(app: &mut Mindfrei, tab: usize) {
     }
 }
 
-/// Ein Kontext-Register (Punktformat, Schriftkopf, Bildformat): Name in Akzentfarbe auf zartem Grund.
+/// Ein Kontext-Register (Punktformat, Papierformat, Schriftkopf, Bildformat): Name in Akzentfarbe auf zartem Grund.
 fn context_tab(app: &Mindfrei, ui: &mut Ui, k: &Tok, tab: usize, name: &str, tab_rects: &mut Vec<(usize, Rect)>) -> egui::Response {
     let name = crate::i18n::trc("Register", name);
     let active = app.ribbon_tab == tab;
