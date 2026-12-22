@@ -3471,3 +3471,11 @@ Vorheriger	Previous
 Nächster	Next
 Seite {seite} von {seiten}	Page {seite} of {seiten}
 Jetzt ausrichten	Align now
+Zuletzt geöffnete Mindmaps	Recent mind maps
+Zuletzt geöffnete Mindmaps merken und anzeigen	Remember and show recent mind maps
+Liste leeren	Clear list
+Aus Liste entfernen	Remove from list
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	When off, the list disappears everywhere and new files are not added. “Clear list” also removes the existing entries; the files themselves stay.
+Zuletzt geöffnet	Last opened
+Heute, {}	Today, {}
+Gestern, {}	Yesterday, {}

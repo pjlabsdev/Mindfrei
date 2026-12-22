@@ -55,6 +55,10 @@ impl Mindfrei {
             }
             "file.new" => self.request(Pending::Template(0)),
             "file.open" => self.request(Pending::Open),
+            "file.recent" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Open);
+            }
             "file.save" => {
                 self.save(false);
             }
