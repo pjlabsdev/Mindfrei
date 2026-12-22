@@ -44,7 +44,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Anpassen", |ui| {
         let on = fx.brightness != 0.0 || fx.contrast != 0.0 || fx.saturation != 0.0;
-        let b = big(ui, k, Icon::Brightness, "Korrek-\nturen", "Helligkeit, Kontrast und Sättigung", on, pic);
+        let b = big_menu(ui, k, Icon::Brightness, "Korrek-\nturen", "Helligkeit, Kontrast und Sättigung", on, pic);
         popup(&b, pic, |ui| {
             for (label, key, v) in [("Helligkeit", "brightness", fx.brightness), ("Kontrast", "contrast", fx.contrast), ("Sättigung", "saturation", fx.saturation)] {
                 slider(app, ui, "image.adjust", label, key, v, -100.0);
@@ -55,15 +55,15 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            let b = small(ui, k, Icon::Rainbow, "Farbe", "Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr", fx.color != "none", pic);
+            let b = small_menu(ui, k, Icon::Rainbow, "Farbe", "Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr", fx.color != "none", pic);
             choices(app, k, &b, pic, ("image.adjust", "color"), fx.color, &[("none", "Originalfarben"), ("gray", "Graustufen"), ("sepia", "Sepia"), ("blackwhite", "Schwarzweiß"), ("invert", "Umkehren"), ("warm", "Wärmer"), ("cool", "Kühler")]);
-            let b = small(ui, k, Icon::Effects, "Effekte", "Weichzeichnen, schärfen oder verpixeln", fx.filter != "none", pic);
+            let b = small_menu(ui, k, Icon::Effects, "Effekte", "Weichzeichnen, schärfen oder verpixeln", fx.filter != "none", pic);
             choices(app, k, &b, pic, ("image.adjust", "filter"), fx.filter, &[("none", "Kein Effekt"), ("blur", "Weichzeichnen"), ("sharpen", "Schärfen"), ("mosaic", "Verpixeln")]);
-            let b = small(ui, k, Icon::Transparency, "Transparenz", "Wie stark der Hintergrund durch das Bild scheint", fx.transparency > 0.0, pic);
+            let b = small_menu(ui, k, Icon::Transparency, "Transparenz", "Wie stark der Hintergrund durch das Bild scheint", fx.transparency > 0.0, pic);
             popup(&b, pic, |ui| slider(app, ui, "image.adjust", "Transparenz", "transparency", fx.transparency, 0.0));
         });
         column(ui, |ui| {
-            let b = small(ui, k, Icon::Compress, "Komprimieren", "Bild verkleinern, damit die Map-Datei kleiner wird", false, embedded);
+            let b = small_menu(ui, k, Icon::Compress, "Komprimieren", "Bild verkleinern, damit die Map-Datei kleiner wird", false, embedded);
             popup(&b, embedded, |ui| {
                 for (label, edge) in [("Hohe Qualität", 2000u32), ("Bildschirm", 1200), ("E-Mail", 600)] {
                     if office::menu_row(ui, k, Lead::Icon(Icon::Compress), crate::i18n::tr(label), &format!("{edge} px"), false, true).clicked() {
@@ -75,7 +75,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::ClearFormat, "Zurücksetzen", "Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen", false, changed).clicked() {
                 app.run("image.reset");
             }
-            let b = small(ui, k, Icon::AltText, "Alternativtext", "Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export", has_alt, true);
+            let b = small_menu(ui, k, Icon::AltText, "Alternativtext", "Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export", has_alt, true);
             popup(&b, true, |ui| {
                 ui.label(crate::i18n::tr("Was ist auf dem Bild zu sehen?"));
                 let mut text = imaging::alt(&app.s.map.nodes[app.s.sel]).to_string();
@@ -99,7 +99,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            let b = small(ui, k, Icon::ShapeRounded, "Bildform", "Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen", fx.shape != "rect" || fx.soft > 0.0, pic);
+            let b = small_menu(ui, k, Icon::ShapeRounded, "Bildform", "Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen", fx.shape != "rect" || fx.soft > 0.0, pic);
             popup(&b, pic, |ui| {
                 for (id, label) in [("rect", "Rechteck"), ("rounded", "Abgerundet"), ("ellipse", "Ellipse")] {
                     if office::menu_row(ui, k, Lead::None, crate::i18n::tr(label), "", fx.shape == id, true).clicked() {
@@ -109,7 +109,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.separator();
                 slider(app, ui, "image.frame", "Weiche Kanten", "soft", fx.soft, 0.0);
             });
-            let b = small(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Bildrahmens", fr.width > 0.0, pic);
+            let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Bildrahmens", fr.width > 0.0, pic);
             popup(&b, pic, |ui| frame_menu(app, ui, k, &fr));
             if small(ui, k, Icon::Floating, "Schatten", "Weicher Schatten unter dem Bild", fr.shadow, pic).clicked() {
                 app.run("image.shadow");
@@ -117,7 +117,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Anordnen", |ui| {
-        let b = big(ui, k, Icon::PicturePos, "Position", "Lage des Bilds zum Text", pos != "top", true);
+        let b = big_menu(ui, k, Icon::PicturePos, "Position", "Lage des Bilds zum Text", pos != "top", true);
         choices(app, k, &b, true, ("image.position", "at"), pos, &[("top", "Über dem Text"), ("bottom", "Unter dem Text"), ("left", "Links vom Text"), ("right", "Rechts vom Text")]);
         column(ui, |ui| {
             if small(ui, k, Icon::RotateRight, "Rechts drehen", "Bild um 90° nach rechts drehen", false, embedded).clicked() {
@@ -126,7 +126,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::RotateLeft, "Links drehen", "Bild um 90° nach links drehen", false, embedded).clicked() {
                 app.run("image.rotateLeft");
             }
-            let b = small(ui, k, Icon::Flip, "Spiegeln", "Bild waagrecht oder senkrecht spiegeln", false, embedded);
+            let b = small_menu(ui, k, Icon::Flip, "Spiegeln", "Bild waagrecht oder senkrecht spiegeln", false, embedded);
             popup(&b, embedded, |ui| {
                 for (label, id) in [("Waagrecht spiegeln", "image.flipH"), ("Senkrecht spiegeln", "image.flipV")] {
                     if office::menu_row(ui, k, Lead::Icon(Icon::Flip), crate::i18n::tr(label), "", false, true).clicked() {
@@ -157,7 +157,7 @@ fn popup(b: &egui::Response, enabled: bool, add: impl FnOnce(&mut Ui)) {
     if !enabled {
         return;
     }
-    egui::Popup::menu(b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+    crate::app::syslook::popup(b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         // Menüzeilen füllen die ganze Breite: ohne feste Breite würde das Menü so breit wie das Fenster
         ui.set_width(240.0);
         add(ui);
@@ -203,7 +203,7 @@ fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
         let full = cm / imaging::scale(&app.s.map.nodes[app.s.sel]);
         let range = full * imaging::SCALE.start()..=full * imaging::SCALE.end();
         let field = egui::DragValue::new(&mut cm).speed(0.02).range(range).fixed_decimals(2).suffix(" cm").update_while_editing(false).custom_parser(|s| s.trim().trim_end_matches("cm").trim().replace(',', ".").parse().ok());
-        let r = ui.add_enabled(pt > 0.0, field).on_hover_text(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
+        let r = ui.add_enabled(pt > 0.0, field).tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
         if r.changed() && pt > 0.0 && (cm - pt * CM).abs() > 0.004 {
             app.exec_picture(ui, "image.scale", json!({"by": cm / (pt * CM)}));
         }
@@ -216,19 +216,10 @@ fn frame_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, fr: &Frame) {
         app.exec_sel("image.frame", json!({"width": 0}));
     }
     ui.separator();
-    ui.label(RichText::new(crate::i18n::tr("Farbe")).weak());
-    ui.horizontal(|ui| {
-        for c in ["#ffffff", "#242424", "#9aa0a6", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2"] {
-            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-            let r = swatch(ui, col, fr.width > 0.0 && fr.color == c, c);
-            // Weiß und Schwarz auch auf gleichfarbigem Menü erkennbar
-            ui.painter().circle_stroke(r.rect.center(), 8.0, Stroke::new(1.0, k.input_border));
-            if r.clicked() {
-                app.exec_sel("image.frame", json!({"color": c}));
-            }
-        }
-    });
     let on = fr.width > 0.0;
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Farbe"));
+    app.color_menu(ui, ColorTarget::Sel("image.frame", "color"), on.then_some(fr.color.as_str()), MenuOpts::default());
+    ui.separator();
     slider_width(app, ui, fr.width);
     ui.label(RichText::new(crate::i18n::tr("Strichart")).weak());
     for (id, label) in [("solid", "Durchgezogen"), ("dashed", "Gestrichelt")] {
@@ -278,5 +269,5 @@ fn style_tile(ui: &mut Ui, k: &Tok, s: &imaging::Style, on: bool, enabled: bool)
     } else if s.id == "none" {
         p.rect_stroke(pic, 0.0, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
     }
-    resp.on_hover_text(crate::i18n::trc("Bildvorlage", s.name))
+    resp.tip(crate::i18n::trc("Bildvorlage", s.name))
 }
