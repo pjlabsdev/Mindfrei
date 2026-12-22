@@ -423,7 +423,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
 
 # Diapositives et présentation {#folien}
 
