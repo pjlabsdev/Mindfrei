@@ -55,7 +55,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
 - **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
 - **Layout:** arrangement of the branches, shape and line style.
-- **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
+- **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom, show settings and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
@@ -165,7 +165,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - **Focus** (`⇧⌘F`) shows only the selected branch. Another click shows everything again.
 - **Zen mode** (`F11`) hides everything except the map. `Esc` ends it.
-- **Minimize the ribbon** shows only the tab names.
+- **Ribbon** shows only the tab names.
 
 ## Light and dark
 
@@ -548,7 +548,13 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings. Press `⌘P` there once more to go straight to the system's print preview.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer. Below it you set the printer, copies, two-sided printing and the paper in the printer. Pages larger than that paper are scaled down.
+
+**Open in the PDF viewer …** shows the pages in the system's program, where all settings of the printer are available. `⌘P` does the same when the print page is already open.
+
+**Save as PDF** creates a PDF with the same settings.
+
+**Quick print** in the **⋯** menu of the title bar prints without the detour via the print page, on the printer you chose last.
 
 # Find, replace, spelling {#suchen}
 
@@ -592,9 +598,23 @@ Under **Help › Keyboard shortcuts** (or in the settings under “Keyboard shor
 
 Every action in Mindfrei is a named command, for example `node.addChild`, `edit.paste` or `file.export`. Ribbon, keyboard shortcuts, KeyTips and command search call the same commands as the command line.
 
+## Macros
+
+A macro records changes and repeats them on other topics, for example a certain formatting or a fixed set of subtopics.
+
+1. Select a topic and choose **View › Macros › Record macro**.
+2. Make the changes. The status bar shows how many steps have been recorded.
+3. Click the indicator in the status bar, enter a name and save.
+
+To play it back, select the topics and click the macro in the **Macros** menu. It runs for every selected topic, and a single undo takes everything back. If a step does not work on a topic, the map stays unchanged.
+
+- Commands, texts and formats are recorded, dragging with the mouse is not.
+- **View macros …** opens the list for running, renaming and deleting.
+- On the command line: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-The `mindfrei-cli` program comes with every package: next to the program on Windows and Linux, in `/Applications/Mindfrei.app/Contents/MacOS/` on the Mac. Examples:
+The `mindfrei-cli` program comes with every package: next to the program on Windows and Linux, in `/Applications/Mindfrei.app/Contents/MacOS/` on the Mac. The AppImage runs it with `cli` as the first word, for example `./mindfrei-linux-x86_64.AppImage cli commands`. Examples:
 
 - `mindfrei-cli commands` lists all commands.
 - `mindfrei-cli new plan.mm "Project" 1` creates a new map from template 1.
@@ -622,6 +642,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 - **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Format › Canvas**.
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
+- **Windows warns about the installer.** It is not signed. Choose “More info” and then “Run anyway”.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.
 
 ## Working safely
@@ -633,3 +654,5 @@ The assistant works on the saved file, not in the open window. If it or another 
 ## Updates
 
 **Help › Check for updates** looks for a new version on GitHub and installs it. In the settings you can turn on the check at startup (once a day).
+
+Before installing, Mindfrei compares the download with the published checksum. If it does not match, everything stays as it is. If you installed Mindfrei as a deb or rpm package on Linux, the window only announces the new version: download the package from the release page.

@@ -1144,7 +1144,6 @@ Keine Verbindung zu GitHub: {}	No connection to GitHub: {}
 unerwartete Antwort von GitHub	unexpected response from GitHub
 Download fehlgeschlagen: {}	Download failed: {}
 Download unvollständig ({} von {} Bytes)	Download incomplete ({} of {} bytes)
-Download ist kein ZIP-Paket	download is not a ZIP package
 unsicherer Pfad im Paket: {}	unsafe path in package: {}
 unsicherer Link im Paket: {}	unsafe link in package: {}
 Installationsort nicht gefunden	installation folder not found
@@ -3292,3 +3291,88 @@ Symbole auflisten	List icons
 Bild speichern …	Save picture …
 Schriftart …	Font …
 Absatz …	Paragraph …
+Makros	Macros
+Makros auflisten	List macros
+Makro aufzeichnen	Record macro
+Makro aufzeichnen / Aufnahme beenden	Record macro / stop recording
+Aufzeichnen	Record
+Aufnahme beenden	Stop recording
+Aufnahme beenden …	Stop recording …
+Makro-Aufnahme beenden	Stop recording the macro
+Aufnahme verwerfen	Discard recording
+Aufnahme verworfen	Recording discarded
+Weiter aufnehmen	Keep recording
+Makro speichern	Save macro
+Makro umbenennen	Rename macro
+Makro löschen	Delete macro
+Makro ausführen	Run macro
+Ausführen	Run
+Makros anzeigen …	View macros …
+Makro{}	Macro{}
+Name:	Name:
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Recording: every change you make is captured.
+● Aufnahme: {} Schritte	● Recording: {} steps
+Noch kein Schritt aufgezeichnet.	No steps recorded yet.
+{} Schritte aufgezeichnet.	{} steps recorded.
+{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.	{} changes could not be recorded, for example dragging with the mouse.
+{} Schritte: {}	{} steps: {}
+Ein Makro mit diesem Namen gibt es schon.	A macro with this name already exists.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	A macro repeats recorded changes on every selected topic.
+Noch keine Makros gespeichert.	No macros saved yet.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Delete the macro “{}”? This cannot be undone.
+Makro „{}“ ausgeführt ({} Themen)	Ran the macro “{}” ({} topics)
+Makro „{}“ gespeichert	Saved the macro “{}”
+Makro „{}“ nicht gefunden	Macro “{}” not found
+Makro „{}“ gibt es schon	The macro “{}” already exists
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	no folder for macros (set MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	A macro is already being recorded
+Es wird gerade kein Makro aufgezeichnet	No macro is being recorded
+Während der Aufnahme lässt sich kein Makro abspielen	Macros cannot be run while recording
+Kein Thema ausgewählt	No topic selected
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	The macro is too long for this many topics (at most {} steps)
+Schritt {} ({}) geht hier nicht: {}	Step {} ({}) does not work here: {}
+in einem Makro nicht erlaubt	not allowed in a macro
+das Thema dafür fehlt	its topic is missing
+ein anderes Thema dafür fehlt	another topic it needs is missing
+ungültige Parameter	invalid parameters
+Name des Makros fehlt	the macro needs a name
+Das Makro hat keine Schritte	The macro has no steps
+höchstens {} Schritte je Makro	at most {} steps per macro
+höchstens {} Makros	at most {} macros
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Step {}: “{}” is not allowed in a macro
+Schritt {}: `params` muss ein Objekt sein	Step {}: `params` must be an object
+Die Makros werden zu groß (höchstens 4 MB)	The macros are getting too large (at most 4 MB)
+{}: Datei zu groß	{}: file too large
+{}: kein gültiges JSON ({})	{}: not valid JSON ({})
+Schnelldruck	Quick print
+An den Drucker gesendet	Sent to the printer
+Kein Drucker gefunden	No printer found
+Druckauftrag wird gesendet …	Sending the print job …
+Sendet an „{}“	Sends to “{}”
+Suche nach Druckern …	Looking for printers …
+{} (Standard)	{} (default)
+Kopien	Copies
+Beidseitiger Druck	Two-sided printing
+Einseitiger Druck	Print one-sided
+Seiten an langer Kante spiegeln	Flip pages on long edge
+Seiten an kurzer Kante spiegeln	Flip pages on short edge
+Papier im Drucker	Paper in the printer
+Wie die Seiten	Same as the pages
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Larger pages are scaled down to the paper in the printer.
+Im PDF-Programm öffnen …	Open in the PDF viewer …
+Dort ansehen und mit allen Einstellungen des Druckers drucken	View it there and print with all printer settings
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	“{}” is missing: the CUPS printing system is not installed.
+Das Drucksystem antwortet nicht.	The printing system is not responding.
+PDF nicht lesbar: {}	PDF not readable: {}
+PDF-Seite ohne Größe	PDF page without a size
+nichts zu drucken	nothing to print
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	The printer does not offer this paper. Please choose another one under “Paper in the printer”.
+Dieser Drucker kann nicht beidseitig drucken.	This printer cannot print on both sides.
+So viele Kopien nimmt der Drucker nicht auf einmal.	The printer does not accept this many copies at once.
+Der Auftrag wurde abgebrochen.	The print job was cancelled.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	Mindfrei was installed as a system package. Please download the new package from the release page and install it the same way as before.
+Der Installer wurde nicht fertig (Code {}).	The installer did not finish (code {}).
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	There is no checksum for this package. Nothing was installed.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	The package’s checksum does not match. Nothing was installed.
+Der Download ist kein gültiges Paket.	The download is not a valid package.
+Menüband	Ribbon

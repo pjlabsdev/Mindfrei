@@ -1144,7 +1144,6 @@ Keine Verbindung zu GitHub: {}	Sin conexión con GitHub: {}
 unerwartete Antwort von GitHub	respuesta inesperada de GitHub
 Download fehlgeschlagen: {}	Error en la descarga: {}
 Download unvollständig ({} von {} Bytes)	Descarga incompleta ({} de {} bytes)
-Download ist kein ZIP-Paket	la descarga no es un paquete ZIP
 unsicherer Pfad im Paket: {}	ruta no segura en el paquete: {}
 unsicherer Link im Paket: {}	enlace no seguro en el paquete: {}
 Installationsort nicht gefunden	no se encontró la carpeta de instalación
@@ -3292,3 +3291,88 @@ Symbole auflisten	Enumerar iconos
 Bild speichern …	Guardar imagen …
 Schriftart …	Fuente …
 Absatz …	Párrafo …
+Makros	Macros
+Makros auflisten	Listar macros
+Makro aufzeichnen	Grabar macro
+Makro aufzeichnen / Aufnahme beenden	Grabar macro / detener la grabación
+Aufzeichnen	Grabar
+Aufnahme beenden	Detener la grabación
+Aufnahme beenden …	Detener la grabación …
+Makro-Aufnahme beenden	Detener la grabación de la macro
+Aufnahme verwerfen	Descartar la grabación
+Aufnahme verworfen	Grabación descartada
+Weiter aufnehmen	Seguir grabando
+Makro speichern	Guardar macro
+Makro umbenennen	Cambiar nombre de la macro
+Makro löschen	Eliminar macro
+Makro ausführen	Ejecutar macro
+Ausführen	Ejecutar
+Makros anzeigen …	Ver macros …
+Makro{}	Macro{}
+Name:	Nombre:
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Grabando: se registra cada cambio.
+● Aufnahme: {} Schritte	● Grabando: {} pasos
+Noch kein Schritt aufgezeichnet.	Aún no se ha grabado ningún paso.
+{} Schritte aufgezeichnet.	{} pasos grabados.
+{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.	{} cambios no se pudieron grabar, por ejemplo arrastrar con el ratón.
+{} Schritte: {}	{} pasos: {}
+Ein Makro mit diesem Namen gibt es schon.	Ya existe una macro con este nombre.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Una macro repite los cambios grabados en cada tema seleccionado.
+Noch keine Makros gespeichert.	Aún no hay macros guardadas.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	¿Eliminar la macro «{}»? Esto no se puede deshacer.
+Makro „{}“ ausgeführt ({} Themen)	Macro «{}» ejecutada ({} temas)
+Makro „{}“ gespeichert	Macro «{}» guardada
+Makro „{}“ nicht gefunden	No se encontró la macro «{}»
+Makro „{}“ gibt es schon	La macro «{}» ya existe
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	no hay carpeta para las macros (defina MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	Ya se está grabando una macro
+Es wird gerade kein Makro aufgezeichnet	No se está grabando ninguna macro
+Während der Aufnahme lässt sich kein Makro abspielen	No se pueden ejecutar macros durante la grabación
+Kein Thema ausgewählt	Ningún tema seleccionado
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	La macro es demasiado larga para tantos temas (como máximo {} pasos)
+Schritt {} ({}) geht hier nicht: {}	El paso {} ({}) no es posible aquí: {}
+in einem Makro nicht erlaubt	no permitido en una macro
+das Thema dafür fehlt	falta el tema correspondiente
+ein anderes Thema dafür fehlt	falta otro tema que necesita
+ungültige Parameter	parámetros no válidos
+Name des Makros fehlt	falta el nombre de la macro
+Das Makro hat keine Schritte	La macro no tiene pasos
+höchstens {} Schritte je Makro	como máximo {} pasos por macro
+höchstens {} Makros	como máximo {} macros
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Paso {}: «{}» no está permitido en una macro
+Schritt {}: `params` muss ein Objekt sein	Paso {}: `params` debe ser un objeto
+Die Makros werden zu groß (höchstens 4 MB)	Las macros ocupan demasiado (como máximo 4 MB)
+{}: Datei zu groß	{}: archivo demasiado grande
+{}: kein gültiges JSON ({})	{}: JSON no válido ({})
+Schnelldruck	Impresión rápida
+An den Drucker gesendet	Enviado a la impresora
+Kein Drucker gefunden	No se encontró ninguna impresora
+Druckauftrag wird gesendet …	Enviando el trabajo de impresión …
+Sendet an „{}“	Envía a «{}»
+Suche nach Druckern …	Buscando impresoras …
+{} (Standard)	{} (predeterminada)
+Kopien	Copias
+Beidseitiger Druck	Impresión a doble cara
+Einseitiger Druck	Impresión a una cara
+Seiten an langer Kante spiegeln	Voltear páginas por el borde largo
+Seiten an kurzer Kante spiegeln	Voltear páginas por el borde corto
+Papier im Drucker	Papel en la impresora
+Wie die Seiten	Como las páginas
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Las páginas más grandes se reducen al papel de la impresora.
+Im PDF-Programm öffnen …	Abrir en el visor de PDF …
+Dort ansehen und mit allen Einstellungen des Druckers drucken	Verlo allí e imprimir con todos los ajustes de la impresora
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta «{}»: el sistema de impresión CUPS no está instalado.
+Das Drucksystem antwortet nicht.	El sistema de impresión no responde.
+PDF nicht lesbar: {}	PDF ilegible: {}
+PDF-Seite ohne Größe	página PDF sin tamaño
+nichts zu drucken	nada que imprimir
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	La impresora no ofrece este papel. Elija otro en «Papel en la impresora».
+Dieser Drucker kann nicht beidseitig drucken.	Esta impresora no puede imprimir a doble cara.
+So viele Kopien nimmt der Drucker nicht auf einmal.	La impresora no acepta tantas copias a la vez.
+Der Auftrag wurde abgebrochen.	El trabajo de impresión se canceló.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	Mindfrei se instaló como paquete del sistema. Descargue el paquete nuevo de la página de versiones e instálelo como la primera vez.
+Der Installer wurde nicht fertig (Code {}).	El instalador no terminó (código {}).
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	No hay suma de verificación para este paquete. No se instaló nada.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	La suma de verificación del paquete no coincide. No se instaló nada.
+Der Download ist kein gültiges Paket.	La descarga no es un paquete válido.
+Menüband	Cinta

@@ -55,7 +55,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
 - **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
 - **Disposition :** agencement des branches, forme et tracé des lignes.
-- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
+- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom, options d’affichage et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
@@ -165,7 +165,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - **Focus** (`⇧⌘F`) n’affiche que la branche sélectionnée. Un nouveau clic réaffiche tout.
 - **Mode zen** (`F11`) masque tout sauf la carte. `Esc` le termine.
-- **Réduire le ruban** n’affiche plus que les noms des onglets.
+- **Ruban** n’affiche plus que les noms des onglets.
 
 ## Clair et sombre
 
@@ -548,7 +548,13 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages. Appuyez-y encore une fois sur `⌘P` pour ouvrir aussitôt l’aperçu avant impression du système.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie. En dessous, vous réglez l’imprimante, les copies, l’impression recto verso et le papier dans l’imprimante. Les pages plus grandes que ce papier sont réduites.
+
+**Ouvrir dans le lecteur PDF …** montre les pages dans le programme du système, où tous les réglages de l’imprimante sont disponibles. `⌘P` fait de même quand la page d’impression est déjà ouverte.
+
+**Enregistrer en PDF** crée un PDF avec les mêmes réglages.
+
+**Impression rapide**, dans le menu **⋯** de la barre de titre, imprime sans passer par la page d’impression, sur la dernière imprimante choisie.
 
 # Rechercher, remplacer, orthographe {#suchen}
 
@@ -592,9 +598,23 @@ Sous **Aide › Raccourcis clavier** (ou dans les paramètres, rubrique « Racco
 
 Chaque action de Mindfrei est une commande nommée, par exemple `node.addChild`, `edit.paste` ou `file.export`. Le ruban, les raccourcis, les KeyTips et la recherche de commandes appellent les mêmes commandes que la ligne de commande.
 
+## Macros
+
+Une macro enregistre des modifications et les répète sur d’autres sujets, par exemple une certaine mise en forme ou un jeu fixe de sous-sujets.
+
+1. Sélectionnez un sujet et choisissez **Affichage › Macros › Enregistrer une macro**.
+2. Effectuez les modifications. La barre d’état indique combien d’étapes sont enregistrées.
+3. Cliquez sur l’indicateur dans la barre d’état, saisissez un nom et sauvegardez.
+
+Pour l’exécuter, sélectionnez les sujets et cliquez sur la macro dans le menu **Macros**. Elle s’applique à chaque sujet sélectionné et une seule annulation revient en arrière. Si une étape est impossible sur un sujet, la carte reste inchangée.
+
+- Les commandes, les textes et les formats sont enregistrés, pas le glissement à la souris.
+- **Afficher les macros …** ouvre la liste pour exécuter, renommer et supprimer.
+- En ligne de commande : `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-Le programme `mindfrei-cli` est fourni avec tous les paquets : à côté du programme sous Windows et Linux, dans `/Applications/Mindfrei.app/Contents/MacOS/` sur Mac. Exemples :
+Le programme `mindfrei-cli` est fourni avec tous les paquets : à côté du programme sous Windows et Linux, dans `/Applications/Mindfrei.app/Contents/MacOS/` sur Mac. L’AppImage le lance avec `cli` comme premier mot, par exemple `./mindfrei-linux-x86_64.AppImage cli commands`. Exemples :
 
 - `mindfrei-cli commands` liste toutes les commandes.
 - `mindfrei-cli new plan.mm "Projet" 1` crée une nouvelle carte à partir du modèle 1.
@@ -622,6 +642,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 - **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
+- **Windows met en garde contre le programme d’installation.** Il n’est pas signé. Choisissez « Informations complémentaires », puis « Exécuter quand même ».
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.
 
 ## Travailler en sécurité
@@ -633,3 +654,5 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 ## Mises à jour
 
 **Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Dans les paramètres, vous pouvez activer la recherche au démarrage (une fois par jour).
+
+Avant l’installation, Mindfrei compare le téléchargement avec la somme de contrôle publiée. Si elle ne correspond pas, rien ne change. Si vous avez installé Mindfrei sous Linux comme paquet deb ou rpm, la fenêtre annonce seulement la nouvelle version : téléchargez le paquet depuis la page des versions.

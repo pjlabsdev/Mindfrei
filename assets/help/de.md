@@ -55,7 +55,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
 - **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
 - **Gestalten:** Anordnung der Äste, Form und Linienführung.
-- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
+- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom, Anzeigen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
@@ -165,7 +165,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - **Fokus** (`⇧⌘F`) zeigt nur den ausgewählten Ast. Ein erneuter Klick zeigt wieder alles.
 - **Zen-Modus** (`F11`) blendet alles außer der Map aus. `Esc` beendet ihn.
-- **Menüband minimieren** zeigt nur noch die Registernamen.
+- **Menüband** zeigt nur noch die Registernamen.
 
 ## Hell und dunkel
 
@@ -548,7 +548,13 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, öffnet sich gleich die Druckvorschau des Systems.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker. Darunter stellen Sie Drucker, Kopien, beidseitigen Druck und das Papier im Drucker ein. Seiten, die größer sind als dieses Papier, werden verkleinert.
+
+**Im PDF-Programm öffnen …** zeigt die Seiten im Programm des Systems, in dem alle Einstellungen des Druckers bereitstehen. Dasselbe tut `⌘P`, wenn die Druckseite schon offen ist.
+
+**Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
+
+**Schnelldruck** im Menü **⋯** der Titelleiste druckt ohne Umweg über die Druckseite, mit dem zuletzt gewählten Drucker.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 
@@ -592,9 +598,23 @@ Unter **Hilfe › Tastenkürzel** (oder in den Einstellungen unter „Tastenkür
 
 Jede Aktion in Mindfrei ist ein benannter Befehl, zum Beispiel `node.addChild`, `edit.paste` oder `file.export`. Menüband, Tastenkürzel, KeyTips und Befehlssuche rufen dieselben Befehle wie die Kommandozeile.
 
+## Makros
+
+Ein Makro zeichnet Änderungen auf und wiederholt sie an anderen Punkten, zum Beispiel eine bestimmte Formatierung oder einen festen Satz Unterpunkte.
+
+1. Punkt auswählen und **Ansicht › Makros › Makro aufzeichnen** wählen.
+2. Die Änderungen ausführen. In der Statusleiste steht, wie viele Schritte aufgezeichnet sind.
+3. In der Statusleiste auf die Anzeige klicken, einen Namen eingeben und speichern.
+
+Zum Abspielen wählen Sie die Punkte aus und klicken das Makro im Menü **Makros** an. Es läuft für jeden ausgewählten Punkt, und ein einziges Rückgängig nimmt alles zurück. Geht ein Schritt an einem Punkt nicht, bleibt die Map unverändert.
+
+- Aufgezeichnet werden Befehle, Texte und Formate, nicht das Ziehen mit der Maus.
+- **Makros anzeigen …** öffnet die Liste zum Ausführen, Umbenennen und Löschen.
+- In der Kommandozeile: `mindfrei-cli run plan.mm macro.run '{"name":"Makro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-Das Programm `mindfrei-cli` liegt allen Paketen bei: unter Windows und Linux neben dem Programm, auf dem Mac in `/Applications/Mindfrei.app/Contents/MacOS/`. Beispiele:
+Das Programm `mindfrei-cli` liegt allen Paketen bei: unter Windows und Linux neben dem Programm, auf dem Mac in `/Applications/Mindfrei.app/Contents/MacOS/`. Das AppImage führt es mit `cli` als erstem Wort aus, etwa `./mindfrei-linux-x86_64.AppImage cli commands`. Beispiele:
 
 - `mindfrei-cli commands` listet alle Befehle.
 - `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
@@ -622,6 +642,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 - **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Format › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
+- **Windows warnt vor dem Installer.** Er ist nicht signiert. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.
 
 ## Sicher arbeiten
@@ -633,3 +654,5 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 ## Updates
 
 **Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. In den Einstellungen lässt sich die Suche beim Start einschalten (einmal täglich).
+
+Vor dem Installieren vergleicht Mindfrei den Download mit der veröffentlichten Prüfsumme. Stimmt sie nicht, bleibt alles, wie es ist. Haben Sie Mindfrei unter Linux als deb- oder rpm-Paket installiert, zeigt das Fenster nur die neue Version an: Das Paket laden Sie von der Release-Seite.
