@@ -745,7 +745,6 @@ Neu, Öffnen, Speichern, Exportieren	Novo, Abrir, Salvar, Exportar
 Einfügen (⌘V): Punkte oder Text als Gliederung	Colar (⌘V): tópicos ou texto como esquema
 Ausschneiden (⌘X)	Recortar (⌘X)
 Kopieren (⌘C) – auch als Text für andere Programme	Copiar (⌘C) – também como texto para outros programas
-Duplizieren (⌘D)	Duplicar (⌘D)
 Punkt nach oben verschieben (⌘↑)	Mover tópico para cima (⌘↑)
 Punkt nach unten verschieben (⌘↓)	Mover tópico para baixo (⌘↓)
 Im Text suchen (⌘F)	Pesquisar no texto (⌘F)
@@ -1586,7 +1585,7 @@ Links beidseitig	Link nos dois sentidos
 Links in beide Richtungen	Links nos dois sentidos
 Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exportar vários mapas para PDF de uma vez
 Mehrere Themen	Vários tópicos
-Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Vários subtópicos de uma vez: uma linha por tópico (⌘M)
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘⌥Enter)	Vários subtópicos de uma vez: uma linha por tópico (⌘⌥Enter)
 Mindesthöhe	Altura mínima
 Mindmap (.mm)	Mapa mental (.mm)
 Mittig	Ao meio
@@ -3045,7 +3044,8 @@ Ziehen am zentralen Thema	Arrastar o tópico central
 Nur das Thema verschieben	Mover somente o tópico
 Ganze Map verschieben	Mover o mapa inteiro
 Arbeitsfläche verschieben	Mover a área de trabalho
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move. Com “Posição livre” desativada, o tópico fica fixo e só Shift + arrastar o move.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posição livre desativada: Shift + arrastar move o tópico central
 Kopieren umfasst	Copiar inclui
 Thema mit Unterpunkten	Tópico com subtópicos
 Kopierte Themen einfügen	Colar tópicos copiados
@@ -3109,7 +3109,6 @@ Hellgrün	Verde-claro
 Hilfslinien	Guias
 In Druck, PDF und Bildern zeigen	Mostrar na impressão, no PDF e em imagens
 Jede {}. Linie	A cada {} linhas
-Jetzt ausrichten	Alinhar agora
 Kariert 5 mm	Quadriculado 5 mm
 Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	A posição dos tópicos não é conhecida aqui (sem mecanismo de desenho)
 Liegt schon am Raster	Já está na grade
@@ -3151,7 +3150,7 @@ Seitenrand|Schmal	Estreita
 Seitenrand|Mittel	Moderada
 Seitenrand|Breit	Larga
 Seitenrand|Ohne Rand	Sem margem
-Seitenumbrüche	Quebras de página
+Umbrüche	Quebras
 Standardwerte	Padrões
 Weiß	Branco
 Zeichenraster 5 mm mit Hauptlinien	Grade de desenho 5 mm com linhas principais
@@ -3295,3 +3294,75 @@ Symbole auflisten	Listar ícones
 Bild speichern …	Salvar imagem …
 Schriftart …	Fonte …
 Absatz …	Parágrafo …
+Fußzeile: Datei · Seite	Rodapé: arquivo · página
+Fußzeile entfernen	Remover rodapé
+Seitenzahl unten in der Mitte	Número de página embaixo ao centro
+Seitenzahlen entfernen	Remover números de página
+Voriger Treffer	Resultado anterior
+Kommentare anzeigen	Mostrar comentários
+Nächster Kommentar	Comentário seguinte
+Voriger Kommentar	Comentário anterior
+Alle Kommentare des Punkts löschen	Excluir todos os comentários do tópico
+Alle Kommentare der Map löschen	Excluir todos os comentários do mapa
+Alle Kommentare löschen	Excluir todos os comentários
+Fundstellen	Localizar ocorrências
+Kommentare auflisten	Listar comentários
+Wörter zählen	Contar palavras
+Wörter zählen …	Contar palavras …
+Fenster im Dock oder in der Taskleiste ablegen	Minimizar a janela para o Dock ou a barra de tarefas
+Recht-\nschreibung	Ortografia
+Neuer Kommentar	Novo comentário
+Neuer\nKommentar	Novo\ncomentário
+Kommentare\nanzeigen	Mostrar\ncomentários
+Version\nsichern	Guardar\nversão
+Thema formatieren …	Formatar tópico …
+Form und Linie der Map …	Forma e linhas do mapa …
+Papierformat …	Formato do papel …
+Extras	Ferramentas
+Tabelle in Text umwandeln …	Converter tabela em texto …
+Sortieren …	Ordenar …
+Formel …	Fórmula …
+Fußzeile	Rodapé
+Die Map hat keine Kommentare.	O mapa não tem comentários.
+Ausgewählte Punkte	Tópicos selecionados
+Wörter	Palavras
+Zeichen (ohne Leerzeichen)	Caracteres (sem espaços)
+Zeichen (mit Leerzeichen)	Caracteres (com espaços)
+Notizen, Callouts und Kommentare mitzählen	Incluir notas, balões e comentários
+Suchergebnisse	Resultados da pesquisa
+Suchergebnisse schließen	Fechar os resultados
+Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	Sem resultados. A pesquisa abrange textos, tabelas, notas, balões, comentários e etiquetas.
+{} weitere Treffer	Mais {} resultados
+Kommentare schließen	Fechar os comentários
+Neuer Kommentar am ausgewählten Punkt	Novo comentário no tópico selecionado
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Rodapé em cada folha: esquerda, centro, direita – também na impressão e em PDF
+Keine Fußzeile	Sem rodapé
+Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Número de página em cada folha, em cima ou embaixo – também na impressão e em PDF
+Seitenanfang	Início da página
+Seitenende	Fim da página
+Mit Gesamtzahl (Seite 1 von 3)	Com o total (página 1 de 3)
+Schrift-\nkopf	Carimbo
+Wörterbuch für die Rechtschreibprüfung wählen	Escolher o dicionário para a verificação ortográfica
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar tópicos, palavras e caracteres do mapa ou da seleção
+Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Anexar um comentário com nome e data ao tópico selecionado
+Kommentar löschen, alle des Punkts oder alle der Map	Excluir o comentário, todos os do tópico ou todos os do mapa
+Zum vorigen Kommentar	Ir para o comentário anterior
+Zum nächsten Kommentar	Ir para o comentário seguinte
+Alle Kommentare der Map links als Liste zeigen	Mostrar todos os comentários do mapa numa lista à esquerda
+Frühere Stände der Datei ansehen und wiederherstellen	Ver e restaurar estados anteriores do arquivo
+Jetzigen Stand der Datei als Version behalten	Guardar o estado atual do arquivo como versão
+Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Bloquear tópicos ou criptografar o arquivo com uma senha
+Punkt entsperren	Desbloquear tópico
+Punkt sperren	Bloquear tópico
+Duplizieren (⇧⌘D)	Duplicar (⇧⌘D)
+⌘⌥F	⌘⌥F
+⇧⌘D	⇧⌘D
+⌘D / ⇧⌘F	⌘D / ⇧⌘F
+Fenster „Schriftart“	Janela «Fonte»
+⌘⌥Enter	⌘⌥Enter
+⌘M / ⇧⌘M	⌘M / ⇧⌘M
+eine Ebene tiefer / höher	um nível abaixo / acima
+Vorheriger	Anterior
+Nächster	Próximo
+Seite {seite} von {seiten}	Página {seite} de {seiten}
+Jetzt ausrichten	Alinhar agora

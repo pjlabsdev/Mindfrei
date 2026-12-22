@@ -71,13 +71,14 @@ fn title_block_survives_map_style() {
 
 #[test]
 fn header_roundtrip_and_fields() {
-    let p = PageSetup { header: ["{titel}".into(), "A|B; c=d 50%".into(), "Seite {seite} von {seiten}".into()], scale_pct: 75.0, ..Default::default() };
+    let p = PageSetup { header: ["{titel}".into(), "A|B; c=d 50%".into(), "Seite {seite} von {seiten}".into()], footer: ["x|y".into(), String::new(), "{seite}".into()], scale_pct: 75.0, ..Default::default() };
     let q = PageSetup::decode(&p.encode());
     assert_eq!(q, p);
     assert!(!p.encode().contains(';') && !p.encode().contains('='));
     let v = PageVars { title: "Plan".into(), file: "plan.mm".into(), date: "2026-12-16".into(), page: 2, pages: 3, scale: "100 %".into(), format: "A4 quer".into() };
     assert_eq!(q.header_text(2, &v), "Seite 2 von 3");
     assert_eq!(q.header_text(0, &v), "Plan");
+    assert_eq!(q.footer_text(2, &v), "2");
     assert_eq!(v.fill("{maßstab} · {format}"), "100 % · A4 quer");
 }
 

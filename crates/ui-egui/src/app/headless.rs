@@ -563,7 +563,7 @@ fn ribbon_fits_without_scrolling() {
     app.s.map.nodes[root].image = Some(sample_picture());
     let name = ribbon::tab_label;
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::TL_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::TL_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
@@ -863,4 +863,53 @@ fn a_file_changed_elsewhere_is_not_overwritten_silently() {
     assert!(a.allow_close && !a.confirm && !a.s.dirty && a.autosave_pause_until == 0.0);
     assert_eq!(title(&Session::open(&f).unwrap()), "Ich");
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Neues Thema mit Esc abbrechen, während die Übersichtskarte offen ist: sie zeichnete den
+/// zurückgenommenen Punkt noch und stürzte ab.
+#[test]
+fn cancelling_a_new_topic_with_the_minimap_open() {
+    let mut a = app(sample_map(LayoutKind::Logic));
+    let ctx = a.ctx.clone().unwrap_or_default();
+    a.minimap = true;
+    let count = a.s.map.nodes.len();
+    let mut time = 0.0;
+    let mut frame = |a: &mut Mindfrei, events: Vec<egui::Event>| {
+        time += 0.05;
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 900.0))), time: Some(time), events, ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| a.canvas(ui));
+        out.textures_delta.clear();
+    };
+    frame(&mut a, vec![]);
+    a.add_child();
+    frame(&mut a, vec![]);
+    assert_eq!(a.s.map.nodes.len(), count + 1);
+    frame(&mut a, vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+    assert!(a.edit.is_none());
+    assert_eq!(a.s.map.nodes.len(), count);
+}
+
+/// Die Gliederung zeichnet nur sichtbare Zeilen, rollt aber weiter zu jedem Thema.
+#[test]
+fn outline_scrolls_to_far_topics() {
+    let mut m = Map::new("Mitte");
+    let ids: Vec<_> = (0..400).map(|i| m.add_child(m.root, &format!("Zeile {i}"))).collect();
+    let mut a = app(m);
+    let ctx = a.ctx.clone().unwrap_or_default();
+    let mut time = 0.0;
+    let mut texts = |a: &mut Mindfrei| {
+        time += 0.5;
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 700.0))), time: Some(time), ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| a.outline_view(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect::<Vec<_>>()
+    };
+    let first = texts(&mut a);
+    assert!(first.iter().any(|t| t == "Zeile 3") && first.len() < 80, "{} Texte", first.len());
+    a.center_on = Some(ids[390]);
+    for _ in 0..6 {
+        texts(&mut a);
+    }
+    let last = texts(&mut a);
+    assert!(last.iter().any(|t| t == "Zeile 390"), "nicht gerollt: {last:?}");
 }

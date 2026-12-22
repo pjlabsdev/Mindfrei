@@ -84,3 +84,23 @@ fn an_imported_map_file_is_protected_too() {
     assert_eq!(s.save_to(f.clone()).unwrap_err(), CHANGED_ON_DISK);
     std::fs::remove_dir_all(d).unwrap();
 }
+
+/// Speichern über eine Verknüpfung ändert die Datei dahinter, Zugriffsrechte bleiben.
+#[cfg(unix)]
+#[test]
+fn saving_keeps_links_and_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = folder("verknuepfung");
+    std::fs::create_dir_all(d.join("echt")).unwrap();
+    let (real, link) = (d.join("echt/plan.mm"), d.join("plan.mm"));
+    Session::default().save_to(real.clone()).unwrap();
+    std::fs::set_permissions(&real, std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let mut s = Session::open(&link).unwrap();
+    s.execute("node.addMain", json!({"text": "neu"})).unwrap();
+    s.execute("file.save", json!({})).unwrap();
+    assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
+    assert_eq!(mains(&real), ["neu"]);
+    assert_eq!(std::fs::metadata(&real).unwrap().permissions().mode() & 0o777, 0o600);
+    std::fs::remove_dir_all(d).unwrap();
+}
