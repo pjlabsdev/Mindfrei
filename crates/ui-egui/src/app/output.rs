@@ -294,8 +294,14 @@ impl Mindfrei {
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
-        let map = &self.s.map;
-        let build = |origin: Pos2, z: f32| {
+        let mut map = std::borrow::Cow::Borrowed(&self.s.map);
+        // Blätter ohne Hintergrundfarbe bekommen auch den Hintergrund eines Designs nicht
+        let bare = paged && map.style.page.as_deref().is_some_and(|p| !crate::page::PageSetup::decode(p).background);
+        if bare && map.style.texture.as_deref() == Some("design") {
+            map.to_mut().style.texture = None;
+        }
+        let map = &*map;
+        let build = |size: (f32, f32), origin: Pos2, z: f32| {
             let scene = draw::Scene {
                 map,
                 layout: &layout,
@@ -313,7 +319,7 @@ impl Mindfrei {
                 hover: None,
                 ui: false,
             };
-            let mut pen = draw::SvgPen { out: String::new(), images: &self.images };
+            let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
             scene.draw(&mut pen);
             pen.out
         };

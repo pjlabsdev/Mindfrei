@@ -337,11 +337,11 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Format** bietet 82 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Ein anderes Muster oder gar keines wählen Sie unter **Hintergrund**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (51 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (78 zur Auswahl), Formen und Linien bleiben.
 
 ## Text der ganzen Map
 
