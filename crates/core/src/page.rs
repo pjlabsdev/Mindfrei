@@ -75,6 +75,8 @@ pub struct PageSetup {
     pub scale_pct: f32,
     /// Kopfzeile links, Mitte, rechts; Platzhalter siehe [`PageVars::fill`]
     pub header: [String; 3],
+    /// Fußzeile links, Mitte, rechts; Platzhalter wie in der Kopfzeile
+    pub footer: [String; 3],
     /// Schriftkopf (Schriftfeld) in einer Ecke des Blatts
     pub title_block: TitleBlock,
     /// Zeichnungsrahmen
@@ -161,7 +163,7 @@ impl PageVars {
     }
 }
 
-/// Platzhalter der Kopfzeile, wie sie in der Oberfläche angeboten werden.
+/// Platzhalter der Kopf- und Fußzeile, wie sie in der Oberfläche angeboten werden.
 pub const HEADER_FIELDS: &[(&str, &str)] = &[
     ("{titel}", "Titel der Map"),
     ("{datum}", "heutiges Datum"),
@@ -207,10 +209,12 @@ impl Sheets {
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, sides: None, guides: Guides::default(), background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, sides: None, guides: Guides::default(), background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), footer: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
     }
 }
 
+/// Höhe der Zeile, die die Fußzeile über dem Schriftkopf braucht (pt)
+pub const FOOTER_LINE_PT: f32 = 14.0;
 pub const MM_TO_PT: f32 = 72.0 / 25.4;
 
 #[cfg(test)]

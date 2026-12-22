@@ -39,6 +39,7 @@ mod look_ui;
 mod content_ui;
 mod colors_ui;
 mod spell_ui;
+mod review_ui;
 mod sheet_ui;
 mod page_tools;
 mod image_ui;
@@ -234,6 +235,8 @@ pub struct Mindfrei {
     theme: usize,
     search: String,
     hits: Vec<NodeId>,
+    /// Suchergebnisse, Kommentare und Wörter zählen
+    review: review_ui::Review,
     hit_pos: usize,
     focus_search: bool,
     drag_node: Option<NodeId>,

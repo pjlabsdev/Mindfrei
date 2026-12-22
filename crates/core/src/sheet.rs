@@ -34,6 +34,7 @@ pub struct SheetTemplate {
     /// `None` lässt den Rahmen der Map
     pub frame: Option<Frame>,
     pub header: Option<[String; 3]>,
+    pub footer: Option<[String; 3]>,
     pub title_block: TitleBlock,
 }
 
@@ -44,7 +45,7 @@ fn clean(s: &str) -> String {
 impl SheetTemplate {
     pub fn from_preset(p: &TbPreset) -> Self {
         let tb = TitleBlock { on: true, fields: p.fields_owned(), layout: p.layout_owned(), ..Default::default() };
-        SheetTemplate { id: p.id.into(), name: p.name.into(), description: p.tip.into(), builtin: true, paper: None, margin: None, sides: None, frame: p.frame, header: None, title_block: tb }
+        SheetTemplate { id: p.id.into(), name: p.name.into(), description: p.tip.into(), builtin: true, paper: None, margin: None, sides: None, frame: p.frame, header: None, footer: None, title_block: tb }
     }
 
     /// Vorlage aus der Seiteneinrichtung einer Map; `with_paper` nimmt Papier, Rand und Kopfzeile mit.
@@ -61,6 +62,7 @@ impl SheetTemplate {
             sides: ps.sides.filter(|_| with_paper),
             frame: Some(ps.frame),
             header: with_paper.then(|| ps.header.clone()),
+            footer: with_paper.then(|| ps.footer.clone()),
             title_block: tb,
         }
     }
@@ -103,6 +105,9 @@ impl SheetTemplate {
         }
         if let Some(h) = &self.header {
             ps.header = h.clone();
+        }
+        if let Some(f) = &self.footer {
+            ps.footer = f.clone();
         }
         ps.canvas = true;
     }
@@ -148,6 +153,7 @@ impl SheetTemplate {
             "margins": self.sides,
             "frame": self.frame.map(|f| json!({"kind": f.kind.id(), "filing": f.filing, "zones": f.zones})),
             "header": self.header,
+            "footer": self.footer,
             "titleBlock": {"corner": tb.corner.id(), "pages": tb.pages.id(), "width": tb.width_mm, "fields": fields},
         })
     }
@@ -216,16 +222,19 @@ impl SheetTemplate {
             }
             _ => None,
         };
-        let header = v.get("header").and_then(Json::as_array).map(|h| {
-            let mut out: [String; 3] = Default::default();
-            for (slot, x) in out.iter_mut().zip(h) {
-                *slot = x.as_str().map(clean).unwrap_or_default();
-            }
-            out
-        });
+        let line = |key: &str| {
+            v.get(key).and_then(Json::as_array).map(|h| {
+                let mut out: [String; 3] = Default::default();
+                for (slot, x) in out.iter_mut().zip(h) {
+                    *slot = x.as_str().map(clean).unwrap_or_default();
+                }
+                out
+            })
+        };
+        let (header, footer) = (line("header"), line("footer"));
         let margin = v.get("margin").and_then(Json::as_f64).filter(|m| m.is_finite()).map(|m| (m as f32).clamp(0.0, 40.0));
         let sides = v.get("margins").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_f64).map(|x| (x as f32).clamp(0.0, crate::page::MARGIN_MAX)).collect::<Vec<_>>()).and_then(|a| <[f32; 4]>::try_from(a).ok());
-        Ok(SheetTemplate { id: String::new(), name, description: s("description"), builtin: false, paper, margin, sides, frame, header, title_block: tb })
+        Ok(SheetTemplate { id: String::new(), name, description: s("description"), builtin: false, paper, margin, sides, frame, header, footer, title_block: tb })
     }
 
     /// Kurzinfo für Listen (Befehl `sheet.list`).

@@ -44,6 +44,12 @@ impl Probe {
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
         let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
         app.s = Session::new(sample());
+        if tab == 4 {
+            // Register Überprüfen: ohne Kommentare sind drei Schaltflächen grau
+            for (id, text) in [(3, "eins"), (4, "zwei"), (5, "drei")] {
+                app.s.execute("node.comment", json!({"id": id, "text": text})).unwrap();
+            }
+        }
         app.s.sel = 3;
         if tab == ribbon::IM_TAB {
             app.s.map.nodes[3].image = Some(headless::sample_picture());

@@ -26,6 +26,7 @@ impl Mindfrei {
         self.tools_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
+        self.count_window(ctx);
         self.sheet_window(ctx);
         self.grid_window(ctx);
         self.crop_window(ctx);
@@ -218,6 +219,7 @@ impl Mindfrei {
                         });
                 });
         }
+        self.review_panel(root);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| match self.view {

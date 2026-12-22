@@ -311,19 +311,9 @@ impl Map {
     }
 
     pub fn find(&self, query: &str) -> Vec<NodeId> {
-        let q = query.to_lowercase();
-        if q.is_empty() {
-            return Vec::new();
-        }
-        self.preorder()
-            .into_iter()
-            .filter(|&id| {
-                let n = &self.nodes[id];
-                n.text.to_lowercase().contains(&q)
-                    || n.note.to_lowercase().contains(&q)
-                    || n.attributes.iter().any(|(_, v)| v.to_lowercase().contains(&q))
-            })
-            .collect()
+        let mut ids: Vec<NodeId> = self.search(query).into_iter().map(|h| h.id).collect();
+        ids.dedup();
+        ids
     }
 }
 
