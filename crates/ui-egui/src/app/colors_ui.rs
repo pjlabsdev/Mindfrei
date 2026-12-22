@@ -29,6 +29,8 @@ pub(super) enum ColorTarget {
     Exec(&'static str, &'static str, Json),
     /// gewählte Zellen im Tabellenfenster
     Cells,
+    /// Farbe im Dialog „Raster“
+    Grid,
     /// Akzentfarbe der Oberfläche
     Accent,
 }
@@ -106,6 +108,11 @@ impl Mindfrei {
             ColorTarget::Cells => {
                 if let Some(e) = &mut self.table_edit {
                     e.fill(color.filter(|c| !theme::is_no_color(Some(c))));
+                }
+            }
+            ColorTarget::Grid => {
+                if let Some(d) = &mut self.grid_dlg {
+                    d.set_color(color);
                 }
             }
             ColorTarget::Accent => self.ui_accent = color.map(str::to_string),

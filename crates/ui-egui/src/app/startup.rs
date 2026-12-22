@@ -43,6 +43,9 @@ impl Mindfrei {
         settings.behaviour = settings.behaviour.checked();
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
+        // auch im Browser, wo es den Export über den Kern nicht gibt
+        #[cfg(target_arch = "wasm32")]
+        engine::set_measurer(page_tools::measure_headless);
         // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
         #[cfg(test)]
         mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
@@ -173,6 +176,8 @@ impl Mindfrei {
             ribbon_tab: 0,
             ribbon_collapsed: settings.ribbon_collapsed,
             tb_tools: false,
+            page_tools: false,
+            grid_dlg: None,
             tb_sel: None,
             tb_edit: None,
             sheet_dlg: None,

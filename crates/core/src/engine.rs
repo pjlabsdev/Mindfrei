@@ -48,6 +48,20 @@ pub fn renderer() -> Option<Renderer> {
     RENDERER.get().copied()
 }
 
+/// Misst die Lage aller sichtbaren Punkte (Eltern vor Kindern). Der Kern kennt keine Schriftmaße;
+/// die Oberfläche meldet ihre Messung wie den Zeichenkern an.
+pub type Measurer = fn(&Session) -> Vec<crate::grid::Spot>;
+
+static MEASURER: std::sync::OnceLock<Measurer> = std::sync::OnceLock::new();
+
+pub fn set_measurer(m: Measurer) {
+    let _ = MEASURER.set(m);
+}
+
+pub fn measurer() -> Option<Measurer> {
+    MEASURER.get().copied()
+}
+
 pub type Result<T> = std::result::Result<T, String>;
 pub type Run = fn(&mut Session, &Json) -> Result<Json>;
 pub type Enabled = fn(&Session, NodeId) -> Result<()>;
@@ -152,6 +166,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::slides::specs())
             .chain(crate::spell::specs())
             .chain(crate::sheet::specs())
+            .chain(crate::grid::specs())
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .collect()

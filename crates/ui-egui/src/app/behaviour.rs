@@ -123,6 +123,8 @@ pub(super) struct Behaviour {
     pub(super) recent_max: usize,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
+    /// Raster neuer Maps („sichtbar|Einstellungen“); None = Standard
+    pub(super) grid: Option<String>,
     /// Infotext über Schaltflächen mit Beschriftung
     pub(super) tip_buttons: bool,
     /// Infotext über Symbolen ohne Beschriftung
@@ -145,6 +147,7 @@ impl Default for Behaviour {
             link_mark_opens: true,
             recent_max: 8,
             undo_max: engine::MAX_UNDO,
+            grid: None,
             tip_buttons: true,
             tip_icons: true,
             tip_delay: 0.6,

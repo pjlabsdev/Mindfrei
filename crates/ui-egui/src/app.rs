@@ -37,6 +37,7 @@ mod content_ui;
 mod colors_ui;
 mod spell_ui;
 mod sheet_ui;
+mod page_tools;
 mod image_ui;
 mod slides_ui;
 mod views;
@@ -309,6 +310,10 @@ pub struct Mindfrei {
     ribbon_collapsed: bool,
     /// Kontext-Register „Schriftkopf“ sichtbar (wie Kopf- und Fußzeilentools in Office)
     tb_tools: bool,
+    /// Kontext-Register „Papierformat“ sichtbar
+    page_tools: bool,
+    /// Dialog „Raster“
+    grid_dlg: Option<page_tools::GridDlg>,
     /// gewähltes Feld des Schriftkopfs
     tb_sel: Option<usize>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
@@ -401,6 +406,8 @@ mod settings_io_tests;
 mod arrange_tests;
 #[cfg(test)]
 mod sheet_pin_tests;
+#[cfg(test)]
+mod page_tools_tests;
 #[cfg(test)]
 mod task_date_tests;
 #[cfg(test)]

@@ -166,6 +166,7 @@ impl Mindfrei {
                 }
             }
             other if self.run_slides(other) => {}
+            other if self.run_page_tools(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}

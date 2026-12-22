@@ -62,6 +62,11 @@ impl ColorDlg {
         self.target == ColorTarget::Cells
     }
 
+    /// Zum Dialog „Raster“ gehörig; wie bei den Zellen liegt das Fenster darüber.
+    pub(in crate::app) fn for_grid(&self) -> bool {
+        self.target == ColorTarget::Grid
+    }
+
     pub(super) fn set_rgb(&mut self, rgb: [u8; 3]) {
         let [h, s, v] = rgb_to_hsv(rgb);
         // Grau hat keinen Farbton, Schwarz keine Sättigung: die letzten behalten
@@ -297,12 +302,12 @@ fn chip(ui: &mut Ui, c: &SavedColor, on: bool) -> egui::Response {
 impl Mindfrei {
     pub(in crate::app) fn color_window(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.color_dlg.take() else { return };
-        // das Tabellenfenster dahinter ist zu: nichts mehr zu färben
-        if d.for_cells() && self.table_edit.is_none() {
+        // das Fenster dahinter ist zu: nichts mehr zu färben
+        if d.for_cells() && self.table_edit.is_none() || d.for_grid() && self.grid_dlg.is_none() {
             return;
         }
         let mut dlg = Dialog::new(tr("Farben")).id("farben").width(520.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel);
-        if d.for_cells() {
+        if d.for_cells() || d.for_grid() {
             dlg = dlg.above();
         }
         // im Namensfeld speichert die Eingabetaste die Vorlage, statt das Fenster zu schließen

@@ -223,7 +223,8 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         scene(origin, z).draw(&mut pen);
         pen.out
     };
-    svg_document(&build, &framed, theme, crate::theme::is_no_color(map.style.background.as_deref()))
+    let under = |size: (f32, f32), origin: Pos2, z: f32| svg_grid(map, size, origin, z, theme);
+    svg_document(&build, &under, &framed, theme, crate::theme::is_no_color(map.style.background.as_deref()))
 }
 
 #[cfg(test)]
