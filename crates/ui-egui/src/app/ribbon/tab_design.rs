@@ -199,7 +199,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.separator();
                 app.canvas_menu(ui);
             });
-            let wmb = small_menu(ui, k, Icon::Strike, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
+            let wmb = small_menu(ui, k, Icon::Watermark, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
             crate::app::syslook::popup(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                 ui.set_min_width(220.0);
                 for w in ["Entwurf", "Vertraulich", "Intern", "Muster"] {
@@ -223,7 +223,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Arbeitsfläche", |ui| {
         column(ui, |ui| {
-            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
+            if small(ui, k, Icon::PaperLight, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
                 app.run("view.paperLight");
             }
             if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {

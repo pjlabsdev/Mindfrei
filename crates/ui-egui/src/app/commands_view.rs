@@ -44,8 +44,15 @@ impl Mindfrei {
             "view.expandAll" => self.set_fold_all(false),
             "view.panel" => self.show_panel = !self.show_panel,
             "view.ribbon" => self.ribbon_collapsed = !self.ribbon_collapsed,
-            "find" => self.focus_search = true,
+            "find" => self.open_search(),
             "find.next" => self.next_hit(),
+            "find.prev" => self.prev_hit(),
+            "help.palette" => self.palette = Some(String::new()),
+            "window.minimize" => {
+                if let Some(c) = &self.ctx {
+                    c.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                }
+            }
             "file.new" => self.request(Pending::Template(0)),
             "file.open" => self.request(Pending::Open),
             "file.save" => {
@@ -183,6 +190,7 @@ impl Mindfrei {
             other if self.run_macro(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}
+            other if self.run_review(other) => {}
             other if self.run_image(other) => {}
             other => {
                 const KNOWN: [&str; 7] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock", "view.sheet"];
@@ -231,8 +239,12 @@ impl Mindfrei {
                     }
                 } else if let Some(v) = other.strip_prefix("paper.") {
                     let p = match v {
-                        "headerDefault" => json!({"header": ["{titel}", "{datum}", "Seite {seite} von {seiten}"]}),
+                        "headerDefault" => json!({"header": ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")]}),
                         "headerNone" => json!({"header": ["", "", ""]}),
+                        "footerDefault" => json!({"footer": ["{datei}", "", crate::i18n::tr("Seite {seite} von {seiten}")]}),
+                        "footerNone" => json!({"footer": ["", "", ""]}),
+                        "pageNumber" => self.page_number_params(Some((true, 1)), false),
+                        "pageNumberNone" => self.page_number_params(None, false),
                         "auto" | "portrait" | "landscape" => json!({"orientation": v}),
                         "fix" => json!({"fixed": !self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default().fixed}),
                         "realign" => json!({"realign": true}),

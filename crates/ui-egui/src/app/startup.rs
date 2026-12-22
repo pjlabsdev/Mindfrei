@@ -126,6 +126,7 @@ impl Mindfrei {
             themes,
             search: String::new(),
             hits: Vec::new(),
+            review: Default::default(),
             hit_pos: 0,
             focus_search: false,
             drag_node: None,

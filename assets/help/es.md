@@ -55,6 +55,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
 - **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo, página y papel.
 - **Disposición:** distribución de las ramas, forma y estilo de línea.
+- **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom, opciones de visualización y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
@@ -95,7 +96,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘Enter` inserta un **tema padre**: el nuevo tema se coloca entre el tema seleccionado y su padre actual.
 - **Insertar › Tema principal** añade una rama nueva directamente al tema central.
 - Un doble clic en un espacio vacío añade un **tema libre**, que queda en el lienzo sin conexión. En la configuración puede elegir en su lugar «Ajustar el mapa» o «No hacer nada».
-- **Insertar › Más › Varios temas** (`⌘M`) añade muchos temas a la vez: cada línea es un tema y las líneas con sangría son subtemas.
+- **Insertar › Más › Varios temas** (`⌘⌥Enter`) añade muchos temas a la vez: cada línea es un tema y las líneas con sangría son subtemas.
 
 ## Editar texto
 
@@ -131,7 +132,8 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
 - `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema.
 - `⌘Insert` copia la selección como subtema dentro del tema seleccionado.
-- `⌘D` duplica el tema con su rama.
+- `⇧⌘D` duplica el tema con su rama.
+- `⌘D` o `⇧⌘F` abre la ventana **Fuente**, como en Word. En Windows y Linux, `Ctrl+M` baja el tema un nivel y `Ctrl+Mayús+M` lo sube; en el Mac, `⌘M` minimiza la ventana en el Dock.
 - **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos.
 
 ## Eliminar, deshacer, bloquear
@@ -163,7 +165,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 ## Enfoque y modo zen
 
-- **Enfoque** (`⇧⌘F`) muestra solo la rama seleccionada. Otro clic vuelve a mostrar todo.
+- **Enfoque** (`⌘⌥F`) muestra solo la rama seleccionada. Otro clic vuelve a mostrar todo.
 - **Modo zen** (`F11`) oculta todo excepto el mapa. `Esc` lo termina.
 - **Cinta** muestra solo los nombres de las pestañas.
 
@@ -222,7 +224,7 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 
 ## Comentario
 
-**Comentario** (`⌘⌥M`) añade al tema una observación con su nombre y la fecha. El nombre se define en la configuración.
+**Comentario** (`⌘⌥M`) añade al tema una observación con su nombre y la fecha. El nombre se define en la configuración. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la izquierda todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro y **Eliminar** borra uno, todos los del tema o todos los del mapa.
 
 ## Globo
 
@@ -369,6 +371,8 @@ Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel**
 - **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
 - **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
 - **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
+- **Pie de página** (en el mismo lugar): lo mismo en el borde inferior.
+- **Número de página** (en el mismo lugar): al principio o al final de la página, a la izquierda, en el centro o a la derecha, si lo desea con el total.
 - **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
 
 ## Cuadrícula
@@ -560,14 +564,15 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 ## Buscar y reemplazar
 
-- `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente.
+- `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas.
 - `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa.
 
 ## Ortografía
 
-- **Inicio › Ortografía** (`F7`) revisa todo el mapa y propone correcciones.
+- **Revisar › Ortografía** (`F7`) revisa todo el mapa y propone correcciones.
 - **Revisar al escribir** subraya en rojo las palabras mal escritas durante la edición.
-- Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). El diccionario se elige en la configuración. Las palabras que añade van a su diccionario personal.
+- Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
+- **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados.
 
 # Configuración {#einstellungen}
 

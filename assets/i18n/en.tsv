@@ -745,7 +745,6 @@ Neu, Öffnen, Speichern, Exportieren	New, Open, Save, Export
 Einfügen (⌘V): Punkte oder Text als Gliederung	Paste (⌘V): topics or text as an outline
 Ausschneiden (⌘X)	Cut (⌘X)
 Kopieren (⌘C) – auch als Text für andere Programme	Copy (⌘C) – also as text for other programs
-Duplizieren (⌘D)	Duplicate (⌘D)
 Punkt nach oben verschieben (⌘↑)	Move topic up (⌘↑)
 Punkt nach unten verschieben (⌘↓)	Move topic down (⌘↓)
 Im Text suchen (⌘F)	Search in text (⌘F)
@@ -1585,7 +1584,7 @@ Links beidseitig	Two-way link
 Links in beide Richtungen	Two-way links
 Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Export several mind map files to PDF at once
 Mehrere Themen	Multiple topics
-Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Several subtopics at once: one line per topic (⌘M)
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘⌥Enter)	Several subtopics at once: one line per topic (⌘⌥Enter)
 Mindesthöhe	Minimum height
 Mindmap (.mm)	Mind map (.mm)
 Mittig	Middle
@@ -3105,7 +3104,6 @@ Hellgrün	Light green
 Hilfslinien	Guides
 In Druck, PDF und Bildern zeigen	Show in print, PDF and images
 Jede {}. Linie	Every {} lines
-Jetzt ausrichten	Align now
 Kariert 5 mm	Squared 5 mm
 Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Topic positions are not known here (no renderer registered)
 Liegt schon am Raster	Already on the grid
@@ -3147,7 +3145,7 @@ Seitenrand|Schmal	Narrow
 Seitenrand|Mittel	Moderate
 Seitenrand|Breit	Wide
 Seitenrand|Ohne Rand	No margin
-Seitenumbrüche	Page breaks
+Umbrüche	Breaks
 Standardwerte	Defaults
 Weiß	White
 Zeichenraster 5 mm mit Hauptlinien	Drawing grid 5 mm with major lines
@@ -3374,8 +3372,80 @@ Dieser Drucker kann nicht beidseitig drucken.	This printer cannot print on both 
 So viele Kopien nimmt der Drucker nicht auf einmal.	The printer does not accept this many copies at once.
 Der Auftrag wurde abgebrochen.	The print job was cancelled.
 Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	Mindfrei was installed as a system package. Please download the new package from the release page and install it the same way as before.
-Der Installer wurde nicht fertig (Code {}).	The installer did not finish (code {}).
+Der Installer wurde nicht fertig (Code {}). Protokoll: {}	The installer did not finish (code {}). Log: {}
 Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	There is no checksum for this package. Nothing was installed.
 Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	The package’s checksum does not match. Nothing was installed.
 Der Download ist kein gültiges Paket.	The download is not a valid package.
 Menüband	Ribbon
+Fußzeile: Datei · Seite	Footer: file · page
+Fußzeile entfernen	Remove footer
+Seitenzahl unten in der Mitte	Page number at the bottom centre
+Seitenzahlen entfernen	Remove page numbers
+Voriger Treffer	Previous result
+Kommentare anzeigen	Show comments
+Nächster Kommentar	Next comment
+Voriger Kommentar	Previous comment
+Alle Kommentare des Punkts löschen	Delete all comments of the topic
+Alle Kommentare der Map löschen	Delete all comments in the map
+Alle Kommentare löschen	Delete all comments
+Fundstellen	Find matches
+Kommentare auflisten	List comments
+Wörter zählen	Word count
+Wörter zählen …	Word count …
+Fenster im Dock oder in der Taskleiste ablegen	Minimise the window to the Dock or taskbar
+Recht-\nschreibung	Spelling
+Neuer Kommentar	New comment
+Neuer\nKommentar	New\ncomment
+Kommentare\nanzeigen	Show\ncomments
+Version\nsichern	Save\nversion
+Thema formatieren …	Format topic …
+Form und Linie der Map …	Map shape and lines …
+Papierformat …	Paper size …
+Extras	Tools
+Tabelle in Text umwandeln …	Convert table to text …
+Sortieren …	Sort …
+Formel …	Formula …
+Fußzeile	Footer
+Die Map hat keine Kommentare.	The map has no comments.
+Ausgewählte Punkte	Selected topics
+Wörter	Words
+Zeichen (ohne Leerzeichen)	Characters (no spaces)
+Zeichen (mit Leerzeichen)	Characters (with spaces)
+Notizen, Callouts und Kommentare mitzählen	Include notes, callouts and comments
+Suchergebnisse	Search results
+Suchergebnisse schließen	Close search results
+Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	No results. The search covers texts, tables, notes, callouts, comments and tags.
+{} weitere Treffer	{} more results
+Kommentare schließen	Close comments
+Neuer Kommentar am ausgewählten Punkt	New comment on the selected topic
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Footer on every sheet: left, centre, right – also in print and PDF
+Keine Fußzeile	No footer
+Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Page number on every sheet, top or bottom – also in print and PDF
+Seitenanfang	Top of page
+Seitenende	Bottom of page
+Mit Gesamtzahl (Seite 1 von 3)	With total (page 1 of 3)
+Schrift-\nkopf	Title\nblock
+Wörterbuch für die Rechtschreibprüfung wählen	Choose the dictionary for the spelling check
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Count topics, words and characters of the map or the selection
+Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Attach a comment with name and date to the selected topic
+Kommentar löschen, alle des Punkts oder alle der Map	Delete the comment, all of the topic or all in the map
+Zum vorigen Kommentar	Go to the previous comment
+Zum nächsten Kommentar	Go to the next comment
+Alle Kommentare der Map links als Liste zeigen	Show all comments in the map as a list on the left
+Frühere Stände der Datei ansehen und wiederherstellen	View and restore earlier versions of the file
+Jetzigen Stand der Datei als Version behalten	Keep the current state of the file as a version
+Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Lock topics or encrypt the file with a password
+Punkt entsperren	Unlock topic
+Punkt sperren	Lock topic
+Duplizieren (⇧⌘D)	Duplicate (⇧⌘D)
+⌘⌥F	⌘⌥F
+⇧⌘D	⇧⌘D
+⌘D / ⇧⌘F	⌘D / ⇧⌘F
+Fenster „Schriftart“	“Font” window
+⌘⌥Enter	⌘⌥Enter
+⌘M / ⇧⌘M	⌘M / ⇧⌘M
+eine Ebene tiefer / höher	one level down / up
+Vorheriger	Previous
+Nächster	Next
+Seite {seite} von {seiten}	Page {seite} of {seiten}
+Jetzt ausrichten	Align now

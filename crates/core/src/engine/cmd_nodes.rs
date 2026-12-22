@@ -253,7 +253,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.fix_selection();
             Ok(json!({}))
         }),
-        cmd!("edit.duplicate", "Duplizieren", ["Start", "Zwischenablage"], Some("Cmd+D"), "{id|path?}", not_root, |s, p| {
+        cmd!("edit.duplicate", "Duplizieren", ["Start", "Zwischenablage"], Some("Cmd+Shift+D"), "{id|path?}", not_root, |s, p| {
             let id = s.target(p)?;
             let parent = s.map.nodes[id].parent.ok_or("kein Elternpunkt")?;
             let pos = s.map.nodes[parent].children.iter().position(|&c| c == id).map(|i| i + 1);

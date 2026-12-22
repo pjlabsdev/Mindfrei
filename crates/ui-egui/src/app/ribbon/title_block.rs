@@ -38,7 +38,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
     group(ui, k, "Zeichnungsrahmen", |ui| {
         column(ui, |ui| {
-            frame_button(app, ui, k, &ps);
+            frame_button(app, ui, k, &ps, false);
             if check_if(ui, "Heftrand", "Linker Rand 20 mm zum Abheften (sonst 10 mm)", ps.frame.on() && ps.frame.filing, ps.frame.on()) {
                 app.exec("style.paper", serde_json::json!({"frame": {"filing": !ps.frame.filing}}));
             }
@@ -178,8 +178,13 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Art des Zeichnungsrahmens, auch im Register Papierformat.
-pub(super) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
-    let b = small_menu(ui, k, Icon::Grid, ps.frame.kind.name(), "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457", ps.frame.on(), true);
+pub(super) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, large: bool) {
+    let tip = "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457";
+    let b = if large {
+        big_menu(ui, k, Icon::Grid, "Rahmen", tip, ps.frame.on(), true)
+    } else {
+        small_menu(ui, k, Icon::Grid, ps.frame.kind.name(), tip, ps.frame.on(), true)
+    };
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_min_width(240.0);
         for (kind, id, name) in crate::page::FrameKind::ALL {

@@ -55,6 +55,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
 - **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
 - **Layout:** arrangement of the branches, shape and line style.
+- **Review:** spelling, word count, comments, versions and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom, show settings and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
@@ -95,7 +96,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘Enter` inserts a **parent topic**: the new topic goes between the selected topic and its current parent.
 - **Insert › Main branch** adds a new branch directly to the central topic.
 - Double-clicking empty space adds a **floating topic** that sits on the canvas without a connection. In the options you can choose “Fit the map” or “Do nothing” instead.
-- **Insert › More › Multiple topics** (`⌘M`) adds many topics at once: every line becomes a topic, indented lines become subtopics.
+- **Insert › More › Multiple topics** (`⌘⌥Enter`) adds many topics at once: every line becomes a topic, indented lines become subtopics.
 
 ## Editing text
 
@@ -131,7 +132,8 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
 - `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
 - `⌘Insert` copies the selection as a subtopic into the selected topic.
-- `⌘D` duplicates the topic with its branch.
+- `⇧⌘D` duplicates the topic with its branch.
+- `⌘D` or `⇧⌘F` opens the **Font** window, as in Word. On Windows and Linux `Ctrl+M` moves the topic one level down and `Ctrl+Shift+M` one level up; on the Mac `⌘M` minimizes the window to the Dock.
 - **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets.
 
 ## Delete, undo, lock
@@ -163,7 +165,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Focus and Zen mode
 
-- **Focus** (`⇧⌘F`) shows only the selected branch. Another click shows everything again.
+- **Focus** (`⌘⌥F`) shows only the selected branch. Another click shows everything again.
 - **Zen mode** (`F11`) hides everything except the map. `Esc` ends it.
 - **Ribbon** shows only the tab names.
 
@@ -222,7 +224,7 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 
 ## Comment
 
-**Comment** (`⌘⌥M`) adds a remark with your name and the date to the topic. You set the name in the settings.
+**Comment** (`⌘⌥M`) adds a remark with your name and the date to the topic. You set the name in the settings. On the **Review** tab, **Show comments** lists all comments in the map on the left; **Previous** and **Next** go from one to another, **Delete** removes one, all of the topic or all in the map.
 
 ## Callout
 
@@ -369,6 +371,8 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
 - **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
+- **Footer** (same place): the same at the bottom edge.
+- **Page number** (same place): at the top or bottom of the page, left, center or right, with the total number if you like.
 - **Title block:** a box with title, project, author, date and more (chapter “Title block and drawing sheet”).
 
 ## Grid
@@ -560,14 +564,15 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 ## Find and replace
 
-- `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one.
+- `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there.
 - `⌘H` opens **Find and replace**. The window stays open while you work in the map.
 
 ## Spelling
 
-- **Home › Spelling** (`F7`) checks the whole map and suggests corrections.
+- **Review › Spelling** (`F7`) checks the whole map and suggests corrections.
 - **Check as you type** underlines misspelled words in red while you edit.
-- Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). You choose the dictionary in the settings. Words you add go into your personal dictionary.
+- Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
+- **Word count** gives the topics, words and characters of the whole map or of the selected topics.
 
 # Settings {#einstellungen}
 

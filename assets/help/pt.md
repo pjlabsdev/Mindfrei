@@ -55,6 +55,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
 - **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho, página e papel.
 - **Layout:** organização dos ramos, forma e estilo das linhas.
+- **Revisão:** ortografia, contar palavras, comentários, versões e proteção.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom, opções de exibição e macros.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
@@ -95,7 +96,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘Enter` insere um **tópico pai**: o novo tópico fica entre o tópico selecionado e o pai atual.
 - **Inserir › Tópico principal** adiciona um novo ramo diretamente ao tópico central.
 - Um clique duplo no vazio adiciona um **tópico livre**, que fica na área de trabalho sem ligação. Nas configurações você pode escolher em vez disso “Ajustar o mapa” ou “Não fazer nada”.
-- **Inserir › Mais › Vários tópicos** (`⌘M`) adiciona muitos tópicos de uma vez: cada linha vira um tópico, linhas recuadas viram subtópicos.
+- **Inserir › Mais › Vários tópicos** (`⌘⌥Enter`) adiciona muitos tópicos de uma vez: cada linha vira um tópico, linhas recuadas viram subtópicos.
 
 ## Editar texto
 
@@ -131,7 +132,8 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
 - `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico.
 - `⌘Insert` copia a seleção como subtópico dentro do tópico selecionado.
-- `⌘D` duplica o tópico com seu ramo.
+- `⇧⌘D` duplica o tópico com seu ramo.
+- `⌘D` ou `⇧⌘F` abre a janela **Fonte**, como no Word. No Windows e no Linux, `Ctrl+M` desce o tópico um nível e `Ctrl+Shift+M` o sobe; no Mac, `⌘M` minimiza a janela no Dock.
 - **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos.
 
 ## Excluir, desfazer, bloquear
@@ -163,7 +165,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Foco e modo zen
 
-- **Foco** (`⇧⌘F`) mostra apenas o ramo selecionado. Outro clique mostra tudo novamente.
+- **Foco** (`⌘⌥F`) mostra apenas o ramo selecionado. Outro clique mostra tudo novamente.
 - **Modo zen** (`F11`) oculta tudo exceto o mapa. `Esc` encerra.
 - **Faixa de opções** mostra apenas os nomes das guias.
 
@@ -222,7 +224,7 @@ Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quan
 
 ## Comentário
 
-**Comentário** (`⌘⌥M`) adiciona ao tópico uma observação com seu nome e a data. O nome é definido nas configurações.
+**Comentário** (`⌘⌥M`) adiciona ao tópico uma observação com seu nome e a data. O nome é definido nas configurações. Na guia **Revisão**, **Mostrar comentários** lista à esquerda todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro e **Excluir** remove um, todos os do tópico ou todos os do mapa.
 
 ## Balão
 
@@ -369,6 +371,8 @@ Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** c
 - **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
 - **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas.
 - **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
+- **Rodapé** (no mesmo lugar): o mesmo na borda inferior.
+- **Número de página** (no mesmo lugar): no início ou no fim da página, à esquerda, no centro ou à direita, se quiser com o total.
 - **Carimbo:** quadro com título, projeto, autor, data e mais (capítulo “Carimbo e folha normalizada”).
 
 ## Grade
@@ -560,14 +564,15 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 
 ## Localizar e substituir
 
-- `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima.
+- `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas.
 - `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa.
 
 ## Ortografia
 
-- **Página Inicial › Ortografia** (`F7`) verifica o mapa inteiro e sugere correções.
+- **Revisão › Ortografia** (`F7`) verifica o mapa inteiro e sugere correções.
 - **Verificar ao digitar** sublinha em vermelho as palavras com erro durante a edição.
-- O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). O dicionário é escolhido nas configurações. Palavras que você adiciona vão para o seu dicionário pessoal.
+- O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). O dicionário é escolhido em **Revisão › Idioma**. Palavras que você adiciona vão para o seu dicionário pessoal.
+- **Contar palavras** informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados.
 
 # Configurações {#einstellungen}
 

@@ -5,9 +5,9 @@
 use super::ribbon::{Tok, TABS};
 use super::*;
 
-/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Ansicht, Folien, Hilfe und das
+/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Überprüfen, Ansicht, Folien, Hilfe und das
 /// Kontext-Register Punktformat, Bildformat, Papierformat und Tabelle.
-pub const TAB_KEYS: [(&str, Option<usize>); 13] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB))];
+pub const TAB_KEYS: [(&str, Option<usize>); 14] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -69,33 +69,41 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::PP_TAB, "R", "style.grid", "Raster"),
     (super::ribbon::PP_TAB, "E", "style.gridSnap", "Am Raster ausrichten"),
     (super::ribbon::PP_TAB, "T", "view.gridSettings", "Raster\neinstellen"),
-    (4, "RT", "view.gridSettings", "Raster\neinstellen"),
-    (4, "E", "view.fit", "Einpassen"),
-    (4, "MM", "view.map", "Mindmap"),
-    (4, "GL", "view.outline", "Gliede-\nrung"),
-    (4, "GA", "view.gantt", "Gantt"),
-    (4, "PR", "view.present", "Präsen-\ntation"),
-    (4, "F", "view.focus", "Fokus"),
-    (4, "V", "view.zoomIn", "Vergrößern"),
-    (4, "K", "view.zoomOut", "Verkleinern"),
-    (4, "1", "view.zoom100", "100 %"),
-    (4, "AE", "view.collapseAll", "Alles\neinklappen"),
-    (4, "AA", "view.expandAll", "Alles\nausklappen"),
-    (4, "PE", "view.panel", "Eigenschaften"),
-    (4, "MB", "view.ribbon", "Menüband"),
-    (4, "MA", "macro.manage", "Makros"),
-    (5, "F", "slide.add", "Folie aus\nThema"),
-    (5, "A", "slide.auto", "Automatisch erstellen"),
-    (5, "L", "slide.clear", "Alle Folien löschen"),
-    (5, "B", "view.present", "Von Beginn\nan"),
-    (5, "K", "view.presentFrom", "Ab aktueller\nFolie"),
-    (5, "Ü", "view.slides", "Folien-\nübersicht"),
-    (5, "P", "file.export.pptx", "Power-\nPoint"),
-    (6, "B", "help.manual", "Bedienungs-\nhilfe"),
-    (6, "T", "help.keys", "Tasten-\nkürzel"),
-    (6, "Ü", "help.about", "Über\nMindfrei"),
-    (6, "U", "help.update", "Nach\nUpdates"),
-    (6, "E", "file.options", "Einstel-\nlungen"),
+    (4, "R", "spell.dialog", "Recht-\nschreibung"),
+    (4, "C", "words.count", "Wörter zählen"),
+    (4, "K", "node.commentEdit", "Neuer\nKommentar"),
+    (4, "Z", "comment.prev", "Vorheriger"),
+    (4, "W", "comment.next", "Nächster"),
+    (4, "A", "view.comments", "Kommentare\nanzeigen"),
+    (4, "V", "file.versions", "Versionen"),
+    (4, "S", "file.backup", "Version\nsichern"),
+    (5, "RT", "view.gridSettings", "Raster\neinstellen"),
+    (5, "E", "view.fit", "Einpassen"),
+    (5, "MM", "view.map", "Mindmap"),
+    (5, "GL", "view.outline", "Gliede-\nrung"),
+    (5, "GA", "view.gantt", "Gantt"),
+    (5, "PR", "view.present", "Präsen-\ntation"),
+    (5, "F", "view.focus", "Fokus"),
+    (5, "V", "view.zoomIn", "Vergrößern"),
+    (5, "K", "view.zoomOut", "Verkleinern"),
+    (5, "1", "view.zoom100", "100 %"),
+    (5, "AE", "view.collapseAll", "Alles\neinklappen"),
+    (5, "AA", "view.expandAll", "Alles\nausklappen"),
+    (5, "PE", "view.panel", "Eigenschaften"),
+    (5, "MB", "view.ribbon", "Menüband"),
+    (5, "MA", "macro.manage", "Makros"),
+    (6, "F", "slide.add", "Folie aus\nThema"),
+    (6, "A", "slide.auto", "Automatisch erstellen"),
+    (6, "L", "slide.clear", "Alle Folien löschen"),
+    (6, "B", "view.present", "Von Beginn\nan"),
+    (6, "K", "view.presentFrom", "Ab aktueller\nFolie"),
+    (6, "Ü", "view.slides", "Folien-\nübersicht"),
+    (6, "P", "file.export.pptx", "Power-\nPoint"),
+    (7, "B", "help.manual", "Bedienungs-\nhilfe"),
+    (7, "T", "help.keys", "Tasten-\nkürzel"),
+    (7, "Ü", "help.about", "Über\nMindfrei"),
+    (7, "U", "help.update", "Nach\nUpdates"),
+    (7, "E", "file.options", "Einstel-\nlungen"),
 ];
 
 /// Zustand: `None` aus; `Some(None, "")` Registerebene; `Some(Some(tab), prefix)` Knopfebene.

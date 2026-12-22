@@ -178,23 +178,22 @@ impl Mindfrei {
                 }
             }
             let k = z / sc;
-            if sh.setup.has_header() || sh.setup.title_block.visible() || sh.setup.frame.on() {
+            if sh.setup.has_header() || sh.setup.has_footer() || sh.setup.title_block.visible() || sh.setup.frame.on() {
                 for r in 0..sh.sheets.rows {
                     for c in 0..sh.sheets.cols {
                         let n = r * sh.sheets.cols + c + 1;
                         let vars = self.page_vars(&sh.setup, &sh.sheets, n);
                         let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
                         draw::paint_frame(&painter, &sh.setup, sh.sheets.page, top, k, t.text);
-                        if sh.setup.has_header() && draw::HEADER_PT * k >= 4.0 {
+                        if draw::HEADER_PT * k >= 4.0 {
                             let font = FontId::new(draw::HEADER_PT * k, draw::family(false));
-                            for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
+                            for (text, x, y, anchor) in draw::head_foot(&sh.setup, sh.sheets.page, &vars) {
                                 let al = match anchor {
                                     "start" => Align2::LEFT_BOTTOM,
                                     "middle" => Align2::CENTER_BOTTOM,
                                     _ => Align2::RIGHT_BOTTOM,
                                 };
-                                let pos = top + vec2(x, draw::header_baseline(&sh.setup) + draw::HEADER_PT * 0.22) * k;
-                                painter.text(pos, al, sh.setup.header_text(i, &vars), font.clone(), t.text.gamma_multiply(0.7));
+                                painter.text(top + vec2(x, y + draw::HEADER_PT * 0.22) * k, al, text, font.clone(), t.text.gamma_multiply(0.7));
                             }
                         }
                         if sh.setup.title_block.on_page(n, sh.sheets.count()) {
@@ -698,7 +697,7 @@ impl Mindfrei {
             self.drag_node = None;
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
