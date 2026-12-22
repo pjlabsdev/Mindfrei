@@ -123,6 +123,8 @@ pub struct Session {
     /// Datei und Prüfsumme ihres Inhalts, wie sie zuletzt gelesen oder geschrieben wurde: schützt
     /// Änderungen anderer Programme beim Speichern.
     pub disk: Option<(PathBuf, u64)>,
+    /// laufende Aufnahme eines Makros
+    pub recorder: Option<crate::macros::Recorder>,
 }
 
 impl Default for Session {
@@ -176,6 +178,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .chain(crate::plan::specs())
+            .chain(crate::macros::specs())
             .collect()
     })
 }

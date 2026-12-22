@@ -71,6 +71,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("reject", include_str!("../../../../assets/ui-icons/reject.svg")),
     ("replace", include_str!("../../../../assets/ui-icons/replace.svg")),
     ("replayPlay", include_str!("../../../../assets/ui-icons/replayPlay.svg")),
+    ("macros", include_str!("../../../../assets/ui-icons/macros.svg")),
     ("researcher", include_str!("../../../../assets/ui-icons/researcher.svg")),
     ("save", include_str!("../../../../assets/ui-icons/save.svg")),
     ("search", include_str!("../../../../assets/ui-icons/search.svg")),

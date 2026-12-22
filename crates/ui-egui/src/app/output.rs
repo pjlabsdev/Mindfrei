@@ -187,12 +187,17 @@ impl Mindfrei {
         }
     }
 
+    /// Die Auswahl der Druckseite als PDF.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn print_pdf(&mut self) -> Result<Vec<u8>, String> {
+        self.commit_edit();
+        self.export_selection().and_then(|sel| self.export_pages("pdf", &sel)).and_then(|v| v.into_iter().next().ok_or_else(|| "nichts zu drucken".into()))
+    }
+
     /// Drucken: PDF mit der Seiteneinrichtung erzeugen und im Standardprogramm öffnen.
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn print(&mut self) {
-        self.commit_edit();
-        let pdf = self.export_selection().and_then(|sel| self.export_pages("pdf", &sel)).and_then(|v| v.into_iter().next().ok_or_else(|| "nichts zu drucken".into()));
-        match pdf {
+        match self.print_pdf() {
             Ok(pdf) => {
                 let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 if let Err(e) = std::fs::write(&path, pdf) {

@@ -22,6 +22,8 @@ mod options_behaviour;
 pub use print_export::*;
 use pages::*;
 pub(crate) use pages::with_ext;
+#[cfg(not(target_arch = "wasm32"))]
+pub(in crate::app) use pages::tile_row_text;
 pub use options::*;
 
 const NAV_W: f32 = 196.0;

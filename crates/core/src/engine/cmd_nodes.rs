@@ -235,6 +235,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let Some((label, m)) = s.undo.pop() else { break };
                 let cur = std::mem::replace(&mut s.map, m);
                 s.redo.push((label, cur));
+                s.rec_undo();
             }
             s.dirty = true;
             s.fix_selection();
@@ -246,6 +247,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let Some((label, m)) = s.redo.pop() else { break };
                 let cur = std::mem::replace(&mut s.map, m);
                 s.undo.push((label, cur));
+                s.rec_redo();
             }
             s.dirty = true;
             s.fix_selection();

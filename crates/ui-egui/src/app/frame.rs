@@ -14,6 +14,7 @@ impl Mindfrei {
         {
             self.auto_update_tick(ctx);
             self.update_window(ctx);
+            self.print_tick();
         }
         self.confirm_dialog(ctx);
         self.disk_conflict_dialog(ctx);
@@ -24,6 +25,7 @@ impl Mindfrei {
         self.settings_import_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
+        self.macro_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
         self.sheet_window(ctx);
@@ -273,6 +275,10 @@ impl Mindfrei {
             ui_accent: self.ui_accent.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
+            #[cfg(not(target_arch = "wasm32"))]
+            printer: self.printing.printer.clone(),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_sides: self.printing.sides,
             custom_keys: self.custom_keys.clone(),
             outline_narrow: self.outline_narrow,
             gantt_today: self.gantt.today,

@@ -12,6 +12,9 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_FARBEN").is_none() {
                 mindfrei_core::colors::set_file(dir.join("Farben.json"));
             }
+            if std::env::var_os("MINDFREI_MAKROS").is_none() {
+                mindfrei_core::macros::set_file(dir.join("Makros.json"));
+            }
         }
         let settings: Settings = cc
             .storage
@@ -72,6 +75,9 @@ impl Mindfrei {
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
+            macros: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides),
             content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),

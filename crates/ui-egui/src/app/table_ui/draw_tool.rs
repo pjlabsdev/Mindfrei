@@ -145,6 +145,7 @@ impl Mindfrei {
         self.exec("table.sizes", json!({"id": h.id, (if flat { "heights" } else { "widths" }): sizes}));
         if self.s.undo.len() > n {
             self.s.undo.pop();
+            self.s.rec_merged();
         }
     }
 

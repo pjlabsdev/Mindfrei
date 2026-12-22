@@ -32,7 +32,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Zen, "Zen-Modus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
                 app.run("view.zen");
             }
-            if small(ui, k, Icon::Ribbon, "Menüband minimieren", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
+            if small(ui, k, Icon::Ribbon, "Menüband", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
                 app.ribbon_collapsed = true;
             }
         });
@@ -117,6 +117,12 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
+    });
+    group(ui, k, "Makros", |ui| {
+        let on = app.s.recorder.is_some();
+        let b = big_menu(ui, k, Icon::Macro, "Makros", "Änderungen aufzeichnen und an anderen Themen wiederholen", on, true);
+        let opened = b.clicked();
+        crate::app::syslook::popup(&b).show(|ui| app.macro_menu(ui, k, opened));
     });
 }
 

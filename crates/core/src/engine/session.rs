@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None }
+        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None, recorder: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -61,6 +61,7 @@ impl Session {
         self.trim_undo();
         self.redo.clear();
         self.dirty = true;
+        self.rec_direct();
     }
 
     /// Ältere Schritte über der eingestellten Grenze fallen weg.
@@ -101,6 +102,10 @@ impl Session {
         let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
         let path_before = self.path.clone();
         self.new_document = false;
+        if !self.quiet {
+            self.rec_begin(id);
+        }
+        let ticket = self.rec_prepare(id, target, &params);
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
         match ran {
@@ -110,6 +115,7 @@ impl Session {
                         if let Err(e) = self.map.check_depth() {
                             self.map = map.clone();
                             self.sel = *sel;
+                            self.rec_failed(ticket);
                             return Err(format!("{id}: {e}"));
                         }
                     }
@@ -119,6 +125,8 @@ impl Session {
                         drop_stale_bends(map, &mut self.map);
                     }
                 }
+                let changed = id == "edit.copy" || before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
+                self.rec_done(ticket, &v, changed);
                 if let Some((map, _, _)) = before {
                     // nur echte Änderungen kommen in den Verlauf
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
@@ -127,14 +135,21 @@ impl Session {
                         self.trim_undo();
                         self.redo.clear();
                         self.dirty = true;
+                        self.rec_undoable();
                     } else if map != self.map {
                         self.dirty = true;
+                    }
+                }
+                if self.new_document || self.path != path_before {
+                    if let Some(r) = &mut self.recorder {
+                        r.new_document();
                     }
                 }
                 self.fix_selection();
                 Ok(v)
             }
             Err(e) => {
+                self.rec_failed(ticket);
                 if let Some((map, sel, dirty)) = before {
                     self.map = map;
                     self.sel = sel;
@@ -149,6 +164,7 @@ impl Session {
     pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
         let before = self.map.clone();
         let mut ok = 0;
+        self.rec_begin(id);
         self.quiet = true;
         let mut last_err = None;
         for &n in ids {
@@ -171,6 +187,7 @@ impl Session {
         }
         if before != self.map {
             let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
+            self.rec_undoable();
             self.undo.push((format!("{label} ({ok}×)"), before));
             self.trim_undo();
             self.redo.clear();
@@ -182,12 +199,16 @@ impl Session {
     /// Führt mehrere Befehle als einen Schritt im Verlauf aus – alle oder keinen.
     pub fn execute_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Result<Vec<Json>> {
         let (before, sel, dirty) = (self.map.clone(), self.sel, self.dirty);
+        let first = steps.iter().map(|s| s.0).find(|c| crate::macros::allowed(c)).unwrap_or_default().to_string();
+        self.rec_begin(&first);
         self.quiet = true;
         let ran: Result<Vec<Json>> = steps.into_iter().map(|(id, p)| self.execute(id, p)).collect();
         self.quiet = false;
         if ran.is_err() {
+            self.rec_rollback(&first);
             (self.map, self.sel, self.dirty) = (before, sel, dirty);
         } else if before != self.map {
+            self.rec_undoable();
             self.undo.push((label.to_string(), before));
             self.trim_undo();
             self.redo.clear();
@@ -200,6 +221,8 @@ impl Session {
     /// `ids`, ohne `ids` einmal für die ganze Map. Schlägt einer fehl, bleibt die Map unverändert.
     pub fn execute_batch(&mut self, label: &str, ids: &[NodeId], steps: &[(&str, Json)]) -> Result<()> {
         let before = (self.map.clone(), self.sel, self.dirty);
+        let first = steps.iter().map(|s| s.0).find(|c| crate::macros::allowed(c)).unwrap_or_default().to_string();
+        self.rec_begin(&first);
         let was_quiet = std::mem::replace(&mut self.quiet, true);
         let mut res = Ok(());
         'steps: for (id, params) in steps {
@@ -217,10 +240,12 @@ impl Session {
         }
         self.quiet = was_quiet;
         if res.is_err() {
+            self.rec_rollback(&first);
             (self.map, self.sel, self.dirty) = before;
             return res;
         }
         if before.0 != self.map && !self.quiet {
+            self.rec_undoable();
             self.undo.push((label.to_string(), before.0));
             self.trim_undo();
             self.redo.clear();

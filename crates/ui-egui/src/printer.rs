@@ -1,0 +1,83 @@
+//! Direkt an einen Drucker senden, ohne Umweg über ein anderes Programm.
+//!
+//! | System | Weg |
+//! |---|---|
+//! | macOS, Linux | CUPS: `lpstat` nennt die Drucker, `lp` nimmt das PDF an |
+//! | Windows | Druckwarteschlange über `winprint` (Windows.Data.Pdf, bleibt Vektor) |
+//!
+//! Vorher legt [`sheets`] jede Seite hochkant auf genau ein Blatt: Dann hängt das Ergebnis nicht
+//! davon ab, wie ein Druckertreiber Querformat und fremde Papiergrößen behandelt.
+
+#[cfg(unix)]
+mod cups;
+#[cfg(windows)]
+mod windows;
+pub mod sheets;
+
+#[cfg(unix)]
+use cups as system;
+#[cfg(windows)]
+use windows as system;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Printer {
+    /// Name im System
+    pub name: String,
+    /// Name für Menschen
+    pub label: String,
+    pub default: bool,
+}
+
+/// Beidseitig bedrucken; die Kante bezieht sich auf das hochkant liegende Papier wie in Word.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Sides {
+    #[default]
+    One,
+    LongEdge,
+    ShortEdge,
+}
+
+impl Sides {
+    pub const ALL: [(Sides, &'static str); 3] = [(Sides::One, "Einseitiger Druck"), (Sides::LongEdge, "Seiten an langer Kante spiegeln"), (Sides::ShortEdge, "Seiten an kurzer Kante spiegeln")];
+
+    pub fn name(self) -> &'static str {
+        Sides::ALL.iter().find(|s| s.0 == self).map_or("", |s| s.1)
+    }
+}
+
+/// Höchstzahl der Kopien eines Auftrags
+pub const MAX_COPIES: u16 = 999;
+
+#[derive(Clone, Debug)]
+pub struct Job {
+    pub printer: String,
+    pub title: String,
+    pub copies: u16,
+    pub sides: Sides,
+    /// Papier im Drucker (Kennung aus `page::PAPERS`); `None` = wie die Seiten, sonst A4
+    pub paper: Option<String>,
+}
+
+/// Alle Drucker, der Standarddrucker zuerst. Kann ein paar Sekunden dauern (Drucker im Netz).
+pub fn printers() -> Result<Vec<Printer>, String> {
+    let mut v = system::printers()?;
+    v.sort_by_key(|p| (!p.default, p.label.to_lowercase()));
+    Ok(v)
+}
+
+/// Sendet ein PDF an die Druckwarteschlange. Zurück kommt, wenn das System den Auftrag angenommen hat.
+pub fn submit(pdf: &[u8], job: &Job) -> Result<(), String> {
+    let (pdf, media) = sheets::prepare(pdf, job.paper.as_deref())?;
+    let job = Job { copies: job.copies.clamp(1, MAX_COPIES), title: clean_title(&job.title), ..job.clone() };
+    system::submit(&pdf, &job, &media)
+}
+
+/// Name des Auftrags in der Warteschlange: eine kurze Zeile.
+fn clean_title(t: &str) -> String {
+    let t: String = t.chars().map(|c| if c.is_control() { ' ' } else { c }).take(80).collect();
+    let t = t.trim();
+    if t.is_empty() { "Mindfrei".into() } else { t.to_string() }
+}
+
+#[cfg(test)]
+mod tests;

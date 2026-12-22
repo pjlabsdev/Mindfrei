@@ -13,7 +13,11 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             // wie in Word: zuerst der Knopf, darunter die Einstellungen
             #[cfg(not(target_arch = "wasm32"))]
             {
-                if tile_row(ui, k, Icon::Print, "Drucken …", "Öffnet die Druckvorschau des Systems").clicked() {
+                if app.printer_block(ui, k) {
+                    out.close = true;
+                }
+                ui.add_space(12.0);
+                if tile_row(ui, k, Icon::Open, "Im PDF-Programm öffnen …", "Dort ansehen und mit allen Einstellungen des Druckers drucken").clicked() {
                     app.run("file.print");
                     out.close = true;
                 }

@@ -135,6 +135,13 @@ pub(super) struct Settings {
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     pub(super) free_move: bool,
+    /// zuletzt gewählter Drucker (Name im System) und beidseitiger Druck
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) printer: Option<String>,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) print_sides: crate::printer::Sides,
     /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
     #[serde(default)]
     pub(super) custom_keys: Vec<(String, String)>,
@@ -226,6 +233,10 @@ impl Default for Settings {
             ui_accent: None,
             last_update_check: 0,
             free_move: true,
+            #[cfg(not(target_arch = "wasm32"))]
+            printer: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_sides: Default::default(),
             custom_keys: Vec::new(),
             designs: Vec::new(),
             recent_colors: Vec::new(),

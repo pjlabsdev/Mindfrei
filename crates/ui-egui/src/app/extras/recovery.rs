@@ -313,7 +313,8 @@ impl Mindfrei {
         }
     }
 
-    pub(in crate::app) fn restored(&mut self, s: Session, orig: &str) {
+    pub(in crate::app) fn restored(&mut self, mut s: Session, orig: &str) {
+        self.carry_recording(&mut s);
         self.s = s;
         self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(orig)) };
         self.s.dirty = true;
