@@ -46,7 +46,7 @@ fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: st
     }
     match v {
         Some(x) => {
-            ui.add(egui::DragValue::new(x).range(range).speed(0.5).max_decimals(1).suffix(format!(" {unit}")));
+            ui.add(syslook::number_field(x).range(range).speed(0.5).max_decimals(1).suffix(format!(" {unit}")));
         }
         None => {
             ui.label(RichText::new(tr("Automatisch")).weak());
@@ -84,7 +84,7 @@ impl TopicFormat {
             ui.horizontal(|ui| {
                 // Zahlenfeld statt des Größenfelds im Menüband: übernimmt auch beim Klick auf OK
                 let range = crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX;
-                ui.add(egui::DragValue::new(&mut self.size).range(range).speed(0.25).custom_formatter(|v, _| format!("{}", (v * 10.0).round() / 10.0)).suffix(" pt"));
+                ui.add(syslook::number_field(&mut self.size).range(range).speed(0.25).custom_formatter(|v, _| crate::i18n::number(v, 1)).suffix(" pt"));
                 ui.spacing_mut().combo_width = 0.0;
                 syslook::combo("dlg_font_size").width(0.0).selected_text("").show_ui(ui, |ui| {
                     for s in crate::model::FONT_SIZES {
@@ -102,6 +102,19 @@ impl TopicFormat {
             ui.sys_checkbox(&mut self.underline, tr("Unterstrichen"));
             ui.sys_checkbox(&mut self.strike, tr("Durchgestrichen"));
         });
+        // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
+        ui.add_enabled_ui(self.can_script, |ui| {
+            ui.horizontal(|ui| {
+                for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
+                    let mut on = self.script == mode;
+                    if ui.sys_checkbox(&mut on, tr(label)).changed() {
+                        self.script = if on { mode } else { "normal" };
+                    }
+                }
+            })
+            .response
+            .tip(tr("Ziffern und + − = ( ) hoch- oder tiefstellen"));
+        });
         heading(ui, "Vorschau");
         self.preview(ui);
     }
@@ -117,7 +130,7 @@ impl TopicFormat {
         let name = self.font.as_deref().unwrap_or(&self.map_font);
         let family = fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), self.bold);
         let format = egui::TextFormat { font_id: FontId::new(self.size.min(48.0), family), color, italics: self.italic, underline: line(self.underline), strikethrough: line(self.strike), ..Default::default() };
-        let text = if self.sample.trim().is_empty() { tr("Beispieltext").to_string() } else { self.sample.clone() };
+        let text = if self.sample.trim().is_empty() { tr("Beispieltext").to_string() } else { crate::more::script_text(&self.sample, self.script).unwrap_or_else(|| self.sample.clone()) };
         let mut job = egui::text::LayoutJob::single_section(text, format);
         job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 16.0);
         let g = p.layout_job(job);
@@ -131,9 +144,9 @@ impl TopicFormat {
             ui.end_row();
             ui.label(tr("Zeilenabstand:"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut self.spacing).range(0.8..=3.0).speed(0.01).max_decimals(2));
-                for v in [1.0f32, 1.15, 1.5, 2.0] {
-                    if ui.selectable_label((self.spacing - v).abs() < 0.01, format!("{v}")).clicked() {
+                ui.add(syslook::number_field(&mut self.spacing).range(0.8..=3.0).speed(0.01).max_decimals(2));
+                for v in mindfrei_core::look::LINE_SPACINGS {
+                    if ui.selectable_label((self.spacing - v).abs() < 0.01, crate::i18n::number(f64::from(v), 2)).clicked() {
                         self.spacing = v;
                     }
                 }

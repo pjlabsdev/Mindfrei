@@ -273,7 +273,7 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 }
             }
             if self.show_value {
-                let mut dv = egui::DragValue::new(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone());
+                let mut dv = super::number_field(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone());
                 if let Some(d) = self.decimals {
                     dv = dv.fixed_decimals(d);
                 }

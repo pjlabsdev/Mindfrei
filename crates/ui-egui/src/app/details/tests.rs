@@ -106,6 +106,26 @@ fn a_failing_step_leaves_the_map_alone() {
     assert!(!app.s.map.nodes[b].italic && app.s.undo.is_empty() && !app.s.dirty);
 }
 
+/// x² und x₂ schalten um, das Fenster „Schriftart“ zeigt und setzt denselben Zustand.
+#[test]
+fn script_toggles_like_in_word() {
+    let (mut app, b, _) = sample();
+    app.s.map.nodes[b].text = "m2".into();
+    app.run("format.script.super");
+    assert_eq!(app.s.map.nodes[b].text, "m²");
+    app.run("format.script.sub");
+    assert_eq!(app.s.map.nodes[b].text, "m₂");
+    app.run("format.script.sub");
+    assert_eq!(app.s.map.nodes[b].text, "m2");
+    app.run("dialog.font");
+    if let Some(Details::Topic(_, _, f)) = &mut app.details {
+        assert_eq!(f.script, "normal");
+        f.script = "super";
+    }
+    enter(&mut app);
+    assert_eq!(app.s.map.nodes[b].text, "m²");
+}
+
 /// Eine Farbe aus dem Fenster „Farben“ landet im Entwurf, nicht gleich in der Map.
 #[test]
 fn picked_color_goes_into_the_draft() {

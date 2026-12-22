@@ -157,7 +157,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Zoom
 
 - `⌘0` (**Fit**) shows the whole map in the window.
-- **Zoom 100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
+- **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
 - **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
 - In the settings you decide whether a map is fitted to the window when it opens.
 
@@ -247,7 +247,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Superscript and subscript
 
-**Home › Font › x²** raises or lowers digits and the characters + − = ( ), for example for m² or H₂O.
+**Home › Font › x²** and **x₂** raise or lower digits and the characters + − = ( ), for example for m² or H₂O. A second click undoes it. Both are also in the **Font** window.
 
 # Connections and groups {#verbindungen}
 
@@ -277,7 +277,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - Font color and highlight (fill color of the topic, also “No color”).
 - **Change case:** sentence case, lowercase, UPPERCASE, Capitalize Each Word, toggle case.
 - **Clear all formatting** (`⌃Space` for character formatting) resets the topic to the design.
-- Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing.
+- Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing. **Decrease indent** and **Increase indent** move the topic one level up or down.
 
 ## Look of the topic (Topic Format tab)
 

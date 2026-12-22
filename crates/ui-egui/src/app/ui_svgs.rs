@@ -90,4 +90,10 @@ pub static SVGS: &[(&str, &str)] = &[
     ("zoom100", include_str!("../../../../assets/ui-icons/zoom100.svg")),
     ("zoomIn", include_str!("../../../../assets/ui-icons/zoomIn.svg")),
     ("zoomOut", include_str!("../../../../assets/ui-icons/zoomOut.svg")),
+    ("superscript", include_str!("../../../../assets/ui-icons/superscript.svg")),
+    ("subscript", include_str!("../../../../assets/ui-icons/subscript.svg")),
+    ("indent", include_str!("../../../../assets/ui-icons/indent.svg")),
+    ("outdent", include_str!("../../../../assets/ui-icons/outdent.svg")),
+    ("lineSpacing", include_str!("../../../../assets/ui-icons/lineSpacing.svg")),
+    ("zoom", include_str!("../../../../assets/ui-icons/zoom.svg")),
 ];

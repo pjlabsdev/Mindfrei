@@ -118,6 +118,13 @@ pub enum Icon {
     FontSmaller,
     /// x² wie Hochgestellt in Word
     Superscript,
+    /// x₂ wie Tiefgestellt in Word
+    Subscript,
+    /// Einzug vergrößern bzw. verkleinern
+    Indent,
+    Outdent,
+    LineSpacing,
+    Zoom,
     TextColor,
     Spacing,
     Grid,
@@ -228,6 +235,9 @@ impl G<'_> {
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
+    if letters::paint(p, r, icon, c) {
+        return;
+    }
     #[cfg(not(target_arch = "wasm32"))]
     if svg::paint(p, r, icon, c, accent) {
         return;
@@ -330,9 +340,16 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Portrait => "orientation",
         Icon::Landscape => "orientation",
         Icon::ChangeCase => "case",
+        Icon::Superscript => "superscript",
+        Icon::Subscript => "subscript",
+        Icon::Indent => "indent",
+        Icon::Outdent => "outdent",
+        Icon::LineSpacing => "lineSpacing",
+        Icon::Zoom => "zoom",
         _ => return None,
     })
 }
 
+mod letters;
 #[cfg(not(target_arch = "wasm32"))]
 mod svg;

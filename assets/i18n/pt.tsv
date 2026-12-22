@@ -561,7 +561,6 @@ Kopie speichern (.mm) …	Salvar uma cópia (.mm) …
 Minimieren	Minimizar
 Maximieren	Maximizar
 Bereit	Pronto
-Auf 100 % setzen	Definir para 100 %
 Organigramm	Organograma
 Logisches Diagramm	Diagrama lógico
 Ebene: {}	Nível: {}
@@ -1420,7 +1419,7 @@ Zuerst ein Format kopieren (⇧⌘C)	Copie primeiro uma formatação (⇧⌘C)
 Anzeigen	Mostrar
 Dunkler Modus	Modo escuro
 Modi\nwechseln	Alternar\nmodos
-Zoom auf\n100 %	Zoom\n100 %
+100 %	100 %
 Originalgröße (jetzt {} %)	Tamanho real (agora {} %)
 Arbeitsfläche zwischen hell und dunkel umschalten	Alternar a área de trabalho entre claro e escuro
 Absatz	Parágrafo
@@ -3276,6 +3275,12 @@ Gantt: jetzigen Plan festhalten	Gantt: guardar o plano atual
 Gantt: festgehaltenen Plan löschen	Gantt: excluir plano guardado
 Gantt: ursprünglichen Plan ein/aus	Gantt: plano original liga/desliga
 Gantt: Überfälliges rot ein/aus	Gantt: atrasos em vermelho liga/desliga
+Tiefgestellt: Ziffern und + − = ( )	Subscrito: dígitos e + − = ( )
+Hochgestellt: Ziffern und + − = ( )	Sobrescrito: dígitos e + − = ( )
+keine Änderungen	sem alterações
+Zeilenabstandsoptionen …	Opções de espaçamento entre linhas …
+Einzug verkleinern: eine Ebene höher (⌘←)	Diminuir recuo: um nível acima (⌘←)
+Einzug vergrößern: eine Ebene tiefer (⌘→)	Aumentar recuo: um nível abaixo (⌘→)
 Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Não salvo: outro programa alterou o arquivo
 Unter anderem Namen speichern	Salvar com outro nome
 Überschreiben	Substituir

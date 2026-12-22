@@ -215,6 +215,15 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     }
 }
 
+/// Zustand der Datei; ohne Datei ist auch eine unveränderte Map nirgends gespeichert.
+fn save_state(has_file: bool, dirty: bool) -> &'static str {
+    match (has_file, dirty) {
+        (_, true) => "ungespeicherte Änderungen",
+        (true, false) => "gespeichert",
+        (false, false) => "keine Änderungen",
+    }
+}
+
 pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let m = &app.s.map;
     let ids = m.preorder();
@@ -225,7 +234,7 @@ pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let rows: Vec<(&str, String)> = vec![
         ("Titel", m.nodes[m.root].text.replace('\n', " ")),
         ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| crate::i18n::tr("noch nicht gespeichert").into())),
-        ("Zustand", crate::i18n::tr(if app.s.dirty { "ungespeicherte Änderungen" } else { "gespeichert" }).into()),
+        ("Zustand", crate::i18n::tr(save_state(app.s.path.is_some(), app.s.dirty)).into()),
         ("Punkte", ids.len().to_string()),
         ("Hauptäste", m.nodes[m.root].children.len().to_string()),
         ("Tiefste Ebene", depth.to_string()),
@@ -265,4 +274,14 @@ pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(crate) fn with_ext(ext: &str, name: &str) -> String {
     let end = format!(" (.{ext})");
     format!("{}{end}", crate::i18n::tr(name).trim_end_matches(&end))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_map_without_a_file_is_never_called_saved() {
+        assert_eq!(super::save_state(false, false), "keine Änderungen");
+        assert_eq!(super::save_state(true, false), "gespeichert");
+        assert_eq!((super::save_state(false, true), super::save_state(true, true)), ("ungespeicherte Änderungen", "ungespeicherte Änderungen"));
+    }
 }

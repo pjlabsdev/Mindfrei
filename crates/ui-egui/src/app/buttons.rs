@@ -450,6 +450,24 @@ fn every_palette_command_is_known() {
     assert!(unknown.is_empty(), "kommen nirgends an: {unknown:?}");
 }
 
+/// Esc schließt ein offenes Menü und lässt die Auswahl dahinter stehen.
+#[test]
+fn escape_closes_a_ribbon_menu_first() {
+    let mut p = Probe::new(0);
+    p.app.multi.insert(1);
+    let (_, texts) = p.frames(vec![], 2);
+    let at = texts.iter().find(|(_, s)| s == "Auswählen").expect("Schaltfläche „Auswählen“").0.center();
+    p.click(at);
+    p.frames(vec![], 2);
+    assert!(egui::Popup::is_any_open(&p.ctx));
+    let esc = || vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }];
+    p.frames(esc(), 3);
+    assert!(!egui::Popup::is_any_open(&p.ctx), "Menü noch offen");
+    assert_eq!(p.app.multi.len(), 1, "erst das Menü, dann die Auswahl");
+    p.frames(esc(), 3);
+    assert!(p.app.multi.is_empty());
+}
+
 fn tab_name(tab: usize) -> &'static str {
     ribbon::tab_label(tab)
 }
