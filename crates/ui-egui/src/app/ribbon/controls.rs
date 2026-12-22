@@ -8,7 +8,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let is_root = app.s.sel == app.s.map.root;
     // Sperren steht unter Start › Bearbeiten, Hochgestellt unter Start › Schriftart
-    group(ui, k, "Themenform", |ui| {
+    let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie", |ui| {
         column(ui, |ui| {
             let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
             crate::app::syslook::popup(&sh).show(|ui| {
@@ -74,6 +74,9 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             crate::app::syslook::popup(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
         });
     });
+    if open {
+        app.run("dialog.topic");
+    }
 }
 
 /// Rahmen bzw. Astlinie: Stärke, Strichart (und Farbe bzw. Pfeil).

@@ -123,6 +123,10 @@ impl Mindfrei {
                 let v = !self.s.map.nodes[self.s.sel].underline;
                 self.exec_sel("node.font", json!({"underline": v}));
             }
+            "node.strike" => {
+                let v = !self.s.map.nodes[self.s.sel].strike;
+                self.exec_sel("node.font", json!({"strike": v}));
+            }
             "font.bigger" | "font.smaller" => {
                 // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
                 let delta = if id == "font.bigger" { 1 } else { -1 };

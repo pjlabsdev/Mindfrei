@@ -85,7 +85,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
 
-    group(ui, k, "Felder", |ui| {
+    let open = group_launch(ui, k, "Felder", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", |ui| {
         if big(ui, k, Icon::Plus, "Feld\nhinzufügen", "Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften", false, n < TITLE_BLOCK_MAX).clicked() {
             app.commit_tb_edit();
             let at = sel.map_or(n, |i| i + 1);
@@ -166,6 +166,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    if open {
+        app.run("view.sheetFields");
+    }
 
     group(ui, k, "Schließen", |ui| {
         if big(ui, k, Icon::Close, "Schriftkopf\nschließen", "Zurück zur Map (Esc oder Klick neben den Schriftkopf)", false, true).clicked() {

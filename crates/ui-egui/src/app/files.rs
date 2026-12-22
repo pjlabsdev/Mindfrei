@@ -56,6 +56,7 @@ impl Mindfrei {
         self.formula_edit = None;
         self.table_edit = None;
         self.color_dlg = None;
+        self.details = None;
         self.replace = None;
         self.page_rename = None;
         self.tb_edit = None;
