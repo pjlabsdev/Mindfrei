@@ -182,7 +182,7 @@ fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, tex
 /// Designvorlage wie in EdrawMind (siehe [`crate::edraw`]): Farbthema plus Form und Linie je Ebene.
 pub struct Design {
     pub name: &'static str,
-    /// Gruppe in der Galerie: „Hell“ oder „Dunkel“ (wie in EdrawMind)
+    /// Gruppe in der Galerie: „Kreativ“ oder „Business“ (eigene Designs), „Hell“ oder „Dunkel“ (wie in EdrawMind)
     pub group: &'static str,
     /// Name des Farbthemas (gleich dem Designnamen)
     pub theme: &'static str,
@@ -196,21 +196,23 @@ pub struct Design {
     pub edraw: u16,
 }
 
-/// Alle Designvorlagen in der Reihenfolge von EdrawMind: erst die hellen, dann die dunklen.
+/// Alle Designvorlagen: erst die eigenen, dann in der Reihenfolge von EdrawMind die hellen und die dunklen.
 pub fn designs() -> Vec<Design> {
     let all = crate::edraw::designs();
+    let own = |d: &crate::edraw::D| crate::edraw::own::motif(d.id).is_some();
     let mk = |d: &'static crate::edraw::D| Design {
         name: d.name,
-        group: if crate::edraw::is_dark(d) { "Dunkel" } else { "Hell" },
+        group: crate::edraw::own::group(d.id).unwrap_or(if crate::edraw::is_dark(d) { "Dunkel" } else { "Hell" }),
         theme: d.name,
         shape: d.shape(),
         line: d.line(),
         rainbow: d.rainbow,
         colored_lines: true,
-        font: None,
+        font: crate::edraw::own::font(d.id),
         edraw: d.id,
     };
-    let mut v: Vec<Design> = all.iter().filter(|d| !crate::edraw::is_dark(d)).map(mk).collect();
-    v.extend(all.iter().filter(|d| crate::edraw::is_dark(d)).map(mk));
+    let mut v: Vec<Design> = all.iter().filter(|d| own(d)).map(mk).collect();
+    v.extend(all.iter().filter(|d| !own(d) && !crate::edraw::is_dark(d)).map(mk));
+    v.extend(all.iter().filter(|d| !own(d) && crate::edraw::is_dark(d)).map(mk));
     v
 }

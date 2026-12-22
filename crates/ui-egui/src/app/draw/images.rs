@@ -218,8 +218,8 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
     if e.is_positive() {
         framed.bounds = layout::Rect { x: e.min.x, y: e.min.y, w: e.width(), h: e.height() };
     }
-    let build = |origin: Pos2, z: f32| {
-        let mut pen = SvgPen { out: String::new(), images };
+    let build = |size: (f32, f32), origin: Pos2, z: f32| {
+        let mut pen = SvgPen { out: String::new(), images, size: Some(size) };
         scene(origin, z).draw(&mut pen);
         pen.out
     };

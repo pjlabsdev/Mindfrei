@@ -1845,6 +1845,36 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Creative
+Vom Design	From the design
+Liniennetz	Transit map
+Sternbild	Constellation
+Buntglas	Stained glass
+Platine	Circuit board
+Pinnwand	Pinboard
+Risodruck	Riso print
+Tiefsee	Deep sea
+Herbarium	Herbarium
+Leuchtreklame	Neon sign
+Höhenlinien	Trail map
+Faltpapier	Folded paper
+Kintsugi	Kintsugi
+Stickerei	Embroidery
+Konstruktionsplan	Drafting plan
+Pixelwelt	Pixel world
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Annual report
+Kennzahlen	Key figures
+Meilensteine	Milestones
+Börsenkurs	Stock ticker
+Skyline	Skyline
+Aktenregister	File folders
+Kontobuch	Ledger
+Marmor	Marble
+Nadelstreifen	Pinstripe
+Welthandel	World trade
+Plakatraster	Poster grid
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Don't Save
@@ -2518,6 +2548,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: row with the calen
 Gantt: Heute-Linie ein/aus	Gantt: today line on/off
 Gantt: Jahr ein/aus	Gantt: year on/off
 Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off
+„KW“ vor der Wochenzahl	“W” before the week number
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “W” before the week number on/off
+Beschriftung der Kalenderwochen	Calendar week labels
 Zoom beim Öffnen:	Zoom when opening:
 Animationen:	Animations:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
@@ -3450,3 +3483,11 @@ Formatvorlage|Frage	Question
 Formatvorlage|Zitat	Quote
 Formatvorlage|Eingerahmt	Framed
 Formatvorlage|Erledigt	Done
+Zuletzt geöffnete Mindmaps	Recent mind maps
+Zuletzt geöffnete Mindmaps merken und anzeigen	Remember and show recent mind maps
+Liste leeren	Clear list
+Aus Liste entfernen	Remove from list
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	When off, the list disappears everywhere and new files are not added. “Clear list” also removes the existing entries; the files themselves stay.
+Zuletzt geöffnet	Last opened
+Heute, {}	Today, {}
+Gestern, {}	Yesterday, {}

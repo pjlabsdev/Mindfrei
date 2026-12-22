@@ -149,6 +149,7 @@ impl Mindfrei {
             "edit.undo" => !self.s.undo.is_empty(),
             "edit.redo" => !self.s.redo.is_empty(),
             "edit.cut" | "edit.duplicate" | "node.delete" | "node.before" | "node.parent" => self.s.sel != self.s.map.root,
+            "file.recent" => self.beh.recent_on,
             "format.paste" => self.format_clip.is_some(),
             _ => true,
         }
