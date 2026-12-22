@@ -97,6 +97,18 @@ fn gantt_follows_branches_and_period() {
 }
 
 #[test]
+fn week_label_can_be_left_out() {
+    let mut a = app(plan(2));
+    let mut s = view(Shown::Gantt);
+    (s.from, s.to) = (Some("2026-04-06".into()), Some("2026-04-26".into()));
+    let with = svg(&mut a, &s);
+    assert!(with.contains(">KW 16<"));
+    a.run("view.ganttWeekLabel");
+    let without = svg(&mut a, &s);
+    assert!(!without.contains("KW") && without.matches(">16<").count() > with.matches(">16<").count(), "nur die Zahl");
+}
+
+#[test]
 fn gantt_links_and_critical_path_reach_the_paper() {
     let mut a = app(plan(2));
     let arrows = |t: &str| t.matches("<polyline").count();

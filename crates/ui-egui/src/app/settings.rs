@@ -162,6 +162,9 @@ pub(super) struct Settings {
     /// Gantt: Zeile mit den Kalenderwochen (ISO 8601)
     #[serde(default = "yes")]
     pub(super) gantt_weeks: bool,
+    /// Gantt: „KW“ vor der Wochenzahl
+    #[serde(default = "yes")]
+    pub(super) gantt_week_label: bool,
     /// Seitenleiste mit Text, Notiz, Aufgabe …
     #[serde(default = "yes")]
     pub(super) show_panel: bool,
@@ -235,6 +238,7 @@ impl Default for Settings {
             gantt_today: true,
             gantt_year: true,
             gantt_weeks: true,
+            gantt_week_label: true,
             show_panel: true,
             gantt_critical: false,
             gantt_baseline: true,
@@ -268,7 +272,7 @@ impl Mindfrei {
         self.free_move = d.free_move;
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;
-        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, critical: d.gantt_critical, baseline: d.gantt_baseline, overdue: d.gantt_overdue, day_w: d.gantt_day_w };
+        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, week_label: d.gantt_week_label, critical: d.gantt_critical, baseline: d.gantt_baseline, overdue: d.gantt_overdue, day_w: d.gantt_day_w };
         self.show_panel = d.show_panel;
         self.beh = d.behaviour;
         self.quick = d.quick;

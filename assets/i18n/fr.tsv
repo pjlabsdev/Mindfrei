@@ -2520,6 +2520,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt : ligne avec les se
 Gantt: Heute-Linie ein/aus	Gantt : ligne d’aujourd’hui oui/non
 Gantt: Jahr ein/aus	Gantt : année oui/non
 Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
+„KW“ vor der Wochenzahl	« S » devant le numéro de semaine
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt : « S » devant le numéro de semaine oui/non
+Beschriftung der Kalenderwochen	Libellé des semaines calendaires
 Zoom beim Öffnen:	Zoom à l’ouverture :
 Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.

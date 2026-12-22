@@ -411,7 +411,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
-- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
+- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
 
 ## Brainstorming
 

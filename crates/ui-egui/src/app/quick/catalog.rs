@@ -94,7 +94,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
         "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel" | "view.ganttToday"
-        | "view.ganttYear" | "view.ganttWeeks" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
+        | "view.ganttYear" | "view.ganttWeeks" | "view.ganttWeekLabel" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
         "file.autosave" => return None,
         "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
@@ -405,7 +405,8 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Eigenschaften", "view.panel"),
     ("Heute-Linie", "view.ganttToday"),
     ("Jahr", "view.ganttYear"),
-    ("Kalenderwochen", "view.ganttWeeks"),
+    ("Wochen", "view.ganttWeeks"),
+    ("„KW“ vor der Wochenzahl", "view.ganttWeekLabel"),
     ("Automatisch erstellen", "slide.auto"),
     ("Von Beginn an", "view.present"),
     ("Ab aktueller Folie", "view.presentFrom"),

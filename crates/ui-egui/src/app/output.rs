@@ -59,6 +59,7 @@ impl Mindfrei {
             ui_mode: UiMode::Light,
             ui_font: Some(crate::fonts::DEFAULT.into()),
             ui_accent: self.ui_accent.clone(),
+            gantt_week_label: self.gantt.week_label,
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,
