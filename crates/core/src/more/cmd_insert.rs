@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
     // ----- Einfügen -----
-    cmd!("edit.addMultiple", "Mehrere Themen", ["Einfügen", "Thema"], Some("Cmd+M"), "{id|path|find?: Elternpunkt, text: Zeilen (Einrückung = Ebene)} – jede Zeile ein Unterpunkt", always, |s, p| {
+    cmd!("edit.addMultiple", "Mehrere Themen", ["Einfügen", "Thema"], Some("Cmd+Alt+Enter"), "{id|path|find?: Elternpunkt, text: Zeilen (Einrückung = Ebene)} – jede Zeile ein Unterpunkt", always, |s, p| {
         let parent = s.target(p)?;
         let text = str_param(p, "text").ok_or("`text` fehlt")?;
         let subs = parse_outline(text);
