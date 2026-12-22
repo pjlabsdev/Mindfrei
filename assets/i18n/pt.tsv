@@ -3042,7 +3042,8 @@ Ziehen am zentralen Thema	Arrastar o tópico central
 Nur das Thema verschieben	Mover somente o tópico
 Ganze Map verschieben	Mover o mapa inteiro
 Arbeitsfläche verschieben	Mover a área de trabalho
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move. Com “Posição livre” desativada, o tópico fica fixo e só Shift + arrastar o move.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posição livre desativada: Shift + arrastar move o tópico central
 Kopieren umfasst	Copiar inclui
 Thema mit Unterpunkten	Tópico com subtópicos
 Kopierte Themen einfügen	Colar tópicos copiados

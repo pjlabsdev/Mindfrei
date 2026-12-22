@@ -3042,7 +3042,8 @@ Ziehen am zentralen Thema	Dragging the central topic
 Nur das Thema verschieben	Move only the topic
 Ganze Map verschieben	Move the whole map
 Arbeitsfläche verschieben	Move the canvas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves. When “Free position” is off, the topic stays fixed and only Shift + drag moves it.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Free position is off: Shift + drag moves the central topic
 Kopieren umfasst	Copy includes
 Thema mit Unterpunkten	Topic with subtopics
 Kopierte Themen einfügen	Pasting copied topics
