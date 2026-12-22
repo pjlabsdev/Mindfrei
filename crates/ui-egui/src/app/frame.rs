@@ -24,6 +24,7 @@ impl Mindfrei {
         self.content_windows(ctx);
         self.spell_window(ctx);
         self.sheet_window(ctx);
+        self.grid_window(ctx);
         self.crop_window(ctx);
         self.color_window(ctx);
         self.crash_window(ctx);

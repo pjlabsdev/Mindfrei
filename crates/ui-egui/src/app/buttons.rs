@@ -49,6 +49,7 @@ impl Probe {
             app.s.map.nodes[3].image = Some(headless::sample_picture());
         }
         app.ribbon_tab = tab;
+        app.page_tools = tab == ribbon::PP_TAB;
         app.mini_toolbar = false;
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
         p.frames(vec![], 4);
@@ -235,6 +236,12 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Zeilen ↔ Spalten",
     "Format: Wasserzeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
+    "Papierformat: Kopfzeile › Keine Kopfzeile",
+    // Dialog „Raster“ steht schon auf den Standardwerten
+    "Papierformat: Raster einstellen › Punkte",
+    "Papierformat: Raster einstellen › Passend zum Papier",
+    "Papierformat: Raster einstellen › Linke obere Ecke",
+    "Papierformat: Raster einstellen › Standardwerte",
     // Testbild ist unbearbeitet und hat 3:2
     "Bildformat: Ohne",
     "Bildformat: Mindmap",
@@ -352,7 +359,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }

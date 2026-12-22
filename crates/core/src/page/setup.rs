@@ -25,9 +25,9 @@ impl PageSetup {
 
     /// Freier Rand um die Map in pt (links, oben, rechts, unten): Rahmen plus Rand.
     pub fn insets(&self) -> [f32; 4] {
-        let m = self.margin_mm * MM_TO_PT;
+        let m = self.margins().map(|v| v * MM_TO_PT);
         let f = self.frame.insets();
-        [f[0] + m, f[1] + m, f[2] + m, f[3] + m]
+        [f[0] + m[0], f[1] + m[1], f[2] + m[2], f[3] + m[3]]
     }
 
     /// Fläche, in deren Ecke der Schriftkopf steht (x, y, w, h in pt): mit Rahmen bündig in
@@ -36,8 +36,8 @@ impl PageSetup {
         if self.frame.on() {
             return self.frame.parts(page).inner;
         }
-        let m = (self.margin_mm * MM_TO_PT).max(4.0 * MM_TO_PT);
-        (m, m, page.0 - 2.0 * m, page.1 - 2.0 * m)
+        let [l, t, r, b] = self.margins().map(|v| v.max(4.0) * MM_TO_PT);
+        (l, t, page.0 - l - r, page.1 - t - b)
     }
 
     /// Kasten und Felder des Schriftkopfs auf einem Blatt der Größe `page` (pt).
@@ -54,7 +54,8 @@ impl PageSetup {
         }
         // mit Rahmen liegt der Kasten an der Rahmenlinie, der Rand ist schon abgezogen
         if self.frame.on() {
-            (r - self.margin_mm * MM_TO_PT).max(0.0)
+            let m = self.margins();
+            (r - if self.title_block.corner.bottom() { m[3] } else { m[1] } * MM_TO_PT).max(0.0)
         } else {
             r
         }
@@ -174,15 +175,15 @@ impl PageSetup {
             self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
         );
         let (head, fields) = self.title_block.encode();
-        let pin = self.encode_pin();
-        if !head.is_empty() || self.frame != Frame::default() || !pin.is_empty() {
-            s.push_str(&format!("|{head}|{fields}"));
+        // Teile, die der Standard sind, fehlen am Ende; stehen spätere dahinter, bleiben sie leer
+        let frame = if self.frame == Frame::default() { String::new() } else { self.frame.encode() };
+        let mut rest = vec![head, fields, frame, self.encode_pin(), self.encode_pin_options(), self.encode_sides(), self.encode_guides()];
+        while rest.last().is_some_and(String::is_empty) {
+            rest.pop();
         }
-        if self.frame != Frame::default() || !pin.is_empty() {
-            s.push_str(&format!("|{}", self.frame.encode()));
-        }
-        if !pin.is_empty() {
-            s.push_str(&format!("|{pin}"));
+        for part in rest {
+            s.push('|');
+            s.push_str(&part);
         }
         s
     }
@@ -219,7 +220,7 @@ impl PageSetup {
         if let Some(head) = parts.get(11) {
             p.title_block = TitleBlock::decode(head, parts.get(12).copied().unwrap_or_default());
         }
-        if let Some(f) = parts.get(13) {
+        if let Some(f) = parts.get(13).filter(|f| !f.is_empty()) {
             p.frame = Frame::decode(f);
         }
         if let Some(f) = parts.get(14) {
@@ -227,6 +228,12 @@ impl PageSetup {
         }
         if let Some(f) = parts.get(15) {
             p.decode_pin_options(f);
+        }
+        if let Some(f) = parts.get(16) {
+            p.decode_sides(f);
+        }
+        if let Some(f) = parts.get(17) {
+            p.decode_guides(f);
         }
         p
     }

@@ -273,3 +273,52 @@ fn fixed_sheet_behaviour_is_adjustable() {
     p.fixed = false;
     assert_eq!(PageSetup::decode(&p.encode()), p);
 }
+
+#[test]
+fn margins_per_side_and_guides() {
+    let mut s = crate::engine::Session::default();
+    s.execute("style.paper", serde_json::json!({"paper": "A4", "orientation": "portrait", "margins": {"left": 30, "bottom": 15}, "guides": {"info": false}, "printColor": false, "color": "#fdf6e3"})).unwrap();
+    let p = PageSetup::decode(s.map.style.page.as_deref().unwrap());
+    assert_eq!(p.margins(), [30.0, 10.0, 10.0, 15.0]);
+    assert_eq!(p.guides, Guides { info: false, ..Default::default() });
+    assert!(!p.background);
+    assert_eq!(s.map.style.background.as_deref(), Some("#fdf6e3"));
+    assert_eq!(PageSetup::decode(&p.encode()), p);
+    // die Map liegt mittig im freien Bereich, nicht mittig auf dem Blatt
+    let c = (0.0, 0.0, 200.0, 100.0);
+    let sh = p.sheets_auto(c);
+    let [l, t, r, b] = p.insets();
+    let left = c.0 - sh.origin.0 - l;
+    let right = sh.origin.0 + sh.world_size().0 - r - (c.0 + c.2);
+    let top = c.1 - sh.origin.1 - t;
+    let bottom = sh.origin.1 + sh.world_size().1 - b - (c.1 + c.3);
+    assert!((left - right).abs() < 0.1 && (top - bottom).abs() < 0.1, "{left} {right} {top} {bottom}");
+    // Vorlage, dann wieder ein gemeinsamer Rand
+    s.execute("style.paper", serde_json::json!({"margins": "wide"})).unwrap();
+    let p = PageSetup::decode(s.map.style.page.as_deref().unwrap());
+    assert_eq!(p.margin_preset(), Some("wide"));
+    // Normblatt-Vorlage nimmt die Ränder mit
+    s.execute("style.paper", serde_json::json!({"titleBlock": {"on": true, "reset": true}})).unwrap();
+    let p = PageSetup::decode(s.map.style.page.as_deref().unwrap());
+    let t = crate::sheet::SheetTemplate::from_setup("x", "", &p, true);
+    let back = crate::sheet::SheetTemplate::from_json(&t.to_json()).unwrap();
+    let mut q = PageSetup::default();
+    back.apply(&mut q);
+    assert_eq!(q.margins(), p.margins());
+    s.execute("style.paper", serde_json::json!({"margin": 12})).unwrap();
+    let v = s.execute("inspect.page", serde_json::json!({})).unwrap();
+    assert_eq!(v["margins"]["left"].as_f64(), Some(12.0));
+    assert!(s.execute("style.paper", serde_json::json!({"margins": "riesig"})).is_err());
+}
+
+/// Eine Vorlage mit Rändern je Seite, aber ohne den gemeinsamen Rand älterer Dateien.
+#[test]
+fn template_with_side_margins_only() {
+    let mut json = crate::sheet::builtin().remove(0).to_json();
+    json["margins"] = serde_json::json!([20.0, 10.0, 10.0, 15.0]);
+    json.as_object_mut().unwrap().remove("margin");
+    let t = crate::sheet::SheetTemplate::from_json(&json).unwrap();
+    let mut ps = PageSetup::default();
+    t.apply(&mut ps);
+    assert_eq!(ps.margins(), [20.0, 10.0, 10.0, 15.0]);
+}

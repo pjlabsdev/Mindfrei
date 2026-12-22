@@ -315,5 +315,22 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
     ausrichten(&moving, &obstacles, (delta.0.into(), delta.1.into()), 6.0, tolerance)
 }
 
+/// Schritt beim Ziehen am Raster: die Verschiebung, mit der `id` auf einer Rasterstelle nahe dem
+/// Mausweg `delta` liegt. Ist der Weg dorthin versperrt, zählt nur die freie Achse, sonst nichts.
+pub fn drag_on_grid(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: &[Rect], grid: &crate::grid::GridSetup) -> (f32, f32) {
+    let Some(p) = layout.get(id) else { return (0.0, 0.0) };
+    let want = grid.snap_delta(&p.rect, delta);
+    for t in [want, (want.0, 0.0), (0.0, want.1)] {
+        if t.0.abs() < 0.01 && t.1.abs() < 0.01 {
+            continue;
+        }
+        let got = drag_delta(map, layout, id, t, fixed.iter().copied(), 0.0).map(|a| a.zug.versatz);
+        if got.is_some_and(|g| (g.0 as f32 - t.0).abs() < 0.05 && (g.1 as f32 - t.1).abs() < 0.05) {
+            return t;
+        }
+    }
+    (0.0, 0.0)
+}
+
 #[cfg(test)]
 mod tests;

@@ -561,11 +561,12 @@ fn ribbon_fits_without_scrolling() {
     app.s.map.nodes[root].image = Some(sample_picture());
     let name = ribbon::tab_label;
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::IM_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::PP_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = !matches!(tab, ribbon::PT_TAB | ribbon::IM_TAB);
+        app.page_tools = tab == ribbon::PP_TAB;
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

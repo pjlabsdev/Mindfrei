@@ -38,15 +38,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
     group(ui, k, "Zeichnungsrahmen", |ui| {
         column(ui, |ui| {
-            let b = small_menu(ui, k, Icon::Grid, ps.frame.kind.name(), "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457", ps.frame.on(), true);
-            crate::app::syslook::popup(&b).show(|ui| {
-                ui.set_min_width(240.0);
-                for (kind, id, name) in FrameKind::ALL {
-                    if office::menu_row(ui, k, Lead::Frame(kind), crate::i18n::tr(name), "", ps.frame.kind == kind, true).clicked() {
-                        app.exec("style.paper", serde_json::json!({"frame": id}));
-                    }
-                }
-            });
+            frame_button(app, ui, k, &ps);
             if check_if(ui, "Heftrand", "Linker Rand 20 mm zum Abheften (sonst 10 mm)", ps.frame.on() && ps.frame.filing, ps.frame.on()) {
                 app.exec("style.paper", serde_json::json!({"frame": {"filing": !ps.frame.filing}}));
             }
@@ -178,6 +170,19 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Schließen", |ui| {
         if big(ui, k, Icon::Close, "Schriftkopf\nschließen", "Zurück zur Map (Esc oder Klick neben den Schriftkopf)", false, true).clicked() {
             app.close_title_block();
+        }
+    });
+}
+
+/// Art des Zeichnungsrahmens, auch im Register Papierformat.
+pub(super) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    let b = small_menu(ui, k, Icon::Grid, ps.frame.kind.name(), "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457", ps.frame.on(), true);
+    crate::app::syslook::popup(&b).show(|ui| {
+        ui.set_min_width(240.0);
+        for (kind, id, name) in crate::page::FrameKind::ALL {
+            if office::menu_row(ui, k, Lead::Frame(kind), crate::i18n::tr(name), "", ps.frame.kind == kind, true).clicked() {
+                app.exec("style.paper", serde_json::json!({"frame": id}));
+            }
         }
     });
 }
