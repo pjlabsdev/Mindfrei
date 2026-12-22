@@ -115,6 +115,18 @@ pub(super) fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: 
     resp
 }
 
+/// Reiter und Listen im Datei-Bereich: die Auswahl grau hinterlegt und ohne Rand, wie in Word.
+pub(super) fn grey_choice(ui: &mut Ui, k: &Tok) {
+    let v = ui.visuals_mut();
+    v.selection.bg_fill = k.pressed;
+    v.selection.stroke = Stroke::new(1.0, k.text);
+    for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active] {
+        (w.bg_stroke, w.expansion, w.corner_radius) = (Stroke::NONE, 0.0, egui::CornerRadius::same(6));
+        w.fg_stroke = Stroke::new(1.0, k.text);
+    }
+    (v.widgets.hovered.weak_bg_fill, v.widgets.active.weak_bg_fill) = (k.hover, k.pressed);
+}
+
 pub(super) fn nav_separator(ui: &mut Ui, k: &Tok) {
     ui.add_space(8.0);
     let (r, _) = ui.allocate_exact_size(vec2(NAV_W, 1.0), Sense::hover());
@@ -144,6 +156,7 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
     let all = n >= TEMPLATES.len();
     if all {
         ui.horizontal_wrapped(|ui| {
+            grey_choice(ui, k);
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
             for (i, label) in std::iter::once("Alle").chain(CATEGORIES).enumerate() {
                 if ui.selectable_label(app.tpl_cat == i, crate::i18n::tr(label)).clicked() {
@@ -157,7 +170,7 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
         for (i, tp) in TEMPLATES.iter().enumerate().take(n).filter(|(_, tp)| cat.is_none_or(|c| tp.category == c)) {
-            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 150.0), Sense::click());
+            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 144.0), Sense::click());
             if !ui.is_rect_visible(r) {
                 continue;
             }

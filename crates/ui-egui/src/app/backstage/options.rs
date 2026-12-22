@@ -39,6 +39,7 @@ impl OptCat {
 pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
+            grey_choice(ui, k);
             ui.spacing_mut().button_padding = vec2(10.0, 7.0);
             for c in OptCat::ALL {
                 let on = app.opt_cat == c;
