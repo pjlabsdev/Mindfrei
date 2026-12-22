@@ -157,18 +157,20 @@ impl Scene<'_> {
                 b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
             }
         }
-        // Gitter der Tabellen und Ringe des Sonnendiagramms
-        if self.layout.kind.plain_axes() {
-            for &(x, y) in self.layout.axes.iter().flatten() {
-                b = b.union(Rect::from_center_size(self.s(x, y), vec2(4.0, 4.0) * self.z));
-            }
+        // Achsen, Gitter und Ringe (Rand für Strichstärke, Pfeilspitze und Schwanzflosse)
+        let rim = if self.layout.kind.plain_axes() { 4.0 } else if self.layout.kind.fishbone() { 44.0 } else { 24.0 };
+        for &(x, y) in self.layout.axes.iter().flatten() {
+            b = b.union(Rect::from_center_size(self.s(x, y), vec2(rim, rim) * self.z));
         }
-        // Achse der Fischgräte reicht 30 px über den letzten Hauptast hinaus
-        if self.layout.kind == LayoutKind::Fishbone {
-            if let Some(rp) = self.layout.get(self.layout.root) {
-                let min_x = self.layout.placed.iter().filter(|p| p.dir == Dir::Spine).map(|p| p.rect.x).fold(rp.rect.x, f32::min);
-                let y = rp.rect.center().1;
-                b = b.union(Rect::from_two_pos(self.s(min_x - 30.0, y - 4.0), self.s(rp.rect.x, y + 4.0)));
+        for &(x, y) in self.layout.links.iter().flat_map(|l| &l.1) {
+            b = b.union(Rect::from_center_size(self.s(x, y), vec2(6.0, 6.0) * self.z));
+        }
+        for f in &self.layout.frames {
+            if f.outline.is_empty() {
+                b = b.union(self.r(&f.rect).expand(2.0 * self.z));
+            }
+            for &(x, y) in &f.outline {
+                b = b.union(Rect::from_center_size(self.s(x, y), vec2(4.0, 4.0) * self.z));
             }
         }
         for i in 0..self.map.arrows.len() {

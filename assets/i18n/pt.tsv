@@ -800,7 +800,7 @@ Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
-Alle 29 Anordnungen zeigen	Mostrar os 29 layouts
+Alle 31 Anordnungen zeigen	Mostrar os 31 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – cores “{}”, {}, {}, fonte {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Reunir ideias rapidamente e arrastá-las para grupos
@@ -1008,6 +1008,12 @@ Klammer rechts	Chave à direita
 Klammer links	Chave à esquerda
 Klammer beidseitig	Chave dos dois lados
 Fischgräte links	Espinha de peixe à esquerda
+Fischgräte oben	Espinha de peixe em cima
+Fischgräte unten	Espinha de peixe em baixo
+Kopf rechts	Cabeça à direita
+Kopf links	Cabeça à esquerda
+Kopf oben	Cabeça em cima
+Kopf unten	Cabeça em baixo
 Zeitachse senkrecht	Linha do tempo vertical
 Zeitachse in Zeilen	Linha do tempo em linhas
 Zeitachse einseitig	Linha do tempo de um lado

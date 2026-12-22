@@ -800,7 +800,7 @@ Drucken und PDF nutzen dasselbe Blatt.	L’impression et le PDF utilisent la mê
 Blatt hochkant	Feuille en portrait
 Blatt im Querformat	Feuille en paysage
 Hoch oder quer, je nach Form der Map	Portrait ou paysage, selon la forme de la carte
-Alle 29 Anordnungen zeigen	Afficher les 29 dispositions
+Alle 31 Anordnungen zeigen	Afficher les 31 dispositions
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design « {} » – couleurs « {} », {}, {}, police {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Recueillir rapidement des idées et les glisser dans des groupes
@@ -1008,6 +1008,12 @@ Klammer rechts	Accolade à droite
 Klammer links	Accolade à gauche
 Klammer beidseitig	Accolade des deux côtés
 Fischgräte links	Arête de poisson à gauche
+Fischgräte oben	Arête de poisson en haut
+Fischgräte unten	Arête de poisson en bas
+Kopf rechts	Tête à droite
+Kopf links	Tête à gauche
+Kopf oben	Tête en haut
+Kopf unten	Tête en bas
 Zeitachse senkrecht	Frise verticale
 Zeitachse in Zeilen	Frise en lignes
 Zeitachse einseitig	Frise d’un seul côté

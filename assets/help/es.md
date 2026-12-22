@@ -254,7 +254,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Contorno
 
-**Contorno** dibuja un marco alrededor del tema y sus subtemas para mostrar lo que va junto. Puede cambiar el color del contorno; otro clic lo quita.
+**Contorno** dibuja un marco alrededor del tema y sus subtemas para mostrar lo que va junto. Puede cambiar el color del contorno; otro clic lo quita. El marco queda libre de todo lo que no le pertenece: las ramas vecinas se apartan.
 
 ## Resumen
 
@@ -300,12 +300,12 @@ La pestaña **Disposición** decide cómo se ordenan las ramas.
 
 ## Disposición
 
-Mindfrei ofrece 29 disposiciones, entre ellas:
+Mindfrei ofrece 31 disposiciones, entre ellas:
 
 - **Mapa mental:** ramas hacia ambos lados. **Derecha** o **Izquierda:** todas las ramas hacia un lado.
 - **Organigrama** hacia abajo o hacia arriba, **Árbol** y **Tabla de árbol**.
 - **Línea de tiempo** horizontal, vertical, de un lado o en filas.
-- **Espina de pescado** (causa y efecto) con la cabeza a la derecha o a la izquierda.
+- **Espina de pescado** (causa y efecto) con la cabeza a la derecha, a la izquierda, arriba o abajo (se elige en **Orientación**).
 - **Llave** a la derecha, a la izquierda o a ambos lados.
 - **Matriz** en filas o columnas, **Cuadrícula**, **Cuatro esquinas**, **Radial**, **Diagrama solar** y **Burbujas**.
 
@@ -315,6 +315,8 @@ La disposición se aplica a todo el mapa o, si antes selecciona un tema, solo a 
 - **Equilibrar:** reparte los temas principales por igual a ambos lados.
 - **Posición libre:** arrastrar mueve los temas libremente en lugar de colgarlos en otro sitio (ver el capítulo «Crear y editar temas»).
 - **Restablecer posición** y **Restablecer forma de línea:** anulan posiciones libres o líneas curvadas.
+
+Al cambiar a otra disposición se anulan las posiciones libres y las ramas curvadas para que nada se superponga. **Deshacer** las recupera.
 
 ## Forma y línea
 
