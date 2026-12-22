@@ -173,7 +173,7 @@ impl GridDlg {
             });
             ui.end_row();
             ui.label(tr("Abstand"));
-            ui.add(egui::DragValue::new(&mut g.step_mm).range(STEP_MM.0..=STEP_MM.1).speed(0.1).max_decimals(1).suffix(" mm").custom_formatter(|v, _| ribbon::mm_text(v)).custom_parser(ribbon::mm_parse)).tip(tr("Gemessen bei Maßstab 1:1"));
+            syslook::spin(ui, &mut g.step_mm, STEP_MM.0..=STEP_MM.1, 0.5, 80.0, |d| d.max_decimals(1).suffix(" mm")).tip(tr("Gemessen bei Maßstab 1:1"));
             ui.end_row();
             ui.label(tr("Hauptlinien"));
             let major = |n: u32| if n == 0 { tr("Keine").to_string() } else { crate::i18n::trf("Jede {}. Linie", &[&n]) };

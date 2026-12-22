@@ -312,8 +312,8 @@ Link öffnen	Ouvrir le lien
 Befehlssuche	Recherche de commandes
 Einstel-\nlungen	Para-\nmètres
 Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Langue, apparence, polices, modification, enregistrement, mises à jour …
-Teilen	Partager
-Teilen: exportieren oder eine Kopie speichern	Partager : exporter ou enregistrer une copie
+Freigeben	Partager
+Freigeben: exportieren oder eine Kopie speichern	Partager : exporter ou enregistrer une copie
 Befehl suchen …	Rechercher une commande …
 Details, Quellen, Gedanken …	Détails, sources, réflexions …
 Beschriftung	Libellé
@@ -2535,7 +2535,7 @@ Register|Punktformat	Format du sujet
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aspect des sujets sélectionnés : couleur de branche, marqueur, forme et icônes
 Gruppe|Elemente	Éléments
 Themenform	Forme du sujet
-Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Coller (⌘V) : sujets ou texte sous forme de plan – partie inférieure : collage spécial
+Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen	Coller (⌘V) : sujets ou texte sous forme de plan – flèche : collage spécial
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Lien vers un sujet, liens dans les deux sens, pièce jointe, rappel, gérer les tags
 Blatt fixieren	Fixer la feuille
 Zweige verschieben das Blatt nicht mit	Déplacer des branches ne déplace pas la feuille
@@ -2612,6 +2612,8 @@ Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajuster la largeu
 Inhalt automatisch anpassen	Ajuster au contenu
 Fenster automatisch anpassen	Ajuster à la fenêtre
 Feste Spaltenbreite	Largeur de colonne fixe
+Schriftschnitt|Standard	Normal
+Schriftschnitt|Fett Kursiv	Gras italique
 Zeilenhöhe	Hauteur de ligne
 Zeilen gleichmäßig verteilen	Distribuer les lignes uniformément
 Spalten gleichmäßig verteilen	Distribuer les colonnes uniformément
@@ -2990,8 +2992,6 @@ Tabellen mit verbundenen Zellen lassen sich nicht sortieren	les tableaux avec de
 kein Text zum Umwandeln	aucun texte à convertir
 die Tabelle lässt sich nur zwischen zwei Zeilen teilen	le tableau ne peut être fractionné qu’entre deux lignes
 hier geht eine verbundene Zelle durch – zuerst teilen	une cellule fusionnée passe ici – fractionnez-la d’abord
-Zeilenhöhe in Pixeln	Hauteur de ligne en pixels
-Spaltenbreite in Pixeln	Largeur de colonne en pixels
 Eigene Farben	Couleurs personnalisées
 Bisher	Actuelle
 Farbton	Teinte

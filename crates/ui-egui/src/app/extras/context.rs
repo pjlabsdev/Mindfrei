@@ -86,7 +86,7 @@ impl Mindfrei {
         self.context_run(ui, Icon::MainBranch, "Zum Hauptast machen", "node.makeMain", one && self.s.can("node.makeMain"));
         self.context_run(ui, Icon::Floating, "Als freies Thema lösen", "node.detach", one && !is_root);
         let moved = self.s.map.nodes[self.s.sel].offset.is_some() || (is_root && self.s.map.shift() != (0.0, 0.0));
-        if moved && icon_item(ui, Icon::Balance, "Lage zurücksetzen", true).clicked() {
+        if moved && icon_item(ui, Icon::ResetPos, "Lage zurücksetzen", true).clicked() {
             // am zentralen Thema nur dessen eigene Lage, nicht die aller Äste
             self.exec("node.resetPosition", serde_json::json!({"only": is_root}));
             ui.close();
@@ -148,7 +148,7 @@ impl Mindfrei {
             (Icon::Fit, "Einpassen", "view.fit"),
             (Icon::CollapseAll, "Alles einklappen", "view.collapseAll"),
             (Icon::ExpandAll, "Alles ausklappen", "view.expandAll"),
-            (Icon::Panel, "Übersichtskarte ein/aus", "view.minimap"),
+            (Icon::Minimap, "Übersichtskarte ein/aus", "view.minimap"),
             (Icon::Zen, "Zen-Modus", "view.zen"),
         ] {
             self.context_run(ui, icon, label, id, true);
@@ -162,7 +162,7 @@ impl Mindfrei {
                 }
             }
         });
-        icon_sub(ui, Some(Icon::Rainbow), "Design", |ui| {
+        icon_sub(ui, Some(Icon::Design), "Design", |ui| {
             for d in crate::theme::designs() {
                 if ui.button(crate::i18n::tr(d.name)).clicked() {
                     self.exec("style.design", json!({"name": d.name}));
