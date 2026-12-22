@@ -49,6 +49,13 @@ pub(super) fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Co
             g.branch((5.0, 8.0), (1.0, 3.0), soft, 1.4);
             g.branch((11.0, 8.0), (15.0, 13.0), accent, 1.8);
         }
+        Icon::ToMainBranch => {
+            // Punkt wandert an die Mitte
+            g.rect(1.0, 6.0, 5.0, 4.0, 2.0, Some(c), None);
+            g.rect(10.5, 11.0, 4.5, 3.5, 1.0, Some(soft), None);
+            g.line(&[(12.7, 9.5), (12.7, 8.0), (8.0, 8.0)], accent, 1.5);
+            g.line(&[(10.3, 5.7), (8.0, 8.0), (10.3, 10.3)], accent, 1.5);
+        }
         Icon::Edit => {
             g.line(&[(3.0, 13.0), (4.0, 10.0), (11.5, 2.5), (13.5, 4.5), (6.0, 12.0), (3.0, 13.0)], c, 1.1);
             g.line(&[(10.0, 4.0), (12.0, 6.0)], c, 1.1);

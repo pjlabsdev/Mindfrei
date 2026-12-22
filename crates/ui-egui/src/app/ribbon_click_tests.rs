@@ -209,3 +209,28 @@ fn main_branch_sibling_and_child_differ() {
     app.exec("node.addBefore", json!({}));
     assert_eq!(app.s.map.nodes[app.s.sel].free, Some((300.0, 100.0)));
 }
+
+/// „Zum Hauptast“ hängt den ausgewählten Punkt selbst um, statt einen neuen anzulegen.
+#[test]
+fn button_turns_the_selected_topic_into_a_main_branch() {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "A");
+    let b = m.add_child(a, "B");
+    let c = m.add_child(b, "C");
+    let mut app = app(m);
+    app.ribbon_tab = 1;
+    app.view_root = Some(a);
+    app.s.sel = b;
+    for _ in 0..3 {
+        frame(&mut app, vec![], Modifiers::NONE);
+    }
+    let at = text_pos(&mut app, "Zum Hauptast").expect("Schaltfläche");
+    click(&mut app, at);
+    let map = &app.s.map;
+    assert_eq!((map.nodes[b].parent, map.nodes[c].parent), (Some(map.root), Some(b)));
+    assert_eq!(map.nodes.iter().filter(|n| n.alive).count(), 4);
+    assert_eq!((app.s.sel, app.view_root), (b, None));
+    assert!(app.edit.is_none());
+    // jetzt Hauptast: der Knopf ist ausgegraut
+    assert!(!app.s.can("node.makeMain"));
+}

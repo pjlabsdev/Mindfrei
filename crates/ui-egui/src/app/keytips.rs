@@ -31,6 +31,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (1, "U", "node.child", "Unterpunkt"),
     (1, "N", "node.sibling", "Nachbar-\npunkt"),
     (1, "H", "node.main", "Hauptast"),
+    (1, "M", "node.makeMain", "Zum Hauptast"),
     (1, "FT", "node.floating", "Freies Thema"),
     (1, "B", "arrow.start", "Beziehung"),
     (1, "R", "node.boundary", "Umrandung"),

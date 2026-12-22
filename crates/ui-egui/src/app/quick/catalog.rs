@@ -83,7 +83,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
     let any = |list: &[&str]| list.iter().any(|p| id.starts_with(p));
     Some(match id {
         "view.presentFrom" | "view.present" | "view.presentTraverse" | "view.slides" | "file.export.pptx" => "Folien",
-        "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
+        "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.makeMain" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
         | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
         | "table.insertDialog" | "table.fromTextDialog" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" => "Einfügen",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
@@ -131,6 +131,7 @@ pub fn icon_of(id: &str) -> Icon {
         "node.child" | "node.parent" => Icon::Child,
         "node.sibling" | "node.before" => Icon::Sibling,
         "node.main" => Icon::MainBranch,
+        "node.makeMain" => Icon::ToMainBranch,
         "node.edit" => Icon::Edit,
         "node.delete" | "page.delete" | "slide.clear" | "node.clearIcons" => Icon::Delete,
         "node.up" | "node.moveTop" => Icon::Up,
@@ -352,6 +353,7 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Thema davor", "node.before"),
     ("Elternthema", "node.parent"),
     ("Hauptast", "node.main"),
+    ("Zum Hauptast", "node.makeMain"),
     ("Freies Thema", "node.floating"),
     ("Beziehung", "arrow.start"),
     ("Umrandung", "node.boundary"),
