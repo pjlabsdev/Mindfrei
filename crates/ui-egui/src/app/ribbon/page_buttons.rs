@@ -216,7 +216,7 @@ impl Mindfrei {
 /// Schriftkopf im Register Einfügen › Kopf- und Fußzeile: öffnet das Kontext-Register „Schriftkopf“.
 pub(super) fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let on = ps.title_block.visible();
-    let b = big(ui, k, Icon::Table, "Schrift-\nkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“", on || app.tb_tools, true);
+    let b = big(ui, k, Icon::Frame, "Schrift-\nkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“", on || app.tb_tools, true);
     if b.clicked() {
         app.open_title_block(None);
     }
@@ -229,7 +229,7 @@ pub(super) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let (icon, label) = match ps.orientation {
         Orientation::Portrait => (Icon::Portrait, "Hochformat"),
         Orientation::Landscape => (Icon::Landscape, "Querformat"),
-        Orientation::Auto => (Icon::Fit, "Automatisch"),
+        Orientation::Auto => (Icon::AutoOrient, "Automatisch"),
     };
     let b = small_menu(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
     crate::app::syslook::popup(&b).show(|ui| {

@@ -23,7 +23,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
             }
             let fullscreen = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
             let ins = insets(fullscreen);
-            let share_label = crate::i18n::tr("Teilen");
+            let share_label = crate::i18n::tr("Freigeben");
             let text_w = |t: &str| ui.painter().layout_no_wrap(t.to_string(), FontId::proportional(13.5), k.text).size().x;
             let share_w = text_w(share_label) + 50.0;
             let (full, short) = (quick::title_width(app, true, &text_w), quick::title_width(app, false, &text_w));
@@ -40,15 +40,15 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
         });
 }
 
-/// Rechte Seite der Titelleiste (Befehlssuche, Teilen, Dunkelmodus) und der Titel in der Mitte.
+/// Rechte Seite der Titelleiste (Befehlssuche, Freigeben, Dunkelmodus) und der Titel in der Mitte.
 pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, ins: Insets, density: Density) {
     let left_end = ui.min_rect().right();
     let right = ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.add_space(ins.right);
-        if icon_button(ui, k, Icon::Command, k.dim, "Befehle suchen (Alt+Q)", vec2(CW, CH)).clicked() {
+        if round_button(ui, k, Icon::Search, "Befehle suchen (Alt+Q)").clicked() {
             app.palette = Some(String::new());
         }
-        let share = small_text_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Teilen") } else { "" }, crate::i18n::tr("Teilen: exportieren oder eine Kopie speichern"));
+        let share = share_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Freigeben") } else { "" }, crate::i18n::tr("Freigeben: exportieren oder eine Kopie speichern"));
         crate::app::syslook::popup(&share).show(|ui| {
             for (label, id) in [
                 ("Als Markdown exportieren (.md) …", "file.export.md"),
@@ -103,15 +103,30 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
     }
 }
 
-pub(super) fn small_text_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -> egui::Response {
+/// „Freigeben“ wie in Word: gefüllter Knopf mit runden Enden in der Akzentfarbe, im Hintergrund grau.
+fn share_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -> egui::Response {
     let font = FontId::proportional(13.5);
     let tw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x;
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 50.0, CH), Sense::click());
-    super::super::ribbon::paint_fill(ui, r, 5.0, &resp, k, false, true);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(ICON, ICON)), icon, k.text, k.text);
-    ui.painter().text(pos2(r.left() + 29.0, r.center().y), Align2::LEFT_CENTER, label, font, k.text);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 9.0, r.center().y + 1.0), vec2(11.0, 11.0)), Icon::Chevron, k.dim, k.dim);
+    let front = ui.ctx().input(|i| i.viewport().focused.unwrap_or(true));
+    let (base, ink) = if front { (k.accent, k.on_accent) } else { (k.pressed, k.text) };
+    let hot = ui.ctx().animate_bool_with_time(resp.id.with("pj_hover"), resp.hovered() || resp.has_focus(), 0.08);
+    let fill = super::super::ribbon::mix_c(base, ink, hot * if resp.is_pointer_button_down_on() { 0.2 } else { 0.1 });
+    let pill = r.shrink2(vec2(0.0, 2.0));
+    let p = ui.painter();
+    p.rect_filled(pill, pill.height() / 2.0, fill);
+    icons::paint(p, Rect::from_center_size(pos2(r.left() + 17.0, r.center().y), vec2(ICON, ICON)), icon, ink, ink);
+    p.text(pos2(r.left() + 30.0, r.center().y), Align2::LEFT_CENTER, label, font, ink);
+    crate::app::syslook::chevron(p, pos2(r.right() - 12.0, r.center().y + 0.5), ink);
     resp.tip(tip)
+}
+
+/// Runder grauer Knopf neben „Freigeben“ (Befehlssuche)
+fn round_button(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(CW, CH), Sense::click());
+    ui.painter().circle_filled(r.center(), CH / 2.0 - 2.0, if resp.hovered() || resp.has_focus() { k.pressed } else { k.hover });
+    icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(ICON, ICON)), icon, k.text, k.text);
+    resp.tip_icon(crate::i18n::tr(tip))
 }
 
 pub(super) fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {

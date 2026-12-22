@@ -64,6 +64,7 @@ impl Mindfrei {
         let ctx = &ctx;
         self.apply_behaviour();
         self.sync_fonts(ctx);
+        self.flush_left_date(ctx);
         self.menubar_run(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.print_tick();

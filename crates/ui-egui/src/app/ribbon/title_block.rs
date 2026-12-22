@@ -106,7 +106,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.tb_sel = if n > 1 { Some(i.min(n - 2)) } else { None };
                 }
             }
-            if small(ui, k, Icon::Outline, "Alle Felder …", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", false, true).clicked() {
+            if small(ui, k, Icon::Fields, "Alle Felder …", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", false, true).clicked() {
                 app.open_fields_dialog();
             }
         });
@@ -125,7 +125,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.tb_sel = Some(i + 1);
                 }
             }
-            let ph = small_menu(ui, k, Icon::Formula, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
+            let ph = small_menu(ui, k, Icon::Placeholder, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
             crate::app::syslook::popup(&ph).show(|ui| {
                 ui.set_min_width(300.0);
                 for (f, tip) in HEADER_FIELDS {
@@ -142,7 +142,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             let cur = sel.and_then(|i| tb.spans().get(i).copied());
-            let b = small_menu(ui, k, Icon::Spacing, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
+            let b = small_menu(ui, k, Icon::TopicSize, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
             crate::app::syslook::popup(&b).show(|ui| {
                 ui.set_min_width(200.0);
                 for (span, name) in SPANS {
@@ -181,9 +181,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(super) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, large: bool) {
     let tip = "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457";
     let b = if large {
-        big_menu(ui, k, Icon::Grid, "Rahmen", tip, ps.frame.on(), true)
+        big_menu(ui, k, Icon::Frame, "Rahmen", tip, ps.frame.on(), true)
     } else {
-        small_menu(ui, k, Icon::Grid, ps.frame.kind.name(), tip, ps.frame.on(), true)
+        small_menu(ui, k, Icon::Frame, ps.frame.kind.name(), tip, ps.frame.on(), true)
     };
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_min_width(240.0);
@@ -262,7 +262,7 @@ fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crat
 /// Vorlage als Kachel mit kleinem Bild des Kastens (Aufteilung wie auf dem Blatt; Rahmen als Winkel).
 pub(super) fn preset_tile(ui: &mut Ui, k: &Tok, t: &mindfrei_core::sheet::SheetTemplate, active: bool) -> egui::Response {
     let name = crate::app::sheet_ui::template_name(t);
-    let (rect, resp) = ui.allocate_exact_size(vec2(66.0, BIG_H), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(64.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), &name, rect);
     paint_fill(ui, rect, 5.0, &resp, k, active, true);
     let pt = ui.painter();

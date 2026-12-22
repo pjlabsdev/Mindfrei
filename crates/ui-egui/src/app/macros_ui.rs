@@ -109,8 +109,8 @@ impl Mindfrei {
         if office::menu_row(ui, k, Lead::Icon(Icon::Macro), tr("Makros anzeigen …"), "", false, true).clicked() {
             run = Some("macro.manage".into());
         }
-        let label = if on { "Aufnahme beenden …" } else { "Makro aufzeichnen" };
-        if office::menu_row(ui, k, Lead::None, tr(label), "", false, true).clicked() {
+        let (icon, label) = if on { (Icon::MacroStop, "Aufnahme beenden …") } else { (Icon::MacroRecord, "Makro aufzeichnen") };
+        if office::menu_row(ui, k, Lead::Icon(icon), tr(label), "", false, true).clicked() {
             run = Some("macro.record".into());
         }
         if !on && !self.macros.list.is_empty() {

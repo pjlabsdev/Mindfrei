@@ -30,17 +30,17 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             crate::app::syslook::popup(&s).show(|ui| {
                 menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
             });
-            if small(ui, k, Icon::Grid, "Gitternetz", "Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)", app.tbl.gridlines, true).clicked() {
+            if small(ui, k, Icon::TableGrid, "Gitternetz", "Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)", app.tbl.gridlines, true).clicked() {
                 app.run("table.gridlines");
             }
-            if small(ui, k, Icon::Settings, "Eigenschaften", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", false, true).clicked() {
+            if small(ui, k, Icon::TableProps, "Eigenschaften", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", false, true).clicked() {
                 app.run("table.props");
             }
         });
     });
     group(ui, k, "Zeichnen", |ui| {
         column(ui, |ui| {
-            if small(ui, k, Icon::Edit, "Stift", "Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen", app.tbl.tool == DrawTool::Pen, true).clicked() {
+            if small(ui, k, Icon::TableDraw, "Stift", "Linien in die Tabelle ziehen, um Zellen zu teilen; im Leeren eine neue Tabelle aufziehen", app.tbl.tool == DrawTool::Pen, true).clicked() {
                 app.run("table.draw");
             }
             if small(ui, k, Icon::Eraser, "Radierer", "Linien zwischen Zellen wegnehmen: die Zellen werden verbunden", app.tbl.tool == DrawTool::Eraser, true).clicked() {
@@ -53,7 +53,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             for (icon, label, tip, cmd) in [
                 (Icon::RowAbove, "Darüber", "Zeilen oberhalb einfügen", "table.rowAbove"),
                 (Icon::RowBelow, "Darunter", "Zeilen unterhalb einfügen", "table.rowBelow"),
-                (Icon::More, "Zellen …", "Einzelne Zellen einfügen und die übrigen verschieben", "table.insertCellsDialog"),
+                (Icon::CellsInsert, "Zellen …", "Einzelne Zellen einfügen und die übrigen verschieben", "table.insertCellsDialog"),
             ] {
                 if small(ui, k, icon, label, tip, false, true).clicked() {
                     app.run(cmd);
@@ -68,7 +68,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             }
             let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
             crate::app::syslook::popup(&d).show(|ui| {
-                menu(app, ui, k, 180.0, &[(Icon::CellMerge, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsEven, "Spalten löschen", "table.deleteCols", true), (Icon::RowsEven, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
+                menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
             });
         });
     });
@@ -94,8 +94,8 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         let (w, h) = drawn_sizes(id).unwrap_or_default();
         column(ui, |ui| {
             for (icon, tip, now, range, is_row) in [
-                (Icon::RowsEven, "Zeilenhöhe in Pixeln", h.get(a.0).copied(), HEIGHT_RANGE, true),
-                (Icon::ColsEven, "Spaltenbreite in Pixeln", w.get(a.1).copied(), WIDTH_RANGE, false),
+                (Icon::RowsEven, "Zeilenhöhe", h.get(a.0).copied(), HEIGHT_RANGE, true),
+                (Icon::ColsEven, "Spaltenbreite", w.get(a.1).copied(), WIDTH_RANGE, false),
             ] {
                 if let Some(v) = size_field(ui, k, icon, tip, now, range) {
                     if is_row {
@@ -151,10 +151,10 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             if small(ui, k, Icon::TableText, "In Text", "Tabelle in normalen Text umwandeln", false, true).clicked() {
                 app.run("table.toTextDialog");
             }
-            if small(ui, k, Icon::Formula, "Formel", "In der Zelle rechnen: Summe, Mittelwert, eigene Formel", t.fmt.cells.get(&(a.0, a.1)).is_some_and(|f| f.formula.is_some()), true).clicked() {
+            if small(ui, k, Icon::Fx, "Formel", "In der Zelle rechnen: Summe, Mittelwert, eigene Formel", t.fmt.cells.get(&(a.0, a.1)).is_some_and(|f| f.formula.is_some()), true).clicked() {
                 app.run("table.formulaDialog");
             }
-            if small(ui, k, Icon::Balance, "Transponieren", "Zeilen und Spalten vertauschen", false, true).clicked() {
+            if small(ui, k, Icon::Transpose, "Transponieren", "Zeilen und Spalten vertauschen", false, true).clicked() {
                 app.run("table.transpose");
             }
         });
@@ -164,12 +164,14 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
 /// Zahlenfeld für Höhe bzw. Breite; gibt den Wert zurück, sobald die Eingabe fertig ist.
 fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, range: (f32, f32)) -> Option<f32> {
     ui.horizontal(|ui| {
-        let (r, _) = ui.allocate_exact_size(vec2(18.0, 23.0), Sense::hover());
+        ui.spacing_mut().item_spacing.x = 1.0;
+        let (r, _) = ui.allocate_exact_size(vec2(15.0, 23.0), Sense::hover());
         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(15.0, 15.0)), icon, k.text, k.accent);
         let id = egui::Id::unique(("pj_table_size", tip));
         let held: Option<f32> = ui.data(|d| d.get_temp(id));
         let mut v = held.or(now).unwrap_or(range.0);
-        let resp = ui.add_sized([42.0, 21.0], egui::DragValue::new(&mut v).range(range.0..=range.1).max_decimals(0)).tip_icon(tr(tip));
+        ui.spacing_mut().interact_size.y = 21.0;
+        let resp = crate::app::syslook::cm_field(ui, &mut v, range.0..=range.1).tip_icon(tr(tip));
         if resp.changed() {
             ui.data_mut(|d| d.insert_temp(id, v));
         }

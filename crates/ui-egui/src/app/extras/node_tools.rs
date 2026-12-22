@@ -23,7 +23,7 @@ impl Mindfrei {
             let depth = self.s.map.depth(id);
             let pt0 = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
             let mut pt = (pt0 * 2.0).round() / 2.0;
-            let r = ui.add(crate::app::syslook::number_field(&mut pt).range(crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX).speed(0.5).custom_formatter(|v, _| crate::i18n::number(v, 1)).suffix(" pt"));
+            let r = crate::app::syslook::spin(ui, &mut pt, crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX, 1.0, 78.0, |d| d.max_decimals(1).suffix(" pt"));
             if (r.drag_stopped() || (r.changed() && !r.dragged())) && (pt - pt0).abs() > 0.01 {
                 self.exec_sel("node.font", json!({"size": pt}));
             }

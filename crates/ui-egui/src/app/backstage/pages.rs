@@ -260,7 +260,7 @@ pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     } else {
         ("Mit Kennwort schützen …", "Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort")
     };
-    if tile_row(ui, k, Icon::Lock, title, desc).clicked() {
+    if tile_row(ui, k, Icon::Protect, title, desc).clicked() {
         app.password_dlg = Some(super::super::protect::PasswordDlg::new(super::super::protect::PwKind::Set));
     }
     if tile_row(ui, k, Icon::Undo, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen").clicked() {
