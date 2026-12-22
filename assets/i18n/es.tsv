@@ -486,7 +486,6 @@ Themen: Papier, Nacht, Klar	Temas: Papel, Noche, Claro
 Markierungen in Farbe	Resaltados de color
 Notizen an jedem Punkt	Notas en cada tema
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Las notas aparecen al pasar el ratón y en el panel de propiedades.
-Links mit Alt-Klick öffnen	Abrir enlaces con Alt+clic
 Punkte per Ziehen umhängen	Mover temas arrastrando
 noch nicht gespeichert	aún no guardado
 Aktuell: {}	Actual: {}
@@ -669,7 +668,6 @@ Zeichen	Signos
 Gesichter	Caras
 Sonstiges	Otros
 {} Punkte geändert	{} temas modificados
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Enlace al tema creado – ⌘/Ctrl-clic salta allí
 Nachbarpunkt einfügen	Insertar tema hermano
 Link zu Punkt …	Enlace a tema …
 Bild …	Imagen …
@@ -2622,3 +2620,8 @@ bis	hasta
 Beginn	Inicio
 GIF-Bild	Imagen GIF
 Öffnet die Druckvorschau des Systems	Abre la vista previa de impresión del sistema
+Der verlinkte Punkt ist nicht mehr in der Map	El tema enlazado ya no está en el mapa
+Link geöffnet: {}	Enlace abierto: {}
+Datei nicht gefunden: {}	Archivo no encontrado: {}
+Der Punkt hat keinen Link	El tema no tiene enlace
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Enlace al tema creado – un clic en el símbolo de enlace salta allí

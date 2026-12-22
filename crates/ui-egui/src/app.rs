@@ -369,6 +369,8 @@ mod behaviour_tests;
 mod sheet_pin_tests;
 #[cfg(test)]
 mod task_date_tests;
+#[cfg(test)]
+mod ribbon_click_tests;
 
 #[cfg(test)]
 mod perf;

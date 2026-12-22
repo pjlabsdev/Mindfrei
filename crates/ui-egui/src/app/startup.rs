@@ -219,6 +219,25 @@ impl Mindfrei {
         }
     }
 
+    /// Astfarben zur Auswahl (höchstens acht, ohne doppelte): die Akzente des Farbschemas, sonst die
+    /// Astfarben des Farbthemas. Designs ohne Regenbogen haben davon nur ein oder zwei.
+    pub(super) fn branch_choices(&self) -> Vec<Color32> {
+        use mindfrei_core::edraw;
+        let st = &self.s.map.style;
+        let pal = st.palette.and_then(edraw::palette).or_else(|| st.design.and_then(edraw::design).and_then(|d| edraw::palette(d.palette)));
+        let all: Vec<Color32> = match pal {
+            Some(p) => p.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect(),
+            None => self.theme().branches.clone(),
+        };
+        let mut out: Vec<Color32> = Vec::new();
+        for c in all {
+            if !out.contains(&c) && out.len() < 8 {
+                out.push(c);
+            }
+        }
+        out
+    }
+
     /// Farbthema einer Gestaltung: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,
     /// bei gewähltem Farbschema mit dessen Astfarben.
     pub(crate) fn style_theme(&self, st: &crate::model::MapStyle) -> Theme {

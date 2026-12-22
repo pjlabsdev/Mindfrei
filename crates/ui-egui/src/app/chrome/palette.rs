@@ -20,6 +20,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Fett", "node.bold"),
     ("Notiz bearbeiten", "node.note"),
     ("Link bearbeiten", "node.link"),
+    ("Link öffnen", "node.openLink"),
     ("Kopieren", "edit.copy"),
     ("Ausschneiden", "edit.cut"),
     ("Einfügen", "edit.paste"),

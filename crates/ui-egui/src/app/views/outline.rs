@@ -134,7 +134,23 @@ impl Mindfrei {
                             end = mx;
                         }
                         if let Some(l) = &n.link {
-                            end = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link).right();
+                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                            end = lr.right();
+                            let lr = lr.intersect(row);
+                            // Klick auf die Adresse öffnet den Link
+                            if resp.hover_pos().is_some_and(|q| lr.contains(q)) {
+                                p.hline(lr.x_range(), lr.bottom(), Stroke::new(1.0, t.link));
+                                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                            }
+                            if resp.clicked() && resp.interact_pointer_pos().is_some_and(|q| lr.contains(q)) {
+                                let ctx = ui.ctx().clone();
+                                self.pick_topic(id);
+                                // zweiter Klick eines Doppelklicks: der Link ist schon offen
+                                if !resp.double_clicked() {
+                                    self.follow_link(&ctx, id);
+                                }
+                                continue;
+                            }
                         }
                     }
                     if n.has_task() || !n.tags().is_empty() {
