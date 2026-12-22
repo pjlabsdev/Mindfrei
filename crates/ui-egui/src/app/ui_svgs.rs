@@ -9,6 +9,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("case", include_str!("../../../../assets/ui-icons/case.svg")),
     ("ccCheckBox", include_str!("../../../../assets/ui-icons/ccCheckBox.svg")),
     ("gantt", include_str!("../../../../assets/ui-icons/gantt.svg")),
+    ("shapeEffects", include_str!("../../../../assets/ui-icons/shapeEffects.svg")),
     ("chevronDown", include_str!("../../../../assets/ui-icons/chevronDown.svg")),
     ("chevronRight", include_str!("../../../../assets/ui-icons/chevronRight.svg")),
     ("chevronUp", include_str!("../../../../assets/ui-icons/chevronUp.svg")),

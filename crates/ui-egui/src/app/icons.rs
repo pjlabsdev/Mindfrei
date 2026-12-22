@@ -265,6 +265,7 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Rainbow => "colors",
         Icon::Outline => "outline",
         Icon::Gantt => "gantt",
+        Icon::Shadow => "shapeEffects",
         Icon::Present => "replayPlay",
         Icon::Focus => "focus",
         Icon::Sort => "sort",

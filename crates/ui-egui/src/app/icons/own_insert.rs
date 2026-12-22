@@ -175,11 +175,6 @@ pub(super) fn paint_own_insert(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.rect(6.0, 7.0, 7.0, 2.6, 1.0, Some(accent.gamma_multiply(0.7)), None);
             g.rect(9.0, 11.0, 5.0, 2.0, 1.0, Some(c), None);
         }
-        Icon::Shadow => {
-            // Karte mit Schatten rechts unten
-            g.line(&[(14.2, 5.0), (14.2, 13.4), (4.0, 13.4)], c.gamma_multiply(0.45), 2.0);
-            g.rect(1.6, 2.4, 11.0, 9.4, 1.2, None, Some(accent));
-        }
         Icon::Present => {
             g.rect(1.0, 2.0, 14.0, 9.5, 1.0, None, Some(c));
             g.fill(&[(6.5, 4.5), (11.0, 6.8), (6.5, 9.0)], accent);
