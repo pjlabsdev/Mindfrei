@@ -22,6 +22,7 @@ mod node_inner;
 mod sketch;
 mod pages;
 mod images;
+mod image_look;
 mod clipart;
 mod clipart_more;
 pub use pens::*;
@@ -34,6 +35,7 @@ pub use scene::*;
 pub use sketch::*;
 pub use pages::*;
 pub use images::*;
+pub use image_look::*;
 pub use clipart::*;
 use clipart_more::*;
 
@@ -56,6 +58,9 @@ pub trait Pen {
     }
     /// Bild (Schlüssel = Pfad) in ein Rechteck
     fn image(&mut self, _r: Rect, _key: &str) {}
+    /// Beginn einer Zeichnung mit Alternativtext (nur SVG kann ihn tragen); endet mit `alt_end`
+    fn alt_begin(&mut self, _alt: &str) {}
+    fn alt_end(&mut self) {}
 }
 
 /// Bildquelle für den Zeichenkern: Größe in Pixeln und Textur für egui.
