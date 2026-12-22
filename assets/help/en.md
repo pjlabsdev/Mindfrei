@@ -523,7 +523,7 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map.
+- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
 - **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default).

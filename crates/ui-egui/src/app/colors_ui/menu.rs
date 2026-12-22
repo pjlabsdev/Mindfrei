@@ -25,7 +25,7 @@ pub(super) fn tile(ui: &mut Ui, c: Color32, selected: bool, tip: &str) -> egui::
     p.rect_filled(rect, 2.0, c);
     let line = if selected || resp.hovered() { Stroke::new(2.0, ui.visuals().selection.stroke.color) } else { Stroke::new(1.0, ui.visuals().weak_text_color().gamma_multiply(0.5)) };
     p.rect_stroke(rect, 2.0, line, egui::StrokeKind::Outside);
-    resp.on_hover_text(tip)
+    resp.tip_icon(tip)
 }
 
 /// Reihe von Farbfeldern (Farbe, Hinweis); gibt die angeklickte Farbe zurück.
@@ -93,7 +93,7 @@ pub(in crate::app) fn wheel(ui: &mut Ui, own: Option<Color32>) -> egui::Response
     } else if resp.hovered() {
         p.circle_stroke(c, 9.5, Stroke::new(1.0, line));
     }
-    resp.on_hover_text(tr("Weitere Farben …"))
+    resp.tip_icon(tr("Weitere Farben …"))
 }
 
 impl Mindfrei {
@@ -152,7 +152,7 @@ impl Mindfrei {
     pub(in crate::app) fn color_wheel(&mut self, ui: &mut Ui, target: ColorTarget, current: Option<&str>, quick: &[&str], opts: MenuOpts) {
         let own = current.filter(|c| !quick.iter().any(|q| q.eq_ignore_ascii_case(c))).and_then(parse_hex);
         let r = wheel(ui, own);
-        egui::Popup::menu(&r).show(|ui| self.color_menu(ui, target, current, opts));
+        crate::app::syslook::popup(&r).show(|ui| self.color_menu(ui, target, current, opts));
     }
 
     /// Farbrad für die Farbe des Hauptasts `branch`.

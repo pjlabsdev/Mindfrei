@@ -58,17 +58,7 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
                 pen.circle(c, r - w, col, None);
                 pen.polyline(&[pt(4.5, 8.5), pt(7.0, 11.0), pt(11.5, 5.5)], w * 1.2, white, false);
             } else if p > 0.0 {
-                let a1 = std::f32::consts::TAU * p / 100.0;
-                let mut pts = vec![c];
-                let steps = (p / 5.0).max(2.0) as usize;
-                for k in 0..=steps {
-                    let a = -std::f32::consts::FRAC_PI_2 + a1 * k as f32 / steps as f32;
-                    pts.push(pos2(c.x + (r - w * 1.5) * a.cos(), c.y + (r - w * 1.5) * a.sin()));
-                }
-                // konvexe Teilstücke zeichnen
-                for k in 1..pts.len() - 1 {
-                    pen.polygon(&[c, pts[k], pts[k + 1]], col);
-                }
+                pie(pen, c, r - w * 1.5, p / 100.0, col);
             }
         }
         n if n.starts_with("flag") => {
@@ -146,12 +136,8 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
             let gold = hex(0xF2B01E);
             let pts = star_points(c, r);
             if name != "star-empty" {
-                for piece in star_pieces(c, r) {
-                    let piece = if name == "star-half" { clip_left(&piece, c.x) } else { piece };
-                    if piece.len() >= 3 {
-                        pen.polygon(&piece, gold);
-                    }
-                }
+                let area = if name == "star-half" { clip_left(&pts, c.x) } else { pts.clone() };
+                pen.fill_shape(&area, gold);
             }
             let mut ring = pts.clone();
             ring.push(pts[0]);
@@ -165,9 +151,7 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
                 "star-blue" => 0x2F7DD1,
                 _ => 0x8E6BD8,
             };
-            for piece in star_pieces(c, r) {
-                pen.polygon(&piece, hex(col));
-            }
+            pen.fill_shape(&star_points(c, r), hex(col));
         }
         n if n.starts_with("bars-") => {
             let k: usize = n[5..].parse().unwrap_or(0);
@@ -185,16 +169,7 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
             if k >= 4 {
                 pen.circle(c, r, dark, None);
             } else {
-                // je Viertel ein konvexes Tortenstück
-                let rr = r - w * 0.5;
-                for q in 0..k {
-                    let mut wedge = vec![c];
-                    for j in 0..=6 {
-                        let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::FRAC_PI_2 * (q as f32 + j as f32 / 6.0);
-                        wedge.push(pos2(c.x + rr * a.cos(), c.y + rr * a.sin()));
-                    }
-                    pen.polygon(&wedge, dark);
-                }
+                pie(pen, c, r - w * 0.5, k as f32 / 4.0, dark);
             }
         }
         n if n.starts_with("boxes-") => {
@@ -229,6 +204,21 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
         }
         _ => super::icon_more::paint_icon_more(pen, name, c, s),
     }
+}
+
+/// Tortenstück ab 12 Uhr im Uhrzeigersinn, `part` = Anteil am Kreis. In einem Stück gezeichnet,
+/// denn zwischen einzelnen Teilen blieben helle Nähte sichtbar.
+fn pie(pen: &mut dyn Pen, c: Pos2, r: f32, part: f32, col: Color32) {
+    if part <= 0.0 {
+        return;
+    }
+    let steps = (part * 48.0).ceil().max(2.0) as usize;
+    let mut pts = vec![c];
+    for k in 0..=steps {
+        let a = std::f32::consts::TAU * (part * k as f32 / steps as f32 - 0.25);
+        pts.push(pos2(c.x + r * a.cos(), c.y + r * a.sin()));
+    }
+    pen.fill_shape(&pts, col);
 }
 
 /// Flamme auf dem 16er-Raster um (`x`, `y`) mit Größe `k` (1 = ganze Fläche).
