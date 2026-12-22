@@ -193,7 +193,7 @@ impl Mindfrei {
                             if self.board.timer_min == 0 {
                                 self.board.timer_min = 10;
                             }
-                            ui.add(egui::DragValue::new(&mut self.board.timer_min).range(1..=120).suffix(" min"));
+                            crate::app::syslook::spin(ui, &mut self.board.timer_min, 1..=120, 1.0, 74.0, |d| d.suffix(" min"));
                             if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Timer starten")).tip(crate::i18n::tr("Zeit für das Brainstorming herunterzählen")).clicked() {
                                 self.board.timer_end = Some(now + self.board.timer_min as f64 * 60.0);
                             }

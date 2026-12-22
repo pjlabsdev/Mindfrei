@@ -144,7 +144,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Mais ferramentas para tópicos
 
-- **Inserir › Mais** contém vários tópicos, notas adesivas e soltar/anexar. **Inserir › Conteúdo › Mais** contém link para tópico, links nos dois sentidos, anexo, lembrete e gerenciar etiquetas. Colar especial fica em **Página Inicial › Colar** (parte inferior do botão).
+- **Inserir › Mais** contém vários tópicos, notas adesivas e soltar/anexar. **Inserir › Conteúdo › Mais** contém link para tópico, links nos dois sentidos, anexo, lembrete e gerenciar etiquetas. Colar especial fica em **Página Inicial › Colar** (seta ao lado do ícone).
 - Na pesquisa de comandos você também encontra: **Dividir tópico** (nas quebras de linha), **Mesclar tópicos**, **Alinhar tópicos livres** e distribuí-los, **Classificar A–Z** para os subtópicos e **Mostrar níveis** para expandir o mapa até certa profundidade.
 
 # Navegação, zoom e exibição {#ansicht}

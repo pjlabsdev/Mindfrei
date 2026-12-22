@@ -212,7 +212,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
                     app.branch_wheel(ui, branch);
-                    if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
+                    if small(ui, k, Icon::AutoColor, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
                         app.exec("format.branchColor", serde_json::json!({"color": null}));
                     }
                 });

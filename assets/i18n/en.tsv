@@ -312,8 +312,8 @@ Link öffnen	Open link
 Befehlssuche	Command search
 Einstel-\nlungen	Set-\ntings
 Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Language, appearance, fonts, editing, saving, updates …
-Teilen	Share
-Teilen: exportieren oder eine Kopie speichern	Share: export or save a copy
+Freigeben	Share
+Freigeben: exportieren oder eine Kopie speichern	Share: export or save a copy
 Befehl suchen …	Search commands …
 Details, Quellen, Gedanken …	Details, sources, thoughts …
 Beschriftung	Label
@@ -2535,7 +2535,7 @@ Register|Punktformat	Topic Format
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Look of the selected topics: branch color, highlight, shape and symbols
 Gruppe|Elemente	Elements
 Themenform	Topic Shape
-Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Paste (⌘V): topics or text as an outline – lower part: paste special
+Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen	Paste (⌘V): topics or text as an outline – arrow: paste special
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link to topic, two-way links, attachment, reminder, manage tags
 Blatt fixieren	Fix the sheet in place
 Zweige verschieben das Blatt nicht mit	Moving branches does not move the sheet
@@ -2612,6 +2612,8 @@ Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Fit column widths
 Inhalt automatisch anpassen	AutoFit contents
 Fenster automatisch anpassen	AutoFit window
 Feste Spaltenbreite	Fixed column width
+Schriftschnitt|Standard	Regular
+Schriftschnitt|Fett Kursiv	Bold Italic
 Zeilenhöhe	Row height
 Zeilen gleichmäßig verteilen	Distribute rows evenly
 Spalten gleichmäßig verteilen	Distribute columns evenly
@@ -2824,8 +2826,6 @@ Tabellen mit verbundenen Zellen lassen sich nicht sortieren	tables with merged c
 kein Text zum Umwandeln	no text to convert
 die Tabelle lässt sich nur zwischen zwei Zeilen teilen	the table can only be split between two rows
 hier geht eine verbundene Zelle durch – zuerst teilen	a merged cell runs through here – split it first
-Zeilenhöhe in Pixeln	Row height in pixels
-Spaltenbreite in Pixeln	Column width in pixels
 Was drucken	What to print
 Was exportieren	What to export
 Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Export several mind map files at once, with a choice of format and content

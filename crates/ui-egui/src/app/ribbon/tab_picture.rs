@@ -7,7 +7,7 @@ use mindfrei_core::imaging::{self, Frame, Fx};
 use serde_json::json;
 
 /// Ein Weltpunkt ist bei 100 % ein Punkt (1/72 Zoll).
-const CM: f32 = 2.54 / 72.0;
+use crate::app::syslook::CM;
 
 pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = &app.s.map.nodes[app.s.sel];
@@ -55,7 +55,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            let b = small_menu(ui, k, Icon::Rainbow, "Farbe", "Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr", fx.color != "none", pic);
+            let b = small_menu(ui, k, Icon::PictureColor, "Farbe", "Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr", fx.color != "none", pic);
             choices(app, k, &b, pic, ("image.adjust", "color"), fx.color, &[("none", "Originalfarben"), ("gray", "Graustufen"), ("sepia", "Sepia"), ("blackwhite", "Schwarzweiß"), ("invert", "Umkehren"), ("warm", "Wärmer"), ("cool", "Kühler")]);
             let b = small_menu(ui, k, Icon::Effects, "Effekte", "Weichzeichnen, schärfen oder verpixeln", fx.filter != "none", pic);
             choices(app, k, &b, pic, ("image.adjust", "filter"), fx.filter, &[("none", "Kein Effekt"), ("blur", "Weichzeichnen"), ("sharpen", "Schärfen"), ("mosaic", "Verpixeln")]);
@@ -194,16 +194,16 @@ fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
         ui.spacing_mut().button_padding.y = 0.0;
         let label = crate::i18n::tr(label);
         ui.add_space(4.0);
-        ui.allocate_ui_with_layout(vec2(48.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
-            ui.set_min_width(48.0);
+        ui.allocate_ui_with_layout(vec2(44.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
+            ui.set_min_width(44.0);
             ui.label(RichText::new(label).size(12.5));
         });
         let mut cm = pt * CM;
         // nur Größen anbieten, die `image.scale` auch annimmt
         let full = cm / imaging::scale(&app.s.map.nodes[app.s.sel]);
         let range = full * imaging::SCALE.start()..=full * imaging::SCALE.end();
-        let field = crate::app::syslook::number_field(&mut cm).speed(0.02).range(range).fixed_decimals(2).suffix(" cm").update_while_editing(false);
-        let r = ui.add_enabled(pt > 0.0, field).tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
+        let field = |ui: &mut Ui| crate::app::syslook::spin(ui, &mut cm, range, 0.1, 72.0, |d| d.max_decimals(2).suffix(" cm").update_while_editing(false));
+        let r = ui.add_enabled_ui(pt > 0.0, field).inner.tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
         if r.changed() && pt > 0.0 && (cm - pt * CM).abs() > 0.004 {
             app.exec_picture(ui, "image.scale", json!({"by": cm / (pt * CM)}));
         }
@@ -239,7 +239,7 @@ fn slider_width(app: &mut Mindfrei, ui: &mut Ui, width: f32) {
 
 /// Kachel einer Bildvorlage: kleine Landschaft mit Form, Rahmen und Schatten der Vorlage.
 fn style_tile(ui: &mut Ui, k: &Tok, s: &imaging::Style, on: bool, enabled: bool) -> egui::Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(44.0, 34.0), if enabled { Sense::click() } else { Sense::hover() });
+    let (r, resp) = ui.allocate_exact_size(vec2(42.0, 34.0), if enabled { Sense::click() } else { Sense::hover() });
     paint_fill(ui, r, 4.0, &resp, k, on, enabled);
     if on {
         ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.accent), StrokeKind::Inside);

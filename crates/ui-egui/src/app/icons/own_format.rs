@@ -87,7 +87,7 @@ pub(super) fn paint_own_format(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.fill(&[(14.0, 5.0), (12.5, 9.5), (15.5, 9.5)], accent);
             g.line(&[(5.0, 14.0), (11.0, 14.0)], c, 1.3);
         }
-        Icon::Level => {
+        Icon::Level(_) => {
             g.rect(1.0, 2.0, 5.0, 3.0, 1.0, Some(accent), None);
             g.line(&[(3.5, 5.0), (3.5, 12.5), (7.0, 12.5)], c, 1.0);
             g.line(&[(3.5, 8.5), (7.0, 8.5)], c, 1.0);

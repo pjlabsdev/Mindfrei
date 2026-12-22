@@ -149,7 +149,7 @@ pub(super) fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
     let painter = ui.painter();
     painter.rect(rect, style.corner_radius, egui::Color32::TRANSPARENT, if r.has_focus() { ui.visuals().selection.stroke } else { style.bg_stroke }, StrokeKind::Inside);
     let c = arrow_rect.center() - vec2(pad.x * 0.5, 0.0);
-    crate::app::syslook::chevron(painter, c, ui.visuals().weak_text_color());
+    crate::app::syslook::chevron(painter, c, ui.visuals().text_color());
     if r.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text.clone()));
     }
