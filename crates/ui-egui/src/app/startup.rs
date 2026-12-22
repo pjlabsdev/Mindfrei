@@ -212,6 +212,8 @@ impl Mindfrei {
             lines_ppp: 0.0,
             widths: Default::default(),
             layout_cache: None,
+            routing: None,
+            routing_wait: measure::ROUTING_WAIT,
             sizes: Default::default(),
             formula_edit: None,
             tbl: Default::default(),
