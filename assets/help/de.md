@@ -117,6 +117,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⇧⌘Pos1` und `⇧⌘Ende` setzen ihn an den Anfang oder an das Ende.
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
+- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -125,6 +126,8 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“.
 - `⌘⌥V` (**Inhalte einfügen**) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text.
+- **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
+- Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
 - `⌘Einfg` kopiert die Auswahl als Unterpunkt in den gewählten Punkt.
 - `⌘D` dupliziert den Punkt mit seinem Ast.
 - **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
@@ -256,7 +259,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Umrandung
 
-**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie.
+**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie. Der Rahmen hält sich von allem frei, was nicht dazugehört: Nachbaräste rücken zur Seite.
 
 ## Zusammenfassung
 
@@ -302,12 +305,12 @@ Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
 
 ## Anordnung
 
-Mindfrei kennt 29 Anordnungen, unter anderem:
+Mindfrei kennt 31 Anordnungen, unter anderem:
 
 - **Mindmap:** Äste nach beiden Seiten. **Rechts** oder **Links:** alle Äste zu einer Seite.
 - **Organigramm** nach unten oder oben, **Baum** und **Baumtabelle**.
 - **Zeitachse** waagerecht, senkrecht, einseitig oder in Zeilen.
-- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts oder links.
+- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts, links, oben oder unten (wählbar unter **Ausrichtung**).
 - **Klammer** rechts, links oder beidseitig.
 - **Matrix** in Zeilen oder Spalten, **Raster**, **Vier Ecken**, **Rund**, **Sonnendiagramm** und **Blasen**.
 
@@ -317,6 +320,8 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Ausgleichen:** verteilt die Hauptäste gleichmäßig auf beide Seiten.
 - **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
 - **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
+
+Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste aufgehoben, damit nichts aufeinanderliegt. **Rückgängig** stellt sie wieder her.
 
 ## Form und Linie
 
@@ -542,11 +547,11 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
-- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel).
+- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
 - **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000).
+- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 

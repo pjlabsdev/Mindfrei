@@ -36,8 +36,9 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             crate::app::syslook::popup(&dir).show(|ui| {
                 crate::app::syslook::menu_head(ui, crate::i18n::trc("Anordnung", "Ausrichtung"));
                 egui::Grid::new("directions").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                    for (i, d) in crate::model::Direction::ALL.into_iter().enumerate() {
-                        let kind = cur.with_direction(d);
+                    // Fischgräte: nur die vier Lagen des Kopfs, alles andere wäre eine andere Anordnung
+                    let dirs = crate::model::Direction::ALL.into_iter().map(|d| (d, cur.with_direction(d))).filter(|(_, k)| !cur.fishbone() || k.fishbone());
+                    for (i, (d, kind)) in dirs.enumerate() {
                         if direction_card(ui, k, d, kind, cur.direction() == Some(d)).clicked() {
                             app.exec("layout.direction", serde_json::json!({"dir": d.id()}));
                             app.fit_next = true;
@@ -55,7 +56,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         // höchstens drei kleine Schaltflächen je Spalte, sonst liegt die vierte auf dem Gruppennamen
         column(ui, |ui| {
-            let any = app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
+            let any = app.s.map.shift() != (0.0, 0.0) || app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
             if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
                 app.exec("node.resetPosition", serde_json::json!({"all": all}));

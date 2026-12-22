@@ -45,6 +45,15 @@ fn ids_of(v: &serde_json::Value) -> Vec<NodeId> {
 }
 
 impl Mindfrei {
+    /// „Inhalte einfügen“ mit dem Text der Zwischenablage vorbelegen, solange nichts getippt ist.
+    pub(super) fn fill_paste_dialog(&mut self, t: &str) {
+        if let Some(Dlg::Paste(text, _)) = &mut self.tools.dlg {
+            if text.is_empty() {
+                *text = t.to_string();
+            }
+        }
+    }
+
     /// Auswahl aus einem Befehlsergebnis übernehmen.
     fn take_selection(&mut self, v: &serde_json::Value) {
         let ids = ids_of(v);
@@ -122,7 +131,10 @@ impl Mindfrei {
                 self.exec_sel("node.shape", json!({"shape": if k == "auto" { serde_json::Value::Null } else { json!(k) }}));
             }
             "edit.addMultiple" => self.tools.dlg = Some(Dlg::Multi(String::new())),
-            "edit.pasteSpecial" => self.tools.dlg = Some(Dlg::Paste(String::new(), "outline")),
+            "edit.pasteSpecial" => {
+                self.tools.dlg = Some(Dlg::Paste(String::new(), "outline"));
+                self.request_paste_text();
+            }
             "tags.manage" => {
                 let list = self.s.execute("inspect.tags", json!({})).unwrap_or_default();
                 let tags = list.as_array().map(|a| a.iter().map(|t| (t["tag"].as_str().unwrap_or("").to_string(), t["tag"].as_str().unwrap_or("").to_string(), t["count"].as_u64().unwrap_or(0) as usize)).collect()).unwrap_or_default();

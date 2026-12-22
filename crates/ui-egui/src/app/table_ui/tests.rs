@@ -175,6 +175,11 @@ fn drag_marks_cells_and_keys_act_on_them() {
     u.frame(vec![Event::Paste("a\tb\nc\td".into())], Modifiers::NONE);
     u.frames(2);
     assert_eq!(u.table().cells, [["a", "b", "3"], ["c", "d", "6"], ["7", "8", "9"]]);
+    // auch über das Menüband: die Antwort der Zwischenablage kommt ein Bild später
+    u.app.run("edit.paste");
+    u.frame(vec![Event::Paste("x\ty".into())], Modifiers::NONE);
+    u.frames(2);
+    assert_eq!(u.table().cells, [["x", "y", "3"], ["c", "d", "6"], ["7", "8", "9"]]);
 }
 
 #[test]

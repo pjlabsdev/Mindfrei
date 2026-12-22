@@ -44,12 +44,6 @@ impl Mindfrei {
                 }
                 self.status = if id == "edit.cut" { "Ausgeschnitten" } else { "Kopiert" }.into();
             }
-            "edit.paste" => {
-                let t = self.last_copy.clone();
-                if !t.is_empty() {
-                    self.paste_cells(&t);
-                }
-            }
             _ => return false,
         }
         true

@@ -800,7 +800,7 @@ Drucken und PDF nutzen dasselbe Blatt.	Printing and PDF use the same sheet.
 Blatt hochkant	Sheet in portrait
 Blatt im Querformat	Sheet in landscape
 Hoch oder quer, je nach Form der Map	Portrait or landscape, depending on the shape of the map
-Alle 29 Anordnungen zeigen	Show all 29 layouts
+Alle 31 Anordnungen zeigen	Show all 31 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – colors “{}”, {}, {}, font {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Quickly collect ideas and drag them into groups
@@ -1008,6 +1008,12 @@ Klammer rechts	Bracket right
 Klammer links	Bracket left
 Klammer beidseitig	Bracket both sides
 Fischgräte links	Fishbone left
+Fischgräte oben	Fishbone top
+Fischgräte unten	Fishbone bottom
+Kopf rechts	Head right
+Kopf links	Head left
+Kopf oben	Head at top
+Kopf unten	Head at bottom
 Zeitachse senkrecht	Vertical timeline
 Zeitachse in Zeilen	Timeline in rows
 Zeitachse einseitig	One-sided timeline
@@ -3010,3 +3016,50 @@ Link geöffnet: {}	Link opened: {}
 Datei nicht gefunden: {}	File not found: {}
 Der Punkt hat keinen Link	The topic has no link
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link to topic set – click the link mark to jump there
+Nur Text kopieren	Copy text only
+Thema ohne Unterpunkte kopieren	Copy topic without subtopics
+Nur Text einfügen	Paste text only
+Einfügen mit Format des Ziels	Paste with destination formatting
+Einfügen ohne Unterpunkte	Paste without subtopics
+Einstellungen exportieren	Export settings
+Einstellungen importieren	Import settings
+Einstellungen exportieren …	Export settings…
+Einstellungen importieren …	Import settings…
+Einstellungen übertragen	Transfer settings
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Saves all settings to one file, including your own shortcuts, themes, colors, words and standard sheet templates. Recently used files are not included.
+Mindfrei-Einstellungen	Mindfrei settings
+Einstellungsdatei	Settings file
+Einstellungen exportiert: {}	Settings exported: {}
+Einstellungen importiert	Settings imported
+nicht übernommen: {}	not applied: {}
+Was soll aus „{}“ übernommen werden?	What should be taken from “{}”?
+Einstellungen, Tastenkürzel und eigene Designs	Settings, shortcuts and your own themes
+Eigene Wörter ({})	Your own words ({})
+Eigene Normblatt-Vorlagen ({})	Your own standard sheet templates ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	The current settings are replaced. Your own words are added, colors and templates with the same name are replaced. The open map stays unchanged.
+Das ist keine Einstellungsdatei von Mindfrei	This is not a Mindfrei settings file
+Die Datei ist zu groß für eine Einstellungsdatei	The file is too large for a settings file
+Ziehen am zentralen Thema	Dragging the central topic
+Nur das Thema verschieben	Move only the topic
+Ganze Map verschieben	Move the whole map
+Arbeitsfläche verschieben	Move the canvas
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves.
+Kopieren umfasst	Copy includes
+Thema mit Unterpunkten	Topic with subtopics
+Kopierte Themen einfügen	Pasting copied topics
+Alles beibehalten	Keep everything
+Format des Ziels	Destination formatting
+Ohne Unterpunkte	Without subtopics
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘C and ⌘V. For a single step, use “Copy as” and “Paste as” in the context menu or under Home › Clipboard.
+Bild aus der Zwischenablage einfügen	Pasting an image from the clipboard
+In das gewählte Thema	Into the selected topic
+Als neuer Unterpunkt	As a new subtopic
+Kopieren als	Copy as
+Einfügen als	Paste as
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copy as: text only, topic only or a single item
+Die Zwischenablage ist leer	The clipboard is empty
+Bild eingefügt	Image pasted
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Map moved – “Reset position” brings it back
+Bild aus der Zwischenablage	Image from the clipboard
+Map verschieben	Move map
+Eigene Farben ({})	Your own colors ({})

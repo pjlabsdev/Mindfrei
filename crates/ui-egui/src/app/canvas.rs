@@ -252,7 +252,8 @@ impl Mindfrei {
             lines: &lines_fn,
             text_w: &tw,
             z,
-            origin,
+            // beim Ziehen der ganzen Map wandert nur die Zeichnung, Blatt und Raster bleiben
+            origin: origin + self.drag_map.unwrap_or_default() * z,
             selected: (!self.nothing_selected()).then_some(self.s.sel),
             multi: &self.multi,
             images: &self.images,
@@ -485,7 +486,7 @@ impl Mindfrei {
             } else if let Some(pos) = pointer {
                 // Doppelklick ins Leere: freies Thema, Einpassen oder nichts (Datei › Optionen)
                 let (x, y) = to_world(pos);
-                let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                let rp = layout.anchor;
                 self.empty_double_click((x - rp.0, y - rp.1));
             }
         }
@@ -497,7 +498,8 @@ impl Mindfrei {
         }
         if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
             if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
-                if id != root && self.s.map.nodes[id].locked() {
+                let center = id == root && id == self.s.map.root && self.beh.root_drag != behaviour::RootDrag::Canvas;
+                if (id != root || center) && self.s.map.nodes[id].locked() {
                     // gesperrt: auswählbar, aber nicht verschiebbar
                     self.commit_edit();
                     self.s.sel = id;
@@ -510,14 +512,28 @@ impl Mindfrei {
                     self.drag_offset_start = self.s.map.nodes[id].offset;
                     self.drag_snap_rest = Vec2::ZERO;
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
+                } else if center {
+                    self.commit_edit();
+                    let swap = ui.input(|i| i.modifiers.shift);
+                    let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag == behaviour::RootDrag::Topic) != swap);
+                    self.drag_node = Some(id);
+                    self.s.sel = id;
+                    self.drag_free_start = None;
+                    self.drag_offset_start = self.s.map.nodes[id].offset;
+                    self.drag_snap_rest = Vec2::ZERO;
+                    self.drag_moving = true;
+                    self.drag_map = (!alone).then_some(Vec2::ZERO);
                 }
             }
         }
         if resp.dragged() {
-            if let Some(id) = self.drag_node {
+            if let Some(d) = self.drag_map.as_mut() {
+                *d += resp.drag_delta() / z;
+                self.drag_pos = pointer;
+            } else if let Some(id) = self.drag_node {
                 self.drag_pos = pointer;
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
-                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && !ui.input(|i| i.modifiers.alt) {
+                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !ui.input(|i| i.modifiers.alt)) {
                     let d = resp.drag_delta() / z + self.drag_snap_rest;
                     let fixed = self.tb_cells.iter().map(|(r, _)| {
                         let (x, y) = to_world(r.min);
@@ -595,9 +611,20 @@ impl Mindfrei {
                 self.marquee = None;
             }
         }
-        if let (Some(id), Some(pos)) = (self.drag_node, self.drag_pos) {
+        if resp.drag_stopped() {
+            if let Some(d) = self.drag_map.take() {
+                self.drag_node = None;
+                self.drag_pos = None;
+                self.drag_moving = false;
+                if self.exec("map.move", json!({"dx": d.x, "dy": d.y})).is_some() {
+                    self.status = "Map verschoben – „Lage zurücksetzen“ holt sie zurück".into();
+                }
+            }
+        }
+        if let (Some(id), Some(pos), None) = (self.drag_node, self.drag_pos, self.drag_map) {
             let floating = self.s.map.nodes[id].free.is_some() || self.drag_moving;
-            let alt = ui.input(|i| i.modifiers.alt);
+            // das zentrale Thema lässt sich nicht umhängen
+            let alt = id != self.s.map.root && ui.input(|i| i.modifiers.alt);
             let target = hit_node(pos).filter(|&tg| tg != id && !self.s.map.is_ancestor(id, tg));
             if !floating || alt {
                 if let Some(tid) = target {
@@ -637,7 +664,7 @@ impl Mindfrei {
                     }
                 } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout.two_sided() {
                     let (wx, _) = to_world(pos);
-                    let side = if wx < 0.0 { Side::Left } else { Side::Right };
+                    let side = if wx < layout.anchor.0 { Side::Left } else { Side::Right };
                     if self.s.map.nodes[id].side != side {
                         self.s.checkpoint("Seite wechseln");
                         self.s.map.nodes[id].side = side;
@@ -645,7 +672,7 @@ impl Mindfrei {
                 } else if !floating && ui.input(|i| i.modifiers.shift) {
                     // Umschalt beim Loslassen im Leeren: wird zum freien Thema
                     let (x, y) = to_world(pos);
-                    let rp = layout.get(self.s.map.root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+                    let rp = layout.anchor;
                     self.exec("node.float", json!({"id": id, "x": x - rp.0, "y": y - rp.1}));
                 }
                 self.drag_node = None;
@@ -655,6 +682,7 @@ impl Mindfrei {
         }
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
+            self.drag_map = None;
         }
         let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {

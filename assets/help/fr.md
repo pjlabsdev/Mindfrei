@@ -117,6 +117,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⇧⌘Début` et `⇧⌘Fin` le placent au début ou à la fin.
 - `Maj+Tab` (ou `⌘←`) remonte un sujet d’un niveau, `⌘→` en fait un sous-sujet de son voisin précédent.
 - À la souris : faites glisser le sujet. Si **Disposition › Position libre** est activée (par défaut), vous le déplacez librement avec ses sous-sujets ; maintenez `Alt` en relâchant pour le rattacher au sujet sous la souris. Si « Position libre » est désactivée, glisser rattache le sujet ailleurs et `Maj` + glisser le déplace librement.
+- Le sujet central : le faire glisser ne déplace que ce sujet ; branches, feuille et canevas restent en place. Avec `Maj`, vous déplacez toute la carte. Dans les paramètres, sous **Modification et sélection**, vous choisissez ce qui vaut sans touche, y compris déplacer le canevas comme avant.
 - `⌘⌥` plus les flèches décale un sujet librement par petits pas.
 - **Disposition › Réinitialiser la position** annule la position libre (avec `Maj` : pour toute la carte).
 
@@ -125,6 +126,8 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes.
 - Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ».
 - `⌘⌥V` (**Collage spécial**) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut.
+- **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
+- `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé.
 - `⌘Inser` copie la sélection en sous-sujet dans le sujet sélectionné.
 - `⌘D` duplique le sujet avec sa branche.
 - **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles.
@@ -256,7 +259,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Contour
 
-**Contour** trace un cadre autour du sujet et de ses sous-sujets pour montrer ce qui va ensemble. Vous pouvez changer la couleur du contour ; un nouveau clic le retire.
+**Contour** trace un cadre autour du sujet et de ses sous-sujets pour montrer ce qui va ensemble. Vous pouvez changer la couleur du contour ; un nouveau clic le retire. Le cadre reste libre de tout ce qui n’en fait pas partie : les branches voisines s’écartent.
 
 ## Résumé
 
@@ -302,12 +305,12 @@ L’onglet **Disposition** détermine l’agencement des branches.
 
 ## Disposition
 
-Mindfrei propose 29 dispositions, notamment :
+Mindfrei propose 31 dispositions, notamment :
 
 - **Carte mentale :** branches des deux côtés. **Droite** ou **Gauche :** toutes les branches d’un côté.
 - **Organigramme** vers le bas ou vers le haut, **Arbre** et **Tableau arborescent**.
 - **Frise chronologique** horizontale, verticale, d’un seul côté ou en lignes.
-- **Arête de poisson** (cause et effet) avec la tête à droite ou à gauche.
+- **Arête de poisson** (cause et effet) avec la tête à droite, à gauche, en haut ou en bas (au choix sous **Orientation**).
 - **Accolade** à droite, à gauche ou des deux côtés.
 - **Matrice** en lignes ou en colonnes, **Grille**, **Quatre coins**, **Radial**, **Diagramme en soleil** et **Bulles**.
 
@@ -317,6 +320,8 @@ La disposition s’applique à toute la carte ou, si vous sélectionnez d’abor
 - **Équilibrer :** répartit les sujets principaux équitablement des deux côtés.
 - **Position libre :** glisser déplace les sujets librement au lieu de les rattacher (voir le chapitre « Créer et modifier des sujets »).
 - **Réinitialiser la position** et **Réinitialiser la forme de la ligne :** annulent les positions libres ou les lignes courbées.
+
+Passer à une autre disposition annule les positions libres et les branches courbées, pour que rien ne se chevauche. **Annuler** les rétablit.
 
 ## Forme et ligne
 
@@ -542,11 +547,11 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 - **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
-- **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut).
+- **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut). De même : ce que déplace le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets et images copiés sont collés.
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
-- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000).
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
 
 **Tous les paramètres par défaut** rétablit tout.
 

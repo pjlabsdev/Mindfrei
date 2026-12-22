@@ -53,6 +53,9 @@ use ribbon::MARKERS;
 
 mod settings;
 mod behaviour;
+mod clipboard_ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod settings_io;
 use behaviour::Behaviour;
 mod startup;
 mod commands;
@@ -161,6 +164,13 @@ pub struct Mindfrei {
     /// mehrzeiliger fremder Text wartet auf die Rückfrage „Text einfügen“
     paste_ask: Option<String>,
     last_copy: String,
+    /// Austausch mit der Zwischenablage des Systems
+    clip: clipboard_ui::ClipState,
+    /// gelesene Einstellungsdatei, wartet auf Bestätigung
+    #[cfg(not(target_arch = "wasm32"))]
+    settings_import: Option<settings_io::Incoming>,
+    /// Ergebnis des letzten Exports oder Imports der Einstellungen, für die Einstellungsseite
+    settings_note: String,
     images: draw::ImageCache,
     painter_from: Option<NodeId>,
     painter_sticky: bool,
@@ -228,6 +238,8 @@ pub struct Mindfrei {
     autosave_pause_until: f64,
     last_heartbeat: f64,
     drag_moving: bool,
+    /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten
+    drag_map: Option<Vec2>,
     drag_snap_rest: Vec2,
     /// gezogener Ziehpunkt einer Linie: Ziel, welcher der beiden, gespeicherte Form vorher
     drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
@@ -383,6 +395,12 @@ mod bugreport_tests;
 mod export_tests;
 #[cfg(test)]
 mod behaviour_tests;
+#[cfg(test)]
+mod clipboard_tests;
+#[cfg(test)]
+mod settings_io_tests;
+#[cfg(test)]
+mod arrange_tests;
 #[cfg(test)]
 mod sheet_pin_tests;
 #[cfg(test)]

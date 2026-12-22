@@ -184,11 +184,19 @@ impl Mindfrei {
         }
         ui.separator();
         for (label, id) in [("Ausschneiden", "edit.cut"), ("Kopieren", "edit.copy"), ("Einfügen", "edit.paste"), ("Duplizieren", "edit.duplicate")] {
-            if ui.add_enabled(one || id == "edit.paste", egui::Button::new(crate::i18n::tr(label))).clicked() {
+            if ui.add_enabled(one || id != "edit.duplicate", egui::Button::new(crate::i18n::tr(label))).clicked() {
                 self.run(id);
                 ui.close();
             }
         }
+        ui.menu_button(crate::i18n::tr("Kopieren als"), |ui| {
+            crate::app::syslook::menu_style(ui);
+            self.copy_menu(ui);
+        });
+        ui.menu_button(crate::i18n::tr("Einfügen als"), |ui| {
+            crate::app::syslook::menu_style(ui);
+            self.paste_menu(ui);
+        });
         ui.separator();
         ui.menu_button(crate::i18n::trc("Register", "Einfügen"), |ui| {
             crate::app::syslook::menu_style(ui);
@@ -250,8 +258,11 @@ impl Mindfrei {
             self.painter_sticky = false;
             ui.close();
         }
-        if self.s.map.nodes[self.s.sel].offset.is_some() && ui.button(crate::i18n::tr("Lage zurücksetzen")).clicked() {
-            self.exec("node.resetPosition", serde_json::json!({}));
+        let is_root = self.s.sel == self.s.map.root;
+        let moved = self.s.map.nodes[self.s.sel].offset.is_some() || (is_root && self.s.map.shift() != (0.0, 0.0));
+        if moved && ui.button(crate::i18n::tr("Lage zurücksetzen")).clicked() {
+            // am zentralen Thema nur dessen eigene Lage, nicht die aller Äste
+            self.exec("node.resetPosition", serde_json::json!({"only": is_root}));
             ui.close();
         }
         if self.s.map.nodes[self.s.sel].bend.is_some() && ui.button(crate::i18n::tr("Linienform zurücksetzen")).clicked() {
@@ -279,7 +290,7 @@ impl Mindfrei {
 
     pub(in crate::app) fn context_menu_canvas(&mut self, ui: &mut Ui, world: (f32, f32)) {
         if ui.button(crate::i18n::tr("Freies Thema hier")).clicked() {
-            let rp = self.last_layout.as_ref().and_then(|l| l.get(self.s.map.root)).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
+            let rp = self.last_layout.as_ref().map_or((0.0, 0.0), |l| l.anchor);
             if let Some(v) = self.exec("node.addFloating", json!({"x": world.0 - rp.0, "y": world.1 - rp.1})) {
                 let id = v["id"].as_u64().unwrap_or(0) as usize;
                 self.start_edit(id, true, None);

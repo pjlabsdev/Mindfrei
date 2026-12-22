@@ -39,7 +39,8 @@ impl Mindfrei {
     }
 
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
-    pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+    pub(super) fn with_settings(egui_ctx: &egui::Context, mut settings: Settings) -> Self {
+        settings.behaviour = settings.behaviour.checked();
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
         // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
@@ -57,6 +58,10 @@ impl Mindfrei {
             beh: settings.behaviour.clone(),
             paste_ask: None,
             last_copy: String::new(),
+            clip: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            settings_import: None,
+            settings_note: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
@@ -122,6 +127,7 @@ impl Mindfrei {
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
             drag_moving: false,
+            drag_map: None,
             drag_snap_rest: Vec2::ZERO,
             drag_bend: None,
             drag_part: None,
@@ -155,7 +161,7 @@ impl Mindfrei {
             menu_cmds: Vec::new(),
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
-            show_panel: true,
+            show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,

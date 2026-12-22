@@ -199,7 +199,7 @@ impl Mindfrei {
     }
 
     /// Kopierte Zellen ab der linken oberen Zelle einfügen; die Tabelle wächst bei Bedarf.
-    pub(super) fn paste_cells(&mut self, text: &str) {
+    pub(in crate::app) fn paste_cells(&mut self, text: &str) {
         let Some((id, a)) = self.cell_range() else { return };
         let cells = split_cells(text);
         let size = (cells.len(), cells.iter().map(Vec::len).max().unwrap_or(0));
