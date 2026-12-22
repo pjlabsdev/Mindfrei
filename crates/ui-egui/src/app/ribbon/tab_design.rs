@@ -122,7 +122,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             let all = small(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
-            egui::Popup::menu(&all).show(|ui| design_gallery(app, ui, k));
+            egui::Popup::menu(&all).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| design_gallery(app, ui, k));
             let colors = small(ui, k, Icon::Marker, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
             egui::Popup::menu(&colors).show(|ui| color_gallery(app, ui, k));
         });
@@ -170,7 +170,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("style.grid");
             }
             let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
-            egui::Popup::menu(&bgb).show(|ui| {
+            egui::Popup::menu(&bgb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                 ui.horizontal(|ui| {
                     for c in ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"] {
                         let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);

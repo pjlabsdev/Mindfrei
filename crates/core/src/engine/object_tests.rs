@@ -5,6 +5,15 @@ fn roundtrip(m: &Map) -> Map {
 }
 
 #[test]
+fn open_link_returns_its_target() {
+    let mut s = Session::new(Map::new("Mitte"));
+    s.execute("node.addMain", json!({"text": "A"})).unwrap();
+    assert!(s.execute("node.openLink", json!({"path": "0"})).is_err());
+    s.execute("node.set", json!({"path": "0", "link": "www.pjlabs.dev"})).unwrap();
+    assert_eq!(s.execute("node.openLink", json!({"path": "0"})).unwrap(), json!({"kind": "url", "target": "https://www.pjlabs.dev"}));
+}
+
+#[test]
 fn formula_table_clipart_roundtrip() {
     let mut s = Session::default();
     s.execute("node.addChild", json!({"text": "A"})).unwrap();

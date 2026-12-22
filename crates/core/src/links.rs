@@ -1,0 +1,175 @@
+//! Ziel eines Links am Punkt: anderer Punkt, Adresse im Netz oder Datei.
+
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LinkTarget {
+    /// Punkt der Map mit dieser Kennung (`#id`)
+    Topic(String),
+    /// Adresse mit Schema, für den Browser bzw. das Mailprogramm
+    Url(String),
+    /// Datei oder Ordner, für das System
+    File(PathBuf),
+}
+
+/// Endungen, die nach Datei aussehen und keine Adresse im Netz sind („Bericht.pdf“).
+const FILE_EXT: &[&str] = &[
+    "mm", "xmind", "opml", "md", "txt", "rtf", "pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "png", "jpg", "jpeg", "gif", "bmp", "svg", "webp", "tif", "tiff", "heic",
+    "zip", "rar", "gz", "tar", "json", "xml", "html", "htm", "mp3", "wav", "mp4", "mov", "avi", "mkv", "dwg", "dxf", "step", "stp", "exe", "dmg", "pages", "numbers", "key",
+];
+
+/// Wohin führt der Link `l`? `base` ist der Ordner der Map (für relative Pfade).
+/// Adressen gehen auch ohne Schema: `www.beispiel.de`, `beispiel.de/seite`, `name@beispiel.de`.
+pub fn resolve(l: &str, base: Option<&Path>) -> Option<LinkTarget> {
+    let l = l.trim();
+    if l.is_empty() {
+        return None;
+    }
+    if let Some(uid) = l.strip_prefix('#') {
+        return Some(LinkTarget::Topic(uid.to_string()));
+    }
+    let low = l.to_ascii_lowercase();
+    if low.starts_with("file:") {
+        return Some(LinkTarget::File(file_url_path(&l["file:".len()..])));
+    }
+    if l.contains("://") || low.starts_with("mailto:") || low.starts_with("tel:") {
+        return Some(LinkTarget::Url(l.to_string()));
+    }
+    let path = file_path(l, base);
+    if path.exists() {
+        return Some(LinkTarget::File(path));
+    }
+    if is_mail(l) {
+        return Some(LinkTarget::Url(format!("mailto:{l}")));
+    }
+    if is_web(l) {
+        // der eigene Rechner und Geräte im Netz (IP-Adresse) antworten meist ohne Verschlüsselung
+        let host = low.split([':', '/', '?', '#']).next().unwrap_or("");
+        let scheme = if host == "localhost" || is_ip(host) { "http" } else { "https" };
+        return Some(LinkTarget::Url(format!("{scheme}://{l}")));
+    }
+    Some(LinkTarget::File(path))
+}
+
+fn file_path(l: &str, base: Option<&Path>) -> PathBuf {
+    if let (Some(rest), Some(home)) = (l.strip_prefix("~/"), std::env::var_os("HOME")) {
+        return Path::new(&home).join(rest);
+    }
+    let p = PathBuf::from(l);
+    match base {
+        Some(b) if p.is_relative() => b.join(p),
+        _ => p,
+    }
+}
+
+/// Pfad aus dem Teil nach `file:` – mit `%20` und Ähnlichem oder unverändert geschrieben.
+fn file_url_path(rest: &str) -> PathBuf {
+    let rest = match rest.strip_prefix("//") {
+        Some(r) if r.starts_with("localhost/") => r["localhost".len()..].to_string(),
+        // Netzwerkfreigabe: file://server/freigabe/… (nicht file:///… und nicht file://C:\…)
+        Some(r) if r.split_once('/').is_some_and(|(host, _)| !host.is_empty() && !host.contains([':', '\\', '~']) && !host.starts_with('.')) => format!("//{r}"),
+        Some(r) => r.to_string(),
+        None => rest.to_string(),
+    };
+    // Windows: file:///C:/Ordner
+    let b = rest.as_bytes();
+    let rest = if b.len() > 2 && b[0] == b'/' && b[1].is_ascii_alphabetic() && b[2] == b':' { rest[1..].to_string() } else { rest };
+    let plain = PathBuf::from(&rest);
+    if plain.exists() {
+        return plain;
+    }
+    percent_decode(&rest).map(PathBuf::from).unwrap_or(plain)
+}
+
+fn percent_decode(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let hex = b.get(i + 1..i + 3).and_then(|h| std::str::from_utf8(h).ok()).filter(|h| h.bytes().all(|c| c.is_ascii_hexdigit()));
+        match (b[i], hex.and_then(|h| u8::from_str_radix(h, 16).ok())) {
+            (b'%', Some(v)) => {
+                out.push(v);
+                i += 3;
+            }
+            (c, _) => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+fn is_mail(l: &str) -> bool {
+    l.split_once('@').is_some_and(|(name, host)| !name.is_empty() && !l.contains(['/', '\\', ' ']) && !host.contains('@') && is_host(host))
+}
+
+/// Rechnername mit Endung: `beispiel.de`, `www.müller.at`.
+fn is_host(h: &str) -> bool {
+    let labels: Vec<&str> = h.split('.').collect();
+    labels.len() >= 2
+        && labels.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_alphanumeric() || c == '-'))
+        && labels.last().is_some_and(|t| t.chars().count() >= 2 && t.chars().all(char::is_alphabetic))
+}
+
+fn is_ip(h: &str) -> bool {
+    h.parse::<std::net::Ipv4Addr>().is_ok()
+}
+
+fn is_web(l: &str) -> bool {
+    if l.contains([' ', '\\']) {
+        return false;
+    }
+    let host = l.split(['/', '?', '#']).next().unwrap_or("");
+    // Anschluss (beispiel.de:8080) abtrennen
+    let name = host.split_once(':').filter(|(_, p)| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit())).map_or(host, |(n, _)| n);
+    if name.eq_ignore_ascii_case("localhost") || is_ip(name) {
+        return true;
+    }
+    let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    is_host(name) && (name.to_ascii_lowercase().starts_with("www.") || host.len() < l.len() || !FILE_EXT.contains(&ext.as_str()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn url(l: &str) -> Option<String> {
+        match resolve(l, None) {
+            Some(LinkTarget::Url(u)) => Some(u),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn web_addresses_with_and_without_scheme() {
+        assert_eq!(url("https://a.de/x").as_deref(), Some("https://a.de/x"));
+        assert_eq!(url(" www.pjlabs.dev ").as_deref(), Some("https://www.pjlabs.dev"));
+        assert_eq!(url("pjlabs.dev/seite?a=1").as_deref(), Some("https://pjlabs.dev/seite?a=1"));
+        assert_eq!(url("localhost:8080/a").as_deref(), Some("http://localhost:8080/a"));
+        assert_eq!(url("localhost.beispiel.de/a").as_deref(), Some("https://localhost.beispiel.de/a"));
+        assert_eq!(url("192.168.1.20:8080/status").as_deref(), Some("http://192.168.1.20:8080/status"));
+        assert_eq!(url("beispiel.app").as_deref(), Some("https://beispiel.app"));
+        assert_eq!(url("info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
+        assert_eq!(url("mailto:info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
+        assert_eq!(resolve("  ", None), None);
+    }
+
+    #[test]
+    fn topics_and_files() {
+        assert_eq!(resolve("#abc", None), Some(LinkTarget::Topic("abc".into())));
+        let base = Path::new("/karten");
+        assert_eq!(resolve("Bericht.pdf", Some(base)), Some(LinkTarget::File("/karten/Bericht.pdf".into())));
+        assert_eq!(resolve("file:///tmp/Mein%20Plan%20100%25.mm", None), Some(LinkTarget::File("/tmp/Mein Plan 100%.mm".into())));
+        assert_eq!(resolve("file:///C:/Ordner/a.txt", None), Some(LinkTarget::File("C:/Ordner/a.txt".into())));
+        assert_eq!(resolve("file://server/freigabe/a.mm", None), Some(LinkTarget::File("//server/freigabe/a.mm".into())));
+        assert_eq!(resolve("file://localhost/tmp/a.mm", None), Some(LinkTarget::File("/tmp/a.mm".into())));
+        // eine vorhandene Datei gewinnt gegen eine Adresse
+        let dir = std::env::temp_dir().join(format!("mindfrei-links-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("notiz.de"), "x").unwrap();
+        assert_eq!(resolve("notiz.de", Some(&dir)), Some(LinkTarget::File(dir.join("notiz.de"))));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

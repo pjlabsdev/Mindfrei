@@ -266,6 +266,19 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.palettes", "Farbschemata", [], None, "{} – alle Farbschemata (für style.palette)", always, |_, _| {
             Ok(json!(crate::edraw::palettes().iter().map(|p| json!({"name": p.name, "id": p.id, "colors": p.acc.iter().map(|c| format!("#{c:06x}")).collect::<Vec<_>>()})).collect::<Vec<_>>()))
         }),
+        cmd!(query "node.openLink", "Link öffnen", [], None, "{id|path|find?} – Ziel des Links: {kind: topic|url|file, target, exists?}; die App öffnet es, Kommandozeile und MCP geben es zurück", always, |s, p| {
+            use crate::links::{resolve, LinkTarget};
+            let id = s.target(p)?;
+            let link = s.map.nodes[id].link.clone().ok_or("der Punkt hat keinen Link")?;
+            Ok(match resolve(&link, s.path.as_deref().and_then(std::path::Path::parent)).ok_or("der Link ist leer")? {
+                LinkTarget::Topic(uid) => {
+                    let t = s.map.nodes.iter().position(|n| n.alive && n.uid == uid).ok_or("der verlinkte Punkt ist nicht mehr in der Map")?;
+                    json!({"kind": "topic", "target": t, "path": s.path_of(t)})
+                }
+                LinkTarget::Url(u) => json!({"kind": "url", "target": u}),
+                LinkTarget::File(f) => json!({"kind": "file", "target": f.to_string_lossy(), "exists": f.exists()}),
+            })
+        }),
         cmd!(query "inspect.cliparts", "Cliparts", [], None, "{} – alle eingebauten Cliparts (für node.clipart)", always, |_, _| {
             Ok(json!(crate::media::CLIPARTS.iter().map(|(k, l)| json!({"name": k, "label": l})).collect::<Vec<_>>()))
         }),
