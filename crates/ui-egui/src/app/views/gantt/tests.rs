@@ -52,8 +52,10 @@ impl Rig {
     fn zone(&self, part: Part) -> Rect {
         let ctx = self.a.ctx.clone().unwrap();
         let want = egui::Sense::click_and_drag();
+        // nur das Diagramm: Felder daneben können je nach Schrift des Systems gleich hoch sein
+        let chart = Rect::from_min_max(pos2(0.0, 200.0), pos2(1300.0, 860.0));
         let bar = ctx.viewport(|v| {
-            let mut all: Vec<Rect> = v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).filter(|w| w.sense == want && (16.0..=18.0).contains(&w.rect.height())).map(|w| w.rect).collect();
+            let mut all: Vec<Rect> = v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).filter(|w| w.sense == want && (16.0..=18.0).contains(&w.rect.height()) && chart.contains_rect(w.rect)).map(|w| w.rect).collect();
             all.sort_by(|a, b| b.width().total_cmp(&a.width()));
             all[0]
         });
