@@ -561,7 +561,6 @@ Kopie speichern (.mm) …	Enregistrer une copie (.mm) …
 Minimieren	Réduire
 Maximieren	Agrandir
 Bereit	Prêt
-Auf 100 % setzen	Revenir à 100 %
 Organigramm	Organigramme
 Logisches Diagramm	Diagramme logique
 Ebene: {}	Niveau : {}
@@ -1420,7 +1419,7 @@ Zuerst ein Format kopieren (⇧⌘C)	Copiez d’abord une mise en forme (⇧⌘C
 Anzeigen	Afficher
 Dunkler Modus	Mode sombre
 Modi\nwechseln	Changer\nde mode
-Zoom auf\n100 %	Zoom\n100 %
+100 %	100 %
 Originalgröße (jetzt {} %)	Taille réelle (actuellement {} %)
 Arbeitsfläche zwischen hell und dunkel umschalten	Basculer le canevas entre clair et sombre
 Absatz	Paragraphe
@@ -3276,3 +3275,9 @@ Gantt: jetzigen Plan festhalten	Gantt : mémoriser le plan actuel
 Gantt: festgehaltenen Plan löschen	Gantt : supprimer le plan mémorisé
 Gantt: ursprünglichen Plan ein/aus	Gantt : plan initial oui/non
 Gantt: Überfälliges rot ein/aus	Gantt : retards en rouge oui/non
+Tiefgestellt: Ziffern und + − = ( )	Indice : chiffres et + − = ( )
+Hochgestellt: Ziffern und + − = ( )	Exposant : chiffres et + − = ( )
+keine Änderungen	aucune modification
+Zeilenabstandsoptionen …	Options d’interligne …
+Einzug verkleinern: eine Ebene höher (⌘←)	Diminuer le retrait : un niveau plus haut (⌘←)
+Einzug vergrößern: eine Ebene tiefer (⌘→)	Augmenter le retrait : un niveau plus bas (⌘→)

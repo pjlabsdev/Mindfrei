@@ -326,7 +326,9 @@ impl Mindfrei {
             self.toggle_fold(self.s.sel);
         } else if plain(Key::Escape) {
             if egui::Popup::is_any_open(ctx) {
-                // Esc schließt erst das offene Menü, nicht gleich das Register dahinter
+                // Esc schließt erst das offene Menü, nicht gleich das Register dahinter. Die Taste ist
+                // hier schon verbraucht, das Menü sieht sie nicht mehr: also selbst schließen.
+                egui::Popup::close_all(ctx);
             } else if self.tb_tools {
                 self.close_title_block();
             } else if self.page_tools {

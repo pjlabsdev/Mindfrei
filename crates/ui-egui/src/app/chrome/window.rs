@@ -150,9 +150,9 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
                     let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
-                    if zl.tip(crate::i18n::tr("Auf 100 % setzen")).clicked() {
-                        app.zoom = 1.0;
-                        app.center_on = Some(app.s.sel);
+                    if zl.tip(crate::i18n::tr("Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert")).clicked() {
+                        // wie in Word: die Prozentzahl öffnet das Fenster Zoom
+                        app.run("dialog.zoom");
                     }
                     ui.add_space(4.0);
                     if icon_button(ui, &k, Icon::Plus, k.dim, "Vergrößern", vec2(18.0, 18.0)).clicked() {

@@ -157,7 +157,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Zoom
 
 - `⌘0` (**Ajustar**) muestra todo el mapa en la ventana.
-- **Zoom 100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
+- **Zoom** abre una ventana con niveles fijos, todo el mapa, la selección o un valor propio; también un clic en el porcentaje de la barra de estado. **100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
 - **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón.
 - En la configuración decide si un mapa se ajusta a la ventana al abrirlo.
 
@@ -247,7 +247,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Superíndice y subíndice
 
-**Inicio › Fuente › x²** sube o baja dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O.
+**Inicio › Fuente › x²** y **x₂** suben o bajan dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O. Un segundo clic lo deshace. Ambos están también en la ventana **Fuente**.
 
 # Conexiones y grupos {#verbindungen}
 
@@ -277,7 +277,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
 - **Cambiar mayúsculas y minúsculas:** tipo oración, minúsculas, MAYÚSCULAS, Primera Letra En Mayúscula, invertir.
 - **Borrar todo el formato** (`⌃Espacio` para el formato de caracteres) devuelve el tema al diseño.
-- Párrafo: alinear a la izquierda `⌘L`, centrar `⌘E`, alinear a la derecha `⌘R`, interlineado.
+- Párrafo: alinear a la izquierda `⌘L`, centrar `⌘E`, alinear a la derecha `⌘R`, interlineado. **Disminuir sangría** y **Aumentar sangría** mueven el tema un nivel hacia arriba o hacia abajo.
 
 ## Aspecto del tema (pestaña Formato de tema)
 

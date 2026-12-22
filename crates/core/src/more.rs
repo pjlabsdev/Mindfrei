@@ -147,6 +147,16 @@ pub fn script_text(t: &str, mode: &str) -> Option<String> {
     })
 }
 
+/// Ob hoch- oder tiefgestellte Zeichen im Text stehen: `super`, `sub`, sonst (auch gemischt) `normal`.
+pub fn script_mode(t: &str) -> &'static str {
+    let has = |set: &[(char, char)]| t.chars().any(|c| set.iter().any(|(_, s)| *s == c));
+    match (has(&SUPER), has(&SUB)) {
+        (true, false) => "super",
+        (false, true) => "sub",
+        _ => "normal",
+    }
+}
+
 /// Tabelle aus Text mit Tabulatoren, Semikolons oder Kommas (erste Zeile = Kopf).
 pub fn parse_table(t: &str) -> Option<Vec<Vec<String>>> {
     let lines: Vec<&str> = t.lines().filter(|l| !l.trim().is_empty()).collect();

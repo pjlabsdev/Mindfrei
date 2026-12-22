@@ -131,13 +131,12 @@ fn page_mm(app: &Mindfrei, ps: &PageSetup) -> (f32, f32) {
 
 /// Zahl ohne überflüssige Nachkommastelle, mit Komma außer im Englischen.
 pub(in crate::app) fn mm_text(v: f64) -> String {
-    let t = format!("{}", (v * 10.0).round() / 10.0);
-    if crate::i18n::current().code == "en" { t } else { t.replace('.', ",") }
+    crate::i18n::number(v, 1)
 }
 
 /// Eingabe mit Komma oder Punkt, mit oder ohne „mm“.
 pub(in crate::app) fn mm_parse(t: &str) -> Option<f64> {
-    t.trim().trim_end_matches("mm").trim().replace(',', ".").parse().ok()
+    crate::i18n::parse_number(t)
 }
 
 /// Zahlenfeld in mm. Der Wert kommt erst, wenn die Eingabe fertig ist (Eingabetaste, Verlassen

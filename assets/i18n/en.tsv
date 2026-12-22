@@ -561,7 +561,6 @@ Kopie speichern (.mm) …	Save a copy (.mm) …
 Minimieren	Minimize
 Maximieren	Maximize
 Bereit	Ready
-Auf 100 % setzen	Set to 100 %
 Organigramm	Org chart
 Logisches Diagramm	Logic chart
 Ebene: {}	Level: {}
@@ -1420,7 +1419,7 @@ Zuerst ein Format kopieren (⇧⌘C)	Copy formatting first (⇧⌘C)
 Anzeigen	Show
 Dunkler Modus	Dark Mode
 Modi\nwechseln	Switch\nModes
-Zoom auf\n100 %	Zoom\n100 %
+100 %	100 %
 Originalgröße (jetzt {} %)	Actual size (now {} %)
 Arbeitsfläche zwischen hell und dunkel umschalten	Switch the canvas between light and dark
 Absatz	Paragraph
@@ -3276,3 +3275,9 @@ Gantt: jetzigen Plan festhalten	Gantt: keep current plan
 Gantt: festgehaltenen Plan löschen	Gantt: delete kept plan
 Gantt: ursprünglichen Plan ein/aus	Gantt: original plan on/off
 Gantt: Überfälliges rot ein/aus	Gantt: overdue in red on/off
+Tiefgestellt: Ziffern und + − = ( )	Subscript: digits and + − = ( )
+Hochgestellt: Ziffern und + − = ( )	Superscript: digits and + − = ( )
+keine Änderungen	no changes
+Zeilenabstandsoptionen …	Line spacing options …
+Einzug verkleinern: eine Ebene höher (⌘←)	Decrease indent: one level up (⌘←)
+Einzug vergrößern: eine Ebene tiefer (⌘→)	Increase indent: one level down (⌘→)

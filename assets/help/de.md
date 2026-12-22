@@ -157,7 +157,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Zoom
 
 - `⌘0` (**Einpassen**) zeigt die ganze Map im Fenster.
-- **Zoom auf 100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
+- **Zoom** öffnet ein Fenster mit festen Stufen, ganzer Map, Auswahl oder eigenem Wert; ein Klick auf die Prozentzahl in der Statusleiste ebenso. **100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
 - **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
 - In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird.
 
@@ -247,7 +247,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Hoch- und tiefgestellt
 
-**Start › Schriftart › x²** stellt Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O.
+**Start › Schriftart › x²** und **x₂** stellen Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O. Ein zweiter Klick hebt es wieder auf. Beides steht auch im Fenster **Schriftart**.
 
 # Verbindungen und Gruppen {#verbindungen}
 
@@ -277,7 +277,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
 - **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.
-- Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand.
+- Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand. **Einzug verkleinern** und **Einzug vergrößern** rücken den Punkt eine Ebene höher oder tiefer.
 
 ## Aussehen des Punkts (Register Punktformat)
 

@@ -157,7 +157,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Zoom
 
 - `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
-- **Zoom 100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
+- **Zoom** ouvre une fenêtre avec des niveaux fixes, la carte entière, la sélection ou une valeur libre ; un clic sur le pourcentage dans la barre d’état fait de même. **100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
 - **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
 - Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture.
 
@@ -247,7 +247,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Exposant et indice
 
-**Accueil › Police › x²** met en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O.
+**Accueil › Police › x²** et **x₂** mettent en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O. Un second clic l’annule. Les deux se trouvent aussi dans la fenêtre **Police**.
 
 # Liaisons et groupes {#verbindungen}
 
@@ -277,7 +277,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
 - **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.
 - **Effacer toute la mise en forme** (`⌃Espace` pour la mise en forme des caractères) ramène le sujet au design.
-- Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne.
+- Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne. **Diminuer le retrait** et **Augmenter le retrait** déplacent le sujet d’un niveau vers le haut ou vers le bas.
 
 ## Aspect du sujet (onglet Format du sujet)
 

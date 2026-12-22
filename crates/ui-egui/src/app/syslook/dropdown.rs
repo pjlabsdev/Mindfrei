@@ -30,6 +30,11 @@ pub fn popup(button: &Response) -> egui::Popup<'_> {
     egui::Popup::menu(button).gap(2.0).style(office_style)
 }
 
+/// Zahlenfeld, das Nachkommastellen in der Schreibweise der Sprache zeigt und liest (1,15).
+pub fn number_field<N: egui::emath::Numeric>(v: &mut N) -> egui::DragValue<'_> {
+    egui::DragValue::new(v).custom_formatter(|v, places| crate::i18n::localized(egui::emath::format_with_decimals_in_range(v, places))).custom_parser(crate::i18n::parse_number)
+}
+
 /// Auswahlfeld mit Liste.
 pub fn combo<'a>(id: impl egui::AsIdSalt) -> egui::ComboBox<'a> {
     egui::ComboBox::from_id_salt(id).popup_style(office_style.into()).icon(|ui, rect, _, _| {
