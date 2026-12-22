@@ -6,7 +6,7 @@
 use super::buttons::{Probe, Target};
 use super::*;
 
-type Setup = fn(&mut Probe);
+pub(super) type Setup = fn(&mut Probe);
 
 fn cmd(p: &mut Probe, id: &str) {
     p.app.run(id);
@@ -68,7 +68,7 @@ fn table_dlg(p: &mut Probe, i: usize) {
     p.frames(vec![], 4);
 }
 
-const SURFACES: &[(&str, Setup)] = &[
+pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Seitenleiste Punkt", panel),
     ("Seitenleiste Zentrum", |p| {
         p.app.s.sel = 0;
@@ -264,7 +264,7 @@ fn xml(p: &Probe) -> String {
     crate::mm::write(&p.app.s.map)
 }
 
-fn start(setup: Setup) -> Probe {
+pub(super) fn start(setup: Setup) -> Probe {
     let mut p = Probe::new(0);
     setup(&mut p);
     // ein Schritt vorweg: so ist ein neues Dokument (Verlauf leer) erkennbar

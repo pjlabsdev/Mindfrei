@@ -287,7 +287,6 @@ Neue Maps	New maps
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Font sample: the mind map arranges thoughts.
 Einstellungen zurückgesetzt	Settings reset
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	Unsaved changes are backed up at this interval for recovery after a crash.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	More languages: add a catalog assets/i18n/<code>.tsv (German, translation).
 Unterpunkt anlegen	Add subtopic
 Nachbarpunkt anlegen	Add sibling topic
 F2, Doppelklick, lostippen	F2, double-click, start typing
@@ -3091,13 +3090,13 @@ Eigenes Raster	Custom grid
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Color of the paper or the unlimited canvas
 Farbe drucken	Print color
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Paper size, dimensions and scale below the sheet; not printed
-Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Freely moved topics snap to the grid while dragging (Ctrl or ⌘ suspends it)
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Freely moved topics snap to the grid while dragging (⌘ + drag suspends it)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Free space around the map: presets or custom values per side
 Ganze Map am Raster ausrichten	Align the whole map to the grid
 Gemessen bei Maßstab 1:1	Measured at scale 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Dashed line at the page margin; not printed
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Dashed lines between the sheets; not printed
-Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Applies when moving topics freely. Ctrl or ⌘ while dragging suspends it.
+Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Applies when moving topics freely. ⌘ + drag suspends it.
 Gilt für alle vier Seiten; einzeln im Register Papierformat	Applies to all four sides; set them individually in the Paper size tab
 Hauptlinien	Major lines
 Hellblau	Light blue
@@ -3183,7 +3182,7 @@ Füllung:	Fill:
 Ganze Map	Whole map
 Hinzufügen »	Add »
 Häufig verwendete Befehle	Popular commands
-Importieren/Exportieren ▾	Import/Export ▾
+Importieren/Exportieren	Import/Export
 Importiert: Symbolleiste und eigene Tastenkürzel	Imported: toolbar and custom shortcuts
 Linienführung:	Line style:
 Menüband reduzieren	Collapse the ribbon

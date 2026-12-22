@@ -112,7 +112,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
             let used = Part::ALL.into_iter().filter(|(p, ..)| !(*p == Part::Tasks && view == Shown::Gantt));
             for (i, (p, _, label)) in used.enumerate() {
                 let mut on = !c.omit.contains(&p);
-                if ui.add(Check::new(&mut on, tr(label))).changed() {
+                if ui.add(Check::new(&mut on, if p == Part::Links { crate::i18n::trc("Info", label) } else { tr(label) })).changed() {
                     c.omit.retain(|x| *x != p);
                     if !on {
                         c.omit.push(p);

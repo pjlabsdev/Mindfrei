@@ -80,6 +80,7 @@ pub(super) fn keys_plain(s: &str) -> String {
         .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))
         .replace("⌘-", cmd)
         .replace('⌘', cmd)
+        .replace('⇧', &shift)
         .replace('⌥', "Alt+")
         .replace('⌃', cmd)
         .replace('↑', crate::i18n::tr("Pfeil hoch"))

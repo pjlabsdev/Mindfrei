@@ -209,7 +209,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
                 let id = ui.make_persistent_id("pj_wm_text");
                 let mut t = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| st.watermark.clone().unwrap_or_default());
-                let r = ui.add(egui::TextEdit::singleline(&mut t).hint_text(crate::i18n::tr("Eigener Text …")));
+                let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut t).hint_text(crate::i18n::tr("Eigener Text …"))));
                 ui.data_mut(|d| d.insert_temp(id, t.clone()));
                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     app.exec("style.set", serde_json::json!({"watermark": t}));

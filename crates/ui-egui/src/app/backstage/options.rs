@@ -162,7 +162,6 @@ pub(super) fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     hint(ui, k, "Wird sofort übernommen.");
     ui.add_space(8.0);
-    hint(ui, k, "Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).");
 }
 
 pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -211,7 +210,10 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
             }
             ui.horizontal(|ui| {
-                ui.add_sized([170.0, 22.0], egui::Label::new(*name));
+                ui.allocate_ui_with_layout(vec2(170.0, 22.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.set_min_width(170.0);
+                    ui.label(*name);
+                });
                 ui.label(RichText::new(crate::i18n::tr("Schriftbeispiel: Die Mindmap ordnet Gedanken.")).size(16.0).family(egui::FontFamily::Name((*name).into())));
             });
         }
@@ -230,7 +232,7 @@ pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Rechtschreibung");
     ui.sys_checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
     let dicts = mindfrei_core::spell::available();
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.label(crate::i18n::tr("Wörterbuch:"));
         let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
         let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
@@ -252,7 +254,7 @@ pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Speichern und Wiederherstellung");
     ui.sys_checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
     ui.add_space(6.0);
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.label(crate::i18n::tr("Absturzsicherung alle"));
         crate::app::syslook::spin(ui, &mut app.backup_secs, 15..=900, 15.0, 70.0, |d| d);
         ui.label(crate::i18n::tr("Sekunden"));

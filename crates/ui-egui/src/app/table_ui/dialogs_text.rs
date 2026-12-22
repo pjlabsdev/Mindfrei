@@ -128,7 +128,7 @@ impl Mindfrei {
                     r.request_focus();
                 }
                 ui.add_space(6.0);
-                ui.horizontal(|ui| {
+                crate::app::syslook::field_row(ui, |ui| {
                     ui.label(tr("Zahlenformat:"));
                     crate::app::syslook::combo("pj_formula_number").width(110.0).selected_text(if number.is_empty() { tr("Automatisch") } else { &number }).show_ui(ui, |ui| {
                         for n in NUMBERS {

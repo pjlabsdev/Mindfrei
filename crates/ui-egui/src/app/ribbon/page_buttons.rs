@@ -91,9 +91,10 @@ pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate:
                 app.fit_next = true;
             }
         }
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
+            ui.add_space(12.0);
             ui.label(crate::i18n::tr("Eigener:"));
-            if let Some(v) = scale_picker(ui, "pj_ribbon_scale", ps.scale_pct) {
+            if let Some(v) = crate::app::syslook::menu_fields(ui, |ui| scale_picker(ui, "pj_ribbon_scale", ps.scale_pct)) {
                 app.exec("style.paper", serde_json::json!({"scale": v}));
                 app.fit_next = true;
             }
@@ -121,14 +122,11 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
         crate::app::syslook::menu_head(ui, crate::i18n::tr(title));
         let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| now.clone());
         let mut commit = false;
-        // Eingabefelder im Menü sichtbar umranden
-        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
-        ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::new(1.0, k.accent);
         egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
             for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
                 ui.label(crate::i18n::tr(name));
                 let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
-                let r = ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0));
+                let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
                 commit |= r.lost_focus();
                 ui.end_row();
             }
@@ -136,7 +134,7 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
         ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
         ui.horizontal_wrapped(|ui| {
             for (f, tip) in HEADER_FIELDS {
-                if ui.small_button(*f).tip(crate::i18n::tr(tip)).clicked() {
+                if crate::app::syslook::menu_fields(ui, |ui| ui.small_button(*f)).tip(crate::i18n::tr(tip)).clicked() {
                     h[2].push_str(f);
                     commit = true;
                 }
@@ -184,7 +182,13 @@ pub(super) fn page_number_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &
             }
         }
         ui.separator();
-        if ui.sys_checkbox(&mut total, crate::i18n::tr("Mit Gesamtzahl (Seite 1 von 3)")).changed() {
+        let r = ui.horizontal(|ui| {
+            ui.add_space(8.0);
+            let r = ui.sys_checkbox(&mut total, crate::i18n::tr("Mit Gesamtzahl (Seite 1 von 3)"));
+            ui.add_space(8.0);
+            r
+        });
+        if r.inner.changed() {
             ui.data_mut(|d| d.insert_temp(id, total));
         }
         if ui.add_enabled(on, egui::Button::new(crate::i18n::tr("Seitenzahlen entfernen"))).clicked() {

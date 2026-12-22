@@ -454,6 +454,8 @@ mod smoke;
 #[cfg(test)]
 mod buttons;
 #[cfg(test)]
+mod shots;
+#[cfg(test)]
 mod surfaces;
 #[cfg(test)]
 mod monkey;

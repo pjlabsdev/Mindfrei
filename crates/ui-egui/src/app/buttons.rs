@@ -15,6 +15,9 @@ pub(super) struct Probe {
     pub(super) size: Vec2,
     /// Wirkung außerhalb des Bildes: Zwischenablage, Link öffnen, Fenster ändern
     pub(super) outside: Vec<String>,
+    /// das letzte Bild, für `shots.rs`
+    pub(super) shapes: Vec<egui::epaint::ClippedShape>,
+    pub(super) textures: shots::Textures,
 }
 
 /// Ein klickbarer Bereich und seine Ebene (Menüband oder geöffnetes Menü).
@@ -43,7 +46,7 @@ impl Probe {
     pub(super) fn new(tab: usize) -> Self {
         let ctx = egui::Context::default();
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
-        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
+        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..shots::settings() });
         app.s = Session::new(sample());
         if tab == 4 {
             // Register Überprüfen: ohne Kommentare sind drei Schaltflächen grau
@@ -63,7 +66,7 @@ impl Probe {
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        let mut p = Probe { app, ctx, time: 0.0, size: vec2(W, H), outside: Vec::new() };
+        let mut p = Probe { app, ctx, time: 0.0, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() };
         p.frames(vec![], 4);
         p
     }
@@ -74,6 +77,7 @@ impl Probe {
         let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        self.textures.apply(&out.textures_delta);
         out.textures_delta.clear();
         for c in &out.platform_output.commands {
             self.outside.push(format!("{c:?}"));
@@ -90,6 +94,7 @@ impl Probe {
             fingerprint(&s.shape, &mut h, &mut texts);
             shapes.push(s.shape.clone());
         }
+        self.shapes = out.shapes;
         (h.finish(), texts, shapes)
     }
 
@@ -462,6 +467,39 @@ fn every_palette_command_is_known() {
 }
 
 /// Esc schließt ein offenes Menü und lässt die Auswahl dahinter stehen.
+/// In schmalen und breiten Fenstern steht in der Statusleiste nichts übereinander, auch bei
+/// vielen Seiten und in jeder Ansicht.
+#[test]
+fn status_bar_never_overlaps() {
+    for (width, pages) in [(760.0, 1), (760.0, 9), (1000.0, 9), (1360.0, 1), (1800.0, 9)] {
+        for view in [View::Map, View::Gantt, View::Outline] {
+            let mut p = Probe::new(0);
+            for i in 1..pages {
+                p.app.exec("page.add", json!({"title": format!("Bereich {i}")}));
+            }
+            p.app.view = view;
+            p.size.x = width;
+            p.app.status = "Geöffnet: /ein/langer/Pfad/zu/einer/Datei/im/Ordner/Projekt.mm (120 Punkte)".into();
+            p.frames(vec![], 5);
+            let bar = p.size.y - 28.0;
+            let mut row: Vec<(Rect, String)> = Vec::new();
+            for s in &p.shapes {
+                if let egui::Shape::Text(t) = &s.shape {
+                    let r = t.galley.rect.translate(t.pos.to_vec2()).intersect(s.clip_rect);
+                    if r.is_positive() && r.top() > bar {
+                        row.push((r, t.galley.job.text.clone()));
+                    }
+                }
+            }
+            row.sort_by(|a, b| a.0.left().total_cmp(&b.0.left()));
+            assert!(row.len() > 3, "Statusleiste nicht gefunden: {row:?}");
+            for w in row.windows(2) {
+                assert!(w[0].0.right() <= w[1].0.left() + 1.0, "{width} breit, {pages} Seiten: {w:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn escape_closes_a_ribbon_menu_first() {
     let mut p = Probe::new(0);

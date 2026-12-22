@@ -1,0 +1,163 @@
+//! Zeichnet Flächen der App ohne Grafikkarte und Bildschirm in PNG-Dateien, um die ganze
+//! Oberfläche auf einmal anzusehen (alle Fenster, Seiten und Menüs aus `surfaces.rs`):
+//! `SHOTS=/tmp/bilder SHOTS_LANG=fr SHOTS_DARK=1 cargo test --release -p mindfrei-ui-egui
+//! every_surface_as_picture -- --ignored`
+
+use super::buttons::Probe;
+use super::*;
+use egui::epaint::{Primitive, Vertex};
+use egui::{ImageData, TextureId, TexturesDelta};
+use std::collections::HashMap;
+
+/// Einstellungen für die Tests: Sprache und Hell/Dunkel aus `SHOTS_LANG` und `SHOTS_DARK`.
+pub(super) fn settings() -> Settings {
+    let ui_mode = if std::env::var_os("SHOTS_DARK").is_some() { UiMode::Dark } else { Settings::default().ui_mode };
+    Settings { ui_language: std::env::var("SHOTS_LANG").ok(), ui_mode, ..Settings::default() }
+}
+
+/// Die Texturen eines Kontexts (Schrift, Bilder), aus den Änderungen je Bild zusammengesetzt.
+#[derive(Default)]
+pub(super) struct Textures(HashMap<TextureId, ([usize; 2], Vec<Color32>)>);
+
+impl Textures {
+    pub(super) fn apply(&mut self, delta: &TexturesDelta) {
+        for (id, all) in &delta.set {
+            for d in all {
+                let ImageData::Color(img) = &d.image;
+                let Some([x0, y0]) = d.pos else {
+                    self.0.insert(*id, (img.resolution(), img.pixels().to_vec()));
+                    continue;
+                };
+                if let Some((size, pixels)) = self.0.get_mut(id) {
+                    for (y, row) in img.pixels().chunks(img.resolution()[0]).enumerate() {
+                        let at = (y0 + y) * size[0] + x0;
+                        pixels[at..at + row.len()].copy_from_slice(row);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Farbe an `uv`, zwischen den vier Nachbarn gemittelt (Werte 0 bis 1).
+    fn at(&self, id: TextureId, uv: Pos2) -> [f32; 4] {
+        let Some((size, px)) = self.0.get(&id) else { return [1.0; 4] };
+        let (x, y) = (uv.x * size[0] as f32 - 0.5, uv.y * size[1] as f32 - 0.5);
+        let (fx, fy) = (x - x.floor(), y - y.floor());
+        let get = |dx: f32, dy: f32| {
+            let cx = (x.floor() + dx).clamp(0.0, size[0] as f32 - 1.0) as usize;
+            let cy = (y.floor() + dy).clamp(0.0, size[1] as f32 - 1.0) as usize;
+            px[cy * size[0] + cx].to_array().map(f32::from)
+        };
+        let (a, b, c, d) = (get(0.0, 0.0), get(1.0, 0.0), get(0.0, 1.0), get(1.0, 1.0));
+        std::array::from_fn(|i| ((a[i] * (1.0 - fx) + b[i] * fx) * (1.0 - fy) + (c[i] * (1.0 - fx) + d[i] * fx) * fy) / 255.0)
+    }
+}
+
+/// Malt die Formen eines Bildes auf eine weiße Fläche der Größe `size`.
+pub(super) fn paint(ctx: &egui::Context, shapes: Vec<egui::epaint::ClippedShape>, tex: &Textures, size: Vec2) -> image::RgbImage {
+    let (w, h) = (size.x as usize, size.y as usize);
+    let mut buf = vec![[1.0f32; 3]; w * h];
+    for p in ctx.tessellate(shapes, 1.0) {
+        let Primitive::Mesh(m) = p.primitive else { continue };
+        let clip = [p.clip_rect.min.x.round().max(0.0), p.clip_rect.min.y.round().max(0.0), p.clip_rect.max.x.round().min(w as f32), p.clip_rect.max.y.round().min(h as f32)];
+        for t in m.indices.chunks_exact(3) {
+            triangle(&mut buf, w, clip, [&m.vertices[t[0] as usize], &m.vertices[t[1] as usize], &m.vertices[t[2] as usize]], |uv| tex.at(m.texture_id, uv));
+        }
+    }
+    image::RgbImage::from_fn(w as u32, h as u32, |x, y| image::Rgb(buf[y as usize * w + x as usize].map(|v| (v * 255.0).round().clamp(0.0, 255.0) as u8)))
+}
+
+fn triangle(buf: &mut [[f32; 3]], w: usize, clip: [f32; 4], v: [&Vertex; 3], tex: impl Fn(Pos2) -> [f32; 4]) {
+    let cross = |a: Pos2, b: Pos2, p: Pos2| (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    let area = cross(v[0].pos, v[1].pos, v[2].pos);
+    if area.abs() < 1e-6 {
+        return;
+    }
+    let v = if area > 0.0 { v } else { [v[0], v[2], v[1]] };
+    let area = area.abs();
+    let low = |f: fn(Pos2) -> f32| v.iter().map(|q| f(q.pos)).fold(f32::INFINITY, f32::min);
+    let high = |f: fn(Pos2) -> f32| v.iter().map(|q| f(q.pos)).fold(f32::NEG_INFINITY, f32::max);
+    let (x0, x1) = (low(|p| p.x).floor().max(clip[0]) as usize, high(|p| p.x).ceil().min(clip[2]).max(0.0) as usize);
+    let (y0, y1) = (low(|p| p.y).floor().max(clip[1]) as usize, high(|p| p.y).ceil().min(clip[3]).max(0.0) as usize);
+    // Punkte genau auf einer Kante gehören nur zu einem der beiden Dreiecke
+    let owns = |a: Pos2, b: Pos2| (a.y == b.y && b.x > a.x) || b.y < a.y;
+    let own = [owns(v[1].pos, v[2].pos), owns(v[2].pos, v[0].pos), owns(v[0].pos, v[1].pos)];
+    let col = v.map(|q| q.color.to_array().map(|c| f32::from(c) / 255.0));
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let p = Pos2::new(x as f32 + 0.5, y as f32 + 0.5);
+            let e = [cross(v[1].pos, v[2].pos, p), cross(v[2].pos, v[0].pos, p), cross(v[0].pos, v[1].pos, p)];
+            if (0..3).any(|i| e[i] < 0.0 || (e[i] == 0.0 && !own[i])) {
+                continue;
+            }
+            let b = e.map(|e| e / area);
+            let t = tex(Pos2::new((0..3).map(|i| b[i] * v[i].uv.x).sum(), (0..3).map(|i| b[i] * v[i].uv.y).sum()));
+            let c: [f32; 4] = std::array::from_fn(|k| t[k] * (0..3).map(|i| b[i] * col[i][k]).sum::<f32>());
+            let d = &mut buf[y * w + x];
+            for k in 0..3 {
+                d[k] = c[k] + d[k] * (1.0 - c[3]);
+            }
+        }
+    }
+}
+
+fn save(p: &mut Probe, name: &str) {
+    let dir = std::path::PathBuf::from(std::env::var("SHOTS").unwrap_or_else(|_| "bilder".into()));
+    std::fs::create_dir_all(&dir).unwrap();
+    p.frames(vec![], 2);
+    let file: String = name.chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).take(80).collect();
+    paint(&p.ctx, std::mem::take(&mut p.shapes), &p.textures, p.size).save(dir.join(format!("{file}.png"))).unwrap();
+}
+
+/// Alle Einträge von `list` auf vier Fäden verteilt; ein Absturz überspringt nur seinen Eintrag.
+fn each<T: Sync>(list: &[T], f: impl Fn(&T) + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()).min(4) {
+            s.spawn(|| {
+                while let Some(t) = list.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(t)));
+                }
+            });
+        }
+    });
+}
+
+#[test]
+#[ignore = "schreibt Bilder nach SHOTS"]
+fn every_surface_as_picture() {
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| only.is_empty() || only.split(',').any(|o| n.contains(o))).collect();
+    each(&list, |(name, setup)| {
+        let mut p = surfaces::start(*setup);
+        save(&mut p, name);
+    });
+}
+
+/// Jedes Register des Menübands und jedes Menü, das eine seiner Schaltflächen öffnet.
+#[test]
+#[ignore = "schreibt Bilder nach SHOTS"]
+fn every_ribbon_menu_as_picture() {
+    let layers = |p: &Probe| p.targets().iter().map(|t| t.layer).collect::<std::collections::HashSet<_>>();
+    let mut list = Vec::new();
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
+        let mut p = Probe::new(tab);
+        p.still();
+        save(&mut p, &format!("Register {tab:02}"));
+        p.frames(vec![], 1);
+        list.extend(p.targets().into_iter().filter(|t| t.rect.top() < 200.0 && (tab == 0 || t.rect.top() > 80.0)).map(|t| (tab, t)));
+    }
+    each(&list, |(tab, t)| {
+        let mut p = Probe::new(*tab);
+        p.still();
+        let (_, texts) = p.frames(vec![], 1);
+        let before = layers(&p);
+        let name = p.name_of(t, &texts);
+        p.still();
+        p.click(t.rect.center());
+        p.frames(vec![], 4);
+        if layers(&p).iter().any(|l| !before.contains(l)) {
+            save(&mut p, &format!("Menü {tab:02} {name}"));
+        }
+    });
+}

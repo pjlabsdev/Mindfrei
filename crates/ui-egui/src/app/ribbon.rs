@@ -292,7 +292,7 @@ pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
 /// Wie `check`, aber ausgegraut, solange die Einstellung nicht gilt (z. B. Heftrand ohne Rahmen).
 pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: bool) -> bool {
     let key = label;
-    let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
+    let (label, tip) = (crate::i18n::tr(label), keys(tip));
     let mut v = on;
     let resp = ui
         .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {

@@ -266,7 +266,7 @@ fn zoom_ui(ui: &mut Ui, to: &mut ZoomTo, pct: &mut f32, map: bool, range: std::o
                 *to = z;
             }
         }
-        c[1].horizontal(|ui| {
+        syslook::field_row(&mut c[1], |ui| {
             ui.label(tr("Prozent:"));
             if syslook::spin(ui, pct, range.start() * 100.0..=range.end() * 100.0, 10.0, 74.0, |d| d.fixed_decimals(0).suffix(" %")).changed() {
                 *to = ZoomTo::Percent;

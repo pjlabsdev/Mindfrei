@@ -161,6 +161,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false).truncate());
                     });
                 }
+                let left_end = ui.min_rect().right();
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     zoom_tools(app, ui, &k);
                     ui.add_space(10.0);
@@ -193,7 +194,8 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     }
                     for p in parts.into_iter().rev() {
                         // schmales Fenster: die Angaben weichen den Schaltflächen
-                        if ui.available_width() < 110.0 {
+                        let w = ui.painter().layout_no_wrap(p.clone(), FontId::proportional(12.5), k.dim).size().x;
+                        if ui.min_rect().left() - w - 30.0 < left_end {
                             break;
                         }
                         text(ui, p);

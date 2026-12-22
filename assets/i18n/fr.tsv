@@ -287,7 +287,6 @@ Neue Maps	Nouvelles cartes
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Exemple : la carte mentale organise les idées.
 Einstellungen zurückgesetzt	Paramètres réinitialisés
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	Les modifications non enregistrées sont sauvegardées à cet intervalle pour une récupération après un plantage.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	Autres langues : ajouter un catalogue assets/i18n/<code>.tsv (allemand, traduction).
 Unterpunkt anlegen	Ajouter un sous-sujet
 Nachbarpunkt anlegen	Ajouter un sujet de même niveau
 F2, Doppelklick, lostippen	F2, double-clic, commencer à taper
@@ -3091,13 +3090,13 @@ Eigenes Raster	Grille personnalisée
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Couleur du papier ou du canevas illimité
 Farbe drucken	Imprimer la couleur
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Format, dimensions et échelle sous la feuille ; non imprimé
-Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (Ctrl ou ⌘ suspend l’alignement)
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (⌘ + glisser suspend l’alignement)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espace libre autour de la carte : préréglages ou valeurs par côté
 Ganze Map am Raster ausrichten	Aligner toute la carte sur la grille
 Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
-Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	S’applique au déplacement libre. Ctrl ou ⌘ pendant le déplacement le suspend.
+Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	S’applique au déplacement libre. ⌘ + glisser le suspend.
 Gilt für alle vier Seiten; einzeln im Register Papierformat	Vaut pour les quatre côtés ; séparément dans l’onglet Format du papier
 Hauptlinien	Lignes principales
 Hellblau	Bleu clair
@@ -3183,7 +3182,7 @@ Füllung:	Remplissage :
 Ganze Map	Carte entière
 Hinzufügen »	Ajouter »
 Häufig verwendete Befehle	Commandes courantes
-Importieren/Exportieren ▾	Importer/Exporter ▾
+Importieren/Exportieren	Importer/Exporter
 Importiert: Symbolleiste und eigene Tastenkürzel	Importé : barre d’outils et raccourcis personnels
 Linienführung:	Tracé des lignes :
 Menüband reduzieren	Réduire le ruban

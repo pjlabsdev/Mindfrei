@@ -175,7 +175,7 @@ impl Editor {
             }
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let b = ui.button(tr("Importieren/Exportieren ▾"));
+                let b = syslook::pane_menu(ui, tr("Importieren/Exportieren"));
                 syslook::popup(&b).show(|ui| {
                     if ui.button(tr("Anpassungsdatei importieren …")).clicked() {
                         self.import();
