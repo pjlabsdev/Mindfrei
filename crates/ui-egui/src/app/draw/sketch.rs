@@ -273,6 +273,9 @@ impl SketchPen<'_> {
 }
 
 impl Pen for SketchPen<'_> {
+    fn canvas(&self) -> Option<Rect> {
+        self.inner.canvas()
+    }
     fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
         let pts = bezier_points(p, 20);
         self.sketch(&pts, w, c, dashed);

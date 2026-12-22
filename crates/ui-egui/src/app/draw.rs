@@ -18,6 +18,7 @@ mod industry;
 mod scene;
 mod scene_edges;
 mod scene_nodes;
+mod motif;
 mod node_inner;
 mod sketch;
 mod table;
@@ -69,6 +70,10 @@ pub trait Pen {
     /// Beginn einer Zeichnung mit Alternativtext (nur SVG kann ihn tragen); endet mit `alt_end`
     fn alt_begin(&mut self, _alt: &str) {}
     fn alt_end(&mut self) {}
+    /// Sichtbare Fläche (Blatt, Bild oder Ausschnitt), falls bekannt – für Hintergründe bis zum Rand
+    fn canvas(&self) -> Option<Rect> {
+        None
+    }
 }
 
 /// Bildquelle für den Zeichenkern: Größe in Pixeln und Textur für egui.
