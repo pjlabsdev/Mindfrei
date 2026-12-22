@@ -15,6 +15,7 @@ mod own;
 mod own_insert;
 mod own_format;
 mod own_table;
+mod own_picture;
 use own::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -154,6 +155,16 @@ pub enum Icon {
     Borders,
     /// Text in der Zelle: waagrecht und senkrecht je 0 (links/oben) bis 2 (rechts/unten)
     CellAlign(u8, u8),
+    Crop,
+    RotateRight,
+    RotateLeft,
+    Flip,
+    Brightness,
+    Effects,
+    Transparency,
+    Compress,
+    AltText,
+    PicturePos,
 }
 
 struct G<'a> {

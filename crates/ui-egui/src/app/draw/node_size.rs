@@ -22,7 +22,7 @@ pub fn formula_box(map: &Map, id: NodeId, depth: usize, text_w: &dyn Fn(&str, f3
     Some(crate::formula::layout(&m, fs, &|s, size, _| text_w(s, size, false)))
 }
 
-/// Bildgröße im Punkt (höchstens 180 × 140).
+/// Bildgröße im Punkt (höchstens 180 × 140, mal dem Faktor des Bilds; kleine Bilder nicht vergrößert).
 pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32)> {
     let key = map.nodes[id].image.as_deref()?;
     let k = mindfrei_core::imaging::scale(&map.nodes[id]);
@@ -30,7 +30,7 @@ pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32
         return Some((CLIP * k, CLIP * k));
     }
     let (w, h) = images.size(key).unwrap_or((120.0, 80.0));
-    let s = (180.0 * k / w.max(1.0)).min(140.0 * k / h.max(1.0)).min(k.max(1.0));
+    let s = (180.0 * k / w.max(1.0)).min(140.0 * k / h.max(1.0)).min(k);
     Some((w * s, h * s))
 }
 

@@ -21,6 +21,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 _ => None,
             };
+            if s.map.nodes[id].image.is_none() {
+                crate::imaging::clear(&mut s.map.nodes[id]);
+            }
             Ok(json!({}))
         }),
         cmd!("node.clipart", "Clipart", ["Einfügen", "Clipart"], None, "{id|path|find?, name: Name|null} – eingebautes Clipart (inspect.cliparts)", always, |s, p| {
@@ -38,6 +41,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 None => None,
             };
+            if s.map.nodes[id].image.is_none() {
+                crate::imaging::clear(&mut s.map.nodes[id]);
+            }
             Ok(json!({}))
         }),
         cmd!("file.embedImages", "Bilder einbetten", ["Einfügen", "Bild"], None, "{} – alle verknüpften Bilddateien (aller Seiten) in die Datei übernehmen", always, |s, _| {

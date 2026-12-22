@@ -58,6 +58,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
 - **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
 
 Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.
@@ -193,6 +194,8 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 - **Imagem** insere uma imagem no tópico. Você também pode arrastar um arquivo de imagem para o tópico.
 - Quando o tópico tem imagem, o botão oferece mais ferramentas: girar, espelhar, cortar, tamanho e posição da imagem em relação ao texto.
+- Enquanto um tópico com imagem estiver selecionado, a guia **Formato de Imagem** aparece depois de todas as outras; um clique duplo na imagem a abre. Ela reúne brilho, contraste e saturação, cor, efeitos e transparência, estilos de imagem prontos, forma, borda e sombra, o texto alternativo, a posição em relação ao texto, girar, espelhar, recortar e o tamanho exato em centímetros.
+- Correções, estilos e bordas não alteram a imagem inserida: **Redefinir** a recupera. Girar, recortar e **Compactar** alteram os dados da imagem e podem ser desfeitos com `⌘Z`.
 - **Clip-art** oferece imagens incluídas em grupos, por exemplo ideia, estrela, foguete ou equipe.
 - **Incorporar imagens** copia as imagens vinculadas para dentro do arquivo do mapa, para que apareçam também em outros computadores.
 

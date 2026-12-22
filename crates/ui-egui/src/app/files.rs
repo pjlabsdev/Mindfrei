@@ -112,6 +112,8 @@ impl Mindfrei {
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     pub(super) fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        // jeder andere Befehl beendet das Zusammenfassen der Reglerschritte
+        self.img_live = None;
         // Text einer Tabellenzelle, in der gerade geschrieben wird, gehört vorher in den Verlauf
         self.flush_cell();
         let out = self.exec_now(id, params);

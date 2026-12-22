@@ -135,6 +135,7 @@ impl Mindfrei {
             gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks },
             crash_report: None,
             img_crop: None,
+            img_live: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             deselected: None,

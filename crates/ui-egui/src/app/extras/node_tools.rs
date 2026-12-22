@@ -53,7 +53,7 @@ impl Mindfrei {
         head(ui, "Bild");
         ui.horizontal(|ui| {
             if let Some(img) = &n.image {
-                ui.small(std::path::Path::new(img).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
+                ui.small(image_ui::image_label(img));
                 if pane_button(ui, Icon::Delete, crate::i18n::tr("Entfernen")).tip(crate::i18n::tr("Bild vom Punkt entfernen")).clicked() {
                     self.exec("node.image", json!({"id": id, "file": null}));
                 }

@@ -293,4 +293,10 @@ impl Pen for SvgPen<'_> {
             ));
         }
     }
+    fn alt_begin(&mut self, alt: &str) {
+        self.out.push_str(&format!("<g role=\"img\" aria-label=\"{0}\"><title>{0}</title>\n", esc(alt)));
+    }
+    fn alt_end(&mut self) {
+        self.out.push_str("</g>\n");
+    }
 }

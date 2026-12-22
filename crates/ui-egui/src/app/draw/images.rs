@@ -9,6 +9,23 @@ pub struct ImageCache {
     pub ctx: Option<egui::Context>,
     /// Ordner der Map: relative Bildpfade (Freeplane) gelten relativ dazu
     pub base: std::cell::RefCell<Option<std::path::PathBuf>>,
+    /// Schlüssel berechneter Bilder (Korrekturen, Form, Schatten), älteste zuerst
+    pub(crate) derived: std::cell::RefCell<std::collections::VecDeque<String>>,
+}
+
+/// So viele berechnete Bilder bleiben im Speicher; beim Ziehen eines Reglers entsteht je Stufe eines.
+const DERIVED_MAX: usize = 64;
+
+/// Schlüssel im Zwischenspeicher. Berechnete Bilder heißen nach Aussehen und Prüfsumme: ein
+/// eingebettetes Bild steht ganz in seinem Schlüssel und läge sonst je Reglerstufe erneut im Speicher.
+fn slot(key: &str) -> std::borrow::Cow<'_, str> {
+    use std::hash::{Hash, Hasher};
+    let Some((look, base)) = key.strip_prefix("fx:").and_then(|k| k.split_once('|')) else {
+        return key.into();
+    };
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    base.hash(&mut h);
+    format!("fx:{look}|{}-{:016x}", base.len(), h.finish()).into()
 }
 
 pub(crate) struct ImageEntry {
@@ -41,7 +58,20 @@ impl ImageCache {
         side_for(pixels)
     }
     pub(super) fn load(&self, key: &str) {
-        if self.entries.borrow().contains_key(key) {
+        let slot = slot(key);
+        if self.entries.borrow().contains_key(slot.as_ref()) {
+            return;
+        }
+        if let Some((fx, base)) = mindfrei_core::imaging::split_key(key) {
+            let entry = self.derive(&fx, base);
+            self.entries.borrow_mut().insert(slot.to_string(), entry);
+            let mut old = self.derived.borrow_mut();
+            old.push_back(slot.into_owned());
+            if old.len() > DERIVED_MAX {
+                if let Some(k) = old.pop_front() {
+                    self.entries.borrow_mut().remove(&k);
+                }
+            }
             return;
         }
         let entry = (|| {
@@ -95,15 +125,37 @@ impl ImageCache {
     }
 }
 
+impl ImageCache {
+    /// Vorschau eines Bilds mit Korrekturen; die volle Auflösung berechnet erst der Export (`bytes`).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn derive(&self, fx: &mindfrei_core::imaging::Fx, base: &str) -> Option<ImageEntry> {
+        self.load(base);
+        let (size, img) = {
+            let map = self.entries.borrow();
+            let e = map.get(base)?.as_ref()?;
+            (e.size, image::load_from_memory(&e.bytes).ok()?)
+        };
+        let img = if img.width() > 720 || img.height() > 560 { img.thumbnail(720, 560) } else { img };
+        let out = mindfrei_core::imaging::apply(&img, fx);
+        let ci = egui::ColorImage::from_rgba_unmultiplied([out.width() as usize, out.height() as usize], out.as_raw());
+        Some(ImageEntry { size, tex: None, bytes: Vec::new(), mime: "image/png", rgba: Some(ci) })
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn derive(&self, _: &mindfrei_core::imaging::Fx, _: &str) -> Option<ImageEntry> {
+        None
+    }
+}
+
 impl Images for ImageCache {
     fn size(&self, key: &str) -> Option<(f32, f32)> {
         self.load(key);
-        self.entries.borrow().get(key)?.as_ref().map(|e| e.size)
+        self.entries.borrow().get(slot(key).as_ref())?.as_ref().map(|e| e.size)
     }
     fn texture(&self, key: &str) -> Option<egui::TextureId> {
         self.load(key);
         let mut map = self.entries.borrow_mut();
-        let e = map.get_mut(key)?.as_mut()?;
+        let e = map.get_mut(slot(key).as_ref())?.as_mut()?;
         if e.tex.is_none() {
             let ctx = self.ctx.as_ref()?;
             let img = e.rgba.take()?;
@@ -114,8 +166,13 @@ impl Images for ImageCache {
         e.tex.as_ref().map(|t| t.id())
     }
     fn bytes(&self, key: &str) -> Option<(Vec<u8>, &'static str)> {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some((fx, base)) = mindfrei_core::imaging::split_key(key) {
+            let img = image::load_from_memory(&self.bytes(base)?.0).ok()?;
+            return Some((mindfrei_core::imaging::png(&mindfrei_core::imaging::apply(&img, &fx))?, "image/png"));
+        }
         self.load(key);
-        self.entries.borrow().get(key)?.as_ref().map(|e| (e.bytes.clone(), e.mime))
+        self.entries.borrow().get(slot(key).as_ref())?.as_ref().map(|e| (e.bytes.clone(), e.mime))
     }
 }
 

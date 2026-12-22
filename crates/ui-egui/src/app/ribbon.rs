@@ -21,6 +21,7 @@ mod title_block;
 mod galleries;
 mod tab_view;
 mod controls;
+mod tab_picture;
 mod font_picker;
 pub use bar::*;
 use tab_start::*;
@@ -29,6 +30,7 @@ use tab_design::*;
 use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
+use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
 use controls::*;
@@ -49,9 +51,24 @@ pub const TB_TAB: usize = TABS.len();
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
 
+/// Kontext-Register „Bildformat“: Bildbearbeitung, solange ein Punkt mit Bild ausgewählt ist.
+pub const IM_TAB: usize = TABS.len() + 2;
 /// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
-pub const TD_TAB: usize = TABS.len() + 2;
-pub const TL_TAB: usize = TABS.len() + 3;
+pub const TD_TAB: usize = TABS.len() + 3;
+pub const TL_TAB: usize = TABS.len() + 4;
+
+/// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
+#[cfg(test)]
+pub fn tab_label(tab: usize) -> &'static str {
+    match tab {
+        TB_TAB => "Schriftkopf",
+        PT_TAB => "Punktformat",
+        IM_TAB => "Bildformat",
+        TD_TAB => "Tabellenentwurf",
+        TL_TAB => "Tabellenlayout",
+        _ => TABS.get(tab).copied().unwrap_or("?"),
+    }
+}
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;

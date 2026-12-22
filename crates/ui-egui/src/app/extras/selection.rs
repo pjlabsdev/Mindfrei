@@ -18,6 +18,7 @@ impl Mindfrei {
     /// Befehl auf alle markierten Punkte anwenden (ein Schritt im Verlauf).
     pub(in crate::app) fn exec_sel(&mut self, id: &str, params: serde_json::Value) {
         self.commit_edit();
+        self.img_live = None;
         if self.table_redirect(id, &params) {
             return;
         }
