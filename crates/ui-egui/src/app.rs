@@ -36,6 +36,7 @@ mod ribbon;
 mod tools;
 mod look_ui;
 mod content_ui;
+mod colors_ui;
 mod spell_ui;
 mod sheet_ui;
 mod image_ui;
@@ -46,6 +47,7 @@ mod updates;
 mod progress;
 mod accent;
 mod syslook;
+use syslook::Tips as _;
 mod notify;
 mod menubar;
 use ribbon::MARKERS;
@@ -68,6 +70,8 @@ mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod render;
+mod fonts_rt;
+mod label_edit;
 mod frame;
 pub(crate) use settings::*;
 use inspector::*;
@@ -188,6 +192,8 @@ pub struct Mindfrei {
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
+    /// Zusammenfassung oder Callout, dessen Text gerade in der Map bearbeitet wird
+    label_edit: Option<label_edit::LabelEdit>,
     pan: Vec2,
     zoom: f32,
     fit_next: bool,
@@ -302,6 +308,10 @@ pub struct Mindfrei {
     tb_edit: Option<TbEdit>,
     /// Dialog der Normblatt-Vorlagen
     sheet_dlg: Option<sheet_ui::SheetDlg>,
+    /// Fenster „Farben“, eigene Farbvorlagen und zuletzt verwendete Farben
+    color_dlg: Option<colors_ui::ColorDlg>,
+    own_colors: colors_ui::OwnColors,
+    recent_colors: Vec<String>,
     /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
     tb_cells: Vec<(Rect, usize)>,
     focus_note: bool,
@@ -372,6 +382,8 @@ mod behaviour_tests;
 mod sheet_pin_tests;
 #[cfg(test)]
 mod task_date_tests;
+#[cfg(test)]
+mod ribbon_click_tests;
 
 #[cfg(test)]
 mod perf;

@@ -76,8 +76,7 @@ pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32
 }
 
 pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
-    // Designs wie in EdrawMind setzen keine fette Schrift
-    (depth <= 1 && map.style.design.is_none()) || map.nodes[id].bold
+    map.is_bold(id, depth)
 }
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).
@@ -234,7 +233,7 @@ pub fn node_shape<'a>(map: &Map, n: &'a crate::model::Node) -> Option<&'a str> {
 
 pub(super) fn markers_w(n: &crate::model::Node) -> f32 {
     (if n.note.is_empty() { 0.0 } else { 14.0 })
-        + if n.link.is_some() { 14.0 } else { 0.0 }
+        + if n.link.is_some() { LINK_W } else { 0.0 }
         + if n.comments().is_empty() { 0.0 } else { 15.0 }
         + if n.prop(crate::model::P_ATTACH).is_some() { 13.0 } else { 0.0 }
         + if n.locked() { 13.0 } else { 0.0 }

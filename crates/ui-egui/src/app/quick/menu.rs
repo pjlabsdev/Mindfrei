@@ -30,7 +30,7 @@ fn entry(text: &str, act: Act) -> Row {
 /// in der Leiste stehen, darunter „Weitere Befehle …“ und die Lage.
 pub fn customize_menu(app: &mut Mindfrei, ui: &mut Ui) {
     let k = Tok::palette(ui.visuals().dark_mode);
-    ui.label(RichText::new(crate::i18n::tr("Symbolleiste für den Schnellzugriff anpassen")).size(12.5).strong().color(k.dim));
+    syslook::menu_head(ui, crate::i18n::tr("Symbolleiste für den Schnellzugriff anpassen"));
     let mut rows: Vec<Row> = MENU.iter().map(|id| Row::Entry(name_of(id).into(), app.quick.has(id), Some(Act::Toggle(id.to_string())))).collect();
     rows.push(Row::Sep);
     rows.push(entry("Weitere Befehle …", Act::Customize));

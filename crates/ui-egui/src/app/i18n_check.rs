@@ -146,6 +146,11 @@ impl Check {
         c.app.quick.below = true;
         c.frames("Schnellzugriff unter dem Menüband");
         c.app.quick.below = false;
+        // Fenster „Farben“, leer und mit einer gewählten eigenen Farbe
+        c.app.recent_colors = vec!["#123456".into()];
+        c.app.open_colors(super::colors_ui::ColorTarget::Accent, Some("#336699"));
+        c.frames("Fenster Farben");
+        c.app.color_dlg = None;
         c.app.show_help = true;
         c.frames("Tastenkürzel");
         c.app.show_help = false;
@@ -176,7 +181,7 @@ impl Check {
         c.app.formula_edit = Some((sel, "x^2".into()));
         c.frames("Formel");
         c.app.formula_edit = None;
-        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
+        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: "#ffecb3".into(), calc: 0, msg: String::new() });
         c.frames("Tabelle");
         c.app.table_edit = None;
         c.app.s.dirty = true;

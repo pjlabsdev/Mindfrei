@@ -71,7 +71,7 @@ impl Editor {
             ui.vertical(|ui| {
                 ui.set_width(lw);
                 ui.label(tr("Befehle auswählen:"));
-                egui::ComboBox::from_id_salt("quick_source").width(lw).height(420.0).selected_text(self.source.label()).show_ui(ui, |ui| {
+                syslook::combo("quick_source").width(lw).height(420.0).selected_text(self.source.label()).show_ui(ui, |ui| {
                     for s in Source::all() {
                         if ui.selectable_label(self.source == s, s.label()).clicked() {
                             self.source = s;
@@ -156,7 +156,7 @@ impl Editor {
             ui.label(tr("Symbolleistenposition:"));
             let name = |below: bool| tr(if below { "Unter dem Menüband" } else { "Über dem Menüband" });
             ui.add_enabled_ui(shown, |ui| {
-                egui::ComboBox::from_id_salt("quick_place").width(170.0).selected_text(name(self.draft.below)).show_ui(ui, |ui| {
+                syslook::combo("quick_place").width(170.0).selected_text(name(self.draft.below)).show_ui(ui, |ui| {
                     for b in [false, true] {
                         ui.selectable_value(&mut self.draft.below, b, name(b));
                     }
@@ -168,7 +168,7 @@ impl Editor {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.label(tr("Anpassungen:"));
-            if ui.button(tr("Zurücksetzen")).on_hover_text(tr("Nur Symbolleiste für den Schnellzugriff zurücksetzen")).clicked() {
+            if ui.button(tr("Zurücksetzen")).tip(tr("Nur Symbolleiste für den Schnellzugriff zurücksetzen")).clicked() {
                 self.draft = QuickAccess::default();
                 self.right = None;
                 self.msg.clear();
@@ -176,8 +176,7 @@ impl Editor {
             #[cfg(not(target_arch = "wasm32"))]
             {
                 let b = ui.button(tr("Importieren/Exportieren ▾"));
-                egui::Popup::menu(&b).show(|ui| {
-                    crate::app::syslook::menu_style(ui);
+                syslook::popup(&b).show(|ui| {
                     if ui.button(tr("Anpassungsdatei importieren …")).clicked() {
                         self.import();
                     }
@@ -225,7 +224,7 @@ fn arrow(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, enabled: bool) -> bool {
     ribbon::paint_fill(ui, r, 4.0, &resp, k, false, enabled);
     let c = if enabled { k.text } else { k.disabled };
     icons::paint(ui.painter(), r.shrink(6.0), icon, c, c);
-    resp.on_hover_text(crate::i18n::tr(tip)).clicked()
+    resp.tip_icon(crate::i18n::tr(tip)).clicked()
 }
 
 /// Umrandete Liste mit Rollbalken; `add(ui, zeile, breite)` zeichnet eine Zeile.

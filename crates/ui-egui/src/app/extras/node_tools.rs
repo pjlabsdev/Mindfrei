@@ -1,6 +1,11 @@
 //! Weitere Eigenschaften und Minileiste über dem gewählten Punkt.
 
 use super::*;
+use crate::app::icons::Icon;
+use crate::app::syslook::{pane_button, pane_button_if, pane_toggle, pane_toggle_icon};
+
+/// Vorschläge für die Schriftfarbe
+const TEXT_COLORS: [&str; 8] = ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"];
 
 impl Mindfrei {
     /// Schrift, Bild, Callout, Kommentare, interner Link – in der Seitenleiste.
@@ -18,24 +23,30 @@ impl Mindfrei {
             let depth = self.s.map.depth(id);
             let pt0 = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
             let mut pt = (pt0 * 2.0).round() / 2.0;
-            let r = ui.add(egui::DragValue::new(&mut pt).range(6.0..=96.0).speed(0.5).max_decimals(1).suffix(" pt"));
+            let r = ui.add(egui::DragValue::new(&mut pt).range(crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX).speed(0.5).max_decimals(1).suffix(" pt"));
             if (r.drag_stopped() || (r.changed() && !r.dragged())) && (pt - pt0).abs() > 0.01 {
                 self.exec_sel("node.font", json!({"size": pt}));
             }
-            let mut it = n.italic;
-            if ui.toggle_value(&mut it, RichText::new(crate::i18n::tr("K")).italics()).on_hover_text(crate::i18n::tr("Kursiv")).changed() {
-                self.exec_sel("node.font", json!({"italic": it}));
+            for (icon, tip, cmd, on) in [
+                (Icon::Bold, "Fett", "node.bold", self.s.map.is_bold(id, depth)),
+                (Icon::Italic, "Kursiv", "node.italic", n.italic),
+                (Icon::Underline, "Unterstrichen", "node.underline", n.underline),
+            ] {
+                if pane_toggle_icon(ui, on, icon).tip_icon(crate::i18n::tr(tip)).clicked() {
+                    self.run(cmd);
+                }
             }
         });
         ui.horizontal_wrapped(|ui| {
-            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
+            for c in TEXT_COLORS {
                 let col = parse_hex(c).unwrap_or(Color32::GRAY);
                 if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
                     self.exec_sel("node.font", json!({"color": c}));
                 }
             }
-            if ui.small_button(crate::i18n::tr("Standard")).clicked() {
-                self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false}));
+            self.color_wheel(ui, colors_ui::ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), &TEXT_COLORS, colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
+            if pane_button(ui, Icon::ClearFormat, crate::i18n::tr("Standard")).tip(crate::i18n::tr("Größe, Farbe, kursiv und unterstrichen wieder wie im Design")).clicked() {
+                self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}));
             }
         });
 
@@ -43,11 +54,11 @@ impl Mindfrei {
         ui.horizontal(|ui| {
             if let Some(img) = &n.image {
                 ui.small(std::path::Path::new(img).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
-                if ui.small_button(crate::i18n::tr("Entfernen")).clicked() {
+                if pane_button(ui, Icon::Delete, crate::i18n::tr("Entfernen")).tip(crate::i18n::tr("Bild vom Punkt entfernen")).clicked() {
                     self.exec("node.image", json!({"id": id, "file": null}));
                 }
             }
-            if ui.small_button(crate::i18n::tr("Bild wählen …")).clicked() {
+            if pane_button(ui, Icon::Image, crate::i18n::tr("Bild wählen …")).tip(crate::i18n::tr("Bilddatei auswählen und in den Punkt einfügen")).clicked() {
                 self.run("node.imagePick");
             }
         });
@@ -63,12 +74,15 @@ impl Mindfrei {
             self.s.map.nodes[id].callout = if co.trim().is_empty() { None } else { Some(co) };
             self.s.dirty = true;
         }
+        if n.callout.is_some() {
+            self.label_format_row(ui, mindfrei_core::textfmt::callout(&n), json!({"part": "callout", "id": id}));
+        }
 
         head(ui, "Kommentare");
         for (i, (a, d, t)) in n.comments().into_iter().enumerate() {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(format!("{a} · {d}")).small().strong());
-                if ui.small_button(crate::i18n::tr("×")).on_hover_text(crate::i18n::tr("Kommentar löschen")).clicked() {
+                if pane_button(ui, Icon::Close, "").tip_icon(crate::i18n::tr("Kommentar löschen")).clicked() {
                     self.exec("node.commentRemove", json!({"id": id, "index": i}));
                 }
             });
@@ -80,8 +94,8 @@ impl Mindfrei {
         }
         ui.horizontal(|ui| {
             ui.small(crate::i18n::tr("Name"));
-            ui.add(egui::TextEdit::singleline(&mut self.author).desired_width(110.0));
-            if ui.button(crate::i18n::tr("Hinzufügen")).clicked() && !self.comment_draft.trim().is_empty() {
+            ui.add(egui::TextEdit::singleline(&mut self.author).desired_width(90.0));
+            if pane_button_if(ui, !self.comment_draft.trim().is_empty(), Icon::Comment, crate::i18n::tr("Hinzufügen")).tip(crate::i18n::tr("Kommentar mit Name und Datum an den Punkt hängen")).clicked() {
                 let text = std::mem::take(&mut self.comment_draft);
                 let author = if self.author.trim().is_empty() { crate::i18n::tr("Ich").to_string() } else { self.author.clone() };
                 self.exec("node.comment", json!({"id": id, "text": text, "author": author}));
@@ -90,7 +104,11 @@ impl Mindfrei {
 
         head(ui, "Link zu Punkt");
         ui.horizontal(|ui| {
-            if ui.button(crate::i18n::tr(if self.link_pick.is_some() { "Ziel anklicken …" } else { "Ziel in der Map wählen" })).clicked() {
+            if {
+                let picking = self.link_pick.is_some();
+                pane_toggle(ui, picking, crate::i18n::tr(if picking { "Ziel anklicken …" } else { "Ziel in der Map wählen" })).tip(crate::i18n::tr("Danach den Punkt anklicken, zu dem der Link führen soll"))
+            }
+            .clicked() {
                 self.run("node.linkPick");
             }
             if let Some(l) = n.link.as_deref().filter(|l| l.starts_with('#')) {
@@ -108,7 +126,7 @@ impl Mindfrei {
         let id = self.s.sel;
         let n = self.s.map.nodes[id].clone();
         let depth = self.s.map.depth(id);
-        let w = 286.0;
+        let w = 334.0;
         let mut pos = pos2(node.center().x - w / 2.0, node.top() - 38.0);
         if pos.y < area.top() + 4.0 {
             pos.y = node.bottom() + 8.0;
@@ -136,11 +154,14 @@ impl Mindfrei {
                             run = Some("node.sibling");
                         }
                         ui.separator();
-                        if b(ui, Icon::Bold, "Fett", n.bold, depth >= 2).clicked() {
+                        if b(ui, Icon::Bold, "Fett", self.s.map.is_bold(id, depth), true).clicked() {
                             run = Some("node.bold");
                         }
                         if b(ui, Icon::Italic, "Kursiv", n.italic, true).clicked() {
                             run = Some("node.italic");
+                        }
+                        if b(ui, Icon::Underline, "Unterstrichen", n.underline, true).clicked() {
+                            run = Some("node.underline");
                         }
                         if b(ui, Icon::FontBigger, "Schrift größer", false, true).clicked() {
                             run = Some("font.bigger");
@@ -155,6 +176,8 @@ impl Mindfrei {
                                 marker = Some(*c);
                             }
                         }
+                        let quick: Vec<&str> = super::super::ribbon::MARKERS.iter().filter_map(|m| m.1).collect();
+                        self.color_wheel_window(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), &quick);
                         ui.separator();
                         if b(ui, Icon::Note, "Notiz", !n.note.is_empty(), true).clicked() {
                             run = Some("node.note");

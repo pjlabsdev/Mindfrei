@@ -254,7 +254,7 @@ pub fn svg_page(build: &dyn Fn(Pos2, f32) -> String, theme: &Theme, page: &crate
     let mut body = build(origin, z);
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
     if page.has_header() || page.title_block.visible() || page.frame.on() {
-        let font = current_font().unwrap_or(crate::fonts::DEFAULT);
+        let font = &svg_family(current_font().unwrap_or(crate::fonts::DEFAULT));
         let ink = if page.background { theme.text } else { Color32::from_gray(40) };
         let col = rgba(if page.background { theme.text.gamma_multiply(0.7) } else { Color32::from_gray(90) });
         let paper = if page.background && !transparent { rgba(theme.background) } else { "#ffffff".into() };

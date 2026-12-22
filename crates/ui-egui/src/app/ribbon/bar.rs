@@ -47,7 +47,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                         big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", false, true)
                     });
                     let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
-                    egui::Popup::menu(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+                    crate::app::syslook::popup(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                         // die übrigen Gruppen in Zeilen, so breit wie das Fenster
                         let mut start = cut;
                         while start < widths.len() {
@@ -160,7 +160,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             ui.add_space(6.0);
             if app.pt_tab_shown() {
                 let resp = context_tab(app, ui, k, PT_TAB, "Punktformat", &mut tab_rects);
-                if resp.on_hover_text(crate::i18n::tr("Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole")).clicked() {
+                if resp.tip(crate::i18n::tr("Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole")).clicked() {
                     // wie die übrigen Register: zweiter Klick blendet das Menüband aus
                     if app.ribbon_tab == PT_TAB && !app.ribbon_collapsed {
                         app.ribbon_collapsed = true;
@@ -172,7 +172,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             }
             if app.tb_tab_shown() {
                 let resp = context_tab(app, ui, k, TB_TAB, "Schriftkopf", &mut tab_rects);
-                if resp.on_hover_text(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder")).clicked() {
+                if resp.tip(crate::i18n::tr("Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder")).clicked() {
                     app.open_title_block(None);
                 }
             }
@@ -219,7 +219,7 @@ pub(super) fn file_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> Rect {
     }
     ui.painter().text(r.center(), Align2::CENTER_CENTER, crate::i18n::tr("Datei"), FontId::proportional(13.5), k.accent);
     let _ = font;
-    if resp.on_hover_text(crate::i18n::tr("Neu, Öffnen, Speichern, Exportieren")).clicked() {
+    if resp.tip(crate::i18n::tr("Neu, Öffnen, Speichern, Exportieren")).clicked() {
         app.commit_edit();
         app.backstage = Some(super::super::backstage::Page::Home);
     }

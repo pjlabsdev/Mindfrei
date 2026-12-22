@@ -20,6 +20,21 @@ pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.");
 }
 
+/// Datei › Optionen › Allgemein: Infotexte unter der Maus, für Schaltflächen und Symbole getrennt.
+pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Infotexte");
+    ui.sys_checkbox(&mut app.beh.tip_buttons, crate::i18n::tr("Infotext über Schaltflächen mit Beschriftung zeigen"));
+    ui.sys_checkbox(&mut app.beh.tip_icons, crate::i18n::tr("Infotext über Symbolen ohne Beschriftung zeigen"));
+    ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Erscheint nach"));
+            ui.add(egui::DragValue::new(&mut app.beh.tip_delay).range(0.0..=3.0).speed(0.05).max_decimals(1));
+            ui.label(crate::i18n::tr("Sekunden"));
+        });
+    });
+    hint(ui, k, "Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.");
+}
+
 /// Datei › Optionen › Bearbeiten und Auswahl: Doppelklick, Einfügen, Links, Bilder.
 pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Doppelklick auf eine leere Stelle");
@@ -42,7 +57,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.");
     ui.add_space(10.0);
     section(ui, k, "Links öffnen");
-    ui.sys_checkbox(&mut app.beh.link_click, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
+    ui.sys_checkbox(&mut app.beh.link_mark_opens, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
     hint(ui, k, "Alt-Klick auf den Punkt öffnet den Link immer.");
     ui.add_space(10.0);
     section(ui, k, "Bilder");

@@ -235,7 +235,7 @@ impl Mindfrei {
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let scene = draw::Scene {
             map: &self.s.map,
             layout: &layout,
@@ -349,6 +349,21 @@ impl Mindfrei {
             })
         };
 
+        // Zusammenfassung oder Callout unter dem Zeiger: ein Klick öffnet das Textfeld
+        let label_under = pointer.filter(|&p| hit_node(p).is_none() && over_handle.is_none()).and_then(|p| {
+            let (x, y) = to_world(p);
+            label_edit::label_at(&self.s.map, &layout, x, y)
+        });
+        if label_under.is_some() && self.drag_node.is_none() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Text);
+        }
+        // Link-Zeichen unter dem Zeiger, wenn ein einfacher Klick es öffnen soll
+        let link_opens = self.beh.link_mark_opens;
+        let link_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| link_opens && n == draw::LINK_MARK).map(|(i, _)| i) };
+        if self.edit.is_none() && resp.hover_pos().and_then(link_hit).is_some() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+
         if tb_click.is_none() && resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
@@ -375,13 +390,17 @@ impl Mindfrei {
                     self.mini_hidden_for = None;
                     self.deselected = None;
                     if self.pick_click(id) {
-                    } else if alt || (self.beh.link_click && draw::icon_hit(pos).is_some_and(|(i, n)| i == id && n == draw::LINK_MARK)) {
+                    } else if link_hit(pos) == Some(id) && resp.double_clicked() {
+                        // zweiter Klick eines Doppelklicks: der Link ist schon offen
+                    } else if alt || link_hit(pos) == Some(id) {
                         self.s.sel = id;
                         let c = ui.ctx().clone();
                         self.follow_link(&c, id);
                     } else {
                         self.select_click(id, cmd, shift);
                     }
+                } else if let Some((id, kind)) = label_under {
+                    self.start_label_edit(id, kind);
                 } else if let Some(i) = arrow_under {
                     self.commit_edit();
                     self.sel_arrow = Some(i);
@@ -435,8 +454,12 @@ impl Mindfrei {
                 None => {}
             }
         } else if resp.double_clicked() && tb_click.is_none() {
-            if let Some(id) = pointer.and_then(hit_node) {
+            if pointer.and_then(link_hit).is_some() {
+                // Doppelklick auf das Link-Zeichen öffnet nur den Link
+            } else if let Some(id) = pointer.and_then(hit_node) {
                 self.start_edit(id, false, None);
+            } else if label_under.is_some() {
+                // das Textfeld ist seit dem ersten Klick offen
             } else if let Some(pos) = pointer {
                 // Doppelklick ins Leere: freies Thema, Einpassen oder nichts (Datei › Optionen)
                 let (x, y) = to_world(pos);
@@ -611,11 +634,11 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
-        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {
@@ -646,7 +669,7 @@ impl Mindfrei {
                         if !tip.is_empty() {
                             tip.push_str("\n\n");
                         }
-                        let how = if self.beh.link_click { "(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)" } else { "(Alt-Klick öffnet den Link)" };
+                        let how = if self.beh.link_mark_opens { "(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)" } else { "(Alt-Klick öffnet den Link)" };
                         tip.push_str(&format!("{l}\n{}", crate::i18n::tr(how)));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
@@ -678,15 +701,16 @@ impl Mindfrei {
                 });
                 let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                 let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(draw::node_font(&self.s.map, e.id, p.depth) * z, family(draw::is_bold(&self.s.map, e.id, p.depth))));
+                let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
+                let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 // falsch geschriebene Wörter rot unterstreichen
                 let lay_font = font.clone();
                 let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
                     let job = match &live {
-                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap),
-                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap),
+                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap / k),
+                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap / k),
                     };
-                    ui.fonts_mut(|f| f.layout_job(job))
+                    fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };
                 let out = ui.put(
                     r,
@@ -717,6 +741,7 @@ impl Mindfrei {
             }
         }
         self.finish_edit(finish, then_child);
+        self.label_editor(ui, &layout, z, &srect, &t);
         // Scrollbalken: Blatt bzw. Map, im Fokus nur der Teilbaum
         let content = sheet.as_ref().map_or_else(|| {
             let b = layout.bounds;

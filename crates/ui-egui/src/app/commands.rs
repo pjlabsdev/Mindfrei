@@ -10,8 +10,14 @@ impl Mindfrei {
             "node.sibling" => self.add_sibling(),
             "node.main" => {
                 self.commit_edit();
-                self.s.sel = self.s.map.root;
-                self.add_child();
+                self.multi.clear();
+                self.sel_arrow = None;
+                // der neue Hauptast hängt an der Mitte und läge außerhalb des Fokus
+                self.view_root = None;
+                if let Some(v) = self.exec("node.addMain", json!({})) {
+                    let id = v["id"].as_u64().unwrap_or(0) as usize;
+                    self.start_edit(id, true, None);
+                }
             }
             "node.edit" => self.start_edit(self.s.sel, false, None),
             "node.delete" => self.delete_selected(),
@@ -33,13 +39,9 @@ impl Mindfrei {
                 self.center_on = Some(self.s.sel);
             }
             "node.fold" => self.toggle_fold(self.s.sel),
-            "node.bold" if self.multi.is_empty() && self.s.map.depth(self.s.sel) < 2 => {
-                // wie „format.bold“ und die Schaltfläche: zentrales Thema und Hauptthemen sind immer fett
-                self.status = "Zentrales Thema und Hauptthemen sind immer fett".into();
-            }
             "node.bold" => {
                 // gemischte Auswahl: alle fett, sonst alle umschalten (wie Word)
-                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.nodes[i].bold);
+                let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.is_bold(i, self.s.map.depth(i)));
                 self.exec_sel("node.font", json!({"bold": !all_bold}));
             }
             "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
@@ -60,6 +62,13 @@ impl Mindfrei {
             "node.link" => {
                 self.show_panel = true;
                 self.focus_link = true;
+            }
+            "node.openLink" => {
+                if self.s.map.nodes[self.s.sel].link.is_none() {
+                    self.status = crate::i18n::tr("Der Punkt hat keinen Link").into();
+                } else if let Some(ctx) = self.ctx.clone() {
+                    self.follow_link(&ctx, self.s.sel);
+                }
             }
             "node.floating" => {
                 self.commit_edit();

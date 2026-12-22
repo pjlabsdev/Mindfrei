@@ -105,3 +105,16 @@ fn a_failing_step_leaves_the_map_alone() {
     app.apply_steps("Test", &[b], &[("node.font", json!({"italic": true})), ("node.shape", json!({"shape": "gibtsnicht"}))]);
     assert!(!app.s.map.nodes[b].italic && app.s.undo.is_empty() && !app.s.dirty);
 }
+
+/// Eine Farbe aus dem Fenster „Farben“ landet im Entwurf, nicht gleich in der Map.
+#[test]
+fn picked_color_goes_into_the_draft() {
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    app.run("dialog.topic");
+    app.set_details_color(Slot::Border, Some("#123456"));
+    let Some(Details::Topic(_, old, new)) = &app.details else { panic!("Fenster zu") };
+    assert_eq!(new.border.color.as_deref(), Some("#123456"));
+    assert_eq!(new.steps(old), vec![("node.border", json!({"color": "#123456"}))]);
+    assert_eq!(app.s.map.nodes[app.s.sel].prop(crate::model::P_BORDER), None);
+}

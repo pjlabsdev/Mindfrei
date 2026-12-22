@@ -63,7 +63,7 @@ impl TopicFormat {
         let get = |k: &str| kv_get(&fill, k).map(String::from);
         TopicFormat {
             font: n.font.clone(),
-            size: (crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0) * 2.0).round() / 2.0,
+            size: (crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0) * 10.0).round() / 10.0,
             bold: n.bold || depth < 2,
             always_bold: depth < 2,
             italic: n.italic,
@@ -86,6 +86,15 @@ impl TopicFormat {
             has_line: id != map.root,
             sample: n.text.lines().next().unwrap_or_default().chars().take(40).collect(),
             map_font: map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.into()),
+        }
+    }
+
+    pub fn color_mut(&mut self, slot: Slot) -> &mut Option<String> {
+        match slot {
+            Slot::Text => &mut self.color,
+            Slot::Fill => &mut self.fill,
+            Slot::Gradient => &mut self.gradient_to,
+            Slot::Border => &mut self.border.color,
         }
     }
 

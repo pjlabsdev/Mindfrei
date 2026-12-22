@@ -46,12 +46,19 @@ pub(super) struct Behaviour {
     pub(super) start: StartWith,
     /// größte Kantenlänge eingefügter Bilder in Pixeln; 0 = nicht verkleinern
     pub(super) image_edge: u32,
-    /// einfacher Klick auf das Link-Zeichen öffnet den Link (Alt-Klick geht immer)
-    pub(super) link_click: bool,
+    /// einfacher Klick auf das Link-Zeichen öffnet den Link (Alt-Klick geht immer). Hieß früher
+    /// `link_click` und war aus; der neue Name schaltet es auch bei gespeicherten Einstellungen ein.
+    pub(super) link_mark_opens: bool,
     /// Einträge unter „Zuletzt verwendet“ (0–50)
     pub(super) recent_max: usize,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
+    /// Infotext über Schaltflächen mit Beschriftung
+    pub(super) tip_buttons: bool,
+    /// Infotext über Symbolen ohne Beschriftung
+    pub(super) tip_icons: bool,
+    /// Sekunden, die die Maus bis zum Infotext ruhen muss (0–3)
+    pub(super) tip_delay: f32,
 }
 
 impl Default for Behaviour {
@@ -61,9 +68,12 @@ impl Default for Behaviour {
             paste_text: PasteText::default(),
             start: StartWith::default(),
             image_edge: crate::media::MAX_EMBED_EDGE,
-            link_click: false,
+            link_mark_opens: true,
             recent_max: 8,
             undo_max: engine::MAX_UNDO,
+            tip_buttons: true,
+            tip_icons: true,
+            tip_delay: 0.6,
         }
     }
 }

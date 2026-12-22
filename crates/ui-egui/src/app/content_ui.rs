@@ -1,6 +1,8 @@
 //! Oberfläche für Erinnerungen, Tag-Gruppen und die Suche nach Tags.
 
 use super::*;
+use super::icons::Icon;
+use super::syslook::{pane_button, pane_toggle};
 use egui::Ui;
 
 /// Zustand der Fenster zu Erinnerungen und Tag-Gruppen.
@@ -134,7 +136,7 @@ impl Mindfrei {
                     for (i, (name, tags)) in groups.iter_mut().enumerate() {
                         ui.add(egui::TextEdit::singleline(name).hint_text(tr("Gruppe")).desired_width(110.0));
                         ui.add(egui::TextEdit::singleline(tags).hint_text(tr("Tags, mit Komma trennen")).desired_width(240.0));
-                        if ui.small_button("✕").on_hover_text(tr("Löschen")).clicked() {
+                        if pane_button(ui, Icon::Close, "").tip_icon(tr("Löschen")).clicked() {
                             remove = Some(i);
                         }
                         ui.end_row();
@@ -143,7 +145,7 @@ impl Mindfrei {
                 if let Some(i) = remove {
                     groups.remove(i);
                 }
-                if ui.button(tr("Gruppe hinzufügen")).clicked() {
+                if pane_button(ui, Icon::Plus, tr("Gruppe hinzufügen")).tip(tr("Neue Zeile für eine Tag-Gruppe")).clicked() {
                     groups.push((String::new(), String::new()));
                 }
             });
@@ -207,14 +209,14 @@ impl Mindfrei {
             ui.horizontal_wrapped(|ui| {
                 ui.label(egui::RichText::new(&g).small());
                 for t in tags {
-                    if ui.selectable_label(have.contains(&t), &t).clicked() {
+                    if pane_toggle(ui, have.contains(&t), &t).tip(tr("Tag am Punkt setzen oder entfernen")).clicked() {
                         let ids = self.targets();
                         self.exec("node.tag", json!({"ids": ids, "tag": t}));
                     }
                 }
             });
         }
-        if ui.small_button(tr("Tag-Gruppen bearbeiten …")).clicked() {
+        if pane_button(ui, Icon::Tag, tr("Tag-Gruppen bearbeiten …")).tip(tr("Gruppen und ihre Tags anlegen, ändern oder löschen")).clicked() {
             self.run("tags.groupsEdit");
         }
 
@@ -228,7 +230,7 @@ impl Mindfrei {
                     ui.small(tr("keine"));
                 }
             }
-            if ui.small_button(tr("Festlegen …")).clicked() {
+            if pane_button(ui, None, tr("Festlegen …")).tip(tr("Datum und Uhrzeit der Erinnerung wählen")).clicked() {
                 self.run("node.remindEdit");
             }
         });

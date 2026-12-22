@@ -10,7 +10,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.add_child();
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, true).clicked() {
+            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, !is_root).clicked() {
                 app.add_sibling();
             }
             if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
@@ -30,8 +30,8 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let free = app.s.map.nodes[app.s.sel].free.is_some();
             // nur Befehle, die Themen anlegen oder lösen; Inhalte stehen unter Inhalt › Weitere,
             // Inhalte einfügen unter Start › Einfügen
-            let more = small(ui, k, Icon::More, "Weitere", "Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen", false, true);
-            egui::Popup::menu(&more).show(|ui| {
+            let more = small_menu(ui, k, Icon::More, "Weitere", "Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen", false, true);
+            crate::app::syslook::popup(&more).show(|ui| {
                 for (label, id, ok) in [
                     ("Mehrere Themen …", "edit.addMultiple", true),
                     ("Klebezettel", "node.sticky", true),
@@ -84,17 +84,18 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         let n = app.s.map.nodes[app.s.sel].clone();
         column(ui, |ui| {
-            let ib = small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage", n.image.is_some(), true);
+            let image_button = if n.image.is_some() { small_menu } else { small };
+            let ib = image_button(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage", n.image.is_some(), true);
             if n.image.is_some() {
-                egui::Popup::menu(&ib).show(|ui| app.image_menu(ui));
+                crate::app::syslook::popup(&ib).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.image_menu(ui));
             } else if ib.clicked() {
                 app.run("node.imagePick");
             }
             if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
                 app.run("node.commentEdit");
             }
-            let more = small(ui, k, Icon::More, "Weitere", "Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten", app.link_pick.is_some(), true);
-            egui::Popup::menu(&more).show(|ui| {
+            let more = small_menu(ui, k, Icon::More, "Weitere", "Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten", app.link_pick.is_some(), true);
+            crate::app::syslook::popup(&more).show(|ui| {
                 let two = app.multi.len() == 1;
                 for (i, (label, id, ok)) in [
                     ("Link zu Punkt", "node.linkPick", true),
@@ -128,8 +129,8 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("node.formulaEdit");
         }
         let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
-        let cb = small(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
-        egui::Popup::menu(&cb).show(|ui| {
+        let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
+        crate::app::syslook::popup(&cb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
             let gid = egui::Id::unique("clipart_group");
             let mut g: usize = ui.ctx().data(|d| d.get_temp(gid)).unwrap_or(0);
@@ -150,7 +151,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     let on = n.image.as_deref() == Some(&format!("clip:{name}"));
                     paint_fill(ui, r, 5.0, &resp, k, on, true);
                     draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
-                    if resp.on_hover_text(crate::i18n::tr(label)).clicked() {
+                    if resp.tip_icon(crate::i18n::tr(label)).clicked() {
                         app.exec_sel("node.clipart", serde_json::json!({"name": name}));
                     }
                     if i % 7 == 6 {
@@ -185,10 +186,10 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Astfarbe", |ui| {
         ui.add_enabled_ui(depth >= 1, |ui| {
             let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
-            let palette = app.theme().branches.clone();
+            let palette = app.branch_choices();
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
-                for row in [&palette[..4], &palette[4..]] {
+                for row in palette.chunks(4) {
                     ui.horizontal(|ui| {
                         for &c in row {
                             let hex = to_hex(c);
@@ -201,11 +202,12 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
                 ui.horizontal(|ui| {
                     if swatch_none(ui, crate::theme::is_no_color(app.s.map.nodes[branch].color.as_deref()))
-                        .on_hover_text(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
+                        .tip(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
                         .clicked()
                     {
                         app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
+                    app.branch_wheel(ui, branch);
                     if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
                         app.exec("format.branchColor", serde_json::json!({"color": null}));
                     }
@@ -218,6 +220,11 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
             // Fett steht wie in Word unter Start › Schriftart
             ui.horizontal(|ui| marker_row(app, ui));
+            ui.horizontal(|ui| {
+                let cur = app.s.map.nodes[app.s.sel].background.clone();
+                let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
+                app.color_wheel(ui, ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Wie das Design"), none: true });
+            });
         });
     });
     topic_group(app, ui, k);
@@ -233,8 +240,8 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            let more = small(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, true);
-            egui::Popup::menu(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
+            let more = small_menu(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, true);
+            crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
             if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, !app.s.map.nodes[app.s.sel].icons.is_empty()).clicked() {
                 app.exec("node.clearIcons", serde_json::json!({}));
             }
@@ -248,7 +255,7 @@ pub(super) fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
     let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
     paint_fill(ui, r, 4.0, &resp, k, on, true);
     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-    if resp.on_hover_text(icon_label(name)).clicked() {
+    if resp.tip_icon(icon_label(name)).clicked() {
         app.exec("node.icon", serde_json::json!({"icon": name}));
     }
 }
@@ -262,7 +269,7 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let id = egui::Id::unique("icon_library_search");
     let mut q: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
     ui.horizontal(|ui| {
-        ui.label(RichText::new(crate::i18n::tr("Symbolbibliothek")).strong());
+        crate::app::syslook::menu_head(ui, crate::i18n::tr("Symbolbibliothek"));
         ui.add_space(12.0);
         ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0));
     });

@@ -57,7 +57,7 @@ pub fn show(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, avail: f32, labels: bool, 
     }
     if n < items.len() {
         let more = icon_btn(ui, k, Icon::Next, k.dim, None, "Weitere Steuerelemente");
-        egui::Popup::menu(&more).show(|ui| {
+        syslook::popup(&more).show(|ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = GAP;
                 for (i, id) in items.iter().enumerate().skip(n) {
@@ -67,7 +67,7 @@ pub fn show(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, avail: f32, labels: bool, 
         });
     }
     let dots = icon_btn(ui, k, Icon::More, k.dim, None, "Symbolleiste für den Schnellzugriff anpassen");
-    egui::Popup::menu(&dots).show(|ui| customize_menu(app, ui));
+    syslook::popup(&dots).show(|ui| customize_menu(app, ui));
 }
 
 /// Zeile unter dem Menüband („Unter dem Menüband anzeigen“).
@@ -97,7 +97,7 @@ fn icon_btn(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, label: Option<&str
     if let Some(l) = label {
         ui.painter().text(pos2(r.left() + BTN - 1.0, r.center().y), Align2::LEFT_CENTER, l, font, color);
     }
-    resp.on_hover_text(keys(tip))
+    if label.is_some() { resp.tip(keys(tip)) } else { resp.tip_icon(keys(tip)) }
 }
 
 /// Hinweis eines Befehls mit Tastenkürzel, wo es eins gibt (deutscher Schlüssel)
@@ -150,9 +150,8 @@ fn undo_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let (r, list) = ui.allocate_exact_size(vec2(18.0, BTN_H), Sense::click());
     ribbon::paint_fill(ui, r, 4.0, &list, k, false, true);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
-    let list = list.on_hover_text(crate::i18n::tr("Rückgängig-Liste"));
-    egui::Popup::menu(&list).show(|ui| {
-        crate::app::syslook::menu_style(ui);
+    let list = list.tip_icon(crate::i18n::tr("Rückgängig-Liste"));
+    syslook::popup(&list).show(|ui| {
         if app.s.undo.is_empty() {
             ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
         }
@@ -179,7 +178,7 @@ fn autosave_switch(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, text: bool) -> egui
     ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
     let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
     ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
-    let resp = resp.on_hover_text(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)"));
+    let resp = resp.tip(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)"));
     if resp.clicked() {
         app.autosave = !app.autosave;
         app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();

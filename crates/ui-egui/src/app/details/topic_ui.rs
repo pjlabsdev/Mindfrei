@@ -56,19 +56,19 @@ fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: st
 }
 
 impl TopicFormat {
-    pub(super) fn ui(&mut self, ui: &mut Ui, part: Part) {
+    pub(super) fn ui(&mut self, app: &mut Mindfrei, ui: &mut Ui, part: Part) {
         match part {
-            Part::Font => self.font_ui(ui),
+            Part::Font => self.font_ui(app, ui),
             Part::Paragraph => self.paragraph_ui(ui),
-            Part::Topic => self.topic_ui(ui),
+            Part::Topic => self.topic_ui(app, ui),
         }
     }
 
-    fn font_ui(&mut self, ui: &mut Ui) {
+    fn font_ui(&mut self, app: &mut Mindfrei, ui: &mut Ui) {
         grid(ui, "dlg_font", |ui| {
             ui.label(tr("Schriftart:"));
             let shown = self.font.clone().unwrap_or_else(|| self.map_font.clone());
-            if let Some(f) = ribbon::font_picker(ui, "dlg_font_family", &shown, self.font.is_none(), true) {
+            if let Some(f) = ribbon::font_picker(ui, "dlg_font_family", &shown, self.font.is_none(), true, true) {
                 self.font = f;
             }
             ui.end_row();
@@ -76,15 +76,17 @@ impl TopicFormat {
             ui.horizontal(|ui| {
                 ui.add_enabled_ui(!self.always_bold, |ui| ui.sys_checkbox(&mut self.bold, tr("Fett")))
                     .response
-                    .on_hover_text(if self.always_bold { tr("Zentrales Thema und Hauptthemen sind immer fett") } else { tr("Fett") });
+                    .tip(if self.always_bold { tr("Zentrales Thema und Hauptthemen sind immer fett") } else { tr("Fett") });
                 ui.sys_checkbox(&mut self.italic, tr("Kursiv"));
             });
             ui.end_row();
             ui.label(tr("Schriftgrad:"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut self.size).range(6.0..=96.0).speed(0.25).custom_formatter(|v, _| format!("{}", (v * 2.0).round() / 2.0)).suffix(" pt"));
+                // Zahlenfeld statt des Größenfelds im Menüband: übernimmt auch beim Klick auf OK
+                let range = crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX;
+                ui.add(egui::DragValue::new(&mut self.size).range(range).speed(0.25).custom_formatter(|v, _| format!("{}", (v * 10.0).round() / 10.0)).suffix(" pt"));
                 ui.spacing_mut().combo_width = 0.0;
-                egui::ComboBox::from_id_salt("dlg_font_size").width(0.0).selected_text("").show_ui(ui, |ui| {
+                syslook::combo("dlg_font_size").width(0.0).selected_text("").show_ui(ui, |ui| {
                     for s in crate::model::FONT_SIZES {
                         ui.selectable_value(&mut self.size, s, format!("{s}"));
                     }
@@ -92,7 +94,7 @@ impl TopicFormat {
             });
             ui.end_row();
             ui.label(tr("Schriftfarbe:"));
-            color_choice(ui, &mut self.color, false);
+            color_choice(app, ui, &mut self.color, Slot::Text, false);
             ui.end_row();
         });
         heading(ui, "Effekte");
@@ -113,7 +115,7 @@ impl TopicFormat {
         let color = self.color.as_deref().and_then(parse_hex).unwrap_or(Color32::from_gray(0x24));
         let line = |on: bool| if on { Stroke::new(1.2, color) } else { Stroke::NONE };
         let name = self.font.as_deref().unwrap_or(&self.map_font);
-        let family = FontFamily::Name(crate::fonts::family_name(name, self.bold).into());
+        let family = fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), self.bold);
         let format = egui::TextFormat { font_id: FontId::new(self.size.min(48.0), family), color, italics: self.italic, underline: line(self.underline), strikethrough: line(self.strike), ..Default::default() };
         let text = if self.sample.trim().is_empty() { tr("Beispieltext").to_string() } else { self.sample.clone() };
         let mut job = egui::text::LayoutJob::single_section(text, format);
@@ -150,7 +152,7 @@ impl TopicFormat {
         });
     }
 
-    fn topic_ui(&mut self, ui: &mut Ui) {
+    fn topic_ui(&mut self, app: &mut Mindfrei, ui: &mut Ui) {
         let h = (ui.ctx().content_rect().height() - 220.0).max(200.0);
         egui::ScrollArea::vertical().max_height(h).show(ui, |ui| {
             heading(ui, "Form und Füllung");
@@ -161,14 +163,14 @@ impl TopicFormat {
                 choice(ui, "dlg_shape", &mut self.shape, &items);
                 ui.end_row();
                 ui.label(tr("Füllung:"));
-                color_choice(ui, &mut self.fill, true);
+                color_choice(app, ui, &mut self.fill, Slot::Fill, true);
                 ui.end_row();
                 ui.label(tr("Verlauf:"));
                 choice(ui, "dlg_grad", &mut self.gradient, &[("Ohne", None), ("Senkrecht", some("vertical")), ("Waagrecht", some("horizontal")), ("Kreis", some("radial"))]);
                 ui.end_row();
                 if self.gradient.as_deref().is_some_and(|g| g != "none") {
                     ui.label(tr("Zweite Farbe:"));
-                    color_choice(ui, &mut self.gradient_to, false);
+                    color_choice(app, ui, &mut self.gradient_to, Slot::Gradient, false);
                     ui.end_row();
                 }
                 ui.label(tr("Muster:"));
@@ -181,7 +183,7 @@ impl TopicFormat {
             heading(ui, "Rahmen");
             grid(ui, "dlg_border", |ui| {
                 ui.label(tr("Farbe:"));
-                color_choice(ui, &mut self.border.color, false);
+                color_choice(app, ui, &mut self.border.color, Slot::Border, false);
                 ui.end_row();
                 line_rows(ui, "dlg_border", &mut self.border);
             });

@@ -23,7 +23,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         column(ui, |ui| {
-            let all = small(ui, k, Icon::Paper, "Alle Vorlagen", "Alle mitgelieferten und eigenen Normblätter", false, true);
+            let all = small_menu(ui, k, Icon::Paper, "Alle Vorlagen", "Alle mitgelieferten und eigenen Normblätter", false, true);
             all_templates_menu(app, k, &all, &ps);
             if small(ui, k, Icon::Save, "Speichern …", "Schriftkopf und Rahmen als eigene Vorlage speichern", false, !tb.fields.is_empty()).clicked() {
                 app.commit_tb_edit();
@@ -38,8 +38,8 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
     group(ui, k, "Zeichnungsrahmen", |ui| {
         column(ui, |ui| {
-            let b = small(ui, k, Icon::Grid, ps.frame.kind.name(), "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457", ps.frame.on(), true);
-            egui::Popup::menu(&b).show(|ui| {
+            let b = small_menu(ui, k, Icon::Grid, ps.frame.kind.name(), "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457", ps.frame.on(), true);
+            crate::app::syslook::popup(&b).show(|ui| {
                 ui.set_min_width(240.0);
                 for (kind, id, name) in FrameKind::ALL {
                     if office::menu_row(ui, k, Lead::Frame(kind), crate::i18n::tr(name), "", ps.frame.kind == kind, true).clicked() {
@@ -81,8 +81,8 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 TbPages::First => ("Erstes Blatt", "Nur auf dem ersten Blatt"),
                 TbPages::Last => ("Letztes Blatt", "Nur auf dem letzten Blatt"),
             };
-            let b = small(ui, k, Icon::Paper, label, tip, false, true);
-            egui::Popup::menu(&b).show(|ui| {
+            let b = small_menu(ui, k, Icon::Paper, label, tip, false, true);
+            crate::app::syslook::popup(&b).show(|ui| {
                 ui.set_min_width(220.0);
                 for (pg, id, name) in TbPages::ALL {
                     if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), "", tb.pages == pg, true).clicked() && tb.pages != pg {
@@ -133,8 +133,8 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.tb_sel = Some(i + 1);
                 }
             }
-            let ph = small(ui, k, Icon::Formula, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
-            egui::Popup::menu(&ph).show(|ui| {
+            let ph = small_menu(ui, k, Icon::Formula, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
+            crate::app::syslook::popup(&ph).show(|ui| {
                 ui.set_min_width(300.0);
                 for (f, tip) in HEADER_FIELDS {
                     if office::menu_row(ui, k, Lead::None, crate::i18n::tr(tip), f, false, true).clicked() {
@@ -150,8 +150,8 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             let cur = sel.and_then(|i| tb.spans().get(i).copied());
-            let b = small(ui, k, Icon::Spacing, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
-            egui::Popup::menu(&b).show(|ui| {
+            let b = small_menu(ui, k, Icon::Spacing, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
+            crate::app::syslook::popup(&b).show(|ui| {
                 ui.set_min_width(200.0);
                 for (span, name) in SPANS {
                     if office::menu_row(ui, k, Lead::Span(span), crate::i18n::tr(name), &format!("{span}/12"), cur.is_some_and(|c| c.span == span), true).clicked() {
@@ -191,7 +191,7 @@ const GALLERY: [&str; 4] = ["standard", "iso7200", "technical", "building"];
 /// „Alle Vorlagen“ als Galerie wie „Designs“ in Word: Abschnitte mit Blattvorschau,
 /// darunter Befehle zum Verwalten, Speichern, Importieren und Exportieren.
 fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crate::page::PageSetup) {
-    egui::Popup::menu(b).show(|ui| {
+    crate::app::syslook::popup(b).show(|ui| {
         let dir = mindfrei_core::sheet::library_dir();
         let all = mindfrei_core::sheet::all_templates(dir.as_deref());
         let default = dir.as_deref().and_then(mindfrei_core::sheet::default_template);
@@ -215,7 +215,7 @@ fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crat
                             let name = crate::app::sheet_ui::template_name(t);
                             let is_def = default.as_deref() == Some(t.id.as_str());
                             let r = office::sheet_tile(ui, k, vec2(104.0, 92.0), &name, false, (is_def, t.matches(ps)), |p, r| crate::app::sheet_ui::paint_sheet_preview(p, r, &preview, k));
-                            if r.on_hover_text(crate::i18n::tr_dyn(&t.description)).clicked() {
+                            if r.tip(crate::i18n::tr_dyn(&t.description)).clicked() {
                                 pick = Some(t.id.clone());
                             }
                         }
@@ -297,7 +297,7 @@ pub(super) fn preset_tile(ui: &mut Ui, k: &Tok, t: &mindfrei_core::sheet::SheetT
     }
     pt.rect_stroke(b, 1.0, Stroke::new(1.0, ink), StrokeKind::Middle);
     pt.text(pos2(rect.center().x, rect.top() + 50.0), Align2::CENTER_TOP, &name, FontId::proportional(12.0), k.text);
-    resp.on_hover_text(crate::i18n::tr_dyn(&t.description))
+    resp.tip(crate::i18n::tr_dyn(&t.description))
 }
 
 /// Ecke als kleines Blatt mit markiertem Kasten.
@@ -315,5 +315,5 @@ pub(super) fn corner_button(ui: &mut Ui, k: &Tok, c: crate::page::Corner, on: bo
     let x = if c.right() { page.right() - 2.0 - s.x } else { page.left() + 2.0 };
     let y = if c.bottom() { page.bottom() - 2.0 - s.y } else { page.top() + 2.0 };
     pt.rect_filled(Rect::from_min_size(pos2(x, y), s), 1.0, if on { k.accent } else { k.dim });
-    resp.on_hover_text(crate::i18n::tr(tip))
+    resp.tip_icon(crate::i18n::tr(tip))
 }

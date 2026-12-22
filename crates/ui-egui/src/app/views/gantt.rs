@@ -24,11 +24,11 @@ impl Mindfrei {
         frame.show(ui, |ui| {
             ui.set_min_size(ui.available_size());
             ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Meilenstein")).on_hover_text(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
+                if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Meilenstein")).tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
                     tool = Some("task.milestone");
                 }
                 #[cfg(not(target_arch = "wasm32"))]
-                if ui.button(crate::i18n::tr("Als Tabelle exportieren …")).on_hover_text(crate::i18n::tr("Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme")).clicked() {
+                if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Als Tabelle exportieren …")).tip(crate::i18n::tr("Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme")).clicked() {
                     tool = Some("file.exportTasks");
                 }
                 ui.label(RichText::new(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)")).size(11.5).color(k.dim));
@@ -161,7 +161,7 @@ impl Mindfrei {
                     p.line_segment([pos2(area.left(), y + row_h), pos2(area.right(), y + row_h)], Stroke::new(0.5, k.border));
                     let d = self.s.map.depth(*id);
                     let name = self.s.map.nodes[*id].text.replace('\n', " ");
-                    let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(d <= 1)), t.text);
+                    let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(draw::is_bold(&self.s.map, *id, d))), t.text);
                     job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - 20.0 - d as f32 * 14.0);
                     let g = p.layout_job(job);
                     p.galley(pos2(area.left() + 6.0 + d as f32 * 14.0, y + row_h / 2.0 - g.size().y / 2.0), g, t.text);

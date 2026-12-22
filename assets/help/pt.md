@@ -185,7 +185,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Link e anexo
 
-- **Link** guarda um endereço web ou um arquivo. `Alt`-clique no tópico (ou um clique no ícone do link) o abre. `⌘K` insere um link.
+- **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link.
 - **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
 - **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
 - **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
@@ -256,13 +256,13 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Resumo
 
-**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique duas vezes no rótulo para alterá-lo. Outro clique no botão remove o resumo.
+**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique no rótulo para alterá-lo; `Enter` confirma, `Esc` descarta. Negrito, itálico e sublinhado são ajustados no painel de propriedades. Outro clique no botão remove o resumo.
 
 # Formatar texto e tópicos {#format}
 
 ## Fonte (guia Página Inicial)
 
-- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 20 fontes (sem serifa, com serifa, monoespaçada, manuscrita), para que os mapas tenham a mesma aparência em qualquer computador.
+- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5.
 - `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
 - Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, tachado.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
@@ -280,6 +280,13 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - **Linha do ramo:** espessura, tipo de traço e seta da linha que leva a este tópico.
 - **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.
 - **Marcador:** fundo colorido como com um marca-texto.
+
+## Escolher cores e salvá-las como modelo
+
+Toda escolha de cor termina com a roda de cores ou **Mais cores …**. Ali você ajusta qualquer cor RGB: no campo de cor, como matiz, saturação e brilho, como vermelho, verde e azul (0–255) ou como valor hexadecimal.
+
+- **Salvar como modelo:** ajuste a cor, digite um nome em “Cores próprias” e clique em **Salvar**. A cor fica disponível em todos os menus de cores e em todos os mapas.
+- **Renomear, substituir, excluir:** clique na cor própria na janela, altere o nome ou a cor e escolha o botão correspondente.
 
 ## Salvar designs próprios
 
@@ -517,7 +524,7 @@ O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino 
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio. Em **Dicas de tela** você ativa ou desativa as explicações que aparecem quando o mouse para sobre um controle: separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
 - **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão).

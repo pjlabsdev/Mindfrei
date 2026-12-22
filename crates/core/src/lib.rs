@@ -2,6 +2,7 @@
 //! Keine Oberfläche – genutzt von der App, der Kommandozeile und dem MCP-Server.
 
 pub mod bewegung;
+pub mod colors;
 pub mod crypt;
 pub mod edraw;
 pub mod engine;
@@ -13,11 +14,13 @@ pub mod imaging;
 pub mod import;
 pub mod kiwi;
 pub mod layout;
+pub mod links;
 pub mod media;
 pub mod mm;
 pub mod model;
 pub mod more;
 pub mod look;
+pub mod textfmt;
 pub mod content;
 pub mod office;
 pub mod page;

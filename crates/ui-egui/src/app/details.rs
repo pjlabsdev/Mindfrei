@@ -2,6 +2,7 @@
 //! Gruppe auf einen Blick, wie „Schriftart“ und „Absatz“ in Word. Übernommen wird erst mit OK, und
 //! nur, was geändert wurde: bei mehreren ausgewählten Punkten bleibt alles andere je Punkt gleich.
 
+use super::colors_ui::{ColorTarget, Pick};
 use super::dialog::{Dialog, Role};
 use super::syslook::{Slider, SysUi as _};
 use super::*;
@@ -78,7 +79,9 @@ impl Mindfrei {
 
     pub(super) fn details_window(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.details.take() else { return };
-        let buttons = |d: Dialog| d.button("OK", Role::Default).button("Abbrechen", Role::Cancel);
+        // liegt unter dem Fenster „Farben“, solange das offen ist
+        let below = self.color_dlg.is_some() || egui::Popup::is_any_open(ctx);
+        let buttons = |d: Dialog| d.passive(below).button("OK", Role::Default).button("Abbrechen", Role::Cancel);
         let r = match &mut d {
             Details::Topic(part, _, draft) => {
                 let (title, w) = match part {
@@ -86,7 +89,7 @@ impl Mindfrei {
                     Part::Paragraph => ("Absatz", 380.0),
                     Part::Topic => ("Thema formatieren", 420.0),
                 };
-                let r = buttons(Dialog::new(tr(title)).id("details").width(w)).show(ctx, |ui| draft.ui(ui, *part));
+                let r = buttons(Dialog::new(tr(title)).id("details").width(w)).show(ctx, |ui| draft.ui(self, ui, *part));
                 if r.is("OK") {
                     if let Details::Topic(_, old, new) = &d {
                         let steps = new.steps(old);
@@ -144,16 +147,26 @@ fn heading(ui: &mut Ui, text: &str) {
 /// Auswahlliste mit übersetzten Einträgen (Text, Wert)
 fn choice<T: PartialEq + Clone>(ui: &mut Ui, id: &str, cur: &mut T, items: &[(&str, T)]) {
     let shown = items.iter().find(|i| i.1 == *cur).map_or("–", |i| tr(i.0));
-    egui::ComboBox::from_id_salt(id).width(150.0).selected_text(shown).show_ui(ui, |ui| {
+    syslook::combo(id).width(150.0).selected_text(shown).show_ui(ui, |ui| {
         for (l, v) in items {
             ui.selectable_value(cur, v.clone(), tr(l));
         }
     });
 }
 
-/// Farbe wählen: automatisch (wie das Design) oder eine beliebige Farbe; `none` bietet zusätzlich
-/// „Keine Farbe“ an.
-fn color_choice(ui: &mut Ui, cur: &mut Option<String>, none: bool) {
+/// Welche Farbe des Entwurfs das Farbmenü ändert
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum Slot {
+    Text,
+    Fill,
+    Gradient,
+    Border,
+}
+
+/// Farbe wählen: automatisch (wie das Design), eine der Schnellfarben oder jede andere über das
+/// gemeinsame Farbmenü; `none` bietet zusätzlich „Keine Farbe“ an.
+fn color_choice(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot: Slot, none: bool) {
+    const QUICK: [&str; 6] = ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#2f6db5", "#8a5cc2"];
     ui.horizontal(|ui| {
         if ui.sys_radio(cur.is_none(), tr("Automatisch")).clicked() {
             *cur = None;
@@ -161,17 +174,34 @@ fn color_choice(ui: &mut Ui, cur: &mut Option<String>, none: bool) {
         if none && swatch_none(ui, theme::is_no_color(cur.as_deref())).clicked() {
             *cur = Some(theme::NO_COLOR.into());
         }
-        for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#2f6db5", "#8a5cc2"] {
+        for c in QUICK {
             if swatch(ui, parse_hex(c).unwrap_or(Color32::GRAY), cur.as_deref() == Some(c), c).clicked() {
                 *cur = Some(c.into());
             }
         }
-        let c = cur.as_deref().and_then(parse_hex).unwrap_or(Color32::GRAY);
-        let mut rgb = [c.r(), c.g(), c.b()];
-        if ui.color_edit_button_srgb(&mut rgb).on_hover_text(tr("Weitere Farben …")).changed() {
-            *cur = Some(to_hex(Color32::from_rgb(rgb[0], rgb[1], rgb[2])));
-        }
+        let own = cur.as_deref().filter(|c| !QUICK.contains(c)).and_then(parse_hex);
+        let wheel = colors_ui::wheel(ui, own);
+        syslook::popup(&wheel).show(|ui| {
+            let opts = colors_ui::MenuOpts { auto: Some("Automatisch"), none };
+            match app.color_grid(ui, cur.as_deref(), opts) {
+                Some(Pick::More) => app.open_colors(ColorTarget::Details(slot), cur.as_deref()),
+                Some(Pick::Color(c)) => *cur = Some(c),
+                Some(Pick::Auto) => *cur = None,
+                Some(Pick::NoColor) => *cur = Some(theme::NO_COLOR.into()),
+                None => return,
+            }
+            ui.close();
+        });
     });
+}
+
+impl Mindfrei {
+    /// Wahl aus dem Fenster „Farben“ in den Entwurf übernehmen.
+    pub(super) fn set_details_color(&mut self, slot: Slot, color: Option<&str>) {
+        if let Some(Details::Topic(_, _, draft)) = &mut self.details {
+            *draft.color_mut(slot) = color.map(str::to_string);
+        }
+    }
 }
 
 fn zoom_ui(ui: &mut Ui, to: &mut ZoomTo, pct: &mut f32) {
