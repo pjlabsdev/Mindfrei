@@ -15,7 +15,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.redo();
         }
     });
-    group(ui, k, "Zwischenablage", |ui| {
+    let open = group_launch(ui, k, "Zwischenablage", "Inhalte einfügen: Text einfügen und die Art wählen", |ui| {
         // wie in Word: oberer Teil fügt ein, der untere (mit ▾) öffnet die Einfügeoptionen
         let r = big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen"), false, true);
         let c = r.rect.center_bottom() - vec2(0.0, 9.0);
@@ -61,7 +61,10 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Schriftart", |ui| {
+    if open {
+        app.run("edit.pasteSpecial");
+    }
+    let open = group_launch(ui, k, "Schriftart", "Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau", |ui| {
         let depth = app.s.map.depth(app.s.sel);
         let n = app.format_node();
         column(ui, |ui| {
@@ -137,8 +140,11 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
     });
+    if open {
+        app.run("dialog.font");
+    }
     // wie „Absatz“ in Word: Ausrichtung, Reihenfolge, Sortieren, Gliederung
-    group(ui, k, "Absatz", |ui| {
+    let open = group_launch(ui, k, "Absatz", "Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand", |ui| {
         let n = app.format_node();
         let has_kids = !n.children.is_empty();
         ui.vertical(|ui| {
@@ -181,6 +187,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
     });
+    if open {
+        app.run("dialog.paragraph");
+    }
     // wie „Bearbeiten“ in Word: Suchen, Ersetzen, Markieren
     group(ui, k, "Bearbeiten", |ui| {
         if big(ui, k, Icon::Search, "Suchen", &keys("Im Text suchen (⌘F)"), false, true).clicked() {

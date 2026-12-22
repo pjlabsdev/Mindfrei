@@ -41,13 +41,14 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 ## Barra de título
 
 - **Autoguardado:** con el interruptor activado, Mindfrei escribe cada cambio de inmediato en el archivo abierto. Solo funciona en mapas que ya tienen archivo.
-- **Acceso rápido:** Guardar, Deshacer y Rehacer están siempre a un clic. La pequeña flecha junto a Deshacer muestra el historial; un clic en una entrada deshace todos los pasos hasta ella.
+- **Acceso rápido:** los comandos que más necesita, siempre a un clic. La pequeña flecha junto a Deshacer muestra el historial; un clic en una entrada deshace todos los pasos hasta ella.
+- **Personalizar el acceso rápido:** el menú **⋯** activa y desactiva los comandos habituales. **Más comandos …** muestra todos los comandos por grupos: agregar, quitar, ordenar, insertar separadores, restablecer, importar y exportar como archivo. Allí también se elige si la barra está encima o debajo de la cinta. Más rápido: clic derecho en un botón de la cinta y **Agregar a la barra de acceso rápido**.
 - **Título:** el nombre del archivo. Un punto detrás del nombre indica cambios sin guardar. En mapas sin archivo aparece aquí el tema central.
 - **Compartir:** exportar o guardar una copia.
 
 ## Cinta y pestañas
 
-La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada.
+La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo y Edición.

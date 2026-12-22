@@ -195,6 +195,39 @@ impl Session {
         ran
     }
 
+    /// Mehrere Befehle als ein Verlaufsschritt (OK in einem Dialog). Jeder Schritt gilt für alle
+    /// `ids`, ohne `ids` einmal für die ganze Map. Schlägt einer fehl, bleibt die Map unverändert.
+    pub fn execute_batch(&mut self, label: &str, ids: &[NodeId], steps: &[(&str, Json)]) -> Result<()> {
+        let before = (self.map.clone(), self.sel, self.dirty);
+        let was_quiet = std::mem::replace(&mut self.quiet, true);
+        let mut res = Ok(());
+        'steps: for (id, params) in steps {
+            let targets: Vec<Option<NodeId>> = if ids.is_empty() { vec![None] } else { ids.iter().copied().map(Some).collect() };
+            for t in targets {
+                let mut p = params.clone();
+                if let (Some(n), Some(o)) = (t, p.as_object_mut()) {
+                    o.insert("id".into(), json!(n));
+                }
+                if let Err(e) = self.execute(id, p) {
+                    res = Err(e);
+                    break 'steps;
+                }
+            }
+        }
+        self.quiet = was_quiet;
+        if res.is_err() {
+            (self.map, self.sel, self.dirty) = before;
+            return res;
+        }
+        if before.0 != self.map && !self.quiet {
+            self.undo.push((label.to_string(), before.0));
+            self.trim_undo();
+            self.redo.clear();
+            self.dirty = true;
+        }
+        Ok(())
+    }
+
     /// Für Aufrufer ohne Oberfläche (CLI, MCP): Dateidialoge sind dort Fehler.
     pub fn execute_headless(&mut self, id: &str, params: Json) -> Result<Json> {
         let r = self.execute(id, params)?;

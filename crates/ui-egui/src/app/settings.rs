@@ -168,6 +168,9 @@ pub(super) struct Settings {
     /// Doppelklick, Einfügen, Start, Bilder, Links, zuletzt verwendet, Rückgängig
     #[serde(default)]
     pub(super) behaviour: Behaviour,
+    /// Symbolleiste für den Schnellzugriff: Befehle, Lage, Beschriftung
+    #[serde(default)]
+    pub(super) quick: quick::QuickAccess,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -222,6 +225,7 @@ impl Default for Settings {
             gantt_weeks: true,
             show_panel: true,
             behaviour: Behaviour::default(),
+            quick: Default::default(),
         }
     }
 }
@@ -251,6 +255,7 @@ impl Mindfrei {
         self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks };
         self.show_panel = d.show_panel;
         self.beh = d.behaviour;
+        self.quick = d.quick;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();
     }
 }

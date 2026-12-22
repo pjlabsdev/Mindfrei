@@ -41,13 +41,14 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 ## Titelleiste
 
 - **AutoSpeichern:** Ist der Schalter an, schreibt Mindfrei jede Änderung sofort in die geöffnete Datei. Er wirkt nur bei Maps, die schon eine Datei haben.
-- **Schnellzugriff:** Speichern, Rückgängig und Wiederholen sind immer mit einem Klick erreichbar. Der kleine Pfeil neben Rückgängig zeigt den Verlauf; ein Klick auf einen Eintrag nimmt alle Schritte bis dorthin zurück.
+- **Schnellzugriff:** Die Befehle, die Sie am häufigsten brauchen, immer mit einem Klick erreichbar. Der kleine Pfeil neben Rückgängig zeigt den Verlauf; ein Klick auf einen Eintrag nimmt alle Schritte bis dorthin zurück.
+- **Schnellzugriff anpassen:** Das Menü **⋯** schaltet übliche Befehle an und aus. **Weitere Befehle …** zeigt alle Befehle nach Gruppen: hinzufügen, entfernen, ordnen, Trennzeichen setzen, zurücksetzen, als Datei importieren und exportieren. Dort legen Sie auch fest, ob die Leiste über oder unter dem Menüband steht. Schneller geht es mit einem Rechtsklick auf eine Schaltfläche im Menüband: **Zu Symbolleiste für den Schnellzugriff hinzufügen**.
 - **Titel:** Name der Datei. Ein Punkt hinter dem Namen zeigt ungespeicherte Änderungen. Bei Maps ohne Datei steht hier das zentrale Thema.
 - **Teilen:** exportieren oder eine Kopie speichern.
 
 ## Menüband und Register
 
-Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren.
+Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.

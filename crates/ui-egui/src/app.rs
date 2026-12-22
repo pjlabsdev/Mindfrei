@@ -30,6 +30,8 @@ mod keytips;
 mod manual;
 mod objects;
 mod protect;
+mod quick;
+mod details;
 mod ribbon;
 mod tools;
 mod table_ui;
@@ -162,6 +164,13 @@ pub struct Mindfrei {
     s: Session,
     /// einstellbares Verhalten (Datei › Optionen)
     beh: Behaviour,
+    /// Symbolleiste für den Schnellzugriff und ihr Fenster „Weitere Befehle“
+    quick: quick::QuickAccess,
+    quick_dlg: Option<quick::Editor>,
+    /// dieselbe Auswahl auf der Seite Datei › Einstellungen
+    quick_page: quick::Editor,
+    /// Detail-Dialog einer Menübandgruppe (kleiner Pfeil rechts unten)
+    details: Option<details::Details>,
     /// mehrzeiliger fremder Text wartet auf die Rückfrage „Text einfügen“
     paste_ask: Option<String>,
     last_copy: String,

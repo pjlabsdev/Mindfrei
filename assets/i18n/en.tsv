@@ -3159,3 +3159,73 @@ unbekanntes Raster „{}“ ({})	unknown grid “{}” ({})
 Überall gleich	Same on all sides
 der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	the topic is collapsed and has no position – expand it first
 Papiertöne	Paper tones
+<Trennzeichen>	<Separator>
+Alle Anpassungen exportieren …	Export all customizations …
+Alle Befehle	All commands
+Anpassungen:	Customizations:
+Anpassungsdatei importieren …	Import customization file …
+Aus Symbolleiste für den Schnellzugriff entfernen	Remove from Quick Access Toolbar
+Ausrichtung:	Alignment:
+Befehle auswählen:	Choose commands from:
+Befehle nicht im Menüband	Commands not in the ribbon
+Befehlsbezeichnungen anzeigen	Show command labels
+Befehlsbezeichnungen ausblenden	Hide command labels
+Befehlsbezeichnungen immer anzeigen	Always show command labels
+Beispieltext	Sample text
+Das ist keine Anpassungsdatei von Mindfrei.	This is not a Mindfrei customization file.
+Farbe:	Color:
+Form und Füllung	Shape and fill
+Form und Linie der Map	Map shape and lines
+Form:	Shape:
+Füllung:	Fill:
+Ganze Map	Whole map
+Hinzufügen »	Add »
+Häufig verwendete Befehle	Popular commands
+Importieren/Exportieren ▾	Import/Export ▾
+Importiert: Symbolleiste und eigene Tastenkürzel	Imported: toolbar and custom shortcuts
+Linienführung:	Line style:
+Menüband reduzieren	Collapse the ribbon
+Mindfrei-Anpassung	Mindfrei customization
+Muster:	Pattern:
+Nur Symbolleiste für den Schnellzugriff zurücksetzen	Reset only the Quick Access Toolbar
+Prozent:	Percent:
+Registerkarte „{}“	“{}” tab
+Schriftart:	Font:
+Schriftfarbe:	Font color:
+Schriftgrad:	Size:
+Schriftschnitt:	Font style:
+Strichart:	Dash type:
+Symbolleiste für den Schnellzugriff	Quick Access Toolbar
+Symbolleiste für den Schnellzugriff:	Quick Access Toolbar:
+Symbolleiste für den Schnellzugriff anpassen …	Customize Quick Access Toolbar …
+Symbolleiste für den Schnellzugriff anpassen	Customize Quick Access Toolbar
+Symbolleiste für den Schnellzugriff anzeigen	Show Quick Access Toolbar
+Symbolleiste für den Schnellzugriff ausblenden	Hide Quick Access Toolbar
+Symbolleistenposition:	Toolbar position:
+Thema formatieren	Format topic
+Unter dem Menüband anzeigen	Show below the ribbon
+Unter dem Menüband	Below the ribbon
+Über dem Menüband anzeigen	Show above the ribbon
+Über dem Menüband	Above the ribbon
+Verlauf:	Gradient:
+Weitere Befehle …	More commands …
+Weitere Steuerelemente	More controls
+Zeilenabstand:	Line spacing:
+Zoommodus	Zoom to
+Zu Symbolleiste für den Schnellzugriff hinzufügen	Add to Quick Access Toolbar
+Zweite Farbe:	Second color:
+« Entfernen	« Remove
+Absatz-Dialog	Paragraph dialog
+Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Paragraph: alignment, line spacing, text width and padding
+Form und Linie der Map: Form, Linienführung, Farben und Abstand	Map shape and lines: shape, line style, colors and spacing
+Inhalte einfügen: Text einfügen und die Art wählen	Paste special: paste text and choose how
+Neu aus Vorlage	New from template
+Schnellzugriff ein- oder ausblenden	Show or hide quick access
+Schnellzugriff über oder unter dem Menüband	Quick access above or below the ribbon
+Schriftart-Dialog	Font dialog
+Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Font: typeface, style, size, color and effects with preview
+Seitenansicht und Drucken	Print preview and print
+Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format topic: shape, fill, border, shadow, size and branch line
+Zoom-Dialog	Zoom dialog
+Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: fixed steps, whole map, selection or your own value
+Felder des Schriftkopfs bearbeiten	Edit title block fields

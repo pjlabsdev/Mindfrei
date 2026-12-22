@@ -198,6 +198,7 @@ pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str,
 }
 
 fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
+    let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
@@ -208,6 +209,7 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
     let w = (tw + 14.0).max(54.0);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, BIG_H), sense);
+    quick::note(ui, key, icon, rect);
     keytips::register(ui.ctx(), label, rect);
     paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
@@ -249,6 +251,7 @@ pub(super) fn small_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &st
 }
 
 fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
+    let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 6.0 };
@@ -261,6 +264,7 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, ena
     };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(icon_w + tw + arrow, SMALL_H), sense);
+    quick::note(ui, key, icon, rect);
     if !label.is_empty() {
         keytips::register(ui.ctx(), label, rect);
     }
@@ -290,6 +294,7 @@ pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
 /// Wie `check`, aber ausgegraut, solange die Einstellung nicht gilt (z. B. Heftrand ohne Rahmen).
 pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: bool) -> bool {
     use crate::app::syslook::SysUi as _;
+    let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let mut v = on;
     let resp = ui
@@ -300,6 +305,7 @@ pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: b
         })
         .inner;
     keytips::register(ui.ctx(), label, resp.rect);
+    quick::note(ui, key, Icon::Settings, resp.rect);
     resp.tip(tip).changed()
 }
 
@@ -346,6 +352,19 @@ fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -
 
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
 pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
+    group_with(ui, k, name, None, add);
+}
+
+/// Wie `group`, mit dem kleinen Pfeil rechts unten (Startprogramm für das Dialogfeld in Office).
+/// `tip` sagt, welches Fenster er öffnet; gibt `true` zurück, wenn er geklickt wurde.
+pub(super) fn group_launch(ui: &mut Ui, k: &Tok, name: &str, tip: &str, add: impl FnOnce(&mut Ui)) -> bool {
+    group_with(ui, k, name, Some(tip), add)
+}
+
+/// Seitenlänge der Klickfläche des kleinen Pfeils
+const LAUNCH: f32 = 16.0;
+
+fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl FnOnce(&mut Ui)) -> bool {
     let idx = FLOW.with(|fl| {
         let mut fl = fl.borrow_mut();
         fl.n += 1;
@@ -353,7 +372,7 @@ pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui))
     });
     let (from, to) = FLOW.with(|fl| (fl.borrow().from, fl.borrow().to));
     if idx < from || idx >= to {
-        return;
+        return false;
     }
     let x0 = ui.cursor().min.x;
     let name = crate::i18n::tr(name);
@@ -372,11 +391,14 @@ pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui))
     if r.bottom() > label_y - galley.size().y / 2.0 - 1.0 {
         TOO_TALL.with(|t| t.borrow_mut().push(name.to_string()));
     }
-    if r.width() < lw + 8.0 {
-        ui.add_space(lw + 8.0 - r.width());
-        r.max.x = r.min.x + lw + 8.0;
+    // der Name bleibt mittig, der Pfeil braucht rechts (und links gleich viel) Platz
+    let need = lw + 8.0 + if launch.is_some() { 2.0 * LAUNCH } else { 0.0 };
+    if r.width() < need {
+        ui.add_space(need - r.width());
+        r.max.x = r.min.x + need;
     }
     ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
+    let clicked = launch.is_some_and(|tip| launcher(ui, k, Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH)), name, tip));
     ui.add_space(6.0);
     let x = ui.cursor().min.x;
     ui.painter().line_segment([pos2(x, top + 4.0), pos2(x, label_y + 6.0)], Stroke::new(1.0, k.border));
@@ -389,6 +411,23 @@ pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui))
         }
         fl.widths[idx] = w;
     });
+    clicked
+}
+
+/// Der kleine Pfeil: Winkel links oben, Pfeil nach rechts unten – wie in Word.
+fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str) -> bool {
+    let resp = ui.interact(r, ui.scope_id().with(("launcher", group)), Sense::click());
+    paint_fill(ui, r, 3.0, &resp, k, false, true);
+    let c = if resp.hovered() { k.text } else { k.dim };
+    let s = Stroke::new(1.0, c);
+    let p = ui.painter();
+    let o = r.center() - vec2(4.0, 4.0);
+    p.line_segment([o, o + vec2(5.0, 0.0)], s);
+    p.line_segment([o, o + vec2(0.0, 5.0)], s);
+    p.line_segment([o + vec2(3.0, 3.0), o + vec2(8.0, 8.0)], s);
+    p.line_segment([o + vec2(8.0, 4.0), o + vec2(8.0, 8.0)], s);
+    p.line_segment([o + vec2(4.0, 8.0), o + vec2(8.0, 8.0)], s);
+    resp.on_hover_text(crate::i18n::tr(tip)).clicked()
 }
 
 /// Spalte aus bis zu drei kleinen Schaltflächen.

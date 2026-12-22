@@ -17,6 +17,8 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.paste_ask_dialog(ctx);
+        self.quick_window(ctx);
+        self.details_window(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.settings_import_dialog(ctx);
         self.help_windows(ctx);
@@ -176,6 +178,7 @@ impl Mindfrei {
         self.export_choice = Default::default();
         self.export_preview = Default::default();
         ribbon::show(self, root);
+        quick::below_bar(self, root);
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);
@@ -279,6 +282,7 @@ impl Mindfrei {
             recent_colors: self.recent_colors.clone(),
             show_panel: self.show_panel,
             behaviour: self.beh.clone(),
+            quick: self.quick.clone(),
         }
     }
 }

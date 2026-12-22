@@ -189,6 +189,26 @@ impl Mindfrei {
         self.exec(cmd, p)
     }
 
+    /// Fenster „Schriftart“ in einer Tabelle: die Schriftart gilt dem ganzen Thema, der Rest den Zellen.
+    pub(in crate::app) fn apply_font_to_cells(&mut self, label: &str, steps: Vec<(&'static str, Json)>) {
+        let Some((id, a)) = self.table_target() else { return };
+        let mut out = Vec::new();
+        for (cmd, p) in steps {
+            let Json::Object(mut p) = p else { continue };
+            if cmd != "node.font" {
+                continue;
+            }
+            if let Some(f) = p.remove("family") {
+                out.push(("node.font", json!({"id": id, "family": f})));
+            }
+            if !p.is_empty() {
+                p.extend([("id", id), ("row", a.0), ("col", a.1), ("rows", a.2 - a.0 + 1), ("cols", a.3 - a.1 + 1)].map(|(k, v)| (k.to_string(), json!(v))));
+                out.push(("table.format", Json::Object(p)));
+            }
+        }
+        self.exec_steps(label, out);
+    }
+
     /// Mehrere Befehle als ein Schritt im Verlauf; schlägt einer fehl, gilt keiner.
     pub(in crate::app) fn exec_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> bool {
         if steps.is_empty() {

@@ -2,7 +2,7 @@
 //! Größe, Ausrichtung und Daten – Gruppen in der Reihenfolge von Word.
 
 use super::super::icons::Icon;
-use super::super::ribbon::{big, big_menu, column, group, paint_fill, small, small_menu, Tok};
+use super::super::ribbon::{big, big_menu, column, group, group_launch, paint_fill, small, small_menu, Tok};
 use super::insert_menu::item;
 use super::menu::drawn_sizes;
 use super::*;
@@ -86,7 +86,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             }
         });
     });
-    group(ui, k, "Zellengröße", |ui| {
+    let open = group_launch(ui, k, "Zellengröße", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", |ui| {
         let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
         crate::app::syslook::popup(&f).show(|ui| {
             menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
@@ -115,6 +115,9 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             }
         });
     });
+    if open {
+        app.run("table.props");
+    }
     group(ui, k, "Ausrichtung", |ui| {
         let l = t.fmt.look(a.0, a.1, rows, cols);
         ui.vertical(|ui| {

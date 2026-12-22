@@ -106,7 +106,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Zellen formatieren",
             menu: &["Tabelle"],
             shortcut: None,
-            params: "{id|path|find?, row, col, rows?: n, cols?: n (ohne row/col: ganze Tabelle), bold?|italic?|underline?|strike?: bool|null, color?: #rrggbb|null, size?: 6–96|null, align?: left|center|right|null, valign?: top|middle|bottom|null, turn?: 0|90|270 (Textrichtung), clear?: bool}",
+            params: "{id|path|find?, row, col, rows?: n, cols?: n (ohne row/col: ganze Tabelle), bold?|italic?|underline?|strike?: bool|null, color?: #rrggbb|null, size?: 1–400|null, align?: left|center|right|null, valign?: top|middle|bottom|null, turn?: 0|90|270 (Textrichtung), clear?: bool}",
             enabled: always,
             undoable: true,
             run: |s, p| {

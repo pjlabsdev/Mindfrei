@@ -1,6 +1,7 @@
 //! Titelleiste mit Titel, Knöpfen und Platz für die Fensterknöpfe.
 
 use crate::app::syslook::SysUi as _;
+use crate::app::quick;
 use super::*;
 
 pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
@@ -22,93 +23,18 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
             }
             let fullscreen = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
             let ins = insets(fullscreen);
-            let autosave_label = crate::i18n::tr("AutoSpeichern");
             let share_label = crate::i18n::tr("Teilen");
             let text_w = |t: &str| ui.painter().layout_no_wrap(t.to_string(), FontId::proportional(13.5), k.text).size().x;
-            let density = density_for(rect.width(), ins, text_w(autosave_label), text_w(share_label) + 50.0);
+            let share_w = text_w(share_label) + 50.0;
+            let (full, short) = (quick::title_width(app, true, &text_w), quick::title_width(app, false, &text_w));
+            let density = density_for(rect.width(), ins, full, short, share_w);
+            let avail = left_space(rect.width(), ins, density, share_w);
             ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing.x = 3.0;
                 ui.add_space(ins.left);
-                if density == Density::Minimal {
-                    if icon_button(ui, &k, Icon::Save, k.dim, &keys("Speichern (⌘S)"), vec2(CW, CH)).clicked() {
-                        app.save(false);
-                    }
-                    let can_undo = !app.s.undo.is_empty();
-                    let can_redo = !app.s.redo.is_empty();
-                    if icon_button(ui, &k, Icon::Undo, if can_undo { k.dim } else { k.disabled }, &keys("Rückgängig (⌘Z)"), vec2(CW, CH)).clicked() && can_undo {
-                        app.undo();
-                    }
-                    if icon_button(ui, &k, Icon::Redo, if can_redo { k.dim } else { k.disabled }, &keys("Wiederholen (⇧⌘Z)"), vec2(CW, CH)).clicked() && can_redo {
-                        app.redo();
-                    }
-                    return title_right(app, ui, &k, rect, ins, density);
+                if !app.quick.hidden && !app.quick.below {
+                    quick::show(app, ui, &k, avail, false, density == Density::Full);
                 }
-                // AutoSave
-                if density == Density::Full {
-                    ui.label(RichText::new(autosave_label).size(13.5).color(k.dim));
-                    ui.add_space(3.0);
-                }
-                let on = app.autosave;
-                let (r, resp) = ui.allocate_exact_size(vec2(36.0, 20.0), Sense::click());
-                ui.painter().rect_filled(r, 10.0, if on { k.accent } else { Color32::TRANSPARENT });
-                ui.painter().rect_stroke(r, 10.0, Stroke::new(1.2, if on { k.accent } else { k.dim }), StrokeKind::Inside);
-                let knob = if on { pos2(r.right() - 10.0, r.center().y) } else { pos2(r.left() + 10.0, r.center().y) };
-                ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
-                if resp.tip(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)")).clicked() {
-                    app.autosave = !app.autosave;
-                    app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
-                }
-                ui.add_space(10.0);
-                if icon_button(ui, &k, Icon::Home, k.dim, "Start", vec2(CW, CH)).clicked() {
-                    app.commit_edit();
-                    app.backstage = Some(super::super::backstage::Page::Home);
-                }
-                if icon_button(ui, &k, Icon::Save, k.dim, &keys("Speichern (⌘S)"), vec2(CW, CH)).clicked() {
-                    app.save(false);
-                }
-                let can_undo = !app.s.undo.is_empty();
-                let can_redo = !app.s.redo.is_empty();
-                if icon_button(ui, &k, Icon::Undo, if can_undo { k.dim } else { k.disabled }, &keys("Rückgängig (⌘Z)"), vec2(CW, CH)).clicked()
-                    && can_undo
-                {
-                    app.undo();
-                }
-                let list = icon_button(ui, &k, Icon::Chevron, k.dim, "Rückgängig-Liste", vec2(18.0, CH));
-                crate::app::syslook::popup(&list).show(|ui| {
-                    if app.s.undo.is_empty() {
-                        ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
-                    }
-                    let labels: Vec<String> = app.s.undo.iter().rev().take(20).map(|(l, _)| l.clone()).collect();
-                    for (i, l) in labels.iter().enumerate() {
-                        if ui.button(crate::i18n::trf("{} rückgängig", &[&crate::i18n::tr_dyn(l)])).clicked() {
-                            for _ in 0..=i {
-                                app.undo();
-                            }
-                        }
-                    }
-                });
-                if icon_button(ui, &k, Icon::Redo, if can_redo { k.dim } else { k.disabled }, &keys("Wiederholen (⇧⌘Z)"), vec2(CW, CH)).clicked()
-                    && can_redo
-                {
-                    app.redo();
-                }
-                let more = icon_button(ui, &k, Icon::More, k.dim, "Weitere Befehle", vec2(CW, CH));
-                crate::app::syslook::popup(&more).show(|ui| {
-                    for (label, id) in [
-                        ("Neue Mindmap", "file.new"),
-                        ("Öffnen …", "file.open"),
-                        ("Speichern unter …", "file.saveAs"),
-                        ("Alles einklappen", "view.collapseAll"),
-                        ("Alles ausklappen", "view.expandAll"),
-                        ("Einpassen", "view.fit"),
-                        ("Importieren …", "file.import"),
-                        ("Präsentation", "view.present"),
-                    ] {
-                        if ui.button(crate::i18n::tr(label)).clicked() {
-                            app.run(id);
-                        }
-                    }
-                });
                 title_right(app, ui, &k, rect, ins, density);
             });
         });

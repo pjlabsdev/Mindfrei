@@ -41,13 +41,14 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 ## Barra de título
 
 - **Salvamento automático:** com a chave ligada, o Mindfrei grava cada alteração imediatamente no arquivo aberto. Só funciona em mapas que já têm arquivo.
-- **Acesso rápido:** Salvar, Desfazer e Refazer ficam sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
+- **Acesso rápido:** os comandos de que você mais precisa, sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
+- **Personalizar o acesso rápido:** o menu **⋯** liga e desliga os comandos comuns. **Mais comandos …** mostra todos os comandos por grupo: adicionar, remover, ordenar, inserir separadores, redefinir, importar e exportar como arquivo. Ali você também escolhe se a barra fica acima ou abaixo da faixa de opções. Mais rápido: clique com o botão direito em um botão da faixa de opções e escolha **Adicionar à barra de acesso rápido**.
 - **Título:** o nome do arquivo. Um ponto depois do nome indica alterações não salvas. Em mapas sem arquivo, aparece aqui o tópico central.
 - **Compartilhar:** exportar ou salvar uma cópia.
 
 ## Faixa de opções e guias
 
-A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde.
+A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.

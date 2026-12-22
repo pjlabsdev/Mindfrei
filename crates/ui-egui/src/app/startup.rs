@@ -59,6 +59,10 @@ impl Mindfrei {
         let mut app = Self {
             s: Session::new(welcome_map()),
             beh: settings.behaviour.clone(),
+            quick: settings.quick.clone(),
+            quick_dlg: None,
+            quick_page: Default::default(),
+            details: None,
             paste_ask: None,
             last_copy: String::new(),
             clip: Default::default(),

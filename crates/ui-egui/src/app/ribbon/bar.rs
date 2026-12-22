@@ -6,11 +6,12 @@ use super::*;
 
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
+    quick::clear_notes(root.ctx());
     let k = Tok::of(app.theme());
     // Wie in Word: Titelleiste, Register und ein Rand rundum ums Menüband in einer Farbe;
     // unter der Karte bleibt derselbe Streifen wie links und rechts (RIM).
     let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { 2.0 + TAB_ROW + CARD_GAP + CARD + RIM };
-    egui::Panel::top("ribbon")
+    let panel = egui::Panel::top("ribbon")
         .exact_size(h)
         .resizable(false)
         .show_separator_line(false)
@@ -78,6 +79,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             });
             keytips::paint(app, &ctx, &tab_rects, file_rect);
         });
+    quick::ribbon_context_menu(app, root.ctx(), panel.response.rect);
 }
 
 /// Breite der Schaltfläche „Weitere“ am rechten Rand.

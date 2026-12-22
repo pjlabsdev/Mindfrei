@@ -307,3 +307,19 @@ fn pen_draws_a_table_and_splits_cells() {
     u.key(Key::Escape, Modifiers::NONE);
     assert!(u.app.tbl.tool == DrawTool::Off);
 }
+
+#[test]
+fn font_window_formats_the_marked_cells() {
+    let mut u = Ui::new(json!([["a", "b"], ["c", "d"]]));
+    u.app.select_cells(u.id, (1, 0), (1, 0));
+    let undo = u.app.s.undo.len();
+    u.app.apply_font_to_cells("Schriftart", vec![("node.font", json!({"family": "Lato", "size": 200.0, "italic": true}))]);
+    let t = u.table();
+    let (on, off) = (t.fmt.look(1, 0, 2, 2), t.fmt.look(1, 1, 2, 2));
+    assert!(on.italic && on.size == Some(200.0) && !off.italic);
+    assert_eq!(u.app.s.map.nodes[u.id].font.as_deref(), Some("Lato"));
+    assert_eq!(u.app.s.undo.len(), undo + 1);
+    // „Absatz“ führt in einer Tabelle zu ihren Eigenschaften
+    u.app.run("dialog.paragraph");
+    assert!(u.app.details.is_none() && u.app.tbl.dlg.is_some());
+}
