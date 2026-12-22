@@ -234,6 +234,12 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Zeilen ↔ Spalten",
     "Format: Wasserzeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
+    "Papierformat: Kopfzeile › Keine Kopfzeile",
+    // Dialog „Raster“ steht schon auf den Standardwerten
+    "Papierformat: Raster einstellen › Punkte",
+    "Papierformat: Raster einstellen › Passend zum Papier",
+    "Papierformat: Raster einstellen › Linke obere Ecke",
+    "Papierformat: Raster einstellen › Standardwerte",
 ];
 
 /// Name ohne angehängtes Tastenkürzel: „Start: Rückgängig (Strg+Z)“ bzw. „(⌘Z)“ → „Start: Rückgängig“.
