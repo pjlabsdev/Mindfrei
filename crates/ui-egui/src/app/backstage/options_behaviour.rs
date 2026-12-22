@@ -59,7 +59,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_space(10.0);
     section(ui, k, "Ziehen am zentralen Thema");
     choice(ui, &mut app.beh.root_drag, &[(RootDrag::Topic, "Nur das Thema verschieben"), (RootDrag::Map, "Ganze Map verschieben"), (RootDrag::Canvas, "Arbeitsfläche verschieben")]);
-    hint(ui, k, "Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.");
+    hint(ui, k, "Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.");
     ui.add_space(10.0);
     section(ui, k, "Kopieren umfasst");
     choice(ui, &mut app.beh.copy_what, &[(CopyWhat::Branch, "Thema mit Unterpunkten"), (CopyWhat::Topic, "Nur das Thema"), (CopyWhat::Text, "Nur Text")]);

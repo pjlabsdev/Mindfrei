@@ -512,15 +512,21 @@ impl Mindfrei {
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
                 } else if center {
                     self.commit_edit();
-                    let swap = ui.input(|i| i.modifiers.shift);
+                    // ohne freie Lage wie bei jedem Punkt: fest, nur Umschalt + Ziehen verschiebt
+                    let shift = ui.input(|i| i.modifiers.shift);
+                    let moving = self.free_move || shift;
+                    let swap = self.free_move && shift;
                     let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag == behaviour::RootDrag::Topic) != swap);
                     self.drag_node = Some(id);
                     self.s.sel = id;
                     self.drag_free_start = None;
                     self.drag_offset_start = self.s.map.nodes[id].offset;
                     self.drag_snap_rest = Vec2::ZERO;
-                    self.drag_moving = true;
-                    self.drag_map = (!alone).then_some(Vec2::ZERO);
+                    self.drag_moving = moving;
+                    self.drag_map = (moving && !alone).then_some(Vec2::ZERO);
+                    if !moving {
+                        self.status = crate::i18n::tr("Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema").to_string();
+                    }
                 }
             }
         }
@@ -528,7 +534,7 @@ impl Mindfrei {
             if let Some(d) = self.drag_map.as_mut() {
                 *d += resp.drag_delta() / z;
                 self.drag_pos = pointer;
-            } else if let Some(id) = self.drag_node {
+            } else if let Some(id) = self.drag_node.filter(|&id| id != self.s.map.root || self.drag_moving) {
                 self.drag_pos = pointer;
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
                 if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !ui.input(|i| i.modifiers.alt)) {
@@ -587,7 +593,7 @@ impl Mindfrei {
                         }
                     }
                 }
-            } else if self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
+            } else if self.drag_node.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
                 self.pan += resp.drag_delta();
             }
         }

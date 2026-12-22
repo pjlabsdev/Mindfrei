@@ -3041,7 +3041,8 @@ Ziehen am zentralen Thema	Arrastrar el tema central
 Nur das Thema verschieben	Mover solo el tema
 Ganze Map verschieben	Mover todo el mapa
 Arbeitsfläche verschieben	Mover el lienzo
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa. Si «Posición libre» está desactivada, el tema queda fijo y solo Mayús + arrastrar lo mueve.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posición libre desactivada: Mayús + arrastrar mueve el tema central
 Kopieren umfasst	Copiar incluye
 Thema mit Unterpunkten	Tema con subtemas
 Kopierte Themen einfügen	Pegar temas copiados

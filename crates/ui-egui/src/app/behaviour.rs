@@ -81,6 +81,7 @@ pub(super) enum PasteImage {
 }
 
 /// Was das Ziehen am zentralen Thema bewegt; Umschalt tauscht Thema und ganze Map.
+/// Ohne freie Lage bleibt es fest, dann bewegt erst Umschalt + Ziehen.
 #[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub(super) enum RootDrag {
     /// nur das zentrale Thema; Äste und Arbeitsfläche bleiben liegen
