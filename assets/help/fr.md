@@ -335,11 +335,11 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Format** propose 70 thèmes de design, dont 15 dans le groupe **Créatif** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, avec son arrière-plan, ses lignes et une police assortie. Choisissez un autre motif ou aucun sous **Arrière-plan** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 82 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Choisissez un autre motif ou aucun sous **Arrière-plan** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
-**Couleurs** change uniquement le jeu de couleurs (66 au choix) ; formes et lignes restent.
+**Couleurs** change uniquement le jeu de couleurs (78 au choix) ; formes et lignes restent.
 
 ## Texte de toute la carte
 

@@ -5,6 +5,9 @@ use super::*;
 impl Scene<'_> {
     /// Fläche und Rand eines Punkts nach der Bildidee; der Text folgt danach.
     pub(in super::super) fn motif_node(&self, pen: &mut dyn Pen, m: Motif, p: &Plate) {
+        if let Motif::Office(o) = m {
+            return self.office_node(pen, o, p);
+        }
         if p.is_text() {
             return self.motif_text(pen, m, p);
         }
@@ -143,6 +146,8 @@ impl Scene<'_> {
             }
             Motif::Pinboard => self.note(pen, p),
             Motif::Pixel => self.pixel_node(pen, p),
+            // oben erledigt
+            Motif::Office(_) => {}
         }
     }
 

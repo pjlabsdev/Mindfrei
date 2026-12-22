@@ -20,6 +20,7 @@ impl Scene<'_> {
             Motif::DeepSea => self.bg_sea(pen, area),
             Motif::Pinboard => self.bg_cork(pen, area),
             Motif::Pixel => self.bg_pixel(pen, area),
+            Motif::Office(o) => self.office_backdrop(pen, o, area),
         }
     }
 

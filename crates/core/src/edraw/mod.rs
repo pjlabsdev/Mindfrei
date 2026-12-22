@@ -144,13 +144,13 @@ pub struct Pal {
 
 /// Alle Designs: erst die eigenen, dann die übrigen.
 pub fn designs() -> &'static [D] {
-    static ALL: LazyLock<Vec<D>> = LazyLock::new(|| own::DESIGNS.iter().chain(data::DESIGNS).cloned().collect());
+    static ALL: LazyLock<Vec<D>> = LazyLock::new(|| own::designs().chain(data::DESIGNS).cloned().collect());
     &ALL
 }
 
 /// Alle Farbschemata: erst die der eigenen Designs, dann die übrigen.
 pub fn palettes() -> &'static [Pal] {
-    static ALL: LazyLock<Vec<Pal>> = LazyLock::new(|| own::PALETTES.iter().chain(data::PALETTES).cloned().collect());
+    static ALL: LazyLock<Vec<Pal>> = LazyLock::new(|| own::palettes().chain(data::PALETTES).cloned().collect());
     &ALL
 }
 
@@ -345,12 +345,12 @@ mod tests {
 
     #[test]
     fn all_designs_and_palettes() {
-        assert_eq!((own::DESIGNS.len(), data::DESIGNS.len()), (15, 55));
-        assert_eq!((own::PALETTES.len(), data::PALETTES.len()), (15, 51));
+        assert_eq!((own::designs().count(), data::DESIGNS.len()), (27, 55));
+        assert_eq!((own::palettes().count(), data::PALETTES.len()), (27, 51));
         let mut names: Vec<&str> = designs().iter().map(|d| d.name).collect();
         names.sort();
         names.dedup();
-        assert_eq!(names.len(), 70, "Namen eindeutig");
+        assert_eq!(names.len(), 82, "Namen eindeutig");
         for d in designs() {
             assert!(palette(d.palette).is_some(), "{}", d.name);
             for t in crate::theme::themes() {
@@ -364,7 +364,7 @@ mod tests {
     /// sich auf jeder Ebene von Fläche oder Hintergrund ab.
     #[test]
     fn own_designs_are_complete_and_readable() {
-        for d in own::DESIGNS {
+        for d in own::designs() {
             assert!(own::motif(d.id).is_some(), "{}", d.name);
             assert!(own::font(d.id).and_then(crate::fonts::canonical).is_some(), "{}: Schrift", d.name);
             let pal = palette(d.palette).unwrap();
@@ -379,7 +379,7 @@ mod tests {
                 }
             }
         }
-        assert!(own::motif(88).is_none() && own::motif(1000).is_none() && own::motif(1016).is_none());
+        assert!(own::motif(88).is_none() && own::motif(1000).is_none() && own::motif(1028).is_none());
     }
 
     /// Aufhellen/Abdunkeln ergibt die Werte, die EdrawMind selbst in die Vorlagen schreibt.

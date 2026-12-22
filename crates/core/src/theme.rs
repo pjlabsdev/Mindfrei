@@ -182,7 +182,7 @@ fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, tex
 /// Designvorlage wie in EdrawMind (siehe [`crate::edraw`]): Farbthema plus Form und Linie je Ebene.
 pub struct Design {
     pub name: &'static str,
-    /// Gruppe in der Galerie: „Kreativ“ (eigene Designs), „Hell“ oder „Dunkel“ (wie in EdrawMind)
+    /// Gruppe in der Galerie: „Kreativ“ oder „Business“ (eigene Designs), „Hell“ oder „Dunkel“ (wie in EdrawMind)
     pub group: &'static str,
     /// Name des Farbthemas (gleich dem Designnamen)
     pub theme: &'static str,
@@ -202,7 +202,7 @@ pub fn designs() -> Vec<Design> {
     let own = |d: &crate::edraw::D| crate::edraw::own::motif(d.id).is_some();
     let mk = |d: &'static crate::edraw::D| Design {
         name: d.name,
-        group: if own(d) { "Kreativ" } else if crate::edraw::is_dark(d) { "Dunkel" } else { "Hell" },
+        group: crate::edraw::own::group(d.id).unwrap_or(if crate::edraw::is_dark(d) { "Dunkel" } else { "Hell" }),
         theme: d.name,
         shape: d.shape(),
         line: d.line(),

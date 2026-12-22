@@ -4,6 +4,9 @@
 
 use super::{B, D, E, L, P, Pal};
 
+mod business;
+pub use business::Office;
+
 /// Bildidee eines eigenen Designs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Motif {
@@ -37,6 +40,8 @@ pub enum Motif {
     Pinboard,
     /// Pixelgrafik
     Pixel,
+    /// eines der Business-Designs
+    Office(Office),
 }
 
 /// Erste Nummer der eigenen Designs; darunter liegen die übrigen Vorlagen.
@@ -61,12 +66,26 @@ const NAMED: [(Motif, &str); 15] = [
 ];
 
 fn entry(id: u16) -> Option<&'static (Motif, &'static str)> {
-    NAMED.get(id.checked_sub(FIRST)? as usize)
+    NAMED.iter().chain(&business::NAMED).nth(id.checked_sub(FIRST)? as usize)
 }
 
 /// Bildidee eines Designs; None bei den übrigen Vorlagen.
 pub fn motif(id: u16) -> Option<Motif> {
     entry(id).map(|e| e.0)
+}
+
+/// Gruppe eines eigenen Designs in der Galerie.
+pub fn group(id: u16) -> Option<&'static str> {
+    motif(id).map(|m| if matches!(m, Motif::Office(_)) { "Business" } else { "Kreativ" })
+}
+
+/// Alle eigenen Designs: erst die kreativen, dann die für Geschäftliches.
+pub(super) fn designs() -> impl Iterator<Item = &'static D> {
+    DESIGNS.iter().chain(&business::DESIGNS)
+}
+
+pub(super) fn palettes() -> impl Iterator<Item = &'static Pal> {
+    PALETTES.iter().chain(&business::PALETTES)
 }
 
 /// Schrift, die ein eigenes Design mitbringt.
@@ -117,7 +136,7 @@ const fn d(id: u16, name: &'static str, cycle: u8, bg: P, levels: [L; 5], w: [f3
 const NAVY: P = c(0x1d2b3a);
 const INK: P = c(0x26231f);
 
-pub(super) static DESIGNS: &[D] = &[
+static DESIGNS: &[D] = &[
     d(1001, "Liniennetz", 8, c(0xf7f5ef), [l(11, WHITE, NAVY, 5.0, 0.0, NAVY), l(11, WHITE, A, 4.0, 0.0, NAVY), plain(NAVY), plain(NAVY), l(1, NAVY, P::NONE, 0.0, 4.0, WHITE)], [7.0, 5.0, 3.5], A),
     d(1002, "Sternbild", 6, c(0x0b1030), [l(4, A, P::NONE, 0.0, 0.0, c(0x2a2140)), l(11, c(0x1a2252), A, 1.4, 0.0, c(0xf4f2ff)), plain(c(0xe2e6ff)), plain(c(0xc3cbf5)), l(11, c(0x1a2252), A, 1.4, 0.0, c(0xf4f2ff))], [1.6, 1.2, 1.0], A),
     d(1003, "Buntglas", 7, c(0xfaf6ec), [l(10, A, NAVY, 5.0, 0.0, WHITE), l(1, A, NAVY, 4.0, 6.0, WHITE), plain(INK), plain(INK), l(1, A, NAVY, 4.0, 6.0, WHITE)], [7.0, 5.0, 4.0], A),
@@ -139,7 +158,7 @@ const fn p(id: u16, name: &'static str, en: &'static str, acc: [u32; 10]) -> Pal
     Pal { id, name, en, acc }
 }
 
-pub(super) static PALETTES: &[Pal] = &[
+static PALETTES: &[Pal] = &[
     p(201, "Liniennetz", "Transit map", [0x1d2b3a, 0xe4412e, 0x1f7bd6, 0x22a35a, 0xf2a900, 0x8e44ad, 0x00a3a3, 0xd6336c, 0x8a6240, 0x5f6b7a]),
     p(202, "Sternbild", "Constellation", [0xffe6a8, 0x9ad1ff, 0xffd27a, 0xc5b3ff, 0x8ff0d9, 0xffb3c7, 0xf7f4ff, 0xa8b8ff, 0xffc49a, 0xd8f59a]),
     p(203, "Buntglas", "Stained glass", [0x8e1f3d, 0x1f5fa8, 0xc0392b, 0x1f7f56, 0xb5651d, 0x6b3fa0, 0x137c8b, 0xa6286a, 0x3f6b1f, 0x33479e]),

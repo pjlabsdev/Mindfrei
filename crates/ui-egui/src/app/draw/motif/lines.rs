@@ -13,6 +13,12 @@ fn chamfer(a: Pos2, b: Pos2, vertical: bool) -> Vec<Pos2> {
     pts.iter().map(|v| if vertical { pos2(v.y, v.x) } else { *v }).collect()
 }
 
+/// Rechter Winkel über die Mitte.
+fn elbow(a: Pos2, b: Pos2, vertical: bool) -> Vec<Pos2> {
+    let m = a.lerp(b, 0.5);
+    if vertical { vec![a, pos2(a.x, m.y), pos2(b.x, m.y), b] } else { vec![a, pos2(m.x, a.y), pos2(m.x, b.y), b] }
+}
+
 /// Linienzug, am Ende um `cut` gekürzt.
 fn trim_end(pts: &[Pos2], cut: f32) -> Vec<Pos2> {
     let mut v = pts.to_vec();
@@ -36,10 +42,8 @@ impl Scene<'_> {
         if !detour {
             match m {
                 Motif::Metro | Motif::Circuit => return chamfer(a, b, vertical),
-                Motif::Drafting | Motif::Pixel | Motif::Glass => {
-                    let k = if vertical { a.y + (b.y - a.y) * 0.5 } else { a.x + (b.x - a.x) * 0.5 };
-                    return if vertical { vec![a, pos2(a.x, k), pos2(b.x, k), b] } else { vec![a, pos2(k, a.y), pos2(k, b.y), b] };
-                }
+                Motif::Drafting | Motif::Pixel | Motif::Glass => return elbow(a, b, vertical),
+                Motif::Office(o) if office::angular(o) => return elbow(a, b, vertical),
                 Motif::Stars | Motif::Folded => return vec![a, b],
                 Motif::Pinboard => {
                     // Schnur hängt durch
@@ -66,6 +70,7 @@ impl Scene<'_> {
             Motif::Metro => w * 0.95,
             Motif::Stars => w * 3.0,
             Motif::Circuit | Motif::DeepSea | Motif::Contours => w * 1.6,
+            Motif::Office(o) => office::mark(o, w),
             _ => 0.0,
         };
         let cut;
@@ -199,6 +204,7 @@ impl Scene<'_> {
                 pen.polyline(pts, w, col, false);
                 pen.polyline(pts, w * 0.35, mix(col, Color32::WHITE, 0.35), false);
             }
+            Motif::Office(o) => self.office_edge(pen, o, pts, w, col, small),
             Motif::Pixel => {
                 let s = w.max(1.5);
                 for (p, _) in along(pts, s * 1.9) {

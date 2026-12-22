@@ -42,7 +42,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
-- **70 design themes and 66 color schemes** (15 of them complete visual ideas such as a transit map, stained glass or a pinboard), rainbow branches, numbering, backgrounds with
+- **82 design themes and 78 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, key figures or an org chart), rainbow branches, numbering, backgrounds with
   patterns
 - **Grid:** dots, lines or crosses with adjustable spacing, major lines and color, snapping while
   dragging, optionally printed
