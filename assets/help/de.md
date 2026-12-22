@@ -185,7 +185,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Link und Anhang
 
-- **Link** hinterlegt eine Webadresse oder eine Datei. Ein `Alt`-Klick auf den Punkt (oder ein Klick auf das Linksymbol) öffnet sie. `⌘K` fügt einen Link ein.
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.

@@ -119,9 +119,10 @@ pub(super) fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Co
             }
         }
         Icon::Link => {
-            g.rect(1.5, 5.5, 7.0, 5.0, 2.5, None, Some(c));
-            g.rect(7.5, 5.5, 7.0, 5.0, 2.5, None, Some(accent));
-            g.line(&[(5.5, 8.0), (10.5, 8.0)], c, 1.2);
+            let [a, b, bar] = crate::app::draw::link_glyph(r.center(), side);
+            for (pts, col) in [(a, c), (b, c), (bar, accent)] {
+                p.add(egui::Shape::line(pts, Stroke::new(1.3 * g.s, col)));
+            }
         }
         Icon::LayoutMind => {
             g.rect(5.5, 6.5, 5.0, 3.0, 1.5, Some(accent), None);

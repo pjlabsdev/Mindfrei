@@ -185,7 +185,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Link e anexo
 
-- **Link** guarda um endereço web ou um arquivo. `Alt`-clique no tópico (ou um clique no ícone do link) o abre. `⌘K` insere um link.
+- **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link.
 - **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
 - **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
 - **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.

@@ -13,6 +13,7 @@ pub mod imaging;
 pub mod import;
 pub mod kiwi;
 pub mod layout;
+pub mod links;
 pub mod media;
 pub mod mm;
 pub mod model;

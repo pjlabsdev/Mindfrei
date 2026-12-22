@@ -234,7 +234,7 @@ pub fn node_shape<'a>(map: &Map, n: &'a crate::model::Node) -> Option<&'a str> {
 
 pub(super) fn markers_w(n: &crate::model::Node) -> f32 {
     (if n.note.is_empty() { 0.0 } else { 14.0 })
-        + if n.link.is_some() { 14.0 } else { 0.0 }
+        + if n.link.is_some() { LINK_W } else { 0.0 }
         + if n.comments().is_empty() { 0.0 } else { 15.0 }
         + if n.prop(crate::model::P_ATTACH).is_some() { 13.0 } else { 0.0 }
         + if n.locked() { 13.0 } else { 0.0 }

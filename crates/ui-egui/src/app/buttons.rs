@@ -243,6 +243,9 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Bildformat: Rahmen › Kein Rahmen",
     "Bildformat: Zuschneiden › Original",
     "Bildformat: Zuschneiden › 3:2",
+    "Einfügen: Clipart › Objekte Zeichen",
+    "Format: Hintergrund › Keiner",
+    "Format: Hintergrund › Keines",
 ];
 
 /// Regler für Helligkeit, Kontrast und Sättigung stehen schon auf 0: der Klick trifft genau die Mitte.

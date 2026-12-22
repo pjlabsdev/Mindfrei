@@ -117,7 +117,7 @@ impl Mindfrei {
         if let Some(src) = self.link_pick.take() {
             if src != id {
                 self.exec("node.linkTo", json!({"id": src, "target": id}));
-                self.status = "Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin".into();
+                self.status = crate::i18n::tr("Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin").into();
             }
             self.s.sel = src;
             return true;
@@ -125,29 +125,39 @@ impl Mindfrei {
         false
     }
 
-    /// ⌘/Strg-Klick auf einen Punkt mit Link: interne Links springen, sonst öffnen.
+    /// Link eines Punkts öffnen: Punkte der Map anspringen, Adressen im Browser, Dateien im System.
     pub(in crate::app) fn follow_link(&mut self, ctx: &egui::Context, id: NodeId) {
-        let Some(l) = self.s.map.nodes[id].link.clone() else { return };
-        if let Some(uid) = l.strip_prefix('#') {
-            if let Some(t) = self.s.map.nodes.iter().position(|n| n.alive && n.uid == uid) {
-                self.reveal(t);
-                self.s.sel = t;
-                self.center_on = Some(t);
-                return;
+        use mindfrei_core::links::{resolve, LinkTarget};
+        let Some(l) = self.s.map.nodes.get(id).and_then(|n| n.link.clone()) else { return };
+        let base = self.s.path.as_deref().and_then(std::path::Path::parent);
+        match resolve(&l, base) {
+            Some(LinkTarget::Topic(uid)) => match self.s.map.nodes.iter().position(|n| n.alive && n.uid == uid) {
+                Some(t) => {
+                    self.commit_edit();
+                    self.multi.clear();
+                    self.sel_arrow = None;
+                    self.deselected = None;
+                    // liegt das Ziel außerhalb des Fokus, den Fokus beenden – sonst bliebe es unsichtbar
+                    if self.view_root.is_some_and(|r| r != t && !self.s.map.is_ancestor(r, t)) {
+                        self.view_root = None;
+                    }
+                    self.reveal(t);
+                    self.s.sel = t;
+                    self.center_on = Some(t);
+                }
+                None => self.status = crate::i18n::tr("Der verlinkte Punkt ist nicht mehr in der Map").into(),
+            },
+            Some(LinkTarget::Url(u)) => {
+                self.status = crate::i18n::trf("Link geöffnet: {}", &[&u]);
+                ctx.open_url(egui::OpenUrl::new_tab(u));
             }
-        }
-        if l.contains("://") || l.starts_with("mailto:") {
-            ctx.open_url(egui::OpenUrl::new_tab(l));
-            return;
-        }
-        // Dateipfad: relativ zur Map-Datei, direkt mit dem System öffnen (auch C:\… unter Windows)
-        let mut p = std::path::PathBuf::from(&l);
-        if p.is_relative() {
-            if let Some(dir) = self.s.path.as_deref().and_then(std::path::Path::parent) {
-                p = dir.join(p);
+            Some(LinkTarget::File(p)) if p.exists() => {
+                self.status = crate::i18n::trf("Link geöffnet: {}", &[&p.display()]);
+                crate::app::render::open_with_system(&p);
             }
+            Some(LinkTarget::File(p)) => self.status = crate::i18n::trf("Datei nicht gefunden: {}", &[&p.display()]),
+            None => {}
         }
-        crate::app::render::open_with_system(&p);
     }
 
     pub(in crate::app) fn context_menu_node(&mut self, ui: &mut Ui) {
@@ -163,6 +173,10 @@ impl Mindfrei {
         }
         if ui.add_enabled(one, egui::Button::new(crate::i18n::tr("Text bearbeiten"))).clicked() {
             self.start_edit(self.s.sel, false, None);
+            ui.close();
+        }
+        if self.s.map.nodes[self.s.sel].link.is_some() && ui.add_enabled(one, egui::Button::new(crate::i18n::tr("Link öffnen"))).clicked() {
+            self.run("node.openLink");
             ui.close();
         }
         ui.separator();

@@ -185,7 +185,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Link and attachment
 
-- **Link** stores a web address or a file. `Alt`-click the topic (or click the link icon) to open it. `⌘K` inserts a link.
+- **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link.
 - **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
 - **Two-way links** (under Content › More) connects two topics with each other.
 - **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.

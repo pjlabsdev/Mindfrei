@@ -350,6 +350,13 @@ impl Mindfrei {
             })
         };
 
+        // Link-Zeichen unter dem Zeiger, wenn ein einfacher Klick es öffnen soll
+        let link_opens = self.beh.link_mark_opens;
+        let link_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| link_opens && n == draw::LINK_MARK).map(|(i, _)| i) };
+        if self.edit.is_none() && resp.hover_pos().and_then(link_hit).is_some() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+
         if tb_click.is_none() && resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
@@ -376,7 +383,9 @@ impl Mindfrei {
                     self.mini_hidden_for = None;
                     self.deselected = None;
                     if self.pick_click(id) {
-                    } else if alt || (self.beh.link_click && draw::icon_hit(pos).is_some_and(|(i, n)| i == id && n == draw::LINK_MARK)) {
+                    } else if link_hit(pos) == Some(id) && resp.double_clicked() {
+                        // zweiter Klick eines Doppelklicks: der Link ist schon offen
+                    } else if alt || link_hit(pos) == Some(id) {
                         self.s.sel = id;
                         let c = ui.ctx().clone();
                         self.follow_link(&c, id);
@@ -436,7 +445,9 @@ impl Mindfrei {
                 None => {}
             }
         } else if resp.double_clicked() && tb_click.is_none() {
-            if let Some(id) = pointer.and_then(hit_node) {
+            if pointer.and_then(link_hit).is_some() {
+                // Doppelklick auf das Link-Zeichen öffnet nur den Link
+            } else if let Some(id) = pointer.and_then(hit_node) {
                 if pointer.and_then(draw::icon_hit).is_some_and(|(i, n)| i == id && n == draw::IMAGE_MARK) {
                     // Doppelklick auf das Bild öffnet wie in Office seine Werkzeuge, auf den Text das Bearbeiten
                     self.commit_edit();
@@ -654,7 +665,7 @@ impl Mindfrei {
                         if !tip.is_empty() {
                             tip.push_str("\n\n");
                         }
-                        let how = if self.beh.link_click { "(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)" } else { "(Alt-Klick öffnet den Link)" };
+                        let how = if self.beh.link_mark_opens { "(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)" } else { "(Alt-Klick öffnet den Link)" };
                         tip.push_str(&format!("{l}\n{}", crate::i18n::tr(how)));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
