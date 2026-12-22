@@ -77,7 +77,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - El mapa está sobre un lienzo que se desplaza con el botón derecho del ratón, manteniendo pulsada la barra espaciadora o con las barras de desplazamiento.
 - `⌘` más la rueda del ratón hace zoom; en el trackpad también puede pellizcar con dos dedos.
 - Arrastrar en un espacio vacío dibuja un rectángulo de selección (en la configuración puede cambiarlo para que desplace el lienzo).
-- Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados.
+- Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**.
 - Sobre el tema seleccionado aparece una pequeña barra de formato con fuente, tamaño, negrita y color (se puede desactivar en la configuración).
 
 ## Barra de estado y panel lateral

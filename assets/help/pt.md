@@ -77,7 +77,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - O mapa fica sobre uma área de trabalho que você move com o botão direito do mouse, segurando a barra de espaço ou com as barras de rolagem.
 - `⌘` mais a roda do mouse aplica zoom; no trackpad você também pode pinçar com dois dedos.
 - Arrastar em um espaço vazio desenha um retângulo de seleção (nas configurações você pode trocar para mover a área de trabalho).
-- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados.
+- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados. Em um tópico, recortar, copiar e colar vêm primeiro; depois, o texto, **Adicionar** (link, comentário, nota …), **Fonte …** e **Parágrafo …**; se tiver uma imagem, também **Alterar imagem …** e **Salvar imagem …**.
 - Sobre o tópico selecionado aparece uma pequena barra de formatação com fonte, tamanho, negrito e cor (pode ser desligada nas configurações).
 
 ## Barra de status e painel lateral

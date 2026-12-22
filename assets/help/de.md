@@ -77,7 +77,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Die Map liegt auf einer Arbeitsfläche, die Sie mit der rechten Maustaste, mit gedrückter Leertaste oder mit den Scrollbalken verschieben.
 - `⌘` plus Mausrad zoomt, auf dem Trackpad auch das Zusammenziehen mit zwei Fingern.
 - Ziehen im Leeren zieht einen Auswahlrahmen auf (in den Einstellungen umstellbar auf Verschieben der Fläche).
-- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen.
+- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen. Beim Punkt stehen Ausschneiden, Kopieren und Einfügen oben, darunter Text, **Hinzufügen** (Link, Kommentar, Notiz …), **Schriftart …** und **Absatz …**; hat er ein Bild, auch **Bild ändern …** und **Bild speichern …**.
 - Über dem ausgewählten Punkt erscheint eine kleine Formatleiste mit Schrift, Größe, Fett und Farbe (abschaltbar in den Einstellungen).
 
 ## Statusleiste und Seitenleiste

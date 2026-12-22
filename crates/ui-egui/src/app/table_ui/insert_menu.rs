@@ -74,11 +74,8 @@ pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
 }
 
 /// Menüeintrag mit Symbol.
-pub(super) fn item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, enabled: bool) -> egui::Response {
-    let r = ui.add_enabled(enabled, egui::Button::new(format!("       {}", crate::i18n::tr(label))));
-    let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(16.0, 16.0)), icon, c, a);
-    r
+pub(super) fn item(ui: &mut Ui, _k: &Tok, icon: Icon, label: &str, enabled: bool) -> egui::Response {
+    crate::app::syslook::icon_item(ui, icon, label, enabled)
 }
 
 /// Schnelltabelle mit Vorschau.

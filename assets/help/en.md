@@ -77,7 +77,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The map lies on a canvas that you move with the right mouse button, by holding the space bar or with the scroll bars.
 - `⌘` plus the mouse wheel zooms; on a trackpad you can also pinch with two fingers.
 - Dragging on empty space draws a selection box (you can switch this to moving the canvas in the settings).
-- Right-clicking a topic or empty space opens a context menu with the matching commands.
+- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**.
 - A small format bar with font, size, bold and color appears above the selected topic (it can be turned off in the settings).
 
 ## Status bar and side panel
