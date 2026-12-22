@@ -53,7 +53,7 @@ fn windows_open_and_close() {
     for dlg in MacroUi::samples() {
         let mut a = app(Map::new("Mitte"));
         a.macros = dlg;
-        a.s.recorder = Some(macros::Recorder::new(a.s.map.root));
+        a.s.recorder = Some(macros::Recorder::new(&a.s));
         let ctx = egui::Context::default();
         for enter in [false, false, true, false] {
             let mut raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1300.0, 900.0))), ..Default::default() };

@@ -133,6 +133,7 @@ Pick one package from the latest [release](../../releases):
 | `mindfrei-linux-x86_64.AppImage` | other Linux systems with glibc 2.35 or later, a single file without installation |
 | `mindfrei-linux-x86_64.zip` | Linux x64, portable (`mindfrei`, `mindfrei-cli`, desktop file and icons) |
 
+Releases up to 0.6.0 contain only the zip files.
 The Windows installer needs no administrator rights and does not change which program opens your files.
 Mindfrei can update itself, except as a deb or rpm package: there it tells you about the new version, and you
 install the new package. `SHA256SUMS.txt` lists the checksums of all packages.

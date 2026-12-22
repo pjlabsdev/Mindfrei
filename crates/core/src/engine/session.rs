@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None, recorder: None }
+        Session { map, path: None, dirty: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, disk: None, recorder: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -84,20 +84,33 @@ impl Session {
         }
     }
 
-    /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
-    pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
+    /// Darf der Befehl jetzt laufen? Ergebnis: seine Beschreibung und der Punkt, für den er gilt.
+    fn ready(&self, id: &str, params: &Json) -> Result<(&'static CommandSpec, NodeId)> {
         let spec = find_command(id).ok_or_else(|| format!("unbekannter Befehl: {id}"))?;
         // `path` und `find` bedeuten je nach Befehl auch Dateipfad bzw. Suchtext: dann gilt die Auswahl
         // eine ungültige Zahl als id ist immer ein Fehler (sonst träfe der Befehl still die Auswahl)
         if params.get("id").is_some_and(|v| v.is_number()) {
-            self.target(&params).map_err(|e| format!("{id}: {e}"))?;
+            self.target(params).map_err(|e| format!("{id}: {e}"))?;
         }
-        let target = self.target(&params).unwrap_or(self.sel);
+        let target = self.target(params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
         if crate::more::LOCK_GUARDED.contains(&id) && crate::more::locked_in(&self.map, target, matches!(id, "node.delete" | "edit.cut")) {
             return Err(format!("{id}: das Thema ist gesperrt (Start → Sperren hebt es auf)"));
         }
-        let before = spec.undoable.then(|| (self.map.clone(), self.sel, self.dirty));
+        Ok((spec, target))
+    }
+
+    /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
+    pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
+        let (spec, target) = self.ready(id, &params)?;
+        self.carry_out(spec, target, params)
+    }
+
+    fn carry_out(&mut self, spec: &'static CommandSpec, target: NodeId, params: Json) -> Result<Json> {
+        let id = spec.id;
+        let before = (spec.undoable && !self.bundled).then(|| (self.map.clone(), self.sel, self.dirty));
+        let places = STRUCTURE_CMDS.contains(&id).then(|| Places::of(&self.map));
+        let (nodes, quiet, bundled) = (self.map.nodes.len(), self.quiet, self.bundled);
         let path_before = self.path.clone();
         self.new_document = false;
         if !self.quiet {
@@ -106,36 +119,32 @@ impl Session {
         let ticket = self.rec_prepare(id, target, &params);
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
+        (self.quiet, self.bundled) = (quiet, bundled);
         match ran {
             Ok(v) => {
-                if let Some((map, sel, _)) = &before {
-                    if self.map.nodes.len() > map.nodes.len() || matches!(id, "node.reparent" | "node.indent") || id.starts_with("edit.") {
-                        if let Err(e) = self.map.check_depth() {
-                            self.map = map.clone();
-                            self.sel = *sel;
-                            self.rec_failed(ticket);
-                            return Err(format!("{id}: {e}"));
+                if spec.undoable && (self.map.nodes.len() > nodes || matches!(id, "node.reparent" | "node.indent") || id.starts_with("edit.")) {
+                    if let Err(e) = self.map.check_depth() {
+                        if let Some(before) = before {
+                            (self.map, self.sel, self.dirty) = before;
                         }
+                        self.rec_failed(ticket);
+                        return Err(format!("{id}: {e}"));
                     }
                 }
-                if let Some((map, _, _)) = &before {
-                    if STRUCTURE_CMDS.contains(&id) {
-                        drop_stale_bends(map, &mut self.map);
-                    }
+                if let Some(places) = &places {
+                    drop_stale_bends(places, &mut self.map);
                 }
-                let changed = id == "edit.copy" || before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
-                self.rec_done(ticket, &v, changed);
-                if let Some((map, _, _)) = before {
-                    // nur echte Änderungen kommen in den Verlauf
+                // nur echte Änderungen kommen in den Verlauf
+                let changed = before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
+                self.rec_done(ticket, &v, changed || id == "edit.copy");
+                if let Some((map, _, _)) = before.filter(|_| changed) {
+                    self.dirty = true;
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
-                    if map != self.map && !self.quiet && self.path == path_before && !self.new_document {
+                    if !self.quiet && self.path == path_before && !self.new_document {
                         self.undo.push((spec.label.to_string(), map));
                         self.trim_undo();
                         self.redo.clear();
-                        self.dirty = true;
                         self.rec_undoable();
-                    } else if map != self.map {
-                        self.dirty = true;
                     }
                 }
                 if self.new_document || self.path != path_before {
@@ -148,23 +157,55 @@ impl Session {
             }
             Err(e) => {
                 self.rec_failed(ticket);
-                if let Some((map, sel, dirty)) = before {
-                    self.map = map;
-                    self.sel = sel;
-                    self.dirty = dirty;
+                if let Some(before) = before {
+                    (self.map, self.sel, self.dirty) = before;
                 }
                 Err(format!("{id}: {e}"))
             }
         }
     }
 
-    /// Führt einen Befehl für mehrere Punkte aus – als ein einziger Schritt im Verlauf.
+    /// Führt einen Befehl für mehrere Punkte aus – als ein einziger Schritt im Verlauf, mit `quiet`
+    /// (ein Regler wird gezogen) ohne eigenen.
     pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
         let before = self.map.clone();
-        let mut ok = 0;
-        self.rec_begin(id);
-        self.quiet = true;
-        let mut last_err = None;
+        let (sel, dirty) = (self.sel, self.dirty);
+        let was_quiet = std::mem::replace(&mut self.quiet, true);
+        if !was_quiet {
+            self.rec_begin(id);
+        }
+        // Zuerst ohne eigene Kopie der Map je Punkt. Scheitert einer mittendrin, von vorn und mit
+        // Kopien: Dann bleibt nur dieser eine, wie er war. Bilder umzurechnen dauert länger als jede
+        // Kopie, das soll nie zweimal nötig sein.
+        self.bundled = self.recorder.is_none() && !matches!(id, "image.transform" | "image.compress");
+        let quick = if self.bundled { self.each(ids, id, &params) } else { None };
+        let (ok, last_err) = quick.unwrap_or_else(|| {
+            if std::mem::take(&mut self.bundled) {
+                (self.map, self.sel, self.dirty) = (before.clone(), sel, dirty);
+            }
+            self.each(ids, id, &params).unwrap_or_default()
+        });
+        (self.quiet, self.bundled) = (was_quiet, false);
+        if ok == 0 {
+            return Err(last_err.unwrap_or_else(|| "nichts zu tun".into()));
+        }
+        if before != self.map {
+            self.dirty = true;
+            if !self.quiet {
+                let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
+                self.rec_undoable();
+                self.undo.push((format!("{label} ({ok}×)"), before));
+                self.trim_undo();
+                self.redo.clear();
+            }
+        }
+        Ok(ok)
+    }
+
+    /// Derselbe Befehl für jeden Punkt. Ergebnis: wie oft er gelang und der letzte Fehler; `None`,
+    /// wenn er gebündelt mittendrin scheiterte und die Map deshalb halb geändert ist.
+    fn each(&mut self, ids: &[NodeId], id: &str, params: &Json) -> Option<(usize, Option<String>)> {
+        let (mut ok, mut last_err) = (0, None);
         for &n in ids {
             if n >= self.map.nodes.len() || !self.map.nodes[n].alive {
                 continue;
@@ -173,25 +214,20 @@ impl Session {
             if let Some(o) = p.as_object_mut() {
                 o.insert("id".into(), json!(n));
             }
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.execute(id, p))).unwrap_or_else(|_| Err("interner Fehler".into()));
-            match r {
+            let mut begun = false;
+            let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let (spec, target) = self.ready(id, &p)?;
+                begun = true;
+                self.carry_out(spec, target, p)
+            }));
+            match ran.unwrap_or_else(|_| Err("interner Fehler".into())) {
                 Ok(_) => ok += 1,
+                // steht der Fehler schon vorher fest (gesperrt, passt hier nicht), ist nichts geändert
+                Err(_) if begun && self.bundled => return None,
                 Err(e) => last_err = Some(e),
             }
         }
-        self.quiet = false;
-        if ok == 0 {
-            return Err(last_err.unwrap_or_else(|| "nichts zu tun".into()));
-        }
-        if before != self.map {
-            let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");
-            self.rec_undoable();
-            self.undo.push((format!("{label} ({ok}×)"), before));
-            self.trim_undo();
-            self.redo.clear();
-            self.dirty = true;
-        }
-        Ok(ok)
+        Some((ok, last_err))
     }
 
     /// Führt mehrere Befehle als einen Schritt im Verlauf aus – alle oder keinen.
@@ -199,9 +235,9 @@ impl Session {
         let (before, sel, dirty) = (self.map.clone(), self.sel, self.dirty);
         let first = steps.iter().map(|s| s.0).find(|c| crate::macros::allowed(c)).unwrap_or_default().to_string();
         self.rec_begin(&first);
-        self.quiet = true;
+        (self.quiet, self.bundled) = (true, self.recorder.is_none());
         let ran: Result<Vec<Json>> = steps.into_iter().map(|(id, p)| self.execute(id, p)).collect();
-        self.quiet = false;
+        (self.quiet, self.bundled) = (false, false);
         if ran.is_err() {
             self.rec_rollback(&first);
             (self.map, self.sel, self.dirty) = (before, sel, dirty);
@@ -222,6 +258,7 @@ impl Session {
         let first = steps.iter().map(|s| s.0).find(|c| crate::macros::allowed(c)).unwrap_or_default().to_string();
         self.rec_begin(&first);
         let was_quiet = std::mem::replace(&mut self.quiet, true);
+        self.bundled = self.recorder.is_none();
         let mut res = Ok(());
         'steps: for (id, params) in steps {
             let targets: Vec<Option<NodeId>> = if ids.is_empty() { vec![None] } else { ids.iter().copied().map(Some).collect() };
@@ -236,18 +273,20 @@ impl Session {
                 }
             }
         }
-        self.quiet = was_quiet;
+        (self.quiet, self.bundled) = (was_quiet, false);
         if res.is_err() {
             self.rec_rollback(&first);
             (self.map, self.sel, self.dirty) = before;
             return res;
         }
-        if before.0 != self.map && !self.quiet {
-            self.rec_undoable();
-            self.undo.push((label.to_string(), before.0));
-            self.trim_undo();
-            self.redo.clear();
+        if before.0 != self.map {
             self.dirty = true;
+            if !self.quiet {
+                self.rec_undoable();
+                self.undo.push((label.to_string(), before.0));
+                self.trim_undo();
+                self.redo.clear();
+            }
         }
         Ok(())
     }

@@ -106,7 +106,7 @@ fn all_or_nothing() {
     let e = s.execute("macro.run", json!({"name": "Zweites fett", "ids": [b, c]})).unwrap_err();
     assert!(e.contains("Schritt 2"), "{e}");
     assert!(s.map == before.0 && s.undo.len() == before.1 && s.sel == before.2);
-    assert!(!s.quiet);
+    assert!(!s.quiet && !s.bundled);
     assert!(s.execute("macro.run", json!({"name": "gibt es nicht"})).is_err());
 }
 
@@ -287,6 +287,26 @@ fn the_shown_page() {
     let before = s.map.clone();
     assert!(s.execute("macro.run", json!({"name": "Ideenseite", "ids": [a, b]})).unwrap_err().contains("wechselt die Seite"));
     assert!(s.map == before);
+}
+
+/// Die Aufnahme beginnt auf der gezeigten Seite, und Nummern von Themen gelten nur dort.
+#[test]
+fn recording_on_another_page() {
+    let (mut s, [a, ..]) = session();
+    run(&mut s, "page.add", json!({}));
+    let [x, y, z] = ["X", "Y", "Z"].map(|t| s.map.add_child(s.map.root, t));
+    s.sel = x;
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "node.font", json!({"id": y, "bold": true}));
+    run(&mut s, "macro.stop", json!({"name": "Nachbar fett"}));
+    run(&mut s, "macro.run", json!({"name": "Nachbar fett", "id": y}));
+    assert!(s.map.nodes[z].bold, "der Nachbar, nicht das Thema selbst");
+    // dieselbe Nummer auf der anderen Seite ist ein anderes Thema
+    run(&mut s, "macro.record", json!({}));
+    s.rec_typed("node.set", a, json!({"note": "hier"}));
+    s.map.switch_page(0).unwrap();
+    s.rec_typed("node.set", a, json!({"note": "dort"}));
+    assert_eq!(s.recorder.as_ref().unwrap().len(), 2);
 }
 
 /// Eine Karte in eine Spalte ziehen meint die Spalte mit diesem Namen, auch in einer anderen Map.

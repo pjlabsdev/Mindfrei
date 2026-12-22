@@ -51,8 +51,8 @@ struct Pending {
 }
 
 impl Recorder {
-    pub fn new(sel: NodeId) -> Self {
-        Recorder { focus: Some(sel), ..Default::default() }
+    pub fn new(s: &Session) -> Self {
+        Recorder { focus: Some(s.sel), page: s.map.page_index, ..Default::default() }
     }
 
     pub fn steps(&self) -> Vec<Step> {
@@ -172,10 +172,11 @@ impl Session {
     /// Die Oberfläche hat gerade etwas ohne Befehl geändert (Tippen, Ziehen): als diesen Befehl
     /// aufzeichnen. Er gehört zum letzten Verlaufsschritt; beim Weitertippen zählt nur der letzte Stand.
     pub fn rec_typed(&mut self, cmd: &str, id: NodeId, params: Json) {
-        let Some(steps) = self.recorder.as_ref().filter(|r| !r.busy).map(Recorder::len) else { return };
+        let Some((steps, page)) = self.recorder.as_ref().filter(|r| !r.busy).map(|r| (r.len(), r.page)) else { return };
         let ticket = self.rec_prepare(cmd, id, &with_id(cmd, id, params));
         if let (Some(Some(w)), Some(r)) = (&ticket.0, self.recorder.as_mut()) {
-            let last = r.groups.last_mut().and_then(|g| g.steps.last_mut());
+            // die Nummer eines Themas gilt nur auf seiner Seite
+            let last = r.groups.last_mut().filter(|_| page == r.page).and_then(|g| g.steps.last_mut());
             if let Some(x) = last.filter(|x| x.target == id && x.step.cmd == cmd && same_property(&x.step.params, &w.step.params)) {
                 x.step.params.clone_from(&w.step.params);
                 r.busy = false;

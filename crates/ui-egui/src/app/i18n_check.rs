@@ -299,7 +299,7 @@ impl Check {
         c.app.tools = Default::default();
         for dlg in super::macros_ui::MacroUi::samples() {
             c.app.macros = dlg;
-            c.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(c.app.s.sel));
+            c.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(&c.app.s));
             c.frames("Makros");
         }
         c.macro_menu();

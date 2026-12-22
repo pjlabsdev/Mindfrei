@@ -111,7 +111,7 @@ pub fn specs() -> Vec<CommandSpec> {
             if s.recorder.is_some() {
                 return Err("Es wird schon ein Makro aufgezeichnet".into());
             }
-            s.recorder = Some(Recorder::new(s.sel));
+            s.recorder = Some(Recorder::new(s));
             Ok(json!({"recording": true}))
         }),
         spec("macro.stop", "Aufnahme beenden", "{name: string, replace?: bool (vorhandenes mit diesem Namen ersetzen)} – Aufnahme beenden und speichern", |s, p| {

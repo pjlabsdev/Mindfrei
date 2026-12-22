@@ -21,9 +21,10 @@ pub(super) fn command(s: &mut Session, p: &Json) -> Result<Json> {
     if m.steps.len().saturating_mul(starts.len()) > MAX_RUN {
         return Err(format!("Das Makro ist zu lang für so viele Themen (höchstens {MAX_RUN} Schritte)"));
     }
-    let (requests, quiet) = (s.ui_requests.len(), std::mem::replace(&mut s.quiet, true));
+    let requests = s.ui_requests.len();
+    // gilt bis zum Ende dieses Befehls, danach stellt `execute` den alten Zustand her
+    (s.quiet, s.bundled) = (true, true);
     let ran = run(s, &m.steps, &starts);
-    s.quiet = quiet;
     // „Text bearbeiten“ und Dateifenster gehören nicht zu einem Makro
     s.ui_requests.truncate(requests);
     let (focus, topics) = ran?;
@@ -40,7 +41,7 @@ fn run(s: &mut Session, steps: &[Step], starts: &[NodeId]) -> Result<(NodeId, us
             return Err("Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal".into());
         }
         // ein früherer Durchgang kann das Thema gelöscht haben
-        if !s.map.nodes[start].alive {
+        if !s.map.nodes.get(start).is_some_and(|n| n.alive) {
             continue;
         }
         focus = start;
