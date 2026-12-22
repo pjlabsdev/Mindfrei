@@ -2585,3 +2585,49 @@ Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
 Links öffnen	Opening links
+Nur Text kopieren	Copy text only
+Thema ohne Unterpunkte kopieren	Copy topic without subtopics
+Nur Text einfügen	Paste text only
+Einfügen mit Format des Ziels	Paste with destination formatting
+Einfügen ohne Unterpunkte	Paste without subtopics
+Einstellungen exportieren	Export settings
+Einstellungen importieren	Import settings
+Einstellungen exportieren …	Export settings…
+Einstellungen importieren …	Import settings…
+Einstellungen übertragen	Transfer settings
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Saves all settings to one file, including your own shortcuts, themes, words and standard sheet templates. Recently used files are not included.
+Mindfrei-Einstellungen	Mindfrei settings
+Einstellungsdatei	Settings file
+Einstellungen exportiert: {}	Settings exported: {}
+Einstellungen importiert	Settings imported
+nicht übernommen: {}	not applied: {}
+Was soll aus „{}“ übernommen werden?	What should be taken from “{}”?
+Einstellungen, Tastenkürzel und eigene Designs	Settings, shortcuts and your own themes
+Eigene Wörter ({})	Your own words ({})
+Eigene Normblatt-Vorlagen ({})	Your own standard sheet templates ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	The current settings are replaced. Your own words are added, templates with the same name are replaced. The open map stays unchanged.
+Das ist keine Einstellungsdatei von Mindfrei	This is not a Mindfrei settings file
+Die Datei ist zu groß für eine Einstellungsdatei	The file is too large for a settings file
+Ziehen am zentralen Thema	Dragging the central topic
+Nur das Thema verschieben	Move only the topic
+Ganze Map verschieben	Move the whole map
+Arbeitsfläche verschieben	Move the canvas
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves.
+Kopieren umfasst	Copy includes
+Thema mit Unterpunkten	Topic with subtopics
+Kopierte Themen einfügen	Pasting copied topics
+Alles beibehalten	Keep everything
+Format des Ziels	Destination formatting
+Ohne Unterpunkte	Without subtopics
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘C and ⌘V. For a single step, use “Copy as” and “Paste as” in the context menu or under Home › Clipboard.
+Bild aus der Zwischenablage einfügen	Pasting an image from the clipboard
+In das gewählte Thema	Into the selected topic
+Als neuer Unterpunkt	As a new subtopic
+Kopieren als	Copy as
+Einfügen als	Paste as
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copy as: text only, topic only or a single item
+Die Zwischenablage ist leer	The clipboard is empty
+Bild eingefügt	Image pasted
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Map moved – “Reset position” brings it back
+Bild aus der Zwischenablage	Image from the clipboard
+Map verschieben	Move map

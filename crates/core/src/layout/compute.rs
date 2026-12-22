@@ -395,13 +395,16 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
     // Frei verschobene Punkte: Teilbaum um die gespeicherte Verschiebung versetzen.
     // Verschachtelte Verschiebungen addieren sich, weil jeder Nachfahre mitwandert.
     let mut offsets: Option<Vec<(f32, f32)>> = None;
-    if placed.iter().any(|p| p.id != root && map.nodes[p.id].offset.is_some()) {
+    let mut anchor = index[root].and_then(|i| placed.get(i)).map_or((0.0, 0.0), |p| p.rect.center());
+    // das zentrale Thema bewegt sich allein: seine Äste erben die Verschiebung nicht
+    let center = if root == map.root && kind.center_moves_alone() { map.nodes[root].offset } else { None };
+    if center.is_some() || placed.iter().any(|p| p.id != root && map.nodes[p.id].offset.is_some()) {
         let mut acc = vec![(0.0f32, 0.0f32); n];
         // `placed` ist in Vorordnung (Eltern vor Kindern) – Verschiebung von oben nach unten aufsummieren
         for p in &placed {
-            let own = if p.id == root { (0.0, 0.0) } else { map.nodes[p.id].offset.unwrap_or((0.0, 0.0)) };
+            let own = if p.id == root { center.unwrap_or_default() } else { map.nodes[p.id].offset.unwrap_or((0.0, 0.0)) };
             let inherited = match map.nodes[p.id].parent {
-                Some(par) if p.id != root && index[par].is_some() => acc[par],
+                Some(par) if p.id != root && par != root && index[par].is_some() => acc[par],
                 _ => (0.0, 0.0),
             };
             acc[p.id] = (inherited.0 + own.0, inherited.1 + own.1);
@@ -416,7 +419,7 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             }
         }
         for sb in summaries.iter_mut() {
-            let (dx, dy) = acc.get(sb.id).copied().unwrap_or((0.0, 0.0));
+            let (dx, dy) = acc.get(sb.id).copied().filter(|_| sb.id != root).unwrap_or((0.0, 0.0));
             sb.label.x += dx;
             sb.label.y += dy;
             match sb.dir {
@@ -441,13 +444,44 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
             last.0 += dx;
             last.1 += dy;
         }
+        // Linienzug beginnt an der Mitte: der Anfang geht mit, das erste Stück bleibt senkrecht
+        if let (Some((dx, dy)), Some(&home)) = (center, pts.first()) {
+            pts[0] = (home.0 + dx, home.1 + dy);
+            if let Some(q) = pts.get_mut(1).filter(|q| q.0 == home.0) {
+                q.0 += dx;
+            }
+        }
+    }
+    // Verschiebung der ganzen Map
+    let shift = if root == map.root { map.shift() } else { (0.0, 0.0) };
+    if shift != (0.0, 0.0) {
+        let (dx, dy) = shift;
+        let mv = |r: &mut Rect| {
+            r.x += dx;
+            r.y += dy;
+        };
+        for p in placed.iter_mut() {
+            mv(&mut p.rect);
+            p.callout.iter_mut().for_each(mv);
+        }
+        for sb in summaries.iter_mut() {
+            mv(&mut sb.label);
+            let (along, across) = if matches!(sb.dir, Dir::Right | Dir::Left) { (dx, dy) } else { (dy, dx) };
+            sb.at += along;
+            sb.span = (sb.span.0 + across, sb.span.1 + across);
+        }
+        for q in axes.iter_mut().flatten().chain(links.iter_mut().flat_map(|l| l.1.iter_mut())) {
+            *q = (q.0 + dx, q.1 + dy);
+        }
+        mv(&mut bounds);
+        anchor = (anchor.0 + dx, anchor.1 + dy);
     }
     for a in &axes {
         for &(x, y) in a {
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    let mut l = Layout { placed, index, bounds, kind, root, summaries, axes, links, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
+    let mut l = Layout { placed, index, bounds, kind, root, anchor, summaries, axes, links, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
     reroute(&mut l, map);
     l
 }

@@ -70,6 +70,14 @@ pub(super) fn hint(ui: &mut Ui, k: &Tok, t: &str) {
     });
 }
 
+/// Wie [`hint`], mit Tastenkürzeln in der Schreibweise des Systems.
+pub(super) fn hint_keys(ui: &mut Ui, k: &Tok, t: &str) {
+    ui.scope(|ui| {
+        ui.set_max_width(520.0);
+        ui.add(egui::Label::new(RichText::new(super::super::keys(t)).size(12.0).color(k.dim)).wrap());
+    });
+}
+
 pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Allgemein");
     egui::Grid::new("opt_general").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
@@ -275,6 +283,23 @@ pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.ctx().copy_text(snippet.into());
     }
     ui.add_space(18.0);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        section(ui, k, "Einstellungen übertragen");
+        ui.horizontal(|ui| {
+            if ui.button(crate::i18n::tr("Einstellungen exportieren …")).clicked() {
+                app.export_settings();
+            }
+            if ui.button(crate::i18n::tr("Einstellungen importieren …")).clicked() {
+                app.pick_settings();
+            }
+        });
+        hint(ui, k, "Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.");
+        if !app.settings_note.is_empty() {
+            ui.label(crate::i18n::tr_dyn(&app.settings_note));
+        }
+        ui.add_space(18.0);
+    }
     section(ui, k, "Einstellungen zurücksetzen");
     if ui.button(crate::i18n::tr("Alle Einstellungen auf Standard")).clicked() {
         app.reset_settings();

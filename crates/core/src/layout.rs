@@ -82,6 +82,9 @@ pub struct Layout {
     pub bounds: Rect,
     pub kind: LayoutKind,
     pub root: NodeId,
+    /// Heimatlage der Mitte: Bezugspunkt freier Themen, auch wenn das zentrale Thema selbst
+    /// verschoben ist
+    pub anchor: (f32, f32),
     pub summaries: Vec<SummaryBox>,
     /// Achsen (Zeitachse in Zeilen, Zeilen, senkrechte Zeitachse) als Linienzüge
     pub axes: Vec<Vec<(f32, f32)>>,
@@ -139,6 +142,7 @@ impl Layout {
             bounds: self.bounds,
             kind: self.kind,
             root: self.root,
+            anchor: self.anchor,
             summaries: self.summaries.iter().filter(|s| keep(s.id)).cloned().collect(),
             axes: self.axes.clone(),
             links: self.links.iter().filter(|(i, _)| keep(*i)).cloned().collect(),
@@ -239,12 +243,11 @@ pub fn reroute(l: &mut Layout, map: &Map) {
     }
 }
 
-/// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten.
+/// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten; beim Thema in der
+/// Mitte nur für dieses Thema, die Äste bleiben liegen.
 pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: impl Iterator<Item = Rect>, tolerance: f64) -> Option<crate::bewegung::Ausrichtung> {
     use crate::bewegung::{ausrichten, Flaeche};
-    if id == layout.root || layout.get(id).is_none() {
-        return None;
-    }
+    layout.get(id)?;
     let mut moving = Vec::new();
     let mut obstacles = Vec::new();
     let mut branch = vec![false; map.nodes.len()];
@@ -254,6 +257,9 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
             continue;
         }
         branch[n] = true;
+        if id == layout.root {
+            break;
+        }
         stack.extend(map.nodes[n].children.iter().copied());
     }
     let area = |r: Rect| Flaeche::neu(r.x.into(), r.y.into(), r.w.into(), r.h.into());
@@ -265,7 +271,8 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
         }
     }
     for s in &layout.summaries {
-        let list = if branch[s.id] { &mut moving } else { &mut obstacles };
+        // die Zusammenfassung der Mitte steht bei den Ästen und bleibt mit ihnen liegen
+        let list = if branch[s.id] && s.id != layout.root { &mut moving } else { &mut obstacles };
         list.push(area(s.label));
         let offset = if matches!(s.dir, Dir::Left | Dir::Up) { -12.0 } else { 0.0 };
         let start = s.span.0.min(s.span.1);

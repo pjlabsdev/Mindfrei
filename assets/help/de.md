@@ -116,6 +116,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⇧⌘Pos1` und `⇧⌘Ende` setzen ihn an den Anfang oder an das Ende.
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
+- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -124,6 +125,8 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“.
 - `⌘⌥V` (**Inhalte einfügen**) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text.
+- **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
+- Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
 - `⌘Einfg` kopiert die Auswahl als Unterpunkt in den gewählten Punkt.
 - `⌘D` dupliziert den Punkt mit seinem Ast.
 - **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
@@ -519,11 +522,11 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
-- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel).
+- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
 - **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000).
+- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 

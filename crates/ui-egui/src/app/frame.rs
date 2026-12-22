@@ -17,6 +17,8 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.paste_ask_dialog(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.settings_import_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
@@ -154,6 +156,8 @@ impl Mindfrei {
         if self.backstage.is_some() {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
+            #[cfg(not(target_arch = "wasm32"))]
+            self.settings_import_dialog(ctx);
             self.manual_pane(root);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
@@ -226,7 +230,12 @@ impl Mindfrei {
     }
 
     pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
-        let s = Settings {
+        eframe::set_value(storage, eframe::APP_KEY, &self.current_settings());
+    }
+
+    /// Alle Einstellungen, wie sie gerade gelten: zum Speichern und für den Export.
+    pub(super) fn current_settings(&self) -> Settings {
+        Settings {
             theme: self.theme,
             layout: None,
             recent: self.recent.clone(),
@@ -259,8 +268,8 @@ impl Mindfrei {
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
+            show_panel: self.show_panel,
             behaviour: self.beh.clone(),
-        };
-        eframe::set_value(storage, eframe::APP_KEY, &s);
+        }
     }
 }

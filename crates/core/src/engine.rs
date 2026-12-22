@@ -13,8 +13,10 @@ use std::path::PathBuf;
 
 mod session;
 mod clip;
+mod clipboard;
 mod helpers;
 pub use clip::*;
+pub use clipboard::*;
 pub use helpers::*;
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
@@ -94,8 +96,8 @@ pub struct Session {
     pub sel: NodeId,
     pub undo: Vec<(String, Map)>,
     pub redo: Vec<(String, Map)>,
-    /// Ausgeschnittener oder kopierter Teilbaum (Wurzel = kopierter Punkt).
-    pub clipboard: Option<Clip>,
+    /// Ausgeschnittene oder kopierte Teilbäume oder ein einzelner Inhalt.
+    pub clipboard: Option<Clipboard>,
     pub ui_requests: Vec<UiRequest>,
     /// während `execute_many`: Einzelschritte nicht in den Verlauf
     pub quiet: bool,
@@ -137,6 +139,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
     SPECS.get_or_init(|| {
         cmd_nodes::specs()
             .into_iter()
+            .chain(clipboard::specs())
             .chain(cmd_file::specs())
             .chain(cmd_objects::specs())
             .chain(cmd_ideas::specs())
@@ -179,6 +182,12 @@ mod audit_tests;
 
 #[cfg(test)]
 mod behaviour_tests;
+
+#[cfg(test)]
+mod clipboard_tests;
+
+#[cfg(test)]
+mod center_tests;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod bugreport_tests;

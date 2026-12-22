@@ -221,43 +221,6 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.fix_selection();
             Ok(json!({}))
         }),
-        cmd!(query "edit.copy", "Kopieren", ["Start", "Zwischenablage"], Some("Cmd+C"), "{id|path?}", always, |s, p| {
-            let id = s.target(p)?;
-            s.clipboard = Some(Clip::copy(subtree(&s.map, id)));
-            Ok(json!({"text": outline_text(&s.map, id)}))
-        }),
-        cmd!("edit.cut", "Ausschneiden", ["Start", "Zwischenablage"], Some("Cmd+X"), "{id|path?}", not_root, |s, p| {
-            let id = s.target(p)?;
-            if id == s.map.root {
-                return Err("das zentrale Thema kann nicht ausgeschnitten werden".into());
-            }
-            let text = outline_text(&s.map, id);
-            let (clip, next) = cut_subtree(&mut s.map, id).ok_or("kein Elternpunkt")?;
-            s.clipboard = Some(clip);
-            s.sel = next;
-            Ok(json!({"text": text}))
-        }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, text?: Gliederung, as?: \"outline\"|\"one\" (one: ganzer Text als ein Punkt)}", always, |s, p| {
-            let parent = s.target(p)?;
-            let subs: Vec<Clip> = match str_param(p, "text") {
-                Some(t) if str_param(p, "as") == Some("one") => {
-                    let t = t.trim();
-                    if t.is_empty() { Vec::new() } else { vec![Clip::copy(Map::new(t))] }
-                }
-                Some(t) => parse_outline(t).into_iter().map(Clip::copy).collect(),
-                None => s.clipboard.clone().into_iter().collect(),
-            };
-            if subs.is_empty() {
-                return Err("nichts zum Einfügen".into());
-            }
-            let mut last = parent;
-            for sub in &subs {
-                last = paste_clip(&mut s.map, parent, sub, None);
-            }
-            s.map.nodes[parent].folded = false;
-            s.sel = last;
-            Ok(json!({"inserted": subs.len(), "id": last}))
-        }),
         cmd!("edit.duplicate", "Duplizieren", ["Start", "Zwischenablage"], Some("Cmd+D"), "{id|path?}", not_root, |s, p| {
             let id = s.target(p)?;
             let parent = s.map.nodes[id].parent.ok_or("kein Elternpunkt")?;

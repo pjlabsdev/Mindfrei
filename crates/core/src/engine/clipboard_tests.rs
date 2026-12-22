@@ -1,0 +1,115 @@
+//! Zwischenablage: mehrere Themen, nur Text, einzelne Inhalte und Einfügearten.
+
+use super::*;
+
+fn sample() -> (Session, NodeId, NodeId, NodeId) {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "A");
+    let a1 = m.add_child(a, "A1");
+    let b = m.add_child(m.root, "B");
+    m.nodes[a].note = "Notiz A".into();
+    m.nodes[a].background = Some("#ffee00".into());
+    m.nodes[a].bold = true;
+    m.nodes[a].icons = vec!["star".into()];
+    m.nodes[a].image = Some("clip:rocket".into());
+    m.nodes[a1].link = Some("https://example.com".into());
+    (Session::new(m), a, a1, b)
+}
+
+fn texts(s: &Session, parent: NodeId) -> Vec<&str> {
+    s.map.nodes[parent].children.iter().map(|&c| s.map.nodes[c].text.as_str()).collect()
+}
+
+#[test]
+fn copy_text_only_drops_everything_but_words() {
+    let (mut s, a, _, b) = sample();
+    let v = s.execute("edit.copy", json!({"id": a, "what": "text"})).unwrap();
+    assert_eq!(v["text"], "A\n  A1\n");
+    let id = s.execute("edit.paste", json!({"id": b})).unwrap()["id"].as_u64().unwrap() as usize;
+    let n = &s.map.nodes[id];
+    assert_eq!((n.text.as_str(), n.note.as_str(), n.bold), ("A", "", false));
+    assert!(n.background.is_none() && n.icons.is_empty() && n.image.is_none());
+    assert_eq!(texts(&s, id), ["A1"]);
+    assert!(s.map.nodes[n.children[0]].link.is_none());
+}
+
+#[test]
+fn paste_modes_for_own_topics() {
+    let (mut s, a, _, b) = sample();
+    s.execute("edit.copy", json!({"id": a})).unwrap();
+    let mut paste = |how: &str| {
+        let id = s.execute("edit.paste", json!({"id": b, "as": how})).unwrap()["id"].as_u64().unwrap() as usize;
+        s.map.nodes[id].clone()
+    };
+    let n = paste("all");
+    assert!(n.bold && n.note == "Notiz A" && n.children.len() == 1);
+    let n = paste("target");
+    assert!(!n.bold && n.background.is_none(), "Aussehen vom Ziel");
+    assert!(n.note == "Notiz A" && n.icons.len() == 1 && n.image.is_some() && n.children.len() == 1, "Inhalte bleiben");
+    let n = paste("text");
+    assert!(n.note.is_empty() && n.image.is_none() && n.children.len() == 1);
+    let n = paste("topic");
+    assert!(n.bold && n.note == "Notiz A" && n.children.is_empty());
+    assert!(s.execute("edit.paste", json!({"id": b, "as": "quatsch"})).is_err());
+}
+
+#[test]
+fn single_contents_go_into_the_target() {
+    let (mut s, a, a1, b) = sample();
+    let count = s.map.count();
+    s.execute("edit.copy", json!({"id": a, "what": "note"})).unwrap();
+    s.execute("edit.paste", json!({"id": b})).unwrap();
+    s.execute("edit.paste", json!({"id": b})).unwrap();
+    assert_eq!(s.map.nodes[b].note, "Notiz A\nNotiz A", "Notizen hängen an");
+    let v = s.execute("edit.copy", json!({"id": a, "what": "image"})).unwrap();
+    assert_eq!(v["image"], "clip:rocket");
+    s.execute("edit.paste", json!({"id": b})).unwrap();
+    assert_eq!(s.map.nodes[b].image.as_deref(), Some("clip:rocket"));
+    let v = s.execute("edit.copy", json!({"id": a1, "what": "link"})).unwrap();
+    assert_eq!(v["text"], "https://example.com");
+    s.execute("edit.paste", json!({"id": b})).unwrap();
+    assert!(s.map.nodes[b].link.is_some());
+    assert_eq!((s.map.nodes[b].text.as_str(), s.map.count()), ("B", count), "kein neues Thema");
+    assert!(s.execute("edit.copy", json!({"id": b, "what": "table"})).is_err(), "keine Tabelle vorhanden");
+}
+
+#[test]
+fn several_topics_with_the_relation_between_them() {
+    let (mut s, a, a1, b) = sample();
+    s.execute("arrow.add", json!({"from": a1, "to": b})).unwrap();
+    // A1 liegt in A: nur die obersten zählen
+    let v = s.execute("edit.copy", json!({"ids": [b, a1, a]})).unwrap();
+    assert_eq!((v["count"].as_u64(), v["text"].as_str()), (Some(2), Some("A\n  A1\nB\n")));
+    s.execute("edit.paste", json!({"path": ""})).unwrap();
+    assert_eq!(texts(&s, s.map.root), ["A", "B", "A", "B"]);
+    assert_eq!(s.map.arrows.len(), 2);
+    let k = s.map.nodes[s.map.root].children.clone();
+    assert_eq!((s.map.arrows[1].from, s.map.arrows[1].to), (s.map.nodes[k[2]].children[0], k[3]));
+    // Ausschneiden und Einfügen verschiebt beide samt Beziehung, als je ein Schritt
+    let undo = s.undo.len();
+    s.execute("edit.cut", json!({"id": a, "ids": [a, b]})).unwrap();
+    assert_eq!((texts(&s, s.map.root).len(), s.map.arrows.len(), s.undo.len()), (2, 1, undo + 1));
+    s.execute("edit.paste", json!({"path": ""})).unwrap();
+    assert_eq!((texts(&s, s.map.root).len(), s.map.arrows.len()), (4, 2));
+}
+
+#[test]
+fn cut_guards_root_and_locked_topics() {
+    let (mut s, a, a1, b) = sample();
+    let root = s.map.root;
+    assert!(s.execute("edit.cut", json!({"id": a, "ids": [root, a]})).is_err());
+    s.execute("node.lock", json!({"id": a1})).unwrap();
+    assert!(s.execute("edit.cut", json!({"id": b, "ids": [b, a]})).is_err());
+    assert_eq!(texts(&s, root), ["A", "B"]);
+}
+
+#[test]
+fn image_goes_into_the_topic_or_a_child() {
+    let (mut s, a, _, b) = sample();
+    let file = "data:image/png;base64,AAAA";
+    s.execute("edit.pasteImage", json!({"id": b, "file": file})).unwrap();
+    assert_eq!(s.map.nodes[b].image.as_deref(), Some(file));
+    let id = s.execute("edit.pasteImage", json!({"id": a, "file": file})).unwrap()["id"].as_u64().unwrap() as usize;
+    assert_eq!(s.map.nodes[id].parent, Some(a), "das vorhandene Bild bleibt");
+    assert_eq!(s.map.nodes[a].image.as_deref(), Some("clip:rocket"));
+}

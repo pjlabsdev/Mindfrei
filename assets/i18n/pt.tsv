@@ -2585,3 +2585,49 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Nur Text kopieren	Copiar somente o texto
+Thema ohne Unterpunkte kopieren	Copiar tópico sem subtópicos
+Nur Text einfügen	Colar somente o texto
+Einfügen mit Format des Ziels	Colar com a formatação de destino
+Einfügen ohne Unterpunkte	Colar sem subtópicos
+Einstellungen exportieren	Exportar configurações
+Einstellungen importieren	Importar configurações
+Einstellungen exportieren …	Exportar configurações…
+Einstellungen importieren …	Importar configurações…
+Einstellungen übertragen	Transferir configurações
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Salva todas as configurações em um arquivo, incluindo seus atalhos, temas, palavras e modelos de folha normalizada. Os arquivos recentes não são incluídos.
+Mindfrei-Einstellungen	Configurações do Mindfrei
+Einstellungsdatei	Arquivo de configurações
+Einstellungen exportiert: {}	Configurações exportadas: {}
+Einstellungen importiert	Configurações importadas
+nicht übernommen: {}	não aplicado: {}
+Was soll aus „{}“ übernommen werden?	O que deve ser importado de “{}”?
+Einstellungen, Tastenkürzel und eigene Designs	Configurações, atalhos e temas próprios
+Eigene Wörter ({})	Palavras próprias ({})
+Eigene Normblatt-Vorlagen ({})	Modelos próprios de folha normalizada ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	As configurações atuais são substituídas. As palavras próprias são adicionadas e os modelos com o mesmo nome são substituídos. O mapa aberto não muda.
+Das ist keine Einstellungsdatei von Mindfrei	Este não é um arquivo de configurações do Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	O arquivo é grande demais para um arquivo de configurações
+Ziehen am zentralen Thema	Arrastar o tópico central
+Nur das Thema verschieben	Mover somente o tópico
+Ganze Map verschieben	Mover o mapa inteiro
+Arbeitsfläche verschieben	Mover a área de trabalho
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move.
+Kopieren umfasst	Copiar inclui
+Thema mit Unterpunkten	Tópico com subtópicos
+Kopierte Themen einfügen	Colar tópicos copiados
+Alles beibehalten	Manter tudo
+Format des Ziels	Formatação de destino
+Ohne Unterpunkte	Sem subtópicos
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Vale para ⌘C e ⌘V. Para uma única vez: “Copiar como” e “Colar como” no menu de contexto ou em Página Inicial › Área de transferência.
+Bild aus der Zwischenablage einfügen	Colar uma imagem da área de transferência
+In das gewählte Thema	No tópico selecionado
+Als neuer Unterpunkt	Como novo subtópico
+Kopieren als	Copiar como
+Einfügen als	Colar como
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copiar como: somente texto, somente o tópico ou um único conteúdo
+Die Zwischenablage ist leer	A área de transferência está vazia
+Bild eingefügt	Imagem colada
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido – “Redefinir posição” o traz de volta
+Bild aus der Zwischenablage	Imagem da área de transferência
+Map verschieben	Mover mapa

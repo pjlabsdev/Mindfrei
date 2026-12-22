@@ -52,7 +52,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         // höchstens drei kleine Schaltflächen je Spalte, sonst liegt die vierte auf dem Gruppennamen
         column(ui, |ui| {
-            let any = app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
+            let any = app.s.map.shift() != (0.0, 0.0) || app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
             if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
                 app.exec("node.resetPosition", serde_json::json!({"all": all}));

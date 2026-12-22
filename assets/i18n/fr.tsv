@@ -2585,3 +2585,49 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Nur Text kopieren	Copier le texte uniquement
+Thema ohne Unterpunkte kopieren	Copier le sujet sans sous-sujets
+Nur Text einfügen	Coller le texte uniquement
+Einfügen mit Format des Ziels	Coller avec la mise en forme de destination
+Einfügen ohne Unterpunkte	Coller sans sous-sujets
+Einstellungen exportieren	Exporter les paramètres
+Einstellungen importieren	Importer les paramètres
+Einstellungen exportieren …	Exporter les paramètres…
+Einstellungen importieren …	Importer les paramètres…
+Einstellungen übertragen	Transférer les paramètres
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Enregistre tous les paramètres dans un fichier, y compris vos raccourcis, thèmes, mots et modèles de feuille normalisée. Les fichiers récents n’y figurent pas.
+Mindfrei-Einstellungen	Paramètres Mindfrei
+Einstellungsdatei	Fichier de paramètres
+Einstellungen exportiert: {}	Paramètres exportés : {}
+Einstellungen importiert	Paramètres importés
+nicht übernommen: {}	non appliqué : {}
+Was soll aus „{}“ übernommen werden?	Que faut-il reprendre de « {} » ?
+Einstellungen, Tastenkürzel und eigene Designs	Paramètres, raccourcis et thèmes personnels
+Eigene Wörter ({})	Mots personnels ({})
+Eigene Normblatt-Vorlagen ({})	Modèles personnels de feuille normalisée ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Les paramètres actuels sont remplacés. Les mots personnels sont ajoutés, les modèles de même nom sont remplacés. La carte ouverte reste inchangée.
+Das ist keine Einstellungsdatei von Mindfrei	Ce n’est pas un fichier de paramètres Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	Le fichier est trop volumineux pour un fichier de paramètres
+Ziehen am zentralen Thema	Glisser le sujet central
+Nur das Thema verschieben	Déplacer uniquement le sujet
+Ganze Map verschieben	Déplacer toute la carte
+Arbeitsfläche verschieben	Déplacer le canevas
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours.
+Kopieren umfasst	La copie comprend
+Thema mit Unterpunkten	Sujet avec sous-sujets
+Kopierte Themen einfügen	Coller des sujets copiés
+Alles beibehalten	Tout conserver
+Format des Ziels	Mise en forme de destination
+Ohne Unterpunkte	Sans sous-sujets
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	S’applique à ⌘C et ⌘V. Pour une seule fois : « Copier comme » et « Coller comme » dans le menu contextuel ou sous Accueil › Presse-papiers.
+Bild aus der Zwischenablage einfügen	Coller une image du presse-papiers
+In das gewählte Thema	Dans le sujet sélectionné
+Als neuer Unterpunkt	Comme nouveau sous-sujet
+Kopieren als	Copier comme
+Einfügen als	Coller comme
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copier comme : texte uniquement, sujet uniquement ou un seul contenu
+Die Zwischenablage ist leer	Le presse-papiers est vide
+Bild eingefügt	Image collée
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Carte déplacée – « Réinitialiser la position » la ramène
+Bild aus der Zwischenablage	Image du presse-papiers
+Map verschieben	Déplacer la carte

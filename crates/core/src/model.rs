@@ -206,6 +206,8 @@ pub const P_REMIND: &str = "MINDFREI_REMIND";
 pub const P_BG_IMAGE: &str = "MINDFREI_BGIMAGE";
 /// Aufgabe ist ein Meilenstein
 pub const P_MILESTONE: &str = "MINDFREI_MILESTONE";
+/// Verschiebung der ganzen Map auf der Arbeitsfläche („x y“, am zentralen Thema)
+pub const P_MAP_SHIFT: &str = "MINDFREI_MAP_SHIFT";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";

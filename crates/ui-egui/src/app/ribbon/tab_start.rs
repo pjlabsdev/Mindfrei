@@ -35,18 +35,24 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("edit.paste");
                 ui.close();
             }
-            if ui.button(crate::i18n::tr("Inhalte einfügen …")).clicked() {
-                app.run("edit.pasteSpecial");
-                ui.close();
-            }
+            ui.separator();
+            app.paste_menu(ui);
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Cut, "Ausschneiden", &keys("Ausschneiden (⌘X)"), false, !is_root).clicked() {
                 app.run("edit.cut");
             }
-            if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, true).clicked() {
-                app.run("edit.copy");
-            }
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, true).clicked() {
+                    app.run("edit.copy");
+                }
+                let r = menu_arrow(ui, k, "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt");
+                egui::Popup::menu(&r).show(|ui| {
+                    crate::app::syslook::menu_style(ui);
+                    app.copy_menu(ui);
+                });
+            });
             // Format übertragen gehört in Word zur Zwischenablage
             let r = small(ui, k, Icon::Brush, "Format übertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
             if r.double_clicked() {
