@@ -51,6 +51,10 @@ pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>)
     let mut esc = false;
     for c in out.chars() {
         if esc {
+            // nur Satzzeichen lassen sich maskieren: in „C:\Daten“ gehört der Strich zum Text
+            if !c.is_ascii_punctuation() {
+                plain.push('\\');
+            }
             plain.push(c);
             esc = false;
         } else if c == '\\' {
@@ -58,6 +62,9 @@ pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>)
         } else {
             plain.push(c);
         }
+    }
+    if esc {
+        plain.push('\\');
     }
     (plain, bold, italic, strike, link)
 }
@@ -199,8 +206,9 @@ pub fn markdown(text: &str, title: &str) -> Map {
             add_note(&mut m, last, q.strip_prefix(' ').unwrap_or(q));
             continue;
         }
-        // Listenpunkt: -, *, +, •, 1. oder 1)
-        let item = ["- ", "* ", "+ ", "• "].iter().find_map(|p| t.strip_prefix(p)).or_else(|| {
+        // Listenpunkt: -, *, +, •, 1. oder 1); ein Zeichen allein ist ein leerer Punkt
+        let item = if matches!(t, "-" | "*" | "+" | "•") { Some("") } else { None };
+        let item = item.or_else(|| ["- ", "* ", "+ ", "• "].iter().find_map(|p| t.strip_prefix(p))).or_else(|| {
             let digits = t.chars().take_while(|c| c.is_ascii_digit()).count();
             (digits > 0 && digits < 10).then(|| t[digits..].strip_prefix(". ").or_else(|| t[digits..].strip_prefix(") "))).flatten()
         });

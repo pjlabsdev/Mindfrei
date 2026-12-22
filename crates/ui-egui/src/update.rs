@@ -128,9 +128,9 @@ fn token() -> Option<String> {
     std::env::var("MINDFREI_GITHUB_TOKEN").ok().filter(|t| !t.trim().is_empty())
 }
 
-fn agent() -> ureq::Agent {
+fn agent(limit_secs: u64) -> ureq::Agent {
     ureq::Agent::config_builder()
-        .timeout_global(Some(std::time::Duration::from_secs(120)))
+        .timeout_global(Some(std::time::Duration::from_secs(limit_secs)))
         .user_agent(concat!("Mindfrei/", env!("CARGO_PKG_VERSION")))
         // Zertifikate des Betriebssystems (auch Firmen-Proxys mit eigener Zertifizierungsstelle)
         .tls_config(ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build())
@@ -141,7 +141,7 @@ fn agent() -> ureq::Agent {
 /// Neueste Version abfragen; `Ok(None)` = schon aktuell.
 pub fn check() -> Result<Option<Release>, String> {
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
-    let mut req = agent().get(&url).header("Accept", "application/vnd.github+json");
+    let mut req = agent(30).get(&url).header("Accept", "application/vnd.github+json");
     if let Some(t) = token() {
         req = req.header("Authorization", &format!("Bearer {t}"));
     }
@@ -156,6 +156,9 @@ pub fn check() -> Result<Option<Release>, String> {
     let rel = parse_release(&v).ok_or("unerwartete Antwort von GitHub")?;
     Ok(is_newer(&rel.version, CURRENT).then_some(rel))
 }
+
+/// Obergrenze fürs Herunterladen: auch langsame Leitungen sollen das Paket ganz bekommen.
+const DOWNLOAD_SECS: u64 = 30 * 60;
 
 /// Paket herunterladen und prüfen: Größe, Prüfsumme und Dateiart.
 pub fn download(rel: &Release, a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
@@ -178,7 +181,7 @@ fn fetch(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
         Some(_) if !a.api_url.is_empty() => (a.api_url.as_str(), true),
         _ => (a.url.as_str(), false),
     };
-    let mut req = agent().get(url);
+    let mut req = agent(DOWNLOAD_SECS).get(url);
     if api {
         req = req.header("Accept", "application/octet-stream");
         if let Some(t) = token() {

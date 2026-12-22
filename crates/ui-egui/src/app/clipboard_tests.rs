@@ -136,9 +136,10 @@ fn image_from_the_clipboard() {
 }
 
 /// Zieht am zentralen Thema und liefert (Verschiebung Thema, Verschiebung Ast, Verschiebung Fläche).
-fn drag_center(mode: RootDrag, modifiers: Modifiers, locked: bool) -> (Vec2, Vec2, Vec2, Mindfrei) {
+fn drag_center(mode: RootDrag, free_move: bool, modifiers: Modifiers, locked: bool) -> (Vec2, Vec2, Vec2, Mindfrei) {
     let (mut a, id) = sample();
     a.beh.root_drag = mode;
+    a.free_move = free_move;
     a.zoom = 1.25;
     a.pan = Vec2::ZERO;
     let root = a.s.map.root;
@@ -166,7 +167,7 @@ fn near(v: Vec2, x: f32, y: f32) -> bool {
 #[test]
 fn dragging_the_center() {
     // Standard: nur das Thema
-    let (root, branch, pan, mut a) = drag_center(RootDrag::Topic, Modifiers::NONE, false);
+    let (root, branch, pan, mut a) = drag_center(RootDrag::Topic, true, Modifiers::NONE, false);
     assert!(near(root, -100.0, 80.0) && near(branch, 0.0, 0.0) && near(pan, 0.0, 0.0), "{root:?} {branch:?} {pan:?}");
     assert_eq!(a.s.undo.len(), 1);
     a.undo();
@@ -174,18 +175,36 @@ fn dragging_the_center() {
 
     // Umschalt: die ganze Map, die Fläche bleibt
     for (mode, m) in [(RootDrag::Topic, Modifiers::SHIFT), (RootDrag::Map, Modifiers::NONE)] {
-        let (root, branch, pan, a) = drag_center(mode, m, false);
+        let (root, branch, pan, a) = drag_center(mode, true, m, false);
         assert!(near(root, -100.0, 80.0) && near(branch, -100.0, 80.0) && near(pan, 0.0, 0.0), "{root:?} {branch:?} {pan:?}");
         assert!(a.s.map.shift() != (0.0, 0.0) && a.drag_map.is_none() && a.drag_node.is_none());
     }
 
     // wie früher: die Fläche
-    let (root, branch, pan, a) = drag_center(RootDrag::Canvas, Modifiers::NONE, false);
+    let (root, branch, pan, a) = drag_center(RootDrag::Canvas, true, Modifiers::NONE, false);
     assert!(near(root, 0.0, 0.0) && near(branch, 0.0, 0.0) && near(pan, -125.0, 100.0), "{root:?} {branch:?} {pan:?}");
     assert!(a.s.undo.is_empty());
 
     // gesperrt: das Thema bleibt, die Fläche wandert wie bei jedem gesperrten Thema
-    let (root, branch, _, a) = drag_center(RootDrag::Topic, Modifiers::NONE, true);
+    let (root, branch, _, a) = drag_center(RootDrag::Topic, true, Modifiers::NONE, true);
     assert!(near(root, 0.0, 0.0) && near(branch, 0.0, 0.0), "{root:?} {branch:?}");
     assert!(a.s.map.nodes[a.s.map.root].offset.is_none());
+}
+
+/// Ohne freie Lage bleibt das zentrale Thema fest; nur Umschalt + Ziehen verschiebt.
+#[test]
+fn center_stays_without_free_position() {
+    for mode in [RootDrag::Topic, RootDrag::Map] {
+        let (root, branch, pan, a) = drag_center(mode, false, Modifiers::NONE, false);
+        assert!(root == Vec2::ZERO && branch == Vec2::ZERO && pan == Vec2::ZERO, "{root:?} {branch:?} {pan:?}");
+        assert!(a.s.undo.is_empty() && a.drag_node.is_none() && a.drag_map.is_none() && !a.drag_moving);
+        assert!(a.s.map.nodes[a.s.map.root].offset.is_none() && a.s.map.shift() == (0.0, 0.0));
+    }
+    let (root, branch, _, _) = drag_center(RootDrag::Topic, false, Modifiers::SHIFT, false);
+    assert!(near(root, -100.0, 80.0) && near(branch, 0.0, 0.0), "{root:?} {branch:?}");
+    let (root, branch, _, _) = drag_center(RootDrag::Map, false, Modifiers::SHIFT, false);
+    assert!(near(root, -100.0, 80.0) && near(branch, -100.0, 80.0), "{root:?} {branch:?}");
+    // die Arbeitsfläche ist eine eigene Wahl und hängt nicht an der freien Lage
+    let (root, _, pan, _) = drag_center(RootDrag::Canvas, false, Modifiers::NONE, false);
+    assert!(near(root, 0.0, 0.0) && near(pan, -125.0, 100.0), "{root:?} {pan:?}");
 }

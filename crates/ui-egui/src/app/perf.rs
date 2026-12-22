@@ -167,3 +167,65 @@ fn large_map_frame_times() {
     }
     settle(&mut app);
 }
+
+/// Zeit pro Bild der ganzen Oberfläche in jeder Ansicht, bei vielen Aufgaben, Bildern und
+/// Beziehungen. Messung, kein Prüfstein:
+/// `cargo test --release -p mindfrei-ui-egui view_frame_times -- --ignored --nocapture`
+/// Mit callgrind: `PERF_VIEW=view.map valgrind --tool=callgrind --collect-atstart=no --toggle-collect=*quiet_phase* …`
+#[test]
+#[ignore]
+fn view_frame_times() {
+    // eigene Funktion für ruhige Bilder, damit callgrind sie trennen kann
+    #[inline(never)]
+    fn quiet_phase(ctx: &egui::Context, raw: egui::RawInput, app: &mut Mindfrei) -> egui::FullOutput {
+        ctx.run_ui(raw, |ui| app.frame_ui(ui))
+    }
+    let mut m = Map::new("Mitte");
+    let r = m.root;
+    let picture = format!("data:image/png;base64,{}", "A".repeat(1_000_000));
+    for i in 0..20 {
+        let a = m.add_child(r, &format!("Hauptast {i}"));
+        for j in 0..25 {
+            let b = m.add_child(a, &format!("Unterpunkt {i}.{j} der Map"));
+            for k in 0..10 {
+                let c = m.add_child(b, &format!("Blatt {i}.{j}.{k} mit längerem Text, der umbricht"));
+                if k < 4 {
+                    m.nodes[c].set_attr("Start", Some(&format!("2026-{:02}-{:02}", 1 + j % 12, 1 + k)));
+                    m.nodes[c].set_attr("Ende", Some(&format!("2026-{:02}-{:02}", 1 + j % 12, 10 + k)));
+                }
+            }
+        }
+        m.nodes[a].image = Some(picture.clone());
+    }
+    m.style.numbering = true;
+    let ids = m.preorder();
+    for i in 0..100 {
+        m.arrows.push(crate::model::Arrow { from: ids[(i * 7919 + 1) % ids.len()], to: ids[(i * 104729 + 3) % ids.len()], label: String::new(), color: None, bend: None, look: None });
+    }
+    let mut app = app(m);
+    let ctx = app.ctx.clone().expect("ctx");
+    let mut time = 0.0;
+    let mut frame = |app: &mut Mindfrei, step: f64| {
+        time += step;
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(time), ..Default::default() };
+        let t = std::time::Instant::now();
+        let mut out = if step < 0.02 { quiet_phase(&ctx, raw, app) } else { ctx.run_ui(raw, |ui| app.frame_ui(ui)) };
+        out.textures_delta.clear();
+        t.elapsed().as_secs_f64() * 1e3
+    };
+    let only = std::env::var("PERF_VIEW").ok();
+    app.show_panel = true;
+    for view in ["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"] {
+        if only.as_deref().is_some_and(|o| o != view) {
+            continue;
+        }
+        app.run(view);
+        let first = frame(&mut app, 0.03);
+        let settle = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
+        let idle = (0..8).map(|_| frame(&mut app, 0.016)).fold(f64::MAX, f64::min);
+        let id = app.s.map.nodes[r].children[3];
+        let edit = (0..4).map(|i| { app.exec("node.edit", json!({"id": id, "newText": format!("neu {i}")})); frame(&mut app, 0.02) }).fold(f64::MAX, f64::min);
+        let after = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
+        println!("{view:<16} erstes Bild {first:8.1} ms, Nachführen {settle:8.1} ms, Ruhe {idle:7.1} ms, nach Änderung {edit:7.1} ms, danach {after:8.1} ms");
+    }
+}

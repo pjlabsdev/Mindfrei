@@ -12,12 +12,14 @@ use serde_json::{json, Value as Json};
 use std::path::PathBuf;
 
 mod session;
+mod history;
 mod clip;
 mod clipboard;
 mod helpers;
 pub use clip::*;
 pub use clipboard::*;
 pub use helpers::*;
+pub use history::History;
 pub use session::CHANGED_ON_DISK;
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
@@ -109,8 +111,8 @@ pub struct Session {
     pub path: Option<PathBuf>,
     pub dirty: bool,
     pub sel: NodeId,
-    pub undo: Vec<(String, Map)>,
-    pub redo: Vec<(String, Map)>,
+    pub undo: History,
+    pub redo: History,
     /// Ausgeschnittene oder kopierte Teilbäume oder ein einzelner Inhalt.
     pub clipboard: Option<Clipboard>,
     pub ui_requests: Vec<UiRequest>,
@@ -186,6 +188,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod history_tests;
 
 #[cfg(test)]
 mod replace_tests;
