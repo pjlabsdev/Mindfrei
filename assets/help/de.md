@@ -398,6 +398,10 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
 - Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
+- **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
+- Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.
+- Um eine Verknüpfung zu lösen, klicken Sie den Pfeil an und drücken `Entf`.
+- **Kritischer Pfad** hebt die Aufgaben rot hervor, die das Ende des Plans bestimmen.
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
 - **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.

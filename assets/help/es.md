@@ -398,6 +398,10 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - Las tareas se crean con **Insertar › Tarea**.
 - Una tarea se puede marcar como **hito** (rombo).
 - Arrastre una barra con el ratón para mover la tarea; arrastre el extremo izquierdo o derecho para cambiar solo **Inicio** o **Fin**. Al arrastrar se ve la nueva fecha; `Esc` cancela.
+- **Vincular tareas:** pase por una fila y arrastre el pequeño círculo a la derecha de la barra hasta otra tarea. Esa tarea empieza entonces solo después de la primera. Sin arrastrar, use **Vincular**: seleccione una tarea, pulse el botón y haga clic en la segunda.
+- Si una tarea se alarga o se mueve, las tareas vinculadas siguientes se desplazan automáticamente. Sus días laborables no cambian y los huecos se conservan como margen.
+- Para quitar un vínculo, haga clic en la flecha y pulse `Supr`.
+- **Ruta crítica** resalta en rojo las tareas que determinan el final del plan.
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.

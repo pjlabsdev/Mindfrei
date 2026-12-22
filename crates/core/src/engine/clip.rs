@@ -192,6 +192,20 @@ pub(super) fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<
             map.nodes[u].link = Some(new.clone());
         }
     }
+    // ebenso Abhängigkeiten zwischen Aufgaben
+    let wanted: std::collections::HashSet<String> = ids.iter().filter(|&&u| u != usize::MAX).flat_map(|&u| crate::plan::after_uids(&map.nodes[u])).collect();
+    if !wanted.is_empty() {
+        let mut new = std::collections::HashMap::new();
+        for (sid, &nid) in ids.iter().enumerate() {
+            let old = &sub.nodes[sid].uid;
+            if nid != usize::MAX && wanted.contains(old) && map.nodes[nid].uid != *old {
+                new.insert(old.clone(), map.ensure_uid(nid));
+            }
+        }
+        for &u in ids.iter().filter(|&&u| u != usize::MAX) {
+            crate::plan::rename_uids(&mut map.nodes[u], &new);
+        }
+    }
     // Beziehungen innerhalb des Teilbaums
     let at = |n: NodeId| ids.get(n).copied().filter(|&x| x != usize::MAX);
     for a in &sub.arrows {

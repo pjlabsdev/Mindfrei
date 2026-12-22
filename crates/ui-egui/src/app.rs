@@ -273,6 +273,8 @@ pub struct Mindfrei {
     gantt: GanttShow,
     /// Gantt: Zeitbalken, der gerade gezogen wird
     gantt_drag: Option<views::GanttDrag>,
+    /// Gantt: Abhängigkeiten anlegen und auswählen
+    gantt_links: views::GanttLinks,
     /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
     crash_report: Option<(PathBuf, String)>,
     /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)

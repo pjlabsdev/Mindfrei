@@ -59,6 +59,7 @@ impl Mindfrei {
             ui_mode: UiMode::Light,
             ui_font: Some(crate::fonts::DEFAULT.into()),
             ui_accent: self.ui_accent.clone(),
+            gantt_critical: self.gantt.critical,
             behaviour: self.beh.clone(),
             ..Default::default()
         };

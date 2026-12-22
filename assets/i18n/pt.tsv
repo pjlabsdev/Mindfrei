@@ -3229,3 +3229,18 @@ Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format
 Zoom-Dialog	Caixa de diálogo Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: níveis fixos, mapa inteiro, seleção ou valor próprio
 Felder des Schriftkopfs bearbeiten	Editar os campos do carimbo
+Aufgaben verknüpfen	Vincular tarefas
+Verknüpfung lösen	Remover vínculo
+Verknüpfen	Vincular
+Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten	Vincular a tarefa selecionada à próxima clicada: a segunda só começa depois da primeira
+Kritischer Pfad	Caminho crítico
+Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles	Destacar as tarefas que determinam o fim do plano: se uma atrasar, tudo atrasa
+„{}“ beginnt nach „{}“ (anklicken und Entf löst die Verknüpfung)	“{}” começa depois de “{}” (clique e pressione Delete para remover o vínculo)
+Auf eine andere Aufgabe ziehen: sie beginnt dann erst nach dieser	Arraste para outra tarefa: ela só começará depois desta
+Die Aufgabe beginnt erst nach ihrem Vorgänger	A tarefa só começa depois da antecessora
+Verknüpfte Aufgaben nachgerückt: {}	Tarefas vinculadas deslocadas: {}
+Gantt: kritischer Pfad ein/aus	Gantt: caminho crítico liga/desliga
+Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: remover vínculos com antecessoras
+Die Aufgaben würden im Kreis voneinander abhängen	As tarefas dependeriam umas das outras em círculo
+Die Aufgabe hat keinen solchen Vorgänger	A tarefa não tem essa antecessora
+„{}“ hat noch kein Datum	“{}” ainda não tem data
