@@ -66,19 +66,11 @@ impl Pen for EguiPen<'_> {
         }
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-        self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+        crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, false, c);
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-        egui_italic(self.painter, p, anchor, s, size, bold, c);
+        crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, true, c);
     }
-}
-
-pub(super) fn egui_italic(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
-    let mut job = egui::text::LayoutJob::default();
-    job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: true, ..Default::default() });
-    let g = painter.layout_job(job);
-    let r = anchor.anchor_size(p, g.size());
-    painter.galley(r.min, g, c);
 }
 
 /// Unter dieser Schriftgröße (Punkte am Bildschirm) ist Text nicht mehr lesbar.
@@ -122,12 +114,12 @@ impl Pen for EguiImagePen<'_> {
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         if !text_bar(self.painter, p, anchor, s, size, c) {
-            self.painter.text(p, anchor, s, egui::FontId::new(size, family(bold)), c);
+            crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, false, c);
         }
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         if !text_bar(self.painter, p, anchor, s, size, c) {
-            egui_italic(self.painter, p, anchor, s, size, bold, c);
+            crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, true, c);
         }
     }
     fn image(&mut self, r: Rect, key: &str) {
@@ -179,6 +171,11 @@ pub(super) fn rgba(c: Color32) -> String {
     } else {
         format!("rgba({r},{g},{b},{a:.3})")
     }
+}
+
+/// Schriftname für `font-family`; mit Ziffern oder Sonderzeichen braucht er Anführungszeichen.
+pub(super) fn svg_family(name: &str) -> String {
+    if name.split(' ').all(|w| !w.is_empty() && w.chars().all(char::is_alphabetic)) { esc(name) } else { format!("&apos;{}&apos;", esc(&name.replace('\'', ""))) }
 }
 
 pub(super) fn esc(s: &str) -> String {
@@ -240,10 +237,13 @@ impl Pen for SvgPen<'_> {
             egui::Align::Center => p.y + size * 0.36,
             egui::Align::Max => p.y - size * 0.22,
         };
+        let font = current_font().unwrap_or(crate::fonts::DEFAULT);
+        // Schrift ohne fetten Schnitt: Umriss in Schriftfarbe wie am Bildschirm
+        let outline = if crate::app::fonts_rt::faux_bold(font, bold) { format!(" stroke=\"{}\" stroke-width=\"{:.2}\"", rgba(c), size * 0.035) } else { String::new() };
         self.out.push_str(&format!(
-            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\" text-anchor=\"{ta}\">{}</text>\n",
+            "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\"{outline} text-anchor=\"{ta}\">{}</text>\n",
             p.x,
-            current_font().unwrap_or(crate::fonts::DEFAULT),
+            svg_family(font),
             if bold { 600 } else { 400 },
             rgba(c),
             esc(s)
@@ -252,7 +252,11 @@ impl Pen for SvgPen<'_> {
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         let before = self.out.len();
         self.text(p, anchor, s, size, bold, c);
-        let tail = self.out.split_off(before).replacen("<text ", "<text font-style=\"italic\" ", 1);
+        // Die Schriften haben keinen eigenen kursiven Schnitt: um die Grundlinie schräg stellen wie am
+        // Bildschirm. `font-style` allein bliebe in PDF und Bildern ohne Wirkung.
+        let tail = self.out.split_off(before);
+        let y = tail.split(" y=\"").nth(1).and_then(|t| t.split('"').next()).and_then(|t| t.parse::<f32>().ok()).unwrap_or(p.y);
+        let tail = tail.replacen("<text ", &format!("<text transform=\"matrix(1 0 -0.25 1 {:.2} 0)\" ", 0.25 * y), 1);
         self.out.push_str(&tail);
     }
     fn image(&mut self, r: Rect, key: &str) {

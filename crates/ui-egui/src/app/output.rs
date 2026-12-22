@@ -135,7 +135,7 @@ impl Mindfrei {
         let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
         let none = std::collections::HashSet::new();
         let probe = draw::Scene {
             map: &self.s.map,
@@ -195,7 +195,7 @@ impl Mindfrei {
         let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
         let map = &self.s.map;

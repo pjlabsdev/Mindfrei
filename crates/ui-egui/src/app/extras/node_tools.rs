@@ -23,12 +23,18 @@ impl Mindfrei {
             let depth = self.s.map.depth(id);
             let pt0 = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
             let mut pt = (pt0 * 2.0).round() / 2.0;
-            let r = ui.add(egui::DragValue::new(&mut pt).range(6.0..=96.0).speed(0.5).max_decimals(1).suffix(" pt"));
+            let r = ui.add(egui::DragValue::new(&mut pt).range(crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX).speed(0.5).max_decimals(1).suffix(" pt"));
             if (r.drag_stopped() || (r.changed() && !r.dragged())) && (pt - pt0).abs() > 0.01 {
                 self.exec_sel("node.font", json!({"size": pt}));
             }
-            if pane_toggle_icon(ui, n.italic, Icon::Italic).tip_icon(crate::i18n::tr("Kursiv")).clicked() {
-                self.exec_sel("node.font", json!({"italic": !n.italic}));
+            for (icon, tip, cmd, on) in [
+                (Icon::Bold, "Fett", "node.bold", self.s.map.is_bold(id, depth)),
+                (Icon::Italic, "Kursiv", "node.italic", n.italic),
+                (Icon::Underline, "Unterstrichen", "node.underline", n.underline),
+            ] {
+                if pane_toggle_icon(ui, on, icon).tip_icon(crate::i18n::tr(tip)).clicked() {
+                    self.run(cmd);
+                }
             }
         });
         ui.horizontal_wrapped(|ui| {
@@ -39,8 +45,8 @@ impl Mindfrei {
                 }
             }
             self.color_wheel(ui, colors_ui::ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), &TEXT_COLORS, colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
-            if pane_button(ui, Icon::ClearFormat, crate::i18n::tr("Standard")).tip(crate::i18n::tr("Größe, Farbe und Kursiv wieder wie im Design")).clicked() {
-                self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false}));
+            if pane_button(ui, Icon::ClearFormat, crate::i18n::tr("Standard")).tip(crate::i18n::tr("Größe, Farbe, kursiv und unterstrichen wieder wie im Design")).clicked() {
+                self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}));
             }
         });
 
@@ -67,6 +73,9 @@ impl Mindfrei {
         if r.changed() {
             self.s.map.nodes[id].callout = if co.trim().is_empty() { None } else { Some(co) };
             self.s.dirty = true;
+        }
+        if n.callout.is_some() {
+            self.label_format_row(ui, mindfrei_core::textfmt::callout(&n), json!({"part": "callout", "id": id}));
         }
 
         head(ui, "Kommentare");
@@ -117,7 +126,7 @@ impl Mindfrei {
         let id = self.s.sel;
         let n = self.s.map.nodes[id].clone();
         let depth = self.s.map.depth(id);
-        let w = 308.0;
+        let w = 334.0;
         let mut pos = pos2(node.center().x - w / 2.0, node.top() - 38.0);
         if pos.y < area.top() + 4.0 {
             pos.y = node.bottom() + 8.0;
@@ -145,11 +154,14 @@ impl Mindfrei {
                             run = Some("node.sibling");
                         }
                         ui.separator();
-                        if b(ui, Icon::Bold, "Fett", n.bold, depth >= 2).clicked() {
+                        if b(ui, Icon::Bold, "Fett", self.s.map.is_bold(id, depth), true).clicked() {
                             run = Some("node.bold");
                         }
                         if b(ui, Icon::Italic, "Kursiv", n.italic, true).clicked() {
                             run = Some("node.italic");
+                        }
+                        if b(ui, Icon::Underline, "Unterstrichen", n.underline, true).clicked() {
+                            run = Some("node.underline");
                         }
                         if b(ui, Icon::FontBigger, "Schrift größer", false, true).clicked() {
                             run = Some("font.bigger");

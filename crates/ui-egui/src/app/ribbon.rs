@@ -21,6 +21,7 @@ mod title_block;
 mod galleries;
 mod tab_view;
 mod controls;
+mod font_picker;
 pub use bar::*;
 use tab_start::*;
 pub use tab_insert::*;
@@ -30,7 +31,8 @@ pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
 pub use galleries::*;
 pub use tab_view::*;
-pub use controls::*;
+use controls::*;
+pub use font_picker::*;
 
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

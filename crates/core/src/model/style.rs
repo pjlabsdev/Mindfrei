@@ -138,7 +138,8 @@ impl MapStyle {
                 "spacing" => st.spacing = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(1.0).clamp(0.4, 3.0),
                 "grid" => st.grid = v.trim() != "false",
                 "background" => st.background = crate::theme::valid_color(v),
-                "font" => st.font = crate::fonts::canonical(v.trim()).map(String::from),
+                // auch hier fehlende Schriften behalten: auf dem anderen Rechner sind sie vielleicht da
+                "font" => st.font = Some(v.trim().to_string()).filter(|f| !f.is_empty()).map(|f| crate::fonts::choose(&f).map(String::from).unwrap_or(f)),
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
                 "handDrawn" => st.hand_drawn = v.trim() == "true",
                 "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
