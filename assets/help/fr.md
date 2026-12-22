@@ -507,7 +507,7 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages. Appuyez-y encore une fois sur `⌘P` pour imprimer aussitôt.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages. Appuyez-y encore une fois sur `⌘P` pour ouvrir aussitôt l’aperçu avant impression du système.
 
 # Rechercher, remplacer, orthographe {#suchen}
 

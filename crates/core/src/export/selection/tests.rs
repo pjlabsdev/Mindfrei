@@ -142,3 +142,15 @@ fn commands_use_the_selection() {
     let dir = std::env::temp_dir().join(format!("mindfrei-sel-{}", std::process::id()));
     assert!(s.execute("file.exportBatch", json!({"files": ["x.mm"], "format": "md", "dir": dir, "branches": [1]})).is_err());
 }
+
+#[test]
+fn gantt_drops_pages_without_tasks() {
+    let mut s = sample();
+    s.execute("page.add", json!({"title": "Leer"})).unwrap();
+    s.execute("page.add", json!({"title": "Kopie", "copy": true, "source": 0})).unwrap();
+    let v = sel(&s, json!({"view": "gantt", "pages": "all"})).unwrap();
+    let (m, _) = v.apply(&s.map, true).unwrap();
+    assert_eq!(m.page_count(), 2);
+    assert!(!m.page_titles().contains(&"Leer".to_string()));
+    assert_eq!(v.apply(&s.map, false).unwrap().0.page_count(), 3);
+}

@@ -507,7 +507,7 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings. Press `⌘P` there once more to print right away.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings. Press `⌘P` there once more to go straight to the system's print preview.
 
 # Find, replace, spelling {#suchen}
 

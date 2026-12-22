@@ -171,3 +171,25 @@ fn commands_open_the_pages_with_a_preview() {
     frame(&mut a);
     assert!(a.export_selection().unwrap().view == Shown::Gantt);
 }
+
+#[test]
+fn documents_ignore_a_view_they_cannot_offer() {
+    let mut a = app(plan(3));
+    a.backstage = Some(backstage::Page::Export);
+    a.export_choice.view = Some(Shown::Kanban);
+    assert_eq!(a.selection_for("pptx").unwrap().view, Shown::Map);
+    assert_eq!(a.selection_for("pdf").unwrap().view, Shown::Kanban);
+    a.export_choice.view = Some(Shown::Gantt);
+    assert_eq!(a.selection_for("pptx").unwrap().view, Shown::Gantt);
+}
+
+#[test]
+fn powerpoint_gets_one_picture_per_page_with_tasks() {
+    let mut a = app(Map::new("Ohne Aufgaben"));
+    a.s.execute("page.add", serde_json::json!({"title": "Zwei"})).unwrap();
+    a.s.map.pages.push(crate::model::Page { title: "Plan".into(), map: plan(2) });
+    let s = Selection { view: Shown::Gantt, scope: Scope::All, ..Default::default() };
+    let n = a.export_pages("png", &s).unwrap().len();
+    assert_eq!((n, s.apply(&a.s.map, true).unwrap().0.page_count()), (1, 1));
+    assert!(!a.export_pages("pptx", &s).unwrap()[0].is_empty());
+}

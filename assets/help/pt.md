@@ -507,7 +507,7 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações. Pressione `⌘P` ali mais uma vez para imprimir na hora.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações. Pressione `⌘P` ali mais uma vez para abrir logo a visualização de impressão do sistema.
 
 # Localizar, substituir, ortografia {#suchen}
 

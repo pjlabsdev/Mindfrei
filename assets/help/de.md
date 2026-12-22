@@ -507,7 +507,7 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, wird gleich gedruckt.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, öffnet sich gleich die Druckvorschau des Systems.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 

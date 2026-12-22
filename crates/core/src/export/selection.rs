@@ -210,6 +210,14 @@ impl Selection {
                 self.trim(&mut p.map, tasks_only);
             }
         }
+        // Seiten ohne Aufgaben zeichnet das Gantt-Diagramm nicht; ohne sie passen Bild und Text zusammen
+        if tasks_only && scope == Scope::All {
+            let pages = super::pages(&out, Scope::All);
+            let used: Vec<usize> = (0..pages.len()).filter(|&i| pages[i].1.preorder().into_iter().any(|id| self.in_range(pages[i].1, id))).collect();
+            if !used.is_empty() && used.len() < pages.len() {
+                out = only_pages(&out, &used)?;
+            }
+        }
         Ok((out, scope))
     }
 

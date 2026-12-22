@@ -507,7 +507,7 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración. Pulse allí `⌘P` otra vez para imprimir enseguida.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración. Pulse allí `⌘P` otra vez para abrir enseguida la vista previa de impresión del sistema.
 
 # Buscar, reemplazar, ortografía {#suchen}
 

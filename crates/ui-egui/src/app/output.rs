@@ -139,7 +139,7 @@ impl Mindfrei {
     pub(crate) fn export(&mut self, kind: &str) {
         self.commit_edit();
         let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
-        let sel = match self.export_selection() {
+        let sel = match self.selection_for(kind) {
             Ok(s) => s,
             Err(e) => {
                 self.status = format!("Export fehlgeschlagen: {e}");

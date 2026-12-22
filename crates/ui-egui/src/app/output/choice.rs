@@ -48,6 +48,16 @@ impl Mindfrei {
         if v.contains(&self.s.map.root) { Vec::new() } else { v }
     }
 
+    /// Auswahl für das Format `kind`. Dokumente kennen nur alle Punkte oder Aufgaben mit Datum, eine
+    /// vorher gewählte Gliederung oder Kanban-Tafel gilt für sie nicht.
+    pub(crate) fn selection_for(&self, kind: &str) -> Result<Selection, String> {
+        let mut sel = self.export_selection()?;
+        if !export::RENDERED.contains(&kind) && matches!(sel.view, Shown::Outline | Shown::Kanban) {
+            sel.view = Shown::Map;
+        }
+        Ok(sel)
+    }
+
     /// Auswahl für den nächsten Export oder Druck. Auf den Seiten Exportieren und Drucken gilt, was
     /// dort eingestellt ist; bei Tastenkürzeln und Menüs das, was gerade zu sehen ist.
     pub(crate) fn export_selection(&self) -> Result<Selection, String> {
