@@ -99,6 +99,7 @@ impl Mindfrei {
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,
+            fit_grow: false,
             center_on: None,
             view_root: None,
             ctx: Some(egui_ctx.clone()),

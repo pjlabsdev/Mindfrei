@@ -159,7 +159,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘0` (**Fit**) shows the whole map in the window.
 - **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
 - **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
-- In the settings you decide whether a map is fitted to the window when it opens.
+- In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘0` can enlarge small maps beyond that.
 
 ## Focus and Zen mode
 

@@ -159,7 +159,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘0` (**Ajustar**) mostra o mapa inteiro na janela.
 - **Zoom** abre uma janela com níveis fixos, mapa inteiro, seleção ou valor próprio; um clique na porcentagem da barra de status também. **100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
 - **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse.
-- Nas configurações você define se o mapa é ajustado à janela ao abrir.
+- Nas configurações você define se o mapa é ajustado à janela ao abrir. Isso apenas reduz o zoom: mapas pequenos aparecem em 100 %, para que os tamanhos de fonte pareçam os mesmos de um editor de texto. `⌘0` pode ampliar mapas pequenos além disso.
 
 ## Foco e modo zen
 

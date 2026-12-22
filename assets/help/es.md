@@ -159,7 +159,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘0` (**Ajustar**) muestra todo el mapa en la ventana.
 - **Zoom** abre una ventana con niveles fijos, todo el mapa, la selección o un valor propio; también un clic en el porcentaje de la barra de estado. **100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
 - **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón.
-- En la configuración decide si un mapa se ajusta a la ventana al abrirlo.
+- En la configuración decide si un mapa se ajusta a la ventana al abrirlo. Así solo se reduce: los mapas pequeños aparecen al 100 %, para que los tamaños de letra se vean como en un procesador de textos. `⌘0` puede ampliar los mapas pequeños más allá.
 
 ## Enfoque y modo zen
 
