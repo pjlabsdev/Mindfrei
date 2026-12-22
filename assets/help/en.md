@@ -84,7 +84,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Status bar and side panel
 
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
-- At the bottom right you find the zoom slider with the percentage.
+- At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
@@ -503,6 +503,8 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
 - folder structures (**Info › Import folder structure**)
+
+When you open a Word file, headings and lists become topics, and normal paragraphs become the note of the topic above. Tables, pictures and links are kept.
 
 You can also drag files onto the window.
 

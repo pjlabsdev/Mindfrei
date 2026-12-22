@@ -8,19 +8,20 @@ use std::hash::{Hash, Hasher};
 const W: f32 = 1800.0;
 const H: f32 = 1000.0;
 
-struct Probe {
-    app: Mindfrei,
-    ctx: egui::Context,
+pub(super) struct Probe {
+    pub(super) app: Mindfrei,
+    pub(super) ctx: egui::Context,
     time: f64,
+    pub(super) size: Vec2,
     /// Wirkung außerhalb des Bildes: Zwischenablage, Link öffnen, Fenster ändern
-    outside: Vec<String>,
+    pub(super) outside: Vec<String>,
 }
 
 /// Ein klickbarer Bereich und seine Ebene (Menüband oder geöffnetes Menü).
 #[derive(Clone, Debug)]
-struct Target {
-    rect: Rect,
-    layer: egui::LayerId,
+pub(super) struct Target {
+    pub(super) rect: Rect,
+    pub(super) layer: egui::LayerId,
 }
 
 fn sample() -> Map {
@@ -39,7 +40,7 @@ fn sample() -> Map {
 }
 
 impl Probe {
-    fn new(tab: usize) -> Self {
+    pub(super) fn new(tab: usize) -> Self {
         let ctx = egui::Context::default();
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
         let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
@@ -62,15 +63,15 @@ impl Probe {
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
+        let mut p = Probe { app, ctx, time: 0.0, size: vec2(W, H), outside: Vec::new() };
         p.frames(vec![], 4);
         p
     }
 
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
-    fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
+    pub(super) fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
         self.time += 0.25;
-        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(W, H))), time: Some(self.time), events, ..Default::default() };
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
         out.textures_delta.clear();
@@ -92,7 +93,7 @@ impl Probe {
         (h.finish(), texts, shapes)
     }
 
-    fn frames(&mut self, first: Vec<egui::Event>, n: usize) -> (u64, Vec<(Rect, String)>) {
+    pub(super) fn frames(&mut self, first: Vec<egui::Event>, n: usize) -> (u64, Vec<(Rect, String)>) {
         let mut r = self.frame(first);
         for _ in 1..n {
             r = self.frame(vec![]);
@@ -101,13 +102,13 @@ impl Probe {
     }
 
     /// Ruhebild: Maus weg, Animationen ausgeklungen.
-    fn still(&mut self) -> u64 {
+    pub(super) fn still(&mut self) -> u64 {
         self.frames(vec![egui::Event::PointerGone], 6).0
     }
 
-    fn targets(&self) -> Vec<Target> {
+    pub(super) fn targets(&self) -> Vec<Target> {
         let canvas = self.app.canvas_rect;
-        let screen = Rect::from_min_size(Pos2::ZERO, vec2(W, H));
+        let screen = Rect::from_min_size(Pos2::ZERO, self.size);
         let all = self.ctx.viewport(|v| {
             let mut out = Vec::new();
             for (layer, ws) in v.prev_pass.widgets.layers() {
@@ -134,14 +135,14 @@ impl Probe {
         all.iter().filter(|t| !all.iter().any(|o| o.layer == t.layer && o.rect != t.rect && t.rect.contains_rect(o.rect))).cloned().collect()
     }
 
-    fn click(&mut self, at: Pos2) {
+    pub(super) fn click(&mut self, at: Pos2) {
         self.frame(vec![egui::Event::PointerMoved(at)]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
     }
 
     /// Name einer Schaltfläche: Text darin, sonst ihr Hinweis beim Darüberfahren.
-    fn name_of(&mut self, t: &Target, texts: &[(Rect, String)]) -> String {
+    pub(super) fn name_of(&mut self, t: &Target, texts: &[(Rect, String)]) -> String {
         let inside: Vec<&str> = texts.iter().filter(|(r, s)| t.rect.expand(1.0).contains_rect(*r) && !s.trim().is_empty()).map(|(_, s)| s.as_str()).collect();
         if !inside.is_empty() {
             return inside.join(" ").replace('\n', " ");

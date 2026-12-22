@@ -4,6 +4,15 @@ use super::*;
 
 pub(super) const ICON: f32 = 17.0;
 
+/// Breite der Symbole vor dem Text, mit etwas Luft dahinter.
+pub(super) fn icons_width(n: usize) -> f32 {
+    if n == 0 {
+        0.0
+    } else {
+        n as f32 * ICON + 3.0
+    }
+}
+
 pub(super) const ROW2: f32 = 19.0;
 
 /// Schriftgröße eines Punkts (Ebene × eigener Faktor).
@@ -118,7 +127,7 @@ pub fn day_number(y: i32, m: u32, d: u32) -> i64 {
     era * 146097 + doe - 719468
 }
 
-pub(super) fn short_date(s: &str) -> String {
+pub fn short_date(s: &str) -> String {
     parse_date(s).map(|(_, m, d)| format!("{d:02}.{m:02}.")).unwrap_or_else(|| s.to_string())
 }
 
@@ -146,7 +155,7 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
     let bold = is_bold(map, id, depth);
     let tw = lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max);
     let pad = node_pad(map, id, depth);
-    let icons = icons_of(map, id).len() as f32 * ICON;
+    let icons = icons_width(icons_of(map, id).len());
     let markers = markers_w(n);
     let r2 = row2_width(map, id, text_w);
     let img = image_box(map, id, images);
@@ -191,12 +200,18 @@ pub fn node_shape<'a>(map: &Map, n: &'a crate::model::Node) -> Option<&'a str> {
 }
 
 pub(super) fn markers_w(n: &crate::model::Node) -> f32 {
-    (if n.note.is_empty() { 0.0 } else { 14.0 })
+    let w = (if n.note.is_empty() { 0.0 } else { 14.0 })
         + if n.link.is_some() { LINK_W } else { 0.0 }
         + if n.comments().is_empty() { 0.0 } else { 15.0 }
         + if n.prop(crate::model::P_ATTACH).is_some() { 13.0 } else { 0.0 }
         + if n.locked() { 13.0 } else { 0.0 }
-        + if n.prop(crate::model::P_REMIND).is_some() { 13.0 } else { 0.0 }
+        + if n.prop(crate::model::P_REMIND).is_some() { 13.0 } else { 0.0 };
+    // etwas Luft zwischen Text und erstem Zeichen
+    if w > 0.0 {
+        w + 3.0
+    } else {
+        0.0
+    }
 }
 
 // ---------- Farben ----------

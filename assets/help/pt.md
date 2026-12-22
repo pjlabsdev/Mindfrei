@@ -84,7 +84,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Barra de status e painel lateral
 
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
-- No canto inferior direito fica o controle de zoom com a porcentagem.
+- No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
@@ -503,6 +503,8 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 - Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
 - estruturas de pastas (**Informações › Importar estrutura de pastas**)
+
+Ao abrir um arquivo do Word, títulos e listas viram tópicos e parágrafos normais viram a nota do tópico acima. Tabelas, imagens e links são mantidos.
 
 Você também pode arrastar arquivos para a janela.
 

@@ -30,7 +30,8 @@ impl Mindfrei {
             "view.paperDark" => self.canvas_mode = CanvasMode::Dark,
             "view.paperUi" => self.canvas_mode = CanvasMode::FollowUi,
             // in der Gantt-Ansicht wirkt der Zoom auf die Zeitskala
-            "view.fit" | "view.zoom100" if self.view == View::Gantt => self.gantt.day_w = 0.0,
+            "view.fit" if self.view == View::Gantt => self.gantt.day_w = 0.0,
+            "view.zoom100" if self.view == View::Gantt => self.set_view_zoom(1.0),
             "view.zoomIn" if self.view == View::Gantt => self.gantt_zoom(1.25),
             "view.zoomOut" if self.view == View::Gantt => self.gantt_zoom(0.8),
             "view.fit" => self.fit_next = true,

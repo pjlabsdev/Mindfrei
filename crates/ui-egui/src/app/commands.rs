@@ -8,6 +8,10 @@ impl Mindfrei {
         if self.table_run(id) {
             return;
         }
+        // Gliederung, Kanban und Brainstorming haben keinen Zoom: den der Map in Ruhe lassen
+        if zoom::ZOOM.contains(&id) && !self.command_enabled(id) {
+            return;
+        }
         match id {
             "node.child" => self.add_child(),
             "node.sibling" => self.add_sibling(),

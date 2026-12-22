@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -117,11 +117,12 @@ impl Session {
                         drop_stale_bends(map, &mut self.map);
                     }
                 }
-                if let Some((map, _, _)) = before {
+                if let Some((map, _, dirty)) = before {
                     // nur echte Änderungen kommen in den Verlauf
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
                     if map != self.map && !self.quiet && self.path == path_before && !self.new_document {
                         self.undo.push((spec.label.to_string(), map));
+                        self.dirty_before = dirty;
                         self.trim_undo();
                         self.redo.clear();
                         self.dirty = true;
@@ -388,6 +389,8 @@ impl Session {
         self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
         self.dirty = false;
+        // von jetzt an weicht jede Änderung, auch das Zurücknehmen, von der Datei ab
+        self.dirty_before = true;
         Ok(())
     }
 }

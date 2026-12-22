@@ -27,7 +27,6 @@ impl Mindfrei {
         if focus {
             r.request_focus();
         }
-        self.panel_snap(&r);
         if r.changed() {
             self.date_typing = None;
             // Ein vollständig getipptes Datum gleich übernehmen, alles andere beim Verlassen des Feldes

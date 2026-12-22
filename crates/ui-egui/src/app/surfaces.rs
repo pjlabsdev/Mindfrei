@@ -1,0 +1,447 @@
+//! Klickt alles an, was außerhalb des Menübands liegt (Seitenleiste, Dateibereich, Fenster,
+//! Rechtsklickmenüs, Gliederung, Gantt, Kanban, Präsentation), und prüft nach jedem Klick:
+//! er wirkt, die Änderung lässt sich rückgängig machen, und die Datei behält sie.
+//! `cargo test --release -p mindfrei-ui-egui every_surface -- --ignored --nocapture`
+
+use super::buttons::{Probe, Target};
+use super::*;
+
+type Setup = fn(&mut Probe);
+
+fn cmd(p: &mut Probe, id: &str) {
+    p.app.run(id);
+    p.frames(vec![], 3);
+}
+
+fn panel(p: &mut Probe) {
+    p.size = vec2(1800.0, 2600.0);
+    p.app.show_panel = true;
+    p.frames(vec![], 4);
+}
+
+fn page(p: &mut Probe, page: backstage::Page) {
+    p.size = vec2(1800.0, 1800.0);
+    p.app.backstage = Some(page);
+    p.frames(vec![], 4);
+}
+
+fn options(p: &mut Probe, cat: usize) {
+    p.app.opt_cat = backstage::OptCat::ALL[cat];
+    page(p, backstage::Page::Options);
+}
+
+fn export(p: &mut Probe, cat: backstage::ExportCat, view: crate::export::View) {
+    p.app.export_cat = cat;
+    p.app.export_choice.view = Some(view);
+    page(p, backstage::Page::Export);
+}
+
+/// Rechtsklick auf den Text `t` (leer: freie Stelle der Arbeitsfläche).
+fn right_click(p: &mut Probe, t: &str) {
+    let (_, texts) = p.frames(vec![], 3);
+    let at = if t.is_empty() { p.app.canvas_rect.unwrap().left_top() + vec2(30.0, 30.0) } else { texts.iter().rev().find(|(_, s)| s == t).unwrap_or_else(|| panic!("kein Text {t}")).0.center() };
+    p.frame(vec![egui::Event::PointerMoved(at)]);
+    for pressed in [true, false] {
+        p.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: Default::default() }]);
+    }
+    p.frames(vec![], 4);
+}
+
+fn view(p: &mut Probe, v: View) {
+    p.app.view = v;
+    p.app.canvas_rect = None;
+    p.frames(vec![], 5);
+}
+
+fn sheet(p: &mut Probe) {
+    p.app.exec("sheet.apply", json!({"id": "iso7200"}));
+}
+
+fn table(p: &mut Probe) {
+    p.app.s.execute("node.table", json!({"id": 3, "cells": [["a", "1"], ["b", "2"], ["c", "3"]]})).unwrap();
+    p.app.select_cells(3, (1, 0), (1, 1));
+}
+
+fn table_dlg(p: &mut Probe, i: usize) {
+    table(p);
+    p.app.tbl.dlg = Some(table_ui::TableDlg::samples().swap_remove(i));
+    p.frames(vec![], 4);
+}
+
+const SURFACES: &[(&str, Setup)] = &[
+    ("Seitenleiste Punkt", panel),
+    ("Seitenleiste Zentrum", |p| {
+        p.app.s.sel = 0;
+        panel(p)
+    }),
+    ("Seitenleiste Aufgabe", |p| {
+        p.app.s.sel = 5;
+        panel(p)
+    }),
+    ("Seitenleiste voll", |p| {
+        let n = &mut p.app.s.map.nodes[3];
+        n.image = Some(headless::sample_picture());
+        n.note = "Notiz".into();
+        n.link = Some("https://example.com".into());
+        n.boundary = Some("#d8e7f8".into());
+        n.summary = Some("Zusammen".into());
+        n.icons.push("full-1".into());
+        p.app.s.execute("node.comment", json!({"id": 3, "text": "eins"})).unwrap();
+        p.app.s.execute("node.tags", json!({"id": 3, "tags": ["rot", "blau"]})).unwrap();
+        panel(p)
+    }),
+    ("Seitenleiste mehrere", |p| {
+        p.app.multi = [3, 4].into_iter().collect();
+        panel(p)
+    }),
+    ("Seitenleiste Beziehung", |p| {
+        p.app.sel_arrow = Some(0);
+        panel(p)
+    }),
+    ("Seitenleiste Map", |p| {
+        p.app.deselected = Some(p.app.s.sel);
+        panel(p)
+    }),
+    ("Seitenleiste Schriftkopf", |p| {
+        sheet(p);
+        p.app.open_title_block(None);
+        p.app.tb_sel = Some(1);
+        panel(p)
+    }),
+    ("Datei Start", |p| page(p, backstage::Page::Home)),
+    ("Datei Neu", |p| page(p, backstage::Page::New)),
+    ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
+    ("Datei Informationen", |p| page(p, backstage::Page::Info)),
+    ("Datei Speichern unter", |p| page(p, backstage::Page::SaveAs)),
+    ("Datei Drucken", |p| page(p, backstage::Page::Print)),
+    ("Export PDF Map", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Map)),
+    ("Export PDF Gantt", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Gantt)),
+    ("Export Bild", |p| export(p, backstage::ExportCat::Image, crate::export::View::Kanban)),
+    ("Export Dateityp", |p| export(p, backstage::ExportCat::FileType, crate::export::View::Map)),
+    ("Einstellungen 0", |p| options(p, 0)),
+    ("Einstellungen 1", |p| options(p, 1)),
+    ("Einstellungen 2", |p| options(p, 2)),
+    ("Einstellungen 3", |p| options(p, 3)),
+    ("Einstellungen 4", |p| options(p, 4)),
+    ("Einstellungen 5", |p| options(p, 5)),
+    ("Einstellungen 6", |p| options(p, 6)),
+    ("Einstellungen 7", |p| options(p, 7)),
+    ("Einstellungen 8", |p| options(p, 8)),
+    ("Rechtsklick Punkt", |p| right_click(p, "A1")),
+    ("Rechtsklick Aufgabe", |p| right_click(p, "B1")),
+    ("Rechtsklick Zentrum", |p| right_click(p, "Mitte")),
+    ("Rechtsklick Fläche", |p| right_click(p, "")),
+    ("Rechtsklick Menüband", |p| right_click(p, "Suchen")),
+    ("Rechtsklick Seite", |p| {
+        p.app.s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+        right_click(p, "Zwei")
+    }),
+    ("Rechtsklick Karte", |p| {
+        view(p, View::Kanban);
+        right_click(p, "B1")
+    }),
+    ("Rechtsklick Tabelle", |p| {
+        table(p);
+        right_click(p, "b")
+    }),
+    ("Gliederung", |p| view(p, View::Outline)),
+    ("Gantt", |p| view(p, View::Gantt)),
+    ("Kanban", |p| view(p, View::Kanban)),
+    ("Brainstorming", |p| view(p, View::Brainstorm)),
+    ("Folienleiste", |p| {
+        p.app.s.execute("slide.auto", json!({})).ok();
+        p.app.slides.open = true;
+        p.frames(vec![], 4);
+    }),
+    ("Präsentation", |p| {
+        cmd(p, "view.present");
+        p.app.canvas_rect = None;
+    }),
+    ("Schriftart", |p| cmd(p, "dialog.font")),
+    ("Absatz", |p| cmd(p, "dialog.paragraph")),
+    ("Thema formatieren", |p| cmd(p, "dialog.topic")),
+    ("Form und Linie", |p| cmd(p, "dialog.mapLook")),
+    ("Zoom", |p| cmd(p, "dialog.zoom")),
+    ("Raster", |p| {
+        p.app.open_grid_dialog();
+        p.frames(vec![], 4);
+    }),
+    ("Weitere Befehle", |p| cmd(p, "quick.customize")),
+    ("Farben", |p| {
+        p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));
+        p.frames(vec![], 4);
+    }),
+    ("Tastenkürzel", |p| {
+        p.app.show_help = true;
+        p.frames(vec![], 4);
+    }),
+    ("Über", |p| {
+        p.app.show_about = true;
+        p.frames(vec![], 4);
+    }),
+    ("Hilfe", |p| cmd(p, "help.manual")),
+    ("Hilfe Artikel", |p| {
+        cmd(p, "help.manual");
+        p.app.manual.go("bearbeiten", None);
+        p.frames(vec![], 4);
+    }),
+    ("Befehlssuche", |p| {
+        p.app.palette = Some(String::new());
+        p.frames(vec![], 4);
+    }),
+    ("Suchen und Ersetzen", |p| {
+        p.app.replace = Some(("A".into(), "X".into()));
+        p.frames(vec![], 4);
+    }),
+    ("Formel", |p| {
+        p.app.formula_edit = Some((3, "x^2".into()));
+        p.frames(vec![], 4);
+    }),
+    ("Normblätter", |p| {
+        sheet(p);
+        p.app.open_sheet_manager(Some("iso7200".into()));
+        p.frames(vec![], 4);
+    }),
+    ("Felder des Schriftkopfs", |p| {
+        sheet(p);
+        p.app.open_fields_dialog();
+        p.frames(vec![], 4);
+    }),
+    ("Normblatt speichern", |p| {
+        sheet(p);
+        p.app.open_sheet_save();
+        p.frames(vec![], 4);
+    }),
+    ("Tabelle einfügen", |p| table_dlg(p, 0)),
+    ("Zellen einfügen", |p| table_dlg(p, 1)),
+    ("Zellen löschen", |p| table_dlg(p, 2)),
+    ("Zellen teilen", |p| table_dlg(p, 3)),
+    ("Tabelle sortieren", |p| table_dlg(p, 4)),
+    ("Tabellenformel", |p| table_dlg(p, 5)),
+    ("Tabelle in Text", |p| table_dlg(p, 6)),
+    ("Text in Tabelle", |p| table_dlg(p, 7)),
+    ("Tabelleneigenschaften", |p| {
+        table(p);
+        p.app.open_table_props(0);
+        p.frames(vec![], 4);
+    }),
+    ("Stapelexport", |p| cmd(p, "file.exportBatch")),
+    ("Mehrere Themen", |p| cmd(p, "edit.addMultiple")),
+    ("Inhalte einfügen", |p| cmd(p, "edit.pasteSpecial")),
+    ("Tag-Verwaltung", |p| cmd(p, "tags.manage")),
+    ("Wörter zählen", |p| cmd(p, "words.count")),
+    ("Kommentarleiste", |p| {
+        p.app.s.execute("node.comment", json!({"id": 3, "text": "eins"})).unwrap();
+        cmd(p, "view.comments")
+    }),
+    ("Trefferleiste", |p| {
+        p.app.search = "A".into();
+        p.app.run_search();
+        p.frames(vec![], 4);
+    }),
+    ("Rechtschreibung", |p| cmd(p, "spell.dialog")),
+    ("Kennwort", |p| cmd(p, "file.protect")),
+    ("Bild zuschneiden", |p| {
+        p.app.s.map.nodes[3].image = Some(headless::sample_picture());
+        cmd(p, "image.cropEdit")
+    }),
+    ("Rückfrage Speichern", |p| {
+        p.app.s.dirty = true;
+        p.app.request(Pending::Close);
+        p.frames(vec![], 4);
+    }),
+    ("Seite umbenennen", |p| {
+        p.app.page_rename = Some((0, "Eins".into()));
+        p.frames(vec![], 4);
+    }),
+    ("Kleine Formatleiste", |p| {
+        p.app.mini_toolbar = true;
+        p.frames(vec![], 4);
+    }),
+];
+
+fn xml(p: &Probe) -> String {
+    crate::mm::write(&p.app.s.map)
+}
+
+fn start(setup: Setup) -> Probe {
+    let mut p = Probe::new(0);
+    setup(&mut p);
+    // ein Schritt vorweg: so ist ein neues Dokument (Verlauf leer) erkennbar
+    p.app.s.checkpoint("Anfang");
+    p.app.s.dirty = false;
+    p.frames(vec![], 2);
+    p
+}
+
+/// Stimmen Verlauf und Datei nach einer Handlung? `before`: Map und Schritte davor.
+fn check(p: &mut Probe, before: &(String, usize)) -> Vec<String> {
+    let mut bad = Vec::new();
+    let now = xml(p);
+    let steps = p.app.s.undo.len();
+    // andere Datei geöffnet oder Verlauf zurückgesetzt: nichts zu vergleichen
+    if steps < before.1 {
+        return bad;
+    }
+    match crate::mm::parse(&now) {
+        Ok(m) => {
+            let again = crate::mm::write(&m);
+            if again != now {
+                let d = now.lines().zip(again.lines()).find(|(a, b)| a != b);
+                bad.push(format!("Datei verliert etwas: {d:?}"));
+            }
+        }
+        Err(e) => bad.push(format!("Datei nicht lesbar: {e}")),
+    }
+    if now == before.0 {
+        if steps > before.1 {
+            bad.push(format!("leerer Schritt „{}“", p.app.s.undo.last().unwrap().0));
+        }
+        return bad;
+    }
+    if steps == before.1 {
+        if p.app.edit.is_none() && p.app.board.edit.is_none() {
+            bad.push("Änderung ohne Rückgängig-Schritt".into());
+        }
+        return bad;
+    }
+    p.app.edit = None;
+    for _ in before.1..steps {
+        p.app.s.execute("edit.undo", json!({})).ok();
+    }
+    if xml(p) != before.0 {
+        let a = xml(p);
+        let d = a.lines().zip(before.0.lines()).find(|(a, b)| a != b);
+        bad.push(format!("Rückgängig führt nicht zurück: {d:?}"));
+    }
+    bad
+}
+
+struct Outcome {
+    name: String,
+    changed: bool,
+    bad: Vec<String>,
+    popups: Vec<Target>,
+}
+
+fn try_path(setup: Setup, path: &[Pos2]) -> Outcome {
+    let mut o = Outcome { name: String::new(), changed: true, bad: Vec::new(), popups: Vec::new() };
+    let mut p = start(setup);
+    for (depth, &at) in path.iter().enumerate() {
+        let base = p.still();
+        let (_, texts) = p.frames(vec![], 1);
+        let ts = p.targets();
+        let Some(t) = ts.iter().filter(|t| t.rect.contains(at)).max_by_key(|t| t.layer.order as u8).cloned() else {
+            o.name.push_str(" (übersprungen)");
+            return o;
+        };
+        let n = p.name_of(&t, &texts);
+        o.name = if o.name.is_empty() { n } else { format!("{} › {n}", o.name) };
+        let before = (xml(&p), p.app.s.undo.len());
+        let status = p.app.status.clone();
+        let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
+        p.outside.clear();
+        native::take_requests();
+        let last = depth + 1 == path.len();
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            p.click(at);
+            p.frames(vec![], 3);
+            let asked = !native::take_requests().is_empty();
+            let changed = asked || p.app.s.undo.len() != before.1 || p.app.status != status || !p.outside.is_empty() || xml(&p) != before.0 || p.still() != base;
+            if !last {
+                return (changed, vec![], vec![]);
+            }
+            p.still();
+            p.frames(vec![], 1);
+            let popups: Vec<Target> = p.targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
+            let mut bad = Vec::new();
+            // Textfeld: etwas eintippen und das Feld verlassen
+            if p.ctx.egui_wants_keyboard_input() && p.app.edit.is_none() {
+                p.frames(vec![egui::Event::Text("12".into())], 3);
+                let key = |pressed| egui::Event::Key { key: Key::Tab, physical_key: None, pressed, repeat: false, modifiers: Modifiers::NONE };
+                p.frames(vec![key(true)], 2);
+                p.frames(vec![key(false)], 3);
+                bad.extend(check(&mut p, &before).into_iter().map(|b| format!("nach Eingabe: {b}")));
+            } else {
+                bad.extend(check(&mut p, &before));
+            }
+            (changed, popups, bad)
+        }));
+        match r {
+            Ok((changed, popups, bad)) => {
+                o.changed = changed;
+                o.popups = popups;
+                o.bad = bad;
+            }
+            Err(_) => {
+                o.bad = vec!["ABSTURZ".into()];
+                return o;
+            }
+        }
+    }
+    o
+}
+
+fn key(t: &Target) -> (i32, i32, i32) {
+    (t.rect.min.x as i32, t.rect.min.y as i32, t.rect.max.x as i32)
+}
+
+#[test]
+#[ignore = "lang: klickt jede Schaltfläche außerhalb des Menübands einzeln"]
+fn every_surface_does_something() {
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    let base: std::collections::HashSet<(i32, i32, i32)> = {
+        let mut p = Probe::new(0);
+        p.still();
+        p.frames(vec![], 1);
+        p.targets().iter().map(key).collect()
+    };
+    let (next, log) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(Vec::new()));
+    let list: Vec<_> = SURFACES.iter().filter(|(n, _)| only.is_empty() || only.split(',').any(|o| n.contains(o))).collect();
+    // lange Flächen zuerst sind nicht nötig: die Einträge sind klein genug
+    std::thread::scope(|s| {
+        for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()).min(4) {
+            s.spawn(|| loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some((name, setup)) = list.get(i) else { break };
+                let t0 = std::time::Instant::now();
+                let Ok(targets) = std::panic::catch_unwind(|| {
+                    let mut p = start(*setup);
+                    p.still();
+                    p.frames(vec![], 1);
+                    p.targets()
+                }) else {
+                    log.lock().unwrap().push(format!("AUFBAU {name}"));
+                    continue;
+                };
+                let targets: Vec<Target> = targets.into_iter().filter(|t| !base.contains(&key(t))).collect();
+                let mut clicks = 0;
+                let mut note = |o: &Outcome| {
+                    clicks += 1;
+                    let mut l = log.lock().unwrap();
+                    if !o.changed {
+                        l.push(format!("OHNE WIRKUNG {name}: {}", o.name));
+                    }
+                    l.extend(o.bad.iter().map(|b| format!("FEHLER {name}: {} – {b}", o.name)));
+                };
+                for t in &targets {
+                    let at = t.rect.center();
+                    let o = try_path(*setup, &[at]);
+                    note(&o);
+                    if o.popups.len() < 60 {
+                        for q in &o.popups {
+                            note(&try_path(*setup, &[at, q.rect.center()]));
+                        }
+                    }
+                }
+                eprintln!("{name}: {} Ziele, {clicks} Klicks, {:.0} s", targets.len(), t0.elapsed().as_secs_f32());
+            });
+        }
+    });
+    let mut l = log.into_inner().unwrap();
+    l.sort();
+    for x in &l {
+        eprintln!("{x}");
+    }
+    assert!(!l.iter().any(|x| x.starts_with("FEHLER")), "siehe oben");
+}

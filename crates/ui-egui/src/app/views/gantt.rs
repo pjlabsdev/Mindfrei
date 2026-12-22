@@ -15,7 +15,7 @@ mod zoom;
 pub use axis::GanttShow;
 pub(in crate::app) use drag::GanttDrag;
 pub(in crate::app) use links::GanttLinks;
-pub(in crate::app) use zoom::{GanttView, SCALES};
+pub(in crate::app) use zoom::{GanttView, DAY_W, SCALES};
 pub(super) use calendar::*;
 use axis::Axis;
 #[cfg(test)]
@@ -87,7 +87,11 @@ impl Mindfrei {
                     if let Some(cmd) = self.gantt_track_menu(ui).or(self.gantt_scale_tools(ui)) {
                         tool = Some(cmd);
                     }
-                    ui.label(RichText::new(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)")).size(11.5).color(k.dim));
+                    // Legende nur, wenn sie ganz in die Zeile passt (sonst bricht sie mitten im Satz um)
+                    let legend = ui.painter().layout_no_wrap(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)").into(), FontId::proportional(11.5), k.dim);
+                    if legend.size().x < ui.available_size_before_wrap().x {
+                        ui.label(legend);
+                    }
                 });
                 ui.add_space(6.0);
             }

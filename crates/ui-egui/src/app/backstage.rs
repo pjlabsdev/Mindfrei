@@ -2,7 +2,7 @@
 //! Arbeitsfläche ersetzt, bis Esc oder „Zurück“ zur Mindmap führt.
 //!
 //! Aufbau nach dem Vorbild von GridCraft (github.com/storytold/gridcraft, MIT/Apache-2.0):
-//! links eine Navigationsspalte in der Akzentfarbe, rechts die gewählte Seite.
+//! links eine Navigationsspalte in der Fensterfarbe wie im Startfenster von Word, rechts die gewählte Seite.
 
 use super::icons::{self, Icon};
 use super::ribbon::Tok;
@@ -80,32 +80,27 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
     let mut out = Out::default();
-    let (nav_bg, nav_text, nav_sel) = if t.dark {
-        (Color32::from_rgb(0x12, 0x3d, 0x3f), k.text, Color32::from_white_alpha(30))
-    } else {
-        (k.accent, Color32::WHITE, Color32::from_black_alpha(46))
-    };
     egui::Panel::left("backstage_nav")
         .exact_size(NAV_W)
         .resizable(false)
         .show_separator_line(false)
-        .frame(egui::Frame::NONE.fill(nav_bg).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
+        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
         .show(root, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            if nav_item(ui, Icon::Back, "Zurück", false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, &k, Icon::Back, "Zurück", false).clicked() {
                 out.close = true;
             }
             ui.add_space(10.0);
             for p in [Page::Home, Page::New, Page::Open] {
-                if nav_item(ui, p.icon(), p.label(), page == p, nav_text, nav_sel).clicked() {
+                if nav_item(ui, &k, p.icon(), p.label(), page == p).clicked() {
                     out.page = Some(p);
                 }
             }
-            nav_separator(ui, nav_text);
-            if nav_item(ui, Icon::Info, "Informationen", page == Page::Info, nav_text, nav_sel).clicked() {
+            nav_separator(ui, &k);
+            if nav_item(ui, &k, Icon::Info, "Informationen", page == Page::Info).clicked() {
                 out.page = Some(Page::Info);
             }
-            if nav_item(ui, Icon::Save, "Speichern", false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, &k, Icon::Save, "Speichern", false).clicked() {
                 if app.s.path.is_some() {
                     if app.save(false) {
                         out.close = true;
@@ -114,25 +109,25 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     out.page = Some(Page::SaveAs);
                 }
             }
-            if nav_item(ui, Icon::Import, "Importieren", false, nav_text, nav_sel).clicked() {
-                app.request(Pending::Import);
-                out.close = true;
-            }
             for p in [Page::SaveAs, Page::Print, Page::Export] {
-                if nav_item(ui, p.icon(), p.label(), page == p, nav_text, nav_sel).clicked() {
+                if nav_item(ui, &k, p.icon(), p.label(), page == p).clicked() {
                     out.page = Some(p);
                 }
             }
-            if nav_item(ui, Icon::Close, "Schließen", false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, &k, Icon::Import, "Importieren", false).clicked() {
+                app.request(Pending::Import);
+                out.close = true;
+            }
+            if nav_item(ui, &k, Icon::Close, "Schließen", false).clicked() {
                 app.request(Pending::Template(0));
                 out.close = true;
             }
             #[cfg(not(target_arch = "wasm32"))]
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-                if nav_item(ui, Icon::Close, "Beenden", false, nav_text, nav_sel).clicked() {
+                if nav_item(ui, &k, Icon::Close, "Beenden", false).clicked() {
                     out.quit = true;
                 }
-                if nav_item(ui, Page::Options.icon(), "Einstellungen", page == Page::Options, nav_text, nav_sel).clicked() {
+                if nav_item(ui, &k, Page::Options.icon(), "Einstellungen", page == Page::Options).clicked() {
                     out.page = Some(Page::Options);
                 }
             });

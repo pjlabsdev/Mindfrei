@@ -254,7 +254,7 @@ impl Scene<'_> {
         let lines = if no_text { Vec::new() } else { (self.lines)(p.id) };
         let lh = fs * 1.3 * z * mindfrei_core::look::line_spacing(n);
         let icons = icons_of(map, p.id);
-        let icons_w = icons.len() as f32 * ICON * z;
+        let icons_w = icons_width(icons.len()) * z;
         let tw = lines.iter().map(|l| (self.text_w)(l, fs, bold)).fold(0.0f32, f32::max) * z;
         let markers = markers_w(n) * z;
         let cw = icons_w + tw + markers;
@@ -343,7 +343,7 @@ impl Scene<'_> {
             }
             y += (h + 6.0) * z;
         }
-        let mut mx = tx + tw + 7.0 * z;
+        let mut mx = tx + tw + 10.0 * z;
         let mark_col = if d <= 1 || free { text_col.gamma_multiply(0.85) } else { col };
         let my = top + lh / 2.0;
         if !n.note.is_empty() {

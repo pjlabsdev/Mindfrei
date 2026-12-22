@@ -110,6 +110,8 @@ pub struct Session {
     pub map: Map,
     pub path: Option<PathBuf>,
     pub dirty: bool,
+    /// war die Map vor dem jüngsten Verlaufsschritt schon ungespeichert geändert?
+    pub dirty_before: bool,
     pub sel: NodeId,
     pub undo: History,
     pub redo: History,

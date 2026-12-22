@@ -1,0 +1,355 @@
+//! Word-Dokumente (.docx) öffnen: Überschriften und Listen werden Themen, Fließtext Notizen,
+//! Tabellen und Bilder hängen am Thema darüber.
+
+use super::*;
+use crate::import::{parse_xml, El};
+use crate::table::{Table, MAX_COLS, MAX_ROWS};
+use std::collections::HashMap;
+
+type Zip<'a> = zip::ZipArchive<std::io::Cursor<&'a [u8]>>;
+
+/// Rolle eines Absatzes.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Kind {
+    /// Titel des Dokuments
+    Title,
+    /// Überschrift 1–9
+    Heading(usize),
+    /// Listenpunkt mit Ebene ab 0
+    Item(usize),
+    Body,
+    /// Zeile eines Inhaltsverzeichnisses
+    Toc,
+}
+
+/// Was eine Absatzvorlage festlegt.
+#[derive(Default)]
+struct Style {
+    name: String,
+    based_on: String,
+    outline: Option<usize>,
+    list: Option<usize>,
+}
+
+enum Block {
+    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String> },
+    Table(Table),
+}
+
+struct Doc {
+    styles: HashMap<String, Style>,
+    /// Beziehungen des Dokuments: Kennung → Ziel
+    rels: HashMap<String, String>,
+}
+
+fn part(z: &mut Zip, name: &str) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let mut v = Vec::new();
+    z.by_name(name).ok()?.take(200_000_000).read_to_end(&mut v).ok()?;
+    Some(v)
+}
+
+fn xml_part(z: &mut Zip, name: &str) -> Option<El> {
+    parse_xml(&String::from_utf8_lossy(&part(z, name)?)).ok()
+}
+
+fn number(e: Option<&El>) -> Option<usize> {
+    e?.attr("val")?.parse().ok()
+}
+
+/// Listenebene aus `w:numPr`; Nummer 0 heißt „keine Liste“.
+fn list_level(ppr: &El) -> Option<Option<usize>> {
+    let n = ppr.child("numPr")?;
+    if number(n.child("numId")) == Some(0) {
+        return Some(None);
+    }
+    Some(Some(number(n.child("ilvl")).unwrap_or(0)))
+}
+
+impl Doc {
+    fn read(z: &mut Zip) -> Doc {
+        let mut styles = HashMap::new();
+        for s in xml_part(z, "word/styles.xml").iter().flat_map(|r| &r.children).flat_map(|r| &r.children).filter(|s| s.local() == "style") {
+            let val = |k: &str| s.child(k).and_then(|e| e.attr("val")).unwrap_or("").to_string();
+            let ppr = s.child("pPr");
+            styles.insert(
+                s.attr("styleId").unwrap_or("").to_string(),
+                Style {
+                    name: val("name").to_lowercase(),
+                    based_on: val("basedOn"),
+                    outline: number(ppr.and_then(|p| p.child("outlineLvl"))),
+                    list: ppr.and_then(list_level).flatten(),
+                },
+            );
+        }
+        let rels = xml_part(z, "word/_rels/document.xml.rels")
+            .iter()
+            .flat_map(|r| &r.children)
+            .flat_map(|r| &r.children)
+            .filter_map(|r| Some((r.attr("Id")?.to_string(), r.attr("Target")?.to_string())))
+            .collect();
+        Doc { styles, rels }
+    }
+
+    /// Rolle nach der Vorlage: eingebaute Vorlagen heißen in jeder Sprache von Word gleich („heading 1“).
+    fn by_style(&self, id: &str) -> Option<Kind> {
+        let mut at = id;
+        // Vorlagen bauen aufeinander auf; ein Kreis darf nicht hängen bleiben
+        for _ in 0..12 {
+            // ohne eigene Vorlagendatei zählt die Kennung selbst („Heading1“, „berschrift1“)
+            let (name, style) = match self.styles.get(at) {
+                Some(s) => (s.name.clone(), Some(s)),
+                None => (at.to_lowercase(), None),
+            };
+            let level = |prefix: &str| name.strip_prefix(prefix).map(|r| r.trim().parse::<usize>().unwrap_or(1));
+            if name == "title" || name == "titel" {
+                return Some(Kind::Title);
+            }
+            if name.starts_with("toc") {
+                return Some(Kind::Toc);
+            }
+            if let Some(n) = level("heading").or_else(|| level("überschrift")).or_else(|| level("berschrift")) {
+                return Some(Kind::Heading(n.clamp(1, 9)));
+            }
+            if let Some(o) = style.and_then(|s| s.outline).filter(|o| *o < 9) {
+                return Some(Kind::Heading(o + 1));
+            }
+            if let Some(l) = style.and_then(|s| s.list) {
+                return Some(Kind::Item(l));
+            }
+            // „List Bullet 2“ ist die zweite Ebene; „List Paragraph“ allein ist nur ein Einzug
+            let flat = name.replace(' ', "");
+            if let Some(rest) = ["listbullet", "listnumber", "aufzählungszeichen", "listennummer"].iter().find_map(|p| flat.strip_prefix(p)) {
+                return Some(Kind::Item(rest.parse::<usize>().unwrap_or(1).clamp(1, 9) - 1));
+            }
+            at = &style?.based_on;
+            if at.is_empty() {
+                return None;
+            }
+        }
+        None
+    }
+
+    fn kind(&self, p: &El) -> Kind {
+        let Some(ppr) = p.child("pPr") else { return Kind::Body };
+        let style = ppr.child("pStyle").and_then(|s| s.attr("val")).and_then(|id| self.by_style(id));
+        if let Some(k @ (Kind::Title | Kind::Heading(_) | Kind::Toc)) = style {
+            return k;
+        }
+        if let Some(o) = number(ppr.child("outlineLvl")).filter(|o| *o < 9) {
+            return Kind::Heading(o + 1);
+        }
+        match list_level(ppr) {
+            Some(Some(l)) => Kind::Item(l),
+            Some(None) => Kind::Body,
+            None => style.unwrap_or(Kind::Body),
+        }
+    }
+
+    /// Text, erster Link und Bilder eines Absatzes; gelöschter Text und Feldanweisungen zählen nicht.
+    fn inline(&self, e: &El, text: &mut String, link: &mut Option<String>, pictures: &mut Vec<String>) {
+        for c in &e.children {
+            match c.local() {
+                "t" => text.push_str(&c.all_text()),
+                "tab" | "ptab" => text.push(' '),
+                "br" if c.attr("type").is_some_and(|t| t != "textWrapping") => {}
+                "br" | "cr" => text.push('\n'),
+                "noBreakHyphen" => text.push('\u{2011}'),
+                "pPr" | "rPr" | "sectPr" | "tcPr" | "del" | "moveFrom" | "delText" | "instrText" | "Fallback" => {}
+                "blip" => pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
+                name => {
+                    if name == "p" && !text.is_empty() {
+                        text.push('\n');
+                    }
+                    if name == "hyperlink" && link.is_none() {
+                        *link = c.attr("id").and_then(|id| self.rels.get(id)).cloned();
+                    }
+                    crate::model::deep(|| self.inline(c, text, link, pictures));
+                }
+            }
+        }
+    }
+
+    fn blocks(&self, e: &El, out: &mut Vec<Block>) {
+        for c in &e.children {
+            match c.local() {
+                "p" => {
+                    let (mut text, mut link, mut pictures) = (String::new(), None, Vec::new());
+                    self.inline(c, &mut text, &mut link, &mut pictures);
+                    let text = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n");
+                    let kind = self.kind(c);
+                    if kind != Kind::Toc && !(text.is_empty() && pictures.is_empty()) {
+                        out.push(Block::Para { kind, text, link, pictures });
+                    }
+                }
+                "tbl" => out.extend(self.table(c).into_iter().map(Block::Table)),
+                "sectPr" | "del" | "moveFrom" => {}
+                // Inhaltssteuerelemente, eingefügte Bereiche
+                _ => crate::model::deep(|| self.blocks(c, out)),
+            }
+        }
+    }
+
+    /// Word-Tabelle mit verbundenen Zellen; sehr lange werden auf mehrere verteilt.
+    fn table(&self, t: &El) -> Vec<Table> {
+        let mut rows: Vec<Vec<String>> = Vec::new();
+        // (Zeile, Spalte, Spalten, setzt die Zelle darüber fort)
+        let mut spans: Vec<(usize, usize, usize, bool)> = Vec::new();
+        for (r, tr) in t.children.iter().filter(|c| c.local() == "tr").enumerate() {
+            let mut row = Vec::new();
+            for tc in tr.children.iter().filter(|c| c.local() == "tc") {
+                let pr = tc.child("tcPr");
+                let cols = number(pr.and_then(|p| p.child("gridSpan"))).unwrap_or(1).clamp(1, MAX_COLS);
+                let down = pr.and_then(|p| p.child("vMerge")).is_some_and(|v| v.attr("val") != Some("restart"));
+                if row.len() + cols > MAX_COLS {
+                    break;
+                }
+                let mut text = String::new();
+                self.inline(tc, &mut text, &mut None, &mut Vec::new());
+                spans.push((r, row.len(), cols, down));
+                row.push(text.trim().to_string());
+                row.resize(row.len() + cols - 1, String::new());
+            }
+            rows.push(row);
+        }
+        let cols = rows.iter().map(Vec::len).max().unwrap_or(0);
+        if cols == 0 {
+            return Vec::new();
+        }
+        for r in &mut rows {
+            r.resize(cols, String::new());
+        }
+        let height = |r: usize, c: usize| 1 + (r + 1..).take_while(|&k| spans.iter().any(|s| s.0 == k && s.1 == c && s.3)).count();
+        let merges: Vec<(usize, usize, usize, usize)> = spans.iter().filter(|s| !s.3).map(|&(r, c, n, _)| (r, c, height(r, c), n)).filter(|m| m.2 * m.3 > 1).collect();
+        rows.chunks(MAX_ROWS)
+            .enumerate()
+            .map(|(k, cells)| {
+                let mut t = Table { cells: cells.to_vec(), fmt: Default::default() };
+                let from = k * MAX_ROWS;
+                for &(r, c, h, w) in merges.iter().filter(|m| m.0 >= from && m.0 + m.2 <= from + cells.len()) {
+                    // eine unmögliche Verbindung in der Datei bleibt einfach geteilt
+                    t.merge(r - from, c, h, w).ok();
+                }
+                t
+            })
+            .collect()
+    }
+}
+
+/// Aufgabenangaben, die der eigene Export an die Zeile hängt: „Text  (Start: …, Ende: …)“.
+fn split_task(text: &str) -> Option<(&str, Vec<(&str, &str)>)> {
+    let (head, tail) = text.strip_suffix(')')?.rsplit_once("  (")?;
+    let parts = tail.split(", ").map(|p| p.split_once(": ").filter(|(k, _)| crate::model::TASK_KEYS.contains(k))).collect::<Option<Vec<_>>>()?;
+    Some((head, parts))
+}
+
+fn note(m: &mut Map, id: NodeId, t: &str) {
+    let n = &mut m.nodes[id].note;
+    if !n.is_empty() {
+        n.push('\n');
+    }
+    n.push_str(t);
+}
+
+/// Word-Dokument: Überschriften werden Ebenen, Listenabsätze Unterpunkte, Text Notizen.
+/// Ein Dokument ganz ohne Überschriften und Listen bekommt je Absatz ein Thema.
+pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
+    let body = part(&mut z, "word/document.xml").ok_or("kein Word-Dokument (word/document.xml fehlt)")?;
+    let root = parse_xml(&String::from_utf8_lossy(&body))?;
+    let doc = Doc::read(&mut z);
+    let mut blocks = Vec::new();
+    doc.blocks(&root, &mut blocks);
+
+    let level = |k: &Kind| match k {
+        Kind::Title => Some(0),
+        Kind::Heading(n) => Some(*n),
+        _ => None,
+    };
+    let levels: Vec<usize> = blocks.iter().filter_map(|b| if let Block::Para { kind, .. } = b { level(kind) } else { None }).collect();
+    let min = levels.iter().copied().min().unwrap_or(1);
+    // genau eine oberste Überschrift, und sie steht als erste: sie ist das zentrale Thema
+    let single_top = levels.first() == Some(&min) && levels.iter().filter(|&&l| l == min).count() == 1;
+    let structured = blocks.iter().any(|b| matches!(b, Block::Para { kind: Kind::Heading(_) | Kind::Item(_), .. }));
+
+    let mut m = Map::new(title);
+    let mut headings = vec![m.root];
+    let mut list: Vec<(usize, NodeId)> = Vec::new();
+    let mut last = m.root;
+    for b in blocks {
+        match b {
+            Block::Para { kind, text, link, pictures } => {
+                let id = match kind {
+                    _ if text.is_empty() => None,
+                    Kind::Title | Kind::Heading(_) => {
+                        list.clear();
+                        let depth = level(&kind).unwrap_or(min) - min + usize::from(!single_top);
+                        if depth == 0 {
+                            Some(m.root)
+                        } else {
+                            headings.truncate(depth);
+                            let parent = headings.last().copied().unwrap_or(m.root);
+                            let id = m.add_child(parent, "");
+                            headings.push(id);
+                            Some(id)
+                        }
+                    }
+                    Kind::Item(l) => {
+                        while list.last().is_some_and(|&(k, _)| k >= l) {
+                            list.pop();
+                        }
+                        let parent = list.last().map(|x| x.1).or(headings.last().copied()).unwrap_or(m.root);
+                        let id = m.add_child(parent, "");
+                        list.push((l, id));
+                        Some(id)
+                    }
+                    _ if !structured => {
+                        let r = m.root;
+                        Some(m.add_child(r, ""))
+                    }
+                    _ => None,
+                };
+                match id {
+                    Some(id) => {
+                        let one = text.replace('\n', " ");
+                        let n = &mut m.nodes[id];
+                        match split_task(&one) {
+                            Some((head, parts)) => {
+                                n.text = head.to_string();
+                                for (k, v) in parts {
+                                    n.set_attr(k, Some(v));
+                                }
+                            }
+                            None => n.text = one,
+                        }
+                        n.link = link;
+                        last = id;
+                    }
+                    None if !text.is_empty() => {
+                        note(&mut m, last, &text);
+                        // ein Absatz, der nur aus einem Link besteht, ist der Link des Themas
+                        if m.nodes[last].link.is_none() {
+                            m.nodes[last].link = link;
+                        }
+                    }
+                    None => {}
+                }
+                for p in pictures {
+                    let name = if let Some(abs) = p.strip_prefix('/') { abs.to_string() } else { format!("word/{p}") };
+                    let Some(uri) = part(&mut z, &name).and_then(|b| crate::media::embed_bytes(&b).ok()) else { continue };
+                    let at = if m.nodes[last].image.is_none() { last } else { m.add_child(last, "") };
+                    m.nodes[at].image = Some(uri);
+                }
+            }
+            Block::Table(t) => {
+                let at = if last != m.root && m.nodes[last].table.is_none() { last } else { m.add_child(last, "") };
+                t.store(&mut m.nodes[at]);
+            }
+        }
+    }
+    Ok(m)
+}
+
+#[cfg(test)]
+#[path = "docx_in_tests.rs"]
+mod tests;
