@@ -165,6 +165,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let picked = gallery_grid(ui, k, "designs", &groups, |ui, d| design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD).clicked());
     if let Some(i) = picked {
         app.exec("style.design", serde_json::json!({"name": all[i].name}));
+        ui.close();
     }
 }
 
