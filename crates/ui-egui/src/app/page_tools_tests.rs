@@ -71,6 +71,16 @@ fn align_command_uses_the_real_layout() {
 }
 
 #[test]
+fn folded_topics_move_with_their_visible_parent() {
+    let (mut a, id) = one_branch();
+    let child = a.s.map.add_child(id, "Unterpunkt");
+    a.s.map.nodes[id].folded = true;
+    assert!(a.s.execute("grid.align", json!({"id": child})).is_err(), "ohne Lage keine stille Erfolgsmeldung");
+    a.s.execute("grid.align", json!({"all": true})).unwrap();
+    assert!(a.s.map.nodes[child].offset.is_none() && a.s.map.nodes[id].offset.is_some());
+}
+
+#[test]
 fn grid_is_exported_only_when_asked_for() {
     let (mut a, _) = one_branch();
     let plain = a.svg_string(false).unwrap();

@@ -310,3 +310,15 @@ fn margins_per_side_and_guides() {
     assert_eq!(v["margins"]["left"].as_f64(), Some(12.0));
     assert!(s.execute("style.paper", serde_json::json!({"margins": "riesig"})).is_err());
 }
+
+/// Eine Vorlage mit Rändern je Seite, aber ohne den gemeinsamen Rand älterer Dateien.
+#[test]
+fn template_with_side_margins_only() {
+    let mut json = crate::sheet::builtin().remove(0).to_json();
+    json["margins"] = serde_json::json!([20.0, 10.0, 10.0, 15.0]);
+    json.as_object_mut().unwrap().remove("margin");
+    let t = crate::sheet::SheetTemplate::from_json(&json).unwrap();
+    let mut ps = PageSetup::default();
+    t.apply(&mut ps);
+    assert_eq!(ps.margins(), [20.0, 10.0, 10.0, 15.0]);
+}

@@ -97,9 +97,9 @@ impl SheetTemplate {
         if let Some(m) = self.margin {
             ps.margin_mm = m.clamp(0.0, 40.0);
             ps.sides = None;
-            if let Some(s) = self.sides {
-                ps.set_margins(s);
-            }
+        }
+        if let Some(s) = self.sides {
+            ps.set_margins(s);
         }
         if let Some(h) = &self.header {
             ps.header = h.clone();

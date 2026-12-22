@@ -157,11 +157,11 @@ pub fn align(map: &mut Map, setup: &GridSetup, spots: &[Spot], ids: Option<&[Nod
     // Verschiebung jedes Punkts samt der geerbten seiner Eltern
     let mut shift = vec![(0.0f32, 0.0f32); n];
     // schon gesetzte Punkte: Lage vorher und jetzt
-    let mut settled: Vec<(Rect, Rect)> = Vec::with_capacity(spots.len() * 2);
+    let mut settled = Settled::default();
     let inside = |map: &Map, id: NodeId| ids.is_none_or(|l| l.iter().any(|&a| a == id || map.is_ancestor(a, id)));
     if ids.is_some() {
         // alles, was liegen bleibt, ist im Weg
-        settled.extend(spots.iter().filter(|s| !inside(map, s.id)).flat_map(rects).map(|r| (r, r)));
+        spots.iter().filter(|s| !inside(map, s.id)).flat_map(rects).for_each(|r| settled.add(r, r));
     }
     let step = setup.step();
     let mut moved = 0;
@@ -179,7 +179,7 @@ pub fn align(map: &mut Map, setup: &GridSetup, spots: &[Spot], ids: Option<&[Nod
             total = free_spot(&group, &settled, near, step);
         }
         shift[s.id] = total;
-        settled.extend(rects(s).map(|r| (r, shifted(r, total))));
+        rects(s).for_each(|r| settled.add(r, shifted(r, total)));
         let own = (total.0 - inherited.0, total.1 - inherited.1);
         if own.0.abs() > 0.01 || own.1.abs() > 0.01 {
             let o = map.nodes[s.id].offset.unwrap_or_default();
@@ -194,6 +194,40 @@ fn rects(s: &Spot) -> impl Iterator<Item = Rect> {
     [Some(s.rect), s.callout].into_iter().flatten()
 }
 
+/// Schon gesetzte Flächen (vorher, jetzt), nach ihrer jetzigen Lage in Kacheln abgelegt: Bei
+/// großen Maps wird so nur mit den Nachbarn verglichen und nicht mit allen Punkten.
+#[derive(Default)]
+struct Settled {
+    items: Vec<(Rect, Rect)>,
+    tiles: std::collections::HashMap<(i32, i32), Vec<usize>>,
+}
+
+impl Settled {
+    const TILE: f32 = 256.0;
+
+    /// Kacheln, die `r` mit 2 pt Abstand berührt.
+    fn tiles(r: &Rect) -> impl Iterator<Item = (i32, i32)> {
+        let t = |v: f32| (v / Self::TILE).floor() as i32;
+        let (y0, y1) = (t(r.y - 2.0), t(r.y + r.h + 2.0));
+        (t(r.x - 2.0)..=t(r.x + r.w + 2.0)).flat_map(move |x| (y0..=y1).map(move |y| (x, y)))
+    }
+
+    fn add(&mut self, before: Rect, now: Rect) {
+        for t in Self::tiles(&now) {
+            self.tiles.entry(t).or_default().push(self.items.len());
+        }
+        self.items.push((before, now));
+    }
+
+    /// Verdeckt `from`, nach `to` verschoben, eine Fläche, die es vorher nicht verdeckt hat?
+    fn hit(&self, from: &Rect, to: &Rect) -> bool {
+        Self::tiles(to).filter_map(|t| self.tiles.get(&t)).flatten().any(|&i| {
+            let (before, now) = &self.items[i];
+            near_each(to, now, 2.0) && !near_each(from, before, 0.0)
+        })
+    }
+}
+
 /// Kommen sich zwei Flächen näher als `gap`?
 fn near_each(a: &Rect, b: &Rect, gap: f32) -> bool {
     a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap
@@ -205,13 +239,8 @@ fn shifted(r: Rect, d: (f32, f32)) -> Rect {
 
 /// Nächste Verschiebung um ganze Rasterschritte ab `near`, bei der `group` nichts verdeckt. Was
 /// schon vorher ineinander lag (Ringe, Blasen), zählt nicht als verdeckt.
-fn free_spot(group: &[Rect], settled: &[(Rect, Rect)], near: (f32, f32), step: f32) -> (f32, f32) {
-    let hits = |d: (f32, f32)| {
-        group.iter().any(|g| {
-            let to = shifted(*g, d);
-            settled.iter().any(|(before, now)| near_each(&to, now, 2.0) && !near_each(g, before, 0.0))
-        })
-    };
+fn free_spot(group: &[Rect], settled: &Settled, near: (f32, f32), step: f32) -> (f32, f32) {
+    let hits = |d: (f32, f32)| group.iter().any(|g| settled.hit(g, &shifted(*g, d)));
     if !hits(near) {
         return near;
     }

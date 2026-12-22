@@ -2681,3 +2681,5 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	unknown grid type “{}” 
 unbekannte Seitenränder „{}“ ({})	unknown margins “{}” ({})
 unbekannte Stelle „{}“ (corner, center)	unknown anchor “{}” (corner, center)
 unbekanntes Raster „{}“ ({})	unknown grid “{}” ({})
+Überall gleich	Same on all sides
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	the topic is collapsed and has no position – expand it first

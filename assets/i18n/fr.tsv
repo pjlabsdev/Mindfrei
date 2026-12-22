@@ -2681,3 +2681,5 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	type de grille inconnu « {
 unbekannte Seitenränder „{}“ ({})	marges inconnues « {} » ({})
 unbekannte Stelle „{}“ (corner, center)	ancrage inconnu « {} » (corner, center)
 unbekanntes Raster „{}“ ({})	grille inconnue « {} » ({})
+Überall gleich	Identique partout
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	le sujet est replié et n’a pas de position – dépliez-le d’abord

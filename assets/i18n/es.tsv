@@ -2681,3 +2681,5 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de cuadrícula descono
 unbekannte Seitenränder „{}“ ({})	márgenes desconocidos «{}» ({})
 unbekannte Stelle „{}“ (corner, center)	punto desconocido «{}» (corner, center)
 unbekanntes Raster „{}“ ({})	cuadrícula desconocida «{}» ({})
+Überall gleich	Igual en todos los lados
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	el tema está contraído y no tiene posición: expándalo primero

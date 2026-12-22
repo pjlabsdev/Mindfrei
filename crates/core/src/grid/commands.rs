@@ -63,6 +63,10 @@ fn align_cmd(s: &mut Session, p: &Json) -> Result<Json> {
     }
     let measure = crate::engine::measurer().ok_or("Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)")?;
     let spots = measure(s);
+    // eingeklappte Punkte haben keine Lage: sie wandern mit ihrem sichtbaren Punkt mit
+    if ids.as_ref().is_some_and(|l| !spots.iter().any(|p| l.contains(&p.id))) {
+        return Err("der Punkt ist eingeklappt und hat keine Lage – erst ausklappen".into());
+    }
     let setup = s.map.style.grid_setup.clone();
     let moved = align(&mut s.map, &setup, &spots, ids.as_deref());
     Ok(json!({"moved": moved}))
@@ -71,7 +75,7 @@ fn align_cmd(s: &mut Session, p: &Json) -> Result<Json> {
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!("grid.set", "Raster einstellen", ["Papierformat", "Raster"], None, "{show?: bool, preset?: dots|dots5|squared|millimeter|drawing, kind?: dots|lines|crosses, step?: Abstand in mm (1–100, bei Maßstab 1:1), major?: jede soundsovielte Linie kräftiger (0 = keine, höchstens 20), color?: \"#rrggbb\"|null (null = passend zum Papier), strength?: Deckkraft 10–100, snap?: bool (Punkte rasten beim Ziehen ein), anchor?: corner|center (welche Stelle eines Punkts am Raster liegt), print?: bool (auch in Druck, PDF und Bildern), reset?: bool}", always, set),
-        cmd!("grid.align", "Am Raster ausrichten", ["Papierformat", "Raster"], None, "{id|path|find?, ids?: [id, …], all?: bool} – legt Punkte mit ihrem Zweig (all: jeden Punkt der Map einzeln) auf die nächste freie Stelle des Rasters", always, align_cmd),
+        cmd!("grid.align", "Am Raster ausrichten", ["Papierformat", "Raster"], None, "{id|path|find?, ids?: [id, …], all?: bool} – legt Punkte mit ihrem Zweig (all: jeden sichtbaren Punkt der Map einzeln) auf die nächste freie Stelle des Rasters; eingeklappte Unterpunkte wandern mit", always, align_cmd),
         cmd!(query "inspect.grid", "Raster lesen", [], None, "{} – Einstellungen des Rasters", always, |s, _| Ok(describe(s))),
     ]
 }

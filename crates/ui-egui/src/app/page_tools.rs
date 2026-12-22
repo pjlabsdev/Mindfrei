@@ -201,7 +201,6 @@ impl GridDlg {
 }
 
 /// Lage aller Punkte ohne Fenster, für Befehle im Kern, die sie brauchen (`grid.align`).
-#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn measure_headless(s: &Session) -> Vec<mindfrei_core::grid::Spot> {
     render::with_headless(s, |app, ctx| {
         let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), Rect::EVERYTHING);

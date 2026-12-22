@@ -39,6 +39,9 @@ impl Mindfrei {
     pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
+        // auch im Browser, wo es den Export über den Kern nicht gibt
+        #[cfg(target_arch = "wasm32")]
+        engine::set_measurer(page_tools::measure_headless);
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));

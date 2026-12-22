@@ -145,7 +145,6 @@ pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> 
 }
 
 /// Führt `f` mit einer App ohne Fenster aus, die eine Kopie der Sitzung geöffnet hat.
-#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui::Context) -> R) -> R {
     let lang = crate::i18n::current().code;
     let ctx = egui::Context::default();

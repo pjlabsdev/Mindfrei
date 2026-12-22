@@ -46,8 +46,18 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Rand"));
-                if ui.add(crate::app::syslook::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0)).on_hover_text(crate::i18n::tr("Gilt für alle vier Seiten; einzeln im Register Papierformat")).changed() {
-                    ps.sides = None;
+                if ps.sides.is_some() {
+                    // Ränder je Seite: kein einzelner Wert passt, deshalb alle vier zeigen
+                    let [l, t, r, b] = ps.margins().map(|v| crate::app::ribbon::mm_text(v.into()));
+                    ui.horizontal(|ui| {
+                        ui.label(format!("{t} / {b} / {l} / {r} mm")).on_hover_text(crate::i18n::tr("Oben / Unten / Links / Rechts"));
+                        if ui.button(crate::i18n::tr("Überall gleich")).clicked() {
+                            ps.sides = None;
+                        }
+                    });
+                } else {
+                    let slider = crate::app::syslook::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0);
+                    ui.add(slider).on_hover_text(crate::i18n::tr("Gilt für alle vier Seiten; einzeln im Register Papierformat"));
                 }
                 ui.end_row();
                 ui.label(crate::i18n::tr("Maßstab"));
