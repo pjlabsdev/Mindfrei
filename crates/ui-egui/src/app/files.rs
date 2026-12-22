@@ -120,6 +120,7 @@ impl Mindfrei {
         self.img_live = None;
         // Text einer Tabellenzelle, in der gerade geschrieben wird, gehört vorher in den Verlauf
         self.flush_cell();
+        self.flush_date();
         let out = self.exec_now(id, params);
         self.sync_cell();
         out
@@ -191,6 +192,7 @@ impl Mindfrei {
             return false;
         }
         self.commit_edit();
+        self.flush_date();
         self.commit_tb_edit();
         if let Some((id, text, _)) = self.board.edit.take() {
             let text = text.trim();

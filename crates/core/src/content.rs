@@ -61,6 +61,24 @@ pub fn parse_when(s: &str) -> Option<String> {
     }
 }
 
+/// Zeitpunkt lesen wie [`parse_when`], dazu jede Schreibweise des Datums. Ohne Jahr ist das nächste
+/// Mal nach `now` (JJJJ-MM-TT HH:MM) gemeint.
+pub fn parse_when_after(s: &str, now: &str) -> Option<String> {
+    use crate::model::{complete_date, normalize_date, YearHint};
+    let s = s.trim();
+    let (d, t) = s.split_once([' ', 'T']).unwrap_or((s, "09:00"));
+    let on = |date: String| parse_when(&format!("{date} {}", t.trim()));
+    if let Some(date) = normalize_date(d) {
+        return on(date);
+    }
+    let today = crate::more::day_number(now.split(' ').next()?)?;
+    let at = on(complete_date(d, YearHint::From(today))?)?;
+    if at.as_str() > now {
+        return Some(at);
+    }
+    on(complete_date(d, YearHint::From(today + 1))?)
+}
+
 /// Aufzählungsformate für Notizen: Punkt, Strich, Häkchen, 1., 1), (1), I., i., A., a), ohne.
 pub const LIST_STYLES: [&str; 11] = ["bullet", "dash", "check", "number", "paren", "parens", "roman", "romanLower", "letter", "letterLower", "none"];
 
@@ -248,12 +266,15 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Erinnerung",
             menu: &["Einfügen", "Inhalt"],
             shortcut: None,
-            params: "{ids?: [Punkte], at: \"JJJJ-MM-TT HH:MM\"|null} – Erinnerung, die die Oberfläche zur Zeit meldet und in den Kalender-Export übernimmt",
+            params: "{ids?: [Punkte], at: \"JJJJ-MM-TT HH:MM\" (auch 30.12 14:00: das nächste Mal)|null} – Erinnerung, die die Oberfläche zur Zeit meldet und in den Kalender-Export übernimmt",
             enabled: always,
             undoable: true,
             run: |s, p| {
                 let at = match p.get("at") {
-                    Some(Json::String(t)) if !t.trim().is_empty() => Some(parse_when(t).ok_or_else(|| format!("Zeit „{t}“: JJJJ-MM-TT HH:MM erwartet"))?),
+                    Some(Json::String(t)) if !t.trim().is_empty() => {
+                        let now = format!("{} 00:00", crate::plan::day_iso(crate::model::today_day()));
+                        Some(parse_when_after(t, &now).ok_or_else(|| format!("Zeit „{t}“: JJJJ-MM-TT HH:MM erwartet"))?)
+                    }
                     _ => None,
                 };
                 for id in ids_param(s, p)? {
@@ -340,5 +361,15 @@ mod tests {
         assert_eq!(s.execute("reminders.due", json!({"now": "2026-12-24 18:00"})).unwrap()[0]["id"], json!(a));
         assert_eq!(s.execute("reminders.due", json!({"now": "2026-12-25 08:00", "after": "2026-12-24 18:00"})).unwrap(), json!([]));
         assert_eq!(parse_when("2026-1-5 9:5").as_deref(), Some("2026-01-05 09:05"));
+        // ohne Jahr: das nächste Mal
+        let near = |t| parse_when_after(t, "2026-12-22 18:44");
+        assert_eq!(near("30.12 14:00").as_deref(), Some("2026-12-30 14:00"));
+        assert_eq!(near("2.1").as_deref(), Some("2027-01-02 09:00"));
+        assert_eq!(near("22.12. 19:00").as_deref(), Some("2026-12-22 19:00"));
+        assert_eq!(near("22.12 9:00").as_deref(), Some("2027-12-22 09:00"));
+        assert_eq!(near("30.12.2026 14").as_deref(), Some("2026-12-30 14:00"));
+        assert_eq!(near("2026-12-24T18:00").as_deref(), Some("2026-12-24 18:00"));
+        assert_eq!(near("morgen"), None);
+        assert_eq!(near("30.12 25:00"), None);
     }
 }

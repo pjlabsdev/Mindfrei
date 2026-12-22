@@ -2805,7 +2805,8 @@ Ebenen	Niveaux
 Bis Ebene {}	Jusqu’au niveau {}
 Eingeklappte Äste aufklappen	Déplier les branches repliées
 Zeitraum	Période
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date comme 2026-12-30 ou 30.12.2026 ; vide = tout
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date comme 30.12.2026 ou simplement 30.12 ; vide = tout
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date comme 30.12.2026 ou simplement 30.12, Mindfrei ajoute l’année
 Mit ausgeben	Inclure
 Aktuelle	Actuelle
 Auswahl	Sélection

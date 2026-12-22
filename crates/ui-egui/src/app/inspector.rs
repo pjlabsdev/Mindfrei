@@ -201,49 +201,20 @@ impl Mindfrei {
         let open_task = std::mem::take(&mut self.focus_task);
         let n = self.s.map.nodes[id].clone();
         egui::Grid::new("task").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-            for (label, attr, hint) in [
-                ("Start", crate::model::TASK_START, "JJJJ-MM-TT"),
-                ("Ende", crate::model::TASK_END, "JJJJ-MM-TT"),
-                ("Verantwortlich", crate::model::TASK_OWNER, "Name"),
-            ] {
+            for (label, end) in [("Start", false), ("Ende", true)] {
                 ui.label(crate::i18n::trc("Aufgabe", label));
-                let is_date = attr == crate::model::TASK_START || attr == crate::model::TASK_END;
-                let key = ui.make_persistent_id(("pj_task_date", id, attr));
-                // Ein Datum wird erst beim Verlassen übernommen; bis dahin zeigt das Feld den getippten Text.
-                let typed = if is_date { ui.data(|d| d.get_temp::<String>(key)) } else { None };
-                let mut v = typed.unwrap_or_else(|| n.attr(attr).unwrap_or("").to_string());
-                let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(crate::i18n::tr(hint)).desired_width(150.0));
-                if open_task && attr == crate::model::TASK_START {
-                    r.request_focus();
-                }
-                self.panel_snap(&r);
-                if r.changed() && !is_date {
-                    self.s.map.nodes[id].set_attr(attr, Some(&v));
-                    if v.is_empty() {
-                        self.s.map.nodes[id].set_attr(attr, None);
-                    }
-                    self.s.dirty = true;
-                }
-                // Ein vollständig getipptes Datum (20261230, 2026-12-30, 30.12.2026 …) gleich übernehmen,
-                // alles andere beim Verlassen des Feldes prüfen
-                if is_date {
-                    let k = if attr == crate::model::TASK_START { "start" } else { "end" };
-                    if r.changed() {
-                        if date_complete(&v) && self.exec("node.task", json!({"id": id, k: v})).is_some() {
-                            ui.data_mut(|d| d.remove_temp::<String>(key));
-                        } else {
-                            ui.data_mut(|d| d.insert_temp(key, v.clone()));
-                        }
-                    }
-                    if r.lost_focus() {
-                        if let Some(t) = ui.data_mut(|d| d.remove_temp::<String>(key)) {
-                            // bei einem Fehler nennt die Statuszeile den Grund (ungültig, Ende vor Start)
-                            self.exec("node.task", json!({"id": id, k: t}));
-                        }
-                    }
-                }
+                self.task_date_field(ui, id, end, open_task && !end);
                 ui.end_row();
             }
+            ui.label(crate::i18n::trc("Aufgabe", "Verantwortlich"));
+            let mut v = n.attr(crate::model::TASK_OWNER).unwrap_or("").to_string();
+            let r = ui.add(egui::TextEdit::singleline(&mut v).hint_text(crate::i18n::tr("Name")).desired_width(150.0));
+            self.panel_snap(&r);
+            if r.changed() {
+                self.s.map.nodes[id].set_attr(crate::model::TASK_OWNER, (!v.is_empty()).then_some(v.as_str()));
+                self.s.dirty = true;
+            }
+            ui.end_row();
             ui.label(crate::i18n::tr("Fortschritt"));
             let mut p: f32 = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse().ok()).unwrap_or(0.0);
             let had = n.attr(crate::model::TASK_PROGRESS).is_some();
@@ -417,18 +388,4 @@ pub(super) fn sanitize(s: &str) -> String {
     } else {
         s.chars().take(60).collect()
     }
-}
-
-/// Ist das getippte Datum fertig? Teilweise Eingaben wie „2026-12-3“ (auf dem Weg zu 2026-12-30)
-/// sollen nicht schon als 3. Dezember gespeichert werden.
-fn date_complete(t: &str) -> bool {
-    let t = t.trim();
-    let parts: Vec<&str> = t.split(['-', '.', '/']).collect();
-    let full = match parts[..] {
-        [one] => one.len() == 8,
-        [a, b, c] if a.len() == 4 => b.len() == 2 && c.len() == 2,
-        [_, _, c] => c.len() == 4,
-        _ => false,
-    };
-    full && crate::model::normalize_date(t).is_some()
 }

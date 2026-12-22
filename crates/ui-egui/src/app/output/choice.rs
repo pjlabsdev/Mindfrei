@@ -64,18 +64,19 @@ impl Mindfrei {
         let on_page = matches!(self.backstage, Some(backstage::Page::Export | backstage::Page::Print));
         let c = if on_page { self.export_choice.clone() } else { ExportChoice::default() };
         let view = c.view.unwrap_or_else(|| self.shown_view());
-        let date = |t: &str| match t.trim() {
-            "" => Ok(None),
-            t => crate::model::normalize_date(t).map(Some).ok_or_else(|| crate::i18n::trf("„{}“ ist kein Datum", &[&t])),
-        };
         let gantt = view == Shown::Gantt;
+        let (from, to) = if gantt {
+            crate::model::complete_range(&c.from, &c.to, crate::model::today_day()).map_err(|t| crate::i18n::trf("„{}“ ist kein Datum", &[&t]))?
+        } else {
+            (None, None)
+        };
         let mut sel = Selection {
             view,
             levels: c.levels,
             unfold: c.unfold,
             omit: c.omit,
-            from: if gantt { date(&c.from)? } else { None },
-            to: if gantt { date(&c.to)? } else { None },
+            from,
+            to,
             timeline: c.timeline.unwrap_or(Timeline { today: self.gantt.today, year: self.gantt.year, weeks: self.gantt.weeks }),
             ..Default::default()
         };
