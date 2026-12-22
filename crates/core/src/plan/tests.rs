@@ -127,3 +127,22 @@ fn copies_link_to_copies_and_deleted_tasks_do_not_count() {
     s.execute("node.delete", json!({"id": a})).unwrap();
     assert_eq!(links(&s.map).len(), 1);
 }
+
+#[test]
+fn kept_plan_shows_delay() {
+    let (mut s, i) = plan(&[("A", "2027-01-04", "2027-01-08"), ("B", "2027-01-11", "2027-01-15")]);
+    assert_eq!(delay(&s.map.nodes[i[0]]), None);
+    s.execute("task.keepPlan", json!({})).unwrap();
+    assert_eq!(delay(&s.map.nodes[i[0]]), Some(0));
+    // Freitag → Dienstag: zwei Arbeitstage später
+    s.execute("node.task", json!({"id": i[0], "end": "2027-01-12"})).unwrap();
+    s.execute("node.task", json!({"id": i[1], "end": "2027-01-13"})).unwrap();
+    let t = s.execute("inspect.tasks", json!({})).unwrap();
+    assert_eq!(t["tasks"][0]["delay"], 2);
+    assert_eq!(t["tasks"][0]["planned"]["end"], "2027-01-08");
+    assert_eq!(t["tasks"][1]["delay"], -2);
+    let back = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+    assert_eq!(back.nodes.iter().filter(|n| baseline(n).is_some()).count(), 2);
+    s.execute("task.dropPlan", json!({})).unwrap();
+    assert!(baseline(&s.map.nodes[i[0]]).is_none());
+}

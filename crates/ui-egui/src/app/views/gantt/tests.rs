@@ -236,3 +236,48 @@ fn time_scale_commands() {
     r.a.run("view.fit");
     assert_eq!(r.a.gantt.day_w, 0.0);
 }
+
+#[test]
+fn progress_can_be_dragged() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let bar = r.zone(Part::Move);
+    let from = pos2(bar.left(), bar.bottom() + 3.0);
+    r.frame(vec![egui::Event::PointerMoved(from)]);
+    r.button(from, true);
+    r.frame(vec![egui::Event::PointerMoved(from + vec2(20.0, 0.0))]);
+    let to = pos2(bar.left() + bar.width() * 0.61, from.y);
+    r.frame(vec![egui::Event::PointerMoved(to)]);
+    r.button(to, false);
+    r.frame(vec![]);
+    assert_eq!(r.a.s.map.nodes[r.id].attr(crate::model::TASK_PROGRESS), Some("60"));
+    assert_eq!(r.dates(), ("2026-12-28", "2027-01-05"));
+    assert_eq!(r.a.s.undo.len(), 1);
+}
+
+#[test]
+fn overdue_needs_past_end_and_open_work() {
+    let r = Rig::new("2026-12-28", "2027-01-05");
+    let row = |progress| rows::Row { id: r.id, start: Some(10), end: Some(12), progress, summary: false, parent: false };
+    assert!(r.a.gantt_overdue(&row(0.5), Some(13)));
+    assert!(!r.a.gantt_overdue(&row(0.5), Some(12)), "der letzte Tag zählt noch");
+    assert!(!r.a.gantt_overdue(&row(1.0), Some(13)));
+}
+
+#[test]
+fn dragging_past_the_left_edge_adds_earlier_days() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let first = r.grab(Part::Move, -1.0);
+    let min = r.a.gantt_drag.unwrap().min;
+    // Zeiger links neben dem Diagramm halten: die Zeitachse wächst von selbst weiter
+    let edge = pos2(100.0, first.y);
+    r.frame(vec![egui::Event::PointerMoved(edge)]);
+    let before = r.a.gantt_drag.unwrap().delta;
+    for _ in 0..200 {
+        r.frame(vec![]);
+    }
+    let d = r.a.gantt_drag.unwrap();
+    assert!(d.min < min - 20 && d.delta < before - 20, "{d:?}");
+    r.button(edge, false);
+    r.frame(vec![]);
+    assert!(r.dates().0 < "2026-12-01", "{:?}", r.dates());
+}

@@ -19,6 +19,8 @@ pub(in crate::app) struct GanttView {
     pub go_today: bool,
     /// Rollposition fürs nächste Bild
     pub scroll_x: Option<f32>,
+    /// Fortschritt, der gerade gezogen wird (0 bis 1)
+    pub progress: Option<(NodeId, f32)>,
 }
 
 impl Mindfrei {

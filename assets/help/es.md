@@ -404,6 +404,9 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Ruta crítica** resalta en rojo las tareas que determinan el final del plan.
 - Los temas que tienen tareas debajo muestran una **barra de resumen** desde el primer inicio hasta el último fin. El triángulo delante del nombre oculta y muestra las tareas inferiores.
 - La escala de tiempo se ajusta a **Todo el plan**, **Días**, **Semanas** o **Meses**, o sin pasos con `⌘` y la rueda del ratón. **Hoy** desplaza hasta el día de hoy. Los nombres y la cabecera quedan fijos al desplazarse.
+- Cambie el **progreso** arrastrando la pequeña flecha debajo de la barra.
+- **Plan y real › Guardar el plan actual** recuerda todas las fechas. Una fina barra gris muestra después el plan original, y la indicación de la barra dice la diferencia en días laborables.
+- Las tareas cuyo fin ha pasado y que aún no están al 100 % aparecen en rojo (se desactiva en el mismo menú).
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.

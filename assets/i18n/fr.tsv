@@ -3258,3 +3258,18 @@ Gantt: Zeitskala Tage	Gantt : échelle jours
 Gantt: Zeitskala Wochen	Gantt : échelle semaines
 Gantt: Zeitskala Monate	Gantt : échelle mois
 Gantt: zum heutigen Tag rollen	Gantt : aller à aujourd’hui
+Plan festhalten	Mémoriser le plan
+Festgehaltenen Plan löschen	Supprimer le plan mémorisé
+Soll-Ist	Prévu/réel
+Jetzigen Plan festhalten	Mémoriser le plan actuel
+Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Mémorise les dates de toutes les tâches ; une fine barre montre ensuite ce qui a bougé
+Ursprünglichen Plan zeigen	Afficher le plan initial
+Überfälliges rot zeigen	Afficher les retards en rouge
+Fortschritt {} % (ziehen)	Avancement {} % (glisser)
+{} AT später als geplant	{} JO plus tard que prévu
+{} AT früher als geplant	{} JO plus tôt que prévu
+Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plan mémorisé : les décalages s’affichent sous les barres
+Gantt: jetzigen Plan festhalten	Gantt : mémoriser le plan actuel
+Gantt: festgehaltenen Plan löschen	Gantt : supprimer le plan mémorisé
+Gantt: ursprünglichen Plan ein/aus	Gantt : plan initial oui/non
+Gantt: Überfälliges rot ein/aus	Gantt : retards en rouge oui/non

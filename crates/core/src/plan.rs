@@ -3,7 +3,7 @@
 //! (Montag bis Freitag).
 
 use crate::engine::{always, cmd, CommandSpec, Session};
-use crate::model::{normalize_date, Map, Node, NodeId, P_AFTER, TASK_END, TASK_START};
+use crate::model::{normalize_date, Map, Node, NodeId, P_AFTER, P_BASELINE, TASK_END, TASK_START};
 use crate::more::{day_number, workdays};
 use serde_json::{json, Value as Json};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -59,6 +59,21 @@ pub fn dates_of(n: &Node) -> Dates {
 /// Erster und letzter Tag; ein fehlendes Datum ist gleich dem anderen.
 fn span((s, e): Dates) -> Option<(i64, i64)> {
     Some((s.or(e)?, e.or(s)?))
+}
+
+/// Ursprünglicher Plan einer Aufgabe: erster und letzter Tag.
+pub fn baseline(n: &Node) -> Option<(i64, i64)> {
+    let (s, e) = n.prop(P_BASELINE)?.split_once('/')?;
+    let d = |t: &str| normalize_date(t).as_deref().and_then(day_number);
+    Some((d(s)?, d(e)?)).filter(|(s, e)| s <= e)
+}
+
+/// Verzug des Endes gegenüber dem ursprünglichen Plan in Arbeitstagen (negativ = früher fertig).
+pub fn delay(n: &Node) -> Option<i64> {
+    let (_, planned) = baseline(n)?;
+    let (_, end) = span(dates_of(n))?;
+    let between = |a: i64, b: i64| (a + 1..=b).filter(|&d| is_workday(d)).count() as i64;
+    Some(between(planned, end) - between(end, planned))
 }
 
 /// Tag des `n`-ten Arbeitstags ab `day` (einschließlich) in Richtung `step`.
@@ -325,7 +340,34 @@ pub fn specs() -> Vec<CommandSpec> {
             write_entries(&mut s.map.nodes[to], &list);
             Ok(json!({"removed": all - list.len()}))
         }),
+        cmd!("task.keepPlan", "Plan festhalten", ["Ansicht", "Gantt"], None, "{} – die jetzigen Termine aller Aufgaben als ursprünglichen Plan merken, um spätere Änderungen damit zu vergleichen; ersetzt einen früher festgehaltenen Plan", always, |s, _p| {
+            let list = tasks(&s.map);
+            if list.is_empty() {
+                return Err("Noch keine Aufgaben mit Datum".into());
+            }
+            clear_baseline(&mut s.map);
+            for (i, d) in &list {
+                if let Some((a, b)) = span(*d) {
+                    s.map.nodes[*i].set_prop(P_BASELINE, Some(&format!("{}/{}", day_iso(a), day_iso(b))));
+                }
+            }
+            Ok(json!({"tasks": list.len()}))
+        }),
+        cmd!("task.dropPlan", "Festgehaltenen Plan löschen", ["Ansicht", "Gantt"], None, "{} – den mit task.keepPlan gemerkten Plan löschen; die Termine bleiben", always, |s, _p| {
+            Ok(json!({"tasks": clear_baseline(&mut s.map)}))
+        }),
     ]
+}
+
+fn clear_baseline(map: &mut Map) -> usize {
+    let mut n = 0;
+    for node in &mut map.nodes {
+        if node.prop(P_BASELINE).is_some() {
+            node.set_prop(P_BASELINE, None);
+            n += 1;
+        }
+    }
+    n
 }
 
 fn ends(s: &Session, p: &Json) -> crate::engine::Result<(NodeId, NodeId)> {

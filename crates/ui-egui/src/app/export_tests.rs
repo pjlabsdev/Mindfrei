@@ -78,6 +78,8 @@ fn long_gantt_runs_over_several_sheets_with_every_task_once() {
 #[test]
 fn gantt_follows_branches_and_period() {
     let mut a = app(plan(3));
+    // ohne die roten Ränder überfälliger Aufgaben, sie hängen vom heutigen Tag ab
+    a.gantt.overdue = false;
     let mut s = view(Shown::Gantt);
     s.branches = vec![find(&a, "Rohbau")];
     let t = svg(&mut a, &s);
@@ -219,6 +221,8 @@ fn powerpoint_gets_one_picture_per_page_with_tasks() {
 #[test]
 fn period_far_from_the_first_task_still_shows_the_later_ones() {
     let mut a = app(plan(2));
+    // ohne die roten Ränder überfälliger Aufgaben, sie hängen vom heutigen Tag ab
+    a.gantt.overdue = false;
     let late = find(&a, "Ausbau-2");
     a.s.map.nodes[late].set_attr(TASK_START, Some("2040-05-01"));
     a.s.map.nodes[late].set_attr(TASK_END, Some("2040-07-30"));
