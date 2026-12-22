@@ -3244,3 +3244,17 @@ Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: remove links to predecessors
 Die Aufgaben würden im Kreis voneinander abhängen	The tasks would depend on each other in a circle
 Die Aufgabe hat keinen solchen Vorgänger	The task has no such predecessor
 „{}“ hat noch kein Datum	“{}” has no date yet
+Ganzer Plan	Whole plan
+Tage	Days
+Wochen	Weeks
+Monate	Months
+Eigene Skala	Custom scale
+Zeitskala; stufenlos mit ⌘ und Mausrad	Time scale; stepless with ⌘ and mouse wheel
+Zum heutigen Tag rollen	Scroll to today
+Aufgaben darunter zeigen	Show the tasks below
+Aufgaben darunter ausblenden	Hide the tasks below
+Gantt: Zeitskala ganzer Plan	Gantt: time scale whole plan
+Gantt: Zeitskala Tage	Gantt: time scale days
+Gantt: Zeitskala Wochen	Gantt: time scale weeks
+Gantt: Zeitskala Monate	Gantt: time scale months
+Gantt: zum heutigen Tag rollen	Gantt: scroll to today

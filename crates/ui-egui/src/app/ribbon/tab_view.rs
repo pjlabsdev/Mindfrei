@@ -80,21 +80,20 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     let open = group_launch(ui, k, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", |ui| {
         if big(ui, k, Icon::Zoom100, "Zoom auf\n100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", app.zoom * 100.0)]), false, true).clicked() {
-            app.zoom = 1.0;
-            app.center_on = Some(app.s.sel);
+            app.run("view.zoom100");
         }
         if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, true).clicked() {
-            app.fit_next = true;
+            app.run("view.fit");
         }
         column(ui, |ui| {
             if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, true).clicked() {
                 app.run("view.selection");
             }
             if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, true).clicked() {
-                app.zoom = (app.zoom * 1.2).min(4.0);
+                app.run("view.zoomIn");
             }
             if small(ui, k, Icon::ZoomOut, "Verkleinern", &keys("Verkleinern (⌘-)"), false, true).clicked() {
-                app.zoom = (app.zoom / 1.2).max(0.15);
+                app.run("view.zoomOut");
             }
         });
     });

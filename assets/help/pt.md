@@ -402,6 +402,8 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - Se uma tarefa se alonga ou muda de data, as tarefas vinculadas seguintes se deslocam automaticamente. Os dias úteis continuam iguais e os intervalos ficam como folga.
 - Para remover um vínculo, clique na seta e pressione `Delete`.
 - **Caminho crítico** destaca em vermelho as tarefas que determinam o fim do plano.
+- Tópicos com tarefas abaixo mostram uma **barra de resumo** do primeiro início ao último término. O triângulo antes do nome oculta e mostra as tarefas abaixo.
+- Ajuste a escala de tempo para **Plano inteiro**, **Dias**, **Semanas** ou **Meses**, ou continuamente com `⌘` e a roda do mouse. **Hoje** rola até o dia de hoje. Os nomes e o cabeçalho ficam fixos ao rolar.
 - “DU” significa dias úteis (de segunda a sexta).
 - **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
 - **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.

@@ -180,6 +180,14 @@ impl Mindfrei {
             "view.ganttYear" => self.gantt.year = !self.gantt.year,
             "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,
             "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
+            "view.ganttGoToday" => {
+                self.view = View::Gantt;
+                self.gantt_view.go_today = true;
+            }
+            _ if views::GANTT_SCALES.iter().any(|s| s.0 == id) => {
+                self.view = View::Gantt;
+                self.gantt.day_w = views::GANTT_SCALES.iter().find(|s| s.0 == id).map_or(0.0, |s| s.2);
+            }
             "task.unlink" => {
                 self.exec("task.unlink", json!({"to": self.s.sel}));
             }

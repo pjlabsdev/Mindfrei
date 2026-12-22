@@ -3244,3 +3244,17 @@ Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: quitar vínculos con predeces
 Die Aufgaben würden im Kreis voneinander abhängen	Las tareas dependerían unas de otras en círculo
 Die Aufgabe hat keinen solchen Vorgänger	La tarea no tiene esa predecesora
 „{}“ hat noch kein Datum	«{}» aún no tiene fecha
+Ganzer Plan	Todo el plan
+Tage	Días
+Wochen	Semanas
+Monate	Meses
+Eigene Skala	Escala propia
+Zeitskala; stufenlos mit ⌘ und Mausrad	Escala de tiempo; sin pasos con ⌘ y la rueda del ratón
+Zum heutigen Tag rollen	Desplazar hasta hoy
+Aufgaben darunter zeigen	Mostrar las tareas inferiores
+Aufgaben darunter ausblenden	Ocultar las tareas inferiores
+Gantt: Zeitskala ganzer Plan	Gantt: escala todo el plan
+Gantt: Zeitskala Tage	Gantt: escala días
+Gantt: Zeitskala Wochen	Gantt: escala semanas
+Gantt: Zeitskala Monate	Gantt: escala meses
+Gantt: zum heutigen Tag rollen	Gantt: desplazar hasta hoy
