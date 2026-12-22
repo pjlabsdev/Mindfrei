@@ -65,6 +65,13 @@ pub fn icon_label(name: &str) -> Option<&'static str> {
 /// 30.12.2026, 30.12.26, 30122026, 2026/12/30, 30/12/2026 oder 2026.12.30.
 pub fn normalize_date(s: &str) -> Option<String> {
     let s = s.trim();
+    // so stehen Daten in der Datei: Ansichten fragen sie für jede Aufgabe in jedem Bild ab
+    if let [y1, y2, y3, y4, b'-', m1, m2, b'-', d1, d2] = *s.as_bytes() {
+        if [y1, y2, y3, y4, m1, m2, d1, d2].iter().all(u8::is_ascii_digit) {
+            let n = |a: u8, b: u8| (a - b'0') as u32 * 10 + (b - b'0') as u32;
+            return valid_ymd((n(y1, y2) * 100 + n(y3, y4)) as i32, n(m1, m2), n(d1, d2)).then(|| s.to_string());
+        }
+    }
     let (y, m, d): (i32, u32, u32) = if s.chars().all(|c| c.is_ascii_digit()) {
         // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ
         if s.len() != 8 {

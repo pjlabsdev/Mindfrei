@@ -155,7 +155,7 @@ fn undo_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if app.s.undo.is_empty() {
             ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
         }
-        let labels: Vec<String> = app.s.undo.iter().rev().take(20).map(|(l, _)| l.clone()).collect();
+        let labels: Vec<String> = app.s.undo.labels().take(20).map(String::from).collect();
         for (i, l) in labels.iter().enumerate() {
             if ui.button(crate::i18n::trf("{} rückgängig", &[&crate::i18n::tr_dyn(l)])).clicked() {
                 for _ in 0..=i {
