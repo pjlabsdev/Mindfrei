@@ -7,7 +7,7 @@ impl Mindfrei {
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
         self.replace_window(ctx);
         self.formula_window(ctx);
-        self.table_window(ctx);
+        self.table_dialogs(ctx);
         self.recovery_dialog(ctx);
         self.password_dialog(ctx);
         #[cfg(not(target_arch = "wasm32"))]
@@ -232,7 +232,7 @@ impl Mindfrei {
         // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
         // noch nicht ausdrücklich gespeicherten Map
         if self.autosave && !self.confirm && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
-            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && self.board.edit.is_none() && self.board.new_col.is_none()
+            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
             && self.page_rename.is_none() && self.tb_edit.is_none() && !self.panel_snapshot && self.drag_node.is_none()
             && now >= self.autosave_pause_until && !self.save(false) {
             // Schreibfehler: nicht in jedem Bild erneut versuchen

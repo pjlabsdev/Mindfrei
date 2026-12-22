@@ -72,14 +72,19 @@ impl Check {
             let app = &mut self.app;
             let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
             out.textures_delta.clear();
-            let mut texts = Vec::new();
-            for s in &out.shapes {
-                texts_of(&s.shape, &mut texts);
-            }
-            for t in texts {
-                for line in t.lines() {
-                    self.seen.entry(line.trim().to_string()).or_insert_with(|| what.to_string());
-                }
+            self.collect(what, &out.shapes);
+        }
+    }
+
+    /// Alle gezeichneten Texte merken, mit der Fläche, auf der sie zuerst standen.
+    fn collect(&mut self, what: &str, shapes: &[egui::epaint::ClippedShape]) {
+        let mut texts = Vec::new();
+        for s in shapes {
+            texts_of(&s.shape, &mut texts);
+        }
+        for t in texts {
+            for line in t.lines() {
+                self.seen.entry(line.trim().to_string()).or_insert_with(|| what.to_string());
             }
         }
     }
@@ -90,6 +95,18 @@ impl Check {
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
         out.textures_delta.clear();
+    }
+
+    /// Menü „Tabelle“, Rechtsklickmenü und Rahmenmenü, als Fläche statt als Aufklappmenü gezeichnet.
+    fn table_menus(&mut self) {
+        for i in 0..2 {
+            let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 1200.0))), ..Default::default() };
+            let app = &mut self.app;
+            let mut out = self.ctx.run_ui(raw, |ui| if i == 0 { super::table_ui::table_menu(app, ui) } else { app.table_context_items(ui) });
+            out.textures_delta.clear();
+            self.app.tbl.preview = None;
+            self.collect("Tabellenmenü", &out.shapes);
+        }
     }
 
     /// Geht alle Register, Ansichten, Fenster und Seiten der Datei-Ansicht durch.
@@ -199,9 +216,29 @@ impl Check {
         c.app.formula_edit = Some((sel, "x^2".into()));
         c.frames("Formel");
         c.app.formula_edit = None;
-        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: "#ffecb3".into(), calc: 0, msg: String::new() });
-        c.frames("Tabelle");
-        c.app.table_edit = None;
+        // Tabelle: Register, Menüs und Fenster
+        c.app.exec("table.create", serde_json::json!({"rows": 3, "cols": 3}));
+        let table = c.app.s.map.nodes.iter().position(|n| n.table.is_some()).unwrap();
+        c.app.enter_cell(table, (0, 0), super::table_ui::Caret::End);
+        c.quiet_frames();
+        for (tab, name) in [(ribbon::TD_TAB, "Register Tabellenentwurf"), (ribbon::TL_TAB, "Register Tabellenlayout")] {
+            c.app.ribbon_tab = tab;
+            c.frames(name);
+        }
+        c.app.ribbon_tab = 0;
+        c.table_menus();
+        for d in super::table_ui::TableDlg::samples() {
+            c.app.tbl.dlg = Some(d);
+            c.frames("Tabellenfenster");
+        }
+        for page in 0..4 {
+            c.app.open_table_props(page);
+            c.frames("Tabelleneigenschaften");
+        }
+        c.app.tbl.dlg = None;
+        c.app.leave_table();
+        c.app.exec("node.table", serde_json::json!({"id": table, "remove": true}));
+        c.app.s.sel = sel;
         c.app.s.dirty = true;
         c.app.confirm = true;
         c.app.pending = Pending::Close;
@@ -270,6 +307,8 @@ fn neutral(t: &str) -> bool {
         || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")
+        // Zellformeln und Einheiten sind in jeder Sprache gleich
+        || t.starts_with('=') || t == "px"
         || t.trim_start().starts_with('{') || t.trim_start().starts_with('"')
         || t.contains(" × ") && t.ends_with(" mm")
         || t.strip_suffix(" mm").is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))

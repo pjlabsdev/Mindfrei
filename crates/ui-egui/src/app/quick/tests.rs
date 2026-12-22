@@ -84,7 +84,10 @@ fn ribbon_buttons_map_to_known_commands() {
     let mut p = Probe::new();
     p.w = 3000.0;
     let mut found = 0;
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
+        if tab == ribbon::TD_TAB {
+            p.app.s.execute("node.table", json!({"rows": 3, "cols": 3})).unwrap();
+        }
         p.app.ribbon_tab = tab;
         p.frame(vec![]);
         p.frame(vec![]);
@@ -174,7 +177,7 @@ fn customization_file_round_trip() {
 /// Alle eigenen Zuordnungen führen zu Befehlen, die es gibt; „Kopieren“ meint im Bildformat das Bild.
 #[test]
 fn context_tabs_have_their_own_buttons() {
-    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS) {
+    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS).chain(TABLE_BUTTONS) {
         assert!(label_of(id).is_some(), "{id} ist unbekannt");
     }
     assert_eq!(command_of(ribbon::IM_TAB, "Kopieren", Icon::Copy), Some("image.copy"));

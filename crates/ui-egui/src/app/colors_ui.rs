@@ -27,8 +27,10 @@ pub(super) enum ColorTarget {
     Sel(&'static str, &'static str),
     /// Befehl mit festen Parametern: Befehl, Name des Farbparameters, übrige Parameter
     Exec(&'static str, &'static str, Json),
-    /// gewählte Zellen im Tabellenfenster
+    /// Schattierung der markierten Zellen einer Tabelle
     Cells,
+    /// Stiftfarbe für Rahmenlinien in Tabellen
+    Pen,
     /// Entwurf im Fenster hinter einem kleinen Pfeil des Menübands
     Details(super::details::Slot),
     /// Farbe im Dialog „Raster“
@@ -107,11 +109,12 @@ impl Mindfrei {
                 params[key] = json!(color);
                 self.exec(cmd, params);
             }
+            // `None` = wie die Formatvorlage
             ColorTarget::Cells => {
-                if let Some(e) = &mut self.table_edit {
-                    e.fill(color.filter(|c| !theme::is_no_color(Some(c))));
-                }
+                self.tbl.shade = color.map(str::to_string);
+                self.exec_cells("table.fill", json!({ "color": color }));
             }
+            ColorTarget::Pen => self.tbl.line.color = color.filter(|c| !theme::is_no_color(Some(c))).unwrap_or("#000000").into(),
             ColorTarget::Details(slot) => self.set_details_color(slot, color),
             ColorTarget::Grid => {
                 if let Some(d) = &mut self.grid_dlg {

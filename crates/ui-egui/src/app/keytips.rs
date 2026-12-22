@@ -6,8 +6,8 @@ use super::ribbon::{Tok, TABS};
 use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Ansicht, Folien, Hilfe und das
-/// Kontext-Register Punktformat, Bildformat und Papierformat.
-pub const TAB_KEYS: [(&str, Option<usize>); 11] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB))];
+/// Kontext-Register Punktformat, Bildformat, Papierformat und Tabelle.
+pub const TAB_KEYS: [(&str, Option<usize>); 13] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -122,6 +122,7 @@ fn context_shown(app: &Mindfrei, tab: usize) -> bool {
     match tab {
         super::ribbon::PT_TAB => app.pt_tab_shown(),
         super::ribbon::IM_TAB => app.im_tab_shown(),
+        super::ribbon::TD_TAB | super::ribbon::TL_TAB => app.table_tabs_shown(),
         super::ribbon::PP_TAB => app.page_tools,
         _ => true,
     }

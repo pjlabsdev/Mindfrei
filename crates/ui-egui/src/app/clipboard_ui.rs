@@ -169,6 +169,14 @@ impl Mindfrei {
     /// Einfügen: eigene Themen, wenn der Inhalt von uns stammt (behält Notizen und Farben), sonst
     /// fremden Text oder ein Bild, jeweils wie in den Einstellungen gewählt.
     fn paste(&mut self, p: Option<Pasted>, how: Option<&str>) {
+        // in einer Tabelle kommt Text in die Zellen
+        if self.cell_cursor().is_some() && !matches!(p, Some(Pasted::Image(_))) {
+            let t = if let Some(Pasted::Text(t)) = p { t } else { self.last_copy.clone() };
+            if !t.is_empty() {
+                self.paste_cells(&t);
+            }
+            return;
+        }
         self.commit_edit();
         let own = self.s.clipboard.is_some()
             && match &p {

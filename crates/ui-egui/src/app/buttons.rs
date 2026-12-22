@@ -51,6 +51,11 @@ impl Probe {
         app.ribbon_tab = tab;
         app.page_tools = tab == ribbon::PP_TAB;
         app.mini_toolbar = false;
+        if matches!(tab, ribbon::TD_TAB | ribbon::TL_TAB) {
+            app.s.execute("node.table", json!({"id": 3, "cells": [["a", "1"], ["b", "2"], ["c", "3"]]})).unwrap();
+            // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
+            app.select_cells(3, (1, 0), (1, 1));
+        }
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
         p.frames(vec![], 4);
         p
@@ -232,7 +237,19 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Ansicht: Einpassen",
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
-    "Einfügen: Tabelle › Keine Farbe",
+    // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt
+    "Tabellenentwurf: ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– –––",
+    "Tabellenlayout: Eigenschaften › Tabelle",
+    "Tabellenlayout: Eigenschaften › Automatisch",
+    "Tabellenlayout: Zellen … › Zellen nach unten verschieben",
+    "Tabellenlayout: Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite › Tabelle",
+    "Tabellenlayout: Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite › Automatisch",
+    "Tabellenlayout: Zellen- abstände › Tabelle",
+    "Tabellenlayout: Zellen- abstände › Automatisch",
+    "Tabellenlayout: Sortieren › Aufsteigend",
+    "Tabellenlayout: Sortieren › Überschrift",
+    "Tabellenlayout: In Text › Tabstopps",
+    "Tabellenlayout: Formel › =SUM(ABOVE)",
     // in den Fenstern der kleinen Pfeile schon ausgewählt
     "Start: Inhalte einfügen: Text einfügen und die Art wählen › Als Gliederung",
     "Start: Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau › Automatisch",
@@ -365,7 +382,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }

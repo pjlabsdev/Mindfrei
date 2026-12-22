@@ -34,6 +34,7 @@ mod quick;
 mod details;
 mod ribbon;
 mod tools;
+mod table_ui;
 mod look_ui;
 mod content_ui;
 mod colors_ui;
@@ -370,7 +371,8 @@ pub struct Mindfrei {
     /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
     sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
     formula_edit: Option<(NodeId, String)>,
-    table_edit: Option<objects::TableEdit>,
+    /// Tabellenbearbeitung auf der Arbeitsfläche
+    tbl: table_ui::TableUi,
     /// Folienleiste (Folienmodus)
     slides: slides_ui::SlidePanel,
     page_rename: Option<(usize, String)>,

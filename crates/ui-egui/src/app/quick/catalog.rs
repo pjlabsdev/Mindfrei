@@ -24,14 +24,14 @@ pub fn name_of(id: &str) -> &str {
 
 /// Einträge des Menüs „⋯“ (in Word: Automatisch speichern, Neu, Öffnen, Speichern … Wiederholen).
 pub const MENU: [&str; 13] = [
-    "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "node.tableEdit", "view.fit", "view.present",
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "table.insertDialog", "view.fit", "view.present",
 ];
 
 /// „Häufig verwendete Befehle“
 const POPULAR: &[&str] = &[
     "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.saveAs", "file.print", "file.printPage", "file.exportPage", "file.export.pdf", "edit.undo", "edit.redo", "edit.cut", "edit.copy",
     "edit.paste", "edit.pasteSpecial", "format.painter", "node.child", "node.sibling", "node.main", "node.floating", "arrow.start", "node.boundary", "node.summary", "node.note", "node.link", "node.imagePick",
-    "node.tableEdit", "node.taskEdit", "node.bold", "node.italic", "node.underline", "font.bigger", "font.smaller", "align.left", "align.center", "align.right", "dialog.font", "dialog.paragraph", "find",
+    "table.insertDialog", "node.taskEdit", "node.bold", "node.italic", "node.underline", "font.bigger", "font.smaller", "align.left", "align.center", "align.right", "dialog.font", "dialog.paragraph", "find",
     "find.replace", "spell.dialog", "view.fit", "view.zoom100", "view.collapseAll", "view.expandAll", "view.present", "file.options",
 ];
 
@@ -50,7 +50,7 @@ impl Source {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
         v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
         v.push(Source::Tab("Punktformat"));
-        v.extend(["Schriftkopf", "Papierformat", "Bildformat"].map(Source::Tab));
+        v.extend(["Schriftkopf", "Papierformat", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
         v
     }
 
@@ -85,7 +85,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "view.presentFrom" | "view.present" | "view.presentTraverse" | "view.slides" | "file.export.pptx" => "Folien",
         "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
         | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
-        | "node.tableEdit" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" => "Einfügen",
+        | "table.insertDialog" | "table.fromTextDialog" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" => "Einfügen",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
         "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" | "style.grid" => "Format",
@@ -99,7 +99,9 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "file.autosave" => return None,
         "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
         "view.pageTools" | "view.gridSettings" | "style.gridSnap" => "Papierformat",
+        "table.draw" => "Tabellenentwurf",
         _ if any(&["slide."]) => "Folien",
+        _ if any(&["table."]) => "Tabellenlayout",
         _ if any(&["grid."]) => "Papierformat",
         _ if any(&["image."]) => "Bildformat",
         _ if any(&["paper.tb.", "paper.frame."]) => "Schriftkopf",
@@ -154,7 +156,23 @@ pub fn icon_of(id: &str) -> Icon {
         "node.imagePick" | "style.bgImage" => Icon::Image,
         "node.commentEdit" => Icon::Comment,
         "node.formulaEdit" => Icon::Formula,
-        "node.tableEdit" => Icon::Table,
+        "table.draw" | "node.tableEdit" => Icon::Edit,
+        "table.erase" => Icon::Eraser,
+        "table.rowAbove" => Icon::RowAbove,
+        "table.rowBelow" => Icon::RowBelow,
+        "table.colLeft" => Icon::ColLeft,
+        "table.colRight" => Icon::ColRight,
+        "table.deleteRows" | "table.deleteCols" | "table.deleteTable" => Icon::TableDelete,
+        "table.mergeCells" => Icon::CellMerge,
+        "table.splitDialog" => Icon::CellSplit,
+        "table.splitHere" => Icon::TableSplit,
+        "table.distributeRows" => Icon::RowsEven,
+        "table.distributeCols" => Icon::ColsEven,
+        "table.transpose" => Icon::Balance,
+        "table.sortDialog" => Icon::Sort,
+        "table.formulaDialog" => Icon::Formula,
+        "table.toTextDialog" => Icon::TableText,
+        "table.props" => Icon::Settings,
         "arrow.start" => Icon::Relation,
         "edit.cut" => Icon::Cut,
         "edit.paste" | "edit.pasteSpecial" | "format.paste" => Icon::Paste,
@@ -229,6 +247,7 @@ pub fn icon_of(id: &str) -> Icon {
         _ if starts("design.") => Icon::Rainbow,
         _ if starts("style.spacing.") => Icon::Spacing,
         _ if starts("image.") => Icon::Image,
+        _ if starts("table.") => Icon::Table,
         _ if starts("paper.") || starts("view.sheet") || id == "view.pageTools" => Icon::Paper,
         _ if starts("view.ui") || starts("view.paper") || id == "view.darkMode" => Icon::Moon,
         _ => Icon::Command,
@@ -261,9 +280,14 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
     // Beschriftung auf großen Knöpfen ist getrennt: „Rück-␤gängig“, „Folie aus␤Thema“
     let plain = label.replace("-\n", "").replace('\n', " ");
     let named = BUTTONS.iter().find(|(l, _)| *l == plain).map(|b| b.1);
-    // dort heißen Knöpfe wie andere Befehle („Kopieren“), meinen aber das Bild bzw. das Blatt
-    if tab == ribbon::IM_TAB || tab == ribbon::PP_TAB {
-        let own = if tab == ribbon::IM_TAB { PICTURE_BUTTONS } else { PAGE_BUTTONS };
+    // dort heißen Knöpfe wie andere Befehle („Kopieren“), meinen aber Bild, Blatt oder Tabelle
+    let own = match tab {
+        ribbon::IM_TAB => Some(PICTURE_BUTTONS),
+        ribbon::PP_TAB => Some(PAGE_BUTTONS),
+        ribbon::TD_TAB | ribbon::TL_TAB => Some(TABLE_BUTTONS),
+        _ => None,
+    };
+    if let Some(own) = own {
         return own.iter().find(|(l, _)| *l == plain).map(|b| b.1);
     }
     match (tab, plain.as_str()) {
@@ -296,6 +320,27 @@ pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[
     ("Raster", "style.grid"),
 ];
 
+/// Knöpfe in den Registern Tabellenentwurf und Tabellenlayout
+pub(super) const TABLE_BUTTONS: &[(&str, &str)] = &[
+    ("Rahmen übertragen", "table.draw"),
+    ("Eigenschaften", "table.props"),
+    ("Stift", "table.draw"),
+    ("Radierer", "table.erase"),
+    ("Darüber", "table.rowAbove"),
+    ("Darunter", "table.rowBelow"),
+    ("Links", "table.colLeft"),
+    ("Rechts", "table.colRight"),
+    ("Zellen verbinden", "table.mergeCells"),
+    ("Zellen teilen", "table.splitDialog"),
+    ("Tabelle teilen", "table.splitHere"),
+    ("Zeilen", "table.distributeRows"),
+    ("Spalten", "table.distributeCols"),
+    ("Sortieren", "table.sortDialog"),
+    ("In Text", "table.toTextDialog"),
+    ("Formel", "table.formulaDialog"),
+    ("Transponieren", "table.transpose"),
+];
+
 /// Knöpfe, die anders heißen als ihr Befehl in der Befehlssuche
 pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Löschen", "node.delete"),
@@ -317,7 +362,7 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Tags", "node.tagsEdit"),
     ("Bild", "node.imagePick"),
     ("Kommentar", "node.commentEdit"),
-    ("Tabelle", "node.tableEdit"),
+    ("Tabelle", "table.insertDialog"),
     ("Formel", "node.formulaEdit"),
     ("Schriftkopf", "view.titleBlock"),
     ("Alle Felder …", "view.sheetFields"),

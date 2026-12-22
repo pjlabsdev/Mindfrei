@@ -61,7 +61,18 @@ impl Mindfrei {
             _ => return false,
         };
         self.commit_edit();
-        let now = Box::new(TopicFormat::of(&self.s.map, self.s.sel));
+        let mut now = Box::new(TopicFormat::of(&self.s.map, self.s.sel));
+        if self.cell_cursor().is_some() {
+            match part {
+                // Ausrichtung und Abstände von Zellen stehen in den Tabelleneigenschaften
+                Part::Paragraph => {
+                    self.run("table.props");
+                    return true;
+                }
+                Part::Font => now.use_cell(&self.format_node(), self.s.map.depth(self.s.sel)),
+                Part::Topic => {}
+            }
+        }
         self.details = Some(Details::Topic(part, now.clone(), now));
         true
     }
@@ -91,8 +102,12 @@ impl Mindfrei {
                 };
                 let r = buttons(Dialog::new(tr(title)).id("details").width(w)).show(ctx, |ui| draft.ui(self, ui, *part));
                 if r.is("OK") {
-                    if let Details::Topic(_, old, new) = &d {
+                    if let Details::Topic(part, old, new) = &d {
                         let steps = new.steps(old);
+                        if *part == Part::Font && self.cell_cursor().is_some() {
+                            self.apply_font_to_cells(title, steps);
+                            return;
+                        }
                         let ids = self.targets();
                         self.apply_steps(title, &ids, &steps);
                     }
