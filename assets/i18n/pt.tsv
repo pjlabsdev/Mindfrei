@@ -413,7 +413,6 @@ Umschalt	Shift
 Pfeil hoch	Seta para cima
 Pfeil runter	Seta para baixo
 Willkommen bei Mindfrei	Bem-vindo ao Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	O tópico central e os tópicos principais estão sempre em negrito
 Bilder	Imagens
 {} Bilder eingebettet	{} imagens incorporadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – será salvo como .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Tópico movido
 Seite wechseln	Mudar de página
 (Alt-Klick öffnet den Link)	(Alt-clique abre o link)
 Über Mindfrei	Sobre o Mindfrei
-Schriften: {} (SIL Open Font License)	Fontes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Alterações não salvas
 Keine Farbe	Sem cor
 Bild zu groß	Imagem demasiado grande
@@ -911,7 +909,7 @@ Karte verschieben	Mover cartão
 nur Karten (Unterpunkte der Spalten) lassen sich verschieben	somente cartões (subtópicos das colunas) podem ser movidos
 dorthin kann die Karte nicht	o cartão não pode ir para lá
 `size` muss eine Zahl sein	`size` deve ser um número
-Schriftgröße von 6 bis 96	tamanho da fonte de 6 a 96
+Schriftgröße von 1 bis 400	tamanho da fonte de 1 a 400
 unbekannte Ausrichtung „{}“	alinhamento desconhecido “{}”
 unbekannte Schrift „{}“	fonte desconhecida “{}”
 `text` fehlt	`text` ausente
@@ -2783,6 +2781,16 @@ mittig	no meio
 unten	embaixo
 zentriert	centralizado
 Designfarben	Cores do tema
+Passend zu Office-Schriften	Equivalentes às fontes do Office
+Überschriften	Títulos
+Auf diesem Computer	Neste computador
+Schrift suchen …	Procurar fonte …
+Keine Schrift gefunden	Nenhuma fonte encontrada
+Freie Schrift im Stil von {}	Fonte livre no estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamanho da fonte: digite um número de 1 a 400 e pressione Enter
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fontes: {} fontes livres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Formatar rótulo
+wie {}	como {}
 Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
 Aufzählung	Marcadores
 Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
@@ -2795,7 +2803,7 @@ Diese Beziehung löschen; die Punkte bleiben	Excluir esta relação; os pontos p
 Erscheint nach	Aparece após
 Freies Thema wird zum Hauptast	O tópico livre torna-se um tópico principal
 Gruppen und ihre Tags anlegen, ändern oder löschen	Criar, alterar ou excluir grupos e suas tags
-Größe, Farbe und Kursiv wieder wie im Design	Tamanho, cor e itálico novamente como no design
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamanho, cor, itálico e sublinhado novamente como no design
 Hauptast links vom zentralen Thema	Tópico principal à esquerda do tópico central
 Hauptast rechts vom zentralen Thema	Tópico principal à direita do tópico central
 Idee in die gewählte Gruppe legen	Colocar a ideia no grupo escolhido

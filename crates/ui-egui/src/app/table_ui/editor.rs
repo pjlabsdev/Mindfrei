@@ -29,7 +29,7 @@ impl Mindfrei {
         } else {
             ui.painter().rect_stroke(cell, 0.0, Stroke::new(1.5, t.select), StrokeKind::Inside);
         }
-        let size = look.size.unwrap_or(draw::TABLE_FS) * z;
+        let (size, _) = fonts_rt::raster_size(ui.ctx(), look.size.unwrap_or(draw::TABLE_FS) * z);
         let font = draw::with_node_font(&self.s.map, h.id, || FontId::new(size, family(look.bold)));
         let align = Align2([
             match look.h {

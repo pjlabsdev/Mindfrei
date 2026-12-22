@@ -69,6 +69,8 @@ mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod render;
+mod fonts_rt;
+mod label_edit;
 mod frame;
 pub(crate) use settings::*;
 use inspector::*;
@@ -182,6 +184,8 @@ pub struct Mindfrei {
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
+    /// Zusammenfassung oder Callout, dessen Text gerade in der Map bearbeitet wird
+    label_edit: Option<label_edit::LabelEdit>,
     pan: Vec2,
     zoom: f32,
     fit_next: bool,

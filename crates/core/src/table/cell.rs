@@ -66,8 +66,8 @@ pub struct CellFmt {
 
 /// Schriftgröße in Zellen ohne eigene Größe
 pub const CELL_SIZE: f32 = 12.5;
-pub const MIN_SIZE: f32 = 6.0;
-pub const MAX_SIZE: f32 = 96.0;
+pub const MIN_SIZE: f32 = crate::model::FONT_PT_MIN;
+pub const MAX_SIZE: f32 = crate::model::FONT_PT_MAX;
 
 fn bit(v: Option<bool>, key: char, out: &mut Vec<String>) {
     if let Some(b) = v {

@@ -375,7 +375,7 @@ pub fn table_thumb(p: &egui::Painter, rect: Rect, t: &mindfrei_core::table::Tabl
     let id = m.root;
     m.nodes[id].table = Some(t.cells.clone());
     mindfrei_core::table::set_fmt(&mut m.nodes[id], t.fmt.clone());
-    let tw = |s: &str, size: f32, bold: bool| p.layout_no_wrap(s.to_string(), egui::FontId::new(size, family(bold)), Color32::WHITE).size().x;
+    let tw = |s: &str, size: f32, bold: bool| crate::app::fonts_rt::text_width(p, s, size, bold);
     let Some(g) = TableGrid::of(&m, id, &tw) else { return };
     let (w, h) = g.size();
     let z = (rect.width() / w.max(1.0)).min(rect.height() / h.max(1.0)).min(1.0);

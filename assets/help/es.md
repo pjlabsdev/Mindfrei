@@ -257,13 +257,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Resumen
 
-**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga doble clic en la etiqueta para cambiarla. Otro clic en el botón quita el resumen.
+**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` descarta. La negrita, la cursiva y el subrayado se ajustan en el panel de propiedades. Otro clic en el botón quita el resumen.
 
 # Formato de texto y temas {#format}
 
 ## Fuente (pestaña Inicio)
 
-- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 20 fuentes (sin serifa, con serifa, monoespaciada, manuscrita), para que los mapas se vean igual en cualquier equipo.
+- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5.
 - `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, tachado.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).

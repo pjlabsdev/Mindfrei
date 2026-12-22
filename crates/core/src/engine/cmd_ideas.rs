@@ -40,13 +40,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let base = crate::model::base_font_size(s.map.depth(id));
                 let n = &mut s.map.nodes[id];
                 let cur = base * n.font_scale.unwrap_or(1.0);
-                // um einen Punkt wie Strg+] / Strg+[, sonst zur nächsten Größe der Liste; 6–96 pt
+                // um einen Punkt wie Strg+] / Strg+[, sonst zur nächsten Größe der Liste
                 let next = if !points {
                     crate::model::font_step(cur, delta)
                 } else {
                     // nie über die Grenzen hinaus und nie in die falsche Richtung
                     let t = cur.round() + delta.clamp(-100, 100) as f32;
-                    if delta > 0 { t.min(96.0).max(cur) } else { t.max(6.0).min(cur) }
+                    if delta > 0 { t.min(crate::model::FONT_PT_MAX).max(cur) } else { t.max(crate::model::FONT_PT_MIN).min(cur) }
                 };
                 if (next - cur).abs() > 0.01 {
                     let f = next / base;
@@ -56,14 +56,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"changed": changed}))
         }),
-        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 6–96 (Punkte), scale?: 0.4–6 (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
+        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 1–400 (Punkte, auch 11.5), scale?: Faktor (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
             let id = s.target(p)?;
             let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];
             if let Some(v) = p.get("size") {
                 let pt = v.as_f64().ok_or("`size` muss eine Zahl sein")? as f32;
-                if !(6.0..=96.0).contains(&pt) {
-                    return Err("Schriftgröße von 6 bis 96".into());
+                if !(crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX).contains(&pt) {
+                    return Err("Schriftgröße von 1 bis 400".into());
                 }
                 let f = pt / crate::model::base_font_size(depth);
                 n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
@@ -84,7 +84,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(v) = p.get("family") {
                 n.font = match v.as_str() {
                     None | Some("") => None,
-                    Some(f) => Some(crate::fonts::canonical(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
+                    Some(f) => Some(crate::fonts::choose(f).ok_or_else(|| format!("unbekannte Schrift „{f}“"))?.to_string()),
                 };
             }
             if let Some(v) = p.get("scale") {
@@ -95,6 +95,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             if let Some(v) = p.get("bold").and_then(Json::as_bool) {
                 n.bold = v;
+                n.not_bold = !v && depth <= 1;
             }
             if p.get("color").is_some() {
                 n.text_color = color_param(p, "color")?;
@@ -112,6 +113,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let id = s.target(p)?;
             let n = &mut s.map.nodes[id];
             n.bold = false;
+            n.not_bold = false;
             n.italic = false;
             n.underline = false;
             n.strike = false;

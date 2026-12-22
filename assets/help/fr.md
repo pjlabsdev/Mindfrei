@@ -257,13 +257,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Résumé
 
-**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Double-cliquez sur l’étiquette pour la modifier. Un nouveau clic sur le bouton retire le résumé.
+**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` annule. Le gras, l’italique et le souligné se règlent dans le volet des propriétés. Un nouveau clic sur le bouton retire le résumé.
 
 # Mettre en forme le texte et les sujets {#format}
 
 ## Police (onglet Accueil)
 
-- Police et taille de police des sujets sélectionnés. Mindfrei fournit 20 polices (sans empattement, avec empattement, chasse fixe, manuscrite), pour que les cartes aient le même aspect sur tous les ordinateurs.
+- Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5.
 - `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
 - Gras `⌘B`, italique `⌘I`, souligné `⌘U`, barré.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).

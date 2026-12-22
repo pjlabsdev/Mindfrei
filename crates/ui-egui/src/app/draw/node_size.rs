@@ -35,8 +35,7 @@ pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32
 }
 
 pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
-    // Designs wie in EdrawMind setzen keine fette Schrift
-    (depth <= 1 && map.style.design.is_none()) || map.nodes[id].bold
+    map.is_bold(id, depth)
 }
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).

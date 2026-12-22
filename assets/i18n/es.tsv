@@ -413,7 +413,6 @@ Umschalt	Mayús
 Pfeil hoch	Flecha arriba
 Pfeil runter	Flecha abajo
 Willkommen bei Mindfrei	Bienvenido a Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	El tema central y los temas principales siempre van en negrita
 Bilder	Imágenes
 {} Bilder eingebettet	{} imágenes incrustadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – se guarda como .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Tema movido
 Seite wechseln	Cambiar de página
 (Alt-Klick öffnet den Link)	(Alt-clic abre el enlace)
 Über Mindfrei	Acerca de Mindfrei
-Schriften: {} (SIL Open Font License)	Fuentes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Cambios sin guardar
 Keine Farbe	Sin color
 Bild zu groß	Imagen demasiado grande
@@ -911,7 +909,7 @@ Karte verschieben	Mover tarjeta
 nur Karten (Unterpunkte der Spalten) lassen sich verschieben	solo se pueden mover tarjetas (subtemas de las columnas)
 dorthin kann die Karte nicht	la tarjeta no puede ir allí
 `size` muss eine Zahl sein	`size` debe ser un número
-Schriftgröße von 6 bis 96	tamaño de fuente de 6 a 96
+Schriftgröße von 1 bis 400	tamaño de fuente de 1 a 400
 unbekannte Ausrichtung „{}“	alineación desconocida «{}»
 unbekannte Schrift „{}“	fuente desconocida «{}»
 `text` fehlt	falta `text`
@@ -2783,6 +2781,16 @@ mittig	en el centro
 unten	abajo
 zentriert	centrado
 Designfarben	Colores del tema
+Passend zu Office-Schriften	Equivalentes a las fuentes de Office
+Überschriften	Títulos
+Auf diesem Computer	En este equipo
+Schrift suchen …	Buscar fuente …
+Keine Schrift gefunden	No se encontró ninguna fuente
+Freie Schrift im Stil von {}	Fuente libre al estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamaño de fuente: escriba un número de 1 a 400 y pulse Intro
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fuentes: {} fuentes libres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Dar formato a la etiqueta
+wie {}	como {}
 Anfang und Ende der Beziehung tauschen	Intercambiar inicio y fin de la relación
 Aufzählung	Viñetas
 Beziehung wieder wie im Design zeichnen	Dibujar la relación de nuevo como en el diseño
@@ -2795,7 +2803,7 @@ Diese Beziehung löschen; die Punkte bleiben	Eliminar esta relación; los puntos
 Erscheint nach	Aparece después de
 Freies Thema wird zum Hauptast	El tema libre se convierte en tema principal
 Gruppen und ihre Tags anlegen, ändern oder löschen	Crear, cambiar o eliminar grupos y sus etiquetas
-Größe, Farbe und Kursiv wieder wie im Design	Tamaño, color y cursiva de nuevo como en el diseño
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamaño, color, cursiva y subrayado de nuevo como en el diseño
 Hauptast links vom zentralen Thema	Tema principal a la izquierda del tema central
 Hauptast rechts vom zentralen Thema	Tema principal a la derecha del tema central
 Idee in die gewählte Gruppe legen	Poner la idea en el grupo elegido

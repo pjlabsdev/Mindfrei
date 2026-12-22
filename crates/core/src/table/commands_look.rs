@@ -114,7 +114,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let b = |k: &str| change(p, k, Json::as_bool, "true, false oder null");
                 let (bold, italic, underline, strike) = (b("bold")?, b("italic")?, b("underline")?, b("strike")?);
                 let col = change(p, "color", color, "Farbe als #rrggbb")?;
-                let size = change(p, "size", |v| v.as_f64().map(|x| (x as f32).clamp(MIN_SIZE, MAX_SIZE)), "Zahl von 6 bis 96")?;
+                let size = change(p, "size", |v| v.as_f64().map(|x| (x as f32).clamp(MIN_SIZE, MAX_SIZE)), "Zahl von 1 bis 400")?;
                 let h = change(p, "align", |v| v.as_str().and_then(HAlign::from_id), "left, center oder right")?;
                 let v = change(p, "valign", |v| v.as_str().and_then(VAlign::from_id), "top, middle oder bottom")?;
                 let turn = change(p, "turn", |v| v.as_u64().filter(|d| matches!(d, 0 | 90 | 270)).map(|d| d as u16), "0, 90 oder 270")?;

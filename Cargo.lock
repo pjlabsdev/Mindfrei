@@ -2058,6 +2058,7 @@ dependencies = [
  "argon2",
  "chacha20poly1305",
  "ecolor",
+ "fontdb",
  "getrandom 0.2.17",
  "image",
  "lopdf",
@@ -2066,6 +2067,7 @@ dependencies = [
  "serde_json",
  "spellbook",
  "stacker",
+ "ttf-parser",
  "zip",
 ]
 

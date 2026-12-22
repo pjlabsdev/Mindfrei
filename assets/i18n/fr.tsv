@@ -413,7 +413,6 @@ Umschalt	Maj
 Pfeil hoch	Flèche haut
 Pfeil runter	Flèche bas
 Willkommen bei Mindfrei	Bienvenue dans Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	Le sujet central et les sujets principaux sont toujours en gras
 Bilder	Images
 {} Bilder eingebettet	{} images incorporées
 Importiert: {} – beim Speichern als .mm	Importé : {} – enregistré en .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Sujet déplacé
 Seite wechseln	Changer de page
 (Alt-Klick öffnet den Link)	(Alt-clic ouvre le lien)
 Über Mindfrei	À propos de Mindfrei
-Schriften: {} (SIL Open Font License)	Polices : {} (SIL Open Font License)
 Ungespeicherte Änderungen	Modifications non enregistrées
 Keine Farbe	Aucune couleur
 Bild zu groß	Image trop grande
@@ -911,7 +909,7 @@ Karte verschieben	Déplacer la carte
 nur Karten (Unterpunkte der Spalten) lassen sich verschieben	seules les cartes (sous-sujets des colonnes) peuvent être déplacées
 dorthin kann die Karte nicht	la carte ne peut pas aller là
 `size` muss eine Zahl sein	`size` doit être un nombre
-Schriftgröße von 6 bis 96	taille de police de 6 à 96
+Schriftgröße von 1 bis 400	taille de police de 1 à 400
 unbekannte Ausrichtung „{}“	alignement inconnu « {} »
 unbekannte Schrift „{}“	police inconnue « {} »
 `text` fehlt	`text` manquant
@@ -2783,6 +2781,16 @@ mittig	au milieu
 unten	en bas
 zentriert	centré
 Designfarben	Couleurs du thème
+Passend zu Office-Schriften	Équivalentes aux polices Office
+Überschriften	Titres
+Auf diesem Computer	Sur cet ordinateur
+Schrift suchen …	Rechercher une police …
+Keine Schrift gefunden	Aucune police trouvée
+Freie Schrift im Stil von {}	Police libre dans le style de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Taille de police : saisissez un nombre de 1 à 400 et appuyez sur Entrée
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Polices : {} polices libres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Mettre en forme l’étiquette
+wie {}	comme {}
 Anfang und Ende der Beziehung tauschen	Intervertir le début et la fin de la relation
 Aufzählung	Puces
 Beziehung wieder wie im Design zeichnen	Dessiner à nouveau la relation comme dans le thème
@@ -2795,7 +2803,7 @@ Diese Beziehung löschen; die Punkte bleiben	Supprimer cette relation ; les suje
 Erscheint nach	Apparaît après
 Freies Thema wird zum Hauptast	Le sujet libre devient un sujet principal
 Gruppen und ihre Tags anlegen, ändern oder löschen	Créer, modifier ou supprimer des groupes et leurs étiquettes
-Größe, Farbe und Kursiv wieder wie im Design	Taille, couleur et italique à nouveau comme dans le thème
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Taille, couleur, italique et soulignement à nouveau comme dans le thème
 Hauptast links vom zentralen Thema	Sujet principal à gauche du sujet central
 Hauptast rechts vom zentralen Thema	Sujet principal à droite du sujet central
 Idee in die gewählte Gruppe legen	Placer l’idée dans le groupe choisi

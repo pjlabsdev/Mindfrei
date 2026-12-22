@@ -302,6 +302,8 @@ impl Session {
         }
         if n.bold {
             o.insert("bold".into(), json!(true));
+        } else if n.not_bold {
+            o.insert("bold".into(), json!(false));
         }
         if n.folded {
             o.insert("folded".into(), json!(true));
