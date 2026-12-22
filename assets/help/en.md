@@ -216,11 +216,11 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Task
 
-**Task** turns the topic into a task with start, end, owner, priority and progress. Type a date as 2026-12-30, 20261230 or 30.12.2026; it is saved as soon as it is complete. Tasks appear as bars in the Gantt view, as events in the calendar export (.ics) and in the task export (.csv).
+**Task** turns the topic into a task with start, end, owner, priority and progress. Type a date as 2026-12-30, 20261230 or 30.12.2026; it is saved as soon as it is complete. You can leave out the year: for 30.12 or 3012 the matching year appears in grey behind it and applies when you press Tab or Enter or click elsewhere. For the end it is the next time after the start; otherwise the date is at most three months in the past. Tasks appear as bars in the Gantt view, as events in the calendar export (.ics) and in the task export (.csv).
 
 ## Reminder
 
-Under **Insert › Content › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open.
+Under **Insert › Content › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open. The year is optional here too: 30.12 14:00 means the next time.
 
 ## Comment
 

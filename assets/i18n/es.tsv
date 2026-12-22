@@ -2805,7 +2805,8 @@ Ebenen	Niveles
 Bis Ebene {}	Hasta el nivel {}
 Eingeklappte Äste aufklappen	Desplegar ramas contraídas
 Zeitraum	Período
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Fecha como 2026-12-30 o 30.12.2026; vacío = todo
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Fecha como 30.12.2026 o solo 30.12; vacío = todo
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Fecha como 30.12.2026 o solo 30.12; Mindfrei añade el año
 Mit ausgeben	Incluir
 Aktuelle	Actual
 Auswahl	Selección

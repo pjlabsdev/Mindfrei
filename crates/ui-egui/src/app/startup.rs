@@ -110,6 +110,7 @@ impl Mindfrei {
             ink: Default::default(),
             replace: None,
             focus_task: false,
+            date_typing: None,
             replace_case: false,
             replace_notes: false,
             focus_tags: false,

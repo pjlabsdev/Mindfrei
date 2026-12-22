@@ -216,11 +216,11 @@ Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. *
 
 ## Aufgabe
 
-**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Ein Datum kannst du als 2026-12-30, 20261230 oder 30.12.2026 eintippen; es wird übernommen, sobald es vollständig ist. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
+**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Ein Datum kannst du als 2026-12-30, 20261230 oder 30.12.2026 eintippen; es wird übernommen, sobald es vollständig ist. Das Jahr darfst du weglassen: Bei 30.12 oder 3012 steht das passende Jahr blass dahinter und gilt mit Tab, Enter oder einem Klick daneben. Beim Ende ist es das nächste Mal nach dem Start, sonst liegt das Datum höchstens drei Monate zurück. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
 
 ## Erinnerung
 
-Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
+Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist. Auch hier geht es ohne Jahr: 30.12 14:00 meint das nächste Mal.
 
 ## Kommentar
 

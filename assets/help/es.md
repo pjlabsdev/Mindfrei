@@ -216,11 +216,11 @@ Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayuda
 
 ## Tarea
 
-**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
+**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Puedes omitir el año: con 30.12 o 3012 aparece detrás en gris el año adecuado y se aplica con Tab, Intro o un clic fuera. Para el fin es la próxima vez después del inicio; en los demás casos la fecha queda como mucho tres meses atrás. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
 
 ## Recordatorio
 
-En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto.
+En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto. Aquí también puedes omitir el año: 30.12 14:00 es la próxima vez.
 
 ## Comentario
 

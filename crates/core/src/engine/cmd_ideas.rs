@@ -199,15 +199,22 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].icons.clear();
             Ok(json!({}))
         }),
-        cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT, owner?: string, progress?: 0-100} – leere Werte löschen; verknüpfte Nachfolger rücken bei Bedarf nach (`moved`)", always, |s, p| {
+        cmd!("node.task", "Aufgabe", ["Einfügen", "Aufgabe"], None, "{id|path|find?, start?, end?: JJJJ-MM-TT (auch 30.12.2026; ohne Jahr, z. B. 30.12, ergänzt Mindfrei das passende), owner?: string, progress?: 0-100} – leere Werte löschen; verknüpfte Nachfolger rücken bei Bedarf nach (`moved`)", always, |s, p| {
             let id = s.target(p)?;
             let n = &mut s.map.nodes[id];
+            let today = crate::model::today_day();
+            // ein mitgegebenes vollständiges Ende bestimmt auch das Jahr des Starts
+            let new_end = str_param(p, "end").and_then(crate::model::normalize_date).as_deref().and_then(crate::more::day_number);
             for (key, attr) in [("start", TASK_START), ("end", TASK_END)] {
                 if let Some(v) = p.get(key) {
                     match v.as_str().map(str::trim).filter(|t| !t.is_empty()) {
                         None => n.set_attr(attr, None),
                         Some(t) => {
-                            let d = crate::model::normalize_date(t).ok_or_else(|| format!("`{key}`: kein gültiges Datum „{t}“ (z. B. 2026-12-30, 20261230 oder 30.12.2026)"))?;
+                            let d = match new_end {
+                                Some(e) if key == "start" => crate::model::complete_date(t, crate::model::YearHint::Until(e)),
+                                _ => crate::model::complete_task_date(n, key == "end", t, today),
+                            };
+                            let d = d.ok_or_else(|| format!("`{key}`: kein gültiges Datum „{t}“ (z. B. 2026-12-30, 30.12.2026 oder nur 30.12)"))?;
                             n.set_attr(attr, Some(&d));
                         }
                     }
