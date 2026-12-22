@@ -3232,3 +3232,47 @@ Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format
 Zoom-Dialog	Caixa de diálogo Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: níveis fixos, mapa inteiro, seleção ou valor próprio
 Felder des Schriftkopfs bearbeiten	Editar os campos do carimbo
+Aufgaben verknüpfen	Vincular tarefas
+Verknüpfung lösen	Remover vínculo
+Verknüpfen	Vincular
+Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten	Vincular a tarefa selecionada à próxima clicada: a segunda só começa depois da primeira
+Kritischer Pfad	Caminho crítico
+Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles	Destacar as tarefas que determinam o fim do plano: se uma atrasar, tudo atrasa
+„{}“ beginnt nach „{}“ (anklicken und Entf löst die Verknüpfung)	“{}” começa depois de “{}” (clique e pressione Delete para remover o vínculo)
+Auf eine andere Aufgabe ziehen: sie beginnt dann erst nach dieser	Arraste para outra tarefa: ela só começará depois desta
+Die Aufgabe beginnt erst nach ihrem Vorgänger	A tarefa só começa depois da antecessora
+Verknüpfte Aufgaben nachgerückt: {}	Tarefas vinculadas deslocadas: {}
+Gantt: kritischer Pfad ein/aus	Gantt: caminho crítico liga/desliga
+Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: remover vínculos com antecessoras
+Die Aufgaben würden im Kreis voneinander abhängen	As tarefas dependeriam umas das outras em círculo
+Die Aufgabe hat keinen solchen Vorgänger	A tarefa não tem essa antecessora
+„{}“ hat noch kein Datum	“{}” ainda não tem data
+Ganzer Plan	Plano inteiro
+Tage	Dias
+Wochen	Semanas
+Monate	Meses
+Eigene Skala	Escala própria
+Zeitskala; stufenlos mit ⌘ und Mausrad	Escala de tempo; contínua com ⌘ e a roda do mouse
+Zum heutigen Tag rollen	Rolar até hoje
+Aufgaben darunter zeigen	Mostrar as tarefas abaixo
+Aufgaben darunter ausblenden	Ocultar as tarefas abaixo
+Gantt: Zeitskala ganzer Plan	Gantt: escala plano inteiro
+Gantt: Zeitskala Tage	Gantt: escala dias
+Gantt: Zeitskala Wochen	Gantt: escala semanas
+Gantt: Zeitskala Monate	Gantt: escala meses
+Gantt: zum heutigen Tag rollen	Gantt: rolar até hoje
+Plan festhalten	Guardar plano
+Festgehaltenen Plan löschen	Excluir plano guardado
+Soll-Ist	Previsto/real
+Jetzigen Plan festhalten	Guardar o plano atual
+Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Guarda as datas de todas as tarefas; uma barra fina mostra depois o que mudou
+Ursprünglichen Plan zeigen	Mostrar plano original
+Überfälliges rot zeigen	Mostrar atrasos em vermelho
+Fortschritt {} % (ziehen)	Progresso {} % (arrastar)
+{} AT später als geplant	{} DU depois do previsto
+{} AT früher als geplant	{} DU antes do previsto
+Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plano guardado: os deslocamentos aparecem abaixo das barras
+Gantt: jetzigen Plan festhalten	Gantt: guardar o plano atual
+Gantt: festgehaltenen Plan löschen	Gantt: excluir plano guardado
+Gantt: ursprünglichen Plan ein/aus	Gantt: plano original liga/desliga
+Gantt: Überfälliges rot ein/aus	Gantt: atrasos em vermelho liga/desliga

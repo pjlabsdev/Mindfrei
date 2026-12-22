@@ -212,6 +212,10 @@ pub const P_BG_IMAGE: &str = "MINDFREI_BGIMAGE";
 pub const P_MILESTONE: &str = "MINDFREI_MILESTONE";
 /// Verschiebung der ganzen Map auf der Arbeitsfläche („x y“, am zentralen Thema)
 pub const P_MAP_SHIFT: &str = "MINDFREI_MAP_SHIFT";
+/// Vorgänger der Aufgabe: Kennungen mit Leerzeichen getrennt, wahlweise mit `@Arbeitstage` Abstand
+pub const P_AFTER: &str = "MINDFREI_AFTER";
+/// Ursprünglicher Plan der Aufgabe zum Vergleich: `Start/Ende` als JJJJ-MM-TT
+pub const P_BASELINE: &str = "MINDFREI_BASELINE";
 pub const COMMENT: &str = "Kommentar";
 pub const TASK_START: &str = "Start";
 pub const TASK_END: &str = "Ende";

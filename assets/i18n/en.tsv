@@ -3232,3 +3232,47 @@ Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format
 Zoom-Dialog	Zoom dialog
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: fixed steps, whole map, selection or your own value
 Felder des Schriftkopfs bearbeiten	Edit title block fields
+Aufgaben verknüpfen	Link tasks
+Verknüpfung lösen	Remove link
+Verknüpfen	Link
+Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten	Link the selected task to the next one you click: the second starts only after the first
+Kritischer Pfad	Critical path
+Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles	Highlight the tasks that determine the end of the plan: if one is late, everything is late
+„{}“ beginnt nach „{}“ (anklicken und Entf löst die Verknüpfung)	“{}” starts after “{}” (click and press Delete to remove the link)
+Auf eine andere Aufgabe ziehen: sie beginnt dann erst nach dieser	Drag to another task: it will then start only after this one
+Die Aufgabe beginnt erst nach ihrem Vorgänger	The task starts only after its predecessor
+Verknüpfte Aufgaben nachgerückt: {}	Linked tasks moved along: {}
+Gantt: kritischer Pfad ein/aus	Gantt: critical path on/off
+Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: remove links to predecessors
+Die Aufgaben würden im Kreis voneinander abhängen	The tasks would depend on each other in a circle
+Die Aufgabe hat keinen solchen Vorgänger	The task has no such predecessor
+„{}“ hat noch kein Datum	“{}” has no date yet
+Ganzer Plan	Whole plan
+Tage	Days
+Wochen	Weeks
+Monate	Months
+Eigene Skala	Custom scale
+Zeitskala; stufenlos mit ⌘ und Mausrad	Time scale; stepless with ⌘ and mouse wheel
+Zum heutigen Tag rollen	Scroll to today
+Aufgaben darunter zeigen	Show the tasks below
+Aufgaben darunter ausblenden	Hide the tasks below
+Gantt: Zeitskala ganzer Plan	Gantt: time scale whole plan
+Gantt: Zeitskala Tage	Gantt: time scale days
+Gantt: Zeitskala Wochen	Gantt: time scale weeks
+Gantt: Zeitskala Monate	Gantt: time scale months
+Gantt: zum heutigen Tag rollen	Gantt: scroll to today
+Plan festhalten	Keep plan
+Festgehaltenen Plan löschen	Delete kept plan
+Soll-Ist	Plan vs. actual
+Jetzigen Plan festhalten	Keep current plan
+Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Remembers the dates of all tasks; a thin bar then shows what has shifted
+Ursprünglichen Plan zeigen	Show original plan
+Überfälliges rot zeigen	Show overdue tasks in red
+Fortschritt {} % (ziehen)	Progress {} % (drag)
+{} AT später als geplant	{} WD later than planned
+{} AT früher als geplant	{} WD earlier than planned
+Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plan kept: shifts now show below the bars
+Gantt: jetzigen Plan festhalten	Gantt: keep current plan
+Gantt: festgehaltenen Plan löschen	Gantt: delete kept plan
+Gantt: ursprünglichen Plan ein/aus	Gantt: original plan on/off
+Gantt: Überfälliges rot ein/aus	Gantt: overdue in red on/off

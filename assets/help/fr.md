@@ -399,6 +399,15 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - Vous créez des tâches avec **Insertion › Tâche**.
 - Une tâche peut être marquée comme **jalon** (losange).
 - Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
+- **Lier des tâches :** survolez une ligne et faites glisser le petit cercle à droite de la barre vers une autre tâche. Celle-ci ne commence alors qu’après la première. Sans glisser, utilisez **Lier** : sélectionnez une tâche, appuyez sur le bouton, cliquez sur la seconde.
+- Si une tâche s’allonge ou se déplace, les tâches liées suivantes se décalent automatiquement. Leurs jours ouvrés restent les mêmes et les intervalles sont conservés comme marge.
+- Pour supprimer une liaison, cliquez sur la flèche et appuyez sur `Suppr`.
+- **Chemin critique** met en évidence en rouge les tâches qui déterminent la fin du plan.
+- Les sujets qui contiennent des tâches affichent une **barre récapitulative** du premier début à la dernière fin. Le triangle devant le nom masque et affiche les tâches en dessous.
+- Réglez l’échelle de temps sur **Plan entier**, **Jours**, **Semaines** ou **Mois**, ou en continu avec `⌘` et la molette. **Aujourd'hui** fait défiler jusqu’à ce jour. Les noms et l’en-tête restent en place pendant le défilement.
+- Modifiez l’**avancement** en faisant glisser la petite flèche sous la barre.
+- **Prévu/réel › Mémoriser le plan actuel** retient toutes les dates. Une fine barre grise montre ensuite le plan initial, et l’info-bulle de la barre indique l’écart en jours ouvrés.
+- Les tâches dont la fin est passée et qui ne sont pas encore à 100 % apparaissent en rouge (désactivable dans le même menu).
 - « JO » signifie jours ouvrés (du lundi au vendredi).
 - **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.

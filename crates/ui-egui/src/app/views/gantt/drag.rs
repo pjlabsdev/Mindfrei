@@ -13,8 +13,8 @@ pub(in crate::app) enum Part {
     End,
 }
 
-/// Laufendes Ziehen. Zeitraum und Tagesbreite bleiben dabei stehen, damit sich der Balken nicht
-/// unter dem Zeiger wegbewegt.
+/// Laufendes Ziehen. Tagesbreite und Beginn der Zeitachse bleiben dabei stehen, damit sich der
+/// Balken nicht unter dem Zeiger wegbewegt; nur am linken Rand kommen frühere Tage dazu.
 #[derive(Clone, Copy, Debug)]
 pub(in crate::app) struct GanttDrag {
     pub id: NodeId,
@@ -22,19 +22,32 @@ pub(in crate::app) struct GanttDrag {
     /// Daten vor dem Ziehen (Tagnummern)
     pub start: Option<i64>,
     pub end: Option<i64>,
-    /// Zeiger beim Anfassen, in Tagen ab Beginn der Zeitachse
-    pub grab: f32,
+    /// Tag unter dem Zeiger beim Anfassen (Tagnummer mit Bruchteil)
+    pub grab: f64,
     /// Verschiebung in ganzen Tagen
     pub delta: i64,
     pub min: i64,
     pub max: i64,
     pub day_w: f32,
+    /// angefangener Tag beim Erweitern nach links
+    pub ahead: f32,
 }
 
 impl GanttDrag {
     /// Start und Ende nach dem Ziehen.
     pub fn dates(&self) -> (Option<i64>, Option<i64>) {
         dragged(self.start, self.end, self.part, self.delta)
+    }
+
+    /// Aufgaben, die durch das Ziehen hinter ihre Vorgänger rücken (auch die gezogene selbst).
+    pub fn pushed(&self, map: &crate::model::Map, links: &[crate::plan::Link]) -> Vec<(NodeId, crate::plan::Dates)> {
+        use crate::plan::Change;
+        let change = match self.part {
+            Part::Move => Change::Move,
+            Part::Start => Change::Start,
+            Part::End => Change::End,
+        };
+        if self.delta == 0 { Vec::new() } else { crate::plan::pushed(map, links, self.id, self.dates(), change) }
     }
 }
 
@@ -52,12 +65,6 @@ pub(super) fn dragged(start: Option<i64>, end: Option<i64>, part: Part, delta: i
     }
 }
 
-/// Tagnummer als JJJJ-MM-TT.
-fn iso(day: i64) -> String {
-    let (y, m, d) = civil(day);
-    format!("{y:04}-{m:02}-{d:02}")
-}
-
 /// Zeitraum eines Balkens als Text, mit Arbeitstagen.
 fn span_text(s: i64, e: i64) -> String {
     let t = |day| {
@@ -68,18 +75,9 @@ fn span_text(s: i64, e: i64) -> String {
     if s == e { format!("{} · {days}", t(s)) } else { format!("{} – {} · {days}", t(s), t(e)) }
 }
 
-/// Lage der Zeitachse im aktuellen Bild.
-#[derive(Clone, Copy)]
-pub(super) struct Axis {
-    pub x0: f32,
-    pub min: i64,
-    pub max: i64,
-    pub day_w: f32,
-}
-
 impl Mindfrei {
     /// Mausbedienung eines Balkens. `s`/`e` sind die gezeigten Daten (beim Ziehen die neuen).
-    pub(super) fn gantt_bar_input(&mut self, ui: &mut Ui, bar: Rect, id: NodeId, (s, e): (Option<i64>, Option<i64>), ax: Axis) {
+    pub(super) fn gantt_bar_input(&mut self, ui: &mut Ui, chart: &egui::Painter, bar: Rect, id: NodeId, (s, e): (Option<i64>, Option<i64>), ax: Axis) {
         let node = &self.s.map.nodes[id];
         let diamond = crate::more::is_milestone(node);
         // ein markierter Meilenstein hat keine Dauer zum Ziehen; ein eintägiger Balken (auch als
@@ -90,6 +88,11 @@ impl Mindfrei {
         let right = Rect::from_min_max(pos2(bar.right() - inner, bar.top()), pos2(bar.right() + out, bar.bottom()));
         let zones = [(Part::Move, bar), (Part::Start, left), (Part::End, right)];
         for (part, rect) in zones.into_iter().take(if marked { 1 } else { 3 }) {
+            // unter der stehenden Namensspalte und dem Kopf ist nichts anzufassen
+            let rect = rect.intersect(chart.clip_rect());
+            if !rect.is_positive() && self.gantt_drag.is_none_or(|d| d.id != id) {
+                continue;
+            }
             let r = ui.interact(rect, ui.scope_id().with(("gantt-bar", id, part)), Sense::click_and_drag());
             let cursor = if part != Part::Move {
                 egui::CursorIcon::ResizeHorizontal
@@ -100,22 +103,29 @@ impl Mindfrei {
             };
             let r = r.on_hover_and_drag_cursor(cursor);
             if r.clicked() {
-                self.pick_topic(id);
+                self.gantt_pick(id);
             }
             if r.double_clicked() {
                 self.pick_topic(id);
                 self.run("node.taskEdit");
             }
-            let day_at = |x: f32| (x - ax.x0) / ax.day_w;
+            let day_at = |x: f32| ax.min as f64 + f64::from((x - ax.x0) / ax.day_w);
             if r.drag_started_by(egui::PointerButton::Primary) {
                 if let Some(p) = ui.input(|i| i.pointer.press_origin()) {
                     self.pick_topic(id);
-                    self.gantt_drag = Some(GanttDrag { id, part, start: s, end: e, grab: day_at(p.x), delta: 0, min: ax.min, max: ax.max, day_w: ax.day_w });
+                    self.gantt_links = GanttLinks::default();
+                    self.gantt_drag = Some(GanttDrag { id, part, start: s, end: e, grab: day_at(p.x), delta: 0, min: ax.min, max: ax.max, day_w: ax.day_w, ahead: 0.0 });
                 }
             }
             let Some(mut drag) = self.gantt_drag.filter(|d| d.id == id && d.part == part) else {
                 if let (Some(a), Some(b), None) = (s.or(e), e.or(s), self.gantt_drag) {
-                    r.on_hover_text(span_text(a, b));
+                    // mit festgehaltenem Plan auch die Abweichung
+                    let late = match crate::plan::delay(&self.s.map.nodes[id]).unwrap_or(0) {
+                        0 => String::new(),
+                        n if n > 0 => format!("\n{}", crate::i18n::trf("{} AT später als geplant", &[&n])),
+                        n => format!("\n{}", crate::i18n::trf("{} AT früher als geplant", &[&-n])),
+                    };
+                    r.on_hover_text(span_text(a, b) + &late);
                 }
                 continue;
             };
@@ -126,21 +136,35 @@ impl Mindfrei {
                     self.gantt_drag = Some(drag);
                     ui.ctx().request_repaint();
                 }
-                if r.dragged() {
-                    scroll_along(ui, p);
+                // ganz links angekommen: frühere Tage davorsetzen, ab dem nächsten Bild sichtbar
+                let clip = chart.clip_rect();
+                if r.dragged() && p.x < clip.left() && ax.x0 >= clip.left() - 0.5 {
+                    drag.ahead += (clip.left() - p.x).min(6.0) / ax.day_w;
+                    drag.min -= drag.ahead.floor() as i64;
+                    drag.ahead = drag.ahead.fract();
+                    self.gantt_drag = Some(drag);
+                    ui.ctx().request_repaint();
+                } else if r.dragged() {
+                    scroll_along(ui, chart.clip_rect(), p);
                 }
             }
-            let (ns, ne) = drag.dates();
+            // hinter einen Vorgänger kommt der Balken nicht zurück
+            let map = &self.s.map;
+            let held = drag.pushed(map, &crate::plan::links(map)).into_iter().find(|(i, _)| *i == id).map(|(_, d)| d);
+            let (ns, ne) = held.unwrap_or_else(|| drag.dates());
             if r.drag_stopped() {
                 self.gantt_drag = None;
                 let mut params = json!({"id": id});
                 for (key, old, new) in [("start", drag.start, ns), ("end", drag.end, ne)] {
                     if let Some(d) = new.filter(|_| new != old) {
-                        params[key] = json!(iso(d));
+                        params[key] = json!(crate::plan::day_iso(d));
                     }
                 }
                 if (ns, ne) != (drag.start, drag.end) {
                     self.exec("node.task", params);
+                }
+                if held.is_some() {
+                    self.status = "Die Aufgabe beginnt erst nach ihrem Vorgänger".into();
                 }
             } else if let (Some(a), Some(b)) = (ns.or(ne), ne.or(ns)) {
                 // am rechten Rand nicht umbrechen
@@ -160,17 +184,15 @@ impl Mindfrei {
     }
 }
 
-/// Zeiger links oder rechts außerhalb der Fläche: Zeitachse langsam mitrollen.
-fn scroll_along(ui: &Ui, p: Pos2) {
-    let clip = ui.clip_rect();
-    let x = if p.x > clip.right() {
-        clip.right() + (p.x - clip.right()).min(6.0)
-    } else if p.x < clip.left() {
-        clip.left() - (clip.left() - p.x).min(6.0)
+/// Zeiger links oder rechts außerhalb des Diagramms: Zeitachse langsam mitrollen.
+fn scroll_along(ui: &Ui, chart: Rect, p: Pos2) {
+    let step = if p.x > chart.right() {
+        -(p.x - chart.right()).min(6.0)
+    } else if p.x < chart.left() {
+        (chart.left() - p.x).min(6.0)
     } else {
         return;
     };
-    let at = Rect::from_center_size(pos2(x, clip.center().y), vec2(1.0, 1.0));
-    ui.scroll_to_rect_animation(at, None, egui::style::ScrollAnimation::none());
+    ui.scroll_with_delta_animation(vec2(step, 0.0), egui::style::ScrollAnimation::none());
     ui.ctx().request_repaint();
 }

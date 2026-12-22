@@ -57,7 +57,7 @@ impl Mindfrei {
         ctx.set_pixels_per_point(2.0);
         let day = |d: &Option<String>| d.as_deref().and_then(crate::more::day_number);
         let mut size = vec2(width, 2000.0);
-        self.gantt = GanttShow { today: sel.timeline.today, year: sel.timeline.year, weeks: sel.timeline.weeks };
+        self.gantt = GanttShow { today: sel.timeline.today, year: sel.timeline.year, weeks: sel.timeline.weeks, ..self.gantt };
         self.outline_narrow = false;
         let before = ON_PAPER.with(|c| c.replace(true));
         self.apply_style(&ctx);

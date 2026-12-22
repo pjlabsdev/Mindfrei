@@ -399,6 +399,15 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
 - Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
+- **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
+- Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.
+- Um eine Verknüpfung zu lösen, klicken Sie den Pfeil an und drücken `Entf`.
+- **Kritischer Pfad** hebt die Aufgaben rot hervor, die das Ende des Plans bestimmen.
+- Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein.
+- Die Zeitskala stellen Sie auf **Ganzer Plan**, **Tage**, **Wochen** oder **Monate**, stufenlos mit `⌘` und Mausrad. **Heute** rollt zum heutigen Tag. Namen und Kopfzeile bleiben beim Rollen stehen.
+- **Fortschritt** ändern Sie, indem Sie den kleinen Pfeil unter dem Balken ziehen.
+- **Soll-Ist › Jetzigen Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen.
+- Aufgaben, deren Ende vorbei ist und die noch nicht bei 100 % stehen, erscheinen rot (im selben Menü abschaltbar).
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
 - **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.

@@ -143,3 +143,141 @@ fn one_day_task_can_grow_again() {
     r.button(to, false);
     assert_eq!(r.dates(), ("2026-12-28", "2026-12-31"));
 }
+
+/// Zwei Aufgaben nacheinander, die erste ist `r.id`.
+fn two() -> (Rig, NodeId) {
+    let mut r = Rig::new("2027-01-04", "2027-01-08");
+    let b = r.a.s.map.add_child(r.a.s.map.root, "Danach");
+    r.a.s.map.nodes[b].set_attr(TASK_START, Some("2027-01-06"));
+    r.a.s.map.nodes[b].set_attr(TASK_END, Some("2027-01-07"));
+    r.frame(vec![]);
+    r.frame(vec![]);
+    (r, b)
+}
+
+#[test]
+fn handle_links_tasks_and_followers_move_along() {
+    let (mut r, b) = two();
+    let bar = r.zone(Part::Move);
+    let from = links::handle(bar, false).center();
+    let to = from + vec2(-60.0, 30.0);
+    r.frame(vec![egui::Event::PointerMoved(from)]);
+    r.button(from, true);
+    r.frame(vec![egui::Event::PointerMoved(from + vec2(0.0, 12.0))]);
+    assert_eq!(r.a.gantt_links.from, Some(r.id));
+    r.frame(vec![egui::Event::PointerMoved(to)]);
+    r.button(to, false);
+    r.frame(vec![]);
+    let l = crate::plan::links(&r.a.s.map);
+    assert_eq!(l.len(), 1);
+    assert_eq!((l[0].from, l[0].to), (r.id, b));
+    let start = |r: &Rig| r.a.s.map.nodes[b].attr(TASK_START).unwrap_or("").to_string();
+    assert_eq!(start(&r), "2027-01-11");
+    // Vorgänger verlängern: der Nachfolger rückt mit, alles in einem Schritt zurücknehmbar
+    r.drag(Part::End, 4.0);
+    assert_eq!(r.dates(), ("2027-01-04", "2027-01-12"));
+    assert_eq!(start(&r), "2027-01-13");
+    assert!(r.a.status.contains("nachgerückt"), "{}", r.a.status);
+    r.a.run("edit.undo");
+    assert_eq!((r.dates().1, start(&r).as_str()), ("2027-01-08", "2027-01-11"));
+    // ausgewählte Verknüpfung mit Entf lösen
+    r.a.gantt_links.sel = Some((r.id, b));
+    r.frame(vec![egui::Event::Key { key: Key::Delete, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+    assert!(crate::plan::links(&r.a.s.map).is_empty());
+    assert_eq!(r.a.s.map.count(), 3, "Entf löscht keine Aufgabe");
+}
+
+#[test]
+fn link_button_takes_next_click() {
+    let (mut r, b) = two();
+    r.a.s.sel = r.id;
+    r.a.gantt_link_toggle();
+    r.a.gantt_pick(b);
+    assert_eq!(crate::plan::links(&r.a.s.map).len(), 1);
+    assert!(r.a.gantt_links.from.is_none());
+    r.a.run("view.ganttCritical");
+    r.frame(vec![]);
+}
+
+#[test]
+fn summary_rows_and_folding() {
+    let mut m = Map::new("Projekt");
+    let phase = m.add_child(m.root, "Phase");
+    let a = m.add_child(phase, "A");
+    let b = m.add_child(phase, "B");
+    let _leer = m.add_child(m.root, "Ohne Aufgaben");
+    for (id, s, e, p) in [(a, "2027-01-04", "2027-01-08", "100"), (b, "2027-01-11", "2027-01-15", "0")] {
+        m.nodes[id].set_attr(TASK_START, Some(s));
+        m.nodes[id].set_attr(TASK_END, Some(e));
+        m.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(p));
+    }
+    let get = |closed: &[NodeId]| rows::rows(&m, |i| crate::plan::dates_of(&m.nodes[i]), &closed.iter().copied().collect());
+    let r = get(&[]);
+    assert_eq!(r.iter().map(|r| r.id).collect::<Vec<_>>(), [phase, a, b]);
+    assert!(r[0].summary && r[0].parent && !r[1].summary && !r[1].parent);
+    assert_eq!((r[0].start, r[0].end), (r[1].start, r[2].end));
+    assert!((r[0].progress - 0.5).abs() < 0.01);
+    assert_eq!(get(&[phase]).len(), 1);
+}
+
+#[test]
+fn time_scale_commands() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    r.a.run("view.ganttScaleDays");
+    r.frame(vec![]);
+    assert_eq!(r.a.gantt_view.day_w, 28.0);
+    r.a.run("view.zoomIn");
+    assert!(r.a.gantt.day_w > 28.0 && r.a.zoom == 1.0, "Zoom wirkt auf die Zeitskala, nicht auf die Map");
+    r.a.run("view.ganttScaleMonths");
+    r.a.run("view.ganttGoToday");
+    r.frame(vec![]);
+    r.drag(Part::Move, 10.0);
+    assert_eq!(r.dates(), ("2027-01-07", "2027-01-15"));
+    r.a.run("view.fit");
+    assert_eq!(r.a.gantt.day_w, 0.0);
+}
+
+#[test]
+fn progress_can_be_dragged() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let bar = r.zone(Part::Move);
+    let from = pos2(bar.left(), bar.bottom() + 3.0);
+    r.frame(vec![egui::Event::PointerMoved(from)]);
+    r.button(from, true);
+    r.frame(vec![egui::Event::PointerMoved(from + vec2(20.0, 0.0))]);
+    let to = pos2(bar.left() + bar.width() * 0.61, from.y);
+    r.frame(vec![egui::Event::PointerMoved(to)]);
+    r.button(to, false);
+    r.frame(vec![]);
+    assert_eq!(r.a.s.map.nodes[r.id].attr(crate::model::TASK_PROGRESS), Some("60"));
+    assert_eq!(r.dates(), ("2026-12-28", "2027-01-05"));
+    assert_eq!(r.a.s.undo.len(), 1);
+}
+
+#[test]
+fn overdue_needs_past_end_and_open_work() {
+    let r = Rig::new("2026-12-28", "2027-01-05");
+    let row = |progress| rows::Row { id: r.id, start: Some(10), end: Some(12), progress, summary: false, parent: false };
+    assert!(r.a.gantt_overdue(&row(0.5), Some(13)));
+    assert!(!r.a.gantt_overdue(&row(0.5), Some(12)), "der letzte Tag zählt noch");
+    assert!(!r.a.gantt_overdue(&row(1.0), Some(13)));
+}
+
+#[test]
+fn dragging_past_the_left_edge_adds_earlier_days() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let first = r.grab(Part::Move, -1.0);
+    let min = r.a.gantt_drag.unwrap().min;
+    // Zeiger links neben dem Diagramm halten: die Zeitachse wächst von selbst weiter
+    let edge = pos2(100.0, first.y);
+    r.frame(vec![egui::Event::PointerMoved(edge)]);
+    let before = r.a.gantt_drag.unwrap().delta;
+    for _ in 0..200 {
+        r.frame(vec![]);
+    }
+    let d = r.a.gantt_drag.unwrap();
+    assert!(d.min < min - 20 && d.delta < before - 20, "{d:?}");
+    r.button(edge, false);
+    r.frame(vec![]);
+    assert!(r.dates().0 < "2026-12-01", "{:?}", r.dates());
+}

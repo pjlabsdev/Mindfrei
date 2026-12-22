@@ -3232,3 +3232,47 @@ Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Dar fo
 Zoom-Dialog	Cuadro Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: niveles fijos, mapa completo, selección o valor propio
 Felder des Schriftkopfs bearbeiten	Editar los campos del cajetín
+Aufgaben verknüpfen	Vincular tareas
+Verknüpfung lösen	Quitar vínculo
+Verknüpfen	Vincular
+Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten	Vincular la tarea seleccionada con la siguiente que se pulse: la segunda empieza solo después de la primera
+Kritischer Pfad	Ruta crítica
+Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles	Resaltar las tareas que determinan el final del plan: si una se retrasa, se retrasa todo
+„{}“ beginnt nach „{}“ (anklicken und Entf löst die Verknüpfung)	«{}» empieza después de «{}» (haga clic y pulse Supr para quitar el vínculo)
+Auf eine andere Aufgabe ziehen: sie beginnt dann erst nach dieser	Arrastre a otra tarea: empezará solo después de esta
+Die Aufgabe beginnt erst nach ihrem Vorgänger	La tarea empieza solo después de su predecesora
+Verknüpfte Aufgaben nachgerückt: {}	Tareas vinculadas desplazadas: {}
+Gantt: kritischer Pfad ein/aus	Gantt: ruta crítica sí/no
+Gantt: Verknüpfungen zu Vorgängern lösen	Gantt: quitar vínculos con predecesoras
+Die Aufgaben würden im Kreis voneinander abhängen	Las tareas dependerían unas de otras en círculo
+Die Aufgabe hat keinen solchen Vorgänger	La tarea no tiene esa predecesora
+„{}“ hat noch kein Datum	«{}» aún no tiene fecha
+Ganzer Plan	Todo el plan
+Tage	Días
+Wochen	Semanas
+Monate	Meses
+Eigene Skala	Escala propia
+Zeitskala; stufenlos mit ⌘ und Mausrad	Escala de tiempo; sin pasos con ⌘ y la rueda del ratón
+Zum heutigen Tag rollen	Desplazar hasta hoy
+Aufgaben darunter zeigen	Mostrar las tareas inferiores
+Aufgaben darunter ausblenden	Ocultar las tareas inferiores
+Gantt: Zeitskala ganzer Plan	Gantt: escala todo el plan
+Gantt: Zeitskala Tage	Gantt: escala días
+Gantt: Zeitskala Wochen	Gantt: escala semanas
+Gantt: Zeitskala Monate	Gantt: escala meses
+Gantt: zum heutigen Tag rollen	Gantt: desplazar hasta hoy
+Plan festhalten	Guardar plan
+Festgehaltenen Plan löschen	Eliminar plan guardado
+Soll-Ist	Plan y real
+Jetzigen Plan festhalten	Guardar el plan actual
+Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Recuerda las fechas de todas las tareas; una barra fina muestra después lo que se ha desplazado
+Ursprünglichen Plan zeigen	Mostrar plan original
+Überfälliges rot zeigen	Mostrar en rojo lo atrasado
+Fortschritt {} % (ziehen)	Progreso {} % (arrastrar)
+{} AT später als geplant	{} DL más tarde de lo previsto
+{} AT früher als geplant	{} DL antes de lo previsto
+Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plan guardado: los cambios se ven ahora debajo de las barras
+Gantt: jetzigen Plan festhalten	Gantt: guardar el plan actual
+Gantt: festgehaltenen Plan löschen	Gantt: eliminar plan guardado
+Gantt: ursprünglichen Plan ein/aus	Gantt: plan original sí/no
+Gantt: Überfälliges rot ein/aus	Gantt: atrasos en rojo sí/no

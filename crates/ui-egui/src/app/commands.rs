@@ -187,6 +187,26 @@ impl Mindfrei {
             "view.ganttToday" => self.gantt.today = !self.gantt.today,
             "view.ganttYear" => self.gantt.year = !self.gantt.year,
             "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,
+            "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
+            "view.ganttBaseline" => self.gantt.baseline = !self.gantt.baseline,
+            "view.ganttOverdue" => self.gantt.overdue = !self.gantt.overdue,
+            "task.keepPlan" | "task.dropPlan" => {
+                if self.exec(id, json!({})).is_some() && id == "task.keepPlan" {
+                    self.gantt.baseline = true;
+                    self.status = "Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen".into();
+                }
+            }
+            "view.ganttGoToday" => {
+                self.view = View::Gantt;
+                self.gantt_view.go_today = true;
+            }
+            _ if views::GANTT_SCALES.iter().any(|s| s.0 == id) => {
+                self.view = View::Gantt;
+                self.gantt.day_w = views::GANTT_SCALES.iter().find(|s| s.0 == id).map_or(0.0, |s| s.2);
+            }
+            "task.unlink" => {
+                self.exec("task.unlink", json!({"to": self.s.sel}));
+            }
             "view.zen" => {
                 self.zen = !self.zen;
                 if let Some(c) = &self.ctx {
