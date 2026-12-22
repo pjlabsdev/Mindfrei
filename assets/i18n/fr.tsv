@@ -487,7 +487,6 @@ Themen: Papier, Nacht, Klar	Thèmes : Papier, Nuit, Clair
 Markierungen in Farbe	Surlignages en couleur
 Notizen an jedem Punkt	Des notes sur chaque sujet
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Les notes s’affichent au survol et dans le panneau des propriétés.
-Links mit Alt-Klick öffnen	Ouvrir les liens avec Alt+clic
 Punkte per Ziehen umhängen	Déplacer les sujets en les faisant glisser
 noch nicht gespeichert	pas encore enregistré
 Aktuell: {}	Actuel : {}
@@ -670,7 +669,6 @@ Zeichen	Signes
 Gesichter	Visages
 Sonstiges	Autres
 {} Punkte geändert	{} sujets modifiés
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Lien vers le sujet défini – ⌘/Ctrl-clic pour y aller
 Nachbarpunkt einfügen	Insérer un sujet de même niveau
 Link zu Punkt …	Lien vers un sujet …
 Bild …	Image …
@@ -2585,6 +2583,33 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Weitere Farben …	Plus de couleurs …
+Designfarben	Couleurs du design
+Standardfarben	Couleurs standard
+Eigene Farben	Couleurs personnalisées
+Bisher	Actuelle
+Farbton	Teinte
+Sättigung	Saturation
+Helligkeit	Luminosité
+Farbe {}	Couleur {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	En haut la nouvelle couleur, en bas l’actuelle. Un clic rétablit l’actuelle.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aucune pour l’instant. Réglez une couleur, nommez-la et enregistrez-la : elle apparaît alors dans chaque menu de couleurs.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Remplacer la couleur portant ce nom par celle réglée
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Enregistrer la couleur réglée comme modèle sous ce nom
+Farbe „{}“ gibt es schon	La couleur « {} » existe déjà
+Farbe „{}“ nicht gefunden	Couleur « {} » introuvable
+Name der Farbe fehlt	Le nom de la couleur manque
+höchstens {} eigene Farben	{} couleurs personnalisées au maximum
+Eigene Farben auflisten	Lister les couleurs personnalisées
+Eigene Farbe speichern	Enregistrer une couleur personnalisée
+Eigene Farbe umbenennen	Renommer une couleur personnalisée
+Eigene Farbe löschen	Supprimer une couleur personnalisée
+Hex	Hex
+Der verlinkte Punkt ist nicht mehr in der Map	Le sujet lié n’est plus dans la carte
+Link geöffnet: {}	Lien ouvert : {}
+Datei nicht gefunden: {}	Fichier introuvable : {}
+Der Punkt hat keinen Link	Le sujet n’a pas de lien
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Lien vers le sujet défini – un clic sur le symbole de lien y mène
 Nur Text kopieren	Copier le texte uniquement
 Thema ohne Unterpunkte kopieren	Copier le sujet sans sous-sujets
 Nur Text einfügen	Coller le texte uniquement
@@ -2595,7 +2620,7 @@ Einstellungen importieren	Importer les paramètres
 Einstellungen exportieren …	Exporter les paramètres…
 Einstellungen importieren …	Importer les paramètres…
 Einstellungen übertragen	Transférer les paramètres
-Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Enregistre tous les paramètres dans un fichier, y compris vos raccourcis, thèmes, mots et modèles de feuille normalisée. Les fichiers récents n’y figurent pas.
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Enregistre tous les paramètres dans un fichier, y compris vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée. Les fichiers récents n’y figurent pas.
 Mindfrei-Einstellungen	Paramètres Mindfrei
 Einstellungsdatei	Fichier de paramètres
 Einstellungen exportiert: {}	Paramètres exportés : {}
@@ -2605,7 +2630,7 @@ Was soll aus „{}“ übernommen werden?	Que faut-il reprendre de « {} » ?
 Einstellungen, Tastenkürzel und eigene Designs	Paramètres, raccourcis et thèmes personnels
 Eigene Wörter ({})	Mots personnels ({})
 Eigene Normblatt-Vorlagen ({})	Modèles personnels de feuille normalisée ({})
-Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Les paramètres actuels sont remplacés. Les mots personnels sont ajoutés, les modèles de même nom sont remplacés. La carte ouverte reste inchangée.
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Les paramètres actuels sont remplacés. Les mots personnels sont ajoutés, les couleurs et modèles de même nom sont remplacés. La carte ouverte reste inchangée.
 Das ist keine Einstellungsdatei von Mindfrei	Ce n’est pas un fichier de paramètres Mindfrei
 Die Datei ist zu groß für eine Einstellungsdatei	Le fichier est trop volumineux pour un fichier de paramètres
 Ziehen am zentralen Thema	Glisser le sujet central
@@ -2631,3 +2656,4 @@ Bild eingefügt	Image collée
 Map verschoben – „Lage zurücksetzen“ holt sie zurück	Carte déplacée – « Réinitialiser la position » la ramène
 Bild aus der Zwischenablage	Image du presse-papiers
 Map verschieben	Déplacer la carte
+Eigene Farben ({})	Couleurs personnalisées ({})

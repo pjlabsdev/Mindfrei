@@ -187,7 +187,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Link e anexo
 
-- **Link** guarda um endereço web ou um arquivo. `Alt`-clique no tópico (ou um clique no ícone do link) o abre. `⌘K` insere um link.
+- **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link.
 - **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
 - **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
 - **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
@@ -282,6 +282,13 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - **Linha do ramo:** espessura, tipo de traço e seta da linha que leva a este tópico.
 - **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.
 - **Marcador:** fundo colorido como com um marca-texto.
+
+## Escolher cores e salvá-las como modelo
+
+Toda escolha de cor termina com a roda de cores ou **Mais cores …**. Ali você ajusta qualquer cor RGB: no campo de cor, como matiz, saturação e brilho, como vermelho, verde e azul (0–255) ou como valor hexadecimal.
+
+- **Salvar como modelo:** ajuste a cor, digite um nome em “Cores próprias” e clique em **Salvar**. A cor fica disponível em todos os menus de cores e em todos os mapas.
+- **Renomear, substituir, excluir:** clique na cor própria na janela, altere o nome ou a cor e escolha o botão correspondente.
 
 ## Salvar designs próprios
 
@@ -526,7 +533,7 @@ O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino 
 - **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
 - **Atalhos de teclado:** atalhos próprios para qualquer comando.
-- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, o número de arquivos recentes (0 a 50) e as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
+- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, o número de arquivos recentes (0 a 50) e as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
 
 **Todas as configurações para o padrão** restaura tudo.
 

@@ -294,7 +294,7 @@ pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.pick_settings();
             }
         });
-        hint(ui, k, "Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.");
+        hint(ui, k, "Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.");
         if !app.settings_note.is_empty() {
             ui.label(crate::i18n::tr_dyn(&app.settings_note));
         }
@@ -335,14 +335,14 @@ fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
                 }
             }
             ui.add_space(6.0);
-            let mut c = cur.unwrap_or_else(accent::system);
+            let c = cur.unwrap_or_else(accent::system);
             let own = cur.is_some_and(|c| !accent::SWATCHES.iter().any(|(_, v)| accent::hex(c) == format!("#{v:06X}")));
             if ui.sys_radio(own, crate::i18n::tr("Eigene:")).clicked() && !own {
                 app.ui_accent = Some(accent::hex(c));
             }
-            if ui.color_edit_button_srgba(&mut c).changed() {
-                app.ui_accent = Some(accent::hex(c));
-            }
+            let hex = accent::hex(c);
+            let w = crate::app::colors_ui::wheel(ui, own.then_some(c));
+            egui::Popup::menu(&w).show(|ui| app.color_menu(ui, crate::app::colors_ui::ColorTarget::Accent, Some(&hex), Default::default()));
         });
     });
 }

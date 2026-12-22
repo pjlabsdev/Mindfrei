@@ -187,7 +187,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Link and attachment
 
-- **Link** stores a web address or a file. `Alt`-click the topic (or click the link icon) to open it. `⌘K` inserts a link.
+- **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link.
 - **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
 - **Two-way links** (under Content › More) connects two topics with each other.
 - **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.
@@ -282,6 +282,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Branch line:** width, dash style and arrow of the line leading to this topic.
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.
 - **Marker:** colored background like a highlighter pen.
+
+## Choosing colors and saving them as templates
+
+Every color choice ends with the color wheel or **More colors …**. There you can set any RGB color: in the color field, as hue, saturation and brightness, as red, green and blue (0–255) or as a hex value.
+
+- **Save as a template:** set the color, enter a name under “Custom colors” and click **Save**. The color is then available in every color menu and in every map.
+- **Rename, replace, delete:** click the custom color in the window, change its name or color and choose the matching button.
 
 ## Saving your own designs
 
@@ -526,7 +533,7 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 - **Saving and recovery:** AutoSave and the crash recovery interval.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
+- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
 
 **All settings to default** sets everything back.
 

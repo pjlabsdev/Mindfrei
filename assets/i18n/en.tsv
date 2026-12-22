@@ -487,7 +487,6 @@ Themen: Papier, Nacht, Klar	Themes: Paper, Night, Clear
 Markierungen in Farbe	Colored highlights
 Notizen an jedem Punkt	Notes on every topic
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Notes appear on hover and in the properties panel.
-Links mit Alt-Klick öffnen	Open links with Alt-click
 Punkte per Ziehen umhängen	Move topics by dragging
 noch nicht gespeichert	not saved yet
 Aktuell: {}	Current: {}
@@ -670,7 +669,6 @@ Zeichen	Signs
 Gesichter	Faces
 Sonstiges	Other
 {} Punkte geändert	{} topics changed
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Link to topic set – ⌘/Ctrl-click jumps there
 Nachbarpunkt einfügen	Insert sibling topic
 Link zu Punkt …	Link to topic …
 Bild …	Image …
@@ -2585,6 +2583,33 @@ Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
 Links öffnen	Opening links
+Weitere Farben …	More colors …
+Designfarben	Design colors
+Standardfarben	Standard colors
+Eigene Farben	Custom colors
+Bisher	Current
+Farbton	Hue
+Sättigung	Saturation
+Helligkeit	Brightness
+Farbe {}	Color {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	New color on top, current color below. Click to go back to the current color.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	None yet. Set a color, name it and save it: it then appears in every color menu.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Replace the color with this name by the one set above
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Save the color set above as a template under this name
+Farbe „{}“ gibt es schon	Color “{}” already exists
+Farbe „{}“ nicht gefunden	Color “{}” not found
+Name der Farbe fehlt	The color needs a name
+höchstens {} eigene Farben	at most {} custom colors
+Eigene Farben auflisten	List custom colors
+Eigene Farbe speichern	Save custom color
+Eigene Farbe umbenennen	Rename custom color
+Eigene Farbe löschen	Delete custom color
+Hex	Hex
+Der verlinkte Punkt ist nicht mehr in der Map	The linked topic is no longer in the map
+Link geöffnet: {}	Link opened: {}
+Datei nicht gefunden: {}	File not found: {}
+Der Punkt hat keinen Link	The topic has no link
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link to topic set – click the link mark to jump there
 Nur Text kopieren	Copy text only
 Thema ohne Unterpunkte kopieren	Copy topic without subtopics
 Nur Text einfügen	Paste text only
@@ -2595,7 +2620,7 @@ Einstellungen importieren	Import settings
 Einstellungen exportieren …	Export settings…
 Einstellungen importieren …	Import settings…
 Einstellungen übertragen	Transfer settings
-Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Saves all settings to one file, including your own shortcuts, themes, words and standard sheet templates. Recently used files are not included.
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Saves all settings to one file, including your own shortcuts, themes, colors, words and standard sheet templates. Recently used files are not included.
 Mindfrei-Einstellungen	Mindfrei settings
 Einstellungsdatei	Settings file
 Einstellungen exportiert: {}	Settings exported: {}
@@ -2605,7 +2630,7 @@ Was soll aus „{}“ übernommen werden?	What should be taken from “{}”?
 Einstellungen, Tastenkürzel und eigene Designs	Settings, shortcuts and your own themes
 Eigene Wörter ({})	Your own words ({})
 Eigene Normblatt-Vorlagen ({})	Your own standard sheet templates ({})
-Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	The current settings are replaced. Your own words are added, templates with the same name are replaced. The open map stays unchanged.
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	The current settings are replaced. Your own words are added, colors and templates with the same name are replaced. The open map stays unchanged.
 Das ist keine Einstellungsdatei von Mindfrei	This is not a Mindfrei settings file
 Die Datei ist zu groß für eine Einstellungsdatei	The file is too large for a settings file
 Ziehen am zentralen Thema	Dragging the central topic
@@ -2631,3 +2656,4 @@ Bild eingefügt	Image pasted
 Map verschoben – „Lage zurücksetzen“ holt sie zurück	Map moved – “Reset position” brings it back
 Bild aus der Zwischenablage	Image from the clipboard
 Map verschieben	Move map
+Eigene Farben ({})	Your own colors ({})

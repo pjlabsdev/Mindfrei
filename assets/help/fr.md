@@ -187,7 +187,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Lien et pièce jointe
 
-- **Lien** enregistre une adresse web ou un fichier. Un `Alt`-clic sur le sujet (ou un clic sur l’icône du lien) l’ouvre. `⌘K` insère un lien.
+- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien.
 - **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
@@ -282,6 +282,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Ligne de branche :** épaisseur, type de trait et flèche de la ligne qui mène à ce sujet.
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
 - **Marqueur :** fond coloré comme avec un surligneur.
+
+## Choisir des couleurs et les enregistrer comme modèles
+
+Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs …**. Vous y réglez n’importe quelle couleur RVB : dans le champ de couleur, par teinte, saturation et luminosité, par rouge, vert et bleu (0–255) ou par valeur hexadécimale.
+
+- **Enregistrer comme modèle :** réglez la couleur, saisissez un nom sous « Couleurs personnalisées » et cliquez sur **Enregistrer**. La couleur est alors disponible dans chaque menu de couleurs et dans chaque carte.
+- **Renommer, remplacer, supprimer :** cliquez sur la couleur personnalisée dans la fenêtre, modifiez son nom ou sa couleur et choisissez le bouton correspondant.
 
 ## Enregistrer vos propres designs
 
@@ -526,7 +533,7 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
-- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
 
 **Tous les paramètres par défaut** rétablit tout.
 

@@ -91,3 +91,25 @@ fn numbers_stay_in_their_limits() {
     a.adopt_settings(&ctx, s);
     assert_eq!((a.beh.undo_max, a.beh.image_edge, a.beh.recent_max), (10, 200, 50));
 }
+
+#[test]
+fn own_colors_travel_with_the_settings() {
+    use mindfrei_core::colors;
+    let _guard = super::headless::COLOR_FILE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut a = app(Map::new("Mitte"));
+    let ctx = a.ctx.clone().unwrap();
+    let file = colors::file().unwrap();
+    colors::save(&file, "Exportblau", "#1a4f8b", true).unwrap();
+    let p = std::env::temp_dir().join(format!("mindfrei-farben-export-{}.json", std::process::id()));
+    let mut v = a.settings_json();
+    // eigene Wörter und Normblätter des angemeldeten Benutzers nicht anfassen
+    v["words"] = json!([]);
+    v["sheetTemplates"] = json!([]);
+    std::fs::write(&p, v.to_string()).unwrap();
+    colors::delete(&file, "Exportblau").unwrap();
+    let inc = read(&p).unwrap();
+    std::fs::remove_file(&p).unwrap();
+    a.take_settings(&ctx, inc);
+    assert!(colors::load(&file).unwrap().iter().any(|c| c.name == "Exportblau" && c.color == "#1a4f8b"));
+    let _ = colors::delete(&file, "Exportblau");
+}

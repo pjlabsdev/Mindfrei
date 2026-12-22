@@ -1,5 +1,8 @@
 use super::*;
 
+/// Tests, die die Datei der eigenen Farben ändern, laufen nacheinander.
+pub(super) static COLOR_FILE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub(super) fn app(map: Map) -> Mindfrei {
     let ctx = egui::Context::default();
     let mut app = Mindfrei::with_settings(&ctx, Settings::default());

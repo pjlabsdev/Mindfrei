@@ -187,7 +187,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Link und Anhang
 
-- **Link** hinterlegt eine Webadresse oder eine Datei. Ein `Alt`-Klick auf den Punkt (oder ein Klick auf das Linksymbol) öffnet sie. `⌘K` fügt einen Link ein.
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
@@ -282,6 +282,13 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - **Astlinie:** Stärke, Strichart und Pfeil der Linie, die zu diesem Punkt führt.
 - **Astfarbe:** Farbe des ganzen Asts; **Automatisch** übernimmt sie aus dem Design.
 - **Markierung:** farbiger Hintergrund wie mit einem Textmarker.
+
+## Farben wählen und als Vorlage speichern
+
+Jede Farbauswahl endet mit dem Farbrad bzw. **Weitere Farben …**. Dort stellen Sie jede RGB-Farbe ein: im Farbfeld, als Farbton, Sättigung und Helligkeit, als Rot, Grün und Blau (0–255) oder als Hex-Wert.
+
+- **Als Vorlage speichern:** Farbe einstellen, unter „Eigene Farben“ einen Namen eingeben und **Speichern** klicken. Die Farbe steht dann in jeder Farbauswahl und in jeder Map bereit.
+- **Umbenennen, ersetzen, löschen:** die eigene Farbe im Fenster anklicken, dann Name oder Farbe ändern und den passenden Knopf wählen.
 
 ## Eigene Designs speichern
 
@@ -526,7 +533,7 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 - **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
+- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 

@@ -126,10 +126,10 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
             let border = crate::more::kv(n.prop(crate::model::P_BORDER));
             let b = small(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
-            egui::Popup::menu(&b).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
+            egui::Popup::menu(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
             let fill = crate::more::kv(n.prop(crate::model::P_FILL));
             let f = small(ui, k, Icon::Highlight, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
-            egui::Popup::menu(&f).show(|ui| fill_menu(app, ui, &fill));
+            egui::Popup::menu(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
         });
         column(ui, |ui| {
             let shadow = n.prop(crate::model::P_SHADOW) == Some("true");
@@ -141,7 +141,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             egui::Popup::menu(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
             let line = crate::more::kv(n.prop(crate::model::P_LINE));
             let l = small(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
-            egui::Popup::menu(&l).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
+            egui::Popup::menu(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
         });
     });
 }
@@ -168,14 +168,7 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     });
     if color {
         ui.label(RichText::new(crate::i18n::tr("Farbe")).weak());
-        ui.horizontal(|ui| {
-            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#9aa0a6"] {
-                let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                if swatch(ui, col, get("color").as_deref() == Some(c), c).clicked() {
-                    app.exec_sel(cmd, serde_json::json!({"color": c}));
-                }
-            }
-        });
+        app.color_menu(ui, ColorTarget::Sel("node.border", "color"), get("color").as_deref(), MenuOpts::default());
     } else {
         let arrow = get("arrow").as_deref() == Some("true");
         if ui.selectable_label(arrow, crate::i18n::tr("Pfeil am Ende")).clicked() {
@@ -189,6 +182,9 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     }
 }
 
+/// Vorschläge für die zweite Farbe des Verlaufs
+const FILL_TO: [&str; 6] = ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"];
+
 /// Füllung: Verlauf mit zweiter Farbe und Muster.
 pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
@@ -201,12 +197,13 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
         }
     });
     ui.horizontal(|ui| {
-        for c in ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"] {
+        for c in FILL_TO {
             let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
             if swatch(ui, col, get("to").as_deref() == Some(c), c).clicked() {
                 app.exec_sel("node.fill", serde_json::json!({"to": c}));
             }
         }
+        app.color_wheel_window(ui, ColorTarget::Sel("node.fill", "to"), get("to").as_deref(), &FILL_TO);
     });
     ui.label(RichText::new(crate::i18n::tr("Muster")).weak());
     ui.horizontal(|ui| {

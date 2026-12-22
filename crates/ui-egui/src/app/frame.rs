@@ -25,6 +25,7 @@ impl Mindfrei {
         self.spell_window(ctx);
         self.sheet_window(ctx);
         self.crop_window(ctx);
+        self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
@@ -156,6 +157,7 @@ impl Mindfrei {
         if self.backstage.is_some() {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
+            self.color_window(ctx);
             #[cfg(not(target_arch = "wasm32"))]
             self.settings_import_dialog(ctx);
             self.manual_pane(root);
@@ -268,6 +270,7 @@ impl Mindfrei {
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
+            recent_colors: self.recent_colors.clone(),
             show_panel: self.show_panel,
             behaviour: self.beh.clone(),
         }

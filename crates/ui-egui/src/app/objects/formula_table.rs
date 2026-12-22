@@ -99,7 +99,7 @@ impl Mindfrei {
     pub(in crate::app) fn open_table(&mut self) {
         let id = self.s.sel;
         let t = mindfrei_core::table::Table::of(&self.s.map.nodes[id]).unwrap_or_else(|| mindfrei_core::table::Table { cells: vec![vec![String::new(); 3]; 3], fmt: Default::default() });
-        self.table_edit = Some(TableEdit { id, t, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
+        self.table_edit = Some(TableEdit { id, t, paste: String::new(), sel: (0, 0, 0, 0), color: "#ffecb3".into(), calc: 0, msg: String::new() });
     }
 
     pub(in crate::app) fn table_window(&mut self, ctx: &egui::Context) {
@@ -112,10 +112,13 @@ impl Mindfrei {
         let mut done: Option<bool> = None;
         let mut open = true;
         let had = self.s.map.nodes[e.id].table.is_some();
+        let mut picked: Option<colors_ui::Pick> = None;
         let r = super::super::dialog::Dialog::new(crate::i18n::tr("Tabelle"))
             .width(720.0)
             .resizable()
             .no_enter()
+            // Esc schließt erst das Farbmenü bzw. das Fenster „Farben“, nicht gleich die Tabelle
+            .passive(self.color_dlg.is_some() || egui::Popup::is_any_open(ctx))
             .button("OK", super::super::dialog::Role::Default)
             .button("Abbrechen", super::super::dialog::Role::Cancel)
             .button_if("Tabelle entfernen", super::super::dialog::Role::Aside, had)
@@ -172,10 +175,16 @@ impl Mindfrei {
                     }
                     ui.separator();
                     ui.label(crate::i18n::tr("Zellfarbe"));
-                    egui::color_picker::color_edit_button_srgb(ui, &mut e.color);
+                    let cell = e.t.fmt.fill(r0, c0).map(String::from);
+                    let w = colors_ui::wheel(ui, Some(crate::theme::parse_hex(cell.as_deref().unwrap_or(&e.color)).unwrap_or(Color32::GRAY)));
+                    egui::Popup::menu(&w).show(|ui| {
+                        if let Some(p) = self.color_grid(ui, cell.as_deref(), Default::default()) {
+                            picked = Some(p);
+                            ui.close();
+                        }
+                    });
                     if ui.button(crate::i18n::tr("Färben")).clicked() {
-                        let hex = format!("#{:02x}{:02x}{:02x}", e.color[0], e.color[1], e.color[2]);
-                        result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, Some(&hex));
+                        result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, Some(&e.color));
                     }
                     if ui.button(crate::i18n::tr("Keine Farbe")).clicked() {
                         result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, None);
@@ -285,6 +294,14 @@ impl Mindfrei {
                     }
                 });
             });
+        match picked {
+            Some(colors_ui::Pick::Color(c)) => e.fill(Some(&c)),
+            Some(p) => {
+                let start = e.t.fmt.fill(e.range().0, e.range().1).unwrap_or(&e.color).to_string();
+                self.apply_pick(colors_ui::ColorTarget::Cells, Some(&start), p);
+            }
+            None => {}
+        }
         if r.cancel {
             open = false;
         } else if r.is("OK") {

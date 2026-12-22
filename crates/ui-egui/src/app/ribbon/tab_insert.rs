@@ -10,7 +10,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.add_child();
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, true).clicked() {
+            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, !is_root).clicked() {
                 app.add_sibling();
             }
             if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
@@ -86,7 +86,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             let ib = small(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage", n.image.is_some(), true);
             if n.image.is_some() {
-                egui::Popup::menu(&ib).show(|ui| app.image_menu(ui));
+                egui::Popup::menu(&ib).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.image_menu(ui));
             } else if ib.clicked() {
                 app.run("node.imagePick");
             }
@@ -129,7 +129,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
         let cb = small(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
-        egui::Popup::menu(&cb).show(|ui| {
+        egui::Popup::menu(&cb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
             let gid = egui::Id::unique("clipart_group");
             let mut g: usize = ui.ctx().data(|d| d.get_temp(gid)).unwrap_or(0);
@@ -185,10 +185,10 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Astfarbe", |ui| {
         ui.add_enabled_ui(depth >= 1, |ui| {
             let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
-            let palette = app.theme().branches.clone();
+            let palette = app.branch_choices();
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
-                for row in [&palette[..4], &palette[4..]] {
+                for row in palette.chunks(4) {
                     ui.horizontal(|ui| {
                         for &c in row {
                             let hex = to_hex(c);
@@ -206,6 +206,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     {
                         app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
+                    app.branch_wheel(ui, branch);
                     if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
                         app.exec("format.branchColor", serde_json::json!({"color": null}));
                     }
@@ -218,6 +219,11 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
             // Fett steht wie in Word unter Start › Schriftart
             ui.horizontal(|ui| marker_row(app, ui));
+            ui.horizontal(|ui| {
+                let cur = app.s.map.nodes[app.s.sel].background.clone();
+                let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
+                app.color_wheel(ui, ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Wie das Design"), none: true });
+            });
         });
     });
     topic_group(app, ui, k);

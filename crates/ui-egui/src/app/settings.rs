@@ -141,6 +141,9 @@ pub(super) struct Settings {
     /// eigene Designs: (Name, Gestaltung wie in der Datei)
     #[serde(default)]
     pub(super) designs: Vec<(String, String)>,
+    /// zuletzt im Fenster „Farben“ gewählte Farben (`#rrggbb`)
+    #[serde(default)]
+    pub(super) recent_colors: Vec<String>,
     /// falsch geschriebene Wörter beim Schreiben unterstreichen
     #[serde(default = "yes")]
     pub(super) spell_check: bool,
@@ -210,6 +213,7 @@ impl Default for Settings {
             free_move: true,
             custom_keys: Vec::new(),
             designs: Vec::new(),
+            recent_colors: Vec::new(),
             spell_check: true,
             spell_lang: None,
             outline_narrow: false,

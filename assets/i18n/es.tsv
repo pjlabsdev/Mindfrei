@@ -487,7 +487,6 @@ Themen: Papier, Nacht, Klar	Temas: Papel, Noche, Claro
 Markierungen in Farbe	Resaltados de color
 Notizen an jedem Punkt	Notas en cada tema
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Las notas aparecen al pasar el ratón y en el panel de propiedades.
-Links mit Alt-Klick öffnen	Abrir enlaces con Alt+clic
 Punkte per Ziehen umhängen	Mover temas arrastrando
 noch nicht gespeichert	aún no guardado
 Aktuell: {}	Actual: {}
@@ -670,7 +669,6 @@ Zeichen	Signos
 Gesichter	Caras
 Sonstiges	Otros
 {} Punkte geändert	{} temas modificados
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Enlace al tema creado – ⌘/Ctrl-clic salta allí
 Nachbarpunkt einfügen	Insertar tema hermano
 Link zu Punkt …	Enlace a tema …
 Bild …	Imagen …
@@ -2585,6 +2583,33 @@ Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
 Schritte für Rückgängig:	Pasos para deshacer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
 Links öffnen	Abrir enlaces
+Weitere Farben …	Más colores …
+Designfarben	Colores del diseño
+Standardfarben	Colores estándar
+Eigene Farben	Colores propios
+Bisher	Actual
+Farbton	Tono
+Sättigung	Saturación
+Helligkeit	Brillo
+Farbe {}	Color {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Arriba el color nuevo, abajo el actual. Un clic restaura el actual.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aún no hay ninguno. Ajuste un color, póngale nombre y guárdelo: aparecerá en todos los menús de color.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Reemplazar el color con este nombre por el ajustado
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Guardar el color ajustado como plantilla con este nombre
+Farbe „{}“ gibt es schon	El color «{}» ya existe
+Farbe „{}“ nicht gefunden	Color «{}» no encontrado
+Name der Farbe fehlt	Falta el nombre del color
+höchstens {} eigene Farben	como máximo {} colores propios
+Eigene Farben auflisten	Enumerar colores propios
+Eigene Farbe speichern	Guardar color propio
+Eigene Farbe umbenennen	Cambiar nombre de color propio
+Eigene Farbe löschen	Eliminar color propio
+Hex	Hex
+Der verlinkte Punkt ist nicht mehr in der Map	El tema enlazado ya no está en el mapa
+Link geöffnet: {}	Enlace abierto: {}
+Datei nicht gefunden: {}	Archivo no encontrado: {}
+Der Punkt hat keinen Link	El tema no tiene enlace
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Enlace al tema creado – un clic en el símbolo de enlace salta allí
 Nur Text kopieren	Copiar solo el texto
 Thema ohne Unterpunkte kopieren	Copiar tema sin subtemas
 Nur Text einfügen	Pegar solo el texto
@@ -2595,7 +2620,7 @@ Einstellungen importieren	Importar configuración
 Einstellungen exportieren …	Exportar configuración…
 Einstellungen importieren …	Importar configuración…
 Einstellungen übertragen	Transferir configuración
-Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Guarda toda la configuración en un archivo, incluidos sus atajos, diseños, palabras y plantillas de hoja normalizada. No incluye los archivos recientes.
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Guarda toda la configuración en un archivo, incluidos sus atajos, diseños, colores, palabras y plantillas de hoja normalizada. No incluye los archivos recientes.
 Mindfrei-Einstellungen	Configuración de Mindfrei
 Einstellungsdatei	Archivo de configuración
 Einstellungen exportiert: {}	Configuración exportada: {}
@@ -2605,7 +2630,7 @@ Was soll aus „{}“ übernommen werden?	¿Qué se debe tomar de «{}»?
 Einstellungen, Tastenkürzel und eigene Designs	Configuración, atajos y diseños propios
 Eigene Wörter ({})	Palabras propias ({})
 Eigene Normblatt-Vorlagen ({})	Plantillas propias de hoja normalizada ({})
-Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Se reemplaza la configuración actual. Las palabras propias se añaden y las plantillas con el mismo nombre se reemplazan. El mapa abierto no cambia.
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Se reemplaza la configuración actual. Las palabras propias se añaden y los colores y plantillas con el mismo nombre se reemplazan. El mapa abierto no cambia.
 Das ist keine Einstellungsdatei von Mindfrei	No es un archivo de configuración de Mindfrei
 Die Datei ist zu groß für eine Einstellungsdatei	El archivo es demasiado grande para ser de configuración
 Ziehen am zentralen Thema	Arrastrar el tema central
@@ -2631,3 +2656,4 @@ Bild eingefügt	Imagen pegada
 Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido: «Restablecer posición» lo devuelve a su sitio
 Bild aus der Zwischenablage	Imagen del portapapeles
 Map verschieben	Mover mapa
+Eigene Farben ({})	Colores propios ({})

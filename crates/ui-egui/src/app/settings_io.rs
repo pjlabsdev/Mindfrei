@@ -7,7 +7,7 @@
 
 use super::*;
 use crate::app::syslook::SysUi as _;
-use mindfrei_core::sheet;
+use mindfrei_core::{colors, sheet};
 use serde_json::Value;
 
 const FORMAT: &str = "mindfrei-settings";
@@ -22,7 +22,8 @@ pub(super) struct Incoming {
     words: Vec<String>,
     sheets: Vec<sheet::SheetTemplate>,
     default_sheet: Option<String>,
-    take: [bool; 3],
+    colors: Vec<colors::SavedColor>,
+    take: [bool; 4],
 }
 
 /// Übernimmt `new` in `cur`, Feld für Feld. Passt ein Wert nicht (andere Version, von Hand
@@ -81,7 +82,8 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
         words: list("words").iter().filter_map(|w| w.as_str().map(String::from)).collect(),
         sheets: list("sheetTemplates").iter().filter_map(|t| sheet::SheetTemplate::from_json(t).ok()).collect(),
         default_sheet: v["defaultSheet"].as_str().map(String::from),
-        take: [true; 3],
+        colors: list("colors").into_iter().filter_map(|c| serde_json::from_value(c).ok()).collect(),
+        take: [true; 4],
     })
 }
 
@@ -112,6 +114,7 @@ impl Mindfrei {
             "words": mindfrei_core::spell::personal_words(),
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),
             "defaultSheet": default,
+            "colors": colors::file().and_then(|f| colors::load(&f).ok()).unwrap_or_default(),
         })
     }
 
@@ -141,7 +144,7 @@ impl Mindfrei {
     pub(super) fn settings_import_dialog(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
         let Some(mut inc) = self.settings_import.take() else { return };
-        let any = inc.take[0] || (inc.take[1] && !inc.words.is_empty()) || (inc.take[2] && !inc.sheets.is_empty());
+        let any = inc.take[0] || (inc.take[1] && !inc.words.is_empty()) || (inc.take[2] && !inc.sheets.is_empty()) || (inc.take[3] && !inc.colors.is_empty());
         let r = Dialog::new(crate::i18n::tr("Einstellungen importieren"))
             .width(420.0)
             .button_if("Übernehmen", Role::Default, any)
@@ -156,8 +159,11 @@ impl Mindfrei {
                 if !inc.sheets.is_empty() {
                     ui.sys_checkbox(&mut inc.take[2], crate::i18n::trf("Eigene Normblatt-Vorlagen ({})", &[&inc.sheets.len()]));
                 }
+                if !inc.colors.is_empty() {
+                    ui.sys_checkbox(&mut inc.take[3], crate::i18n::trf("Eigene Farben ({})", &[&inc.colors.len()]));
+                }
                 ui.add_space(4.0);
-                dialog::hint(ui, crate::i18n::tr("Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert."));
+                dialog::hint(ui, crate::i18n::tr("Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert."));
             });
         if r.is("Übernehmen") {
             self.take_settings(ctx, inc);
@@ -166,7 +172,7 @@ impl Mindfrei {
         }
     }
 
-    fn take_settings(&mut self, ctx: &egui::Context, inc: Incoming) {
+    pub(super) fn take_settings(&mut self, ctx: &egui::Context, inc: Incoming) {
         let mut errors = Vec::new();
         if inc.take[1] {
             errors.extend(inc.words.iter().filter_map(|w| mindfrei_core::spell::learn(w).err()));
@@ -175,6 +181,14 @@ impl Mindfrei {
             errors.extend(inc.sheets.iter().filter_map(|t| sheet::save_template(&dir, t, true).err()));
             if let Some(t) = inc.default_sheet.as_deref().and_then(|n| sheet::find_template(Some(&dir), n)) {
                 errors.extend(sheet::set_default_template(&dir, Some(&t.id)).err());
+            }
+        }
+        if let Some(file) = colors::file().filter(|_| inc.take[3]) {
+            // dieselbe Meldung (z. B. Liste voll) nur einmal
+            for e in inc.colors.iter().filter_map(|c| colors::save(&file, &c.name, &c.color, true).err()) {
+                if !errors.contains(&e) {
+                    errors.push(e);
+                }
             }
         }
         if inc.take[0] {

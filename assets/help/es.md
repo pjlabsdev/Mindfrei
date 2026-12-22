@@ -187,7 +187,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Enlace y adjunto
 
-- **Enlace** guarda una dirección web o un archivo. `Alt`-clic en el tema (o un clic en el icono del enlace) lo abre. `⌘K` inserta un enlace.
+- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace.
 - **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
@@ -282,6 +282,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - **Línea de rama:** grosor, tipo de trazo y flecha de la línea que lleva a este tema.
 - **Color de la rama:** color de toda la rama; **Automático** lo toma del diseño.
 - **Marcador:** fondo de color como con un rotulador fluorescente.
+
+## Elegir colores y guardarlos como plantilla
+
+Cada selección de color termina con la rueda de color o **Más colores …**. Allí puede ajustar cualquier color RGB: en el campo de color, como tono, saturación y brillo, como rojo, verde y azul (0–255) o como valor hexadecimal.
+
+- **Guardar como plantilla:** ajuste el color, escriba un nombre en «Colores propios» y haga clic en **Guardar**. El color queda disponible en todos los menús de color y en todos los mapas.
+- **Cambiar nombre, reemplazar, eliminar:** haga clic en el color propio en la ventana, cambie el nombre o el color y elija el botón correspondiente.
 
 ## Guardar diseños propios
 
@@ -526,7 +533,7 @@ Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
+- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 
