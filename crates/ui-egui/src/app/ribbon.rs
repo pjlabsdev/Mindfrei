@@ -23,6 +23,7 @@ mod galleries;
 mod tab_view;
 mod controls;
 mod tab_picture;
+mod tab_review;
 mod font_picker;
 pub use bar::*;
 use tab_start::*;
@@ -36,6 +37,7 @@ pub(in crate::app) use tab_page::{mm_parse, mm_text};
 use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
+use tab_review::*;
 use controls::*;
 pub use font_picker::*;
 
@@ -44,7 +46,7 @@ pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBoo
 
 /// Format enthält das Aussehen der ganzen Map (Design, Text, Fläche, Arbeitsfläche); das Aussehen
 /// der ausgewählten Punkte steht im Kontext-Register Punktformat.
-pub const TABS: [&str; 7] = ["Start", "Einfügen", "Format", "Gestalten", "Ansicht", "Folien", "Hilfe"];
+pub const TABS: [&str; 8] = ["Start", "Einfügen", "Format", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe"];
 
 /// Kontext-Register „Schriftkopf“: steht hinter den festen Registern, nur solange der
 /// Schriftkopf gewählt ist (wie die Kopf- und Fußzeilentools in Office).

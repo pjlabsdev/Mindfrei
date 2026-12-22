@@ -118,7 +118,7 @@ impl PageSetup {
             "paper": if self.canvas { self.paper.as_str() } else { "none" }, "width": w, "height": h,
             "orientation": match self.orientation { Orientation::Auto => "auto", Orientation::Portrait => "portrait", Orientation::Landscape => "landscape" },
             "margins": {"left": l, "top": t, "right": r, "bottom": b}, "scale": scale_ratio(self.scale()), "fitOne": self.fit_one,
-            "header": self.header, "frame": {"kind": self.frame.kind.id(), "filing": self.frame.filing, "zones": self.frame.zones},
+            "header": self.header, "footer": self.footer, "frame": {"kind": self.frame.kind.id(), "filing": self.frame.filing, "zones": self.frame.zones},
             "titleBlock": self.title_block.visible(), "printColor": self.background,
             "guides": {"margin": g.margin, "breaks": g.breaks, "info": g.info},
             "fixed": self.fixed, "overflow": self.overflow.id(), "onChange": self.on_change.id(),

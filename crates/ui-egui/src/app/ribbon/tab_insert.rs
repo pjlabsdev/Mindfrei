@@ -176,9 +176,11 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Kopf- und Fußzeile", |ui| {
         let ps = app.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
         column(ui, |ui| {
-            header_button(app, ui, k, &ps);
-            title_block_button(app, ui, k, &ps);
+            band_button(app, ui, k, &ps, false);
+            band_button(app, ui, k, &ps, true);
+            page_number_button(app, ui, k, &ps);
         });
+        title_block_button(app, ui, k, &ps);
     });
 }
 

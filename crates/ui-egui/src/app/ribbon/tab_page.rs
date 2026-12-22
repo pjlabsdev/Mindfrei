@@ -48,17 +48,19 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Auf dem Blatt", |ui| {
         column(ui, |ui| {
-            header_button(app, ui, k, &ps);
-            title_block_button(app, ui, k, &ps);
-            frame_button(app, ui, k, &ps);
+            band_button(app, ui, k, &ps, false);
+            band_button(app, ui, k, &ps, true);
+            page_number_button(app, ui, k, &ps);
         });
+        title_block_button(app, ui, k, &ps);
+        frame_button(app, ui, k, &ps, true);
     });
     group(ui, k, "Hilfslinien", |ui| {
         let g = ps.guides;
         column(ui, |ui| {
             for (key, on, name, tip) in [
                 ("margin", g.margin, "Seitenrand", "Gestrichelte Linie am Seitenrand; wird nicht gedruckt"),
-                ("breaks", g.breaks, "Seitenumbrüche", "Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt"),
+                ("breaks", g.breaks, "Umbrüche", "Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt"),
                 ("info", g.info, "Blattangabe", "Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt"),
             ] {
                 if check_if(ui, name, tip, on, ps.canvas) {
