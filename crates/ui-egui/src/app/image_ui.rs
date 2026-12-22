@@ -51,8 +51,8 @@ impl Mindfrei {
         let now = ui.input(|i| i.time);
         // Befehl, Parameter und Punkt gehören zusammen: ein anderer Regler beginnt einen neuen Schritt
         let name = params.as_object().and_then(|o| o.keys().next().cloned()).unwrap_or_default();
-        let key = format!("{cmd}/{name}/{}/{}", self.s.sel, self.s.undo.last().map_or("", |u| u.0.as_str()));
-        let going = self.img_live.as_ref().is_some_and(|(k, t)| *k == key && now - t < 1.0);
+        let key = |app: &Self| format!("{cmd}/{name}/{}/{}/{}", app.s.sel, app.s.undo.len(), app.s.undo.last().map_or("", |u| u.0.as_str()));
+        let going = self.img_live.as_ref().is_some_and(|(k, t)| *k == key(self) && now - t < 1.0);
         self.s.quiet = going;
         if going && !self.multi.is_empty() {
             // `execute_many` legt immer einen Schritt an, daher einzeln
@@ -67,7 +67,7 @@ impl Mindfrei {
             self.exec_sel(cmd, params);
         }
         self.s.quiet = false;
-        self.img_live = Some((format!("{cmd}/{name}/{}/{}", self.s.sel, self.s.undo.last().map_or("", |u| u.0.as_str())), now));
+        self.img_live = Some((key(self), now));
     }
 
     /// Bilder der Auswahl verkleinern und melden, wie viel das spart.

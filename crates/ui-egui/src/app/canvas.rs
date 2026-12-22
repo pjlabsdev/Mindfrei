@@ -19,6 +19,7 @@ impl Mindfrei {
             if *self.images.base.borrow() != base {
                 *self.images.base.borrow_mut() = base;
                 self.images.entries.borrow_mut().clear();
+                self.images.derived.borrow_mut().clear();
             }
         }
         // Bearbeitung oder Auswahl außerhalb des Fokus: Fokus beenden, damit nichts unsichtbar bleibt

@@ -104,8 +104,8 @@ fn file_bytes(s: &crate::engine::Session, id: usize, ext: &str) -> Result<Vec<u8
     // JPEG kennt keine Transparenz: auf Weiß legen
     for p in out.pixels_mut() {
         let a = p.0[3] as u32;
-        for c in 0..3 {
-            p.0[c] = ((p.0[c] as u32 * a + 255 * (255 - a)) / 255) as u8;
+        for c in p.0.iter_mut().take(3) {
+            *c = ((*c as u32 * a + 255 * (255 - a)) / 255) as u8;
         }
         p.0[3] = 255;
     }

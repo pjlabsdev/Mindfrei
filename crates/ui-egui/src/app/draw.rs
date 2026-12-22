@@ -58,10 +58,9 @@ pub trait Pen {
     }
     /// Bild (Schlüssel = Pfad) in ein Rechteck
     fn image(&mut self, _r: Rect, _key: &str) {}
-    /// Bild mit Alternativtext (nur SVG kann ihn tragen)
-    fn image_alt(&mut self, r: Rect, key: &str, _alt: &str) {
-        self.image(r, key);
-    }
+    /// Beginn einer Zeichnung mit Alternativtext (nur SVG kann ihn tragen); endet mit `alt_end`
+    fn alt_begin(&mut self, _alt: &str) {}
+    fn alt_end(&mut self) {}
 }
 
 /// Bildquelle für den Zeichenkern: Größe in Pixeln und Textur für egui.

@@ -27,14 +27,16 @@ pub fn image_outline(r: Rect, shape: &str) -> Vec<Pos2> {
 
 /// Zeichnet das Bild `key` des Punkts `n` in `r`: Schatten, Bild mit Korrekturen, Rahmen.
 pub fn node_image(pen: &mut dyn Pen, r: Rect, key: &str, n: &crate::model::Node, z: f32) {
-    let fx = Fx::of(n);
+    // im Browser fehlt die Bildberechnung: dort steht das Bild unverändert, statt zu verschwinden
+    let web = cfg!(target_arch = "wasm32");
+    let fx = if web { Fx::default() } else { Fx::of(n) };
     let frame = Frame::of(n);
-    if frame.shadow {
+    if frame.shadow && !web {
         let long = r.width().max(r.height());
         let shadow = Fx { shape: fx.shape, soft: fx.soft, transparency: fx.transparency, shadow: true, ..Fx::default() };
         pen.image(r.expand(imaging::SHADOW_PAD * long).translate(vec2(0.018, 0.03) * long), &shadow.key(key));
     }
-    pen.image_alt(r, &fx.key(key), imaging::alt(n));
+    pen.image(r, &fx.key(key));
     if frame.width > 0.0 {
         let c = parse_hex(&frame.color).unwrap_or(Color32::DARK_GRAY);
         let w = (frame.width * z).min(r.width().min(r.height()) / 2.0);

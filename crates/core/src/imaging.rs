@@ -14,6 +14,8 @@ pub use effects::*;
 
 /// Anzeigegröße des Bilds als Faktor (1 = Standard, passt in 180 × 140).
 pub const P_IMG_SCALE: &str = "MINDFREI_IMG_SCALE";
+/// Erlaubter Bereich des Anzeigefaktors.
+pub const SCALE: std::ops::RangeInclusive<f32> = 0.2..=4.0;
 /// Lage des Bilds zum Text: top (Standard), bottom, left, right.
 pub const P_IMG_POS: &str = "MINDFREI_IMG_POS";
 
@@ -21,7 +23,7 @@ pub const POSITIONS: [&str; 4] = ["top", "bottom", "left", "right"];
 
 /// Anzeigefaktor eines Punktbilds.
 pub fn scale(n: &crate::model::Node) -> f32 {
-    n.prop_f32(P_IMG_SCALE).map_or(1.0, |v| v.clamp(0.2, 4.0))
+    n.prop_f32(P_IMG_SCALE).map_or(1.0, |v| v.clamp(*SCALE.start(), *SCALE.end()))
 }
 
 /// Lage des Bilds zum Text.
@@ -167,7 +169,7 @@ pub fn specs() -> Vec<CommandSpec> {
                         (None, Some(Json::Null)) | (None, None) => None,
                         (None, Some(v)) => Some(v.as_f64().ok_or("value: Zahl oder null")? as f32),
                     };
-                    let v = v.filter(|x| x.is_finite()).map(|x| x.clamp(0.2, 4.0)).filter(|x| (x - 1.0).abs() > 0.001);
+                    let v = v.filter(|x| x.is_finite()).map(|x| x.clamp(*SCALE.start(), *SCALE.end())).filter(|x| (x - 1.0).abs() > 0.001);
                     s.map.nodes[id].set_prop(P_IMG_SCALE, v.map(|x| format!("{x:.3}")).as_deref());
                 }
                 Ok(json!({}))

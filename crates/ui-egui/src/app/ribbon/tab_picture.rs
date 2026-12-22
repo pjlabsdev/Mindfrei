@@ -199,7 +199,10 @@ fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
             ui.label(RichText::new(label).size(12.5));
         });
         let mut cm = pt * CM;
-        let field = egui::DragValue::new(&mut cm).speed(0.02).range(0.05..=100.0).fixed_decimals(2).suffix(" cm").update_while_editing(false).custom_parser(|s| s.trim().trim_end_matches("cm").trim().replace(',', ".").parse().ok());
+        // nur Größen anbieten, die `image.scale` auch annimmt
+        let full = cm / imaging::scale(&app.s.map.nodes[app.s.sel]);
+        let range = full * imaging::SCALE.start()..=full * imaging::SCALE.end();
+        let field = egui::DragValue::new(&mut cm).speed(0.02).range(range).fixed_decimals(2).suffix(" cm").update_while_editing(false).custom_parser(|s| s.trim().trim_end_matches("cm").trim().replace(',', ".").parse().ok());
         let r = ui.add_enabled(pt > 0.0, field).on_hover_text(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
         if r.changed() && pt > 0.0 && (cm - pt * CM).abs() > 0.004 {
             app.exec_picture(ui, "image.scale", json!({"by": cm / (pt * CM)}));

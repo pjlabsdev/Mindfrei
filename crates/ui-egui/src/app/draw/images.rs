@@ -16,6 +16,18 @@ pub struct ImageCache {
 /// So viele berechnete Bilder bleiben im Speicher; beim Ziehen eines Reglers entsteht je Stufe eines.
 const DERIVED_MAX: usize = 64;
 
+/// Schlüssel im Zwischenspeicher. Berechnete Bilder heißen nach Aussehen und Prüfsumme: ein
+/// eingebettetes Bild steht ganz in seinem Schlüssel und läge sonst je Reglerstufe erneut im Speicher.
+fn slot(key: &str) -> std::borrow::Cow<'_, str> {
+    use std::hash::{Hash, Hasher};
+    let Some((look, base)) = key.strip_prefix("fx:").and_then(|k| k.split_once('|')) else {
+        return key.into();
+    };
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    base.hash(&mut h);
+    format!("fx:{look}|{}-{:016x}", base.len(), h.finish()).into()
+}
+
 pub(crate) struct ImageEntry {
     pub(super) size: (f32, f32),
     pub(super) tex: Option<egui::TextureHandle>,
@@ -26,14 +38,15 @@ pub(crate) struct ImageEntry {
 
 impl ImageCache {
     pub(super) fn load(&self, key: &str) {
-        if self.entries.borrow().contains_key(key) {
+        let slot = slot(key);
+        if self.entries.borrow().contains_key(slot.as_ref()) {
             return;
         }
         if let Some((fx, base)) = mindfrei_core::imaging::split_key(key) {
             let entry = self.derive(&fx, base);
-            self.entries.borrow_mut().insert(key.to_string(), entry);
+            self.entries.borrow_mut().insert(slot.to_string(), entry);
             let mut old = self.derived.borrow_mut();
-            old.push_back(key.to_string());
+            old.push_back(slot.into_owned());
             if old.len() > DERIVED_MAX {
                 if let Some(k) = old.pop_front() {
                     self.entries.borrow_mut().remove(&k);
@@ -117,12 +130,12 @@ impl ImageCache {
 impl Images for ImageCache {
     fn size(&self, key: &str) -> Option<(f32, f32)> {
         self.load(key);
-        self.entries.borrow().get(key)?.as_ref().map(|e| e.size)
+        self.entries.borrow().get(slot(key).as_ref())?.as_ref().map(|e| e.size)
     }
     fn texture(&self, key: &str) -> Option<egui::TextureId> {
         self.load(key);
         let mut map = self.entries.borrow_mut();
-        let e = map.get_mut(key)?.as_mut()?;
+        let e = map.get_mut(slot(key).as_ref())?.as_mut()?;
         if e.tex.is_none() {
             let ctx = self.ctx.as_ref()?;
             let img = e.rgba.take()?;
@@ -139,7 +152,7 @@ impl Images for ImageCache {
             return Some((mindfrei_core::imaging::png(&mindfrei_core::imaging::apply(&img, &fx))?, "image/png"));
         }
         self.load(key);
-        self.entries.borrow().get(key)?.as_ref().map(|e| (e.bytes.clone(), e.mime))
+        self.entries.borrow().get(slot(key).as_ref())?.as_ref().map(|e| (e.bytes.clone(), e.mime))
     }
 }
 

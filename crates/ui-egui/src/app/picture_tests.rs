@@ -90,3 +90,55 @@ fn picture_look_is_exported() {
     let (w0, w1) = (draw::image_box(&app.s.map, a, &images).unwrap().0, draw::image_box(&m, a, &images).unwrap().0);
     assert!((w1 / w0 - 0.5).abs() < 0.01);
 }
+
+/// Eine andere Änderung zwischen zwei Reglerbewegungen bleibt ein eigener Schritt.
+#[test]
+fn picture_slider_step_ends_with_other_command() {
+    let mut map = Map::new("Mitte");
+    let a = map.add_child(map.root, "A");
+    map.nodes[a].image = Some(sample_picture());
+    let mut app = app(map);
+    app.s.sel = a;
+    let steps = app.s.undo.len();
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput { time: Some(1.0), ..Default::default() }, |ui| {
+        app.exec_picture(ui, "image.adjust", json!({"brightness": 10}));
+        app.exec_sel("image.adjust", json!({"color": "sepia"}));
+        app.exec_picture(ui, "image.adjust", json!({"brightness": 20}));
+    });
+    out.textures_delta.clear();
+    assert_eq!(app.s.undo.len(), steps + 3);
+    app.run("edit.undo");
+    let fx = mindfrei_core::imaging::Fx::of(&app.s.map.nodes[a]);
+    assert_eq!((fx.brightness, fx.color), (10.0, "sepia"));
+}
+
+/// Berechnete Bilder liegen unter kurzen Schlüsseln und begrenzt im Speicher.
+#[test]
+fn derived_pictures_keep_short_keys() {
+    use draw::Images;
+    let images = draw::ImageCache::default();
+    let pic = sample_picture();
+    for v in 1..=80 {
+        let fx = mindfrei_core::imaging::Fx { brightness: v as f32, ..Default::default() };
+        assert_eq!(images.size(&fx.key(&pic)), Some((240.0, 160.0)));
+    }
+    let entries = images.entries.borrow();
+    assert!(entries.len() <= 65, "{} Einträge", entries.len());
+    assert!(entries.keys().filter(|k| k.starts_with("fx:")).all(|k| k.len() < 200));
+}
+
+/// Auch Cliparts tragen ihren Alternativtext im SVG.
+#[test]
+fn clipart_alt_text_is_exported() {
+    let mut map = Map::new("Mitte");
+    let a = map.add_child(map.root, "");
+    let name = mindfrei_core::media::CLIPARTS[0].0;
+    map.nodes[a].image = Some(format!("clip:{name}"));
+    let mut app = app(map);
+    app.s.sel = a;
+    app.exec("image.alt", json!({"text": "Zeichnung"}));
+    let out = draw::standalone_svg(&app.s.map, &app.theme().clone(), &draw::ImageCache::default());
+    assert!(out.contains("<title>Zeichnung</title>"));
+    assert_eq!(out.matches("<g").count(), out.matches("</g>").count());
+}
