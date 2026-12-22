@@ -198,3 +198,41 @@ fn link_button_takes_next_click() {
     r.a.run("view.ganttCritical");
     r.frame(vec![]);
 }
+
+#[test]
+fn summary_rows_and_folding() {
+    let mut m = Map::new("Projekt");
+    let phase = m.add_child(m.root, "Phase");
+    let a = m.add_child(phase, "A");
+    let b = m.add_child(phase, "B");
+    let _leer = m.add_child(m.root, "Ohne Aufgaben");
+    for (id, s, e, p) in [(a, "2027-01-04", "2027-01-08", "100"), (b, "2027-01-11", "2027-01-15", "0")] {
+        m.nodes[id].set_attr(TASK_START, Some(s));
+        m.nodes[id].set_attr(TASK_END, Some(e));
+        m.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(p));
+    }
+    let get = |closed: &[NodeId]| rows::rows(&m, |i| crate::plan::dates_of(&m.nodes[i]), &closed.iter().copied().collect());
+    let r = get(&[]);
+    assert_eq!(r.iter().map(|r| r.id).collect::<Vec<_>>(), [phase, a, b]);
+    assert!(r[0].summary && r[0].parent && !r[1].summary && !r[1].parent);
+    assert_eq!((r[0].start, r[0].end), (r[1].start, r[2].end));
+    assert!((r[0].progress - 0.5).abs() < 0.01);
+    assert_eq!(get(&[phase]).len(), 1);
+}
+
+#[test]
+fn time_scale_commands() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    r.a.run("view.ganttScaleDays");
+    r.frame(vec![]);
+    assert_eq!(r.a.gantt_view.day_w, 28.0);
+    r.a.run("view.zoomIn");
+    assert!(r.a.gantt.day_w > 28.0 && r.a.zoom == 1.0, "Zoom wirkt auf die Zeitskala, nicht auf die Map");
+    r.a.run("view.ganttScaleMonths");
+    r.a.run("view.ganttGoToday");
+    r.frame(vec![]);
+    r.drag(Part::Move, 10.0);
+    assert_eq!(r.dates(), ("2027-01-07", "2027-01-15"));
+    r.a.run("view.fit");
+    assert_eq!(r.a.gantt.day_w, 0.0);
+}

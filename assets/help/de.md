@@ -402,6 +402,8 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.
 - Um eine Verknüpfung zu lösen, klicken Sie den Pfeil an und drücken `Entf`.
 - **Kritischer Pfad** hebt die Aufgaben rot hervor, die das Ende des Plans bestimmen.
+- Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein.
+- Die Zeitskala stellen Sie auf **Ganzer Plan**, **Tage**, **Wochen** oder **Monate**, stufenlos mit `⌘` und Mausrad. **Heute** rollt zum heutigen Tag. Namen und Kopfzeile bleiben beim Rollen stehen.
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
 - **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.

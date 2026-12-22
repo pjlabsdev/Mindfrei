@@ -195,13 +195,13 @@ impl Mindfrei {
             self.run("view.present");
         }
         if consume(cmd, Key::Num0) {
-            self.fit_next = true;
+            self.run("view.fit");
         }
         if consume(cmd, Key::Equals) || consume(cmd, Key::Plus) {
-            self.zoom = (self.zoom * 1.2).min(4.0);
+            self.run("view.zoomIn");
         }
         if consume(cmd, Key::Minus) {
-            self.zoom = (self.zoom / 1.2).max(0.15);
+            self.run("view.zoomOut");
         }
 
         // in einer Tabelle gehören die übrigen Tasten den Zellen, nicht dem Punkt
