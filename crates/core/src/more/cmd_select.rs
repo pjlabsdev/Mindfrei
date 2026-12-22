@@ -60,7 +60,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         s.map.nodes[id].set_prop(P_MILESTONE, on.then_some("true"));
         Ok(json!({"milestone": on}))
     }),
-    cmd!(query "inspect.tasks", "Aufgaben auflisten", ["Ansicht", "Gantt"], None, "{} – Aufgaben mit Start, Ende, Arbeitstagen, Fortschritt, Meilenstein, Vorgängern (`after`), Puffer in Arbeitstagen (`slack`) und ob sie kritisch sind", always, |s, _p| {
+    cmd!(query "inspect.tasks", "Aufgaben auflisten", ["Ansicht", "Gantt"], None, "{} – Aufgaben mit Start, Ende, Arbeitstagen, Fortschritt, Meilenstein, Vorgängern (`after`), Puffer in Arbeitstagen (`slack`) ob sie kritisch sind, sowie ursprünglichem Plan (`planned`) und Verzug in Arbeitstagen (`delay`)", always, |s, _p| {
         let links = crate::plan::links(&s.map);
         let slack = crate::plan::slack(&crate::plan::tasks(&s.map), &links);
         let rows: Vec<Json> = s
@@ -76,7 +76,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 let wd = st.as_deref().and_then(day_number).zip(en.as_deref().and_then(day_number)).map(|(a, b)| workdays(a, b));
                 let after: Vec<Json> = links.iter().filter(|l| l.to == id).map(|l| json!({"id": l.from, "lag": l.lag})).collect();
-                Some(json!({"id": id, "path": s.path_of(id), "text": n.text, "start": st, "end": en, "workdays": wd, "progress": n.attr(crate::model::TASK_PROGRESS), "owner": n.attr(crate::model::TASK_OWNER), "milestone": is_milestone(n), "after": after, "slack": slack.get(&id), "critical": slack.get(&id) == Some(&0)}))
+                Some(json!({"id": id, "path": s.path_of(id), "text": n.text, "start": st, "end": en, "workdays": wd, "progress": n.attr(crate::model::TASK_PROGRESS), "owner": n.attr(crate::model::TASK_OWNER), "milestone": is_milestone(n), "after": after, "slack": slack.get(&id), "critical": slack.get(&id) == Some(&0), "planned": crate::plan::baseline(n).map(|(a, b)| json!({"start": crate::plan::day_iso(a), "end": crate::plan::day_iso(b)})), "delay": crate::plan::delay(n)}))
             })
             .collect();
         Ok(json!({"tasks": rows}))

@@ -117,7 +117,13 @@ impl Mindfrei {
             }
             let Some(mut drag) = self.gantt_drag.filter(|d| d.id == id && d.part == part) else {
                 if let (Some(a), Some(b), None) = (s.or(e), e.or(s), self.gantt_drag) {
-                    r.on_hover_text(span_text(a, b));
+                    // mit festgehaltenem Plan auch die Abweichung
+                    let late = match crate::plan::delay(&self.s.map.nodes[id]).unwrap_or(0) {
+                        0 => String::new(),
+                        n if n > 0 => format!("\n{}", crate::i18n::trf("{} AT später als geplant", &[&n])),
+                        n => format!("\n{}", crate::i18n::trf("{} AT früher als geplant", &[&-n])),
+                    };
+                    r.on_hover_text(span_text(a, b) + &late);
                 }
                 continue;
             };

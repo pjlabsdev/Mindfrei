@@ -20,13 +20,17 @@ pub struct GanttShow {
     pub weeks: bool,
     /// kritischen Pfad hervorheben
     pub critical: bool,
+    /// ursprünglichen Plan unter den Balken zeigen
+    pub baseline: bool,
+    /// überfällige Aufgaben rot zeigen
+    pub overdue: bool,
     /// Breite eines Tages in Punkten; 0 = der ganze Plan passt in die Breite
     pub day_w: f32,
 }
 
 impl Default for GanttShow {
     fn default() -> Self {
-        GanttShow { today: true, year: true, weeks: true, critical: false, day_w: 0.0 }
+        GanttShow { today: true, year: true, weeks: true, critical: false, baseline: true, overdue: true, day_w: 0.0 }
     }
 }
 

@@ -180,6 +180,14 @@ impl Mindfrei {
             "view.ganttYear" => self.gantt.year = !self.gantt.year,
             "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,
             "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
+            "view.ganttBaseline" => self.gantt.baseline = !self.gantt.baseline,
+            "view.ganttOverdue" => self.gantt.overdue = !self.gantt.overdue,
+            "task.keepPlan" | "task.dropPlan" => {
+                if self.exec(id, json!({})).is_some() && id == "task.keepPlan" {
+                    self.gantt.baseline = true;
+                    self.status = "Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen".into();
+                }
+            }
             "view.ganttGoToday" => {
                 self.view = View::Gantt;
                 self.gantt_view.go_today = true;

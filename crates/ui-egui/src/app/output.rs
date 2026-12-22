@@ -60,6 +60,8 @@ impl Mindfrei {
             ui_font: Some(crate::fonts::DEFAULT.into()),
             ui_accent: self.ui_accent.clone(),
             gantt_critical: self.gantt.critical,
+            gantt_baseline: self.gantt.baseline,
+            gantt_overdue: self.gantt.overdue,
             behaviour: self.beh.clone(),
             ..Default::default()
         };
