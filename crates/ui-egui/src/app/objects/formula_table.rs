@@ -43,7 +43,7 @@ impl Mindfrei {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for (name, s) in FORMULA_SAMPLES {
-                        if ui.small_button(crate::i18n::tr(name)).on_hover_text(*s).clicked() {
+                        if ui.small_button(crate::i18n::tr(name)).tip(*s).clicked() {
                             if !tex.trim().is_empty() {
                                 tex.push(' ');
                             }
@@ -59,7 +59,7 @@ impl Mindfrei {
                 match &parsed {
                     Ok(m) if !tex.trim().is_empty() => {
                         let painter = ui.painter().clone();
-                        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+                        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
                         let fb = crate::formula::layout(m, 22.0, &tw);
                         let z = ((rect.width() - 24.0) / fb.w.max(1.0)).min((rect.height() - 16.0) / (fb.asc + fb.desc).max(1.0)).min(1.0);
                         let fx = rect.center().x - fb.w * z / 2.0;
@@ -99,7 +99,7 @@ impl Mindfrei {
     pub(in crate::app) fn open_table(&mut self) {
         let id = self.s.sel;
         let t = mindfrei_core::table::Table::of(&self.s.map.nodes[id]).unwrap_or_else(|| mindfrei_core::table::Table { cells: vec![vec![String::new(); 3]; 3], fmt: Default::default() });
-        self.table_edit = Some(TableEdit { id, t, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
+        self.table_edit = Some(TableEdit { id, t, paste: String::new(), sel: (0, 0, 0, 0), color: "#ffecb3".into(), calc: 0, msg: String::new() });
     }
 
     pub(in crate::app) fn table_window(&mut self, ctx: &egui::Context) {
@@ -112,10 +112,13 @@ impl Mindfrei {
         let mut done: Option<bool> = None;
         let mut open = true;
         let had = self.s.map.nodes[e.id].table.is_some();
+        let mut picked: Option<colors_ui::Pick> = None;
         let r = super::super::dialog::Dialog::new(crate::i18n::tr("Tabelle"))
             .width(720.0)
             .resizable()
             .no_enter()
+            // Esc schließt erst das Farbmenü bzw. das Fenster „Farben“, nicht gleich die Tabelle
+            .passive(self.color_dlg.is_some() || egui::Popup::is_any_open(ctx))
             .button("OK", super::super::dialog::Role::Default)
             .button("Abbrechen", super::super::dialog::Role::Cancel)
             .button_if("Tabelle entfernen", super::super::dialog::Role::Aside, had)
@@ -158,24 +161,30 @@ impl Mindfrei {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(crate::i18n::tr("Zellen")).strong().size(12.0));
                     let several = r1 > r0 || c1 > c0;
-                    if ui.add_enabled(several, egui::Button::new(crate::i18n::tr("Verbinden"))).on_hover_text(crate::i18n::tr("Gewählte Zellen zu einer verbinden; die Texte kommen in die erste Zelle")).clicked() {
+                    if ui.add_enabled(several, egui::Button::new(crate::i18n::tr("Verbinden"))).tip(crate::i18n::tr("Gewählte Zellen zu einer verbinden; die Texte kommen in die erste Zelle")).clicked() {
                         result = e.t.merge(r0, c0, r1 - r0 + 1, c1 - c0 + 1);
                         e.sel = (r0, c0, r0, c0);
                     }
                     let merged = e.t.fmt.merge_at(r0, c0).is_some();
-                    if ui.add_enabled(merged, egui::Button::new(crate::i18n::tr("Teilen"))).on_hover_text(crate::i18n::tr("Verbundene Zelle wieder in einzelne Zellen teilen")).clicked() {
+                    if ui.add_enabled(merged, egui::Button::new(crate::i18n::tr("Teilen"))).tip(crate::i18n::tr("Verbundene Zelle wieder in einzelne Zellen teilen")).clicked() {
                         result = e.t.split(r0, c0);
                     }
-                    if ui.add_enabled(e.t.cols() <= MAX_ROWS && e.t.rows() <= MAX_COLS, egui::Button::new(crate::i18n::tr("Zeilen ↔ Spalten"))).on_hover_text(crate::i18n::tr("Tabelle transponieren: Zeilen werden Spalten")).clicked() {
+                    if ui.add_enabled(e.t.cols() <= MAX_ROWS && e.t.rows() <= MAX_COLS, egui::Button::new(crate::i18n::tr("Zeilen ↔ Spalten"))).tip(crate::i18n::tr("Tabelle transponieren: Zeilen werden Spalten")).clicked() {
                         result = e.t.transpose();
                         e.sel = (c0, r0, c1, r1);
                     }
                     ui.separator();
                     ui.label(crate::i18n::tr("Zellfarbe"));
-                    egui::color_picker::color_edit_button_srgb(ui, &mut e.color);
+                    let cell = e.t.fmt.fill(r0, c0).map(String::from);
+                    let w = colors_ui::wheel(ui, Some(crate::theme::parse_hex(cell.as_deref().unwrap_or(&e.color)).unwrap_or(Color32::GRAY)));
+                    crate::app::syslook::popup(&w).show(|ui| {
+                        if let Some(p) = self.color_grid(ui, cell.as_deref(), Default::default()) {
+                            picked = Some(p);
+                            ui.close();
+                        }
+                    });
                     if ui.button(crate::i18n::tr("Färben")).clicked() {
-                        let hex = format!("#{:02x}{:02x}{:02x}", e.color[0], e.color[1], e.color[2]);
-                        result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, Some(&hex));
+                        result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, Some(&e.color));
                     }
                     if ui.button(crate::i18n::tr("Keine Farbe")).clicked() {
                         result = e.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, None);
@@ -194,17 +203,17 @@ impl Mindfrei {
                     }
                     ui.separator();
                     ui.label(RichText::new(crate::i18n::tr("Rechnen")).strong().size(12.0));
-                    egui::ComboBox::from_id_salt("table_calc").selected_text(crate::i18n::tr(calc_label(CALCS[e.calc]))).show_ui(ui, |ui| {
+                    crate::app::syslook::combo("table_calc").selected_text(crate::i18n::tr(calc_label(CALCS[e.calc]))).show_ui(ui, |ui| {
                         for (i, f) in CALCS.iter().enumerate() {
                             ui.selectable_value(&mut e.calc, i, crate::i18n::tr(calc_label(f)));
                         }
                     });
                     let f = CALCS[e.calc];
                     let label = crate::i18n::tr(calc_label(f)).to_string();
-                    if ui.button(crate::i18n::tr("Für Spalte")).on_hover_text(crate::i18n::tr("Ergebnis der gewählten Spalte in einer Zeile unten")).clicked() {
+                    if ui.button(crate::i18n::tr("Für Spalte")).tip(crate::i18n::tr("Ergebnis der gewählten Spalte in einer Zeile unten")).clicked() {
                         result = e.t.calc_into(f, Some(c0), None, None, &label).map(|(r, c, _)| e.sel = (r, c, r, c));
                     }
-                    if ui.button(crate::i18n::tr("Für Zeile")).on_hover_text(crate::i18n::tr("Ergebnis der gewählten Zeile in einer Spalte rechts")).clicked() {
+                    if ui.button(crate::i18n::tr("Für Zeile")).tip(crate::i18n::tr("Ergebnis der gewählten Zeile in einer Spalte rechts")).clicked() {
                         result = e.t.calc_into(f, None, Some(r0), None, &label).map(|(r, c, _)| e.sel = (r, c, r, c));
                     }
                 });
@@ -285,6 +294,14 @@ impl Mindfrei {
                     }
                 });
             });
+        match picked {
+            Some(colors_ui::Pick::Color(c)) => e.fill(Some(&c)),
+            Some(p) => {
+                let start = e.t.fmt.fill(e.range().0, e.range().1).unwrap_or(&e.color).to_string();
+                self.apply_pick(colors_ui::ColorTarget::Cells, Some(&start), p);
+            }
+            None => {}
+        }
         if r.cancel {
             open = false;
         } else if r.is("OK") {

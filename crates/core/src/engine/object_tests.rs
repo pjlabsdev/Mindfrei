@@ -5,6 +5,15 @@ fn roundtrip(m: &Map) -> Map {
 }
 
 #[test]
+fn open_link_returns_its_target() {
+    let mut s = Session::new(Map::new("Mitte"));
+    s.execute("node.addMain", json!({"text": "A"})).unwrap();
+    assert!(s.execute("node.openLink", json!({"path": "0"})).is_err());
+    s.execute("node.set", json!({"path": "0", "link": "www.pjlabs.dev"})).unwrap();
+    assert_eq!(s.execute("node.openLink", json!({"path": "0"})).unwrap(), json!({"kind": "url", "target": "https://www.pjlabs.dev"}));
+}
+
+#[test]
 fn formula_table_clipart_roundtrip() {
     let mut s = Session::default();
     s.execute("node.addChild", json!({"text": "A"})).unwrap();
@@ -70,11 +79,11 @@ fn font_step_keeps_proportions() {
     // um einen Punkt (Strg+] / Strg+[)
     s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
     assert_eq!(size(&s, a), 7.0);
-    s.execute("node.font", json!({"id": a, "size": 96})).unwrap();
+    s.execute("node.font", json!({"id": a, "size": 400})).unwrap();
     s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
-    assert_eq!(size(&s, a), 96.0);
+    assert_eq!(size(&s, a), 400.0);
     s.execute("node.fontStep", json!({"id": a, "delta": -1, "points": true})).unwrap();
-    assert_eq!(size(&s, a), 95.0);
+    assert_eq!(size(&s, a), 399.0);
 }
 
 #[test]

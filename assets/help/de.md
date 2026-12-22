@@ -58,6 +58,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
 Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.
@@ -184,7 +185,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Link und Anhang
 
-- **Link** hinterlegt eine Webadresse oder eine Datei. Ein `Alt`-Klick auf den Punkt (oder ein Klick auf das Linksymbol) öffnet sie. `⌘K` fügt einen Link ein.
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
@@ -193,6 +194,8 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 - **Bild** fügt ein Bild in den Punkt ein. Sie können eine Bilddatei auch einfach auf den Punkt ziehen.
 - Hat ein Punkt ein Bild, bietet der Knopf weitere Werkzeuge: drehen, spiegeln, zuschneiden, Größe und Lage des Bilds zum Text.
+- Ist ein Punkt mit Bild ausgewählt, steht am Schluss der Register zusätzlich **Bildformat**; ein Doppelklick auf das Bild öffnet es. Dort finden Sie Helligkeit, Kontrast und Sättigung, Farbe, Effekte und Transparenz, fertige Bildvorlagen, Form, Rahmen und Schatten, den Alternativtext, die Lage zum Text, Drehen, Spiegeln, Zuschneiden und die genaue Größe in Zentimetern.
+- Korrekturen, Vorlagen und Rahmen verändern das eingefügte Bild nicht: **Zurücksetzen** stellt es wieder her. Drehen, Zuschneiden und **Komprimieren** ändern die Bilddaten und lassen sich mit `⌘Z` zurücknehmen.
 - **Clipart** bietet eingebaute Bilder in Gruppen, zum Beispiel Idee, Stern, Rakete oder Team.
 - **Bilder einbetten** übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
 
@@ -255,13 +258,13 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Zusammenfassung
 
-**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Doppelklicken Sie auf die Beschriftung, um sie zu ändern. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
+**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
 
 # Text und Punkte formatieren {#format}
 
 ## Schrift (Register Start)
 
-- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 20 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift), so dass Maps auf jedem Rechner gleich aussehen.
+- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5.
 - `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
 - Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, durchgestrichen.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
@@ -279,6 +282,13 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - **Astlinie:** Stärke, Strichart und Pfeil der Linie, die zu diesem Punkt führt.
 - **Astfarbe:** Farbe des ganzen Asts; **Automatisch** übernimmt sie aus dem Design.
 - **Markierung:** farbiger Hintergrund wie mit einem Textmarker.
+
+## Farben wählen und als Vorlage speichern
+
+Jede Farbauswahl endet mit dem Farbrad bzw. **Weitere Farben …**. Dort stellen Sie jede RGB-Farbe ein: im Farbfeld, als Farbton, Sättigung und Helligkeit, als Rot, Grün und Blau (0–255) oder als Hex-Wert.
+
+- **Als Vorlage speichern:** Farbe einstellen, unter „Eigene Farben“ einen Namen eingeben und **Speichern** klicken. Die Farbe steht dann in jeder Farbauswahl und in jeder Map bereit.
+- **Umbenennen, ersetzen, löschen:** die eigene Farbe im Fenster anklicken, dann Name oder Farbe ändern und den passenden Knopf wählen.
 
 ## Eigene Designs speichern
 
@@ -517,7 +527,7 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
 - **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel).

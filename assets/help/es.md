@@ -58,6 +58,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
 - **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
 
 Un doble clic en una pestaña o `⌘F1` oculta y muestra la cinta. Si el ratón se detiene sobre un botón, una indicación explica qué hace y nombra su atajo.
@@ -184,7 +185,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Enlace y adjunto
 
-- **Enlace** guarda una dirección web o un archivo. `Alt`-clic en el tema (o un clic en el icono del enlace) lo abre. `⌘K` inserta un enlace.
+- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace.
 - **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
@@ -193,6 +194,8 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 - **Imagen** inserta una imagen en el tema. También puede arrastrar un archivo de imagen sobre el tema.
 - Si un tema tiene imagen, el botón ofrece más herramientas: girar, voltear, recortar, tamaño y posición de la imagen respecto al texto.
+- Mientras haya seleccionado un tema con imagen, aparece al final la pestaña **Formato de imagen**; un doble clic en la imagen la abre. Contiene brillo, contraste y saturación, color, efectos y transparencia, estilos de imagen listos para usar, forma, borde y sombra, el texto alternativo, la posición respecto al texto, girar, voltear, recortar y el tamaño exacto en centímetros.
+- Las correcciones, los estilos y los bordes no modifican la imagen insertada: **Restablecer** la recupera. Girar, recortar y **Comprimir** cambian los datos de la imagen y se pueden deshacer con `⌘Z`.
 - **Imágenes prediseñadas** ofrece imágenes incluidas en grupos, por ejemplo idea, estrella, cohete o equipo.
 - **Incrustar imágenes** copia las imágenes vinculadas dentro del archivo del mapa para que se vean también en otros equipos.
 
@@ -255,13 +258,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Resumen
 
-**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga doble clic en la etiqueta para cambiarla. Otro clic en el botón quita el resumen.
+**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` descarta. La negrita, la cursiva y el subrayado se ajustan en el panel de propiedades. Otro clic en el botón quita el resumen.
 
 # Formato de texto y temas {#format}
 
 ## Fuente (pestaña Inicio)
 
-- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 20 fuentes (sin serifa, con serifa, monoespaciada, manuscrita), para que los mapas se vean igual en cualquier equipo.
+- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5.
 - `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, tachado.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
@@ -279,6 +282,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - **Línea de rama:** grosor, tipo de trazo y flecha de la línea que lleva a este tema.
 - **Color de la rama:** color de toda la rama; **Automático** lo toma del diseño.
 - **Marcador:** fondo de color como con un rotulador fluorescente.
+
+## Elegir colores y guardarlos como plantilla
+
+Cada selección de color termina con la rueda de color o **Más colores …**. Allí puede ajustar cualquier color RGB: en el campo de color, como tono, saturación y brillo, como rojo, verde y azul (0–255) o como valor hexadecimal.
+
+- **Guardar como plantilla:** ajuste el color, escriba un nombre en «Colores propios» y haga clic en **Guardar**. El color queda disponible en todos los menús de color y en todos los mapas.
+- **Cambiar nombre, reemplazar, eliminar:** haga clic en el color propio en la ventana, cambie el nombre o el color y elija el botón correspondiente.
 
 ## Guardar diseños propios
 
@@ -517,7 +527,7 @@ Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
 - **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada).

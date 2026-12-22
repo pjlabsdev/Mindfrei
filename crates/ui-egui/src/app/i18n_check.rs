@@ -101,6 +101,14 @@ impl Check {
         }
         c.app.ribbon_tab = ribbon::PT_TAB;
         c.frames("Register Punktformat");
+        let sel = c.app.s.sel;
+        let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture());
+        c.app.ribbon_tab = ribbon::IM_TAB;
+        c.frames("Register Bildformat");
+        c.app.run("image.cropEdit");
+        c.frames("Bild zuschneiden");
+        c.app.img_crop = None;
+        c.app.s.map.nodes[sel].image = old;
         // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
         c.app.open_title_block(None);
@@ -130,6 +138,11 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
+        // Fenster „Farben“, leer und mit einer gewählten eigenen Farbe
+        c.app.recent_colors = vec!["#123456".into()];
+        c.app.open_colors(super::colors_ui::ColorTarget::Accent, Some("#336699"));
+        c.frames("Fenster Farben");
+        c.app.color_dlg = None;
         c.app.show_help = true;
         c.frames("Tastenkürzel");
         c.app.show_help = false;
@@ -160,7 +173,7 @@ impl Check {
         c.app.formula_edit = Some((sel, "x^2".into()));
         c.frames("Formel");
         c.app.formula_edit = None;
-        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: [255, 236, 179], calc: 0, msg: String::new() });
+        c.app.table_edit = Some(super::objects::TableEdit { id: sel, t: mindfrei_core::table::Table { cells: vec![vec!["a".into(), "b".into()]], fmt: Default::default() }, paste: String::new(), sel: (0, 0, 0, 0), color: "#ffecb3".into(), calc: 0, msg: String::new() });
         c.frames("Tabelle");
         c.app.table_edit = None;
         c.app.s.dirty = true;
@@ -201,7 +214,7 @@ fn neutral(t: &str) -> bool {
     // Tastenkürzel wie „Ctrl+Shift+S“ oder „Alt+Q“.
     let keys = t.contains('+') && t.split('+').all(|p| p.chars().count() <= 1 || en_values.contains(p) || ["Alt", "Ctrl", "Cmd", "Shift", "Tab", "Enter", "Esc", "F1", "F2", "F3", "F5", "F6", "F9", "F11"].contains(&p) || p.chars().all(|c| !c.is_lowercase()));
     letters < 2
-        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "pt", "min", "in"].contains(&t)
+        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
         || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")

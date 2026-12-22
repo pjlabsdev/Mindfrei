@@ -86,7 +86,7 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some()
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -252,8 +252,7 @@ impl Mindfrei {
             self.run("node.italic");
         }
         if consume(cmd, Key::U) {
-            let u = self.s.map.nodes[self.s.sel].underline;
-            self.exec_sel("node.font", json!({"underline": !u}));
+            self.run("node.underline");
         }
         // Tastenkürzel wie in Word
         if consume(shift_cmd, Key::C) {
