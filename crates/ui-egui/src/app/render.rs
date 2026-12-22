@@ -359,7 +359,7 @@ pub(super) fn welcome_map() -> Map {
     m.nodes[h].background = Some("#f7dcdc".into());
     let n = m.add_child(d, crate::i18n::tr("Notizen an jedem Punkt"));
     m.nodes[n].note = crate::i18n::tr("Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.").into();
-    let l = m.add_child(d, crate::i18n::tr("Links mit Alt-Klick öffnen"));
+    let l = m.add_child(d, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
     m.nodes[l].link = Some("https://github.com/pjlabsdev/Mindfrei".into());
     m.add_child(d, crate::i18n::tr("Punkte per Ziehen umhängen"));
     m
