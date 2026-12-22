@@ -1847,6 +1847,36 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Créatif
+Vom Design	Du design
+Liniennetz	Plan de métro
+Sternbild	Constellation
+Buntglas	Vitrail
+Platine	Circuit imprimé
+Pinnwand	Tableau d’affichage
+Risodruck	Impression riso
+Tiefsee	Grands fonds
+Herbarium	Herbier
+Leuchtreklame	Enseigne au néon
+Höhenlinien	Courbes de niveau
+Faltpapier	Papier plié
+Kintsugi	Kintsugi
+Stickerei	Broderie
+Konstruktionsplan	Plan technique
+Pixelwelt	Monde pixel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Rapport annuel
+Kennzahlen	Chiffres clés
+Meilensteine	Jalons
+Börsenkurs	Cours de Bourse
+Skyline	Gratte-ciel
+Aktenregister	Classeur
+Kontobuch	Livre de comptes
+Marmor	Marbre
+Nadelstreifen	Fines rayures
+Welthandel	Commerce mondial
+Plakatraster	Grille d’affiche
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Ne pas enregistrer
@@ -2520,6 +2550,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt : ligne avec les se
 Gantt: Heute-Linie ein/aus	Gantt : ligne d’aujourd’hui oui/non
 Gantt: Jahr ein/aus	Gantt : année oui/non
 Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
+„KW“ vor der Wochenzahl	« S » devant le numéro de semaine
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt : « S » devant le numéro de semaine oui/non
+Beschriftung der Kalenderwochen	Libellé des semaines calendaires
 Zoom beim Öffnen:	Zoom à l’ouverture :
 Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
@@ -3300,6 +3333,80 @@ Symbole auflisten	Lister les symboles
 Bild speichern …	Enregistrer l’image …
 Schriftart …	Police …
 Absatz …	Paragraphe …
+Neuer Onlineshop	Nouvelle boutique en ligne
+Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Projet d’exemple : Affichage › Gantt montre le même plan sous forme de calendrier avec dépendances et jalons. Tout peut être modifié ou supprimé.
+Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Affichage › Gantt montre le calendrier de la page « Projet »
+Ziel: vor der Hauptsaison online	Objectif : en ligne avant la haute saison
+Projektauftrag abstimmen	Valider la charte de projet
+Markt und Wettbewerb analysieren	Analyser le marché et la concurrence
+Anforderungen aufnehmen	Recueillir les besoins
+Muss, Soll und Kann getrennt erfassen und je Anforderung eine Ansprechperson festhalten.	Distinguer l’indispensable, l’important et le facultatif, et noter un contact pour chaque besoin.
+Shopsystem auswählen	Choisir la solution e-commerce
+Kriterien: Kosten über fünf Jahre, Schnittstellen, Bedienung, Betrieb in der EU.	Critères : coût sur cinq ans, interfaces, facilité d’emploi, hébergement dans l’UE.
+Projekt freigegeben	Projet approuvé
+Konzept und Design	Conception et design
+Seitenstruktur und Nutzerwege	Structure du site et parcours
+Entwürfe für alle Seitentypen	Maquettes pour tous les types de page
+Klickbaren Prototyp testen	Tester le prototype cliquable
+Acht Testpersonen, fünf Aufgaben. Ergebnis: Die Kasse braucht einen Schritt weniger.	Huit testeurs, cinq tâches. Résultat : le paiement doit compter une étape de moins.
+Gestaltungsrichtlinien festlegen	Définir la charte graphique
+Design freigegeben	Design approuvé
+Server und Testumgebung einrichten	Installer le serveur et l’environnement de test
+Shopsystem installieren und anpassen	Installer et adapter la boutique
+Produktkatalog und Suche	Catalogue produits et recherche
+Warenkorb und Kasse	Panier et paiement
+Bestellen auch ohne Kundenkonto, höchstens drei Schritte bis zur Bestätigung.	Commande possible sans compte, trois étapes au plus jusqu’à la confirmation.
+Zahlungsarten anbinden	Intégrer les moyens de paiement
+Karte, Rechnung, Lastschrift und Sofortüberweisung. Die Freischaltung beim Anbieter dauert bis zu zwei Wochen.	Carte, facture, prélèvement et virement instantané. L’activation par le prestataire prend jusqu’à deux semaines.
+Warenwirtschaft und Versand anbinden	Relier la gestion des stocks et l’expédition
+Alle Funktionen fertig	Toutes les fonctions prêtes
+Inhalte und Recht	Contenus et juridique
+Produktfotos aufnehmen	Photographier les produits
+Produkttexte schreiben	Rédiger les fiches produits
+AGB, Widerruf und Datenschutz prüfen	Vérifier CGV, rétractation et confidentialité
+Auch Impressum, Cookie-Hinweis und Preisangaben prüfen lassen.	Faire vérifier aussi les mentions légales, le bandeau cookies et l’affichage des prix.
+Suchmaschinen: Titel, Texte, Weiterleitungen	Moteurs de recherche : titres, textes, redirections
+Test und Abnahme	Tests et recette
+Testfälle schreiben	Rédiger les cas de test
+Funktions- und Lasttest	Tests fonctionnels et de charge
+Ziel: 500 gleichzeitige Besuche ohne spürbare Verzögerung.	Objectif : 500 visites simultanées sans ralentissement sensible.
+Barrierefreiheit prüfen	Vérifier l’accessibilité
+Fehler beheben und nachtesten	Corriger les erreurs et retester
+Abnahme durch die Geschäftsführung	Validation par la direction
+Markteinführung	Lancement
+Newsletter und Anzeigen vorbereiten	Préparer la newsletter et les annonces
+Kundenservice schulen	Former le service client
+Livegang	Mise en ligne
+Betrieb eng begleiten	Suivre l’exploitation de près
+Auswertung und Abschlussbericht	Bilan et rapport final
+Ziele und Umfang	Objectifs et périmètre
+5000 Bestellungen im ersten Jahr	5000 commandes la première année
+Ein Drittel weniger Aufwand je Bestellung	Un tiers de travail en moins par commande
+Seiten laden in unter zwei Sekunden	Pages chargées en moins de deux secondes
+Im Umfang	Dans le périmètre
+1200 Produkte in drei Sprachen	1200 produits en trois langues
+Kundenkonto, Retouren, Gutscheine	Compte client, retours, bons d’achat
+Nicht im Umfang	Hors périmètre
+Kassen in den Filialen	Caisses des magasins
+Eigene App	Application dédiée
+Kosten in tausend Euro	Coûts en milliers d’euros
+Planung und Design	Planification et design
+Bereich	Domaine
+Geplant	Prévu
+Ausgegeben	Dépensé
+Gesamt	Total
+Entwicklung	Développement
+Konzept und Gestaltung	Conception et design
+Technik und Betrieb	Technique et exploitation
+Inhalte und Marketing	Contenus et marketing
+Produktdaten sind unvollständig	Données produits incomplètes
+Fehlende Daten wöchentlich mit dem Einkauf klären	Régler chaque semaine les données manquantes avec les achats
+Zahlungsanbieter schaltet zu spät frei	Activation tardive par le prestataire de paiement
+Antrag sofort stellen, zweiten Anbieter bereithalten	Faire la demande tout de suite, prévoir un second prestataire
+Ausfall in der Entwicklung	Absence dans l’équipe de développement
+Wissen teilen, Vertretung ist benannt	Partager les connaissances, remplaçant désigné
+Risiko	Risque
+betrifft	concerne
 Fußzeile: Datei · Seite	Pied de page : fichier · page
 Fußzeile entfernen	Supprimer le pied de page
 Seitenzahl unten in der Mitte	Numéro de page en bas au centre

@@ -161,7 +161,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
 - **Zoom** ouvre une fenêtre avec des niveaux fixes, la carte entière, la sélection ou une valeur libre ; un clic sur le pourcentage dans la barre d’état fait de même. **100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
 - **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
-- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture.
+- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture. Le zoom est alors seulement réduit : les petites cartes s’affichent à 100 %, afin que les tailles de police paraissent les mêmes que dans un traitement de texte. `⌘0` peut agrandir les petites cartes au-delà.
 
 ## Focus et mode zen
 
@@ -337,11 +337,11 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Format** propose 55 thèmes de design. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 82 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Choisissez un autre motif ou aucun sous **Arrière-plan** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
-**Couleurs** change uniquement le jeu de couleurs (51 au choix) ; formes et lignes restent.
+**Couleurs** change uniquement le jeu de couleurs (78 au choix) ; formes et lignes restent.
 
 ## Texte de toute la carte
 
@@ -415,7 +415,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - « JO » signifie jours ouvrés (du lundi au vendredi).
 - **Exporter en tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Le format CSV pour d’autres tableurs est aussi proposé.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
-- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601).
+- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines** (semaines calendaires, ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
 
 ## Brainstorming
 

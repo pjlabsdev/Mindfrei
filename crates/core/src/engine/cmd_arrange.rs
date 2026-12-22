@@ -145,7 +145,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.style.page = Some(ps.encode());
             Ok(json!({"page": ps.encode(), "canvas": ps.canvas, "label": ps.label()}))
         }),
-        cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname oder Nummer (inspect.designs)} – Designvorlage wie in EdrawMind: Form, Füllung, Rand, Textfarbe und Linie je Ebene samt Farbschema", always, |s, p| {
+        cmd!("style.design", "Design", ["Design", "Design"], None, "{name: Designname oder Nummer (inspect.designs)} – Designvorlage: Form, Füllung, Rand, Textfarbe und Linie je Ebene samt Farbschema; die kreativen bringen Hintergrund (Muster „design“) und Schrift mit", always, |s, p| {
             let name = str_param(p, "name").ok_or("`name` fehlt")?;
             let d = crate::edraw::design_named(name).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
             let st = &mut s.map.style;
@@ -156,10 +156,15 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             st.line = d.line();
             st.rainbow = d.rainbow;
             st.colored_lines = true;
-            st.font = None;
+            st.font = crate::edraw::own::font(d.id).map(String::from);
             st.background = None;
             st.hand_drawn = d.hand_drawn();
             st.texture = d.paper.then(|| "paper".to_string());
+            if crate::edraw::own::motif(d.id).is_some() {
+                // eigener Hintergrund des Designs statt Muster und Verlauf
+                st.texture = Some("design".into());
+                st.gradient = None;
+            }
             Ok(json!({"style": st.encode()}))
         }),
         cmd!("style.palette", "Farben", ["Design", "Design"], None, "{name: Farbschema (Name oder Nummer, inspect.palettes) | null = das des Designs} – nur die Farben wechseln, Formen und Linien bleiben", always, |s, p| {

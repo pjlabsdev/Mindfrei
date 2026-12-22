@@ -42,7 +42,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
-- **55 design themes and 51 color schemes**, rainbow branches, numbering, backgrounds with
+- **82 design themes and 78 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, key figures or an org chart), rainbow branches, numbering, backgrounds with
   patterns
 - **Grid:** dots, lines or crosses with adjustable spacing, major lines and color, snapping while
   dragging, optionally printed
@@ -130,7 +130,7 @@ System Settings › Privacy & Security › "Open Anyway".
 ## Building
 
 ```sh
-cargo run --release              # empty welcome map
+cargo run --release              # sample project as start map
 cargo run --release -- file.mm   # open a file directly
 ```
 

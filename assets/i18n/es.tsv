@@ -1847,6 +1847,36 @@ Cyber 2	Cíber 2
 Cyber 3	Cíber 3
 Cyber 4	Cíber 4
 Cyber 5	Cíber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Creativos
+Vom Design	Del diseño
+Liniennetz	Plano de metro
+Sternbild	Constelación
+Buntglas	Vidriera
+Platine	Placa de circuito
+Pinnwand	Tablón de corcho
+Risodruck	Impresión riso
+Tiefsee	Mar profundo
+Herbarium	Herbario
+Leuchtreklame	Letrero de neón
+Höhenlinien	Curvas de nivel
+Faltpapier	Papel plegado
+Kintsugi	Kintsugi
+Stickerei	Bordado
+Konstruktionsplan	Plano técnico
+Pixelwelt	Mundo píxel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Informe anual
+Kennzahlen	Indicadores
+Meilensteine	Hitos
+Börsenkurs	Cotización bursátil
+Skyline	Horizonte urbano
+Aktenregister	Carpetas de archivo
+Kontobuch	Libro de cuentas
+Marmor	Mármol
+Nadelstreifen	Raya diplomática
+Welthandel	Comercio mundial
+Plakatraster	Retícula de cartel
 # Dialogfenster wie in Office
 OK	Aceptar
 Nicht speichern	No guardar
@@ -2520,6 +2550,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: fila con las seman
 Gantt: Heute-Linie ein/aus	Gantt: línea de hoy sí/no
 Gantt: Jahr ein/aus	Gantt: año sí/no
 Gantt: Kalenderwochen ein/aus	Gantt: semanas del calendario sí/no
+„KW“ vor der Wochenzahl	«S» delante del número de semana
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: «S» delante del número de semana sí/no
+Beschriftung der Kalenderwochen	Rótulo de las semanas del calendario
 Zoom beim Öffnen:	Zoom al abrir:
 Animationen:	Animaciones:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Haga clic en un campo del cajetín para editarlo aquí.
@@ -3300,6 +3333,80 @@ Symbole auflisten	Enumerar iconos
 Bild speichern …	Guardar imagen …
 Schriftart …	Fuente …
 Absatz …	Párrafo …
+Neuer Onlineshop	Nueva tienda en línea
+Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Proyecto de ejemplo: Vista › Gantt muestra el mismo plan como calendario con dependencias e hitos. Todo se puede cambiar o eliminar.
+Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Vista › Gantt muestra el calendario de la página «Proyecto»
+Ziel: vor der Hauptsaison online	Meta: en línea antes de la temporada alta
+Projektauftrag abstimmen	Acordar el acta del proyecto
+Markt und Wettbewerb analysieren	Analizar mercado y competencia
+Anforderungen aufnehmen	Recopilar requisitos
+Muss, Soll und Kann getrennt erfassen und je Anforderung eine Ansprechperson festhalten.	Separar lo imprescindible, lo importante y lo opcional, y anotar una persona de contacto por requisito.
+Shopsystem auswählen	Elegir el sistema de tienda
+Kriterien: Kosten über fünf Jahre, Schnittstellen, Bedienung, Betrieb in der EU.	Criterios: coste a cinco años, interfaces, facilidad de uso, alojamiento en la UE.
+Projekt freigegeben	Proyecto aprobado
+Konzept und Design	Concepto y diseño
+Seitenstruktur und Nutzerwege	Estructura del sitio y recorridos
+Entwürfe für alle Seitentypen	Diseños para todos los tipos de página
+Klickbaren Prototyp testen	Probar el prototipo interactivo
+Acht Testpersonen, fünf Aufgaben. Ergebnis: Die Kasse braucht einen Schritt weniger.	Ocho participantes, cinco tareas. Resultado: al pago le sobra un paso.
+Gestaltungsrichtlinien festlegen	Definir la guía de estilo
+Design freigegeben	Diseño aprobado
+Server und Testumgebung einrichten	Preparar servidor y entorno de pruebas
+Shopsystem installieren und anpassen	Instalar y adaptar la tienda
+Produktkatalog und Suche	Catálogo de productos y búsqueda
+Warenkorb und Kasse	Carrito y pago
+Bestellen auch ohne Kundenkonto, höchstens drei Schritte bis zur Bestätigung.	Pedidos también sin cuenta, como máximo tres pasos hasta la confirmación.
+Zahlungsarten anbinden	Conectar los medios de pago
+Karte, Rechnung, Lastschrift und Sofortüberweisung. Die Freischaltung beim Anbieter dauert bis zu zwei Wochen.	Tarjeta, factura, domiciliación y transferencia inmediata. El proveedor tarda hasta dos semanas en activarlos.
+Warenwirtschaft und Versand anbinden	Conectar inventario y envíos
+Alle Funktionen fertig	Todas las funciones listas
+Inhalte und Recht	Contenidos y aspectos legales
+Produktfotos aufnehmen	Hacer fotos de los productos
+Produkttexte schreiben	Redactar textos de productos
+AGB, Widerruf und Datenschutz prüfen	Revisar condiciones, desistimiento y privacidad
+Auch Impressum, Cookie-Hinweis und Preisangaben prüfen lassen.	Revisar también el aviso legal, el aviso de cookies y los precios.
+Suchmaschinen: Titel, Texte, Weiterleitungen	Buscadores: títulos, textos, redirecciones
+Test und Abnahme	Pruebas y aceptación
+Testfälle schreiben	Redactar casos de prueba
+Funktions- und Lasttest	Pruebas funcionales y de carga
+Ziel: 500 gleichzeitige Besuche ohne spürbare Verzögerung.	Meta: 500 visitas simultáneas sin retraso apreciable.
+Barrierefreiheit prüfen	Comprobar la accesibilidad
+Fehler beheben und nachtesten	Corregir errores y volver a probar
+Abnahme durch die Geschäftsführung	Aprobación de la dirección
+Markteinführung	Lanzamiento
+Newsletter und Anzeigen vorbereiten	Preparar boletín y anuncios
+Kundenservice schulen	Formar a atención al cliente
+Livegang	Puesta en marcha
+Betrieb eng begleiten	Seguir de cerca el funcionamiento
+Auswertung und Abschlussbericht	Evaluación e informe final
+Ziele und Umfang	Objetivos y alcance
+5000 Bestellungen im ersten Jahr	5000 pedidos en el primer año
+Ein Drittel weniger Aufwand je Bestellung	Un tercio menos de trabajo por pedido
+Seiten laden in unter zwei Sekunden	Páginas cargadas en menos de dos segundos
+Im Umfang	Dentro del alcance
+1200 Produkte in drei Sprachen	1200 productos en tres idiomas
+Kundenkonto, Retouren, Gutscheine	Cuenta de cliente, devoluciones, vales
+Nicht im Umfang	Fuera del alcance
+Kassen in den Filialen	Cajas de las tiendas físicas
+Eigene App	Aplicación propia
+Kosten in tausend Euro	Costes en miles de euros
+Planung und Design	Planificación y diseño
+Bereich	Área
+Geplant	Previsto
+Ausgegeben	Gastado
+Gesamt	Total
+Entwicklung	Desarrollo
+Konzept und Gestaltung	Concepto y diseño
+Technik und Betrieb	Técnica y operación
+Inhalte und Marketing	Contenidos y marketing
+Produktdaten sind unvollständig	Datos de productos incompletos
+Fehlende Daten wöchentlich mit dem Einkauf klären	Aclarar cada semana con compras los datos que faltan
+Zahlungsanbieter schaltet zu spät frei	El proveedor de pagos activa tarde
+Antrag sofort stellen, zweiten Anbieter bereithalten	Solicitarlo ya y tener listo otro proveedor
+Ausfall in der Entwicklung	Baja en el equipo de desarrollo
+Wissen teilen, Vertretung ist benannt	Compartir conocimientos, hay suplente designado
+Risiko	Riesgo
+betrifft	afecta a
 Fußzeile: Datei · Seite	Pie de página: archivo · página
 Fußzeile entfernen	Quitar pie de página
 Seitenzahl unten in der Mitte	Número de página abajo en el centro

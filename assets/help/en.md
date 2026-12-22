@@ -161,7 +161,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘0` (**Fit**) shows the whole map in the window.
 - **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
 - **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
-- In the settings you decide whether a map is fitted to the window when it opens.
+- In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘0` can enlarge small maps beyond that.
 
 ## Focus and Zen mode
 
@@ -337,11 +337,11 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Format** tab offers 55 design themes. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 82 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Choose another pattern or none under **Background**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
-**Colors** changes only the color scheme (51 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (78 to choose from); shapes and lines stay.
 
 ## Text of the whole map
 
@@ -415,7 +415,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
-- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
+- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
 
 ## Brainstorming
 

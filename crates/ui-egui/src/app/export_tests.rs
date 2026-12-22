@@ -97,6 +97,18 @@ fn gantt_follows_branches_and_period() {
 }
 
 #[test]
+fn week_label_can_be_left_out() {
+    let mut a = app(plan(2));
+    let mut s = view(Shown::Gantt);
+    (s.from, s.to) = (Some("2026-04-06".into()), Some("2026-04-26".into()));
+    let with = svg(&mut a, &s);
+    assert!(with.contains(">KW 16<"));
+    a.run("view.ganttWeekLabel");
+    let without = svg(&mut a, &s);
+    assert!(!without.contains("KW") && without.matches(">16<").count() > with.matches(">16<").count(), "nur die Zahl");
+}
+
+#[test]
 fn gantt_links_and_critical_path_reach_the_paper() {
     let mut a = app(plan(2));
     let arrows = |t: &str| t.matches("<polyline").count();
@@ -376,4 +388,18 @@ fn excel_gets_its_own_sheets_for_gantt_and_kanban() {
     }
     native::answer(None, false);
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Der Hintergrund eines Designs deckt die ganze Folie, auch wenn ihr Ausschnitt nicht bei (0, 0) liegt.
+#[test]
+fn design_background_covers_the_whole_slide() {
+    let mut a = app(plan(2));
+    a.s.execute("style.design", json!({"name": "1002"})).unwrap();
+    let s = String::from_utf8(a.export_pages("svg", &view(Shown::Slides)).unwrap().swap_remove(0)).unwrap();
+    let num = |s: &str, k: &str| s.split(&format!(" {k}=\"")).nth(1).unwrap().split('"').next().unwrap().parse::<f32>().unwrap();
+    let (w, h) = (num(&s, "width"), num(&s, "height"));
+    assert!((w / h - 16.0 / 9.0).abs() < 0.02, "{w} × {h}");
+    // erstes Band des Verlaufs: ab der linken oberen Ecke und so breit wie die Folie
+    let band = s.split("<rect").find(|r| !r.contains("100%") && r.contains("fill=")).unwrap();
+    assert!(num(band, "x").abs() < 0.1 && num(band, "y").abs() < 0.1 && (num(band, "width") - w).abs() < 1.0, "{w}: {band}");
 }
