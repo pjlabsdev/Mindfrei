@@ -142,10 +142,24 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 let mode = if app.edit.is_some() { "Bearbeiten" } else { "Bereit" };
                 text(ui, crate::i18n::tr(mode).into());
                 ui.add_space(12.0);
-                app.page_tabs(ui, &k);
-                if !app.status.is_empty() {
+                // Platz für die Schaltflächen rechts, im letzten Bild gemessen
+                let right_id = egui::Id::unique("pj_status_right");
+                let right = ui.ctx().data(|d| d.get_temp::<f32>(right_id)).unwrap_or(460.0) + 30.0;
+                // viele Seiten: die Reiter rollen wie die Blätter in Excel
+                ui.style_mut().always_scroll_the_only_direction = true;
+                egui::ScrollArea::horizontal()
+                    .id_salt("pj_page_tabs")
+                    .max_width((ui.available_width() - right).max(70.0))
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| app.page_tabs(ui, &k));
+                let room = ui.available_width() - right - 14.0;
+                if !app.status.is_empty() && room > 60.0 {
                     ui.add_space(14.0);
-                    text(ui, crate::app::keys(&crate::i18n::tr_dyn(&app.status)));
+                    let s = crate::app::keys(&crate::i18n::tr_dyn(&app.status));
+                    ui.scope(|ui| {
+                        ui.set_max_width(room);
+                        ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false).truncate());
+                    });
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     zoom_tools(app, ui, &k);
@@ -166,6 +180,8 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     if status_button(ui, &k, Icon::Focus, Some("Fokus"), app.view_root.is_some()).tip(crate::i18n::tr("Nur den ausgewählten Teilbaum zeigen")).clicked() {
                         app.run("view.focus");
                     }
+                    let used = ui.max_rect().right() - ui.min_rect().left();
+                    ui.ctx().data_mut(|d| d.insert_temp(right_id, used));
                     ui.add_space(16.0);
                     let id = app.s.sel;
                     let d = app.s.map.depth(id);

@@ -235,6 +235,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Mindmap",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
+    "Start: AaBb Standard",
+    "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
     "Punktformat: Automatisch",
