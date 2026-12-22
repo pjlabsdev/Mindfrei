@@ -170,7 +170,7 @@ Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 ## Anzeigen
 
-- **Raster:** Punktraster im Hintergrund.
+- **Raster:** Raster im Hintergrund. Der Pfeil daneben schaltet das Einrasten ein und öffnet die Rastereinstellungen (Kapitel „Design, Farben und Seite“).
 - **Übersichtskarte:** kleine Gesamtansicht unten rechts.
 - **Eigenschaften:** Seitenleiste mit allen Angaben des ausgewählten Punkts.
 
@@ -331,7 +331,7 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 ## Fläche
 
 - **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
-- **Raster:** Punktraster im Hintergrund.
+- **Raster:** Raster im Hintergrund.
 - **Hintergrund:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
 - **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
 
@@ -341,13 +341,25 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 
 ## Seite und Papier
 
-Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat** mit allen Einstellungen des Blatts. Es bleibt offen, bis Sie einen Punkt anklicken, Esc drücken oder **Papierformat schließen** wählen. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
 
-- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
-- **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Im Papier-Menü und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
+- **Größe:** Papiergröße aus der Liste oder **Unbegrenzt** ohne Blatt. **Breite** und **Höhe** legen ein eigenes Format fest.
+- **Seitenränder:** Vorlagen von schmal bis breit oder eigene Werte für jede Seite.
+- **Papierfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
+- **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
+- **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
 - **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
 - **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
+
+## Raster
+
+**Raster einstellen** öffnet das Fenster mit Vorschau. Es gibt Punkte, Linien und Kreuze, zum Beispiel als Millimeterpapier.
+
+- **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist.
+- **Farbe** und **Deckkraft:** passend zum Papier oder eigene Farbe. Auf Wunsch erscheint das Raster auch in Druck, PDF und Bildern.
+- **Am Raster ausrichten:** Frei verschobene Punkte rasten beim Ziehen ein. Strg bzw. ⌘ beim Ziehen setzt es aus.
+- **Jetzt ausrichten:** legt die ausgewählten Punkte oder die ganze Map auf das Raster.
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
 

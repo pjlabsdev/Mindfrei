@@ -47,6 +47,7 @@ impl Probe {
         app.s = Session::new(sample());
         app.s.sel = 3;
         app.ribbon_tab = tab;
+        app.page_tools = tab == ribbon::PP_TAB;
         app.mini_toolbar = false;
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
         p.frames(vec![], 4);
@@ -336,7 +337,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }
@@ -405,5 +406,5 @@ fn every_palette_command_is_known() {
 }
 
 fn tab_name(tab: usize) -> &'static str {
-    ribbon::TABS.get(tab).copied().unwrap_or("Punktformat")
+    ribbon::TABS.get(tab).copied().unwrap_or(if tab == ribbon::PP_TAB { "Papierformat" } else { "Punktformat" })
 }

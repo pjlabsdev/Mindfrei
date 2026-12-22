@@ -546,13 +546,18 @@ fn ribbon_fits_without_scrolling() {
     app.s = Session::new(Map::new("Mitte"));
     // auch das Kontext-Register „Schriftkopf“
     app.tb_tools = true;
-    let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or(if tab == ribbon::PT_TAB { "Punktformat" } else { "Schriftkopf" });
+    let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or(match tab {
+        ribbon::PT_TAB => "Punktformat",
+        ribbon::PP_TAB => "Papierformat",
+        _ => "Schriftkopf",
+    });
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::PT_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::PP_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = tab != ribbon::PT_TAB;
+        app.page_tools = tab == ribbon::PP_TAB;
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

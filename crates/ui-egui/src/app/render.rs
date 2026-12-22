@@ -135,18 +135,25 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn register_renderer() {
     engine::set_renderer(render_headless);
+    engine::set_measurer(page_tools::measure_headless);
 }
 
 /// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+    with_headless(s, |app, _| app.export_pages(kind, scope))
+}
+
+/// Führt `f` mit einer App ohne Fenster aus, die eine Kopie der Sitzung geöffnet hat.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui::Context) -> R) -> R {
     let lang = crate::i18n::current().code;
     let ctx = egui::Context::default();
     let mut app = Mindfrei::with_settings(&ctx, Settings::default());
     let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
     out.textures_delta.clear();
     app.s = s.clone();
-    let r = app.export_pages(kind, scope);
+    let r = f(&mut app, &ctx);
     // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
     crate::i18n::set(Some(lang));
     r

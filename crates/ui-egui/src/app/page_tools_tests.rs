@@ -1,0 +1,138 @@
+//! Raster und Kontext-Register „Papierformat“.
+
+use super::headless::app;
+use super::*;
+
+fn frame(a: &mut Mindfrei, events: Vec<egui::Event>) {
+    let ctx = a.ctx.clone().unwrap();
+    let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+    ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+}
+
+/// Map mit einem freien Zweig, Zoom 100 %.
+fn one_branch() -> (Mindfrei, NodeId) {
+    let mut map = Map::new("Mitte");
+    let id = map.add_child(map.root, "Zweig");
+    map.nodes[id].free = Some((263.0, 7.0));
+    let mut a = app(map);
+    frame(&mut a, vec![]);
+    a.fit_next = false;
+    a.zoom = 1.0;
+    a.pan = Vec2::ZERO;
+    frame(&mut a, vec![]);
+    (a, id)
+}
+
+fn drag(a: &mut Mindfrei, id: NodeId, by: Vec2, steps: usize) {
+    let (x, y) = a.last_layout.as_ref().unwrap().get(id).unwrap().rect.center();
+    let start = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    frame(a, vec![egui::Event::PointerMoved(start), button(start, true)]);
+    for i in 1..=steps {
+        frame(a, vec![egui::Event::PointerMoved(start + by * (i as f32 / steps as f32))]);
+    }
+    frame(a, vec![button(start + by, false)]);
+    frame(a, vec![]);
+}
+
+fn off_grid(a: &Mindfrei, id: NodeId) -> f32 {
+    let r = a.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+    let step = a.s.map.style.grid_setup.step();
+    let off = |v: f32| (v / step - (v / step).round()).abs() * step;
+    off(r.x).max(off(r.y))
+}
+
+#[test]
+fn dragging_snaps_to_the_grid_only_when_switched_on() {
+    let (mut a, id) = one_branch();
+    drag(&mut a, id, vec2(97.0, 61.0), 12);
+    assert!(off_grid(&a, id) > 0.5, "ohne Einrasten frei verschoben");
+    a.run("style.gridSnap");
+    let before = a.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+    // viele kleine Schritte: jeder ist kürzer als ein Rasterschritt
+    drag(&mut a, id, vec2(121.0, 58.0), 60);
+    let after = a.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+    assert!(off_grid(&a, id) < 0.1, "liegt nicht am Raster: {}", off_grid(&a, id));
+    let step = a.s.map.style.grid_setup.step();
+    assert!((after.x - before.x - 121.0).abs() <= step && (after.y - before.y - 58.0).abs() <= step, "folgt der Maus: {before:?} → {after:?}");
+}
+
+#[test]
+fn align_command_uses_the_real_layout() {
+    let (mut a, id) = one_branch();
+    assert!(off_grid(&a, id) > 0.5);
+    a.s.sel = a.s.map.root;
+    a.run("grid.alignAll");
+    frame(&mut a, vec![]);
+    assert!(off_grid(&a, id) < 0.1, "liegt nicht am Raster: {}", off_grid(&a, id));
+    a.run("edit.undo");
+    frame(&mut a, vec![]);
+    assert!(off_grid(&a, id) > 0.5, "ein Schritt im Verlauf");
+}
+
+#[test]
+fn grid_is_exported_only_when_asked_for() {
+    let (mut a, _) = one_branch();
+    let plain = a.svg_string(false).unwrap();
+    a.exec("grid.set", json!({"show": true, "preset": "millimeter", "color": "#12ab34"}));
+    assert_eq!(a.svg_string(false).unwrap(), plain, "ohne „Drucken“ bleibt der Export gleich");
+    a.exec("grid.set", json!({"print": true}));
+    let svg = a.svg_string(false).unwrap();
+    assert!(svg.contains("#12ab34"), "Hauptlinien in eigener Farbe");
+    render_png(&svg).expect("PNG");
+    a.run("paper.A4");
+    let (pages, _) = a.svg_paged().unwrap();
+    assert!(pages.contains("#12ab34"));
+    // Raster ausgeblendet: auch im Druck weg
+    a.exec("grid.set", json!({"show": false}));
+    assert!(!a.svg_paged().unwrap().0.contains("#12ab34"));
+}
+
+#[test]
+fn dense_grids_stay_affordable() {
+    let (mut a, _) = one_branch();
+    a.run("paper.A0");
+    for kind in ["dots", "crosses", "lines"] {
+        a.exec("grid.set", json!({"kind": kind, "step": 1, "major": 0, "print": true, "show": true}));
+        a.zoom = 0.15;
+        frame(&mut a, vec![]);
+        let svg = a.svg_paged().unwrap().0;
+        assert!(svg.len() < 6_000_000, "{kind}: {} Byte", svg.len());
+    }
+}
+
+#[test]
+fn paper_tab_opens_and_closes() {
+    let (mut a, id) = one_branch();
+    a.run("view.pageTools");
+    assert!(a.page_tools && a.ribbon_tab == ribbon::PP_TAB);
+    // Klick aufs leere Papier lässt es offen, Klick auf einen Punkt schließt es
+    let click = |a: &mut Mindfrei, pos: Pos2| {
+        let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        frame(a, vec![egui::Event::PointerMoved(pos), button(true)]);
+        frame(a, vec![button(false)]);
+    };
+    click(&mut a, pos2(150.0, 650.0));
+    assert!(a.page_tools);
+    let (x, y) = a.last_layout.as_ref().unwrap().get(id).unwrap().rect.center();
+    click(&mut a, pos2(600.0, 400.0) + vec2(x, y));
+    assert!(!a.page_tools && a.ribbon_tab != ribbon::PP_TAB);
+    // nie zusammen mit dem Schriftkopf
+    a.run("view.pageTools");
+    a.open_title_block(None);
+    assert!(!a.page_tools && a.tb_tools);
+    a.run("view.pageTools");
+    assert!(a.page_tools && !a.tb_tools);
+}
+
+#[test]
+fn default_grid_for_new_maps() {
+    let (mut a, _) = one_branch();
+    a.apply_default_grid();
+    assert_eq!(a.s.map.style.grid_setup, Default::default());
+    let g = mindfrei_core::grid::GridSetup { step_mm: 5.0, snap: true, ..Default::default() };
+    a.beh.grid = Some(format!("false|{}", g.encode()));
+    a.apply_default_grid();
+    assert!(!a.s.map.style.grid);
+    assert_eq!(a.s.map.style.grid_setup, g);
+}

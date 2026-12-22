@@ -252,9 +252,18 @@ impl Mindfrei {
             let b = framed.bounds;
             let sheets = page.sheets((b.x, b.y, b.w, b.h));
             let vars = |n: u32| self.page_vars(&page, &sheets, n);
-            Some((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
+            // ohne Papierfarbe steht das Raster auf Weiß
+            let mut paper = theme.clone();
+            if !page.background {
+                paper.background = Color32::WHITE;
+                paper.text = Color32::from_gray(40);
+                paper.dots = draw::mix(Color32::WHITE, paper.text, 0.12);
+            }
+            let under = |size: (f32, f32), origin: Pos2, z: f32| draw::svg_grid(map, size, origin, z, &paper);
+            Some((draw::svg_page(&build, &under, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
         } else {
-            Some((draw::svg_document(&build, &framed, &theme, no_bg), None))
+            let under = |size: (f32, f32), origin: Pos2, z: f32| draw::svg_grid(map, size, origin, z, &theme);
+            Some((draw::svg_document(&build, &under, &framed, &theme, no_bg), None))
         }
     }
 }

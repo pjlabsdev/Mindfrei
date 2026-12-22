@@ -101,6 +101,16 @@ impl Check {
         }
         c.app.ribbon_tab = ribbon::PT_TAB;
         c.frames("Register Punktformat");
+        for paper in ["none", "A4", "custom"] {
+            c.app.exec("style.paper", serde_json::json!({"paper": paper}));
+            c.app.open_page_tools();
+            c.frames("Register Papierformat");
+        }
+        c.app.open_grid_dialog();
+        c.frames("Raster");
+        c.app.grid_dlg = None;
+        c.app.close_page_tools();
+        c.app.exec("style.paper", serde_json::json!({"paper": "none"}));
         // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
         c.app.open_title_block(None);

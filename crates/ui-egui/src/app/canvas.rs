@@ -145,21 +145,28 @@ impl Mindfrei {
             painter.rect_filled(area, 0.0, desk);
             painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if self.ui_dark() { 110 } else { 45 }));
             painter.rect_filled(paper, 2.0, t.background);
+            if self.s.map.style.grid {
+                let clip = paper.intersect(area);
+                draw::paint_grid(&painter.with_clip_rect(clip), clip, origin, z, &self.s.map.style.grid_setup, &t);
+            }
             painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
             let sc = sh.sheets.scale;
             let (pw, ph) = (sh.sheets.page.0 / sc * z, sh.sheets.page.1 / sc * z);
             let brk = Stroke::new(1.2, t.text.gamma_multiply(0.35));
-            for c in 1..sh.sheets.cols {
+            let guides = sh.setup.guides;
+            for c in (1..sh.sheets.cols).filter(|_| guides.breaks) {
                 let x = paper.left() + c as f32 * pw;
                 painter.add(egui::Shape::dashed_line(&[pos2(x, paper.top()), pos2(x, paper.bottom())], brk, 8.0, 5.0));
             }
-            for r in 1..sh.sheets.rows {
+            for r in (1..sh.sheets.rows).filter(|_| guides.breaks) {
                 let y = paper.top() + r as f32 * ph;
                 painter.add(egui::Shape::dashed_line(&[pos2(paper.left(), y), pos2(paper.right(), y)], brk, 8.0, 5.0));
             }
             let dash = Stroke::new(1.0, t.dots.gamma_multiply(0.9));
             for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
-                painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+                if guides.margin {
+                    painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+                }
             }
             let k = z / sc;
             if sh.setup.has_header() || sh.setup.title_block.visible() || sh.setup.frame.on() {
@@ -206,29 +213,17 @@ impl Mindfrei {
             let ratio = crate::page::scale_ratio(sc);
             let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({})", &[&ratio]) } else { crate::i18n::trf("Maßstab {}", &[&ratio]) };
             let label = format!("{name} · {:.0} × {:.0} mm{pages} · {scale}", ps.0 / crate::page::MM_TO_PT, ps.1 / crate::page::MM_TO_PT);
-            painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });
+            if guides.info {
+                painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });
+            }
             paper
         });
 
         self.tb_cells = tb_cells;
-        // Punktraster
-        let step = 28.0 * z;
         self.canvas_rect = Some(area);
-        if step > 8.0 && self.s.map.style.grid {
-            let painter = sheet_screen.map_or_else(|| painter.clone(), |r| painter.with_clip_rect(r.intersect(area)));
-            let start = pos2(area.left() + (origin.x - area.left()).rem_euclid(step), area.top() + (origin.y - area.top()).rem_euclid(step));
-            let mut y = start.y;
-            while y < area.bottom() {
-                let mut x = start.x;
-                while x < area.right() {
-                    // nicht in den Schriftkopf
-                    if !self.tb_cells.iter().any(|(r, _)| r.expand(1.5).contains(pos2(x, y))) {
-                        painter.circle_filled(pos2(x, y), 1.0, t.dots);
-                    }
-                    x += step;
-                }
-                y += step;
-            }
+        // Raster auf der unbegrenzten Arbeitsfläche; auf einem Blatt liegt es schon unter Rahmen und Schriftkopf
+        if sheet_screen.is_none() && self.s.map.style.grid {
+            draw::paint_grid(&painter, area, origin, z, &self.s.map.style.grid_setup, &t);
         }
 
         // Map zeichnen
@@ -327,6 +322,10 @@ impl Mindfrei {
         if resp.clicked() && tb_click.is_none() && self.tb_tools && self.link_from.is_none() {
             // woanders hingeklickt: Schriftkopf-Werkzeuge schließen (wie Bildtools in Office)
             self.close_title_block();
+        }
+        if resp.clicked() && self.page_tools && pointer.is_some_and(|p| hit_node(p).is_some() || arrow_under.is_some()) {
+            // Punkt oder Beziehung angeklickt: Papier-Werkzeuge schließen; aufs Papier klicken lässt sie offen
+            self.close_page_tools();
         }
         if let Some(f) = tb_click {
             if resp.double_clicked() {
@@ -474,13 +473,23 @@ impl Mindfrei {
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
                 if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && !ui.input(|i| i.modifiers.alt) {
                     let d = resp.drag_delta() / z + self.drag_snap_rest;
-                    let fixed = self.tb_cells.iter().map(|(r, _)| {
-                        let (x, y) = to_world(r.min);
-                        layout::Rect { x, y, w: r.width() / z, h: r.height() / z }
-                    });
-                    let hint = layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed, 4.0 / f64::from(z));
-                    let (dx, dy) = hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32));
-                    self.drag_snap_rest = Vec2::ZERO;
+                    let fixed: Vec<layout::Rect> = self
+                        .tb_cells
+                        .iter()
+                        .map(|(r, _)| {
+                            let (x, y) = to_world(r.min);
+                            layout::Rect { x, y, w: r.width() / z, h: r.height() / z }
+                        })
+                        .collect();
+                    // am Raster ausrichten (Strg bzw. ⌘ setzt es aus), sonst Hilfslinien an Nachbarn
+                    let on_grid = self.s.map.style.grid_setup.snap && !ui.input(|i| i.modifiers.command);
+                    let hint = if on_grid { None } else { layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed.iter().copied(), 4.0 / f64::from(z)) };
+                    let (dx, dy) = if on_grid {
+                        self.grid_drag(&layout, id, d, &fixed)
+                    } else {
+                        self.drag_snap_rest = Vec2::ZERO;
+                        hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
+                    };
                     if let Some(h) = hint {
                         // Nur den Einrastversatz mitnehmen. Blockierte Bewegung nie nachholen.
                         let [r, g, blue] = mindfrei_core::bewegung::HILFSFARBE;
@@ -611,7 +620,7 @@ impl Mindfrei {
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.grid_dlg.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }

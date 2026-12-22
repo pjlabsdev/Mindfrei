@@ -46,7 +46,9 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Rand"));
-                ui.add(crate::app::syslook::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
+                if ui.add(crate::app::syslook::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0)).on_hover_text(crate::i18n::tr("Gilt für alle vier Seiten; einzeln im Register Papierformat")).changed() {
+                    ps.sides = None;
+                }
                 ui.end_row();
                 ui.label(crate::i18n::tr("Maßstab"));
                 ui.horizontal(|ui| {

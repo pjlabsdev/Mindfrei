@@ -17,6 +17,7 @@ mod tab_insert;
 mod tab_design;
 mod page_buttons;
 mod title_block;
+mod tab_page;
 mod galleries;
 mod tab_view;
 mod controls;
@@ -27,6 +28,8 @@ use tab_design::*;
 use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
+use tab_page::*;
+pub(in crate::app) use tab_page::{mm_parse, mm_text};
 pub use galleries::*;
 pub use tab_view::*;
 pub use controls::*;
@@ -45,6 +48,10 @@ pub const TB_TAB: usize = TABS.len();
 /// Kontext-Register „Punktformat“: Astfarbe, Markierung, Form und Symbole der ausgewählten
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
+
+/// Kontext-Register „Papierformat“: Papier, Ränder, Farbe, Hilfslinien und Raster. Öffnet sich
+/// über Format › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
+pub const PP_TAB: usize = TABS.len() + 2;
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;

@@ -158,6 +158,8 @@ impl Mindfrei {
             ribbon_tab: 0,
             ribbon_collapsed: settings.ribbon_collapsed,
             tb_tools: false,
+            page_tools: false,
+            grid_dlg: None,
             tb_sel: None,
             tb_edit: None,
             sheet_dlg: None,

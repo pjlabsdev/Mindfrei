@@ -3,124 +3,106 @@
 use crate::app::syslook::SysUi as _;
 use super::*;
 
-/// Papierformat der Arbeitsfläche: Blatt in der Ansicht, gilt auch für Drucken und PDF.
+/// Papierformat der Arbeitsfläche: öffnet das Kontext-Register „Papierformat“.
 pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use crate::page::{Orientation, PageSetup, PAPERS};
-    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    let ps = app.page_setup();
     let (bw, bh) = app.last_layout.as_ref().map_or((400.0, 250.0), |l| (l.bounds.w, l.bounds.h));
     let short = ps.short_label(bw, bh);
     let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
-    let btn = big(ui, k, Icon::Paper, &label, "Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF", ps.canvas, true);
-    egui::Popup::menu(&btn).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.set_min_width(250.0);
-        let mut pick: Option<String> = None;
-        if ui.selectable_label(!ps.canvas, crate::i18n::tr("Unbegrenzt (ohne Blatt)")).clicked() {
-            pick = Some("none".into());
-        }
-        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
-            for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
-                ui.add_space(4.0);
-                ui.label(RichText::new(crate::i18n::tr(title)).small().color(k.dim));
-                for p in PAPERS.iter().filter(|p| f(p.id)) {
-                    if ui.selectable_label(ps.canvas && ps.paper == p.id, p.label).clicked() {
-                        pick = Some(p.id.to_string());
-                    }
-                }
-            }
-            ui.add_space(4.0);
-            if ui.selectable_label(ps.canvas && ps.paper == "custom", crate::i18n::tr("Frei wählbar …")).clicked() {
-                pick = Some("custom".into());
-            }
-        });
-        if ps.paper == "custom" && ps.canvas {
-            let (mut w, mut h) = ps.custom;
-            ui.horizontal(|ui| {
-                let a = ui.add(egui::DragValue::new(&mut w).range(20.0..=5000.0).suffix(" mm"));
-                ui.label("×");
-                let b = ui.add(egui::DragValue::new(&mut h).range(20.0..=5000.0).suffix(" mm"));
-                if (a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus()) && (w, h) != ps.custom {
-                    app.exec("style.paper", serde_json::json!({"width": w, "height": h}));
-                    app.fit_next = true;
-                }
-            });
-        }
-        ui.separator();
-        ui.horizontal(|ui| {
-            ui.label(crate::i18n::tr("Ausrichtung"));
-            for (o, id, name) in [(Orientation::Auto, "auto", "Automatisch"), (Orientation::Portrait, "portrait", "Hoch"), (Orientation::Landscape, "landscape", "Quer")] {
-                if ui.sys_radio(ps.orientation == o, crate::i18n::tr(name)).clicked() {
-                    app.run(&format!("paper.{id}"));
-                }
-            }
-        });
-        let mut m = ps.margin_mm;
-        ui.horizontal(|ui| {
-            ui.label(crate::i18n::tr("Rand"));
-            let r = ui.add(crate::app::syslook::Slider::new(&mut m, 0.0..=40.0).suffix(" mm").fixed_decimals(0));
-            if (r.drag_stopped() || (r.changed() && !r.dragged())) && (m - ps.margin_mm).abs() > 0.1 {
-                app.exec("style.paper", serde_json::json!({"margin": m}));
-            }
-        });
-        ui.separator();
-        let mut fixed = ps.fixed;
-        let can = ps.canvas && !ps.fit_one;
-        if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
-            app.run("paper.fix");
-        }
-        if can && ps.fixed {
-            ui.label(RichText::new(crate::i18n::tr("Wenn die Map über das Blatt hinausragt")).small().color(k.dim));
-            for (o, id, name) in crate::page::Overflow::ALL {
-                if ui.sys_radio(ps.overflow == o, crate::i18n::tr(name)).clicked() {
-                    app.exec("style.paper", serde_json::json!({"overflow": id}));
-                }
-            }
-            ui.label(RichText::new(crate::i18n::tr("Bei anderem Papier, anderer Ausrichtung oder anderem Maßstab")).small().color(k.dim));
-            for (o, id, name) in crate::page::OnChange::ALL {
-                if ui.sys_radio(ps.on_change == o, crate::i18n::tr(name)).clicked() {
-                    app.exec("style.paper", serde_json::json!({"onChange": id}));
+    if big(ui, k, Icon::Paper, &label, "Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster", app.page_tools, true).clicked() {
+        app.open_page_tools();
+    }
+}
+
+/// Liste der Papiergrößen mit Häkchen vor der jetzigen.
+pub(super) fn paper_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    use crate::app::sheet_ui::office::{band, menu_row, Lead};
+    use crate::page::PAPERS;
+    let mut pick: Option<&str> = None;
+    if menu_row(ui, k, Lead::None, crate::i18n::tr("Unbegrenzt (ohne Blatt)"), "", !ps.canvas, true).clicked() {
+        pick = Some("none");
+    }
+    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
+            band(ui, k, crate::i18n::tr(title));
+            for p in PAPERS.iter().filter(|p| f(p.id)) {
+                if menu_row(ui, k, Lead::None, p.label, "", ps.canvas && ps.paper == p.id, true).clicked() {
+                    pick = Some(p.id);
                 }
             }
         }
-        if ui.add_enabled(can && ps.fixed, egui::Button::new(crate::i18n::tr("Blatt neu an der Map ausrichten"))).clicked() {
-            app.run("paper.realign");
+        band(ui, k, crate::i18n::tr("Eigenes Format"));
+        let own = format!("{} × {} mm", ps.custom.0, ps.custom.1);
+        if menu_row(ui, k, Lead::None, crate::i18n::tr("Breite und Höhe frei wählen"), &own, ps.canvas && ps.paper == "custom", true).clicked() {
+            pick = Some("custom");
         }
-        ui.label(RichText::new(crate::i18n::tr("Drucken und PDF nutzen dasselbe Blatt.")).small().color(k.dim));
-        if let Some(p) = pick {
-            app.run(&format!("paper.{p}"));
+    });
+    if let Some(p) = pick {
+        app.run(&format!("paper.{p}"));
+        ui.close();
+    }
+}
+
+/// Fixieren, neu ausrichten und Verhalten des Blatts.
+pub(super) fn sheet_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    let mut fixed = ps.fixed;
+    let can = ps.canvas && !ps.fit_one;
+    if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).on_hover_text(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
+        app.run("paper.fix");
+    }
+    if can && ps.fixed {
+        ui.label(RichText::new(crate::i18n::tr("Wenn die Map über das Blatt hinausragt")).small().color(k.dim));
+        for (o, id, name) in crate::page::Overflow::ALL {
+            if ui.sys_radio(ps.overflow == o, crate::i18n::tr(name)).clicked() {
+                app.exec("style.paper", serde_json::json!({"overflow": id}));
+            }
         }
+        ui.label(RichText::new(crate::i18n::tr("Bei anderem Papier, anderer Ausrichtung oder anderem Maßstab")).small().color(k.dim));
+        for (o, id, name) in crate::page::OnChange::ALL {
+            if ui.sys_radio(ps.on_change == o, crate::i18n::tr(name)).clicked() {
+                app.exec("style.paper", serde_json::json!({"onChange": id}));
+            }
+        }
+    }
+    if ui.add_enabled(can && ps.fixed, egui::Button::new(crate::i18n::tr("Blatt neu an der Map ausrichten"))).clicked() {
+        app.run("paper.realign");
+    }
+}
+
+/// Ausrichtung und Maßstab des Blatts im Register Format.
+pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let ps = app.page_setup();
+    column(ui, |ui| {
+        orientation_button(app, ui, k);
+        scale_button(app, ui, k, &ps);
     });
 }
 
-/// Maßstab und Kopfzeile des Blatts.
-pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use crate::page::PageSetup;
-    let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-    column(ui, |ui| {
-        orientation_button(app, ui, k);
-        let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
-        let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
-        egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            ui.set_min_width(200.0);
-            for (f, name) in crate::page::SCALES {
-                let v = f * 100.0;
-                if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, name).clicked() {
-                    app.exec("style.paper", serde_json::json!({"scale": v}));
-                    app.fit_next = true;
-                }
+/// Druckmaßstab: übliche Verhältnisse, eigener Wert, auf ein Blatt verkleinern.
+pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
+    let sb = small(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
+    egui::Popup::menu(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(200.0);
+        for (f, name) in crate::page::SCALES {
+            let v = f * 100.0;
+            if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, name).clicked() {
+                app.exec("style.paper", serde_json::json!({"scale": v}));
+                app.fit_next = true;
             }
-            ui.horizontal(|ui| {
-                ui.label(crate::i18n::tr("Eigener:"));
-                if let Some(v) = scale_picker(ui, "pj_ribbon_scale", ps.scale_pct) {
-                    app.exec("style.paper", serde_json::json!({"scale": v}));
-                    app.fit_next = true;
-                }
-            });
-            ui.separator();
-            if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
-                app.exec("style.paper", serde_json::json!({"fitOne": !ps.fit_one}));
+        }
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::tr("Eigener:"));
+            if let Some(v) = scale_picker(ui, "pj_ribbon_scale", ps.scale_pct) {
+                app.exec("style.paper", serde_json::json!({"scale": v}));
                 app.fit_next = true;
             }
         });
+        ui.separator();
+        if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
+            app.exec("style.paper", serde_json::json!({"fitOne": !ps.fit_one}));
+            app.fit_next = true;
+        }
     });
 }
 

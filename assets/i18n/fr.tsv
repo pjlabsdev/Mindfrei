@@ -165,7 +165,6 @@ Präsen-\ntation	Présen-\ntation
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Sélectionnez un sujet › Insertion › Tâche › indiquez début et fin (p. ex. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Supprimer le sujet et ses sous-sujets (Suppr)
 Punkte	Sujets
-Punktraster im Hintergrund	Grille de points en arrière-plan
 Rahmen um den Punkt und seine Unterpunkte	Cadre autour du sujet et de ses sous-sujets
 Rand	Marge
 Raster	Grille
@@ -799,9 +798,7 @@ Normal	Normal
 Weit	Large
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparent : export d’image sans arrière-plan
 Papier	Papier
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Format du papier du canevas (A4, A3, Lettre, portrait ou paysage, illimité) – vaut aussi pour l’impression et le PDF
 Unbegrenzt (ohne Blatt)	Illimité (sans feuille)
-Drucken und PDF nutzen dasselbe Blatt.	L’impression et le PDF utilisent la même feuille.
 Blatt hochkant	Feuille en portrait
 Blatt im Querformat	Feuille en paysage
 Hoch oder quer, je nach Form der Map	Portrait ou paysage, selon la forme de la carte
@@ -2585,3 +2582,102 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Abstand	Espacement
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Tous les réglages du papier dans leur propre onglet : taille, orientation, marges, couleur, échelle, repères et grille
+Alle Punkte der Map	Tous les sujets de la carte
+Am Raster ausgerichtet: {}	Alignés sur la grille : {}
+Am Raster ausrichten	Aligner sur la grille
+Am Raster liegt:	Sur la grille :
+Auch als Standard für neue Maps verwenden	Utiliser aussi par défaut pour les nouvelles cartes
+Auf dem Blatt	Sur la feuille
+Ausgewählte Punkte mit ihrem Zweig	Sujets sélectionnés avec leur branche
+Ausrichten	Aligner
+Aussehen	Apparence
+Auswahl am Raster ausrichten	Aligner la sélection sur la grille
+Beim Ziehen am Raster ausrichten (an/aus)	Aligner sur la grille en déplaçant (oui/non)
+Benutzerdefinierte Seitenränder	Marges personnalisées
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fixer la feuille, la réaligner et choisir ce qui se passe quand la carte dépasse
+Blatt quer	Feuille en paysage
+Blattangabe	Infos feuille
+Blattlage	Position feuille
+Breite und Höhe frei wählen	Choisir librement largeur et hauteur
+Creme	Crème
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Affichage, espacement, lignes principales, couleur, impression et alignement
+Deckkraft	Opacité
+Eigene Farbe:	Couleur personnalisée :
+Eigenes	Libre
+Eigenes Format	Format libre
+Eigenes Raster	Grille personnalisée
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Couleur du papier ou du canevas illimité
+Farbe drucken	Imprimer la couleur
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Format, dimensions et échelle sous la feuille ; non imprimé
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (Ctrl ou ⌘ suspend l’alignement)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espace libre autour de la carte : préréglages ou valeurs par côté
+Ganze Map am Raster ausrichten	Aligner toute la carte sur la grille
+Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	S’applique au déplacement libre. Ctrl ou ⌘ pendant le déplacement le suspend.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vaut pour les quatre côtés ; séparément dans l’onglet Format du papier
+Hauptlinien	Lignes principales
+Hellblau	Bleu clair
+Hellgelb	Jaune clair
+Hellgrau	Gris clair
+Hellgrün	Vert clair
+Hilfslinien	Repères
+Höhe	Hauteur
+In Druck, PDF und Bildern zeigen	Afficher à l’impression, en PDF et dans les images
+Jede {}. Linie	Toutes les {} lignes
+Jetzt ausrichten	Aligner maintenant
+Kariert 5 mm	Quadrillé 5 mm
+Keine Farbe (durchsichtig)	Aucune couleur (transparent)
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Position des sujets inconnue ici (aucun moteur de rendu)
+Liegt schon am Raster	Déjà sur la grille
+Linke obere Ecke	Coin supérieur gauche
+Millimeterpapier	Papier millimétré
+Mitte des Punkts	Centre du sujet
+Nachtblau	Bleu nuit
+Naturweiß	Blanc cassé
+Oben / Unten / Links / Rechts	Haut / bas / gauche / droite
+Papierfarbe	Couleur du papier
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Couleur du papier aussi à l’impression et en PDF ; sinon papier blanc
+Papierformat lesen	Lire les réglages du papier
+Papierformat: alle Einstellungen	Format du papier : tous les réglages
+Papierformat\nschließen	Fermer\nle papier
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Format du papier du canevas, aussi pour l’impression et le PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Format, marges, couleur du papier, repères et grille
+Passend zum Papier	Assortie au papier
+Punkte 10 mm	Points 10 mm
+Punkte 5 mm	Points 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Placer les sujets sur la position libre la plus proche de la grille
+Punkte beim Ziehen am Raster ausrichten	Aligner les sujets sur la grille en les déplaçant
+Raster|Punkte	Points
+Raster anzeigen	Afficher la grille
+Raster einstellen	Régler la grille
+Raster einstellen …	Régler la grille …
+Raster im Hintergrund	Grille en arrière-plan
+Raster lesen	Lire la grille
+Raster\neinstellen	Réglages\nde grille
+Schwarz	Noir
+Seiten-\nränder	Marges\nde page
+Seitenrand	Marge de page
+Seitenrand|Oben	Haut
+Seitenrand|Unten	Bas
+Seitenrand|Links	Gauche
+Seitenrand|Rechts	Droite
+Seitenrand|Standard	Par défaut
+Seitenrand|Normal	Normales
+Seitenrand|Schmal	Étroites
+Seitenrand|Mittel	Modérées
+Seitenrand|Breit	Larges
+Seitenrand|Ohne Rand	Sans marge
+Seitenumbrüche	Sauts de page
+Standardwerte	Par défaut
+Weiß	Blanc
+Zeichenraster 5 mm mit Hauptlinien	Grille de dessin 5 mm avec lignes principales
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Retour à la carte (Échap ou clic sur un sujet)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	le sujet central reste au milieu – `all: true` aligne toute la carte
+unbekannte Rasterart „{}“ (dots, lines, crosses)	type de grille inconnu « {} » (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	marges inconnues « {} » ({})
+unbekannte Stelle „{}“ (corner, center)	ancrage inconnu « {} » (corner, center)
+unbekanntes Raster „{}“ ({})	grille inconnue « {} » ({})

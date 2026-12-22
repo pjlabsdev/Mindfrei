@@ -170,7 +170,7 @@ L’interface et le canevas se règlent séparément :
 
 ## Afficher
 
-- **Grille :** grille de points en arrière-plan.
+- **Grille :** grille en arrière-plan. La flèche à côté active l’alignement et ouvre les réglages de la grille (chapitre sur le design, les couleurs et la page).
 - **Vue d’ensemble :** petite vue globale en bas à droite.
 - **Propriétés :** panneau latéral avec toutes les informations du sujet sélectionné.
 
@@ -331,7 +331,7 @@ L’onglet **Format** propose 55 thèmes de design. Un design définit les forme
 ## Arrière-plan
 
 - **Espacement :** compact, normal ou large entre les sujets.
-- **Grille :** grille de points en arrière-plan.
+- **Grille :** grille en arrière-plan.
 - **Arrière-plan :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
 - **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en transparence sur toute la carte, aussi à l’export et à l’impression.
 
@@ -341,13 +341,25 @@ L’onglet **Format** propose 55 thèmes de design. Un design définit les forme
 
 ## Page et papier
 
-Sous **Page**, vous choisissez le format et l’orientation du papier. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
+Un clic sur **Papier** (Format › Page) ouvre l’onglet **Format du papier** avec tous les réglages de la feuille. Il reste ouvert jusqu’à ce que vous cliquiez sur un sujet, appuyiez sur Échap ou choisissiez **Fermer le papier**. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
 
-- **Afficher la feuille sur le canevas** montre le papier derrière la carte.
-- **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Dans le menu du papier et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
+- **Taille :** un format de la liste ou **Illimité** sans feuille. **Largeur** et **Hauteur** définissent un format libre.
+- **Marges de page :** préréglages d’étroites à larges ou valeurs propres à chaque côté.
+- **Couleur du papier :** tons de papier, couleur personnalisée ou celle du design. **Imprimer la couleur** la reprend à l’impression et en PDF.
+- **Repères :** marge, sauts de page et infos feuille sur le canevas. Ils ne sont pas imprimés.
+- **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Sous **Position feuille** et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
 - **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
 - **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
 - **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
+
+## Grille
+
+**Réglages de grille** ouvre la fenêtre avec aperçu. Il y a des points, des lignes et des croix, par exemple comme papier millimétré.
+
+- **Espacement** et **Lignes principales :** pas de la grille en millimètres et lignes plus marquées.
+- **Couleur** et **Opacité :** assortie au papier ou personnalisée. Au choix, la grille apparaît aussi à l’impression, en PDF et dans les images.
+- **Aligner sur la grille :** les sujets déplacés librement s’alignent pendant le déplacement. Ctrl ou ⌘ le suspend.
+- **Aligner maintenant :** place les sujets sélectionnés ou toute la carte sur la grille.
 
 # Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
 

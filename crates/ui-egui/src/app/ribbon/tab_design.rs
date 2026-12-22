@@ -166,7 +166,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if check(ui, "Raster", "Punktraster im Hintergrund", st.grid) {
+            if check(ui, "Raster", "Raster im Hintergrund", st.grid) {
                 app.run("style.grid");
             }
             let bgb = small(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);

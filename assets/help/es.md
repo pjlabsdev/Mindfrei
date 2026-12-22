@@ -170,7 +170,7 @@ La interfaz y el lienzo se ajustan por separado:
 
 ## Mostrar
 
-- **Cuadrícula:** cuadrícula de puntos en el fondo.
+- **Cuadrícula:** cuadrícula en el fondo. La flecha de al lado activa el ajuste y abre las opciones de la cuadrícula (capítulo sobre diseño, colores y página).
 - **Mapa general:** pequeña vista de conjunto abajo a la derecha.
 - **Propiedades:** panel lateral con todos los datos del tema seleccionado.
 
@@ -331,7 +331,7 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 ## Fondo
 
 - **Espaciado:** compacto, normal o amplio entre los temas.
-- **Cuadrícula:** cuadrícula de puntos en el fondo.
+- **Cuadrícula:** cuadrícula en el fondo.
 - **Fondo:** color, trama, imagen o estilo dibujado a mano. «Transparente» exporta imágenes sin superficie de fondo.
 - **Marca de agua:** texto como «Borrador» o «Confidencial» tenue sobre todo el mapa, también al exportar e imprimir.
 
@@ -341,13 +341,25 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 
 ## Página y papel
 
-En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
+Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel** con todos los ajustes de la hoja. Permanece abierta hasta que haga clic en un tema, pulse Esc o elija **Cerrar papel**. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
 
-- Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
-- **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En el menú de papel y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
+- **Tamaño:** un tamaño de la lista o **Ilimitado** sin hoja. **Ancho** y **Alto** definen un tamaño propio.
+- **Márgenes de página:** valores predefinidos de estrecho a ancho o valores propios por lado.
+- **Color del papel:** tonos de papel, color propio o el del diseño. **Imprimir color** lo incluye al imprimir y en PDF.
+- **Guías:** margen, saltos de página y datos de la hoja en el lienzo. No se imprimen.
+- **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
 - **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
 - **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
+
+## Cuadrícula
+
+**Ajustes de cuadrícula** abre la ventana con vista previa. Hay puntos, líneas y cruces, por ejemplo como papel milimetrado.
+
+- **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan.
+- **Color** y **Opacidad:** según el papel o color propio. Si lo desea, la cuadrícula aparece también al imprimir, en PDF e imágenes.
+- **Ajustar a la cuadrícula:** los temas movidos libremente se ajustan al arrastrar. Ctrl o ⌘ al arrastrar lo suspende.
+- **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula.
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 
