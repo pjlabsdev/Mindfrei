@@ -281,3 +281,62 @@ fn dragging_past_the_left_edge_adds_earlier_days() {
     r.frame(vec![]);
     assert!(r.dates().0 < "2026-12-01", "{:?}", r.dates());
 }
+
+/// Läuft der Linienzug durch die Fläche?
+fn crosses(pts: &[Pos2], r: Rect) -> bool {
+    pts.windows(2).any(|w| Rect::from_two_pos(w[0], w[1]).intersects(r))
+}
+
+#[test]
+fn links_go_around_names() {
+    let bar = |row: f32, x: f32, w: f32| Rect::from_min_size(pos2(x, row * ROW_H + 7.0), vec2(w, 16.0));
+    let name = |b: Rect, w: f32| Rect::from_min_size(pos2(b.right() + 21.0, b.center().y - 7.5), vec2(w, 15.0));
+    let short = bar(3.0, 300.0, 4.0);
+    // Vorgänger, Nachfolger: rechts, weit rechts, zu früh, schmal; je nach unten und nach oben
+    for (a, b) in [(bar(3.0, 100.0, 80.0), bar(4.0, 230.0, 60.0)), (bar(0.0, 100.0, 80.0), bar(6.0, 400.0, 60.0)), (bar(0.0, 100.0, 80.0), bar(6.0, 60.0, 60.0)), (short, bar(5.0, 330.0, 4.0))] {
+        for (a, b) in [(a, b), (b.translate(vec2(-300.0, 0.0)), a.translate(vec2(300.0, 0.0))), (b, a)] {
+            let mut labels = vec![name(a, 120.0), name(b, 50.0)];
+            // Zeilen dazwischen tragen Namen quer über dem geraden Weg
+            let (top, bottom) = (a.top().min(b.top()), a.top().max(b.top()));
+            let mut row = top + ROW_H;
+            while row < bottom {
+                labels.push(Rect::from_min_size(pos2(b.left() - 30.0 + row / 10.0, row), vec2(70.0, 15.0)));
+                row += ROW_H;
+            }
+            let pts = route::path(a, b, Some(&labels[0]), labels.iter());
+            for l in &labels {
+                assert!(!crosses(&pts, *l), "{pts:?} läuft durch {l:?}");
+            }
+            assert!(b.expand(0.1).contains(*pts.last().unwrap()));
+        }
+    }
+    // ohne Namen im Weg bleibt der kurze Weg
+    let (a, b) = (bar(0.0, 100.0, 80.0), bar(1.0, 230.0, 60.0));
+    assert_eq!(route::path(a, b, None, [].iter()), [pos2(180.0, 15.0), pos2(237.0, 15.0), pos2(237.0, 37.0)]);
+}
+
+#[test]
+fn whole_plan_leaves_room_for_names() {
+    let mut r = Rig::new("2026-12-28", "2027-02-05");
+    let id = r.id;
+    let wide = r.a.gantt_view.day_w;
+    r.a.s.map.nodes[id].set_attr(crate::model::TASK_OWNER, Some("Projektleitung Nordwestdeutschland"));
+    // Fläche des Namens im gezeichneten Bild
+    let drawn = |r: &mut Rig| {
+        r.t += 0.1;
+        let ctx = r.a.ctx.clone().unwrap();
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(r.t), ..Default::default() };
+        let a = &mut r.a;
+        let mut out = ctx.run_ui(input, |ui| a.frame_ui(ui));
+        out.textures_delta.clear();
+        let hit = out.shapes.iter().find_map(|c| match &c.shape {
+            egui::Shape::Text(t) if t.galley.text().starts_with("Projektleitung") && c.clip_rect.width() < 1400.0 => Some((t.visual_bounding_rect(), c.clip_rect)),
+            _ => None,
+        });
+        hit.expect("Name fehlt im Diagramm")
+    };
+    r.frame(vec![]);
+    let (text, clip) = drawn(&mut r);
+    assert!(text.right() <= clip.right(), "{text:?} ragt aus {clip:?}");
+    assert!(r.a.gantt_view.day_w < wide);
+}

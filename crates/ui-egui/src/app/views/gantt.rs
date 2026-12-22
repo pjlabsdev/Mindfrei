@@ -7,6 +7,8 @@ mod axis;
 mod calendar;
 mod drag;
 mod links;
+mod names;
+mod route;
 mod rows;
 mod track;
 mod zoom;
@@ -22,6 +24,10 @@ mod tests;
 /// Breite der Namensspalte und Höhe einer Zeile
 const NAME_W: f32 = 280.0;
 const ROW_H: f32 = 30.0;
+/// Breite und Höhe der Raute eines Meilensteins
+const DIAMOND: f32 = ROW_H - 12.0;
+/// Freier Rand rechts und unten
+const MARGIN: f32 = 20.0;
 
 impl Mindfrei {
     pub(in crate::app) fn gantt_view(&mut self, ui: &mut Ui) {
@@ -123,11 +129,17 @@ impl Mindfrei {
         let (min, max) = drag.map_or((min, max), |d| (d.min, max.max(d.max).min(d.min + 3650)));
         let days = (max - min) as f32;
         let name_w = if paper.is_some() { self.gantt_paper_names(ui, rows) } else { NAME_W };
+        let owners = self.gantt_owners(ui, rows, k.dim, (min, max));
+        // Platz der Zeitachse; dahinter bleibt ein schmaler Rand
+        let room = ui.available_width() - name_w - MARGIN;
         // lange Zeiträume auf Papier zusammenschieben statt über das Blatt hinaus zu zeichnen
-        let fit = ((ui.available_width() - name_w - 10.0) / days).clamp(if paper.is_some() { 1.2 } else { 6.0 }, 40.0);
+        let fit = names::fit(owners.values(), days, room).clamp(if paper.is_some() { 1.2 } else { 6.0 }, 40.0);
         let day_w = drag.map_or(if self.gantt.day_w > 0.0 { self.gantt.day_w } else { fit }, |d| d.day_w);
-        // breite Skala: Zeitachse füllt die Fläche
-        let max = if drag.is_none() && self.gantt.day_w > 0.0 { max.max(min + ((ui.available_width() - name_w - 20.0) / day_w) as i64).min(min + 3650) } else { max };
+        // das Raster reicht bis hinter den letzten Namen, bei fester Skala füllt es die Fläche
+        let reach = names::reach(owners.values(), day_w);
+        let filled = if drag.is_none() && self.gantt.day_w > 0.0 { reach.max(room) } else { reach };
+        // auf Papier endet ein gewählter Zeitraum genau am letzten Tag
+        let max = if paper.as_ref().is_some_and(|p| p.to.is_some()) { max } else { max.max(min + (filled / day_w) as i64).min(min + 3650) };
         let days = (max - min) as f32;
         self.gantt_view.day_w = day_w;
         let mut scroll = egui::ScrollArea::both().auto_shrink([false, false]);
@@ -142,7 +154,7 @@ impl Mindfrei {
         }
         let head = self.gantt.head();
         scroll.show_viewport(ui, |ui, view| {
-            let total = vec2(name_w + days * day_w + 20.0, head + rows.len() as f32 * ROW_H + 20.0);
+            let total = vec2(name_w + (days * day_w + MARGIN).max(reach), head + rows.len() as f32 * ROW_H + MARGIN);
             let (area, _) = ui.allocate_exact_size(total, Sense::hover());
             // sichtbarer Ausschnitt: hier stehen Kopf und Namensspalte
             let seen = Rect::from_min_size(area.min + view.min.to_vec2(), view.size());
@@ -169,12 +181,16 @@ impl Mindfrei {
                 let sd = r.start.or(r.end).unwrap_or(min);
                 let ed = r.end.or(r.start).unwrap_or(sd);
                 if !r.summary && crate::more::is_milestone(&self.s.map.nodes[r.id]) {
-                    Rect::from_center_size(pos2(ax.x(ed.clamp(min, max)) + day_w / 2.0, y + ROW_H / 2.0), Vec2::splat(ROW_H - 12.0))
+                    Rect::from_center_size(pos2(ax.x(ed.clamp(min, max)) + day_w / 2.0, y + ROW_H / 2.0), Vec2::splat(DIAMOND))
                 } else {
                     Rect::from_min_max(pos2(ax.x(sd), y + 7.0), pos2(ax.x(ed + 1).max(ax.x(sd) + 2.0), y + ROW_H - 7.0))
                 }
             };
             let bars: HashMap<NodeId, Rect> = rows.iter().enumerate().map(|(i, r)| (r.id, place(i, r))).collect();
+            // auf Papier enden Balken am Rand des gewählten Zeitraums
+            let shown = |whole: Rect| if paper.is_some() { whole.intersect(span) } else { whole };
+            let names_at = owners.iter().map(|(&id, o)| (id, o.rect(shown(bars[&id]), paper.is_some()))).collect();
+            let places = links::Places { bars, names: names_at };
             // erst alle Zeilen, dann die Verknüpfungen, darüber Namen und Balken
             let mut row_resp = Vec::with_capacity(rows.len());
             for (i, r) in rows.iter().enumerate() {
@@ -191,12 +207,11 @@ impl Mindfrei {
             }
             let today = today_days();
             // auf Papier nur Pfeile, die ganz im gewählten Zeitraum liegen
-            let links: Vec<_> = links.iter().filter(|l| paper.is_none() || [l.from, l.to].iter().all(|id| bars.get(id).is_some_and(|b| span.contains_rect(*b)))).copied().collect();
-            self.gantt_links_draw(ui, &chart, k, &links, &bars, critical);
+            let links: Vec<_> = links.iter().filter(|l| paper.is_none() || [l.from, l.to].iter().all(|id| places.bars.get(id).is_some_and(|b| span.contains_rect(*b)))).copied().collect();
+            self.gantt_links_draw(ui, &chart, k, &links, &places, critical);
             for (r, resp) in rows.iter().zip(row_resp) {
-                let whole = bars[&r.id];
-                // auf Papier enden Balken am Rand des gewählten Zeitraums
-                let bar = if paper.is_some() { whole.intersect(span) } else { whole };
+                let whole = places.bars[&r.id];
+                let bar = shown(whole);
                 let done = ((whole.left() + whole.width() * r.progress - bar.left()) / bar.width().max(0.1)).clamp(0.0, 1.0);
                 let y = bar.center().y;
                 let late = self.gantt_overdue(r, today);
@@ -226,13 +241,8 @@ impl Mindfrei {
                         chart.rect_stroke(bar, 4.0, Stroke::new(1.5, links::CRITICAL), egui::StrokeKind::Outside);
                     }
                 }
-                if let Some(o) = self.s.map.nodes[r.id].attr(crate::model::TASK_OWNER) {
-                    // rechts neben dem Griff zum Verknüpfen
-                    let left = if paper.is_some() { bar.right() + 6.0 } else { links::handle(bar, false).right() + 3.0 };
-                    let at = chart.text(pos2(left, y), Align2::LEFT_CENTER, o, FontId::proportional(11.5), k.dim);
-                    if let Some(a) = self.paper.as_mut().and_then(|pv| pv.area.as_mut()) {
-                        a.max.x = a.max.x.max(at.right() + 6.0);
-                    }
+                if let (Some(o), Some(at)) = (owners.get(&r.id), places.names.get(&r.id)) {
+                    chart.galley(at.min, o.text.clone(), k.dim);
                 }
                 if !r.summary && paper.is_none() {
                     self.gantt_link_handle(ui, &chart, k, bar, r.id, resp.contains_pointer());
@@ -252,7 +262,7 @@ impl Mindfrei {
                 }
             }
             let target = ui.input(|i| i.pointer.latest_pos()).filter(|at| at.y >= top.max(chart.clip_rect().top()) && at.y < bottom).and_then(|at| rows.get(((at.y - top) / ROW_H) as usize)).filter(|r| !r.summary).map(|r| r.id);
-            self.gantt_link_drag(ui, &chart, k, &bars, target);
+            self.gantt_link_drag(ui, &chart, k, &places, target);
         });
     }
 

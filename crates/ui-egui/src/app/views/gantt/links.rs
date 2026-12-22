@@ -2,6 +2,7 @@
 //! vorhandene anklicken und lösen.
 
 use super::*;
+use super::route::path;
 use crate::plan::Link;
 
 /// Farbe des kritischen Pfads.
@@ -18,19 +19,16 @@ pub(in crate::app) struct GanttLinks {
     pub sel: Option<(NodeId, NodeId)>,
 }
 
-/// Linienzug vom Ende des Vorgängers `a` zum Nachfolger `b`, mit der Pfeilspitze am letzten Punkt.
-pub(super) fn path(a: Rect, b: Rect) -> Vec<Pos2> {
-    let (ay, by) = (a.center().y, b.center().y);
-    let down = by >= ay;
-    let into = b.left() + (b.width() / 2.0).min(7.0);
-    if into >= a.right() + 2.0 {
-        // Nachfolger liegt rechts: waagrecht bis über ihn, dann von oben (oder unten) hinein
-        vec![pos2(a.right(), ay), pos2(into, ay), pos2(into, if down { b.top() } else { b.bottom() })]
-    } else {
-        // Nachfolger beginnt zu früh (z. B. aus einer anderen Datei): außen herum von links
-        let mid = if down { a.bottom() + 5.0 } else { a.top() - 5.0 };
-        let (x1, x2) = (a.right() + 7.0, b.left() - 10.0);
-        vec![pos2(a.right(), ay), pos2(x1, ay), pos2(x1, mid), pos2(x2, mid), pos2(x2, by), pos2(b.left(), by)]
+/// Wo Balken und die Namen daneben im aktuellen Bild stehen.
+pub(super) struct Places {
+    pub bars: HashMap<NodeId, Rect>,
+    pub names: HashMap<NodeId, Rect>,
+}
+
+impl Places {
+    /// Weg der Verknüpfung; `None`, wenn eine der Aufgaben nicht zu sehen ist.
+    fn path(&self, from: NodeId, to: NodeId) -> Option<Vec<Pos2>> {
+        Some(path(*self.bars.get(&from)?, *self.bars.get(&to)?, self.names.get(&from), self.names.values()))
     }
 }
 
@@ -51,10 +49,9 @@ pub(super) fn handle(bar: Rect, diamond: bool) -> Rect {
 
 impl Mindfrei {
     /// Zeichnet alle Abhängigkeiten; ein Klick wählt eine aus, Entf oder das Kontextmenü löst sie.
-    pub(super) fn gantt_links_draw(&mut self, ui: &mut Ui, p: &egui::Painter, k: &Tok, links: &[Link], bars: &HashMap<NodeId, Rect>, critical: &HashSet<NodeId>) {
+    pub(super) fn gantt_links_draw(&mut self, ui: &mut Ui, p: &egui::Painter, k: &Tok, links: &[Link], at: &Places, critical: &HashSet<NodeId>) {
         for l in links {
-            let (Some(&a), Some(&b)) = (bars.get(&l.from), bars.get(&l.to)) else { continue };
-            let pts = path(a, b);
+            let Some(pts) = at.path(l.from, l.to) else { continue };
             let key = (l.from, l.to);
             let mut hovered = false;
             let mut remove = false;
@@ -110,14 +107,14 @@ impl Mindfrei {
 
     /// Entstehende Verknüpfung bis zum Zeiger zeichnen und beim Loslassen anlegen. `target` ist die
     /// Aufgabe in der Zeile unter dem Zeiger.
-    pub(super) fn gantt_link_drag(&mut self, ui: &Ui, p: &egui::Painter, k: &Tok, bars: &HashMap<NodeId, Rect>, target: Option<NodeId>) {
+    pub(super) fn gantt_link_drag(&mut self, ui: &Ui, p: &egui::Painter, k: &Tok, places: &Places, target: Option<NodeId>) {
         let Some(from) = self.gantt_links.from else { return };
-        let (Some(a), Some(at)) = (bars.get(&from), ui.input(|i| i.pointer.latest_pos())) else { return };
+        let (Some(a), Some(at)) = (places.bars.get(&from), ui.input(|i| i.pointer.latest_pos())) else { return };
         let target = target.filter(|&t| t != from);
         let start = pos2(a.right(), a.center().y);
-        match target.and_then(|t| bars.get(&t)) {
-            Some(b) => {
-                arrow(p, &path(*a, *b), Stroke::new(1.5, k.accent));
+        match target.and_then(|t| places.bars.get(&t).zip(places.path(from, t))) {
+            Some((b, pts)) => {
+                arrow(p, &pts, Stroke::new(1.5, k.accent));
                 p.rect_stroke(b.expand(2.0), 5.0, Stroke::new(1.5, k.accent), egui::StrokeKind::Outside);
             }
             None => arrow(p, &[start, at], Stroke::new(1.5, k.accent)),
