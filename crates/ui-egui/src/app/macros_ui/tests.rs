@@ -82,7 +82,7 @@ fn record_the_side_panel_and_dragging() {
     let mut frame = |a: &mut Mindfrei, modifiers: Modifiers, mut events: Vec<egui::Event>| {
         time += 0.1;
         events.insert(0, egui::Event::ModifiersChanged(modifiers));
-        let screen_rect = Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0)));
+        let screen_rect = Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1400.0)));
         let mut out = ctx.run_ui(egui::RawInput { screen_rect, time: Some(time), events, ..Default::default() }, |ui| a.frame_ui(ui));
         out.textures_delta.clear();
         let texts = out.shapes.iter().filter_map(|s| match &s.shape {
