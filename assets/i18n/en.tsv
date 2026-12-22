@@ -2849,6 +2849,13 @@ Eingeklappte Äste aufklappen	Expand collapsed branches
 Zeitraum	Period
 Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date such as 30.12.2026 or just 30.12; empty = everything
 Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date such as 30.12.2026 or just 30.12; Mindfrei adds the year
+Datum im Kalender wählen	Choose date in the calendar
+Voriges Jahr	Previous year
+Voriger Monat	Previous month
+Nächster Monat	Next month
+Nächstes Jahr	Next year
+Heute: {}	Today: {}
+Datum entfernen	Remove date
 Mit ausgeben	Include
 Aktuelle	Current
 Auswahl	Selection

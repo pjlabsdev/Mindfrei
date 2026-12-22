@@ -216,7 +216,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Tarefa
 
-**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. Digite uma data como 2026-12-30, 20261230 ou 30.12.2026; ela é salva assim que estiver completa. O ano pode ser omitido: com 30.12 ou 3012, o ano adequado aparece em cinza logo depois e vale ao pressionar Tab ou Enter ou clicar fora. No fim, é a próxima vez depois do início; nos outros casos, a data fica no máximo três meses no passado. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
+**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. Digite uma data como 2026-12-30, 20261230 ou 30.12.2026; ela é salva assim que estiver completa. O ano pode ser omitido: com 30.12 ou 3012, o ano adequado aparece em cinza logo depois e vale ao pressionar Tab ou Enter ou clicar fora. No fim, é a próxima vez depois do início; nos outros casos, a data fica no máximo três meses no passado. Com o botão de calendário ao lado do campo, você escolhe o dia com um clique e muda de mês com as setas ou a roda do mouse. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
 
 ## Lembrete
 
