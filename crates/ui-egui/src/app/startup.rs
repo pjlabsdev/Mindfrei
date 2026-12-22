@@ -9,7 +9,9 @@ impl Mindfrei {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
             mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
             mindfrei_core::sheet::set_library_dir(dir.join("Normblätter"));
-            mindfrei_core::colors::set_file(dir.join("Farben.json"));
+            if std::env::var_os("MINDFREI_FARBEN").is_none() {
+                mindfrei_core::colors::set_file(dir.join("Farben.json"));
+            }
         }
         let settings: Settings = cc
             .storage

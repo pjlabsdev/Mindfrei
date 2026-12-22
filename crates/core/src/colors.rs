@@ -22,19 +22,20 @@ pub struct SavedColor {
 
 static FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-/// Datei der eigenen Farben festlegen (die App nimmt ihren Datenordner).
+/// Datei der eigenen Farben festlegen; sie gilt vor `MINDFREI_FARBEN`, damit Tests nie die
+/// Farben des Benutzers anfassen.
 pub fn set_file(p: PathBuf) {
     let _ = FILE.set(p);
 }
 
-/// Datei der eigenen Farben: `MINDFREI_FARBEN`, sonst die festgelegte, sonst im
+/// Datei der eigenen Farben: die festgelegte, sonst `MINDFREI_FARBEN`, sonst im
 /// plattformüblichen Datenordner (neben den Normblättern).
 pub fn file() -> Option<PathBuf> {
-    if let Some(f) = std::env::var_os("MINDFREI_FARBEN") {
-        return Some(PathBuf::from(f));
-    }
     if let Some(f) = FILE.get() {
         return Some(f.clone());
+    }
+    if let Some(f) = std::env::var_os("MINDFREI_FARBEN") {
+        return Some(PathBuf::from(f));
     }
     crate::sheet::data_base().map(|b| b.join("Farben.json"))
 }
