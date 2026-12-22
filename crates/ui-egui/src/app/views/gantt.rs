@@ -8,6 +8,7 @@ mod calendar;
 mod drag;
 mod links;
 mod rows;
+mod track;
 mod zoom;
 pub use axis::GanttShow;
 pub(in crate::app) use drag::GanttDrag;
@@ -27,6 +28,7 @@ impl Mindfrei {
         let (t, k) = self.ui_theme();
         self.gantt_drag_cancel(ui);
         self.gantt_link_keys(ui);
+        self.gantt_progress_cancel(ui);
         let drag = self.gantt_drag;
         let map = &self.s.map;
         let links = crate::plan::links(map);
@@ -34,6 +36,9 @@ impl Mindfrei {
         let preview: HashMap<NodeId, crate::plan::Dates> = drag.map(|d| std::iter::once((d.id, d.dates())).chain(d.pushed(map, &links)).collect()).unwrap_or_default();
         let dates = |id: NodeId| preview.get(&id).copied().unwrap_or_else(|| crate::plan::dates_of(&map.nodes[id]));
         let mut rows = rows::rows(map, dates, &self.gantt_view.closed);
+        if let Some((id, now)) = self.gantt_view.progress {
+            rows.iter_mut().filter(|r| r.id == id).for_each(|r| r.progress = now);
+        }
         let critical: HashSet<NodeId> = if self.gantt.critical {
             // auch zugeklappte Aufgaben zählen
             let tasks: Vec<_> = crate::plan::tasks(map).into_iter().map(|(id, _)| (id, dates(id))).collect();
@@ -73,7 +78,7 @@ impl Mindfrei {
                     if ui.sys_checkbox(&mut show_critical, crate::i18n::tr("Kritischer Pfad")).tip(crate::i18n::tr("Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles")).changed() {
                         tool = Some("view.ganttCritical");
                     }
-                    if let Some(cmd) = self.gantt_scale_tools(ui) {
+                    if let Some(cmd) = self.gantt_track_menu(ui).or(self.gantt_scale_tools(ui)) {
                         tool = Some(cmd);
                     }
                     ui.label(RichText::new(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)")).size(11.5).color(k.dim));
@@ -93,6 +98,7 @@ impl Mindfrei {
         // Ansicht gewechselt oder Punkt gelöscht, während gezogen wurde
         if !ui.input(|i| i.pointer.any_down()) {
             self.gantt_drag = None;
+            self.gantt_view.progress = None;
             if !self.gantt_links.by_click {
                 self.gantt_links.from = None;
             }
@@ -183,6 +189,7 @@ impl Mindfrei {
                 names.line_segment([row.left_bottom(), row.right_bottom()], Stroke::new(0.5, k.border));
                 row_resp.push(resp);
             }
+            let today = today_days();
             // auf Papier nur Pfeile, die ganz im gewählten Zeitraum liegen
             let links: Vec<_> = links.iter().filter(|l| paper.is_none() || [l.from, l.to].iter().all(|id| bars.get(id).is_some_and(|b| span.contains_rect(*b)))).copied().collect();
             self.gantt_links_draw(ui, &chart, k, &links, &bars, critical);
@@ -192,7 +199,8 @@ impl Mindfrei {
                 let bar = if paper.is_some() { whole.intersect(span) } else { whole };
                 let done = ((whole.left() + whole.width() * r.progress - bar.left()) / bar.width().max(0.1)).clamp(0.0, 1.0);
                 let y = bar.center().y;
-                self.gantt_name(ui, &names, t, k, r, (seen.left(), y, name_w));
+                let late = self.gantt_overdue(r, today);
+                self.gantt_name(ui, &names, if late { links::CRITICAL } else { t.text }, k, r, (seen.left(), y, name_w));
                 // Arbeitstage rechts in der Namensspalte
                 if let (Some(a), Some(b)) = (r.start, r.end) {
                     names.text(pos2(chart_left - 8.0, y), Align2::RIGHT_CENTER, crate::i18n::trf("{} AT", &[&crate::more::workdays(a, b)]), FontId::proportional(10.5), k.dim);
@@ -203,6 +211,7 @@ impl Mindfrei {
                     (true, true) => links::CRITICAL,
                     (true, false) => k.dim,
                 };
+                self.gantt_baseline(&chart, k, bar, r.id, ax);
                 if r.summary {
                     rows::draw_summary(&chart, bar, done, col, t.background);
                 } else if crate::more::is_milestone(&self.s.map.nodes[r.id]) {
@@ -212,6 +221,9 @@ impl Mindfrei {
                     chart.rect_filled(bar, 4.0, draw::mix(t.background, col, 0.45));
                     if done > 0.0 {
                         chart.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * done, bar.height())), 4.0, col);
+                    }
+                    if late {
+                        chart.rect_stroke(bar, 4.0, Stroke::new(1.5, links::CRITICAL), egui::StrokeKind::Outside);
                     }
                 }
                 if let Some(o) = self.s.map.nodes[r.id].attr(crate::model::TASK_OWNER) {
@@ -225,6 +237,7 @@ impl Mindfrei {
                 if !r.summary && paper.is_none() {
                     self.gantt_link_handle(ui, &chart, k, bar, r.id, resp.contains_pointer());
                     self.gantt_bar_input(ui, &chart, bar, r.id, (r.start, r.end), ax);
+                    self.gantt_progress_handle(ui, &chart, k, bar, r, resp.contains_pointer());
                 }
                 if resp.clicked() {
                     self.gantt_pick(r.id);
@@ -254,7 +267,7 @@ impl Mindfrei {
     }
 
     /// Name in der Namensspalte, bei Punkten mit Aufgaben darunter mit Dreieck zum Zuklappen.
-    fn gantt_name(&mut self, ui: &mut Ui, p: &egui::Painter, t: &Theme, k: &Tok, r: &rows::Row, (left, y, name_w): (f32, f32, f32)) {
+    fn gantt_name(&mut self, ui: &mut Ui, p: &egui::Painter, color: Color32, k: &Tok, r: &rows::Row, (left, y, name_w): (f32, f32, f32)) {
         // tiefe Ebenen rücken nicht über die halbe Spalte hinaus ein
         let indent = (self.s.map.depth(r.id) as f32 * 14.0).min(name_w / 2.0);
         let x = left + 6.0 + indent;
@@ -271,9 +284,9 @@ impl Mindfrei {
             }
         }
         let name = self.s.map.nodes[r.id].text.replace('\n', " ");
-        let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(r.summary || draw::is_bold(&self.s.map, r.id, self.s.map.depth(r.id)))), t.text);
+        let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(r.summary || draw::is_bold(&self.s.map, r.id, self.s.map.depth(r.id)))), color);
         job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - if self.paper.is_some() { 60.0 } else { 50.0 } - indent);
         let g = p.layout_job(job);
-        p.galley(pos2(x, y - g.size().y / 2.0), g, t.text);
+        p.galley(pos2(x, y - g.size().y / 2.0), g, color);
     }
 }

@@ -3258,3 +3258,18 @@ Gantt: Zeitskala Tage	Gantt: escala dias
 Gantt: Zeitskala Wochen	Gantt: escala semanas
 Gantt: Zeitskala Monate	Gantt: escala meses
 Gantt: zum heutigen Tag rollen	Gantt: rolar até hoje
+Plan festhalten	Guardar plano
+Festgehaltenen Plan löschen	Excluir plano guardado
+Soll-Ist	Previsto/real
+Jetzigen Plan festhalten	Guardar o plano atual
+Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Guarda as datas de todas as tarefas; uma barra fina mostra depois o que mudou
+Ursprünglichen Plan zeigen	Mostrar plano original
+Überfälliges rot zeigen	Mostrar atrasos em vermelho
+Fortschritt {} % (ziehen)	Progresso {} % (arrastar)
+{} AT später als geplant	{} DU depois do previsto
+{} AT früher als geplant	{} DU antes do previsto
+Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plano guardado: os deslocamentos aparecem abaixo das barras
+Gantt: jetzigen Plan festhalten	Gantt: guardar o plano atual
+Gantt: festgehaltenen Plan löschen	Gantt: excluir plano guardado
+Gantt: ursprünglichen Plan ein/aus	Gantt: plano original liga/desliga
+Gantt: Überfälliges rot ein/aus	Gantt: atrasos em vermelho liga/desliga

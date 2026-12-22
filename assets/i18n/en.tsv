@@ -3258,3 +3258,18 @@ Gantt: Zeitskala Tage	Gantt: time scale days
 Gantt: Zeitskala Wochen	Gantt: time scale weeks
 Gantt: Zeitskala Monate	Gantt: time scale months
 Gantt: zum heutigen Tag rollen	Gantt: scroll to today
+Plan festhalten	Keep plan
+Festgehaltenen Plan löschen	Delete kept plan
+Soll-Ist	Plan vs. actual
+Jetzigen Plan festhalten	Keep current plan
+Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Remembers the dates of all tasks; a thin bar then shows what has shifted
+Ursprünglichen Plan zeigen	Show original plan
+Überfälliges rot zeigen	Show overdue tasks in red
+Fortschritt {} % (ziehen)	Progress {} % (drag)
+{} AT später als geplant	{} WD later than planned
+{} AT früher als geplant	{} WD earlier than planned
+Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plan kept: shifts now show below the bars
+Gantt: jetzigen Plan festhalten	Gantt: keep current plan
+Gantt: festgehaltenen Plan löschen	Gantt: delete kept plan
+Gantt: ursprünglichen Plan ein/aus	Gantt: original plan on/off
+Gantt: Überfälliges rot ein/aus	Gantt: overdue in red on/off

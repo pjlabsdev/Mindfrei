@@ -13,8 +13,8 @@ pub(in crate::app) enum Part {
     End,
 }
 
-/// Laufendes Ziehen. Zeitraum und Tagesbreite bleiben dabei stehen, damit sich der Balken nicht
-/// unter dem Zeiger wegbewegt.
+/// Laufendes Ziehen. Tagesbreite und Beginn der Zeitachse bleiben dabei stehen, damit sich der
+/// Balken nicht unter dem Zeiger wegbewegt; nur am linken Rand kommen frühere Tage dazu.
 #[derive(Clone, Copy, Debug)]
 pub(in crate::app) struct GanttDrag {
     pub id: NodeId,
@@ -22,13 +22,15 @@ pub(in crate::app) struct GanttDrag {
     /// Daten vor dem Ziehen (Tagnummern)
     pub start: Option<i64>,
     pub end: Option<i64>,
-    /// Zeiger beim Anfassen, in Tagen ab Beginn der Zeitachse
-    pub grab: f32,
+    /// Tag unter dem Zeiger beim Anfassen (Tagnummer mit Bruchteil)
+    pub grab: f64,
     /// Verschiebung in ganzen Tagen
     pub delta: i64,
     pub min: i64,
     pub max: i64,
     pub day_w: f32,
+    /// angefangener Tag beim Erweitern nach links
+    pub ahead: f32,
 }
 
 impl GanttDrag {
@@ -107,17 +109,23 @@ impl Mindfrei {
                 self.pick_topic(id);
                 self.run("node.taskEdit");
             }
-            let day_at = |x: f32| (x - ax.x0) / ax.day_w;
+            let day_at = |x: f32| ax.min as f64 + f64::from((x - ax.x0) / ax.day_w);
             if r.drag_started_by(egui::PointerButton::Primary) {
                 if let Some(p) = ui.input(|i| i.pointer.press_origin()) {
                     self.pick_topic(id);
                     self.gantt_links = GanttLinks::default();
-                    self.gantt_drag = Some(GanttDrag { id, part, start: s, end: e, grab: day_at(p.x), delta: 0, min: ax.min, max: ax.max, day_w: ax.day_w });
+                    self.gantt_drag = Some(GanttDrag { id, part, start: s, end: e, grab: day_at(p.x), delta: 0, min: ax.min, max: ax.max, day_w: ax.day_w, ahead: 0.0 });
                 }
             }
             let Some(mut drag) = self.gantt_drag.filter(|d| d.id == id && d.part == part) else {
                 if let (Some(a), Some(b), None) = (s.or(e), e.or(s), self.gantt_drag) {
-                    r.on_hover_text(span_text(a, b));
+                    // mit festgehaltenem Plan auch die Abweichung
+                    let late = match crate::plan::delay(&self.s.map.nodes[id]).unwrap_or(0) {
+                        0 => String::new(),
+                        n if n > 0 => format!("\n{}", crate::i18n::trf("{} AT später als geplant", &[&n])),
+                        n => format!("\n{}", crate::i18n::trf("{} AT früher als geplant", &[&-n])),
+                    };
+                    r.on_hover_text(span_text(a, b) + &late);
                 }
                 continue;
             };
@@ -128,7 +136,15 @@ impl Mindfrei {
                     self.gantt_drag = Some(drag);
                     ui.ctx().request_repaint();
                 }
-                if r.dragged() {
+                // ganz links angekommen: frühere Tage davorsetzen, ab dem nächsten Bild sichtbar
+                let clip = chart.clip_rect();
+                if r.dragged() && p.x < clip.left() && ax.x0 >= clip.left() - 0.5 {
+                    drag.ahead += (clip.left() - p.x).min(6.0) / ax.day_w;
+                    drag.min -= drag.ahead.floor() as i64;
+                    drag.ahead = drag.ahead.fract();
+                    self.gantt_drag = Some(drag);
+                    ui.ctx().request_repaint();
+                } else if r.dragged() {
                     scroll_along(ui, chart.clip_rect(), p);
                 }
             }

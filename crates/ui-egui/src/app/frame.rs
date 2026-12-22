@@ -277,6 +277,8 @@ impl Mindfrei {
             gantt_year: self.gantt.year,
             gantt_weeks: self.gantt.weeks,
             gantt_critical: self.gantt.critical,
+            gantt_baseline: self.gantt.baseline,
+            gantt_overdue: self.gantt.overdue,
             gantt_day_w: self.gantt.day_w,
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
