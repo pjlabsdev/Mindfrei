@@ -11,7 +11,7 @@ mod gantt;
 mod presentation;
 pub use presentation::*;
 pub use gantt::GanttShow;
-pub(super) use gantt::{GanttDrag, GanttLinks, GanttView, DAY_W, SCALES as GANTT_SCALES};
+pub(super) use gantt::{current_day, GanttDrag, GanttLinks, GanttView, DAY_W, SCALES as GANTT_SCALES};
 
 impl Mindfrei {
 
