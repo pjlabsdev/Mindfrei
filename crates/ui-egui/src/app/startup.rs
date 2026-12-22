@@ -9,6 +9,9 @@ impl Mindfrei {
             let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
             mindfrei_core::spell::set_personal_path(dir.join("Wörterbuch.txt"));
             mindfrei_core::sheet::set_library_dir(dir.join("Normblätter"));
+            if std::env::var_os("MINDFREI_FARBEN").is_none() {
+                mindfrei_core::colors::set_file(dir.join("Farben.json"));
+            }
         }
         let settings: Settings = cc
             .storage
@@ -39,6 +42,9 @@ impl Mindfrei {
     pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
+        // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
+        #[cfg(test)]
+        mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -77,6 +83,7 @@ impl Mindfrei {
             keytips: Default::default(),
             pending_copy: None,
             edit: None,
+            label_edit: None,
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,
@@ -162,6 +169,9 @@ impl Mindfrei {
             tb_sel: None,
             tb_edit: None,
             sheet_dlg: None,
+            color_dlg: None,
+            own_colors: Default::default(),
+            recent_colors: settings.recent_colors.clone(),
             tb_cells: Vec::new(),
             focus_note: false,
             focus_link: false,

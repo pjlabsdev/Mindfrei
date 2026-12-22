@@ -31,7 +31,7 @@ impl Mindfrei {
                 ui.add_space(6.0);
                 ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));
                 ui.label(crate::i18n::tr("Menüband nach dem Vorbild von GridCraft (MIT/Apache-2.0)"));
-                ui.label(crate::i18n::trf("Schriften: {} (SIL Open Font License)", &[&crate::fonts::FONTS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")]));
+                ui.label(crate::i18n::trf("Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)", &[&crate::fonts::FONTS.len()]));
                 if let Some(name) = Self::system_ui_font() {
                     ui.label(crate::i18n::trf("Oberfläche: {} (Systemschrift, nicht mitgeliefert)", &[&crate::i18n::tr_dyn(name)]));
                 }

@@ -241,6 +241,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Format übertragen", "format.painter"),
     ("Format übertragen auf mehrere Ziele", "format.painterMulti"),
     ("Kursiv", "node.italic"),
+    ("Unterstrichen", "node.underline"),
     ("Schrift größer", "font.bigger"),
     ("Schrift kleiner", "font.smaller"),
     ("Schrift um 1 pt größer", "font.biggerPt"),

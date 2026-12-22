@@ -36,7 +36,27 @@ pub(crate) struct ImageEntry {
     pub(super) rgba: Option<egui::ColorImage>,
 }
 
+/// Kleine Bilder bleiben, wie sie sind, große auf höchstens `side` Pixel je Seite.
+fn shrink(img: &image::DynamicImage, side: u32) -> image::RgbaImage {
+    if img.width().max(img.height()) > side { img.thumbnail(side, side).to_rgba8() } else { img.to_rgba8() }
+}
+
+/// Längste Seite für ein weiteres Bild, wenn schon `pixels` Bildpunkte im Speicher liegen (je 4 Byte):
+/// scharf auf hochauflösenden Bildschirmen, bei Maps mit sehr vielen Bildern sparsamer.
+fn side_for(pixels: usize) -> u32 {
+    match pixels / (1024 * 1024) {
+        0..=23 => 2048,
+        24..=47 => 1024,
+        _ => 720,
+    }
+}
+
 impl ImageCache {
+    fn max_side(&self) -> u32 {
+        let area = |[w, h]: [usize; 2]| w * h;
+        let pixels = self.entries.borrow().values().flatten().map(|e| e.tex.as_ref().map(|t| area(t.resolution())).or(e.rgba.as_ref().map(|c| area(c.resolution()))).unwrap_or(0)).sum();
+        side_for(pixels)
+    }
     pub(super) fn load(&self, key: &str) {
         let slot = slot(key);
         if self.entries.borrow().contains_key(slot.as_ref()) {
@@ -67,7 +87,7 @@ impl ImageCache {
                     img.write_to(&mut out, image::ImageFormat::Png).ok()?;
                     (out.into_inner(), "image/png")
                 };
-                let small = img.thumbnail(720, 560).to_rgba8();
+                let small = shrink(&img, self.max_side());
                 let size = (img.width() as f32, img.height() as f32);
                 let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
                 return Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) });
@@ -90,7 +110,7 @@ impl ImageCache {
                 } else {
                     (bytes, mime)
                 };
-                let small = img.thumbnail(720, 560).to_rgba8();
+                let small = shrink(&img, self.max_side());
                 let size = (img.width() as f32, img.height() as f32);
                 let ci = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
                 Some(ImageEntry { size, tex: None, bytes, mime, rgba: Some(ci) })
@@ -204,4 +224,19 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         pen.out
     };
     svg_document(&build, &framed, theme, crate::theme::is_no_color(map.style.background.as_deref()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn many_images_use_less_memory_each() {
+        let big = image::DynamicImage::new_rgba8(3000, 1500);
+        assert_eq!(shrink(&big, side_for(0)).dimensions(), (2048, 1024));
+        assert_eq!(shrink(&big, side_for(30 << 20)).width(), 1024);
+        assert_eq!(shrink(&big, side_for(500 << 20)).width(), 720);
+        let small = image::DynamicImage::new_rgba8(300, 200);
+        assert_eq!(shrink(&small, 2048).dimensions(), (300, 200));
+    }
 }

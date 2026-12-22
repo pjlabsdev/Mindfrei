@@ -341,7 +341,7 @@ impl Scene<'_> {
             let text = self.map.nodes[sm.id].summary.clone().unwrap_or_default();
             let mut y = r.top() + 5.0 * z;
             for l in text.lines() {
-                pen.text(pos2(r.center().x, y), Align2::CENTER_TOP, l, 13.0 * z, true, tcol);
+                self.label_text(pen, pos2(r.center().x, y), Align2::CENTER_TOP, l, 13.0, mindfrei_core::textfmt::summary(&self.map.nodes[sm.id]), tcol);
                 y += 18.0 * z;
             }
         }

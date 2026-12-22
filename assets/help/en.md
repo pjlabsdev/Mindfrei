@@ -258,13 +258,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Summary
 
-**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Double-click the label to change it. Another click on the button removes the summary.
+**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set bold, italic and underline in the properties pane. Another click on the button removes the summary.
 
 # Formatting text and topics {#format}
 
 ## Font (Home tab)
 
-- Font and font size for the selected topics. Mindfrei ships 20 fonts (sans serif, serif, monospace, handwriting), so maps look the same on every computer.
+- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5.
 - `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
 - Bold `⌘B`, italic `⌘I`, underline `⌘U`, strikethrough.
 - Font color and highlight (fill color of the topic, also “No color”).
@@ -282,6 +282,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Branch line:** width, dash style and arrow of the line leading to this topic.
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.
 - **Marker:** colored background like a highlighter pen.
+
+## Choosing colors and saving them as templates
+
+Every color choice ends with the color wheel or **More colors …**. There you can set any RGB color: in the color field, as hue, saturation and brightness, as red, green and blue (0–255) or as a hex value.
+
+- **Save as a template:** set the color, enter a name under “Custom colors” and click **Save**. The color is then available in every color menu and in every map.
+- **Rename, replace, delete:** click the custom color in the window, change its name or color and choose the matching button.
 
 ## Saving your own designs
 
@@ -519,7 +526,7 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map.
+- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
 - **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default).

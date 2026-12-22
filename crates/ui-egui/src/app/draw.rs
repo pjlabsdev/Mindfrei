@@ -90,7 +90,7 @@ thread_local! {
 /// Schrift eines Punkts: eigene, sonst die der Map.
 pub fn node_font_family(map: &Map, id: NodeId) -> Option<&'static str> {
     let n = &map.nodes[id];
-    n.font.as_deref().or(map.style.font.as_deref()).and_then(crate::fonts::canonical).filter(|f| *f != crate::fonts::DEFAULT)
+    n.font.as_deref().or(map.style.font.as_deref()).and_then(crate::fonts::resolve).filter(|f| *f != crate::fonts::DEFAULT)
 }
 
 /// Führt `f` mit der Schrift des Punkts aus (für Messen und Zeichnen).
@@ -107,7 +107,7 @@ pub fn current_font() -> Option<&'static str> {
 
 /// Schriftfamilie der Map: Schrift des Punkts oder Fira Sans (nie die Oberflächenschrift, damit Bildschirm und Export gleich sind).
 pub fn family(bold: bool) -> egui::FontFamily {
-    egui::FontFamily::Name(crate::fonts::family_name(current_font().unwrap_or(crate::fonts::DEFAULT), bold).into())
+    super::fonts_rt::family_of(current_font().unwrap_or(crate::fonts::DEFAULT), bold)
 }
 
 /// Gemessene Textbreiten der Map-Schriften. Beim Tippen in großen Maps wird jedes Bild neu
@@ -139,8 +139,9 @@ impl WidthCache {
         if let Some(&w) = known.get(s) {
             return w;
         }
-        let family = egui::FontFamily::Name(crate::fonts::family_name(font.unwrap_or(crate::fonts::DEFAULT), bold).into());
-        let w = painter.layout_no_wrap(s.to_string(), egui::FontId::new(size, family), Color32::WHITE).size().x;
+        let family = super::fonts_rt::family_of(font.unwrap_or(crate::fonts::DEFAULT), bold);
+        let (fs, k) = super::fonts_rt::raster_size(painter.ctx(), size);
+        let w = painter.layout_no_wrap(s.to_string(), egui::FontId::new(fs, family), Color32::WHITE).size().x * k;
         if known.len() > 50_000 {
             known.clear();
         }

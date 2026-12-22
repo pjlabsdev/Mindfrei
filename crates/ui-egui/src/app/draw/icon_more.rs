@@ -168,9 +168,7 @@ pub(super) fn paint_icon_more(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
             pen.polyline(&[pt(4.5, 8.0), pt(11.5, 8.0)], w * 1.4, white, false);
         }
         "bookmark" => {
-            for piece in star_pieces(c, r) {
-                pen.polygon(&piece, hex(0xF2C230));
-            }
+            pen.fill_shape(&star_points(c, r), hex(0xF2C230));
         }
         "smiley-good" | "smiley-neutral" | "smily_bad" => {
             let col = match name {

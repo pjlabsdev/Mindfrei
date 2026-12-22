@@ -79,11 +79,13 @@ pub struct ArrowLook {
     pub label_at: f32,
     /// Versatz des mittleren Teilstücks einer gewinkelten Linie (Weltkoordinaten)
     pub mid: f32,
+    /// Fett, kursiv, unterstrichen der Beschriftung
+    pub text: crate::textfmt::TextFmt,
 }
 
 impl Default for ArrowLook {
     fn default() -> Self {
-        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0 }
+        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0, text: Default::default() }
     }
 }
 
@@ -109,6 +111,7 @@ impl ArrowLook {
                 "width" => l.width = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(l.width).clamp(0.5, 8.0),
                 "label" => l.label_at = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.5).clamp(0.0, 1.0),
                 "mid" => l.mid = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.0).clamp(-100_000.0, 100_000.0),
+                "text" => l.text = crate::textfmt::TextFmt::decode(v),
                 _ => {}
             }
         }
@@ -126,6 +129,9 @@ impl ArrowLook {
         }
         if self.mid.abs() > 1e-3 {
             out.push_str(&format!(";mid={}", self.mid));
+        }
+        if self.text != Default::default() {
+            out.push_str(&format!(";text={}", self.text.encode()));
         }
         out
     }
