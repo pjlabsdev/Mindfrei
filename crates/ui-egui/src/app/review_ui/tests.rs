@@ -121,6 +121,15 @@ fn shortcuts_follow_word() {
         key(&mut app, k, m);
         assert!(app.details.take().is_some(), "{k:?} öffnet Schriftart");
         frame(&mut app, vec![]);
+        // auch aus einem Feld heraus, und ohne die Suche zu öffnen
+        app.focus_search = true;
+        frame(&mut app, vec![]);
+        frame(&mut app, vec![]);
+        assert!(app.ctx.as_ref().unwrap().memory(|m| m.focused().is_some()));
+        key(&mut app, k, m);
+        assert!(app.details.take().is_some(), "{k:?} öffnet Schriftart aus dem Suchfeld");
+        app.ctx.as_ref().unwrap().memory_mut(|m| m.stop_text_input());
+        frame(&mut app, vec![]);
     }
     let n = app.s.map.count();
     key(&mut app, Key::D, shift);

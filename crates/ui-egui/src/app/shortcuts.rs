@@ -140,7 +140,7 @@ impl Mindfrei {
             // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
             let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
             let ctrl_m = if cfg!(target_os = "macos") { "window.minimize" } else { "node.indent" };
-            let keys: [(Modifiers, Key, &str); 13] = [
+            let keys: [(Modifiers, Key, &str); 11] = [
                 (cmd_alt, Key::A, "select.nextLevel"),
                 (shift_cmd, Key::A, "select.sameLevel"),
                 (Modifiers::ALT, Key::A, "select.sameType"),
@@ -148,9 +148,7 @@ impl Mindfrei {
                 (shift_cmd, Key::End, "node.moveBottom"),
                 (cmd_alt, Key::V, "edit.pasteSpecial"),
                 (cmd_alt, Key::Enter, "edit.addMultiple"),
-                // wie in Word: Fenster „Schriftart“, Einzug (Windows, Linux) bzw. Fenster ablegen (Mac)
-                (cmd, Key::D, "dialog.font"),
-                (shift_cmd, Key::F, "dialog.font"),
+                // wie in Word: Einzug (Windows, Linux) bzw. Fenster ablegen (Mac)
                 (shift_cmd, Key::D, "edit.duplicate"),
                 (cmd, Key::M, ctrl_m),
                 (shift_cmd, Key::M, "node.outdent"),
@@ -185,6 +183,13 @@ impl Mindfrei {
         }
         if consume(cmd | Modifiers::ALT, Key::F) {
             self.run("view.focus");
+        }
+        // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat; vor ⌘F prüfen,
+        // denn egui übersieht beim Vergleich eine zusätzliche Umschalttaste
+        for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F)] {
+            if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) && self.edit.is_none() {
+                self.run("dialog.font");
+            }
         }
         if consume(cmd, Key::F) {
             self.open_search();
