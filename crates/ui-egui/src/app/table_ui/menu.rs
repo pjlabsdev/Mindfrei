@@ -226,14 +226,14 @@ impl Mindfrei {
             entry(ui, Icon::ColRight, "Spalten nach rechts einfügen", "table.colRight", true);
             entry(ui, Icon::RowAbove, "Zeilen oberhalb einfügen", "table.rowAbove", true);
             entry(ui, Icon::RowBelow, "Zeilen unterhalb einfügen", "table.rowBelow", true);
-            entry(ui, Icon::CellSplit, "Zellen einfügen …", "table.insertCellsDialog", true);
+            entry(ui, Icon::CellsInsert, "Zellen einfügen …", "table.insertCellsDialog", true);
         });
         ui.menu_button(sub("Löschen"), |ui| {
             crate::app::syslook::menu_style(ui);
             ui.set_min_width(200.0);
-            entry(ui, Icon::CellMerge, "Zellen löschen …", "table.deleteCellsDialog", true);
-            entry(ui, Icon::ColsEven, "Spalten löschen", "table.deleteCols", true);
-            entry(ui, Icon::RowsEven, "Zeilen löschen", "table.deleteRows", true);
+            entry(ui, Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true);
+            entry(ui, Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true);
+            entry(ui, Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true);
             entry(ui, Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true);
         });
         ui.menu_button(sub("Auswählen"), |ui| {
@@ -253,7 +253,7 @@ impl Mindfrei {
         entry(ui, Icon::RowsEven, "Zeilen gleichmäßig verteilen", "table.distributeRows", true);
         entry(ui, Icon::ColsEven, "Spalten gleichmäßig verteilen", "table.distributeCols", true);
         entry(ui, Icon::TextTurn, "Textrichtung", "table.turn", true);
-        entry(ui, Icon::Settings, "Tabelleneigenschaften …", "table.props", true);
+        entry(ui, Icon::TableProps, "Tabelleneigenschaften …", "table.props", true);
         if let Some(c) = run {
             self.run(c);
         }

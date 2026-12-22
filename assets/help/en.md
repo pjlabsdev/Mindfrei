@@ -144,7 +144,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## More tools for topics
 
-- **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (lower part of the button).
+- **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (arrow next to the icon).
 - In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth.
 
 # Navigation, zoom and display {#ansicht}

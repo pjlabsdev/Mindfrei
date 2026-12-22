@@ -50,7 +50,7 @@ pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
     let has_text = app.s.map.nodes.get(app.s.sel).is_some_and(|n| n.table.is_none() && !n.text.trim().is_empty());
     for (icon, label, id, ok) in [
         (Icon::Table, "Tabelle einfügen …", "table.insertDialog", true),
-        (Icon::Edit, "Tabelle zeichnen", "table.draw", true),
+        (Icon::TableDraw, "Tabelle zeichnen", "table.draw", true),
         (Icon::TableText, "Text in Tabelle umwandeln …", "table.fromTextDialog", has_text),
     ] {
         if item(ui, &k, icon, label, ok).clicked() {

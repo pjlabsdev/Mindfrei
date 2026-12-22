@@ -210,6 +210,35 @@ fn color_choice(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot:
     });
 }
 
+/// Farbe als Auswahlliste wie im Fenster „Schriftart“ von Word: Farbfeld bzw. „Automatisch“ mit Winkel,
+/// darunter das gemeinsame Farbmenü.
+fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot: Slot) {
+    let k = ribbon::Tok::palette(ui.visuals().dark_mode);
+    let (r, resp) = ui.allocate_exact_size(vec2(158.0, syslook::field_height(ui)), Sense::click());
+    let p = ui.painter();
+    p.rect(r, 4.0, k.input_bg, Stroke::new(1.0, if resp.hovered() { k.dim } else { k.input_border }), StrokeKind::Inside);
+    let left = r.left_center() + vec2(8.0, 0.0);
+    match cur.as_deref().and_then(parse_hex) {
+        Some(c) => {
+            let chip = Rect::from_min_max(pos2(left.x, r.top() + 5.0), pos2(r.right() - 24.0, r.bottom() - 5.0));
+            p.rect(chip, 2.0, c, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
+        }
+        None => {
+            p.text(left, Align2::LEFT_CENTER, tr("Automatisch"), egui::TextStyle::Button.resolve(ui.style()), k.text);
+        }
+    }
+    syslook::chevron(p, pos2(r.right() - 12.0, r.center().y), k.text);
+    syslook::popup(&resp).show(|ui| {
+        match app.color_grid(ui, cur.as_deref(), colors_ui::MenuOpts { auto: Some("Automatisch"), none: false }) {
+            Some(Pick::More) => app.open_colors(ColorTarget::Details(slot), cur.as_deref()),
+            Some(Pick::Color(c)) => *cur = Some(c),
+            Some(Pick::Auto | Pick::NoColor) => *cur = None,
+            None => return,
+        }
+        ui.close();
+    });
+}
+
 impl Mindfrei {
     /// Wahl aus dem Fenster „Farben“ in den Entwurf übernehmen.
     pub(super) fn set_details_color(&mut self, slot: Slot, color: Option<&str>) {
@@ -234,7 +263,7 @@ fn zoom_ui(ui: &mut Ui, to: &mut ZoomTo, pct: &mut f32) {
         }
         c[1].horizontal(|ui| {
             ui.label(tr("Prozent:"));
-            if ui.add(egui::DragValue::new(pct).range(15.0..=400.0).fixed_decimals(0).suffix(" %")).changed() {
+            if syslook::spin(ui, pct, 15.0..=400.0, 10.0, 74.0, |d| d.fixed_decimals(0).suffix(" %")).changed() {
                 *to = ZoomTo::Percent;
             }
         });

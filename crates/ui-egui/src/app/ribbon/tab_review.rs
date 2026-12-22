@@ -58,12 +58,12 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Schützen", |ui| {
         let locked = app.s.map.nodes[app.s.sel].locked();
-        let b = big_menu(ui, k, Icon::Lock, "Schützen", "Punkte sperren oder die Datei mit einem Kennwort verschlüsseln", false, true);
+        let b = big_menu(ui, k, Icon::Protect, "Schützen", "Punkte sperren oder die Datei mit einem Kennwort verschlüsseln", false, true);
         popup(&b).show(|ui| {
             for (icon, label, id) in [
                 (Icon::Lock, if locked { "Punkt entsperren" } else { "Punkt sperren" }, "node.lock"),
                 (Icon::Selection, "Alle gesperrten Themen", "select.with.locked"),
-                (Icon::Lock, "Mit Kennwort schützen …", "file.protect"),
+                (Icon::Protect, "Mit Kennwort schützen …", "file.protect"),
             ] {
                 if icon_item(ui, icon, label, true).clicked() {
                     app.run(id);
