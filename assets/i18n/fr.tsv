@@ -487,7 +487,6 @@ Themen: Papier, Nacht, Klar	Thèmes : Papier, Nuit, Clair
 Markierungen in Farbe	Surlignages en couleur
 Notizen an jedem Punkt	Des notes sur chaque sujet
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Les notes s’affichent au survol et dans le panneau des propriétés.
-Links mit Alt-Klick öffnen	Ouvrir les liens avec Alt+clic
 Punkte per Ziehen umhängen	Déplacer les sujets en les faisant glisser
 noch nicht gespeichert	pas encore enregistré
 Aktuell: {}	Actuel : {}
@@ -670,7 +669,6 @@ Zeichen	Signes
 Gesichter	Visages
 Sonstiges	Autres
 {} Punkte geändert	{} sujets modifiés
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Lien vers le sujet défini – ⌘/Ctrl-clic pour y aller
 Nachbarpunkt einfügen	Insérer un sujet de même niveau
 Link zu Punkt …	Lien vers un sujet …
 Bild …	Image …
@@ -2607,3 +2605,8 @@ Eigene Farbe speichern	Enregistrer une couleur personnalisée
 Eigene Farbe umbenennen	Renommer une couleur personnalisée
 Eigene Farbe löschen	Supprimer une couleur personnalisée
 Hex	Hex
+Der verlinkte Punkt ist nicht mehr in der Map	Le sujet lié n’est plus dans la carte
+Link geöffnet: {}	Lien ouvert : {}
+Datei nicht gefunden: {}	Fichier introuvable : {}
+Der Punkt hat keinen Link	Le sujet n’a pas de lien
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Lien vers le sujet défini – un clic sur le symbole de lien y mène

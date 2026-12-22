@@ -487,7 +487,6 @@ Themen: Papier, Nacht, Klar	Themes: Paper, Night, Clear
 Markierungen in Farbe	Colored highlights
 Notizen an jedem Punkt	Notes on every topic
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Notes appear on hover and in the properties panel.
-Links mit Alt-Klick öffnen	Open links with Alt-click
 Punkte per Ziehen umhängen	Move topics by dragging
 noch nicht gespeichert	not saved yet
 Aktuell: {}	Current: {}
@@ -670,7 +669,6 @@ Zeichen	Signs
 Gesichter	Faces
 Sonstiges	Other
 {} Punkte geändert	{} topics changed
-Link zum Punkt gesetzt – ⌘/Strg-Klick springt hin	Link to topic set – ⌘/Ctrl-click jumps there
 Nachbarpunkt einfügen	Insert sibling topic
 Link zu Punkt …	Link to topic …
 Bild …	Image …
@@ -2607,3 +2605,8 @@ Eigene Farbe speichern	Save custom color
 Eigene Farbe umbenennen	Rename custom color
 Eigene Farbe löschen	Delete custom color
 Hex	Hex
+Der verlinkte Punkt ist nicht mehr in der Map	The linked topic is no longer in the map
+Link geöffnet: {}	Link opened: {}
+Datei nicht gefunden: {}	File not found: {}
+Der Punkt hat keinen Link	The topic has no link
+Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link to topic set – click the link mark to jump there
