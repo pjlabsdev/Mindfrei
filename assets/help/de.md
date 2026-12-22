@@ -380,6 +380,7 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
 - **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
+- **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (KW nach ISO 8601) ein und aus.
 
 ## Brainstorming
@@ -423,7 +424,7 @@ Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich
 - Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
 - Das Plus legt eine neue Seite an.
 - Rechtsklick bietet: umbenennen, Seite kopieren, nach links oder rechts verschieben, Seite löschen.
-- Beim Export wählen Sie **Nur aktuelle Seite** oder **Alle Seiten**. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen alle Seiten in einer Datei zusammen.
+- Beim Export und beim Drucken wählen Sie unter **Seiten** die **aktuelle**, **alle** oder einzelne Seiten. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen die Seiten in einer Datei zusammen.
 
 # Schriftkopf und Normblatt {#schriftkopf}
 
@@ -501,14 +502,23 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 - **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (eine Zeile je Punkt), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
-- **Ast exportieren:** nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei.
-- **Stapelexport:** mehrere Map-Dateien auf einmal als PDF.
+- **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
+- **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
+### Was exportiert wird
+
+Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
+
+- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung oder Kanban-Tafel. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Umfang** und **Ebenen:** alles oder nur ausgewählte Äste, auf Wunsch nur bis zu einer bestimmten Ebene.
+- **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
+- **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.
+
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, öffnet sich gleich die Druckvorschau des Systems.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 
@@ -559,7 +569,7 @@ Das Programm `mindfrei-cli` liegt den Paketen für Windows und Linux bei. Beispi
 - `mindfrei-cli commands` listet alle Befehle.
 - `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analyse"}'` führt einen Befehl aus.
-- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert.
+- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert. Mit `--view gantt` wird das Gantt-Diagramm gezeichnet.
 
 Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten Hauptasts) oder `find` (genauer Text) angesprochen. Kennwortgeschützte Dateien lesen das Kennwort aus der Umgebungsvariablen `MINDFREI_PASSWORD`.
 

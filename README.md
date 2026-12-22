@@ -65,13 +65,14 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Spell check** (F7) with the Hunspell dictionaries installed on the system and a personal
   dictionary
 - **Versions:** a backup on every save, view and restore earlier versions; merge files, export a
-  single branch, batch export to PDF; password protection
+  single branch, batch export to any format; password protection
 - **Pages:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E or custom, portrait or
   landscape, with header and footer
 - **Custom keyboard shortcuts** for every command (Help › Keyboard shortcuts)
 - **Export:** PNG, JPG, BMP, TIFF, WebP, GIF, PDF, SVG, EPS, PS, HTML, Word, Excel, PowerPoint,
   XMind, MindManager, Freeplane, Markdown, OPML, text, JSON, KityMinder (.km), calendar (.ics),
-  tasks (.csv), Evernote (.enex)
+  tasks (.csv), Evernote (.enex); choose view (mind map, Gantt chart, outline, Kanban), branches,
+  levels, pages and parts with a preview, also for printing
 - **Import:** EdrawMind (.emmx), XMind (new and old), MindManager, Freeplane/FreeMind, iThoughts,
   SimpleMind, MindNode, MindMup, KityMinder (.km), OPML, Markdown, text, Word (.docx), HTML, JSON,
   PDF bookmarks, folder structures
@@ -92,6 +93,7 @@ mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap analysis"}'
 mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Supply chain\n  Remote maintenance"}'
 mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
+mindfrei-cli export plan.mm pdf gantt.pdf --view gantt  # Gantt chart instead of the mind map
 mindfrei-cli mcp plan.mm                                # MCP server over stdio
 ```
 

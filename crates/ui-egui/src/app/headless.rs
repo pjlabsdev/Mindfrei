@@ -607,14 +607,14 @@ fn export_all_pages_and_engine_renderer() {
     app.s.execute("page.add", json!({"title": "Zweite"})).unwrap();
     app.s.execute("node.addChild", json!({"text": "B"})).unwrap();
     let before = app.s.map.clone();
-    let pngs = app.export_pages("png", export::Scope::All).unwrap();
+    let pngs = app.export_pages("png", &export::Scope::All.into()).unwrap();
     assert_eq!(pngs.len(), 2);
     assert_eq!(app.s.map, before, "Export darf die Seiten nicht umstellen");
-    let pdf = app.export_pages("pdf", export::Scope::All).unwrap();
+    let pdf = app.export_pages("pdf", &export::Scope::All.into()).unwrap();
     assert_eq!(pdf.len(), 1);
     let count = |b: &[u8]| String::from_utf8_lossy(b).matches("/Type /Page\n").count() + String::from_utf8_lossy(b).matches("/Type /Page ").count() + String::from_utf8_lossy(b).matches("/Type /Page/").count();
     assert!(count(&pdf[0]) >= 2 || String::from_utf8_lossy(&pdf[0]).contains("/Count 2"), "zwei PDF-Seiten");
-    assert_eq!(app.export_pages("svg", export::Scope::Current).unwrap().len(), 1);
+    assert_eq!(app.export_pages("svg", &export::Scope::Current.into()).unwrap().len(), 1);
     // derselbe Zeichenkern über den Engine-Befehl (Kommandozeile, MCP)
     register_renderer();
     let dir = std::env::temp_dir().join(format!("mindfrei-render-{}", std::process::id()));

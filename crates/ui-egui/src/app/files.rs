@@ -236,10 +236,4 @@ impl Mindfrei {
             }
         }
     }
-
-    /// Inhalt einer Exportdatei erzeugen (ohne Dialog), nur aktuelle Seite.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub(super) fn export_bytes(&mut self, kind: &str) -> Result<Vec<u8>, String> {
-        self.export_pages(kind, export::Scope::Current)?.into_iter().next().ok_or_else(|| "nichts zu exportieren".to_string())
-    }
 }
