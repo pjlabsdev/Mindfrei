@@ -98,10 +98,10 @@ mindfrei-cli commands                                   # list all commands
 mindfrei-cli new plan.mm "Project" 1                    # new map from template 1
 mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap analysis"}'
 mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Supply chain\n  Remote maintenance"}'
+mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'  # play a recorded macro
 mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
 mindfrei-cli export plan.mm pdf gantt.pdf --view gantt  # Gantt chart instead of the mind map
-mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'  # play a recorded macro
 mindfrei-cli mcp plan.mm                                # MCP server over stdio
 ```
 
