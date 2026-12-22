@@ -17,6 +17,7 @@ use views::GanttShow;
 
 mod backstage;
 mod chrome;
+mod date_field;
 mod dialog;
 mod extras;
 pub mod draw;
@@ -223,6 +224,7 @@ pub struct Mindfrei {
     ink: views::Ink,
     replace: Option<(String, String)>,
     focus_task: bool,
+    date_typing: Option<date_field::DateTyping>,
     replace_case: bool,
     replace_notes: bool,
     focus_tags: bool,
@@ -319,6 +321,8 @@ pub struct Mindfrei {
     show_panel: bool,
     status: String,
     recent: Vec<String>,
+    /// wann die Dateien in `recent` zuletzt geöffnet wurden (Sekunden seit 1970)
+    recent_times: std::collections::BTreeMap<String, i64>,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)

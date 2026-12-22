@@ -58,6 +58,7 @@ impl Mindfrei {
         let ctx = &ctx;
         self.apply_behaviour();
         self.sync_fonts(ctx);
+        self.flush_left_date(ctx);
         self.menubar_run(ctx);
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
@@ -254,6 +255,7 @@ impl Mindfrei {
             theme: self.theme,
             layout: None,
             recent: self.recent.clone(),
+            recent_times: self.recent_times.clone(),
             last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
             ribbon_collapsed: self.ribbon_collapsed,
             autosave: self.autosave,

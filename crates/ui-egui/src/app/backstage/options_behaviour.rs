@@ -38,11 +38,11 @@ pub(super) fn opt_recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.horizontal(|ui| {
         ui.add_enabled_ui(app.beh.recent_on, |ui| {
             ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
-            ui.add(egui::DragValue::new(&mut app.beh.recent_max).range(1..=50));
+            crate::app::syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 64.0, |d| d);
         });
         ui.add_space(12.0);
         if ui.add_enabled(!app.recent.is_empty(), egui::Button::new(crate::i18n::tr("Liste leeren"))).clicked() {
-            app.recent.clear();
+            app.clear_recent();
         }
     });
     hint(ui, k, "Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.");
@@ -56,7 +56,7 @@ pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Erscheint nach"));
-            ui.add(crate::app::syslook::number_field(&mut app.beh.tip_delay).range(0.0..=3.0).speed(0.05).max_decimals(1));
+            crate::app::syslook::spin(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 64.0, |d| d.max_decimals(1));
             ui.label(crate::i18n::tr("Sekunden"));
         });
     });
@@ -104,7 +104,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if shrink {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Längste Seite höchstens"));
-            ui.add(egui::DragValue::new(&mut app.beh.image_edge).range(200..=8000).speed(20));
+            crate::app::syslook::spin(ui, &mut app.beh.image_edge, 200..=8000, 100.0, 78.0, |d| d);
             ui.label(crate::i18n::tr("Pixel"));
         });
     }
@@ -116,7 +116,7 @@ pub(super) fn opt_advanced_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Anzeige und Verlauf");
     egui::Grid::new("opt_history").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Schritte für Rückgängig:"));
-        ui.add(egui::DragValue::new(&mut app.beh.undo_max).range(10..=1000).speed(5));
+        crate::app::syslook::spin(ui, &mut app.beh.undo_max, 10..=1000, 10.0, 70.0, |d| d);
         ui.end_row();
     });
     hint(ui, k, "Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.");

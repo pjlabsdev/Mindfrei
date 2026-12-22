@@ -50,6 +50,7 @@ fn export_leaves_out_what_belongs_to_this_computer() {
     let text = a.settings_json().to_string();
     assert!(!text.contains("geheim"), "{text}");
     assert!(!a.settings_json()["settings"].as_object().unwrap().contains_key("recent"));
+    assert!(!a.settings_json()["settings"].as_object().unwrap().contains_key("recent_times"));
 }
 
 #[test]

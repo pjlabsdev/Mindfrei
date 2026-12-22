@@ -295,11 +295,8 @@ impl super::Mindfrei {
     fn menu_recent(&mut self, p: RecentPick) {
         match p {
             _ if self.modal_open() => {}
-            RecentPick::Open(i) => {
-                self.backstage = None;
-                self.open_recent(i);
-            }
-            RecentPick::Clear => self.recent.clear(),
+            RecentPick::Open(i) => self.open_recent(i),
+            RecentPick::Clear => self.clear_recent(),
         }
     }
 

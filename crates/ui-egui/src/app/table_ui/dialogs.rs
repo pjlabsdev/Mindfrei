@@ -55,7 +55,7 @@ pub(in crate::app) struct Props {
 pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) {
     ui.horizontal(|ui| {
         ui.add_sized([150.0, 20.0], egui::Label::new(tr(label)).halign(egui::Align::Min));
-        ui.add_sized([70.0, 22.0], egui::DragValue::new(v).range(1..=max));
+        crate::app::syslook::spin(ui, v, 1..=max, 1.0, 70.0, |d| d);
     });
 }
 
@@ -71,7 +71,7 @@ fn size_field(ui: &mut Ui, label: &str, v: &mut Option<f32>, range: (f32, f32), 
             *v = on.then_some(default);
         }
         let mut x = v.unwrap_or(default);
-        if ui.add_enabled(on, egui::DragValue::new(&mut x).range(range.0..=range.1).suffix(" px").max_decimals(0)).changed() {
+        if ui.add_enabled_ui(on, |ui| crate::app::syslook::cm_field(ui, &mut x, range.0..=range.1)).inner.changed() {
             *v = Some(x);
         }
     });
@@ -108,7 +108,7 @@ impl Mindfrei {
             heading(ui, "Einstellung für optimale Breite");
             ui.horizontal(|ui| {
                 ui.sys_radio_value(&mut fit, 0, tr("Feste Spaltenbreite:"));
-                ui.add_enabled(fit == 0, egui::DragValue::new(&mut width).range(WIDTH_RANGE.0..=WIDTH_RANGE.1).suffix(" px").max_decimals(0));
+                ui.add_enabled_ui(fit == 0, |ui| crate::app::syslook::cm_field(ui, &mut width, WIDTH_RANGE.0..=WIDTH_RANGE.1));
             });
             ui.sys_radio_value(&mut fit, 1, tr("Optimale Breite: Inhalt"));
             ui.sys_radio_value(&mut fit, 2, tr("Optimale Breite: Fenster"));
@@ -213,7 +213,7 @@ impl Mindfrei {
                             for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
                                 ui.horizontal(|ui| {
                                     ui.add_sized([120.0, 20.0], egui::Label::new(tr(l)).halign(egui::Align::Min));
-                                    ui.add(crate::app::syslook::number_field(v).range(0.0..=60.0).speed(0.2).suffix(" px").max_decimals(1));
+                                    crate::app::syslook::cm_field(ui, v, 0.0..=60.0);
                                 });
                             }
                         });

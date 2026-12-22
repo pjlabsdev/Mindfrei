@@ -92,6 +92,7 @@ pub(super) struct Settings {
     pub(super) theme: usize,
     pub(super) layout: Option<LayoutKind>,
     pub(super) recent: Vec<String>,
+    pub(super) recent_times: std::collections::BTreeMap<String, i64>,
     pub(super) last_file: Option<String>,
     #[serde(default)]
     pub(super) ribbon_collapsed: bool,
@@ -208,6 +209,7 @@ impl Default for Settings {
             theme: 0,
             layout: None,
             recent: Vec::new(),
+            recent_times: Default::default(),
             last_file: None,
             ribbon_collapsed: false,
             autosave: false,

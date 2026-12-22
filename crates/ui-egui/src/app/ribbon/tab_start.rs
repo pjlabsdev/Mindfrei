@@ -16,11 +16,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     let open = group_launch(ui, k, "Zwischenablage", "Inhalte einfügen: Text einfügen und die Art wählen", |ui| {
-        // wie in Word: oberer Teil fügt ein, der untere (mit ▾) öffnet die Einfügeoptionen
-        let r = big(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen"), false, true);
-        let c = r.rect.center_bottom() - vec2(0.0, 9.0);
-        crate::app::syslook::chevron(ui.painter(), c, k.dim);
-        let lower = r.interact_pointer_pos().is_some_and(|p| p.y > r.rect.top() + 36.0);
+        // wie in Word: das Symbol fügt ein, der Winkel daneben und die Beschriftung öffnen die Einfügeoptionen
+        let r = big_menu(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen"), false, true);
+        let lower = r.interact_pointer_pos().is_some_and(|p| p.y > r.rect.top() + 36.0 || p.x > r.rect.center().x + 10.0);
         let menu_id = r.id.with("paste_menu");
         if r.clicked() {
             if lower {
@@ -65,6 +63,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let depth = app.s.map.depth(app.s.sel);
         let n = app.format_node();
         column(ui, |ui| {
+            // zwei Reihen auf die Höhe von dreien verteilt, mit Luft dazwischen wie in Word
+            ui.spacing_mut().item_spacing.y = 11.0;
+            ui.add_space(4.0);
             // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;

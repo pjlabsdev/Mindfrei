@@ -255,7 +255,7 @@ pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         ui.label(crate::i18n::tr("Absturzsicherung alle"));
-        ui.add(egui::DragValue::new(&mut app.backup_secs).range(15..=900).speed(5));
+        crate::app::syslook::spin(ui, &mut app.backup_secs, 15..=900, 15.0, 70.0, |d| d);
         ui.label(crate::i18n::tr("Sekunden"));
     });
     hint(ui, k, "Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.");

@@ -13,8 +13,23 @@ impl Mindfrei {
         // beim Start im Terminal kommt der Pfad oft relativ zum damaligen Ordner
         let s = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()).to_string_lossy().to_string();
         self.recent.retain(|r| r != &s);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.recent_times.insert(s.clone(), chrono::Utc::now().timestamp());
         self.recent.insert(0, s);
         self.recent.truncate(self.beh.recent_max);
+        let files = &self.recent;
+        self.recent_times.retain(|p, _| files.contains(p));
+    }
+
+    /// Einen Eintrag aus der Liste nehmen; die Datei bleibt.
+    pub(super) fn forget_recent(&mut self, path: &str) {
+        self.recent.retain(|r| r != path);
+        self.recent_times.remove(path);
+    }
+
+    pub(super) fn clear_recent(&mut self) {
+        self.recent.clear();
+        self.recent_times.clear();
     }
 
     /// Dateien, die gezeigt werden dürfen: neueste zuerst, leer bei ausgeschalteter Liste.
@@ -25,6 +40,7 @@ impl Mindfrei {
     /// Eintrag `i` aus einem Menü öffnen, mit Rückfrage bei ungespeicherten Änderungen.
     pub(super) fn open_recent(&mut self, i: usize) {
         if let Some(p) = self.recent_files().get(i).cloned() {
+            self.backstage = None;
             self.request(Pending::OpenPath(p));
         }
     }
@@ -47,11 +63,30 @@ impl Mindfrei {
         });
         ui.separator();
         if ui.button(crate::i18n::tr("Liste leeren")).clicked() {
-            self.recent.clear();
+            self.clear_recent();
         }
         if let Some(i) = open {
             self.open_recent(i);
         }
+    }
+}
+
+/// „Heute, 22:34“, „Gestern, 9:05“ oder das Datum in der Schreibweise der Sprache.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn opened_at(secs: i64, now: chrono::NaiveDateTime) -> String {
+    use chrono::TimeZone as _;
+    let Some(t) = chrono::Local.timestamp_opt(secs, 0).single().map(|t| t.naive_local()) else { return String::new() };
+    let time = t.format("%H:%M").to_string();
+    match (now.date() - t.date()).num_days() {
+        0 => crate::i18n::trf("Heute, {}", &[&time]),
+        1 => crate::i18n::trf("Gestern, {}", &[&time]),
+        _ => t
+            .format(match crate::i18n::current().code {
+                "de" => "%d.%m.%Y",
+                "en" => "%Y-%m-%d",
+                _ => "%d/%m/%Y",
+            })
+            .to_string(),
     }
 }
 

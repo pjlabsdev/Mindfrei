@@ -154,18 +154,21 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
 /// „Zuletzt geöffnete Mindmaps“: der ganze Knopf klappt die Liste auf.
 fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: Option<&str>, color: Color32, enabled: bool) {
     let id = "file.recent";
-    let resp = ui.scope(|ui| {
-        // der Pfeil gehört noch zur Schaltfläche
-        let resp = icon_btn(ui, k, icon_of(id), color, label, tip(id));
-        let (arrow, _) = ui.allocate_exact_size(vec2(ARROW - GAP, BTN_H), Sense::hover());
-        syslook::chevron(ui.painter(), arrow.center() - vec2(GAP, 0.0), color);
-        resp.union(ui.interact(arrow, ui.scope_id().with("arrow"), Sense::click()))
-    });
-    let resp = resp.inner;
+    let font = FontId::proportional(13.0);
+    let lw = label.map_or(0.0, |l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), color).size().x + 6.0);
+    let (r, resp) = ui.allocate_exact_size(vec2(BTN + lw + ARROW, BTN_H), Sense::click());
+    ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + BTN / 2.0, r.center().y), vec2(19.0, 19.0)), icon_of(id), color, color);
+    if let Some(l) = label {
+        ui.painter().text(pos2(r.left() + BTN - 1.0, r.center().y), Align2::LEFT_CENTER, l, font, color);
+    }
+    syslook::chevron(ui.painter(), pos2(r.right() - 10.0, r.center().y), color);
+    let resp = if label.is_some() { resp.tip(keys(tip(id))) } else { resp.tip_icon(keys(tip(id))) };
     if enabled {
         syslook::popup(&resp).show(|ui| app.recent_menu(ui));
     }
-    egui::Popup::context_menu(&resp).show(|ui| item_menu(app, ui, index));
+    // eigene Kennung, sonst schließt das Kontextmenü die Liste im selben Bild wieder
+    egui::Popup::context_menu(&resp).id(resp.id.with("anpassen")).show(|ui| item_menu(app, ui, index));
 }
 
 /// Kleiner Pfeil neben Rückgängig: mehrere Schritte auf einmal zurücknehmen.

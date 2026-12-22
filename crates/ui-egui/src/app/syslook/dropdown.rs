@@ -35,11 +35,17 @@ pub fn number_field<N: egui::emath::Numeric>(v: &mut N) -> egui::DragValue<'_> {
     egui::DragValue::new(v).custom_formatter(|v, places| crate::i18n::localized(egui::emath::format_with_decimals_in_range(v, places))).custom_parser(crate::i18n::parse_number)
 }
 
+/// Höhe von Auswahl- und Zahlenfeldern, damit sie nebeneinander gleich hoch sind.
+pub fn field_height(ui: &Ui) -> f32 {
+    let text = ui.text_style_height(&egui::TextStyle::Button);
+    ui.spacing().interact_size.y.max(text + 2.0 * ui.spacing().button_padding.y)
+}
+
 /// Auswahlfeld mit Liste.
 pub fn combo<'a>(id: impl egui::AsIdSalt) -> egui::ComboBox<'a> {
     egui::ComboBox::from_id_salt(id).popup_style(office_style.into()).icon(|ui, rect, _, _| {
         let k = Tok::palette(ui.visuals().dark_mode);
-        chevron(ui.painter(), rect.center(), if ui.is_enabled() { k.dim } else { k.disabled });
+        chevron(ui.painter(), rect.center(), if ui.is_enabled() { k.text } else { k.disabled });
     })
 }
 

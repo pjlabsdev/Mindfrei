@@ -101,3 +101,52 @@ fn recent_entries_open_and_imports_count() {
     assert!(l[0].starts_with("Plan.mm – ") && l[0] != l[1] && l[2] == "Ziel.mm");
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn recent_files_show_when_they_were_opened() {
+    let mut a = app(Map::new("Mitte"));
+    a.beh.recent_max = 1;
+    a.remember(std::path::Path::new("/tmp/a.mm"));
+    a.remember(std::path::Path::new("/tmp/b.mm"));
+    assert_eq!(a.recent_times.keys().collect::<Vec<_>>(), a.recent.iter().collect::<Vec<_>>(), "nur Zeiten der gezeigten Dateien");
+    use chrono::TimeZone as _;
+    let t = chrono::Local.with_ymd_and_hms(2026, 12, 22, 9, 5, 0).unwrap();
+    let on = |d: i64| recent::opened_at(t.timestamp(), t.naive_local() + chrono::Duration::days(d));
+    assert_eq!((on(0), on(1), on(6)), ("Heute, 09:05".into(), "Gestern, 09:05".into(), "22.12.2026".into()));
+    a.clear_recent();
+    assert!(a.recent.is_empty() && a.recent_times.is_empty());
+}
+
+#[test]
+fn the_toolbar_button_drops_the_list_down() {
+    let ctx = egui::Context::default();
+    let mut a = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+    a.quick.items = vec!["file.recent".into()];
+    a.recent = vec!["/tmp/Einmalig.mm".into()];
+    fn texts(s: &egui::Shape, out: &mut Vec<String>) {
+        match s {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => v.iter().for_each(|s| texts(s, out)),
+            _ => {}
+        }
+    }
+    let mut frame = |events: Vec<egui::Event>| {
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| a.frame_ui(ui));
+        out.textures_delta.clear();
+        let mut t = Vec::new();
+        out.shapes.iter().for_each(|s| texts(&s.shape, &mut t));
+        t
+    };
+    let press = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    frame(vec![]);
+    // die Schaltfläche steht links in der Titelleiste, am Mac neben den Fensterknöpfen
+    let shown = (0..40).any(|i| {
+        let at = pos2(8.0 + 8.0 * i as f32, 19.0);
+        frame(vec![egui::Event::PointerMoved(at)]);
+        frame(vec![press(at, true)]);
+        frame(vec![press(at, false)]);
+        (0..3).any(|_| frame(vec![]).iter().any(|t| t == "Einmalig.mm"))
+    });
+    assert!(shown, "Liste klappt auf");
+}

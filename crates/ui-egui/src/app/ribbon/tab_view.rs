@@ -111,7 +111,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Gliederung", |ui| {
         column(ui, |ui| {
             for lv in 1..=3 {
-                if small(ui, k, Icon::Level, &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, true).clicked() {
+                if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, true).clicked() {
                     app.exec("view.showLevel", serde_json::json!({"level": lv}));
                     app.fit_next = true;
                 }
@@ -128,7 +128,7 @@ pub(super) fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("slide.add");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Level, "Automatisch erstellen", "Folien neu: Übersicht, dann je Hauptast eine Folie", false, true).clicked() {
+            if small(ui, k, Icon::AutoSlides, "Automatisch erstellen", "Folien neu: Übersicht, dann je Hauptast eine Folie", false, true).clicked() {
                 app.run("slide.auto");
             }
             if small(ui, k, Icon::Delete, "Alle Folien löschen", "Eigene Folien löschen, zurück zur automatischen Folge", false, own).clicked() {
@@ -141,16 +141,16 @@ pub(super) fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.present");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Focus, "Ab aktueller Folie", "Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)", false, true).clicked() {
+            if small(ui, k, Icon::PresentHere, "Ab aktueller Folie", "Präsentation ab der Folie mit dem ausgewählten Thema (Umschalt+F5)", false, true).clicked() {
                 app.run("view.presentFrom");
             }
-            if small(ui, k, Icon::Level, "Ast für Ast", "Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer", false, true).clicked() {
+            if small(ui, k, Icon::Traverse, "Ast für Ast", "Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer", false, true).clicked() {
                 app.run("view.presentTraverse");
             }
         });
     });
     group(ui, k, "Anzeigen", |ui| {
-        if big(ui, k, Icon::Outline, "Folien-\nübersicht", "Folienleiste links: Folien ordnen, umbenennen, Tiefe wählen", app.slides.open, true).clicked() {
+        if big(ui, k, Icon::SlideSorter, "Folien-\nübersicht", "Folienleiste links: Folien ordnen, umbenennen, Tiefe wählen", app.slides.open, true).clicked() {
             app.run("view.slides");
         }
     });

@@ -1,8 +1,8 @@
 # Herkunft der Inhalte
 
 Jede Nicht-Code-Datei dieses Projekts mit Urheber, Quelle und Lizenz. Mindfrei enthält keine Grafiken,
-Vorlagen, Schriften oder Beispieldateien anderer Mindmap-Programme; die Symbole der Oberfläche stammen
-aus WordCraft (MIT OR Apache-2.0), nicht aus Office selbst; Designvorlagen, Farbthemen,
+Vorlagen, Schriften oder Beispieldateien anderer Mindmap-Programme; die Symbole der Oberfläche sind
+eigene Zeichnungen, nicht aus Office übernommen; Designvorlagen, Farbthemen,
 Symbole und Vorlagen sind im Code eigens gestaltet.
 
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
@@ -12,8 +12,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 | `assets/help/*.md` | Mindfrei | eigene Bedienungshilfe (Hilfe › Bedienungshilfe, F1) in allen Sprachen der Oberfläche | MIT OR Apache-2.0 | |
 | `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
 | `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
-| `assets/ui-icons/gantt.svg` | Mindfrei | eigenes Symbol für die Gantt-Ansicht (Achsen und versetzte Balken) | MIT OR Apache-2.0 | eigene Geometrie, im Stil der übrigen Symbole |
-| übrige `assets/ui-icons/*.svg` | WordCraft contributors | [storytold/wordcraft](https://github.com/storytold/wordcraft) `crates/ui-egui/icons/` (Stand main 2026-12-16, 19 Symbole 2026-12-22) | MIT OR Apache-2.0 (`assets/ui-icons/LICENSE-MIT`, `LICENSE-APACHE`) | unverändert (`link.svg` ist eine eigene Zeichnung); Symbole der Oberfläche im Stil von Word, Zuordnung zu den Befehlen in `crates/ui-egui/src/app/icons.rs` (`svg_name`) |
+| `assets/ui-icons/*.svg` | Mindfrei | eigene Symbole der Oberfläche | MIT OR Apache-2.0 | eigene Geometrie: dünne Umrisse mit wenigen Farbakzenten, wie man es aus Office kennt; keine Grafik von dort übernommen. Zuordnung zu den Befehlen in `crates/ui-egui/src/app/icons.rs` (`svg_name`) |
 | `assets/fonts/FiraSans-*.ttf` | Mozilla Foundation, Carrois Corporate | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
 | `assets/fonts/Lato-*.ttf` | Łukasz Dziedzic | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | unverändert (geschützter Name) |
 | `assets/fonts/Poppins-*.ttf` | Indian Type Foundry | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |

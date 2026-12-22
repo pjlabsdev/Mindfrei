@@ -195,23 +195,42 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         ui.label(RichText::new(crate::i18n::tr("Noch keine Dateien geöffnet.")).color(k.dim));
         return;
     }
-    for path in app.recent.clone() {
+    // Tabelle wie im Startfenster von Word: Name mit Ordner, rechts der Zeitpunkt
+    const WHEN_W: f32 = 170.0;
+    let w = ui.available_width().min(CONTENT_W);
+    let (h, _) = ui.allocate_exact_size(vec2(w, 26.0), Sense::hover());
+    for (x, t) in [(46.0, "Name"), (w - WHEN_W, "Zuletzt geöffnet")] {
+        ui.painter().text(pos2(h.left() + x, h.center().y), Align2::LEFT_CENTER, crate::i18n::tr(t), FontId::proportional(12.0), k.dim);
+    }
+    ui.painter().line_segment([h.left_bottom(), h.right_bottom()], Stroke::new(1.0, k.border));
+    ui.add_space(4.0);
+    ui.spacing_mut().item_spacing.y = 0.0;
+    for (i, path) in app.recent.clone().into_iter().enumerate() {
         let pb = PathBuf::from(&path);
         let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.clone());
         let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
         #[cfg(not(target_arch = "wasm32"))]
-        let exists = pb.exists();
+        let (exists, when) = (pb.exists(), app.recent_times.get(&path).map(|t| crate::app::recent::opened_at(*t, chrono::Local::now().naive_local())).unwrap_or_default());
         #[cfg(target_arch = "wasm32")]
-        let exists = true;
-        let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 46.0), Sense::click());
+        let (exists, when) = (true, String::new());
+        let (r, resp) = ui.allocate_exact_size(vec2(w, 46.0), Sense::click());
         let p = ui.painter();
         if resp.hovered() {
             p.rect_filled(r, 6.0, k.hover);
+        } else if i % 2 == 1 {
+            p.rect_filled(r, 6.0, k.hover.gamma_multiply(0.45));
         }
-        icons::paint(p, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), Icon::LayoutMind, k.text, k.accent);
-        p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
-        let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
-        p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
+        let ext = pb.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        file_icon(p, Rect::from_center_size(pos2(r.left() + 23.0, r.center().y), vec2(20.0, 26.0)), &ext, k);
+        let line = |y: f32, t: String, font: FontId, c: Color32| {
+            let mut job = egui::text::LayoutJob::simple_singleline(t, font, c);
+            job.wrap = egui::text::TextWrapping::truncate_at_width(w - WHEN_W - 58.0);
+            let g = p.layout_job(job);
+            p.galley(pos2(r.left() + 46.0, r.top() + y - g.size().y / 2.0), g, c);
+        };
+        line(15.0, name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
+        line(32.0, if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) }, FontId::proportional(11.5), k.dim);
+        p.text(pos2(r.right() - WHEN_W, r.center().y), Align2::LEFT_CENTER, when, FontId::proportional(12.5), k.dim);
         let resp = resp.tip(&path);
         if resp.clicked() && exists {
             app.request(Pending::OpenPath(path.clone()));
@@ -224,11 +243,11 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
                 out.close = true;
             }
             if syslook::icon_item(ui, Icon::Close, "Aus Liste entfernen", true).clicked() {
-                app.recent.retain(|r| *r != path);
+                app.forget_recent(&path);
             }
             ui.separator();
             if syslook::icon_item(ui, Icon::Delete, "Liste leeren", true).clicked() {
-                app.recent.clear();
+                app.clear_recent();
             }
         });
     }
@@ -275,7 +294,7 @@ pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     } else {
         ("Mit Kennwort schützen …", "Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort")
     };
-    if tile_row(ui, k, Icon::Lock, title, desc).clicked() {
+    if tile_row(ui, k, Icon::Protect, title, desc).clicked() {
         app.password_dlg = Some(super::super::protect::PasswordDlg::new(super::super::protect::PwKind::Set));
     }
     if tile_row(ui, k, Icon::Undo, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen").clicked() {
