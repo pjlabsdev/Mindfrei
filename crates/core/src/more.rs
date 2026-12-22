@@ -21,6 +21,7 @@ pub const LOCK_GUARDED: &[&str] = &[
     "node.moveBottom",
     "node.outdent",
     "node.indent",
+    "node.makeMain",
     "node.reparent",
     "node.addParent",
     "node.move",

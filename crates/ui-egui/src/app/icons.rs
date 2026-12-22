@@ -33,6 +33,7 @@ pub enum Icon {
     Child,
     Sibling,
     MainBranch,
+    ToMainBranch,
     Edit,
     Delete,
     Undo,

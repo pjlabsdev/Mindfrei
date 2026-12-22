@@ -68,7 +68,7 @@ pub(crate) fn not_root(s: &Session, t: NodeId) -> Result<()> {
 }
 
 /// Befehle, die Punkte umhängen, die Seite wechseln oder die Anordnung ändern.
-pub(super) const STRUCTURE_CMDS: &[&str] = &["node.reparent", "node.indent", "node.outdent", "node.set", "node.float", "layout.balance", "style.set", "style.design", "layout.direction"];
+pub(super) const STRUCTURE_CMDS: &[&str] = &["node.reparent", "node.indent", "node.outdent", "node.makeMain", "node.set", "node.float", "layout.balance", "style.set", "style.design", "layout.direction"];
 
 /// Von Hand gebogene Äste sind als Versatz zu Anfang und Ende der Linie gespeichert. Hängt ein
 /// Punkt woanders, wechselt er die Seite oder ändert sich die Anordnung, zeigte die alte Biegung
@@ -102,6 +102,17 @@ pub(super) fn has_prev_sibling(s: &Session, t: NodeId) -> Result<()> {
 
 pub(super) fn deep(s: &Session, t: NodeId) -> Result<()> {
     if s.map.depth(t) >= 2 { Ok(()) } else { Err("nur für Unterpunkte ab Ebene 2".into()) }
+}
+
+/// Unterpunkte und freie Themen können Hauptast werden, das zentrale Thema und Hauptäste nicht.
+pub(super) fn can_be_main(s: &Session, t: NodeId) -> Result<()> {
+    if t == s.map.root {
+        Err("das zentrale Thema kann kein Hauptast werden".into())
+    } else if s.map.nodes[t].parent == Some(s.map.root) && s.map.nodes[t].free.is_none() {
+        Err("ist schon ein Hauptast".into())
+    } else {
+        Ok(())
+    }
 }
 
 /// Farbparameter: `#rrggbb`, `"none"` (keine Farbe) oder fehlend/null (automatisch).

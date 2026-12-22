@@ -147,6 +147,28 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.sel = id;
             Ok(json!({"path": s.path_of(id)}))
         }),
+        cmd!("node.makeMain", "Zum Hauptast machen", ["Einfügen", "Thema"], None, "{id|path|find?} – hängt einen vorhandenen Punkt samt Unterpunkten als Hauptast ans zentrale Thema (hinter seinen bisherigen Hauptast, gleiche Seite); freie Themen werden angehängt", can_be_main, |s, p| {
+            let id = s.target(p)?;
+            can_be_main(s, id)?;
+            let root = s.map.root;
+            let branch = s.map.branch_of(id).ok_or("kein Hauptast darüber")?;
+            if branch != id {
+                let side = s.map.nodes[branch].side;
+                if !s.map.reparent(id, root) {
+                    return Err("dorthin kann der Punkt nicht".into());
+                }
+                // reparent hängt ans Ende: direkt hinter den bisherigen Hauptast rücken
+                let kids = &mut s.map.nodes[root].children;
+                kids.retain(|&c| c != id);
+                let pos = kids.iter().position(|&c| c == branch).map_or(kids.len(), |i| i + 1);
+                kids.insert(pos, id);
+                s.map.nodes[id].side = side;
+            }
+            s.map.nodes[id].free = None;
+            s.map.nodes[id].offset = None;
+            s.sel = id;
+            Ok(json!({"id": id, "path": s.path_of(id)}))
+        }),
         cmd!("node.indent", "Eine Ebene tiefer", ["Start", "Anordnen"], Some("Cmd+Right"), "{id|path?} – Punkt wird letzter Unterpunkt des Nachbarn davor", has_prev_sibling, |s, p| {
             let id = s.target(p)?;
             let prev = prev_sibling(s, id).ok_or("kein Nachbarpunkt davor")?;

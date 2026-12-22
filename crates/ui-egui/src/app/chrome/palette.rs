@@ -15,6 +15,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Nach unten verschieben", "node.down"),
     ("Eine Ebene tiefer", "node.indent"),
     ("Eine Ebene höher", "node.outdent"),
+    ("Zum Hauptast machen", "node.makeMain"),
     ("Zum zentralen Thema", "node.home"),
     ("Ein- oder ausklappen", "node.fold"),
     ("Fett", "node.bold"),

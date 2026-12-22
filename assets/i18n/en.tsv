@@ -2588,3 +2588,6 @@ Link geöffnet: {}	Link opened: {}
 Datei nicht gefunden: {}	File not found: {}
 Der Punkt hat keinen Link	The topic has no link
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link to topic set – click the link mark to jump there
+Zum Hauptast machen	Make main branch
+Zum Hauptast	To main branch
+Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen	Make the selected topic and its subtopics a main branch of the central topic

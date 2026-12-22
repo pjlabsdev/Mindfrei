@@ -16,16 +16,18 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
                 app.run("node.before");
             }
-            if small(ui, k, Icon::Child, "Elternthema", "Neuen Punkt zwischen dem ausgewählten und seinem Elternpunkt einfügen", false, !is_root).clicked() {
-                app.run("node.parent");
+            if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {
+                app.run("node.floating");
             }
         });
         column(ui, |ui| {
             if small(ui, k, Icon::MainBranch, "Hauptast", "Neuen Hauptast am zentralen Thema anlegen", false, true).clicked() {
                 app.run("node.main");
             }
-            if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {
-                app.run("node.floating");
+            // den ausgewählten Punkt selbst umhängen; „Hauptast“ darüber legt einen neuen an
+            let ok = app.multi.is_empty() && app.s.can("node.makeMain");
+            if small(ui, k, Icon::ToMainBranch, "Zum Hauptast", "Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen", false, ok).clicked() {
+                app.run("node.makeMain");
             }
             let free = app.s.map.nodes[app.s.sel].free.is_some();
             // nur Befehle, die Themen anlegen oder lösen; Inhalte stehen unter Inhalt › Weitere,
@@ -33,6 +35,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let more = small(ui, k, Icon::More, "Weitere", "Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen", false, true);
             egui::Popup::menu(&more).show(|ui| {
                 for (label, id, ok) in [
+                    ("Elternthema", "node.parent", !is_root),
                     ("Mehrere Themen …", "edit.addMultiple", true),
                     ("Klebezettel", "node.sticky", true),
                     (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }, !is_root),

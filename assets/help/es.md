@@ -115,6 +115,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘↑` y `⌘↓` mueven un tema hacia arriba o hacia abajo entre sus hermanos.
 - `⇧⌘Inicio` y `⇧⌘Fin` lo llevan al principio o al final.
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
+- **Insertar › A tema principal** (también con clic derecho) convierte el tema seleccionado y sus subtemas en tema principal del tema central. **Insertar › Tema principal**, en cambio, añade uno nuevo y vacío.
 - Con el ratón: arrastre el tema. Si **Disposición › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
 - `⌘⌥` más las flechas desplaza un tema libremente en pasos pequeños.
 - **Disposición › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).

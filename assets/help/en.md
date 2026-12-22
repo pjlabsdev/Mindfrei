@@ -115,6 +115,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘↑` and `⌘↓` move a topic up or down among its siblings.
 - `⇧⌘Home` and `⇧⌘End` move it to the start or the end.
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
+- **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
 - With the mouse: drag the topic. When **Layout › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
 - **Layout › Reset position** removes the free position again (with `Shift`: for the whole map).

@@ -83,6 +83,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Run("Unterpunkt", "node.child", None),
             Run("Nachbarpunkt", "node.sibling", None),
             Run("Hauptast", "node.main", None),
+            Run("Zum Hauptast machen", "node.makeMain", None),
             Run("Freies Thema", "node.floating", None),
             Sep,
             Key("Link …", "Cmd+KeyK"),
