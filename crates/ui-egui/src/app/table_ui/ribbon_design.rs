@@ -1,84 +1,16 @@
 //! Kontext-Register „Tabellenentwurf“: Optionen, Formatvorlagen, Schattierung und Rahmen.
 
+use super::super::colors_ui::{ColorTarget, MenuOpts};
 use super::super::icons::Icon;
 use super::super::ribbon::{big, check, column, group, paint_fill, small, Tok};
 use super::insert_menu::item;
 use super::*;
 use crate::i18n::tr;
 use egui::{RichText, Ui};
-use mindfrei_core::table::{rgb, Line, FAMILIES, STYLE_COLORS};
+use mindfrei_core::table::{Line, FAMILIES, STYLE_COLORS};
 
 /// Größe einer Vorlage im Menüband
 const CARD: Vec2 = vec2(74.0, 58.0);
-
-/// Farben der Farbwahl: Grundfarben (Reihe 1) mit helleren und dunkleren Stufen darunter
-const BASE: [&str; 10] = ["#ffffff", "#000000", "#e7e6e6", "#44546a", "#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"];
-const STANDARD: [&str; 10] = ["#c00000", "#ff0000", "#ffc000", "#ffff00", "#92d050", "#00b050", "#00b0f0", "#0070c0", "#002060", "#7030a0"];
-
-/// Farbwahl wie in Word: Designfarben mit Abstufungen, Standardfarben, automatisch bzw. ohne
-/// und eine freie Farbe. `None` = nichts gewählt, `Some(None)` = automatisch bzw. keine Farbe.
-pub(super) fn color_menu(ui: &mut Ui, now: Option<&str>, none: &str) -> Option<Option<String>> {
-    crate::app::syslook::menu_style(ui);
-    let mut out = None;
-    let shade = |hex: &str, step: usize| -> String {
-        let c = rgb(hex).unwrap_or([0; 3]);
-        let light = c.iter().map(|v| u32::from(*v)).sum::<u32>() > 700;
-        let dark = c == [0; 3];
-        // helle Farben werden stufenweise dunkler, dunkle heller, die übrigen erst heller, dann dunkler
-        let f = [0.0, 0.8, 0.6, 0.4, -0.25, -0.5][step];
-        let f = if light { -[0.0, 0.05, 0.15, 0.25, 0.35, 0.5][step] } else if dark { [0.0, 0.5, 0.35, 0.25, 0.15, 0.05][step] } else { f };
-        let m = c.map(|v| if f >= 0.0 { v as f32 + (255.0 - v as f32) * f } else { v as f32 * (1.0 + f) } as u8);
-        mindfrei_core::table::hex(m)
-    };
-    let cell = |ui: &mut Ui, hex: &str| {
-        let (r, resp) = ui.allocate_exact_size(vec2(17.0, 17.0), Sense::click());
-        let on = now.is_some_and(|n| n.eq_ignore_ascii_case(hex));
-        ui.painter().rect(r.shrink(1.0), 1.0, parse_hex(hex).unwrap_or(Color32::GRAY), Stroke::new(if on || resp.hovered() { 2.0 } else { 0.5 }, if on || resp.hovered() { ui.visuals().selection.stroke.color } else { Color32::from_gray(150) }), StrokeKind::Inside);
-        resp.on_hover_text(hex).clicked()
-    };
-    ui.spacing_mut().item_spacing = vec2(2.0, 1.0);
-    ui.label(RichText::new(tr("Designfarben")).size(11.5));
-    for step in 0..6 {
-        ui.horizontal(|ui| {
-            for b in BASE {
-                let c = shade(b, step);
-                if cell(ui, &c) {
-                    out = Some(Some(c));
-                }
-            }
-        });
-        if step == 0 {
-            ui.add_space(3.0);
-        }
-    }
-    ui.add_space(4.0);
-    ui.label(RichText::new(tr("Standardfarben")).size(11.5));
-    ui.horizontal(|ui| {
-        for c in STANDARD {
-            if cell(ui, c) {
-                out = Some(Some(c.into()));
-            }
-        }
-    });
-    ui.add_space(4.0);
-    ui.separator();
-    if ui.button(tr(none)).clicked() {
-        out = Some(None);
-    }
-    ui.horizontal(|ui| {
-        ui.label(tr("Weitere Farben:"));
-        let id = ui.scope_id().with("pj_own_color");
-        let mut c = ui.data(|d| d.get_temp::<[u8; 3]>(id)).or_else(|| now.and_then(rgb)).unwrap_or([0x44, 0x72, 0xc4]);
-        // erst beim Loslassen übernehmen, sonst entsteht je Zwischenfarbe ein Schritt im Verlauf
-        if egui::color_picker::color_edit_button_srgb(ui, &mut c).changed() {
-            ui.data_mut(|d| d.insert_temp(id, c));
-        }
-        if ui.button(tr("Übernehmen")).clicked() {
-            out = Some(Some(mindfrei_core::table::hex(c)));
-        }
-    });
-    out
-}
 
 /// Vorschau einer Formatvorlage mit den Optionen der Tabelle.
 fn style_card(ui: &mut Ui, k: &Tok, id: &str, t: &Table, on: bool, tip: &str) -> egui::Response {
@@ -156,15 +88,7 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         let fill = t.fmt.fill(a.0, a.1).map(String::from);
         let b = big(ui, k, Icon::Shading, "Schattierung", "Hintergrundfarbe der markierten Zellen", fill.is_some(), true);
         egui::Popup::menu(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            if let Some(c) = color_menu(ui, fill.as_deref(), "Keine Farbe") {
-                app.tbl.shade = c.clone();
-                app.exec_cells("table.fill", json!({"color": c.unwrap_or_else(|| crate::theme::NO_COLOR.into())}));
-                ui.close();
-            }
-            if ui.button(tr("Wie die Formatvorlage")).clicked() {
-                app.exec_cells("table.fill", json!({"color": null}));
-                ui.close();
-            }
+            app.color_menu(ui, ColorTarget::Cells, fill.as_deref(), MenuOpts { auto: Some("Wie die Formatvorlage"), none: true });
         });
     });
     group(ui, k, "Rahmen", |ui| {
@@ -177,10 +101,7 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             }
             egui::Popup::menu(&c).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                 let now = app.tbl.line.color.clone();
-                if let Some(c) = color_menu(ui, Some(&now), "Automatisch") {
-                    app.tbl.line.color = c.unwrap_or_else(|| "#000000".into());
-                    ui.close();
-                }
+                app.color_menu(ui, ColorTarget::Pen, Some(&now), MenuOpts { auto: Some("Automatisch"), none: false });
             });
         });
         let b = big(ui, k, Icon::Borders, "Rahmen", "Rahmenlinien der markierten Zellen setzen oder entfernen", false, true);

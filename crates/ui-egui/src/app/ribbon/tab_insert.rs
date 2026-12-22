@@ -207,6 +207,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     {
                         app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
+                    app.branch_wheel(ui, branch);
                     if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
                         app.exec("format.branchColor", serde_json::json!({"color": null}));
                     }
@@ -219,6 +220,11 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
             // Fett steht wie in Word unter Start › Schriftart
             ui.horizontal(|ui| marker_row(app, ui));
+            ui.horizontal(|ui| {
+                let cur = app.s.map.nodes[app.s.sel].background.clone();
+                let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
+                app.color_wheel(ui, ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Wie das Design"), none: true });
+            });
         });
     });
     topic_group(app, ui, k);

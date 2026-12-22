@@ -110,6 +110,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 let hl = small(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
                 egui::Popup::menu(&hl).show(|ui| {
                     ui.horizontal(|ui| marker_row(app, ui));
+                    app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true });
                 });
                 // wie x² und x₂ in Word (hier ein Knopf mit Auswahl)
                 let sc = small(ui, k, Icon::Superscript, "", "Ziffern und + − = ( ) hoch- oder tiefstellen", false, true);
@@ -124,17 +125,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.add_space(4.0);
                 let tc = small(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
                 egui::Popup::menu(&tc).show(|ui| {
-                    ui.horizontal(|ui| {
-                        for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"] {
-                            let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                            if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
-                                app.exec_sel("node.font", serde_json::json!({"color": c}));
-                            }
-                        }
-                    });
-                    if ui.button(crate::i18n::tr("Automatisch")).clicked() {
-                        app.exec_sel("node.font", serde_json::json!({"color": null}));
-                    }
+                    app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
                 });
             });
         });

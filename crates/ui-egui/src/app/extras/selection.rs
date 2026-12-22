@@ -237,6 +237,12 @@ impl Mindfrei {
                     ui.close();
                 }
             }
+            ui.separator();
+            if ui.button(crate::i18n::tr("Weitere Farben …")).clicked() {
+                let cur = self.s.map.nodes[self.s.sel].background.clone();
+                self.open_colors(colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref());
+                ui.close();
+            }
         });
         if ui.button(crate::i18n::tr("Format übertragen")).clicked() {
             self.painter_from = Some(self.s.sel);

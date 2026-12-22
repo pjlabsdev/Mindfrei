@@ -35,6 +35,7 @@ mod tools;
 mod table_ui;
 mod look_ui;
 mod content_ui;
+mod colors_ui;
 mod spell_ui;
 mod sheet_ui;
 mod image_ui;
@@ -294,6 +295,10 @@ pub struct Mindfrei {
     tb_edit: Option<TbEdit>,
     /// Dialog der Normblatt-Vorlagen
     sheet_dlg: Option<sheet_ui::SheetDlg>,
+    /// Fenster „Farben“, eigene Farbvorlagen und zuletzt verwendete Farben
+    color_dlg: Option<colors_ui::ColorDlg>,
+    own_colors: colors_ui::OwnColors,
+    recent_colors: Vec<String>,
     /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
     tb_cells: Vec<(Rect, usize)>,
     focus_note: bool,

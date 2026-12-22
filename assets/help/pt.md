@@ -282,6 +282,13 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.
 - **Marcador:** fundo colorido como com um marca-texto.
 
+## Escolher cores e salvá-las como modelo
+
+Toda escolha de cor termina com a roda de cores ou **Mais cores …**. Ali você ajusta qualquer cor RGB: no campo de cor, como matiz, saturação e brilho, como vermelho, verde e azul (0–255) ou como valor hexadecimal.
+
+- **Salvar como modelo:** ajuste a cor, digite um nome em “Cores próprias” e clique em **Salvar**. A cor fica disponível em todos os menus de cores e em todos os mapas.
+- **Renomear, substituir, excluir:** clique na cor própria na janela, altere o nome ou a cor e escolha o botão correspondente.
+
 ## Salvar designs próprios
 
 Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Formatar › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.

@@ -2643,7 +2643,6 @@ Zellen einfügen …	Insert cells …
 Zellen teilen …	Split cells …
 Tabelleneigenschaften …	Table properties …
 Tabelleneigenschaften	Table properties
-Weitere Farben:	More colours:
 Wie das Thema	Same as the topic
 Überschrift	Header row
 Erste Zeile hervorheben	Highlight the first row
@@ -2832,6 +2831,26 @@ die Tabelle lässt sich nur zwischen zwei Zeilen teilen	the table can only be sp
 hier geht eine verbundene Zelle durch – zuerst teilen	a merged cell runs through here – split it first
 Zeilenhöhe in Pixeln	Row height in pixels
 Spaltenbreite in Pixeln	Column width in pixels
+Weitere Farben …	More colors …
+Eigene Farben	Custom colors
+Bisher	Current
+Farbton	Hue
+Sättigung	Saturation
+Helligkeit	Brightness
+Farbe {}	Color {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	New color on top, current color below. Click to go back to the current color.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	None yet. Set a color, name it and save it: it then appears in every color menu.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Replace the color with this name by the one set above
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Save the color set above as a template under this name
+Farbe „{}“ gibt es schon	Color “{}” already exists
+Farbe „{}“ nicht gefunden	Color “{}” not found
+Name der Farbe fehlt	The color needs a name
+höchstens {} eigene Farben	at most {} custom colors
+Eigene Farben auflisten	List custom colors
+Eigene Farbe speichern	Save custom color
+Eigene Farbe umbenennen	Rename custom color
+Eigene Farbe löschen	Delete custom color
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	The linked topic is no longer in the map
 Link geöffnet: {}	Link opened: {}
 Datei nicht gefunden: {}	File not found: {}

@@ -282,6 +282,13 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - **Astfarbe:** Farbe des ganzen Asts; **Automatisch** übernimmt sie aus dem Design.
 - **Markierung:** farbiger Hintergrund wie mit einem Textmarker.
 
+## Farben wählen und als Vorlage speichern
+
+Jede Farbauswahl endet mit dem Farbrad bzw. **Weitere Farben …**. Dort stellen Sie jede RGB-Farbe ein: im Farbfeld, als Farbton, Sättigung und Helligkeit, als Rot, Grün und Blau (0–255) oder als Hex-Wert.
+
+- **Als Vorlage speichern:** Farbe einstellen, unter „Eigene Farben“ einen Namen eingeben und **Speichern** klicken. Die Farbe steht dann in jeder Farbauswahl und in jeder Map bereit.
+- **Umbenennen, ersetzen, löschen:** die eigene Farbe im Fenster anklicken, dann Name oder Farbe ändern und den passenden Knopf wählen.
+
 ## Eigene Designs speichern
 
 Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Format › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.

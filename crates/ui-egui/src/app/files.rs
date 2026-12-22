@@ -57,6 +57,7 @@ impl Mindfrei {
         self.tbl.drag = None;
         self.tbl.dlg = None;
         self.tbl.preview = None;
+        self.color_dlg = None;
         self.replace = None;
         self.page_rename = None;
         self.tb_edit = None;

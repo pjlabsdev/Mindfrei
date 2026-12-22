@@ -2643,7 +2643,6 @@ Zellen einfügen …	Inserir células …
 Zellen teilen …	Dividir células …
 Tabelleneigenschaften …	Propriedades da tabela …
 Tabelleneigenschaften	Propriedades da tabela
-Weitere Farben:	Mais cores:
 Wie das Thema	Igual ao tópico
 Überschrift	Linha de cabeçalho
 Erste Zeile hervorheben	Destacar a primeira linha
@@ -2832,6 +2831,26 @@ die Tabelle lässt sich nur zwischen zwei Zeilen teilen	a tabela só pode ser di
 hier geht eine verbundene Zelle durch – zuerst teilen	uma célula mesclada passa por aqui – divida-a primeiro
 Zeilenhöhe in Pixeln	Altura da linha em pixels
 Spaltenbreite in Pixeln	Largura da coluna em pixels
+Weitere Farben …	Mais cores …
+Eigene Farben	Cores próprias
+Bisher	Atual
+Farbton	Matiz
+Sättigung	Saturação
+Helligkeit	Brilho
+Farbe {}	Cor {}
+Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
+Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.
+Die Farbe mit diesem Namen durch die eingestellte ersetzen	Substituir a cor com este nome pela ajustada
+Eingestellte Farbe unter diesem Namen als Vorlage speichern	Salvar a cor ajustada como modelo com este nome
+Farbe „{}“ gibt es schon	A cor “{}” já existe
+Farbe „{}“ nicht gefunden	Cor “{}” não encontrada
+Name der Farbe fehlt	Falta o nome da cor
+höchstens {} eigene Farben	no máximo {} cores próprias
+Eigene Farben auflisten	Listar cores próprias
+Eigene Farbe speichern	Salvar cor própria
+Eigene Farbe umbenennen	Renomear cor própria
+Eigene Farbe löschen	Excluir cor própria
+Hex	Hex
 Der verlinkte Punkt ist nicht mehr in der Map	O tópico do link não está mais no mapa
 Link geöffnet: {}	Link aberto: {}
 Datei nicht gefunden: {}	Arquivo não encontrado: {}

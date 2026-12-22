@@ -147,6 +147,11 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
+        // Fenster „Farben“, leer und mit einer gewählten eigenen Farbe
+        c.app.recent_colors = vec!["#123456".into()];
+        c.app.open_colors(super::colors_ui::ColorTarget::Accent, Some("#336699"));
+        c.frames("Fenster Farben");
+        c.app.color_dlg = None;
         c.app.show_help = true;
         c.frames("Tastenkürzel");
         c.app.show_help = false;
