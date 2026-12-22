@@ -326,3 +326,29 @@ impl Map {
             .collect()
     }
 }
+
+/// Größte Verschiebung der ganzen Map
+const SHIFT_MAX: f32 = 1.0e6;
+
+impl Map {
+    /// Verschiebung der ganzen Map auf der Arbeitsfläche.
+    pub fn shift(&self) -> (f32, f32) {
+        let mut it = self.nodes[self.root].prop(P_MAP_SHIFT).unwrap_or_default().split_whitespace().map(|v| v.parse::<f32>().ok().filter(|x| x.is_finite()));
+        match (it.next().flatten(), it.next().flatten()) {
+            (Some(x), Some(y)) => (x.clamp(-SHIFT_MAX, SHIFT_MAX), y.clamp(-SHIFT_MAX, SHIFT_MAX)),
+            _ => (0.0, 0.0),
+        }
+    }
+
+    pub fn set_shift(&mut self, (x, y): (f32, f32)) {
+        let v = (x.abs() >= 0.5 || y.abs() >= 0.5).then(|| format!("{:.1} {:.1}", x.clamp(-SHIFT_MAX, SHIFT_MAX), y.clamp(-SHIFT_MAX, SHIFT_MAX)));
+        let root = self.root;
+        self.nodes[root].set_prop(P_MAP_SHIFT, v.as_deref());
+    }
+
+    /// Verschiebt die ganze Map um `d`; Blatt und Raster bleiben liegen.
+    pub fn move_all(&mut self, d: (f32, f32)) {
+        let (x, y) = self.shift();
+        self.set_shift((x + d.0, y + d.1));
+    }
+}

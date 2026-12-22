@@ -6,8 +6,8 @@ use super::ribbon::{Tok, TABS};
 use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Ansicht, Folien, Hilfe und das
-/// Kontext-Register Punktformat.
-pub const TAB_KEYS: [(&str, Option<usize>); 9] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB))];
+/// Kontext-Register Punktformat, Bildformat und Papierformat.
+pub const TAB_KEYS: [(&str, Option<usize>); 11] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("W", Some(4)), ("L", Some(5)), ("H", Some(6)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -53,6 +53,22 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (2, "DE", "design.Engel", "Engel"),
     (super::ribbon::PT_TAB, "A", "branch.auto", "Automatisch"),
     (super::ribbon::PT_TAB, "1", "node.bold", "Fett"),
+    (super::ribbon::IM_TAB, "N", "node.imagePick", "Bild\nändern …"),
+    (super::ribbon::IM_TAB, "S", "image.saveAs", "Speichern unter …"),
+    (super::ribbon::IM_TAB, "K", "image.copy", "Kopieren"),
+    (super::ribbon::IM_TAB, "E", "image.remove", "Entfernen"),
+    (super::ribbon::IM_TAB, "U", "image.reset", "Zurücksetzen"),
+    (super::ribbon::IM_TAB, "C", "image.shadow", "Schatten"),
+    (super::ribbon::IM_TAB, "R", "image.rotateRight", "Rechts drehen"),
+    (super::ribbon::IM_TAB, "L", "image.rotateLeft", "Links drehen"),
+    (super::ribbon::IM_TAB, "Z", "image.cropEdit", "Zuschneiden"),
+    (super::ribbon::PP_TAB, "H", "paper.portrait", "Hochformat"),
+    (super::ribbon::PP_TAB, "Q", "paper.landscape", "Querformat"),
+    (super::ribbon::PP_TAB, "A", "paper.auto", "Automatisch"),
+    (super::ribbon::PP_TAB, "R", "style.grid", "Raster"),
+    (super::ribbon::PP_TAB, "E", "style.gridSnap", "Am Raster ausrichten"),
+    (super::ribbon::PP_TAB, "T", "view.gridSettings", "Raster\neinstellen"),
+    (4, "RT", "view.gridSettings", "Raster\neinstellen"),
     (4, "E", "view.fit", "Einpassen"),
     (4, "MM", "view.map", "Mindmap"),
     (4, "GL", "view.outline", "Gliede-\nrung"),
@@ -101,6 +117,16 @@ pub fn clear_rects(ctx: &egui::Context) {
     ctx.data_mut(|d| d.insert_temp::<Vec<(String, Rect)>>(rects_id(), Vec::new()));
 }
 
+/// Kontext-Register gibt es nur bei passender Auswahl, die übrigen immer.
+fn context_shown(app: &Mindfrei, tab: usize) -> bool {
+    match tab {
+        super::ribbon::PT_TAB => app.pt_tab_shown(),
+        super::ribbon::IM_TAB => app.im_tab_shown(),
+        super::ribbon::PP_TAB => app.page_tools,
+        _ => true,
+    }
+}
+
 impl KeyTips {
     pub fn clear(&mut self) {
         self.level = None;
@@ -140,8 +166,8 @@ impl KeyTips {
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };
-        // Punktformat verschwunden (z. B. Beziehung gewählt): seine KeyTips nicht mehr anbieten
-        if tab == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown() {
+        // Kontext-Register verschwunden (z. B. Beziehung gewählt): seine KeyTips nicht mehr anbieten
+        if tab.is_some_and(|t| !context_shown(app, t)) {
             app.keytips.level = None;
             return;
         }
@@ -176,8 +202,8 @@ impl KeyTips {
             match tab {
                 None => {
                     let Some((_, target)) = TAB_KEYS.iter().find(|(k, _)| *k == t) else { continue };
-                    // Punktformat gibt es nur, solange ein Punkt ausgewählt ist
-                    if *target == Some(super::ribbon::PT_TAB) && !app.pt_tab_shown() {
+                    // Kontext-Register gibt es nur bei passender Auswahl
+                    if target.is_some_and(|t| !context_shown(app, t)) {
                         continue;
                     }
                     match target {

@@ -14,6 +14,7 @@ pub fn name_of(id: &str) -> &str {
         "file.autosave" => "AutoSpeichern",
         "file.backstage" => "Startseite",
         "view.present" => "Präsentation",
+        "file.exportPage" => "Exportieren …",
         _ => match label_of(id) {
             Some(l) => l,
             None => return id,
@@ -49,7 +50,7 @@ impl Source {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
         v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
         v.push(Source::Tab("Punktformat"));
-        v.push(Source::Tab("Schriftkopf"));
+        v.extend(["Schriftkopf", "Papierformat", "Bildformat"].map(Source::Tab));
         v
     }
 
@@ -83,7 +84,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
     Some(match id {
         "view.presentFrom" | "view.present" | "view.presentTraverse" | "view.slides" | "file.export.pptx" => "Folien",
         "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
-        | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "image.cropEdit" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
+        | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
         | "node.tableEdit" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" => "Einfügen",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
@@ -97,7 +98,10 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
         "file.autosave" => return None,
         "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
+        "view.pageTools" | "view.gridSettings" | "style.gridSnap" => "Papierformat",
         _ if any(&["slide."]) => "Folien",
+        _ if any(&["grid."]) => "Papierformat",
+        _ if any(&["image."]) => "Bildformat",
         _ if any(&["paper.tb.", "paper.frame."]) => "Schriftkopf",
         _ if any(&["paper.", "design.", "style.spacing."]) => "Format",
         _ if any(&["layout.", "direction."]) => "Gestalten",
@@ -147,7 +151,7 @@ pub fn icon_of(id: &str) -> Icon {
         "node.callout" => Icon::Callout,
         "node.taskEdit" | "task.milestone" | "node.remindEdit" => Icon::Task,
         "node.tagsEdit" | "tags.manage" | "tags.groupsEdit" => Icon::Tag,
-        "node.imagePick" | "image.cropEdit" | "style.bgImage" => Icon::Image,
+        "node.imagePick" | "style.bgImage" => Icon::Image,
         "node.commentEdit" => Icon::Comment,
         "node.formulaEdit" => Icon::Formula,
         "node.tableEdit" => Icon::Table,
@@ -176,7 +180,18 @@ pub fn icon_of(id: &str) -> Icon {
         "layout.mindmap" | "view.map" => Icon::LayoutMind,
         "layout.org" => Icon::LayoutOrg,
         "layout.balance" | "node.resetPosition" | "line.reset" => Icon::Balance,
-        "style.grid" => Icon::Grid,
+        "style.grid" | "view.gridSettings" => Icon::Grid,
+        "style.gridSnap" | "grid.align" | "grid.alignAll" => Icon::Balance,
+        "image.cropEdit" => Icon::Crop,
+        "image.rotateRight" => Icon::RotateRight,
+        "image.rotateLeft" => Icon::RotateLeft,
+        "image.flipH" | "image.flipV" => Icon::Flip,
+        "image.shadow" => Icon::Floating,
+        "image.reset" => Icon::ClearFormat,
+        "image.compress" => Icon::Compress,
+        "image.copy" => Icon::Copy,
+        "image.saveAs" => Icon::Save,
+        "image.remove" => Icon::Delete,
         "style.numbering" => Icon::Numbering,
         "view.fit" => Icon::Fit,
         "view.zoomIn" => Icon::ZoomIn,
@@ -213,7 +228,8 @@ pub fn icon_of(id: &str) -> Icon {
         _ if starts("layout.") || starts("direction.") => Icon::LayoutLogic,
         _ if starts("design.") => Icon::Rainbow,
         _ if starts("style.spacing.") => Icon::Spacing,
-        _ if starts("paper.") || starts("view.sheet") => Icon::Paper,
+        _ if starts("image.") => Icon::Image,
+        _ if starts("paper.") || starts("view.sheet") || id == "view.pageTools" => Icon::Paper,
         _ if starts("view.ui") || starts("view.paper") || id == "view.darkMode" => Icon::Moon,
         _ => Icon::Command,
     }
@@ -245,6 +261,11 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
     // Beschriftung auf großen Knöpfen ist getrennt: „Rück-␤gängig“, „Folie aus␤Thema“
     let plain = label.replace("-\n", "").replace('\n', " ");
     let named = BUTTONS.iter().find(|(l, _)| *l == plain).map(|b| b.1);
+    // dort heißen Knöpfe wie andere Befehle („Kopieren“), meinen aber das Bild bzw. das Blatt
+    if tab == ribbon::IM_TAB || tab == ribbon::PP_TAB {
+        let own = if tab == ribbon::IM_TAB { PICTURE_BUTTONS } else { PAGE_BUTTONS };
+        return own.iter().find(|(l, _)| *l == plain).map(|b| b.1);
+    }
     match (tab, plain.as_str()) {
         // dieselben Wörter, je nach Register ein anderer Befehl
         (3, "Mindmap") => Some("layout.mindmap"),
@@ -253,8 +274,30 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
     }
 }
 
+/// Knöpfe im Register Bildformat
+pub(super) const PICTURE_BUTTONS: &[(&str, &str)] = &[
+    ("Bild ändern …", "node.imagePick"),
+    ("Speichern unter …", "image.saveAs"),
+    ("Kopieren", "image.copy"),
+    ("Entfernen", "image.remove"),
+    ("Zurücksetzen", "image.reset"),
+    ("Schatten", "image.shadow"),
+    ("Rechts drehen", "image.rotateRight"),
+    ("Links drehen", "image.rotateLeft"),
+    ("Zuschneiden", "image.cropEdit"),
+];
+
+/// Knöpfe im Register Papierformat
+pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[
+    ("Hochformat", "paper.portrait"),
+    ("Querformat", "paper.landscape"),
+    ("Automatisch", "paper.auto"),
+    ("Raster einstellen", "view.gridSettings"),
+    ("Raster", "style.grid"),
+];
+
 /// Knöpfe, die anders heißen als ihr Befehl in der Befehlssuche
-const BUTTONS: &[(&str, &str)] = &[
+pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Löschen", "node.delete"),
     ("Sperren", "node.lock"),
     ("Ersetzen", "find.replace"),

@@ -231,6 +231,22 @@ pub fn rounded_ring(r: Rect, radius: f32) -> Vec<Pos2> {
     pts
 }
 
+/// Konvexes Vieleck mit abgerundeten Ecken.
+pub fn round_polygon(pts: &[Pos2], radius: f32) -> Vec<Pos2> {
+    let n = pts.len();
+    let mut out = Vec::with_capacity(n * 5);
+    for i in 0..n {
+        let (a, p, b) = (pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]);
+        let k = |q: Pos2| radius.min(p.distance(q) * 0.45);
+        let (s, e) = (p + (a - p).normalized() * k(a), p + (b - p).normalized() * k(b));
+        for j in 0..=4 {
+            let t = j as f32 / 4.0;
+            out.push(s.lerp(p, t).lerp(p.lerp(e, t), t));
+        }
+    }
+    out
+}
+
 /// Ist der Umriss konvex (darf mit einem Polygon gefüllt werden)?
 pub(super) fn convex(kind: &str) -> bool {
     if super::edraw_shape::by_kind(kind).is_some() {
@@ -342,6 +358,9 @@ thread_local! {
 
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
+
+/// Kennung des Bilds eines Punkts in den Trefferflächen.
+pub const IMAGE_MARK: &str = "image-mark";
 
 /// Platz für das Link-Zeichen hinter dem Text.
 pub(super) const LINK_W: f32 = 19.0;

@@ -165,7 +165,6 @@ Präsen-\ntation	Apresen-\ntação
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Selecione um tópico › Inserir › Tarefa › informe início e fim (p. ex. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Excluir o tópico e seus subtópicos (Delete)
 Punkte	Tópicos
-Punktraster im Hintergrund	Grade de pontos no fundo
 Rahmen um den Punkt und seine Unterpunkte	Moldura em volta do tópico e seus subtópicos
 Rand	Margem
 Raster	Grade
@@ -237,7 +236,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Ir para o próximo resultado 
 Zurück	Voltar
 Zusammen-\nfassung	Resu-\nmo
 Zwischenablage	Área de transferência
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Abre a visualização de impressão do sistema com esta configuração de página
 Über\nMindfrei	Sobre o\nMindfrei
 Übersichtskarte	Mapa geral
 Übersichtskarte unten rechts zeigen	Mostrar o mapa geral no canto inferior direito
@@ -795,13 +793,11 @@ Normal	Normal
 Weit	Amplo
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparente: exportação de imagem sem fundo
 Papier	Papel
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho (A4, A3, Carta, vertical ou horizontal, ilimitado) – vale também para impressão e PDF
 Unbegrenzt (ohne Blatt)	Ilimitado (sem folha)
-Drucken und PDF nutzen dasselbe Blatt.	A impressão e o PDF usam a mesma folha.
 Blatt hochkant	Folha na vertical
 Blatt im Querformat	Folha na horizontal
 Hoch oder quer, je nach Form der Map	Vertical ou horizontal, conforme o formato do mapa
-Alle 29 Anordnungen zeigen	Mostrar os 29 layouts
+Alle 31 Anordnungen zeigen	Mostrar os 31 layouts
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design “{}” – cores “{}”, {}, {}, fonte {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Reunir ideias rapidamente e arrastá-las para grupos
@@ -1009,6 +1005,12 @@ Klammer rechts	Chave à direita
 Klammer links	Chave à esquerda
 Klammer beidseitig	Chave dos dois lados
 Fischgräte links	Espinha de peixe à esquerda
+Fischgräte oben	Espinha de peixe em cima
+Fischgräte unten	Espinha de peixe em baixo
+Kopf rechts	Cabeça à direita
+Kopf links	Cabeça à esquerda
+Kopf oben	Cabeça em cima
+Kopf unten	Cabeça em baixo
 Zeitachse senkrecht	Linha do tempo vertical
 Zeitachse in Zeilen	Linha do tempo em linhas
 Zeitachse einseitig	Linha do tempo de um lado
@@ -1608,7 +1610,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	O
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportação em lote
-Stapelexport (PDF)	Exportação em lote (PDF)
 Stapelexport …	Exportação em lote …
 Streifen	Listras
 Strichart	Tipo de traço
@@ -1638,7 +1639,6 @@ Waagrecht verteilen	Distribuir horizontalmente
 Weitere Exporte	Mais exportações
 Word	Word
 Zettel	Cartão
-Zielordner für den Stapelexport (PDF)	Pasta de destino da exportação em lote (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Elevar ou rebaixar dígitos e + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecione vários tópicos para mesclar (⌘-clique)
 Zurücksetzen	Redefinir
@@ -2577,6 +2577,131 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Was drucken	O que imprimir
+Was exportieren	O que exportar
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar vários arquivos de mapas mentais de uma vez, com formato e conteúdo à escolha
+Exportieren: Inhalt wählen	Exportar: escolher conteúdo
+Diagramm exportieren …	Exportar diagrama …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF ou imagem, com período e conteúdo à escolha
+Gantt-Diagramm	Diagrama de Gantt
+Kanban-Tafel	Quadro Kanban
+Callouts	Balões
+Alle Punkte	Todos os tópicos
+Nur Aufgaben mit Datum	Somente tarefas com data
+Umfang	Abrangência
+Alles	Tudo
+Ausgewählte Äste ({})	Ramos selecionados ({})
+Ausgewählter Ast	Ramo selecionado
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Somente os tópicos selecionados na área de trabalho com seus subtópicos
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Primeiro selecione um tópico na área de trabalho
+Ebenen	Níveis
+Bis Ebene {}	Até o nível {}
+Eingeklappte Äste aufklappen	Expandir ramos recolhidos
+Zeitraum	Período
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Mit ausgeben	Incluir
+Aktuelle	Atual
+Auswahl	Seleção
+Die Vorschau lässt sich nicht zeichnen	Não é possível desenhar a visualização
+„{}“ ist kein Datum	“{}” não é uma data
+Der Zeitraum endet vor seinem Beginn	O período termina antes de começar
+Keine Seite gewählt	Nenhuma página selecionada
+Keine Aufgaben mit Datum in dieser Auswahl	Nenhuma tarefa com data nesta seleção
+Dateien wählen …	Escolher arquivos …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta vários arquivos de mapas mentais, um após o outro, para uma pasta.
+PDF-Dokument	Documento PDF
+Nur die zuletzt gezeigte	Somente a última exibida
+Zielordner für den Stapelexport	Pasta de destino da exportação em lote
+{} von {}	{} de {}
+bis	até
+Beginn	Início
+GIF-Bild	Imagem GIF
+Öffnet die Druckvorschau des Systems	Abre a visualização de impressão do sistema
+Abgerundet mit Schatten	Arredondado com sombra
+Abgerundete Ecken	Cantos arredondados
+Alternativtext	Texto alternativo
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Usar outra imagem; tamanho, estilo e correções são mantidos
+Anpassen	Ajustar
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Descrição da imagem para leitores de tela; também incluída na exportação HTML e SVG
+Bild als Datei speichern	Salvar imagem como arquivo
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Recortar a imagem em uma forma e suavizar as bordas
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Editar a imagem do tópico selecionado: correções, cor, estilos, posição e tamanho
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolorir a imagem: tons de cinza, sépia, preto e branco e mais
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copiar a imagem para a área de transferência e colar em outros programas
+Bild komprimieren	Compactar imagem
+Bild kopieren	Copiar imagem
+Bild kopiert	Imagem copiada
+Bild links drehen	Girar imagem para a esquerda
+Bild rechts drehen	Girar imagem para a direita
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Salvar a imagem com correções e forma como arquivo PNG ou JPEG
+Bild waagrecht spiegeln	Espelhar imagem horizontalmente
+Bild senkrecht spiegeln	Espelhar imagem verticalmente
+Bild um 90° nach links drehen	Girar a imagem 90° para a esquerda
+Bild um 90° nach rechts drehen	Girar a imagem 90° para a direita
+Bild um {} KB verkleinert	Imagem reduzida em {} KB
+Bild verkleinern, damit die Map-Datei kleiner wird	Reduzir a imagem para diminuir o arquivo do mapa
+Bild vom Punkt entfernen	Remover a imagem do tópico
+Bild waagrecht oder senkrecht spiegeln	Espelhar a imagem horizontal ou verticalmente
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Mostrar a imagem no tamanho de quando foi inserida
+Bild zurücksetzen	Redefinir imagem
+Bild\nändern …	Alterar\nimagem …
+Bildform	Forma da imagem
+Bildformat	Formato de Imagem
+Register|Bildformat	Formato de Imagem
+Bildkorrektur	Correções da imagem
+Bildrahmen	Borda da imagem
+Bildschatten ein/aus	Sombra da imagem sim/não
+Bildschirm	Tela
+Bildvorlage	Estilo de imagem
+Bildvorlagen	Estilos de imagem
+Das Bild ist schon klein genug	A imagem já é pequena o suficiente
+Effekte	Efeitos
+Einbetten	Incorporar
+Farbe, Stärke und Strichart des Bildrahmens	Cor, espessura e tipo de traço da borda da imagem
+Graustufen	Tons de cinza
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Digite o tamanho ou arraste com o mouse; a proporção é mantida
+Helligkeit	Brilho
+Helligkeit, Kontrast und Sättigung	Brilho, contraste e saturação
+Hohe Qualität	Alta qualidade
+Höhe	Altura
+Kein Effekt	Sem efeito
+Kein Rahmen	Sem borda
+Komprimieren	Compactar
+Korrek-\nturen	Corre-\nções
+Korrekturen zurücksetzen	Redefinir correções
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Redefinir correções, cor, efeitos, forma, borda, sombra e tamanho
+Wärmer	Mais quente
+Kühler	Mais frio
+Lage des Bilds zum Text	Posição da imagem em relação ao texto
+Links vom Text	À esquerda do texto
+Rechts vom Text	À direita do texto
+Über dem Text	Acima do texto
+Unter dem Text	Abaixo do texto
+Mit Schatten	Com sombra
+Original	Original
+Originalfarben	Cores originais
+Oval	Oval
+Register Bildformat öffnen	Abrir a guia Formato de Imagem
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Cortar as bordas, livremente ou com proporção fixa
+Schwarzer Rahmen	Borda preta
+Schwarzweiß	Preto e branco
+Schärfen	Aumentar nitidez
+Seitenverhältnis	Proporção
+Sepia	Sépia
+Spiegeln	Espelhar
+Sättigung	Saturação
+Transparenz	Transparência
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Guardar no mapa o arquivo de imagem vinculado; depois a imagem pode ser girada e recortada
+Verpixeln	Pixelizar
+Was ist auf dem Bild zu sehen?	O que a imagem mostra?
+Weiche Kanten	Bordas suaves
+Weicher Schatten unter dem Bild	Sombra suave sob a imagem
+Weichzeichnen	Desfocar
+Weichzeichnen, schärfen oder verpixeln	Desfocar, aumentar a nitidez ou pixelizar
+Weißer Rahmen mit Schatten	Borda branca com sombra
+Wie stark der Hintergrund durch das Bild scheint	Quanto o fundo aparece através da imagem
+Zuerst einen Punkt mit Bild auswählen	Selecione primeiro um tópico com imagem
+Zuschneiden	Recortar
 Passend zu Office-Schriften	Equivalentes às fontes do Office
 Überschriften	Títulos
 Auf diesem Computer	Neste computador
@@ -2590,7 +2715,6 @@ wie {}	como {}
 Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
 Aufzählung	Marcadores
 Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
-Bild vom Punkt entfernen	Remover a imagem do ponto
 Bilddatei auswählen und in den Punkt einfügen	Escolher um arquivo de imagem e inseri-lo no ponto
 Danach den Punkt anklicken, zu dem der Link führen soll	Depois, clique no ponto para o qual o link deve levar
 Datum und Uhrzeit der Erinnerung wählen	Escolher data e hora do lembrete
@@ -2625,8 +2749,6 @@ Standardfarben	Cores padrão
 Eigene Farben	Cores próprias
 Bisher	Atual
 Farbton	Matiz
-Sättigung	Saturação
-Helligkeit	Brilho
 Farbe {}	Cor {}
 Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
 Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.
@@ -2646,15 +2768,159 @@ Link geöffnet: {}	Link aberto: {}
 Datei nicht gefunden: {}	Arquivo não encontrado: {}
 Der Punkt hat keinen Link	O tópico não tem link
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Link para o tópico definido – um clique no símbolo de link salta até lá
-<Trennzeichen>	<Separador>
+Nur Text kopieren	Copiar somente o texto
+Thema ohne Unterpunkte kopieren	Copiar tópico sem subtópicos
+Nur Text einfügen	Colar somente o texto
+Einfügen mit Format des Ziels	Colar com a formatação de destino
+Einfügen ohne Unterpunkte	Colar sem subtópicos
+Einstellungen exportieren	Exportar configurações
+Einstellungen importieren	Importar configurações
+Einstellungen exportieren …	Exportar configurações…
+Einstellungen importieren …	Importar configurações…
+Einstellungen übertragen	Transferir configurações
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Salva todas as configurações em um arquivo, incluindo seus atalhos, temas, cores, palavras e modelos de folha normalizada. Os arquivos recentes não são incluídos.
+Mindfrei-Einstellungen	Configurações do Mindfrei
+Einstellungsdatei	Arquivo de configurações
+Einstellungen exportiert: {}	Configurações exportadas: {}
+Einstellungen importiert	Configurações importadas
+nicht übernommen: {}	não aplicado: {}
+Was soll aus „{}“ übernommen werden?	O que deve ser importado de “{}”?
+Einstellungen, Tastenkürzel und eigene Designs	Configurações, atalhos e temas próprios
+Eigene Wörter ({})	Palavras próprias ({})
+Eigene Normblatt-Vorlagen ({})	Modelos próprios de folha normalizada ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	As configurações atuais são substituídas. As palavras próprias são adicionadas e as cores e os modelos com o mesmo nome são substituídos. O mapa aberto não muda.
+Das ist keine Einstellungsdatei von Mindfrei	Este não é um arquivo de configurações do Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	O arquivo é grande demais para um arquivo de configurações
+Ziehen am zentralen Thema	Arrastar o tópico central
+Nur das Thema verschieben	Mover somente o tópico
+Ganze Map verschieben	Mover o mapa inteiro
+Arbeitsfläche verschieben	Mover a área de trabalho
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move.
+Kopieren umfasst	Copiar inclui
+Thema mit Unterpunkten	Tópico com subtópicos
+Kopierte Themen einfügen	Colar tópicos copiados
+Alles beibehalten	Manter tudo
+Format des Ziels	Formatação de destino
+Ohne Unterpunkte	Sem subtópicos
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Vale para ⌘C e ⌘V. Para uma única vez: “Copiar como” e “Colar como” no menu de contexto ou em Página Inicial › Área de transferência.
+Bild aus der Zwischenablage einfügen	Colar uma imagem da área de transferência
+In das gewählte Thema	No tópico selecionado
+Als neuer Unterpunkt	Como novo subtópico
+Kopieren als	Copiar como
+Einfügen als	Colar como
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copiar como: somente texto, somente o tópico ou um único conteúdo
+Die Zwischenablage ist leer	A área de transferência está vazia
+Bild eingefügt	Imagem colada
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido – “Redefinir posição” o traz de volta
+Bild aus der Zwischenablage	Imagem da área de transferência
+Map verschieben	Mover mapa
+Eigene Farben ({})	Cores próprias ({})
 Abstand	Espaçamento
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Todas as configurações do papel em uma guia própria: tamanho, orientação, margens, cor, escala, guias e grade
+Alle Punkte der Map	Todos os tópicos do mapa
+Am Raster ausgerichtet: {}	Alinhados à grade: {}
+Am Raster ausrichten	Alinhar à grade
+Am Raster liegt:	Na grade:
+Auch als Standard für neue Maps verwenden	Usar também como padrão para novos mapas
+Auf dem Blatt	Na folha
+Ausgewählte Punkte mit ihrem Zweig	Tópicos selecionados com seu ramo
+Ausrichten	Alinhar
+Aussehen	Aparência
+Auswahl am Raster ausrichten	Alinhar a seleção à grade
+Beim Ziehen am Raster ausrichten (an/aus)	Alinhar à grade ao arrastar (sim/não)
+Benutzerdefinierte Seitenränder	Margens personalizadas
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fixar a folha, realinhá-la e o que acontece quando o mapa a ultrapassa
+Blatt quer	Folha em paisagem
+Blattangabe	Dados da folha
+Blattlage	Posição da folha
+Breite und Höhe frei wählen	Escolher largura e altura livremente
+Creme	Creme
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Exibição, espaçamento, linhas principais, cor, impressão e encaixe
+Deckkraft	Opacidade
+Eigenes	Próprio
+Eigenes Format	Tamanho próprio
+Eigenes Raster	Grade própria
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Cor do papel ou da área de trabalho ilimitada
+Farbe drucken	Imprimir cor
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, dimensões e escala abaixo da folha; não é impresso
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (Ctrl ou ⌘ suspende)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espaço livre em torno do mapa: predefinições ou valores próprios por lado
+Ganze Map am Raster ausrichten	Alinhar o mapa inteiro à grade
+Gemessen bei Maßstab 1:1	Medido na escala 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Vale ao mover livremente. Ctrl ou ⌘ ao arrastar suspende.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
+Hauptlinien	Linhas principais
+Hellblau	Azul-claro
+Hellgelb	Amarelo-claro
+Hellgrau	Cinza-claro
+Hellgrün	Verde-claro
+Hilfslinien	Guias
+In Druck, PDF und Bildern zeigen	Mostrar na impressão, no PDF e em imagens
+Jede {}. Linie	A cada {} linhas
+Jetzt ausrichten	Alinhar agora
+Kariert 5 mm	Quadriculado 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	A posição dos tópicos não é conhecida aqui (sem mecanismo de desenho)
+Liegt schon am Raster	Já está na grade
+Linke obere Ecke	Canto superior esquerdo
+Millimeterpapier	Papel milimetrado
+Mitte des Punkts	Centro do tópico
+Nachtblau	Azul-noite
+Naturweiß	Branco natural
+Oben / Unten / Links / Rechts	Superior / inferior / esquerda / direita
+Papierfarbe	Cor do papel
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Cor do papel também na impressão e no PDF; senão papel branco
+Papierformat lesen	Ler configurações do papel
+Papierformat: alle Einstellungen	Tamanho do papel: todas as configurações
+Papierformat\nschließen	Fechar\npapel
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho, também para impressão e PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Tamanho, margens, cor do papel, guias e grade
+Passend zum Papier	Conforme o papel
+Punkte 10 mm	Pontos 10 mm
+Punkte 5 mm	Pontos 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Colocar os tópicos na posição livre mais próxima da grade
+Punkte beim Ziehen am Raster ausrichten	Alinhar os tópicos à grade ao arrastar
+Raster|Punkte	Pontos
+Raster anzeigen	Mostrar grade
+Raster einstellen	Configurar grade
+Raster einstellen …	Configurar grade …
+Raster im Hintergrund	Grade no fundo
+Raster lesen	Ler grade
+Raster\neinstellen	Ajustes\nda grade
+Schwarz	Preto
+Seiten-\nränder	Margens\nda página
+Seitenrand	Margem da página
+Seitenrand|Oben	Superior
+Seitenrand|Unten	Inferior
+Seitenrand|Links	Esquerda
+Seitenrand|Rechts	Direita
+Seitenrand|Standard	Padrão
+Seitenrand|Normal	Normal
+Seitenrand|Schmal	Estreita
+Seitenrand|Mittel	Moderada
+Seitenrand|Breit	Larga
+Seitenrand|Ohne Rand	Sem margem
+Seitenumbrüche	Quebras de página
+Standardwerte	Padrões
+Weiß	Branco
+Zeichenraster 5 mm mit Hauptlinien	Grade de desenho 5 mm com linhas principais
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Voltar ao mapa (Esc ou clique em um tópico)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	o tópico central fica no meio – `all: true` alinha o mapa inteiro
+unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de grade desconhecido “{}” (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	margens desconhecidas “{}” ({})
+unbekannte Stelle „{}“ (corner, center)	ponto desconhecido “{}” (corner, center)
+unbekanntes Raster „{}“ ({})	grade desconhecida “{}” ({})
+Überall gleich	Igual em todos os lados
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	o tópico está recolhido e não tem posição – expanda-o primeiro
+Papiertöne	Tons de papel
+<Trennzeichen>	<Separador>
 Alle Anpassungen exportieren …	Exportar todas as personalizações …
 Alle Befehle	Todos os comandos
 Anpassungen:	Personalizações:
 Anpassungsdatei importieren …	Importar arquivo de personalização …
 Aus Symbolleiste für den Schnellzugriff entfernen	Remover da barra de acesso rápido
 Ausrichtung:	Alinhamento:
-Auswahl	Seleção
 Befehle auswählen:	Escolher comandos em:
 Befehle nicht im Menüband	Comandos fora da faixa de opções
 Befehlsbezeichnungen anzeigen	Mostrar rótulos dos comandos
@@ -2662,7 +2928,6 @@ Befehlsbezeichnungen ausblenden	Ocultar rótulos dos comandos
 Befehlsbezeichnungen immer anzeigen	Sempre mostrar os rótulos
 Beispieltext	Texto de exemplo
 Das ist keine Anpassungsdatei von Mindfrei.	Este não é um arquivo de personalização do Mindfrei.
-Effekte	Efeitos
 Farbe:	Cor:
 Form und Füllung	Forma e preenchimento
 Form und Linie der Map	Forma e linhas do mapa

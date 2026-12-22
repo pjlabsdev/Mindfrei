@@ -47,9 +47,13 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anzeigen", |ui| {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen
         column(ui, |ui| {
-            if check(ui, "Raster", "Punktraster im Hintergrund", app.s.map.style.grid) {
-                app.run("style.grid");
-            }
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
+                    app.run("style.grid");
+                }
+                grid_menu(app, ui, k);
+            });
             if check(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap) {
                 app.run("view.minimap");
             }

@@ -59,6 +59,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
 Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.
@@ -117,6 +118,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⇧⌘Pos1` und `⇧⌘Ende` setzen ihn an den Anfang oder an das Ende.
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
+- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -125,6 +127,8 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“.
 - `⌘⌥V` (**Inhalte einfügen**) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text.
+- **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
+- Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
 - `⌘Einfg` kopiert die Auswahl als Unterpunkt in den gewählten Punkt.
 - `⌘D` dupliziert den Punkt mit seinem Ast.
 - **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
@@ -171,7 +175,7 @@ Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 ## Anzeigen
 
-- **Raster:** Punktraster im Hintergrund.
+- **Raster:** Raster im Hintergrund. Der Pfeil daneben schaltet das Einrasten ein und öffnet die Rastereinstellungen (Kapitel „Design, Farben und Seite“).
 - **Übersichtskarte:** kleine Gesamtansicht unten rechts.
 - **Eigenschaften:** Seitenleiste mit allen Angaben des ausgewählten Punkts.
 
@@ -194,6 +198,8 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 - **Bild** fügt ein Bild in den Punkt ein. Sie können eine Bilddatei auch einfach auf den Punkt ziehen.
 - Hat ein Punkt ein Bild, bietet der Knopf weitere Werkzeuge: drehen, spiegeln, zuschneiden, Größe und Lage des Bilds zum Text.
+- Ist ein Punkt mit Bild ausgewählt, steht am Schluss der Register zusätzlich **Bildformat**; ein Doppelklick auf das Bild öffnet es. Dort finden Sie Helligkeit, Kontrast und Sättigung, Farbe, Effekte und Transparenz, fertige Bildvorlagen, Form, Rahmen und Schatten, den Alternativtext, die Lage zum Text, Drehen, Spiegeln, Zuschneiden und die genaue Größe in Zentimetern.
+- Korrekturen, Vorlagen und Rahmen verändern das eingefügte Bild nicht: **Zurücksetzen** stellt es wieder her. Drehen, Zuschneiden und **Komprimieren** ändern die Bilddaten und lassen sich mit `⌘Z` zurücknehmen.
 - **Clipart** bietet eingebaute Bilder in Gruppen, zum Beispiel Idee, Stern, Rakete oder Team.
 - **Bilder einbetten** übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
 
@@ -252,7 +258,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Umrandung
 
-**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie.
+**Umrandung** zeichnet einen Rahmen um den Punkt und seine Unterpunkte, um Zusammengehöriges zu zeigen. Die Farbe der Umrandung lässt sich ändern; ein erneuter Klick entfernt sie. Der Rahmen hält sich von allem frei, was nicht dazugehört: Nachbaräste rücken zur Seite.
 
 ## Zusammenfassung
 
@@ -298,12 +304,12 @@ Das Register **Gestalten** bestimmt, wie die Äste angeordnet sind.
 
 ## Anordnung
 
-Mindfrei kennt 29 Anordnungen, unter anderem:
+Mindfrei kennt 31 Anordnungen, unter anderem:
 
 - **Mindmap:** Äste nach beiden Seiten. **Rechts** oder **Links:** alle Äste zu einer Seite.
 - **Organigramm** nach unten oder oben, **Baum** und **Baumtabelle**.
 - **Zeitachse** waagerecht, senkrecht, einseitig oder in Zeilen.
-- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts oder links.
+- **Fischgräte** (Ursache-Wirkung) mit Kopf rechts, links, oben oder unten (wählbar unter **Ausrichtung**).
 - **Klammer** rechts, links oder beidseitig.
 - **Matrix** in Zeilen oder Spalten, **Raster**, **Vier Ecken**, **Rund**, **Sonnendiagramm** und **Blasen**.
 
@@ -313,6 +319,8 @@ Die Anordnung gilt für die ganze Map oder, wenn Sie vorher einen Punkt wählen,
 - **Ausgleichen:** verteilt die Hauptäste gleichmäßig auf beide Seiten.
 - **Freie Lage:** Ziehen verschiebt Punkte frei, statt sie umzuhängen (siehe Kapitel „Punkte anlegen und bearbeiten“).
 - **Lage zurücksetzen** und **Linienform zurücksetzen:** freie Verschiebung bzw. gebogene Linien aufheben.
+
+Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste aufgehoben, damit nichts aufeinanderliegt. **Rückgängig** stellt sie wieder her.
 
 ## Form und Linie
 
@@ -339,7 +347,7 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 ## Fläche
 
 - **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
-- **Raster:** Punktraster im Hintergrund.
+- **Raster:** Raster im Hintergrund.
 - **Hintergrund:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
 - **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
 
@@ -349,13 +357,25 @@ Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien
 
 ## Seite und Papier
 
-Unter **Seite** wählen Sie Papierformat und Ausrichtung. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat** mit allen Einstellungen des Blatts. Es bleibt offen, bis Sie einen Punkt anklicken, Esc drücken oder **Papierformat schließen** wählen. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
 
-- Mit **Blatt auf der Arbeitsfläche zeigen** sehen Sie das Papier hinter der Map.
-- **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Im Papier-Menü und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
+- **Größe:** Papiergröße aus der Liste oder **Unbegrenzt** ohne Blatt. **Breite** und **Höhe** legen ein eigenes Format fest.
+- **Seitenränder:** Vorlagen von schmal bis breit oder eigene Werte für jede Seite.
+- **Papierfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
+- **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
+- **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
 - **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
 - **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
+
+## Raster
+
+**Raster einstellen** öffnet das Fenster mit Vorschau. Es gibt Punkte, Linien und Kreuze, zum Beispiel als Millimeterpapier.
+
+- **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist.
+- **Farbe** und **Deckkraft:** passend zum Papier oder eigene Farbe. Auf Wunsch erscheint das Raster auch in Druck, PDF und Bildern.
+- **Am Raster ausrichten:** Frei verschobene Punkte rasten beim Ziehen ein. Strg bzw. ⌘ beim Ziehen setzt es aus.
+- **Jetzt ausrichten:** legt die ausgewählten Punkte oder die ganze Map auf das Raster.
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
 
@@ -375,8 +395,10 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 
 - Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
 - Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
+- Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
 - **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
+- **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (KW nach ISO 8601) ein und aus.
 
 ## Brainstorming
@@ -420,7 +442,7 @@ Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich
 - Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
 - Das Plus legt eine neue Seite an.
 - Rechtsklick bietet: umbenennen, Seite kopieren, nach links oder rechts verschieben, Seite löschen.
-- Beim Export wählen Sie **Nur aktuelle Seite** oder **Alle Seiten**. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen alle Seiten in einer Datei zusammen.
+- Beim Export und beim Drucken wählen Sie unter **Seiten** die **aktuelle**, **alle** oder einzelne Seiten. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen die Seiten in einer Datei zusammen.
 
 # Schriftkopf und Normblatt {#schriftkopf}
 
@@ -498,14 +520,23 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 - **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (eine Zeile je Punkt), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
-- **Ast exportieren:** nur den ausgewählten Punkt mit seinen Unterpunkten als eigene Datei.
-- **Stapelexport:** mehrere Map-Dateien auf einmal als PDF.
+- **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
+- **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
+### Was exportiert wird
+
+Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
+
+- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung oder Kanban-Tafel. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Umfang** und **Ebenen:** alles oder nur ausgewählte Äste, auf Wunsch nur bis zu einer bestimmten Ebene.
+- **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
+- **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.
+
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, öffnet sich gleich die Druckvorschau des Systems.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 
@@ -527,11 +558,11 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
-- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel).
+- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
 - **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000).
+- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 
@@ -556,7 +587,7 @@ Das Programm `mindfrei-cli` liegt den Paketen für Windows und Linux bei. Beispi
 - `mindfrei-cli commands` listet alle Befehle.
 - `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analyse"}'` führt einen Befehl aus.
-- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert.
+- `mindfrei-cli show plan.mm` zeigt die Gliederung, `mindfrei-cli export plan.mm md plan.md` exportiert. Mit `--view gantt` wird das Gantt-Diagramm gezeichnet.
 
 Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten Hauptasts) oder `find` (genauer Text) angesprochen. Kennwortgeschützte Dateien lesen das Kennwort aus der Umgebungsvariablen `MINDFREI_PASSWORD`.
 

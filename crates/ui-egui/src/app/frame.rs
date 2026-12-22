@@ -19,11 +19,14 @@ impl Mindfrei {
         self.paste_ask_dialog(ctx);
         self.quick_window(ctx);
         self.details_window(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.settings_import_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
         self.sheet_window(ctx);
+        self.grid_window(ctx);
         self.crop_window(ctx);
         self.color_window(ctx);
         self.crash_window(ctx);
@@ -160,6 +163,8 @@ impl Mindfrei {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
             self.color_window(ctx);
+            #[cfg(not(target_arch = "wasm32"))]
+            self.settings_import_dialog(ctx);
             self.manual_pane(root);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
@@ -169,6 +174,9 @@ impl Mindfrei {
             chrome::window_frame(self, ctx);
             return;
         }
+        // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
+        self.export_choice = Default::default();
+        self.export_preview = Default::default();
         ribbon::show(self, root);
         quick::below_bar(self, root);
         chrome::status_bar(self, root);
@@ -233,7 +241,12 @@ impl Mindfrei {
     }
 
     pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
-        let s = Settings {
+        eframe::set_value(storage, eframe::APP_KEY, &self.current_settings());
+    }
+
+    /// Alle Einstellungen, wie sie gerade gelten: zum Speichern und für den Export.
+    pub(super) fn current_settings(&self) -> Settings {
+        Settings {
             theme: self.theme,
             layout: None,
             recent: self.recent.clone(),
@@ -267,9 +280,9 @@ impl Mindfrei {
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
             recent_colors: self.recent_colors.clone(),
+            show_panel: self.show_panel,
             behaviour: self.beh.clone(),
             quick: self.quick.clone(),
-        };
-        eframe::set_value(storage, eframe::APP_KEY, &s);
+        }
     }
 }

@@ -44,17 +44,19 @@ impl Mindfrei {
                 let all_bold = std::iter::once(self.s.sel).chain(self.multi.iter().copied()).all(|i| self.s.map.is_bold(i, self.s.map.depth(i)));
                 self.exec_sel("node.font", json!({"bold": !all_bold}));
             }
-            "edit.copy" | "edit.cut" | "edit.duplicate" | "edit.paste" => {
+            "edit.duplicate" => {
                 self.commit_edit();
-                if id == "edit.paste" {
-                    self.paste_text(None);
-                } else if let Some(v) = self.exec(id, json!({})) {
-                    if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
-                        self.last_copy = t.to_string();
-                        self.pending_copy = Some(t.to_string());
-                    }
-                }
+                self.exec(id, json!({}));
             }
+            "edit.copy" => self.copy(None),
+            "edit.cut" => self.cut(),
+            "edit.paste" => self.request_paste(None),
+            _ if id.starts_with("edit.copy.") => self.copy(id.strip_prefix("edit.copy.")),
+            _ if id.starts_with("edit.paste.") => self.request_paste(id.strip_prefix("edit.paste.")),
+            #[cfg(not(target_arch = "wasm32"))]
+            "settings.export" => self.export_settings(),
+            #[cfg(not(target_arch = "wasm32"))]
+            "settings.import" => self.pick_settings(),
             "node.note" => {
                 self.show_panel = true;
                 self.focus_note = true;
@@ -100,7 +102,12 @@ impl Mindfrei {
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Bilder"), &["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"]).pick_file() {
+                    let before = self.s.undo.len();
                     self.exec_sel("node.image", json!({"file": p.to_string_lossy()}));
+                    if self.s.undo.len() != before {
+                        // wie in Office: nach dem Einfügen stehen die Bildwerkzeuge bereit
+                        self.open_picture_tab();
+                    }
                 }
             }
             "node.commentEdit" => {

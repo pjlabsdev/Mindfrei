@@ -18,9 +18,11 @@ mod tab_insert;
 mod tab_design;
 mod page_buttons;
 mod title_block;
+mod tab_page;
 mod galleries;
 mod tab_view;
 mod controls;
+mod tab_picture;
 mod font_picker;
 pub use bar::*;
 use tab_start::*;
@@ -29,6 +31,9 @@ use tab_design::*;
 use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
+use tab_page::*;
+pub(in crate::app) use tab_page::{mm_parse, mm_text};
+use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
 use controls::*;
@@ -48,6 +53,26 @@ pub const TB_TAB: usize = TABS.len();
 /// Kontext-Register „Punktformat“: Astfarbe, Markierung, Form und Symbole der ausgewählten
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
+
+/// Kontext-Register „Bildformat“: Bildbearbeitung, solange ein Punkt mit Bild ausgewählt ist.
+/// Steht wie in Office ganz am Schluss.
+pub const IM_TAB: usize = TABS.len() + 2;
+
+/// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
+#[cfg(test)]
+pub fn tab_label(tab: usize) -> &'static str {
+    match tab {
+        TB_TAB => "Schriftkopf",
+        PT_TAB => "Punktformat",
+        IM_TAB => "Bildformat",
+        PP_TAB => "Papierformat",
+        _ => TABS.get(tab).copied().unwrap_or("?"),
+    }
+}
+
+/// Kontext-Register „Papierformat“: Papier, Ränder, Farbe, Hilfslinien und Raster. Öffnet sich
+/// über Format › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
+pub const PP_TAB: usize = TABS.len() + 3;
 
 const TAB_ROW: f32 = 34.0;
 const CARD: f32 = 104.0;
@@ -84,7 +109,8 @@ impl Tok {
     /// Farben der Oberfläche – hell oder dunkel nach der Einstellung „Dunkelmodus“,
     /// unabhängig vom Farbthema der Map.
     pub fn of(_t: &Theme) -> Self {
-        Self::palette(UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
+        // auf Papier immer hell
+        Self::palette(!super::output::on_paper() && UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
     }
     pub fn palette(dark: bool) -> Self {
         let p = |l: u32, d: u32| {
@@ -202,6 +228,15 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
 }
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
+/// Schmaler Pfeil neben einer kleinen Schaltfläche; öffnet deren Menü (wie der geteilte Knopf in Word).
+pub(super) fn menu_arrow(ui: &mut Ui, k: &Tok, tip: &str) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(14.0, 24.0), Sense::click());
+    paint_fill(ui, r, 4.0, &resp, k, false, true);
+    let c = r.center();
+    ui.painter().add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -2.0), c + vec2(3.5, -2.0), c + vec2(0.0, 2.0)], k.dim, Stroke::NONE));
+    resp.on_hover_text(crate::i18n::tr(tip))
+}
+
 pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     small_with(ui, k, icon, label, tip, (on, enabled), false)
 }

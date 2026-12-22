@@ -185,6 +185,10 @@ impl super::Mindfrei {
                 match item(&id) {
                     Some(Item::Key(_, accel)) => {
                         let ev = events_for(accel, mac::pasteboard_text);
+                        // kein Text in der Zwischenablage: vielleicht ein Bild
+                        if ev.is_empty() && accel == "Cmd+KeyV" && self.edit.is_none() && ctx.memory(|m| m.focused().is_none()) {
+                            self.request_paste(None);
+                        }
                         raw.events.extend(ev);
                     }
                     Some(Item::Run(_, cmd, _)) => self.menu_cmds.push(cmd),

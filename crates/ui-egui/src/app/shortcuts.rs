@@ -71,6 +71,7 @@ impl Mindfrei {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
                 }
+                self.apply_default_grid();
                 self.after_document_change();
                 self.status = "Neue Mindmap".into();
             }
@@ -86,7 +87,7 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.table_edit.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -108,6 +109,7 @@ impl Mindfrei {
         if let Some(t) = self.pending_copy.take() {
             ctx.copy_text(t);
         }
+        self.poll_paste(ctx);
         if modal {
             return;
         }
@@ -209,30 +211,7 @@ impl Mindfrei {
         // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
         let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
         // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
-        let clip = ctx.input_mut(|i| {
-            let mut out = None;
-            i.events.retain(|e| match e {
-                egui::Event::Copy => {
-                    out = Some(("edit.copy", None));
-                    false
-                }
-                egui::Event::Cut => {
-                    out = Some(("edit.cut", None));
-                    false
-                }
-                egui::Event::Paste(t) => {
-                    out = Some(("edit.paste", Some(t.clone())));
-                    false
-                }
-                _ => true,
-            });
-            out
-        });
-        match clip {
-            Some(("edit.paste", t)) => self.paste_text(t),
-            Some((id, _)) => self.clipboard(id, ctx),
-            None => {}
-        }
+        self.clipboard_events(ctx);
         if consume(cmd, Key::PageDown) {
             self.run("page.next");
         }
@@ -294,7 +273,7 @@ impl Mindfrei {
         // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px) – vor Strg+Pfeil prüfen,
         // denn egui übersieht beim Vergleich zusätzliche Alt-Tasten
         for (k, dx, dy) in [(Key::ArrowUp, 0.0, -10.0), (Key::ArrowDown, 0.0, 10.0), (Key::ArrowLeft, -10.0, 0.0), (Key::ArrowRight, 10.0, 0.0)] {
-            if ctx.input(|i| i.modifiers.alt) && consume(Modifiers::COMMAND | Modifiers::ALT, k) && self.s.sel != self.s.map.root {
+            if ctx.input(|i| i.modifiers.alt) && consume(Modifiers::COMMAND | Modifiers::ALT, k) {
                 self.exec("node.move", json!({"dx": dx, "dy": dy}));
             }
         }
@@ -344,8 +323,12 @@ impl Mindfrei {
         } else if plain(Key::Space) {
             self.toggle_fold(self.s.sel);
         } else if plain(Key::Escape) {
-            if self.tb_tools {
+            if egui::Popup::is_any_open(ctx) {
+                // Esc schließt erst das offene Menü, nicht gleich das Register dahinter
+            } else if self.tb_tools {
                 self.close_title_block();
+            } else if self.page_tools {
+                self.close_page_tools();
             } else if self.zen {
                 self.run("view.zen");
             } else if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {

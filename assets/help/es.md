@@ -59,6 +59,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
 - **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
 
 Un doble clic en una pestaña o `⌘F1` oculta y muestra la cinta. Si el ratón se detiene sobre un botón, una indicación explica qué hace y nombra su atajo.
@@ -117,6 +118,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⇧⌘Inicio` y `⇧⌘Fin` lo llevan al principio o al final.
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
 - Con el ratón: arrastre el tema. Si **Disposición › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
+- El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Edición y selección**, elige qué se aplica sin tecla, también mover el lienzo como antes.
 - `⌘⌥` más las flechas desplaza un tema libremente en pasos pequeños.
 - **Disposición › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).
 
@@ -125,6 +127,8 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas.
 - El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez».
 - `⌘⌥V` (**Pegado especial**) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato.
+- **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
+- `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema.
 - `⌘Insert` copia la selección como subtema dentro del tema seleccionado.
 - `⌘D` duplica el tema con su rama.
 - **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos.
@@ -171,7 +175,7 @@ La interfaz y el lienzo se ajustan por separado:
 
 ## Mostrar
 
-- **Cuadrícula:** cuadrícula de puntos en el fondo.
+- **Cuadrícula:** cuadrícula en el fondo. La flecha de al lado activa el ajuste y abre las opciones de la cuadrícula (capítulo sobre diseño, colores y página).
 - **Mapa general:** pequeña vista de conjunto abajo a la derecha.
 - **Propiedades:** panel lateral con todos los datos del tema seleccionado.
 
@@ -194,6 +198,8 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 - **Imagen** inserta una imagen en el tema. También puede arrastrar un archivo de imagen sobre el tema.
 - Si un tema tiene imagen, el botón ofrece más herramientas: girar, voltear, recortar, tamaño y posición de la imagen respecto al texto.
+- Mientras haya seleccionado un tema con imagen, aparece al final la pestaña **Formato de imagen**; un doble clic en la imagen la abre. Contiene brillo, contraste y saturación, color, efectos y transparencia, estilos de imagen listos para usar, forma, borde y sombra, el texto alternativo, la posición respecto al texto, girar, voltear, recortar y el tamaño exacto en centímetros.
+- Las correcciones, los estilos y los bordes no modifican la imagen insertada: **Restablecer** la recupera. Girar, recortar y **Comprimir** cambian los datos de la imagen y se pueden deshacer con `⌘Z`.
 - **Imágenes prediseñadas** ofrece imágenes incluidas en grupos, por ejemplo idea, estrella, cohete o equipo.
 - **Incrustar imágenes** copia las imágenes vinculadas dentro del archivo del mapa para que se vean también en otros equipos.
 
@@ -252,7 +258,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Contorno
 
-**Contorno** dibuja un marco alrededor del tema y sus subtemas para mostrar lo que va junto. Puede cambiar el color del contorno; otro clic lo quita.
+**Contorno** dibuja un marco alrededor del tema y sus subtemas para mostrar lo que va junto. Puede cambiar el color del contorno; otro clic lo quita. El marco queda libre de todo lo que no le pertenece: las ramas vecinas se apartan.
 
 ## Resumen
 
@@ -298,12 +304,12 @@ La pestaña **Disposición** decide cómo se ordenan las ramas.
 
 ## Disposición
 
-Mindfrei ofrece 29 disposiciones, entre ellas:
+Mindfrei ofrece 31 disposiciones, entre ellas:
 
 - **Mapa mental:** ramas hacia ambos lados. **Derecha** o **Izquierda:** todas las ramas hacia un lado.
 - **Organigrama** hacia abajo o hacia arriba, **Árbol** y **Tabla de árbol**.
 - **Línea de tiempo** horizontal, vertical, de un lado o en filas.
-- **Espina de pescado** (causa y efecto) con la cabeza a la derecha o a la izquierda.
+- **Espina de pescado** (causa y efecto) con la cabeza a la derecha, a la izquierda, arriba o abajo (se elige en **Orientación**).
 - **Llave** a la derecha, a la izquierda o a ambos lados.
 - **Matriz** en filas o columnas, **Cuadrícula**, **Cuatro esquinas**, **Radial**, **Diagrama solar** y **Burbujas**.
 
@@ -313,6 +319,8 @@ La disposición se aplica a todo el mapa o, si antes selecciona un tema, solo a 
 - **Equilibrar:** reparte los temas principales por igual a ambos lados.
 - **Posición libre:** arrastrar mueve los temas libremente en lugar de colgarlos en otro sitio (ver el capítulo «Crear y editar temas»).
 - **Restablecer posición** y **Restablecer forma de línea:** anulan posiciones libres o líneas curvadas.
+
+Al cambiar a otra disposición se anulan las posiciones libres y las ramas curvadas para que nada se superponga. **Deshacer** las recupera.
 
 ## Forma y línea
 
@@ -339,7 +347,7 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 ## Fondo
 
 - **Espaciado:** compacto, normal o amplio entre los temas.
-- **Cuadrícula:** cuadrícula de puntos en el fondo.
+- **Cuadrícula:** cuadrícula en el fondo.
 - **Fondo:** color, trama, imagen o estilo dibujado a mano. «Transparente» exporta imágenes sin superficie de fondo.
 - **Marca de agua:** texto como «Borrador» o «Confidencial» tenue sobre todo el mapa, también al exportar e imprimir.
 
@@ -349,13 +357,25 @@ La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas
 
 ## Página y papel
 
-En **Página** elige el tamaño y la orientación del papel. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
+Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel** con todos los ajustes de la hoja. Permanece abierta hasta que haga clic en un tema, pulse Esc o elija **Cerrar papel**. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
 
-- Con **Mostrar la hoja en el lienzo** ve el papel detrás del mapa.
-- **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En el menú de papel y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
+- **Tamaño:** un tamaño de la lista o **Ilimitado** sin hoja. **Ancho** y **Alto** definen un tamaño propio.
+- **Márgenes de página:** valores predefinidos de estrecho a ancho o valores propios por lado.
+- **Color del papel:** tonos de papel, color propio o el del diseño. **Imprimir color** lo incluye al imprimir y en PDF.
+- **Guías:** margen, saltos de página y datos de la hoja en el lienzo. No se imprimen.
+- **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
 - **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
 - **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Cajetín:** recuadro con título, proyecto, autor, fecha y más (capítulo «Cajetín y hoja normalizada»).
+
+## Cuadrícula
+
+**Ajustes de cuadrícula** abre la ventana con vista previa. Hay puntos, líneas y cruces, por ejemplo como papel milimetrado.
+
+- **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan.
+- **Color** y **Opacidad:** según el papel o color propio. Si lo desea, la cuadrícula aparece también al imprimir, en PDF e imágenes.
+- **Ajustar a la cuadrícula:** los temas movidos libremente se ajustan al arrastrar. Ctrl o ⌘ al arrastrar lo suspende.
+- **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula.
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 
@@ -375,8 +395,10 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 
 - Las tareas se crean con **Insertar › Tarea**.
 - Una tarea se puede marcar como **hito** (rombo).
+- Arrastre una barra con el ratón para mover la tarea; arrastre el extremo izquierdo o derecho para cambiar solo **Inicio** o **Fin**. Al arrastrar se ve la nueva fecha; `Esc` cancela.
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
+- **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601).
 
 ## Lluvia de ideas
@@ -420,7 +442,7 @@ Un archivo de mapa puede contener varias **páginas**, cada una con su propio ma
 - Un clic en una pestaña muestra la página, un doble clic le cambia el nombre.
 - El signo más añade una página nueva.
 - Un clic derecho ofrece: cambiar nombre, copiar página, mover a la izquierda o a la derecha, eliminar página.
-- Al exportar elige **Solo la página actual** o **Todas las páginas**. Las imágenes y SVG dan un archivo por página; PDF, Word, Excel, PowerPoint, XMind y los formatos de texto reúnen todas las páginas en un archivo.
+- Al exportar e imprimir elige en **Páginas** la página **actual**, **todas** o páginas sueltas. Las imágenes y SVG dan un archivo por página; PDF, Word, Excel, PowerPoint, XMind y los formatos de texto reúnen las páginas en un archivo.
 
 # Cajetín y hoja normalizada {#schriftkopf}
 
@@ -498,14 +520,23 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 - **Office:** Word (esquema con títulos, notas y tareas), Excel (una fila por tema), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
-- **Exportar rama:** solo el tema seleccionado con sus subtemas como archivo propio.
-- **Exportación por lotes:** varios archivos de mapa a la vez como PDF.
+- **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).
+- **Exportación por lotes:** varios archivos de mapa a la vez, con formato y contenido a elegir.
 
 Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino ya existe, pregunta antes.
 
+### Qué se exporta
+
+En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vista previa muestra exactamente el resultado:
+
+- **Contenido:** mapa mental, diagrama de Gantt, esquema o tablero Kanban. Aparece elegida la vista que está viendo.
+- **Alcance** y **Niveles:** todo o solo las ramas seleccionadas, si lo desea solo hasta un nivel determinado.
+- **Período** y **Línea de tiempo:** solo en el diagrama de Gantt. Muestra entonces las tareas que caen en el período.
+- **Incluir:** omita por separado notas, comentarios, tareas, etiquetas, enlaces, imágenes y más.
+
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración. Pulse allí `⌘P` otra vez para abrir enseguida la vista previa de impresión del sistema.
 
 # Buscar, reemplazar, ortografía {#suchen}
 
@@ -527,11 +558,11 @@ Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino
 - **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
-- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada).
+- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada). También: qué mueve arrastrar el tema central, qué incluye copiar y cómo se pegan los temas e imágenes copiados.
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000).
+- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 
@@ -556,7 +587,7 @@ El programa `mindfrei-cli` se incluye en los paquetes de Windows y Linux. Ejempl
 - `mindfrei-cli commands` lista todos los comandos.
 - `mindfrei-cli new plan.mm "Proyecto" 1` crea un mapa nuevo a partir de la plantilla 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Análisis"}'` ejecuta un comando.
-- `mindfrei-cli show plan.mm` muestra el esquema, `mindfrei-cli export plan.mm md plan.md` exporta.
+- `mindfrei-cli show plan.mm` muestra el esquema, `mindfrei-cli export plan.mm md plan.md` exporta. Con `--view gantt` dibuja el diagrama de Gantt.
 
 Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer tema principal) o `find` (texto exacto). Los archivos protegidos con contraseña la toman de la variable de entorno `MINDFREI_PASSWORD`.
 

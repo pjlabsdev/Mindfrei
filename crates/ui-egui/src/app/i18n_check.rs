@@ -101,6 +101,24 @@ impl Check {
         }
         c.app.ribbon_tab = ribbon::PT_TAB;
         c.frames("Register Punktformat");
+        let sel = c.app.s.sel;
+        let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture());
+        c.app.ribbon_tab = ribbon::IM_TAB;
+        c.frames("Register Bildformat");
+        c.app.run("image.cropEdit");
+        c.frames("Bild zuschneiden");
+        c.app.img_crop = None;
+        c.app.s.map.nodes[sel].image = old;
+        for paper in ["none", "A4", "custom"] {
+            c.app.exec("style.paper", serde_json::json!({"paper": paper}));
+            c.app.open_page_tools();
+            c.frames("Register Papierformat");
+        }
+        c.app.open_grid_dialog();
+        c.frames("Raster");
+        c.app.grid_dlg = None;
+        c.app.close_page_tools();
+        c.app.exec("style.paper", serde_json::json!({"paper": "none"}));
         // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));
         c.app.open_title_block(None);
@@ -194,11 +212,37 @@ impl Check {
             c.app.backstage = Some(p);
             c.frames("Datei");
         }
+        // Auswahl für Export und Druck: jede Ansicht, einzelne Seiten, falsches Datum
+        c.app.exec("page.add", serde_json::json!({"title": "Beta"}));
+        c.app.exec("page.switch", serde_json::json!({"index": 0}));
+        for p in [backstage::Page::Export, backstage::Page::Print] {
+            c.app.backstage = Some(p);
+            for (v, ..) in crate::export::View::ALL {
+                c.app.export_choice.view = Some(v);
+                c.app.export_choice.pages = super::output::PagePick::Some(vec![0]);
+                c.frames("Auswahl für den Export");
+            }
+        }
+        for cat in [backstage::ExportCat::Image, backstage::ExportCat::FileType] {
+            c.app.backstage = Some(backstage::Page::Export);
+            c.app.export_cat = cat;
+            c.frames("Bild und Dateityp exportieren");
+        }
+        c.app.export_cat = backstage::ExportCat::Pdf;
+        c.app.export_choice.view = Some(crate::export::View::Gantt);
+        c.app.export_choice.from = "x".into();
+        c.frames("Falscher Zeitraum");
+        c.app.export_choice.from = "2030-01-01".into();
+        c.frames("Leerer Zeitraum");
+        c.app.export_choice = Default::default();
         for cat in backstage::OptCat::ALL {
             c.app.backstage = Some(backstage::Page::Options);
             c.app.opt_cat = cat;
             c.frames("Einstellungen");
         }
+        c.app.backstage = None;
+        c.app.run("file.exportBatch");
+        c.frames("Stapelexport");
         crate::i18n::set(Some("de"));
         c.seen
     }
@@ -222,7 +266,7 @@ fn neutral(t: &str) -> bool {
     // Tastenkürzel wie „Ctrl+Shift+S“ oder „Alt+Q“.
     let keys = t.contains('+') && t.split('+').all(|p| p.chars().count() <= 1 || en_values.contains(p) || ["Alt", "Ctrl", "Cmd", "Shift", "Tab", "Enter", "Esc", "F1", "F2", "F3", "F5", "F6", "F9", "F11"].contains(&p) || p.chars().all(|c| !c.is_lowercase()));
     letters < 2
-        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "pt", "min", "in"].contains(&t)
+        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
         || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")
@@ -238,6 +282,10 @@ fn neutral(t: &str) -> bool {
         // Bezeichnungen im Schriftkopf stehen in Großbuchstaben
         || t.chars().any(char::is_alphabetic) && !t.chars().any(char::is_lowercase) && en_values.iter().any(|v| v.to_uppercase() == t)
         || month_year
+        // Dateitypen mit Endung und ihre Kacheln wie „PNG“
+        || t.strip_suffix(')').and_then(|t| t.rsplit_once(" (.")).is_some_and(|(n, _)| en_values.contains(n) || ["JSON", "EPS", "Evernote", "PostScript", "KityMinder"].contains(&n))
+        || t.len() <= 5 && t.chars().all(|c| c.is_ascii_uppercase())
+        || t == "https://…"
         || keys
 }
 

@@ -63,7 +63,17 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.html" => self.export("html"),
             #[cfg(not(target_arch = "wasm32"))]
-            "file.print" => self.print(),
+            "file.print" if self.backstage == Some(backstage::Page::Print) => self.print(),
+            // Tastenkürzel und Menü zeigen wie in Word zuerst Auswahl und Vorschau
+            "file.print" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Print);
+            }
+            "file.exportPage" | "file.exportBranch" => {
+                self.commit_edit();
+                self.export_choice.only_selected = id == "file.exportBranch";
+                self.backstage = Some(backstage::Page::Export);
+            }
             #[cfg(not(target_arch = "wasm32"))]
             other if other.starts_with("file.export.") => {
                 let k = other.trim_start_matches("file.export.").to_string();
@@ -120,13 +130,9 @@ impl Mindfrei {
                 self.commit_edit();
                 self.backstage = Some(backstage::Page::Options);
             }
-            "file.printPage" | "file.exportPage" | "file.newPage" => {
+            "file.printPage" | "file.newPage" => {
                 self.commit_edit();
-                self.backstage = Some(match id {
-                    "file.printPage" => backstage::Page::Print,
-                    "file.exportPage" => backstage::Page::Export,
-                    _ => backstage::Page::New,
-                });
+                self.backstage = Some(if id == "file.printPage" { backstage::Page::Print } else { backstage::Page::New });
             }
             "help.keys" => self.show_help = true,
             "help.manual" => {
@@ -166,6 +172,7 @@ impl Mindfrei {
             other if self.run_quick(other) => {}
             other if self.run_details(other) => {}
             other if self.run_slides(other) => {}
+            other if self.run_page_tools(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}

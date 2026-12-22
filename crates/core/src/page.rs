@@ -6,8 +6,10 @@ mod frame;
 mod presets;
 mod pin;
 mod scale;
+mod margins;
 pub use scale::*;
 pub use frame::*;
+pub use margins::*;
 pub use pin::{OnChange, Overflow};
 pub use presets::*;
 pub use title_block::*;
@@ -59,6 +61,10 @@ pub struct PageSetup {
     pub custom: (f32, f32),
     pub orientation: Orientation,
     pub margin_mm: f32,
+    /// eigene Ränder je Seite in mm (links, oben, rechts, unten); None = überall `margin_mm`
+    pub sides: Option<[f32; 4]>,
+    /// Hilfslinien des Blatts auf der Arbeitsfläche
+    pub guides: Guides,
     /// Hintergrundfarbe des Themas mitdrucken (sonst weiß)
     pub background: bool,
     /// Arbeitsfläche zeigt das Blatt in diesem Format (sonst unbegrenzt)
@@ -201,7 +207,7 @@ impl Sheets {
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, sides: None, guides: Guides::default(), background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
     }
 }
 

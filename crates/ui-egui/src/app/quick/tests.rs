@@ -171,6 +171,16 @@ fn customization_file_round_trip() {
     assert_eq!((q.items, keys.len()), (vec!["edit.copy".to_string()], 0));
 }
 
+/// Alle eigenen Zuordnungen führen zu Befehlen, die es gibt; „Kopieren“ meint im Bildformat das Bild.
+#[test]
+fn context_tabs_have_their_own_buttons() {
+    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS) {
+        assert!(label_of(id).is_some(), "{id} ist unbekannt");
+    }
+    assert_eq!(command_of(ribbon::IM_TAB, "Kopieren", Icon::Copy), Some("image.copy"));
+    assert_eq!(command_of(ribbon::PP_TAB, "Automatisch", Icon::Fit), Some("paper.auto"));
+}
+
 /// „Alle Felder …“ im Register Schriftkopf lässt sich per Rechtsklick aufnehmen.
 #[test]
 fn title_block_fields_can_be_added() {

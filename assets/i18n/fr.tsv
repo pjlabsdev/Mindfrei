@@ -165,7 +165,6 @@ Präsen-\ntation	Présen-\ntation
 Punkt auswählen › Einfügen › Aufgabe › Start und Ende eintragen (z. B. 2026-03-01).	Sélectionnez un sujet › Insertion › Tâche › indiquez début et fin (p. ex. 2026-03-01).
 Punkt mit Unterpunkten löschen (Entf)	Supprimer le sujet et ses sous-sujets (Suppr)
 Punkte	Sujets
-Punktraster im Hintergrund	Grille de points en arrière-plan
 Rahmen um den Punkt und seine Unterpunkte	Cadre autour du sujet et de ses sous-sujets
 Rand	Marge
 Raster	Grille
@@ -237,7 +236,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Aller au résultat suivant (E
 Zurück	Retour
 Zusammen-\nfassung	Résu-\nmé
 Zwischenablage	Presse-papiers
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Ouvre l’aperçu avant impression du système avec cette mise en page
 Über\nMindfrei	À propos\nde Mindfrei
 Übersichtskarte	Vue d’ensemble
 Übersichtskarte unten rechts zeigen	Afficher la vue d’ensemble en bas à droite
@@ -795,13 +793,11 @@ Normal	Normal
 Weit	Large
 Durchsichtig: Bild-Export ohne Hintergrundfläche	Transparent : export d’image sans arrière-plan
 Papier	Papier
-Papierformat der Arbeitsfläche (A4, A3, Letter, hoch oder quer, unbegrenzt) – gilt auch für Drucken und PDF	Format du papier du canevas (A4, A3, Lettre, portrait ou paysage, illimité) – vaut aussi pour l’impression et le PDF
 Unbegrenzt (ohne Blatt)	Illimité (sans feuille)
-Drucken und PDF nutzen dasselbe Blatt.	L’impression et le PDF utilisent la même feuille.
 Blatt hochkant	Feuille en portrait
 Blatt im Querformat	Feuille en paysage
 Hoch oder quer, je nach Form der Map	Portrait ou paysage, selon la forme de la carte
-Alle 29 Anordnungen zeigen	Afficher les 29 dispositions
+Alle 31 Anordnungen zeigen	Afficher les 31 dispositions
 Design „{}“ – Farben „{}“, {}, {}, Schrift {}	Design « {} » – couleurs « {} », {}, {}, police {}
 Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Recueillir rapidement des idées et les glisser dans des groupes
@@ -1009,6 +1005,12 @@ Klammer rechts	Accolade à droite
 Klammer links	Accolade à gauche
 Klammer beidseitig	Accolade des deux côtés
 Fischgräte links	Arête de poisson à gauche
+Fischgräte oben	Arête de poisson en haut
+Fischgräte unten	Arête de poisson en bas
+Kopf rechts	Tête à droite
+Kopf links	Tête à gauche
+Kopf oben	Tête en haut
+Kopf unten	Tête en bas
 Zeitachse senkrecht	Frise verticale
 Zeitachse in Zeilen	Frise en lignes
 Zeitachse einseitig	Frise d’un seul côté
@@ -1608,7 +1610,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	T
 Sperren	Verrouiller
 Sperren / Entsperren	Verrouiller / déverrouiller
 Stapelexport	Export par lot
-Stapelexport (PDF)	Export par lot (PDF)
 Stapelexport …	Export par lot …
 Streifen	Rayures
 Strichart	Type de trait
@@ -1638,7 +1639,6 @@ Waagrecht verteilen	Répartir horizontalement
 Weitere Exporte	Autres exports
 Word	Word
 Zettel	Fiche
-Zielordner für den Stapelexport (PDF)	Dossier cible de l’export par lot (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Mettre chiffres et + − = ( ) en exposant ou en indice
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Sélectionnez plusieurs sujets à fusionner (⌘-clic)
 Zurücksetzen	Réinitialiser
@@ -2577,6 +2577,131 @@ Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
 Links öffnen	Ouvrir les liens
+Was drucken	Que faut-il imprimer
+Was exportieren	Que faut-il exporter
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exporter plusieurs fichiers de cartes mentales à la fois, format et contenu au choix
+Exportieren: Inhalt wählen	Exporter : choisir le contenu
+Diagramm exportieren …	Exporter le diagramme …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagramme de Gantt en PDF ou image, période et contenu au choix
+Gantt-Diagramm	Diagramme de Gantt
+Kanban-Tafel	Tableau Kanban
+Callouts	Bulles
+Alle Punkte	Tous les sujets
+Nur Aufgaben mit Datum	Uniquement les tâches datées
+Umfang	Étendue
+Alles	Tout
+Ausgewählte Äste ({})	Branches sélectionnées ({})
+Ausgewählter Ast	Branche sélectionnée
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Uniquement les sujets sélectionnés sur la surface de travail avec leurs sous-sujets
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Sélectionnez d’abord un sujet sur la surface de travail
+Ebenen	Niveaux
+Bis Ebene {}	Jusqu’au niveau {}
+Eingeklappte Äste aufklappen	Déplier les branches repliées
+Zeitraum	Période
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date comme 2026-12-30 ou 30.12.2026 ; vide = tout
+Mit ausgeben	Inclure
+Aktuelle	Actuelle
+Auswahl	Sélection
+Die Vorschau lässt sich nicht zeichnen	Impossible de dessiner l’aperçu
+„{}“ ist kein Datum	« {} » n’est pas une date
+Der Zeitraum endet vor seinem Beginn	La période se termine avant son début
+Keine Seite gewählt	Aucune page sélectionnée
+Keine Aufgaben mit Datum in dieser Auswahl	Aucune tâche datée dans cette sélection
+Dateien wählen …	Choisir des fichiers …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporte plusieurs fichiers de cartes mentales l’un après l’autre dans un dossier.
+PDF-Dokument	Document PDF
+Nur die zuletzt gezeigte	Uniquement la dernière affichée
+Zielordner für den Stapelexport	Dossier cible de l’export par lot
+{} von {}	{} sur {}
+bis	au
+Beginn	Début
+GIF-Bild	Image GIF
+Öffnet die Druckvorschau des Systems	Ouvre l’aperçu avant impression du système
+Abgerundet mit Schatten	Arrondi avec ombre
+Abgerundete Ecken	Coins arrondis
+Alternativtext	Texte de remplacement
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Utiliser une autre image ; taille, style et corrections sont conservés
+Anpassen	Ajuster
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Description de l'image pour les lecteurs d'écran ; figure aussi dans l'export HTML et SVG
+Bild als Datei speichern	Enregistrer l'image dans un fichier
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Rogner l'image selon une forme et adoucir les bords
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Modifier l'image du sujet sélectionné : corrections, couleur, styles, position et taille
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolorer l'image : niveaux de gris, sépia, noir et blanc et plus
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copier l'image dans le presse-papiers pour la coller dans d'autres programmes
+Bild komprimieren	Compresser l'image
+Bild kopieren	Copier l'image
+Bild kopiert	Image copiée
+Bild links drehen	Faire pivoter l'image à gauche
+Bild rechts drehen	Faire pivoter l'image à droite
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Enregistrer l'image avec ses corrections et sa forme en PNG ou JPEG
+Bild waagrecht spiegeln	Retourner l'image horizontalement
+Bild senkrecht spiegeln	Retourner l'image verticalement
+Bild um 90° nach links drehen	Faire pivoter l'image de 90° à gauche
+Bild um 90° nach rechts drehen	Faire pivoter l'image de 90° à droite
+Bild um {} KB verkleinert	Image réduite de {} Ko
+Bild verkleinern, damit die Map-Datei kleiner wird	Réduire l'image pour alléger le fichier de la carte
+Bild vom Punkt entfernen	Supprimer l'image du sujet
+Bild waagrecht oder senkrecht spiegeln	Retourner l'image horizontalement ou verticalement
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Afficher l'image à sa taille d'insertion
+Bild zurücksetzen	Réinitialiser l'image
+Bild\nändern …	Modifier\nl'image …
+Bildform	Forme de l'image
+Bildformat	Format de l'image
+Register|Bildformat	Format de l'image
+Bildkorrektur	Corrections de l'image
+Bildrahmen	Bordure de l'image
+Bildschatten ein/aus	Ombre de l'image oui/non
+Bildschirm	Écran
+Bildvorlage	Style d'image
+Bildvorlagen	Styles d'images
+Das Bild ist schon klein genug	L'image est déjà assez petite
+Effekte	Effets
+Einbetten	Incorporer
+Farbe, Stärke und Strichart des Bildrahmens	Couleur, épaisseur et type de trait de la bordure de l'image
+Graustufen	Niveaux de gris
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Saisir la taille ou faire glisser la souris ; les proportions sont conservées
+Helligkeit	Luminosité
+Helligkeit, Kontrast und Sättigung	Luminosité, contraste et saturation
+Hohe Qualität	Haute qualité
+Höhe	Hauteur
+Kein Effekt	Aucun effet
+Kein Rahmen	Aucune bordure
+Komprimieren	Compresser
+Korrek-\nturen	Correc-\ntions
+Korrekturen zurücksetzen	Réinitialiser les corrections
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Réinitialiser corrections, couleur, effets, forme, bordure, ombre et taille
+Wärmer	Plus chaud
+Kühler	Plus froid
+Lage des Bilds zum Text	Position de l'image par rapport au texte
+Links vom Text	À gauche du texte
+Rechts vom Text	À droite du texte
+Über dem Text	Au-dessus du texte
+Unter dem Text	Sous le texte
+Mit Schatten	Avec ombre
+Original	Original
+Originalfarben	Couleurs d'origine
+Oval	Ovale
+Register Bildformat öffnen	Ouvrir l'onglet Format de l'image
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Rogner les bords, librement ou avec des proportions fixes
+Schwarzer Rahmen	Bordure noire
+Schwarzweiß	Noir et blanc
+Schärfen	Accentuer la netteté
+Seitenverhältnis	Proportions
+Sepia	Sépia
+Spiegeln	Retourner
+Sättigung	Saturation
+Transparenz	Transparence
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Enregistrer le fichier image lié dans la carte ; l'image peut ensuite être pivotée et rognée
+Verpixeln	Pixelliser
+Was ist auf dem Bild zu sehen?	Que montre l'image ?
+Weiche Kanten	Bords adoucis
+Weicher Schatten unter dem Bild	Ombre douce sous l'image
+Weichzeichnen	Flouter
+Weichzeichnen, schärfen oder verpixeln	Flouter, accentuer la netteté ou pixelliser
+Weißer Rahmen mit Schatten	Bordure blanche avec ombre
+Wie stark der Hintergrund durch das Bild scheint	Dans quelle mesure l'arrière-plan apparaît à travers l'image
+Zuerst einen Punkt mit Bild auswählen	Sélectionnez d'abord un sujet avec image
+Zuschneiden	Rogner
 Passend zu Office-Schriften	Équivalentes aux polices Office
 Überschriften	Titres
 Auf diesem Computer	Sur cet ordinateur
@@ -2590,7 +2715,6 @@ wie {}	comme {}
 Anfang und Ende der Beziehung tauschen	Intervertir le début et la fin de la relation
 Aufzählung	Puces
 Beziehung wieder wie im Design zeichnen	Dessiner à nouveau la relation comme dans le thème
-Bild vom Punkt entfernen	Retirer l’image du sujet
 Bilddatei auswählen und in den Punkt einfügen	Choisir un fichier image et l’insérer dans le sujet
 Danach den Punkt anklicken, zu dem der Link führen soll	Cliquez ensuite sur le sujet vers lequel le lien doit mener
 Datum und Uhrzeit der Erinnerung wählen	Choisir la date et l’heure du rappel
@@ -2625,8 +2749,6 @@ Standardfarben	Couleurs standard
 Eigene Farben	Couleurs personnalisées
 Bisher	Actuelle
 Farbton	Teinte
-Sättigung	Saturation
-Helligkeit	Luminosité
 Farbe {}	Couleur {}
 Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	En haut la nouvelle couleur, en bas l’actuelle. Un clic rétablit l’actuelle.
 Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Aucune pour l’instant. Réglez une couleur, nommez-la et enregistrez-la : elle apparaît alors dans chaque menu de couleurs.
@@ -2646,15 +2768,159 @@ Link geöffnet: {}	Lien ouvert : {}
 Datei nicht gefunden: {}	Fichier introuvable : {}
 Der Punkt hat keinen Link	Le sujet n’a pas de lien
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Lien vers le sujet défini – un clic sur le symbole de lien y mène
-<Trennzeichen>	<Séparateur>
+Nur Text kopieren	Copier le texte uniquement
+Thema ohne Unterpunkte kopieren	Copier le sujet sans sous-sujets
+Nur Text einfügen	Coller le texte uniquement
+Einfügen mit Format des Ziels	Coller avec la mise en forme de destination
+Einfügen ohne Unterpunkte	Coller sans sous-sujets
+Einstellungen exportieren	Exporter les paramètres
+Einstellungen importieren	Importer les paramètres
+Einstellungen exportieren …	Exporter les paramètres…
+Einstellungen importieren …	Importer les paramètres…
+Einstellungen übertragen	Transférer les paramètres
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Enregistre tous les paramètres dans un fichier, y compris vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée. Les fichiers récents n’y figurent pas.
+Mindfrei-Einstellungen	Paramètres Mindfrei
+Einstellungsdatei	Fichier de paramètres
+Einstellungen exportiert: {}	Paramètres exportés : {}
+Einstellungen importiert	Paramètres importés
+nicht übernommen: {}	non appliqué : {}
+Was soll aus „{}“ übernommen werden?	Que faut-il reprendre de « {} » ?
+Einstellungen, Tastenkürzel und eigene Designs	Paramètres, raccourcis et thèmes personnels
+Eigene Wörter ({})	Mots personnels ({})
+Eigene Normblatt-Vorlagen ({})	Modèles personnels de feuille normalisée ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Les paramètres actuels sont remplacés. Les mots personnels sont ajoutés, les couleurs et modèles de même nom sont remplacés. La carte ouverte reste inchangée.
+Das ist keine Einstellungsdatei von Mindfrei	Ce n’est pas un fichier de paramètres Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	Le fichier est trop volumineux pour un fichier de paramètres
+Ziehen am zentralen Thema	Glisser le sujet central
+Nur das Thema verschieben	Déplacer uniquement le sujet
+Ganze Map verschieben	Déplacer toute la carte
+Arbeitsfläche verschieben	Déplacer le canevas
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours.
+Kopieren umfasst	La copie comprend
+Thema mit Unterpunkten	Sujet avec sous-sujets
+Kopierte Themen einfügen	Coller des sujets copiés
+Alles beibehalten	Tout conserver
+Format des Ziels	Mise en forme de destination
+Ohne Unterpunkte	Sans sous-sujets
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	S’applique à ⌘C et ⌘V. Pour une seule fois : « Copier comme » et « Coller comme » dans le menu contextuel ou sous Accueil › Presse-papiers.
+Bild aus der Zwischenablage einfügen	Coller une image du presse-papiers
+In das gewählte Thema	Dans le sujet sélectionné
+Als neuer Unterpunkt	Comme nouveau sous-sujet
+Kopieren als	Copier comme
+Einfügen als	Coller comme
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copier comme : texte uniquement, sujet uniquement ou un seul contenu
+Die Zwischenablage ist leer	Le presse-papiers est vide
+Bild eingefügt	Image collée
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Carte déplacée – « Réinitialiser la position » la ramène
+Bild aus der Zwischenablage	Image du presse-papiers
+Map verschieben	Déplacer la carte
+Eigene Farben ({})	Couleurs personnalisées ({})
 Abstand	Espacement
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Tous les réglages du papier dans leur propre onglet : taille, orientation, marges, couleur, échelle, repères et grille
+Alle Punkte der Map	Tous les sujets de la carte
+Am Raster ausgerichtet: {}	Alignés sur la grille : {}
+Am Raster ausrichten	Aligner sur la grille
+Am Raster liegt:	Sur la grille :
+Auch als Standard für neue Maps verwenden	Utiliser aussi par défaut pour les nouvelles cartes
+Auf dem Blatt	Sur la feuille
+Ausgewählte Punkte mit ihrem Zweig	Sujets sélectionnés avec leur branche
+Ausrichten	Aligner
+Aussehen	Apparence
+Auswahl am Raster ausrichten	Aligner la sélection sur la grille
+Beim Ziehen am Raster ausrichten (an/aus)	Aligner sur la grille en déplaçant (oui/non)
+Benutzerdefinierte Seitenränder	Marges personnalisées
+Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt	Fixer la feuille, la réaligner et choisir ce qui se passe quand la carte dépasse
+Blatt quer	Feuille en paysage
+Blattangabe	Infos feuille
+Blattlage	Position feuille
+Breite und Höhe frei wählen	Choisir librement largeur et hauteur
+Creme	Crème
+Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Affichage, espacement, lignes principales, couleur, impression et alignement
+Deckkraft	Opacité
+Eigenes	Libre
+Eigenes Format	Format libre
+Eigenes Raster	Grille personnalisée
+Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Couleur du papier ou du canevas illimité
+Farbe drucken	Imprimer la couleur
+Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Format, dimensions et échelle sous la feuille ; non imprimé
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (Ctrl ou ⌘ suspend l’alignement)
+Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espace libre autour de la carte : préréglages ou valeurs par côté
+Ganze Map am Raster ausrichten	Aligner toute la carte sur la grille
+Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
+Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
+Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
+Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	S’applique au déplacement libre. Ctrl ou ⌘ pendant le déplacement le suspend.
+Gilt für alle vier Seiten; einzeln im Register Papierformat	Vaut pour les quatre côtés ; séparément dans l’onglet Format du papier
+Hauptlinien	Lignes principales
+Hellblau	Bleu clair
+Hellgelb	Jaune clair
+Hellgrau	Gris clair
+Hellgrün	Vert clair
+Hilfslinien	Repères
+In Druck, PDF und Bildern zeigen	Afficher à l’impression, en PDF et dans les images
+Jede {}. Linie	Toutes les {} lignes
+Jetzt ausrichten	Aligner maintenant
+Kariert 5 mm	Quadrillé 5 mm
+Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Position des sujets inconnue ici (aucun moteur de rendu)
+Liegt schon am Raster	Déjà sur la grille
+Linke obere Ecke	Coin supérieur gauche
+Millimeterpapier	Papier millimétré
+Mitte des Punkts	Centre du sujet
+Nachtblau	Bleu nuit
+Naturweiß	Blanc cassé
+Oben / Unten / Links / Rechts	Haut / bas / gauche / droite
+Papierfarbe	Couleur du papier
+Papierfarbe auch in Druck und PDF; sonst weißes Papier	Couleur du papier aussi à l’impression et en PDF ; sinon papier blanc
+Papierformat lesen	Lire les réglages du papier
+Papierformat: alle Einstellungen	Format du papier : tous les réglages
+Papierformat\nschließen	Fermer\nle papier
+Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Format du papier du canevas, aussi pour l’impression et le PDF
+Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Format, marges, couleur du papier, repères et grille
+Passend zum Papier	Assortie au papier
+Punkte 10 mm	Points 10 mm
+Punkte 5 mm	Points 5 mm
+Punkte auf die nächste freie Stelle des Rasters legen	Placer les sujets sur la position libre la plus proche de la grille
+Punkte beim Ziehen am Raster ausrichten	Aligner les sujets sur la grille en les déplaçant
+Raster|Punkte	Points
+Raster anzeigen	Afficher la grille
+Raster einstellen	Régler la grille
+Raster einstellen …	Régler la grille …
+Raster im Hintergrund	Grille en arrière-plan
+Raster lesen	Lire la grille
+Raster\neinstellen	Réglages\nde grille
+Schwarz	Noir
+Seiten-\nränder	Marges\nde page
+Seitenrand	Marge de page
+Seitenrand|Oben	Haut
+Seitenrand|Unten	Bas
+Seitenrand|Links	Gauche
+Seitenrand|Rechts	Droite
+Seitenrand|Standard	Par défaut
+Seitenrand|Normal	Normales
+Seitenrand|Schmal	Étroites
+Seitenrand|Mittel	Modérées
+Seitenrand|Breit	Larges
+Seitenrand|Ohne Rand	Sans marge
+Seitenumbrüche	Sauts de page
+Standardwerte	Par défaut
+Weiß	Blanc
+Zeichenraster 5 mm mit Hauptlinien	Grille de dessin 5 mm avec lignes principales
+Zurück zur Map (Esc oder Klick auf einen Punkt)	Retour à la carte (Échap ou clic sur un sujet)
+das zentrale Thema bleibt in der Mitte – `all: true` richtet die ganze Map aus	le sujet central reste au milieu – `all: true` aligne toute la carte
+unbekannte Rasterart „{}“ (dots, lines, crosses)	type de grille inconnu « {} » (dots, lines, crosses)
+unbekannte Seitenränder „{}“ ({})	marges inconnues « {} » ({})
+unbekannte Stelle „{}“ (corner, center)	ancrage inconnu « {} » (corner, center)
+unbekanntes Raster „{}“ ({})	grille inconnue « {} » ({})
+Überall gleich	Identique partout
+der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	le sujet est replié et n’a pas de position – dépliez-le d’abord
+Papiertöne	Teintes de papier
+<Trennzeichen>	<Séparateur>
 Alle Anpassungen exportieren …	Exporter toutes les personnalisations …
 Alle Befehle	Toutes les commandes
 Anpassungen:	Personnalisations :
 Anpassungsdatei importieren …	Importer un fichier de personnalisation …
 Aus Symbolleiste für den Schnellzugriff entfernen	Supprimer de la barre d’outils Accès rapide
 Ausrichtung:	Alignement :
-Auswahl	Sélection
 Befehle auswählen:	Choisir les commandes dans :
 Befehle nicht im Menüband	Commandes non présentes sur le ruban
 Befehlsbezeichnungen anzeigen	Afficher les étiquettes des commandes
@@ -2662,7 +2928,6 @@ Befehlsbezeichnungen ausblenden	Masquer les étiquettes des commandes
 Befehlsbezeichnungen immer anzeigen	Toujours afficher les étiquettes
 Beispieltext	Exemple de texte
 Das ist keine Anpassungsdatei von Mindfrei.	Ce n’est pas un fichier de personnalisation Mindfrei.
-Effekte	Effets
 Farbe:	Couleur :
 Form und Füllung	Forme et remplissage
 Form und Linie der Map	Forme et lignes de la carte

@@ -71,13 +71,20 @@ pub(crate) fn not_root(s: &Session, t: NodeId) -> Result<()> {
 }
 
 /// Befehle, die Punkte umhängen, die Seite wechseln oder die Anordnung ändern.
-pub(super) const STRUCTURE_CMDS: &[&str] = &["node.reparent", "node.indent", "node.outdent", "node.set", "node.float", "layout.balance", "style.set", "style.design", "layout.direction"];
+pub(super) const STRUCTURE_CMDS: &[&str] = &["node.reparent", "node.indent", "node.outdent", "node.set", "node.float", "layout.balance", "style.set", "style.design", "style.apply", "layout.direction"];
 
 /// Von Hand gebogene Äste sind als Versatz zu Anfang und Ende der Linie gespeichert. Hängt ein
 /// Punkt woanders, wechselt er die Seite oder ändert sich die Anordnung, zeigte die alte Biegung
 /// in die falsche Richtung (Schleife über den Elternpunkt): dann führt die Linie wieder automatisch.
 pub(super) fn drop_stale_bends(before: &Map, after: &mut Map) {
     let relayout = before.style.layout != after.style.layout;
+    if relayout {
+        // Freie Lagen gelten für die alte Anordnung: in der neuen lägen Punkte aufeinander.
+        // Freie Themen (ohne Elternlinie) bleiben an ihrer Stelle.
+        for n in after.nodes.iter_mut() {
+            n.offset = None;
+        }
+    }
     let stale: Vec<NodeId> = (0..after.nodes.len())
         .filter(|&i| after.nodes[i].alive && after.nodes[i].bend.is_some())
         .filter(|&i| {

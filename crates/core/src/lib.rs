@@ -10,6 +10,7 @@ pub mod export;
 pub mod fonts;
 pub mod formats;
 pub mod formula;
+pub mod grid;
 pub mod imaging;
 pub mod import;
 pub mod kiwi;

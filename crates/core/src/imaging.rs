@@ -1,12 +1,21 @@
 //! Bildwerkzeuge für Bilder in Punkten: drehen, spiegeln, zuschneiden (eingebettete Bilder werden
 //! neu gespeichert, Rückgängig stellt das alte Bild wieder her), Anzeigegröße und Lage zum Text.
+//! Korrekturen, Form, Rahmen und Schatten stehen in `effects`, ihre Befehle in `cmd_look`.
 
 use crate::engine::{always, str_param, CommandSpec};
 use crate::more::ids_param;
 use serde_json::{json, Value as Json};
 
+mod cmd_look;
+mod effects;
+pub(crate) use cmd_look::clear;
+pub use cmd_look::{style_of, Style, STYLES};
+pub use effects::*;
+
 /// Anzeigegröße des Bilds als Faktor (1 = Standard, passt in 180 × 140).
 pub const P_IMG_SCALE: &str = "MINDFREI_IMG_SCALE";
+/// Erlaubter Bereich des Anzeigefaktors.
+pub const SCALE: std::ops::RangeInclusive<f32> = 0.2..=4.0;
 /// Lage des Bilds zum Text: top (Standard), bottom, left, right.
 pub const P_IMG_POS: &str = "MINDFREI_IMG_POS";
 
@@ -14,7 +23,7 @@ pub const POSITIONS: [&str; 4] = ["top", "bottom", "left", "right"];
 
 /// Anzeigefaktor eines Punktbilds.
 pub fn scale(n: &crate::model::Node) -> f32 {
-    n.prop_f32(P_IMG_SCALE).map_or(1.0, |v| v.clamp(0.2, 4.0))
+    n.prop_f32(P_IMG_SCALE).map_or(1.0, |v| v.clamp(*SCALE.start(), *SCALE.end()))
 }
 
 /// Lage des Bilds zum Text.
@@ -64,6 +73,23 @@ pub fn transform(uri: &str, rotate: u32, flip_h: bool, flip_v: bool, crop: Optio
     Ok(format!("data:{mime};base64,{}", crate::media::base64_encode(&buf.into_inner())))
 }
 
+/// „16:9“ → 1,78; nur sinnvolle Verhältnisse.
+fn parse_aspect(s: &str) -> Option<f32> {
+    let (w, h) = s.split_once(':')?;
+    let r = w.trim().parse::<f32>().ok()? / h.trim().parse::<f32>().ok()?;
+    (0.05..=20.0).contains(&r).then_some(r)
+}
+
+/// Größter mittiger Ausschnitt mit dem Seitenverhältnis `a` (Breite : Höhe).
+#[cfg(not(target_arch = "wasm32"))]
+fn aspect_crop(uri: &str, a: f32) -> Result<[f32; 4], String> {
+    let (bytes, _) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)")?;
+    let img = image::load_from_memory(&bytes).map_err(|e| format!("Bild nicht lesbar: {e}"))?;
+    let cur = img.width() as f32 / img.height().max(1) as f32;
+    let (w, h) = if cur > a { (a / cur, 1.0) } else { (1.0, cur / a) };
+    Ok([(1.0 - w) / 2.0, (1.0 - h) / 2.0, w, h])
+}
+
 fn image_ids(s: &crate::engine::Session, p: &Json, clip: bool) -> Result<Vec<usize>, String> {
     let ids: Vec<usize> = ids_param(s, p)?.into_iter().filter(|&i| s.map.nodes[i].image.as_deref().is_some_and(|k| clip || !k.starts_with("clip:"))).collect();
     if ids.is_empty() {
@@ -76,13 +102,13 @@ fn image_ids(s: &crate::engine::Session, p: &Json, clip: bool) -> Result<Vec<usi
 }
 
 pub fn specs() -> Vec<CommandSpec> {
-    vec![
+    let mut v = vec![
         CommandSpec {
             id: "image.transform",
             label: "Bild bearbeiten",
             menu: &["Format", "Bild"],
             shortcut: None,
-            params: "{ids?: [Punkte] (sonst der gewählte), rotate?: 90|180|270 (im Uhrzeigersinn), flipH?: bool (waagrecht spiegeln), flipV?: bool (senkrecht spiegeln), crop?: [x, y, w, h] (Ausschnitt in Anteilen 0–1)} – nur eingebettete Bilder",
+            params: "{ids?: [Punkte] (sonst der gewählte), rotate?: 90|180|270 (im Uhrzeigersinn), flipH?: bool (waagrecht spiegeln), flipV?: bool (senkrecht spiegeln), crop?: [x, y, w, h] (Ausschnitt in Anteilen 0–1), aspect?: \"16:9\" (mittig auf dieses Seitenverhältnis zuschneiden)} – nur eingebettete Bilder",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -101,13 +127,21 @@ pub fn specs() -> Vec<CommandSpec> {
                     }
                     _ => return Err("crop: [x, y, w, h] mit Anteilen 0–1".into()),
                 };
-                if rotate == 0 && !fh && !fv && crop.is_none() {
-                    return Err("nichts zu tun: rotate, flipH, flipV oder crop angeben".into());
+                let aspect = match p.get("aspect") {
+                    None | Some(Json::Null) => None,
+                    Some(v) => Some(v.as_str().and_then(parse_aspect).ok_or("aspect: Seitenverhältnis wie \"16:9\"")?),
+                };
+                if rotate == 0 && !fh && !fv && crop.is_none() && aspect.is_none() {
+                    return Err("nichts zu tun: rotate, flipH, flipV, crop oder aspect angeben".into());
                 }
                 #[cfg(not(target_arch = "wasm32"))]
                 {
                     for id in ids {
                         let key = s.map.nodes[id].image.clone().unwrap_or_default();
+                        let crop = match aspect {
+                            Some(a) => Some(aspect_crop(&key, a)?),
+                            None => crop,
+                        };
                         s.map.nodes[id].image = Some(transform(&key, rotate, fh, fv, crop)?);
                     }
                     Ok(json!({}))
@@ -135,7 +169,7 @@ pub fn specs() -> Vec<CommandSpec> {
                         (None, Some(Json::Null)) | (None, None) => None,
                         (None, Some(v)) => Some(v.as_f64().ok_or("value: Zahl oder null")? as f32),
                     };
-                    let v = v.filter(|x| x.is_finite()).map(|x| x.clamp(0.2, 4.0)).filter(|x| (x - 1.0).abs() > 0.001);
+                    let v = v.filter(|x| x.is_finite()).map(|x| x.clamp(*SCALE.start(), *SCALE.end())).filter(|x| (x - 1.0).abs() > 0.001);
                     s.map.nodes[id].set_prop(P_IMG_SCALE, v.map(|x| format!("{x:.3}")).as_deref());
                 }
                 Ok(json!({}))
@@ -158,60 +192,10 @@ pub fn specs() -> Vec<CommandSpec> {
                 Ok(json!({}))
             },
         },
-    ]
+    ];
+    v.extend(cmd_look::specs());
+    v
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
-mod tests {
-    use super::*;
-
-    fn png(w: u32, h: u32) -> String {
-        let img = image::RgbImage::from_fn(w, h, |x, _| if x < w / 2 { image::Rgb([255, 0, 0]) } else { image::Rgb([0, 0, 255]) });
-        let mut buf = std::io::Cursor::new(Vec::new());
-        img.write_to(&mut buf, image::ImageFormat::Png).expect("PNG");
-        crate::media::embed_bytes(&buf.into_inner()).expect("einbetten")
-    }
-
-    fn decode(uri: &str) -> image::RgbImage {
-        let (b, _) = crate::media::data_uri_bytes(uri).expect("data");
-        image::load_from_memory(&b).expect("Bild").to_rgb8()
-    }
-
-    #[test]
-    fn rotate_flip_crop() {
-        let src = png(40, 20);
-        let r = decode(&transform(&src, 90, false, false, None).expect("drehen"));
-        assert_eq!((r.width(), r.height()), (20, 40));
-        // links rot → nach waagrechtem Spiegeln rechts rot
-        let f = decode(&transform(&src, 0, true, false, None).expect("spiegeln"));
-        assert_eq!(f.get_pixel(39, 0).0, [255, 0, 0]);
-        let c = decode(&transform(&src, 0, false, false, Some([0.5, 0.0, 0.5, 1.0])).expect("zuschneiden"));
-        assert_eq!((c.width(), c.height()), (20, 20));
-        assert_eq!(c.get_pixel(0, 0).0, [0, 0, 255]);
-        assert!(transform("clip:star", 90, false, false, None).is_err());
-        assert!(transform(&src, 45, false, false, None).is_err());
-    }
-
-    #[test]
-    fn commands_and_undo() {
-        let mut s = crate::engine::Session::new(crate::model::Map::new("Bild"));
-        let r = s.map.root;
-        let src = png(30, 10);
-        s.map.nodes[r].image = Some(src.clone());
-        s.execute("image.transform", json!({"rotate": 90})).expect("drehen");
-        assert_ne!(s.map.nodes[r].image.as_deref(), Some(src.as_str()));
-        s.execute("edit.undo", json!({})).expect("zurück");
-        assert_eq!(s.map.nodes[r].image.as_deref(), Some(src.as_str()));
-        s.execute("image.scale", json!({"value": 2})).expect("Größe");
-        assert_eq!(scale(&s.map.nodes[r]), 2.0);
-        s.execute("image.scale", json!({"by": 0.5})).expect("kleiner");
-        assert_eq!(scale(&s.map.nodes[r]), 1.0);
-        assert!(s.map.nodes[r].prop(P_IMG_SCALE).is_none());
-        s.execute("image.position", json!({"at": "left"})).expect("links");
-        assert_eq!(position(&s.map.nodes[r]), "left");
-        assert!(s.execute("image.position", json!({"at": "middle"})).is_err());
-        s.map.nodes[r].image = Some("clip:star".into());
-        assert!(s.execute("image.transform", json!({"rotate": 90})).is_err());
-        s.execute("image.scale", json!({"value": 2})).expect("Clipart größer");
-    }
-}
+mod tests;

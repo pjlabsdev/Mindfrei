@@ -39,9 +39,13 @@ impl Mindfrei {
     }
 
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
-    pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+    pub(super) fn with_settings(egui_ctx: &egui::Context, mut settings: Settings) -> Self {
+        settings.behaviour = settings.behaviour.checked();
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
+        // auch im Browser, wo es den Export über den Kern nicht gibt
+        #[cfg(target_arch = "wasm32")]
+        engine::set_measurer(page_tools::measure_headless);
         // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
         #[cfg(test)]
         mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
@@ -61,6 +65,10 @@ impl Mindfrei {
             details: None,
             paste_ask: None,
             last_copy: String::new(),
+            clip: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            settings_import: None,
+            settings_note: String::new(),
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
@@ -126,6 +134,7 @@ impl Mindfrei {
             autosave_pause_until: 0.0,
             last_heartbeat: -100.0,
             drag_moving: false,
+            drag_map: None,
             drag_snap_rest: Vec2::ZERO,
             drag_bend: None,
             drag_part: None,
@@ -137,8 +146,10 @@ impl Mindfrei {
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
             gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks },
+            gantt_drag: None,
             crash_report: None,
             img_crop: None,
+            img_live: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
             deselected: None,
@@ -157,7 +168,7 @@ impl Mindfrei {
             menu_cmds: Vec::new(),
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
-            show_panel: true,
+            show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
@@ -169,6 +180,8 @@ impl Mindfrei {
             ribbon_tab: 0,
             ribbon_collapsed: settings.ribbon_collapsed,
             tb_tools: false,
+            page_tools: false,
+            grid_dlg: None,
             tb_sel: None,
             tb_edit: None,
             sheet_dlg: None,
@@ -202,7 +215,9 @@ impl Mindfrei {
             page_rename: None,
             board: Default::default(),
             obj_focus: false,
-            export_all_pages: false,
+            export_choice: Default::default(),
+            export_preview: Default::default(),
+            paper: None,
             export_cat: Default::default(),
             export_image: "png",
             export_doc: "docx",

@@ -110,6 +110,8 @@ impl Mindfrei {
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
     pub(super) fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
+        // jeder andere Befehl beendet das Zusammenfassen der Reglerschritte
+        self.img_live = None;
         let undo_before = self.s.undo.len();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         match self.s.execute(id, params) {
@@ -234,11 +236,5 @@ impl Mindfrei {
                 false
             }
         }
-    }
-
-    /// Inhalt einer Exportdatei erzeugen (ohne Dialog), nur aktuelle Seite.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub(super) fn export_bytes(&mut self, kind: &str) -> Result<Vec<u8>, String> {
-        self.export_pages(kind, export::Scope::Current)?.into_iter().next().ok_or_else(|| "nichts zu exportieren".to_string())
     }
 }

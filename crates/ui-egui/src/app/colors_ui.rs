@@ -31,6 +31,8 @@ pub(super) enum ColorTarget {
     Cells,
     /// Entwurf im Fenster hinter einem kleinen Pfeil des Menübands
     Details(super::details::Slot),
+    /// Farbe im Dialog „Raster“
+    Grid,
     /// Akzentfarbe der Oberfläche
     Accent,
 }
@@ -111,6 +113,11 @@ impl Mindfrei {
                 }
             }
             ColorTarget::Details(slot) => self.set_details_color(slot, color),
+            ColorTarget::Grid => {
+                if let Some(d) = &mut self.grid_dlg {
+                    d.set_color(color);
+                }
+            }
             ColorTarget::Accent => self.ui_accent = color.map(str::to_string),
         }
     }

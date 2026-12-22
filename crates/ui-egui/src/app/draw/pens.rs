@@ -158,7 +158,7 @@ pub(super) fn base64(data: &[u8]) -> String {
     s
 }
 
-pub(super) fn rgba(c: Color32) -> String {
+pub(in crate::app) fn rgba(c: Color32) -> String {
     let a = c.a() as f32 / 255.0;
     let (r, g, b) = if c.a() > 0 && c.a() < 255 {
         // egui speichert vormultipliziert
@@ -174,11 +174,11 @@ pub(super) fn rgba(c: Color32) -> String {
 }
 
 /// Schriftname für `font-family`; mit Ziffern oder Sonderzeichen braucht er Anführungszeichen.
-pub(super) fn svg_family(name: &str) -> String {
+pub(in crate::app) fn svg_family(name: &str) -> String {
     if name.split(' ').all(|w| !w.is_empty() && w.chars().all(char::is_alphabetic)) { esc(name) } else { format!("&apos;{}&apos;", esc(&name.replace('\'', ""))) }
 }
 
-pub(super) fn esc(s: &str) -> String {
+pub(in crate::app) fn esc(s: &str) -> String {
     crate::mm::escape(s)
 }
 
@@ -270,5 +270,11 @@ impl Pen for SvgPen<'_> {
                 base64(&bytes)
             ));
         }
+    }
+    fn alt_begin(&mut self, alt: &str) {
+        self.out.push_str(&format!("<g role=\"img\" aria-label=\"{0}\"><title>{0}</title>\n", esc(alt)));
+    }
+    fn alt_end(&mut self) {
+        self.out.push_str("</g>\n");
     }
 }

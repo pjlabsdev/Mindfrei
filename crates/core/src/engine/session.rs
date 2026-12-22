@@ -333,6 +333,11 @@ impl Session {
         if let Some(img) = &n.image {
             let shown = if let Some((b, mime)) = crate::media::data_uri_bytes(img) { format!("eingebettet ({mime}, {} KB)", b.len().div_ceil(1024)) } else { img.clone() };
             o.insert("image".into(), json!(shown));
+            for (k, v) in [("imageLook", n.prop(crate::imaging::P_IMG_FX)), ("imageFrame", n.prop(crate::imaging::P_IMG_FRAME)), ("imageAlt", n.prop(crate::imaging::P_IMG_ALT))] {
+                if let Some(v) = v {
+                    o.insert(k.into(), json!(v));
+                }
+            }
         }
         if let Some(f) = &n.formula {
             o.insert("formula".into(), json!(f));
