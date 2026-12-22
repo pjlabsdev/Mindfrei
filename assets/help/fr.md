@@ -77,7 +77,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - La carte repose sur un canevas que vous déplacez avec le bouton droit de la souris, en maintenant la barre d’espace ou avec les barres de défilement.
 - `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
 - Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
-- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées.
+- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**.
 - Une petite barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné (désactivable dans les paramètres).
 
 ## Barre d’état et panneau latéral

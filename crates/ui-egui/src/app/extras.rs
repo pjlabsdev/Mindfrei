@@ -5,6 +5,7 @@ use super::ribbon::Tok;
 use super::*;
 use egui::{RichText, Ui};
 
+mod context;
 mod selection;
 mod recovery;
 mod node_tools;
