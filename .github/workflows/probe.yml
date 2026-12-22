@@ -1,4 +1,4 @@
-# VORÜBERGEHEND: schnelle Probe der Linux-Pakete auf diesem Zweig. Kommt vor dem
+# VORÜBERGEHEND: schnelle Probe des Druckens unter Windows auf diesem Zweig. Kommt vor dem
 # Zusammenführen wieder weg.
 name: Probe
 on:
@@ -9,19 +9,56 @@ permissions:
   contents: read
   actions: read
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  drucken:
+    runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
         with:
-          name: mindfrei-linux-x86_64
-          path: alt
-          run-id: 51158364404
-          github-token: ${{ github.token }}
-      - run: |
-          sudo apt-get update -q && sudo apt-get install -yq desktop-file-utils p7zip-full > /dev/null
-          mkdir bin && (cd bin && 7z x ../alt/mindfrei-linux-x86_64.zip > /dev/null)
-          packaging/linux/package.sh bin 0.6.1 pakete
-          packaging/linux/try-packages.sh pakete
+          shared-key: probe-drucken
+          cache-on-failure: true
+      - run: cargo test --release -p mindfrei-ui-egui --lib --no-run
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          wevtutil sl Microsoft-Windows-PrintService/Operational /e:true
+          Set-Service Spooler -StartupType Manual
+          Start-Service Spooler
+          Get-Service Spooler | Format-Table Name, Status, StartType
+          Get-PrinterDriver | Format-Table Name, MajorVersion, Manufacturer
+          Get-Printer | Format-Table Name, DriverName, PortName
+          Get-PrinterPort | Format-Table Name, Description, PortMonitor
+          New-Item -ItemType Directory -Force C:\probe | Out-Null
+          icacls C:\probe /grant 'Everyone:(OI)(CI)F' | Out-Null
+          function Versuch([string] $Name, [string] $File, [string] $How) {
+            Write-Output "=================== $Name $How $File"
+            Remove-Item $File -ErrorAction SilentlyContinue
+            Add-PrinterPort -Name $File
+            Add-Printer -Name $Name -DriverName 'Microsoft Print To PDF' -PortName $File
+            if ($How -eq 'text') { 'Hallo Drucker' | Out-Printer -Name $Name }
+            else {
+              $env:MINDFREI_TEST_PRINTER = $Name
+              cargo test --release -p mindfrei-ui-egui --lib real_printer -- --ignored --nocapture 2>&1 | Select-String 'test result|panicked|Err|error' | ForEach-Object { $_.Line }
+            }
+            foreach ($i in 1..20) {
+              if ((Test-Path $File) -and (Get-Item $File).Length -gt 0 -and -not (Get-PrintJob -PrinterName $Name)) { break }
+              Start-Sleep 1
+            }
+            Write-Output "nach $i s"
+            Get-PrintJob -PrinterName $Name | Format-List *
+            Get-ChildItem (Split-Path $File) -Filter *.pdf | Format-Table FullName, Length
+            if (Test-Path $File) {
+              $text = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes($File))
+              Write-Output "Anfang: $($text.Substring(0, [Math]::Min(8, $text.Length))) Seiten: $([regex]::Matches($text, '/Type\s*/Page\b').Count)"
+            }
+          }
+          Versuch 'A' 'C:\probe\a.pdf' 'text'
+          Versuch 'B' 'C:\probe\b.pdf' 'mindfrei'
+          Versuch 'C' (Join-Path $env:TEMP 'c.pdf') 'text'
+          Versuch 'D' (Join-Path $env:TEMP 'd.pdf') 'mindfrei'
+          foreach ($log in 'Operational', 'Admin') {
+            Write-Output "=================== Ereignisse $log"
+            Get-WinEvent -LogName "Microsoft-Windows-PrintService/$log" -MaxEvents 80 -ErrorAction SilentlyContinue | Sort-Object TimeCreated | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm:ss')) $($_.Id) $($_.LevelDisplayName) $($_.Message -replace '\s+', ' ')" }
+          }
