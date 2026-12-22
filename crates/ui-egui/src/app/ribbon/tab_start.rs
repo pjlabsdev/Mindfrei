@@ -28,7 +28,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         egui::Popup::from_response(&r).id(menu_id).open_memory(None).kind(egui::PopupKind::Menu).layout(Layout::top_down_justified(Align::Min)).gap(2.0).style(crate::app::syslook::office_style).show(|ui| {
-            if ui.button(crate::i18n::tr("Einfügen")).clicked() {
+            if crate::app::syslook::icon_item(ui, Icon::Paste, "Einfügen", true).clicked() {
                 app.run("edit.paste");
                 ui.close();
             }

@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::app::icons::Icon;
-use crate::app::syslook::{icon_item, icon_sub, SysUi as _};
+use crate::app::syslook::{color_item, icon_item, icon_sub, SysUi as _};
 
 impl Mindfrei {
     /// Eintrag, der einen Befehl ausführt.
@@ -25,8 +25,8 @@ impl Mindfrei {
         self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut", true);
         self.context_run(ui, Icon::Copy, "Kopieren", "edit.copy", true);
         self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste", true);
-        icon_sub(ui, None, "Kopieren als", |ui| self.copy_menu(ui));
-        icon_sub(ui, None, "Einfügen als", |ui| self.paste_menu(ui));
+        icon_sub(ui, Some(Icon::Copy), "Kopieren als", |ui| self.copy_menu(ui));
+        icon_sub(ui, Some(Icon::Paste), "Einfügen als", |ui| self.paste_menu(ui));
         ui.separator();
         if one && self.s.map.nodes[self.s.sel].image.is_some() {
             self.context_run(ui, Icon::Image, "Bild ändern …", "node.imagePick", true);
@@ -119,13 +119,13 @@ impl Mindfrei {
 
     fn context_markers(&mut self, ui: &mut Ui) {
         for (name, col) in MARKERS {
-            if ui.button(crate::i18n::tr(name)).clicked() {
+            if color_item(ui, col, name).clicked() {
                 self.exec_sel("format.marker", json!({"color": col}));
                 ui.close();
             }
         }
         ui.separator();
-        if ui.button(crate::i18n::tr("Weitere Farben …")).clicked() {
+        if icon_item(ui, Icon::ThemeColors, "Weitere Farben …", true).clicked() {
             let cur = self.s.map.nodes[self.s.sel].background.clone();
             self.open_colors(colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref());
             ui.close();
