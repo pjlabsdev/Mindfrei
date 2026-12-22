@@ -56,14 +56,18 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Speichern",
             menu: &["Datei"],
             shortcut: Some("Cmd+S"),
-            params: "{}",
+            params: "{overwrite?: bool} – hat ein anderes Programm die Datei seit dem Öffnen geändert, wird nur mit overwrite gespeichert",
             enabled: always,
-            run: |s, _| {
+            run: |s, p| {
                 let Some(path) = s.path.clone() else {
                     s.ui_requests.push(UiRequest::Dialog("saveAs"));
                     return Ok(json!({}));
                 };
-                s.save_to(path)?;
+                if p.get("overwrite").and_then(Json::as_bool) == Some(true) {
+                    s.save_over(path)?;
+                } else {
+                    s.save_to(path)?;
+                }
                 Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
             },
             undoable: false,
@@ -73,14 +77,26 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Speichern unter",
             menu: &["Datei"],
             shortcut: Some("Cmd+Shift+S"),
-            params: "{path: string}",
+            params: "{path: string, overwrite?: bool (eine vorhandene andere Datei ersetzen)}",
             enabled: always,
             run: |s, p| {
                 let Some(path) = str_param(p, "path") else {
                     s.ui_requests.push(UiRequest::Dialog("saveAs"));
                     return Ok(json!({}));
                 };
-                s.save_to(PathBuf::from(path))?;
+                let mut path = PathBuf::from(path);
+                if path.extension().is_none() {
+                    path.set_extension("mm");
+                }
+                if p.get("overwrite").and_then(Json::as_bool) == Some(true) {
+                    s.save_over(path)?;
+                } else {
+                    let own = s.path.as_deref().is_some_and(|o| super::session::same_file(o, &path));
+                    if !own && path.exists() {
+                        return Err(format!("{} gibt es schon – mit `overwrite: true` ersetzen", path.display()));
+                    }
+                    s.save_to(path)?;
+                }
                 Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
             },
             undoable: false,

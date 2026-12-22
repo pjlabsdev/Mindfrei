@@ -107,6 +107,11 @@ environment variable. Configuration for MCP clients:
 { "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/path/to/map.mm"] } } }
 ```
 
+`mindfrei-cli` ships next to the app (on macOS in `/Applications/Mindfrei.app/Contents/MacOS/`); if it is not
+on your `PATH`, use its full path as `command`. File › Settings › Advanced shows the setup with the right path.
+The server works on the saved file. If another program (or the open app) has changed that file in the meantime,
+saving fails instead of overwriting it, unless you pass `"overwrite": true`; the app asks in the same situation.
+
 ## Download
 
 Each [release](../../releases) contains four packages:

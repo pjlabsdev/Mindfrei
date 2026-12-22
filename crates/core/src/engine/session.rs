@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false }
+        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -26,6 +26,7 @@ impl Session {
         }
         let data = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut s = Self::from_bytes(&data, password)?;
+        s.disk = Some((path.clone(), fingerprint(&data)));
         s.path = Some(path);
         Ok(s)
     }
@@ -318,63 +319,32 @@ impl Session {
         parts.join("/")
     }
 
-    pub fn node_json(&self, id: NodeId, deep: bool) -> Json {
-        let n = &self.map.nodes[id];
-        let mut v = json!({
-            "id": id,
-            "path": self.path_of(id),
-            "text": n.text,
-            "depth": self.map.depth(id),
-        });
-        let o = v.as_object_mut().unwrap();
-        if !n.note.is_empty() {
-            o.insert("note".into(), json!(n.note));
+    /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.
+    /// Hat ein anderes Programm die Datei seit dem letzten Lesen oder Schreiben geändert,
+    /// bleibt sie unberührt ([`CHANGED_ON_DISK`]).
+    pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
+        if self.changed_on_disk(&path) {
+            return Err(CHANGED_ON_DISK.into());
         }
-        if let Some(l) = &n.link {
-            o.insert("link".into(), json!(l));
-        }
-        if n.bold {
-            o.insert("bold".into(), json!(true));
-        } else if n.not_bold {
-            o.insert("bold".into(), json!(false));
-        }
-        if n.folded {
-            o.insert("folded".into(), json!(true));
-        }
-        if let Some(b) = &n.background {
-            o.insert("background".into(), json!(b));
-        }
-        if let Some(c) = &n.color {
-            o.insert("color".into(), json!(c));
-        }
-        if let Some(img) = &n.image {
-            let shown = if let Some((b, mime)) = crate::media::data_uri_bytes(img) { format!("eingebettet ({mime}, {} KB)", b.len().div_ceil(1024)) } else { img.clone() };
-            o.insert("image".into(), json!(shown));
-            for (k, v) in [("imageLook", n.prop(crate::imaging::P_IMG_FX)), ("imageFrame", n.prop(crate::imaging::P_IMG_FRAME)), ("imageAlt", n.prop(crate::imaging::P_IMG_ALT))] {
-                if let Some(v) = v {
-                    o.insert(k.into(), json!(v));
-                }
-            }
-        }
-        if let Some(f) = &n.formula {
-            o.insert("formula".into(), json!(f));
-        }
-        if let Some(t) = &n.table {
-            o.insert("table".into(), json!(t));
-        }
-        if self.map.depth(id) == 1 {
-            o.insert("side".into(), json!(if n.side == Side::Left { "left" } else { "right" }));
-        }
-        if deep {
-            o.insert("children".into(), Json::Array(n.children.iter().map(|&c| crate::model::deep(|| self.node_json(c, true))).collect()));
-        } else {
-            o.insert("children".into(), json!(n.children.len()));
-        }
-        v
+        self.save_over(path)
     }
 
-    /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.
-    pub fn save_to(&mut self, mut path: PathBuf) -> Result<()> {
+    /// Merkt sich den jetzigen Inhalt der eigenen Datei als bekannt.
+    pub(super) fn remember_disk(&mut self) {
+        self.disk = self.path.clone().and_then(|p| std::fs::read(&p).ok().map(|b| (p, fingerprint(&b))));
+    }
+
+    /// Steht in der Datei etwas anderes, als diese Sitzung zuletzt gelesen oder geschrieben hat?
+    pub fn changed_on_disk(&self, path: &std::path::Path) -> bool {
+        match &self.disk {
+            // eine gelöschte oder unlesbare Datei hat keinen Inhalt, der verloren gehen könnte
+            Some((known, print)) if same_file(known, path) => std::fs::read(path).is_ok_and(|b| fingerprint(&b) != *print),
+            _ => false,
+        }
+    }
+
+    /// Wie [`Session::save_to`], ersetzt aber auch eine inzwischen geänderte Datei.
+    pub fn save_over(&mut self, mut path: PathBuf) -> Result<()> {
         use std::io::Write;
         use std::sync::atomic::{AtomicUsize, Ordering};
         static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -410,8 +380,25 @@ impl Session {
             let _ = std::fs::remove_file(&tmp);
             return Err(format!("{}: {e}", path.display()));
         }
+        self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
         self.dirty = false;
         Ok(())
     }
+}
+
+/// Meldung, wenn die Datei seit dem Öffnen von anderer Stelle geändert wurde.
+pub const CHANGED_ON_DISK: &str = "Die Datei wurde inzwischen von einem anderen Programm geändert und deshalb nicht überschrieben – neu öffnen (file.open), unter anderem Namen speichern (file.saveAs) oder mit `overwrite: true` ersetzen";
+
+/// Prüfsumme des Dateiinhalts (nur innerhalb eines Programmlaufs verglichen).
+fn fingerprint(data: &[u8]) -> u64 {
+    use std::hash::Hasher;
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    h.write(data);
+    h.finish()
+}
+
+/// Meinen beide Pfade dieselbe Datei (auch relativ, über Verknüpfungen …)?
+pub(super) fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
+    a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
 }
