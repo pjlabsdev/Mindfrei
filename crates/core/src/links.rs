@@ -43,8 +43,9 @@ pub fn resolve(l: &str, base: Option<&Path>) -> Option<LinkTarget> {
         return Some(LinkTarget::Url(format!("mailto:{l}")));
     }
     if is_web(l) {
-        // der eigene Rechner antwortet meist ohne Verschlüsselung
-        let scheme = if low.split([':', '/', '?', '#']).next() == Some("localhost") { "http" } else { "https" };
+        // der eigene Rechner und Geräte im Netz (IP-Adresse) antworten meist ohne Verschlüsselung
+        let host = low.split([':', '/', '?', '#']).next().unwrap_or("");
+        let scheme = if host == "localhost" || is_ip(host) { "http" } else { "https" };
         return Some(LinkTarget::Url(format!("{scheme}://{l}")));
     }
     Some(LinkTarget::File(path))
@@ -112,6 +113,10 @@ fn is_host(h: &str) -> bool {
         && labels.last().is_some_and(|t| t.chars().count() >= 2 && t.chars().all(char::is_alphabetic))
 }
 
+fn is_ip(h: &str) -> bool {
+    h.parse::<std::net::Ipv4Addr>().is_ok()
+}
+
 fn is_web(l: &str) -> bool {
     if l.contains([' ', '\\']) {
         return false;
@@ -119,7 +124,7 @@ fn is_web(l: &str) -> bool {
     let host = l.split(['/', '?', '#']).next().unwrap_or("");
     // Anschluss (beispiel.de:8080) abtrennen
     let name = host.split_once(':').filter(|(_, p)| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit())).map_or(host, |(n, _)| n);
-    if name.eq_ignore_ascii_case("localhost") {
+    if name.eq_ignore_ascii_case("localhost") || is_ip(name) {
         return true;
     }
     let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
@@ -144,6 +149,7 @@ mod tests {
         assert_eq!(url("pjlabs.dev/seite?a=1").as_deref(), Some("https://pjlabs.dev/seite?a=1"));
         assert_eq!(url("localhost:8080/a").as_deref(), Some("http://localhost:8080/a"));
         assert_eq!(url("localhost.beispiel.de/a").as_deref(), Some("https://localhost.beispiel.de/a"));
+        assert_eq!(url("192.168.1.20:8080/status").as_deref(), Some("http://192.168.1.20:8080/status"));
         assert_eq!(url("beispiel.app").as_deref(), Some("https://beispiel.app"));
         assert_eq!(url("info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
         assert_eq!(url("mailto:info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
