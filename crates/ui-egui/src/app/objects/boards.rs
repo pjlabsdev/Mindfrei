@@ -123,27 +123,30 @@ impl Mindfrei {
         egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
             ui.set_min_size(ui.available_size());
             // Kopf
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(self.s.map.nodes[root].text.clone()).size(20.0).strong().color(k.text));
-                ui.add_space(12.0);
-                let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
-                ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
-                if !brainstorm {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let sort = crate::app::syslook::pane_menu(ui, crate::i18n::tr("Sortieren")).tip(crate::i18n::tr("Karten in jeder Spalte sortieren"));
-                        crate::app::syslook::popup(&sort).show(|ui| {
-                            for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
-                                if ui.button(crate::i18n::tr(label)).clicked() {
-                                    act.push(("kanban.sort", json!({"by": by})));
-                                    ui.close();
+            let paper = self.paper.is_some();
+            if !paper {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(self.s.map.nodes[root].text.clone()).size(20.0).strong().color(k.text));
+                    ui.add_space(12.0);
+                    let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
+                    ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
+                    if !brainstorm {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            let sort = crate::app::syslook::pane_menu(ui, crate::i18n::tr("Sortieren")).tip(crate::i18n::tr("Karten in jeder Spalte sortieren"));
+                            crate::app::syslook::popup(&sort).show(|ui| {
+                                for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
+                                    if ui.button(crate::i18n::tr(label)).clicked() {
+                                        act.push(("kanban.sort", json!({"by": by})));
+                                        ui.close();
+                                    }
                                 }
-                            }
+                            });
+                            ui.add(egui::TextEdit::singleline(&mut self.board.filter).hint_text(crate::i18n::tr("Karten filtern …")).desired_width(200.0));
                         });
-                        ui.add(egui::TextEdit::singleline(&mut self.board.filter).hint_text(crate::i18n::tr("Karten filtern …")).desired_width(200.0));
-                    });
-                }
-            });
-            ui.add_space(8.0);
+                    }
+                });
+                ui.add_space(8.0);
+            }
             if brainstorm {
                 ui.horizontal(|ui| {
                     let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
@@ -205,7 +208,7 @@ impl Mindfrei {
             let released = ui.input(|i| i.pointer.any_released());
             let mut drop_target: Option<(NodeId, usize)> = None;
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-                ui.horizontal_top(|ui| {
+                let board = ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing = vec2(12.0, 8.0);
                     for &c in &cols {
                         let col = draw::branch_color(&self.s.map, &t, c);
@@ -245,7 +248,7 @@ impl Mindfrei {
                             }
                             // Karte hinzufügen
                             ui.add_space(2.0);
-                            if ui.add(egui::Button::new(RichText::new(crate::i18n::tr(if brainstorm { "+ Idee" } else { "+ Karte" })).color(k.dim)).frame(false)).clicked() {
+                            if !paper && ui.add(egui::Button::new(RichText::new(crate::i18n::tr(if brainstorm { "+ Idee" } else { "+ Karte" })).color(k.dim)).frame(false)).clicked() {
                                 act.push(("node.addChild", json!({"id": c, "text": crate::i18n::tr(if brainstorm { "Neue Idee" } else { "Neue Karte" })})));
                                 act.push(("@edit-last", Json::Null));
                             }
@@ -261,6 +264,9 @@ impl Mindfrei {
                                 ui.painter().rect_stroke(rect, 10.0, Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
                             }
                         }
+                    }
+                    if paper {
+                        return;
                     }
                     // neue Spalte
                     ui.vertical(|ui| {
@@ -281,6 +287,9 @@ impl Mindfrei {
                         }
                     });
                 });
+                if let Some(pv) = &mut self.paper {
+                    pv.area = Some(board.response.rect.expand(2.0));
+                }
             });
             // Ziehen beenden
             if let Some(d) = self.board.drag {

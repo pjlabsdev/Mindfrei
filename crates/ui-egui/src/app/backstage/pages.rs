@@ -4,7 +4,7 @@ use super::*;
 
 /// Eintrag der linken Spalte (Aufgabe).
 pub(super) fn cat_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: bool) -> egui::Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(250.0, 52.0), Sense::click());
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(250.0), 52.0), Sense::click());
     let p = ui.painter();
     if selected {
         p.rect_filled(r, 4.0, k.pressed);
@@ -35,7 +35,7 @@ pub(super) fn type_grid(ui: &mut Ui, k: &Tok, types: &[(&'static str, &str, &str
                     p.rect_filled(r, 4.0, k.hover);
                 }
                 file_icon(p, Rect::from_center_size(pos2(r.left() + 22.0, r.top() + 26.0), vec2(24.0, 30.0)), ext, k);
-                p.text(pos2(r.left() + 44.0, r.top() + 12.0), Align2::LEFT_TOP, format!("{} (.{ext})", crate::i18n::tr(name)), FontId::new(13.5, draw::ui_bold()), k.text);
+                p.text(pos2(r.left() + 44.0, r.top() + 12.0), Align2::LEFT_TOP, with_ext(ext, name), FontId::new(13.5, draw::ui_bold()), k.text);
                 let wrapped = ui.fonts_mut(|f| f.layout(crate::i18n::tr(desc).to_string(), FontId::proportional(12.0), k.dim, 196.0));
                 ui.painter().galley(pos2(r.left() + 44.0, r.top() + 29.0), wrapped, k.dim);
                 if resp.clicked() {
@@ -133,7 +133,10 @@ pub(super) fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str
     p.rect_stroke(r, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
     icons::paint(p, Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(30.0, 30.0)), icon, k.text, k.accent);
     p.text(pos2(r.left() + 58.0, r.top() + 19.0), Align2::LEFT_CENTER, title, FontId::new(14.0, draw::ui_bold()), k.text);
-    p.text(pos2(r.left() + 58.0, r.top() + 39.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.5), k.dim);
+    let mut job = egui::text::LayoutJob::simple_singleline(desc.to_string(), FontId::proportional(12.5), k.dim);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 70.0);
+    let g = p.layout_job(job);
+    p.galley(pos2(r.left() + 58.0, r.top() + 39.0 - g.size().y / 2.0), g, k.dim);
     resp
 }
 
@@ -256,4 +259,10 @@ pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if tile_row(ui, k, Icon::Open, "Ordnerstruktur importieren …", "Ordner und Dateien als Ast einfügen").clicked() {
         app.run("file.importFolder");
     }
+}
+
+/// Name eines Dateityps mit Endung, z. B. „PNG-Bild (.png)“; die Endung steht nur einmal da.
+pub(crate) fn with_ext(ext: &str, name: &str) -> String {
+    let end = format!(" (.{ext})");
+    format!("{}{end}", crate::i18n::tr(name).trim_end_matches(&end))
 }

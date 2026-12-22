@@ -63,7 +63,17 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.html" => self.export("html"),
             #[cfg(not(target_arch = "wasm32"))]
-            "file.print" => self.print(),
+            "file.print" if self.backstage == Some(backstage::Page::Print) => self.print(),
+            // Tastenkürzel und Menü zeigen wie in Word zuerst Auswahl und Vorschau
+            "file.print" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Print);
+            }
+            "file.exportPage" | "file.exportBranch" => {
+                self.commit_edit();
+                self.export_choice.only_selected = id == "file.exportBranch";
+                self.backstage = Some(backstage::Page::Export);
+            }
             #[cfg(not(target_arch = "wasm32"))]
             other if other.starts_with("file.export.") => {
                 let k = other.trim_start_matches("file.export.").to_string();

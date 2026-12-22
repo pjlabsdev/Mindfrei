@@ -10,11 +10,18 @@ use super::*;
 use egui::{RichText, Ui};
 
 mod print_export;
+mod choice;
+mod preview;
+pub use preview::Preview;
+use choice::content_choice;
+#[cfg(not(target_arch = "wasm32"))]
+use preview::preview;
 mod pages;
 mod options;
 mod options_behaviour;
 pub use print_export::*;
 use pages::*;
+pub(crate) use pages::with_ext;
 pub use options::*;
 
 const NAV_W: f32 = 196.0;
@@ -133,7 +140,10 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
-                ui.set_max_width(CONTENT_W);
+                // Drucken und Exportieren nutzen die ganze Breite für die Vorschau
+                if !matches!(page, Page::Print | Page::Export) {
+                    ui.set_max_width(CONTENT_W);
+                }
                 let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };
                 ui.label(RichText::new(heading).size(28.0).color(k.text));
                 ui.add_space(18.0);

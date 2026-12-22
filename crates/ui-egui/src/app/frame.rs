@@ -167,6 +167,9 @@ impl Mindfrei {
             chrome::window_frame(self, ctx);
             return;
         }
+        // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
+        self.export_choice = Default::default();
+        self.export_preview = Default::default();
         ribbon::show(self, root);
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
