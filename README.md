@@ -96,6 +96,7 @@ mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Supply chain\n  Remote 
 mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
 mindfrei-cli export plan.mm pdf gantt.pdf --view gantt  # Gantt chart instead of the mind map
+mindfrei-cli export plan.mm pdf all.pdf --view all      # every view of every page in one PDF
 mindfrei-cli mcp plan.mm                                # MCP server over stdio
 ```
 

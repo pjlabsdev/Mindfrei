@@ -209,6 +209,20 @@ impl Mindfrei {
         self.ink(ui, &painter, &resp, step);
     }
 
+    /// Klappt den Ast einer Folie bis zu ihrer Tiefe auf; gibt den vorigen Zustand zurück.
+    pub(in crate::app) fn unfold_slide(&mut self, root: NodeId, levels: Option<u32>) -> Vec<(NodeId, bool)> {
+        let mut v = Vec::new();
+        let mut st = vec![(root, 0u32)];
+        while let Some((n, d)) = st.pop() {
+            v.push((n, self.s.map.nodes[n].folded));
+            self.s.map.nodes[n].folded = levels.is_some_and(|l| d >= l) && !self.s.map.nodes[n].children.is_empty();
+            if levels.is_none_or(|l| d < l) {
+                st.extend(self.s.map.nodes[n].children.iter().map(|&c| (c, d + 1)));
+            }
+        }
+        v
+    }
+
     pub(in crate::app) fn presentation(&mut self, ui: &mut Ui) {
         if self.present_traverse {
             return self.presentation_traverse(ui);
@@ -257,16 +271,7 @@ impl Mindfrei {
         let saved_view = self.view_root;
         self.view_root = Some(root);
         let saved_fold: Vec<(NodeId, bool)> = if slide > 0 || own {
-            let mut v = Vec::new();
-            let mut st = vec![(root, 0u32)];
-            while let Some((n, d)) = st.pop() {
-                v.push((n, self.s.map.nodes[n].folded));
-                self.s.map.nodes[n].folded = levels.is_some_and(|l| d >= l) && !self.s.map.nodes[n].children.is_empty();
-                if levels.is_none_or(|l| d < l) {
-                    st.extend(self.s.map.nodes[n].children.iter().map(|&c| (c, d + 1)));
-                }
-            }
-            v
+            self.unfold_slide(root, levels)
         } else {
             Vec::new()
         };

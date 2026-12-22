@@ -5,6 +5,9 @@ use crate::export::Selection;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod shapes;
+#[cfg(not(target_arch = "wasm32"))]
+mod slides;
+mod details;
 mod views;
 mod choice;
 pub(crate) use choice::{ExportChoice, PagePick};
@@ -98,6 +101,20 @@ impl Mindfrei {
     /// Das Gewählte gezeichnet: `paged` auf Blättern (PDF, Druck, Vorschau), sonst ein Bild je Seite.
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn drawn(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
+        let mut out = Vec::new();
+        // bei „Alles“ fallen Ansichten ohne Inhalt weg
+        for one in sel.singles() {
+            out.extend(self.drawn_view(&one, paged)?);
+        }
+        if out.is_empty() {
+            return Err(crate::i18n::tr(views::nothing_in(sel.view)).into());
+        }
+        Ok(out)
+    }
+
+    /// Eine einzelne Ansicht gezeichnet; leer, wenn sie nichts zu zeigen hat.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn drawn_view(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
         if sel.view == export::View::Map && sel.keeps_map() {
             return self.map_svgs(sel.scope, paged);
         }
@@ -116,7 +133,7 @@ impl Mindfrei {
     pub(crate) fn export_pages(&mut self, kind: &str, sel: &Selection) -> Result<Vec<Vec<u8>>, String> {
         let kind = if kind == "jpeg" { "jpg" } else { kind };
         if !export::RENDERED.contains(&kind) {
-            let pngs = if kind == "pptx" { Some(self.export_pages("png", sel)?) } else { None };
+            let pngs = if kind == "pptx" { Some(self.export_pages("png", &sel.one_per_page())?) } else { None };
             let (map, scope) = sel.apply(&self.s.map, true)?;
             return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
         }
@@ -154,6 +171,7 @@ impl Mindfrei {
         };
         let base = match sel.view {
             export::View::Map => base,
+            export::View::All => format!("{base} – {}", crate::i18n::tr("Alles")),
             v => format!("{base} – {}", crate::i18n::tr(v.name())),
         };
         let parts = match self.export_pages(kind, &sel) {

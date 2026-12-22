@@ -3,64 +3,10 @@
 //! [`Selection::apply`] macht daraus eine Map, die nur noch das Gewählte enthält. So gilt die Auswahl
 //! für jedes Format gleich, ob gezeichnet oder als Text.
 
-use super::Scope;
+use super::{Part, Scope, View};
 use crate::engine::{Result, Session};
 use crate::model::{Map, NodeId, Page, COMMENT, P_ATTACH, P_MILESTONE, P_REMIND, TAGS, TASK_END, TASK_KEYS, TASK_START};
 use serde_json::Value as Json;
-
-/// Ansicht der Map, die gezeichnet wird.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum View {
-    #[default]
-    Map,
-    Gantt,
-    Outline,
-    Kanban,
-}
-
-impl View {
-    pub const ALL: [(View, &'static str, &'static str); 4] =
-        [(View::Map, "map", "Mindmap"), (View::Gantt, "gantt", "Gantt-Diagramm"), (View::Outline, "outline", "Gliederung"), (View::Kanban, "kanban", "Kanban-Tafel")];
-    pub fn parse(s: &str) -> Option<View> {
-        View::ALL.iter().find(|v| v.1 == s).map(|v| v.0)
-    }
-    pub fn name(self) -> &'static str {
-        View::ALL.iter().find(|v| v.0 == self).map_or("", |v| v.2)
-    }
-}
-
-/// Bestandteile der Punkte, die sich weglassen lassen.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Part {
-    Notes,
-    Comments,
-    Tasks,
-    Tags,
-    Links,
-    Attachments,
-    Icons,
-    Images,
-    Callouts,
-    Relations,
-}
-
-impl Part {
-    pub const ALL: [(Part, &'static str, &'static str); 10] = [
-        (Part::Notes, "notes", "Notizen"),
-        (Part::Comments, "comments", "Kommentare"),
-        (Part::Tasks, "tasks", "Aufgaben"),
-        (Part::Tags, "tags", "Tags"),
-        (Part::Links, "links", "Links"),
-        (Part::Attachments, "attachments", "Anhänge"),
-        (Part::Icons, "icons", "Symbole"),
-        (Part::Images, "images", "Bilder"),
-        (Part::Callouts, "callouts", "Callouts"),
-        (Part::Relations, "relations", "Beziehungen"),
-    ];
-    pub fn parse(s: &str) -> Option<Part> {
-        Part::ALL.iter().find(|p| p.1 == s).map(|p| p.0)
-    }
-}
 
 /// Zusätze der Zeitachse im Gantt-Diagramm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -80,6 +26,8 @@ impl Default for Timeline {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Selection {
     pub view: View,
+    /// bei [`View::All`]: nur diese Ansichten (leer = alle)
+    pub views: Vec<View>,
     pub scope: Scope,
     /// nur diese Seiten (0-basiert, in Dateireihenfolge); geht vor `scope`
     pub pages: Option<Vec<usize>>,
@@ -119,8 +67,28 @@ impl Selection {
             Some(Json::Array(a)) => a.iter().map(|v| v.as_str().map(String::from).ok_or_else(|| format!("`{k}`: Liste von Texten erwartet"))).collect::<Result<Vec<_>>>().map(Some),
             Some(_) => Err(format!("`{k}` muss eine Liste sein")),
         };
-        if let Some(v) = text("view")? {
-            sel.view = View::parse(v).ok_or_else(|| format!("unbekannte Ansicht „{v}“ (map, gantt, outline, kanban)"))?;
+        let view = |v: &str| View::parse(v).ok_or_else(|| format!("unbekannte Ansicht „{v}“ ({})", View::ALL.map(|v| v.1).join(", ")));
+        if matches!(p.get("view"), Some(Json::Array(_))) {
+            let names = list("view")?.unwrap_or_default();
+            if names.is_empty() {
+                return Err("`view` ist leer".into());
+            }
+            for v in names {
+                sel.views.push(view(&v)?);
+            }
+            sel.view = View::All;
+            if sel.views.contains(&View::All) {
+                sel.views.clear();
+            }
+        } else if let Some(v) = text("view")? {
+            sel.view = view(v)?;
+        }
+        // „Alles“ heißt auch: alle Seiten und nichts eingeklappt, solange nichts anderes verlangt ist
+        if sel.view == View::All && sel.views.is_empty() {
+            sel.unfold = true;
+            if p.get("branches").is_none_or(Json::is_null) {
+                sel.scope = Scope::All;
+            }
         }
         match p.get("pages") {
             None | Some(Json::Null) => {}
@@ -186,6 +154,24 @@ impl Selection {
             }
         }
         Ok(sel)
+    }
+
+    /// Die Ansichten dieser Auswahl als einzelne Auswahlen, in fester Reihenfolge.
+    pub fn singles(&self) -> Vec<Selection> {
+        if self.view != View::All {
+            return vec![self.clone()];
+        }
+        View::SINGLE.into_iter().filter(|v| self.views.is_empty() || self.views.contains(v)).map(|view| Selection { view, views: Vec::new(), ..self.clone() }).collect()
+    }
+
+    /// Auswahl für das Bild je Seite in PowerPoint: Ansichten mit mehreren Bildern je Seite zeigen
+    /// dort die Mindmap.
+    pub fn one_per_page(&self) -> Selection {
+        let mut s = self.clone();
+        if matches!(s.view, View::All | View::Slides | View::Details) {
+            (s.view, s.views) = (View::Map, Vec::new());
+        }
+        s
     }
 
     /// Bleibt die Map, wie sie ist (nur Ansicht und `scope` gelten)?

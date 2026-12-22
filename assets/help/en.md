@@ -541,7 +541,9 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 
 Under **What to export** (**What to print** when printing) you set the content. The preview shows exactly the result:
 
-- **Content:** mind map, Gantt chart, outline or Kanban board. The view you are looking at is preselected.
+- **Content:** mind map, Gantt chart, outline, Kanban board, brainstorming, slides or **Notes and details**. The view you are looking at is preselected.
+- **Everything (all views):** outputs all views one after another, with all pages, all levels and expanded branches. You can clear individual views; views without content are left out. PDF and printing give one document, images one file per page and view.
+- **Notes and details:** the full text of notes, comments, links, attachments (names) and custom attributes. The map only shows symbols for them.
 - **Scope** and **Levels:** everything or only selected branches, if you like only down to a certain level.
 - **Period** and **Timeline:** only for the Gantt chart. It then shows the tasks that fall into the period.
 - **Include:** leave out notes, comments, tasks, tags, links, images and more one by one.

@@ -541,7 +541,9 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 
 Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
 
-- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung oder Kanban-Tafel. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung, Kanban-Tafel, Brainstorming, Folien oder **Notizen und Details**. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Alles (alle Ansichten):** gibt alle Ansichten nacheinander aus, mit allen Seiten, allen Ebenen und aufgeklappten Ästen. Einzelne Ansichten lassen sich abwählen; Ansichten ohne Inhalt fallen weg. Als PDF und beim Drucken entsteht ein Dokument, bei Bildern eine Datei je Seite und Ansicht.
+- **Notizen und Details:** Notizen, Kommentare, Links, Anhänge (Namen) und eigene Attribute im Wortlaut. Auf der Map stehen dafür nur Symbole.
 - **Umfang** und **Ebenen:** alles oder nur ausgewählte Äste, auf Wunsch nur bis zu einer bestimmten Ebene.
 - **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
 - **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.

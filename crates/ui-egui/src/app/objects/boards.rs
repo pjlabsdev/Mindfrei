@@ -147,7 +147,7 @@ impl Mindfrei {
                 });
                 ui.add_space(8.0);
             }
-            if brainstorm {
+            if brainstorm && !paper {
                 ui.horizontal(|ui| {
                     let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
                     if self.board.focus_idea {

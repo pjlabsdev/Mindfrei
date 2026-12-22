@@ -541,7 +541,9 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 
 Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous définissez le contenu. L’aperçu montre exactement le résultat :
 
-- **Contenu :** carte mentale, diagramme de Gantt, plan ou tableau Kanban. La vue affichée est présélectionnée.
+- **Contenu :** carte mentale, diagramme de Gantt, plan, tableau Kanban, brainstorming, diapositives ou **Notes et détails**. La vue affichée est présélectionnée.
+- **Tout (toutes les vues) :** produit toutes les vues l’une après l’autre, avec toutes les pages, tous les niveaux et les branches développées. Vous pouvez décocher des vues ; les vues sans contenu sont omises. En PDF et à l’impression, vous obtenez un seul document ; pour les images, un fichier par page et par vue.
+- **Notes et détails :** le texte complet des notes, commentaires, liens, pièces jointes (noms) et attributs personnels. Sur la carte, seuls des symboles les signalent.
 - **Étendue** et **Niveaux :** tout ou seulement les branches sélectionnées, au besoin jusqu’à un certain niveau.
 - **Période** et **Échelle de temps :** seulement pour le diagramme de Gantt. Il montre alors les tâches comprises dans la période.
 - **Inclure :** omettez au choix notes, commentaires, tâches, étiquettes, liens, images et autres.
