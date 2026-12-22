@@ -200,7 +200,7 @@ impl Mindfrei {
             }
             EmptyDoubleClick::Fit => {
                 self.commit_edit();
-                self.fit_next = true;
+                (self.fit_next, self.fit_grow) = (true, true);
             }
             EmptyDoubleClick::Nothing => {}
         }
