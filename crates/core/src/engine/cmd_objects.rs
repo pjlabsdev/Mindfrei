@@ -206,7 +206,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     let k = if i < at { i } else { i - 1 };
                     s.map.pages[k].title = t;
                 }
-                Some(i) => return Err(format!("Seite {} gibt es nicht", i + 1)),
+                Some(i) => return Err(format!("Seite {} gibt es nicht", i.saturating_add(1))),
             }
             Ok(json!({"pages": s.map.page_titles()}))
         }),
@@ -217,7 +217,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let at = s.map.page_index;
             let i = p.get("index").and_then(Json::as_u64).map(|i| i as usize).unwrap_or(at);
             if i >= s.map.page_count() {
-                return Err(format!("Seite {} gibt es nicht", i + 1));
+                return Err(format!("Seite {} gibt es nicht", i.saturating_add(1)));
             }
             if i == at {
                 // zur Nachbarseite wechseln, dann die alte entfernen
@@ -242,7 +242,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!("page.move", "Seite verschieben", ["Seite"], None, "{to: 0-basiert} – aktuelle Seite an eine andere Stelle", always, |s, p| {
             let to = p.get("to").and_then(Json::as_u64).ok_or("to fehlt")? as usize;
             if to >= s.map.page_count() {
-                return Err(format!("Stelle {} gibt es nicht", to + 1));
+                return Err(format!("Stelle {} gibt es nicht", to.saturating_add(1)));
             }
             s.map.page_index = to;
             Ok(json!({"pages": s.map.page_titles()}))
