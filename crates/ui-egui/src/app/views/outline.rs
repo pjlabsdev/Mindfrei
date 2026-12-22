@@ -105,7 +105,7 @@ impl Mindfrei {
                         let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                         if let Some(e) = &mut self.edit {
-                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(d <= 1))).desired_width(r.width()));
+                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(draw::is_bold(&self.s.map, id, d)))).desired_width(r.width()));
                             if e.focus {
                                 out.request_focus();
                                 e.focus = false;

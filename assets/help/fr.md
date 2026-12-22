@@ -58,6 +58,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
+- **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
 
 Un double-clic sur un onglet ou `⌘F1` masque et affiche le ruban. Quand la souris s’arrête sur un bouton, une info-bulle explique son rôle et indique son raccourci.
@@ -193,6 +194,8 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 - **Image** insère une image dans le sujet. Vous pouvez aussi faire glisser un fichier image sur le sujet.
 - Quand un sujet a une image, le bouton propose d’autres outils : faire pivoter, retourner, rogner, taille et position de l’image par rapport au texte.
+- Tant qu’un sujet avec image est sélectionné, l’onglet **Format de l'image** apparaît après tous les autres ; un double-clic sur l’image l’ouvre. Il réunit luminosité, contraste et saturation, couleur, effets et transparence, des styles d’images prêts à l’emploi, forme, bordure et ombre, le texte de remplacement, la position par rapport au texte, la rotation, le retournement, le rognage et la taille exacte en centimètres.
+- Corrections, styles et bordures ne modifient pas l’image insérée : **Réinitialiser** la rétablit. La rotation, le rognage et **Compresser** modifient les données de l’image et s’annulent avec `⌘Z`.
 - **Clipart** propose des images intégrées par groupes, par exemple idée, étoile, fusée ou équipe.
 - **Incorporer les images** copie les fichiers image liés dans le fichier de la carte, pour qu’ils s’affichent aussi sur d’autres ordinateurs.
 
@@ -255,13 +258,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Résumé
 
-**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Double-cliquez sur l’étiquette pour la modifier. Un nouveau clic sur le bouton retire le résumé.
+**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` annule. Le gras, l’italique et le souligné se règlent dans le volet des propriétés. Un nouveau clic sur le bouton retire le résumé.
 
 # Mettre en forme le texte et les sujets {#format}
 
 ## Police (onglet Accueil)
 
-- Police et taille de police des sujets sélectionnés. Mindfrei fournit 20 polices (sans empattement, avec empattement, chasse fixe, manuscrite), pour que les cartes aient le même aspect sur tous les ordinateurs.
+- Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5.
 - `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
 - Gras `⌘B`, italique `⌘I`, souligné `⌘U`, barré.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
@@ -279,6 +282,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Ligne de branche :** épaisseur, type de trait et flèche de la ligne qui mène à ce sujet.
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
 - **Marqueur :** fond coloré comme avec un surligneur.
+
+## Choisir des couleurs et les enregistrer comme modèles
+
+Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs …**. Vous y réglez n’importe quelle couleur RVB : dans le champ de couleur, par teinte, saturation et luminosité, par rouge, vert et bleu (0–255) ou par valeur hexadécimale.
+
+- **Enregistrer comme modèle :** réglez la couleur, saisissez un nom sous « Couleurs personnalisées » et cliquez sur **Enregistrer**. La couleur est alors disponible dans chaque menu de couleurs et dans chaque carte.
+- **Renommer, remplacer, supprimer :** cliquez sur la couleur personnalisée dans la fenêtre, modifiez son nom ou sa couleur et choisissez le bouton correspondant.
 
 ## Enregistrer vos propres designs
 
@@ -367,6 +377,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 
 - Vous créez des tâches avec **Insertion › Tâche**.
 - Une tâche peut être marquée comme **jalon** (losange).
+- Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
 - « JO » signifie jours ouvrés (du lundi au vendredi).
 - **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
@@ -526,7 +537,7 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut).

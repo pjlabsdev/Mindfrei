@@ -34,6 +34,7 @@ mod ribbon;
 mod tools;
 mod look_ui;
 mod content_ui;
+mod colors_ui;
 mod spell_ui;
 mod sheet_ui;
 mod image_ui;
@@ -44,6 +45,7 @@ mod updates;
 mod progress;
 mod accent;
 mod syslook;
+use syslook::Tips as _;
 mod notify;
 mod menubar;
 use ribbon::MARKERS;
@@ -66,6 +68,8 @@ mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod render;
+mod fonts_rt;
+mod label_edit;
 mod frame;
 pub(crate) use settings::*;
 use inspector::*;
@@ -179,6 +183,8 @@ pub struct Mindfrei {
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
+    /// Zusammenfassung oder Callout, dessen Text gerade in der Map bearbeitet wird
+    label_edit: Option<label_edit::LabelEdit>,
     pan: Vec2,
     zoom: f32,
     fit_next: bool,
@@ -242,10 +248,14 @@ pub struct Mindfrei {
     outline_narrow: bool,
     /// Gantt: was die Zeitachse zeigt (Ansicht › Zeitachse)
     gantt: GanttShow,
+    /// Gantt: Zeitbalken, der gerade gezogen wird
+    gantt_drag: Option<views::GanttDrag>,
     /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
     crash_report: Option<(PathBuf, String)>,
     /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
     img_crop: Option<(NodeId, [f32; 4])>,
+    /// letzte Änderung mit einem Regler am Bild (Befehl, Zeit): eine Ziehbewegung = ein Schritt im Verlauf
+    img_live: Option<(String, f64)>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
@@ -293,6 +303,10 @@ pub struct Mindfrei {
     tb_edit: Option<TbEdit>,
     /// Dialog der Normblatt-Vorlagen
     sheet_dlg: Option<sheet_ui::SheetDlg>,
+    /// Fenster „Farben“, eigene Farbvorlagen und zuletzt verwendete Farben
+    color_dlg: Option<colors_ui::ColorDlg>,
+    own_colors: colors_ui::OwnColors,
+    recent_colors: Vec<String>,
     /// Felder des Schriftkopfs auf dem Bildschirm (letztes Bild): Rechteck, Feldnummer
     tb_cells: Vec<(Rect, usize)>,
     focus_note: bool,
@@ -358,6 +372,8 @@ use std::rc::Rc;
 
 #[cfg(test)]
 mod headless;
+#[cfg(test)]
+mod picture_tests;
 
 #[cfg(test)]
 mod bugreport_tests;

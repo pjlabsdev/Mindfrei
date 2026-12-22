@@ -316,7 +316,7 @@ fn no_color_fills_and_background() {
 }
 
 /// Menüband bei gegebener Fensterbreite zeichnen (zwei Bilder: messen, dann aufteilen).
-fn ribbon_at(app: &mut Mindfrei, ctx: &egui::Context, width: f32) {
+pub(super) fn ribbon_at(app: &mut Mindfrei, ctx: &egui::Context, width: f32) {
     for _ in 0..3 {
         let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 800.0))), ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| ribbon::show(app, ui));
@@ -517,6 +517,14 @@ fn point_format_tab_only_with_topic_selected() {
     assert!(app.pt_tab_shown());
 }
 
+/// Kleines eingebettetes Bild für Tests (PNG mit Farbverlauf).
+pub(super) fn sample_picture() -> String {
+    let img = image::RgbImage::from_fn(240, 160, |x, y| image::Rgb([x as u8, y as u8, 200 - (x / 2) as u8]));
+    let mut buf = std::io::Cursor::new(Vec::new());
+    img.write_to(&mut buf, image::ImageFormat::Png).expect("PNG");
+    mindfrei_core::media::embed_bytes(&buf.into_inner()).expect("einbetten")
+}
+
 /// Kein Register scrollt quer; jedes passt bei der Standardgröße des Fensters ganz hinein,
 /// bei schmalen Fenstern kommen die übrigen Gruppen hinter „Weitere“.
 /// Oberflächenschrift lässt sich umschalten; die Map bleibt bei ihrer Schrift.
@@ -546,13 +554,15 @@ fn ribbon_fits_without_scrolling() {
     app.s = Session::new(Map::new("Mitte"));
     // auch das Kontext-Register „Schriftkopf“
     app.tb_tools = true;
-    let name = |tab: usize| ribbon::TABS.get(tab).copied().unwrap_or(if tab == ribbon::PT_TAB { "Punktformat" } else { "Schriftkopf" });
+    let root = app.s.map.root;
+    app.s.map.nodes[root].image = Some(sample_picture());
+    let name = ribbon::tab_label;
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::PT_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::IM_TAB).map(|t| (t, View::Map)).chain([(4, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
-        app.tb_tools = tab != ribbon::PT_TAB;
+        app.tb_tools = !matches!(tab, ribbon::PT_TAB | ribbon::IM_TAB);
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

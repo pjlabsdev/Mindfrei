@@ -212,7 +212,9 @@ pub fn opml_pages(maps: &[&Map]) -> String {
 fn objects_html(n: &crate::model::Node) -> String {
     let mut s = String::new();
     if let Some(img) = n.image.as_deref().filter(|i| crate::media::is_embedded(i) || i.starts_with("https://")) {
-        s.push_str(&format!("<div class=\"leaf\"><img src=\"{}\" alt=\"\" style=\"max-width:320px;max-height:240px\"></div>", escape(img)));
+        let shown = crate::imaging::rendered_uri(n);
+        let alt = escape(crate::imaging::alt(n));
+        s.push_str(&format!("<div class=\"leaf\"><img src=\"{}\" alt=\"{alt}\" style=\"max-width:320px;max-height:240px\"></div>", escape(shown.as_deref().unwrap_or(img))));
     }
     if let Some(f) = &n.formula {
         s.push_str(&format!("<div class=\"leaf\" title=\"{}\"><i>{}</i></div>", escape(f), escape(&crate::formula::to_text(f))));

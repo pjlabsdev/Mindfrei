@@ -58,6 +58,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.
@@ -193,6 +194,8 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 - **Picture** inserts a picture into the topic. You can also simply drag an image file onto the topic.
 - When a topic has an image, the button offers more tools: rotate, flip, crop, size and position of the image relative to the text.
+- While a topic with a picture is selected, the **Picture Format** tab appears at the end of the tabs; double-clicking the picture opens it. It holds brightness, contrast and saturation, color, effects and transparency, ready-made picture styles, shape, border and shadow, the alt text, the position relative to the text, rotating, flipping, cropping and the exact size in centimeters.
+- Corrections, styles and borders do not change the inserted picture: **Reset** restores it. Rotating, cropping and **Compress** change the picture data and can be undone with `⌘Z`.
 - **Clip art** offers built-in pictures in groups, for example idea, star, rocket or team.
 - **Embed images** copies linked image files into the map file so they show up on other computers too.
 
@@ -255,13 +258,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Summary
 
-**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Double-click the label to change it. Another click on the button removes the summary.
+**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set bold, italic and underline in the properties pane. Another click on the button removes the summary.
 
 # Formatting text and topics {#format}
 
 ## Font (Home tab)
 
-- Font and font size for the selected topics. Mindfrei ships 20 fonts (sans serif, serif, monospace, handwriting), so maps look the same on every computer.
+- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5.
 - `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
 - Bold `⌘B`, italic `⌘I`, underline `⌘U`, strikethrough.
 - Font color and highlight (fill color of the topic, also “No color”).
@@ -279,6 +282,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Branch line:** width, dash style and arrow of the line leading to this topic.
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.
 - **Marker:** colored background like a highlighter pen.
+
+## Choosing colors and saving them as templates
+
+Every color choice ends with the color wheel or **More colors …**. There you can set any RGB color: in the color field, as hue, saturation and brightness, as red, green and blue (0–255) or as a hex value.
+
+- **Save as a template:** set the color, enter a name under “Custom colors” and click **Save**. The color is then available in every color menu and in every map.
+- **Rename, replace, delete:** click the custom color in the window, change its name or color and choose the matching button.
 
 ## Saving your own designs
 
@@ -367,6 +377,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 
 - You create tasks with **Insert › Task**.
 - A task can be marked as a **milestone** (diamond).
+- Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
@@ -526,7 +537,7 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map.
+- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
 - **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default).

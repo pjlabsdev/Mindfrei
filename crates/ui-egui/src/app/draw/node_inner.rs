@@ -221,10 +221,20 @@ impl Scene<'_> {
                 "bottom" => Rect::from_center_size(pos2(r.center().x, r.bottom() - pad.y - size.y / 2.0), size),
                 _ => Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + size.y / 2.0), size),
             };
+            let alt = mindfrei_core::imaging::alt(n);
+            if !alt.is_empty() {
+                pen.alt_begin(alt);
+            }
             if let Some(name) = key.strip_prefix("clip:") {
                 clipart(pen, ir, name, col, t.dark);
             } else {
-                pen.image(ir, key);
+                node_image(pen, ir, key, n, z);
+            }
+            if !alt.is_empty() {
+                pen.alt_end();
+            }
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((ir, p.id, IMAGE_MARK.to_string())));
             }
             // Text und Symbole kommen in den Rest des Punkts
             match mindfrei_core::imaging::position(n) {

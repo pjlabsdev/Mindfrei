@@ -63,7 +63,7 @@ pub fn table_box(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32)
     Some((w, total, t.len() as f32 * TABLE_ROW))
 }
 
-/// Bildgröße im Punkt (höchstens 180 × 140).
+/// Bildgröße im Punkt (höchstens 180 × 140, mal dem Faktor des Bilds; kleine Bilder nicht vergrößert).
 pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32)> {
     let key = map.nodes[id].image.as_deref()?;
     let k = mindfrei_core::imaging::scale(&map.nodes[id]);
@@ -71,13 +71,12 @@ pub fn image_box(map: &Map, id: NodeId, images: &dyn Images) -> Option<(f32, f32
         return Some((CLIP * k, CLIP * k));
     }
     let (w, h) = images.size(key).unwrap_or((120.0, 80.0));
-    let s = (180.0 * k / w.max(1.0)).min(140.0 * k / h.max(1.0)).min(k.max(1.0));
+    let s = (180.0 * k / w.max(1.0)).min(140.0 * k / h.max(1.0)).min(k);
     Some((w * s, h * s))
 }
 
 pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
-    // Designs wie in EdrawMind setzen keine fette Schrift
-    (depth <= 1 && map.style.design.is_none()) || map.nodes[id].bold
+    map.is_bold(id, depth)
 }
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).

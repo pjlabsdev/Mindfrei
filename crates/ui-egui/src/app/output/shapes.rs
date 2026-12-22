@@ -1,7 +1,7 @@
 //! Gezeichnete egui-Formen als SVG: so kommen Gantt, Gliederung und Kanban genau so in Export und
 //! Druck, wie ihre Ansichten sie zeichnen, ohne eine zweite Zeichenroutine.
 
-use super::draw::{esc, rgba};
+use super::draw::{esc, rgba, svg_family};
 use super::*;
 use egui::epaint::{ColorMode, Mesh, TextShape};
 use egui::Shape;
@@ -12,12 +12,9 @@ fn font_of(f: &FontFamily) -> (&'static str, u32) {
         if &**n == "bold" {
             return (crate::fonts::DEFAULT, 600);
         }
-        for (name, ..) in crate::fonts::FONTS {
-            for (bold, weight) in [(false, 400), (true, 600)] {
-                if crate::fonts::family_name(name, bold) == **n {
-                    return (name, weight);
-                }
-            }
+        let (name, weight) = n.strip_suffix(" bold").map_or((&**n, 400), |b| (b, 600));
+        if let Some(name) = crate::fonts::resolve(name) {
+            return (name, weight);
         }
     }
     (crate::fonts::DEFAULT, 400)
@@ -168,9 +165,10 @@ fn flush(t: &TextShape, run: Option<(usize, Pos2, String)>, out: &mut String) {
     }
     let deco = if deco.is_empty() { String::new() } else { format!(" text-decoration=\"{}\"", deco.join(" ")) };
     out.push_str(&format!(
-        "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{name}\" font-size=\"{:.2}\" font-weight=\"{weight}\"{} fill=\"{}\"{deco} xml:space=\"preserve\">{}</text>\n",
+        "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{}\" font-size=\"{:.2}\" font-weight=\"{weight}\"{} fill=\"{}\"{deco} xml:space=\"preserve\">{}</text>\n",
         p.x,
         p.y,
+        svg_family(name),
         f.font_id.size,
         if f.italics { " font-style=\"italic\"" } else { "" },
         rgba(color),

@@ -14,6 +14,7 @@ use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke};
 mod own;
 mod own_insert;
 mod own_format;
+mod own_picture;
 use own::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -98,6 +99,7 @@ pub enum Icon {
     Rainbow,
     Outline,
     Gantt,
+    Shadow,
     Present,
     Focus,
     Sort,
@@ -131,6 +133,16 @@ pub enum Icon {
     Portrait,
     Landscape,
     ChangeCase,
+    Crop,
+    RotateRight,
+    RotateLeft,
+    Flip,
+    Brightness,
+    Effects,
+    Transparency,
+    Compress,
+    AltText,
+    PicturePos,
 }
 
 struct G<'a> {
@@ -263,7 +275,8 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Numbering => "numbering",
         Icon::Rainbow => "colors",
         Icon::Outline => "outline",
-        Icon::Gantt => "chart",
+        Icon::Gantt => "gantt",
+        Icon::Shadow => "shapeEffects",
         Icon::Present => "replayPlay",
         Icon::Focus => "focus",
         Icon::Sort => "sort",

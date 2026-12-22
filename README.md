@@ -44,7 +44,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   position; double-click empty space for a floating topic; floating topics move out of the way
 - **55 design themes and 51 color schemes**, rainbow branches, numbering, backgrounds with
   patterns, grid
-- **20 bundled fonts** (sans, serif, monospace, handwriting) per topic or for the whole map
+- **100 bundled fonts** (sans, serif, monospace, handwriting, headings) plus the fonts installed on the computer, per topic or for the whole map
 - **Content:** notes with bullet lists, links (also to topics), images with crop, rotate and flip,
   a symbol library with more than 150 symbols (priority, progress, arrows, traffic lights,
   industry, workplace safety, ratings …), cliparts, tags, tasks with start, end, owner and
@@ -161,5 +161,5 @@ The interface, engine structure, KeyTips, MCP server and color palette follow
 [GridCraft](https://github.com/storytold/gridcraft) by ArtCraft (MIT/Apache-2.0); adopted parts
 are marked in the source.
 Interface icons: [WordCraft](https://github.com/storytold/wordcraft) (MIT/Apache-2.0).
-Fonts: all SIL Open Font License 1.1 (`assets/fonts/licenses`), see `ATTRIBUTION.md`.
+Fonts: SIL Open Font License 1.1 or Apache License 2.0 (`assets/fonts/licenses`), see `ATTRIBUTION.md`.
 App icon: original design following the icon rules of the Crafting Apps.

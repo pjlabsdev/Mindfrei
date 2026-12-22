@@ -88,6 +88,7 @@ impl Mindfrei {
         app.s = Session::new(map);
         app.s.path = self.s.path.clone();
         *app.images.base.borrow_mut() = self.s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+        app.load_map_fonts_now(&ctx);
         Ok((app, scope))
     }
 
@@ -97,12 +98,14 @@ impl Mindfrei {
         if sel.view == export::View::Map && sel.keeps_map() {
             return self.map_svgs(sel.scope, paged);
         }
-        let (mut app, scope) = self.paper_app(sel)?;
-        if sel.view == export::View::Map {
-            app.map_svgs(scope, paged)
-        } else {
-            app.view_svgs(sel, scope, paged)
-        }
+        fonts_rt::with_own_fonts(|| {
+            let (mut app, scope) = self.paper_app(sel)?;
+            if sel.view == export::View::Map {
+                app.map_svgs(scope, paged)
+            } else {
+                app.view_svgs(sel, scope, paged)
+            }
+        })
     }
 
     /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
@@ -222,7 +225,7 @@ impl Mindfrei {
         let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
         let none = std::collections::HashSet::new();
         let probe = draw::Scene {
             map: &self.s.map,
@@ -282,7 +285,7 @@ impl Mindfrei {
         let theme = self.view_theme();
         let empty = Vec::new();
         let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
-        let tw = |s: &str, size: f32, bold: bool| painter.layout_no_wrap(s.to_string(), FontId::new(size, family(bold)), Color32::WHITE).size().x;
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
         let map = &self.s.map;
