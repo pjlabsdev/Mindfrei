@@ -19,6 +19,10 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/pjlabsdev/Mindfrei" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/pjlabsdev/Mindfrei/releases" />
     <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- Windows soll laufende Programme nicht beenden, um Dateien zu ersetzen: weder ein offenes
+         Mindfrei mit ungespeicherter Map noch einen MCP-Server. Steht hier und nicht im Aufruf, weil
+         es auch gelten muss, wenn das Paket beim nächsten Update als das alte entfernt wird. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
 
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">

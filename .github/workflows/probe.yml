@@ -1,0 +1,137 @@
+# VORÜBERGEHEND: schnelle Probe von Installer, Druck und Linux-Paketen auf diesem Zweig. Kommt vor dem
+# Zusammenführen wieder weg.
+name: Probe
+on:
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/probe.yml", "packaging/windows/**"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet tool install --global wix --version 5.0.2
+          New-Item -ItemType Directory -Force stub | Out-Null
+          @'
+          using System; using System.IO; using System.Windows.Forms;
+          class P : Form {
+            static void L(string s) { File.AppendAllText(Environment.GetEnvironmentVariable("PROBE_LOG") + ".fenster.txt", DateTime.Now.ToString("HH:mm:ss.fff ") + s + "\r\n"); }
+            protected override void WndProc(ref Message m) {
+              if (m.Msg == 0x10 || m.Msg == 0x11 || m.Msg == 0x16) L("Nachricht 0x" + m.Msg.ToString("X") + " lParam " + m.LParam);
+              base.WndProc(ref m);
+            }
+            [STAThread] static void Main() { L("Start"); Application.Run(new P { Text = "Mindfrei" }); L("Ende"); }
+          }
+          '@ | Set-Content stub\fenster.cs
+          @'
+          using System; using System.IO; using System.Threading;
+          class C {
+            static void L(string s) { File.AppendAllText(Environment.GetEnvironmentVariable("PROBE_LOG") + ".server.txt", DateTime.Now.ToString("HH:mm:ss.fff ") + s + "\r\n"); }
+            static void Main() { Console.CancelKeyPress += delegate(object o, ConsoleCancelEventArgs e) { L("Signal " + e.SpecialKey); }; L("Start"); Thread.Sleep(600000); L("Ende"); }
+          }
+          '@ | Set-Content stub\server.cs
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /out:stub\mindfrei.exe /r:System.Windows.Forms.dll stub\fenster.cs
+          & $csc /nologo /target:exe /out:stub\mindfrei-cli.exe stub\server.cs
+          Copy-Item -Recurse packaging\windows packaging\ohne
+          (Get-Content packaging\ohne\mindfrei.wxs) | Where-Object { $_ -notmatch '<Property Id="MSIRESTARTMANAGERCONTROL"' } | Set-Content packaging\ohne\mindfrei.wxs
+          foreach ($v in 'ohne', 'windows') {
+            & packaging\$v\package.ps1 -Bin stub -Version 0.0.1 -Out paket-$v\alt
+            & packaging\$v\package.ps1 -Bin stub -Version 0.6.1 -Out paket-$v\neu
+          }
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $Dir = Join-Path $env:LOCALAPPDATA 'Programs\Mindfrei'
+          function Bild([string] $Name) {
+            try {
+              $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+              $img = [System.Drawing.Bitmap]::new($b.Width, $b.Height)
+              [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+              New-Item -ItemType Directory -Force bilder | Out-Null
+              $img.Save((Join-Path (Get-Location) "bilder\$Name.png"))
+            } catch { Write-Output "kein Bild: $_" }
+          }
+          function Versuch([string] $Name, [string] $Paket, [bool] $Ausweichen, [string[]] $Mehr, [string] $Stufe) {
+            Write-Output "=================== $Name"
+            $Old = (Resolve-Path "$Paket\alt\mindfrei-windows-x86_64.msi").Path
+            $New = (Resolve-Path "$Paket\neu\mindfrei-windows-x86_64.msi").Path
+            $p = Start-Process msiexec -ArgumentList '/i', "`"$Old`"", '/qn', '/norestart' -Wait -PassThru
+            Write-Output "alte Fassung: Code $($p.ExitCode)"
+            $env:PROBE_LOG = Join-Path $env:TEMP "probe-$Name"
+            $gui = Start-Process "$Dir\mindfrei.exe" -PassThru
+            $s = [System.Diagnostics.ProcessStartInfo]::new("$Dir\mindfrei-cli.exe")
+            $s.CreateNoWindow = $true; $s.UseShellExecute = $false
+            $cli = [System.Diagnostics.Process]::Start($s)
+            Start-Sleep 3
+            Write-Output "vorher: Fenster $(-not $gui.HasExited), Server $(-not $cli.HasExited)"
+            if ($Ausweichen) { foreach ($n in 'mindfrei', 'mindfrei-cli') { Move-Item "$Dir\$n.exe" "$Dir\$n.old" } }
+            $log = Join-Path $env:TEMP "update-$Name.log"
+            $t = Get-Date
+            $p = Start-Process msiexec -ArgumentList (@('/i', "`"$New`"", $Stufe, '/norestart', '/l*v', "`"$log`"") + $Mehr) -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(40000)) {
+              Write-Output 'wartet nach 40 s noch (Rückfrage?)'
+              Bild $Name
+              Get-Process | Where-Object MainWindowTitle | Format-Table Name, Id, MainWindowTitle
+              Stop-Process -Id $p.Id -Force
+              Start-Sleep 5
+            } else {
+              Write-Output ("neue Fassung: Code {0} nach {1:n1} s" -f $p.ExitCode, ((Get-Date) - $t).TotalSeconds)
+            }
+            Write-Output "nachher: Fenster $(-not $gui.HasExited), Server $(-not $cli.HasExited)"
+            Get-ChildItem $Dir -ErrorAction SilentlyContinue | Format-Table Name, Length
+            Get-ChildItem "$env:PROBE_LOG.*" | ForEach-Object { Write-Output "-- $($_.Name)"; Get-Content $_ }
+            Write-Output '-- Protokoll'
+            Select-String -Path $log -Pattern 'RESTART MANAGER|Restart Manager|in use|FilesInUse|Files In Use|reboot|1603|1610|1611|3010|Return value 3' | Select-Object -First 45 | ForEach-Object { $_.Line }
+            foreach ($x in $gui, $cli) { if (-not $x.HasExited) { $x.Kill(); $x.WaitForExit() } }
+            Start-Sleep 1
+            foreach ($m in $New, $Old) { Start-Process msiexec -ArgumentList '/x', "`"$m`"", '/qn', '/norestart' -Wait }
+            Write-Output "Ordner danach noch da: $(Test-Path $Dir)"
+            Get-ChildItem $Dir -ErrorAction SilentlyContinue | Format-Table Name, Length
+            if (Test-Path $Dir) { Remove-Item -Recurse -Force $Dir }
+          }
+          Versuch 'vorher' 'paket-ohne' $true @('MSIRESTARTMANAGERCONTROL=Disable') '/passive'
+          Versuch 'nachher' 'paket-windows' $true @() '/passive'
+          Versuch 'nachher-ohne-ausweichen' 'paket-windows' $false @() '/passive'
+          Versuch 'nachher-doppelklick' 'paket-windows' $false @() '/qb'
+          Versuch 'vorher-doppelklick' 'paket-ohne' $false @() '/qb'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-bilder
+          path: bilder
+          if-no-files-found: ignore
+  # heißt wie der Bau, damit der Zwischenspeicher der Abhängigkeiten passt
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ""
+          save-if: false
+      - shell: pwsh
+        run: packaging/windows/try-print.ps1
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mindfrei-linux-x86_64
+          path: pakete
+          run-id: 51158364404
+          github-token: ${{ github.token }}
+      - run: packaging/linux/try-packages.sh pakete

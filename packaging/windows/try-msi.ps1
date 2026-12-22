@@ -1,7 +1,7 @@
 <#
 Probiert den Installer aus, für den angemeldeten Benutzer und ohne Rückfragen:
-alte Fassung installieren, mit Mindfreis eigener Update-Funktion erneuern, während mindfrei-cli
-läuft, Programm starten, entfernen.
+alte Fassung installieren, mit Mindfreis eigener Update-Funktion erneuern, während Mindfrei und
+mindfrei-cli laufen, entfernen.
   pwsh packaging/windows/try-msi.ps1 -Old alt.msi -New neu.msi
 #>
 param(
@@ -41,35 +41,40 @@ Check 'Öffnen mit für .mm' ((Get-Item 'HKCU:\Software\Classes\.mm\OpenWithProg
 Check 'Standardprogramm für .mm unberührt' ($null -eq (Get-Item 'HKCU:\Software\Classes\.mm').GetValue(''))
 Check 'mindfrei-cli läuft' ([bool] (& "$Dir\mindfrei-cli.exe" commands))
 
-# ein MCP-Server, der während des Updates weiterläuft
+# Ein MCP-Server und ein offenes Fenster sollen das Update überleben. Der Server bekommt eine eigene
+# Konsole: Beendet Windows ihn doch, dann mit Strg+C an alle, die an derselben Konsole hängen.
 $start = [System.Diagnostics.ProcessStartInfo]::new("$Dir\mindfrei-cli.exe")
 $start.ArgumentList.Add('mcp')
 $start.RedirectStandardInput = $true
 $start.UseShellExecute = $false
+$start.CreateNoWindow = $true
 $server = [System.Diagnostics.Process]::Start($start)
-Start-Sleep 1
+$app = Start-Process "$Dir\mindfrei.exe" -PassThru
+Start-Sleep 5
 Check 'MCP-Server läuft vor dem Update' (-not $server.HasExited)
+$open = -not $app.HasExited
+if (-not $open) {
+  # Ohne Grafikkarte darf sich das Fenster beschweren, aber keine Bibliothek darf fehlen
+  Write-Output "mindfrei.exe endete mit $('0x{0:X}' -f $app.ExitCode)"
+  Check 'keine fehlende Bibliothek' ($app.ExitCode -notin -1073741515, -1073741511)
+}
 
 $env:MINDFREI_TEST_MSI = $New
 $env:MINDFREI_TEST_MSI_EXE = "$Dir\mindfrei.exe"
 cargo test --release -p mindfrei-ui-egui --lib real_msi -- --ignored --nocapture
-if ($LASTEXITCODE -ne 0) { throw 'Update fehlgeschlagen' }
+if ($LASTEXITCODE -ne 0) {
+  Get-Content (Join-Path $env:TEMP 'mindfrei-update.log') -Tail 80
+  throw 'Update fehlgeschlagen'
+}
 Check 'MCP-Server läuft nach dem Update weiter' (-not $server.HasExited)
+if ($open) {
+  Check 'offenes Fenster bleibt offen' (-not $app.HasExited)
+  $app.Kill()
+}
 Check 'Programme sind wieder da' ((Test-Path "$Dir\mindfrei.exe") -and (Test-Path "$Dir\mindfrei-cli.exe") -and (Test-Path $Link))
 $left = Entries
 Check "nur noch die neue Fassung ($($left.DisplayVersion))" ($left.Count -eq 1 -and $left[0].DisplayVersion -ne '0.0.1')
 Get-ChildItem $Dir | Format-Table Name, Length
-
-# Ohne Grafikkarte darf sich das Fenster beschweren, aber keine Bibliothek darf fehlen
-$app = Start-Process "$Dir\mindfrei.exe" -PassThru
-Start-Sleep 5
-if ($app.HasExited) {
-  Write-Output "mindfrei.exe endete mit $('0x{0:X}' -f $app.ExitCode)"
-  Check 'keine fehlende Bibliothek' ($app.ExitCode -notin -1073741515, -1073741511)
-} else {
-  Write-Output 'ok  mindfrei.exe läuft'
-  $app.Kill()
-}
 
 $server.Kill()
 $server.WaitForExit()

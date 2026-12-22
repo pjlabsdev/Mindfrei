@@ -146,8 +146,8 @@ pub(super) fn replace_file(bytes: &[u8], file: &Path) -> Result<PathBuf, String>
     Ok(file.to_path_buf())
 }
 
-/// Installer ausführen. Die laufenden Programme weichen vorher auf `.old` aus, sonst müsste Windows
-/// sie beenden; schlägt der Installer fehl, kommen sie zurück.
+/// Installer ausführen. Die laufenden Programme weichen vorher auf `.old` aus, damit Windows ihre
+/// Dateien ersetzen kann; schlägt der Installer fehl, kommen sie zurück.
 fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
     let dir = exe.parent().ok_or("Installationsort nicht gefunden")?;
     let msi = std::env::temp_dir().join(format!("mindfrei-update-{}.msi", std::process::id()));
@@ -157,10 +157,12 @@ fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
         let _ = std::fs::remove_file(old);
         let _ = std::fs::rename(target, old);
     }
+    let log = std::env::temp_dir().join("mindfrei-update.log");
     let status = std::process::Command::new("msiexec")
         .arg("/i")
         .arg(&msi)
-        .args(["/passive", "/norestart", "MSIRESTARTMANAGERCONTROL=Disable"])
+        .args(["/passive", "/norestart", "/l*v"])
+        .arg(&log)
         .status();
     let _ = std::fs::remove_file(&msi);
     // 3010 = fertig, Windows möchte irgendwann neu starten
@@ -174,7 +176,7 @@ fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
         }
     }
     Err(match status {
-        Ok(s) => format!("Der Installer wurde nicht fertig (Code {}).", s.code().unwrap_or(-1)),
+        Ok(s) => format!("Der Installer wurde nicht fertig (Code {}). Protokoll: {}", s.code().unwrap_or(-1), log.display()),
         Err(e) => format!("msiexec: {e}"),
     })
 }
