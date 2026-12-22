@@ -6,8 +6,8 @@ use crate::model::{Arrow, P_BG_IMAGE, P_LINE_SPACING};
 use crate::more::ids_param;
 use serde_json::{json, Value as Json};
 
-/// Hintergrundmuster der Arbeitsfläche.
-pub const TEXTURES: [&str; 10] = ["dots", "lines", "grid", "paper", "linen", "diagonal", "waves", "herringbone", "triangles", "crosses"];
+/// Hintergrundmuster der Arbeitsfläche; „design“ ist der Hintergrund, den ein eigenes Design mitbringt.
+pub const TEXTURES: [&str; 11] = ["design", "dots", "lines", "grid", "paper", "linen", "diagonal", "waves", "herringbone", "triangles", "crosses"];
 
 /// Füllungen im handgezeichneten Stil: Schraffur, Kreuzschraffur, Zickzack, Punkte, voll.
 pub const SKETCH_FILLS: [&str; 5] = ["hachure", "crosshatch", "zigzag", "dots", "solid"];
@@ -247,7 +247,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Hintergrund und Stil",
             menu: &["Design", "Arbeitsfläche"],
             shortcut: None,
-            params: "{handDrawn?: bool (handgezeichneter Stil), texture?: dots|lines|grid|paper|linen|diagonal|waves|herringbone|triangles|crosses|none, fill?: hachure|crosshatch|zigzag|dots|solid (Füllung im handgezeichneten Stil), gradient?: \"#rrggbb\"|null (Verlauf der Arbeitsfläche nach unten), image?: Bilddatei|data:-Adresse|null (Hintergrundbild, in die Datei übernommen)}",
+            params: "{handDrawn?: bool (handgezeichneter Stil), texture?: design (Hintergrund eines kreativen Designs)|dots|lines|grid|paper|linen|diagonal|waves|herringbone|triangles|crosses|none, fill?: hachure|crosshatch|zigzag|dots|solid (Füllung im handgezeichneten Stil), gradient?: \"#rrggbb\"|null (Verlauf der Arbeitsfläche nach unten), image?: Bilddatei|data:-Adresse|null (Hintergrundbild, in die Datei übernommen)}",
             enabled: always,
             undoable: true,
             run: |s, p| {

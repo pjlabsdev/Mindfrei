@@ -11,6 +11,7 @@ impl Mindfrei {
                 Ok(_) => {
                     self.clear_saved_backups();
                     self.after_document_change();
+                    self.remember(&path);
                     self.status = format!("Importiert: {} – beim Speichern als .mm", path.display());
                 }
                 Err(e) => self.status = e,
@@ -107,13 +108,6 @@ impl Mindfrei {
         if self.last_layout.as_ref().is_some_and(|l| l.placed.iter().any(|p| !ok(p.id))) {
             self.last_layout = None;
         }
-    }
-
-    pub(super) fn remember(&mut self, path: &std::path::Path) {
-        let s = path.to_string_lossy().to_string();
-        self.recent.retain(|r| r != &s);
-        self.recent.insert(0, s);
-        self.recent.truncate(self.beh.recent_max);
     }
 
     /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.

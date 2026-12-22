@@ -69,6 +69,7 @@ mod startup;
 mod commands;
 mod commands_view;
 mod files;
+mod recent;
 mod output;
 mod editing;
 mod shortcuts;
@@ -331,6 +332,8 @@ pub struct Mindfrei {
     show_panel: bool,
     status: String,
     recent: Vec<String>,
+    /// wann die Dateien in `recent` zuletzt geöffnet wurden (Sekunden seit 1970)
+    recent_times: std::collections::BTreeMap<String, i64>,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)

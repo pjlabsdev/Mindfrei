@@ -337,11 +337,11 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Format** propose 55 thèmes de design. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 82 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Choisissez un autre motif ou aucun sous **Arrière-plan** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
-**Couleurs** change uniquement le jeu de couleurs (51 au choix) ; formes et lignes restent.
+**Couleurs** change uniquement le jeu de couleurs (78 au choix) ; formes et lignes restent.
 
 ## Texte de toute la carte
 
@@ -415,7 +415,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - « JO » signifie jours ouvrés (du lundi au vendredi).
 - **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
-- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601).
+- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines** (semaines calendaires, ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
 
 ## Brainstorming
 
@@ -498,7 +498,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) affiche les fichiers récents et en ouvre d’autres. Mindfrei lit directement :
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Mindfrei lit directement :
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
@@ -578,14 +578,14 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut). De même : ce que déplace le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets et images copiés sont collés.
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
-- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
 
 **Tous les paramètres par défaut** rétablit tout.
 

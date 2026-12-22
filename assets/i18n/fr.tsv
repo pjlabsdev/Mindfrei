@@ -1845,6 +1845,36 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Créatif
+Vom Design	Du design
+Liniennetz	Plan de métro
+Sternbild	Constellation
+Buntglas	Vitrail
+Platine	Circuit imprimé
+Pinnwand	Tableau d’affichage
+Risodruck	Impression riso
+Tiefsee	Grands fonds
+Herbarium	Herbier
+Leuchtreklame	Enseigne au néon
+Höhenlinien	Courbes de niveau
+Faltpapier	Papier plié
+Kintsugi	Kintsugi
+Stickerei	Broderie
+Konstruktionsplan	Plan technique
+Pixelwelt	Monde pixel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Rapport annuel
+Kennzahlen	Chiffres clés
+Meilensteine	Jalons
+Börsenkurs	Cours de Bourse
+Skyline	Gratte-ciel
+Aktenregister	Classeur
+Kontobuch	Livre de comptes
+Marmor	Marbre
+Nadelstreifen	Fines rayures
+Welthandel	Commerce mondial
+Plakatraster	Grille d’affiche
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Ne pas enregistrer
@@ -2518,6 +2548,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt : ligne avec les se
 Gantt: Heute-Linie ein/aus	Gantt : ligne d’aujourd’hui oui/non
 Gantt: Jahr ein/aus	Gantt : année oui/non
 Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
+„KW“ vor der Wochenzahl	« S » devant le numéro de semaine
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt : « S » devant le numéro de semaine oui/non
+Beschriftung der Kalenderwochen	Libellé des semaines calendaires
 Zoom beim Öffnen:	Zoom à l’ouverture :
 Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
@@ -3527,3 +3560,11 @@ Vorheriger	Précédent
 Nächster	Suivant
 Seite {seite} von {seiten}	Page {seite} sur {seiten}
 Jetzt ausrichten	Aligner maintenant
+Zuletzt geöffnete Mindmaps	Cartes mentales récentes
+Zuletzt geöffnete Mindmaps merken und anzeigen	Mémoriser et afficher les cartes mentales récentes
+Liste leeren	Vider la liste
+Aus Liste entfernen	Retirer de la liste
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	Si l’option est désactivée, la liste disparaît partout et aucun nouveau fichier n’y est ajouté. « Vider la liste » supprime aussi les entrées existantes ; les fichiers eux-mêmes restent.
+Zuletzt geöffnet	Dernière ouverture
+Heute, {}	Aujourd’hui, {}
+Gestern, {}	Hier, {}

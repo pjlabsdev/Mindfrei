@@ -189,7 +189,7 @@ impl Mindfrei {
                 v.scale = "–".into();
                 v
             };
-            let build = |_: Pos2, _: f32| {
+            let build = |_: (f32, f32), _: Pos2, _: f32| {
                 let mut s = String::new();
                 if c.head > 0.0 {
                     s.push_str(&band(&c, 2 * i, c.area.top(), c.area.top() + c.head, pos2(l, top), z));

@@ -2,6 +2,16 @@
 
 use super::*;
 
+/// Umriss eines runden Rechtecks ohne doppelten Endpunkt.
+fn ring_of(r: Rect, radius: f32) -> Vec<Pos2> {
+    if radius < 0.5 {
+        return vec![r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom()];
+    }
+    let mut v = rounded_ring(r, radius);
+    v.pop();
+    v
+}
+
 impl Scene<'_> {
     /// Punkt nach der Designvorlage zeichnen (Form, Füllung, Rand je Ebene wie in EdrawMind);
     /// gibt die Textfarbe zurück. None = die Map hat kein solches Design.
@@ -32,6 +42,17 @@ impl Scene<'_> {
         };
         let kind = design_kind(lk.shape);
         let outline: Option<Vec<Pos2>> = kind.and_then(|k| shape_outline(k, r));
+        if let Some(m) = self.motif() {
+            let plate = super::motif::Plate { r, ring: outline.unwrap_or_else(|| ring_of(r, radius)), convex: kind.is_none_or(convex), radius, fill, stroke, shape: lk.shape, depth: p.depth, left: p.dir == Dir::Left };
+            self.motif_node(pen, m, &plate);
+            let own = paint(lk.text).map(|c| c.to_opaque()).unwrap_or(self.theme.text);
+            // andere Farbschemata und eigene Füllungen: Schrift, die sich nicht abhebt, wechselt
+            return Some(match fill {
+                Some(f) if bg.is_some() || !super::motif::readable(f, own) => on(f),
+                None if !super::motif::readable(self.theme.background, own) => self.theme.text,
+                _ => own,
+            });
+        }
         if lk.shadow && fill.is_some() {
             let sh = Color32::from_black_alpha(if self.theme.dark { 90 } else { 34 });
             match &outline {

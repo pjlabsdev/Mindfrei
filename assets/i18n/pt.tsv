@@ -1845,6 +1845,36 @@ Cyber 2	Ciber 2
 Cyber 3	Ciber 3
 Cyber 4	Ciber 4
 Cyber 5	Ciber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Criativos
+Vom Design	Do design
+Liniennetz	Mapa do metrô
+Sternbild	Constelação
+Buntglas	Vitral
+Platine	Placa de circuito
+Pinnwand	Quadro de cortiça
+Risodruck	Impressão riso
+Tiefsee	Mar profundo
+Herbarium	Herbário
+Leuchtreklame	Letreiro de néon
+Höhenlinien	Curvas de nível
+Faltpapier	Papel dobrado
+Kintsugi	Kintsugi
+Stickerei	Bordado
+Konstruktionsplan	Desenho técnico
+Pixelwelt	Mundo pixel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Relatório anual
+Kennzahlen	Indicadores
+Meilensteine	Marcos
+Börsenkurs	Cotação da bolsa
+Skyline	Horizonte urbano
+Aktenregister	Pastas de arquivo
+Kontobuch	Livro-caixa
+Marmor	Mármore
+Nadelstreifen	Risca de giz
+Welthandel	Comércio mundial
+Plakatraster	Grade de cartaz
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
@@ -2518,6 +2548,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: linha com as seman
 Gantt: Heute-Linie ein/aus	Gantt: linha de hoje liga/desliga
 Gantt: Jahr ein/aus	Gantt: ano liga/desliga
 Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
+„KW“ vor der Wochenzahl	“S” antes do número da semana
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “S” antes do número da semana liga/desliga
+Beschriftung der Kalenderwochen	Rótulo das semanas do calendário
 Zoom beim Öffnen:	Zoom ao abrir:
 Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
@@ -3527,3 +3560,11 @@ Vorheriger	Anterior
 Nächster	Próximo
 Seite {seite} von {seiten}	Página {seite} de {seiten}
 Jetzt ausrichten	Alinhar agora
+Zuletzt geöffnete Mindmaps	Mapas mentais recentes
+Zuletzt geöffnete Mindmaps merken und anzeigen	Lembrar e mostrar os mapas mentais recentes
+Liste leeren	Limpar lista
+Aus Liste entfernen	Remover da lista
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	Quando desativado, a lista desaparece em todos os lugares e novos arquivos não são adicionados. “Limpar lista” também remove as entradas existentes; os arquivos permanecem.
+Zuletzt geöffnet	Última abertura
+Heute, {}	Hoje, {}
+Gestern, {}	Ontem, {}

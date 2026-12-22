@@ -257,6 +257,8 @@ impl Check {
         c.frames("Rückfrage");
         c.app.confirm = false;
         c.app.pending = Pending::None;
+        c.app.recent = vec!["/Users/Beta/Plan.mm".into()];
+        c.app.recent_times.insert(c.app.recent[0].clone(), chrono::Utc::now().timestamp());
         for p in [backstage::Page::Home, backstage::Page::New, backstage::Page::Open, backstage::Page::Info, backstage::Page::SaveAs, backstage::Page::Export, backstage::Page::Print] {
             c.app.backstage = Some(p);
             c.frames("Datei");
