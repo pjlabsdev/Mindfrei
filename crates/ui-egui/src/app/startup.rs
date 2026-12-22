@@ -57,7 +57,7 @@ impl Mindfrei {
         let themes = theme::themes();
         settings.behaviour.apply();
         let mut app = Self {
-            s: Session::new(welcome_map()),
+            s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
             quick: settings.quick.clone(),
             quick_dlg: None,
