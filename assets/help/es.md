@@ -558,7 +558,7 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 **Guardar como PDF** crea un PDF con la misma configuración.
 
-**Impresión rápida**, en el menú **⋯** de la barra de título, imprime sin pasar por la página de impresión, con la última impresora elegida.
+**Impresión rápida**, en el menú **⋯** de la barra de título, imprime una copia sin pasar por la página de impresión, con la última impresora elegida.
 
 # Buscar, reemplazar, ortografía {#suchen}
 

@@ -558,7 +558,7 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 **Save as PDF** creates a PDF with the same settings.
 
-**Quick print** in the **⋯** menu of the title bar prints without the detour via the print page, on the printer you chose last.
+**Quick print** in the **⋯** menu of the title bar prints one copy without the detour via the print page, on the printer you chose last.
 
 # Find, replace, spelling {#suchen}
 

@@ -33,7 +33,12 @@ pub(super) fn command(s: &mut Session, p: &Json) -> Result<Json> {
 
 fn run(s: &mut Session, steps: &[Step], starts: &[NodeId]) -> Result<(NodeId, usize)> {
     let (mut focus, mut topics) = (s.sel, 0);
+    let page = (s.map.page_index, s.map.page_count());
     for &start in starts {
+        // die Nummern der Themen gelten nur auf ihrer Seite
+        if (s.map.page_index, s.map.page_count()) != page {
+            return Err("Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal".into());
+        }
         // ein früherer Durchgang kann das Thema gelöscht haben
         if !s.map.nodes[start].alive {
             continue;
@@ -56,16 +61,7 @@ fn one(s: &mut Session, step: &Step, focus: NodeId) -> Result<NodeId> {
     let target = step.at.follow(&s.map, focus).ok_or("das Thema dafür fehlt")?;
     let mut p = if step.params.is_null() { json!({}) } else { step.params.clone() };
     let o = p.as_object_mut().ok_or("ungültige Parameter")?;
-    for key in topic_params(&step.cmd).iter().chain(&["id"]) {
-        if let Some(v) = o.get_mut(*key) {
-            *v = resolve(&s.map, focus, v)?;
-        }
-    }
-    if let Some(list) = o.get_mut("ids").and_then(Json::as_array_mut) {
-        for v in list {
-            *v = resolve(&s.map, focus, v)?;
-        }
-    }
+    refs::to_numbers(&s.map, &step.cmd, focus, o)?;
     let named = ["path", "find"].iter().any(|k| o.contains_key(*k));
     if !for_map(&step.cmd) && !named {
         o.insert("id".into(), json!(target));
@@ -76,15 +72,4 @@ fn one(s: &mut Session, step: &Step, focus: NodeId) -> Result<NodeId> {
     // die Meldung beginnt mit der id des Befehls, die sagt hier niemandem etwas
     let out = s.execute(&step.cmd, p).map_err(|e| e.strip_prefix(&format!("{}: ", step.cmd)).map(str::to_string).unwrap_or(e))?;
     Ok(next_focus(&s.map, &step.cmd, &out, focus, target, parent))
-}
-
-/// `{"at": Weg}` → id; alles andere bleibt, wie es ist.
-fn resolve(map: &Map, focus: NodeId, v: &Json) -> Result<Json> {
-    match v.get("at") {
-        Some(way) => {
-            let way: Way = serde_json::from_value(way.clone()).map_err(|e| e.to_string())?;
-            Ok(json!(way.follow(map, focus).ok_or("ein anderes Thema dafür fehlt")?))
-        }
-        None => Ok(v.clone()),
-    }
 }

@@ -3337,6 +3337,8 @@ Schritt {} ({}) geht hier nicht: {}	L’étape {} ({}) est impossible ici : {}
 in einem Makro nicht erlaubt	non autorisé dans une macro
 das Thema dafür fehlt	le sujet concerné est absent
 ein anderes Thema dafür fehlt	un autre sujet nécessaire est absent
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	La macro change de page et ne fonctionne donc que pour un sujet à la fois
+die Beziehung dafür fehlt	la relation concernée est absente
 ungültige Parameter	paramètres non valides
 Name des Makros fehlt	il manque le nom de la macro
 Das Makro hat keine Schritte	La macro n’a aucune étape
@@ -3348,7 +3350,7 @@ Die Makros werden zu groß (höchstens 4 MB)	Les macros deviennent trop volumine
 {}: Datei zu groß	{} : fichier trop volumineux
 {}: kein gültiges JSON ({})	{} : JSON non valide ({})
 Schnelldruck	Impression rapide
-An den Drucker gesendet	Envoyé à l’imprimante
+An „{}“ gesendet	Envoyé à « {} »
 Kein Drucker gefunden	Aucune imprimante trouvée
 Druckauftrag wird gesendet …	Envoi de la tâche d’impression …
 Sendet an „{}“	Envoie à « {} »

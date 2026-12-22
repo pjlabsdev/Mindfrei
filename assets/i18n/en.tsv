@@ -3337,6 +3337,8 @@ Schritt {} ({}) geht hier nicht: {}	Step {} ({}) does not work here: {}
 in einem Makro nicht erlaubt	not allowed in a macro
 das Thema dafür fehlt	its topic is missing
 ein anderes Thema dafür fehlt	another topic it needs is missing
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	The macro changes the page, so it only works for one topic at a time
+die Beziehung dafür fehlt	its relationship is missing
 ungültige Parameter	invalid parameters
 Name des Makros fehlt	the macro needs a name
 Das Makro hat keine Schritte	The macro has no steps
@@ -3348,7 +3350,7 @@ Die Makros werden zu groß (höchstens 4 MB)	The macros are getting too large (a
 {}: Datei zu groß	{}: file too large
 {}: kein gültiges JSON ({})	{}: not valid JSON ({})
 Schnelldruck	Quick print
-An den Drucker gesendet	Sent to the printer
+An „{}“ gesendet	Sent to “{}”
 Kein Drucker gefunden	No printer found
 Druckauftrag wird gesendet …	Sending the print job …
 Sendet an „{}“	Sends to “{}”

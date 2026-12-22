@@ -19,8 +19,8 @@ pub struct PrintUi {
     pub printer: Option<String>,
     pub sides: Sides,
     copies: u16,
-    /// Papier im Drucker; `None` = wie die Seiten
-    paper: Option<&'static str>,
+    /// Papier im Drucker (Kennung aus `page::PAPERS`); `None` = wie die Seiten
+    pub paper: Option<&'static str>,
     list: Vec<Printer>,
     /// Zeitpunkt der letzten Suche
     listed: Option<f64>,
@@ -28,12 +28,14 @@ pub struct PrintUi {
     search: Option<Shared<Result<Vec<Printer>, String>>>,
     /// Schnelldruck, sobald die Drucker gefunden sind
     queued: bool,
-    sending: Option<Shared<Result<(), String>>>,
+    /// Auftrag unterwegs; das Ergebnis nennt den Drucker
+    sending: Option<Shared<Result<String, String>>>,
 }
 
 impl PrintUi {
-    pub fn new(printer: Option<String>, sides: Sides) -> Self {
-        PrintUi { printer, sides, copies: 1, paper: None, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
+    pub fn new(printer: Option<String>, sides: Sides, paper: Option<&str>) -> Self {
+        let paper = paper.and_then(|id| crate::page::PAPERS.iter().find(|p| p.id == id)).map(|p| p.id);
+        PrintUi { printer, sides, copies: 1, paper, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
     }
 
     /// Der Drucker, an den es geht: der gewählte, sonst der erste (Standarddrucker).
@@ -67,7 +69,7 @@ impl Mindfrei {
     pub(super) fn print_tick(&mut self) {
         if let Some(r) = PrintUi::poll(&mut self.printing.sending) {
             self.status = match r {
-                Ok(()) => "An den Drucker gesendet".into(),
+                Ok(name) => format!("An „{name}“ gesendet"),
                 Err(e) => format!("Drucken fehlgeschlagen: {}", tr_dyn(&e)),
             };
         }
@@ -77,8 +79,17 @@ impl Mindfrei {
                 Err(e) => (Vec::new(), Some(e)),
             };
             if std::mem::take(&mut self.printing.queued) {
-                self.print_now();
+                self.print_now(1);
             }
+        }
+    }
+
+    /// Beim Beenden: Wer gleich nach „Drucken“ schließt, bekommt seinen Ausdruck trotzdem.
+    pub(super) fn finish_printing(&mut self, limit: std::time::Duration) {
+        let start = std::time::Instant::now();
+        while (self.printing.sending.is_some() || self.printing.queued) && start.elapsed() < limit {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            self.print_tick();
         }
     }
 
@@ -92,7 +103,8 @@ impl Mindfrei {
         self.printing.search = Some(PrintUi::spawn(ctx, printer::printers));
     }
 
-    /// Schnelldruck: sendet ohne Rückfrage an den gewählten Drucker und sucht ihn vorher, wenn nötig.
+    /// Schnelldruck: sendet ein Exemplar ohne Rückfrage an den gewählten Drucker und sucht ihn
+    /// vorher, wenn nötig.
     pub(super) fn quick_print(&mut self) {
         let ctx = self.ctx.clone().unwrap_or_default();
         self.find_printers(&ctx);
@@ -100,13 +112,13 @@ impl Mindfrei {
             self.printing.queued = true;
             self.status = "Suche nach Druckern …".into();
         } else {
-            self.print_now();
+            self.print_now(1);
         }
     }
 
     /// Die Auswahl an den gewählten Drucker senden.
-    fn print_now(&mut self) {
-        let Some(name) = self.printing.current().map(|p| p.name.clone()) else {
+    fn print_now(&mut self, copies: u16) {
+        let Some(to) = self.printing.current().cloned() else {
             self.status = "Kein Drucker gefunden".into();
             return;
         };
@@ -121,15 +133,15 @@ impl Mindfrei {
             }
         };
         let job = Job {
-            printer: name,
+            printer: to.name,
             title: self.s.map.nodes[self.s.map.root].text.clone(),
-            copies: self.printing.copies,
+            copies,
             sides: self.printing.sides,
             paper: self.printing.paper.map(str::to_string),
         };
         self.status = "Druckauftrag wird gesendet …".into();
         let ctx = self.ctx.clone().unwrap_or_default();
-        self.printing.sending = Some(PrintUi::spawn(&ctx, move || printer::submit(&pdf, &job)));
+        self.printing.sending = Some(PrintUi::spawn(&ctx, move || printer::submit(&pdf, &job).map(|()| to.label)));
     }
 
     /// Oberster Teil der Druckseite: Knopf „Drucken“ und die Wahl des Druckers; `true` = gesendet.
@@ -147,7 +159,9 @@ impl Mindfrei {
         let mut sent = false;
         ui.add_enabled_ui(to.is_some() && !busy, |ui| {
             if backstage::tile_row_text(ui, k, Icon::Print, tr("Drucken"), &hint).clicked() {
-                self.print_now();
+                // die Zahl der Kopien gilt nur für diesen Auftrag
+                let copies = std::mem::replace(&mut self.printing.copies, 1);
+                self.print_now(copies);
                 sent = true;
             }
         });
@@ -204,7 +218,7 @@ impl PrintUi {
     /// Zwei Drucker ohne echte Suche.
     pub(super) fn sample() -> Self {
         let p = |name: &str, default| Printer { name: name.into(), label: name.into(), default };
-        PrintUi { list: vec![p("Alpha", true), p("Beta", false)], ..PrintUi::new(None, Sides::One) }
+        PrintUi { list: vec![p("Alpha", true), p("Beta", false)], ..PrintUi::new(None, Sides::One, None) }
     }
 }
 
@@ -247,6 +261,23 @@ mod tests {
         }
         assert!(a.printing.search.is_none());
         assert!(texts.iter().any(|t| t == "Sendet an „Alpha“"), "{texts:?}");
+    }
+
+    /// Beim Beenden wartet die App auf den Auftrag, aber nicht ewig.
+    #[test]
+    fn closing_waits_for_the_print_job() {
+        let ms = std::time::Duration::from_millis;
+        let mut a = headless::app(Map::new("Plan"));
+        a.finish_printing(ms(60_000));
+        a.printing.sending = Some(PrintUi::spawn(&egui::Context::default(), move || {
+            std::thread::sleep(ms(80));
+            Ok("Alpha".into())
+        }));
+        a.finish_printing(ms(60_000));
+        assert!(a.printing.sending.is_none() && a.status == "An „Alpha“ gesendet", "{}", a.status);
+        a.printing.sending = Some(Default::default());
+        a.finish_printing(ms(40));
+        assert!(a.printing.sending.is_some());
     }
 
     /// Schnelldruck wartet auf die Suche und sendet dann genau einmal.

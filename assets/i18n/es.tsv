@@ -3337,6 +3337,8 @@ Schritt {} ({}) geht hier nicht: {}	El paso {} ({}) no es posible aquí: {}
 in einem Makro nicht erlaubt	no permitido en una macro
 das Thema dafür fehlt	falta el tema correspondiente
 ein anderes Thema dafür fehlt	falta otro tema que necesita
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	La macro cambia de página, por lo que solo funciona con un tema cada vez
+die Beziehung dafür fehlt	falta la relación correspondiente
 ungültige Parameter	parámetros no válidos
 Name des Makros fehlt	falta el nombre de la macro
 Das Makro hat keine Schritte	La macro no tiene pasos
@@ -3348,7 +3350,7 @@ Die Makros werden zu groß (höchstens 4 MB)	Las macros ocupan demasiado (como m
 {}: Datei zu groß	{}: archivo demasiado grande
 {}: kein gültiges JSON ({})	{}: JSON no válido ({})
 Schnelldruck	Impresión rápida
-An den Drucker gesendet	Enviado a la impresora
+An „{}“ gesendet	Enviado a «{}»
 Kein Drucker gefunden	No se encontró ninguna impresora
 Druckauftrag wird gesendet …	Enviando el trabajo de impresión …
 Sendet an „{}“	Envía a «{}»

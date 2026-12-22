@@ -165,25 +165,24 @@ impl Session {
 
     /// Schritt, den die Oberfläche ohne Befehl ausgeführt hat; er gehört zum letzten Verlaufsschritt.
     pub fn rec_append(&mut self, cmd: &str, id: NodeId, params: Json) {
-        let mut p = params;
-        if let Some(o) = p.as_object_mut() {
-            o.insert("id".into(), json!(id));
-        }
-        let ticket = self.rec_prepare(cmd, id, &p);
+        let ticket = self.rec_prepare(cmd, id, &with_id(cmd, id, params));
         self.rec_done(ticket, &Json::Null, true);
     }
 
     /// Die Oberfläche hat gerade etwas ohne Befehl geändert (Tippen, Ziehen): als diesen Befehl
     /// aufzeichnen. Er gehört zum letzten Verlaufsschritt; beim Weitertippen zählt nur der letzte Stand.
     pub fn rec_typed(&mut self, cmd: &str, id: NodeId, params: Json) {
-        let Some(r) = self.recorder.as_mut().filter(|r| !r.busy) else { return };
-        let steps = r.len();
-        let last = r.groups.last_mut().and_then(|g| g.steps.last_mut());
-        if let Some(x) = last.filter(|x| x.target == id && x.step.cmd == cmd && same_property(&x.step.params, &params)) {
-            x.step.params = params;
-            return;
+        let Some(steps) = self.recorder.as_ref().filter(|r| !r.busy).map(Recorder::len) else { return };
+        let ticket = self.rec_prepare(cmd, id, &with_id(cmd, id, params));
+        if let (Some(Some(w)), Some(r)) = (&ticket.0, self.recorder.as_mut()) {
+            let last = r.groups.last_mut().and_then(|g| g.steps.last_mut());
+            if let Some(x) = last.filter(|x| x.target == id && x.step.cmd == cmd && same_property(&x.step.params, &w.step.params)) {
+                x.step.params.clone_from(&w.step.params);
+                r.busy = false;
+                return;
+            }
         }
-        self.rec_append(cmd, id, params);
+        self.rec_done(ticket, &Json::Null, true);
         if let Some(r) = self.recorder.as_mut().filter(|r| r.len() > steps) {
             if let Some(g) = r.groups.last_mut() {
                 g.skipped = false;
@@ -207,29 +206,12 @@ impl Session {
         let has_id = !own_id(cmd) && params.get("id").is_some_and(|v| !v.is_null());
         let mut p = params.clone();
         if let Some(o) = p.as_object_mut() {
-            let way = |v: &Json| match v.as_u64().map(|n| n as usize) {
-                Some(n) if alive(n) => json!({"at": Way::between(map, focus, n)}),
-                _ => v.clone(),
-            };
             if !own_id(cmd) {
                 o.remove("id");
             }
+            refs::to_ways(map, cmd, focus, o);
             if has_id && for_map(cmd) {
-                o.insert("id".into(), way(&json!(target)));
-            }
-            for key in topic_params(cmd) {
-                if let Some(v) = o.get_mut(*key) {
-                    *v = way(v);
-                }
-            }
-            if let Some(list) = o.get_mut("ids").and_then(Json::as_array_mut) {
-                list.iter_mut().for_each(|v| *v = way(v));
-            }
-            if let Some(v) = column_param(cmd).and_then(|key| o.get_mut(key)) {
-                let name = v.as_u64().map(|n| n as usize).filter(|&n| alive(n)).map(|n| map.nodes[n].text.trim()).filter(|t| !t.is_empty());
-                if let Some(t) = name {
-                    *v = json!(t);
-                }
+                o.insert("id".into(), json!({"at": Way::between(map, focus, target)}));
             }
         }
         // `path` und `find` nennen das Thema schon selbst
@@ -291,6 +273,14 @@ impl Session {
             r.redo();
         }
     }
+}
+
+/// Nennt das Thema in den Parametern, wenn der Befehl an einem hängt.
+fn with_id(cmd: &str, id: NodeId, mut params: Json) -> Json {
+    if let Some(o) = params.as_object_mut().filter(|_| !for_map(cmd)) {
+        o.insert("id".into(), json!(id));
+    }
+    params
 }
 
 /// Dieselben Parameter, nur mit anderen Zahlen oder Farben (wie beim Ziehen an einem Regler)?

@@ -51,6 +51,10 @@ impl Probe {
                 app.s.execute("node.comment", json!({"id": id, "text": text})).unwrap();
             }
         }
+        // Kennungen, die erst ein Klick vergibt, hingen von der Nummer des Themas ab (siehe `check_macro`)
+        for id in app.s.map.preorder() {
+            app.s.map.ensure_uid(id);
+        }
         app.s.sel = 3;
         if tab == ribbon::IM_TAB {
             app.s.map.nodes[3].image = Some(headless::sample_picture());
@@ -176,7 +180,24 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
     }
 }
 
-/// Spielt sich die Änderung seit `before` als Makro genauso ab?
+/// Dieselbe Map mit anderen Nummern für Themen und Beziehungen.
+fn renumber(s: &mut Session) {
+    let last = s.map.nodes.len() - 1;
+    s.map.nodes.reverse();
+    for n in &mut s.map.nodes {
+        n.parent = n.parent.map(|p| last - p);
+        n.children.iter_mut().for_each(|c| *c = last - *c);
+    }
+    s.map.root = last - s.map.root;
+    s.sel = last - s.sel;
+    s.map.arrows.reverse();
+    for a in &mut s.map.arrows {
+        (a.from, a.to) = (last - a.from, last - a.to);
+    }
+}
+
+/// Spielt sich die Änderung seit `before` als Makro genauso ab, auch wenn die Themen und
+/// Beziehungen andere Nummern haben?
 fn check_macro(before: Session, app: &mut Mindfrei) -> Result<(), String> {
     let Some(r) = app.s.recorder.take().filter(|_| app.s.map != before.map) else { return Ok(()) };
     if r.is_empty() || r.skipped() > 0 {
@@ -184,14 +205,21 @@ fn check_macro(before: Session, app: &mut Mindfrei) -> Result<(), String> {
     }
     let mut again = before;
     again.recorder = None;
+    renumber(&mut again);
     again.execute("macro.save", json!({"name": "Probe", "steps": r.steps(), "replace": true}))?;
     again.execute("macro.run", json!({"name": "Probe"}))?;
-    // wo das Blatt liegt, hält die Oberfläche erst beim Zeigen fest
-    let unpinned = |mut m: Map| {
+    let plain = |mut m: Map| {
+        let mut pages = std::mem::take(&mut m.pages);
+        for m in pages.iter_mut().map(|p| &mut p.map).chain([&mut m]) {
+            m.compact();
+            m.arrows.sort_by_cached_key(|a| json!(a).to_string());
+        }
+        m.pages = pages;
+        // wo das Blatt liegt, hält die Oberfläche erst beim Zeigen fest
         m.style.page = m.style.page.as_deref().map(|p| crate::page::PageSetup { pin: None, ..crate::page::PageSetup::decode(p) }.encode());
         m
     };
-    if unpinned(again.map) == unpinned(app.s.map.clone()) { Ok(()) } else { Err(format!("ergibt etwas anderes: {}", json!(r.steps()))) }
+    if plain(again.map) == plain(app.s.map.clone()) { Ok(()) } else { Err(format!("ergibt etwas anderes: {}", json!(r.steps()))) }
 }
 
 /// Klickt nacheinander auf die Punkte `path` (Schaltfläche, dann Menüeintrag); hat sich nach dem

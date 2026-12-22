@@ -558,7 +558,7 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 **Enregistrer en PDF** crée un PDF avec les mêmes réglages.
 
-**Impression rapide**, dans le menu **⋯** de la barre de titre, imprime sans passer par la page d’impression, sur la dernière imprimante choisie.
+**Impression rapide**, dans le menu **⋯** de la barre de titre, imprime un exemplaire sans passer par la page d’impression, sur la dernière imprimante choisie.
 
 # Rechercher, remplacer, orthographe {#suchen}
 

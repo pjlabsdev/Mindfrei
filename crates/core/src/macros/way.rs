@@ -14,7 +14,7 @@ pub struct Way {
     pub down: Vec<usize>,
 }
 
-fn is_zero<T: Default + PartialEq>(n: &T) -> bool {
+pub(super) fn is_zero<T: Default + PartialEq>(n: &T) -> bool {
     *n == T::default()
 }
 

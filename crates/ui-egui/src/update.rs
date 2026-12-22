@@ -189,7 +189,7 @@ fn fetch(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
         }
     }
     let mut resp = req.call().map_err(|e| format!("Download fehlgeschlagen: {e}"))?;
-    let mut out = Vec::with_capacity(a.size as usize);
+    let mut out = Vec::with_capacity(a.size.min(MAX_DOWNLOAD) as usize);
     let mut reader = resp.body_mut().with_config().limit(MAX_DOWNLOAD).reader();
     let mut buf = [0u8; 64 * 1024];
     loop {

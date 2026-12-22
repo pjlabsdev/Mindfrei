@@ -50,6 +50,11 @@ impl eframe::App for Mindfrei {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         self.save_settings(storage);
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.finish_printing(std::time::Duration::from_secs(20));
+    }
 }
 
 impl Mindfrei {
@@ -282,6 +287,8 @@ impl Mindfrei {
             printer: self.printing.printer.clone(),
             #[cfg(not(target_arch = "wasm32"))]
             print_sides: self.printing.sides,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_paper: self.printing.paper.map(str::to_string),
             custom_keys: self.custom_keys.clone(),
             outline_narrow: self.outline_narrow,
             gantt_today: self.gantt.today,

@@ -227,6 +227,68 @@ fn topics_in_params_are_relative() {
     assert_eq!(s.map.nodes[b2].parent, Some(b1));
 }
 
+/// Eine Beziehung heißt im Makro nach ihren beiden Themen, nicht nach ihrer Nummer in der Map.
+#[test]
+fn arrows_go_by_their_topics() {
+    let (mut s, [a, b, c]) = session();
+    run(&mut s, "arrow.add", json!({"from": c, "to": b, "label": "alt"}));
+    let (a1, a2, b1, b2) = (child(&s, a, 0), child(&s, a, 1), child(&s, b, 0), child(&s, b, 1));
+    s.sel = a1;
+    run(&mut s, "macro.record", json!({}));
+    let i = run(&mut s, "arrow.add", json!({"from": a1, "to": a2}))["index"].clone();
+    run(&mut s, "arrow.set", json!({"index": i, "color": "#ff0000"}));
+    run(&mut s, "arrow.style", json!({"indices": [i], "dash": "dot"}));
+    run(&mut s, "text.format", json!({"part": "arrow", "index": i, "bold": true}));
+    s.checkpoint("Eigenschaften");
+    for t in ["d", "da", "dann"] {
+        s.map.arrows[1].label = t.into();
+        s.rec_typed("arrow.set", a1, json!({"index": i, "label": t}));
+    }
+    run(&mut s, "arrow.set", json!({"index": i, "from": a2, "to": a1}));
+    assert_eq!(run(&mut s, "macro.stop", json!({"name": "Pfeil"})), json!({"name": "Pfeil", "steps": 6, "skipped": 0}));
+
+    let before = s.map.arrows.clone();
+    run(&mut s, "macro.run", json!({"name": "Pfeil", "id": b1}));
+    assert_eq!(s.map.arrows[..2], before[..]);
+    let (old, new) = (&s.map.arrows[1], &s.map.arrows[2]);
+    assert_eq!((new.from, new.to, new.label.as_str(), new.color.as_deref()), (b2, b1, "dann", Some("#ff0000")));
+    assert_eq!((&new.look, new.look.is_some()), (&old.look, true));
+    // noch einmal: gemeint ist immer die gerade angelegte
+    run(&mut s, "macro.run", json!({"name": "Pfeil", "id": b1}));
+    assert_eq!((s.map.arrows.len(), &s.map.arrows[3]), (4, &s.map.arrows[2]));
+
+    // ohne Beziehung an dieser Stelle bleibt die Map, wie sie ist
+    s.sel = a1;
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "arrow.remove", json!({"index": 1}));
+    run(&mut s, "macro.stop", json!({"name": "Pfeil weg"}));
+    let before = s.map.clone();
+    let e = s.execute("macro.run", json!({"name": "Pfeil weg", "id": a1})).unwrap_err();
+    assert!(e.contains("die Beziehung dafür fehlt") && s.map == before, "{e}");
+    run(&mut s, "macro.run", json!({"name": "Pfeil weg", "id": b1}));
+    assert_eq!(s.map.arrows.len(), 2);
+}
+
+/// „Diese Seite“ ist beim Abspielen die dann gezeigte; auf eine neue Seite geht es nur einzeln.
+#[test]
+fn the_shown_page() {
+    let (mut s, [a, b, _]) = session();
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "page.add", json!({}));
+    let i = s.map.page_index;
+    run(&mut s, "page.rename", json!({"index": i, "title": "Ideen"}));
+    let root = s.map.root;
+    run(&mut s, "node.addChild", json!({"id": root, "text": "Erste"}));
+    run(&mut s, "macro.stop", json!({"name": "Ideenseite"}));
+    run(&mut s, "macro.run", json!({"name": "Ideenseite"}));
+    assert_eq!((s.map.page_index, s.map.page_titles()[1..].to_vec()), (2, vec!["Ideen".to_string(); 2]));
+    assert_eq!(texts(&s, s.map.root), ["Erste"]);
+    run(&mut s, "page.switch", json!({"index": 0}));
+    let before = s.map.clone();
+    assert!(s.execute("macro.run", json!({"name": "Ideenseite", "ids": [a, b]})).unwrap_err().contains("wechselt die Seite"));
+    assert!(s.map == before);
+}
+
 /// Eine Karte in eine Spalte ziehen meint die Spalte mit diesem Namen, auch in einer anderen Map.
 #[test]
 fn columns_go_by_name() {

@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 mod play;
 mod record;
+mod refs;
 mod store;
 mod way;
 pub use record::Recorder;
@@ -68,28 +69,6 @@ fn for_map(cmd: &str) -> bool {
 /// Befehle, deren `id` kein Thema nennt, sondern eine Vorlage.
 fn own_id(cmd: &str) -> bool {
     cmd.starts_with("sheet.")
-}
-
-/// Parameter, die andere Themen nennen (außer `id` und `ids`).
-fn topic_params(cmd: &str) -> &'static [&'static str] {
-    match cmd {
-        "arrow.add" | "arrow.set" | "task.link" | "task.unlink" => &["from", "to"],
-        "format.copyFrom" => &["from"],
-        "node.reparent" => &["parent"],
-        "node.linkTo" | "node.linkBoth" => &["target"],
-        "node.copyInto" => &["to"],
-        "slide.set" => &["node"],
-        _ => &[],
-    }
-}
-
-/// Parameter, der eine Spalte nennt: Ihr Name gilt in jeder Map, ihre Stelle nicht.
-fn column_param(cmd: &str) -> Option<&'static str> {
-    match cmd {
-        "kanban.move" | "kanban.sort" => Some("column"),
-        "brainstorm.idea" => Some("group"),
-        _ => None,
-    }
 }
 
 /// Thema, bei dem der nächste Schritt weitermacht: das vom Befehl gemeldete (neu angelegte), sonst
@@ -149,7 +128,7 @@ pub fn specs() -> Vec<CommandSpec> {
         spec(
             "macro.save",
             "Makro speichern",
-            "{name: string, steps: [{cmd: Befehl, at?: {up?: Ebenen hinauf, shift?: Nachbarn weiter (negativ: zurück), down?: [0-basierte Unterpunkte]}, params?: {…}}], replace?: bool} – `at` führt vom Thema des vorigen Schritts (nach dem Anlegen: vom neuen) zu dem dieses Schritts; auch Themen in `params` als {\"at\": {…}}",
+            "{name: string, steps: [{cmd: Befehl, at?: {up?: Ebenen hinauf, shift?: Nachbarn weiter (negativ: zurück), down?: [0-basierte Unterpunkte]}, params?: {…}}], replace?: bool} – `at` führt vom Thema des vorigen Schritts (nach dem Anlegen: vom neuen) zu dem dieses Schritts; auch Themen in `params` als {\"at\": {…}}, Beziehungen als index: {\"from\": {…}, \"to\": {…}}",
             |_, p| {
                 let steps: Vec<Step> = serde_json::from_value(p.get("steps").cloned().ok_or("`steps` fehlt")?).map_err(|e| format!("steps: {e}"))?;
                 let m = save(&path()?, need(p, "name")?, steps, replace(p))?;

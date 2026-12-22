@@ -558,7 +558,7 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 
 **Salvar como PDF** cria um PDF com as mesmas configurações.
 
-**Impressão rápida**, no menu **⋯** da barra de título, imprime sem passar pela página de impressão, na última impressora escolhida.
+**Impressão rápida**, no menu **⋯** da barra de título, imprime uma cópia sem passar pela página de impressão, na última impressora escolhida.
 
 # Localizar, substituir, ortografia {#suchen}
 

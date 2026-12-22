@@ -4,7 +4,7 @@ use super::sheets::Media;
 use super::*;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use winprint::printer::{FilePrinter as _, PrintOutcome, PrinterDevice, WinPdfPrinter};
-use winprint::ticket::{Copies, FeatureOptionPackWithPredefined as _, PredefinedDuplexType, PrintCapabilities, PrintTicketBuilder};
+use winprint::ticket::{Copies, FeatureOptionPackWithPredefined as _, PredefinedDuplexType, PredefinedPageOrientation, PrintCapabilities, PrintTicketBuilder};
 
 /// Verlangt ein Treiber mehr, bekommt er bei umgewandelten Seiten nur die ersten: 300 dpi gelten
 /// nur für das, was gerastert wird, Linien und Schrift bleiben Vektoren.
@@ -46,11 +46,12 @@ pub fn printers() -> Result<Vec<Printer>, String> {
 }
 
 pub fn submit(pdf: &[u8], job: &Job, media: &Media) -> Result<(), String> {
-    // Windows liest das PDF aus einer Datei; ihr Name erscheint in der Warteschlange
+    // Windows liest das PDF aus einer Datei; ihr Name erscheint in der Warteschlange. Mit dem
+    // Programmnamen davor kann er keiner der reservierten sein (CON, PRN …)
     let dir = std::env::temp_dir().join(format!("mindfrei-druck-{}-{}", std::process::id(), stamp()));
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let name: String = job.title.chars().map(|c| if "<>:\"/\\|?*.".contains(c) { '_' } else { c }).collect();
-    let path = dir.join(format!("{name}.pdf"));
+    let path = dir.join(format!("Mindfrei - {name}.pdf"));
     let sent = std::fs::write(&path, pdf).map_err(|e| format!("{}: {e}", path.display())).and_then(|()| apart(|| send(&path, job, media)));
     let _ = std::fs::remove_dir_all(&dir);
     sent
@@ -73,6 +74,10 @@ fn send(path: &std::path::Path, job: &Job, media: &Media) -> Result<(), String> 
             fits(s.width_in_micron(), s.height_in_micron()) || fits(s.height_in_micron(), s.width_in_micron())
         });
         b.merge(paper.ok_or("Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.")?).map_err(chain)?;
+        // die Seiten liegen schon hochkant, auch wenn der Drucker sonst auf Querformat steht
+        if let Some(o) = can.page_orientations().find(|o| o.as_predefined_name() == Some(PredefinedPageOrientation::Portrait)) {
+            b.merge(o).map_err(chain)?;
+        }
         let sides = match job.sides {
             Sides::One => PredefinedDuplexType::OneSided,
             Sides::LongEdge => PredefinedDuplexType::TwoSidedLongEdge,

@@ -558,7 +558,7 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
 
-**Schnelldruck** im Menü **⋯** der Titelleiste druckt ohne Umweg über die Druckseite, mit dem zuletzt gewählten Drucker.
+**Schnelldruck** im Menü **⋯** der Titelleiste druckt ein Exemplar ohne Umweg über die Druckseite, auf dem zuletzt gewählten Drucker.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 
