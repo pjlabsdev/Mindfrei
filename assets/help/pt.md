@@ -608,7 +608,7 @@ Uma macro grava alterações e as repete em outros tópicos, por exemplo uma cer
 
 Para executar, selecione os tópicos e clique na macro no menu **Macros**. Ela é aplicada a cada tópico selecionado, e um único desfazer reverte tudo. Se um passo não for possível em um tópico, o mapa fica inalterado.
 
-- São gravados comandos, textos e formatos, não o arrastar com o mouse.
+- É gravado o que altera o mapa: novos tópicos, textos, formatos e tópicos movidos. Abrir, salvar e exportar não são gravados.
 - **Exibir macros …** abre a lista para executar, renomear e excluir.
 - Na linha de comando: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
 

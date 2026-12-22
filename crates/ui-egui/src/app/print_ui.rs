@@ -175,7 +175,7 @@ impl Mindfrei {
             ui.label(tr("Kopien"));
             ui.add(syslook::number_field(&mut p.copies).range(1..=MAX_COPIES));
             ui.end_row();
-            ui.label(tr("Beidseitiger Druck"));
+            ui.label(tr("Beidseitig drucken"));
             syslook::combo("pj_printer_sides").width(270.0).selected_text(tr(p.sides.name())).show_ui(ui, |ui| {
                 for (s, name) in Sides::ALL {
                     ui.selectable_value(&mut p.sides, s, tr(name));
@@ -193,7 +193,8 @@ impl Mindfrei {
             });
             ui.end_row();
         });
-        ui.label(RichText::new(tr("Größere Seiten werden auf das Papier im Drucker verkleinert.")).small().color(k.dim));
+        ui.add_space(4.0);
+        ui.label(RichText::new(tr("Größere Seiten werden auf das Papier im Drucker verkleinert.")).size(12.0).color(k.dim));
         sent
     }
 }
@@ -229,6 +230,23 @@ mod tests {
         let mut a = headless::app(Map::new("Plan"));
         a.run("file.quickPrint");
         assert!(a.printing.sending.is_none() && a.status == "Kein Drucker gefunden");
+    }
+
+    /// Die Suche endet, während die Druckseite offen ist: Der Drucker steht im nächsten Bild da.
+    #[test]
+    fn search_result_reaches_the_open_print_page() {
+        let mut a = headless::app(Map::new("Plan"));
+        a.backstage = Some(backstage::Page::Print);
+        a.printing.search = Some(Arc::new(Mutex::new(Some(Ok(PrintUi::sample().list)))));
+        let ctx = a.ctx.clone().unwrap_or_default();
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 860.0))), ..Default::default() }, |root| a.frame_ui(root));
+        out.textures_delta.clear();
+        let mut texts = Vec::new();
+        for s in &out.shapes {
+            i18n_check::texts_of(&s.shape, &mut texts);
+        }
+        assert!(a.printing.search.is_none());
+        assert!(texts.iter().any(|t| t == "Sendet an „Alpha“"), "{texts:?}");
     }
 
     /// Schnelldruck wartet auf die Suche und sendet dann genau einmal.

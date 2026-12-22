@@ -608,7 +608,7 @@ A macro records changes and repeats them on other topics, for example a certain 
 
 To play it back, select the topics and click the macro in the **Macros** menu. It runs for every selected topic, and a single undo takes everything back. If a step does not work on a topic, the map stays unchanged.
 
-- Commands, texts and formats are recorded, dragging with the mouse is not.
+- Everything that changes the map is recorded: new topics, texts, formats and moved topics. Opening, saving and exporting are not.
 - **View macros …** opens the list for running, renaming and deleting.
 - On the command line: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
 

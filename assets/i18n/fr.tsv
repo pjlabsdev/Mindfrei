@@ -3311,15 +3311,19 @@ Makros anzeigen …	Afficher les macros …
 Makro{}	Macro{}
 Name:	Nom :
 Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Enregistrement en cours : chaque modification est enregistrée.
+● Aufnahme: 1 Schritt	● Enregistrement : 1 étape
 ● Aufnahme: {} Schritte	● Enregistrement : {} étapes
 Noch kein Schritt aufgezeichnet.	Aucune étape enregistrée pour l’instant.
+1 Schritt aufgezeichnet.	1 étape enregistrée.
 {} Schritte aufgezeichnet.	{} étapes enregistrées.
-{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.	{} modifications n’ont pas pu être enregistrées, par exemple un glissement à la souris.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Modifications qui n’ont pas pu être enregistrées : {}
+1 Schritt: {}	1 étape : {}
 {} Schritte: {}	{} étapes : {}
 Ein Makro mit diesem Namen gibt es schon.	Une macro porte déjà ce nom.
 Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Une macro répète les modifications enregistrées sur chaque sujet sélectionné.
 Noch keine Makros gespeichert.	Aucune macro sauvegardée pour l’instant.
 Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Supprimer la macro « {} » ? Cette action est irréversible.
+Makro „{}“ ausgeführt	Macro « {} » exécutée
 Makro „{}“ ausgeführt ({} Themen)	Macro « {} » exécutée ({} sujets)
 Makro „{}“ gespeichert	Macro « {} » sauvegardée
 Makro „{}“ nicht gefunden	Macro « {} » introuvable
@@ -3352,15 +3356,14 @@ Sendet an „{}“	Envoie à « {} »
 Suche nach Druckern …	Recherche d’imprimantes …
 {} (Standard)	{} (par défaut)
 Kopien	Copies
-Beidseitiger Druck	Impression recto verso
-Einseitiger Druck	Impression recto
-Seiten an langer Kante spiegeln	Retourner les pages sur les bords longs
-Seiten an kurzer Kante spiegeln	Retourner les pages sur les bords courts
+Beidseitig drucken	Imprimer en recto verso
+An langer Kante spiegeln	Retourner sur les bords longs
+An kurzer Kante spiegeln	Retourner sur les bords courts
 Papier im Drucker	Papier dans l’imprimante
 Wie die Seiten	Comme les pages
 Größere Seiten werden auf das Papier im Drucker verkleinert.	Les pages plus grandes sont réduites au papier de l’imprimante.
 Im PDF-Programm öffnen …	Ouvrir dans le lecteur PDF …
-Dort ansehen und mit allen Einstellungen des Druckers drucken	L’y consulter et imprimer avec tous les réglages de l’imprimante
+Ansehen und mit allen Einstellungen drucken	Consulter et imprimer avec tous les réglages
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	« {} » est absent : le système d’impression CUPS n’est pas installé.
 Das Drucksystem antwortet nicht.	Le système d’impression ne répond pas.
 PDF nicht lesbar: {}	PDF illisible : {}

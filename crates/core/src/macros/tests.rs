@@ -164,6 +164,35 @@ fn direct_changes_are_reported() {
     assert!(s.execute("macro.discard", json!({})).is_err());
 }
 
+/// Tippen in der Seitenleiste ändert die Map bei jedem Zeichen; im Makro steht nur der letzte Stand.
+#[test]
+fn typing_is_one_step() {
+    let (mut s, [a, b, _]) = session();
+    run(&mut s, "macro.record", json!({}));
+    let write = |s: &mut Session, id: NodeId, text: &str| {
+        s.checkpoint("Eigenschaften");
+        for (i, c) in text.char_indices() {
+            s.map.nodes[id].note = text[..i + c.len_utf8()].into();
+            s.rec_typed("node.set", id, json!({"note": s.map.nodes[id].note}));
+        }
+    };
+    write(&mut s, a, "Größe");
+    s.checkpoint("Eigenschaften");
+    s.map.nodes[a].link = Some("a.de".into());
+    s.rec_typed("node.set", a, json!({"link": "a.de"}));
+    let r = s.recorder.as_ref().unwrap();
+    assert_eq!((r.len(), r.skipped()), (2, 0), "{:?}", r.steps());
+    // jede Eingabe ist im Verlauf ein eigener Schritt, also auch hier
+    run(&mut s, "edit.undo", json!({}));
+    assert_eq!(s.recorder.as_ref().unwrap().len(), 1);
+    let child = child(&s, a, 0);
+    write(&mut s, child, "Kind");
+    run(&mut s, "macro.stop", json!({"name": "Getippt"}));
+    run(&mut s, "macro.run", json!({"name": "Getippt", "id": b}));
+    assert_eq!((s.map.nodes[b].note.as_str(), s.map.nodes[b].link.as_deref()), ("Größe", None));
+    assert_eq!(s.map.nodes[self::child(&s, b, 0)].note, "Kind");
+}
+
 /// Ein Regler schickt viele Zwischenwerte: Im Makro steht nur der letzte.
 #[test]
 fn sliders_are_one_step() {

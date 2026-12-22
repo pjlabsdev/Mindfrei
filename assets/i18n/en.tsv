@@ -3311,15 +3311,19 @@ Makros anzeigen …	View macros …
 Makro{}	Macro{}
 Name:	Name:
 Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Recording: every change you make is captured.
+● Aufnahme: 1 Schritt	● Recording: 1 step
 ● Aufnahme: {} Schritte	● Recording: {} steps
 Noch kein Schritt aufgezeichnet.	No steps recorded yet.
+1 Schritt aufgezeichnet.	1 step recorded.
 {} Schritte aufgezeichnet.	{} steps recorded.
-{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.	{} changes could not be recorded, for example dragging with the mouse.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Changes that could not be recorded: {}
+1 Schritt: {}	1 step: {}
 {} Schritte: {}	{} steps: {}
 Ein Makro mit diesem Namen gibt es schon.	A macro with this name already exists.
 Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	A macro repeats recorded changes on every selected topic.
 Noch keine Makros gespeichert.	No macros saved yet.
 Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Delete the macro “{}”? This cannot be undone.
+Makro „{}“ ausgeführt	Ran the macro “{}”
 Makro „{}“ ausgeführt ({} Themen)	Ran the macro “{}” ({} topics)
 Makro „{}“ gespeichert	Saved the macro “{}”
 Makro „{}“ nicht gefunden	Macro “{}” not found
@@ -3352,15 +3356,14 @@ Sendet an „{}“	Sends to “{}”
 Suche nach Druckern …	Looking for printers …
 {} (Standard)	{} (default)
 Kopien	Copies
-Beidseitiger Druck	Two-sided printing
-Einseitiger Druck	Print one-sided
-Seiten an langer Kante spiegeln	Flip pages on long edge
-Seiten an kurzer Kante spiegeln	Flip pages on short edge
+Beidseitig drucken	Print on both sides
+An langer Kante spiegeln	Flip on long edge
+An kurzer Kante spiegeln	Flip on short edge
 Papier im Drucker	Paper in the printer
 Wie die Seiten	Same as the pages
 Größere Seiten werden auf das Papier im Drucker verkleinert.	Larger pages are scaled down to the paper in the printer.
 Im PDF-Programm öffnen …	Open in the PDF viewer …
-Dort ansehen und mit allen Einstellungen des Druckers drucken	View it there and print with all printer settings
+Ansehen und mit allen Einstellungen drucken	View and print with all settings
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	“{}” is missing: the CUPS printing system is not installed.
 Das Drucksystem antwortet nicht.	The printing system is not responding.
 PDF nicht lesbar: {}	PDF not readable: {}

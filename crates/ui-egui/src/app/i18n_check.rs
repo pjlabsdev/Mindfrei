@@ -16,7 +16,7 @@ const GERMAN_WORDS: &[&str] = &[
     "Willkommen", "Guten", "Morgen", "Abend", "Tag", "Exportieren", "Importieren", "Papier", "Papierformat", "Hoch", "Quer", "Breite", "Höhe", "Ränder", "Wasserzeichen",
 ];
 
-fn texts_of(shape: &egui::Shape, out: &mut Vec<String>) {
+pub(super) fn texts_of(shape: &egui::Shape, out: &mut Vec<String>) {
     match shape {
         egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
         egui::Shape::Vec(v) => v.iter().for_each(|s| texts_of(s, out)),

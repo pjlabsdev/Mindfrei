@@ -608,7 +608,7 @@ Una macro graba cambios y los repite en otros temas, por ejemplo un formato dete
 
 Para ejecutarla, seleccione los temas y haga clic en la macro en el menú **Macros**. Se ejecuta en cada tema seleccionado y un solo deshacer lo revierte todo. Si un paso no es posible en un tema, el mapa queda sin cambios.
 
-- Se graban comandos, textos y formatos, no el arrastre con el ratón.
+- Se graba lo que cambia el mapa: temas nuevos, textos, formatos y temas movidos. Abrir, guardar y exportar no se graban.
 - **Ver macros …** abre la lista para ejecutar, cambiar el nombre y eliminar.
 - En la línea de comandos: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
 

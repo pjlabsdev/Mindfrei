@@ -62,7 +62,10 @@ impl Mindfrei {
         if let Some(v) = self.exec("macro.run", json!({"name": name, "ids": ids})) {
             self.multi.clear();
             self.reveal(self.s.sel);
-            self.status = trf("Makro „{}“ ausgeführt ({} Themen)", &[&name, &v["topics"].as_u64().unwrap_or(0)]);
+            self.status = match v["topics"].as_u64().unwrap_or(0) {
+                1 => trf("Makro „{}“ ausgeführt", &[&name]),
+                n => trf("Makro „{}“ ausgeführt ({} Themen)", &[&name, &n]),
+            };
         }
     }
 
@@ -129,8 +132,8 @@ impl Mindfrei {
         use syslook::Tips as _;
         let Some(n) = self.s.recorder.as_ref().map(|r| r.len()) else { return };
         ui.add_space(14.0);
-        let text = RichText::new(trf("● Aufnahme: {} Schritte", &[&n])).size(12.5).color(k.accent);
-        if ui.add(egui::Label::new(text).selectable(false).sense(egui::Sense::click())).tip(tr("Makro-Aufnahme beenden")).clicked() {
+        let text = if n == 1 { tr("● Aufnahme: 1 Schritt").to_string() } else { trf("● Aufnahme: {} Schritte", &[&n]) };
+        if ui.add(egui::Label::new(RichText::new(text).size(12.5).color(k.accent)).selectable(false).sense(egui::Sense::click())).tip(tr("Makro-Aufnahme beenden")).clicked() {
             self.run("macro.record");
         }
     }
@@ -158,6 +161,7 @@ impl Mindfrei {
             .button("Verwerfen", Role::Aside)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
+                    ui.set_min_height(26.0);
                     ui.label(tr("Name:"));
                     let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(290.0));
                     if ui.memory(|m| m.focused().is_none()) {
@@ -168,9 +172,13 @@ impl Mindfrei {
                     }
                 });
                 ui.add_space(6.0);
-                ui.label(if steps == 0 { tr("Noch kein Schritt aufgezeichnet.").to_string() } else { trf("{} Schritte aufgezeichnet.", &[&steps]) });
+                ui.label(match steps {
+                    0 => tr("Noch kein Schritt aufgezeichnet.").to_string(),
+                    1 => tr("1 Schritt aufgezeichnet.").to_string(),
+                    n => trf("{} Schritte aufgezeichnet.", &[&n]),
+                });
                 if skipped > 0 {
-                    ui.label(trf("{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.", &[&skipped]));
+                    ui.label(trf("Änderungen, die sich nicht aufzeichnen ließen: {}", &[&skipped]));
                 }
                 if exists {
                     ui.label(tr("Ein Makro mit diesem Namen gibt es schon."));
@@ -211,31 +219,35 @@ impl Mindfrei {
             .show(ctx, |ui| {
                 ui.label(tr("Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema."));
                 ui.add_space(8.0);
+                let k = Tok::palette(ui.visuals().dark_mode);
                 ui.horizontal_top(|ui| {
-                    egui::Frame::new().stroke(ui.visuals().widgets.noninteractive.bg_stroke).inner_margin(4.0).show(ui, |ui| {
-                        egui::ScrollArea::vertical().max_height(200.0).min_scrolled_height(200.0).auto_shrink([false, false]).max_width(280.0).show(ui, |ui| {
-                            for (i, m) in self.macros.list.iter().enumerate() {
-                                let r = ui.add(egui::Button::selectable(i == sel, m.name.as_str()).min_size(vec2(272.0, 24.0)));
-                                if r.clicked() {
-                                    sel = i;
-                                }
-                                twice |= r.double_clicked();
+                    ui.vertical(|ui| {
+                        ui.set_width(290.0);
+                        quick::list(ui, &k, "macro_list", 200.0, self.macros.list.len().max(1), |ui, i, w| {
+                            let Some(m) = self.macros.list.get(i) else {
+                                let r = ui.allocate_exact_size(vec2(w, 24.0), egui::Sense::hover()).0;
+                                ui.painter().text(pos2(r.left() + 8.0, r.center().y), egui::Align2::LEFT_CENTER, tr("Noch keine Makros gespeichert."), egui::FontId::proportional(13.0), k.dim);
+                                return;
+                            };
+                            let r = macro_row(ui, &k, w, &m.name, i == sel);
+                            if r.clicked() {
+                                sel = i;
                             }
-                            if !some {
-                                ui.label(RichText::new(tr("Noch keine Makros gespeichert.")).weak());
-                            }
+                            twice |= r.double_clicked();
                         });
                     });
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 8.0;
-                        let size = vec2(110.0, 26.0);
-                        rename = ui.add_enabled(some, egui::Button::new(tr("Umbenennen")).min_size(size)).clicked();
-                        delete = ui.add_enabled(some, egui::Button::new(tr("Löschen")).min_size(size)).clicked();
+                        let mut button = |text| ui.add_enabled_ui(some, |ui| ui.add_sized([118.0, 26.0], egui::Button::new(text))).inner.clicked();
+                        rename = button(tr("Umbenennen"));
+                        delete = button(tr("Löschen"));
                     });
                 });
                 if let Some(m) = self.macros.list.get(sel) {
                     ui.add_space(6.0);
-                    ui.label(RichText::new(trf("{} Schritte: {}", &[&m.steps.len(), &summary(m)])).weak());
+                    let what = summary(m);
+                    let text = if m.steps.len() == 1 { trf("1 Schritt: {}", &[&what]) } else { trf("{} Schritte: {}", &[&m.steps.len(), &what]) };
+                    ui.label(RichText::new(text).weak());
                 }
                 if let Some(e) = &error {
                     ui.colored_label(ui.visuals().error_fg_color, tr_dyn(e));
@@ -315,6 +327,20 @@ impl MacroUi {
         .map(|(list, dlg)| MacroUi { list, dlg: Some(dlg) })
         .collect()
     }
+}
+
+/// Zeile in der Liste der Makros.
+fn macro_row(ui: &mut egui::Ui, k: &Tok, w: f32, name: &str, on: bool) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(w, 24.0), egui::Sense::click());
+    if on || resp.hovered() {
+        ui.painter().rect_filled(r, 3.0, if on { k.accent_soft } else { k.hover });
+    }
+    let mut job = egui::text::LayoutJob::simple_singleline(name.to_string(), egui::FontId::proportional(13.0), k.text);
+    job.wrap = egui::text::TextWrapping::truncate_at_width((w - 16.0).max(20.0));
+    let g = ui.painter().layout_job(job);
+    let cut = g.elided;
+    ui.painter().galley(pos2(r.left() + 8.0, r.center().y - g.size().y / 2.0), g, k.text);
+    if cut { resp.on_hover_text(name) } else { resp }
 }
 
 /// Die ersten Schritte in Worten: „Unterpunkt anlegen, Text ändern, Fett …“.

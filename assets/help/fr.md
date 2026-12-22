@@ -608,7 +608,7 @@ Une macro enregistre des modifications et les répète sur d’autres sujets, pa
 
 Pour l’exécuter, sélectionnez les sujets et cliquez sur la macro dans le menu **Macros**. Elle s’applique à chaque sujet sélectionné et une seule annulation revient en arrière. Si une étape est impossible sur un sujet, la carte reste inchangée.
 
-- Les commandes, les textes et les formats sont enregistrés, pas le glissement à la souris.
+- Tout ce qui modifie la carte est enregistré : nouveaux sujets, textes, formats et sujets déplacés. Ouvrir, enregistrer et exporter n’en font pas partie.
 - **Afficher les macros …** ouvre la liste pour exécuter, renommer et supprimer.
 - En ligne de commande : `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
 

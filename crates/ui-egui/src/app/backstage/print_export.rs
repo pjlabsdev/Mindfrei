@@ -17,7 +17,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                     out.close = true;
                 }
                 ui.add_space(12.0);
-                if tile_row(ui, k, Icon::Open, "Im PDF-Programm öffnen …", "Dort ansehen und mit allen Einstellungen des Druckers drucken").clicked() {
+                if tile_row(ui, k, Icon::Open, "Im PDF-Programm öffnen …", "Ansehen und mit allen Einstellungen drucken").clicked() {
                     app.run("file.print");
                     out.close = true;
                 }

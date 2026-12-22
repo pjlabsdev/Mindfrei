@@ -173,6 +173,24 @@ impl Session {
         self.rec_done(ticket, &Json::Null, true);
     }
 
+    /// Die Oberfläche hat gerade etwas ohne Befehl geändert (Tippen, Ziehen): als diesen Befehl
+    /// aufzeichnen. Er gehört zum letzten Verlaufsschritt; beim Weitertippen zählt nur der letzte Stand.
+    pub fn rec_typed(&mut self, cmd: &str, id: NodeId, params: Json) {
+        let Some(r) = self.recorder.as_mut().filter(|r| !r.busy) else { return };
+        let steps = r.len();
+        let last = r.groups.last_mut().and_then(|g| g.steps.last_mut());
+        if let Some(x) = last.filter(|x| x.target == id && x.step.cmd == cmd && same_property(&x.step.params, &params)) {
+            x.step.params = params;
+            return;
+        }
+        self.rec_append(cmd, id, params);
+        if let Some(r) = self.recorder.as_mut().filter(|r| r.len() > steps) {
+            if let Some(g) = r.groups.last_mut() {
+                g.skipped = false;
+            }
+        }
+    }
+
     /// Vor einem Befehl: den Schritt vormerken, solange die Themen noch an ihrer alten Stelle sind.
     pub(crate) fn rec_prepare(&mut self, cmd: &str, target: NodeId, params: &Json) -> Ticket {
         let map = &self.map;
@@ -272,4 +290,10 @@ fn only_values_differ(a: &Json, b: &Json) -> bool {
     let (Some(a), Some(b)) = (a.as_object(), b.as_object()) else { return false };
     let value = |v: &Json| v.is_number() || v.as_str().is_some_and(|s| s.starts_with('#'));
     !a.is_empty() && a.len() == b.len() && a.iter().all(|(k, x)| b.get(k).is_some_and(|y| x == y || value(x) && value(y))) && a != b
+}
+
+/// Beschreiben beide Angaben dieselbe Eigenschaft (dieselben Namen, dieselbe Beziehung)?
+fn same_property(a: &Json, b: &Json) -> bool {
+    let (Some(a), Some(b)) = (a.as_object(), b.as_object()) else { return false };
+    a.len() == b.len() && a.keys().all(|k| b.contains_key(k)) && a.get("index") == b.get("index")
 }

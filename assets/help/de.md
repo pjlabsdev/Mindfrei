@@ -608,7 +608,7 @@ Ein Makro zeichnet Änderungen auf und wiederholt sie an anderen Punkten, zum Be
 
 Zum Abspielen wählen Sie die Punkte aus und klicken das Makro im Menü **Makros** an. Es läuft für jeden ausgewählten Punkt, und ein einziges Rückgängig nimmt alles zurück. Geht ein Schritt an einem Punkt nicht, bleibt die Map unverändert.
 
-- Aufgezeichnet werden Befehle, Texte und Formate, nicht das Ziehen mit der Maus.
+- Aufgezeichnet wird, was die Map ändert: neue Punkte, Texte, Formate und verschobene Punkte. Öffnen, Speichern und Exportieren gehören nicht dazu.
 - **Makros anzeigen …** öffnet die Liste zum Ausführen, Umbenennen und Löschen.
 - In der Kommandozeile: `mindfrei-cli run plan.mm macro.run '{"name":"Makro1","path":"1"}'`.
 

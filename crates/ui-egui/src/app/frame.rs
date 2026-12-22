@@ -14,7 +14,6 @@ impl Mindfrei {
         {
             self.auto_update_tick(ctx);
             self.update_window(ctx);
-            self.print_tick();
         }
         self.confirm_dialog(ctx);
         self.disk_conflict_dialog(ctx);
@@ -60,6 +59,8 @@ impl Mindfrei {
         self.apply_behaviour();
         self.sync_fonts(ctx);
         self.menubar_run(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
             if !self.commit_document_edits() {

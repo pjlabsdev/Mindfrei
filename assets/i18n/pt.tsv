@@ -3311,15 +3311,19 @@ Makros anzeigen …	Exibir macros …
 Makro{}	Macro{}
 Name:	Nome:
 Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Gravando: cada alteração é registrada.
+● Aufnahme: 1 Schritt	● Gravando: 1 passo
 ● Aufnahme: {} Schritte	● Gravando: {} passos
 Noch kein Schritt aufgezeichnet.	Nenhum passo gravado ainda.
+1 Schritt aufgezeichnet.	1 passo gravado.
 {} Schritte aufgezeichnet.	{} passos gravados.
-{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.	{} alterações não puderam ser gravadas, por exemplo arrastar com o mouse.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Alterações que não puderam ser gravadas: {}
+1 Schritt: {}	1 passo: {}
 {} Schritte: {}	{} passos: {}
 Ein Makro mit diesem Namen gibt es schon.	Já existe uma macro com este nome.
 Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Uma macro repete as alterações gravadas em cada tópico selecionado.
 Noch keine Makros gespeichert.	Nenhuma macro salva ainda.
 Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Excluir a macro “{}”? Isso não pode ser desfeito.
+Makro „{}“ ausgeführt	Macro “{}” executada
 Makro „{}“ ausgeführt ({} Themen)	Macro “{}” executada ({} tópicos)
 Makro „{}“ gespeichert	Macro “{}” salva
 Makro „{}“ nicht gefunden	Macro “{}” não encontrada
@@ -3352,15 +3356,14 @@ Sendet an „{}“	Envia para “{}”
 Suche nach Druckern …	Procurando impressoras …
 {} (Standard)	{} (padrão)
 Kopien	Cópias
-Beidseitiger Druck	Impressão frente e verso
-Einseitiger Druck	Impressão em um lado
-Seiten an langer Kante spiegeln	Virar páginas na borda longa
-Seiten an kurzer Kante spiegeln	Virar páginas na borda curta
+Beidseitig drucken	Imprimir frente e verso
+An langer Kante spiegeln	Virar na borda longa
+An kurzer Kante spiegeln	Virar na borda curta
 Papier im Drucker	Papel na impressora
 Wie die Seiten	Igual às páginas
 Größere Seiten werden auf das Papier im Drucker verkleinert.	Páginas maiores são reduzidas ao papel da impressora.
 Im PDF-Programm öffnen …	Abrir no leitor de PDF …
-Dort ansehen und mit allen Einstellungen des Druckers drucken	Ver lá e imprimir com todas as configurações da impressora
+Ansehen und mit allen Einstellungen drucken	Ver e imprimir com todas as configurações
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta “{}”: o sistema de impressão CUPS não está instalado.
 Das Drucksystem antwortet nicht.	O sistema de impressão não responde.
 PDF nicht lesbar: {}	PDF ilegível: {}

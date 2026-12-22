@@ -38,7 +38,7 @@ pub enum Sides {
 }
 
 impl Sides {
-    pub const ALL: [(Sides, &'static str); 3] = [(Sides::One, "Einseitiger Druck"), (Sides::LongEdge, "Seiten an langer Kante spiegeln"), (Sides::ShortEdge, "Seiten an kurzer Kante spiegeln")];
+    pub const ALL: [(Sides, &'static str); 3] = [(Sides::One, "Nein"), (Sides::LongEdge, "An langer Kante spiegeln"), (Sides::ShortEdge, "An kurzer Kante spiegeln")];
 
     pub fn name(self) -> &'static str {
         Sides::ALL.iter().find(|s| s.0 == self).map_or("", |s| s.1)

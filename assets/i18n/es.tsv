@@ -3311,15 +3311,19 @@ Makros anzeigen …	Ver macros …
 Makro{}	Macro{}
 Name:	Nombre:
 Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Grabando: se registra cada cambio.
+● Aufnahme: 1 Schritt	● Grabando: 1 paso
 ● Aufnahme: {} Schritte	● Grabando: {} pasos
 Noch kein Schritt aufgezeichnet.	Aún no se ha grabado ningún paso.
+1 Schritt aufgezeichnet.	1 paso grabado.
 {} Schritte aufgezeichnet.	{} pasos grabados.
-{} Änderungen ließen sich nicht aufzeichnen, zum Beispiel Ziehen mit der Maus.	{} cambios no se pudieron grabar, por ejemplo arrastrar con el ratón.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Cambios que no se pudieron grabar: {}
+1 Schritt: {}	1 paso: {}
 {} Schritte: {}	{} pasos: {}
 Ein Makro mit diesem Namen gibt es schon.	Ya existe una macro con este nombre.
 Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Una macro repite los cambios grabados en cada tema seleccionado.
 Noch keine Makros gespeichert.	Aún no hay macros guardadas.
 Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	¿Eliminar la macro «{}»? Esto no se puede deshacer.
+Makro „{}“ ausgeführt	Macro «{}» ejecutada
 Makro „{}“ ausgeführt ({} Themen)	Macro «{}» ejecutada ({} temas)
 Makro „{}“ gespeichert	Macro «{}» guardada
 Makro „{}“ nicht gefunden	No se encontró la macro «{}»
@@ -3352,15 +3356,14 @@ Sendet an „{}“	Envía a «{}»
 Suche nach Druckern …	Buscando impresoras …
 {} (Standard)	{} (predeterminada)
 Kopien	Copias
-Beidseitiger Druck	Impresión a doble cara
-Einseitiger Druck	Impresión a una cara
-Seiten an langer Kante spiegeln	Voltear páginas por el borde largo
-Seiten an kurzer Kante spiegeln	Voltear páginas por el borde corto
+Beidseitig drucken	Imprimir a doble cara
+An langer Kante spiegeln	Voltear por el borde largo
+An kurzer Kante spiegeln	Voltear por el borde corto
 Papier im Drucker	Papel en la impresora
 Wie die Seiten	Como las páginas
 Größere Seiten werden auf das Papier im Drucker verkleinert.	Las páginas más grandes se reducen al papel de la impresora.
 Im PDF-Programm öffnen …	Abrir en el visor de PDF …
-Dort ansehen und mit allen Einstellungen des Druckers drucken	Verlo allí e imprimir con todos los ajustes de la impresora
+Ansehen und mit allen Einstellungen drucken	Ver e imprimir con todos los ajustes
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta «{}»: el sistema de impresión CUPS no está instalado.
 Das Drucksystem antwortet nicht.	El sistema de impresión no responde.
 PDF nicht lesbar: {}	PDF ilegible: {}
