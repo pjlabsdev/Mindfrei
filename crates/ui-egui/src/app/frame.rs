@@ -281,6 +281,7 @@ impl Mindfrei {
             gantt_today: self.gantt.today,
             gantt_year: self.gantt.year,
             gantt_weeks: self.gantt.weeks,
+            gantt_week_label: self.gantt.week_label,
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,

@@ -2519,6 +2519,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: fila con las seman
 Gantt: Heute-Linie ein/aus	Gantt: línea de hoy sí/no
 Gantt: Jahr ein/aus	Gantt: año sí/no
 Gantt: Kalenderwochen ein/aus	Gantt: semanas del calendario sí/no
+„KW“ vor der Wochenzahl	«S» delante del número de semana
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: «S» delante del número de semana sí/no
+Beschriftung der Kalenderwochen	Rótulo de las semanas del calendario
 Zoom beim Öffnen:	Zoom al abrir:
 Animationen:	Animaciones:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Haga clic en un campo del cajetín para editarlo aquí.

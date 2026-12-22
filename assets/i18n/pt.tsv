@@ -2519,6 +2519,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: linha com as seman
 Gantt: Heute-Linie ein/aus	Gantt: linha de hoje liga/desliga
 Gantt: Jahr ein/aus	Gantt: ano liga/desliga
 Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
+„KW“ vor der Wochenzahl	“S” antes do número da semana
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “S” antes do número da semana liga/desliga
+Beschriftung der Kalenderwochen	Rótulo das semanas do calendário
 Zoom beim Öffnen:	Zoom ao abrir:
 Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
