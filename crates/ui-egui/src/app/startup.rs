@@ -176,6 +176,7 @@ impl Mindfrei {
             drag_pos: None,
             show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
+            recent_times: settings.recent_times,
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
             confirm: false,
