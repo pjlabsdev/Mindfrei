@@ -11,6 +11,7 @@ mod gantt;
 mod presentation;
 pub use presentation::*;
 pub use gantt::GanttShow;
+pub(super) use gantt::{iso_week, month_len, month_name};
 pub(super) use gantt::{GanttDrag, GanttLinks, GanttView, SCALES as GANTT_SCALES};
 
 impl Mindfrei {

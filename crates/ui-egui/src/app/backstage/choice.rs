@@ -66,13 +66,30 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         if view == Shown::Gantt {
             ui.label(tr("Zeitraum"));
             ui.horizontal(|ui| {
+                let start = c.from.clone();
+                let from = crate::model::complete_range(&start, "", crate::model::today_day()).ok().and_then(|r| r.0);
                 for (t, hint) in [(&mut c.from, "Beginn"), (&mut c.to, "Ende")] {
-                    let bad = !t.trim().is_empty() && crate::model::normalize_date(t).is_none();
+                    // ohne Jahr: der Beginn um heute herum, das Ende ab dem Beginn
+                    let full = |t: &str| {
+                        let (a, b) = if hint == "Beginn" { (t, "") } else { (start.as_str(), t) };
+                        let today = crate::model::today_day();
+                        let (from, to) = crate::model::complete_range(a, b, today).or_else(|_| crate::model::complete_range("", b, today)).ok()?;
+                        if hint == "Beginn" { from } else { to }
+                    };
+                    let bad = !t.trim().is_empty() && full(t).is_none();
                     let mut e = egui::TextEdit::singleline(t).hint_text(tr(hint)).desired_width(96.0);
                     if bad {
                         e = e.text_color(Color32::from_rgb(0xC4, 0x2B, 0x1C));
                     }
-                    ui.add(e).on_hover_text(tr("Datum wie 2026-12-30 oder 30.12.2026; leer = alles"));
+                    crate::app::date_field::date_edit(ui, e, full).on_hover_text(tr("Datum wie 30.12.2026 oder nur 30.12; leer = alles"));
+                    let day = full(t);
+                    let first = if hint == "Ende" { from.as_deref() } else { None };
+                    use crate::app::date_picker::{DatePicker, Picked};
+                    match (DatePicker { day: day.as_deref(), near: first, min: first, clear: true, ..Default::default() }).show(ui) {
+                        Some(Picked::Day(d)) => *t = d,
+                        Some(Picked::Clear) => t.clear(),
+                        None => {}
+                    }
                     if hint == "Beginn" {
                         ui.label(tr("bis"));
                     }

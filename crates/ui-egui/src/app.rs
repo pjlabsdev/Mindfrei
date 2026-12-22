@@ -17,6 +17,8 @@ use views::GanttShow;
 
 mod backstage;
 mod chrome;
+mod date_field;
+mod date_picker;
 mod dialog;
 mod extras;
 pub mod draw;
@@ -222,6 +224,7 @@ pub struct Mindfrei {
     ink: views::Ink,
     replace: Option<(String, String)>,
     focus_task: bool,
+    date_typing: Option<date_field::DateTyping>,
     replace_case: bool,
     replace_notes: bool,
     focus_tags: bool,
@@ -430,6 +433,8 @@ mod sheet_pin_tests;
 mod page_tools_tests;
 #[cfg(test)]
 mod task_date_tests;
+#[cfg(test)]
+mod date_picker_tests;
 #[cfg(test)]
 mod ribbon_click_tests;
 
