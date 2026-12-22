@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// Abstand eines neuen Nachbarn über bzw. unter einem freien Thema.
+const FREE_STEP: f32 = 70.0;
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Punkte -----
@@ -16,6 +19,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!("node.addSibling", "Nachbarpunkt anlegen", ["Start", "Punkte"], Some("Enter"), "{id|path|find?: Bezugspunkt, text?: string}", always, |s, p| {
             let at = s.target(p)?;
             let id = if at == s.map.root { s.map.add_child(at, "") } else { s.map.add_sibling(at, "").ok_or("kein Elternpunkt")? };
+            // Nachbar eines freien Themas ist wieder ein freies Thema (darunter), kein Hauptast
+            s.map.nodes[id].free = s.map.nodes[at].free.map(|(x, y)| (x, y + FREE_STEP));
             set_text(s, id, p);
             set_extras(s, id, p);
             s.sel = id;
@@ -31,6 +36,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let pos = kids.iter().position(|&c| c == at).unwrap_or(0);
             kids.insert(pos, id);
             s.map.nodes[id].side = s.map.nodes[at].side;
+            s.map.nodes[id].free = s.map.nodes[at].free.map(|(x, y)| (x, y - FREE_STEP));
             set_text(s, id, p);
             set_extras(s, id, p);
             s.sel = id;
