@@ -249,6 +249,8 @@ pub struct Mindfrei {
     outline_narrow: bool,
     /// Gantt: was die Zeitachse zeigt (Ansicht › Zeitachse)
     gantt: GanttShow,
+    /// Gantt: Zeitbalken, der gerade gezogen wird
+    gantt_drag: Option<views::GanttDrag>,
     /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
     crash_report: Option<(PathBuf, String)>,
     /// Fenster „Bild zuschneiden“: Punkt und Ränder (links, oben, rechts, unten als Anteile)
@@ -350,8 +352,12 @@ pub struct Mindfrei {
     page_rename: Option<(usize, String)>,
     board: objects::Board,
     obj_focus: bool,
-    /// Exportieren: alle Seiten statt nur der aktuellen
-    export_all_pages: bool,
+    /// Exportieren und Drucken: was in die Datei bzw. aufs Papier kommt
+    export_choice: output::ExportChoice,
+    /// Vorschau auf den Seiten Exportieren und Drucken
+    export_preview: backstage::Preview,
+    /// gesetzt, solange eine Ansicht für Export oder Druck gezeichnet wird
+    paper: Option<output::PaperView>,
     /// Exportieren: gewählter Bereich und Dateityp (wie in Word)
     export_cat: backstage::ExportCat,
     export_image: &'static str,
@@ -373,6 +379,8 @@ mod picture_tests;
 
 #[cfg(test)]
 mod bugreport_tests;
+#[cfg(test)]
+mod export_tests;
 #[cfg(test)]
 mod behaviour_tests;
 #[cfg(test)]

@@ -161,7 +161,7 @@ pub fn register_renderer() {
 
 /// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+pub(super) fn render_headless(s: &Session, kind: &str, sel: &export::Selection) -> Result<Vec<Vec<u8>>, String> {
     let lang = crate::i18n::current().code;
     let r = fonts_rt::with_own_fonts(|| {
         let ctx = egui::Context::default();
@@ -169,8 +169,9 @@ pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> 
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = s.clone();
+        *app.images.base.borrow_mut() = s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
         app.load_map_fonts_now(&ctx);
-        app.export_pages(kind, scope)
+        app.export_pages(kind, sel)
     });
     // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
     crate::i18n::set(Some(lang));

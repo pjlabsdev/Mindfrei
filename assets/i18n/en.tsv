@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Jump to the next match (Enter
 Zurück	Back
 Zusammen-\nfassung	Sum-\nmary
 Zwischenablage	Clipboard
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Opens the system print preview with this page setup
 Über\nMindfrei	About\nMindfrei
 Übersichtskarte	Overview map
 Übersichtskarte unten rechts zeigen	Show the overview map at the bottom right
@@ -1608,7 +1607,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	S
 Sperren	Lock
 Sperren / Entsperren	Lock / unlock
 Stapelexport	Batch export
-Stapelexport (PDF)	Batch export (PDF)
 Stapelexport …	Batch export …
 Streifen	Stripes
 Strichart	Dash style
@@ -1638,7 +1636,6 @@ Waagrecht verteilen	Distribute horizontally
 Weitere Exporte	More exports
 Word	Word
 Zettel	Note card
-Zielordner für den Stapelexport (PDF)	Target folder for the batch export (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Raise or lower digits and + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Select several topics to merge (⌘-click)
 Zurücksetzen	Reset
@@ -2825,6 +2822,46 @@ die Tabelle lässt sich nur zwischen zwei Zeilen teilen	the table can only be sp
 hier geht eine verbundene Zelle durch – zuerst teilen	a merged cell runs through here – split it first
 Zeilenhöhe in Pixeln	Row height in pixels
 Spaltenbreite in Pixeln	Column width in pixels
+Was drucken	What to print
+Was exportieren	What to export
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Export several mind map files at once, with a choice of format and content
+Exportieren: Inhalt wählen	Export: choose content
+Diagramm exportieren …	Export chart …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Gantt chart as PDF or image, with a choice of period and content
+Gantt-Diagramm	Gantt chart
+Kanban-Tafel	Kanban board
+Callouts	Callouts
+Alle Punkte	All topics
+Nur Aufgaben mit Datum	Only tasks with a date
+Umfang	Scope
+Alles	Everything
+Ausgewählte Äste ({})	Selected branches ({})
+Ausgewählter Ast	Selected branch
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Only the topics selected on the canvas with their subtopics
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	First select a topic on the canvas
+Ebenen	Levels
+Bis Ebene {}	Up to level {}
+Eingeklappte Äste aufklappen	Expand collapsed branches
+Zeitraum	Period
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date such as 2026-12-30 or 30.12.2026; empty = everything
+Mit ausgeben	Include
+Aktuelle	Current
+Auswahl	Selection
+Die Vorschau lässt sich nicht zeichnen	The preview cannot be drawn
+„{}“ ist kein Datum	“{}” is not a date
+Der Zeitraum endet vor seinem Beginn	The period ends before it starts
+Keine Seite gewählt	No page selected
+Keine Aufgaben mit Datum in dieser Auswahl	No tasks with a date in this selection
+Dateien wählen …	Choose files …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exports several mind map files one after another into a folder.
+PDF-Dokument	PDF document
+Nur die zuletzt gezeigte	Only the one shown last
+Zielordner für den Stapelexport	Target folder for the batch export
+{} von {}	{} of {}
+bis	to
+Beginn	Start
+GIF-Bild	GIF image
+Öffnet die Druckvorschau des Systems	Opens the system’s print preview
 Abgerundet mit Schatten	Rounded with shadow
 Abgerundete Ecken	Rounded corners
 Alternativtext	Alt text

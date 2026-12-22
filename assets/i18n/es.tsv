@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Ir a la siguiente coincidenci
 Zurück	Atrás
 Zusammen-\nfassung	Resu-\nmen
 Zwischenablage	Portapapeles
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Abre la vista previa de impresión del sistema con esta configuración de página
 Über\nMindfrei	Acerca de\nMindfrei
 Übersichtskarte	Mapa general
 Übersichtskarte unten rechts zeigen	Mostrar el mapa general abajo a la derecha
@@ -1608,7 +1607,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	O
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportación por lotes
-Stapelexport (PDF)	Exportación por lotes (PDF)
 Stapelexport …	Exportación por lotes …
 Streifen	Rayas
 Strichart	Tipo de trazo
@@ -1638,7 +1636,6 @@ Waagrecht verteilen	Distribuir horizontalmente
 Weitere Exporte	Más exportaciones
 Word	Word
 Zettel	Nota
-Zielordner für den Stapelexport (PDF)	Carpeta de destino de la exportación por lotes (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Subir o bajar cifras y + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecciona varios temas para combinar (⌘-clic)
 Zurücksetzen	Restablecer
@@ -2781,6 +2778,46 @@ mittig	en el centro
 unten	abajo
 zentriert	centrado
 Designfarben	Colores del tema
+Was drucken	Qué imprimir
+Was exportieren	Qué exportar
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar varios archivos de mapas mentales a la vez, con formato y contenido a elegir
+Exportieren: Inhalt wählen	Exportar: elegir contenido
+Diagramm exportieren …	Exportar diagrama …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF o imagen, con período y contenido a elegir
+Gantt-Diagramm	Diagrama de Gantt
+Kanban-Tafel	Tablero Kanban
+Callouts	Globos
+Alle Punkte	Todos los temas
+Nur Aufgaben mit Datum	Solo tareas con fecha
+Umfang	Alcance
+Alles	Todo
+Ausgewählte Äste ({})	Ramas seleccionadas ({})
+Ausgewählter Ast	Rama seleccionada
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Solo los temas seleccionados en el lienzo con sus subtemas
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Seleccione primero un tema en el lienzo
+Ebenen	Niveles
+Bis Ebene {}	Hasta el nivel {}
+Eingeklappte Äste aufklappen	Desplegar ramas contraídas
+Zeitraum	Período
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Fecha como 2026-12-30 o 30.12.2026; vacío = todo
+Mit ausgeben	Incluir
+Aktuelle	Actual
+Auswahl	Selección
+Die Vorschau lässt sich nicht zeichnen	No se puede dibujar la vista previa
+„{}“ ist kein Datum	«{}» no es una fecha
+Der Zeitraum endet vor seinem Beginn	El período termina antes de empezar
+Keine Seite gewählt	Ninguna página seleccionada
+Keine Aufgaben mit Datum in dieser Auswahl	No hay tareas con fecha en esta selección
+Dateien wählen …	Elegir archivos …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta varios archivos de mapas mentales uno tras otro a una carpeta.
+PDF-Dokument	Documento PDF
+Nur die zuletzt gezeigte	Solo la última mostrada
+Zielordner für den Stapelexport	Carpeta de destino de la exportación por lotes
+{} von {}	{} de {}
+bis	hasta
+Beginn	Inicio
+GIF-Bild	Imagen GIF
+Öffnet die Druckvorschau des Systems	Abre la vista previa de impresión del sistema
 Abgerundet mit Schatten	Redondeado con sombra
 Abgerundete Ecken	Esquinas redondeadas
 Alternativtext	Texto alternativo

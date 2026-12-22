@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Aller au résultat suivant (E
 Zurück	Retour
 Zusammen-\nfassung	Résu-\nmé
 Zwischenablage	Presse-papiers
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Ouvre l’aperçu avant impression du système avec cette mise en page
 Über\nMindfrei	À propos\nde Mindfrei
 Übersichtskarte	Vue d’ensemble
 Übersichtskarte unten rechts zeigen	Afficher la vue d’ensemble en bas à droite
@@ -1608,7 +1607,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	T
 Sperren	Verrouiller
 Sperren / Entsperren	Verrouiller / déverrouiller
 Stapelexport	Export par lot
-Stapelexport (PDF)	Export par lot (PDF)
 Stapelexport …	Export par lot …
 Streifen	Rayures
 Strichart	Type de trait
@@ -1638,7 +1636,6 @@ Waagrecht verteilen	Répartir horizontalement
 Weitere Exporte	Autres exports
 Word	Word
 Zettel	Fiche
-Zielordner für den Stapelexport (PDF)	Dossier cible de l’export par lot (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Mettre chiffres et + − = ( ) en exposant ou en indice
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Sélectionnez plusieurs sujets à fusionner (⌘-clic)
 Zurücksetzen	Réinitialiser
@@ -2781,6 +2778,46 @@ mittig	au milieu
 unten	en bas
 zentriert	centré
 Designfarben	Couleurs du thème
+Was drucken	Que faut-il imprimer
+Was exportieren	Que faut-il exporter
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exporter plusieurs fichiers de cartes mentales à la fois, format et contenu au choix
+Exportieren: Inhalt wählen	Exporter : choisir le contenu
+Diagramm exportieren …	Exporter le diagramme …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagramme de Gantt en PDF ou image, période et contenu au choix
+Gantt-Diagramm	Diagramme de Gantt
+Kanban-Tafel	Tableau Kanban
+Callouts	Bulles
+Alle Punkte	Tous les sujets
+Nur Aufgaben mit Datum	Uniquement les tâches datées
+Umfang	Étendue
+Alles	Tout
+Ausgewählte Äste ({})	Branches sélectionnées ({})
+Ausgewählter Ast	Branche sélectionnée
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Uniquement les sujets sélectionnés sur la surface de travail avec leurs sous-sujets
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Sélectionnez d’abord un sujet sur la surface de travail
+Ebenen	Niveaux
+Bis Ebene {}	Jusqu’au niveau {}
+Eingeklappte Äste aufklappen	Déplier les branches repliées
+Zeitraum	Période
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date comme 2026-12-30 ou 30.12.2026 ; vide = tout
+Mit ausgeben	Inclure
+Aktuelle	Actuelle
+Auswahl	Sélection
+Die Vorschau lässt sich nicht zeichnen	Impossible de dessiner l’aperçu
+„{}“ ist kein Datum	« {} » n’est pas une date
+Der Zeitraum endet vor seinem Beginn	La période se termine avant son début
+Keine Seite gewählt	Aucune page sélectionnée
+Keine Aufgaben mit Datum in dieser Auswahl	Aucune tâche datée dans cette sélection
+Dateien wählen …	Choisir des fichiers …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporte plusieurs fichiers de cartes mentales l’un après l’autre dans un dossier.
+PDF-Dokument	Document PDF
+Nur die zuletzt gezeigte	Uniquement la dernière affichée
+Zielordner für den Stapelexport	Dossier cible de l’export par lot
+{} von {}	{} sur {}
+bis	au
+Beginn	Début
+GIF-Bild	Image GIF
+Öffnet die Druckvorschau des Systems	Ouvre l’aperçu avant impression du système
 Abgerundet mit Schatten	Arrondi avec ombre
 Abgerundete Ecken	Coins arrondis
 Alternativtext	Texte de remplacement
