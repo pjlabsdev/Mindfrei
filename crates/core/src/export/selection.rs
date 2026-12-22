@@ -134,9 +134,8 @@ impl Selection {
                 sel.omit.push(part);
             }
         }
-        let date = |k: &str| text(k)?.map(|v| crate::model::normalize_date(v).ok_or_else(|| format!("`{k}`: „{v}“ ist kein Datum (JJJJ-MM-TT)"))).transpose();
-        sel.from = date("from")?;
-        sel.to = date("to")?;
+        let (from, to) = (text("from")?.unwrap_or_default(), text("to")?.unwrap_or_default());
+        (sel.from, sel.to) = crate::model::complete_range(from, to, crate::model::today_day()).map_err(|v| format!("`from`/`to`: „{v}“ ist kein Datum (z. B. 2026-12-30 oder 30.12)"))?;
         if let (Some(a), Some(b)) = (&sel.from, &sel.to) {
             if a > b {
                 return Err("`from` liegt nach `to`".into());

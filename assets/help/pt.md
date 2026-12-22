@@ -144,7 +144,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Mais ferramentas para tópicos
 
-- **Inserir › Mais** contém vários tópicos, notas adesivas e soltar/anexar. **Inserir › Conteúdo › Mais** contém link para tópico, links nos dois sentidos, anexo, lembrete e gerenciar etiquetas. Colar especial fica em **Página Inicial › Colar** (parte inferior do botão).
+- **Inserir › Mais** contém vários tópicos, notas adesivas e soltar/anexar. **Inserir › Conteúdo › Mais** contém link para tópico, links nos dois sentidos, anexo, lembrete e gerenciar etiquetas. Colar especial fica em **Página Inicial › Colar** (seta ao lado do ícone).
 - Na pesquisa de comandos você também encontra: **Dividir tópico** (nas quebras de linha), **Mesclar tópicos**, **Alinhar tópicos livres** e distribuí-los, **Classificar A–Z** para os subtópicos e **Mostrar níveis** para expandir o mapa até certa profundidade.
 
 # Navegação, zoom e exibição {#ansicht}
@@ -216,11 +216,11 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Tarefa
 
-**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. Digite uma data como 2026-12-30, 20261230 ou 30.12.2026; ela é salva assim que estiver completa. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
+**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. Digite uma data como 2026-12-30, 20261230 ou 30.12.2026; ela é salva assim que estiver completa. O ano pode ser omitido: com 30.12 ou 3012, o ano adequado aparece em cinza logo depois e vale ao pressionar Tab ou Enter ou clicar fora. No fim, é a próxima vez depois do início; nos outros casos, a data fica no máximo três meses no passado. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
 
 ## Lembrete
 
-Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto.
+Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quando ele chega, o Mindfrei mostra a janela “Lembretes pendentes”, enquanto o mapa estiver aberto. Aqui também o ano é opcional: 30.12 14:00 significa a próxima vez.
 
 ## Comentário
 
@@ -423,7 +423,7 @@ Reúna ideias rapidamente: digite uma ideia na caixa **Nova ideia** e pressione 
 
 ## Kanban
 
-Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
+Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. O espaço vazio mostra onde o cartão vai ficar; Esc cancela. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
 
 # Slides e apresentação {#folien}
 

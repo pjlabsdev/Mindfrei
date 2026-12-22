@@ -44,7 +44,7 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 - **Schnellzugriff:** Die Befehle, die Sie am häufigsten brauchen, immer mit einem Klick erreichbar. Der kleine Pfeil neben Rückgängig zeigt den Verlauf; ein Klick auf einen Eintrag nimmt alle Schritte bis dorthin zurück.
 - **Schnellzugriff anpassen:** Das Menü **⋯** schaltet übliche Befehle an und aus. **Weitere Befehle …** zeigt alle Befehle nach Gruppen: hinzufügen, entfernen, ordnen, Trennzeichen setzen, zurücksetzen, als Datei importieren und exportieren. Dort legen Sie auch fest, ob die Leiste über oder unter dem Menüband steht. Schneller geht es mit einem Rechtsklick auf eine Schaltfläche im Menüband: **Zu Symbolleiste für den Schnellzugriff hinzufügen**.
 - **Titel:** Name der Datei. Ein Punkt hinter dem Namen zeigt ungespeicherte Änderungen. Bei Maps ohne Datei steht hier das zentrale Thema.
-- **Teilen:** exportieren oder eine Kopie speichern.
+- **Freigeben:** exportieren oder eine Kopie speichern.
 
 ## Menüband und Register
 
@@ -144,7 +144,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 ## Weitere Werkzeuge für Punkte
 
-- **Einfügen › Weitere** enthält Mehrere Themen, Klebezettel sowie Lösen und Anhängen. **Einfügen › Inhalt › Weitere** enthält Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung und Tags verwalten. Inhalte einfügen steht unter **Start › Einfügen** (unterer Teil des Knopfs).
+- **Einfügen › Weitere** enthält Mehrere Themen, Klebezettel sowie Lösen und Anhängen. **Einfügen › Inhalt › Weitere** enthält Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung und Tags verwalten. Inhalte einfügen steht unter **Start › Einfügen** (Pfeil neben dem Symbol).
 - Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen.
 
 # Navigieren, Zoom und Anzeige {#ansicht}
@@ -216,11 +216,11 @@ Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. *
 
 ## Aufgabe
 
-**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Ein Datum kannst du als 2026-12-30, 20261230 oder 30.12.2026 eintippen; es wird übernommen, sobald es vollständig ist. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
+**Aufgabe** macht aus dem Punkt eine Aufgabe mit Start, Ende, Verantwortlichem, Priorität und Fortschritt. Ein Datum kannst du als 2026-12-30, 20261230 oder 30.12.2026 eintippen; es wird übernommen, sobald es vollständig ist. Das Jahr darfst du weglassen: Bei 30.12 oder 3012 steht das passende Jahr blass dahinter und gilt mit Tab, Enter oder einem Klick daneben. Beim Ende ist es das nächste Mal nach dem Start, sonst liegt das Datum höchstens drei Monate zurück. Aufgaben erscheinen in der Gantt-Ansicht als Balken, im Kalender-Export (.ics) als Termine und im Aufgaben-Export (.csv).
 
 ## Erinnerung
 
-Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist.
+Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpunkt fest. Ist er erreicht, meldet sich Mindfrei mit dem Fenster „Fällige Erinnerungen“, solange die Map geöffnet ist. Auch hier geht es ohne Jahr: 30.12 14:00 meint das nächste Mal.
 
 ## Kommentar
 
@@ -423,7 +423,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
 
 # Folien und Präsentation {#folien}
 

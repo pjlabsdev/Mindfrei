@@ -81,24 +81,25 @@ impl Mindfrei {
         let on_page = matches!(self.backstage, Some(backstage::Page::Export | backstage::Page::Print));
         let c = if on_page { self.export_choice.clone() } else { ExportChoice::default() };
         let view = c.view.unwrap_or_else(|| self.shown_view());
-        let date = |t: &str| match t.trim() {
-            "" => Ok(None),
-            t => crate::model::normalize_date(t).map(Some).ok_or_else(|| crate::i18n::trf("„{}“ ist kein Datum", &[&t])),
-        };
         // bei „Alles“ gelten Zeitraum und Zeitachse für das Gantt-Diagramm darin
         let gantt = view == Shown::Gantt || (view == Shown::All && !c.skip.contains(&Shown::Gantt));
         let views: Vec<Shown> = if view == Shown::All && !c.skip.is_empty() { Shown::SINGLE.into_iter().filter(|v| !c.skip.contains(v)).collect() } else { Vec::new() };
         if view == Shown::All && !c.skip.is_empty() && views.is_empty() {
             return Err(crate::i18n::tr("Keine Ansicht gewählt").into());
         }
+        let (from, to) = if gantt {
+            crate::model::complete_range(&c.from, &c.to, crate::model::today_day()).map_err(|t| crate::i18n::trf("„{}“ ist kein Datum", &[&t]))?
+        } else {
+            (None, None)
+        };
         let mut sel = Selection {
             view,
             views,
             levels: c.levels,
             unfold: c.unfold,
             omit: c.omit,
-            from: if gantt { date(&c.from)? } else { None },
-            to: if gantt { date(&c.to)? } else { None },
+            from,
+            to,
             timeline: c.timeline.unwrap_or(Timeline { today: self.gantt.today, year: self.gantt.year, weeks: self.gantt.weeks }),
             ..Default::default()
         };

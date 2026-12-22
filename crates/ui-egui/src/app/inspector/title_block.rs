@@ -152,7 +152,7 @@ impl Mindfrei {
                     self.tb_sel = Some(at);
                 }
             }
-            if pane_button(ui, Icon::Outline, tr("Alle Felder …")).tip(tr("Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge")).clicked() {
+            if pane_button(ui, Icon::Fields, tr("Alle Felder …")).tip(tr("Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge")).clicked() {
                 self.open_fields_dialog();
             }
         });
@@ -182,7 +182,7 @@ impl Mindfrei {
             ui.end_row();
             ui.label(tr("Breite"));
             let mut w = tb.width_mm;
-            let r = ui.add(crate::app::syslook::number_field(&mut w).range(60.0..=400.0).speed(1.0).suffix(" mm"));
+            let r = crate::app::syslook::spin(ui, &mut w, 60.0..=400.0, 5.0, 84.0, |d| d.max_decimals(1).suffix(" mm"));
             // live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe
             self.panel_snap(&r);
             if r.changed() && (w - tb.width_mm).abs() > 0.01 {

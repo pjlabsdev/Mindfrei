@@ -144,7 +144,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 ## Más herramientas para temas
 
-- **Insertar › Más** contiene varios temas, notas adhesivas y separar/adjuntar. **Insertar › Contenido › Más** contiene enlace a tema, enlaces en ambos sentidos, adjunto, recordatorio y administrar etiquetas. El pegado especial está en **Inicio › Pegar** (parte inferior del botón).
+- **Insertar › Más** contiene varios temas, notas adhesivas y separar/adjuntar. **Insertar › Contenido › Más** contiene enlace a tema, enlaces en ambos sentidos, adjunto, recordatorio y administrar etiquetas. El pegado especial está en **Inicio › Pegar** (flecha junto al icono).
 - En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad.
 
 # Navegación, zoom y visualización {#ansicht}
@@ -216,11 +216,11 @@ Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayuda
 
 ## Tarea
 
-**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
+**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Puedes omitir el año: con 30.12 o 3012 aparece detrás en gris el año adecuado y se aplica con Tab, Intro o un clic fuera. Para el fin es la próxima vez después del inicio; en los demás casos la fecha queda como mucho tres meses atrás. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
 
 ## Recordatorio
 
-En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto.
+En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando llega, Mindfrei muestra la ventana «Recordatorios pendientes», mientras el mapa esté abierto. Aquí también puedes omitir el año: 30.12 14:00 es la próxima vez.
 
 ## Comentario
 
@@ -423,7 +423,7 @@ Recoja ideas rápidamente: escriba una idea en el cuadro **Nueva idea** y pulse 
 
 ## Kanban
 
-Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena.
+Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena.
 
 # Diapositivas y presentación {#folien}
 

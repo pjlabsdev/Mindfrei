@@ -9,12 +9,14 @@ mod controls;
 mod dropdown;
 mod menus;
 mod pane;
+mod spin;
 mod spinner;
 mod tips;
 pub use controls::*;
 pub use dropdown::*;
 pub use menus::*;
 pub use pane::*;
+pub use spin::*;
 pub use spinner::*;
 pub use tips::*;
 

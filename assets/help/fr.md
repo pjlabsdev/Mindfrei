@@ -144,7 +144,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Autres outils pour les sujets
 
-- **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (partie inférieure du bouton).
+- **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (flèche à côté de l’icône).
 - Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur.
 
 # Navigation, zoom et affichage {#ansicht}
@@ -216,11 +216,11 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Tâche
 
-**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
+**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Vous pouvez omettre l’année : pour 30.12 ou 3012, l’année adaptée apparaît en gris à la suite et s’applique avec Tab, Entrée ou un clic à côté. Pour la fin, c’est la prochaine fois après le début ; sinon, la date remonte au plus à trois mois. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
 
 ## Rappel
 
-Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
+Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte. Ici aussi, l’année est facultative : 30.12 14:00 désigne la prochaine fois.
 
 ## Commentaire
 
@@ -423,7 +423,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
 
 # Diapositives et présentation {#folien}
 

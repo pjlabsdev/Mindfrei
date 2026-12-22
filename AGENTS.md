@@ -7,9 +7,9 @@
 - Der Kern (`crates/core`) hat keine Oberfläche und kein egui; Farben über `ecolor`.
 - Vor jedem Commit: `cargo test` und `cargo clippy --all-targets -- -D warnings`.
 - Keine Grafiken, Vorlagen oder Schriften anderer Hersteller; neue Dateien in `ATTRIBUTION.md`.
-  Symbole der Oberfläche kommen aus WordCraft (storytold/wordcraft, MIT OR Apache-2.0,
-  `assets/ui-icons`), wie in Word; ein neues Symbol von dort kopieren und in `ui_svgs.rs` und
-  `icons::svg_name` eintragen.
+  Symbole der Oberfläche (`assets/ui-icons`) sind eigene Zeichnungen im Stil von Word, nichts aus Office
+  kopieren. Raster 20×20, Umriss `currentColor`, Strichstärke 1, Akzente nur in den Farben aus
+  `icons/svg.rs` (`ON_DARK`); neues Symbol in `ui_svgs.rs` und `icons::svg_name` eintragen, je Befehl eins.
 - Funktionsnamen in eigenen Worten, keine Produkt- oder Markennamen anderer Hersteller.
 - Kein Code ohne Grund mit `panic`, `unwrap` auf Benutzerdaten oder Index ohne Prüfung;
   Punkt-Kennungen aus Parametern immer über `Session::node_ref` bzw. `target`.

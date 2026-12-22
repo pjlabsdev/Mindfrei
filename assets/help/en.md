@@ -144,7 +144,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## More tools for topics
 
-- **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (lower part of the button).
+- **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (arrow next to the icon).
 - In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth.
 
 # Navigation, zoom and display {#ansicht}
@@ -216,11 +216,11 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Task
 
-**Task** turns the topic into a task with start, end, owner, priority and progress. Type a date as 2026-12-30, 20261230 or 30.12.2026; it is saved as soon as it is complete. Tasks appear as bars in the Gantt view, as events in the calendar export (.ics) and in the task export (.csv).
+**Task** turns the topic into a task with start, end, owner, priority and progress. Type a date as 2026-12-30, 20261230 or 30.12.2026; it is saved as soon as it is complete. You can leave out the year: for 30.12 or 3012 the matching year appears in grey behind it and applies when you press Tab or Enter or click elsewhere. For the end it is the next time after the start; otherwise the date is at most three months in the past. Tasks appear as bars in the Gantt view, as events in the calendar export (.ics) and in the task export (.csv).
 
 ## Reminder
 
-Under **Insert › Content › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open.
+Under **Insert › Content › More › Reminder** you set a point in time. When it is reached, Mindfrei shows the “Due reminders” window, as long as the map is open. The year is optional here too: 30.12 14:00 means the next time.
 
 ## Comment
 
@@ -423,7 +423,7 @@ Collect ideas quickly: type an idea into the **New idea** box and press `Enter`.
 
 ## Kanban
 
-Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. **Filter cards** shows only matching cards, **Sort** orders them.
+Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them.
 
 # Slides and presentation {#folien}
 

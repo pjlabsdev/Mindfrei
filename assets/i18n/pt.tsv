@@ -312,8 +312,8 @@ Link öffnen	Abrir link
 Befehlssuche	Pesquisa de comandos
 Einstel-\nlungen	Configu-\nrações
 Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Idioma, aparência, fontes, edição, salvamento, atualizações …
-Teilen	Compartilhar
-Teilen: exportieren oder eine Kopie speichern	Compartilhar: exportar ou salvar uma cópia
+Freigeben	Compartilhar
+Freigeben: exportieren oder eine Kopie speichern	Compartilhar: exportar ou salvar uma cópia
 Befehl suchen …	Pesquisar comando …
 Details, Quellen, Gedanken …	Detalhes, fontes, ideias …
 Beschriftung	Rótulo
@@ -2535,7 +2535,7 @@ Register|Punktformat	Formato do tópico
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aparência dos tópicos selecionados: cor do ramo, marcador, forma e ícones
 Gruppe|Elemente	Elementos
 Themenform	Forma do tópico
-Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Colar (⌘V): tópicos ou texto como esquema – parte inferior: colar especial
+Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen	Colar (⌘V): tópicos ou texto como esquema – seta: colar especial
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link para tópico, links nos dois sentidos, anexo, lembrete, gerenciar etiquetas
 Blatt fixieren	Fixar a folha
 Zweige verschieben das Blatt nicht mit	Mover ramos não move a folha
@@ -2612,6 +2612,8 @@ Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajustar a largura
 Inhalt automatisch anpassen	Ajustar automaticamente ao conteúdo
 Fenster automatisch anpassen	Ajustar automaticamente à janela
 Feste Spaltenbreite	Largura de coluna fixa
+Schriftschnitt|Standard	Normal
+Schriftschnitt|Fett Kursiv	Negrito itálico
 Zeilenhöhe	Altura da linha
 Zeilen gleichmäßig verteilen	Distribuir linhas uniformemente
 Spalten gleichmäßig verteilen	Distribuir colunas uniformemente
@@ -2803,7 +2805,8 @@ Ebenen	Níveis
 Bis Ebene {}	Até o nível {}
 Eingeklappte Äste aufklappen	Expandir ramos recolhidos
 Zeitraum	Período
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Data como 30.12.2026 ou só 30.12; vazio = tudo
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Data como 30.12.2026 ou só 30.12; o Mindfrei completa o ano
 Mit ausgeben	Incluir
 Aktuelle	Atual
 Auswahl	Seleção
@@ -2997,8 +3000,6 @@ Tabellen mit verbundenen Zellen lassen sich nicht sortieren	tabelas com células
 kein Text zum Umwandeln	nenhum texto para converter
 die Tabelle lässt sich nur zwischen zwei Zeilen teilen	a tabela só pode ser dividida entre duas linhas
 hier geht eine verbundene Zelle durch – zuerst teilen	uma célula mesclada passa por aqui – divida-a primeiro
-Zeilenhöhe in Pixeln	Altura da linha em pixels
-Spaltenbreite in Pixeln	Largura da coluna em pixels
 Eigene Farben	Cores próprias
 Bisher	Atual
 Farbton	Matiz
