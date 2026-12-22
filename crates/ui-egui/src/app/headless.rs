@@ -836,3 +836,31 @@ fn sheet_manager_escape_closes_sub_dialog_first() {
     frame(&mut app, esc());
     assert!(app.sheet_dlg.is_none(), "zweites Esc schließt die Verwaltung");
 }
+
+#[test]
+fn a_file_changed_elsewhere_is_not_overwritten_silently() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-konflikt-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let f = dir.join("plan.mm");
+    let title = |s: &Session| s.map.nodes[s.map.root].text.clone();
+    let mut a = app(Map::new("Alt"));
+    a.s.save_to(f.clone()).unwrap();
+    let mut other = Session::open(&f).unwrap();
+    other.execute("node.edit", json!({"path": "", "newText": "Assistent"})).unwrap();
+    other.execute("file.save", json!({})).unwrap();
+    a.exec("node.edit", json!({"path": "", "newText": "Ich"}));
+    assert!(!a.save(false) && a.disk_conflict && a.s.dirty);
+    assert_eq!(title(&Session::open(&f).unwrap()), "Assistent");
+    // Abbrechen: nichts geschrieben, AutoSpeichern fragt nicht in jedem Bild neu
+    a.resolve_disk_conflict(Decision::Cancel);
+    assert!(!a.disk_conflict && a.s.dirty && a.autosave_pause_until.is_infinite());
+    // beim Schließen: Speichern → Rückfrage → Überschreiben → schließt
+    a.request(Pending::Close);
+    a.resolve_confirmation(Decision::Accept);
+    assert!(a.confirm && a.disk_conflict && !a.allow_close);
+    a.resolve_disk_conflict(Decision::Discard);
+    assert!(a.allow_close && !a.confirm && !a.s.dirty && a.autosave_pause_until == 0.0);
+    assert_eq!(title(&Session::open(&f).unwrap()), "Ich");
+    std::fs::remove_dir_all(dir).unwrap();
+}

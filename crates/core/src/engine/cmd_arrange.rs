@@ -245,24 +245,16 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             run: |s, p| {
                 let path = str_param(p, "path").ok_or("`path` fehlt")?;
                 let map = crate::import::import_file(std::path::Path::new(path))?;
-                let is_mm = path.to_lowercase().ends_with(".mm");
                 *s = Session::new(map);
-                if is_mm {
+                if path.to_lowercase().ends_with(".mm") {
                     s.path = Some(path.into());
+                    s.remember_disk();
                 }
                 Ok(json!({"nodes": s.map.count()}))
             },
             undoable: false,
         },
         // ----- Abfragen -----
-        cmd!(query "inspect.map", "Map lesen", [], None, "{id|path?: Teilbaum}", always, |s, p| {
-            let id = if p.get("id").is_some() || p.get("path").is_some() { s.target(p)? } else { s.map.root };
-            Ok(s.node_json(id, true))
-        }),
-        cmd!(query "inspect.node", "Punkt lesen", [], None, "{id|path|find?}", always, |s, p| {
-            let id = s.target(p)?;
-            Ok(s.node_json(id, false))
-        }),
         cmd!(query "inspect.find", "Suchen", ["Start", "Suchen"], Some("Cmd+F"), "{query: string}", always, |s, p| {
             let q = str_param(p, "query").unwrap_or("");
             let hits: Vec<Json> = s.map.find(q).into_iter().map(|i| s.node_json(i, false)).collect();

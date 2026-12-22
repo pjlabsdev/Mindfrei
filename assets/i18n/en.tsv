@@ -3281,3 +3281,11 @@ keine Änderungen	no changes
 Zeilenabstandsoptionen …	Line spacing options …
 Einzug verkleinern: eine Ebene höher (⌘←)	Decrease indent: one level up (⌘←)
 Einzug vergrößern: eine Ebene tiefer (⌘→)	Increase indent: one level down (⌘→)
+Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Not saved: another program has changed the file
+Unter anderem Namen speichern	Save under another name
+Überschreiben	Overwrite
+„{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” has since been changed by another program.
+Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten.	Overwriting loses the other program’s changes. Saving under another name keeps both versions.
+Beziehungen auflisten	List relationships
+Gestaltung lesen	Read design
+Symbole auflisten	List icons

@@ -594,7 +594,7 @@ Jede Aktion in Mindfrei ist ein benannter Befehl, zum Beispiel `node.addChild`, 
 
 ## mindfrei-cli
 
-Das Programm `mindfrei-cli` liegt den Paketen für Windows und Linux bei. Beispiele:
+Das Programm `mindfrei-cli` liegt allen Paketen bei: unter Windows und Linux neben dem Programm, auf dem Mac in `/Applications/Mindfrei.app/Contents/MacOS/`. Beispiele:
 
 - `mindfrei-cli commands` listet alle Befehle.
 - `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
@@ -606,6 +606,10 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 ## MCP-Server
 
 `mindfrei-cli mcp plan.mm` startet einen MCP-Server über die Standardein- und -ausgabe. So können KI-Assistenten, die das Model Context Protocol unterstützen, Maps lesen und bearbeiten.
+
+Der Assistent sieht alle Eigenschaften der Punkte, Beziehungen und die Gestaltung. Die fertige Einstellung zum Kopieren steht unter **Datei › Einstellungen › Erweitert**.
+
+Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat er oder ein anderes Programm die Datei geändert, während sie hier offen ist, fragt Mindfrei beim Speichern: **Unter anderem Namen speichern** behält beide Fassungen, **Überschreiben** ersetzt die fremde. Umgekehrt überschreibt auch der Assistent Ihre Änderungen nicht ohne Weiteres.
 
 # Tipps und Lösungen {#tipps}
 

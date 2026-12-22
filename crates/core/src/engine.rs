@@ -18,6 +18,7 @@ mod helpers;
 pub use clip::*;
 pub use clipboard::*;
 pub use helpers::*;
+pub use session::CHANGED_ON_DISK;
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
 pub const MAX_UNDO: usize = 200;
@@ -119,6 +120,9 @@ pub struct Session {
     pub password: Option<String>,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
     pub new_document: bool,
+    /// Datei und Prüfsumme ihres Inhalts, wie sie zuletzt gelesen oder geschrieben wurde: schützt
+    /// Änderungen anderer Programme beim Speichern.
+    pub disk: Option<(PathBuf, u64)>,
 }
 
 impl Default for Session {
@@ -144,6 +148,7 @@ mod cmd_file;
 mod cmd_objects;
 mod cmd_ideas;
 mod cmd_arrange;
+mod cmd_inspect;
 mod exporting;
 pub use exporting::{export_parts, write_parts};
 pub(crate) use exporting::{is_text, norm_format};
@@ -158,6 +163,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(cmd_objects::specs())
             .chain(cmd_ideas::specs())
             .chain(cmd_arrange::specs())
+            .chain(cmd_inspect::specs())
             .chain(crate::more::specs())
             .chain(crate::look::specs())
             .chain(crate::textfmt::specs())
@@ -197,6 +203,12 @@ mod object_tests;
 
 #[cfg(test)]
 mod audit_tests;
+
+#[cfg(test)]
+mod inspect_tests;
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod disk_tests;
 
 #[cfg(test)]
 mod behaviour_tests;

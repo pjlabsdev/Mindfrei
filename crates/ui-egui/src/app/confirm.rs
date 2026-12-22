@@ -45,7 +45,8 @@ impl Mindfrei {
 
     pub(super) fn confirm_dialog(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
-        if !self.confirm {
+        // die Frage nach der fremden Änderung kommt zuerst
+        if !self.confirm || self.disk_conflict {
             return;
         }
         let name = self.title_text();
@@ -81,6 +82,61 @@ impl Mindfrei {
             if self.allow_close {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
+        }
+    }
+
+    /// Die Datei hat inzwischen jemand anders geändert (z. B. ein Assistent über MCP): nicht still
+    /// überschreiben, sondern fragen.
+    pub(super) fn disk_conflict_dialog(&mut self, ctx: &egui::Context) {
+        use dialog::{Dialog, Role};
+        if !self.disk_conflict {
+            return;
+        }
+        let name = self.title_text();
+        let r = Dialog::new("Mindfrei")
+            .id("dateikonflikt")
+            .width(420.0)
+            .button("Unter anderem Namen speichern", Role::Default)
+            .button("Überschreiben", Role::Plain)
+            .button("Abbrechen", Role::Cancel)
+            .show(ctx, |ui| {
+                ui.label(egui::RichText::new(crate::i18n::trf("„{}“ wurde inzwischen von einem anderen Programm geändert.", &[&name])).strong());
+                ui.add_space(2.0);
+                dialog::hint(ui, crate::i18n::tr("Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten."));
+            });
+        let choice = if r.cancel {
+            Decision::Cancel
+        } else if r.is("Unter anderem Namen speichern") {
+            Decision::Accept
+        } else if r.is("Überschreiben") {
+            Decision::Discard
+        } else {
+            return;
+        };
+        self.resolve_disk_conflict(choice);
+        if self.allow_close {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+    }
+
+    /// Accept: unter anderem Namen, Discard: die fremde Fassung ersetzen, Cancel: nichts speichern.
+    pub(super) fn resolve_disk_conflict(&mut self, choice: Decision) {
+        self.disk_conflict = false;
+        let saved = match choice {
+            Decision::Accept => self.save(true),
+            Decision::Discard => {
+                // die bekannte Prüfsumme vergessen: das nächste Speichern ersetzt die Datei
+                self.s.disk = None;
+                self.save(false)
+            }
+            Decision::Cancel => false,
+        };
+        if !saved {
+            // AutoSpeichern fragt nicht gleich wieder; erst nach dem nächsten Speichern von Hand
+            self.autosave_pause_until = f64::INFINITY;
+        } else if self.confirm {
+            // war Teil von „Änderungen speichern?“ beim Schließen oder Öffnen: dort weitermachen
+            self.resolve_confirmation(Decision::Accept);
         }
     }
 

@@ -594,7 +594,7 @@ Cada ação do Mindfrei é um comando com nome, por exemplo `node.addChild`, `ed
 
 ## mindfrei-cli
 
-O programa `mindfrei-cli` acompanha os pacotes para Windows e Linux. Exemplos:
+O programa `mindfrei-cli` acompanha todos os pacotes: ao lado do programa no Windows e no Linux, em `/Applications/Mindfrei.app/Contents/MacOS/` no Mac. Exemplos:
 
 - `mindfrei-cli commands` lista todos os comandos.
 - `mindfrei-cli new plan.mm "Projeto" 1` cria um novo mapa a partir do modelo 1.
@@ -606,6 +606,10 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 ## Servidor MCP
 
 `mindfrei-cli mcp plan.mm` inicia um servidor MCP pela entrada e saída padrão. Assim, assistentes de IA compatíveis com o Model Context Protocol podem ler e editar mapas.
+
+O assistente vê todas as propriedades dos tópicos, as relações e o design. A configuração pronta para copiar está na página **Avançado** das configurações.
+
+O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro programa alterou o arquivo enquanto ele está aberto aqui, o Mindfrei pergunta ao salvar: **Salvar com outro nome** mantém as duas versões, **Substituir** troca a outra. Da mesma forma, o assistente não substitui suas alterações sem avisar.
 
 # Dicas e soluções {#tipps}
 

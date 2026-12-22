@@ -280,15 +280,40 @@ pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
     });
 }
 
+/// Einstellung für MCP-Programme. `mindfrei-cli` liegt neben dem Programm (auf dem Mac im
+/// App-Paket) und meist nicht im Suchpfad, daher mit vollem Pfad, wenn es dort zu finden ist.
+fn mcp_snippet(exe: Option<&std::path::Path>) -> String {
+    let cli = exe
+        .and_then(std::path::Path::parent)
+        .map(|d| d.join(format!("mindfrei-cli{}", std::env::consts::EXE_SUFFIX)))
+        .filter(|p| p.is_file())
+        .map_or_else(|| "mindfrei-cli".to_string(), |p| p.display().to_string());
+    format!(r#"{{ "mcpServers": {{ "mindfrei": {{ "command": {}, "args": ["mcp", "/pfad/zur/map.mm"] }} }} }}"#, serde_json::Value::from(cli))
+}
+
+#[cfg(test)]
+#[test]
+fn mcp_snippet_names_the_bundled_cli() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-mcp \"x\" {}", std::process::id()).replace('"', if cfg!(windows) { "_" } else { "\"" }));
+    std::fs::create_dir_all(&dir).unwrap();
+    let exe = dir.join("mindfrei");
+    let command = |s: &str| serde_json::from_str::<serde_json::Value>(s).unwrap()["mcpServers"]["mindfrei"]["command"].as_str().unwrap().to_string();
+    assert_eq!(command(&mcp_snippet(Some(&exe))), "mindfrei-cli");
+    let cli = dir.join(format!("mindfrei-cli{}", std::env::consts::EXE_SUFFIX));
+    std::fs::write(&cli, "").unwrap();
+    assert_eq!(command(&mcp_snippet(Some(&exe))), cli.display().to_string());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     super::options_behaviour::opt_advanced_behaviour(app, ui, k);
     section(ui, k, "Optionen für Agenten (MCP)");
     hint(ui, k, "Zeigt die Einstellung für MCP-fähige Agenten:");
-    let snippet = r#"{ "mcpServers": { "mindfrei": { "command": "mindfrei-cli", "args": ["mcp", "/pfad/zur/map.mm"] } } }"#;
-    let mut s = snippet.to_string();
+    let snippet = mcp_snippet(std::env::current_exe().ok().as_deref());
+    let mut s = snippet.clone();
     ui.add(egui::TextEdit::multiline(&mut s).code_editor().desired_rows(2).desired_width(f32::INFINITY));
     if ui.button(crate::i18n::tr("Kopieren")).clicked() {
-        ui.ctx().copy_text(snippet.into());
+        ui.ctx().copy_text(snippet);
     }
     ui.add_space(18.0);
     #[cfg(not(target_arch = "wasm32"))]
