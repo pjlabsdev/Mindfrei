@@ -50,12 +50,12 @@ impl Mindfrei {
         };
         if dragging {
             // angehoben: weiter Schatten unter der mitgeführten Karte
-            p.add(egui::epaint::Shadow { offset: [0, 6], blur: 18, spread: 1, color: Color32::from_black_alpha(if k.dark { 150 } else { 70 }) }.as_shape(r, 8.0));
+            p.add(egui::epaint::Shadow { offset: [0, 5], blur: 16, spread: 0, color: Color32::from_black_alpha(if k.dark { 140 } else { 60 }) }.as_shape(r, 8.0));
         } else {
             p.rect_filled(r.translate(vec2(0.0, 1.5)), 8.0, Color32::from_black_alpha(if k.dark { 60 } else { 18 }));
         }
         p.rect_filled(r, 8.0, fill);
-        let strong = sel || dragging;
+        let strong = sel && !dragging;
         p.rect_stroke(r, 8.0, Stroke::new(if strong { 2.0 } else { 1.0 }, if strong { k.accent } else { k.border }), egui::StrokeKind::Inside);
         if !sticky {
             p.rect_filled(Rect::from_min_size(r.min + vec2(0.0, 6.0), vec2(3.0, r.height() - 12.0)), 1.5, col);
@@ -125,7 +125,7 @@ impl Mindfrei {
         } else {
             if resp.drag_started_by(egui::PointerButton::Primary) && self.board.edit.is_none() {
                 if let Some(at) = ui.input(|i| i.pointer.press_origin()) {
-                    self.board.drag = Some(CardDrag { id, grab: at - r.min, height: r.height(), to: self.card_home(id) });
+                    self.board.drag = Some(CardDrag { id, grab: at - r.min, since: ui.input(|i| i.time), height: r.height(), to: self.card_home(id) });
                     *select = Some(id);
                 }
             }
@@ -169,13 +169,22 @@ impl Mindfrei {
         Some((col, next))
     }
 
-    /// Lücke an der Stelle, an der die gezogene Karte landet.
-    pub(super) fn card_gap(ui: &mut Ui, k: &Tok, w: f32, h: f32) {
-        let (_, r) = ui.allocate_space(vec2(w, h));
-        ui.painter().rect_filled(r, 8.0, k.accent.gamma_multiply(0.16));
-        let r = r.shrink(1.0);
-        let edge = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
-        ui.painter().extend(egui::Shape::dashed_line(&edge, Stroke::new(1.5, k.accent), 6.0, 4.0));
+    /// Schlichte Fläche an der Zielstelle; sie öffnet und schließt sich weich, die Nachbarn gleiten
+    /// auseinander. Gibt den Platz zurück, den sie gerade einnimmt.
+    pub(super) fn card_gap(ui: &mut Ui, k: &Tok, drag: CardDrag, slot: CardSlot, open: bool, w: f32) -> f32 {
+        let space = ui.spacing().item_spacing.y;
+        let full = if open { drag.height + space } else { 0.0 };
+        let h = ui.ctx().animate_value_with_time(egui::Id::unique(("pj_card_gap", drag.since.to_bits(), slot)), full, 0.12);
+        if h < 0.5 {
+            return 0.0;
+        }
+        let at = ui.cursor().min;
+        ui.add_space(h);
+        if h > space {
+            let tone = if k.dark { Color32::from_white_alpha(14) } else { Color32::from_black_alpha(14) };
+            ui.painter().rect_filled(Rect::from_min_size(at, vec2(w, h - space)), 8.0, tone);
+        }
+        h
     }
 
     /// Mitgeführte Karte unter dem Zeiger, über allem anderen.
@@ -187,7 +196,6 @@ impl Mindfrei {
         let layer = egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("board_drag"));
         let mut top = ui.new_child(egui::UiBuilder::new().layer_id(layer).max_rect(rect));
         top.set_clip_rect(ui.ctx().content_rect());
-        top.set_opacity(0.94);
         self.card(&mut top, k, t, drag.id, col, w, sticky, &mut Vec::new(), &mut None);
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
     }

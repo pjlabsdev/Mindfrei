@@ -243,7 +243,7 @@ impl Mindfrei {
                                 self.card_editor(ui, hr, &mut act);
                             }
                             ui.add_space(4.0);
-                            // (Mitte ohne die Lücke, Karte) – gezogene und gefilterte Karten fehlen
+                            // (Mitte ohne die Lücken, Karte) – gezogene und gefilterte Karten fehlen
                             let mut slots: Vec<(f32, NodeId)> = Vec::new();
                             let mut shift = 0.0;
                             let filter = if brainstorm { String::new() } else { self.board.filter.trim().to_lowercase() };
@@ -251,15 +251,15 @@ impl Mindfrei {
                                 if held.is_some_and(|d| d.id == id) || !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
                                     continue;
                                 }
-                                if let Some(d) = held.filter(|_| gap == Some((c, Some(id)))) {
-                                    Self::card_gap(ui, &k, col_w, d.height);
-                                    shift = d.height + ui.spacing().item_spacing.y;
+                                if let Some(d) = held {
+                                    let slot = (c, Some(id));
+                                    shift += Self::card_gap(ui, &k, d, slot, gap == Some(slot), col_w);
                                 }
                                 let r = self.card(ui, &k, &t, id, col, col_w, brainstorm, &mut act, &mut select);
                                 slots.push((r.center().y - shift, id));
                             }
-                            if let Some(d) = held.filter(|_| gap == Some((c, None))) {
-                                Self::card_gap(ui, &k, col_w, d.height);
+                            if let Some(d) = held {
+                                Self::card_gap(ui, &k, d, (c, None), gap == Some((c, None)), col_w);
                             }
                             // Karte hinzufügen
                             ui.add_space(2.0);
@@ -275,7 +275,6 @@ impl Mindfrei {
                             if area.contains(p) && rect.expand(6.0).x_range().contains(p.x) {
                                 let top = p.y - d.grab.y;
                                 to = Some((c, fr.inner.iter().find(|s| s.0 >= top).map(|s| s.1)));
-                                ui.painter().rect_stroke(rect, 10.0, Stroke::new(2.0, k.accent), egui::StrokeKind::Outside);
                             }
                         }
                     }

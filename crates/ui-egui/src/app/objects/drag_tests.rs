@@ -56,7 +56,10 @@ impl Board3 {
         for i in 1..=4 {
             self.frame(vec![egui::Event::PointerMoved(from + by * (i as f32 / 4.0))]);
         }
-        self.frame(vec![]);
+        // die Nachbarn gleiten in ihre Lage
+        for _ in 0..4 {
+            self.frame(vec![]);
+        }
         (from, from + by)
     }
 

@@ -22,6 +22,8 @@ pub struct CardDrag {
     pub id: NodeId,
     /// Griffpunkt innerhalb der Karte: sie bleibt beim Ziehen unter dem Zeiger liegen
     pub grab: egui::Vec2,
+    /// Beginn des Ziehens: hält die Bewegungen der Lücken je Ziehen auseinander
+    pub since: f64,
     /// Höhe der Karte und damit der Lücke an der Zielstelle
     pub height: f32,
     /// Zielstelle, None = außerhalb der Tafel (Karte kehrt zurück)
