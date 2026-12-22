@@ -142,3 +142,13 @@ fn clipart_alt_text_is_exported() {
     assert!(out.contains("<title>Zeichnung</title>"));
     assert_eq!(out.matches("<g").count(), out.matches("</g>").count());
 }
+
+/// Eigenschaften nennen ein eingebettetes Bild beim Namen, statt seine Daten zu zeigen.
+#[test]
+fn picture_label_never_shows_data() {
+    use image_ui::image_label;
+    assert_eq!(image_label("data:image/png;base64,iVBOR/Ab+cd/ErkJggg=="), "eingebettet (PNG, 1 KB)");
+    assert_eq!(image_label("/bilder/foto.jpg"), "foto.jpg");
+    let (id, name) = mindfrei_core::media::CLIPARTS[0];
+    assert_eq!(image_label(&format!("clip:{id}")), name);
+}

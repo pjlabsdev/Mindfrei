@@ -315,3 +315,17 @@ fn drag_crop(ui: &Ui, resp: &egui::Response, rect: Rect, m: &mut [f32; 4]) {
         }
     }
 }
+
+/// Kurze Bezeichnung eines Bilds: Dateiname, Clipart oder „eingebettet“ mit Art und Größe.
+/// Ein eingebettetes Bild ist kein Pfad, sein Schlüssel sind die Bilddaten selbst.
+pub(super) fn image_label(key: &str) -> String {
+    if let Some(name) = key.strip_prefix("clip:") {
+        return crate::media::CLIPARTS.iter().find(|(c, _)| *c == name).map_or(name.to_string(), |(_, l)| crate::i18n::tr(l).to_string());
+    }
+    if mindfrei_core::media::is_embedded(key) {
+        let kind = key.strip_prefix("data:image/").and_then(|k| k.split([';', ',']).next()).unwrap_or_default().to_uppercase();
+        // Base64: vier Zeichen für drei Bytes
+        return crate::i18n::trf("eingebettet ({}, {} KB)", &[&kind, &(key.len() * 3 / 4 / 1024).max(1)]);
+    }
+    std::path::Path::new(key).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default()
+}
