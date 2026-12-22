@@ -2577,6 +2577,91 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Abgerundet mit Schatten	Arredondado com sombra
+Abgerundete Ecken	Cantos arredondados
+Alternativtext	Texto alternativo
+Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben	Usar outra imagem; tamanho, estilo e correções são mantidos
+Anpassen	Ajustar
+Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export	Descrição da imagem para leitores de tela; também incluída na exportação HTML e SVG
+Bild als Datei speichern	Salvar imagem como arquivo
+Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen	Recortar a imagem em uma forma e suavizar as bordas
+Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe	Editar a imagem do tópico selecionado: correções, cor, estilos, posição e tamanho
+Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr	Recolorir a imagem: tons de cinza, sépia, preto e branco e mais
+Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme	Copiar a imagem para a área de transferência e colar em outros programas
+Bild komprimieren	Compactar imagem
+Bild kopieren	Copiar imagem
+Bild kopiert	Imagem copiada
+Bild links drehen	Girar imagem para a esquerda
+Bild rechts drehen	Girar imagem para a direita
+Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern	Salvar a imagem com correções e forma como arquivo PNG ou JPEG
+Bild waagrecht spiegeln	Espelhar imagem horizontalmente
+Bild senkrecht spiegeln	Espelhar imagem verticalmente
+Bild um 90° nach links drehen	Girar a imagem 90° para a esquerda
+Bild um 90° nach rechts drehen	Girar a imagem 90° para a direita
+Bild um {} KB verkleinert	Imagem reduzida em {} KB
+Bild verkleinern, damit die Map-Datei kleiner wird	Reduzir a imagem para diminuir o arquivo do mapa
+Bild vom Punkt entfernen	Remover a imagem do tópico
+Bild waagrecht oder senkrecht spiegeln	Espelhar a imagem horizontal ou verticalmente
+Bild wieder in der Größe wie nach dem Einfügen zeigen	Mostrar a imagem no tamanho de quando foi inserida
+Bild zurücksetzen	Redefinir imagem
+Bild\nändern …	Alterar\nimagem …
+Bildform	Forma da imagem
+Bildformat	Formato de Imagem
+Register|Bildformat	Formato de Imagem
+Bildkorrektur	Correções da imagem
+Bildrahmen	Borda da imagem
+Bildschatten ein/aus	Sombra da imagem sim/não
+Bildschirm	Tela
+Bildvorlage	Estilo de imagem
+Bildvorlagen	Estilos de imagem
+Das Bild ist schon klein genug	A imagem já é pequena o suficiente
+Effekte	Efeitos
+Einbetten	Incorporar
+Farbe, Stärke und Strichart des Bildrahmens	Cor, espessura e tipo de traço da borda da imagem
+Graustufen	Tons de cinza
+Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt	Digite o tamanho ou arraste com o mouse; a proporção é mantida
+Helligkeit	Brilho
+Helligkeit, Kontrast und Sättigung	Brilho, contraste e saturação
+Hohe Qualität	Alta qualidade
+Höhe	Altura
+Kein Effekt	Sem efeito
+Kein Rahmen	Sem borda
+Komprimieren	Compactar
+Korrek-\nturen	Corre-\nções
+Korrekturen zurücksetzen	Redefinir correções
+Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen	Redefinir correções, cor, efeitos, forma, borda, sombra e tamanho
+Wärmer	Mais quente
+Kühler	Mais frio
+Lage des Bilds zum Text	Posição da imagem em relação ao texto
+Links vom Text	À esquerda do texto
+Rechts vom Text	À direita do texto
+Über dem Text	Acima do texto
+Unter dem Text	Abaixo do texto
+Mit Schatten	Com sombra
+Original	Original
+Originalfarben	Cores originais
+Oval	Oval
+Register Bildformat öffnen	Abrir a guia Formato de Imagem
+Ränder abschneiden, frei oder mit festem Seitenverhältnis	Cortar as bordas, livremente ou com proporção fixa
+Schwarzer Rahmen	Borda preta
+Schwarzweiß	Preto e branco
+Schärfen	Aumentar nitidez
+Seitenverhältnis	Proporção
+Sepia	Sépia
+Spiegeln	Espelhar
+Sättigung	Saturação
+Transparenz	Transparência
+Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden	Guardar no mapa o arquivo de imagem vinculado; depois a imagem pode ser girada e recortada
+Verpixeln	Pixelizar
+Was ist auf dem Bild zu sehen?	O que a imagem mostra?
+Weiche Kanten	Bordas suaves
+Weicher Schatten unter dem Bild	Sombra suave sob a imagem
+Weichzeichnen	Desfocar
+Weichzeichnen, schärfen oder verpixeln	Desfocar, aumentar a nitidez ou pixelizar
+Weißer Rahmen mit Schatten	Borda branca com sombra
+Wie stark der Hintergrund durch das Bild scheint	Quanto o fundo aparece através da imagem
+Zuerst einen Punkt mit Bild auswählen	Selecione primeiro um tópico com imagem
+Zuschneiden	Recortar
 Passend zu Office-Schriften	Equivalentes às fontes do Office
 Überschriften	Títulos
 Auf diesem Computer	Neste computador
@@ -2590,7 +2675,6 @@ wie {}	como {}
 Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
 Aufzählung	Marcadores
 Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
-Bild vom Punkt entfernen	Remover a imagem do ponto
 Bilddatei auswählen und in den Punkt einfügen	Escolher um arquivo de imagem e inseri-lo no ponto
 Danach den Punkt anklicken, zu dem der Link führen soll	Depois, clique no ponto para o qual o link deve levar
 Datum und Uhrzeit der Erinnerung wählen	Escolher data e hora do lembrete
@@ -2625,8 +2709,6 @@ Standardfarben	Cores padrão
 Eigene Farben	Cores próprias
 Bisher	Atual
 Farbton	Matiz
-Sättigung	Saturação
-Helligkeit	Brilho
 Farbe {}	Cor {}
 Oben die neue, unten die bisherige Farbe. Ein Klick stellt die bisherige wieder her.	Em cima a cor nova, embaixo a atual. Um clique restaura a atual.
 Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl.	Ainda não há nenhuma. Ajuste uma cor, dê um nome e salve: ela aparece em todos os menus de cores.
