@@ -42,7 +42,8 @@ pub struct TableEdit {
     pub paste: String,
     /// Anker (Zeile, Spalte) und Ende (Zeile, Spalte) der Auswahl
     pub sel: (usize, usize, usize, usize),
-    pub color: [u8; 3],
+    /// zuletzt gewählte Zellfarbe (`#rrggbb`)
+    pub color: String,
     /// gewählte Rechenart (Index in `CALCS`)
     pub calc: usize,
     /// letzte Fehlermeldung
@@ -50,6 +51,17 @@ pub struct TableEdit {
 }
 
 impl TableEdit {
+    /// Färbt die gewählten Zellen (`None` = keine Farbe).
+    pub fn fill(&mut self, color: Option<&str>) {
+        let (r0, c0, r1, c1) = self.range();
+        if let Some(c) = color {
+            self.color = c.to_string();
+        }
+        if let Err(m) = self.t.set_fill(r0, c0, r1 - r0 + 1, c1 - c0 + 1, color) {
+            self.msg = m;
+        }
+    }
+
     /// Gewählter Bereich (oben, links, unten, rechts), um verbundene Zellen erweitert.
     pub fn range(&self) -> (usize, usize, usize, usize) {
         let (mut r0, mut c0) = (self.sel.0.min(self.sel.2), self.sel.1.min(self.sel.3));

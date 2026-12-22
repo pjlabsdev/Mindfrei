@@ -280,6 +280,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - **Color de la rama:** color de toda la rama; **Automático** lo toma del diseño.
 - **Marcador:** fondo de color como con un rotulador fluorescente.
 
+## Elegir colores y guardarlos como plantilla
+
+Cada selección de color termina con la rueda de color o **Más colores …**. Allí puede ajustar cualquier color RGB: en el campo de color, como tono, saturación y brillo, como rojo, verde y azul (0–255) o como valor hexadecimal.
+
+- **Guardar como plantilla:** ajuste el color, escriba un nombre en «Colores propios» y haga clic en **Guardar**. El color queda disponible en todos los menús de color y en todos los mapas.
+- **Cambiar nombre, reemplazar, eliminar:** haga clic en el color propio en la ventana, cambie el nombre o el color y elija el botón correspondiente.
+
 ## Guardar diseños propios
 
 Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Formato › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.

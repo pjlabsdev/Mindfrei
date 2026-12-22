@@ -280,6 +280,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
 - **Marqueur :** fond coloré comme avec un surligneur.
 
+## Choisir des couleurs et les enregistrer comme modèles
+
+Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs …**. Vous y réglez n’importe quelle couleur RVB : dans le champ de couleur, par teinte, saturation et luminosité, par rouge, vert et bleu (0–255) ou par valeur hexadécimale.
+
+- **Enregistrer comme modèle :** réglez la couleur, saisissez un nom sous « Couleurs personnalisées » et cliquez sur **Enregistrer**. La couleur est alors disponible dans chaque menu de couleurs et dans chaque carte.
+- **Renommer, remplacer, supprimer :** cliquez sur la couleur personnalisée dans la fenêtre, modifiez son nom ou sa couleur et choisissez le bouton correspondant.
+
 ## Enregistrer vos propres designs
 
 Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Format › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
