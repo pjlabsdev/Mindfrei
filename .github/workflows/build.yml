@@ -63,7 +63,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Linux-Abhängigkeiten
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libgtk-3-dev
+        # Die Paketquelle von Microsoft auf dem Runner wird nicht gebraucht; fällt sie aus,
+        # bricht sonst apt-get update ab.
+        run: |
+          grep -rlZ packages.microsoft.com /etc/apt/sources.list.d | xargs -0r sudo rm -f || true
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libgtk-3-dev
       - run: cargo test --release
         if: matrix.target == ''
       - name: Clippy

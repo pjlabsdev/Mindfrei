@@ -37,6 +37,7 @@ impl Mindfrei {
         self.fit_next = true;
         self.open_fit = true;
         self.edit = None;
+        self.label_edit = None;
         self.view_root = None;
         self.multi.clear();
         self.link_from = None;
@@ -89,6 +90,7 @@ impl Mindfrei {
         self.hits.retain(|&id| ok(id));
         if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
             self.edit = None;
+        self.label_edit = None;
         }
         if self.sel_arrow.is_some_and(|i| i >= m.arrows.len()) {
             self.sel_arrow = None;

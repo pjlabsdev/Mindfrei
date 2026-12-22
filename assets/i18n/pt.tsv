@@ -413,7 +413,6 @@ Umschalt	Shift
 Pfeil hoch	Seta para cima
 Pfeil runter	Seta para baixo
 Willkommen bei Mindfrei	Bem-vindo ao Mindfrei
-Zentrales Thema und Hauptthemen sind immer fett	O tópico central e os tópicos principais estão sempre em negrito
 Bilder	Imagens
 {} Bilder eingebettet	{} imagens incorporadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – será salvo como .mm
@@ -467,7 +466,6 @@ Punkt umgehängt	Tópico movido
 Seite wechseln	Mudar de página
 (Alt-Klick öffnet den Link)	(Alt-clique abre o link)
 Über Mindfrei	Sobre o Mindfrei
-Schriften: {} (SIL Open Font License)	Fontes: {} (SIL Open Font License)
 Ungespeicherte Änderungen	Alterações não salvas
 Keine Farbe	Sem cor
 Bild zu groß	Imagem demasiado grande
@@ -2579,6 +2577,16 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Passend zu Office-Schriften	Equivalentes às fontes do Office
+Überschriften	Títulos
+Auf diesem Computer	Neste computador
+Schrift suchen …	Procurar fonte …
+Keine Schrift gefunden	Nenhuma fonte encontrada
+Freie Schrift im Stil von {}	Fonte livre no estilo de {}
+Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken	Tamanho da fonte: digite um número de 1 a 400 e pressione Enter
+Schriften: {} freie Schriften (SIL Open Font License, Apache-2.0)	Fontes: {} fontes livres (SIL Open Font License, Apache-2.0)
+Beschriftung formatieren	Formatar rótulo
+wie {}	como {}
 Anfang und Ende der Beziehung tauschen	Trocar início e fim da relação
 Aufzählung	Marcadores
 Beziehung wieder wie im Design zeichnen	Desenhar a relação novamente como no design
@@ -2591,7 +2599,7 @@ Diese Beziehung löschen; die Punkte bleiben	Excluir esta relação; os pontos p
 Erscheint nach	Aparece após
 Freies Thema wird zum Hauptast	O tópico livre torna-se um tópico principal
 Gruppen und ihre Tags anlegen, ändern oder löschen	Criar, alterar ou excluir grupos e suas tags
-Größe, Farbe und Kursiv wieder wie im Design	Tamanho, cor e itálico novamente como no design
+Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamanho, cor, itálico e sublinhado novamente como no design
 Hauptast links vom zentralen Thema	Tópico principal à esquerda do tópico central
 Hauptast rechts vom zentralen Thema	Tópico principal à direita do tópico central
 Idee in die gewählte Gruppe legen	Colocar a ideia no grupo escolhido
