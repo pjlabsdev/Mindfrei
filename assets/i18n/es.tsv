@@ -2771,3 +2771,50 @@ Link geöffnet: {}	Enlace abierto: {}
 Datei nicht gefunden: {}	Archivo no encontrado: {}
 Der Punkt hat keinen Link	El tema no tiene enlace
 Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin	Enlace al tema creado – un clic en el símbolo de enlace salta allí
+Nur Text kopieren	Copiar solo el texto
+Thema ohne Unterpunkte kopieren	Copiar tema sin subtemas
+Nur Text einfügen	Pegar solo el texto
+Einfügen mit Format des Ziels	Pegar con el formato de destino
+Einfügen ohne Unterpunkte	Pegar sin subtemas
+Einstellungen exportieren	Exportar configuración
+Einstellungen importieren	Importar configuración
+Einstellungen exportieren …	Exportar configuración…
+Einstellungen importieren …	Importar configuración…
+Einstellungen übertragen	Transferir configuración
+Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.	Guarda toda la configuración en un archivo, incluidos sus atajos, diseños, colores, palabras y plantillas de hoja normalizada. No incluye los archivos recientes.
+Mindfrei-Einstellungen	Configuración de Mindfrei
+Einstellungsdatei	Archivo de configuración
+Einstellungen exportiert: {}	Configuración exportada: {}
+Einstellungen importiert	Configuración importada
+nicht übernommen: {}	no aplicado: {}
+Was soll aus „{}“ übernommen werden?	¿Qué se debe tomar de «{}»?
+Einstellungen, Tastenkürzel und eigene Designs	Configuración, atajos y diseños propios
+Eigene Wörter ({})	Palabras propias ({})
+Eigene Normblatt-Vorlagen ({})	Plantillas propias de hoja normalizada ({})
+Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Se reemplaza la configuración actual. Las palabras propias se añaden y los colores y plantillas con el mismo nombre se reemplazan. El mapa abierto no cambia.
+Das ist keine Einstellungsdatei von Mindfrei	No es un archivo de configuración de Mindfrei
+Die Datei ist zu groß für eine Einstellungsdatei	El archivo es demasiado grande para ser de configuración
+Ziehen am zentralen Thema	Arrastrar el tema central
+Nur das Thema verschieben	Mover solo el tema
+Ganze Map verschieben	Mover todo el mapa
+Arbeitsfläche verschieben	Mover el lienzo
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa.
+Kopieren umfasst	Copiar incluye
+Thema mit Unterpunkten	Tema con subtemas
+Kopierte Themen einfügen	Pegar temas copiados
+Alles beibehalten	Conservar todo
+Format des Ziels	Formato de destino
+Ohne Unterpunkte	Sin subtemas
+Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Se aplica a ⌘C y ⌘V. Para una sola vez: «Copiar como» y «Pegar como» en el menú contextual o en Inicio › Portapapeles.
+Bild aus der Zwischenablage einfügen	Pegar una imagen del portapapeles
+In das gewählte Thema	En el tema seleccionado
+Als neuer Unterpunkt	Como nuevo subtema
+Kopieren als	Copiar como
+Einfügen als	Pegar como
+Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt	Copiar como: solo texto, solo el tema o un único contenido
+Die Zwischenablage ist leer	El portapapeles está vacío
+Bild eingefügt	Imagen pegada
+Map verschoben – „Lage zurücksetzen“ holt sie zurück	Mapa movido: «Restablecer posición» lo devuelve a su sitio
+Bild aus der Zwischenablage	Imagen del portapapeles
+Map verschieben	Mover mapa
+Eigene Farben ({})	Colores propios ({})

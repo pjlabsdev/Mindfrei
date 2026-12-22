@@ -102,6 +102,7 @@ fn window_applies_to_the_selection() {
 #[test]
 fn save_rename_delete_in_the_window() {
     let (ctx, mut app) = app();
+    let _guard = crate::app::headless::COLOR_FILE.lock().unwrap_or_else(|e| e.into_inner());
     let file = colors::file().expect("Datei");
     let _ = std::fs::remove_file(&file);
     app.open_colors(ColorTarget::Sel("node.font", "color"), Some("#0a141e"));

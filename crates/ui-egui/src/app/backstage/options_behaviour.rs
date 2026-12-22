@@ -1,9 +1,20 @@
 //! Optionen für einstellbares Verhalten: Start, Doppelklick ins Leere, Einfügen von Text, Links,
 //! Bilder, zuletzt verwendete Dateien und Rückgängig.
 
-use crate::app::behaviour::{EmptyDoubleClick, PasteText, StartWith};
+use crate::app::behaviour::{CopyWhat, EmptyDoubleClick, PasteImage, PasteOwn, PasteText, RootDrag, StartWith};
 use crate::app::syslook::SysUi as _;
 use super::*;
+
+/// Auswahl aus wenigen Möglichkeiten nebeneinander.
+fn choice<T: PartialEq + Copy>(ui: &mut Ui, cur: &mut T, options: &[(T, &'static str)]) {
+    ui.horizontal_wrapped(|ui| {
+        for &(v, l) in options {
+            if ui.sys_radio(*cur == v, crate::i18n::tr(l)).clicked() {
+                *cur = v;
+            }
+        }
+    });
+}
 
 /// Datei › Optionen › Allgemein: was beim Start erscheint.
 pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -46,14 +57,22 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     ui.add_space(10.0);
+    section(ui, k, "Ziehen am zentralen Thema");
+    choice(ui, &mut app.beh.root_drag, &[(RootDrag::Topic, "Nur das Thema verschieben"), (RootDrag::Map, "Ganze Map verschieben"), (RootDrag::Canvas, "Arbeitsfläche verschieben")]);
+    hint(ui, k, "Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.");
+    ui.add_space(10.0);
+    section(ui, k, "Kopieren umfasst");
+    choice(ui, &mut app.beh.copy_what, &[(CopyWhat::Branch, "Thema mit Unterpunkten"), (CopyWhat::Topic, "Nur das Thema"), (CopyWhat::Text, "Nur Text")]);
+    ui.add_space(10.0);
+    section(ui, k, "Kopierte Themen einfügen");
+    choice(ui, &mut app.beh.paste_own, &[(PasteOwn::All, "Alles beibehalten"), (PasteOwn::Target, "Format des Ziels"), (PasteOwn::Text, "Nur Text")]);
+    hint_keys(ui, k, "Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.");
+    ui.add_space(10.0);
+    section(ui, k, "Bild aus der Zwischenablage einfügen");
+    choice(ui, &mut app.beh.paste_image, &[(PasteImage::Topic, "In das gewählte Thema"), (PasteImage::Child, "Als neuer Unterpunkt")]);
+    ui.add_space(10.0);
     section(ui, k, "Text aus anderen Programmen einfügen");
-    ui.horizontal_wrapped(|ui| {
-        for (v, l) in [(PasteText::Outline, "Als Gliederung"), (PasteText::One, "Als ein Punkt"), (PasteText::Ask, "Jedes Mal fragen")] {
-            if ui.sys_radio(app.beh.paste_text == v, crate::i18n::tr(l)).clicked() {
-                app.beh.paste_text = v;
-            }
-        }
-    });
+    choice(ui, &mut app.beh.paste_text, &[(PasteText::Outline, "Als Gliederung"), (PasteText::One, "Als ein Punkt"), (PasteText::Ask, "Jedes Mal fragen")]);
     hint(ui, k, "Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.");
     ui.add_space(10.0);
     section(ui, k, "Links öffnen");
