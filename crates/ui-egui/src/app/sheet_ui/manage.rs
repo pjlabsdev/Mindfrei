@@ -75,22 +75,22 @@ impl Manager {
             // Werkzeugleiste
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
-                if tool_button(ui, &k, Icon::Import, tr("Importieren …"), true).on_hover_text(tr("Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen")).clicked() {
+                if tool_button(ui, &k, Icon::Import, tr("Importieren …"), true).tip(tr("Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen")).clicked() {
                     act = Some(Act::Import);
                 }
-                if tool_button(ui, &k, Icon::Export, tr("Exportieren …"), current.is_some()).on_hover_text(tr("Vorlage als Datei speichern, z. B. zum Weitergeben")).clicked() {
+                if tool_button(ui, &k, Icon::Export, tr("Exportieren …"), current.is_some()).tip(tr("Vorlage als Datei speichern, z. B. zum Weitergeben")).clicked() {
                     act = Some(Act::Export);
                 }
                 tool_separator(ui, &k);
-                if tool_button(ui, &k, Icon::Edit, tr("Umbenennen …"), can_edit).on_hover_text(tr("Nur eigene Vorlagen lassen sich umbenennen")).clicked() {
+                if tool_button(ui, &k, Icon::Edit, tr("Umbenennen …"), can_edit).tip(tr("Nur eigene Vorlagen lassen sich umbenennen")).clicked() {
                     self.sub = current.as_ref().map(|t| Sub::Rename(t.name.clone()));
                 }
-                if tool_button(ui, &k, Icon::Delete, tr("Löschen"), can_edit).on_hover_text(tr("Nur eigene Vorlagen lassen sich löschen")).clicked() {
+                if tool_button(ui, &k, Icon::Delete, tr("Löschen"), can_edit).tip(tr("Nur eigene Vorlagen lassen sich löschen")).clicked() {
                     self.sub = Some(Sub::Delete);
                 }
                 tool_separator(ui, &k);
                 let label = tr(if is_def { "Standard aufheben" } else { "Als Standard festlegen" });
-                if tool_button(ui, &k, Icon::Home, label, current.is_some()).on_hover_text(tr("Neue Maps bekommen diese Vorlage")).clicked() {
+                if tool_button(ui, &k, Icon::Home, label, current.is_some()).tip(tr("Neue Maps bekommen diese Vorlage")).clicked() {
                     act = Some(Act::Default);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -140,7 +140,7 @@ impl Manager {
                                         t.apply(&mut preview);
                                         let selected = self.sel.as_deref() == Some(t.id.as_str());
                                         let is_default = self.default.as_deref() == Some(t.id.as_str());
-                                        let resp = sheet_tile(ui, &k, TILE, &template_name(t), selected, (is_default, t.matches(&ps)), |p, r| paint_sheet_preview(p, r, &preview, &k)).on_hover_text(tr_dyn(&t.description));
+                                        let resp = sheet_tile(ui, &k, TILE, &template_name(t), selected, (is_default, t.matches(&ps)), |p, r| paint_sheet_preview(p, r, &preview, &k)).tip(tr_dyn(&t.description));
                                         if resp.clicked() {
                                             self.sel = Some(t.id.clone());
                                             self.msg = None;

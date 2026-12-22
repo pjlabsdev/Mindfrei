@@ -79,10 +79,9 @@ pub(super) fn paint_own_insert(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.line(&[(10.5, 12.0), (15.0, 12.0)], accent, 1.4);
         }
         Icon::Floating => {
-            g.rect(1.0, 9.0, 5.5, 3.5, 1.5, Some(c), None);
-            g.rect(8.5, 2.0, 6.5, 4.0, 2.0, None, Some(accent));
-            g.line(&[(11.8, 3.2), (11.8, 4.8)], accent, 1.0);
-            g.line(&[(11.0, 4.0), (12.6, 4.0)], accent, 1.0);
+            // verbundenes Thema unten, daneben ein loses ohne Linie
+            g.rect(0.8, 9.6, 8.0, 4.8, 1.6, Some(c), None);
+            g.rect(5.6, 1.6, 9.6, 5.6, 1.6, None, Some(accent));
         }
         Icon::Relation => {
             g.rect(0.5, 10.0, 5.0, 4.0, 1.0, Some(c), None);

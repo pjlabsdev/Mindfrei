@@ -53,6 +53,12 @@ pub(super) struct Behaviour {
     pub(super) recent_max: usize,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
+    /// Infotext über Schaltflächen mit Beschriftung
+    pub(super) tip_buttons: bool,
+    /// Infotext über Symbolen ohne Beschriftung
+    pub(super) tip_icons: bool,
+    /// Sekunden, die die Maus bis zum Infotext ruhen muss (0–3)
+    pub(super) tip_delay: f32,
 }
 
 impl Default for Behaviour {
@@ -65,6 +71,9 @@ impl Default for Behaviour {
             link_mark_opens: true,
             recent_max: 8,
             undo_max: engine::MAX_UNDO,
+            tip_buttons: true,
+            tip_icons: true,
+            tip_delay: 0.6,
         }
     }
 }

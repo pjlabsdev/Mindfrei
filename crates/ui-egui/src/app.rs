@@ -45,6 +45,7 @@ mod updates;
 mod progress;
 mod accent;
 mod syslook;
+use syslook::Tips as _;
 mod notify;
 mod menubar;
 use ribbon::MARKERS;

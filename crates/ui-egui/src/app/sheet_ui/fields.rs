@@ -101,7 +101,7 @@ impl FieldsDlg {
                                     self.sel = Some(i);
                                 }
                                 let before = row.span;
-                                egui::ComboBox::from_id_salt(("pj_tb_span", i)).width(126.0).selected_text(span_name(row.span)).show_ui(ui, |ui| {
+                                crate::app::syslook::combo(("pj_tb_span", i)).width(126.0).selected_text(span_name(row.span)).show_ui(ui, |ui| {
                                     for (s, _) in SPANS {
                                         ui.selectable_value(&mut row.span, s, span_name(s));
                                     }
@@ -111,7 +111,7 @@ impl FieldsDlg {
                                     self.sel = Some(i);
                                 }
                                 ui.add_space(10.0);
-                                if ui.sys_checkbox(&mut row.big, "").on_hover_text(tr("Groß setzen")).changed() {
+                                if ui.sys_checkbox(&mut row.big, "").tip(tr("Groß setzen")).changed() {
                                     self.custom = true;
                                     self.sel = Some(i);
                                 }
@@ -174,7 +174,7 @@ impl FieldsDlg {
                     }
                     ui.add_space(6.0);
                     let ph = ui.add_enabled(self.sel.is_some(), egui::Button::new(format!("{}  ⏷", tr("Platzhalter"))).min_size(vec2(130.0, 26.0)));
-                    egui::Popup::menu(&ph).show(|ui| {
+                    crate::app::syslook::popup(&ph).show(|ui| {
                         ui.set_min_width(300.0);
                         for (f, tip) in HEADER_FIELDS {
                             if menu_row(ui, &k, Lead::None, tr(tip), f, false, true).clicked() {

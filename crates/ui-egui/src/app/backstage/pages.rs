@@ -112,7 +112,7 @@ pub(super) fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, tex
     } else if resp.hovered() {
         ui.painter().rect_filled(r, 0.0, sel.gamma_multiply(0.6));
     }
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(18.0, 18.0)), icon, text, text);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(20.0, 20.0)), icon, text, text);
     ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, label, FontId::proportional(14.0), text);
     resp
 }
@@ -131,7 +131,7 @@ pub(super) fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str
     let p = ui.painter();
     p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });
     p.rect_stroke(r, 8.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
-    icons::paint(p, Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(26.0, 26.0)), icon, k.text, k.accent);
+    icons::paint(p, Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(30.0, 30.0)), icon, k.text, k.accent);
     p.text(pos2(r.left() + 58.0, r.top() + 19.0), Align2::LEFT_CENTER, title, FontId::new(14.0, draw::ui_bold()), k.text);
     p.text(pos2(r.left() + 58.0, r.top() + 39.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.5), k.dim);
     resp
@@ -175,7 +175,7 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
             );
             p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.name), FontId::new(13.5, draw::ui_bold()), k.text);
             p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.desc), FontId::proportional(11.5), k.dim);
-            if resp.on_hover_text(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)])).clicked() {
+            if resp.tip(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)])).clicked() {
                 app.request(Pending::Template(i));
                 out.close = true;
             }
@@ -205,7 +205,7 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
         let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
         p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
-        if resp.on_hover_text(&path).clicked() && exists {
+        if resp.tip(&path).clicked() && exists {
             app.request(Pending::OpenPath(path));
             out.close = true;
         }
