@@ -34,6 +34,8 @@ impl Mindfrei {
     }
 
     pub(super) fn after_document_change(&mut self) {
+        self.disk_conflict = false;
+        self.autosave_pause_until = 0.0;
         self.fit_next = true;
         self.open_fit = true;
         self.edit = None;
@@ -231,8 +233,12 @@ impl Mindfrei {
         if path.extension().is_none() {
             path.set_extension("mm");
         }
-        match self.s.save_to(path.clone()) {
+        // „Speichern unter“: das Dateifenster des Systems hat das Ersetzen schon bestätigt
+        let saved = if as_new { self.s.save_over(path.clone()) } else { self.s.save_to(path.clone()) };
+        match saved {
             Ok(()) => {
+                self.disk_conflict = false;
+                self.autosave_pause_until = 0.0;
                 self.clear_saved_backups();
                 self.status = format!("Gespeichert: {}", path.display());
                 self.remember(&path);
@@ -247,6 +253,11 @@ impl Mindfrei {
                     }
                 }
                 true
+            }
+            Err(e) if e == crate::engine::CHANGED_ON_DISK => {
+                self.disk_conflict = true;
+                self.status = crate::i18n::tr("Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert").into();
+                false
             }
             Err(e) => {
                 self.status = format!("Speichern fehlgeschlagen: {e}");

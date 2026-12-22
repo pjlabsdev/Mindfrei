@@ -16,7 +16,8 @@ const INSTRUCTIONS: &str = "Mindfrei ist ein Mindmap-Editor (Freeplane/FreeMind-
 `id` (Zahl), `path` (\"2/0\" = 3. Hauptast, dessen 1. Unterpunkt; \"\" = zentrales Thema) oder `find` (exakter Text) \
 angesprochen. Jede Aktion ist ein Befehl: list_commands zeigt alle, execute_command führt jeden aus. Bequeme Werkzeuge: \
 open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update_node, delete_node, move_node, \
-paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Änderungen \
+paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
+inspect.style, inspect.templates, inspect.icons. Änderungen \
 landen erst mit save_map in der Datei.";
 
 pub struct Server {
@@ -60,14 +61,15 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, Mindfrei).", p, &["path"], false));
     let mut p = serde_json::Map::new();
     p.insert("title".into(), s("Text des zentralen Themas"));
-    p.insert("template".into(), n("Vorlage 0–9 (0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung, 5 Wochenplan, 6 Buch, 7 Ursachenanalyse, 8 Zeitplan, 9 Organigramm)"));
+    p.insert("template".into(), n(&format!("Nummer der Vorlage 0–{} (0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung …; alle: Befehl inspect.templates)", mindfrei_core::templates::TEMPLATES.len() - 1)));
     v.push(tool("new_map", "Neue Mindmap", "Beginnt eine neue Mindmap, optional aus einer Vorlage.", p, &[], false));
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Zielpfad; ohne Angabe die geöffnete Datei"));
-    v.push(tool("save_map", "Speichern", "Speichert die Mindmap als .mm.", p, &[], false));
+    p.insert("overwrite".into(), json!({"type": "boolean", "description": "Auch speichern, wenn ein anderes Programm die Datei seit dem Öffnen geändert hat oder am Zielpfad schon eine andere Datei liegt – deren Inhalt geht verloren"}));
+    v.push(tool("save_map", "Speichern", "Speichert die Mindmap als .mm. Wurde die Datei inzwischen anderswo geändert (z. B. im geöffneten Programm), kommt ein Fehler statt sie zu überschreiben.", p, &[], false));
     let mut p = target_props();
     p.remove("find");
-    v.push(tool("read_map", "Map lesen", "Gibt den Baum (oder einen Teilbaum) mit Texten, Notizen, Links und Pfaden als JSON zurück.", p, &[], true));
+    v.push(tool("read_map", "Map lesen", "Gibt den Baum (oder einen Teilbaum) als JSON zurück: Texte, Notizen, Links, Pfade und alle gesetzten Eigenschaften (Symbole, Tags, Kommentare, Aufgabe, Schrift, Form …).", p, &[], true));
     let mut p = target_props();
     p.insert("text".into(), s("Text des neuen Punkts"));
     p.insert("as".into(), json!({"type": "string", "enum": ["child", "sibling"], "description": "Unterpunkt (Standard) oder Nachbarpunkt"}));
@@ -93,7 +95,7 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("query".into(), s("Suchtext (Teilwort, ohne Groß-/Kleinschreibung)"));
     v.push(tool("find_nodes", "Suchen", "Findet Punkte nach Text oder Notiz.", p, &["query"], true));
     let mut p = serde_json::Map::new();
-    p.insert("format".into(), json!({"type": "string", "enum": ["md", "opml", "mm", "txt", "html", "docx", "xlsx", "pptx", "xmind", "mmap", "png", "jpg", "bmp", "tiff", "webp", "svg", "pdf"]}));
+    p.insert("format".into(), json!({"type": "string", "enum": ["md", "opml", "mm", "txt", "html", "docx", "xlsx", "pptx", "xmind", "mmap", "json", "km", "ics", "csv", "enex", "png", "jpg", "bmp", "tiff", "webp", "gif", "svg", "pdf", "eps", "ps"]}));
     p.insert("path".into(), s("Zieldatei; ohne Angabe kommt der Inhalt zurück (nur Textformate und SVG)"));
     p.insert("pages".into(), json!({"description": "\"current\" (Standard), \"all\" oder Seitennummern wie [1, 3]; Bilder und SVG: eine Datei je Seite", "anyOf": [{"type": "string", "enum": ["current", "all"]}, {"type": "array", "items": {"type": "integer", "minimum": 1}}]}));
     let one_of = |all: Vec<&str>, desc: &str| json!({"type": "array", "items": {"type": "string", "enum": all}, "description": desc});
@@ -142,8 +144,8 @@ impl Server {
             "open_map" => self.exec("file.open", pick(a, &["path", "password"])),
             "new_map" => self.exec("file.new", pick(a, &["title", "template"])),
             "save_map" => match a.get("path") {
-                Some(_) => self.exec("file.saveAs", pick(a, &["path"])),
-                None => self.exec("file.save", json!({})),
+                Some(_) => self.exec("file.saveAs", pick(a, &["path", "overwrite"])),
+                None => self.exec("file.save", pick(a, &["overwrite"])),
             },
             "read_map" => self.exec("inspect.map", pick(a, &["id", "path"])),
             "add_node" => {

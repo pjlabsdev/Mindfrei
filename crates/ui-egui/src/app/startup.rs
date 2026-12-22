@@ -132,6 +132,7 @@ impl Mindfrei {
             update_checked: false,
             recovery_file: None,
             autosave_pause_until: 0.0,
+            disk_conflict: false,
             last_heartbeat: -100.0,
             drag_moving: false,
             drag_map: None,
