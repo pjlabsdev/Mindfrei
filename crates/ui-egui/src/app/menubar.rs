@@ -1,5 +1,5 @@
 //! Menüleiste oben am Bildschirm auf macOS (Mindfrei, Ablage, Bearbeiten, Einfügen,
-//! Darstellung, Fenster, Hilfe), wie sie jedes Mac-Programm hat. Das Menüband bleibt.
+//! Darstellung, Format, Extras, Tabelle, Fenster, Hilfe), wie sie jedes Mac-Programm hat. Das Menüband bleibt.
 //!
 //! Einträge mit Tastenkürzel wirken wie der Tastendruck selbst ([`Item::Key`]): die Leiste
 //! zeigt das Kürzel, und Mindfrei bekommt dieselbe Taste wie bisher (auch in Textfeldern,
@@ -73,8 +73,8 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Key("Alles auswählen", "Cmd+KeyA"),
             Sep,
             Key("Suchen", "Cmd+KeyF"),
+            Run("Nächster Treffer", "find.next", None),
             Run("Ersetzen …", "find.replace", None),
-            Run("Rechtschreibung …", "spell.dialog", None),
         ],
     ),
     (
@@ -117,6 +117,69 @@ pub const MENUS: &[(&str, &[Item])] = &[
             System("fullscreen"),
         ],
     ),
+    (
+        "Format",
+        &[
+            Key("Schriftart …", "Cmd+KeyD"),
+            Run("Absatz …", "dialog.paragraph", None),
+            Run("Thema formatieren …", "dialog.topic", None),
+            Run("Form und Linie der Map …", "dialog.mapLook", None),
+            Sep,
+            Key("Fett", "Cmd+KeyB"),
+            Key("Kursiv", "Cmd+KeyI"),
+            Key("Unterstrichen", "Cmd+KeyU"),
+            Run("Hochgestellt", "format.script.super", None),
+            Run("Tiefgestellt", "format.script.sub", None),
+            Sep,
+            Key("Schrift größer", "Cmd+BracketRight"),
+            Key("Schrift kleiner", "Cmd+BracketLeft"),
+            Run("Zeichenformat löschen", "format.clearChar", None),
+            Sep,
+            Run("Papierformat …", "view.pageTools", None),
+        ],
+    ),
+    (
+        "Extras",
+        &[
+            Run("Rechtschreibung …", "spell.dialog", None),
+            Run("Beim Schreiben prüfen", "spell.toggle", None),
+            Run("Wörter zählen …", "words.count", None),
+            Sep,
+            Run("Kommentar", "node.commentEdit", None),
+            Run("Kommentare anzeigen", "view.comments", None),
+            Sep,
+            Run("Sperren / Entsperren", "node.lock", None),
+            Run("Mit Kennwort schützen …", "file.protect", None),
+            Sep,
+            Run("Befehl suchen …", "help.palette", None),
+            Run("Symbolleiste für den Schnellzugriff anpassen", "quick.customize", None),
+        ],
+    ),
+    (
+        "Tabelle",
+        &[
+            Run("Tabelle einfügen …", "table.insertDialog", None),
+            Run("Tabelle zeichnen", "table.draw", None),
+            Sep,
+            Run("Zeilen oberhalb einfügen", "table.rowAbove", None),
+            Run("Zeilen unterhalb einfügen", "table.rowBelow", None),
+            Run("Spalten nach links einfügen", "table.colLeft", None),
+            Run("Spalten nach rechts einfügen", "table.colRight", None),
+            Sep,
+            Run("Zeilen löschen", "table.deleteRows", None),
+            Run("Spalten löschen", "table.deleteCols", None),
+            Run("Tabelle löschen", "table.deleteTable", None),
+            Sep,
+            Run("Zellen verbinden", "table.mergeCells", None),
+            Run("Zellen teilen …", "table.splitDialog", None),
+            Sep,
+            Run("Text in Tabelle umwandeln …", "table.fromTextDialog", None),
+            Run("Tabelle in Text umwandeln …", "table.toTextDialog", None),
+            Run("Sortieren …", "table.sortDialog", None),
+            Run("Formel …", "table.formulaDialog", None),
+            Run("Tabelleneigenschaften …", "table.props", None),
+        ],
+    ),
     ("Fenster", &[System("minimize"), System("zoom"), Sep, System("bringAllToFront")]),
     (
         "Hilfe",
@@ -140,6 +203,8 @@ pub fn key_of(accel: &str) -> Option<(Key, Modifiers)> {
             "Comma" => key = Some(Key::Comma),
             "Equal" => key = Some(Key::Equals),
             "Minus" => key = Some(Key::Minus),
+            "BracketLeft" => key = Some(Key::OpenBracket),
+            "BracketRight" => key = Some(Key::CloseBracket),
             p => {
                 let name = p.strip_prefix("Key").or_else(|| p.strip_prefix("Digit")).unwrap_or(p);
                 key = Key::from_name(name);
@@ -220,7 +285,7 @@ mod tests {
     #[test]
     fn every_menu_entry_works() {
         let known: Vec<&str> = crate::app::chrome::COMMANDS.iter().map(|c| c.1).collect();
-        let extra = ["app.quit", "app.close", "help.about", "help.keys", "file.backstage", "find.replace", "spell.dialog", "view.map", "view.outline", "view.gantt", "view.slides", "view.titleBlock", "node.imagePick", "file.import", "help.update", "file.versions"];
+        let extra = ["app.quit", "app.close", "help.about", "help.keys", "file.backstage", "find.replace", "spell.dialog", "view.map", "view.outline", "view.gantt", "view.slides", "view.titleBlock", "node.imagePick", "file.import", "help.update", "file.versions", "help.palette"];
         for (_, items) in MENUS {
             for it in *items {
                 match it {

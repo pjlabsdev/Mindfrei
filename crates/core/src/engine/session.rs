@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: Vec::new(), redo: Vec::new(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None }
+        Session { map, path: None, dirty: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, password: None, new_document: false, disk: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -69,9 +69,7 @@ impl Session {
     }
 
     pub(super) fn trim_undo_to(&mut self, max: usize) {
-        if self.undo.len() > max {
-            self.undo.drain(..self.undo.len() - max);
-        }
+        self.undo.keep(max);
     }
 
     pub fn reset_history(&mut self) {
@@ -357,12 +355,16 @@ impl Session {
             return Err("„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden".into());
         }
 
+        // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
+        let bytes = self.file_bytes()?;
+        // Eine Verknüpfung bleibt eine Verknüpfung, geschrieben wird die Datei dahinter.
+        let target = path.canonicalize().unwrap_or_else(|_| path.clone());
         // Exklusiv im Zielverzeichnis anlegen. Parallele Speichervorgänge dürfen
         // weder dieselbe Zwischendatei beschreiben noch fremde Dateien löschen.
         let mut staging = None;
         for _ in 0..64 {
             let seq = NEXT.fetch_add(1, Ordering::Relaxed);
-            let tmp = path.with_file_name(format!(".mindfrei-{}-{seq}.tmp", std::process::id()));
+            let tmp = target.with_file_name(format!(".mindfrei-{}-{seq}.tmp", std::process::id()));
             match std::fs::File::create_new(&tmp) {
                 Ok(file) => {
                     staging = Some((tmp, file));
@@ -372,11 +374,14 @@ impl Session {
                 Err(e) => return Err(format!("{}: {e}", path.display())),
             }
         }
-        let bytes = self.file_bytes()?;
         let (tmp, mut file) = staging.ok_or("Keine freie Zwischendatei zum Speichern gefunden")?;
         let result = file.write_all(&bytes).and_then(|_| file.sync_all());
         drop(file);
-        if let Err(e) = result.and_then(|_| std::fs::rename(&tmp, &path)) {
+        // Zugriffsrechte der bisherigen Datei behalten
+        if let Ok(meta) = std::fs::metadata(&target) {
+            let _ = std::fs::set_permissions(&tmp, meta.permissions());
+        }
+        if let Err(e) = result.and_then(|_| std::fs::rename(&tmp, &target)) {
             let _ = std::fs::remove_file(&tmp);
             return Err(format!("{}: {e}", path.display()));
         }

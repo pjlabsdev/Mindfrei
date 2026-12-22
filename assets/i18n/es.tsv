@@ -745,7 +745,6 @@ Neu, Öffnen, Speichern, Exportieren	Nuevo, Abrir, Guardar, Exportar
 Einfügen (⌘V): Punkte oder Text als Gliederung	Pegar (⌘V): temas o texto como esquema
 Ausschneiden (⌘X)	Cortar (⌘X)
 Kopieren (⌘C) – auch als Text für andere Programme	Copiar (⌘C): también como texto para otros programas
-Duplizieren (⌘D)	Duplicar (⌘D)
 Punkt nach oben verschieben (⌘↑)	Subir tema (⌘↑)
 Punkt nach unten verschieben (⌘↓)	Bajar tema (⌘↓)
 Im Text suchen (⌘F)	Buscar en el texto (⌘F)
@@ -1586,7 +1585,7 @@ Links beidseitig	Enlace en ambos sentidos
 Links in beide Richtungen	Enlaces en ambos sentidos
 Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exportar varios mapas a PDF a la vez
 Mehrere Themen	Varios temas
-Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Varios subtemas a la vez: una línea por tema (⌘M)
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘⌥Enter)	Varios subtemas a la vez: una línea por tema (⌘⌥Intro)
 Mindesthöhe	Altura mínima
 Mindmap (.mm)	Mapa mental (.mm)
 Mittig	Al medio
@@ -3042,7 +3041,8 @@ Ziehen am zentralen Thema	Arrastrar el tema central
 Nur das Thema verschieben	Mover solo el tema
 Ganze Map verschieben	Mover todo el mapa
 Arbeitsfläche verschieben	Mover el lienzo
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa. Si «Posición libre» está desactivada, el tema queda fijo y solo Mayús + arrastrar lo mueve.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posición libre desactivada: Mayús + arrastrar mueve el tema central
 Kopieren umfasst	Copiar incluye
 Thema mit Unterpunkten	Tema con subtemas
 Kopierte Themen einfügen	Pegar temas copiados
@@ -3106,7 +3106,6 @@ Hellgrün	Verde claro
 Hilfslinien	Guías
 In Druck, PDF und Bildern zeigen	Mostrar al imprimir, en PDF e imágenes
 Jede {}. Linie	Cada {} líneas
-Jetzt ausrichten	Alinear ahora
 Kariert 5 mm	Cuadros 5 mm
 Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Aquí no se conoce la posición de los temas (sin motor de dibujo)
 Liegt schon am Raster	Ya está en la cuadrícula
@@ -3148,7 +3147,7 @@ Seitenrand|Schmal	Estrecho
 Seitenrand|Mittel	Moderado
 Seitenrand|Breit	Ancho
 Seitenrand|Ohne Rand	Sin margen
-Seitenumbrüche	Saltos de página
+Umbrüche	Saltos
 Standardwerte	Predeterminados
 Weiß	Blanco
 Zeichenraster 5 mm mit Hauptlinien	Cuadrícula de dibujo 5 mm con líneas principales
@@ -3292,3 +3291,75 @@ Symbole auflisten	Enumerar iconos
 Bild speichern …	Guardar imagen …
 Schriftart …	Fuente …
 Absatz …	Párrafo …
+Fußzeile: Datei · Seite	Pie de página: archivo · página
+Fußzeile entfernen	Quitar pie de página
+Seitenzahl unten in der Mitte	Número de página abajo en el centro
+Seitenzahlen entfernen	Quitar números de página
+Voriger Treffer	Resultado anterior
+Kommentare anzeigen	Mostrar comentarios
+Nächster Kommentar	Comentario siguiente
+Voriger Kommentar	Comentario anterior
+Alle Kommentare des Punkts löschen	Eliminar todos los comentarios del tema
+Alle Kommentare der Map löschen	Eliminar todos los comentarios del mapa
+Alle Kommentare löschen	Eliminar todos los comentarios
+Fundstellen	Buscar coincidencias
+Kommentare auflisten	Listar comentarios
+Wörter zählen	Contar palabras
+Wörter zählen …	Contar palabras …
+Fenster im Dock oder in der Taskleiste ablegen	Minimizar la ventana en el Dock o la barra de tareas
+Recht-\nschreibung	Ortografía
+Neuer Kommentar	Nuevo comentario
+Neuer\nKommentar	Nuevo\ncomentario
+Kommentare\nanzeigen	Mostrar\ncomentarios
+Version\nsichern	Guardar\nversión
+Thema formatieren …	Formato del tema …
+Form und Linie der Map …	Forma y líneas del mapa …
+Papierformat …	Tamaño del papel …
+Extras	Herramientas
+Tabelle in Text umwandeln …	Convertir tabla en texto …
+Sortieren …	Ordenar …
+Formel …	Fórmula …
+Fußzeile	Pie de página
+Die Map hat keine Kommentare.	El mapa no tiene comentarios.
+Ausgewählte Punkte	Temas seleccionados
+Wörter	Palabras
+Zeichen (ohne Leerzeichen)	Caracteres (sin espacios)
+Zeichen (mit Leerzeichen)	Caracteres (con espacios)
+Notizen, Callouts und Kommentare mitzählen	Incluir notas, globos y comentarios
+Suchergebnisse	Resultados de la búsqueda
+Suchergebnisse schließen	Cerrar los resultados
+Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	Sin resultados. Se busca en textos, tablas, notas, globos, comentarios y etiquetas.
+{} weitere Treffer	{} resultados más
+Kommentare schließen	Cerrar los comentarios
+Neuer Kommentar am ausgewählten Punkt	Nuevo comentario en el tema seleccionado
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Pie de página en cada hoja: izquierda, centro, derecha; también al imprimir y en PDF
+Keine Fußzeile	Sin pie de página
+Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Número de página en cada hoja, arriba o abajo; también al imprimir y en PDF
+Seitenanfang	Principio de página
+Seitenende	Final de página
+Mit Gesamtzahl (Seite 1 von 3)	Con el total (página 1 de 3)
+Schrift-\nkopf	Cajetín
+Wörterbuch für die Rechtschreibprüfung wählen	Elegir el diccionario para la revisión ortográfica
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar temas, palabras y caracteres del mapa o de la selección
+Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Añadir un comentario con nombre y fecha al tema seleccionado
+Kommentar löschen, alle des Punkts oder alle der Map	Eliminar el comentario, todos los del tema o todos los del mapa
+Zum vorigen Kommentar	Ir al comentario anterior
+Zum nächsten Kommentar	Ir al comentario siguiente
+Alle Kommentare der Map links als Liste zeigen	Mostrar todos los comentarios del mapa en una lista a la izquierda
+Frühere Stände der Datei ansehen und wiederherstellen	Ver y restaurar estados anteriores del archivo
+Jetzigen Stand der Datei als Version behalten	Conservar el estado actual del archivo como versión
+Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Bloquear temas o cifrar el archivo con una contraseña
+Punkt entsperren	Desbloquear tema
+Punkt sperren	Bloquear tema
+Duplizieren (⇧⌘D)	Duplicar (⇧⌘D)
+⌘⌥F	⌘⌥F
+⇧⌘D	⇧⌘D
+⌘D / ⇧⌘F	⌘D / ⇧⌘F
+Fenster „Schriftart“	Ventana «Fuente»
+⌘⌥Enter	⌘⌥Intro
+⌘M / ⇧⌘M	⌘M / ⇧⌘M
+eine Ebene tiefer / höher	un nivel más abajo / arriba
+Vorheriger	Anterior
+Nächster	Siguiente
+Seite {seite} von {seiten}	Página {seite} de {seiten}
+Jetzt ausrichten	Alinear ahora

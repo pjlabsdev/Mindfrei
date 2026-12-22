@@ -24,7 +24,8 @@ impl Pen for EguiPen<'_> {
     }
     fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
         if dashed {
-            self.painter.extend(egui::Shape::dashed_line(pts, egui::Stroke::new(w, c), 6.0 * w.max(1.0), 4.0 * w.max(1.0)));
+            let clip = self.painter.clip_rect().expand(w);
+            self.painter.extend(visible_dashes(pts, egui::Stroke::new(w, c), 6.0 * w.max(1.0), 4.0 * w.max(1.0), clip));
         } else {
             self.painter.add(egui::Shape::line(pts.to_vec(), egui::Stroke::new(w, c)));
         }
@@ -298,5 +299,79 @@ impl Pen for SvgPen<'_> {
     }
     fn alt_end(&mut self) {
         self.out.push_str("</g>\n");
+    }
+}
+
+/// Gestrichelte Linie wie `Shape::dashed_line`, aber nur mit den Strichen im sichtbaren Bereich:
+/// lange Beziehungen bestehen sonst aus Tausenden Strichen neben dem Fenster.
+fn visible_dashes(pts: &[Pos2], stroke: egui::Stroke, dash: f32, gap: f32, clip: Rect) -> Vec<egui::Shape> {
+    let mut out = Vec::new();
+    let period = dash + gap;
+    // Stelle im Strichmuster am Anfang der Teilstrecke
+    let mut phase = 0.0;
+    for w in pts.windows(2) {
+        let (a, v) = (w[0], w[1] - w[0]);
+        let len = v.length();
+        if len <= 0.0 || !len.is_finite() {
+            continue;
+        }
+        if let Some((from, to)) = inside(a, v, clip) {
+            let (from, to) = (from * len, to * len);
+            // erster Strich, der bei `from` noch läuft oder danach beginnt
+            let mut start = ((from + phase) / period).floor() * period - phase;
+            while start < to {
+                let (s, e) = (start.max(0.0), (start + dash).min(len));
+                if e > s && e >= from {
+                    out.push(egui::Shape::line_segment([a + v * (s / len), a + v * (e / len)], stroke));
+                }
+                start += period;
+            }
+        }
+        phase = (phase + len) % period;
+    }
+    out
+}
+
+/// Anteil (0 bis 1) der Strecke `a` + `v` innerhalb von `r`.
+fn inside(a: Pos2, v: egui::Vec2, r: Rect) -> Option<(f32, f32)> {
+    let (mut from, mut to) = (0.0f32, 1.0f32);
+    for (p, d, lo, hi) in [(a.x, v.x, r.left(), r.right()), (a.y, v.y, r.top(), r.bottom())] {
+        if d == 0.0 {
+            if p < lo || p > hi {
+                return None;
+            }
+            continue;
+        }
+        let (t1, t2) = ((lo - p) / d, (hi - p) / d);
+        from = from.max(t1.min(t2));
+        to = to.min(t1.max(t2));
+    }
+    (from <= to).then_some((from, to))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ends(v: &[egui::Shape]) -> Vec<[Pos2; 2]> {
+        v.iter().filter_map(|s| if let egui::Shape::LineSegment { points, .. } = s { Some(*points) } else { None }).collect()
+    }
+
+    /// Sichtbare Striche liegen genau dort, wo sie ohne Abschneiden lägen; der Rest entfällt.
+    #[test]
+    fn dashes_only_where_visible() {
+        let pts = [pos2(-9000.0, 10.0), pos2(40.0, 30.0), pos2(43.0, 90.0), pos2(300.0, 95.0), pos2(300.0, 9000.0)];
+        let stroke = egui::Stroke::new(1.0, Color32::BLACK);
+        let clip = Rect::from_min_max(pos2(0.0, 0.0), pos2(400.0, 200.0));
+        let all = ends(&visible_dashes(&pts, stroke, 6.0, 4.0, Rect::EVERYTHING));
+        let seen = ends(&visible_dashes(&pts, stroke, 6.0, 4.0, clip));
+        let near = |a: &[Pos2; 2], b: &[Pos2; 2]| a[0].distance(b[0]) < 0.1 && a[1].distance(b[1]) < 0.1;
+        assert!(seen.len() < 60 && all.len() > 1700, "{} von {}", seen.len(), all.len());
+        for s in &seen {
+            assert!(all.iter().any(|a| near(a, s)), "Strich an anderer Stelle: {s:?}");
+        }
+        for a in all.iter().filter(|a| clip.contains(a[0]) || clip.contains(a[1])) {
+            assert!(seen.iter().any(|s| near(a, s)), "sichtbarer Strich fehlt: {a:?}");
+        }
     }
 }

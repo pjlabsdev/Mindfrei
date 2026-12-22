@@ -107,9 +107,10 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         1 => tab_insert(app, ui, k),
         2 => tab_style(app, ui, k),
         3 => tab_design(app, ui, k),
-        4 => tab_view(app, ui, k),
-        5 => tab_slides(app, ui, k),
-        6 => tab_help(app, ui, k),
+        4 => tab_review(app, ui, k),
+        5 => tab_view(app, ui, k),
+        6 => tab_slides(app, ui, k),
+        7 => tab_help(app, ui, k),
         PT_TAB => tab_format(app, ui, k),
         IM_TAB => tab_picture(app, ui, k),
         TD_TAB => crate::app::table_ui::tab_table_design(app, ui, k),
@@ -225,6 +226,9 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
                     app.focus_search = false;
                 }
                 if r.changed() {
+                    if app.search.is_empty() {
+                        app.review.results_closed = false;
+                    }
                     app.run_search();
                 }
                 if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {

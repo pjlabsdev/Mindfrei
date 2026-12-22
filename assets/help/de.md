@@ -55,6 +55,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
 - **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
 - **Gestalten:** Anordnung der Äste, Form und Linienführung.
+- **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
@@ -95,7 +96,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘Enter` fügt ein **Elternthema** ein: Der neue Punkt kommt zwischen den ausgewählten Punkt und seinen bisherigen Elternpunkt.
 - **Einfügen › Hauptast** legt einen neuen Ast direkt am zentralen Thema an.
 - Ein Doppelklick ins Leere legt ein **freies Thema** an, das ohne Verbindung auf der Fläche steht. In den Einstellungen können Sie stattdessen „Map einpassen“ oder „Nichts tun“ wählen.
-- **Einfügen › Weitere › Mehrere Themen** (`⌘M`) legt viele Punkte auf einmal an: Jede Zeile wird ein Punkt, eingerückte Zeilen werden Unterpunkte.
+- **Einfügen › Weitere › Mehrere Themen** (`⌘⌥Enter`) legt viele Punkte auf einmal an: Jede Zeile wird ein Punkt, eingerückte Zeilen werden Unterpunkte.
 
 ## Text bearbeiten
 
@@ -119,7 +120,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - **Einfügen › Zum Hauptast** (auch per Rechtsklick) macht den ausgewählten Punkt samt seinen Unterpunkten zum Hauptast am zentralen Thema. **Einfügen › Hauptast** legt dagegen einen neuen, leeren Hauptast an.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
-- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher.
+- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -131,7 +132,8 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
 - Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
 - `⌘Einfg` kopiert die Auswahl als Unterpunkt in den gewählten Punkt.
-- `⌘D` dupliziert den Punkt mit seinem Ast.
+- `⇧⌘D` dupliziert den Punkt mit seinem Ast.
+- `⌘D` oder `⇧⌘F` öffnet das Fenster **Schriftart**, wie in Word. Unter Windows und Linux rückt `Strg+M` den Punkt eine Ebene tiefer, `Strg+Umschalt+M` eine höher; auf dem Mac legt `⌘M` das Fenster im Dock ab.
 - **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
 
 ## Löschen, Rückgängig, Sperren
@@ -163,7 +165,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 ## Fokus und Zen-Modus
 
-- **Fokus** (`⇧⌘F`) zeigt nur den ausgewählten Ast. Ein erneuter Klick zeigt wieder alles.
+- **Fokus** (`⌘⌥F`) zeigt nur den ausgewählten Ast. Ein erneuter Klick zeigt wieder alles.
 - **Zen-Modus** (`F11`) blendet alles außer der Map aus. `Esc` beendet ihn.
 - **Menüband minimieren** zeigt nur noch die Registernamen.
 
@@ -222,7 +224,7 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 
 ## Kommentar
 
-**Kommentar** (`⌘⌥M`) hängt eine Bemerkung mit Ihrem Namen und Datum an den Punkt. Den Namen legen Sie in den Einstellungen fest.
+**Kommentar** (`⌘⌥M`) hängt eine Bemerkung mit Ihrem Namen und Datum an den Punkt. Den Namen legen Sie in den Einstellungen fest. Unter **Überprüfen** zeigt **Kommentare anzeigen** alle Kommentare der Map links als Liste; **Vorheriger** und **Nächster** springen von einem zum andern, **Löschen** entfernt einen, alle des Punkts oder alle der Map.
 
 ## Callout
 
@@ -369,6 +371,8 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 - **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
 - **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
 - **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
+- **Fußzeile** (ebenda): dasselbe am unteren Rand.
+- **Seitenzahl** (ebenda): am Seitenanfang oder Seitenende, links, in der Mitte oder rechts, auf Wunsch mit der Gesamtzahl.
 - **Schriftkopf:** Feld mit Titel, Projekt, Ersteller, Datum und mehr (Kapitel „Schriftkopf und Normblatt“).
 
 ## Raster
@@ -554,14 +558,15 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 ## Suchen und Ersetzen
 
-- `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten.
+- `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin.
 - `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten.
 
 ## Rechtschreibung
 
-- **Start › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
+- **Überprüfen › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
 - **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot.
-- Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Welches Wörterbuch gilt, stellen Sie in den Einstellungen ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
+- Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
+- **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte.
 
 # Einstellungen {#einstellungen}
 

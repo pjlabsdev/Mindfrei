@@ -38,3 +38,31 @@ fn kanban_sort_milestone_workdays_csv() {
     let bytes = crate::export::document(&s.map, "csv", crate::export::Scope::Current, None).unwrap();
     assert!(String::from_utf8(bytes).unwrap().starts_with('\u{feff}'));
 }
+
+/// Die Formel zählt wie der Kalender, auch über Jahrhunderte und vor 1970.
+#[test]
+fn workdays_match_the_calendar() {
+    let slow = |a: i64, b: i64| (a..=b).filter(|d| (d + 3).rem_euclid(7) < 5).count() as i64;
+    for a in -20..20 {
+        for b in a..a + 30 {
+            assert_eq!(workdays(a, b), slow(a, b), "{a} bis {b}");
+            assert_eq!(workdays(b, a), slow(a, b));
+        }
+    }
+    assert_eq!(workdays(day_number("1900-01-01").unwrap(), day_number("2200-12-31").unwrap()), slow(-25567, 84370));
+}
+
+/// AutoSpeichern legt nicht bei jedem Speichern eine Fassung an.
+#[test]
+fn recent_versions_are_noticed() {
+    let d = std::env::temp_dir().join(format!("mindfrei-fassung-{}", std::process::id()));
+    std::fs::create_dir_all(&d).unwrap();
+    let f = d.join("plan.mm");
+    Session::default().save_to(f.clone()).unwrap();
+    assert!(!version_within(&f, 600));
+    backup(&f, 50).unwrap();
+    assert!(version_within(&f, 600));
+    assert!(!version_within(&f, 0));
+    std::fs::remove_dir_all(versions_dir(&f)).unwrap();
+    std::fs::remove_dir_all(d).unwrap();
+}

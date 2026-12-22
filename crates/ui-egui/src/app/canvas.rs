@@ -184,23 +184,22 @@ impl Mindfrei {
                 }
             }
             let k = z / sc;
-            if sh.setup.has_header() || sh.setup.title_block.visible() || sh.setup.frame.on() {
+            if sh.setup.has_header() || sh.setup.has_footer() || sh.setup.title_block.visible() || sh.setup.frame.on() {
                 for r in 0..sh.sheets.rows {
                     for c in 0..sh.sheets.cols {
                         let n = r * sh.sheets.cols + c + 1;
                         let vars = self.page_vars(&sh.setup, &sh.sheets, n);
                         let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
                         draw::paint_frame(&painter, &sh.setup, sh.sheets.page, top, k, t.text);
-                        if sh.setup.has_header() && draw::HEADER_PT * k >= 4.0 {
+                        if draw::HEADER_PT * k >= 4.0 {
                             let font = FontId::new(draw::HEADER_PT * k, draw::family(false));
-                            for (i, (x, anchor)) in draw::header_slots(&sh.setup, sh.sheets.page.0).into_iter().enumerate() {
+                            for (text, x, y, anchor) in draw::head_foot(&sh.setup, sh.sheets.page, &vars) {
                                 let al = match anchor {
                                     "start" => Align2::LEFT_BOTTOM,
                                     "middle" => Align2::CENTER_BOTTOM,
                                     _ => Align2::RIGHT_BOTTOM,
                                 };
-                                let pos = top + vec2(x, draw::header_baseline(&sh.setup) + draw::HEADER_PT * 0.22) * k;
-                                painter.text(pos, al, sh.setup.header_text(i, &vars), font.clone(), t.text.gamma_multiply(0.7));
+                                painter.text(top + vec2(x, y + draw::HEADER_PT * 0.22) * k, al, text, font.clone(), t.text.gamma_multiply(0.7));
                             }
                         }
                         if sh.setup.title_block.on_page(n, sh.sheets.count()) {
@@ -519,15 +518,21 @@ impl Mindfrei {
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
                 } else if center {
                     self.commit_edit();
-                    let swap = ui.input(|i| i.modifiers.shift);
+                    // ohne freie Lage wie bei jedem Punkt: fest, nur Umschalt + Ziehen verschiebt
+                    let shift = ui.input(|i| i.modifiers.shift);
+                    let moving = self.free_move || shift;
+                    let swap = self.free_move && shift;
                     let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag == behaviour::RootDrag::Topic) != swap);
                     self.drag_node = Some(id);
                     self.s.sel = id;
                     self.drag_free_start = None;
                     self.drag_offset_start = self.s.map.nodes[id].offset;
                     self.drag_snap_rest = Vec2::ZERO;
-                    self.drag_moving = true;
-                    self.drag_map = (!alone).then_some(Vec2::ZERO);
+                    self.drag_moving = moving;
+                    self.drag_map = (moving && !alone).then_some(Vec2::ZERO);
+                    if !moving {
+                        self.status = crate::i18n::tr("Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema").to_string();
+                    }
                 }
             }
         }
@@ -535,7 +540,7 @@ impl Mindfrei {
             if let Some(d) = self.drag_map.as_mut() {
                 *d += resp.drag_delta() / z;
                 self.drag_pos = pointer;
-            } else if let Some(id) = self.drag_node {
+            } else if let Some(id) = self.drag_node.filter(|&id| id != self.s.map.root || self.drag_moving) {
                 self.drag_pos = pointer;
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
                 if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !ui.input(|i| i.modifiers.alt)) {
@@ -594,7 +599,7 @@ impl Mindfrei {
                         }
                     }
                 }
-            } else if self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
+            } else if self.drag_node.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
                 self.pan += resp.drag_delta();
             }
         }
@@ -699,7 +704,7 @@ impl Mindfrei {
             self.drag_node = None;
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
