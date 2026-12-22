@@ -62,11 +62,21 @@ pub fn icon_label(name: &str) -> Option<&'static str> {
 }
 
 /// Datum in gängiger Schreibweise erkennen und als JJJJ-MM-TT zurückgeben: 2026-12-30, 20261230,
-/// 30.12.2026, 30.12.26, 30122026, 2026/12/30, 30/12/2026 oder 2026.12.30.
+/// 30.12.2026, 30.12.26, 30122026, 301226, 2026/12/30, 30/12/2026 oder 2026.12.30.
 pub fn normalize_date(s: &str) -> Option<String> {
     let s = s.trim();
+    // so stehen Daten in der Datei: Ansichten fragen sie für jede Aufgabe in jedem Bild ab
+    if let [y1, y2, y3, y4, b'-', m1, m2, b'-', d1, d2] = *s.as_bytes() {
+        if [y1, y2, y3, y4, m1, m2, d1, d2].iter().all(u8::is_ascii_digit) {
+            let n = |a: u8, b: u8| (a - b'0') as u32 * 10 + (b - b'0') as u32;
+            return valid_ymd((n(y1, y2) * 100 + n(y3, y4)) as i32, n(m1, m2), n(d1, d2)).then(|| s.to_string());
+        }
+    }
     let (y, m, d): (i32, u32, u32) = if s.chars().all(|c| c.is_ascii_digit()) {
-        // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ
+        // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ; mit kurzem Jahr TTMMJJ
+        if s.len() == 6 {
+            return normalize_date(&format!("{}.{}.{}", &s[..2], &s[2..4], &s[4..]));
+        }
         if s.len() != 8 {
             return None;
         }
@@ -186,12 +196,12 @@ mod date_tests {
 
     #[test]
     fn date_spellings() {
-        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
+        for t in ["2026-12-30", "20261230", "30.12.2026", "30.12.26", "30122026", "301226", "2026/12/30", "30/12/2026", "2026.12.30", " 2026-12-30 "] {
             assert_eq!(n(t).as_deref(), Some("2026-12-30"), "{t}");
         }
         assert_eq!(n("1.3.2026").as_deref(), Some("2026-03-01"));
         assert_eq!(n("2026-3-1").as_deref(), Some("2026-03-01"));
-        for t in ["", "2026", "2026-13-01", "20261332", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
+        for t in ["", "2026", "2026-13-01", "20261332", "202612", "31.02.2026", "gestern", "2026-12", "1.2.3.4", "202612301"] {
             assert_eq!(n(t), None, "{t}");
         }
     }

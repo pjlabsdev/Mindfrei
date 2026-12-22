@@ -23,6 +23,7 @@ mod galleries;
 mod tab_view;
 mod controls;
 mod tab_picture;
+mod tab_review;
 mod font_picker;
 pub use bar::*;
 use tab_start::*;
@@ -32,10 +33,11 @@ use page_buttons::*;
 pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
 use tab_page::*;
-pub(in crate::app) use tab_page::{mm_parse, mm_text};
+pub(in crate::app) use tab_page::mm_text;
 use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
+use tab_review::*;
 use controls::*;
 pub use font_picker::*;
 
@@ -44,7 +46,7 @@ pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBoo
 
 /// Format enthält das Aussehen der ganzen Map (Design, Text, Fläche, Arbeitsfläche); das Aussehen
 /// der ausgewählten Punkte steht im Kontext-Register Punktformat.
-pub const TABS: [&str; 7] = ["Start", "Einfügen", "Format", "Gestalten", "Ansicht", "Folien", "Hilfe"];
+pub const TABS: [&str; 8] = ["Start", "Einfügen", "Format", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe"];
 
 /// Kontext-Register „Schriftkopf“: steht hinter den festen Registern, nur solange der
 /// Schriftkopf gewählt ist (wie die Kopf- und Fußzeilentools in Office).
@@ -169,7 +171,7 @@ fn lerp_c(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgba_premultiplied(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()), m(a.a(), b.a()))
 }
 
-fn mix_c(a: Color32, b: Color32, t: f32) -> Color32 {
+pub(super) fn mix_c(a: Color32, b: Color32, t: f32) -> Color32 {
     lerp_c(a, b, t)
 }
 
@@ -192,7 +194,7 @@ pub(super) fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: 
     big_with(ui, k, icon, label, tip, (on, enabled), false)
 }
 
-/// Große Schaltfläche, die ein Menü öffnet: Winkel unter bzw. neben der Beschriftung wie in Word.
+/// Große Schaltfläche, die ein Menü öffnet: Winkel rechts neben dem Symbol wie in Word.
 pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
     big_with(ui, k, icon, label, tip, (on, enabled), true)
 }
@@ -203,9 +205,7 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
     let font = FontId::proportional(12.5);
     let lines: Vec<&str> = label.split('\n').collect();
     let line_w: Vec<f32> = lines.iter().map(|l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), k.text).size().x).collect();
-    // zweizeilig: Winkel rechts neben der zweiten Zeile
-    let beside = if menu && lines.len() > 1 { 12.0 } else { 0.0 };
-    let tw = line_w.iter().enumerate().map(|(i, w)| if i == 0 { *w } else { w + beside }).fold(0.0f32, f32::max);
+    let tw = line_w.iter().copied().fold(0.0f32, f32::max);
     let w = (tw + 14.0).max(54.0);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, BIG_H), sense);
@@ -213,20 +213,17 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
     keytips::register(ui.ctx(), label, rect);
     paint_fill(ui, rect, 5.0, &resp, k, on, enabled);
     let p = ui.painter();
-    if on {
-        p.rect_stroke(rect, 5.0, Stroke::new(1.0, k.accent.gamma_multiply(0.6)), StrokeKind::Inside);
-    }
     let (c, a) = if enabled { (k.text, k.accent) } else { (k.disabled, k.disabled) };
-    icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(ICON_BIG, ICON_BIG)), icon, c, a);
+    // mit Menü rückt das Symbol etwas nach links, der Winkel steht rechts daneben
+    let at = pos2(rect.center().x - if menu { 6.0 } else { 0.0 }, rect.top() + 20.0);
+    icons::paint(p, Rect::from_center_size(at, vec2(ICON_BIG, ICON_BIG)), icon, c, a);
     let mut y = rect.top() + 39.0;
-    for (i, l) in lines.iter().enumerate() {
-        let shift = if i == 0 { 0.0 } else { beside / 2.0 };
-        p.text(pos2(rect.center().x - shift, y), Align2::CENTER_TOP, *l, font.clone(), c);
+    for l in &lines {
+        p.text(pos2(rect.center().x, y), Align2::CENTER_TOP, *l, font.clone(), c);
         y += 14.0;
     }
     if menu {
-        let at = if beside > 0.0 { pos2(rect.center().x + line_w[lines.len() - 1] / 2.0 + 3.0, y - 6.0) } else { pos2(rect.center().x, rect.top() + 61.0) };
-        syslook::chevron(p, at, if enabled { k.dim } else { k.disabled });
+        syslook::chevron(p, at + vec2(ICON_BIG / 2.0 + 7.0, 0.0), c);
     }
     resp.tip(tip)
 }
@@ -235,7 +232,7 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
 pub(super) fn menu_arrow(ui: &mut Ui, k: &Tok, tip: &str) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(14.0, 24.0), Sense::click());
     paint_fill(ui, r, 4.0, &resp, k, false, true);
-    syslook::chevron(ui.painter(), r.center() + vec2(0.0, 0.5), k.dim);
+    syslook::chevron(ui.painter(), r.center() + vec2(0.0, 0.5), k.text);
     resp.tip_icon(crate::i18n::tr(tip))
 }
 
@@ -259,7 +256,7 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, ena
         (true, false) => (24.0, 0.0),
         (true, true) => (24.0, 8.0),
         (false, false) => (26.0, 0.0),
-        (false, true) => (26.0, 10.0),
+        (false, true) => (26.0, 12.0),
     };
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(icon_w + tw + arrow, SMALL_H), sense);
@@ -275,7 +272,7 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, ena
         p.text(pos2(rect.left() + 27.0, rect.center().y), Align2::LEFT_CENTER, label, font, c);
     }
     if menu {
-        syslook::chevron(p, pos2(rect.right() - if label.is_empty() { 6.0 } else { 8.0 }, rect.center().y + 0.5), if enabled { k.dim } else { k.disabled });
+        syslook::chevron(p, pos2(rect.right() - if label.is_empty() { 6.0 } else { 8.0 }, rect.center().y + 0.5), c);
     }
     if label.is_empty() {
         resp.tip_icon(tip)
@@ -292,7 +289,6 @@ pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
 
 /// Wie `check`, aber ausgegraut, solange die Einstellung nicht gilt (z. B. Heftrand ohne Rahmen).
 pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: bool) -> bool {
-    use crate::app::syslook::SysUi as _;
     let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let mut v = on;
@@ -300,7 +296,7 @@ pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: b
         .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
             ui.set_min_height(SMALL_H);
             ui.add_space(4.0);
-            ui.add_enabled_ui(enabled, |ui| ui.sys_checkbox(&mut v, label)).inner
+            ui.add_enabled_ui(enabled, |ui| ui.add(syslook::Check::new(&mut v, label).grey())).inner
         })
         .inner;
     keytips::register(ui.ctx(), label, resp.rect);

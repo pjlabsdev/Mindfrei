@@ -312,8 +312,8 @@ Link öffnen	Open link
 Befehlssuche	Command search
 Einstel-\nlungen	Set-\ntings
 Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Language, appearance, fonts, editing, saving, updates …
-Teilen	Share
-Teilen: exportieren oder eine Kopie speichern	Share: export or save a copy
+Freigeben	Share
+Freigeben: exportieren oder eine Kopie speichern	Share: export or save a copy
 Befehl suchen …	Search commands …
 Details, Quellen, Gedanken …	Details, sources, thoughts …
 Beschriftung	Label
@@ -745,7 +745,6 @@ Neu, Öffnen, Speichern, Exportieren	New, Open, Save, Export
 Einfügen (⌘V): Punkte oder Text als Gliederung	Paste (⌘V): topics or text as an outline
 Ausschneiden (⌘X)	Cut (⌘X)
 Kopieren (⌘C) – auch als Text für andere Programme	Copy (⌘C) – also as text for other programs
-Duplizieren (⌘D)	Duplicate (⌘D)
 Punkt nach oben verschieben (⌘↑)	Move topic up (⌘↑)
 Punkt nach unten verschieben (⌘↓)	Move topic down (⌘↓)
 Im Text suchen (⌘F)	Search in text (⌘F)
@@ -1586,7 +1585,7 @@ Links beidseitig	Two-way link
 Links in beide Richtungen	Two-way links
 Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Export several mind map files to PDF at once
 Mehrere Themen	Multiple topics
-Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Several subtopics at once: one line per topic (⌘M)
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘⌥Enter)	Several subtopics at once: one line per topic (⌘⌥Enter)
 Mindesthöhe	Minimum height
 Mindmap (.mm)	Mind map (.mm)
 Mittig	Middle
@@ -1847,6 +1846,36 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Creative
+Vom Design	From the design
+Liniennetz	Transit map
+Sternbild	Constellation
+Buntglas	Stained glass
+Platine	Circuit board
+Pinnwand	Pinboard
+Risodruck	Riso print
+Tiefsee	Deep sea
+Herbarium	Herbarium
+Leuchtreklame	Neon sign
+Höhenlinien	Trail map
+Faltpapier	Folded paper
+Kintsugi	Kintsugi
+Stickerei	Embroidery
+Konstruktionsplan	Drafting plan
+Pixelwelt	Pixel world
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Annual report
+Kennzahlen	Key figures
+Meilensteine	Milestones
+Börsenkurs	Stock ticker
+Skyline	Skyline
+Aktenregister	File folders
+Kontobuch	Ledger
+Marmor	Marble
+Nadelstreifen	Pinstripe
+Welthandel	World trade
+Plakatraster	Poster grid
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Don't Save
@@ -2536,7 +2565,7 @@ Register|Punktformat	Topic Format
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Look of the selected topics: branch color, highlight, shape and symbols
 Gruppe|Elemente	Elements
 Themenform	Topic Shape
-Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Paste (⌘V): topics or text as an outline – lower part: paste special
+Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen	Paste (⌘V): topics or text as an outline – arrow: paste special
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link to topic, two-way links, attachment, reminder, manage tags
 Blatt fixieren	Fix the sheet in place
 Zweige verschieben das Blatt nicht mit	Moving branches does not move the sheet
@@ -2613,6 +2642,8 @@ Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Fit column widths
 Inhalt automatisch anpassen	AutoFit contents
 Fenster automatisch anpassen	AutoFit window
 Feste Spaltenbreite	Fixed column width
+Schriftschnitt|Standard	Regular
+Schriftschnitt|Fett Kursiv	Bold Italic
 Zeilenhöhe	Row height
 Zeilen gleichmäßig verteilen	Distribute rows evenly
 Spalten gleichmäßig verteilen	Distribute columns evenly
@@ -2825,8 +2856,6 @@ Tabellen mit verbundenen Zellen lassen sich nicht sortieren	tables with merged c
 kein Text zum Umwandeln	no text to convert
 die Tabelle lässt sich nur zwischen zwei Zeilen teilen	the table can only be split between two rows
 hier geht eine verbundene Zelle durch – zuerst teilen	a merged cell runs through here – split it first
-Zeilenhöhe in Pixeln	Row height in pixels
-Spaltenbreite in Pixeln	Column width in pixels
 Was drucken	What to print
 Was exportieren	What to export
 Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Export several mind map files at once, with a choice of format and content
@@ -2848,7 +2877,8 @@ Ebenen	Levels
 Bis Ebene {}	Up to level {}
 Eingeklappte Äste aufklappen	Expand collapsed branches
 Zeitraum	Period
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Date such as 2026-12-30 or 30.12.2026; empty = everything
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date such as 30.12.2026 or just 30.12; empty = everything
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date such as 30.12.2026 or just 30.12; Mindfrei adds the year
 Mit ausgeben	Include
 Aktuelle	Current
 Auswahl	Selection
@@ -3042,7 +3072,8 @@ Ziehen am zentralen Thema	Dragging the central topic
 Nur das Thema verschieben	Move only the topic
 Ganze Map verschieben	Move the whole map
 Arbeitsfläche verschieben	Move the canvas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves. When “Free position” is off, the topic stays fixed and only Shift + drag moves it.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Free position is off: Shift + drag moves the central topic
 Kopieren umfasst	Copy includes
 Thema mit Unterpunkten	Topic with subtopics
 Kopierte Themen einfügen	Pasting copied topics
@@ -3106,7 +3137,6 @@ Hellgrün	Light green
 Hilfslinien	Guides
 In Druck, PDF und Bildern zeigen	Show in print, PDF and images
 Jede {}. Linie	Every {} lines
-Jetzt ausrichten	Align now
 Kariert 5 mm	Squared 5 mm
 Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	Topic positions are not known here (no renderer registered)
 Liegt schon am Raster	Already on the grid
@@ -3148,7 +3178,7 @@ Seitenrand|Schmal	Narrow
 Seitenrand|Mittel	Moderate
 Seitenrand|Breit	Wide
 Seitenrand|Ohne Rand	No margin
-Seitenumbrüche	Page breaks
+Umbrüche	Breaks
 Standardwerte	Defaults
 Weiß	White
 Zeichenraster 5 mm mit Hauptlinien	Drawing grid 5 mm with major lines
@@ -3292,33 +3322,75 @@ Symbole auflisten	List icons
 Bild speichern …	Save picture …
 Schriftart …	Font …
 Absatz …	Paragraph …
-# Eigene, kreative Designvorlagen
-Kreativ	Creative
-Vom Design	From the design
-Liniennetz	Transit map
-Sternbild	Constellation
-Buntglas	Stained glass
-Platine	Circuit board
-Pinnwand	Pinboard
-Risodruck	Riso print
-Tiefsee	Deep sea
-Herbarium	Herbarium
-Leuchtreklame	Neon sign
-Höhenlinien	Trail map
-Faltpapier	Folded paper
-Kintsugi	Kintsugi
-Stickerei	Embroidery
-Konstruktionsplan	Drafting plan
-Pixelwelt	Pixel world
-# Eigene Designvorlagen für Geschäftliches
-Geschäftsbericht	Annual report
-Kennzahlen	Key figures
-Meilensteine	Milestones
-Börsenkurs	Stock ticker
-Skyline	Skyline
-Aktenregister	File folders
-Kontobuch	Ledger
-Marmor	Marble
-Nadelstreifen	Pinstripe
-Welthandel	World trade
-Plakatraster	Poster grid
+Fußzeile: Datei · Seite	Footer: file · page
+Fußzeile entfernen	Remove footer
+Seitenzahl unten in der Mitte	Page number at the bottom centre
+Seitenzahlen entfernen	Remove page numbers
+Voriger Treffer	Previous result
+Kommentare anzeigen	Show comments
+Nächster Kommentar	Next comment
+Voriger Kommentar	Previous comment
+Alle Kommentare des Punkts löschen	Delete all comments of the topic
+Alle Kommentare der Map löschen	Delete all comments in the map
+Alle Kommentare löschen	Delete all comments
+Fundstellen	Find matches
+Kommentare auflisten	List comments
+Wörter zählen	Word count
+Wörter zählen …	Word count …
+Fenster im Dock oder in der Taskleiste ablegen	Minimise the window to the Dock or taskbar
+Recht-\nschreibung	Spelling
+Neuer Kommentar	New comment
+Neuer\nKommentar	New\ncomment
+Kommentare\nanzeigen	Show\ncomments
+Version\nsichern	Save\nversion
+Thema formatieren …	Format topic …
+Form und Linie der Map …	Map shape and lines …
+Papierformat …	Paper size …
+Extras	Tools
+Tabelle in Text umwandeln …	Convert table to text …
+Sortieren …	Sort …
+Formel …	Formula …
+Fußzeile	Footer
+Die Map hat keine Kommentare.	The map has no comments.
+Ausgewählte Punkte	Selected topics
+Wörter	Words
+Zeichen (ohne Leerzeichen)	Characters (no spaces)
+Zeichen (mit Leerzeichen)	Characters (with spaces)
+Notizen, Callouts und Kommentare mitzählen	Include notes, callouts and comments
+Suchergebnisse	Search results
+Suchergebnisse schließen	Close search results
+Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	No results. The search covers texts, tables, notes, callouts, comments and tags.
+{} weitere Treffer	{} more results
+Kommentare schließen	Close comments
+Neuer Kommentar am ausgewählten Punkt	New comment on the selected topic
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Footer on every sheet: left, centre, right – also in print and PDF
+Keine Fußzeile	No footer
+Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Page number on every sheet, top or bottom – also in print and PDF
+Seitenanfang	Top of page
+Seitenende	Bottom of page
+Mit Gesamtzahl (Seite 1 von 3)	With total (page 1 of 3)
+Schrift-\nkopf	Title\nblock
+Wörterbuch für die Rechtschreibprüfung wählen	Choose the dictionary for the spelling check
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Count topics, words and characters of the map or the selection
+Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Attach a comment with name and date to the selected topic
+Kommentar löschen, alle des Punkts oder alle der Map	Delete the comment, all of the topic or all in the map
+Zum vorigen Kommentar	Go to the previous comment
+Zum nächsten Kommentar	Go to the next comment
+Alle Kommentare der Map links als Liste zeigen	Show all comments in the map as a list on the left
+Frühere Stände der Datei ansehen und wiederherstellen	View and restore earlier versions of the file
+Jetzigen Stand der Datei als Version behalten	Keep the current state of the file as a version
+Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Lock topics or encrypt the file with a password
+Punkt entsperren	Unlock topic
+Punkt sperren	Lock topic
+Duplizieren (⇧⌘D)	Duplicate (⇧⌘D)
+⌘⌥F	⌘⌥F
+⇧⌘D	⇧⌘D
+⌘D / ⇧⌘F	⌘D / ⇧⌘F
+Fenster „Schriftart“	“Font” window
+⌘⌥Enter	⌘⌥Enter
+⌘M / ⇧⌘M	⌘M / ⇧⌘M
+eine Ebene tiefer / höher	one level down / up
+Vorheriger	Previous
+Nächster	Next
+Seite {seite} von {seiten}	Page {seite} of {seiten}
+Jetzt ausrichten	Align now

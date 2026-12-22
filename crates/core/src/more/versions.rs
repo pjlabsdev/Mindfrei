@@ -75,6 +75,14 @@ pub(crate) fn backup_at(path: &std::path::Path, keep: usize, stamp: &str) -> Res
     Ok(target)
 }
 
+/// Gibt es eine Sicherung, die höchstens `secs` Sekunden alt ist?
+#[cfg(not(target_arch = "wasm32"))]
+pub fn version_within(path: &std::path::Path, secs: u64) -> bool {
+    let Some(last) = list_versions(path).pop() else { return false };
+    let age = std::fs::metadata(versions_dir(path).join(last)).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok());
+    age.is_some_and(|a| a.as_secs() < secs)
+}
+
 /// Sicherungen einer Datei, älteste zuerst.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn list_versions(path: &std::path::Path) -> Vec<String> {
@@ -139,8 +147,8 @@ pub fn ics(map: &Map) -> String {
 
 /// Tage seit 1970-01-01 für JJJJ-MM-TT (proleptischer gregorianischer Kalender).
 pub fn day_number(iso: &str) -> Option<i64> {
-    let p: Vec<i64> = iso.split('-').filter_map(|x| x.parse().ok()).collect();
-    let [y, m, d] = p[..] else { return None };
+    let mut p = iso.split('-').filter_map(|x| x.parse::<i64>().ok());
+    let (Some(y), Some(m), Some(d), None) = (p.next(), p.next(), p.next(), p.next()) else { return None };
     let y = if m <= 2 { y - 1 } else { y };
     let era = if y >= 0 { y } else { y - 399 } / 400;
     let yoe = y - era * 400;
@@ -151,8 +159,10 @@ pub fn day_number(iso: &str) -> Option<i64> {
 /// Arbeitstage (Montag bis Freitag) von `a` bis `b` einschließlich; Tage wie [`day_number`].
 pub fn workdays(a: i64, b: i64) -> i64 {
     let (a, b) = (a.min(b), a.max(b));
-    // 1970-01-01 war ein Donnerstag: Wochentag 0 = Montag
-    (a..=b).filter(|d| (d + 3).rem_euclid(7) < 5).count() as i64
+    // Arbeitstage bis vor den Tag, gezählt ab einem Montag (1970-01-01 war ein Donnerstag);
+    // ohne Schleife, damit ein vertipptes Jahr die Ansicht nicht bremst
+    let before = |d: i64| (d + 3).div_euclid(7) * 5 + (d + 3).rem_euclid(7).min(5);
+    before(b + 1) - before(a)
 }
 
 /// Meilenstein: als solcher markiert oder Start gleich Ende.

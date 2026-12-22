@@ -26,6 +26,7 @@ impl Mindfrei {
         self.tools_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
+        self.count_window(ctx);
         self.sheet_window(ctx);
         self.grid_window(ctx);
         self.crop_window(ctx);
@@ -57,6 +58,7 @@ impl Mindfrei {
         let ctx = &ctx;
         self.apply_behaviour();
         self.sync_fonts(ctx);
+        self.flush_left_date(ctx);
         self.menubar_run(ctx);
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
@@ -218,6 +220,7 @@ impl Mindfrei {
                         });
                 });
         }
+        self.review_panel(root);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| match self.view {
@@ -236,7 +239,7 @@ impl Mindfrei {
         if self.autosave && !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
             && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
             && self.page_rename.is_none() && self.tb_edit.is_none() && !self.panel_snapshot && self.drag_node.is_none()
-            && now >= self.autosave_pause_until && !self.save(false) {
+            && now >= self.autosave_pause_until && !self.save_auto() {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }

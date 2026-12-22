@@ -106,15 +106,20 @@ pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate:
     });
 }
 
-/// Kopfzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
-pub(super) fn header_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+/// Kopf- oder Fußzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
+pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, footer: bool) {
     use crate::page::HEADER_FIELDS;
-    let hb = small_menu(ui, k, Icon::Note, "Kopfzeile", "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true);
+    let (key, title, now) = if footer { ("footer", "Fußzeile", &ps.footer) } else { ("header", "Kopfzeile", &ps.header) };
+    let hb = if footer {
+        small_menu(ui, k, Icon::FooterLine, title, "Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_footer(), true)
+    } else {
+        small_menu(ui, k, Icon::HeaderLine, title, "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true)
+    };
+    let id = egui::Id::unique(("pj_header_edit", footer));
     crate::app::syslook::popup(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(320.0);
-        crate::app::syslook::menu_head(ui, crate::i18n::tr("Kopfzeile"));
-        let id = egui::Id::unique("pj_header_edit");
-        let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.clone());
+        crate::app::syslook::menu_head(ui, crate::i18n::tr(title));
+        let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| now.clone());
         let mut commit = false;
         // Eingabefelder im Menü sichtbar umranden
         ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0, k.border);
@@ -122,7 +127,7 @@ pub(super) fn header_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate
         egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
             for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
                 ui.label(crate::i18n::tr(name));
-                let hint = ["{titel}", "{datum}", "Seite {seite} von {seiten}"][i];
+                let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
                 let r = ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0));
                 commit |= r.lost_focus();
                 ui.end_row();
@@ -140,29 +145,78 @@ pub(super) fn header_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate
         ui.separator();
         let mut preset: Option<[&str; 3]> = None;
         if ui.button(crate::i18n::tr("Titel · Datum · Seite x von y")).clicked() {
-            preset = Some(["{titel}", "{datum}", "Seite {seite} von {seiten}"]);
+            preset = Some(["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")]);
         }
-        if ui.button(crate::i18n::tr("Keine Kopfzeile")).clicked() {
+        if ui.button(crate::i18n::tr(if footer { "Keine Fußzeile" } else { "Keine Kopfzeile" })).clicked() {
             preset = Some(["", "", ""]);
         }
         if let Some(p) = preset {
             h = p.map(String::from);
             commit = true;
         }
-        if commit && h != ps.header {
-            app.exec("style.paper", serde_json::json!({"header": h.clone()}));
+        if commit && h != *now {
+            app.exec("style.paper", serde_json::json!({key: h.clone()}));
         }
         ui.data_mut(|d| d.insert_temp(id, h));
     });
     if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
-        ui.data_mut(|d| d.remove::<[String; 3]>(egui::Id::unique("pj_header_edit")));
+        ui.data_mut(|d| d.remove::<[String; 3]>(id));
+    }
+}
+
+/// „Seite 1 von 3“ in allen Sprachen der Oberfläche: So steht es in Kopf- und Fußzeilen.
+const PAGE_OF: [&str; 4] = ["Seite {seite} von {seiten}", "Page {seite} of {seiten}", "Página {seite} de {seiten}", "Page {seite} sur {seiten}"];
+
+/// Seitenzahl wie in Word: oben oder unten, links, Mitte oder rechts.
+pub(super) fn page_number_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+    let on = ps.header.iter().chain(&ps.footer).any(|t| t.contains("{seite}"));
+    let b = small_menu(ui, k, Icon::PageNumber, "Seitenzahl", "Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF", on, true);
+    crate::app::syslook::popup(&b).show(|ui| {
+        let id = egui::Id::unique("pj_page_total");
+        let mut total = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| ps.header.iter().chain(&ps.footer).any(|t| t.contains("{seiten}")));
+        for (footer, title, slots) in [(false, "Seitenanfang", &ps.header), (true, "Seitenende", &ps.footer)] {
+            crate::app::syslook::menu_head(ui, crate::i18n::tr(title));
+            for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
+                if ui.selectable_label(slots[i].contains("{seite}"), crate::i18n::tr(name)).clicked() {
+                    let p = app.page_number_params(Some((footer, i)), total);
+                    app.exec("style.paper", p);
+                }
+            }
+        }
+        ui.separator();
+        if ui.sys_checkbox(&mut total, crate::i18n::tr("Mit Gesamtzahl (Seite 1 von 3)")).changed() {
+            ui.data_mut(|d| d.insert_temp(id, total));
+        }
+        if ui.add_enabled(on, egui::Button::new(crate::i18n::tr("Seitenzahlen entfernen"))).clicked() {
+            app.run("paper.pageNumberNone");
+        }
+    });
+}
+
+impl Mindfrei {
+    /// Kopf- und Fußzeile mit der Seitenzahl an der Stelle `at` (Fußzeile?, Spalte); an allen
+    /// anderen Stellen verschwindet sie, eigener Text dort bleibt.
+    pub(in crate::app) fn page_number_params(&self, at: Option<(bool, usize)>, total: bool) -> serde_json::Value {
+        let ps = self.page_setup();
+        let (mut header, mut footer) = (ps.header, ps.footer);
+        for slot in header.iter_mut().chain(footer.iter_mut()) {
+            for part in PAGE_OF.iter().chain(&["{seite} / {seiten}", "{seite}"]) {
+                *slot = slot.replace(part, "").trim().to_string();
+            }
+        }
+        if let Some((foot, i)) = at {
+            let number = if total { crate::i18n::tr("Seite {seite} von {seiten}") } else { "{seite}" };
+            let slot = &mut if foot { &mut footer } else { &mut header }[i];
+            *slot = if slot.is_empty() { number.into() } else { format!("{slot} {number}") };
+        }
+        serde_json::json!({"header": header, "footer": footer})
     }
 }
 
 /// Schriftkopf im Register Einfügen › Kopf- und Fußzeile: öffnet das Kontext-Register „Schriftkopf“.
 pub(super) fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let on = ps.title_block.visible();
-    let b = small(ui, k, Icon::Table, "Schriftkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“", on || app.tb_tools, true);
+    let b = big(ui, k, Icon::Frame, "Schrift-\nkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“", on || app.tb_tools, true);
     if b.clicked() {
         app.open_title_block(None);
     }
@@ -175,7 +229,7 @@ pub(super) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let (icon, label) = match ps.orientation {
         Orientation::Portrait => (Icon::Portrait, "Hochformat"),
         Orientation::Landscape => (Icon::Landscape, "Querformat"),
-        Orientation::Auto => (Icon::Fit, "Automatisch"),
+        Orientation::Auto => (Icon::AutoOrient, "Automatisch"),
     };
     let b = small_menu(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
     crate::app::syslook::popup(&b).show(|ui| {

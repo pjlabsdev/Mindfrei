@@ -176,9 +176,11 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Kopf- und Fußzeile", |ui| {
         let ps = app.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
         column(ui, |ui| {
-            header_button(app, ui, k, &ps);
-            title_block_button(app, ui, k, &ps);
+            band_button(app, ui, k, &ps, false);
+            band_button(app, ui, k, &ps, true);
+            page_number_button(app, ui, k, &ps);
         });
+        title_block_button(app, ui, k, &ps);
     });
 }
 
@@ -210,7 +212,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
                     app.branch_wheel(ui, branch);
-                    if small(ui, k, Icon::Marker, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
+                    if small(ui, k, Icon::AutoColor, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
                         app.exec("format.branchColor", serde_json::json!({"color": null}));
                     }
                 });

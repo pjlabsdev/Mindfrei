@@ -55,6 +55,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
 - **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
 - **Disposition :** agencement des branches, forme et tracé des lignes.
+- **Révision :** orthographe, compter les mots, commentaires, versions et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
@@ -95,7 +96,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘Enter` insère un **sujet parent** : le nouveau sujet se place entre le sujet sélectionné et son parent actuel.
 - **Insertion › Sujet principal** ajoute une nouvelle branche directement au sujet central.
 - Un double-clic dans le vide ajoute un **sujet libre**, posé sur le canevas sans liaison. Dans les paramètres, vous pouvez choisir à la place « Ajuster la carte » ou « Ne rien faire ».
-- **Insertion › Plus › Plusieurs sujets** (`⌘M`) ajoute de nombreux sujets d’un coup : chaque ligne devient un sujet, les lignes en retrait deviennent des sous-sujets.
+- **Insertion › Plus › Plusieurs sujets** (`⌘⌥Enter`) ajoute de nombreux sujets d’un coup : chaque ligne devient un sujet, les lignes en retrait deviennent des sous-sujets.
 
 ## Modifier le texte
 
@@ -119,7 +120,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `Maj+Tab` (ou `⌘←`) remonte un sujet d’un niveau, `⌘→` en fait un sous-sujet de son voisin précédent.
 - **Insertion › En sujet principal** (aussi par clic droit) fait du sujet sélectionné et de ses sous-sujets un sujet principal du sujet central. **Insertion › Sujet principal**, en revanche, en ajoute un nouveau, vide.
 - À la souris : faites glisser le sujet. Si **Disposition › Position libre** est activée (par défaut), vous le déplacez librement avec ses sous-sujets ; maintenez `Alt` en relâchant pour le rattacher au sujet sous la souris. Si « Position libre » est désactivée, glisser rattache le sujet ailleurs et `Maj` + glisser le déplace librement.
-- Le sujet central : le faire glisser ne déplace que ce sujet ; branches, feuille et canevas restent en place. Avec `Maj`, vous déplacez toute la carte. Dans les paramètres, sous **Modification et sélection**, vous choisissez ce qui vaut sans touche, y compris déplacer le canevas comme avant.
+- Le sujet central : le faire glisser ne déplace que ce sujet ; branches, feuille et canevas restent en place. Avec `Maj`, vous déplacez toute la carte. Dans les paramètres, sous **Modification et sélection**, vous choisissez ce qui vaut sans touche, y compris déplacer le canevas comme avant. Si « Position libre » est désactivée, il reste fixe ; seul `Maj` + glisser le déplace alors.
 - `⌘⌥` plus les flèches décale un sujet librement par petits pas.
 - **Disposition › Réinitialiser la position** annule la position libre (avec `Maj` : pour toute la carte).
 
@@ -131,7 +132,8 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
 - `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé.
 - `⌘Inser` copie la sélection en sous-sujet dans le sujet sélectionné.
-- `⌘D` duplique le sujet avec sa branche.
+- `⇧⌘D` duplique le sujet avec sa branche.
+- `⌘D` ou `⇧⌘F` ouvre la fenêtre **Police**, comme dans Word. Sous Windows et Linux, `Ctrl+M` descend le sujet d’un niveau et `Ctrl+Maj+M` le remonte ; sur Mac, `⌘M` réduit la fenêtre dans le Dock.
 - **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles.
 
 ## Supprimer, annuler, verrouiller
@@ -142,7 +144,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Autres outils pour les sujets
 
-- **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (partie inférieure du bouton).
+- **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (flèche à côté de l’icône).
 - Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur.
 
 # Navigation, zoom et affichage {#ansicht}
@@ -163,7 +165,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Focus et mode zen
 
-- **Focus** (`⇧⌘F`) n’affiche que la branche sélectionnée. Un nouveau clic réaffiche tout.
+- **Focus** (`⌘⌥F`) n’affiche que la branche sélectionnée. Un nouveau clic réaffiche tout.
 - **Mode zen** (`F11`) masque tout sauf la carte. `Esc` le termine.
 - **Réduire le ruban** n’affiche plus que les noms des onglets.
 
@@ -214,15 +216,15 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Tâche
 
-**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
+**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Vous pouvez omettre l’année : pour 30.12 ou 3012, l’année adaptée apparaît en gris à la suite et s’applique avec Tab, Entrée ou un clic à côté. Pour la fin, c’est la prochaine fois après le début ; sinon, la date remonte au plus à trois mois. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
 
 ## Rappel
 
-Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte.
+Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand il arrive, Mindfrei affiche la fenêtre « Rappels échus », tant que la carte est ouverte. Ici aussi, l’année est facultative : 30.12 14:00 désigne la prochaine fois.
 
 ## Commentaire
 
-**Commentaire** (`⌘⌥M`) ajoute au sujet une remarque avec votre nom et la date. Le nom se règle dans les paramètres.
+**Commentaire** (`⌘⌥M`) ajoute au sujet une remarque avec votre nom et la date. Le nom se règle dans les paramètres. Dans l’onglet **Révision**, **Afficher les commentaires** liste à gauche tous les commentaires de la carte ; **Précédent** et **Suivant** passent de l’un à l’autre, **Supprimer** en retire un, tous ceux du sujet ou tous ceux de la carte.
 
 ## Bulle
 
@@ -369,6 +371,8 @@ Un clic sur **Papier** (Format › Page) ouvre l’onglet **Format du papier** a
 - **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Sous **Position feuille** et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
 - **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles.
 - **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
+- **Pied de page** (au même endroit) : la même chose au bord inférieur.
+- **Numéro de page** (au même endroit) : en haut ou en bas de page, à gauche, au centre ou à droite, avec le total si vous le souhaitez.
 - **Cartouche :** cadre avec titre, projet, auteur, date et plus (chapitre « Cartouche et feuille normalisée »).
 
 ## Grille
@@ -419,7 +423,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
 
 # Diapositives et présentation {#folien}
 
@@ -554,14 +558,15 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 ## Rechercher et remplacer
 
-- `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant.
+- `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit.
 - `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte.
 
 ## Orthographe
 
-- **Accueil › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
+- **Révision › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
 - **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie.
-- Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Vous choisissez le dictionnaire dans les paramètres. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
+- Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
+- **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés.
 
 # Paramètres {#einstellungen}
 

@@ -57,12 +57,12 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         // höchstens drei kleine Schaltflächen je Spalte, sonst liegt die vierte auf dem Gruppennamen
         column(ui, |ui| {
             let any = app.s.map.shift() != (0.0, 0.0) || app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
-            if small(ui, k, Icon::Balance, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
+            if small(ui, k, Icon::ResetPos, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
                 app.exec("node.resetPosition", serde_json::json!({"all": all}));
             }
             let bent = app.s.map.nodes.iter().any(|n| n.alive && n.bend.is_some()) || app.s.map.arrows.iter().any(|a| a.bend.is_some());
-            if small(ui, k, Icon::Balance, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, bent).clicked() {
+            if small(ui, k, Icon::ResetLine, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, bent).clicked() {
                 let all = ui.input(|i| i.modifiers.shift);
                 app.exec("line.reset", serde_json::json!({"all": all}));
             }
@@ -103,7 +103,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 }
             });
-            if small(ui, k, Icon::LineCurve, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
+            if small(ui, k, Icon::ColoredLines, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
                 app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
             if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, true).clicked() {
@@ -128,9 +128,9 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         column(ui, |ui| {
-            let all = small_menu(ui, k, Icon::Rainbow, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
+            let all = small_menu(ui, k, Icon::Design, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
             crate::app::syslook::popup(&all).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| design_gallery(app, ui, k));
-            let colors = small_menu(ui, k, Icon::Marker, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
+            let colors = small_menu(ui, k, Icon::ThemeColors, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
             crate::app::syslook::popup(&colors).show(|ui| color_gallery(app, ui, k));
         });
     });
@@ -199,7 +199,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.separator();
                 app.canvas_menu(ui);
             });
-            let wmb = small_menu(ui, k, Icon::Strike, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
+            let wmb = small_menu(ui, k, Icon::Watermark, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
             crate::app::syslook::popup(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                 ui.set_min_width(220.0);
                 for w in ["Entwurf", "Vertraulich", "Intern", "Muster"] {
@@ -223,7 +223,7 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Arbeitsfläche", |ui| {
         column(ui, |ui| {
-            if small(ui, k, Icon::Print, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
+            if small(ui, k, Icon::PaperLight, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
                 app.run("view.paperLight");
             }
             if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {

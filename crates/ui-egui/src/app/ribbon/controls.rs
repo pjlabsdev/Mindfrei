@@ -58,7 +58,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
             crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
             let fill = crate::more::kv(n.prop(crate::model::P_FILL));
-            let f = small_menu(ui, k, Icon::Highlight, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
+            let f = small_menu(ui, k, Icon::Shading, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
             crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
         });
         column(ui, |ui| {
@@ -67,7 +67,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("node.shadow");
             }
             let sized = n.prop(crate::model::P_WIDTH).is_some() || n.prop(crate::model::P_HEIGHT).is_some() || n.prop(crate::model::P_PADDING).is_some();
-            let sz = small_menu(ui, k, Icon::Spacing, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
+            let sz = small_menu(ui, k, Icon::TopicSize, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
             crate::app::syslook::popup(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
             let line = crate::more::kv(n.prop(crate::model::P_LINE));
             let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
@@ -168,7 +168,7 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
                 app.exec_sel("node.size", serde_json::json!({ key: v }));
             }
             if let Some(mut v) = cur {
-                if ui.add(crate::app::syslook::Slider::new(&mut v, lo..=hi).integer()).changed() {
+                if crate::app::syslook::cm_field(ui, &mut v, lo..=hi).changed() {
                     app.exec_sel("node.size", serde_json::json!({ key: v }));
                 }
             }

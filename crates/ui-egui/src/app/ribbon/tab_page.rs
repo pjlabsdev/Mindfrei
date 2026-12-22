@@ -18,7 +18,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             for (o, icon, name, tip, id) in [
                 (crate::page::Orientation::Portrait, Icon::Portrait, "Hochformat", "Blatt hochkant", "paper.portrait"),
                 (crate::page::Orientation::Landscape, Icon::Landscape, "Querformat", "Blatt quer", "paper.landscape"),
-                (crate::page::Orientation::Auto, Icon::Fit, "Automatisch", "Hoch oder quer, je nach Form der Map", "paper.auto"),
+                (crate::page::Orientation::Auto, Icon::AutoOrient, "Automatisch", "Hoch oder quer, je nach Form der Map", "paper.auto"),
             ] {
                 if small(ui, k, icon, name, tip, ps.canvas && ps.orientation == o, ps.paper != "custom" || !ps.canvas).clicked() {
                     app.run(id);
@@ -48,17 +48,19 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Auf dem Blatt", |ui| {
         column(ui, |ui| {
-            header_button(app, ui, k, &ps);
-            title_block_button(app, ui, k, &ps);
-            frame_button(app, ui, k, &ps);
+            band_button(app, ui, k, &ps, false);
+            band_button(app, ui, k, &ps, true);
+            page_number_button(app, ui, k, &ps);
         });
+        title_block_button(app, ui, k, &ps);
+        frame_button(app, ui, k, &ps, true);
     });
     group(ui, k, "Hilfslinien", |ui| {
         let g = ps.guides;
         column(ui, |ui| {
             for (key, on, name, tip) in [
                 ("margin", g.margin, "Seitenrand", "Gestrichelte Linie am Seitenrand; wird nicht gedruckt"),
-                ("breaks", g.breaks, "Seitenumbrüche", "Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt"),
+                ("breaks", g.breaks, "Umbrüche", "Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt"),
                 ("info", g.info, "Blattangabe", "Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt"),
             ] {
                 if check_if(ui, name, tip, on, ps.canvas) {
@@ -76,7 +78,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("style.grid");
             }
             snap_check(app, ui);
-            let b = small_menu(ui, k, Icon::Balance, "Jetzt ausrichten", "Punkte auf die nächste freie Stelle des Rasters legen", false, true);
+            let b = small_menu(ui, k, Icon::SnapGrid, "Jetzt ausrichten", "Punkte auf die nächste freie Stelle des Rasters legen", false, true);
             crate::app::syslook::popup(&b).show(|ui| {
                 ui.set_width(260.0);
                 let some = !app.nothing_selected() && app.targets().iter().any(|&i| i != app.s.map.root);
@@ -98,7 +100,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Pfeil neben dem Kästchen „Raster“ im Register Ansicht: Einrasten, Rastereinstellungen, Papier.
 pub(super) fn grid_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = small(ui, k, Icon::Chevron, "", "Raster einstellen …", false, true);
+    let b = menu_arrow(ui, k, "Raster einstellen …");
     keytips::register(ui.ctx(), tr("Raster\neinstellen"), b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(220.0);
@@ -134,11 +136,6 @@ pub(in crate::app) fn mm_text(v: f64) -> String {
     crate::i18n::number(v, 1)
 }
 
-/// Eingabe mit Komma oder Punkt, mit oder ohne „mm“.
-pub(in crate::app) fn mm_parse(t: &str) -> Option<f64> {
-    crate::i18n::parse_number(t)
-}
-
 /// Zahlenfeld in mm. Der Wert kommt erst, wenn die Eingabe fertig ist (Eingabetaste, Verlassen
 /// oder Loslassen) – so entsteht ein Schritt im Verlauf und nicht einer je Ziffer.
 pub(super) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: std::ops::RangeInclusive<f32>) -> Option<f32> {
@@ -152,7 +149,7 @@ pub(super) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: 
             ui.painter().text(cell.left_center(), Align2::LEFT_CENTER, label, FontId::proportional(12.5), ui.visuals().text_color());
             ui.spacing_mut().interact_size.y = SMALL_H - 2.0;
             ui.spacing_mut().button_padding.y = 0.0;
-            ui.add(egui::DragValue::new(&mut v).range(range).speed(0.5).max_decimals(1).suffix(" mm").custom_formatter(|v, _| mm_text(v)).custom_parser(mm_parse))
+            crate::app::syslook::spin(ui, &mut v, range, 1.0, 80.0, |d| d.max_decimals(1).suffix(" mm"))
         })
         .inner;
     if r.dragged() || r.has_focus() {
@@ -175,7 +172,7 @@ fn size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
 
 /// Seitenränder: Vorlagen wie in Word, darunter eigene Werte je Seite.
 fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
-    let b = big_menu(ui, k, Icon::Fit, "Seiten-\nränder", "Freier Rand um die Map: Vorlagen oder eigene Werte je Seite", false, true);
+    let b = big_menu(ui, k, Icon::Margins, "Seiten-\nränder", "Freier Rand um die Map: Vorlagen oder eigene Werte je Seite", false, true);
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(330.0);
         let cur = ps.margin_preset();

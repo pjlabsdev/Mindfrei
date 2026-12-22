@@ -230,7 +230,9 @@ impl Mindfrei {
     }
 
     pub(super) fn run_search(&mut self) {
-        self.hits = self.s.map.find(&self.search);
+        self.review.found = self.s.map.search(&self.search);
+        self.hits = self.review.found.iter().map(|h| h.id).collect();
+        self.hits.dedup();
         self.hit_pos = 0;
     }
 
@@ -238,8 +240,21 @@ impl Mindfrei {
         if self.hits.is_empty() {
             return;
         }
-        let id = self.hits[self.hit_pos % self.hits.len()];
-        self.hit_pos = (self.hit_pos + 1) % self.hits.len();
+        self.show_hit(self.hit_pos % self.hits.len());
+    }
+
+    pub(super) fn prev_hit(&mut self) {
+        let n = self.hits.len();
+        if n > 0 {
+            // vor dem ersten Treffer geht es am Ende weiter
+            self.show_hit((self.hit_pos.max(1) + n * 2 - 2) % n);
+        }
+    }
+
+    /// Treffer Nummer `i` zeigen; `hit_pos` ist danach der nächste.
+    fn show_hit(&mut self, i: usize) {
+        let id = self.hits[i];
+        self.hit_pos = i + 1;
         self.reveal(id);
         self.s.sel = id;
         self.deselected = None;

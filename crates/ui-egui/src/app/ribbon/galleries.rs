@@ -6,15 +6,14 @@ use super::*;
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
 /// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle Anordnungen.
 pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
-    // „▾“ fehlt in der Oberflächenschrift; der Pfeil wird deshalb als Symbol gezeichnet
     let label = crate::i18n::tr("Weitere");
-    let (rect, resp) = ui.allocate_exact_size(vec2(64.0, BIG_H), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(74.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), label, rect);
     paint_fill(ui, rect, 5.0, &resp, k, false, true);
     let p = ui.painter();
-    layout_thumb(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
+    layout_thumb(p, Rect::from_center_size(pos2(rect.center().x - 6.0, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);
     p.text(pos2(rect.center().x, rect.top() + 39.0), Align2::CENTER_TOP, label, FontId::proportional(12.5), k.text);
-    icons::paint(p, Rect::from_center_size(pos2(rect.center().x, rect.top() + 61.0), vec2(10.0, 10.0)), Icon::Chevron, k.dim, k.dim);
+    syslook::chevron(p, pos2(rect.center().x + 26.0, rect.top() + 20.0), k.text);
     resp.tip(crate::i18n::tr("Alle 31 Anordnungen zeigen"))
 }
 

@@ -312,8 +312,8 @@ Link öffnen	Abrir link
 Befehlssuche	Pesquisa de comandos
 Einstel-\nlungen	Configu-\nrações
 Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …	Idioma, aparência, fontes, edição, salvamento, atualizações …
-Teilen	Compartilhar
-Teilen: exportieren oder eine Kopie speichern	Compartilhar: exportar ou salvar uma cópia
+Freigeben	Compartilhar
+Freigeben: exportieren oder eine Kopie speichern	Compartilhar: exportar ou salvar uma cópia
 Befehl suchen …	Pesquisar comando …
 Details, Quellen, Gedanken …	Detalhes, fontes, ideias …
 Beschriftung	Rótulo
@@ -745,7 +745,6 @@ Neu, Öffnen, Speichern, Exportieren	Novo, Abrir, Salvar, Exportar
 Einfügen (⌘V): Punkte oder Text als Gliederung	Colar (⌘V): tópicos ou texto como esquema
 Ausschneiden (⌘X)	Recortar (⌘X)
 Kopieren (⌘C) – auch als Text für andere Programme	Copiar (⌘C) – também como texto para outros programas
-Duplizieren (⌘D)	Duplicar (⌘D)
 Punkt nach oben verschieben (⌘↑)	Mover tópico para cima (⌘↑)
 Punkt nach unten verschieben (⌘↓)	Mover tópico para baixo (⌘↓)
 Im Text suchen (⌘F)	Pesquisar no texto (⌘F)
@@ -1586,7 +1585,7 @@ Links beidseitig	Link nos dois sentidos
 Links in beide Richtungen	Links nos dois sentidos
 Mehrere Mindmap-Dateien auf einmal als PDF exportieren	Exportar vários mapas para PDF de uma vez
 Mehrere Themen	Vários tópicos
-Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘M)	Vários subtópicos de uma vez: uma linha por tópico (⌘M)
+Mehrere Unterthemen auf einmal: eine Zeile je Thema (⌘⌥Enter)	Vários subtópicos de uma vez: uma linha por tópico (⌘⌥Enter)
 Mindesthöhe	Altura mínima
 Mindmap (.mm)	Mapa mental (.mm)
 Mittig	Ao meio
@@ -1847,6 +1846,36 @@ Cyber 2	Ciber 2
 Cyber 3	Ciber 3
 Cyber 4	Ciber 4
 Cyber 5	Ciber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Criativos
+Vom Design	Do design
+Liniennetz	Mapa do metrô
+Sternbild	Constelação
+Buntglas	Vitral
+Platine	Placa de circuito
+Pinnwand	Quadro de cortiça
+Risodruck	Impressão riso
+Tiefsee	Mar profundo
+Herbarium	Herbário
+Leuchtreklame	Letreiro de néon
+Höhenlinien	Curvas de nível
+Faltpapier	Papel dobrado
+Kintsugi	Kintsugi
+Stickerei	Bordado
+Konstruktionsplan	Desenho técnico
+Pixelwelt	Mundo pixel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Relatório anual
+Kennzahlen	Indicadores
+Meilensteine	Marcos
+Börsenkurs	Cotação da bolsa
+Skyline	Horizonte urbano
+Aktenregister	Pastas de arquivo
+Kontobuch	Livro-caixa
+Marmor	Mármore
+Nadelstreifen	Risca de giz
+Welthandel	Comércio mundial
+Plakatraster	Grade de cartaz
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
@@ -2536,7 +2565,7 @@ Register|Punktformat	Formato do tópico
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aparência dos tópicos selecionados: cor do ramo, marcador, forma e ícones
 Gruppe|Elemente	Elementos
 Themenform	Forma do tópico
-Einfügen (⌘V): Punkte oder Text als Gliederung – unten: Inhalte einfügen	Colar (⌘V): tópicos ou texto como esquema – parte inferior: colar especial
+Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen	Colar (⌘V): tópicos ou texto como esquema – seta: colar especial
 Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten	Link para tópico, links nos dois sentidos, anexo, lembrete, gerenciar etiquetas
 Blatt fixieren	Fixar a folha
 Zweige verschieben das Blatt nicht mit	Mover ramos não move a folha
@@ -2613,6 +2642,8 @@ Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten	Ajustar a largura
 Inhalt automatisch anpassen	Ajustar automaticamente ao conteúdo
 Fenster automatisch anpassen	Ajustar automaticamente à janela
 Feste Spaltenbreite	Largura de coluna fixa
+Schriftschnitt|Standard	Normal
+Schriftschnitt|Fett Kursiv	Negrito itálico
 Zeilenhöhe	Altura da linha
 Zeilen gleichmäßig verteilen	Distribuir linhas uniformemente
 Spalten gleichmäßig verteilen	Distribuir colunas uniformemente
@@ -2804,7 +2835,8 @@ Ebenen	Níveis
 Bis Ebene {}	Até o nível {}
 Eingeklappte Äste aufklappen	Expandir ramos recolhidos
 Zeitraum	Período
-Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Data como 30.12.2026 ou só 30.12; vazio = tudo
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Data como 30.12.2026 ou só 30.12; o Mindfrei completa o ano
 Mit ausgeben	Incluir
 Aktuelle	Atual
 Auswahl	Seleção
@@ -2991,8 +3023,6 @@ Tabellen mit verbundenen Zellen lassen sich nicht sortieren	tabelas com células
 kein Text zum Umwandeln	nenhum texto para converter
 die Tabelle lässt sich nur zwischen zwei Zeilen teilen	a tabela só pode ser dividida entre duas linhas
 hier geht eine verbundene Zelle durch – zuerst teilen	uma célula mesclada passa por aqui – divida-a primeiro
-Zeilenhöhe in Pixeln	Altura da linha em pixels
-Spaltenbreite in Pixeln	Largura da coluna em pixels
 Eigene Farben	Cores próprias
 Bisher	Atual
 Farbton	Matiz
@@ -3042,7 +3072,8 @@ Ziehen am zentralen Thema	Arrastar o tópico central
 Nur das Thema verschieben	Mover somente o tópico
 Ganze Map verschieben	Mover o mapa inteiro
 Arbeitsfläche verschieben	Mover a área de trabalho
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move.
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move. Com “Posição livre” desativada, o tópico fica fixo e só Shift + arrastar o move.
+Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posição livre desativada: Shift + arrastar move o tópico central
 Kopieren umfasst	Copiar inclui
 Thema mit Unterpunkten	Tópico com subtópicos
 Kopierte Themen einfügen	Colar tópicos copiados
@@ -3106,7 +3137,6 @@ Hellgrün	Verde-claro
 Hilfslinien	Guias
 In Druck, PDF und Bildern zeigen	Mostrar na impressão, no PDF e em imagens
 Jede {}. Linie	A cada {} linhas
-Jetzt ausrichten	Alinhar agora
 Kariert 5 mm	Quadriculado 5 mm
 Lage der Punkte ist hier nicht bekannt (kein Zeichenkern angemeldet)	A posição dos tópicos não é conhecida aqui (sem mecanismo de desenho)
 Liegt schon am Raster	Já está na grade
@@ -3148,7 +3178,7 @@ Seitenrand|Schmal	Estreita
 Seitenrand|Mittel	Moderada
 Seitenrand|Breit	Larga
 Seitenrand|Ohne Rand	Sem margem
-Seitenumbrüche	Quebras de página
+Umbrüche	Quebras
 Standardwerte	Padrões
 Weiß	Branco
 Zeichenraster 5 mm mit Hauptlinien	Grade de desenho 5 mm com linhas principais
@@ -3292,33 +3322,75 @@ Symbole auflisten	Listar ícones
 Bild speichern …	Salvar imagem …
 Schriftart …	Fonte …
 Absatz …	Parágrafo …
-# Eigene, kreative Designvorlagen
-Kreativ	Criativos
-Vom Design	Do design
-Liniennetz	Mapa do metrô
-Sternbild	Constelação
-Buntglas	Vitral
-Platine	Placa de circuito
-Pinnwand	Quadro de cortiça
-Risodruck	Impressão riso
-Tiefsee	Mar profundo
-Herbarium	Herbário
-Leuchtreklame	Letreiro de néon
-Höhenlinien	Curvas de nível
-Faltpapier	Papel dobrado
-Kintsugi	Kintsugi
-Stickerei	Bordado
-Konstruktionsplan	Desenho técnico
-Pixelwelt	Mundo pixel
-# Eigene Designvorlagen für Geschäftliches
-Geschäftsbericht	Relatório anual
-Kennzahlen	Indicadores
-Meilensteine	Marcos
-Börsenkurs	Cotação da bolsa
-Skyline	Horizonte urbano
-Aktenregister	Pastas de arquivo
-Kontobuch	Livro-caixa
-Marmor	Mármore
-Nadelstreifen	Risca de giz
-Welthandel	Comércio mundial
-Plakatraster	Grade de cartaz
+Fußzeile: Datei · Seite	Rodapé: arquivo · página
+Fußzeile entfernen	Remover rodapé
+Seitenzahl unten in der Mitte	Número de página embaixo ao centro
+Seitenzahlen entfernen	Remover números de página
+Voriger Treffer	Resultado anterior
+Kommentare anzeigen	Mostrar comentários
+Nächster Kommentar	Comentário seguinte
+Voriger Kommentar	Comentário anterior
+Alle Kommentare des Punkts löschen	Excluir todos os comentários do tópico
+Alle Kommentare der Map löschen	Excluir todos os comentários do mapa
+Alle Kommentare löschen	Excluir todos os comentários
+Fundstellen	Localizar ocorrências
+Kommentare auflisten	Listar comentários
+Wörter zählen	Contar palavras
+Wörter zählen …	Contar palavras …
+Fenster im Dock oder in der Taskleiste ablegen	Minimizar a janela para o Dock ou a barra de tarefas
+Recht-\nschreibung	Ortografia
+Neuer Kommentar	Novo comentário
+Neuer\nKommentar	Novo\ncomentário
+Kommentare\nanzeigen	Mostrar\ncomentários
+Version\nsichern	Guardar\nversão
+Thema formatieren …	Formatar tópico …
+Form und Linie der Map …	Forma e linhas do mapa …
+Papierformat …	Formato do papel …
+Extras	Ferramentas
+Tabelle in Text umwandeln …	Converter tabela em texto …
+Sortieren …	Ordenar …
+Formel …	Fórmula …
+Fußzeile	Rodapé
+Die Map hat keine Kommentare.	O mapa não tem comentários.
+Ausgewählte Punkte	Tópicos selecionados
+Wörter	Palavras
+Zeichen (ohne Leerzeichen)	Caracteres (sem espaços)
+Zeichen (mit Leerzeichen)	Caracteres (com espaços)
+Notizen, Callouts und Kommentare mitzählen	Incluir notas, balões e comentários
+Suchergebnisse	Resultados da pesquisa
+Suchergebnisse schließen	Fechar os resultados
+Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	Sem resultados. A pesquisa abrange textos, tabelas, notas, balões, comentários e etiquetas.
+{} weitere Treffer	Mais {} resultados
+Kommentare schließen	Fechar os comentários
+Neuer Kommentar am ausgewählten Punkt	Novo comentário no tópico selecionado
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Rodapé em cada folha: esquerda, centro, direita – também na impressão e em PDF
+Keine Fußzeile	Sem rodapé
+Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Número de página em cada folha, em cima ou embaixo – também na impressão e em PDF
+Seitenanfang	Início da página
+Seitenende	Fim da página
+Mit Gesamtzahl (Seite 1 von 3)	Com o total (página 1 de 3)
+Schrift-\nkopf	Carimbo
+Wörterbuch für die Rechtschreibprüfung wählen	Escolher o dicionário para a verificação ortográfica
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar tópicos, palavras e caracteres do mapa ou da seleção
+Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Anexar um comentário com nome e data ao tópico selecionado
+Kommentar löschen, alle des Punkts oder alle der Map	Excluir o comentário, todos os do tópico ou todos os do mapa
+Zum vorigen Kommentar	Ir para o comentário anterior
+Zum nächsten Kommentar	Ir para o comentário seguinte
+Alle Kommentare der Map links als Liste zeigen	Mostrar todos os comentários do mapa numa lista à esquerda
+Frühere Stände der Datei ansehen und wiederherstellen	Ver e restaurar estados anteriores do arquivo
+Jetzigen Stand der Datei als Version behalten	Guardar o estado atual do arquivo como versão
+Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Bloquear tópicos ou criptografar o arquivo com uma senha
+Punkt entsperren	Desbloquear tópico
+Punkt sperren	Bloquear tópico
+Duplizieren (⇧⌘D)	Duplicar (⇧⌘D)
+⌘⌥F	⌘⌥F
+⇧⌘D	⇧⌘D
+⌘D / ⇧⌘F	⌘D / ⇧⌘F
+Fenster „Schriftart“	Janela «Fonte»
+⌘⌥Enter	⌘⌥Enter
+⌘M / ⇧⌘M	⌘M / ⇧⌘M
+eine Ebene tiefer / höher	um nível abaixo / acima
+Vorheriger	Anterior
+Nächster	Próximo
+Seite {seite} von {seiten}	Página {seite} de {seiten}
+Jetzt ausrichten	Alinhar agora

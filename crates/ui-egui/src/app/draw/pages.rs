@@ -87,6 +87,25 @@ pub fn header_baseline(page: &crate::page::PageSetup) -> f32 {
     top + (page.margins()[1] * crate::page::MM_TO_PT * 0.5 + HEADER_PT * 0.35).max(HEADER_PT + 2.0)
 }
 
+/// Grundlinie der Fußzeile in pt ab Blattoberkante: mitten im unteren Rand, mit Rahmen innen an
+/// der unteren Rahmenlinie und dort über dem Schriftkopf.
+pub fn footer_baseline(page: &crate::page::PageSetup, sheet: (f32, f32)) -> f32 {
+    if page.footer_above_title() {
+        return page.title_cells(sheet).0 .1 - 5.0;
+    }
+    let bottom = page.frame.insets()[3];
+    sheet.1 - bottom - (page.margins()[3] * crate::page::MM_TO_PT * 0.5 - HEADER_PT * 0.35).max(4.0)
+}
+
+/// Kopf- und Fußzeile eines Blatts: Text, x, Grundlinie (pt) und Ausrichtung, ohne leere Teile.
+pub fn head_foot(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> Vec<(String, f32, f32, &'static str)> {
+    let slots = header_slots(page, sheet.0);
+    let (top, bottom) = (header_baseline(page), footer_baseline(page, sheet));
+    let head = slots.iter().enumerate().map(|(i, &(x, a))| (page.header_text(i, vars), x, top, a));
+    let foot = slots.iter().enumerate().map(|(i, &(x, a))| (page.footer_text(i, vars), x, bottom, a));
+    head.chain(foot).filter(|t| !t.0.trim().is_empty()).collect()
+}
+
 /// x-Position (pt) und Ausrichtung von links, Mitte, rechts.
 pub fn header_slots(page: &crate::page::PageSetup, pw: f32) -> [(f32, &'static str); 3] {
     let [ml, _, mr, _] = page.margins().map(|m| (m * crate::page::MM_TO_PT).max(12.0));
@@ -255,7 +274,7 @@ pub fn svg_page(build: &dyn Fn((f32, f32), Pos2, f32) -> String, under: &dyn Fn(
     let origin = pos2(-sheets.origin.0 * z, -sheets.origin.1 * z);
     let mut body = under((pw, ph), origin, z) + &build((pw, ph), origin, z);
     let bg = if page.background && transparent { "none".into() } else if page.background { rgba(theme.background) } else { "#ffffff".into() };
-    if page.has_header() || page.title_block.visible() || page.frame.on() {
+    if page.has_header() || page.has_footer() || page.title_block.visible() || page.frame.on() {
         let font = &svg_family(current_font().unwrap_or(crate::fonts::DEFAULT));
         let ink = if page.background { theme.text } else { Color32::from_gray(40) };
         let col = rgba(if page.background { theme.text.gamma_multiply(0.7) } else { Color32::from_gray(90) });
@@ -266,18 +285,13 @@ pub fn svg_page(build: &dyn Fn((f32, f32), Pos2, f32) -> String, under: &dyn Fn(
                 let n = r * sheets.cols + c + 1;
                 let v = vars(n);
                 svg_frame(&mut body, page, sheets.page, x0, y0, ink, font);
-                if page.has_header() {
-                    for (i, (x, anchor)) in header_slots(page, sheets.page.0).into_iter().enumerate() {
-                        let text = page.header_text(i, &v);
-                        if !text.trim().is_empty() {
-                            body.push_str(&format!(
-                                "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
-                                x0 + x,
-                                y0 + header_baseline(page),
-                                esc(&text)
-                            ));
-                        }
-                    }
+                for (text, x, y, anchor) in head_foot(page, sheets.page, &v) {
+                    body.push_str(&format!(
+                        "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
+                        x0 + x,
+                        y0 + y,
+                        esc(&text)
+                    ));
                 }
                 if page.title_block.on_page(n, sheets.count()) {
                     svg_title_block(&mut body, page, sheets.page, x0, y0, &v, &paper, ink, font);

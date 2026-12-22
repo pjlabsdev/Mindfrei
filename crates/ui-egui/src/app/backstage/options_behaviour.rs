@@ -39,7 +39,7 @@ pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Erscheint nach"));
-            ui.add(crate::app::syslook::number_field(&mut app.beh.tip_delay).range(0.0..=3.0).speed(0.05).max_decimals(1));
+            crate::app::syslook::spin(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 64.0, |d| d.max_decimals(1));
             ui.label(crate::i18n::tr("Sekunden"));
         });
     });
@@ -59,7 +59,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_space(10.0);
     section(ui, k, "Ziehen am zentralen Thema");
     choice(ui, &mut app.beh.root_drag, &[(RootDrag::Topic, "Nur das Thema verschieben"), (RootDrag::Map, "Ganze Map verschieben"), (RootDrag::Canvas, "Arbeitsfläche verschieben")]);
-    hint(ui, k, "Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map.");
+    hint(ui, k, "Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.");
     ui.add_space(10.0);
     section(ui, k, "Kopieren umfasst");
     choice(ui, &mut app.beh.copy_what, &[(CopyWhat::Branch, "Thema mit Unterpunkten"), (CopyWhat::Topic, "Nur das Thema"), (CopyWhat::Text, "Nur Text")]);
@@ -87,7 +87,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if shrink {
         ui.horizontal(|ui| {
             ui.label(crate::i18n::tr("Längste Seite höchstens"));
-            ui.add(egui::DragValue::new(&mut app.beh.image_edge).range(200..=8000).speed(20));
+            crate::app::syslook::spin(ui, &mut app.beh.image_edge, 200..=8000, 100.0, 78.0, |d| d);
             ui.label(crate::i18n::tr("Pixel"));
         });
     }
@@ -99,10 +99,10 @@ pub(super) fn opt_advanced_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Anzeige und Verlauf");
     egui::Grid::new("opt_history").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
         ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
-        ui.add(egui::DragValue::new(&mut app.beh.recent_max).range(0..=50));
+        crate::app::syslook::spin(ui, &mut app.beh.recent_max, 0..=50, 1.0, 64.0, |d| d);
         ui.end_row();
         ui.label(crate::i18n::tr("Schritte für Rückgängig:"));
-        ui.add(egui::DragValue::new(&mut app.beh.undo_max).range(10..=1000).speed(5));
+        crate::app::syslook::spin(ui, &mut app.beh.undo_max, 10..=1000, 10.0, 70.0, |d| d);
         ui.end_row();
     });
     hint(ui, k, "Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.");

@@ -95,7 +95,7 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         column(ui, |ui| {
             line_box(app, ui, k);
             width_box(app, ui, k);
-            let c = small_menu(ui, k, Icon::TextColor, "Stiftfarbe", "Farbe der Rahmenlinien", false, true);
+            let c = small_menu(ui, k, Icon::PenColor, "Stiftfarbe", "Farbe der Rahmenlinien", false, true);
             if let Some(col) = parse_hex(&app.tbl.line.color) {
                 ui.painter().rect_filled(Rect::from_min_size(pos2(c.rect.left() + 5.0, c.rect.bottom() - 5.0), vec2(16.0, 3.5)), 0.0, col);
             }
@@ -107,7 +107,7 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         let b = big_menu(ui, k, Icon::Borders, "Rahmen", "Rahmenlinien der markierten Zellen setzen oder entfernen", false, true);
         crate::app::syslook::popup(&b).show(|ui| border_menu(app, ui, k));
         let pen = app.tbl.tool == DrawTool::Pen;
-        if big(ui, k, Icon::Brush, "Rahmen\nübertragen", "Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe", pen, true).clicked() {
+        if big(ui, k, Icon::BorderBrush, "Rahmen\nübertragen", "Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe", pen, true).clicked() {
             app.run("table.draw");
         }
     });
@@ -159,7 +159,7 @@ fn sample_box(ui: &mut Ui, k: &Tok, l: &Line, text: Option<String>, tip: &str) -
         8.0
     };
     line_sample(ui, Rect::from_min_max(r.min + vec2(left, 0.0), r.max - vec2(18.0, 0.0)), l, k);
-    crate::app::syslook::chevron(ui.painter(), pos2(r.right() - 9.0, r.center().y), k.dim);
+    crate::app::syslook::chevron(ui.painter(), pos2(r.right() - 9.0, r.center().y), k.text);
     resp.tip_icon(tr(tip))
 }
 
@@ -227,11 +227,11 @@ pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.exec_cells("table.border", json!({"which": "all", "line": null}));
         ui.close();
     }
-    if item(ui, k, Icon::Edit, "Tabelle zeichnen", true).clicked() {
+    if item(ui, k, Icon::TableDraw, "Tabelle zeichnen", true).clicked() {
         app.run("table.draw");
         ui.close();
     }
-    if item(ui, k, Icon::Grid, "Gitternetzlinien anzeigen", true).clicked() {
+    if item(ui, k, Icon::TableGrid, "Gitternetzlinien anzeigen", true).clicked() {
         app.run("table.gridlines");
         ui.close();
     }

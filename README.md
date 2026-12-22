@@ -167,6 +167,6 @@ Code: MIT or Apache-2.0, at your option.
 The interface, engine structure, KeyTips, MCP server and color palette follow
 [GridCraft](https://github.com/storytold/gridcraft) by ArtCraft (MIT/Apache-2.0); adopted parts
 are marked in the source.
-Interface icons: [WordCraft](https://github.com/storytold/wordcraft) (MIT/Apache-2.0).
+Interface icons: own drawings.
 Fonts: SIL Open Font License 1.1 or Apache License 2.0 (`assets/fonts/licenses`), see `ATTRIBUTION.md`.
 App icon: original design following the icon rules of the Crafting Apps.

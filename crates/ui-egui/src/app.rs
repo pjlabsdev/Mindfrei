@@ -17,6 +17,7 @@ use views::GanttShow;
 
 mod backstage;
 mod chrome;
+mod date_field;
 mod dialog;
 mod extras;
 pub mod draw;
@@ -39,6 +40,7 @@ mod look_ui;
 mod content_ui;
 mod colors_ui;
 mod spell_ui;
+mod review_ui;
 mod sheet_ui;
 mod page_tools;
 mod image_ui;
@@ -221,6 +223,7 @@ pub struct Mindfrei {
     ink: views::Ink,
     replace: Option<(String, String)>,
     focus_task: bool,
+    date_typing: Option<date_field::DateTyping>,
     replace_case: bool,
     replace_notes: bool,
     focus_tags: bool,
@@ -233,6 +236,8 @@ pub struct Mindfrei {
     theme: usize,
     search: String,
     hits: Vec<NodeId>,
+    /// Suchergebnisse, Kommentare und Wörter zählen
+    review: review_ui::Review,
     hit_pos: usize,
     focus_search: bool,
     drag_node: Option<NodeId>,
@@ -373,6 +378,10 @@ pub struct Mindfrei {
     widths: draw::WidthCache,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
+    /// genaue Linienführung, die im Hintergrund läuft
+    routing: Option<measure::Routing>,
+    /// so lange wartet ein Bild darauf
+    routing_wait: std::time::Duration,
     /// gemessene Größe je Punkt (Tiefe, Zeilen, Größe); gilt, solange die Map gleich bleibt
     /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
     sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
@@ -440,3 +449,5 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod monkey;

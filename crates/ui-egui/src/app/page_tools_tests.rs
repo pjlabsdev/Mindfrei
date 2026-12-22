@@ -76,8 +76,10 @@ fn folded_topics_move_with_their_visible_parent() {
     let child = a.s.map.add_child(id, "Unterpunkt");
     a.s.map.nodes[id].folded = true;
     assert!(a.s.execute("grid.align", json!({"id": child})).is_err(), "ohne Lage keine stille Erfolgsmeldung");
+    let before = a.s.map.nodes[id].free;
     a.s.execute("grid.align", json!({"all": true})).unwrap();
-    assert!(a.s.map.nodes[child].offset.is_none() && a.s.map.nodes[id].offset.is_some());
+    // ein freies Thema trägt seine Lage selbst
+    assert!(a.s.map.nodes[child].offset.is_none() && a.s.map.nodes[id].free != before);
 }
 
 #[test]

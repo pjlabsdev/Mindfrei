@@ -173,7 +173,7 @@ impl GridDlg {
             });
             ui.end_row();
             ui.label(tr("Abstand"));
-            ui.add(egui::DragValue::new(&mut g.step_mm).range(STEP_MM.0..=STEP_MM.1).speed(0.1).max_decimals(1).suffix(" mm").custom_formatter(|v, _| ribbon::mm_text(v)).custom_parser(ribbon::mm_parse)).tip(tr("Gemessen bei Maßstab 1:1"));
+            syslook::spin(ui, &mut g.step_mm, STEP_MM.0..=STEP_MM.1, 0.5, 80.0, |d| d.max_decimals(1).suffix(" mm")).tip(tr("Gemessen bei Maßstab 1:1"));
             ui.end_row();
             ui.label(tr("Hauptlinien"));
             let major = |n: u32| if n == 0 { tr("Keine").to_string() } else { crate::i18n::trf("Jede {}. Linie", &[&n]) };
@@ -226,7 +226,10 @@ pub(super) fn measure_headless(s: &Session) -> Vec<mindfrei_core::grid::Spot> {
     render::with_headless(s, |app, ctx| {
         let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), Rect::EVERYTHING);
         let lines = app.compute_lines(&painter);
+        // gebraucht werden nur die Plätze der Themen, keine Umwege der Linien
+        let was = route::set_quick(true);
         let layout = app.make_layout(&painter, &lines, app.s.map.root);
+        route::set_quick(was);
         layout.placed.iter().map(|p| mindfrei_core::grid::Spot { id: p.id, rect: p.rect, callout: p.callout }).collect()
     })
 }

@@ -223,3 +223,73 @@ fn review_fixes() {
     assert!(s.execute("node.addParent", json!({"find": "B"})).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// HTML: Umlaute und Zeichen als Kürzel, Kommentare fallen weg, ein einzelnes „&#“ löscht nichts.
+#[test]
+fn html_entities_and_comments() {
+    let m = from_html("<!-- a > b --><h1>M&uuml;hle &amp;lt; &#x41;&#66;</h1><ul><li>A &# Rest bleibt; stehen</li><li>50 &euro; &unbekannt; R&D</li></ul>", "x");
+    let texts: Vec<&str> = m.preorder().into_iter().map(|id| m.nodes[id].text.as_str()).collect();
+    assert_eq!(texts, ["Mühle &lt; AB", "A &# Rest bleibt; stehen", "50 € &unbekannt; R&D"]);
+}
+
+/// Der eigene HTML-Export lässt sich mit allen Ebenen wieder öffnen.
+#[test]
+fn html_export_comes_back() {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "Ast");
+    let b = m.add_child(a, "Unterpunkt");
+    m.add_child(b, "Blatt");
+    m.nodes[b].note = "erste Zeile\n\ndritte < Zeile".into();
+    m.nodes[a].link = Some("https://x.y/a?b=1&c=2".into());
+    m.add_child(m.root, "Zweiter");
+    let back = from_html(&crate::export::html(&m), "x");
+    let texts: Vec<(usize, &str)> = back.preorder().into_iter().map(|id| (back.depth(id), back.nodes[id].text.as_str())).collect();
+    assert_eq!(texts, [(0, "Mitte"), (1, "Ast"), (2, "Unterpunkt"), (3, "Blatt"), (1, "Zweiter")]);
+    assert_eq!(back.nodes.iter().find(|n| n.text == "Ast").unwrap().link.as_deref(), Some("https://x.y/a?b=1&c=2"));
+    assert_eq!(back.nodes.iter().find(|n| n.text == "Unterpunkt").unwrap().note, "erste Zeile\n\ndritte < Zeile");
+}
+
+/// Ein Rückstrich vor einem Buchstaben gehört in Markdown zum Text (Windows-Pfade).
+#[test]
+fn markdown_keeps_backslashes_in_paths() {
+    let m = crate::import::markdown("# T\n- C:\\Daten\\neu\n- a\\*b\n- Ende\\\n", "x");
+    let texts: Vec<&str> = m.preorder().into_iter().map(|id| m.nodes[id].text.as_str()).collect();
+    assert_eq!(texts, ["T", "C:\\Daten\\neu", "a*b", "Ende\\"]);
+}
+
+/// Ohne Angabe eines Formats entscheidet die Endung des Ziels.
+#[test]
+fn export_format_follows_the_file_name() {
+    let d = std::env::temp_dir().join(format!("mindfrei-endung-{}", std::process::id()));
+    std::fs::create_dir_all(&d).unwrap();
+    let mut s = Session::default();
+    for (name, start) in [("a.html", "<!DOCTYPE"), ("a.htm", "<!DOCTYPE"), ("a.opml", "<?xml"), ("a.md", "# "), ("a", "# ")] {
+        let f = d.join(name);
+        s.execute("file.export", json!({"path": f})).unwrap();
+        assert!(std::fs::read_to_string(&f).unwrap().starts_with(start), "{name}");
+    }
+    assert!(s.execute("file.export", json!({"path": d.join("a.unbekannt")})).is_err());
+    std::fs::remove_dir_all(d).unwrap();
+}
+
+/// OPML nimmt Links mit.
+#[test]
+fn opml_keeps_links() {
+    let mut m = Map::new("T");
+    let a = m.add_child(m.root, "A");
+    m.nodes[a].link = Some("https://x.y/a?b=1&c=2".into());
+    let back = crate::import::opml(&crate::export::opml(&m)).unwrap();
+    assert_eq!(back.nodes.iter().find(|n| n.text == "A").unwrap().link, m.nodes[a].link);
+}
+
+/// Ein leerer Punkt bleibt in Markdown ein Punkt und wird keine Notiz.
+#[test]
+fn markdown_keeps_empty_items() {
+    let mut m = Map::new("T");
+    let a = m.add_child(m.root, "A");
+    m.add_child(a, "");
+    m.add_child(a, "B");
+    let back = crate::import::markdown(&crate::export::markdown(&m), "x");
+    let texts: Vec<&str> = back.preorder().into_iter().map(|id| back.nodes[id].text.as_str()).collect();
+    assert_eq!(texts, ["T", "A", "", "B"]);
+}
