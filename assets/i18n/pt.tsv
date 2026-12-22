@@ -237,7 +237,6 @@ Zum nächsten Treffer springen (Enter im Suchfeld)	Ir para o próximo resultado 
 Zurück	Voltar
 Zusammen-\nfassung	Resu-\nmo
 Zwischenablage	Área de transferência
-Öffnet die Druckvorschau des Systems mit dieser Seiteneinrichtung	Abre a visualização de impressão do sistema com esta configuração de página
 Über\nMindfrei	Sobre o\nMindfrei
 Übersichtskarte	Mapa geral
 Übersichtskarte unten rechts zeigen	Mostrar o mapa geral no canto inferior direito
@@ -1612,7 +1611,6 @@ Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	O
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportação em lote
-Stapelexport (PDF)	Exportação em lote (PDF)
 Stapelexport …	Exportação em lote …
 Streifen	Listras
 Strichart	Tipo de traço
@@ -1642,7 +1640,6 @@ Waagrecht verteilen	Distribuir horizontalmente
 Weitere Exporte	Mais exportações
 Word	Word
 Zettel	Cartão
-Zielordner für den Stapelexport (PDF)	Pasta de destino da exportação em lote (PDF)
 Ziffern und + − = ( ) hoch- oder tiefstellen	Elevar ou rebaixar dígitos e + − = ( )
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecione vários tópicos para mesclar (⌘-clique)
 Zurücksetzen	Redefinir
@@ -2585,3 +2582,43 @@ Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
 Links öffnen	Abrir links
+Was drucken	O que imprimir
+Was exportieren	O que exportar
+Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar vários arquivos de mapas mentais de uma vez, com formato e conteúdo à escolha
+Exportieren: Inhalt wählen	Exportar: escolher conteúdo
+Diagramm exportieren …	Exportar diagrama …
+Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF ou imagem, com período e conteúdo à escolha
+Gantt-Diagramm	Diagrama de Gantt
+Kanban-Tafel	Quadro Kanban
+Callouts	Balões
+Alle Punkte	Todos os tópicos
+Nur Aufgaben mit Datum	Somente tarefas com data
+Umfang	Abrangência
+Alles	Tudo
+Ausgewählte Äste ({})	Ramos selecionados ({})
+Ausgewählter Ast	Ramo selecionado
+Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten	Somente os tópicos selecionados na área de trabalho com seus subtópicos
+Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen	Primeiro selecione um tópico na área de trabalho
+Ebenen	Níveis
+Bis Ebene {}	Até o nível {}
+Eingeklappte Äste aufklappen	Expandir ramos recolhidos
+Zeitraum	Período
+Datum wie 2026-12-30 oder 30.12.2026; leer = alles	Data como 2026-12-30 ou 30.12.2026; vazio = tudo
+Mit ausgeben	Incluir
+Aktuelle	Atual
+Auswahl	Seleção
+Die Vorschau lässt sich nicht zeichnen	Não é possível desenhar a visualização
+„{}“ ist kein Datum	“{}” não é uma data
+Der Zeitraum endet vor seinem Beginn	O período termina antes de começar
+Keine Seite gewählt	Nenhuma página selecionada
+Keine Aufgaben mit Datum in dieser Auswahl	Nenhuma tarefa com data nesta seleção
+Dateien wählen …	Escolher arquivos …
+Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta vários arquivos de mapas mentais, um após o outro, para uma pasta.
+PDF-Dokument	Documento PDF
+Nur die zuletzt gezeigte	Somente a última exibida
+Zielordner für den Stapelexport	Pasta de destino da exportação em lote
+{} von {}	{} de {}
+bis	até
+Beginn	Início
+GIF-Bild	Imagem GIF
+Öffnet die Druckvorschau des Systems	Abre a visualização de impressão do sistema

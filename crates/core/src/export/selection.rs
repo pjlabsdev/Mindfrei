@@ -1,0 +1,380 @@
+//! Was exportiert oder gedruckt wird: Ansicht, Seiten, Äste, Ebenen, Bestandteile und Zeitraum.
+//!
+//! [`Selection::apply`] macht daraus eine Map, die nur noch das Gewählte enthält. So gilt die Auswahl
+//! für jedes Format gleich, ob gezeichnet oder als Text.
+
+use super::Scope;
+use crate::engine::{Result, Session};
+use crate::model::{Map, NodeId, Page, COMMENT, P_ATTACH, P_MILESTONE, P_REMIND, TAGS, TASK_END, TASK_KEYS, TASK_START};
+use serde_json::Value as Json;
+
+/// Ansicht der Map, die gezeichnet wird.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum View {
+    #[default]
+    Map,
+    Gantt,
+    Outline,
+    Kanban,
+}
+
+impl View {
+    pub const ALL: [(View, &'static str, &'static str); 4] =
+        [(View::Map, "map", "Mindmap"), (View::Gantt, "gantt", "Gantt-Diagramm"), (View::Outline, "outline", "Gliederung"), (View::Kanban, "kanban", "Kanban-Tafel")];
+    pub fn parse(s: &str) -> Option<View> {
+        View::ALL.iter().find(|v| v.1 == s).map(|v| v.0)
+    }
+    pub fn name(self) -> &'static str {
+        View::ALL.iter().find(|v| v.0 == self).map_or("", |v| v.2)
+    }
+}
+
+/// Bestandteile der Punkte, die sich weglassen lassen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Part {
+    Notes,
+    Comments,
+    Tasks,
+    Tags,
+    Links,
+    Attachments,
+    Icons,
+    Images,
+    Callouts,
+    Relations,
+}
+
+impl Part {
+    pub const ALL: [(Part, &'static str, &'static str); 10] = [
+        (Part::Notes, "notes", "Notizen"),
+        (Part::Comments, "comments", "Kommentare"),
+        (Part::Tasks, "tasks", "Aufgaben"),
+        (Part::Tags, "tags", "Tags"),
+        (Part::Links, "links", "Links"),
+        (Part::Attachments, "attachments", "Anhänge"),
+        (Part::Icons, "icons", "Symbole"),
+        (Part::Images, "images", "Bilder"),
+        (Part::Callouts, "callouts", "Callouts"),
+        (Part::Relations, "relations", "Beziehungen"),
+    ];
+    pub fn parse(s: &str) -> Option<Part> {
+        Part::ALL.iter().find(|p| p.1 == s).map(|p| p.0)
+    }
+}
+
+/// Zusätze der Zeitachse im Gantt-Diagramm.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Timeline {
+    pub today: bool,
+    pub year: bool,
+    pub weeks: bool,
+}
+
+impl Default for Timeline {
+    fn default() -> Self {
+        Timeline { today: true, year: true, weeks: true }
+    }
+}
+
+/// Auswahl für Export und Druck. Der Standard ist die ganze aktuelle Seite als Mindmap.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Selection {
+    pub view: View,
+    pub scope: Scope,
+    /// nur diese Seiten (0-basiert, in Dateireihenfolge); geht vor `scope`
+    pub pages: Option<Vec<usize>>,
+    /// nur diese Äste der aktuellen Seite (leer = alles); ein einzelner wird zum zentralen Thema
+    pub branches: Vec<NodeId>,
+    /// so viele Ebenen unter dem zentralen Thema
+    pub levels: Option<usize>,
+    /// eingeklappte Äste aufklappen
+    pub unfold: bool,
+    pub omit: Vec<Part>,
+    /// Zeitraum des Gantt-Diagramms (JJJJ-MM-TT)
+    pub from: Option<String>,
+    pub to: Option<String>,
+    pub timeline: Timeline,
+}
+
+impl From<Scope> for Selection {
+    fn from(scope: Scope) -> Self {
+        Selection { scope, ..Default::default() }
+    }
+}
+
+/// Parameter von `file.export`, die eine [`Selection`] beschreiben (auch für das MCP-Werkzeug).
+pub const SELECTION_KEYS: [&str; 9] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline"];
+
+impl Selection {
+    /// Liest die Auswahl aus Befehlsparametern; `all` = Vorgabe für die Seiten.
+    pub fn from_params(s: &Session, p: &Json, all: Scope) -> Result<Selection> {
+        let mut sel = Selection::from(all);
+        let text = |k: &str| match p.get(k) {
+            None | Some(Json::Null) => Ok(None),
+            Some(Json::String(t)) => Ok(Some(t.as_str())),
+            Some(_) => Err(format!("`{k}`: Text erwartet")),
+        };
+        let list = |k: &str| match p.get(k) {
+            None | Some(Json::Null) => Ok(None),
+            Some(Json::Array(a)) => a.iter().map(|v| v.as_str().map(String::from).ok_or_else(|| format!("`{k}`: Liste von Texten erwartet"))).collect::<Result<Vec<_>>>().map(Some),
+            Some(_) => Err(format!("`{k}` muss eine Liste sein")),
+        };
+        if let Some(v) = text("view")? {
+            sel.view = View::parse(v).ok_or_else(|| format!("unbekannte Ansicht „{v}“ (map, gantt, outline, kanban)"))?;
+        }
+        match p.get("pages") {
+            None | Some(Json::Null) => {}
+            Some(Json::String(v)) => sel.scope = Scope::parse(v).ok_or_else(|| format!("unbekannte Seitenauswahl „{v}“ (current, all oder eine Liste wie [1, 3])"))?,
+            Some(Json::Array(a)) => {
+                let n = s.map.page_count();
+                let mut v = Vec::new();
+                for x in a {
+                    let i = x.as_u64().filter(|&i| i >= 1 && i <= n as u64).ok_or_else(|| format!("Seite {x} gibt es nicht (1–{n})"))? as usize - 1;
+                    if !v.contains(&i) {
+                        v.push(i);
+                    }
+                }
+                if v.is_empty() {
+                    return Err("`pages` ist leer".into());
+                }
+                v.sort_unstable();
+                sel.pages = Some(v);
+            }
+            Some(_) => return Err("`pages`: current, all oder eine Liste wie [1, 3]".into()),
+        }
+        match p.get("branches") {
+            None | Some(Json::Null) => {}
+            Some(Json::Array(a)) if !a.is_empty() => {
+                for v in a {
+                    sel.branches.push(s.node_ref(Some(v)).map_err(|e| format!("branches: {e}"))?);
+                }
+                if sel.pages.is_some() || sel.scope == Scope::All {
+                    return Err("`branches` gilt nur für die aktuelle Seite, nicht zusammen mit anderen `pages`".into());
+                }
+            }
+            Some(_) => return Err("`branches` muss eine nicht leere Liste von Punkten sein".into()),
+        }
+        if let Some(v) = p.get("levels").filter(|v| !v.is_null()) {
+            sel.levels = Some(v.as_u64().filter(|&n| n >= 1).ok_or("`levels`: ganze Zahl ab 1")? as usize);
+        }
+        if let Some(v) = p.get("unfold").filter(|v| !v.is_null()) {
+            sel.unfold = v.as_bool().ok_or("`unfold`: true/false erwartet")?;
+        }
+        for t in list("omit")?.unwrap_or_default() {
+            let part = Part::parse(&t).ok_or_else(|| format!("unbekannter Bestandteil „{t}“ ({})", Part::ALL.map(|p| p.1).join(", ")))?;
+            if !sel.omit.contains(&part) {
+                sel.omit.push(part);
+            }
+        }
+        let date = |k: &str| text(k)?.map(|v| crate::model::normalize_date(v).ok_or_else(|| format!("`{k}`: „{v}“ ist kein Datum (JJJJ-MM-TT)"))).transpose();
+        sel.from = date("from")?;
+        sel.to = date("to")?;
+        if let (Some(a), Some(b)) = (&sel.from, &sel.to) {
+            if a > b {
+                return Err("`from` liegt nach `to`".into());
+            }
+        }
+        if let Some(v) = list("timeline")? {
+            sel.timeline = Timeline { today: false, year: false, weeks: false };
+            for t in v {
+                match t.as_str() {
+                    "today" => sel.timeline.today = true,
+                    "year" => sel.timeline.year = true,
+                    "weeks" => sel.timeline.weeks = true,
+                    _ => return Err(format!("unbekannter Zusatz „{t}“ (today, year, weeks)")),
+                }
+            }
+        }
+        Ok(sel)
+    }
+
+    /// Bleibt die Map, wie sie ist (nur Ansicht und `scope` gelten)?
+    pub fn keeps_map(&self) -> bool {
+        self.pages.is_none() && self.branches.is_empty() && self.levels.is_none() && !self.unfold && self.omit.is_empty()
+    }
+
+    /// Map mit nur dem Gewählten und die Seiten, die davon exportiert werden.
+    /// `tasks_only`: beim Gantt-Diagramm nur Aufgaben (mit den Punkten darüber) behalten.
+    pub fn apply(&self, map: &Map, tasks_only: bool) -> Result<(Map, Scope)> {
+        let (mut out, scope) = match &self.pages {
+            Some(list) => (only_pages(map, list)?, Scope::All),
+            None => (map.clone(), self.scope),
+        };
+        if let Some(b) = only_branches(&out, &self.branches) {
+            out = b;
+        }
+        let tasks_only = tasks_only && self.view == View::Gantt;
+        if !self.keeps_map() || tasks_only {
+            self.trim(&mut out, tasks_only);
+            for p in &mut out.pages {
+                self.trim(&mut p.map, tasks_only);
+            }
+        }
+        Ok((out, scope))
+    }
+
+    /// Ebenen, Bestandteile und eingeklappte Äste einer Seite.
+    fn trim(&self, map: &mut Map, tasks_only: bool) {
+        let before = map.count();
+        if let Some(n) = self.levels {
+            for id in map.preorder() {
+                if map.nodes[id].alive && map.depth(id) == n + 1 {
+                    map.remove(id);
+                }
+            }
+        }
+        if tasks_only {
+            let mut keep = vec![false; map.nodes.len()];
+            for id in map.preorder() {
+                if self.in_range(map, id) {
+                    let mut at = Some(id);
+                    while let Some(n) = at.filter(|&n| !keep[n]) {
+                        keep[n] = true;
+                        at = map.nodes[n].parent;
+                    }
+                }
+            }
+            for id in map.preorder() {
+                if id != map.root && !keep[id] && map.nodes[id].alive {
+                    map.remove(id);
+                }
+            }
+        }
+        let has = |p: Part| self.omit.contains(&p);
+        for n in map.nodes.iter_mut().filter(|n| n.alive) {
+            if self.unfold {
+                n.folded = false;
+            }
+            if has(Part::Notes) {
+                n.note.clear();
+            }
+            if has(Part::Comments) {
+                n.attributes.retain(|(k, _)| k != COMMENT);
+            }
+            // ein Gantt-Diagramm ohne Aufgaben wäre leer
+            if has(Part::Tasks) && self.view != View::Gantt {
+                for k in TASK_KEYS {
+                    n.set_attr(k, None);
+                }
+                n.set_prop(P_MILESTONE, None);
+                n.set_prop(P_REMIND, None);
+            }
+            if has(Part::Tags) {
+                n.set_attr(TAGS, None);
+            }
+            if has(Part::Links) {
+                n.link = None;
+            }
+            if has(Part::Attachments) {
+                n.set_prop(P_ATTACH, None);
+            }
+            if has(Part::Icons) {
+                n.icons.clear();
+            }
+            if has(Part::Images) {
+                n.image = None;
+            }
+            if has(Part::Callouts) {
+                n.callout = None;
+            }
+        }
+        if has(Part::Relations) {
+            map.arrows.clear();
+        }
+        if map.count() != before {
+            free_sheet(map);
+        }
+    }
+
+    /// Aufgabe mit Datum, die (teilweise) im Zeitraum liegt?
+    pub fn in_range(&self, map: &Map, id: NodeId) -> bool {
+        let date = |k: &str| map.nodes[id].attr(k).and_then(crate::model::normalize_date);
+        let (s, e) = (date(TASK_START), date(TASK_END));
+        let (Some(s), Some(e)) = (s.clone().or(e.clone()), e.or(s)) else { return false };
+        self.from.as_ref().is_none_or(|f| *f <= e) && self.to.as_ref().is_none_or(|t| s <= *t)
+    }
+}
+
+/// Ein fixiertes Blatt gilt für die ganze Map; nach dem Kürzen wird es neu mittig gelegt.
+fn free_sheet(map: &mut Map) {
+    if let Some(p) = &mut map.style.page {
+        let mut ps = crate::page::PageSetup::decode(p);
+        if ps.pin.take().is_some() {
+            *p = ps.encode();
+        }
+    }
+}
+
+/// Datei nur mit den Seiten `list` (0-basiert); die erste davon ist die aktuelle.
+fn only_pages(map: &Map, list: &[usize]) -> Result<Map> {
+    let all = super::pages(map, Scope::All);
+    let mut picked = Vec::new();
+    for &i in list {
+        let (title, m) = all.get(i).ok_or_else(|| format!("Seite {} gibt es nicht", i + 1))?;
+        let mut m = (*m).clone();
+        m.pages.clear();
+        m.page_index = 0;
+        m.page_title.clear();
+        picked.push(Page { title: title.clone(), map: m });
+    }
+    if picked.is_empty() {
+        return Err("keine Seite gewählt".into());
+    }
+    let first = picked.remove(0);
+    let mut out = first.map;
+    out.page_title = first.title;
+    out.pages = picked;
+    Ok(out)
+}
+
+/// Nur die gewählten Äste: ein einzelner als eigene Map, mehrere unter ihren Oberpunkten.
+/// `None`, wenn alles bleibt.
+fn only_branches(map: &Map, ids: &[NodeId]) -> Option<Map> {
+    let ids: Vec<NodeId> = ids.iter().copied().filter(|&i| i < map.nodes.len() && map.nodes[i].alive).collect();
+    if ids.is_empty() || ids.contains(&map.root) {
+        return None;
+    }
+    let mut out;
+    if let [one] = ids[..] {
+        out = crate::engine::subtree(map, one);
+        out.style = map.style.clone();
+        out.page_title = map.page_title.clone();
+        let root = &mut out.nodes[0];
+        // Lage und Einklappen des Asts gelten für das zentrale Thema nicht
+        root.folded = false;
+        root.free = None;
+        root.offset = None;
+        root.bend = None;
+    } else {
+        out = map.clone();
+        out.pages.clear();
+        out.page_title = map.title_of_page();
+        out.page_index = 0;
+        let mut keep = vec![false; map.nodes.len()];
+        for &id in &ids {
+            let mut stack = vec![id];
+            while let Some(n) = stack.pop() {
+                if !std::mem::replace(&mut keep[n], true) {
+                    stack.extend(map.nodes[n].children.iter().copied());
+                }
+            }
+            let mut at = map.nodes[id].parent;
+            while let Some(n) = at {
+                keep[n] = true;
+                // Gewähltes unter einem eingeklappten Punkt soll zu sehen sein
+                out.nodes[n].folded = false;
+                at = map.nodes[n].parent;
+            }
+        }
+        for id in map.preorder() {
+            if !keep[id] && out.nodes[id].alive {
+                out.remove(id);
+            }
+        }
+    }
+    free_sheet(&mut out);
+    Some(out)
+}
+
+#[cfg(test)]
+mod tests;

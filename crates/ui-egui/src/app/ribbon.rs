@@ -81,7 +81,8 @@ impl Tok {
     /// Farben der Oberfläche – hell oder dunkel nach der Einstellung „Dunkelmodus“,
     /// unabhängig vom Farbthema der Map.
     pub fn of(_t: &Theme) -> Self {
-        Self::palette(UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
+        // auf Papier immer hell
+        Self::palette(!super::output::on_paper() && UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
     }
     pub fn palette(dark: bool) -> Self {
         let p = |l: u32, d: u32| {

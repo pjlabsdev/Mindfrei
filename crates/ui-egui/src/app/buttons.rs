@@ -294,7 +294,8 @@ fn numbered_export_asks_about_the_actual_files() {
     std::fs::write(d.join("Plan-2.svg"), "vorher").unwrap();
     let mut p = Probe::new(0);
     p.app.s.execute("page.add", json!({"title": "Zwei"})).unwrap();
-    p.app.export_all_pages = true;
+    p.app.backstage = Some(backstage::Page::Export);
+    p.app.export_choice.pages = output::PagePick::All;
     // Nein: nichts wird geschrieben
     native::answer(Some(vec![d.join("Plan.svg")]), false);
     native::take_requests();

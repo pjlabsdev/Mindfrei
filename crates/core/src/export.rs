@@ -3,11 +3,13 @@
 use crate::mm::escape;
 use crate::model::{Map, NodeId};
 
+mod selection;
 mod targets;
+pub use selection::{Part, Selection, Timeline, View, SELECTION_KEYS};
 pub use targets::{existing, plan, same_file, write, Overwrite};
 
 /// Welche Seiten einer Datei exportiert werden.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Scope {
     /// nur die gerade offene Seite
     #[default]

@@ -12,8 +12,18 @@ pub(super) const FONT_SYMBOLS: &[u8] = include_bytes!("../../../../assets/fonts/
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn svg_options() -> resvg::usvg::Options<'static> {
-    let mut opt = resvg::usvg::Options::default();
-    let db = opt.fontdb_mut();
+    // Schriften nur einmal laden: die des Systems zu lesen dauert, die Vorschau braucht sie oft
+    static DB: std::sync::OnceLock<std::sync::Arc<resvg::usvg::fontdb::Database>> = std::sync::OnceLock::new();
+    let db = DB.get_or_init(|| {
+        let mut db = resvg::usvg::fontdb::Database::new();
+        load_fonts(&mut db);
+        std::sync::Arc::new(db)
+    });
+    resvg::usvg::Options { fontdb: db.clone(), ..Default::default() }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load_fonts(db: &mut resvg::usvg::fontdb::Database) {
     for (_, _, r, b) in crate::fonts::FONTS {
         db.load_font_data(r.to_vec());
         db.load_font_data(b.to_vec());
@@ -22,7 +32,6 @@ pub(super) fn svg_options() -> resvg::usvg::Options<'static> {
     // Emoji und Zeichen außerhalb des Katalogs aus dem System
     db.load_system_fonts();
     db.set_sans_serif_family("Fira Sans");
-    opt
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -139,14 +148,15 @@ pub fn register_renderer() {
 
 /// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn render_headless(s: &Session, kind: &str, scope: export::Scope) -> Result<Vec<Vec<u8>>, String> {
+pub(super) fn render_headless(s: &Session, kind: &str, sel: &export::Selection) -> Result<Vec<Vec<u8>>, String> {
     let lang = crate::i18n::current().code;
     let ctx = egui::Context::default();
     let mut app = Mindfrei::with_settings(&ctx, Settings::default());
     let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
     out.textures_delta.clear();
     app.s = s.clone();
-    let r = app.export_pages(kind, scope);
+    *app.images.base.borrow_mut() = s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+    let r = app.export_pages(kind, sel);
     // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
     crate::i18n::set(Some(lang));
     r

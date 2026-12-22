@@ -160,7 +160,7 @@ pub(super) fn base64(data: &[u8]) -> String {
     s
 }
 
-pub(super) fn rgba(c: Color32) -> String {
+pub(in crate::app) fn rgba(c: Color32) -> String {
     let a = c.a() as f32 / 255.0;
     let (r, g, b) = if c.a() > 0 && c.a() < 255 {
         // egui speichert vormultipliziert
@@ -175,7 +175,7 @@ pub(super) fn rgba(c: Color32) -> String {
     }
 }
 
-pub(super) fn esc(s: &str) -> String {
+pub(in crate::app) fn esc(s: &str) -> String {
     crate::mm::escape(s)
 }
 

@@ -369,6 +369,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - A task can be marked as a **milestone** (diamond).
 - “WD” stands for working days (Monday to Friday).
 - **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
+- **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
 
 ## Brainstorming
@@ -412,7 +413,7 @@ A map file can contain several **pages**, each with its own map, similar to the 
 - Click a tab to show the page, double-click to rename it.
 - The plus adds a new page.
 - A right-click offers: rename, copy page, move left or right, delete page.
-- When exporting you choose **Current page only** or **All pages**. Images and SVG give one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats put all pages into one file.
+- When exporting and printing you choose the **current** page, **all** or single pages under **Pages**. Images and SVG give one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats put the pages into one file.
 
 # Title block and drawing sheet {#schriftkopf}
 
@@ -490,14 +491,23 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 - **Office:** Word (outline with headings, notes and tasks), Excel (one row per topic), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
-- **Export branch:** only the selected topic with its subtopics as a file of its own.
-- **Batch export:** several map files at once as PDF.
+- **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
+- **Batch export:** several map files at once, with a choice of format and content.
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
+### What is exported
+
+Under **What to export** (**What to print** when printing) you set the content. The preview shows exactly the result:
+
+- **Content:** mind map, Gantt chart, outline or Kanban board. The view you are looking at is preselected.
+- **Scope** and **Levels:** everything or only selected branches, if you like only down to a certain level.
+- **Period** and **Timeline:** only for the Gantt chart. It then shows the tasks that fall into the period.
+- **Include:** leave out notes, comments, tasks, tags, links, images and more one by one.
+
 ## Printing
 
-**File › Print** (`⌘P`) shows paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings. Press `⌘P` there once more to print right away.
 
 # Find, replace, spelling {#suchen}
 
@@ -548,7 +558,7 @@ The `mindfrei-cli` program comes with the Windows and Linux packages. Examples:
 - `mindfrei-cli commands` lists all commands.
 - `mindfrei-cli new plan.mm "Project" 1` creates a new map from template 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Analysis"}'` runs a command.
-- `mindfrei-cli show plan.mm` prints the outline, `mindfrei-cli export plan.mm md plan.md` exports.
+- `mindfrei-cli show plan.mm` prints the outline, `mindfrei-cli export plan.mm md plan.md` exports. With `--view gantt` it draws the Gantt chart.
 
 Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third main branch) or `find` (exact text). Password-protected files take the password from the `MINDFREI_PASSWORD` environment variable.
 

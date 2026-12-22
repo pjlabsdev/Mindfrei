@@ -369,6 +369,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - Uma tarefa pode ser marcada como **marco** (losango).
 - “DU” significa dias úteis (de segunda a sexta).
 - **Exportar como tabela** salva as tarefas com dias úteis como CSV para planilhas.
+- **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas do calendário** (ISO 8601).
 
 ## Brainstorming
@@ -412,7 +413,7 @@ Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio m
 - Um clique em uma guia mostra a página, um clique duplo a renomeia.
 - O sinal de mais adiciona uma nova página.
 - Um clique com o botão direito oferece: renomear, copiar página, mover para a esquerda ou direita, excluir página.
-- Ao exportar, você escolhe **Somente a página atual** ou **Todas as páginas**. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem todas as páginas em um arquivo.
+- Ao exportar e imprimir, você escolhe em **Páginas** a página **atual**, **todas** ou páginas avulsas. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem as páginas em um arquivo.
 
 # Carimbo e folha normalizada {#schriftkopf}
 
@@ -490,14 +491,23 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 - **Office:** Word (esquema com títulos, notas e tarefas), Excel (uma linha por tópico), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides).
 - **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
-- **Exportar ramo:** apenas o tópico selecionado com seus subtópicos, em um arquivo próprio.
-- **Exportação em lote:** vários arquivos de mapa de uma vez como PDF.
+- **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).
+- **Exportação em lote:** vários arquivos de mapa de uma vez, com formato e conteúdo à escolha.
 
 O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino já existir, ele pergunta antes.
 
+### O que é exportado
+
+Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo. A visualização mostra exatamente o resultado:
+
+- **Conteúdo:** mapa mental, diagrama de Gantt, esquema ou quadro Kanban. Já vem escolhido o modo que está na tela.
+- **Abrangência** e **Níveis:** tudo ou somente os ramos selecionados, se quiser só até determinado nível.
+- **Período** e **Linha do tempo:** somente no diagrama de Gantt. Ele mostra então as tarefas que caem no período.
+- **Incluir:** deixe de fora notas, comentários, tarefas, tags, links, imagens e outros, um a um.
+
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações. Pressione `⌘P` ali mais uma vez para imprimir na hora.
 
 # Localizar, substituir, ortografia {#suchen}
 
@@ -548,7 +558,7 @@ O programa `mindfrei-cli` acompanha os pacotes para Windows e Linux. Exemplos:
 - `mindfrei-cli commands` lista todos os comandos.
 - `mindfrei-cli new plan.mm "Projeto" 1` cria um novo mapa a partir do modelo 1.
 - `mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Análise"}'` executa um comando.
-- `mindfrei-cli show plan.mm` mostra o esquema, `mindfrei-cli export plan.mm md plan.md` exporta.
+- `mindfrei-cli show plan.mm` mostra o esquema, `mindfrei-cli export plan.mm md plan.md` exporta. Com `--view gantt`, desenha o diagrama de Gantt.
 
 Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do terceiro tópico principal) ou `find` (texto exato). Arquivos protegidos com senha a obtêm da variável de ambiente `MINDFREI_PASSWORD`.
 
