@@ -42,7 +42,7 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
     let label = if inherited && with_inherit { format!("{shown} ({})", crate::i18n::tr("Map")) } else { shown.to_string() };
     let face = |name: &str| fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), false);
     let search_id = ui.make_persistent_id((id, "search"));
-    let r = egui::ComboBox::from_id_salt(id)
+    let r = crate::app::syslook::combo(id)
         .width(130.0)
         .selected_text(RichText::new(label).family(face(shown)))
         .height(460.0)
@@ -83,8 +83,7 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
                         Row::Group(g) => {
                             ui.allocate_ui_with_layout(vec2(ui.available_width(), row_h), Layout::left_to_right(Align::Center), |ui| {
                                 ui.set_min_height(row_h);
-                                ui.add_space(4.0);
-                                ui.label(RichText::new(crate::i18n::tr(g)).small().weak());
+                                crate::app::syslook::menu_head(ui, crate::i18n::tr(g));
                             });
                         }
                         Row::Font(name) => {
@@ -93,7 +92,7 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
                             let beside = office.map(|s| crate::i18n::trf("wie {}", &[&s.0])).unwrap_or_default();
                             let r = ui.add_sized([ui.available_width(), row_h], egui::Button::selectable(on, RichText::new(*name).size(15.0).family(face(name))).right_text(RichText::new(beside).small().weak()));
                             let r = match office {
-                                Some(s) => r.on_hover_text(crate::i18n::trf("Freie Schrift im Stil von {}", &[&s.0])),
+                                Some(s) => r.tip(crate::i18n::trf("Freie Schrift im Stil von {}", &[&s.0])),
                                 None => r,
                             };
                             if r.clicked() {
@@ -150,8 +149,7 @@ pub(super) fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
     let painter = ui.painter();
     painter.rect(rect, style.corner_radius, egui::Color32::TRANSPARENT, if r.has_focus() { ui.visuals().selection.stroke } else { style.bg_stroke }, StrokeKind::Inside);
     let c = arrow_rect.center() - vec2(pad.x * 0.5, 0.0);
-    let s = ui.spacing().icon_width * 0.32;
-    painter.add(egui::Shape::convex_polygon(vec![c + vec2(-s, -s * 0.5), c + vec2(s, -s * 0.5), c + vec2(0.0, s * 0.6)], style.fg_stroke.color, Stroke::NONE));
+    crate::app::syslook::chevron(painter, c, ui.visuals().weak_text_color());
     if r.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, text.clone()));
     }
@@ -162,9 +160,9 @@ pub(super) fn size_box(ui: &mut Ui, pt: f32) -> Option<f32> {
         }
     }
     let tip = crate::i18n::tr("Schriftgröße: Zahl von 1 bis 400 eintippen und Eingabetaste drücken");
-    r.on_hover_text(tip);
-    let arrow = arrow.on_hover_text(tip);
-    egui::Popup::menu(&arrow).show(|ui| {
+    r.tip_icon(tip);
+    let arrow = arrow.tip_icon(tip);
+    crate::app::syslook::popup(&arrow).show(|ui| {
         ui.set_min_width(46.0);
         for v in crate::model::FONT_SIZES {
             if ui.selectable_label((v - pt).abs() < 0.25, format!("{}", v as i32)).clicked() {

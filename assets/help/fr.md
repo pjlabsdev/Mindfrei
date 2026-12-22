@@ -280,6 +280,13 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
 - **Marqueur :** fond coloré comme avec un surligneur.
 
+## Choisir des couleurs et les enregistrer comme modèles
+
+Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs …**. Vous y réglez n’importe quelle couleur RVB : dans le champ de couleur, par teinte, saturation et luminosité, par rouge, vert et bleu (0–255) ou par valeur hexadécimale.
+
+- **Enregistrer comme modèle :** réglez la couleur, saisissez un nom sous « Couleurs personnalisées » et cliquez sur **Enregistrer**. La couleur est alors disponible dans chaque menu de couleurs et dans chaque carte.
+- **Renommer, remplacer, supprimer :** cliquez sur la couleur personnalisée dans la fenêtre, modifiez son nom ou sa couleur et choisissez le bouton correspondant.
+
 ## Enregistrer vos propres designs
 
 Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Format › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
@@ -516,7 +523,7 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut).

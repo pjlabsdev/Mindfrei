@@ -110,7 +110,7 @@ impl Mindfrei {
 
     /// Fett, kursiv, unterstrichen für eine Beschriftung; `target` benennt sie für `text.format`.
     pub(super) fn label_format_row(&mut self, ui: &mut egui::Ui, fmt: TextFmt, target: serde_json::Value) {
-        let k = ribbon::Tok::of(self.theme());
+        use syslook::Tips as _;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
             for (icon, tip, key, on) in [
@@ -118,7 +118,7 @@ impl Mindfrei {
                 (icons::Icon::Italic, "Kursiv", "italic", fmt.italic),
                 (icons::Icon::Underline, "Unterstrichen", "underline", fmt.underline),
             ] {
-                if ribbon::small(ui, &k, icon, "", tip, on, true).clicked() {
+                if syslook::pane_toggle_icon(ui, on, icon).tip_icon(crate::i18n::tr(tip)).clicked() {
                     let mut p = target.clone();
                     p[key] = json!(!on);
                     self.exec("text.format", p);

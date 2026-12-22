@@ -25,6 +25,11 @@ pub fn library_dir() -> Option<PathBuf> {
     if let Some(d) = DIR.get() {
         return Some(d.clone());
     }
+    data_base().map(|b| b.join("Normblätter"))
+}
+
+/// Plattformüblicher Datenordner von Mindfrei.
+pub fn data_base() -> Option<PathBuf> {
     let base = if cfg!(target_os = "macos") {
         std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support"))
     } else if cfg!(windows) {
@@ -32,7 +37,7 @@ pub fn library_dir() -> Option<PathBuf> {
     } else {
         std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
     };
-    base.map(|b| b.join("Mindfrei").join("Normblätter"))
+    base.map(|b| b.join("Mindfrei"))
 }
 
 /// Liest eine Vorlagendatei.

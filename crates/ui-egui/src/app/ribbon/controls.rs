@@ -10,9 +10,9 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Sperren steht unter Start › Bearbeiten, Hochgestellt unter Start › Schriftart
     group(ui, k, "Themenform", |ui| {
         column(ui, |ui| {
-            let sh = small(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
-            egui::Popup::menu(&sh).show(|ui| {
-                for (label, id) in [
+            let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
+            crate::app::syslook::popup(&sh).show(|ui| {
+                let shapes = [
                     ("Wie das Design", "auto"),
                     ("Abgerundet", "rounded"),
                     ("Rechteck", "rect"),
@@ -38,31 +38,40 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ("Welle", "wave"),
                     ("Unterstrichen", "underline"),
                     ("Nur Text", "plain"),
-                ] {
-                    if ui.button(crate::i18n::tr(label)).clicked() {
-                        app.run(&format!("node.shape.{id}"));
-                        ui.close();
+                ];
+                // dreispaltig, damit die Liste ohne Rollen auf den Bildschirm passt
+                ui.set_width(420.0);
+                ui.columns(3, |cols| {
+                    for (ui, part) in cols.iter_mut().zip(shapes.chunks(shapes.len().div_ceil(3))) {
+                        ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
+                            for (label, id) in part {
+                                if ui.button(crate::i18n::tr(label)).clicked() {
+                                    app.run(&format!("node.shape.{id}"));
+                                    ui.close();
+                                }
+                            }
+                        });
                     }
-                }
+                });
             });
             let border = crate::more::kv(n.prop(crate::model::P_BORDER));
-            let b = small(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
-            egui::Popup::menu(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
+            let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
+            crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
             let fill = crate::more::kv(n.prop(crate::model::P_FILL));
-            let f = small(ui, k, Icon::Highlight, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
-            egui::Popup::menu(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
+            let f = small_menu(ui, k, Icon::Highlight, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
+            crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
         });
         column(ui, |ui| {
             let shadow = n.prop(crate::model::P_SHADOW) == Some("true");
-            if small(ui, k, Icon::Floating, "Schatten", "Schatten unter dem Thema", shadow, true).clicked() {
+            if small(ui, k, Icon::Shadow, "Schatten", "Schatten unter dem Thema", shadow, true).clicked() {
                 app.run("node.shadow");
             }
             let sized = n.prop(crate::model::P_WIDTH).is_some() || n.prop(crate::model::P_HEIGHT).is_some() || n.prop(crate::model::P_PADDING).is_some();
-            let sz = small(ui, k, Icon::Spacing, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
-            egui::Popup::menu(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
+            let sz = small_menu(ui, k, Icon::Spacing, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
+            crate::app::syslook::popup(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
             let line = crate::more::kv(n.prop(crate::model::P_LINE));
-            let l = small(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
-            egui::Popup::menu(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
+            let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
+            crate::app::syslook::popup(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
         });
     });
 }
@@ -70,7 +79,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Rahmen bzw. Astlinie: Stärke, Strichart (und Farbe bzw. Pfeil).
 pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(String, String)], color: bool) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
-    ui.label(RichText::new(crate::i18n::tr("Stärke")).weak());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Stärke"));
     ui.horizontal(|ui| {
         for w in [0.5f32, 1.0, 2.0, 3.0, 5.0, 8.0] {
             let on = get("width").and_then(|v| v.parse::<f32>().ok()) == Some(w);
@@ -79,7 +88,7 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
             }
         }
     });
-    ui.label(RichText::new(crate::i18n::tr("Strichart")).weak());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Strichart"));
     ui.horizontal(|ui| {
         for (label, d) in [("Durchgezogen", "solid"), ("Gestrichelt", "dashed"), ("Gepunktet", "dotted")] {
             if ui.selectable_label(get("dash").as_deref() == Some(d), crate::i18n::tr(label)).clicked() {
@@ -88,15 +97,8 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
         }
     });
     if color {
-        ui.label(RichText::new(crate::i18n::tr("Farbe")).weak());
-        ui.horizontal(|ui| {
-            for c in ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#9aa0a6"] {
-                let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                if swatch(ui, col, get("color").as_deref() == Some(c), c).clicked() {
-                    app.exec_sel(cmd, serde_json::json!({"color": c}));
-                }
-            }
-        });
+        crate::app::syslook::menu_head(ui, crate::i18n::tr("Farbe"));
+        app.color_menu(ui, ColorTarget::Sel("node.border", "color"), get("color").as_deref(), MenuOpts::default());
     } else {
         let arrow = get("arrow").as_deref() == Some("true");
         if ui.selectable_label(arrow, crate::i18n::tr("Pfeil am Ende")).clicked() {
@@ -110,10 +112,13 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     }
 }
 
+/// Vorschläge für die zweite Farbe des Verlaufs
+const FILL_TO: [&str; 6] = ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"];
+
 /// Füllung: Verlauf mit zweiter Farbe und Muster.
 pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
-    ui.label(RichText::new(crate::i18n::tr("Verlauf")).weak());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Verlauf"));
     ui.horizontal(|ui| {
         for (label, g) in [("Ohne", "none"), ("Senkrecht", "vertical"), ("Waagrecht", "horizontal"), ("Kreis", "radial")] {
             if ui.selectable_label(get("gradient").as_deref().unwrap_or("none") == g, crate::i18n::tr(label)).clicked() {
@@ -122,14 +127,15 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
         }
     });
     ui.horizontal(|ui| {
-        for c in ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"] {
+        for c in FILL_TO {
             let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
             if swatch(ui, col, get("to").as_deref() == Some(c), c).clicked() {
                 app.exec_sel("node.fill", serde_json::json!({"to": c}));
             }
         }
+        app.color_wheel_window(ui, ColorTarget::Sel("node.fill", "to"), get("to").as_deref(), &FILL_TO);
     });
-    ui.label(RichText::new(crate::i18n::tr("Muster")).weak());
+    crate::app::syslook::menu_head(ui, crate::i18n::tr("Muster"));
     ui.horizontal(|ui| {
         for (label, m) in [("Ohne", "none"), ("Streifen", "stripes"), ("Punkte", "dots"), ("Gitter", "grid")] {
             if ui.selectable_label(get("pattern").as_deref().unwrap_or("none") == m, crate::i18n::tr(label)).clicked() {

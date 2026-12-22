@@ -280,6 +280,13 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - **Color de la rama:** color de toda la rama; **Automático** lo toma del diseño.
 - **Marcador:** fondo de color como con un rotulador fluorescente.
 
+## Elegir colores y guardarlos como plantilla
+
+Cada selección de color termina con la rueda de color o **Más colores …**. Allí puede ajustar cualquier color RGB: en el campo de color, como tono, saturación y brillo, como rojo, verde y azul (0–255) o como valor hexadecimal.
+
+- **Guardar como plantilla:** ajuste el color, escriba un nombre en «Colores propios» y haga clic en **Guardar**. El color queda disponible en todos los menús de color y en todos los mapas.
+- **Cambiar nombre, reemplazar, eliminar:** haga clic en el color propio en la ventana, cambie el nombre o el color y elija el botón correspondiente.
+
 ## Guardar diseños propios
 
 Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Formato › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
@@ -516,7 +523,7 @@ Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
 - **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada).

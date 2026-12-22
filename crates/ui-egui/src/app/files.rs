@@ -55,6 +55,7 @@ impl Mindfrei {
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;
         self.table_edit = None;
+        self.color_dlg = None;
         self.replace = None;
         self.page_rename = None;
         self.tb_edit = None;

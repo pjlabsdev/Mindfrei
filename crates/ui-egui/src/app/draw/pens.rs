@@ -58,6 +58,12 @@ impl Pen for EguiPen<'_> {
             mesh.add_triangle(a as u32, b as u32, c as u32);
         }
         self.painter.add(egui::Shape::mesh(mesh));
+        // das Netz hat harte Treppenkanten: Rand einen Bildpunkt breit in derselben Farbe glätten
+        // (halb durchsichtige Flächen nicht, dort wäre der Rand doppelt gedeckt)
+        if fill.is_opaque() {
+            let hair = 1.0 / self.painter.ctx().pixels_per_point();
+            self.painter.add(egui::Shape::closed_line(pts.to_vec(), egui::Stroke::new(hair, fill)));
+        }
     }
     fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
         crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, false, c);

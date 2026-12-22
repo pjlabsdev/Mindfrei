@@ -23,6 +23,7 @@ impl Mindfrei {
         self.spell_window(ctx);
         self.sheet_window(ctx);
         self.crop_window(ctx);
+        self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
         chrome::palette(self, ctx);
@@ -80,6 +81,7 @@ impl Mindfrei {
             self.style_dirty = true;
         }
         self.applied_accent = Some((self.ui_accent.clone(), focused));
+        syslook::set_tips(ctx, self.beh.tip_buttons, self.beh.tip_icons, self.beh.tip_delay);
         if self.applied_anim != Some(self.animations) {
             let t = if self.animations { 0.083 } else { 0.0 };
             ctx.all_styles_mut(|s| s.animation_time = t);
@@ -155,6 +157,7 @@ impl Mindfrei {
         if self.backstage.is_some() {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
+            self.color_window(ctx);
             self.manual_pane(root);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
@@ -260,6 +263,7 @@ impl Mindfrei {
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
+            recent_colors: self.recent_colors.clone(),
             behaviour: self.beh.clone(),
         };
         eframe::set_value(storage, eframe::APP_KEY, &s);

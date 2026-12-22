@@ -24,11 +24,11 @@ impl Mindfrei {
         frame.show(ui, |ui| {
             ui.set_min_size(ui.available_size());
             ui.horizontal(|ui| {
-                if ui.button(crate::i18n::tr("Meilenstein")).on_hover_text(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
+                if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Meilenstein")).tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
                     tool = Some("task.milestone");
                 }
                 #[cfg(not(target_arch = "wasm32"))]
-                if ui.button(crate::i18n::tr("Als Tabelle exportieren …")).on_hover_text(crate::i18n::tr("Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme")).clicked() {
+                if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Als Tabelle exportieren …")).tip(crate::i18n::tr("Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme")).clicked() {
                     tool = Some("file.exportTasks");
                 }
                 ui.label(RichText::new(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)")).size(11.5).color(k.dim));
