@@ -35,17 +35,16 @@ fn knoepfe_ueberlagern_nie_die_eigenen() {
 #[test]
 fn schmale_fenster_verdichten_statt_zu_ueberlappen() {
     let ins = Insets { left: MAC_CONTENT_LEFT, right: 3.0 * CONTROL_W + EDGE_PAD };
-    let (aw, sw) = (90.0, 100.0);
-    assert_eq!(density_for(1400.0, ins, aw, sw), Density::Full);
+    let (full, short, sw) = (360.0, 270.0, 100.0);
+    assert_eq!(density_for(1400.0, ins, full, short, sw), Density::Full);
     let mut last = Density::Full;
     for w in (200..1400).rev().step_by(10) {
-        let d = density_for(w as f32, ins, aw, sw);
+        let d = density_for(w as f32, ins, full, short, sw);
         assert!(d >= last, "Stufe darf beim Schmälerwerden nur dichter werden");
         last = d;
-        if d != Density::Minimal {
-            let (l, r) = widths(d, aw, sw);
-            assert!(ins.left + l + r + ins.right <= w as f32);
-        }
+        // die Symbolleiste passt neben die rechte Seite, der Rest liegt hinter »
+        let left = left_space(w as f32, ins, d, sw);
+        assert!(left == 0.0 || ins.left + left + right_width(d, sw) + ins.right <= w as f32);
     }
     assert_eq!(last, Density::Minimal);
 }

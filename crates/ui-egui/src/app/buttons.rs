@@ -233,6 +233,12 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
     "Einfügen: Tabelle › Keine Farbe",
+    // in den Fenstern der kleinen Pfeile schon ausgewählt
+    "Start: Inhalte einfügen: Text einfügen und die Art wählen › Als Gliederung",
+    "Start: Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau › Automatisch",
+    "Start: Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand › 1",
+    "Gestalten: Form und Linie der Map: Form, Linienführung, Farben und Abstand › Unterstrichen",
+    "Punktformat: Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie › Automatisch",
     "Zeilen ↔ Spalten",
     "Format: Wasserzeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",

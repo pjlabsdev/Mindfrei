@@ -41,13 +41,14 @@ Mindfrei est organisé comme une suite bureautique : barre de titre et ruban en 
 ## Barre de titre
 
 - **Enregistrement auto :** quand l’interrupteur est activé, Mindfrei écrit chaque modification immédiatement dans le fichier ouvert. Cela ne vaut que pour les cartes qui ont déjà un fichier.
-- **Accès rapide :** Enregistrer, Annuler et Rétablir sont toujours à un clic. La petite flèche à côté d’Annuler affiche l’historique ; un clic sur une entrée annule toutes les étapes jusqu’à elle.
+- **Accès rapide :** les commandes les plus utiles, toujours à un clic. La petite flèche à côté d’Annuler affiche l’historique ; un clic sur une entrée annule toutes les étapes jusqu’à elle.
+- **Personnaliser l’accès rapide :** le menu **⋯** active et désactive les commandes courantes. **Autres commandes …** présente toutes les commandes par groupe : ajouter, supprimer, ordonner, insérer des séparateurs, réinitialiser, importer et exporter dans un fichier. On y choisit aussi si la barre se trouve au-dessus ou en dessous du ruban. Plus rapide : clic droit sur un bouton du ruban, puis **Ajouter à la barre d’outils Accès rapide**.
 - **Titre :** le nom du fichier. Un point après le nom signale des modifications non enregistrées. Pour une carte sans fichier, le sujet central s’affiche ici.
 - **Partager :** exporter ou enregistrer une copie.
 
 ## Ruban et onglets
 
-Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd.
+Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre une fenêtre avec tous les réglages du groupe.
 
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.

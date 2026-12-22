@@ -13,12 +13,13 @@ pub enum OptCat {
     Editing,
     Saving,
     Updates,
+    QuickAccess,
     Shortcuts,
     Advanced,
 }
 
 impl OptCat {
-    pub(crate) const ALL: [OptCat; 8] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::Shortcuts, OptCat::Advanced];
+    pub(crate) const ALL: [OptCat; 9] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::QuickAccess, OptCat::Shortcuts, OptCat::Advanced];
     pub(super) fn label(self) -> &'static str {
         match self {
             OptCat::General => "Allgemein",
@@ -27,6 +28,7 @@ impl OptCat {
             OptCat::Editing => "Bearbeiten und Auswahl",
             OptCat::Saving => "Speichern und Wiederherstellung",
             OptCat::Updates => "Updates",
+            OptCat::QuickAccess => "Symbolleiste für den Schnellzugriff",
             OptCat::Shortcuts => "Tastenkürzel",
             OptCat::Advanced => "Erweitert",
         }
@@ -55,6 +57,10 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 OptCat::Editing => opt_editing(app, ui, k),
                 OptCat::Saving => opt_saving(app, ui, k),
                 OptCat::Updates => opt_updates(app, ui, k),
+                OptCat::QuickAccess => {
+                    section(ui, k, "Symbolleiste für den Schnellzugriff");
+                    app.quick_options(ui);
+                }
                 OptCat::Shortcuts => opt_shortcuts(ui, k),
                 OptCat::Advanced => opt_advanced(app, ui, k),
             }

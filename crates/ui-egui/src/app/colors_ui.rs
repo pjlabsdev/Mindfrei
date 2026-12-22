@@ -29,6 +29,8 @@ pub(super) enum ColorTarget {
     Exec(&'static str, &'static str, Json),
     /// gewählte Zellen im Tabellenfenster
     Cells,
+    /// Entwurf im Fenster hinter einem kleinen Pfeil des Menübands
+    Details(super::details::Slot),
     /// Farbe im Dialog „Raster“
     Grid,
     /// Akzentfarbe der Oberfläche
@@ -110,6 +112,7 @@ impl Mindfrei {
                     e.fill(color.filter(|c| !theme::is_no_color(Some(c))));
                 }
             }
+            ColorTarget::Details(slot) => self.set_details_color(slot, color),
             ColorTarget::Grid => {
                 if let Some(d) = &mut self.grid_dlg {
                     d.set_color(color);

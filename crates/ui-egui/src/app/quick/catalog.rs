@@ -1,0 +1,360 @@
+//! Alle Befehle mit Namen, Symbol und Register; Zuordnung der Menüband-Knöpfe zu Befehlen.
+
+use super::*;
+use crate::app::chrome::COMMANDS;
+
+/// Deutscher Name (Schlüssel der Übersetzung) eines Befehls
+pub fn label_of(id: &str) -> Option<&'static str> {
+    COMMANDS.iter().find(|c| c.1 == id).map(|c| c.0)
+}
+
+/// Name in Symbolleiste, Menü und Listen (übersetzt); kürzer, wo die Befehlssuche mehr erklärt.
+pub fn name_of(id: &str) -> &str {
+    crate::i18n::tr(match id {
+        "file.autosave" => "AutoSpeichern",
+        "file.backstage" => "Startseite",
+        "view.present" => "Präsentation",
+        "file.exportPage" => "Exportieren …",
+        _ => match label_of(id) {
+            Some(l) => l,
+            None => return id,
+        },
+    })
+}
+
+/// Einträge des Menüs „⋯“ (in Word: Automatisch speichern, Neu, Öffnen, Speichern … Wiederholen).
+pub const MENU: [&str; 13] = [
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "node.tableEdit", "view.fit", "view.present",
+];
+
+/// „Häufig verwendete Befehle“
+const POPULAR: &[&str] = &[
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.save", "file.saveAs", "file.print", "file.printPage", "file.exportPage", "file.export.pdf", "edit.undo", "edit.redo", "edit.cut", "edit.copy",
+    "edit.paste", "edit.pasteSpecial", "format.painter", "node.child", "node.sibling", "node.main", "node.floating", "arrow.start", "node.boundary", "node.summary", "node.note", "node.link", "node.imagePick",
+    "node.tableEdit", "node.taskEdit", "node.bold", "node.italic", "node.underline", "font.bigger", "font.smaller", "align.left", "align.center", "align.right", "dialog.font", "dialog.paragraph", "find",
+    "find.replace", "spell.dialog", "view.fit", "view.zoom100", "view.collapseAll", "view.expandAll", "view.present", "file.options",
+];
+
+/// Auswahl links oben im Fenster („Befehle auswählen“).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Source {
+    Popular,
+    NotInRibbon,
+    All,
+    /// Register „Datei“ oder eines aus dem Menüband (deutscher Name)
+    Tab(&'static str),
+}
+
+impl Source {
+    pub fn all() -> Vec<Source> {
+        let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
+        v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
+        v.push(Source::Tab("Punktformat"));
+        v.extend(["Schriftkopf", "Papierformat", "Bildformat"].map(Source::Tab));
+        v
+    }
+
+    pub fn label(self) -> String {
+        use crate::i18n::{tr, trc, trf};
+        match self {
+            Source::Popular => tr("Häufig verwendete Befehle").into(),
+            Source::NotInRibbon => tr("Befehle nicht im Menüband").into(),
+            Source::All => tr("Alle Befehle").into(),
+            Source::Tab(t) => trf("Registerkarte „{}“", &[&trc("Register", t)]),
+        }
+    }
+
+    /// Befehle dieser Auswahl, alphabetisch in der Sprache der Oberfläche.
+    pub fn commands(self) -> Vec<&'static str> {
+        let mut v: Vec<&'static str> = match self {
+            Source::Popular => POPULAR.to_vec(),
+            Source::NotInRibbon => COMMANDS.iter().map(|c| c.1).filter(|id| tab_of(id).is_none()).collect(),
+            Source::All => COMMANDS.iter().map(|c| c.1).collect(),
+            Source::Tab(t) => COMMANDS.iter().map(|c| c.1).filter(|id| tab_of(id) == Some(t)).collect(),
+        };
+        v.sort_by_cached_key(|id| name_of(id).to_lowercase());
+        v.dedup();
+        v
+    }
+}
+
+/// Register, in dem der Befehl zuerst zu finden ist; `None` = nicht im Menüband.
+pub fn tab_of(id: &str) -> Option<&'static str> {
+    let any = |list: &[&str]| list.iter().any(|p| id.starts_with(p));
+    Some(match id {
+        "view.presentFrom" | "view.present" | "view.presentTraverse" | "view.slides" | "file.export.pptx" => "Folien",
+        "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
+        | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
+        | "node.tableEdit" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" => "Einfügen",
+        "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
+        "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
+        "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" | "style.grid" => "Format",
+        "view.collapseAll" | "view.expandAll" | "node.fold" | "node.up" | "node.down" | "node.bold" | "node.italic" | "node.underline" | "node.strike" | "node.lock" | "node.delete" | "node.moveTop"
+        | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
+        | "find" | "find.replace" => "Start",
+        "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
+        "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel" | "view.ganttToday"
+        | "view.ganttYear" | "view.ganttWeeks" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
+        "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
+        "file.autosave" => return None,
+        "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
+        "view.pageTools" | "view.gridSettings" | "style.gridSnap" => "Papierformat",
+        _ if any(&["slide."]) => "Folien",
+        _ if any(&["grid."]) => "Papierformat",
+        _ if any(&["image."]) => "Bildformat",
+        _ if any(&["paper.tb.", "paper.frame."]) => "Schriftkopf",
+        _ if any(&["paper.", "design.", "style.spacing."]) => "Format",
+        _ if any(&["layout.", "direction."]) => "Gestalten",
+        _ if any(&["node.shape."]) => "Punktformat",
+        _ if any(&["select.", "spell.", "align.", "format.script."]) => "Start",
+        _ if any(&["file."]) => "Datei",
+        _ if any(&["tags."]) => "Einfügen",
+        _ => return None,
+    })
+}
+
+/// Symbol eines Befehls in der Symbolleiste und in den Listen.
+pub fn icon_of(id: &str) -> Icon {
+    let starts = |p: &str| id.starts_with(p);
+    match id {
+        "file.autosave" | "file.save" | "file.saveAs" | "file.backup" => Icon::Save,
+        "file.backstage" => Icon::Home,
+        "file.new" | "file.newPage" | "page.add" => Icon::New,
+        "file.open" => Icon::Open,
+        "file.print" | "file.printPage" | "view.paperLight" => Icon::Print,
+        "file.options" => Icon::Settings,
+        "file.import" | "file.importFolder" | "file.merge" | "file.mergePages" | "view.sheetImport" => Icon::Import,
+        "file.embedImages" => Icon::Embed,
+        "file.versions" => Icon::Info,
+        "node.child" | "node.parent" => Icon::Child,
+        "node.sibling" | "node.before" => Icon::Sibling,
+        "node.main" => Icon::MainBranch,
+        "node.edit" => Icon::Edit,
+        "node.delete" | "page.delete" | "slide.clear" | "node.clearIcons" => Icon::Delete,
+        "node.up" | "node.moveTop" => Icon::Up,
+        "node.down" | "node.moveBottom" => Icon::Down,
+        "node.indent" | "node.outdent" | "node.split" | "node.merge" | "view.presentTraverse" | "slide.auto" => Icon::Level,
+        "node.home" => Icon::Focus,
+        "node.fold" => Icon::Fold,
+        "node.bold" => Icon::Bold,
+        "node.italic" => Icon::Italic,
+        "node.underline" => Icon::Underline,
+        "node.strike" => Icon::Strike,
+        "node.note" => Icon::Note,
+        "node.link" | "node.linkPick" | "node.linkBoth" | "node.attachment" => Icon::Link,
+        "node.floating" | "node.shadow" | "layout.freeMove" => Icon::Floating,
+        "node.sticky" => Icon::Note,
+        "node.lock" => Icon::Lock,
+        "node.copyInto" | "edit.copy" | "format.copy" => Icon::Copy,
+        "node.boundary" => Icon::Boundary,
+        "node.summary" => Icon::Summary,
+        "node.callout" => Icon::Callout,
+        "node.taskEdit" | "task.milestone" | "node.remindEdit" => Icon::Task,
+        "node.tagsEdit" | "tags.manage" | "tags.groupsEdit" => Icon::Tag,
+        "node.imagePick" | "style.bgImage" => Icon::Image,
+        "node.commentEdit" => Icon::Comment,
+        "node.formulaEdit" => Icon::Formula,
+        "node.tableEdit" => Icon::Table,
+        "arrow.start" => Icon::Relation,
+        "edit.cut" => Icon::Cut,
+        "edit.paste" | "edit.pasteSpecial" | "format.paste" => Icon::Paste,
+        "edit.duplicate" => Icon::Duplicate,
+        "edit.undo" => Icon::Undo,
+        "edit.redo" => Icon::Redo,
+        "edit.addMultiple" => Icon::Plus,
+        "edit.selectAll" | "view.selection" => Icon::Selection,
+        "find" | "find.next" => Icon::Search,
+        "find.replace" => Icon::Replace,
+        "format.painter" | "format.painterMulti" => Icon::Brush,
+        "format.clearChar" => Icon::ClearFormat,
+        "font.bigger" | "font.biggerPt" | "font.allBigger" => Icon::FontBigger,
+        "font.smaller" | "font.smallerPt" | "font.allSmaller" => Icon::FontSmaller,
+        "dialog.font" => Icon::TextColor,
+        "dialog.paragraph" => Icon::Spacing,
+        "dialog.topic" => Icon::ShapeRounded,
+        "dialog.mapLook" => Icon::LineCurve,
+        "dialog.zoom" | "view.zoom100" => Icon::Zoom100,
+        "align.left" => Icon::AlignLeft,
+        "align.center" => Icon::AlignCenter,
+        "align.right" => Icon::AlignRight,
+        "layout.mindmap" | "view.map" => Icon::LayoutMind,
+        "layout.org" => Icon::LayoutOrg,
+        "layout.balance" | "node.resetPosition" | "line.reset" => Icon::Balance,
+        "style.grid" | "view.gridSettings" => Icon::Grid,
+        "style.gridSnap" | "grid.align" | "grid.alignAll" => Icon::Balance,
+        "image.cropEdit" => Icon::Crop,
+        "image.rotateRight" => Icon::RotateRight,
+        "image.rotateLeft" => Icon::RotateLeft,
+        "image.flipH" | "image.flipV" => Icon::Flip,
+        "image.shadow" => Icon::Floating,
+        "image.reset" => Icon::ClearFormat,
+        "image.compress" => Icon::Compress,
+        "image.copy" => Icon::Copy,
+        "image.saveAs" => Icon::Save,
+        "image.remove" => Icon::Delete,
+        "style.numbering" => Icon::Numbering,
+        "view.fit" => Icon::Fit,
+        "view.zoomIn" => Icon::ZoomIn,
+        "view.zoomOut" => Icon::ZoomOut,
+        "view.collapseAll" => Icon::CollapseAll,
+        "view.expandAll" => Icon::ExpandAll,
+        "view.panel" | "view.paperUi" | "view.slides" => Icon::Panel,
+        "view.ribbon" => Icon::Ribbon,
+        "view.outline" | "view.outlineNarrow" | "view.outlineWide" | "view.sheetFields" => Icon::Outline,
+        "view.brainstorm" => Icon::Brainstorm,
+        "view.kanban" => Icon::Kanban,
+        "view.present" | "view.presentFrom" => Icon::Present,
+        "view.focus" => Icon::Focus,
+        "view.zen" => Icon::Zen,
+        "view.minimap" => Icon::Fit,
+        "slide.add" => Icon::Plus,
+        "help.keys" => Icon::Keyboard,
+        "help.manual" => Icon::Manual,
+        "help.about" => Icon::Info,
+        "help.update" => Icon::Update,
+        "page.next" => Icon::Next,
+        "page.prev" => Icon::Back,
+        "paper.portrait" => Icon::Portrait,
+        "paper.landscape" => Icon::Landscape,
+        "quick.customize" => Icon::Settings,
+        "view.titleBlock" => Icon::Edit,
+        _ if starts("view.gantt") => Icon::Gantt,
+        _ if starts("kanban.sort") => Icon::Sort,
+        _ if starts("file.export") || id == "view.sheetExport" => Icon::Export,
+        _ if starts("select.") => Icon::Selection,
+        _ if starts("spell.") => Icon::Spelling,
+        _ if starts("format.script.") => Icon::Superscript,
+        _ if starts("node.shape.") => Icon::ShapeRounded,
+        _ if starts("layout.") || starts("direction.") => Icon::LayoutLogic,
+        _ if starts("design.") => Icon::Rainbow,
+        _ if starts("style.spacing.") => Icon::Spacing,
+        _ if starts("image.") => Icon::Image,
+        _ if starts("paper.") || starts("view.sheet") || id == "view.pageTools" => Icon::Paper,
+        _ if starts("view.ui") || starts("view.paper") || id == "view.darkMode" => Icon::Moon,
+        _ => Icon::Command,
+    }
+}
+
+/// Befehl hinter einem Knopf im Menüband: über seine Beschriftung (deutscher Schlüssel), bei
+/// Knöpfen ohne Text über das Symbol. Auswahllisten und Farbfelder haben keinen Befehl.
+pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
+    if label.is_empty() {
+        return Some(match icon {
+            Icon::FontBigger => "font.bigger",
+            Icon::FontSmaller => "font.smaller",
+            Icon::ClearFormat => "format.clearChar",
+            Icon::Bold => "node.bold",
+            Icon::Italic => "node.italic",
+            Icon::Underline => "node.underline",
+            Icon::Strike => "node.strike",
+            Icon::AlignLeft => "align.left",
+            Icon::AlignCenter => "align.center",
+            Icon::AlignRight => "align.right",
+            Icon::Up => "node.up",
+            Icon::Down => "node.down",
+            Icon::Fold => "node.fold",
+            Icon::CollapseAll => "view.collapseAll",
+            Icon::ExpandAll => "view.expandAll",
+            _ => return None,
+        });
+    }
+    // Beschriftung auf großen Knöpfen ist getrennt: „Rück-␤gängig“, „Folie aus␤Thema“
+    let plain = label.replace("-\n", "").replace('\n', " ");
+    let named = BUTTONS.iter().find(|(l, _)| *l == plain).map(|b| b.1);
+    // dort heißen Knöpfe wie andere Befehle („Kopieren“), meinen aber das Bild bzw. das Blatt
+    if tab == ribbon::IM_TAB || tab == ribbon::PP_TAB {
+        let own = if tab == ribbon::IM_TAB { PICTURE_BUTTONS } else { PAGE_BUTTONS };
+        return own.iter().find(|(l, _)| *l == plain).map(|b| b.1);
+    }
+    match (tab, plain.as_str()) {
+        // dieselben Wörter, je nach Register ein anderer Befehl
+        (3, "Mindmap") => Some("layout.mindmap"),
+        (_, "Mindmap") => Some("view.map"),
+        _ => named.or_else(|| COMMANDS.iter().find(|c| c.0 == plain).map(|c| c.1)),
+    }
+}
+
+/// Knöpfe im Register Bildformat
+pub(super) const PICTURE_BUTTONS: &[(&str, &str)] = &[
+    ("Bild ändern …", "node.imagePick"),
+    ("Speichern unter …", "image.saveAs"),
+    ("Kopieren", "image.copy"),
+    ("Entfernen", "image.remove"),
+    ("Zurücksetzen", "image.reset"),
+    ("Schatten", "image.shadow"),
+    ("Rechts drehen", "image.rotateRight"),
+    ("Links drehen", "image.rotateLeft"),
+    ("Zuschneiden", "image.cropEdit"),
+];
+
+/// Knöpfe im Register Papierformat
+pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[
+    ("Hochformat", "paper.portrait"),
+    ("Querformat", "paper.landscape"),
+    ("Automatisch", "paper.auto"),
+    ("Raster einstellen", "view.gridSettings"),
+    ("Raster", "style.grid"),
+];
+
+/// Knöpfe, die anders heißen als ihr Befehl in der Befehlssuche
+pub(super) const BUTTONS: &[(&str, &str)] = &[
+    ("Löschen", "node.delete"),
+    ("Sperren", "node.lock"),
+    ("Ersetzen", "find.replace"),
+    ("Unterpunkt", "node.child"),
+    ("Nachbarpunkt", "node.sibling"),
+    ("Thema davor", "node.before"),
+    ("Elternthema", "node.parent"),
+    ("Hauptast", "node.main"),
+    ("Freies Thema", "node.floating"),
+    ("Beziehung", "arrow.start"),
+    ("Umrandung", "node.boundary"),
+    ("Zusammenfassung", "node.summary"),
+    ("Callout", "node.callout"),
+    ("Notiz", "node.note"),
+    ("Link", "node.link"),
+    ("Aufgabe", "node.taskEdit"),
+    ("Tags", "node.tagsEdit"),
+    ("Bild", "node.imagePick"),
+    ("Kommentar", "node.commentEdit"),
+    ("Tabelle", "node.tableEdit"),
+    ("Formel", "node.formulaEdit"),
+    ("Schriftkopf", "view.titleBlock"),
+    ("Alle Felder …", "view.sheetFields"),
+    ("Rechts", "layout.right"),
+    ("Organigramm", "layout.org"),
+    ("Freie Lage", "layout.freeMove"),
+    ("Nummerierung", "style.numbering"),
+    ("Alles größer", "font.allBigger"),
+    ("Alles kleiner", "font.allSmaller"),
+    ("Kompakt", "style.spacing.0.7"),
+    ("Normal", "style.spacing.1"),
+    ("Weit", "style.spacing.1.4"),
+    ("Raster", "style.grid"),
+    ("Papier hell", "view.paperLight"),
+    ("Papier dunkel", "view.paperDark"),
+    ("Wie die Oberfläche", "view.paperUi"),
+    ("Gliederung", "view.outline"),
+    ("Gantt", "view.gantt"),
+    ("Brainstorming", "view.brainstorm"),
+    ("Kanban", "view.kanban"),
+    ("Fokus", "view.focus"),
+    ("Präsentation", "view.present"),
+    ("Zen-Modus", "view.zen"),
+    ("Menüband minimieren", "view.ribbon"),
+    ("Modi wechseln", "view.darkMode"),
+    ("Übersichtskarte", "view.minimap"),
+    ("Eigenschaften", "view.panel"),
+    ("Heute-Linie", "view.ganttToday"),
+    ("Jahr", "view.ganttYear"),
+    ("Kalenderwochen", "view.ganttWeeks"),
+    ("Zoom auf 100 %", "view.zoom100"),
+    ("Automatisch erstellen", "slide.auto"),
+    ("Von Beginn an", "view.present"),
+    ("Ab aktueller Folie", "view.presentFrom"),
+    ("Ast für Ast", "view.presentTraverse"),
+    ("PowerPoint", "file.export.pptx"),
+    ("Vorlagen", "file.newPage"),
+    ("Tastenkürzel", "help.keys"),
+    ("Nach Updates", "help.update"),
+];
