@@ -1,0 +1,1 @@
+Mindfrei was installed with the Windows installer (MSI). Updates use the installer too, so please keep this file.

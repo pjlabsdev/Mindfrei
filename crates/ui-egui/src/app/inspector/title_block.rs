@@ -7,20 +7,24 @@ use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BL
 use crate::app::syslook::{pane_button, pane_button_if, pane_menu, popup};
 use super::*;
 use egui::RichText;
+use mindfrei_core::sheet::clean_field;
 
 /// Feld des Schriftkopfs direkt im Dokument ändern (wie die übrigen Felder des Eigenschaftsfensters:
 /// sofort gespeichert, ein Rückgängig-Schritt je Eingabe über `panel_snap`).
 fn set_field(app: &mut Mindfrei, i: usize, label: Option<String>, value: Option<String>) {
     let mut ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let Some(f) = ps.title_block.fields.get_mut(i) else { return };
-    let clean = |s: String| s.chars().filter(|c| *c != '\n' && !c.is_control()).take(200).collect::<String>();
+    let mut set = json!({"index": i});
     if let Some(l) = label {
-        f.0 = clean(l);
+        f.0 = clean_field(&l);
+        set["label"] = json!(f.0);
     }
     if let Some(v) = value {
-        f.1 = v.chars().filter(|c| *c == '\n' || !c.is_control()).take(400).collect();
+        f.1 = clean_field(&v);
+        set["value"] = json!(f.1);
     }
     app.s.map.style.page = Some(ps.encode());
+    app.s.rec_typed("style.paper", app.s.sel, json!({"titleBlock": {"set": set}}));
 }
 
 fn section(ui: &mut egui::Ui, k: &ribbon::Tok, text: &str) {
@@ -188,6 +192,7 @@ impl Mindfrei {
             if r.changed() && (w - tb.width_mm).abs() > 0.01 {
                 let mut p = ps.clone();
                 p.title_block.width_mm = w.clamp(60.0, 400.0);
+                self.s.rec_typed("style.paper", self.s.sel, json!({"titleBlock": {"width": p.title_block.width_mm}}));
                 self.s.map.style.page = Some(p.encode());
             }
             ui.end_row();
@@ -215,5 +220,36 @@ impl Mindfrei {
         if pane_button(ui, Icon::Close, tr("Schriftkopf schließen")).tip(tr("Zurück zur Map (Esc oder Klick neben den Schriftkopf)")).clicked() {
             self.close_title_block();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Getippte Felder des Schriftkopfs kommen ins Makro, jedes mit seinem letzten Stand.
+    #[test]
+    fn typed_fields_are_recorded() {
+        let mut a = crate::app::headless::app(Map::new("Plan"));
+        a.exec("style.paper", json!({"paper": "A4", "titleBlock": {"on": true, "preset": "standard"}}));
+        let before = a.s.clone();
+        a.run("macro.record");
+        a.s.checkpoint("Eigenschaften");
+        for t in ["F", "Fi", "Firma"] {
+            set_field(&mut a, 1, Some(t.into()), None);
+        }
+        a.s.checkpoint("Eigenschaften");
+        for t in ["PJ", "PJ Labs\nWien"] {
+            set_field(&mut a, 1, None, Some(t.into()));
+        }
+        let r = a.s.recorder.as_ref().unwrap();
+        assert_eq!((r.len(), r.skipped()), (2, 0), "{:?}", r.steps());
+        let mut again = before;
+        for step in r.steps() {
+            again.execute(&step.cmd, step.params).unwrap();
+        }
+        assert!(again.map == a.s.map);
+        let f = &a.s.map.style.page.as_deref().map(PageSetup::decode).unwrap().title_block.fields[1];
+        assert_eq!((f.0.as_str(), f.1.as_str()), ("Firma", "PJ Labs Wien"));
     }
 }

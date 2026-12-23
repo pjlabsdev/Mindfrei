@@ -24,6 +24,7 @@ impl Mindfrei {
         self.settings_import_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
+        self.macro_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
         self.count_window(ctx);
@@ -49,6 +50,11 @@ impl eframe::App for Mindfrei {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         self.save_settings(storage);
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.finish_printing(std::time::Duration::from_secs(20));
+    }
 }
 
 impl Mindfrei {
@@ -60,6 +66,8 @@ impl Mindfrei {
         self.sync_fonts(ctx);
         self.flush_left_date(ctx);
         self.menubar_run(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
             if !self.commit_document_edits() {
@@ -196,10 +204,12 @@ impl Mindfrei {
                         .fill(k.card)
                         .stroke(Stroke::new(1.0, k.border))
                         .corner_radius(10)
-                        .inner_margin(egui::Margin::same(14))
+                        .inner_margin(egui::Margin { left: 14, right: 3, top: 14, bottom: 14 })
                         .show(ui, |ui| {
                             ui.set_min_height(ui.available_height());
-                            egui::ScrollArea::vertical().show(ui, |ui| self.inspector(ui));
+                            // der Rollbalken liegt im Rand, nicht über den Knöpfen am rechten Ende
+                            let edge = egui::Margin { right: 11, ..Default::default() };
+                            egui::ScrollArea::vertical().content_margin(edge).show(ui, |ui| self.inspector(ui));
                         });
                 });
         }
@@ -255,6 +265,7 @@ impl Mindfrei {
             theme: self.theme,
             layout: None,
             recent: self.recent.clone(),
+            recent_times: self.recent_times.clone(),
             last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
             ribbon_collapsed: self.ribbon_collapsed,
             autosave: self.autosave,
@@ -276,6 +287,12 @@ impl Mindfrei {
             ui_accent: self.ui_accent.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
+            #[cfg(not(target_arch = "wasm32"))]
+            printer: self.printing.printer.clone(),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_sides: self.printing.sides,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_paper: self.printing.paper.map(str::to_string),
             custom_keys: self.custom_keys.clone(),
             outline_narrow: self.outline_narrow,
             gantt_today: self.gantt.today,

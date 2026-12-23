@@ -56,7 +56,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho, página e papel.
 - **Layout:** organização dos ramos, forma e estilo das linhas.
 - **Revisão:** ortografia, contar palavras, comentários, versões e proteção.
-- **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom e opções de exibição.
+- **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom, opções de exibição e macros.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
 - **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
@@ -167,7 +167,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - **Foco** (`⌘⌥F`) mostra apenas o ramo selecionado. Outro clique mostra tudo novamente.
 - **Modo zen** (`F11`) oculta tudo exceto o mapa. `Esc` encerra.
-- **Minimizar a faixa de opções** mostra apenas os nomes das guias.
+- **Faixa de opções** mostra apenas os nomes das guias.
 
 ## Claro e escuro
 
@@ -216,7 +216,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Tarefa
 
-**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. Digite uma data como 2026-12-30, 20261230 ou 30.12.2026; ela é salva assim que estiver completa. O ano pode ser omitido: com 30.12 ou 3012, o ano adequado aparece em cinza logo depois e vale ao pressionar Tab ou Enter ou clicar fora. No fim, é a próxima vez depois do início; nos outros casos, a data fica no máximo três meses no passado. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
+**Tarefa** transforma o tópico em uma tarefa com início, fim, responsável, prioridade e progresso. Digite uma data como 2026-12-30, 20261230 ou 30.12.2026; ela é salva assim que estiver completa. O ano pode ser omitido: com 30.12 ou 3012, o ano adequado aparece em cinza logo depois e vale ao pressionar Tab ou Enter ou clicar fora. No fim, é a próxima vez depois do início; nos outros casos, a data fica no máximo três meses no passado. Com o botão de calendário ao lado do campo, você escolhe o dia com um clique e muda de mês com as setas ou a roda do mouse. As tarefas aparecem como barras no modo Gantt, como compromissos na exportação de calendário (.ics) e na exportação de tarefas (.csv).
 
 ## Lembrete
 
@@ -498,7 +498,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) mostra os arquivos usados recentemente e abre outros. O Mindfrei lê diretamente:
+**Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada ou limpa a lista. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. O Mindfrei lê diretamente:
 
 - Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
@@ -554,7 +554,13 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** abre a caixa de impressão do sistema, **Salvar como PDF** cria um PDF com as mesmas configurações. Pressione `⌘P` ali mais uma vez para abrir logo a visualização de impressão do sistema.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente à impressora escolhida. Abaixo você define a impressora, as cópias, a impressão frente e verso e o papel na impressora. Páginas maiores que esse papel são reduzidas.
+
+**Abrir no leitor de PDF …** mostra as páginas no programa do sistema, onde estão todas as configurações da impressora. `⌘P` faz o mesmo quando a página de impressão já está aberta.
+
+**Salvar como PDF** cria um PDF com as mesmas configurações.
+
+**Impressão rápida**, no menu **⋯** da barra de título, imprime uma cópia sem passar pela página de impressão, na última impressora escolhida.
 
 # Localizar, substituir, ortografia {#suchen}
 
@@ -574,14 +580,14 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio. Em **Dicas de tela** você ativa ou desativa as explicações que aparecem quando o mouse para sobre um controle: separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa. Em **Dicas de tela** você ativa ou desativa as explicações que aparecem quando o mouse para sobre um controle: separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
 - **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão). Também: o que arrastar o tópico central move, o que copiar inclui e como tópicos e imagens copiados são colados.
 - **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
 - **Atalhos de teclado:** atalhos próprios para qualquer comando.
-- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, o número de arquivos recentes (0 a 50) e as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
+- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
 
 **Todas as configurações para o padrão** restaura tudo.
 
@@ -599,9 +605,23 @@ Em **Ajuda › Atalhos de teclado** (ou nas configurações, em “Atalhos de te
 
 Cada ação do Mindfrei é um comando com nome, por exemplo `node.addChild`, `edit.paste` ou `file.export`. A faixa de opções, os atalhos, os KeyTips e a pesquisa de comandos chamam os mesmos comandos que a linha de comando.
 
+## Macros
+
+Uma macro grava alterações e as repete em outros tópicos, por exemplo uma certa formatação ou um conjunto fixo de subtópicos.
+
+1. Selecione um tópico e escolha **Exibir › Macros › Gravar macro**.
+2. Faça as alterações. A barra de status mostra quantos passos foram gravados.
+3. Clique no indicador na barra de status, digite um nome e salve.
+
+Para executar, selecione os tópicos e clique na macro no menu **Macros**. Ela é aplicada a cada tópico selecionado, e um único desfazer reverte tudo. Se um passo não for possível em um tópico, o mapa fica inalterado.
+
+- É gravado o que altera o mapa: novos tópicos, textos, formatos e tópicos movidos. Abrir, salvar e exportar não são gravados.
+- **Exibir macros …** abre a lista para executar, renomear e excluir.
+- Na linha de comando: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-O programa `mindfrei-cli` acompanha todos os pacotes: ao lado do programa no Windows e no Linux, em `/Applications/Mindfrei.app/Contents/MacOS/` no Mac. Exemplos:
+O programa `mindfrei-cli` acompanha todos os pacotes: ao lado do programa no Windows e no Linux, em `/Applications/Mindfrei.app/Contents/MacOS/` no Mac. O AppImage o executa com `cli` como primeira palavra, por exemplo `./mindfrei-linux-x86_64.AppImage cli commands`. Exemplos:
 
 - `mindfrei-cli commands` lista todos os comandos.
 - `mindfrei-cli new plan.mm "Projeto" 1` cria um novo mapa a partir do modelo 1.
@@ -629,6 +649,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 - **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Formatar › Área de trabalho**.
 - **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
 - **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
+- **O Windows alerta sobre o instalador.** Ele não é assinado. Escolha “Mais informações” e depois “Executar assim mesmo”.
 - **Não encontro uma função.** Pressione `Alt+Q` e digite o nome dela.
 
 ## Trabalhar com segurança
@@ -640,3 +661,5 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 ## Atualizações
 
 **Ajuda › Verificar atualizações** procura uma nova versão no GitHub e a instala. Nas configurações você pode ligar a verificação ao iniciar (uma vez por dia).
+
+Antes de instalar, o Mindfrei compara o download com a soma de verificação publicada. Se ela não conferir, tudo fica como está. Se você instalou o Mindfrei no Linux como pacote deb ou rpm, a janela apenas anuncia a nova versão: baixe o pacote na página de versões.

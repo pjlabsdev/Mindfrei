@@ -56,7 +56,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
 - **Disposition :** agencement des branches, forme et tracé des lignes.
 - **Révision :** orthographe, compter les mots, commentaires, versions et protection.
-- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
+- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom, options d’affichage et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
@@ -167,7 +167,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - **Focus** (`⌘⌥F`) n’affiche que la branche sélectionnée. Un nouveau clic réaffiche tout.
 - **Mode zen** (`F11`) masque tout sauf la carte. `Esc` le termine.
-- **Réduire le ruban** n’affiche plus que les noms des onglets.
+- **Ruban** n’affiche plus que les noms des onglets.
 
 ## Clair et sombre
 
@@ -216,7 +216,7 @@ Les **étiquettes** sont des mots-clés du sujet. Elles apparaissent sous le tex
 
 ## Tâche
 
-**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Vous pouvez omettre l’année : pour 30.12 ou 3012, l’année adaptée apparaît en gris à la suite et s’applique avec Tab, Entrée ou un clic à côté. Pour la fin, c’est la prochaine fois après le début ; sinon, la date remonte au plus à trois mois. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
+**Tâche** fait du sujet une tâche avec début, fin, responsable, priorité et avancement. Saisissez une date sous la forme 2026-12-30, 20261230 ou 30.12.2026 ; elle est enregistrée dès qu’elle est complète. Vous pouvez omettre l’année : pour 30.12 ou 3012, l’année adaptée apparaît en gris à la suite et s’applique avec Tab, Entrée ou un clic à côté. Pour la fin, c’est la prochaine fois après le début ; sinon, la date remonte au plus à trois mois. Le bouton calendrier à côté du champ permet de choisir le jour d’un clic ; les flèches ou la molette font défiler les mois. Les tâches apparaissent en barres dans la vue Gantt, en rendez-vous dans l’export calendrier (.ics) et dans l’export des tâches (.csv).
 
 ## Rappel
 
@@ -498,7 +498,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) affiche les fichiers récents et en ouvre d’autres. Mindfrei lit directement :
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Mindfrei lit directement :
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
@@ -554,7 +554,13 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages. Appuyez-y encore une fois sur `⌘P` pour ouvrir aussitôt l’aperçu avant impression du système.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie. En dessous, vous réglez l’imprimante, les copies, l’impression recto verso et le papier dans l’imprimante. Les pages plus grandes que ce papier sont réduites.
+
+**Ouvrir dans le lecteur PDF …** montre les pages dans le programme du système, où tous les réglages de l’imprimante sont disponibles. `⌘P` fait de même quand la page d’impression est déjà ouverte.
+
+**Enregistrer en PDF** crée un PDF avec les mêmes réglages.
+
+**Impression rapide**, dans le menu **⋯** de la barre de titre, imprime un exemplaire sans passer par la page d’impression, sur la dernière imprimante choisie.
 
 # Rechercher, remplacer, orthographe {#suchen}
 
@@ -574,14 +580,14 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut). De même : ce que déplace le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets et images copiés sont collés.
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
-- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
 
 **Tous les paramètres par défaut** rétablit tout.
 
@@ -599,9 +605,23 @@ Sous **Aide › Raccourcis clavier** (ou dans les paramètres, rubrique « Racco
 
 Chaque action de Mindfrei est une commande nommée, par exemple `node.addChild`, `edit.paste` ou `file.export`. Le ruban, les raccourcis, les KeyTips et la recherche de commandes appellent les mêmes commandes que la ligne de commande.
 
+## Macros
+
+Une macro enregistre des modifications et les répète sur d’autres sujets, par exemple une certaine mise en forme ou un jeu fixe de sous-sujets.
+
+1. Sélectionnez un sujet et choisissez **Affichage › Macros › Enregistrer une macro**.
+2. Effectuez les modifications. La barre d’état indique combien d’étapes sont enregistrées.
+3. Cliquez sur l’indicateur dans la barre d’état, saisissez un nom et sauvegardez.
+
+Pour l’exécuter, sélectionnez les sujets et cliquez sur la macro dans le menu **Macros**. Elle s’applique à chaque sujet sélectionné et une seule annulation revient en arrière. Si une étape est impossible sur un sujet, la carte reste inchangée.
+
+- Tout ce qui modifie la carte est enregistré : nouveaux sujets, textes, formats et sujets déplacés. Ouvrir, enregistrer et exporter n’en font pas partie.
+- **Afficher les macros …** ouvre la liste pour exécuter, renommer et supprimer.
+- En ligne de commande : `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-Le programme `mindfrei-cli` est fourni avec tous les paquets : à côté du programme sous Windows et Linux, dans `/Applications/Mindfrei.app/Contents/MacOS/` sur Mac. Exemples :
+Le programme `mindfrei-cli` est fourni avec tous les paquets : à côté du programme sous Windows et Linux, dans `/Applications/Mindfrei.app/Contents/MacOS/` sur Mac. L’AppImage le lance avec `cli` comme premier mot, par exemple `./mindfrei-linux-x86_64.AppImage cli commands`. Exemples :
 
 - `mindfrei-cli commands` liste toutes les commandes.
 - `mindfrei-cli new plan.mm "Projet" 1` crée une nouvelle carte à partir du modèle 1.
@@ -629,6 +649,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 - **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
+- **Windows met en garde contre le programme d’installation.** Il n’est pas signé. Choisissez « Informations complémentaires », puis « Exécuter quand même ».
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.
 
 ## Travailler en sécurité
@@ -640,3 +661,5 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 ## Mises à jour
 
 **Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Dans les paramètres, vous pouvez activer la recherche au démarrage (une fois par jour).
+
+Avant l’installation, Mindfrei compare le téléchargement avec la somme de contrôle publiée. Si elle ne correspond pas, rien ne change. Si vous avez installé Mindfrei sous Linux comme paquet deb ou rpm, la fenêtre annonce seulement la nouvelle version : téléchargez le paquet depuis la page des versions.

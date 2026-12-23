@@ -187,7 +187,7 @@ pub fn paper_params(ps: &mut PageSetup, p: &Json) -> Result<()> {
     }
     let Some(tb) = p.get("titleBlock") else { return Ok(()) };
     let t = &mut ps.title_block;
-    let clean_v = |v: Option<&Json>| v.and_then(Json::as_str).map(clean).unwrap_or_default();
+    let clean_v = |v: Option<&Json>| v.and_then(Json::as_str).map(clean_field).unwrap_or_default();
     if let Some(f) = tb.get("fields").and_then(Json::as_array) {
         let n_before = t.fields.len();
         t.fields = f.iter().take(TITLE_BLOCK_MAX).map(|row| (clean_v(row.get(0)), clean_v(row.get(1)))).collect();

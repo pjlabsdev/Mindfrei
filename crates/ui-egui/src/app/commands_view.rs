@@ -55,6 +55,10 @@ impl Mindfrei {
             }
             "file.new" => self.request(Pending::Template(0)),
             "file.open" => self.request(Pending::Open),
+            "file.recent" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Open);
+            }
             "file.save" => {
                 self.save(false);
             }
@@ -75,6 +79,8 @@ impl Mindfrei {
             "file.export.html" => self.export("html"),
             #[cfg(not(target_arch = "wasm32"))]
             "file.print" if self.backstage == Some(backstage::Page::Print) => self.print(),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.quickPrint" => self.quick_print(),
             // Tastenkürzel und Menü zeigen wie in Word zuerst Auswahl und Vorschau
             "file.print" => {
                 self.commit_edit();
@@ -185,6 +191,7 @@ impl Mindfrei {
             other if self.run_slides(other) => {}
             other if self.run_page_tools(other) => {}
             other if self.run_tool(other) => {}
+            other if self.run_macro(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}
             other if self.run_review(other) => {}

@@ -18,6 +18,7 @@ use views::GanttShow;
 mod backstage;
 mod chrome;
 mod date_field;
+mod date_picker;
 mod dialog;
 mod extras;
 pub mod draw;
@@ -35,6 +36,9 @@ mod quick;
 mod details;
 mod ribbon;
 mod tools;
+mod macros_ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod print_ui;
 mod table_ui;
 mod look_ui;
 mod content_ui;
@@ -66,6 +70,7 @@ mod startup;
 mod commands;
 mod commands_view;
 mod files;
+mod recent;
 mod output;
 mod editing;
 mod shortcuts;
@@ -174,6 +179,11 @@ pub struct Mindfrei {
     quick_page: quick::Editor,
     /// Detail-Dialog einer Menübandgruppe (kleiner Pfeil rechts unten)
     details: Option<details::Details>,
+    /// Drucker und laufender Druckauftrag
+    #[cfg(not(target_arch = "wasm32"))]
+    printing: print_ui::PrintUi,
+    /// Fenster und Liste der Makros
+    macros: macros_ui::MacroUi,
     /// mehrzeiliger fremder Text wartet auf die Rückfrage „Text einfügen“
     paste_ask: Option<String>,
     last_copy: String,
@@ -323,6 +333,8 @@ pub struct Mindfrei {
     show_panel: bool,
     status: String,
     recent: Vec<String>,
+    /// wann die Dateien in `recent` zuletzt geöffnet wurden (Sekunden seit 1970)
+    recent_times: std::collections::BTreeMap<String, i64>,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)
@@ -439,6 +451,8 @@ mod sheet_pin_tests;
 mod page_tools_tests;
 #[cfg(test)]
 mod task_date_tests;
+#[cfg(test)]
+mod date_picker_tests;
 #[cfg(test)]
 mod ribbon_click_tests;
 

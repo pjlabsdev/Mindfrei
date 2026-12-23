@@ -25,7 +25,8 @@ impl Mindfrei {
         let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
         self.panel_snap(&r);
         if r.changed() {
-            self.s.map.nodes[id].text = text;
+            self.s.map.nodes[id].text.clone_from(&text);
+            self.s.rec_typed("node.edit", id, json!({"newText": text}));
             self.run_search();
         }
 
@@ -70,7 +71,8 @@ impl Mindfrei {
         }
         self.panel_snap(&r);
         if r.changed() {
-            self.s.map.nodes[id].note = note;
+            self.s.map.nodes[id].note.clone_from(&note);
+            self.s.rec_typed("node.set", id, json!({"note": note}));
         }
 
         ui.add_space(4.0);
@@ -83,7 +85,8 @@ impl Mindfrei {
         }
         self.panel_snap(&r);
         if r.changed() {
-            self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link) };
+            self.s.map.nodes[id].link = (!link.trim().is_empty()).then(|| link.clone());
+            self.s.rec_typed("node.set", id, json!({"link": link.trim()}));
         }
         if let Some(l) = self.s.map.nodes[id].link.clone() {
             // über denselben Weg wie in der Map: auch Punkte, Dateien und Adressen ohne https://
@@ -100,8 +103,7 @@ impl Mindfrei {
             for (name, col) in MARKERS {
                 let current = self.s.map.nodes[id].background.as_deref() == col;
                 if swatch_value(ui, col, current, name).clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].background = col.map(String::from);
+                    self.exec("format.marker", json!({"id": id, "color": col}));
                 }
             }
             let cur = self.s.map.nodes[id].background.clone();
@@ -113,21 +115,22 @@ impl Mindfrei {
             ui.label(crate::i18n::tr("Astfarbe"));
             ui.horizontal_wrapped(|ui| {
                 let palette = self.branch_choices();
+                let mut pick = None;
                 if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[branch].color = None;
+                    pick = Some(None);
                 }
                 if swatch_none(ui, theme::is_no_color(self.s.map.nodes[branch].color.as_deref())).clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[branch].color = Some(theme::NO_COLOR.into());
+                    pick = Some(Some(theme::NO_COLOR.to_string()));
                 }
                 for c in palette {
                     let hex = to_hex(c);
                     let current = self.s.map.nodes[branch].color.as_deref().map(|s| s.eq_ignore_ascii_case(&hex)).unwrap_or(false);
                     if swatch(ui, c, current, &hex).clicked() {
-                        self.s.checkpoint("Änderung");
-                        self.s.map.nodes[branch].color = Some(hex);
+                        pick = Some(Some(hex));
                     }
+                }
+                if let Some(color) = pick {
+                    self.exec("format.branchColor", json!({"id": branch, "color": color}));
                 }
                 self.branch_wheel(ui, branch);
             });
@@ -137,12 +140,10 @@ impl Mindfrei {
                 ui.label(crate::i18n::tr("Seite"));
                 let side = self.s.map.nodes[id].side;
                 if pane_toggle(ui, side == Side::Left, crate::i18n::tr("links")).tip(crate::i18n::tr("Hauptast links vom zentralen Thema")).clicked() && side != Side::Left {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].side = Side::Left;
+                    self.exec("node.set", json!({"id": id, "side": "left"}));
                 }
                 if pane_toggle(ui, side == Side::Right, crate::i18n::tr("rechts")).tip(crate::i18n::tr("Hauptast rechts vom zentralen Thema")).clicked() && side != Side::Right {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].side = Side::Right;
+                    self.exec("node.set", json!({"id": id, "side": "right"}));
                 }
             });
         }
@@ -152,6 +153,13 @@ impl Mindfrei {
         ui.add_space(8.0);
         ui.separator();
         ui.small(crate::i18n::trf("Ebene {} · {} Unterpunkte · {} Punkte gesamt", &[&depth, &self.s.map.nodes[id].children.len(), &self.s.map.count()]));
+    }
+
+    /// Anfang und Ende einer Beziehung tauschen; die Linie behält ihren Verlauf.
+    pub(super) fn reverse_arrow(&mut self, i: usize) {
+        let Some(a) = self.s.map.arrows.get(i) else { return };
+        let bend = a.bend.map(|[p, q]| [q, p]);
+        self.exec("arrow.set", json!({"index": i, "from": a.to, "to": a.from, "bend": bend}));
     }
 
     /// Aufgabe, Tags, Symbole, Zusammenfassung, Umrandung, Beziehungen.
@@ -176,7 +184,8 @@ impl Mindfrei {
             let r = ui.add(egui::TextEdit::singleline(&mut label).hint_text(crate::i18n::tr("Beschriftung")).desired_width(f32::INFINITY));
             self.panel_snap(&r);
             if r.changed() {
-                self.s.map.arrows[i].label = label;
+                self.s.map.arrows[i].label.clone_from(&label);
+                self.s.rec_typed("arrow.set", id, json!({"index": i, "label": label}));
                 self.s.dirty = true;
             }
             if !self.s.map.arrows[i].label.is_empty() {
@@ -185,9 +194,7 @@ impl Mindfrei {
             self.arrow_look_ui(ui, i);
             ui.horizontal(|ui| {
                 if pane_button(ui, None, crate::i18n::tr("Umkehren")).tip(crate::i18n::tr("Anfang und Ende der Beziehung tauschen")).clicked() {
-                    self.s.checkpoint("Beziehung umkehren");
-                    let ar = &mut self.s.map.arrows[i];
-                    std::mem::swap(&mut ar.from, &mut ar.to);
+                    self.reverse_arrow(i);
                 }
                 if pane_button(ui, Icon::Delete, crate::i18n::tr("Löschen")).tip(crate::i18n::tr("Diese Beziehung löschen; die Punkte bleiben")).clicked() {
                     self.exec("arrow.remove", json!({"index": i}));
@@ -212,6 +219,7 @@ impl Mindfrei {
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].set_attr(crate::model::TASK_OWNER, (!v.is_empty()).then_some(v.as_str()));
+                self.s.rec_typed("node.task", id, json!({"owner": v}));
                 self.s.dirty = true;
             }
             ui.end_row();
@@ -224,6 +232,7 @@ impl Mindfrei {
             }
             if r.changed() || (r.clicked() && !had) {
                 self.s.map.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(&format!("{p:.0}")));
+                self.s.rec_typed("node.task", id, json!({"progress": p.round()}));
                 self.s.dirty = true;
             }
             ui.end_row();
@@ -242,6 +251,7 @@ impl Mindfrei {
         self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));
+            self.s.rec_typed("node.tags", id, json!({"tags": tags}));
             self.s.dirty = true;
         }
 
@@ -269,6 +279,7 @@ impl Mindfrei {
             let r = ui.add(egui::TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY));
             self.panel_snap(&r);
             if r.changed() {
+                self.s.rec_typed("node.summary", id, json!({"text": t}));
                 self.s.map.nodes[id].summary = Some(t);
                 self.s.dirty = true;
             }

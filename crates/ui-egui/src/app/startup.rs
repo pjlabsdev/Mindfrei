@@ -12,6 +12,9 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_FARBEN").is_none() {
                 mindfrei_core::colors::set_file(dir.join("Farben.json"));
             }
+            if std::env::var_os("MINDFREI_MAKROS").is_none() {
+                mindfrei_core::macros::set_file(dir.join("Makros.json"));
+            }
         }
         let settings: Settings = cc
             .storage
@@ -46,9 +49,13 @@ impl Mindfrei {
         // auch im Browser, wo es den Export über den Kern nicht gibt
         #[cfg(target_arch = "wasm32")]
         engine::set_measurer(page_tools::measure_headless);
-        // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
+        // Tests lesen und schreiben nie die eigenen Farben und Makros des angemeldeten Benutzers
         #[cfg(test)]
-        mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
+        {
+            let own = |name: &str| std::env::temp_dir().join(format!("mindfrei-test-{name}-{}.json", std::process::id()));
+            mindfrei_core::colors::set_file(own("farben"));
+            mindfrei_core::macros::set_file(own("makros"));
+        }
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -72,6 +79,9 @@ impl Mindfrei {
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
+            macros: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides, settings.print_paper.as_deref()),
             content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),
@@ -176,6 +186,7 @@ impl Mindfrei {
             drag_pos: None,
             show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
+            recent_times: settings.recent_times,
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
             confirm: false,

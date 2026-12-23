@@ -19,9 +19,13 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 resvg.workspace = true
 svg2pdf.workspace = true
 pdf-writer = "0.12"
+# Seiten für den Drucker drehen und einpassen
+lopdf = { version = "0.48", default-features = false }
 zip.workspace = true
 image.workspace = true
 ureq.workspace = true
+# Prüfsummen der Update-Pakete
+sha2 = "0.11"
 sys-locale = "0.3"
 notify-rust = "4.19"
 eframe = { workspace = true, features = ["wayland", "x11"] }
@@ -31,3 +35,7 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSGeometry"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSBitmapImageRep", "NSGraphics", "NSImage", "NSImageRep", "NSResponder", "NSColor", "NSColorSpace", "objc2-core-foundation", "NSPasteboard"] }
 muda = { version = "0.22", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+# Drucken über die Warteschlange von Windows (BSD-3-Clause)
+winprint = { version = "0.4.2", default-features = false }

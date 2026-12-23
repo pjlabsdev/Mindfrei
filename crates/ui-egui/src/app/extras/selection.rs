@@ -34,6 +34,12 @@ impl Mindfrei {
             // nur die obersten löschen – Unterpunkte gehen mit
             let all = ids.clone();
             ids.retain(|&i| !all.iter().any(|&a| a != i && self.s.map.is_ancestor(a, i)));
+        } else if id.starts_with("image.") {
+            // Punkte ohne Bild sind nicht gemeint
+            let picture = |&i: &NodeId| self.s.map.nodes[i].image.is_some();
+            if ids.iter().any(picture) {
+                ids.retain(picture);
+            }
         }
         match self.s.execute_many(&ids, id, params) {
             Ok(n) => {

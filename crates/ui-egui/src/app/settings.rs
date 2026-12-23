@@ -92,6 +92,7 @@ pub(super) struct Settings {
     pub(super) theme: usize,
     pub(super) layout: Option<LayoutKind>,
     pub(super) recent: Vec<String>,
+    pub(super) recent_times: std::collections::BTreeMap<String, i64>,
     pub(super) last_file: Option<String>,
     #[serde(default)]
     pub(super) ribbon_collapsed: bool,
@@ -138,6 +139,16 @@ pub(super) struct Settings {
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     pub(super) free_move: bool,
+    /// zuletzt gewählter Drucker (Name im System), beidseitiger Druck und Papier im Drucker
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) printer: Option<String>,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) print_sides: crate::printer::Sides,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) print_paper: Option<String>,
     /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
     #[serde(default)]
     pub(super) custom_keys: Vec<(String, String)>,
@@ -211,6 +222,7 @@ impl Default for Settings {
             theme: 0,
             layout: None,
             recent: Vec::new(),
+            recent_times: Default::default(),
             last_file: None,
             ribbon_collapsed: false,
             autosave: false,
@@ -232,6 +244,12 @@ impl Default for Settings {
             ui_accent: None,
             last_update_check: 0,
             free_move: true,
+            #[cfg(not(target_arch = "wasm32"))]
+            printer: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_sides: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_paper: None,
             custom_keys: Vec::new(),
             designs: Vec::new(),
             recent_colors: Vec::new(),
