@@ -189,6 +189,7 @@ impl Mindfrei {
         }
         // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
         self.export_choice = Default::default();
+        self.export_folded = false;
         self.export_preview = Default::default();
         ribbon::show(self, root);
         quick::below_bar(self, root);
