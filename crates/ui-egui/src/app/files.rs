@@ -68,6 +68,7 @@ impl Mindfrei {
         self.replace = None;
         self.page_rename = None;
         self.tb_edit = None;
+        self.band_draft = None;
         self.comment_draft.clear();
         self.board = Default::default();
         if self.view == View::Gantt {
@@ -166,7 +167,7 @@ impl Mindfrei {
     pub(super) fn handle_requests(&mut self) {
         for r in std::mem::take(&mut self.s.ui_requests) {
             match r {
-                engine::UiRequest::Dialog("open") => self.do_pending(Pending::Open),
+                engine::UiRequest::Dialog("open") => self.request(Pending::Open),
                 engine::UiRequest::Dialog("password") => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Set)),
                 engine::UiRequest::Dialog(_) => {
                     self.save(true);
@@ -176,10 +177,11 @@ impl Mindfrei {
         }
     }
 
-    /// Offene Eingaben (Punkttext, Schriftkopf, Kanban-Karte, Seitenname) gehören zu dem
+    /// Offene Eingaben (Punkttext, Schriftkopf, Kopfzeile, Kanban-Karte, Seitenname) gehören zu dem
     /// Dokument, das gleich gespeichert, geschlossen oder ersetzt wird.
     pub(super) fn commit_document_edits(&mut self) -> bool {
-        if self.formula_edit.is_some() || self.tbl.dlg.is_some() {
+        let fields = matches!(&self.sheet_dlg, Some(sheet_ui::SheetDlg::Fields(f)) if f.changed());
+        if self.formula_edit.is_some() || self.tbl.dlg.is_some() || fields {
             let msg = crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").to_string();
             self.status = msg.clone();
             if self.confirm {
@@ -190,6 +192,7 @@ impl Mindfrei {
         self.commit_edit();
         self.flush_date();
         self.commit_tb_edit();
+        self.commit_band();
         if let Some((id, text, _)) = self.board.edit.take() {
             let text = text.trim();
             if self.s.map.nodes.get(id).is_some_and(|n| n.alive) && !text.is_empty() && self.s.map.nodes[id].text != text {
