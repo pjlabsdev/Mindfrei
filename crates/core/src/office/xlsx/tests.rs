@@ -6,7 +6,7 @@ fn part(book: &[u8], name: &str) -> String {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(book)).unwrap();
     let mut s = String::new();
     z.by_name(name).unwrap().read_to_string(&mut s).unwrap();
-    s
+    s.replace("&apos;", "'")
 }
 
 fn names(book: &[u8]) -> Vec<String> {
@@ -46,6 +46,15 @@ fn plan() -> Map {
     let r = m.add_child(b, "Rohbau");
     task(&mut m, r, "Mauern", ("2027-01-19", ""), "");
     m
+}
+
+/// [`workbook`] an einem Tag weit vor den Aufgaben.
+fn workbook(map: &Map, sel: &Selection) -> R<Vec<u8>> {
+    workbook_on(map, sel, day("2026-06-01"))
+}
+
+fn day(iso: &str) -> i64 {
+    crate::more::day_number(iso).unwrap()
 }
 
 fn select(view: View) -> Selection {
@@ -179,4 +188,87 @@ fn text_links_and_names_stay_valid() {
 #[test]
 fn columns() {
     assert_eq!([0, 25, 26, 701, 702].map(col_name), ["A", "Z", "AA", "ZZ", "AAA"]);
+}
+
+/// „Genehmigung“ folgt „Grundriss“ (Freitag, 8.1.), „Mauern“ mit zwei Tagen Abstand der „Freigabe“ (Montag, 18.1.).
+fn linked() -> Map {
+    let mut s = crate::engine::Session::new(plan());
+    let id = |s: &crate::engine::Session, t: &str| s.map.preorder().into_iter().find(|&i| s.map.nodes[i].text == t).unwrap();
+    let (a, b, c, d) = (id(&s, "Grundriss"), id(&s, "Genehmigung"), id(&s, "Freigabe"), id(&s, "Mauern"));
+    s.execute("task.link", serde_json::json!({"from": a, "to": b})).unwrap();
+    s.execute("task.link", serde_json::json!({"from": c, "to": d, "lag": 2})).unwrap();
+    s.map
+}
+
+#[test]
+fn linked_tasks_follow_their_predecessors() {
+    let s = part(&workbook(&linked(), &select(View::Gantt)).unwrap(), "xl/worksheets/sheet1.xml");
+    // H Vorgänger, I Frühestens ab, J Dauer, K bis M Plan, ausgeblendet N von, O bis, P Gewicht, Q frei ab
+    assert!(cell(&s, "H8").contains("1.1") && cell(&s, "H12").contains("1.3 +2 AT"));
+    assert_eq!((value(&s, "I8"), value(&s, "J8")), ("46398".into(), "5".into()));
+    assert!(cell(&s, "Q8").contains("<f>MAX(N(O7)+1)</f>") && cell(&s, "Q12").contains("<f>MAX(WORKDAY(N(O9),2)+1)</f>"));
+    assert_eq!((value(&s, "Q8"), value(&s, "Q12")), ("46396".into(), "46408".into()));
+    assert!(cell(&s, "C8").contains("<f>IF(N(I8)&gt;=Q8,I8,WORKDAY(Q8-1,1))</f>") && cell(&s, "D8").contains("<f>IF(N(J8)&lt;1,C8+0,WORKDAY(C8-1,J8))</f>"));
+    assert_eq!((value(&s, "C8"), value(&s, "D8"), value(&s, "C12")), ("46398".into(), "46402".into(), "46408".into()));
+    // ohne Ende bleibt das Ende leer; ohne Vorgänger bleiben die Termine zum Eintippen
+    assert!(!cell(&s, "D12").contains("<v>") && !cell(&s, "C7").contains("<f>"));
+    // Linien und Hinweise
+    assert!(s.contains("AND(ISNUMBER($O$7),ISNUMBER($N$8),R$5&gt;$O$7,R$5+1&lt;=$N$8)") && s.contains("<dataValidations count="));
+}
+
+#[test]
+fn links_that_excel_cannot_follow_keep_their_dates() {
+    // vor dem Vorgänger: bleibt stehen und wird rot; am Wochenende: Ende bleibt am Sonntag
+    let mut m = linked();
+    let id = |m: &Map, t: &str| m.preorder().into_iter().find(|&i| m.nodes[i].text == t).unwrap();
+    let g = id(&m, "Genehmigung");
+    m.nodes[g].set_attr(TASK_START, Some("2027-01-07"));
+    let w = id(&m, "Mauern");
+    m.nodes[w].set_attr(TASK_END, Some("2027-01-31"));
+    let s = part(&workbook(&m, &select(View::Gantt)).unwrap(), "xl/worksheets/sheet1.xml");
+    assert!(!cell(&s, "C8").contains("<f>") && value(&s, "Q8") == "46396" && value(&s, "C8") == "46394");
+    assert_eq!(value(&s, "D12"), "46418");
+    assert!(cell(&s, "D12").contains("IF(AND(C12=46408,J12=7),46418,"));
+    // im Kreis: kein Zirkelbezug
+    let (a, b) = (m.ensure_uid(id(&m, "Grundriss")), m.ensure_uid(g));
+    let first = id(&m, "Grundriss");
+    m.nodes[first].set_prop(crate::model::P_AFTER, Some(&b));
+    m.nodes[g].set_prop(crate::model::P_AFTER, Some(&a));
+    let s = part(&workbook(&m, &select(View::Gantt)).unwrap(), "xl/worksheets/sheet1.xml");
+    assert!(!cell(&s, "C7").contains("<f>") && !cell(&s, "C8").contains("<f>"));
+}
+
+#[test]
+fn axis_and_today_move_along() {
+    let at = |iso: &str| part(&workbook_on(&plan(), &select(View::Gantt), day(iso)).unwrap(), "xl/worksheets/sheet1.xml");
+    let s = at("2026-12-23");
+    assert!(cell(&s, "D2").contains("<f>TODAY()</f>") && value(&s, "D2") == "46379");
+    // heute liegt kurz vor dem ersten Termin: die Achse beginnt mit seiner Woche
+    assert!(cell(&s, "K2").contains("<f>MIN(K6:K12)</f>") && value(&s, "K2") == "46391" && value(&s, "G2") == "46379");
+    assert!(cell(&s, "N5").contains("<f>G2-WEEKDAY(G2,2)+1</f>") && value(&s, "N5") == "46377");
+    assert!(cell(&s, "O5").contains("<f>N5+1</f>") && cell(&s, "N4").contains("WEEKNUM(N5,21)") && cell(&s, "N4").contains("<v>KW 52</v>"));
+    // Monat und Jahr nur dort, wo sie wechseln
+    assert!(cell(&s, "N3").contains("<v>Dezember</v>") && cell(&s, "U3").contains("<v>Januar</v>") && cell(&s, "AB3").contains("<v></v>") && cell(&s, "U2").contains("<v>2027</v>"));
+    // weit weg: die Achse beginnt mit dem ersten Termin
+    assert_eq!(value(&at("2026-06-01"), "N5"), "46391");
+    assert_eq!(value(&at("2030-01-01"), "N5"), "46391");
+    assert!(part(&workbook(&plan(), &select(View::Gantt)).unwrap(), "xl/workbook.xml").contains("fullCalcOnLoad"));
+}
+
+#[test]
+fn lists_show_relations_and_the_dates_of_the_gantt_sheet() {
+    let mut m = plan();
+    let id = |m: &Map, t: &str| m.preorder().into_iter().find(|&i| m.nodes[i].text == t).unwrap();
+    let (a, b) = (id(&m, "Grundriss"), id(&m, "Freigabe"));
+    m.arrows.push(crate::model::Arrow { from: a, to: b, label: "braucht".into(), color: None, bend: None, look: None });
+    let book = workbook(&m, &select(View::Gantt)).unwrap();
+    let s = part(&book, "xl/worksheets/sheet2.xml");
+    // Aufgaben: Ebenen in C bis F, dann Notiz, Link, Start (I)
+    assert!(cell(&s, "I4").contains("<f>IF('Gantt'!$C$7=&quot;&quot;,&quot;&quot;,'Gantt'!$C$7)</f>") && value(&s, "I4") == "46391");
+    assert!(cell(&s, "O1").contains("Beziehung") && cell(&s, "O4").contains("→ Freigabe (braucht)") && cell(&s, "O6").contains("← Grundriss (braucht)"));
+    assert!(s.contains("<hyperlink ref=\"O4\" location=\"'Aufgaben'!B6\"/>"));
+    // bei „Alles“ steht die Liste vorne und folgt trotzdem dem Gantt-Blatt
+    let book = workbook(&m, &select(View::All)).unwrap();
+    assert_eq!(names(&book), ["Mindmap", "Gantt", "Kanban", "Karten"]);
+    assert!(part(&book, "xl/worksheets/sheet1.xml").contains("'Gantt'!$C$7") && part(&book, "xl/worksheets/sheet4.xml").contains("'Gantt'!$C$7"));
 }

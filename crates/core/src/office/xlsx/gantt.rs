@@ -2,106 +2,41 @@
 //! Fortschritt, Wochenenden und Heute-Linie sind bedingte Formate, Sammelzeilen und Arbeitstage
 //! Formeln. Ändert man in Excel einen Termin, ziehen alle nach.
 
+use super::after::After;
+use super::axis::{header, Axis, Scale};
 use super::book::Look;
 use super::*;
-use crate::more::{day_number, workdays};
-use crate::plan::{day_iso, Row};
+use crate::more::workdays;
+use crate::plan::Row;
 use std::collections::HashMap;
 
-/// Einteilung der Zeitachse.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Scale {
-    Days,
-    Weeks,
-    Months,
+pub(super) const TODAY: Color32 = Color32::from_rgb(0xE5, 0x48, 0x4D);
+pub(super) const LATE: Color32 = Color32::from_rgb(0xC4, 0x2B, 0x1C);
+
+/// Spalten der Tabelle links.
+pub(super) struct Columns {
+    /// Vorgänger, frühester eigener Start, Dauer
+    pub after: Option<usize>,
+    pub plan: Option<usize>,
+    /// ausgeblendet: erster Tag, letzter Tag, Gewicht in Arbeitstagen, mit Vorgängern auch der erste freie Tag
+    pub from: usize,
+    pub time: usize,
 }
 
-impl Scale {
-    /// Erster Tag des Abschnitts, in dem `day` liegt.
-    fn floor(self, day: i64) -> i64 {
-        match self {
-            Scale::Days => day,
-            Scale::Weeks => day - (day + 3).rem_euclid(7),
-            Scale::Months => day - civil(day).2 + 1,
-        }
-    }
-    fn next(self, day: i64) -> i64 {
-        match self {
-            Scale::Days => day + 1,
-            Scale::Weeks => day + 7,
-            Scale::Months => self.floor(day + 31),
-        }
-    }
-    /// Beginn des nächsten Abschnitts als Formel.
-    fn next_formula(self, cell: &str) -> String {
-        match self {
-            Scale::Days => format!("{cell}+1"),
-            Scale::Weeks => format!("{cell}+7"),
-            Scale::Months => format!("EDATE({cell},1)"),
-        }
+impl Columns {
+    /// Spalte mit dem ersten Tag nach allen Vorgängern.
+    pub fn free(&self) -> usize {
+        self.from + 3
     }
 }
 
-const MONTHS: [&str; 12] = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-const TODAY: Color32 = Color32::from_rgb(0xE5, 0x48, 0x4D);
-const LATE: Color32 = Color32::from_rgb(0xC4, 0x2B, 0x1C);
-
-/// Jahr, Monat, Tag einer Tagnummer.
-fn civil(day: i64) -> (i64, usize, i64) {
-    let iso = day_iso(day);
-    let mut p = iso.split('-').filter_map(|t| t.parse::<i64>().ok());
-    (p.next().unwrap_or(1970), p.next().unwrap_or(1) as usize, p.next().unwrap_or(1))
-}
-
-/// Kalenderwoche nach ISO 8601: die Woche gehört zum Jahr ihres Donnerstags.
-fn iso_week(day: i64) -> i64 {
-    let thursday = Scale::Weeks.floor(day) + 3;
-    let first = day_number(&format!("{:04}-01-01", civil(thursday).0)).unwrap_or(thursday);
-    (thursday - first) / 7 + 1
-}
-
-/// Zeitachse: erster Tag jedes Abschnitts.
-fn axis(rows: &[Row], sel: &Selection) -> (Scale, Vec<i64>) {
-    let day = |t: &Option<String>| t.as_deref().and_then(day_number);
-    let first = rows.iter().filter_map(|r| r.start.into_iter().chain(r.end).min()).min().unwrap_or(0);
-    let last = rows.iter().filter_map(|r| r.start.into_iter().chain(r.end).max()).max().unwrap_or(first);
-    let (from, to) = (day(&sel.from), day(&sel.to));
-    // ein gewählter Zeitraum gilt genau, außer er beginnt oder endet Jahre neben den Aufgaben
-    let start = from.filter(|&f| f > first - 3000);
-    let end = to.filter(|&t| t < last + 3000);
-    let length = end.unwrap_or(last) - start.unwrap_or(first);
-    let scale = if length <= 200 { Scale::Days } else if length <= 1100 { Scale::Weeks } else { Scale::Months };
-    // sonst ganze Wochen und dahinter Platz für Verschiebungen
-    let start = start.unwrap_or_else(|| Scale::Weeks.floor(first));
-    let spare = match scale {
-        Scale::Days => 7,
-        Scale::Weeks => 56,
-        Scale::Months => 180,
-    };
-    let end = end.unwrap_or_else(|| Scale::Weeks.floor(last + spare) + 6);
-    let mut v = vec![scale.floor(start)];
-    while let Some(next) = v.last().map(|&d| scale.next(d)).filter(|&n| n <= end) {
-        v.push(next);
-    }
-    (scale, v)
-}
-
-/// Spalten der Tabelle links; `usize::MAX` = nicht dabei.
-struct Columns {
-    after: Option<usize>,
-    plan: Option<usize>,
-    /// ausgeblendet: erster Tag, letzter Tag, Gewicht in Arbeitstagen
-    from: usize,
-    time: usize,
-}
-
-const NO: usize = 0;
-const NAME: usize = 1;
-const START: usize = 2;
-const END: usize = 3;
-const DAYS: usize = 4;
-const OWNER: usize = 5;
-const DONE: usize = 6;
+pub(super) const NO: usize = 0;
+pub(super) const NAME: usize = 1;
+pub(super) const START: usize = 2;
+pub(super) const END: usize = 3;
+pub(super) const DAYS: usize = 4;
+pub(super) const OWNER: usize = 5;
+pub(super) const DONE: usize = 6;
 
 /// Zeilen `list` als Bezüge auf Spalte `c`, zusammenhängende als Bereich.
 fn runs(list: &[usize]) -> Vec<(usize, usize)> {
@@ -115,10 +50,11 @@ fn runs(list: &[usize]) -> Vec<(usize, usize)> {
     v
 }
 
-pub(super) fn sheet(book: &mut Book, map: &Map, rows: &[Row], sel: &Selection) -> R<Sheet> {
-    let Timeline { today, year, weeks } = sel.timeline;
-    let (scale, axis) = axis(rows, sel);
-    let links = crate::plan::links(map);
+/// Das Blatt und die Zeile jeder Aufgabe darin.
+pub(super) fn sheet(book: &mut Book, map: &Map, rows: &[Row], sel: &Selection, today: i64) -> R<(Sheet, HashMap<NodeId, usize>)> {
+    let Timeline { year, weeks, .. } = sel.timeline;
+    let axis = Axis::new(rows, sel, today);
+    let links = After::new(map, rows);
     let has_plan = rows.iter().any(|r| !r.summary && crate::plan::baseline(&map.nodes[r.id]).is_some());
     let mut next = DONE + 1;
     let mut take = |on: bool, n: usize| {
@@ -126,13 +62,13 @@ pub(super) fn sheet(book: &mut Book, map: &Map, rows: &[Row], sel: &Selection) -
         next += if on { n } else { 0 };
         on.then_some(at)
     };
-    let after = take(!links.is_empty(), 1);
+    let after = take(!links.is_empty(), 3);
     let plan = take(has_plan, 3);
     let from = next;
-    let cols = Columns { after, plan, from, time: from + 3 };
+    let cols = Columns { after, plan, from, time: from + if after.is_some() { 4 } else { 3 } };
 
     let mut s = Sheet { grid: true, tab: Some(Color32::from_rgb(0x00, 0x83, 0x8A)), ..Default::default() };
-    let head = header(book, &mut s, &cols, scale, &axis, (year, weeks));
+    let head = header(book, &mut s, &cols, &axis, (year, weeks), rows.len());
     let first = head + 1;
     s.freeze = (NAME + 1, head);
     s.titles = Some((2, head));
@@ -160,105 +96,25 @@ pub(super) fn sheet(book: &mut Book, map: &Map, rows: &[Row], sel: &Selection) -
         weight.insert(at, w);
     }
     let none = Vec::new();
+    let placed: HashMap<NodeId, (usize, Row)> = rows.iter().map(|r| (r.id, (row_of[&r.id], *r))).collect();
     for r in rows {
         let at = row_of[&r.id];
         s.outline(at, level.get(&r.id).copied().unwrap_or(0));
-        row(book, &mut s, map, r, &cols, (at, weight[&at], if r.summary { under.get(&r.id).unwrap_or(&none) } else { &none }));
-        if let Some(c) = cols.after {
-            let names: Vec<String> = links
-                .iter()
-                .filter(|l| l.to == r.id)
-                .map(|l| {
-                    let name = map.number(l.from).unwrap_or_else(|| one_line(&map.nodes[l.from].text));
-                    if l.lag > 0 { format!("{name} +{} AT", l.lag) } else { name }
-                })
-                .collect();
-            s.text(book, at, c, &names.join("; "), &Style::default());
-        }
+        let linked = links.cells(book, &mut s, map, r, &cols, &placed);
+        row(book, &mut s, map, r, &cols, (at, weight[&at], if r.summary { under.get(&r.id).unwrap_or(&none) } else { &none }), linked);
     }
-    bars(book, &mut s, map, rows, &cols, &Chart { scale, axis: &axis, head, first, today });
-    Ok(s)
+    let chart = Chart { axis: &axis, head, first };
+    today_line(book, &mut s, rows, &cols, &chart);
+    if !links.is_empty() {
+        links.lines(book, &mut s, &cols, &placed, &chart);
+    }
+    bars(book, &mut s, map, rows, &cols, &chart);
+    Ok((s, rows.iter().filter(|r| !r.summary).map(|r| (r.id, row_of[&r.id])).collect()))
 }
 
-/// Kopfzeilen: Jahr, Monat, Kalenderwoche und Tag, links die Namen der Spalten. Gibt die letzte zurück.
-fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, scale: Scale, axis: &[i64], (year, weeks): (bool, bool)) -> usize {
-    let year = year || scale == Scale::Months;
-    let weeks = weeks && scale != Scale::Months;
-    let month = scale != Scale::Months;
-    let head = 2 + usize::from(year) + usize::from(month) + usize::from(weeks);
-    let band = Style { align: "left", ..list::HEAD };
-    // zusammengehörige Abschnitte verbinden und einmal beschriften
-    let mut group = |r: usize, key: &dyn Fn(i64) -> i64, label: &dyn Fn(i64, usize) -> String, style: &Style| {
-        let mut a = 0;
-        while a < axis.len() {
-            let b = (a..axis.len()).take_while(|&i| key(axis[i]) == key(axis[a])).last().unwrap_or(a);
-            s.text(book, r, cols.time + a, &label(axis[a], b - a + 1), style);
-            for i in a + 1..=b {
-                s.blank(book, r, cols.time + i, style);
-            }
-            s.merge(r, cols.time + a, cols.time + b);
-            a = b + 1;
-        }
-    };
-    let mut r = 2;
-    if year {
-        group(r, &|d| civil(d).0, &|d, _| civil(d).0.to_string(), &band);
-        r += 1;
-    }
-    if month {
-        let label = |d: i64, n: usize| {
-            let (y, m, _) = civil(d);
-            let name = MONTHS[(m - 1).min(11)];
-            // schmale Monate am Rand abkürzen, sonst schneidet Excel mitten im Wort ab
-            let name: String = if n * if scale == Scale::Days { 3 } else { 6 } < name.len() + if year { 1 } else { 6 } { name.chars().take(3).collect() } else { name.into() };
-            if year { name } else { format!("{name} {y}") }
-        };
-        group(r, &|d| civil(d).0 * 12 + civil(d).1 as i64, &label, &band);
-        r += 1;
-    }
-    let small = Style { bold: false, size: 9, align: "center", ..list::HEAD };
-    if weeks {
-        group(r, &|d| Scale::Weeks.floor(d), &|d, n| if n >= 3 || scale == Scale::Weeks { format!("KW {}", iso_week(d)) } else { iso_week(d).to_string() }, &small);
-    }
-    let format = match scale {
-        Scale::Days => "d",
-        Scale::Weeks => "dd\\.mm\\.",
-        Scale::Months => "mmm",
-    };
-    for (i, &d) in axis.iter().enumerate() {
-        s.number(book, head, cols.time + i, serial(d) as f64, &Style { num: format, ..small });
-    }
-    s.width(NO, NO, 7.0);
-    s.width(NAME, NAME, 42.0);
-    s.width(START, END, 11.5);
-    s.width(DAYS, DAYS, 12.0);
-    s.width(OWNER, OWNER, 18.0);
-    s.width(DONE, DONE, 11.0);
-    let mut names = vec![(NO, "Nr."), (NAME, "Aufgabe"), (START, TASK_START), (END, TASK_END), (DAYS, "Arbeitstage"), (OWNER, TASK_OWNER), (DONE, TASK_PROGRESS)];
-    if let Some(c) = cols.after {
-        s.width(c, c, 14.0);
-        names.push((c, "Vorgänger"));
-    }
-    if let Some(c) = cols.plan {
-        s.width(c, c + 2, 12.0);
-        names.extend([(c, "Plan Start"), (c + 1, "Plan Ende"), (c + 2, "Verzug (AT)")]);
-    }
-    s.hide(cols.from, cols.from + 2);
-    names.extend([(cols.from, "Balken von"), (cols.from + 1, "Balken bis"), (cols.from + 2, "Gewicht")]);
-    let w = match scale {
-        Scale::Days => 3.2,
-        Scale::Weeks => 6.6,
-        Scale::Months => 5.6,
-    };
-    s.width(cols.time, cols.time + axis.len() - 1, w);
-    for (c, name) in names {
-        s.text(book, head, c, name, &list::HEAD);
-    }
-    head
-}
-
-/// Eine Zeile der Tabelle. `under`: Zeilen direkt unter einer Sammelzeile.
-fn row(book: &mut Book, s: &mut Sheet, map: &Map, r: &Row, cols: &Columns, (at, weight, under): (usize, f64, &[usize])) {
+/// Eine Zeile der Tabelle. `under`: Zeilen direkt unter einer Sammelzeile, `start` und `end`: Formeln
+/// einer Aufgabe, die ihren Vorgängern folgt.
+fn row(book: &mut Book, s: &mut Sheet, map: &Map, r: &Row, cols: &Columns, (at, weight, under): (usize, f64, &[usize]), (start, end): (Option<String>, Option<String>)) {
     let n = &map.nodes[r.id];
     let depth = map.depth(r.id);
     let plain = Style { bold: r.summary, ..Default::default() };
@@ -285,8 +141,12 @@ fn row(book: &mut Book, s: &mut Sheet, map: &Map, r: &Row, cols: &Columns, (at, 
         put(s, book, START, format!("MIN({})", list(from)), ser(a), &date);
         put(s, book, END, format!("MAX({})", list(to)), ser(b), &date);
     } else {
-        put_date(s, book, at, START, n.attr(TASK_START), &date);
-        put_date(s, book, at, END, n.attr(TASK_END), &date);
+        for (c, f, now, key) in [(START, start, a, TASK_START), (END, end, b, TASK_END)] {
+            match f {
+                Some(f) => s.formula(book, at, c, (&f, ser(now)), &date),
+                None => put_date(s, book, at, c, n.attr(key), &date),
+            }
+        }
     }
     let (sc, ec, fc, tc) = (cell(START), cell(END), cell(from), cell(to));
     let both = r.start.is_some() && r.end.is_some();
@@ -313,12 +173,11 @@ fn row(book: &mut Book, s: &mut Sheet, map: &Map, r: &Row, cols: &Columns, (at, 
     put(s, book, share, if r.summary { format!("SUM({})", list(share)) } else { own }, Some(weight), &Style::default());
 }
 
-struct Chart<'a> {
-    scale: Scale,
-    axis: &'a [i64],
-    head: usize,
-    first: usize,
-    today: bool,
+pub(super) struct Chart<'a> {
+    pub axis: &'a Axis,
+    pub head: usize,
+    /// erste Zeile mit einer Aufgabe
+    pub first: usize,
 }
 
 /// Art eines Balkens; Zeilen gleicher Art und Farbe teilen sich ihre bedingten Formate.
@@ -329,19 +188,27 @@ enum Kind {
     Milestone,
 }
 
+/// Senkrechter Strich beim heutigen Tag, sein Kopf ist rot.
+fn today_line(book: &mut Book, s: &mut Sheet, rows: &[Row], cols: &Columns, ch: &Chart) {
+    if ch.axis.today.is_none() {
+        return;
+    }
+    let (c0, c1) = (cols.time, cols.time + ch.axis.days.len() - 1);
+    let day = format!("{}${}", col_name(c0), ch.head);
+    let f = format!("AND(TODAY()>={day},TODAY()<{})", ch.axis.scale.next_formula(&day));
+    let look = book.look(Look { left: Some(TODAY), ..Default::default() });
+    s.when(&format!("{}:{}", Sheet::at(ch.first, c0), Sheet::at(ch.first + rows.len() - 1, c1)), &f, look);
+    let look = book.look(Look { text: Some(Color32::WHITE), fill: Some(TODAY), ..Default::default() });
+    s.when(&format!("{}:{}", Sheet::at(ch.head, c0), Sheet::at(ch.head, c1)), &f, look);
+}
+
 fn bars(book: &mut Book, s: &mut Sheet, map: &Map, rows: &[Row], cols: &Columns, ch: &Chart) {
     let last_row = ch.first + rows.len() - 1;
-    let (c0, c1) = (cols.time, cols.time + ch.axis.len() - 1);
+    let (c0, c1) = (cols.time, cols.time + ch.axis.days.len() - 1);
     let day = format!("{}${}", col_name(c0), ch.head);
-    let next = ch.scale.next_formula(&day);
+    let next = ch.axis.scale.next_formula(&day);
     let area = |a: usize, b: usize| format!("{}:{}", Sheet::at(a, c0), Sheet::at(b, c1));
     let refs = |r: usize| (format!("${}{r}", col_name(cols.from)), format!("${}{r}", col_name(cols.from + 1)), format!("${}{r}", col_name(DONE)));
-    if ch.today {
-        let look = book.look(Look { left: Some(TODAY), ..Default::default() });
-        s.when(&format!("{}:{}", Sheet::at(ch.first, c0), Sheet::at(last_row, c1)), &format!("AND(TODAY()>={day},TODAY()<{next})"), look);
-        let look = book.look(Look { text: Some(Color32::WHITE), fill: Some(TODAY), ..Default::default() });
-        s.when(&format!("{}:{}", Sheet::at(ch.head, c0), Sheet::at(ch.head, c1)), &format!("AND(TODAY()>={day},TODAY()<{next})"), look);
-    }
     let kind = |r: &Row| (if r.summary { Kind::Summary } else if crate::more::is_milestone(&map.nodes[r.id]) { Kind::Milestone } else { Kind::Task }, color_of(map, r.id));
     let mut a = 0;
     while a < rows.len() {
@@ -352,11 +219,11 @@ fn bars(book: &mut Book, s: &mut Sheet, map: &Map, rows: &[Row], cols: &Columns,
         if k == Kind::Milestone {
             for (r, row) in (ra..=rb).zip(&rows[a..=b]) {
                 let end = row.end.or(row.start).unwrap_or(0);
-                for (i, &d) in ch.axis.iter().enumerate() {
+                for (i, &d) in ch.axis.days.iter().enumerate() {
                     let at = format!("{}${}", col_name(c0 + i), ch.head);
                     let to = refs(r).1;
-                    let now = if (d..ch.scale.next(d)).contains(&end) { "◆" } else { "" };
-                    s.text_formula(book, r, c0 + i, (&format!("IF(AND({to}>={at},{to}<{}),\"◆\",\"\")", ch.scale.next_formula(&at)), now), &Style { color: Some(color), align: "center", size: 12, ..Default::default() });
+                    let now = if (d..ch.axis.scale.next(d)).contains(&end) { "◆" } else { "" };
+                    s.text_formula(book, r, c0 + i, (&format!("IF(AND({to}>={at},{to}<{}),\"◆\",\"\")", ch.axis.scale.next_formula(&at)), now), &Style { color: Some(color), align: "center", size: 12, ..Default::default() });
                 }
             }
         } else {
@@ -373,8 +240,11 @@ fn bars(book: &mut Book, s: &mut Sheet, map: &Map, rows: &[Row], cols: &Columns,
         }
         a = b + 1;
     }
-    if ch.scale == Scale::Days {
+    if ch.axis.scale == Scale::Days {
         let look = book.look(Look { fill: Some(Color32::from_rgb(0xF0, 0xF0, 0xF0)), ..Default::default() });
         s.when(&area(ch.first, last_row), &format!("WEEKDAY({day},2)>5"), look);
+        // Monatswechsel, nur im Kopf: quer durch die Balken würde er stören
+        let look = book.look(Look { left: Some(Color32::from_rgb(0xA0, 0xA0, 0xA0)), ..Default::default() });
+        s.when(&area(ch.head, ch.head), &format!("DAY({day})=1"), look);
     }
 }

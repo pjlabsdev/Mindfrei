@@ -8,12 +8,16 @@ use crate::export::{Selection, Timeline, View};
 use crate::model::{Node, NodeId};
 use ecolor::Color32;
 
+mod after;
+mod axis;
 mod board;
 mod book;
 mod gantt;
 mod list;
+mod refs;
 mod sheet;
 use book::Book;
+use refs::{put_task, Plan, Relations};
 use sheet::{col_name, Border, Sheet, Style};
 #[cfg(test)]
 mod tests;
@@ -27,7 +31,7 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
 pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
     let mut book = Book::default();
     for (title, map) in pages {
-        let sheet = list::sheet(&mut book, map)?;
+        let sheet = list::sheet(&mut book, map, None)?;
         book.add(title, sheet);
     }
     book.finish()
@@ -36,6 +40,11 @@ pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
 /// Arbeitsmappe mit den gewählten Ansichten: Gantt-Diagramm und Kanban-Tafel als eigene Blätter,
 /// jeweils mit einer Liste dahinter, alles andere als Liste der Punkte.
 pub fn workbook(map: &Map, sel: &Selection) -> R<Vec<u8>> {
+    workbook_on(map, sel, crate::model::today_day())
+}
+
+/// [`workbook`] an einem bestimmten Tag.
+fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
     let mut map = map.clone();
     keep_colors(&mut map);
     // ein einzelner Ast wird zur eigenen Map: seine Unterpunkte behalten seine Farbe
@@ -58,6 +67,11 @@ pub fn workbook(map: &Map, sel: &Selection) -> R<Vec<u8>> {
     if singles.iter().any(|s| s.view == View::Kanban) {
         singles.retain(|s| s.view != View::Brainstorm);
     }
+    // Listen und Karten holen ihre Termine aus dem Gantt-Blatt, deshalb kommt es zuerst dran; die Liste
+    // der Punkte steht trotzdem vor ihm
+    let mut plans: Vec<Plan> = Vec::new();
+    let list_first = singles.first().is_some_and(|s| !matches!(s.view, View::Gantt | View::Kanban | View::Brainstorm));
+    singles.sort_by_key(|s| s.view != View::Gantt);
     for one in singles {
         let kind = match one.view {
             View::Gantt | View::Kanban | View::Brainstorm => one.view,
@@ -68,19 +82,21 @@ pub fn workbook(map: &Map, sel: &Selection) -> R<Vec<u8>> {
         let (part, scope) = one.apply(&map, true)?;
         let pages = crate::export::pages(&part, scope);
         let name = |base: &str, title: &str| if pages.len() > 1 { format!("{base} – {title}") } else { base.to_string() };
-        for (title, page) in &pages {
+        for (i, (title, page)) in pages.iter().enumerate() {
+            let plan = plans.iter().find(|p| p.title == *title);
             match kind {
                 View::Gantt => {
                     let rows = crate::plan::rows(page, |id| crate::plan::dates_of(&page.nodes[id]), &Default::default());
                     if rows.is_empty() {
                         continue;
                     }
-                    let sheet = gantt::sheet(&mut book, page, &rows, &one)?;
-                    book.add(&name("Gantt", title), sheet);
+                    let (sheet, placed) = gantt::sheet(&mut book, page, &rows, &one, today)?;
+                    let plan = Plan::new(&book.add(&name("Gantt", title), sheet), title, page, placed);
                     if !all {
-                        let sheet = list::sheet(&mut book, page)?;
+                        let sheet = list::sheet(&mut book, page, Some(&plan))?;
                         book.add(&name("Aufgaben", title), sheet);
                     }
+                    plans.push(plan);
                 }
                 View::Kanban | View::Brainstorm => {
                     if page.nodes[page.root].children.is_empty() {
@@ -88,13 +104,14 @@ pub fn workbook(map: &Map, sel: &Selection) -> R<Vec<u8>> {
                     }
                     let sheet = board::board(&mut book, page)?;
                     book.add(&name(if kind == View::Kanban { "Kanban" } else { "Brainstorming" }, title), sheet);
-                    let sheet = board::cards(&mut book, page)?;
+                    let sheet = board::cards(&mut book, page, plan)?;
                     book.add(&name("Karten", title), sheet);
                 }
                 _ => {
                     listed = true;
-                    let sheet = list::sheet(&mut book, page)?;
-                    book.add(if pages.len() > 1 { title } else { "Mindmap" }, sheet);
+                    let sheet = list::sheet(&mut book, page, plan)?;
+                    let at = if list_first { i } else { book.len() };
+                    book.insert(at, if pages.len() > 1 { title } else { "Mindmap" }, sheet);
                 }
             }
         }

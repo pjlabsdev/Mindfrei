@@ -121,6 +121,10 @@ pub(super) struct Sheet {
     pub(super) formats: String,
     pub(super) rules: usize,
     pub(super) links: Vec<(String, String)>,
+    /// Sprünge zu einer anderen Zelle dieses Blatts
+    pub(super) jumps: Vec<(String, String)>,
+    /// Hinweise, die Excel beim Anklicken einer Zelle zeigt: Zellen je Titel und Text
+    pub(super) hints: Vec<((&'static str, &'static str), Vec<String>)>,
     /// letzte Zeile und Spalte der Liste mit Filterknöpfen (sie beginnt in A1)
     pub filter: Option<(usize, usize)>,
     /// so viele Spalten und Zeilen bleiben beim Rollen stehen
@@ -202,6 +206,22 @@ impl Sheet {
         }
     }
 
+    /// Klick auf die Zelle springt nach `to`.
+    pub fn jump(&mut self, r: usize, c: usize, to: String) {
+        if self.links.len() + self.jumps.len() < MAX_LINKS {
+            self.jumps.push((Self::at(r, c), to));
+        }
+    }
+
+    /// Hinweis zu einer Zelle; Titel höchstens 32, Text höchstens 255 Zeichen.
+    pub fn hint(&mut self, r: usize, c: usize, title: &'static str, text: &'static str) {
+        let at = Self::at(r, c);
+        match self.hints.iter_mut().find(|(k, _)| *k == (title, text)) {
+            Some((_, v)) => v.push(at),
+            None => self.hints.push(((title, text), vec![at])),
+        }
+    }
+
     pub fn width(&mut self, from: usize, to: usize, width: f32) {
         self.cols.push(Cols { from, to, width, hidden: false });
     }
@@ -246,7 +266,7 @@ impl Sheet {
     }
 
     /// Das Blatt als XML; die Reihenfolge der Abschnitte schreibt das Format vor.
-    pub(super) fn xml(&self, first: bool) -> String {
+    pub(super) fn xml(&self, first: bool, name: &str) -> String {
         let last_row = self.lines.keys().last().copied().unwrap_or(1);
         let last_col = self.lines.values().filter_map(|l| l.cells.keys().last()).max().copied().unwrap_or(0);
         let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheetPr>");
@@ -303,8 +323,18 @@ impl Sheet {
             s.push_str("</mergeCells>");
         }
         s.push_str(&self.formats);
-        if !self.links.is_empty() {
+        if !self.hints.is_empty() {
+            s.push_str(&format!("<dataValidations count=\"{}\">", self.hints.len()));
+            for ((title, text), at) in &self.hints {
+                s.push_str(&format!("<dataValidation allowBlank=\"1\" showInputMessage=\"1\" promptTitle=\"{}\" prompt=\"{}\" sqref=\"{}\"/>", xa(title), xa(text), at.join(" ")));
+            }
+            s.push_str("</dataValidations>");
+        }
+        if !self.links.is_empty() || !self.jumps.is_empty() {
             s.push_str("<hyperlinks>");
+            for (at, to) in &self.jumps {
+                s.push_str(&format!("<hyperlink ref=\"{at}\" location=\"{}\"/>", xa(&format!("{name}!{to}"))));
+            }
             for (i, (at, _)) in self.links.iter().enumerate() {
                 s.push_str(&format!("<hyperlink ref=\"{at}\" r:id=\"rId{}\"/>", i + 1));
             }
