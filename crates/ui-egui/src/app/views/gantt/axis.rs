@@ -39,6 +39,40 @@ impl Default for GanttShow {
 }
 
 impl GanttShow {
+    /// Beim Export ausdrücklich verlangte Darstellung übernehmen; der Rest bleibt wie eingestellt.
+    pub(in crate::app) fn with(mut self, look: &mindfrei_core::export::GanttLook) -> Self {
+        use mindfrei_core::export::{GanttScale, GanttSummary};
+        if let Some(s) = look.scale {
+            let id = match s {
+                GanttScale::Fit => "view.ganttScaleFit",
+                GanttScale::Days => "view.ganttScaleDays",
+                GanttScale::Weeks => "view.ganttScaleWeeks",
+                GanttScale::Months => "view.ganttScaleMonths",
+            };
+            self.day_w = SCALES.iter().find(|s| s.0 == id).map_or(0.0, |s| s.2);
+        }
+        if let Some(s) = look.summary {
+            self.summary.show = s != GanttSummary::None;
+            match s {
+                GanttSummary::None => {}
+                GanttSummary::Line => self.summary.shape = SummaryShape::Line,
+                GanttSummary::Slim => self.summary.shape = SummaryShape::Slim,
+                GanttSummary::Bold => self.summary.shape = SummaryShape::Bold,
+            }
+        }
+        for (slot, v) in [
+            (&mut self.week_label, look.week_label),
+            (&mut self.critical, look.critical),
+            (&mut self.baseline, look.baseline),
+            (&mut self.overdue, look.overdue),
+            (&mut self.summary.grey, look.summary_grey),
+            (&mut self.summary.progress, look.summary_progress),
+        ] {
+            *slot = v.unwrap_or(*slot);
+        }
+        self
+    }
+
     fn year_h(&self) -> f32 {
         if self.year { 18.0 } else { 0.0 }
     }

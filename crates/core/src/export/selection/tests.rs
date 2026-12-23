@@ -1,4 +1,5 @@
 use super::*;
+use crate::export::{GanttScale, GanttSummary};
 use serde_json::json;
 
 /// Wurzel mit Ästen A (A1 → A1a, A2) und B (B1); A1 und B1 sind Aufgaben.
@@ -65,6 +66,10 @@ fn wrong_values_are_reported() {
         json!({"from": "irgendwann"}),
         json!({"from": "2026-02-01", "to": "2026-01-01"}),
         json!({"timeline": ["monat"]}),
+        json!({"gantt": true}),
+        json!({"gantt": {"critical": "ja"}}),
+        json!({"gantt": {"scale": "jahre"}}),
+        json!({"gantt": {"farbe": true}}),
     ] {
         assert!(sel(&s, p.clone()).is_err(), "{p}");
     }
@@ -72,6 +77,8 @@ fn wrong_values_are_reported() {
     let v = sel(&s, json!({"from": "30.12.2026", "view": null, "timeline": ["weeks"]})).unwrap();
     assert_eq!(v.from.as_deref(), Some("2026-12-30"));
     assert_eq!(v.timeline, Timeline { today: false, year: false, weeks: true });
+    let v = sel(&s, json!({"gantt": {"scale": "weeks", "critical": true, "summary": "bold", "overdue": null}})).unwrap();
+    assert_eq!(v.gantt, GanttLook { scale: Some(GanttScale::Weeks), critical: Some(true), summary: Some(GanttSummary::Bold), ..Default::default() });
 }
 
 #[test]

@@ -3,7 +3,7 @@
 //! [`Selection::apply`] macht daraus eine Map, die nur noch das Gewählte enthält. So gilt die Auswahl
 //! für jedes Format gleich, ob gezeichnet oder als Text.
 
-use super::{Part, Scope, SheetPick, View, PER_SHEET};
+use super::{GanttLook, Part, Scope, SheetPick, View, PER_SHEET};
 use crate::engine::{Result, Session};
 use crate::model::{Map, NodeId, Page, COMMENT, P_ATTACH, P_MILESTONE, P_REMIND, TAGS, TASK_END, TASK_KEYS, TASK_START};
 use serde_json::Value as Json;
@@ -42,6 +42,8 @@ pub struct Selection {
     pub from: Option<String>,
     pub to: Option<String>,
     pub timeline: Timeline,
+    /// Zeitskala, Sammelbalken und Hervorhebungen des Gantt-Diagramms
+    pub gantt: GanttLook,
     /// alle Seiten der Map mit der Seiteneinrichtung der aktuellen
     pub same_setup: bool,
     /// Bilder als ganzes Blatt mit Rand, Rahmen und Schriftkopf (PDF immer)
@@ -61,7 +63,7 @@ impl From<Scope> for Selection {
 }
 
 /// Parameter von `file.export`, die eine [`Selection`] beschreiben (auch für das MCP-Werkzeug).
-pub const SELECTION_KEYS: [&str; 14] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "sameSetup", "onSheet", "sheets", "perSheet", "paper"];
+pub const SELECTION_KEYS: [&str; 15] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "gantt", "sameSetup", "onSheet", "sheets", "perSheet", "paper"];
 
 impl Selection {
     /// Liest die Auswahl aus Befehlsparametern; `all` = Vorgabe für die Seiten.
@@ -168,6 +170,7 @@ impl Selection {
                 }
             }
         }
+        sel.gantt = GanttLook::from_json(p.get("gantt"))?;
         for (key, slot) in [("sameSetup", &mut sel.same_setup), ("onSheet", &mut sel.on_sheet)] {
             if let Some(v) = p.get(key).filter(|v| !v.is_null()) {
                 *slot = v.as_bool().ok_or_else(|| format!("`{key}`: true/false erwartet"))?;

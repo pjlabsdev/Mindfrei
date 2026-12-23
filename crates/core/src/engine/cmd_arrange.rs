@@ -253,7 +253,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Importieren",
             menu: &["Datei"],
             shortcut: None,
-            params: "{path: string} – .mm, .emmx, .xmind, .mmap, .itmz, .smmx, .mindnode, .mup, .opml, .md, .txt",
+            params: "{path: string} – .mm, .emmx, .xmind, .mmap, .itmz, .smmx, .mindnode, .mup, .opml, .md, .txt, .km, .json, .html, .docx, .pdf (Lesezeichen)",
             enabled: always,
             run: |s, p| {
                 let path = str_param(p, "path").ok_or("`path` fehlt")?;
@@ -301,7 +301,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.pages", "Seiten", [], None, "{} – alle Seiten der Datei", always, |s, _| {
             Ok(json!({"current": s.map.page_index, "pages": s.map.page_titles()}))
         }),
-        cmd!(query "inspect.page", "Papierformat lesen", [], None, "{} – Papier, Ausrichtung, Ränder, Farbe, Maßstab und Hilfslinien (Namen wie bei style.paper); Raster: inspect.grid", always, |s, _| {
+        cmd!(query "inspect.page", "Papierformat lesen", [], None, "{} – Papier, Ausrichtung, Ränder, Farbe, Maßstab, Rahmen, Schriftkopf mit allen Feldern und Hilfslinien (Namen wie bei style.paper; paper ist none, solange die Arbeitsfläche kein Blatt zeigt, gedruckt wird auf printPaper); Raster: inspect.grid", always, |s, _| {
             let ps = s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             let mut v = ps.describe();
             v["color"] = json!(s.map.style.background);

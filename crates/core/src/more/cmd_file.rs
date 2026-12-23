@@ -114,7 +114,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Err("geht hier nicht".into())
         }
     }),
-    cmd!(query "file.exportBatch", "Stapelexport", ["Datei"], None, "{files: [Pfade], format: wie file.export, dir: Zielordner, pages?: current|all (Standard all), view?, levels?, unfold?, omit?, from?, to?, timeline? wie file.export} – jede Datei einzeln exportieren; vorhandene oder doppelte Namen bekommen „ (2)“, written = alle geschriebenen Dateien, exported = Zahl der Eingaben", always, |_, p| {
+    cmd!(query "file.exportBatch", "Stapelexport", ["Datei"], None, "{files: [Pfade], format: wie file.export, dir: Zielordner, pages?: current|all (Standard all), view?, levels?, unfold?, omit?, from?, to?, timeline?, gantt? wie file.export} – jede Datei einzeln exportieren; vorhandene oder doppelte Namen bekommen „ (2)“, written = alle geschriebenen Dateien, exported = Zahl der Eingaben", always, |_, p| {
         let files: Vec<String> = p.get("files").and_then(Json::as_array).ok_or("`files` fehlt")?.iter().filter_map(|v| v.as_str().map(String::from)).collect();
         let fmt = str_param(p, "format").ok_or("`format` fehlt")?.to_lowercase();
         let dir = str_param(p, "dir").ok_or("`dir` fehlt")?;

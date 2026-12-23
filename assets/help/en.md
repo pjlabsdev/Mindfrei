@@ -668,7 +668,7 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 
 `mindfrei-cli mcp plan.mm` starts an MCP server over standard input and output. AI assistants that support the Model Context Protocol can then read and edit maps.
 
-The assistant sees all properties of the topics, the relationships and the design. The ready-made setup to copy is under **File › Settings › Advanced**.
+The assistant sees all properties of the topics, the relationships and the design. The ready-made setup to copy is under **File › Settings › Advanced**. Newer features are open to it as well, such as the schedule, frame and title block, tables, spell check and macros. When it exports the Gantt chart, it can choose the time scale, critical path and summary bars itself.
 
 The assistant works on the saved file, not in the open window. If it or another program has changed the file while it is open here, Mindfrei asks when saving: **Save under another name** keeps both versions, **Overwrite** replaces the other one. Likewise, the assistant does not simply overwrite your changes.
 

@@ -668,7 +668,7 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 
 `mindfrei-cli mcp plan.mm` démarre un serveur MCP sur l’entrée et la sortie standard. Les assistants d’IA compatibles avec le Model Context Protocol peuvent alors lire et modifier des cartes.
 
-L’assistant voit toutes les propriétés des sujets, les relations et la mise en forme. Le réglage prêt à copier se trouve à la page **Avancé** des paramètres.
+L’assistant voit toutes les propriétés des sujets, les relations et la mise en forme. Le réglage prêt à copier se trouve à la page **Avancé** des paramètres. Les fonctions plus récentes lui sont aussi ouvertes, par exemple le planning, le cadre et le cartouche, les tableaux, l’orthographe et les macros. À l’export du diagramme de Gantt, il peut choisir l’échelle de temps, le chemin critique et les barres récapitulatives.
 
 L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte. Si lui ou un autre programme a modifié le fichier pendant qu’il est ouvert ici, Mindfrei pose la question à l’enregistrement : **Enregistrer sous un autre nom** conserve les deux versions, **Remplacer** écrase l’autre. De même, l’assistant n’écrase pas vos modifications sans prévenir.
 

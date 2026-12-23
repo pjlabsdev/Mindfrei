@@ -210,14 +210,17 @@ impl Session {
             if !own_id(cmd) {
                 o.remove("id");
             }
+            // Als Pfad oder Text genannt (Kommandozeile, MCP): auch das gilt nur an dieser Stelle.
+            // Bei Befehlen für die ganze Map sind `path` und `find` etwas anderes (Datei, Suchtext).
+            if !for_map(cmd) {
+                o.retain(|k, _| k != "path" && k != "find");
+            }
             refs::to_ways(map, cmd, focus, o);
             if has_id && for_map(cmd) {
                 o.insert("id".into(), json!({"at": Way::between(map, focus, target)}));
             }
         }
-        // `path` und `find` nennen das Thema schon selbst
-        let named = !has_id && ["path", "find"].iter().any(|k| params.get(*k).is_some());
-        let at = if for_map(cmd) || named { Way::default() } else { Way::between(map, focus, target) };
+        let at = if for_map(cmd) { Way::default() } else { Way::between(map, focus, target) };
         let parent = map.nodes[target].parent;
         Ticket(Some(Some(Pending { step: Step { cmd: cmd.into(), at, params: p }, target, parent, focus, nodes: map.nodes.len() })))
     }
