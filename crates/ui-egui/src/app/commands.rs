@@ -5,7 +5,7 @@ use super::*;
 impl Mindfrei {
     /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
     pub(super) fn run(&mut self, id: &str) {
-        if self.table_run(id) {
+        if self.run_option(id) || self.table_run(id) {
             return;
         }
         // Gliederung, Kanban und Brainstorming haben keinen Zoom: den der Map in Ruhe lassen
@@ -106,6 +106,7 @@ impl Mindfrei {
                 self.view = View::Map;
                 self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
             }
+            "arrow.front" | "arrow.back" => self.layer_arrow(id == "arrow.back"),
             "node.boundary" | "node.summary" => {
                 self.commit_edit();
                 self.exec(id, json!({}));
@@ -195,6 +196,7 @@ impl Mindfrei {
             "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
             "view.ganttBaseline" => self.gantt.baseline = !self.gantt.baseline,
             "view.ganttOverdue" => self.gantt.overdue = !self.gantt.overdue,
+            "view.ganttSummary" => self.gantt.summary.show = !self.gantt.summary.show,
             "task.keepPlan" | "task.dropPlan" => {
                 if self.exec(id, json!({})).is_some() && id == "task.keepPlan" {
                     self.gantt.baseline = true;

@@ -10,9 +10,10 @@ mod selection;
 mod recovery;
 mod node_tools;
 
-/// Ordner für Wiederherstellungsdateien (wie die Craft-Apps: plattformüblicher Datenordner).
+/// Ordner für Wiederherstellungsdateien (wie die Craft-Apps: plattformüblicher Datenordner,
+/// bei der portablen Fassung der Ordner neben dem Programm).
 pub fn data_dir() -> Option<PathBuf> {
-    data_dir_named("Mindfrei")
+    mindfrei_core::portable::data_dir().or_else(|| data_dir_named("Mindfrei"))
 }
 
 fn data_dir_named(name: &str) -> Option<PathBuf> {

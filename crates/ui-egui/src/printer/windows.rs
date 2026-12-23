@@ -4,7 +4,7 @@ use super::sheets::Media;
 use super::*;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use winprint::printer::{FilePrinter as _, PrintOutcome, PrinterDevice, WinPdfPrinter};
-use winprint::ticket::{Copies, FeatureOptionPackWithPredefined as _, PredefinedDuplexType, PredefinedPageOrientation, PrintCapabilities, PrintTicketBuilder};
+use winprint::ticket::{Copies, FeatureOptionPackWithPredefined as _, PredefinedCollation, PredefinedDuplexType, PredefinedPageOrientation, PredefinedPageOutputColor, PrintCapabilities, PrintTicketBuilder};
 
 /// Verlangt ein Treiber mehr, bekommt er bei umgewandelten Seiten nur die ersten: 300 dpi gelten
 /// nur für das, was gerastert wird, Linien und Schrift bleiben Vektoren.
@@ -40,7 +40,7 @@ pub fn printers() -> Result<Vec<Printer>, String> {
         let all = PrinterDevice::all().map_err(chain)?;
         Ok(all
             .iter()
-            .map(|d| Printer { name: d.os_name().to_string_lossy().into_owned(), label: d.name().to_string(), default: default.as_deref() == Some(d.os_name()) })
+            .map(|d| Printer { name: d.os_name().to_string_lossy().into_owned(), label: d.name().to_string(), default: default.as_deref() == Some(d.os_name()), ready: None })
             .collect())
     })
 }
@@ -88,7 +88,18 @@ fn send(path: &std::path::Path, job: &Job, media: &Media) -> Result<(), String> 
             None if job.sides == Sides::One => {}
             None => return Err("Dieser Drucker kann nicht beidseitig drucken.".into()),
         }
+        if job.grey {
+            let grey = |c: PredefinedPageOutputColor| can.page_output_colors().find(|x| x.as_predefined_name() == Some(c));
+            // ohne diese Wahl druckt das Gerät ohnehin nur auf eine Art
+            if let Some(c) = grey(PredefinedPageOutputColor::Grayscale).or_else(|| grey(PredefinedPageOutputColor::Monochrome)) {
+                b.merge(c).map_err(chain)?;
+            }
+        }
         if job.copies > 1 {
+            let want = if job.collate { PredefinedCollation::Collated } else { PredefinedCollation::Uncollated };
+            if let Some(c) = can.collations().find(|c| c.as_predefined_name() == Some(want)) {
+                b.merge(c).map_err(chain)?;
+            }
             if can.max_copies().is_some_and(|m| job.copies > m.0) {
                 return Err("So viele Kopien nimmt der Drucker nicht auf einmal.".into());
             }
@@ -102,4 +113,14 @@ fn send(path: &std::path::Path, job: &Job, media: &Media) -> Result<(), String> 
         PrintOutcome::Completed => Ok(()),
         PrintOutcome::Canceled => Err("Der Auftrag wurde abgebrochen.".into()),
     }
+}
+
+/// Das Fenster „Druckeinstellungen“ des Treibers, wie „Druckereigenschaften“ in Word.
+pub fn properties(printer: &str) -> Result<(), String> {
+    use std::os::windows::process::CommandExt as _;
+    if printer.contains('"') {
+        return Err("Dieser Drucker hat keine eigenen Einstellungen.".into());
+    }
+    // printui liest den Namen nur in dieser Schreibweise
+    std::process::Command::new("rundll32").raw_arg(format!("printui.dll,PrintUIEntry /e /n \"{printer}\"")).spawn().map(|_| ()).map_err(|e| e.to_string())
 }

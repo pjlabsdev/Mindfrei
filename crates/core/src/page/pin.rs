@@ -51,9 +51,9 @@ impl OnChange {
 }
 
 impl PageSetup {
-    /// Gilt die Fixierung gerade (Blatt auf der Arbeitsfläche, nicht auf ein Blatt verkleinert)?
+    /// Gilt die Fixierung gerade (Blatt auf der Arbeitsfläche, nicht eingepasst)?
     pub fn pins(&self) -> bool {
-        self.fixed && self.canvas && !self.fit_one
+        self.fixed && self.canvas && !self.fit_one && !self.fit_width
     }
 
     /// Festgehaltene Lage, wenn sie zu Papier und Maßstab passt; `auto` = Blätter ohne Fixierung.

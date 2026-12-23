@@ -1,0 +1,7 @@
+Mindfrei portable
+
+Run mindfrei.exe. No installation and no administrator rights are needed.
+Settings, colors, templates and recovery copies are kept in the "Data" folder next to the program,
+so you can move the whole folder or carry it on a USB stick.
+
+Keep this file: without it, Mindfrei stores its settings in your Windows user profile.

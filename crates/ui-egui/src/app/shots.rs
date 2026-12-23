@@ -153,7 +153,7 @@ fn every_ribbon_menu_as_picture() {
     let layers = |p: &Probe| p.targets().iter().map(|t| t.layer).collect::<std::collections::HashSet<_>>();
     let mut list = Vec::new();
     let only = std::env::var("MINDFREI_TAB").ok().and_then(|t| t.parse::<usize>().ok());
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB]).filter(|t| only.is_none_or(|o| o == *t)) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]).filter(|t| only.is_none_or(|o| o == *t)) {
         let mut p = Probe::new(tab);
         p.still();
         resize(&mut p);

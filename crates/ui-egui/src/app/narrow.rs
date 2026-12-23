@@ -27,8 +27,8 @@ fn clickable(p: &Probe) -> Vec<(Rect, Rect)> {
 #[test]
 fn nothing_sticks_out_of_narrow_windows() {
     let mut bad = Vec::new();
-    // Rechtsklickmenüs stehen schon, wenn das Fenster hier schrumpft; ihre Lage bestimmt egui
-    for (name, setup) in surfaces::SURFACES.iter().filter(|(n, _)| !SIDEWAYS.contains(n) && !n.starts_with("Rechtsklick")) {
+    // Menüs stehen schon, wenn das Fenster hier schrumpft; ihre Lage bestimmt egui
+    for (name, setup) in surfaces::SURFACES.iter().filter(|(n, _)| !SIDEWAYS.contains(n) && !n.starts_with("Rechtsklick") && !n.starts_with("Menü")) {
         let mut p = surfaces::start(*setup);
         for size in SIZES {
             p.size = size;
@@ -54,5 +54,22 @@ fn the_file_page_shows_every_entry_in_a_low_window() {
     for (i, a) in rows.iter().enumerate() {
         assert!(a.bottom() <= p.size.y, "{a:?}");
         assert!(rows.iter().skip(i + 1).all(|b| !a.shrink(0.5).intersects(b.shrink(0.5))), "{a:?} liegt über einem anderen");
+    }
+}
+
+/// Die Galerie der Schriftkopf-Vorlagen passt auch in das kleinste Fenster, wenn sie dort geöffnet wird.
+#[test]
+fn title_block_gallery_fits_small_windows() {
+    let Some((_, setup)) = surfaces::SURFACES.iter().find(|s| s.0 == "Menü Vorlagen des Schriftkopfs") else { panic!("Fläche fehlt") };
+    for size in SIZES {
+        let mut p = Probe::new(0);
+        p.size = size;
+        p.frames(vec![], 3);
+        setup(&mut p);
+        let (_, texts) = p.frames(vec![], 3);
+        for t in ["Kompakt", "Aktuelles Normblatt exportieren …"] {
+            let r = texts.iter().find(|x| x.1 == t).unwrap_or_else(|| panic!("{t} fehlt bei {size:?}")).0;
+            assert!(Rect::from_min_size(Pos2::ZERO, size).contains_rect(r), "{t}: {r:?} bei {size:?}");
+        }
     }
 }

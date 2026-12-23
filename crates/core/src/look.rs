@@ -79,13 +79,15 @@ pub struct ArrowLook {
     pub label_at: f32,
     /// Versatz des mittleren Teilstücks einer gewinkelten Linie (Weltkoordinaten)
     pub mid: f32,
+    /// Hinter Ästen, Themen und ihrem Text statt davor
+    pub back: bool,
     /// Fett, kursiv, unterstrichen der Beschriftung
     pub text: crate::textfmt::TextFmt,
 }
 
 impl Default for ArrowLook {
     fn default() -> Self {
-        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0, text: Default::default() }
+        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0, back: false, text: Default::default() }
     }
 }
 
@@ -111,6 +113,7 @@ impl ArrowLook {
                 "width" => l.width = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(l.width).clamp(0.5, 8.0),
                 "label" => l.label_at = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.5).clamp(0.0, 1.0),
                 "mid" => l.mid = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.0).clamp(-100_000.0, 100_000.0),
+                "back" => l.back = v.trim() == "true",
                 "text" => l.text = crate::textfmt::TextFmt::decode(v),
                 _ => {}
             }
@@ -129,6 +132,9 @@ impl ArrowLook {
         }
         if self.mid.abs() > 1e-3 {
             out.push_str(&format!(";mid={}", self.mid));
+        }
+        if self.back {
+            out.push_str(";back=true");
         }
         if self.text != Default::default() {
             out.push_str(&format!(";text={}", self.text.encode()));
@@ -188,7 +194,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Beziehung gestalten",
             menu: &["Format", "Beziehung"],
             shortcut: None,
-            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), reset?: bool}",
+            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), back?: bool (hinter Themen und Text statt davor), reset?: bool (Aussehen wie im Design; die Ebene bleibt)}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -212,7 +218,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 for i in idx {
                     let a = &mut s.map.arrows[i];
                     if p.get("reset").and_then(Json::as_bool) == Some(true) {
-                        a.look = None;
+                        a.look = ArrowLook::of(a).back.then(|| ArrowLook { back: true, ..Default::default() }.encode());
                         continue;
                     }
                     let mut l = ArrowLook::of(a);
@@ -227,6 +233,9 @@ pub fn specs() -> Vec<CommandSpec> {
                     }
                     if let Some(b) = p.get("end").and_then(Json::as_bool) {
                         l.end = b;
+                    }
+                    if let Some(b) = p.get("back").and_then(Json::as_bool) {
+                        l.back = b;
                     }
                     if let Some(t) = p.get("labelAt").and_then(Json::as_f64).filter(|t| t.is_finite()) {
                         l.label_at = (t as f32).clamp(0.0, 1.0);
@@ -291,6 +300,25 @@ pub fn specs() -> Vec<CommandSpec> {
 mod tests {
     use super::*;
     use crate::engine::Session;
+    use crate::model::Map;
+
+    /// Die Ebene steht in der Datei, übersteht das Zurücksetzen und ist ohne Angabe vorn.
+    #[test]
+    fn relation_goes_behind_the_topics() {
+        let mut m = Map::new("M");
+        let (a, b) = (m.add_child(m.root, "A"), m.add_child(m.root, "B"));
+        let mut s = Session::new(m);
+        s.execute("arrow.add", json!({"from": a, "to": b})).unwrap();
+        assert!(!ArrowLook::of(&s.map.arrows[0]).back);
+        s.execute("arrow.style", json!({"index": 0, "back": true, "width": 3})).unwrap();
+        let file = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+        assert!(ArrowLook::of(&file.arrows[0]).back);
+        assert_eq!(s.execute("inspect.arrows", json!({})).unwrap()[0]["back"], true);
+        s.execute("arrow.style", json!({"index": 0, "reset": true})).unwrap();
+        assert_eq!(ArrowLook::of(&s.map.arrows[0]), ArrowLook { back: true, ..Default::default() });
+        s.execute("arrow.style", json!({"index": 0, "back": false})).unwrap();
+        assert_eq!(ArrowLook::of(&s.map.arrows[0]), ArrowLook::default());
+    }
 
     #[test]
     fn arrow_style_canvas_and_spacing_roundtrip() {

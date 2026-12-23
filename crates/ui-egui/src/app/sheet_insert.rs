@@ -11,7 +11,7 @@ impl Mindfrei {
     /// zerlegt zu werden, deren Rahmen und Schriftköpfe mitten durch die Map laufen.
     pub(super) fn exec_sheet(&mut self, id: &str, mut params: serde_json::Value) -> Option<serde_json::Value> {
         let before = self.page_setup();
-        if !before.canvas && !before.fit_one && self.needs_more_sheets(id, &params) {
+        if !before.canvas && !before.fit_one && !before.fit_width && self.needs_more_sheets(id, &params) {
             params["fitOne"] = json!(true);
         }
         let out = self.exec(id, params)?;
@@ -29,7 +29,7 @@ impl Mindfrei {
         self.view_root = None;
         (self.fit_next, self.fit_sheet) = (true, true);
         if self.view != View::Map {
-            self.status = crate::i18n::tr("Eingefügt. Beim Arbeiten zeigt nur die Mindmap das Blatt.").to_string();
+            self.status = crate::i18n::tr("Eingefügt. Das Blatt erscheint in Vorschau, Druck und Export jeder Ansicht, beim Arbeiten nur in der Mindmap.").to_string();
         }
     }
 

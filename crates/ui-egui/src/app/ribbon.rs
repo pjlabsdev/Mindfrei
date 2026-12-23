@@ -13,6 +13,9 @@ use super::*;
 use egui::{Align, Layout, RichText, Ui};
 
 mod bar;
+mod buttons_map;
+mod buttons_picture;
+mod buttons_text;
 mod tabs;
 mod tab_start;
 mod tab_insert;
@@ -21,28 +24,39 @@ mod page_buttons;
 mod title_block;
 mod tab_page;
 mod galleries;
+mod layout_gallery;
 mod tab_view;
 mod controls;
+mod tab_line;
 mod tab_picture;
 mod tab_review;
 mod font_picker;
 mod style_gallery;
 pub use bar::*;
+pub(in crate::app) use buttons_map::*;
+pub(in crate::app) use buttons_picture::*;
+pub(in crate::app) use buttons_text::*;
 use tabs::*;
 use tab_start::*;
 pub use tab_insert::*;
 use tab_design::*;
 use page_buttons::*;
-pub(in crate::app) use page_buttons::scale_picker;
+pub(in crate::app) use page_buttons::{band_button, scale_picker};
 use title_block::*;
+pub(in crate::app) use title_block::{all_templates_menu, frame_button};
+pub(in crate::app) use tab_page::{behaviour_button, color_button, margins_button, size_button};
+pub(in crate::app) use page_buttons::{orientation_button, page_number_button, scale_button};
+pub(in crate::app) use tab_picture::style_picture;
 use tab_page::*;
-pub(in crate::app) use tab_page::mm_text;
+pub(in crate::app) use tab_page::{mm_field, mm_text};
+use tab_line::*;
 use tab_picture::*;
-pub use galleries::*;
+pub(crate) use galleries::*;
+pub use layout_gallery::*;
 pub use tab_view::*;
 use tab_review::*;
 use controls::*;
-use style_gallery::*;
+pub(in crate::app) use style_gallery::*;
 pub use font_picker::*;
 
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
@@ -65,6 +79,8 @@ pub const IM_TAB: usize = TABS.len() + 2;
 /// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
 pub const TD_TAB: usize = TABS.len() + 4;
 pub const TL_TAB: usize = TABS.len() + 5;
+/// Kontext-Register „Linienformat“: solange eine Beziehung ausgewählt ist.
+pub const LN_TAB: usize = TABS.len() + 6;
 
 /// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
 #[cfg(test)]
@@ -76,6 +92,7 @@ pub fn tab_label(tab: usize) -> &'static str {
         TD_TAB => "Tabellenentwurf",
         TL_TAB => "Tabellenlayout",
         PP_TAB => "Papierformat",
+        LN_TAB => "Linienformat",
         _ => TABS.get(tab).copied().unwrap_or("?"),
     }
 }
@@ -204,6 +221,9 @@ pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str,
 }
 
 fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
+    if let Some(r) = quick::solo(ui, k, tip, on, enabled) {
+        return r;
+    }
     let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
@@ -251,6 +271,9 @@ pub(super) fn small_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &st
 }
 
 fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
+    if let Some(r) = quick::solo(ui, k, tip, on, enabled) {
+        return r;
+    }
     let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
@@ -374,7 +397,7 @@ fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl 
         return false;
     }
     let x0 = ui.cursor().min.x;
-    let name = crate::i18n::tr(name);
+    let (key, name) = (name, crate::i18n::tr(name));
     let top = ui.cursor().min.y;
     let inner = ui.allocate_ui_with_layout(vec2(0.0, BIG_H + 2.0), Layout::left_to_right(Align::Min), |ui| {
         ui.set_min_height(BIG_H + 2.0);
@@ -397,7 +420,11 @@ fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl 
         r.max.x = r.min.x + need;
     }
     ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
-    let clicked = launch.is_some_and(|tip| launcher(ui, k, Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH)), name, tip));
+    let arrow = Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH));
+    if let Some(id) = launch.and_then(|_| quick::launched(key)) {
+        quick::named(ui, id, arrow);
+    }
+    let clicked = launch.is_some_and(|tip| launcher(ui, k, arrow, name, tip));
     ui.add_space(6.0);
     let x = ui.cursor().min.x;
     ui.painter().line_segment([pos2(x, top + 4.0), pos2(x, label_y + 6.0)], Stroke::new(1.0, k.border));

@@ -125,6 +125,10 @@ impl Check {
     /// Geht alle Register, Ansichten, Fenster und Seiten der Datei-Ansicht durch.
     fn walk(lang: &str) -> std::collections::BTreeMap<String, String> {
         let mut c = Check::new(lang);
+        // leerer Ordner, sonst stünden auf „Speichern unter“ die Dateien des Rechners
+        let folder = std::env::temp_dir().join(format!("mindfrei-i18n-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        c.app.beh.save_dir = Some(folder.clone());
         for tab in 0..ribbon::TABS.len() {
             c.app.ribbon_tab = tab;
             c.frames(&format!("Register {}", ribbon::TABS[tab]));
@@ -133,6 +137,13 @@ impl Check {
         c.frames("Register Punktformat");
         let sel = c.app.s.sel;
         let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture());
+        // Beziehung vom ausgewählten Punkt zum zentralen Thema
+        c.app.s.map.arrows.push(crate::model::Arrow { from: sel, to: c.app.s.map.root, label: String::new(), color: None, bend: None, look: None });
+        c.app.sel_arrow = Some(c.app.s.map.arrows.len() - 1);
+        c.app.ribbon_tab = ribbon::LN_TAB;
+        c.frames("Register Linienformat");
+        c.app.s.map.arrows.pop();
+        c.app.sel_arrow = None;
         c.app.ribbon_tab = ribbon::IM_TAB;
         c.frames("Register Bildformat");
         c.app.run("image.cropEdit");
@@ -178,7 +189,7 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
-        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom"] {
+        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom", "dialog.gantt"] {
             c.app.run(id);
             c.frames(id);
         }
@@ -304,6 +315,7 @@ impl Check {
             c.frames("Makros");
         }
         c.macro_menu();
+        let _ = std::fs::remove_dir(&folder);
         crate::i18n::set(Some("de"));
         c.seen
     }
@@ -327,7 +339,7 @@ fn neutral(t: &str) -> bool {
     // Tastenkürzel wie „Ctrl+Shift+S“ oder „Alt+Q“.
     let keys = t.contains('+') && t.split('+').all(|p| p.chars().count() <= 1 || en_values.contains(p) || ["Alt", "Ctrl", "Cmd", "Shift", "Tab", "Enter", "Esc", "F1", "F2", "F3", "F5", "F6", "F9", "F11"].contains(&p) || p.chars().all(|c| !c.is_lowercase()));
     letters < 2
-        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
+        || ["Plan", "Plan.mm", "Alpha", "Alpha  →  Plan", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
         || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")
@@ -348,7 +360,12 @@ fn neutral(t: &str) -> bool {
         // Dateitypen mit Endung und ihre Kacheln wie „PNG“
         || t.strip_suffix(')').and_then(|t| t.rsplit_once(" (.")).is_some_and(|(n, _)| en_values.contains(n) || ["JSON", "EPS", "Evernote", "PostScript", "KityMinder"].contains(&n))
         || t.len() <= 5 && t.chars().all(|c| c.is_ascii_uppercase())
+        // Endungen in den Symbolen der Exportbefehle
+        || ["html", "jpg", "md", "mmap", "pdf", "png", "pptx", "xlsx"].contains(&t)
         || t == "https://…"
+        // Ordner und Cloud-Dienste dieses Rechners
+        || std::path::Path::new(t).is_absolute()
+        || super::places::places().iter().any(|p| p.icon == super::icons::Icon::Cloud && p.label == t)
         || keys
 }
 
@@ -381,4 +398,15 @@ fn commands_are_translated() {
         }
     }
     assert!(missing.is_empty(), "{} Befehlstexte fehlen in en.tsv:\n{}", missing.len(), missing.into_iter().collect::<Vec<_>>().join("\n"));
+}
+
+/// Jeder Name im Schnellzugriff und in der Befehlssuche hat eine Übersetzung in jeder Sprache.
+#[test]
+fn quick_access_names_are_translated() {
+    let labels: Vec<&str> = crate::app::chrome::COMMANDS.iter().map(|c| c.0).chain(crate::app::quick::MENUS.iter().map(|m| m.0)).collect();
+    let mut missing = std::collections::BTreeSet::new();
+    for l in crate::i18n::languages().iter().filter(|l| l.code != "de") {
+        missing.extend(labels.iter().filter(|x| !x.starts_with("Papierformat: ") && !l.covers(x)).map(|x| format!("{}: {x}", l.code)));
+    }
+    assert!(missing.is_empty(), "{} Namen ohne Übersetzung:\n{}", missing.len(), missing.into_iter().collect::<Vec<_>>().join("\n"));
 }

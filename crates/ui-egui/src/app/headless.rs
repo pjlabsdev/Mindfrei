@@ -372,7 +372,7 @@ fn paper_sheet_matches_print() {
     app.exec("style.paper", json!({"scale": 100, "titleBlock": {"on": true}}));
     let sh = app.sheet_for(&painter, &lines, &layout).unwrap();
     let (svg, sheets) = app.svg_paged().unwrap();
-    assert!(svg.contains("ERSTELLT VON") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
+    assert!(svg.contains("Erstellt von") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
     if sheets.count() == 1 {
         let ((x, y, w, h), _) = sh.setup.title_cells(sh.sheets.page);
         let z = sh.sheets.scale;
@@ -408,9 +408,9 @@ fn norm_sheet_frame_and_layout() {
     let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
     assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
     // Titel 8/12, Sachnummer 4/12 in der ersten Zeile
-    assert!((cells[0].w / w - 8.0 / 12.0).abs() < 0.01 && (cells[1].w / w - 4.0 / 12.0).abs() < 0.01);
+    assert!((cells[0].w / w - 6.0 / 12.0).abs() < 0.01 && (cells[1].w / w - 3.0 / 12.0).abs() < 0.01);
     let (svg, sheets) = app.svg_paged().unwrap();
-    assert!(svg.contains("SACHNUMMER") && svg.contains("RECHTLICHER EIGENTÜMER"));
+    assert!(svg.contains("Sachnummer") && svg.contains("Rechtlicher Eigentümer"));
     // Feldeinteilung: 1–8 und A–F, dicke Rahmenlinie 0,7 mm
     assert!(svg.contains(">8</text>") && svg.contains(">F</text>") && !svg.contains(">G</text>"));
     assert!(svg.contains(&format!("stroke-width=\"{:.2}\"", 0.7 * crate::page::MM_TO_PT)));
@@ -561,15 +561,18 @@ fn ribbon_fits_without_scrolling() {
     app.tb_tools = true;
     let root = app.s.map.root;
     app.s.map.nodes[root].image = Some(sample_picture());
+    let other = app.s.map.add_child(root, "A");
+    app.s.map.arrows.push(crate::model::Arrow { from: root, to: other, label: String::new(), color: None, bend: None, look: None });
     let name = ribbon::tab_label;
     let mut wide = Vec::new();
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::TL_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::LN_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = tab < ribbon::PT_TAB;
         app.page_tools = tab == ribbon::PP_TAB;
+        app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

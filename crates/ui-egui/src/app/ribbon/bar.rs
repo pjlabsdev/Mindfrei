@@ -31,7 +31,11 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 // Kein Querscrollen: was nicht ins Fenster passt, kommt hinter „Weitere“.
                 if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (matches!(app.ribbon_tab, TD_TAB | TL_TAB) && !app.table_tabs_shown()) || (app.ribbon_tab == PP_TAB && !app.page_tools) {
-                    app.ribbon_tab = 2;
+                    // gewählte Beziehung statt eines Punkts: weiter bei ihrem Aussehen
+                    app.ribbon_tab = if app.ribbon_tab == PT_TAB && app.line_tab_shown() { LN_TAB } else { 2 };
+                }
+                if app.ribbon_tab == LN_TAB && !app.line_tab_shown() {
+                    app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { 2 };
                 }
                 if app.ribbon_tab == IM_TAB && !app.im_tab_shown() {
                     // Punkt ohne Bild gewählt (oder Bild entfernt): weiter beim Aussehen des Punkts
@@ -120,6 +124,7 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         TD_TAB => crate::app::table_ui::tab_table_design(app, ui, k),
         TL_TAB => crate::app::table_ui::tab_table_layout(app, ui, k),
         PP_TAB => tab_page(app, ui, k),
+        LN_TAB => tab_line(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }

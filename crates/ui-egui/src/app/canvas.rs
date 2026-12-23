@@ -227,7 +227,7 @@ impl Mindfrei {
             let name = crate::i18n::tr_dyn(&sh.setup.short_label_for(ps));
             let pages = if sh.sheets.count() > 1 { crate::i18n::trf(" · {} × {} = {} Seiten", &[&sh.sheets.cols, &sh.sheets.rows, &sh.sheets.count()]) } else { String::new() };
             let ratio = crate::page::scale_ratio(sc);
-            let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({})", &[&ratio]) } else { crate::i18n::trf("Maßstab {}", &[&ratio]) };
+            let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({})", &[&ratio]) } else if sh.setup.fit_width { crate::i18n::trf("auf Seitenbreite ({})", &[&ratio]) } else { crate::i18n::trf("Maßstab {}", &[&ratio]) };
             let label = format!("{name} · {:.0} × {:.0} mm{pages} · {scale}", ps.0 / crate::page::MM_TO_PT, ps.1 / crate::page::MM_TO_PT);
             if guides.info {
                 painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });
@@ -269,11 +269,20 @@ impl Mindfrei {
         let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
         let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
         // Ziehpunkte der ausgewählten Linie (Ast oder Beziehung)
-        let handles = scene.handle_curve();
-        let handle_under = |pos: Pos2| -> Option<(draw::BendTarget, usize)> {
-            let (tg, c) = handles?;
-            [1usize, 2].into_iter().filter(|&k| c[k].distance(pos) <= 8.0).min_by(|&a, &b| c[a].distance(pos).total_cmp(&c[b].distance(pos))).map(|k| (tg, k - 1))
+        let mut handles: Vec<(draw::BendTarget, bend_drag::Grip, Pos2)> = Vec::new();
+        // der Biegepunkt in der Mitte zuerst: liegen alle Griffe aufeinander, gewinnt er
+        if let (Some((tg, _)), Some(g)) = (scene.handle_curve(), scene.middle_grip()) {
+            handles.push((tg, bend_drag::Grip::Middle(g.t, to_world(g.on_line)), g.at));
+        }
+        if let Some((tg, c)) = scene.end_grips() {
+            handles.extend([(tg, bend_drag::Grip::End(0), c[1]), (tg, bend_drag::Grip::End(1), c[2])]);
+        }
+        let handle_under = |pos: Pos2| -> Option<(draw::BendTarget, bend_drag::Grip)> {
+            handles.iter().filter(|h| h.2.distance(pos) <= 8.0).min_by(|a, b| a.2.distance(pos).total_cmp(&b.2.distance(pos))).map(|h| (h.0, h.1))
         };
+        // ausgewählte Beziehung im Vordergrund: liegt sie über einem Punkt, meint ein Rechtsklick sie
+        let front_arrow = |pos: Pos2| self.sel_arrow.filter(|&i| self.s.map.arrows.get(i).is_some_and(|a| !mindfrei_core::look::ArrowLook::of(a).back) && scene.over_arrow(i, pos));
+        let arrow_menu = if resp.secondary_clicked() { pointer.and_then(front_arrow) } else { None };
         // Griffe der ausgewählten Beziehung (Anfang, Ende, Beschriftung, Mittelstück)
         let parts = scene.arrow_parts();
         let sel_pts = scene.sel_arrow_points();
@@ -306,7 +315,8 @@ impl Mindfrei {
         }
         if let Some(pos) = pointer {
             if self.drag_part.is_none() {
-                self.bend_drag(&resp, &layout, press_handle, to_world(pos));
+                let press = ui.input(|i| i.pointer.press_origin()).unwrap_or(pos);
+                self.bend_drag(&resp, &layout, press_handle, to_world(press), to_world(pos));
             }
         }
 
@@ -442,13 +452,21 @@ impl Mindfrei {
         if resp.secondary_clicked() {
             if let Some(pos) = pointer {
                 self.ctx_world = to_world(pos);
-                match hit_node(pos) {
+                let node = hit_node(pos).filter(|_| arrow_menu.is_none());
+                let arrow = arrow_menu.or(arrow_under).filter(|_| node.is_none());
+                self.ctx_on_arrow = arrow.is_some();
+                if let Some(i) = arrow {
+                    self.commit_edit();
+                    self.sel_arrow = Some(i);
+                }
+                match node {
                     Some(id) => {
                         if id != self.s.sel && !self.multi.contains(&id) {
                             self.multi.clear();
                             self.s.sel = id;
                         }
                         self.deselected = None;
+                        self.sel_arrow = None;
                         self.ctx_on_node = true;
                     }
                     None => self.ctx_on_node = false,
@@ -459,6 +477,8 @@ impl Mindfrei {
             crate::app::syslook::menu_style(ui);
             if self.ctx_on_node {
                 self.context_menu_node(ui);
+            } else if self.ctx_on_arrow {
+                self.context_menu_arrow(ui);
             } else {
                 let w = self.ctx_world;
                 self.context_menu_canvas(ui, w);

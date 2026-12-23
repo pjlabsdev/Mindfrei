@@ -33,22 +33,22 @@ fn sizes(pdf: &[u8]) -> Vec<(i32, i32)> {
 #[test]
 fn every_page_on_the_same_upright_sheet() {
     // Hoch- und Querformat gemischt, wie bei „Alles drucken“
-    let (out, media) = prepare(&pdf(&[(297.0, 210.0), (210.0, 297.0), (420.0, 297.0)]), None).unwrap();
+    let (out, media) = prepare(&pdf(&[(297.0, 210.0), (210.0, 297.0), (420.0, 297.0)]), None, Fit::Shrink).unwrap();
     assert_eq!(media.id, Some("A4"));
     assert_eq!(sizes(&out), [(210, 297); 3]);
     // Map ohne Blatt: A4
-    assert_eq!(prepare(&pdf(&[(333.0, 111.0)]), None).unwrap().1.id, Some("A4"));
+    assert_eq!(prepare(&pdf(&[(333.0, 111.0)]), None, Fit::Shrink).unwrap().1.id, Some("A4"));
     // ausdrücklich gewähltes Papier
-    let (out, media) = prepare(&pdf(&[(841.0, 594.0)]), Some("A3")).unwrap();
+    let (out, media) = prepare(&pdf(&[(841.0, 594.0)]), Some("A3"), Fit::Shrink).unwrap();
     assert_eq!((media.id, sizes(&out)), (Some("A3"), vec![(297, 420)]));
-    assert!(prepare(b"kein PDF", None).is_err());
+    assert!(prepare(b"kein PDF", None, Fit::Shrink).is_err());
 }
 
 #[test]
 fn pages_stay_on_the_sheet() {
     let (w, h) = (210.0 * MM_TO_PT, 297.0 * MM_TO_PT);
     let corners = |b: [f32; 4]| {
-        let m = placement(b, (w, h));
+        let m = placement(b, (w, h), Fit::Shrink);
         [(b[0], b[1]), (b[0] + b[2], b[1]), (b[0], b[1] + b[3]), (b[0] + b[2], b[1] + b[3])].map(|(x, y)| (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]))
     };
     for b in [[0.0, 0.0, w, h], [0.0, 0.0, h, w], [30.0, -20.0, 5000.0, 900.0], [5.0, 5.0, 100.0, 4000.0], [0.0, 0.0, 200.0, 100.0]] {
@@ -57,9 +57,13 @@ fn pages_stay_on_the_sheet() {
         }
     }
     // gleiche Größe: weder verkleinert noch verschoben
-    assert_eq!(placement([0.0, 0.0, w, h], (w, h)), [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+    assert_eq!(placement([0.0, 0.0, w, h], (w, h), Fit::Shrink), [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+    // „An das Papier anpassen“ vergrößert bis an den Rand, „Tatsächliche Größe“ ändert nie etwas
+    let z = placement([0.0, 0.0, 100.0, 200.0], (w, h), Fit::Fill)[0];
+    assert!((z * 200.0 - (h - 10.0 * MM_TO_PT)).abs() < 0.1, "{z}");
+    assert_eq!(placement([0.0, 0.0, 5000.0, 9000.0], (w, h), Fit::Actual)[0], 1.0);
     // kleine Seiten bleiben, wie sie sind
-    assert_eq!(placement([0.0, 0.0, 100.0, 200.0], (w, h))[0], 1.0);
+    assert_eq!(placement([0.0, 0.0, 100.0, 200.0], (w, h), Fit::Shrink)[0], 1.0);
     // quer: links oben auf der Seite liegt am Blatt links unten
     let turned = corners([0.0, 0.0, h, w]);
     assert!(turned[2].0.abs() < 0.1 && turned[2].1.abs() < 0.1, "{turned:?}");
@@ -81,6 +85,7 @@ mod unix {
     fn reads_lpstat() {
         let details = "printer HP_Laser is idle.  enabled since Tue\n\tForm mounted:\n\tDescription: HP LaserJet im Büro\n\tLocation: 2. Stock\nprinter PDF disabled since Mon -\n\treason unknown\n\tDescription: \n";
         let v = parse("HP_Laser\nEPSON_WF_Series\n", details, "system default destination: HP_Laser\n");
+        assert_eq!(v.iter().map(|p| p.ready).collect::<Vec<_>>(), [Some(true), None, Some(false)]);
         let short: Vec<_> = v.iter().map(|p| (p.name.as_str(), p.label.as_str(), p.default)).collect();
         assert_eq!(short, [("HP_Laser", "HP LaserJet im Büro", true), ("EPSON_WF_Series", "EPSON WF Series", false), ("PDF", "PDF", false)]);
         assert!(parse("", "", "no system default destination\n").is_empty());
@@ -88,11 +93,15 @@ mod unix {
 
     #[test]
     fn options_for_lp() {
-        let job = Job { printer: "HP_Laser".into(), title: "-o böse".into(), copies: 3, sides: Sides::LongEdge, paper: None };
-        let media = |id: &str| prepare(&pdf(&[(100.0, 100.0)]), Some(id)).unwrap().1;
+        let job = Job { printer: "HP_Laser".into(), title: "-o böse".into(), copies: 3, sides: Sides::LongEdge, collate: true, grey: false, paper: None, fit: Fit::Shrink };
+        let media = |id: &str| prepare(&pdf(&[(100.0, 100.0)]), Some(id), Fit::Shrink).unwrap().1;
         let a = args(&job, &media("A4"));
         assert_eq!(&a[..6], ["-d", "HP_Laser", "-n", "3", "-t", "-o böse"]);
         assert!(a.contains(&"media=A4".into()) && a.contains(&"sides=two-sided-long-edge".into()));
+        assert!(a.contains(&"collate=true".into()) && !a.iter().any(|x| x.starts_with("print-color-mode")));
+        let b = args(&Job { collate: false, grey: true, ..job }, &media("A4"));
+        assert!(b.contains(&"collate=false".into()) && b.contains(&"print-color-mode=monochrome".into()));
+        assert_eq!(printer_page("HP Büro"), "http://localhost:631/printers/HP%20B%C3%BCro");
         assert_eq!(media_name(&media("B5")), "iso_b5_176x250mm");
         assert_eq!(media_name(&media("ANSI-C")), "Custom.431.8x558.8mm");
     }
@@ -120,7 +129,7 @@ fn real_printer() {
     let all = printers().unwrap();
     println!("{all:#?}");
     assert!(all.iter().any(|p| p.name == name), "{name} fehlt in der Liste");
-    let job = Job { printer: name, title: "Mindfrei Testseite".into(), copies: 1, sides: Sides::One, paper: None };
+    let job = Job { printer: name, title: "Mindfrei Testseite".into(), copies: 1, sides: Sides::One, collate: true, grey: false, paper: None, fit: Fit::Shrink };
     submit(&pdf(&[(297.0, 210.0), (210.0, 297.0)]), &job).unwrap();
     // unbekannter Drucker: ein Fehler, kein anderer Drucker
     assert!(submit(&pdf(&[(210.0, 297.0)]), &Job { printer: "Gibt-es-nicht".into(), ..job }).is_err());

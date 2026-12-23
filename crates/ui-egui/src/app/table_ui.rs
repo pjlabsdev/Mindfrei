@@ -24,8 +24,10 @@ mod ribbon_layout;
 mod tests;
 pub(in crate::app) use dialogs::TableDlg;
 pub(in crate::app) use insert_menu::table_menu;
-pub(in crate::app) use ribbon_design::tab_table_design;
-pub(in crate::app) use ribbon_layout::tab_table_layout;
+pub(in crate::app) use ribbon_design::{
+    border_icon, borders_button, line_box, pen_color_button, shading_button, tab_table_design, table_styles_button, width_box,
+};
+pub(in crate::app) use ribbon_layout::{cell_size_button, tab_table_layout, table_delete_button, table_fit_button, table_select_button};
 
 /// Bereich in einer Tabelle: oben, links, unten, rechts (einschließlich).
 pub(in crate::app) type Area = (usize, usize, usize, usize);

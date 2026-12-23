@@ -14,7 +14,6 @@ Alle Äste einklappen	Recolher todos os ramos
 Alles\nausklappen	Expandir\ntudo
 Alles\neinklappen	Recolher\ntudo
 Allgemein	Geral
-Als .mm speichern – lesbar in Freeplane und FreeMind	Salvar como .mm – legível no Freeplane e no FreeMind
 Als Gliederung bearbeiten	Editar como esquema
 Als PDF speichern …	Salvar como PDF …
 An das zentrale Thema anhängen	Anexar ao tópico central
@@ -34,7 +33,6 @@ Ausrichtung	Alinhamento
 Ausschneiden	Recortar
 Auswahl\nzeigen	Zoom na\nseleção
 AutoSpeichern	Salvamento automático
-AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	Salvamento automático: gravar as alterações imediatamente no arquivo aberto
 Automatisch	Automático
 Bearbeiten	Editar
 Beenden	Sair
@@ -186,7 +184,6 @@ Seitenleiste mit Text, Notiz, Aufgabe …	Painel lateral com texto, nota, tarefa
 Sortieren A–Z	Classificar A–Z
 Speichern	Salvar
 Speichern unter	Salvar como
-Speicherort wählen …	Escolher local …
 Sprechblase am Punkt	Balão de fala no tópico
 Start	Página Inicial
 Start, Ende, Verantwortlich, Fortschritt	Início, fim, responsável, progresso
@@ -212,7 +209,6 @@ Unterpunkte alphabetisch sortieren	Classificar subtópicos em ordem alfabética
 Unterpunkte ein- oder ausblenden (Leertaste)	Mostrar ou ocultar subtópicos (Espaço)
 Unterstrichen	Sublinhado
 Updates	Atualizações
-Vektor-PDF in diesem Papierformat	PDF vetorial neste tamanho de papel
 Verbinden	Conectar
 Vergrößern	Ampliar
 Verkleinern	Reduzir
@@ -228,7 +224,6 @@ Wiederholen	Refazer
 Zeitachse	Linha do tempo
 Zen-\nModus	Modo\nzen
 Zentriert	Centralizado
-Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Arrastar move os tópicos livremente (caso contrário: Shift + arrastar); Alt ao soltar muda o pai
 Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Arrastar move os tópicos livremente em vez de mudar o pai (caso contrário: Shift + arrastar). Alt ao soltar muda o pai.
 Zoom	Zoom
 Zuletzt verwendet	Recentes
@@ -253,34 +248,23 @@ Serif	Com serifa
 Festbreite	Monoespaçada
 Sprache	Idioma
 Einstellungen	Configurações
-Bearbeiten und Auswahl	Edição e seleção
-Speichern und Wiederherstellung	Salvamento e recuperação
-Schriften und Text	Fontes e texto
 Erweitert	Avançado
 Tastenkürzel	Atalhos de teclado
 Sprache der Oberfläche	Idioma da interface
 Wird sofort übernommen.	É aplicado imediatamente.
-Standardschrift neuer Maps	Fonte padrão dos novos mapas
 Standardgröße der Hauptäste	Tamanho padrão dos tópicos principais
 Schriftbeispiel	Exemplo de fonte
 Gruppe	Grupo
 Rückgängig-Schritte	Etapas de desfazer
-Absturzsicherung alle	Backup contra falhas a cada
 Sekunden	segundos
 Automatisches Speichern	Salvamento automático
 An Fenster anpassen	Ajustar à janela
 Bildschirmlupe	Lupa
-Animationen beim Klicken (wie in Office)	Animações ao clicar (como no Office)
-Optionen für Agenten (MCP)	Opções para agentes (MCP)
 Einstellungen zurücksetzen	Redefinir configurações
 Formatleiste	Minibarra de formatação
 Freies Verschieben	Movimento livre
 Auswahlrahmen	Retângulo de seleção
-Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)	Arrastar no espaço vazio seleciona tópicos com um retângulo (caso contrário: mover a área)
-Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Mover a área: botão direito ou do meio do mouse, Espaço + arrastar ou rolar
 Willkommen	Bem-vindo
-Installierte Version	Versão instalada
-Zeigt die Einstellung für MCP-fähige Agenten:	Mostra a configuração para agentes compatíveis com MCP:
 Alle Einstellungen auf Standard	Todas as configurações para o padrão
 Keine	Nenhum
 Neue Maps	Novos mapas
@@ -485,7 +469,6 @@ Notizen an jedem Punkt	Notas em cada tópico
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	As notas aparecem ao passar o mouse e no painel de propriedades.
 Punkte per Ziehen umhängen	Mover tópicos arrastando
 noch nicht gespeichert	ainda não salvo
-Aktuell: {}	Atual: {}
 Bild (.png)	Imagem (.png)
 Die ganze Map als Bild in doppelter Auflösung	O mapa inteiro como imagem em resolução dupla
 Bild (.jpg)	Imagem (.jpg)
@@ -1165,7 +1148,6 @@ Register|Start	Página Inicial
 Aufgabe|Start	Início
 Aufgabe|Ende	Término
 Maßstab	Escala
-Auf ein Blatt verkleinern	Reduzir a uma folha
 Kopfzeile	Cabeçalho
 Maßstab {}	Escala {}
 Maßstab: 1 Blatt	Escala: 1 folha
@@ -1434,8 +1416,6 @@ Alle Formatierungen löschen	Limpar toda a formatação
 Groß-/Kleinschreibung	Maiúsculas e minúsculas
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface: {} (fonte do sistema, não incluída)
 eigene Schrift	fonte própria
-Schrift der Oberfläche	Fonte da interface
-auf diesem System nicht vorhanden	não disponível neste sistema
 Wie Office ({})	Como o Office ({})
 Mitgelieferte Schrift:	Fonte incluída:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Faixa de opções, menus e diálogos; o mapa mantém sua própria fonte. Aplicado imediatamente.
@@ -1473,7 +1453,6 @@ PDF-Dokument erstellen	Criar documento PDF
 Bild erstellen	Criar imagem
 Dateityp ändern	Alterar tipo de arquivo
 Layout, Farben, Schriften und Bilder bleiben erhalten	Layout, cores, fontes e imagens são preservados
-Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Tamanho do papel, escala e carimbo conforme definido em “Imprimir”
 Der Inhalt lässt sich nicht einfach ändern	O conteúdo não pode ser alterado facilmente
 Kostenlose PDF-Viewer gibt es für jedes System	Há visualizadores de PDF gratuitos para todos os sistemas
 PDF-Dokument\nerstellen	Criar\ndocumento PDF
@@ -2270,7 +2249,6 @@ Wörterbücher auflisten	Listar dicionários
 Zum Wörterbuch hinzufügen	Adicionar ao dicionário
 Überprüfen	Revisão
 Beim Schreiben prüfen	Verificar ao digitar
-Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Sublinhar em vermelho palavras com erro ao digitar
 Wörterbuch:	Dicionário:
 Automatisch ({})	Automático ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	Nenhum dicionário encontrado. O Mindfrei usa os dicionários Hunspell do sistema (Linux: pacote hunspell-pt-br) ou os do LibreOffice; pasta própria com MINDFREI_DICT_PATH.
@@ -2497,7 +2475,7 @@ Keine passende Vorlage.	Nenhum modelo correspondente.
 Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Adicionar um arquivo de modelo (.normblatt) aos seus modelos
 Nur eigene Vorlagen lassen sich umbenennen	Só os seus próprios modelos podem ser renomeados
 Nur eigene Vorlagen lassen sich löschen	Só os seus próprios modelos podem ser excluídos
-Eingefügt. Beim Arbeiten zeigt nur die Mindmap das Blatt.	Inserido. Durante o trabalho, só o mapa mental mostra a folha.
+Eingefügt. Das Blatt erscheint in Vorschau, Druck und Export jeder Ansicht, beim Arbeiten nur in der Mindmap.	Inserido. A folha aparece na pré-visualização, na impressão e na exportação de todas as visualizações; durante o trabalho, só no mapa mental.
 Vorlage angewendet: {}	Modelo aplicado: {}
 Vorlagen verwalten …	Gerenciar modelos …
 Aktuelles Normblatt als Vorlage speichern …	Salvar a folha atual como modelo …
@@ -2566,8 +2544,7 @@ Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
 Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “S” antes do número da semana liga/desliga
 Beschriftung der Kalenderwochen	Rótulo das semanas do calendário
 Zoom beim Öffnen:	Zoom ao abrir:
-Animationen:	Animações:
-Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
+Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo do carimbo para editá-lo aqui.
 Blätter	Folhas
 Gewähltes Feld	Campo selecionado
 Schriftkopf schließen	Fechar legenda
@@ -2601,29 +2578,20 @@ Als ein Punkt	Como um tópico
 Der Text hat {} Zeilen. Wie soll er eingefügt werden?	O texto tem {} linhas. Como deve ser colado?
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	Como estrutura, cada linha vira um tópico e linhas recuadas viram subtópicos.
 Beim Start	Ao iniciar
-Zuletzt geöffnete Datei wieder öffnen	Reabrir o último arquivo aberto
-Startseite mit den zuletzt verwendeten Dateien zeigen	Mostrar a página inicial com os arquivos recentes
-Neue, leere Mindmap anlegen	Criar um novo mapa mental vazio
 Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	Um arquivo passado ao iniciar (por exemplo, com clique duplo no gerenciador de arquivos) sempre é aberto.
-Doppelklick auf eine leere Stelle	Clique duplo em um local vazio
 Freies Thema anlegen	Adicionar um tópico livre
 Map einpassen	Ajustar o mapa
 Nichts tun	Não fazer nada
-Text aus anderen Programmen einfügen	Colar texto de outros programas
 Jedes Mal fragen	Perguntar sempre
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	Como estrutura, cada linha vira um tópico e linhas recuadas viram subtópicos. Texto copiado no próprio Mindfrei sempre mantém seus tópicos.
 Klick auf das Link-Zeichen öffnet den Link	Clicar no sinal de link abre o link
 Alt-Klick auf den Punkt öffnet den Link immer.	Alt+clique no tópico sempre abre o link.
 (Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Clique no sinal de link ou Alt+clique abre o link)
 Große Bilder beim Einfügen verkleinern	Reduzir imagens grandes ao inserir
-Längste Seite höchstens	Lado maior no máximo
 Pixel	pixels
 Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	As imagens são salvas no arquivo do mapa. Reduzir mantém o arquivo pequeno; sem reduzir, a resolução total é mantida.
-Anzeige und Verlauf	Exibição e histórico
-Anzahl zuletzt verwendeter Dateien:	Número de arquivos recentes:
 Schritte für Rückgängig:	Etapas para desfazer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Mais etapas para desfazer precisam de mais memória em mapas grandes.
-Links öffnen	Abrir links
 Tabelle zeichnen	Desenhar tabela
 Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Selecionar uma célula, coluna, linha ou a tabela inteira
 Zelle auswählen	Selecionar célula
@@ -2987,7 +2955,6 @@ Danach den Punkt anklicken, zu dem der Link führen soll	Depois, clique no ponto
 Datum und Uhrzeit der Erinnerung wählen	Escolher data e hora do lembrete
 Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	A dica explica o que um botão ou ícone faz quando o mouse para sobre ele.
 Diese Beziehung löschen; die Punkte bleiben	Excluir esta relação; os pontos permanecem
-Erscheint nach	Aparece após
 Freies Thema wird zum Hauptast	O tópico livre torna-se um tópico principal
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamanho, cor, itálico e sublinhado novamente como no design
 Hauptast links vom zentralen Thema	Tópico principal à esquerda do tópico central
@@ -2995,7 +2962,6 @@ Hauptast rechts vom zentralen Thema	Tópico principal à direita do tópico cent
 Idee in die gewählte Gruppe legen	Colocar a ideia no grupo escolhido
 Infotext über Schaltflächen mit Beschriftung zeigen	Mostrar dicas em botões com texto
 Infotext über Symbolen ohne Beschriftung zeigen	Mostrar dicas em ícones sem texto
-Infotexte	Dicas de tela
 Karten in jeder Spalte sortieren	Classificar os cartões de cada coluna
 Kommentar mit Name und Datum an den Punkt hängen	Anexar ao ponto um comentário com nome e data
 Neue Zeile für eine Tag-Gruppe	Nova linha para um grupo de tags
@@ -3096,20 +3062,14 @@ Eigene Normblatt-Vorlagen ({})	Modelos próprios de folha normalizada ({})
 Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	As configurações atuais são substituídas. As palavras próprias são adicionadas e as cores e os modelos com o mesmo nome são substituídos. O mapa aberto não muda.
 Das ist keine Einstellungsdatei von Mindfrei	Este não é um arquivo de configurações do Mindfrei
 Die Datei ist zu groß für eine Einstellungsdatei	O arquivo é grande demais para um arquivo de configurações
-Ziehen am zentralen Thema	Arrastar o tópico central
 Nur das Thema verschieben	Mover somente o tópico
 Ganze Map verschieben	Mover o mapa inteiro
 Arbeitsfläche verschieben	Mover a área de trabalho
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move. Com “Posição livre” desativada, o tópico fica fixo e só Shift + arrastar o move.
 Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posição livre desativada: Shift + arrastar move o tópico central
-Kopieren umfasst	Copiar inclui
 Thema mit Unterpunkten	Tópico com subtópicos
-Kopierte Themen einfügen	Colar tópicos copiados
 Alles beibehalten	Manter tudo
 Format des Ziels	Formatação de destino
 Ohne Unterpunkte	Sem subtópicos
-Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Vale para ⌘C e ⌘V. Para uma única vez: “Copiar como” e “Colar como” no menu de contexto ou em Página Inicial › Área de transferência.
-Bild aus der Zwischenablage einfügen	Colar uma imagem da área de transferência
 In das gewählte Thema	No tópico selecionado
 Als neuer Unterpunkt	Como novo subtópico
 Kopieren als	Copiar como
@@ -3156,7 +3116,6 @@ Gemessen bei Maßstab 1:1	Medido na escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
 Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Vale ao mover livremente. ⌘ + arrastar suspende.
-Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
 Hauptlinien	Linhas principais
 Hellblau	Azul-claro
 Hellgelb	Amarelo-claro
@@ -3216,7 +3175,6 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de grade desconhecido 
 unbekannte Seitenränder „{}“ ({})	margens desconhecidas “{}” ({})
 unbekannte Stelle „{}“ (corner, center)	ponto desconhecido “{}” (corner, center)
 unbekanntes Raster „{}“ ({})	grade desconhecida “{}” ({})
-Überall gleich	Igual em todos os lados
 der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	o tópico está recolhido e não tem posição – expanda-o primeiro
 Papiertöne	Tons de papel
 <Trennzeichen>	<Separador>
@@ -3413,7 +3371,6 @@ Schnelldruck	Impressão rápida
 An „{}“ gesendet	Enviado para “{}”
 Kein Drucker gefunden	Nenhuma impressora encontrada
 Druckauftrag wird gesendet …	Enviando o trabalho de impressão …
-Sendet an „{}“	Envia para “{}”
 Suche nach Druckern …	Procurando impressoras …
 {} (Standard)	{} (padrão)
 Kopien	Cópias
@@ -3422,9 +3379,7 @@ An langer Kante spiegeln	Virar na borda longa
 An kurzer Kante spiegeln	Virar na borda curta
 Papier im Drucker	Papel na impressora
 Wie die Seiten	Igual às páginas
-Größere Seiten werden auf das Papier im Drucker verkleinert.	Páginas maiores são reduzidas ao papel da impressora.
 Im PDF-Programm öffnen …	Abrir no leitor de PDF …
-Ansehen und mit allen Einstellungen drucken	Ver e imprimir com todas as configurações
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta “{}”: o sistema de impressão CUPS não está instalado.
 Das Drucksystem antwortet nicht.	O sistema de impressão não responde.
 PDF nicht lesbar: {}	PDF ilegível: {}
@@ -3612,3 +3567,313 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Última abertura
 Heute, {}	Hoje, {}
 Gestern, {}	Ontem, {}
+Für alle Seiten der Datei gleich	Igual para todas as páginas do arquivo
+Aus: Jede Seite behält ihr eigenes Papierformat, ihren Rahmen und ihren Schriftkopf	Desligado: cada página mantém seu próprio tamanho de papel, moldura e carimbo
+Alle Blätter	Todas as folhas
+Nur ungerade Blätter	Somente folhas ímpares
+Nur gerade Blätter	Somente folhas pares
+Bestimmte Blätter	Folhas específicas
+Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5	Números de folha e intervalos separados por vírgulas, p. ex. 1-3, 5
+Seiten pro Blatt	Páginas por folha
+1 Seite pro Blatt	1 página por folha
+{} Seiten pro Blatt	{} páginas por folha
+Seitenränder	Margens
+Benutzerdefiniert	Personalizado
+Skalierung	Dimensionamento
+Auf eine Seite einpassen	Ajustar a uma página
+Auf Seitenbreite einpassen	Ajustar à largura da página
+Kopf und Fuß	Cabeçalho e rodapé
+Felder …	Campos …
+Lage	Posição
+Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf	Como folha inteira com tamanho de papel, moldura e carimbo
+Jedes Blatt wird ein eigenes Bild in 300 dpi; sonst zeigt das Bild nur den Inhalt	Cada folha vira uma imagem própria em 300 dpi; caso contrário, a imagem mostra só o conteúdo
+Papierformat, Maßstab, Rahmen und Schriftkopf sind unten wählbar	Tamanho do papel, escala, moldura e carimbo podem ser escolhidos abaixo
+An das Fenster anpassen	Ajustar à janela
+Seitenbreite im Fenster	Largura da página na janela
+Diese Blätter gibt es nicht	Essas folhas não existem
+Blätter bitte als Zahlen angeben, z. B. 1-3, 5	Informe as folhas com números, p. ex. 1-3, 5
+Zu große Seiten verkleinern	Reduzir páginas grandes demais
+An das Papier anpassen	Ajustar ao papel
+Tatsächliche Größe	Tamanho real
+Seitengröße	Tamanho da página
+Maßstab: Breite	Escala: largura
+auf Seitenbreite ({})	ajustado à largura da página ({})
+Angehalten	Em pausa
+Datei öffnen	Abrir arquivo
+Dateinamen hier eingeben	Digite aqui o nome do arquivo
+Dateispeicherort öffnen	Abrir local do arquivo
+Der Ordner lässt sich nicht lesen: {}	Não é possível ler a pasta: {}
+Die Mindmap ist noch nicht gespeichert	O mapa mental ainda não foi salvo
+Diesen Namen verwendet das System selbst.	O sistema reserva este nome.
+Dieser Computer	Este computador
+Dieser Drucker hat keine eigenen Einstellungen.	Esta impressora não tem configurações próprias.
+Dokumente	Documentos
+Downloads	Downloads
+Druckauftrag	Trabalho de impressão
+Druckereigenschaften	Propriedades da impressora
+Einstellungen des Druckers im System öffnen	Abrir as configurações da impressora no sistema
+Erstellen	Criar
+Erstellt: {}	Criado: {}
+Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.	É criada uma cópia neste tipo de arquivo. O mapa mental continua aberto.
+Farbdruck	Impressão em cores
+Getrennt (1,1  2,2  3,3)	Desagrupado (1,1  2,2  3,3)
+Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.	Vale para mapas mentais que ainda não têm arquivo. Nos demais casos, Salvar como e Exportar começam na pasta do arquivo.
+Hier gibt es keine Ordner und keine Dateien dieses Typs.	Não há pastas nem arquivos deste tipo aqui.
+Im Ordner zeigen	Mostrar na pasta
+Info|Erstellt	Criado
+Letzte Änderung	Última modificação
+Mindfrei-Mindmap	Mapa mental do Mindfrei
+Name des neuen Ordners	Nome da nova pasta
+Neuer Ordner	Nova pasta
+Noch keine Ordner verwendet.	Nenhuma pasta usada ainda.
+Ordner aus der Liste wählen	Escolha uma pasta na lista
+Ordner wird gelesen …	Lendo a pasta …
+PDF nach dem Erstellen öffnen	Abrir o PDF depois de criá-lo
+Pfad kopieren	Copiar caminho
+Pfad kopiert	Caminho copiado
+Reihenfolge	Agrupamento
+Relevante Datumsangaben	Datas relacionadas
+Schreibtisch	Área de Trabalho
+Schwarzweißdruck	Impressão em preto e branco
+Sortiert (1,2,3  1,2,3)	Agrupado (1,2,3  1,2,3)
+Speicherort neuer Mindmaps	Local dos novos mapas mentais
+Weitere Optionen …	Mais opções …
+Zuletzt verwendete Ordner	Pastas recentes
+Änderungsdatum	Data de modificação
+Öffnet das Dateifenster des Systems	Abre a caixa de arquivos do sistema
+Übergeordneter Ordner	Pasta superior
+„{}“ gibt es in diesem Ordner schon. Ersetzen?	“{}” já existe nesta pasta. Substituir?
+Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Estes caracteres não são permitidos em nomes de arquivo: \ / : * ? " < > |
+Mit Start und Ende, in der Gantt-Ansicht ein Balken	Com início e fim, uma barra na vista Gantt
+Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	Uma data importante sem duração, um losango na vista Gantt
+Jahr über den Monaten zeigen	Mostrar o ano acima dos meses
+Kalenderwochen zeigen	Mostrar as semanas do calendário
+Beschriftung:	Rótulo:
+Linie beim heutigen Tag zeigen	Mostrar uma linha no dia de hoje
+Sammelbalken	Barras de resumo
+Sammelbalken über zusammengehörigen Aufgaben zeigen	Mostrar barras de resumo acima das tarefas relacionadas
+Feine Linie	Linha fina
+Schmaler Balken	Barra estreita
+Kräftig mit Spitzen	Forte com pontas
+Wie der Ast	Como o ramo
+Fortschritt im Sammelbalken zeigen	Mostrar o progresso na barra de resumo
+Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Uma barra de resumo vai do primeiro início ao último término de todas as tarefas de um tópico.
+Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Vale também para impressão e exportação. Um clique duplo na linha do tempo do modo Gantt abre as mesmas configurações.
+Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Clique duas vezes para configurar a linha do tempo e as barras de resumo
+Zeitachse und Sammelbalken	Linha do tempo e barras de resumo
+Zeitachse und Sammelbalken …	Linha do tempo e barras de resumo …
+Gantt: Sammelbalken ein/aus	Gantt: barras de resumo liga/desliga
+Gantt: Zeitachse und Sammelbalken einstellen	Gantt: configurar linha do tempo e barras de resumo
+Anzeige	Exibição
+Name, Aussehen und Start von Mindfrei festlegen.	Definir seu nome, a aparência e o início do Mindfrei.
+Festlegen, was im Fenster zu sehen ist.	Escolher o que aparece na janela.
+Festlegen, was Maus, Kopieren und Einfügen tun.	Escolher o que o mouse, copiar e colar fazem.
+Rechtschreibprüfung und Wörterbuch wählen.	Escolher a verificação ortográfica e o dicionário.
+Zeitachse und Sammelbalken der Gantt-Ansicht einstellen.	Configurar a linha do tempo e as barras de resumo da visualização Gantt.
+Schriften der Oberfläche und neuer Maps wählen.	Escolher as fontes da interface e dos novos mapas.
+Festlegen, wie Mindmaps gespeichert und gesichert werden.	Escolher como os mapas mentais são salvos e protegidos.
+Sprache der Menüs, Fenster und der Hilfe wählen.	Escolher o idioma dos menus, das janelas e da ajuda.
+Befehle für die Symbolleiste für den Schnellzugriff wählen.	Escolher os comandos da barra de acesso rápido.
+Eigene Tastenkürzel vergeben und alle Kürzel nachschlagen.	Definir atalhos próprios e consultar todos os atalhos.
+Festlegen, wann Mindfrei nach neuen Versionen sucht.	Escolher quando o Mindfrei procura novas versões.
+KI-Assistenten verbinden, Einstellungen übertragen oder zurücksetzen.	Conectar assistentes de IA, transferir ou redefinir as configurações.
+Symbolleiste anpassen	Personalizar a barra
+Falsch geschriebene Wörter rot unterstreichen	Sublinhar em vermelho palavras com erro
+Anzeigesprache:	Idioma de exibição:
+hier nicht vorhanden	não disponível aqui
+Schrift der Oberfläche:	Fonte da interface:
+Mitgelieferte Schrift	Fonte incluída
+Standardschrift neuer Maps:	Fonte padrão dos novos mapas:
+Mitgelieferte Schriften ansehen	Ver as fontes incluídas
+Mausaktionen	Ações do mouse
+Auf leerer Fläche ziehen:	Arrastar em uma área vazia:
+Die Arbeitsfläche verschieben Sie immer auch mit der rechten oder mittleren Maustaste, mit Leertaste + Ziehen oder durch Scrollen.	A área de trabalho sempre pode ser movida com o botão direito ou do meio do mouse, com Espaço + arrastar ou rolando.
+Punkte mit Rahmen auswählen	Selecionar tópicos com um quadro
+Auf leere Fläche doppelklicken:	Clicar duas vezes em uma área vazia:
+Einen Punkt ziehen:	Arrastar um tópico:
+Bei „Frei verschieben“ hängt Alt beim Loslassen den Punkt um. Bei „An anderen Punkt hängen“ verschiebt Umschalt + Ziehen ihn frei.	Com “Mover livremente”, Alt ao soltar muda o pai do tópico. Com “Ligar a outro tópico”, Shift + arrastar o move livremente.
+An anderen Punkt hängen	Ligar a outro tópico
+Zentrales Thema ziehen:	Arrastar o tópico central:
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Hängt Ziehen Punkte um, statt sie frei zu verschieben, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt es.	Com Shift vale o outro: tópico ou mapa inteiro. A folha e a grade ficam no lugar. Em linha do tempo, espinha de peixe, tabela e anéis, o mapa inteiro sempre se move. Se arrastar muda o pai dos tópicos em vez de movê-los livremente, o tópico central fica fixo e só Shift + arrastar o move.
+Kopieren und Einfügen	Copiar e colar
+Beim Kopieren übernehmen:	Ao copiar, incluir:
+Gilt für ⌘C. Für einen einzelnen Vorgang: „Kopieren als“ im Kontextmenü oder unter Start › Zwischenablage.	Vale para ⌘C. Para uma única vez: “Copiar como” no menu de contexto ou em Página Inicial › Área de transferência.
+Kopierte Themen einfügen:	Colar tópicos copiados:
+Gilt für ⌘V. Für einen einzelnen Vorgang: „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Vale para ⌘V. Para uma única vez: “Colar como” no menu de contexto ou em Página Inicial › Área de transferência.
+Text aus anderen Programmen einfügen:	Colar texto de outros programas:
+Bild aus der Zwischenablage einfügen:	Colar imagem da área de transferência:
+Bilder und Links	Imagens e links
+Längste Seite höchstens:	Lado maior no máximo:
+Mindmaps speichern	Salvar mapas mentais
+Nach einem Absturz wiederherstellen	Recuperar após uma falha
+Sicherung anlegen alle:	Criar um backup a cada:
+Neue Versionen	Novas versões
+Installierte Version:	Versão instalada:
+Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Grave as teclas, escolha um comando e clique em “Adicionar”.
+KI-Assistenten (MCP)	Assistentes de IA (MCP)
+Diesen Text in die Einstellungen eines MCP-fähigen Assistenten einfügen, dann kann er Mindmaps lesen und bearbeiten:	Cole este texto nas configurações de um assistente compatível com MCP para que ele possa ler e editar mapas mentais:
+Erhalten bleiben Ihre Mindmaps, die zuletzt geöffneten Dateien, Ihr Name für Kommentare und eigene Tastenkürzel.	Seus mapas mentais, os arquivos recentes, seu nome para comentários e os atalhos próprios são mantidos.
+Mindfrei personalisieren	Personalizar o Mindfrei
+Mindfrei öffnet:	O Mindfrei abre:
+Zuletzt geöffnete Datei	Último arquivo aberto
+Neue, leere Mindmap	Novo mapa mental vazio
+Bedienung	Uso
+Animationen beim Klicken zeigen	Mostrar animações ao clicar
+Infotext erscheint nach:	Mostrar a dica após:
+Seitenleiste mit Text, Notiz und Aufgabe zeigen	Mostrar o painel lateral com texto, nota e tarefa
+Anzahl der Einträge:	Número de entradas:
+Bisherige Einträge:	Entradas atuais:
+Eigene Farbe	Cor personalizada
+Weitere Farben	Mais cores
+Punkte anlegen und bearbeiten	Criar e editar tópicos
+Punkte ordnen und verschieben	Organizar e mover tópicos
+Auswählen und navigieren	Selecionar e navegar
+Text formatieren	Formatar texto
+Links, Kommentare, Suchen	Links, comentários, pesquisa
+Datei und Programm	Arquivo e programa
+AutoSpeichern einschalten	Ativar o salvamento automático
+Mindfrei schreibt jede Änderung sofort in die geöffnete Datei.	O Mindfrei grava cada alteração imediatamente no arquivo aberto.
+Ordner:	Pasta:
+Alle Anordnungen	Todos os layouts
+Alle Vorlagen des Schriftkopfs	Todos os modelos de carimbo
+Ausrichtung der Äste	Direção dos ramos
+Bild (Menü)	Imagem (menu)
+Bild in Standardgröße	Imagem no tamanho padrão
+Bild spiegeln	Inverter imagem
+Bildeffekt	Efeito da imagem
+Bildeffekte	Efeitos da imagem
+Bildfarbe	Cor da imagem
+Bildkorrekturen	Correções da imagem
+Bildqualität	Qualidade da imagem
+Bildtransparenz	Transparência da imagem
+blau	azul
+Blätter mit Schriftkopf	Folhas com carimbo
+Dafür zuerst ein Feld des Schriftkopfs auswählen	Selecione primeiro um campo do carimbo
+Druckmaßstab {}	Escala de impressão {}
+Einfügeoptionen	Opções de colagem
+Eingerahmt	Com moldura
+Farbe des Hauptasts mit allen Unterpunkten	Cor do ramo principal com todos os subtópicos
+Farben der Map	Cores do mapa
+Farbige Linien ein/aus	Linhas coloridas sim/não
+Feld bearbeiten	Editar campo
+Feld groß	Campo grande
+Feld nach hinten	Mover campo para trás
+Feld nach vorne	Mover campo para a frente
+Feldbreite	Largura do campo
+Felder automatisch anordnen	Organizar campos automaticamente
+Form der Map	Forma do mapa
+Fußzeile bearbeiten	Editar rodapé
+Füllung des Themas	Preenchimento do tópico
+gelb	amarelo
+grün	verde
+Handgezeichnet ein/aus	Desenhado à mão sim/não
+Hervorhebungsfarbe	Cor de realce
+Hilfslinie	Guia
+Hintergrundmuster	Padrão de fundo
+Höhe und Breite des Bilds in Zentimetern	Altura e largura da imagem em centímetros
+In der Tabelle auswählen	Selecionar na tabela
+In der Tabelle löschen	Excluir na tabela
+Kommentare löschen	Excluir comentários
+Kopfzeile bearbeiten	Editar cabeçalho
+lila	roxo
+Markiert	Destaque
+Mittel	Moderada
+Ohne Rand	Sem margem
+Papierformat schließen	Fechar formato do papel
+Papiergröße	Tamanho do papel
+Rahmen der Zellen	Bordas das células
+Rahmen des Themas	Borda do tópico
+Regenbogenfarben ein/aus	Cores do arco-íris sim/não
+rosa	rosa claro
+Schattierung der Zellen	Sombreamento das células
+Schriftart (Feld)	Fonte (caixa)
+Schriftgröße (Feld)	Tamanho da fonte (caixa)
+Schriftkopf ein/aus	Carimbo sim/não
+Seitenzahl (Menü)	Número da página (menu)
+Seitenzahl oben in der Mitte	Número da página no centro superior
+Seitenzahl oben links	Número da página no canto superior esquerdo
+Seitenzahl oben rechts	Número da página no canto superior direito
+Seitenzahl unten links	Número da página no canto inferior esquerdo
+Seitenzahl unten rechts	Número da página no canto inferior direito
+Sortieren und anordnen	Classificar e organizar
+Spaltenbreite anpassen	Ajustar largura da coluna
+Sprache der Rechtschreibung	Idioma da ortografia
+Stiftart	Estilo da caneta
+Stiftstärke	Espessura da caneta
+Tabelle (Menü)	Tabela (menu)
+Textrichtung in der Zelle	Direção do texto na célula
+Verknüpftes Bild einbetten	Incorporar imagem vinculada
+Wasserzeichen entfernen	Remover marca-d’água
+Weitere Inhalte	Mais conteúdos
+Weitere Themen	Mais tópicos
+Zeilenhöhe und Spaltenbreite der markierten Zellen	Altura da linha e largura da coluna das células selecionadas
+Zellenabstände	Margens da célula
+Zellinhalt löschen	Limpar conteúdo das células
+Zitat	Citação
+Änderungen aufzeichnen und an anderen Themen wiederholen	Gravar alterações e repeti-las em outros tópicos
+Linienformat	Formato da linha
+Register|Linienformat	Formato da linha
+Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund	Aparência da relação selecionada: forma, cor, setas, frente e fundo
+In den Vordergrund	Trazer para a frente
+In den Hintergrund	Enviar para trás
+Beziehung in den Vordergrund	Trazer a relação para a frente
+Beziehung in den Hintergrund	Enviar a relação para trás
+Linie und Beschriftung über Themen und Text legen	Colocar a linha e o rótulo sobre os tópicos e o texto
+Linie hinter Themen und Text legen, damit sie nichts verdeckt	Colocar a linha atrás dos tópicos e do texto para que não cubra nada
+Diese Linie wieder automatisch führen	Conduzir esta linha automaticamente de novo
+Farbe der Beziehungslinie	Cor da linha de relação
+Stärke und Strichart der Beziehungslinie	Espessura e tipo de traço da linha de relação
+Zuerst eine Beziehung auswählen	Selecione primeiro uma relação
+Mindmap und Klammern	Mapas mentais e chaves
+Organigramm und Baum	Organogramas e árvores
+Tabellen und Kacheln	Tabelas e blocos
+Fischgräte und Kreise	Espinhas de peixe e círculos
+Sehr klein	Muito pequeno
+Klein	Pequeno
+Sehr groß	Muito grande
+Normgröße	Tamanho normalizado
+Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)	Tamanho de todo o carimbo, incluindo o texto; 100% é o tamanho normalizado da ISO 7200 (180 mm de largura)
+Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben	Só a largura do carimbo; o texto e a altura das linhas não mudam
+Entwurfsplanung	Projeto básico
+intern	interno
+ISO 7200 kompakt	ISO 7200 compacto
+Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen	Só os campos obrigatórios da ISO 7200 em três linhas
+Fußleiste	Faixa inferior
+Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz	Uma linha em toda a largura da folha, deixa mais espaço para o mapa
+Schmaler Kasten für kleine Blätter und Hochformat	Carimbo estreito para folhas pequenas e formato retrato
+Terminplan	Cronograma
+Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand	Para cronogramas e gráficos de Gantt: contratante, gerente do projeto, início, término e data do plano
+Auftraggeber	Contratante
+Projektbeginn	Início do projeto
+Projektende	Término do projeto
+Planstand	Data do plano
+Freigabe	Aprovação
+Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben	Com campos altos para assinaturas: criado, verificado, aprovado
+Änderungsstand	Estado da revisão
+Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name	Com uma linha para a última alteração: índice, descrição, data, nome
+Beschreibung der Änderung	Descrição da alteração
+Geändert am	Alterado em
+Geändert von	Alterado por
+Prozess	Processo
+Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab	Para descrições de processos: número, responsável, escopo, válido a partir de
+Prozessnummer	Número do processo
+Prozesseigner	Responsável pelo processo
+Geltungsbereich	Escopo
+Schaltplan	Esquema elétrico
+Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt	Faixa para esquemas elétricos e de instalações em toda a largura: instalação, local, número do projeto, folha
+Blattinhalt	Conteúdo da folha
+Anlage	Instalação
+Einbauort	Local de instalação
+Prüfbericht	Relatório de inspeção
+Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis	Para inspeções e auditorias: número do relatório, base da inspeção, inspetor, data, resultado
+Prüfgegenstand	Item inspecionado
+Berichtsnummer	Número do relatório
+Prüfgrundlage	Base da inspeção
+Prüfer	Inspetor
+Prüfdatum	Data da inspeção
+Ergebnis	Resultado
+Management	Gestão
+Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit	Para documentos de estratégia e decisão: área, responsável, status, confidencialidade
+Stand	Posição em
+Größe des Schriftkopfs	Tamanho do carimbo
+Portable Version: Einstellungen liegen in {}	Versão portátil: as configurações ficam em {}

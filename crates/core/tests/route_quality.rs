@@ -140,6 +140,8 @@ struct Score {
     arrows: usize,
     /// Beziehung läuft durch einen fremden Punkt oder eine Zusammenfassung
     through: usize,
+    /// Beziehungen, deren Anfang oder Ende unter einem fremden Punkt liegt
+    hidden: usize,
     /// Beziehung läuft durch ihren eigenen Anfangs- oder Zielpunkt
     own: usize,
     /// näher als 4 an einem fremden Punkt vorbei
@@ -165,6 +167,7 @@ impl Score {
     fn add(&mut self, o: &Score) {
         self.arrows += o.arrows;
         self.through += o.through;
+        self.hidden += o.hidden;
         self.own += o.own;
         self.graze += o.graze;
         self.branch_through += o.branch_through;
@@ -211,7 +214,10 @@ fn judge(m: &Map, l: &Layout) -> Score {
         s.arrows += 1;
         let boxes: Vec<Rect> = l.placed.iter().filter(|p| p.id != a.from && p.id != a.to).map(|p| p.rect).chain(l.summaries.iter().map(|x| x.label)).collect();
         let hit = boxes.iter().filter(|r| touches(pts, grow(**r, -1.0))).count();
-        s.through += hit;
+        // liegt nach freiem Verschieben ein fremder Punkt auf einem der Enden, gibt es keinen freien Weg dorthin
+        let hidden = boxes.iter().any(|b| [pf.rect, pt.rect].iter().any(|e| e.x < b.right() && b.x < e.right() && e.y < b.bottom() && b.y < e.bottom()));
+        s.through += if hidden { 0 } else { hit };
+        s.hidden += usize::from(hidden);
         s.graze += boxes.iter().filter(|r| touches(pts, grow(**r, 4.0))).count() - hit;
         s.own += usize::from(touches(pts, grow(pf.rect, -1.0)) || touches(pts, grow(pt.rect, -1.0)));
         for (_, _, b) in &lines {
@@ -317,6 +323,7 @@ fn arrows_stay_clear() {
         }
     }
     assert!(sum.arrows > 80);
+    assert!(sum.hidden * 5 < sum.arrows, "{sum:#?}");
     assert_eq!((sum.through, sum.own), (0, 0), "{sum:#?}");
     assert!(sum.piled * 20 < sum.arrows && sum.together < sum.arrows as f32 * 12.0, "{sum:#?}");
 }

@@ -84,11 +84,6 @@ pub enum LayoutKind {
 }
 
 impl LayoutKind {
-    /// Achsen dieser Anordnung sind Gitter oder Ringe (feine Linien ohne Pfeil), keine Zeitachse
-    pub fn plain_axes(self) -> bool {
-        matches!(self, LayoutKind::Matrix | LayoutKind::MatrixColumns | LayoutKind::TreeTable | LayoutKind::Sunburst)
-    }
-
     /// Lässt sich das zentrale Thema für sich verschieben? Bei Achsen, Tabellen und Ringen gehört
     /// es fest zur Zeichnung; dort bewegt sich nur die ganze Map.
     pub fn center_moves_alone(self) -> bool {

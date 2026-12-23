@@ -1,5 +1,6 @@
 //! Seiten für den Drucker vorbereiten: jede hochkant auf ein Blatt derselben Größe.
 
+use super::Fit;
 use crate::page::{Paper, MM_TO_PT, PAPERS};
 use lopdf::{dictionary, Document, Object, ObjectId, Stream};
 
@@ -30,9 +31,9 @@ fn known(w: f32, h: f32) -> Option<&'static Paper> {
 }
 
 /// Legt alle Seiten auf Blätter des Papiers `paper`. Ohne Angabe gilt das Papier der ersten Seite;
-/// ist sie kein übliches Format (Map ohne Blatt), kommt sie auf A4. Zu große Seiten werden
-/// verkleinert, nie vergrößert.
-pub fn prepare(pdf: &[u8], paper: Option<&str>) -> Result<(Vec<u8>, Media), String> {
+/// ist sie kein übliches Format (Map ohne Blatt), kommt sie auf A4. `fit` sagt, ob
+/// Seiten anderer Größe verkleinert oder vergrößert werden.
+pub fn prepare(pdf: &[u8], paper: Option<&str>, fit: Fit) -> Result<(Vec<u8>, Media), String> {
     let bad = |e: lopdf::Error| format!("PDF nicht lesbar: {e}");
     let mut doc = Document::load_mem(pdf).map_err(bad)?;
     let pages: Vec<ObjectId> = doc.get_pages().into_values().collect();
@@ -44,7 +45,7 @@ pub fn prepare(pdf: &[u8], paper: Option<&str>) -> Result<(Vec<u8>, Media), Stri
     };
     let (w, h) = (media.w_mm * MM_TO_PT, media.h_mm * MM_TO_PT);
     for (&page, &b) in pages.iter().zip(&boxes) {
-        let m = placement(b, (w, h));
+        let m = placement(b, (w, h), fit);
         let before = doc.add_object(Stream::new(dictionary! {}, format!("q {} {} {} {} {} {} cm\n", m[0], m[1], m[2], m[3], m[4], m[5]).into_bytes()));
         let after = doc.add_object(Stream::new(dictionary! {}, b"\nQ".to_vec()));
         let mut contents: Vec<Object> = vec![before.into()];
@@ -64,13 +65,13 @@ pub fn prepare(pdf: &[u8], paper: Option<&str>) -> Result<(Vec<u8>, Media), Stri
 
 /// Abbildung einer Seite `[x, y, Breite, Höhe]` auf ein hochkant liegendes Blatt, mittig; quer
 /// liegende Seiten werden um 90° gegen den Uhrzeigersinn gedreht.
-pub(super) fn placement([x, y, pw, ph]: [f32; 4], (w, h): (f32, f32)) -> [f32; 6] {
+pub(super) fn placement([x, y, pw, ph]: [f32; 4], (w, h): (f32, f32), fit: Fit) -> [f32; 6] {
     let turned = pw > ph;
     let (sw, sh) = if turned { (ph, pw) } else { (pw, ph) };
     let same = (sw - w).abs() < SAME && (sh - h).abs() < SAME;
     let edge = EDGE_MM * MM_TO_PT;
     let fits = sw <= w + SAME && sh <= h + SAME;
-    let s = if same || fits { 1.0 } else { ((w - 2.0 * edge) / sw).min((h - 2.0 * edge) / sh) };
+    let s = if same || fit == Fit::Actual || (fits && fit == Fit::Shrink) { 1.0 } else { ((w - 2.0 * edge) / sw).min((h - 2.0 * edge) / sh) };
     let (dx, dy) = ((w - s * sw) / 2.0, (h - s * sh) / 2.0);
     if turned {
         // (x, y) → (-y, x), danach um die Höhe der Seite nach rechts

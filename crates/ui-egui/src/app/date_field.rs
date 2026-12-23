@@ -5,33 +5,83 @@ use super::date_picker::{DatePicker, Picked, BUTTON_W};
 use super::*;
 use crate::model::{complete_task_date, normalize_date, today_day};
 
+/// Welches Datum einer Aufgabe ein Feld zeigt.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum TaskDate {
+    Start,
+    End,
+    /// der Tag eines Meilensteins, zugleich Start und Ende
+    Milestone,
+}
+
+impl TaskDate {
+    /// Gespeichertes Datum; ein Meilenstein steht wie seine Raute am Ende.
+    fn stored(self, n: &crate::model::Node) -> Option<&str> {
+        let (start, end) = (n.attr(crate::model::TASK_START), n.attr(crate::model::TASK_END));
+        match self {
+            TaskDate::Start => start,
+            TaskDate::End => end,
+            TaskDate::Milestone => end.or(start),
+        }
+    }
+
+    /// Getipptes Datum mit ergänztem Jahr (JJJJ-MM-TT).
+    fn complete(self, n: &crate::model::Node, v: &str) -> Option<String> {
+        if self != TaskDate::Milestone {
+            return complete_task_date(n, self == TaskDate::End, v, today_day());
+        }
+        // nur der bisherige Tag zählt, kein Zeitraum
+        let mut one = crate::model::Node::new("");
+        one.set_attr(crate::model::TASK_START, self.stored(n));
+        complete_task_date(&one, false, v, today_day())
+    }
+
+    /// Parameter für `node.task`; `None` löscht das Datum.
+    fn params(self, id: NodeId, day: Option<&str>) -> serde_json::Value {
+        match self {
+            TaskDate::Start => json!({"id": id, "start": day}),
+            TaskDate::End => json!({"id": id, "end": day}),
+            TaskDate::Milestone => json!({"id": id, "start": day, "end": day}),
+        }
+    }
+}
+
 /// Datum einer Aufgabe, das gerade getippt wird und noch nicht übernommen ist.
 pub(super) struct DateTyping {
     id: NodeId,
-    end: bool,
+    what: TaskDate,
     text: String,
     field: egui::Id,
 }
 
 impl Mindfrei {
-    /// Start- oder Endfeld einer Aufgabe.
-    pub(super) fn task_date_field(&mut self, ui: &mut egui::Ui, id: NodeId, end: bool, focus: bool) {
-        let attr = if end { crate::model::TASK_END } else { crate::model::TASK_START };
-        let typed = self.date_typing.as_ref().filter(|t| t.id == id && t.end == end).map(|t| t.text.clone());
-        let mut v = typed.unwrap_or_else(|| crate::i18n::date(self.s.map.nodes[id].attr(attr).unwrap_or("")));
-        let full = |v: &str, app: &Self| complete_task_date(&app.s.map.nodes[id], end, v, today_day());
-        let day = full(&v, self);
+    /// Datumsfeld einer Aufgabe mit Kalender-Knopf.
+    pub(super) fn task_date_field(&mut self, ui: &mut egui::Ui, id: NodeId, what: TaskDate, focus: bool) {
+        let typed = self.date_typing.as_ref().filter(|t| t.id == id && t.what == what).map(|t| t.text.clone());
+        let n = &self.s.map.nodes[id];
+        let mut v = typed.unwrap_or_else(|| crate::i18n::date(what.stored(n).unwrap_or("")));
+        let day = what.complete(n, &v);
+        let salt = match what {
+            TaskDate::Start => crate::model::TASK_START,
+            TaskDate::End => crate::model::TASK_END,
+            TaskDate::Milestone => crate::model::P_MILESTONE,
+        };
         let edit = egui::TextEdit::singleline(&mut v)
-            .id(ui.make_persistent_id(("pj_task_date", id, attr)))
+            .id(ui.make_persistent_id(("pj_task_date", id, salt)))
             .hint_text(crate::i18n::tr("TT.MM.JJJJ"))
             .desired_width(ui.available_width() - BUTTON_W);
-        let other = self.s.map.nodes[id].attr(if end { crate::model::TASK_START } else { crate::model::TASK_END }).and_then(normalize_date);
+        let other = match what {
+            TaskDate::Start => TaskDate::End.stored(n),
+            TaskDate::End => TaskDate::Start.stored(n),
+            TaskDate::Milestone => None,
+        }
+        .and_then(normalize_date);
         let (r, picked) = ui
             .horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
-                let r = date_edit(ui, edit, |v| full(v, self)).on_hover_text(crate::i18n::tr("Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei"));
+                let r = date_edit(ui, edit, |v| what.complete(n, v)).on_hover_text(crate::i18n::tr("Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei"));
                 let other = other.as_deref();
-                let (min, max) = if end { (other, None) } else { (None, other) };
+                let (min, max) = if what == TaskDate::End { (other, None) } else { (None, other) };
                 (r, DatePicker { day: day.as_deref(), near: other, min, max, clear: true }.show(ui))
             })
             .inner;
@@ -42,8 +92,8 @@ impl Mindfrei {
             self.date_typing = None;
             // Ein vollständig getipptes Datum gleich übernehmen, alles andere beim Verlassen des Feldes
             let end_of_text = egui::TextEdit::load_state(ui.ctx(), r.id).and_then(|s| s.cursor.char_range()).is_none_or(|c| c.primary.index.0 >= v.chars().count());
-            if !date_complete(&v, end_of_text) || self.exec("node.task", json!({"id": id, if end { "end" } else { "start" }: v})).is_none() {
-                self.date_typing = Some(DateTyping { id, end, text: v, field: r.id });
+            if !date_complete(&v, end_of_text) || self.exec("node.task", what.params(id, Some(&v))).is_none() {
+                self.date_typing = Some(DateTyping { id, what, text: v, field: r.id });
             }
         }
         if r.lost_focus() {
@@ -53,7 +103,7 @@ impl Mindfrei {
             // der Kalender ersetzt, was gerade getippt wird
             self.date_typing = None;
             let day = if let Picked::Day(d) = p { Some(d) } else { None };
-            self.exec("node.task", json!({"id": id, if end { "end" } else { "start" }: day}));
+            self.exec("node.task", what.params(id, day.as_deref()));
         }
     }
 
@@ -61,9 +111,10 @@ impl Mindfrei {
     /// vor Start).
     pub(super) fn flush_date(&mut self) {
         let Some(t) = self.date_typing.take() else { return };
-        if self.s.map.nodes.get(t.id).is_some_and(|n| n.alive) {
-            self.exec("node.task", json!({"id": t.id, if t.end { "end" } else { "start" }: t.text}));
-        }
+        let Some(n) = self.s.map.nodes.get(t.id).filter(|n| n.alive) else { return };
+        // beim Meilenstein gilt das blass gezeigte Jahr für Start und Ende
+        let full = if t.what == TaskDate::Milestone { t.what.complete(n, &t.text) } else { None };
+        self.exec("node.task", t.what.params(t.id, Some(full.as_deref().unwrap_or(&t.text))));
     }
 
     /// Ist das Feld nicht mehr aktiv (anderer Punkt gewählt, Seitenleiste zu), gilt das Getippte.

@@ -5,7 +5,7 @@ use crate::app::syslook::SysUi as _;
 use super::super::dialog::{hint, Dialog, Role};
 use super::office::{menu_row, reserve, table_header, Lead};
 use super::*;
-use crate::page::{TbSpan, TitleBlock, HEADER_FIELDS, TITLE_BLOCK_MAX};
+use crate::page::{TbSpan, TitleBlock, HEADER_FIELDS, TB_ROWS_MAX, TITLE_BLOCK_MAX};
 use egui::{RichText, Ui};
 
 /// Breiten für ein Feld (Zwölftel des Kastens).
@@ -18,6 +18,8 @@ struct Row {
     value: String,
     span: u8,
     big: bool,
+    /// Höhe in Zeilen
+    rows: u8,
 }
 
 pub(in crate::app) struct FieldsDlg {
@@ -28,7 +30,7 @@ pub(in crate::app) struct FieldsDlg {
     orig: TitleBlock,
 }
 
-const COLS: [(&str, f32); 5] = [("Nr.", 38.0), ("Bezeichnung", 180.0), ("Inhalt", 236.0), ("Breite", 140.0), ("Groß", 50.0)];
+const COLS: [(&str, f32); 6] = [("Nr.", 38.0), ("Bezeichnung", 164.0), ("Inhalt", 196.0), ("Breite", 134.0), ("Zeilen", 62.0), ("Groß", 50.0)];
 
 fn span_name(s: u8) -> String {
     SPANS.iter().find(|x| x.0 == s).map_or_else(|| format!("{s}/12"), |x| tr(x.1).to_string())
@@ -36,7 +38,7 @@ fn span_name(s: u8) -> String {
 
 impl FieldsDlg {
     pub(in crate::app) fn new(tb: &TitleBlock, sel: Option<usize>) -> Self {
-        let rows = tb.fields.iter().zip(tb.spans()).map(|((l, v), sp)| Row { label: tr_dyn(l), value: v.clone(), span: sp.span, big: sp.big }).collect::<Vec<_>>();
+        let rows = tb.fields.iter().zip(tb.spans()).map(|((l, v), sp)| Row { label: tr_dyn(l), value: v.clone(), span: sp.span, big: sp.big, rows: sp.rows }).collect::<Vec<_>>();
         FieldsDlg { sel: sel.filter(|&i| i < rows.len()).or(if rows.is_empty() { None } else { Some(0) }), rows, custom: tb.custom_layout(), orig: tb.clone() }
     }
 
@@ -54,7 +56,7 @@ impl FieldsDlg {
     fn title_block(&self) -> TitleBlock {
         let mut t = self.orig.clone();
         t.fields = self.fields();
-        t.layout = if self.custom { self.rows.iter().map(|r| TbSpan::new(r.span, r.big)).collect() } else { Vec::new() };
+        t.layout = if self.custom { self.rows.iter().map(|r| TbSpan::new(r.span, r.big).tall(r.rows)).collect() } else { Vec::new() };
         t.on = true;
         t
     }
@@ -76,6 +78,7 @@ impl FieldsDlg {
         for (r, sp) in self.rows.iter_mut().zip(t.spans()) {
             r.span = sp.span;
             r.big = sp.big;
+            r.rows = sp.rows;
         }
     }
 
@@ -105,18 +108,23 @@ impl FieldsDlg {
                                 ui.spacing_mut().item_spacing.x = 8.0;
                                 ui.add_space(8.0);
                                 ui.add_sized([22.0, 22.0], egui::Label::new(RichText::new((i + 1).to_string()).color(k.dim)));
-                                let a = ui.add(egui::TextEdit::singleline(&mut row.label).desired_width(166.0));
-                                let b = ui.add(egui::TextEdit::singleline(&mut row.value).desired_width(222.0).hint_text(if i == 0 { "{titel}" } else { "" }));
+                                let a = ui.add(egui::TextEdit::singleline(&mut row.label).desired_width(148.0));
+                                let b = ui.add(egui::TextEdit::singleline(&mut row.value).desired_width(180.0).hint_text(if i == 0 { "{titel}" } else { "" }));
                                 if a.has_focus() || b.has_focus() {
                                     self.sel = Some(i);
                                 }
-                                let before = row.span;
-                                crate::app::syslook::combo(("pj_tb_span", i)).width(126.0).selected_text(span_name(row.span)).show_ui(ui, |ui| {
+                                let before = (row.span, row.rows);
+                                crate::app::syslook::combo(("pj_tb_span", i)).width(118.0).selected_text(span_name(row.span)).show_ui(ui, |ui| {
                                     for (s, _) in SPANS {
                                         ui.selectable_value(&mut row.span, s, span_name(s));
                                     }
                                 });
-                                if row.span != before {
+                                crate::app::syslook::combo(("pj_tb_rows", i)).width(48.0).selected_text(row.rows.to_string()).show_ui(ui, |ui| {
+                                    for r in 1..=TB_ROWS_MAX {
+                                        ui.selectable_value(&mut row.rows, r, r.to_string());
+                                    }
+                                });
+                                if (row.span, row.rows) != before {
                                     self.custom = true;
                                     self.sel = Some(i);
                                 }
@@ -154,7 +162,7 @@ impl FieldsDlg {
                     ui.spacing_mut().item_spacing.y = 6.0;
                     if btn(ui, "Hinzufügen", n < TITLE_BLOCK_MAX) {
                         let at = self.sel.map_or(n, |i| i + 1);
-                        self.rows.insert(at, Row { label: tr("Feld").to_string(), value: String::new(), span: 4, big: false });
+                        self.rows.insert(at, Row { label: tr("Feld").to_string(), value: String::new(), span: 4, big: false, rows: 1 });
                         self.sel = Some(at);
                         if !self.custom {
                             self.auto_layout();
@@ -205,14 +213,14 @@ impl FieldsDlg {
         }
         if r.is("OK") {
             let fields = self.fields();
-            let json: Vec<serde_json::Value> = fields.iter().zip(&self.rows).map(|((l, v), r)| if self.custom { json!([l, v, r.span, r.big]) } else { json!([l, v]) }).collect();
+            let json: Vec<serde_json::Value> = fields.iter().zip(&self.rows).map(|((l, v), r)| if self.custom { json!([l, v, r.span, r.big, r.rows]) } else { json!([l, v]) }).collect();
             if self.changed() {
                 app.tb_edit = None;
                 let mut q = json!({"fields": json, "on": true});
                 if !self.custom {
                     q["autoLayout"] = json!(true);
                 }
-                app.exec("style.paper", json!({ "titleBlock": q }));
+                app.set_paper(json!({ "titleBlock": q }));
             }
             app.tb_sel = self.sel;
             return false;
@@ -223,7 +231,7 @@ impl FieldsDlg {
 
 /// Kasten in voller Breite mit Bezeichnungen und Inhalten; gibt das angeklickte Feld zurück.
 fn preview(ui: &mut Ui, k: &ribbon::Tok, tb: &TitleBlock, sel: Option<usize>) -> Option<usize> {
-    let wpt = tb.width_mm * crate::page::MM_TO_PT;
+    let wpt = tb.box_mm() * crate::page::MM_TO_PT;
     let (_, hpt) = tb.size_in(wpt);
     let w = ui.available_width().min(790.0);
     let s = w / wpt.max(1.0);

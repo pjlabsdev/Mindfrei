@@ -144,12 +144,15 @@ pub fn themes() -> Vec<Theme> {
     .collect()
 }
 
+/// Mischung zweier Farben: `f` = 0 ergibt `a`, 1 ergibt `b`.
+pub fn blend(a: Color32, b: Color32, f: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * f).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
 /// Farbthema aus Grundfarben (Hintergrund, Mitte, Text, Astfarben); der Rest wird abgeleitet.
 pub fn derive(name: &'static str, dark: bool, bg: Color32, root: Color32, root_text: Color32, text: Color32, branches: Vec<Color32>) -> Theme {
-    let mix = |a: Color32, b: Color32, f: f32| {
-        let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * f).round() as u8;
-        Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
-    };
+    let mix = blend;
     Theme {
         name,
         dark,
@@ -182,7 +185,7 @@ fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, tex
 /// Designvorlage wie in EdrawMind (siehe [`crate::edraw`]): Farbthema plus Form und Linie je Ebene.
 pub struct Design {
     pub name: &'static str,
-    /// Gruppe in der Galerie: „Kreativ“, „Business“ oder „Projektmanagement“ (eigene Designs), „Hell“ oder „Dunkel“ (wie in EdrawMind)
+    /// Gruppe in der Galerie: „Kreativ“, „Business“ oder „Projektmanagement“ (eigene Designs), sonst „Klassisch“
     pub group: &'static str,
     /// Name des Farbthemas (gleich dem Designnamen)
     pub theme: &'static str,
@@ -202,7 +205,7 @@ pub fn designs() -> Vec<Design> {
     let own = |d: &crate::edraw::D| crate::edraw::own::motif(d.id).is_some();
     let mk = |d: &'static crate::edraw::D| Design {
         name: d.name,
-        group: crate::edraw::own::group(d.id).unwrap_or(if crate::edraw::is_dark(d) { "Dunkel" } else { "Hell" }),
+        group: crate::edraw::own::group(d.id).unwrap_or("Klassisch"),
         theme: d.name,
         shape: d.shape(),
         line: d.line(),

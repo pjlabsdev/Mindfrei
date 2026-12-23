@@ -340,3 +340,52 @@ fn whole_plan_leaves_room_for_names() {
     assert!(text.right() <= clip.right(), "{text:?} ragt aus {clip:?}");
     assert!(r.a.gantt_view.day_w < wide);
 }
+
+/// Doppelklick auf den Kopf der Zeitachse öffnet die Einstellungen; Änderungen wirken sofort,
+/// Abbrechen nimmt sie zurück, OK behält sie.
+#[test]
+fn double_click_on_the_axis_opens_its_settings() {
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    // Kopf der Zeitachse im letzten Bild: die breite Klickfläche direkt über der ersten Zeile
+    let ctx = r.a.ctx.clone().unwrap();
+    let height = r.a.gantt.head();
+    let head = ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).find(|w| w.sense == Sense::click() && (w.rect.height() - height).abs() < 0.5 && w.rect.width() > 400.0).map(|w| w.rect)).expect("Kopf der Zeitachse fehlt");
+    let at = head.center();
+    let before = r.a.gantt;
+    for keep in [false, true] {
+        r.t += 2.0;
+        r.frame(vec![egui::Event::PointerMoved(at)]);
+        r.button(at, true);
+        r.button(at, false);
+        assert!(r.a.details.is_none(), "ein einzelner Klick öffnet nichts");
+        r.button(at, true);
+        r.button(at, false);
+        assert!(r.a.details.is_some());
+        r.a.gantt.year = false;
+        r.a.gantt.summary.shape = SummaryShape::Bold;
+        r.frame(vec![]);
+        r.frame(vec![key(if keep { Key::Enter } else { Key::Escape })]);
+        r.frame(vec![]);
+        assert!(r.a.details.is_none());
+        assert_eq!(r.a.gantt == before, !keep);
+    }
+}
+
+#[test]
+fn summary_bars_follow_their_settings() {
+    let ctx = egui::Context::default();
+    let bar = Rect::from_min_size(pos2(10.0, 10.0), vec2(100.0, 16.0));
+    let draw = |s: SummaryBars| {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| s.draw(ui.painter(), bar, 0.5, (Color32::RED, Color32::GRAY), Color32::WHITE));
+        out.textures_delta.clear();
+        // Fläche und Farbe von allem, was in der Fläche des Balkens liegt
+        out.shapes.iter().map(|c| c.shape.visual_bounding_rect()).filter(|b| b.is_positive() && bar.expand(1.0).contains_rect(*b)).collect::<Vec<_>>()
+    };
+    let std = SummaryBars::default();
+    assert!(draw(SummaryBars { show: false, ..std }).is_empty());
+    let ink = |s| draw(s).iter().map(|r| r.area()).sum::<f32>();
+    assert!(ink(std) < ink(SummaryBars { shape: SummaryShape::Slim, ..std }));
+    assert!(ink(SummaryBars { shape: SummaryShape::Slim, ..std }) < ink(SummaryBars { shape: SummaryShape::Bold, ..std }));
+    assert!(ink(SummaryBars { progress: false, ..std }) < ink(std));
+}

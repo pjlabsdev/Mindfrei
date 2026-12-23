@@ -17,10 +17,8 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let embedded = mindfrei_core::media::is_embedded(key);
     let linked = pic && !embedded && !key.contains("://");
     let (fx, fr) = (Fx::of(n), Frame::of(n));
-    let (style, pos) = (imaging::style_of(n), imaging::position(n));
+    let style = imaging::style_of(n);
     let changed = fx != Fx::default() || fr != Frame::default() || imaging::scale(n) != 1.0;
-    let has_alt = !imaging::alt(n).is_empty();
-    let (iw, ih) = draw::image_box(&app.s.map, app.s.sel, &app.images).unwrap_or((0.0, 0.0));
 
     group(ui, k, "Bild", |ui| {
         if big(ui, k, Icon::Image, "Bild\nändern …", "Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben", false, true).clicked() {
@@ -43,46 +41,18 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Anpassen", |ui| {
-        let on = fx.brightness != 0.0 || fx.contrast != 0.0 || fx.saturation != 0.0;
-        let b = big_menu(ui, k, Icon::Brightness, "Korrek-\nturen", "Helligkeit, Kontrast und Sättigung", on, pic);
-        popup(&b, pic, |ui| {
-            for (label, key, v) in [("Helligkeit", "brightness", fx.brightness), ("Kontrast", "contrast", fx.contrast), ("Sättigung", "saturation", fx.saturation)] {
-                slider(app, ui, "image.adjust", label, key, v, -100.0);
-            }
-            ui.separator();
-            if office::menu_row(ui, k, Lead::Icon(Icon::Undo), crate::i18n::tr("Korrekturen zurücksetzen"), "", false, on).clicked() {
-                app.exec_sel("image.adjust", json!({"brightness": null, "contrast": null, "saturation": null}));
-            }
+        picture_adjust_button(app, ui, k);
+        column(ui, |ui| {
+            picture_color_button(app, ui, k);
+            picture_effects_button(app, ui, k);
+            picture_transparency_button(app, ui, k);
         });
         column(ui, |ui| {
-            let b = small_menu(ui, k, Icon::PictureColor, "Farbe", "Bild einfärben: Graustufen, Sepia, Schwarzweiß und mehr", fx.color != "none", pic);
-            choices(app, k, &b, pic, ("image.adjust", "color"), fx.color, &[("none", "Originalfarben"), ("gray", "Graustufen"), ("sepia", "Sepia"), ("blackwhite", "Schwarzweiß"), ("invert", "Umkehren"), ("warm", "Wärmer"), ("cool", "Kühler")]);
-            let b = small_menu(ui, k, Icon::Effects, "Effekte", "Weichzeichnen, schärfen oder verpixeln", fx.filter != "none", pic);
-            choices(app, k, &b, pic, ("image.adjust", "filter"), fx.filter, &[("none", "Kein Effekt"), ("blur", "Weichzeichnen"), ("sharpen", "Schärfen"), ("mosaic", "Verpixeln")]);
-            let b = small_menu(ui, k, Icon::Transparency, "Transparenz", "Wie stark der Hintergrund durch das Bild scheint", fx.transparency > 0.0, pic);
-            popup(&b, pic, |ui| slider(app, ui, "image.adjust", "Transparenz", "transparency", fx.transparency, 0.0));
-        });
-        column(ui, |ui| {
-            let b = small_menu(ui, k, Icon::Compress, "Komprimieren", "Bild verkleinern, damit die Map-Datei kleiner wird", false, embedded);
-            popup(&b, embedded, |ui| {
-                for (label, edge) in [("Hohe Qualität", 2000u32), ("Bildschirm", 1200), ("E-Mail", 600)] {
-                    if office::menu_row(ui, k, Lead::Icon(Icon::Compress), crate::i18n::tr(label), &format!("{edge} px"), false, true).clicked() {
-                        app.compress_picture(edge);
-                        ui.close();
-                    }
-                }
-            });
+            picture_compress_button(app, ui, k);
             if small(ui, k, Icon::ClearFormat, "Zurücksetzen", "Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen", false, changed).clicked() {
                 app.run("image.reset");
             }
-            let b = small_menu(ui, k, Icon::AltText, "Alternativtext", "Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export", has_alt, true);
-            popup(&b, true, |ui| {
-                ui.label(crate::i18n::tr("Was ist auf dem Bild zu sehen?"));
-                let mut text = imaging::alt(&app.s.map.nodes[app.s.sel]).to_string();
-                if crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::multiline(&mut text).desired_rows(3).desired_width(f32::INFINITY))).changed() {
-                    app.exec_picture(ui, "image.alt", json!({"text": text}));
-                }
-            });
+            picture_alt_button(app, ui, k);
         });
     });
     group(ui, k, "Bildvorlagen", |ui| {
@@ -91,7 +61,9 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             for row in imaging::STYLES.chunks(4) {
                 ui.horizontal(|ui| {
                     for s in row {
-                        if style_tile(ui, k, s, style == Some(s.id), pic).clicked() {
+                        let r = style_tile(ui, k, s, style == Some(s.id), pic);
+                        quick::named(ui, &format!("image.style.{}", s.id), r.rect);
+                        if r.clicked() {
                             app.exec_sel("image.style", json!({"name": s.id}));
                         }
                     }
@@ -99,26 +71,15 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            let b = small_menu(ui, k, Icon::ShapeRounded, "Bildform", "Bild auf eine Form zuschneiden und Kanten weich auslaufen lassen", fx.shape != "rect" || fx.soft > 0.0, pic);
-            popup(&b, pic, |ui| {
-                for (id, label) in [("rect", "Rechteck"), ("rounded", "Abgerundet"), ("ellipse", "Ellipse")] {
-                    if office::menu_row(ui, k, Lead::None, crate::i18n::tr(label), "", fx.shape == id, true).clicked() {
-                        app.exec_sel("image.frame", json!({"shape": id}));
-                    }
-                }
-                ui.separator();
-                slider(app, ui, "image.frame", "Weiche Kanten", "soft", fx.soft, 0.0);
-            });
-            let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Bildrahmens", fr.width > 0.0, pic);
-            popup(&b, pic, |ui| frame_menu(app, ui, k, &fr));
+            picture_shape_button(app, ui, k);
+            picture_frame_button(app, ui, k);
             if small(ui, k, Icon::Floating, "Schatten", "Weicher Schatten unter dem Bild", fr.shadow, pic).clicked() {
                 app.run("image.shadow");
             }
         });
     });
     group(ui, k, "Anordnen", |ui| {
-        let b = big_menu(ui, k, Icon::PicturePos, "Position", "Lage des Bilds zum Text", pos != "top", true);
-        choices(app, k, &b, true, ("image.position", "at"), pos, &[("top", "Über dem Text"), ("bottom", "Unter dem Text"), ("left", "Links vom Text"), ("right", "Rechts vom Text")]);
+        picture_position_button(app, ui, k);
         column(ui, |ui| {
             if small(ui, k, Icon::RotateRight, "Rechts drehen", "Bild um 90° nach rechts drehen", false, embedded).clicked() {
                 app.run("image.rotateRight");
@@ -126,15 +87,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::RotateLeft, "Links drehen", "Bild um 90° nach links drehen", false, embedded).clicked() {
                 app.run("image.rotateLeft");
             }
-            let b = small_menu(ui, k, Icon::Flip, "Spiegeln", "Bild waagrecht oder senkrecht spiegeln", false, embedded);
-            popup(&b, embedded, |ui| {
-                for (label, id) in [("Waagrecht spiegeln", "image.flipH"), ("Senkrecht spiegeln", "image.flipV")] {
-                    if office::menu_row(ui, k, Lead::Icon(Icon::Flip), crate::i18n::tr(label), "", false, true).clicked() {
-                        app.run(id);
-                        ui.close();
-                    }
-                }
-            });
+            picture_flip_button(app, ui, k);
         });
     });
     group(ui, k, "Größe", |ui| {
@@ -142,8 +95,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("image.cropEdit");
         }
         column(ui, |ui| {
-            size_field(app, ui, "Höhe", ih);
-            size_field(app, ui, "Breite", iw);
+            size_fields(app, ui);
             let std = imaging::scale(&app.s.map.nodes[app.s.sel]) == 1.0;
             if small(ui, k, Icon::Zoom100, "Standardgröße", "Bild wieder in der Größe wie nach dem Einfügen zeigen", false, !std).clicked() {
                 app.exec_sel("image.scale", json!({"value": null}));
@@ -153,7 +105,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Menü unter einem Knopf, das bei Klicks darin offen bleibt (Regler, mehrere Einstellungen).
-fn popup(b: &egui::Response, enabled: bool, add: impl FnOnce(&mut Ui)) {
+pub(super) fn popup(b: &egui::Response, enabled: bool, add: impl FnOnce(&mut Ui)) {
     if !enabled {
         return;
     }
@@ -165,7 +117,7 @@ fn popup(b: &egui::Response, enabled: bool, add: impl FnOnce(&mut Ui)) {
 }
 
 /// Menü mit einer Auswahl; `cmd` = Befehl und Parameter.
-fn choices(app: &mut Mindfrei, k: &Tok, b: &egui::Response, enabled: bool, cmd: (&str, &str), cur: &str, items: &[(&str, &str)]) {
+pub(super) fn choices(app: &mut Mindfrei, k: &Tok, b: &egui::Response, enabled: bool, cmd: (&str, &str), cur: &str, items: &[(&str, &str)]) {
     popup(b, enabled, |ui| {
         for (id, label) in items {
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(label), "", cur == *id, true).clicked() {
@@ -177,7 +129,7 @@ fn choices(app: &mut Mindfrei, k: &Tok, b: &egui::Response, enabled: bool, cmd: 
 }
 
 /// Beschrifteter Regler bis 100; Ziehen ergibt einen einzigen Schritt im Verlauf.
-fn slider(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, label: &str, key: &str, value: f32, min: f32) {
+pub(super) fn slider(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, label: &str, key: &str, value: f32, min: f32) {
     ui.label(crate::i18n::tr(label));
     let mut v = value;
     if ui.add(Slider::new(&mut v, min..=100.0).integer().suffix(" %")).changed() {
@@ -185,9 +137,16 @@ fn slider(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, label: &str, key: &str, va
     }
 }
 
+/// Höhe und Breite des Bilds
+pub(super) fn size_fields(app: &mut Mindfrei, ui: &mut Ui) {
+    let (w, h) = draw::image_box(&app.s.map, app.s.sel, &app.images).unwrap_or((0.0, 0.0));
+    size_field(app, ui, "Höhe", h);
+    size_field(app, ui, "Breite", w);
+}
+
 /// Höhe oder Breite in Zentimetern; das Seitenverhältnis bleibt immer erhalten.
 fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
-    ui.allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
+    let row = ui.allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
         ui.set_min_height(SMALL_H);
         // so hoch wie eine kleine Schaltfläche, sonst ragt die Spalte in den Gruppennamen
         ui.spacing_mut().interact_size.y = SMALL_H - 2.0;
@@ -208,10 +167,11 @@ fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
             app.exec_picture(ui, "image.scale", json!({"by": cm / (pt * CM)}));
         }
     });
+    quick::named(ui, "menu.pictureSize", row.response.rect);
 }
 
 /// Bildrahmen: Stärke, Strichart, Farbe.
-fn frame_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, fr: &Frame) {
+pub(super) fn frame_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, fr: &Frame) {
     if office::menu_row(ui, k, Lead::None, crate::i18n::tr("Kein Rahmen"), "", fr.width == 0.0, true).clicked() {
         app.exec_sel("image.frame", json!({"width": 0}));
     }
@@ -244,30 +204,34 @@ fn style_tile(ui: &mut Ui, k: &Tok, s: &imaging::Style, on: bool, enabled: bool)
     if on {
         ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.accent), StrokeKind::Inside);
     }
+    style_picture(ui.painter(), Rect::from_center_size(r.center(), vec2(32.0, 22.0)), s, enabled, k.input_border);
+    resp.tip(crate::i18n::trc("Bildvorlage", s.name))
+}
+
+/// Landschaft in Form, Rahmen und Schatten einer Bildvorlage.
+pub(in crate::app) fn style_picture(p: &egui::Painter, pic: Rect, s: &imaging::Style, enabled: bool, edge: Color32) {
     let fade = |c: Color32| if enabled { c } else { c.gamma_multiply(0.4) };
-    let pic = Rect::from_center_size(r.center(), vec2(32.0, 22.0));
-    let p = ui.painter();
+    let u = pic.width() / 32.0;
     if s.shadow {
         for i in 0..4 {
-            let q = pic.translate(vec2(1.0, 1.5)).expand(i as f32 * 0.8);
+            let q = pic.translate(vec2(1.0, 1.5) * u).expand(i as f32 * 0.8 * u);
             p.add(egui::Shape::convex_polygon(draw::image_outline(q, s.shape), Color32::from_black_alpha(26), Stroke::NONE));
         }
     }
     let (sky, hill) = (fade(Color32::from_rgb(0x8f, 0xc7, 0xee)), fade(Color32::from_rgb(0x3f, 0x9b, 0x6c)));
     let steps = if s.soft > 0.0 { 5 } else { 1 };
     for i in 0..steps {
-        let q = pic.shrink(i as f32 * 1.4);
+        let q = pic.shrink(i as f32 * 1.4 * u);
         let a = if steps == 1 { 1.0 } else { 0.35 };
         p.add(egui::Shape::convex_polygon(draw::image_outline(q, s.shape), sky.gamma_multiply(a), Stroke::NONE));
     }
-    let base = pic.bottom() - 5.0;
-    p.add(egui::Shape::convex_polygon(vec![pos2(pic.center().x - 9.0, base), pos2(pic.center().x - 1.0, base - 9.0), pos2(pic.center().x + 9.0, base)], hill, Stroke::NONE));
+    let base = pic.bottom() - 5.0 * u;
+    p.add(egui::Shape::convex_polygon(vec![pos2(pic.center().x - 9.0 * u, base), pos2(pic.center().x - 1.0 * u, base - 9.0 * u), pos2(pic.center().x + 9.0 * u, base)], hill, Stroke::NONE));
     if let Some((c, w)) = s.border {
         let c = fade(crate::theme::parse_hex(c).unwrap_or(Color32::WHITE));
-        let w = w * 0.55;
+        let w = w * 0.55 * u;
         p.add(egui::Shape::line(draw::image_outline(pic.shrink(w / 2.0), s.shape), Stroke::new(w, c)));
     } else if s.id == "none" {
-        p.rect_stroke(pic, 0.0, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
+        p.rect_stroke(pic, 0.0, Stroke::new(1.0, edge), StrokeKind::Inside);
     }
-    resp.tip(crate::i18n::trc("Bildvorlage", s.name))
 }

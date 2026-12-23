@@ -1,0 +1,153 @@
+//! Seite Datei › Informationen nach dem Aufbau von Word: oben Name und Ort der Datei, links die
+//! Aufgaben, rechts die Eigenschaften.
+
+use super::*;
+use crate::i18n::tr;
+
+/// Zustand der Datei; ohne Datei ist auch eine unveränderte Map nirgends gespeichert.
+fn save_state(has_file: bool, dirty: bool) -> &'static str {
+    match (has_file, dirty) {
+        (_, true) => "ungespeicherte Änderungen",
+        (true, false) => "gespeichert",
+        (false, false) => "keine Änderungen",
+    }
+}
+
+/// „812 Byte“, „24 KB“, „1,3 MB“ in der Schreibweise der Sprache.
+fn size_text(bytes: u64) -> String {
+    let b = bytes as f64;
+    if bytes < 1024 {
+        format!("{bytes} Byte")
+    } else if b < 1024.0 * 1024.0 {
+        format!("{} KB", crate::i18n::number((b / 1024.0).round(), 0))
+    } else {
+        format!("{} MB", crate::i18n::number(b / 1024.0 / 1024.0, 1))
+    }
+}
+
+fn when(t: std::io::Result<std::time::SystemTime>) -> Option<String> {
+    let secs = t.ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    Some(crate::app::recent::opened_at(i64::try_from(secs).ok()?, chrono::Local::now().naive_local()))
+}
+
+fn group(ui: &mut Ui, k: &Tok, title: &str, rows: &[(&str, String)]) {
+    section(ui, k, title);
+    egui::Grid::new(("pj_info", title)).num_columns(2).spacing(vec2(20.0, 8.0)).min_col_width(110.0).show(ui, |ui| {
+        for (a, b) in rows {
+            ui.label(RichText::new(crate::i18n::trc("Info", a)).color(k.dim));
+            ui.label(RichText::new(b).color(k.text));
+            ui.end_row();
+        }
+    });
+    ui.add_space(18.0);
+}
+
+pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
+    // Name, Ort und was man mit der Datei selbst tun kann
+    ui.label(RichText::new(app.title_text()).size(18.0).color(k.text));
+    ui.add_space(4.0);
+    match app.s.path.as_ref().map(|p| p.display().to_string()) {
+        Some(path) => {
+            ui.add(egui::Label::new(RichText::new(path).color(k.dim)).wrap());
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Dateispeicherort öffnen")).clicked() {
+                    app.run("file.reveal");
+                }
+                if ui.button(tr("Pfad kopieren")).clicked() {
+                    app.run("file.copyPath");
+                }
+            });
+        }
+        None => {
+            ui.label(RichText::new(tr("noch nicht gespeichert")).color(k.dim));
+            ui.add_space(8.0);
+            if ui.button(tr("Speichern unter …")).clicked() {
+                out.page = Some(Page::SaveAs);
+            }
+        }
+    }
+    ui.add_space(20.0);
+    if ui.available_width() < 660.0 {
+        // schmales Fenster: untereinander
+        ui.spacing_mut().item_spacing.y = 8.0;
+        tasks(app, ui, k);
+        ui.add_space(18.0);
+        properties(app, ui, k);
+        return;
+    }
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            ui.set_width((ui.available_width() - 330.0).clamp(300.0, 520.0));
+            ui.spacing_mut().item_spacing.y = 8.0;
+            tasks(app, ui, k);
+        });
+        ui.add_space(36.0);
+        ui.vertical(|ui| properties(app, ui, k));
+    });
+}
+
+fn tasks(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let (title, desc) = if app.s.password.is_some() {
+        ("Kennwort ändern oder aufheben …", "Die Datei wird beim Speichern mit dem Kennwort verschlüsselt")
+    } else {
+        ("Mit Kennwort schützen …", "Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort")
+    };
+    if tile_row(ui, k, Icon::Protect, title, desc).clicked() {
+        app.password_dlg = Some(crate::app::protect::PasswordDlg::new(crate::app::protect::PwKind::Set));
+    }
+    for (icon, title, desc, cmd) in [
+        (Icon::Compare, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen", "file.versions"),
+        (Icon::Import, "Dateien zusammenführen …", "Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen", "file.merge"),
+        (Icon::Folder, "Ordnerstruktur importieren …", "Ordner und Dateien als Ast einfügen", "file.importFolder"),
+    ] {
+        if tile_row(ui, k, icon, title, desc).clicked() {
+            app.run(cmd);
+        }
+    }
+}
+
+fn properties(app: &Mindfrei, ui: &mut Ui, k: &Tok) {
+    let m = &app.s.map;
+    let ids = m.preorder();
+    let count = |f: &dyn Fn(&crate::model::Node) -> bool| ids.iter().filter(|&&i| f(&m.nodes[i])).count().to_string();
+    let meta = app.s.path.as_ref().and_then(|p| std::fs::metadata(p).ok());
+    let mut rows = vec![("Titel", m.nodes[m.root].text.replace('\n', " "))];
+    if let Some(f) = &meta {
+        rows.push(("Größe", size_text(f.len())));
+    }
+    rows.extend([
+        ("Zustand", tr(save_state(app.s.path.is_some(), app.s.dirty)).to_string()),
+        ("Schutz", tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else { "kein Kennwort" }).to_string()),
+        ("Seiten", m.page_count().to_string()),
+        ("Punkte", ids.len().to_string()),
+        ("Hauptäste", m.nodes[m.root].children.len().to_string()),
+        ("Tiefste Ebene", ids.iter().map(|&i| m.depth(i)).max().unwrap_or(0).to_string()),
+        ("Wörter", m.count_words(&ids, true).words.to_string()),
+        ("Notizen", count(&|n| !n.note.is_empty())),
+        ("Links", count(&|n| n.link.is_some())),
+        ("Markierte Punkte", count(&|n| n.background.is_some() && !crate::theme::is_no_color(n.background.as_deref()))),
+    ]);
+    group(ui, k, "Eigenschaften", &rows);
+    if let Some(f) = &meta {
+        let dates: Vec<(&str, String)> = [("Letzte Änderung", when(f.modified())), ("Erstellt", when(f.created()))].into_iter().filter_map(|(a, b)| Some((a, b?))).collect();
+        group(ui, k, "Relevante Datumsangaben", &dates);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_map_without_a_file_is_never_called_saved() {
+        assert_eq!(save_state(false, false), "keine Änderungen");
+        assert_eq!(save_state(true, false), "gespeichert");
+        assert_eq!((save_state(false, true), save_state(true, true)), ("ungespeicherte Änderungen", "ungespeicherte Änderungen"));
+    }
+
+    #[test]
+    fn sizes_are_readable() {
+        assert_eq!([812, 24 * 1024, 1_363_149].map(size_text), ["812 Byte", "24 KB", "1,3 MB"]);
+    }
+}

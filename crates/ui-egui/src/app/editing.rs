@@ -84,6 +84,31 @@ impl Mindfrei {
         self.view != View::Map || (!arrow_only && !self.nothing_selected())
     }
 
+    /// Ausgewählte Beziehung der Map-Arbeitsfläche.
+    pub(super) fn picked_arrow(&self) -> Option<usize> {
+        self.sel_arrow.filter(|&i| self.view == View::Map && i < self.s.map.arrows.len())
+    }
+
+    /// Kontext-Register Linienformat: nur solange eine Beziehung ausgewählt ist.
+    pub(super) fn line_tab_shown(&self) -> bool {
+        !self.tb_tools && self.picked_arrow().is_some()
+    }
+
+    /// Ausgewählte Beziehung hinter Themen und Text legen oder wieder davor.
+    pub(super) fn layer_arrow(&mut self, back: bool) {
+        match self.picked_arrow() {
+            Some(i) => {
+                self.exec("arrow.style", json!({"index": i, "back": back}));
+            }
+            None => self.status = crate::i18n::tr("Zuerst eine Beziehung auswählen").into(),
+        }
+    }
+
+    pub(super) fn remove_arrow(&mut self, i: usize) {
+        self.exec("arrow.remove", json!({"index": i}));
+        self.sel_arrow = None;
+    }
+
     /// Kontext-Register Bildformat: nur solange der ausgewählte Punkt ein Bild oder Clipart hat.
     pub(super) fn im_tab_shown(&self) -> bool {
         self.pt_tab_shown() && self.s.map.nodes[self.s.sel].image.is_some()

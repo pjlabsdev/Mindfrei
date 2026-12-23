@@ -110,7 +110,7 @@ fn incremental_routing_matches_full() {
     let mut leaves = Vec::new();
     for i in 0..8 {
         let a = m.add_child(m.root, &format!("A{i}"));
-        for j in 0..14 {
+        for j in 0..18 {
             let b = m.add_child(a, &format!("B{j}"));
             if j % 2 == 0 {
                 m.nodes[b].offset = Some((50.0, 70.0 + j as f32));

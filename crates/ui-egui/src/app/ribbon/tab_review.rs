@@ -1,7 +1,6 @@
 //! Register Überprüfen, aufgebaut wie in Word: Rechtschreibung, Kommentare, Versionen, Schützen.
 
 use super::*;
-use crate::app::syslook::{icon_item, popup};
 
 pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Rechtschreibung", |ui| {
@@ -12,8 +11,7 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if check(ui, "Beim Schreiben prüfen", "Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen", app.spell_check) {
                 app.run("spell.toggle");
             }
-            let b = small_menu(ui, k, Icon::Language, "Sprache", "Wörterbuch für die Rechtschreibprüfung wählen", false, true);
-            popup(&b).show(|ui| language_menu(app, ui));
+            spell_language_button(app, ui, k);
             if small(ui, k, Icon::WordCount, "Wörter zählen", "Punkte, Wörter und Zeichen der Map oder der Auswahl zählen", false, true).clicked() {
                 app.run("words.count");
             }
@@ -21,20 +19,11 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Kommentare", |ui| {
         let any = !app.s.map.all_comments().is_empty();
-        let here = !app.s.map.nodes[app.s.sel].comments().is_empty();
         if big(ui, k, Icon::Comment, "Neuer\nKommentar", "Kommentar mit Name und Datum an den ausgewählten Punkt hängen", false, true).clicked() {
             app.run("node.commentEdit");
         }
         column(ui, |ui| {
-            let b = small_menu(ui, k, Icon::CommentDelete, "Löschen", "Kommentar löschen, alle des Punkts oder alle der Map", false, any);
-            popup(&b).show(|ui| {
-                for (label, id, ok) in [("Kommentar löschen", "comment.delete", here), ("Alle Kommentare des Punkts löschen", "comment.deleteTopic", here), ("Alle Kommentare der Map löschen", "comment.deleteAll", any)] {
-                    if icon_item(ui, Icon::CommentDelete, label, ok).clicked() {
-                        app.run(id);
-                        ui.close();
-                    }
-                }
-            });
+            comment_delete_button(app, ui, k);
             if small(ui, k, Icon::CommentPrev, "Vorheriger", "Zum vorigen Kommentar", false, any).clicked() {
                 app.run("comment.prev");
             }
@@ -57,25 +46,12 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Schützen", |ui| {
-        let locked = app.s.map.nodes[app.s.sel].locked();
-        let b = big_menu(ui, k, Icon::Protect, "Schützen", "Punkte sperren oder die Datei mit einem Kennwort verschlüsseln", false, true);
-        popup(&b).show(|ui| {
-            for (icon, label, id) in [
-                (Icon::Lock, if locked { "Punkt entsperren" } else { "Punkt sperren" }, "node.lock"),
-                (Icon::Selection, "Alle gesperrten Themen", "select.with.locked"),
-                (Icon::Protect, "Mit Kennwort schützen …", "file.protect"),
-            ] {
-                if icon_item(ui, icon, label, true).clicked() {
-                    app.run(id);
-                    ui.close();
-                }
-            }
-        });
+        protect_button(app, ui, k);
     });
 }
 
-/// Wörterbücher dieses Rechners, wie unter Einstellungen › Bearbeiten.
-fn language_menu(app: &mut Mindfrei, ui: &mut Ui) {
+/// Wörterbücher dieses Rechners, wie unter Einstellungen › Rechtschreibung.
+pub(super) fn language_menu(app: &mut Mindfrei, ui: &mut Ui) {
     let chosen = app.spell_lang.take();
     let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
     app.spell_lang = chosen;

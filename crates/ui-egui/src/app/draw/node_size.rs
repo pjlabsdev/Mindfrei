@@ -81,6 +81,8 @@ pub fn task_line(map: &Map, id: NodeId) -> Option<String> {
         parts.push(o.to_string());
     }
     match (n.attr(TASK_START), n.attr(TASK_END)) {
+        // Meilenstein: nur sein Tag, wie die Raute in der Gantt-Ansicht
+        (a, b) if (a.is_some() || b.is_some()) && crate::more::is_milestone(n) => parts.push(format!("◆ {}", short_date(b.or(a).unwrap_or_default()))),
         (Some(a), Some(b)) => parts.push(format!("{} – {}", short_date(a), short_date(b))),
         (Some(a), None) => parts.push(crate::i18n::trf("ab {}", &[&short_date(a)])),
         (None, Some(b)) => parts.push(crate::i18n::trf("bis {}", &[&short_date(b)])),
@@ -249,11 +251,15 @@ pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
     t.branches[idx % t.branches.len()]
 }
 
-/// Designvorlage wie in EdrawMind samt Farbschema, wenn die Map eine hat.
+/// Designvorlage der Map samt Farbschema, wie sie gezeichnet ist (Formen, Maße; Farben: [`design_in`]).
 pub fn design_of(map: &Map) -> Option<(&'static mindfrei_core::edraw::D, &'static mindfrei_core::edraw::Pal)> {
-    let d = mindfrei_core::edraw::design(map.style.design?)?;
-    let pal = map.style.palette.and_then(mindfrei_core::edraw::palette).or_else(|| mindfrei_core::edraw::palette(d.palette))?;
-    Some((d, pal))
+    mindfrei_core::edraw::mode::of_style(&map.style)
+}
+
+/// Dasselbe in den Farben für helles oder dunkles Papier (`Theme::dark`).
+pub fn design_in(map: &Map, dark: bool) -> Option<(&'static mindfrei_core::edraw::D, &'static mindfrei_core::edraw::Pal)> {
+    let (d, pal) = design_of(map)?;
+    Some((mindfrei_core::edraw::mode::design_in(d, pal, dark), pal))
 }
 
 /// Farbe eines Designs für einen Punkt: Akzentfarben wechseln je Hauptast (Regenbogen),
@@ -266,7 +272,8 @@ pub fn design_paint(map: &Map, id: NodeId, paint: mindfrei_core::edraw::P) -> Op
                 return None;
             }
             if let Some(c) = parse_hex(c) {
-                return Some(c);
+                // im anderen Modus wird auch die eigene Astfarbe lesbar gemacht
+                return Some(paint.tone().apply(c));
             }
         }
     }
@@ -307,6 +314,17 @@ pub enum ArrowPart {
     From,
     To,
     Mid,
+}
+
+/// Biegepunkt in der Mitte einer Linie.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MiddleGrip {
+    /// Stelle auf der Kurve (0 = Anfang, 1 = Ende)
+    pub t: f32,
+    /// Punkt auf der Linie, der mit dem Griff wandert
+    pub on_line: Pos2,
+    /// Lage des Griffs; nur wenn die Beschriftung die ganze Linie verdeckt, neben der Linie
+    pub at: Pos2,
 }
 
 /// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.

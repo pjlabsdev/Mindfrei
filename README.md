@@ -42,7 +42,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
-- **92 design themes and 88 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), rainbow branches, numbering, backgrounds with
+- **92 design themes and 88 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), each in a light and a dark version that follows the paper, rainbow branches, numbering, backgrounds with
   patterns
 - **Grid:** dots, lines or crosses with adjustable spacing, major lines and color, snapping while
   dragging, optionally printed
@@ -128,14 +128,15 @@ Pick one package from the latest [release](../../releases):
 | `mindfrei-macos-arm64-app.zip` | macOS on Apple Silicon (`Mindfrei.app`) |
 | `mindfrei-macos-x86_64-app.zip` | macOS on Intel (`Mindfrei.app`) |
 | `mindfrei-windows-x86_64.msi` | Windows x64, installer: start menu entry, "Open with" for mind map files |
-| `mindfrei-windows-x86_64.zip` | Windows x64, portable (`mindfrei.exe`, `mindfrei-cli.exe`) |
+| `mindfrei-windows-x86_64-portable.zip` | Windows x64, portable: unzip and run, settings stay in the `Data` folder next to the program |
+| `mindfrei-windows-x86_64.zip` | Windows x64, only the programs, settings in the user profile; Mindfrei updates itself from this package |
 | `mindfrei-linux-x86_64.deb` | Debian 12, Ubuntu 22.04 and later |
 | `mindfrei-linux-x86_64.rpm` | Fedora, openSUSE |
 | `mindfrei-linux-x86_64.AppImage` | other Linux systems with glibc 2.35 or later, a single file without installation |
 | `mindfrei-linux-x86_64.zip` | Linux x64, portable (`mindfrei`, `mindfrei-cli`, desktop file and icons) |
 
 Releases up to 0.6.0 contain only the zip files.
-The Windows installer needs no administrator rights and does not change which program opens your files.
+Neither the Windows installer nor the portable version needs administrator rights. The installer does not change which program opens your files.
 Mindfrei can update itself, except as a deb or rpm package: there it tells you about the new version, and you
 install the new package. `SHA256SUMS.txt` lists the checksums of all packages.
 

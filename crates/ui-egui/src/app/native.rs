@@ -22,6 +22,7 @@ pub(crate) struct Request {
     pub kind: Option<Kind>,
     pub title: String,
     pub file_name: String,
+    pub folder: Option<PathBuf>,
     pub filters: Vec<String>,
 }
 
@@ -81,6 +82,16 @@ impl FileDlg {
         self
     }
 
+    /// Ordner, in dem das Fenster beginnt; gibt es ihn nicht, entscheidet das System.
+    pub(crate) fn set_directory(mut self, dir: Option<PathBuf>) -> Self {
+        self.req.folder = dir.filter(|d| d.is_dir());
+        #[cfg(not(test))]
+        if let Some(d) = &self.req.folder {
+            self.inner = self.inner.set_directory(d);
+        }
+        self
+    }
+
     pub(crate) fn set_title(mut self, title: impl Into<String>) -> Self {
         self.req.title = title.into();
         #[cfg(not(test))]
@@ -130,7 +141,7 @@ impl FileDlg {
 pub(crate) fn confirm(title: &str, text: &str) -> bool {
     #[cfg(test)]
     {
-        LOG.with(|l| l.borrow_mut().push(Request { kind: Some(Kind::Confirm), title: title.into(), file_name: text.into(), filters: vec![] }));
+        LOG.with(|l| l.borrow_mut().push(Request { kind: Some(Kind::Confirm), title: title.into(), file_name: text.into(), ..Default::default() }));
         YES.with(|y| y.get())
     }
     #[cfg(not(test))]

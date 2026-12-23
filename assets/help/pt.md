@@ -42,7 +42,7 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 
 - **Salvamento automático:** com a chave ligada, o Mindfrei grava cada alteração imediatamente no arquivo aberto. Só funciona em mapas que já têm arquivo.
 - **Acesso rápido:** os comandos de que você mais precisa, sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
-- **Personalizar o acesso rápido:** o menu **⋯** liga e desliga os comandos comuns. **Mais comandos …** mostra todos os comandos por grupo: adicionar, remover, ordenar, inserir separadores, redefinir, importar e exportar como arquivo. Ali você também escolhe se a barra fica acima ou abaixo da faixa de opções. Mais rápido: clique com o botão direito em um botão da faixa de opções e escolha **Adicionar à barra de acesso rápido**.
+- **Personalizar o acesso rápido:** o menu **⋯** liga e desliga os comandos comuns. **Mais comandos …** mostra todas as funções com seu ícone por grupo, inclusive designs, cores, formas, símbolos e margens individuais e os menus da faixa de opções: adicionar, remover, ordenar, inserir separadores, redefinir, importar e exportar como arquivo. Ali você também escolhe se a barra fica acima ou abaixo da faixa de opções. Mais rápido: clique com o botão direito em um botão, caixa ou miniatura da faixa de opções e escolha **Adicionar à barra de acesso rápido**.
 - **Título:** o nome do arquivo. Um ponto depois do nome indica alterações não salvas. Em mapas sem arquivo, aparece aqui o tópico central.
 - **Compartilhar:** exportar ou salvar uma cópia.
 
@@ -60,6 +60,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
 - **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formato da linha:** forma, cor, espessura e setas da relação selecionada, além de frente e fundo. A guia aparece depois das outras enquanto houver uma relação selecionada.
 - **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
 
@@ -120,7 +121,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
 - **Inserir › Virar principal** (também com o botão direito) transforma o tópico selecionado e seus subtópicos em tópico principal do tópico central. **Inserir › Tópico principal**, por outro lado, adiciona um novo e vazio.
 - Com o mouse: arraste o tópico. Se **Layout › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
-- O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Edição e seleção**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
+- O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Editar**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
 - `⌘⌥` mais as setas desloca um tópico livremente em pequenos passos.
 - **Layout › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
 
@@ -139,7 +140,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Excluir, desfazer, bloquear
 
 - `Delete` exclui o tópico com todos os subtópicos.
-- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Avançado”.
+- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Editar”.
 - **Página Inicial › Bloquear** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
@@ -255,11 +256,11 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Relação
 
-**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`.
+**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta.
 
 ## Curvar linhas
 
-Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Layout › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
+Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. O ponto preenchido no meio puxa a curva inteira; os dois pontos nas pontas mudam como ela começa ali. Um clique duplo em uma alça volta a conduzir a linha automaticamente. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Layout › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
 
 ## Contorno
 
@@ -359,7 +360,7 @@ A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos*
 
 ## Área de trabalho
 
-**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro.
+**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Todos os modelos de design e temas de cores passam para a versão clara ou escura, também nas galerias, na exportação e na impressão. Formas, linhas e cores fortes permanecem. Uma cor de fundo própria tem prioridade.
 
 ## Página e papel
 
@@ -370,7 +371,7 @@ Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** c
 - **Cor do papel:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
 - **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
 - **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
-- **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.
+- **Escala** e **Ajustar a uma página** e **Ajustar à largura da página** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.
 - **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
 - **Rodapé** (no mesmo lugar): o mesmo na borda inferior.
 - **Número de página** (no mesmo lugar): no início ou no fim da página, à esquerda, no centro ou à direita, se quiser com o total.
@@ -402,13 +403,13 @@ O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam
 Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso.
 
 - Você cria tarefas com **Inserir › Tarefa**.
-- Uma tarefa pode ser marcada como **marco** (losango).
+- **Marco:** No painel **Propriedades**, seção **Tarefa**, escolha **Marco** em **Tipo** e informe a data. Ele aparece como losango no cronograma. Uma tarefa que começa e termina no mesmo dia vira marco sozinha; com **Tarefa** ela continua sendo uma barra. O botão **Marco** acima do diagrama também alterna.
 - Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - **Vincular tarefas:** passe sobre uma linha e arraste o pequeno círculo à direita da barra até outra tarefa. Ela então só começa depois da primeira. Sem arrastar, use **Vincular**: selecione uma tarefa, pressione o botão e clique na segunda.
 - Se uma tarefa se alonga ou muda de data, as tarefas vinculadas seguintes se deslocam automaticamente. Os dias úteis continuam iguais e os intervalos ficam como folga.
 - Para remover um vínculo, clique na seta e pressione `Delete`.
 - **Caminho crítico** destaca em vermelho as tarefas que determinam o fim do plano.
-- Tópicos com tarefas abaixo mostram uma **barra de resumo** do primeiro início ao último término. O triângulo antes do nome oculta e mostra as tarefas abaixo.
+- Tópicos com tarefas abaixo mostram uma **barra de resumo** do primeiro início ao último término. O triângulo antes do nome oculta e mostra as tarefas abaixo. Você pode ajustar a forma, a cor e o progresso das barras de resumo ou ocultá-las por completo.
 - Ajuste a escala de tempo para **Plano inteiro**, **Dias**, **Semanas** ou **Meses**, ou continuamente com `⌘` e a roda do mouse. **Hoje** rola até o dia de hoje. Os nomes e o cabeçalho ficam fixos ao rolar.
 - Altere o **progresso** arrastando a pequena seta abaixo da barra.
 - **Previsto/real › Guardar o plano atual** guarda todas as datas. Uma fina barra cinza mostra depois o plano original, e a dica da barra informa a diferença em dias úteis.
@@ -417,6 +418,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
 - **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas** (semanas do calendário, ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
+- **Configurar a linha do tempo e as barras de resumo:** clique duas vezes na linha do tempo, no alto (ano, mês, semana ou dia). O diagrama mostra cada mudança na hora e **Cancelar** a desfaz. Os mesmos campos ficam em **Arquivo › Configurações › Gantt** e valem também para impressão e exportação.
 
 ## Brainstorming
 
@@ -479,6 +481,8 @@ Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é re
 - **Largura** e **Grande** definem quanto espaço um campo ocupa. O primeiro campo é o título.
 - **Automático** reorganiza todos os campos: título em toda a largura e, abaixo, colunas de mesma largura.
 - **Todos os campos** mostra todos os campos em uma tabela com rótulo, conteúdo, largura, tamanho e ordem.
+- **Linhas** no painel de propriedades ou em **Todos os campos** deixa um campo com até quatro linhas de altura, por exemplo para o título, um número ou uma assinatura. Títulos longos ocupam então duas linhas.
+- **Tamanho** reduz ou amplia todo o carimbo, incluindo o texto. O padrão é 80%; 100% é o tamanho normalizado da ISO 7200 (180 mm de largura). No painel de propriedades à direita é possível definir qualquer valor de 60% a 200%, e também só a **Largura**.
 
 ## Moldura de desenho
 
@@ -487,7 +491,7 @@ Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é re
 
 ## Modelos (folhas normalizadas)
 
-- **Todos os modelos** mostra as folhas incluídas e as suas.
+- **Todos os modelos** mostra 20 folhas incluídas e as suas, por exemplo para ISO 7200, plantas de obra, cronogramas, aprovação com assinaturas, relatórios de inspeção ou como faixa em toda a largura da folha.
 - **Salvar** guarda o carimbo e a moldura como modelo próprio.
 - **Gerenciar** mostra todos os modelos: aplicar, renomear, excluir, definir como padrão para novos mapas, importar e exportar (extensão .normblatt).
 
@@ -514,9 +518,13 @@ Você também pode arrastar arquivos para a janela.
 ## Salvar
 
 - `⌘S` salva, `⇧⌘S` (ou **Salvar como**) salva com outro nome ou em outro formato.
+- **Arquivo › Salvar como** mostra à esquerda os locais (pastas recentes, Documentos, Área de Trabalho, pastas na nuvem) e à direita o nome, o tipo de arquivo e o conteúdo da pasta. **Nova pasta** cria uma pasta, **Procurar …** abre a caixa de arquivos do sistema. Um tipo diferente de mapa mental cria uma cópia; o mapa mental continua aberto.
+- O Mindfrei salva novos mapas mentais em **Documentos**. Você pode escolher outra pasta nas configurações, na página de salvamento e recuperação.
 - O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo.
 - Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente.
 - A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.
+
+**Informações** mostra o nome, o local e as propriedades do arquivo. **Abrir local do arquivo** mostra o arquivo no gerenciador de arquivos, **Copiar caminho** copia o caminho para a área de transferência.
 
 ## Versões
 
@@ -547,6 +555,8 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 
 O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino já existir, ele pergunta antes.
 
+O PDF é aberto depois de criado enquanto **Abrir o PDF depois de criá-lo** estiver marcado. Depois de cada exportação, **Abrir arquivo** e **Mostrar na pasta** aparecem abaixo do botão.
+
 ### O que é exportado
 
 Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo. A visualização mostra exatamente o resultado:
@@ -558,9 +568,21 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 - **Período** e **Linha do tempo:** somente no diagrama de Gantt. Ele mostra então as tarefas que caem no período.
 - **Incluir:** deixe de fora notas, comentários, tarefas, tags, links, imagens e outros, um a um.
 
+### Configurar página
+
+No PDF, na impressão e em imagens com **Como folha inteira com tamanho de papel, moldura e carimbo**, a seção **Configurar página** vem abaixo do conteúdo. Ela vale igualmente para todas as visualizações: moldura, carimbo e tamanho do papel definidos em um lugar aparecem também no gráfico de Gantt, na estrutura, no quadro Kanban e no brainstorming. Na tela, só o mapa mental mostra a folha.
+
+- **Folhas:** todas, só ímpares, só pares ou números próprios como `1-3, 5`.
+- **Páginas por folha:** até 16 páginas reduzidas em uma folha.
+- **Dimensionamento:** **Ajustar a uma página**, **Ajustar à largura da página** ou uma escala fixa.
+- **Moldura e carimbo:** modelo, campos, posição e folhas, como no mapa mental.
+- **Igual para todas as páginas do arquivo:** desativado, cada página do arquivo mantém a própria configuração.
+
+Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da página ou escolhe **Ajustar à janela**. `⌘` e a roda do mouse também mudam o zoom.
+
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente à impressora escolhida. Abaixo você define a impressora, as cópias, a impressão frente e verso e o papel na impressora. Páginas maiores que esse papel são reduzidas.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente para a impressora escolhida; ao lado fica o número de **Cópias**. Em **Trabalho de impressão** você ajusta a impressão frente e verso, o agrupamento, cores ou preto e branco e o papel na impressora; **Propriedades da impressora** abre as configurações do sistema. Em **Tamanho da página** você escolhe se páginas grandes demais são reduzidas, se todas são ajustadas ao papel ou se são impressas em tamanho real.
 
 **Abrir no leitor de PDF …** mostra as páginas no programa do sistema, onde estão todas as configurações da impressora. `⌘P` faz o mesmo quando a página de impressão já está aberta.
 
@@ -586,14 +608,18 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa. Em **Dicas de tela** você ativa ou desativa as explicações que aparecem quando o mouse para sobre um controle: separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
+- **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
+- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
+- **Ortografia:** verificação ao digitar e dicionário.
+- **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso).
+- **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras.
+- **Salvar:** salvamento automático e intervalo da cópia de recuperação.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
-- **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
-- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão). Também: o que arrastar o tópico central move, o que copiar inclui e como tópicos e imagens copiados são colados.
-- **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
+- **Barra de acesso rápido:** comandos, posição e textos da barra.
+- **Atalhos de teclado:** atalhos próprios para qualquer comando e, abaixo, todos os atalhos por tema.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
-- **Atalhos de teclado:** atalhos próprios para qualquer comando.
-- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
+- **Avançado:** a configuração para copiar em assistentes de IA compatíveis com MCP. **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
 
 **Todas as configurações para o padrão** restaura tudo.
 
@@ -656,6 +682,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 - **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
 - **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
 - **O Windows alerta sobre o instalador.** Ele não é assinado. Escolha “Mais informações” e depois “Executar assim mesmo”.
+- **Você não tem permissão para instalar programas no Windows.** Use a versão portátil (`mindfrei-windows-x86_64-portable.zip`): descompacte e abra `mindfrei.exe`. As configurações e as cópias de recuperação ficam na pasta `Data` ao lado do programa e vão junto com ele, por exemplo em um pendrive.
 - **Não encontro uma função.** Pressione `Alt+Q` e digite o nome dela.
 
 ## Trabalhar com segurança

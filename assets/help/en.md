@@ -42,7 +42,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 - **AutoSave:** when the switch is on, Mindfrei writes every change to the open file right away. It only works for maps that already have a file.
 - **Quick access:** the commands you need most, always one click away. The small arrow next to Undo shows the history; clicking an entry undoes every step up to it.
-- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists all commands by group: add, remove, reorder, insert separators, reset, import and export as a file. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button in the ribbon: **Add to Quick Access Toolbar**.
+- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists every function with its icon by group, including single designs, colours, shapes, icons and margins as well as the menus of the ribbon: add, remove, reorder, insert separators, reset, import and export as a file. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button, box or tile in the ribbon: **Add to Quick Access Toolbar**.
 - **Title:** the file name. A dot after the name means there are unsaved changes. Maps without a file show the central topic here.
 - **Share:** export or save a copy.
 
@@ -60,6 +60,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Line Format:** shape, color, weight and arrows of the selected relationship, plus front and back. The tab appears after the others while a relationship is selected.
 - **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
 
@@ -120,7 +121,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
 - With the mouse: drag the topic. When **Layout › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
-- The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Editing and selection** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
+- The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Edit** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
 - **Layout › Reset position** removes the free position again (with `Shift`: for the whole map).
 
@@ -139,7 +140,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Delete, undo, lock
 
 - `Delete` removes the topic with all its subtopics.
-- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Advanced”.
+- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Edit”.
 - **Home › Lock** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
@@ -255,11 +256,11 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Relationship
 
-**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`.
+**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`. If a line covers text, place it behind the topics with **Line Format › Send to back** or by right-clicking the line; **Bring to front** brings it back.
 
 ## Bending lines
 
-Select a topic or a relationship. Round handles appear on the line; drag them to bend the line. Otherwise Mindfrei routes lines automatically around other topics. **Layout › Reset line shape** makes bent lines automatic again (with `Shift`: for the whole map).
+Select a topic or a relationship. Round handles appear on the line; drag them to bend the line. The filled point in the middle pulls the whole curve; the two points at the ends change how it starts there. Double-click a handle to route the line automatically again. Otherwise Mindfrei routes lines automatically around other topics. **Layout › Reset line shape** makes bent lines automatic again (with `Shift`: for the whole map).
 
 ## Boundary
 
@@ -359,7 +360,7 @@ The **Format** tab offers 92 design themes, 27 of them in the **Creative** and *
 
 ## Canvas
 
-**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
+**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. All design themes and color themes switch to their light or dark version along with it, including in the galleries, in exports and in print. Shapes, lines and strong colors stay. A background color of your own takes precedence.
 
 ## Page and paper
 
@@ -370,7 +371,7 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 - **Paper color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
 - **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
-- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
+- **Scale** and **Fit to one page** and **Fit to page width** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Footer** (same place): the same at the bottom edge.
 - **Page number** (same place): at the top or bottom of the page, left, center or right, with the total number if you like.
@@ -402,13 +403,13 @@ The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` cha
 All topics with a start and end as bars on a timeline, with owner and progress.
 
 - You create tasks with **Insert › Task**.
-- A task can be marked as a **milestone** (diamond).
+- **Milestone:** In the **Properties** pane, section **Task**, set **Type** to **Milestone** and enter its date. It appears as a diamond in the schedule. A task that starts and ends on the same day becomes a milestone by itself; choose **Task** to keep it as a bar. The **Milestone** button above the chart switches as well.
 - Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - **Link tasks:** move over a row and drag the small circle to the right of the bar onto another task. That task then starts only after the first one. Without dragging, use **Link**: select a task, press the button, click the second task.
 - If a task gets longer or moves, the linked tasks after it move along automatically. Their working days stay the same, and gaps remain as buffer.
 - To remove a link, click the arrow and press `Delete`.
 - **Critical path** highlights in red the tasks that determine the end of the plan.
-- Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below.
+- Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below. You can set the shape, color and progress of the summary bars or hide them altogether.
 - Set the time scale to **Whole plan**, **Days**, **Weeks** or **Months**, or steplessly with `⌘` and the mouse wheel. **Today** scrolls to today. Names and header stay in place while scrolling.
 - Change the **progress** by dragging the small arrow below the bar.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
@@ -417,6 +418,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
+- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day). The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
 
 ## Brainstorming
 
@@ -479,6 +481,8 @@ If the canvas has no sheet yet and the map does not fit on one, it is scaled dow
 - **Width** and **Large** decide how much room a field takes. The first field is the title.
 - **Automatic** rearranges all fields: title across the full width, below it columns of equal width.
 - **All fields** shows every field as a table with label, content, width, size and order.
+- **Rows** in the properties pane or under **All fields** makes a field up to four rows tall, for example for the title, a number or a signature. Long titles then use two lines.
+- **Size** makes the whole title block smaller or larger, text included. The default is 80%; 100% is the standard size of ISO 7200 (180 mm wide). Any value from 60% to 200% can be set in the properties pane on the right, as can the **Width** on its own.
 
 ## Drawing frame
 
@@ -487,7 +491,7 @@ If the canvas has no sheet yet and the map does not fit on one, it is scaled dow
 
 ## Templates (drawing sheets)
 
-- **All templates** shows the included and your own drawing sheets.
+- **All templates** shows 20 included drawing sheets and your own, for example for ISO 7200, construction plans, schedules, approval with signatures, inspection reports or as a strip across the whole sheet.
 - **Save** stores the title block and frame as your own template.
 - **Manage** shows all templates: apply, rename, delete, set as default for new maps, import and export (file extension .normblatt).
 
@@ -514,9 +518,13 @@ You can also drag files onto the window.
 ## Saving
 
 - `⌘S` saves, `⇧⌘S` (or **Save As**) saves under a new name or in another format.
+- **File › Save as** shows the locations on the left (recent folders, Documents, Desktop, cloud folders) and the file name, file type and contents of the folder on the right. **New folder** creates a folder, **Browse …** opens the system's file dialog. Any file type other than mind map creates a copy; the mind map stays open.
+- Mindfrei saves new mind maps in **Documents**. You can choose another folder under **Settings › Saving and recovery**.
 - Mindfrei saves safely: first into a temporary file, which then replaces the old one. A crash while saving never destroys the file.
 - With **AutoSave** in the title bar every change is saved immediately.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
+
+**Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard.
 
 ## Versions
 
@@ -547,6 +555,8 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
+The PDF opens after it is created as long as **Open the PDF after creating it** is ticked. After every export, **Open file** and **Show in folder** appear below the button.
+
 ### What is exported
 
 Under **What to export** (**What to print** when printing) you set the content. The preview shows exactly the result:
@@ -558,9 +568,21 @@ Under **What to export** (**What to print** when printing) you set the content. 
 - **Period** and **Timeline:** only for the Gantt chart. It then shows the tasks that fall into the period.
 - **Include:** leave out notes, comments, tasks, tags, links, images and more one by one.
 
+### Page setup
+
+For PDF, for printing and for images with **As a whole sheet with paper size, frame and title block**, the section **Page setup** follows below the content. It applies to every view alike: a frame, title block and paper size set in one place also appear with the Gantt chart, outline, Kanban board and brainstorming. On screen only the mind map shows the sheet.
+
+- **Sheets:** all, odd only, even only or your own numbers such as `1-3, 5`.
+- **Pages per sheet:** up to 16 pages scaled down onto one sheet.
+- **Scaling:** **Fit to one page**, **Fit to page width** or a fixed scale.
+- **Drawing frame** and **title block:** template, fields, position and sheets, as for the mind map.
+- **The same for all pages of the file:** when cleared, each page of the file keeps its own setup.
+
+Below the preview you can zoom in and out, show the page width or choose **Fit to window**. `⌘` and the mouse wheel zoom as well.
+
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer. Below it you set the printer, copies, two-sided printing and the paper in the printer. Pages larger than that paper are scaled down.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer; the number of **Copies** is next to it. Under **Print job** you set two-sided printing, collation, color or black and white, and the paper in the printer; **Printer properties** opens the system's settings. Under **Page size** you choose whether pages that are too large are scaled down, all pages are fitted to the paper, or everything is printed at actual size.
 
 **Open in the PDF viewer …** shows the pages in the system's program, where all settings of the printer are available. `⌘P` does the same when the print page is already open.
 
@@ -586,14 +608,18 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds.
+- **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
+- **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
+- **Spelling:** checking as you type and the dictionary.
+- **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress).
+- **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples.
+- **Save:** AutoSave and the crash recovery interval.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
-- **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
-- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default). Also: what dragging the central topic moves, what copying includes, and how copied topics and images are pasted.
-- **Saving and recovery:** AutoSave and the crash recovery interval.
+- **Quick Access Toolbar:** commands, position and labels of the toolbar.
+- **Keyboard shortcuts:** your own shortcuts for every command, followed by all shortcuts by topic.
 - **Updates:** check for updates once a day at startup, check now, installed version.
-- **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
+- **Advanced:** the setting for MCP-capable AI assistants to copy. **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
 
 **All settings to default** sets everything back.
 
@@ -656,6 +682,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **Windows warns about the installer.** It is not signed. Choose “More info” and then “Run anyway”.
+- **You are not allowed to install programs on Windows.** Use the portable version (`mindfrei-windows-x86_64-portable.zip`): unzip it and start `mindfrei.exe`. Settings and recovery copies are kept in the `Data` folder next to the program and move with it, for example on a USB stick.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.
 
 ## Working safely

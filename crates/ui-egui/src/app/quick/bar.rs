@@ -7,15 +7,21 @@ const BTN_H: f32 = 30.0;
 const GAP: f32 = 3.0;
 const SWITCH: f32 = 36.0;
 const ARROW: f32 = 12.0;
+/// Felder für Schriftart und Schriftgröße
+const FONT_W: f32 = 142.0;
+const SIZE_W: f32 = 58.0;
 
 /// Breite eines Eintrags samt Abstand; `text` misst eine Beschriftung.
 fn width(id: &str, labels: bool, autosave_text: bool, text: &dyn Fn(&str) -> f32) -> f32 {
-    let label = |id: &str| text(name_of(id)) + 6.0;
+    let label = |id: &str| text(&name_of(id)) + 6.0;
     GAP + match id {
         SEP => 9.0,
         "file.autosave" => SWITCH + 8.0 + if autosave_text { text(crate::i18n::tr("AutoSpeichern")) + 6.0 } else { 0.0 },
         // mit Pfeil für die Rückgängig-Liste
         "edit.undo" => BTN + GAP + 18.0 + if labels { label(id) } else { 0.0 },
+        "menu.font" | "menu.mapFont" => FONT_W,
+        "menu.fontSize" => SIZE_W,
+        _ if id.starts_with("menu.") => BTN + ARROW + if labels { label(id) } else { 0.0 },
         "file.recent" => BTN + ARROW + if labels { label(id) } else { 0.0 },
         _ => BTN + if labels { label(id) } else { 0.0 },
     }
@@ -102,6 +108,45 @@ fn icon_btn(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, label: Option<&str
     if label.is_some() { resp.tip(keys(tip)) } else { resp.tip_icon(keys(tip)) }
 }
 
+/// Knopf eines Befehls mit seinem Symbol
+fn command_btn(ui: &mut Ui, k: &Tok, id: &str, color: Color32, label: Option<&str>) -> egui::Response {
+    let resp = blank_btn(ui, k, color, label, 0.0);
+    paint_command(ui.painter(), icon_rect(resp.rect), id, color, color);
+    let t = tip(id);
+    let t = if t.is_empty() { name_of(id) } else { keys(t) };
+    if label.is_some() { resp.tip(t) } else { resp.tip_icon(t) }
+}
+
+fn icon_rect(r: Rect) -> Rect {
+    Rect::from_center_size(pos2(r.left() + BTN / 2.0, r.center().y), vec2(20.0, 20.0))
+}
+
+/// Fläche und Beschriftung eines Knopfs, `extra` = Platz rechts (Winkel)
+fn blank_btn(ui: &mut Ui, k: &Tok, color: Color32, label: Option<&str>, extra: f32) -> egui::Response {
+    let font = FontId::proportional(13.0);
+    let lw = label.map_or(0.0, |l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), color).size().x + 6.0);
+    let (r, resp) = ui.allocate_exact_size(vec2(BTN + lw + extra, BTN_H), Sense::click());
+    ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
+    if let Some(l) = label {
+        ui.painter().text(pos2(r.left() + BTN - 1.0, r.center().y), Align2::LEFT_CENTER, l, font, color);
+    }
+    resp
+}
+
+/// Knopf mit Winkel, der ein Menü des Menübands öffnet
+pub(super) fn menu_btn(ui: &mut Ui, k: &Tok, id: &str, label: Option<&str>, tip: &str, on: bool, enabled: bool) -> egui::Response {
+    let color = if enabled { k.dim } else { k.disabled };
+    let bg = ui.painter().add(egui::Shape::Noop);
+    let resp = blank_btn(ui, k, color, label, ARROW);
+    if on {
+        ui.painter().set(bg, egui::Shape::rect_filled(resp.rect, 4.0, k.pressed));
+    }
+    paint_command(ui.painter(), icon_rect(resp.rect), id, color, color);
+    syslook::chevron(ui.painter(), pos2(resp.rect.right() - 9.0, resp.rect.center().y), color);
+    let tip = if tip.is_empty() { name_of(id) } else { keys(crate::i18n::tr(tip)) };
+    if label.is_some() { resp.tip(tip) } else { resp.tip_icon(tip) }
+}
+
 /// Hinweis eines Befehls mit Tastenkürzel, wo es eins gibt (deutscher Schlüssel)
 fn tip(id: &str) -> &'static str {
     match id {
@@ -114,7 +159,7 @@ fn tip(id: &str) -> &'static str {
         "node.italic" => "Kursiv (⌘I)",
         "node.underline" => "Unterstrichen (⌘U)",
         "file.backstage" => "Startseite",
-        _ => label_of(id).unwrap_or_default(),
+        _ => "",
     }
 }
 
@@ -133,12 +178,20 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
     let (on, enabled) = (app.command_on(id), app.command_enabled(id));
     let color = if enabled { k.dim } else { k.disabled };
     let label = labels.then(|| name_of(id));
+    let label = label.as_deref();
+    if id.starts_with("menu.") {
+        let r = ui.scope(|ui| if enabled { show_menu(app, ui, k, id, label) } else { drop(menu_btn(ui, k, id, label, "", false, false)) }).response;
+        // Felder und Menüs behalten ihren Linksklick; der Rechtsklick zählt auf der ganzen Fläche
+        let open = ui.input(|i| i.pointer.secondary_clicked() && i.pointer.interact_pos().is_some_and(|p| r.rect.contains(p)));
+        egui::Popup::from_response(&r).id(r.id.with("anpassen")).open_memory(open.then_some(egui::SetOpenCommand::Bool(true))).at_pointer_fixed().kind(egui::PopupKind::Menu).layout(egui::Layout::top_down_justified(egui::Align::Min)).show(|ui| item_menu(app, ui, index));
+        return;
+    }
     if id == "file.recent" {
         recent_button(app, ui, k, index, label, color, enabled);
         return;
     }
     let bg = ui.painter().add(egui::Shape::Noop);
-    let resp = icon_btn(ui, k, icon_of(id), color, label, tip(id));
+    let resp = command_btn(ui, k, id, color, label);
     if on {
         ui.painter().set(bg, egui::Shape::rect_filled(resp.rect, 4.0, k.pressed));
     }

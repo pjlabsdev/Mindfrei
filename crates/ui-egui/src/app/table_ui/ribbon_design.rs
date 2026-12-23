@@ -37,7 +37,7 @@ fn style_tip(id: &str) -> String {
 }
 
 pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let Some((id, a)) = app.table_target() else { return };
+    let Some((id, _)) = app.table_target() else { return };
     let Some(t) = app.table_of(id) else { return };
     let o = t.fmt.options;
     group(ui, k, "Tabellenformatoptionen", |ui| {
@@ -67,45 +67,29 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 for s in &shown {
-                    if style_card(ui, k, s, &t, *s == t.fmt.style, &style_tip(s)).clicked() {
+                    let r = style_card(ui, k, s, &t, *s == t.fmt.style, &style_tip(s));
+                    quick::named(ui, "menu.tableStyles", r.rect);
+                    if r.clicked() {
                         pick = Some(s.clone());
                     }
                 }
             });
         });
-        let more = big_menu(ui, k, Icon::Table, "Weitere", "Alle Tabellenformatvorlagen", false, true);
-        crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            if let Some(s) = style_gallery(app, ui, k, id, &t) {
-                pick = Some(s);
-                ui.close();
-            }
-        });
+        table_styles_button(app, ui, k);
         if let Some(s) = pick {
             app.exec("table.style", json!({"id": id, "style": if s.is_empty() { Json::Null } else { json!(s) }}));
         }
     });
     group(ui, k, "Schattierung", |ui| {
-        let fill = t.fmt.fill(a.0, a.1).map(String::from);
-        let b = big_menu(ui, k, Icon::Shading, "Schattierung", "Hintergrundfarbe der markierten Zellen", fill.is_some(), true);
-        crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            app.color_menu(ui, ColorTarget::Cells, fill.as_deref(), MenuOpts { auto: Some("Wie die Formatvorlage"), none: true });
-        });
+        shading_button(app, ui, k);
     });
     group(ui, k, "Rahmen", |ui| {
         column(ui, |ui| {
             line_box(app, ui, k);
             width_box(app, ui, k);
-            let c = small_menu(ui, k, Icon::PenColor, "Stiftfarbe", "Farbe der Rahmenlinien", false, true);
-            if let Some(col) = parse_hex(&app.tbl.line.color) {
-                ui.painter().rect_filled(Rect::from_min_size(pos2(c.rect.left() + 5.0, c.rect.bottom() - 5.0), vec2(16.0, 3.5)), 0.0, col);
-            }
-            crate::app::syslook::popup(&c).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-                let now = app.tbl.line.color.clone();
-                app.color_menu(ui, ColorTarget::Pen, Some(&now), MenuOpts { auto: Some("Automatisch"), none: false });
-            });
+            pen_color_button(app, ui, k);
         });
-        let b = big_menu(ui, k, Icon::Borders, "Rahmen", "Rahmenlinien der markierten Zellen setzen oder entfernen", false, true);
-        crate::app::syslook::popup(&b).show(|ui| border_menu(app, ui, k));
+        borders_button(app, ui, k);
         let pen = app.tbl.tool == DrawTool::Pen;
         if big(ui, k, Icon::BorderBrush, "Rahmen\nübertragen", "Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe", pen, true).clicked() {
             app.run("table.draw");
@@ -149,6 +133,9 @@ fn line_sample(ui: &Ui, r: Rect, l: &Line, k: &Tok) {
 
 /// Feld mit Linienmuster, das eine Auswahl öffnet.
 fn sample_box(ui: &mut Ui, k: &Tok, l: &Line, text: Option<String>, tip: &str) -> egui::Response {
+    if let Some(r) = quick::solo(ui, k, tip, false, true) {
+        return r;
+    }
     let (r, resp) = ui.allocate_exact_size(vec2(112.0, 21.0), Sense::click());
     paint_fill(ui, r, 3.0, &resp, k, false, true);
     ui.painter().rect_stroke(r, 3.0, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
@@ -163,9 +150,10 @@ fn sample_box(ui: &mut Ui, k: &Tok, l: &Line, text: Option<String>, tip: &str) -
     resp.tip_icon(tr(tip))
 }
 
-fn line_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+pub(in crate::app) fn line_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let now = app.tbl.line.clone();
     let b = sample_box(ui, k, &Line { kind: now.kind, width: 1.5, color: now.color }, (now.kind == LineKind::None).then(|| tr("Kein").to_string()), "Stiftart: Muster der Rahmenlinien");
+    quick::named(ui, "menu.penLine", b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         for kind in LineKind::ALL {
             let r = ui.add(egui::Button::new(if kind == LineKind::None { tr("Kein Rahmen") } else { "" }).min_size(vec2(130.0, 22.0)));
@@ -178,10 +166,11 @@ fn line_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn width_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+pub(in crate::app) fn width_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let label = |w: f32| crate::i18n::trf("{} Pt.", &[&format!("{w}").replace('.', if crate::i18n::tr("0,5") == "0.5" { "." } else { "," })]);
     let now = app.tbl.line.width;
     let b = sample_box(ui, k, &Line { kind: LineKind::Solid, width: now, color: String::new() }, Some(label(now)), "Stiftstärke: Breite der Rahmenlinien");
+    quick::named(ui, "menu.penWidth", b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         for width in [0.25, 0.5, 0.75, 1.0, 1.5, 2.25, 3.0, 4.5, 6.0] {
             let r = ui.add(egui::Button::new(label(width)).min_size(vec2(140.0, 22.0)));
@@ -216,7 +205,7 @@ pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.separator();
         }
         let r = ui.add(egui::Button::new(format!("       {}", tr(label))).min_size(vec2(230.0, 0.0)));
-        border_icon(ui, Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(14.0, 14.0)), which, k);
+        border_icon(ui.painter(), Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(14.0, 14.0)), which, k.text);
         if r.clicked() {
             app.exec_cells("table.border", json!({"which": which, "line": line.kind.id(), "width": line.width, "color": line.color}));
             ui.close();
@@ -238,7 +227,7 @@ pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Kästchen mit den Linien, die der Eintrag setzt.
-fn border_icon(ui: &Ui, r: Rect, which: &str, k: &Tok) {
+pub(in crate::app) fn border_icon(p: &egui::Painter, r: Rect, which: &str, ink: Color32) {
     let c = r.center();
     let all = which == "all";
     for (a, b, on) in [
@@ -250,9 +239,47 @@ fn border_icon(ui: &Ui, r: Rect, which: &str, k: &Tok) {
         (pos2(c.x, r.top()), pos2(c.x, r.bottom()), all || matches!(which, "inside" | "insideV")),
     ] {
         if on {
-            ui.painter().line_segment([a, b], Stroke::new(1.6, k.text));
+            p.line_segment([a, b], Stroke::new(1.6, ink));
         } else {
-            ui.painter().add(egui::Shape::dashed_line(&[a, b], Stroke::new(0.8, k.dim.gamma_multiply(0.7)), 1.5, 2.0));
+            p.add(egui::Shape::dashed_line(&[a, b], Stroke::new(0.8, ink.gamma_multiply(0.5)), 1.5, 2.0));
         }
     }
+}
+
+pub(in crate::app) fn shading_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let Some((id, a)) = app.table_target() else { return };
+    let Some(t) = app.table_of(id) else { return };
+    let fill = t.fmt.fill(a.0, a.1).map(String::from);
+    let b = big_menu(ui, k, Icon::Shading, "Schattierung", "Hintergrundfarbe der markierten Zellen", fill.is_some(), true);
+    crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        app.color_menu(ui, ColorTarget::Cells, fill.as_deref(), MenuOpts { auto: Some("Wie die Formatvorlage"), none: true });
+    });
+}
+
+pub(in crate::app) fn pen_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let c = small_menu(ui, k, Icon::PenColor, "Stiftfarbe", "Farbe der Rahmenlinien", false, true);
+    if let Some(col) = parse_hex(&app.tbl.line.color) {
+        ui.painter().rect_filled(Rect::from_min_size(pos2(c.rect.left() + 5.0, c.rect.bottom() - 5.0), vec2(16.0, 3.5)), 0.0, col);
+    }
+    crate::app::syslook::popup(&c).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        let now = app.tbl.line.color.clone();
+        app.color_menu(ui, ColorTarget::Pen, Some(&now), MenuOpts { auto: Some("Automatisch"), none: false });
+    });
+}
+
+pub(in crate::app) fn borders_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = big_menu(ui, k, Icon::Borders, "Rahmen", "Rahmenlinien der markierten Zellen setzen oder entfernen", false, true);
+    crate::app::syslook::popup(&b).show(|ui| border_menu(app, ui, k));
+}
+
+pub(in crate::app) fn table_styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let Some((id, _)) = app.table_target() else { return };
+    let Some(t) = app.table_of(id) else { return };
+    let more = big_menu(ui, k, Icon::Table, "Weitere", "Alle Tabellenformatvorlagen", false, true);
+    crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        if let Some(s) = style_gallery(app, ui, k, id, &t) {
+            app.exec("table.style", json!({"id": id, "style": if s.is_empty() { Json::Null } else { json!(s) }}));
+            ui.close();
+        }
+    });
 }

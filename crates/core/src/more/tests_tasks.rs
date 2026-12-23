@@ -66,3 +66,26 @@ fn recent_versions_are_noticed() {
     std::fs::remove_dir_all(versions_dir(&f)).unwrap();
     std::fs::remove_dir_all(d).unwrap();
 }
+
+#[test]
+fn one_day_task_can_stay_a_bar() {
+    let mut s = Session::new(Map::new("Plan"));
+    let id = s.execute("node.addChild", json!({"id": 0, "text": "Abnahme"})).unwrap()["id"].as_u64().unwrap() as usize;
+    s.execute("node.task", json!({"id": id, "start": "2026-03-02", "end": "2026-03-02"})).unwrap();
+    assert!(is_milestone(&s.map.nodes[id]), "ein Tag gilt von selbst als Meilenstein");
+    // Umschalten macht den Balken, nochmal wieder die Raute
+    s.execute("task.milestone", json!({"id": id})).unwrap();
+    assert!(!is_milestone(&s.map.nodes[id]));
+    s.execute("task.milestone", json!({"id": id})).unwrap();
+    assert!(is_milestone(&s.map.nodes[id]));
+    // bei mehreren Tagen bleibt keine Markierung zurück
+    s.execute("node.task", json!({"id": id, "end": "2026-03-05"})).unwrap();
+    s.execute("task.milestone", json!({"id": id, "on": false})).unwrap();
+    assert_eq!(s.map.nodes[id].prop(P_MILESTONE), None);
+    // „Aufgabe entfernen“ nimmt die Markierung mit
+    s.execute("task.milestone", json!({"id": id, "on": true})).unwrap();
+    s.execute("node.task", json!({"id": id, "owner": null})).unwrap();
+    assert!(is_milestone(&s.map.nodes[id]));
+    s.execute("node.task", json!({"id": id, "start": null, "end": null, "owner": null, "progress": null})).unwrap();
+    assert!(!is_milestone(&s.map.nodes[id]));
+}

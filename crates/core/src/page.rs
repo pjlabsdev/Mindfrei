@@ -1,6 +1,7 @@
 //! Seiteneinrichtung für PDF-Export und Drucken: DIN A0–A5, B0–B5, US-Formate und frei wählbar.
 
 mod title_block;
+mod title_grid;
 mod setup;
 mod frame;
 mod presets;
@@ -71,6 +72,8 @@ pub struct PageSetup {
     pub canvas: bool,
     /// Map auf ein Blatt verkleinern statt im Maßstab auf mehrere Seiten
     pub fit_one: bool,
+    /// Map auf Seitenbreite bringen; in der Höhe so viele Seiten wie nötig
+    pub fit_width: bool,
     /// Druckmaßstab in Prozent (100 = Schrift so groß wie eingestellt, in pt)
     pub scale_pct: f32,
     /// Kopfzeile links, Mitte, rechts; Platzhalter siehe [`PageVars::fill`]
@@ -209,7 +212,7 @@ impl Sheets {
 
 impl Default for PageSetup {
     fn default() -> Self {
-        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, sides: None, guides: Guides::default(), background: true, canvas: false, fit_one: false, scale_pct: 100.0, header: Default::default(), footer: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
+        PageSetup { paper: "A4".into(), custom: (500.0, 300.0), orientation: Orientation::Auto, margin_mm: 10.0, sides: None, guides: Guides::default(), background: true, canvas: false, fit_one: false, fit_width: false, scale_pct: 100.0, header: Default::default(), footer: Default::default(), title_block: TitleBlock::default(), frame: Frame::default(), fixed: true, pin: None, overflow: Overflow::Add, on_change: OnChange::Center }
     }
 }
 

@@ -69,6 +69,7 @@ impl Block {
 
 pub(super) struct Ctx<'a> {
     pub(super) map: &'a Map,
+    pub(super) kind: LayoutKind,
     pub(super) measure: &'a Measure<'a>,
     pub(super) text_w: &'a TextWidth<'a>,
     pub(super) root_depth: usize,
@@ -148,8 +149,51 @@ impl Ctx<'_> {
 
     /// Teilbaum, der in Richtung `dir` wächst (Right, Left, Down, Up, List, ListUp).
     pub(super) fn block(&self, id: NodeId, dir: Dir) -> Block {
+        self.block_in(id, dir, &Reach::default())
+    }
+
+    /// Geschwister, die in Richtung `dir` wachsen: ihre Unterpunkte beginnen in gemeinsamen Spalten.
+    pub(super) fn siblings(&self, ids: &[NodeId], dir: Dir) -> Vec<Block> {
+        let reach = if matches!(dir, Dir::Right | Dir::Left) { self.reach(ids) } else { Reach::default() };
+        ids.iter().map(|&c| crate::model::deep(|| self.block_in(c, dir, &reach))).collect()
+    }
+
+    fn reach(&self, ids: &[NodeId]) -> Reach {
+        let mut out = Reach::default();
+        for &c in ids {
+            let kids = self.kids(c);
+            if !kids.is_empty() {
+                out.widths.push(self.size(c).0);
+                // viele Unterpunkte brauchen Weg, damit ihre Äste weich bleiben
+                let fan = kids.len().saturating_sub(3).min(7) as f32 * 4.0;
+                out.extra = out.extra.max(fan * SPACING.with(|s| s.get()) + self.frame_room(&kids));
+            }
+        }
+        out
+    }
+
+    /// Höhe der Astlinie über (−) bzw. unter (+) der Mitte des Punkts: unterstrichene Punkte
+    /// tragen sie am unteren Rand. Klammern setzen immer in der Mitte an.
+    pub(super) fn line_off(&self, id: NodeId) -> f32 {
+        let under = self.depth(id) >= 2 && self.map.style.shape == crate::model::Shape::Underline;
+        if under && !self.kind.brackets() { self.size(id).1 / 2.0 } else { 0.0 }
+    }
+
+    /// Hängen die Unterpunkte im Organigramm als Liste statt nebeneinander? So stehen die
+    /// letzten Ebenen schmal untereinander, und das Blatt wird nicht unnötig breit.
+    fn hangs(&self, d: usize, kids: &[NodeId]) -> bool {
+        kids.len() > if d >= 2 { 1 } else { 4 } && d >= 1 && kids.iter().all(|&c| self.kids(c).is_empty())
+    }
+
+    fn block_in(&self, id: NodeId, dir: Dir, reach: &Reach) -> Block {
         let (w, h) = self.size(id);
         let d = self.depth(id);
+        if matches!(dir, Dir::Down | Dir::Up) && self.hangs(d, &self.kids(id)) {
+            let mut b = self.block(id, if dir == Dir::Down { Dir::List } else { Dir::ListUp });
+            b.items[0].2 = dir;
+            b.shift(-w / 2.0, 0.0);
+            return b;
+        }
         let node = match dir {
             Dir::Right => Rect { x: 0.0, y: -h / 2.0, w, h },
             Dir::Left => Rect { x: -w, y: -h / 2.0, w, h },
@@ -168,58 +212,55 @@ impl Ctx<'_> {
             self.frame(&mut b, id);
             return b;
         }
-        let blocks: Vec<Block> = kids.iter().map(|&c| crate::model::deep(|| self.block(c, dir))).collect();
+        let blocks = self.siblings(&kids, dir);
         let room = self.frame_room(&kids);
         match dir {
             Dir::Right | Dir::Left => {
-                let gap = g(&SIBLING_GAP, d + 1);
-                let total: f32 = blocks.iter().map(|k| k.bbox.h).sum::<f32>() + gap * (blocks.len() - 1) as f32;
-                let mut cursor = -total / 2.0;
-                let x = if dir == Dir::Right { w + g(&LEVEL_GAP, d) + room } else { -w - g(&LEVEL_GAP, d) - room };
+                let sign = if dir == Dir::Right { 1.0 } else { -1.0 };
+                let x = sign * (reach.column(w) + g(&LEVEL_GAP, d) + reach.extra.max(room));
                 let mut far = x;
-                for mut k in blocks {
-                    let dy = cursor - k.bbox.y;
-                    cursor += k.bbox.h + gap;
-                    k.shift(x, dy);
+                let (mut y0, mut y1) = (f32::MAX, f32::MIN);
+                for mut k in self.pile(blocks, g(&SIBLING_GAP, d + 1), self.line_off(id)) {
+                    k.shift(x, 0.0);
                     far = if dir == Dir::Right { far.max(k.bbox.right()) } else { far.min(k.bbox.x) };
+                    (y0, y1) = (y0.min(k.bbox.y), y1.max(k.bbox.bottom()));
                     b.absorb(k);
                 }
                 if let Some((sw, sh)) = self.summary_size(id) {
-                    let at = if dir == Dir::Right { far + SUMMARY_GAP / 2.0 } else { far - SUMMARY_GAP / 2.0 };
+                    let at = far + sign * SUMMARY_GAP / 2.0;
                     let lx = if dir == Dir::Right { at + SUMMARY_GAP } else { at - SUMMARY_GAP - sw };
-                    let label = Rect { x: lx, y: -sh / 2.0, w: sw, h: sh };
+                    let label = Rect { x: lx, y: (y0 + y1 - sh) / 2.0, w: sw, h: sh };
                     b.bbox = union(b.bbox, label);
-                    b.summaries.push(SummaryBox { id, span: (-total / 2.0, total / 2.0), at, dir, label });
+                    b.summaries.push(SummaryBox { id, span: (y0, y1), at, dir, label });
                 }
             }
             Dir::Down | Dir::Up => {
-                let gap = g(&SIBLING_GAP, d + 1) + 8.0;
-                let total: f32 = blocks.iter().map(|k| k.bbox.w).sum::<f32>() + gap * (blocks.len() - 1) as f32;
-                let mut cursor = -total / 2.0;
                 let lg = g(&LEVEL_GAP, d).min(56.0);
                 let y = if dir == Dir::Down { h + lg } else { -h - lg };
                 let mut far = y;
+                let (mut x0, mut x1) = (f32::MAX, f32::MIN);
                 // Sprechblasen und Umrandungen brauchen Platz zwischen den Ebenen; alle Geschwister
                 // rücken gleich weit, damit sie in einer Reihe bleiben
                 let dy = level_shift(&blocks, y, dir == Dir::Up);
-                for mut k in blocks {
-                    let dx = cursor - k.bbox.x;
-                    cursor += k.bbox.w + gap;
-                    k.shift(dx, dy);
+                for mut k in line_up(blocks, g(&SIBLING_GAP, d + 1) + 8.0) {
+                    k.shift(0.0, dy);
                     far = if dir == Dir::Down { far.max(k.bbox.bottom()) } else { far.min(k.bbox.y) };
+                    (x0, x1) = (x0.min(k.bbox.x), x1.max(k.bbox.right()));
                     b.absorb(k);
                 }
                 if let Some((sw, sh)) = self.summary_size(id) {
                     let at = if dir == Dir::Down { far + SUMMARY_GAP / 2.0 } else { far - SUMMARY_GAP / 2.0 };
                     let ly = if dir == Dir::Down { at + SUMMARY_GAP } else { at - SUMMARY_GAP - sh };
-                    let label = Rect { x: -sw / 2.0, y: ly, w: sw, h: sh };
+                    let label = Rect { x: (x0 + x1 - sw) / 2.0, y: ly, w: sw, h: sh };
                     b.bbox = union(b.bbox, label);
-                    b.summaries.push(SummaryBox { id, span: (-total / 2.0, total / 2.0), at, dir, label });
+                    b.summaries.push(SummaryBox { id, span: (x0, x1), at, dir, label });
                 }
             }
             Dir::List | Dir::ListUp => {
                 let up = dir == Dir::ListUp;
-                let mut cursor = if up { -h - LIST_GAP } else { h + LIST_GAP };
+                // Hauptäste einer Gliederung stehen als Gruppen mit mehr Luft
+                let gap = if d == 0 { 20.0 } else { list_gap(false) };
+                let mut cursor = if up { -h - gap } else { h + gap };
                 let (mut y0, mut y1) = (f32::MAX, f32::MIN);
                 let mut right = w;
                 for mut k in blocks {
@@ -229,7 +270,8 @@ impl Ctx<'_> {
                     y0 = y0.min(k.bbox.y);
                     y1 = y1.max(k.bbox.bottom());
                     right = right.max(k.bbox.right());
-                    cursor = if up { k.bbox.y - LIST_GAP } else { k.bbox.bottom() + LIST_GAP };
+                    let gap = if d == 0 { gap } else { list_gap(k.items.len() > 1) };
+                    cursor = if up { k.bbox.y - gap } else { k.bbox.bottom() + gap };
                     b.absorb(k);
                 }
                 if let Some((sw, sh)) = self.summary_size(id) {
@@ -248,6 +290,61 @@ impl Ctx<'_> {
         self.frame(&mut b, id);
         b
     }
+}
+
+/// Gemeinsame Spalten für die Unterpunkte von Geschwistern.
+#[derive(Default)]
+pub(super) struct Reach {
+    /// Breiten der Geschwister mit Unterpunkten
+    widths: Vec<f32>,
+    /// zusätzlicher Abstand zur nächsten Ebene
+    extra: f32,
+}
+
+impl Reach {
+    /// So weit reicht die Spalte eines `w` breiten Punkts: bis zum breitesten Geschwister, das
+    /// nicht viel breiter ist. Ein einzelner langer Text schiebt so nicht alle anderen hinaus.
+    fn column(&self, w: f32) -> f32 {
+        self.widths.iter().copied().filter(|v| *v <= w + COLUMN_SLACK).fold(w, f32::max)
+    }
+}
+
+/// Abstand nach einem Listenpunkt; nach einem mit Unterpunkten etwas mehr.
+pub(super) fn list_gap(group: bool) -> f32 {
+    (LIST_GAP + if group { 6.0 } else { 0.0 }) * SPACING.with(|s| s.get())
+}
+
+impl Ctx<'_> {
+    /// Blöcke untereinander. Die Linien des ersten und letzten Punkts liegen gleich weit von
+    /// `line`, der Linie des Elternpunkts: ein einzelner oder mittlerer Ast läuft gerade hinaus.
+    pub(super) fn pile(&self, mut blocks: Vec<Block>, gap: f32, line: f32) -> Vec<Block> {
+        let mut cursor = 0.0;
+        let mut ends = (0.0, 0.0);
+        for (i, k) in blocks.iter_mut().enumerate() {
+            let dy = cursor - k.bbox.y;
+            cursor += k.bbox.h + gap;
+            k.shift(0.0, dy);
+            let at = k.items[0].1.center().1 + self.line_off(k.items[0].0);
+            ends = (if i == 0 { at } else { ends.0 }, at);
+        }
+        blocks.iter_mut().for_each(|k| k.shift(0.0, line - (ends.0 + ends.1) / 2.0));
+        blocks
+    }
+}
+
+/// Blöcke nebeneinander, der Elternpunkt (x = 0) mittig zwischen erstem und letztem Punkt.
+pub(super) fn line_up(mut blocks: Vec<Block>, gap: f32) -> Vec<Block> {
+    let mut cursor = 0.0;
+    let mut ends = (0.0, 0.0);
+    for (i, k) in blocks.iter_mut().enumerate() {
+        let dx = cursor - k.bbox.x;
+        cursor += k.bbox.w + gap;
+        k.shift(dx, 0.0);
+        let at = k.items[0].1.center().0;
+        ends = (if i == 0 { at } else { ends.0 }, at);
+    }
+    blocks.iter_mut().for_each(|k| k.shift(-(ends.0 + ends.1) / 2.0, 0.0));
+    blocks
 }
 
 /// Gemeinsamer Versatz einer Reihe von Blöcken: der oberste (nach oben: der unterste) Rand liegt an `y`.

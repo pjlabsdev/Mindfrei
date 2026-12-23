@@ -236,6 +236,8 @@ pub(super) fn fishbone(cx: &Ctx, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f
     let mut it = ribs.into_iter();
     while let Some(first) = it.next() {
         let pair: Vec<Rib> = std::iter::once(first).chain(it.next()).collect();
+        // senkrecht kostet jede Gräte ihre volle Höhe: kurze Paare bleiben kürzer
+        let even = if tall { pair.iter().map(|r| r.need).fold(RIB_MIN.max(even * 0.6), f32::max).min(even) } else { even };
         let built: Vec<(NodeId, Grow, f32, Block)> = pair
             .into_iter()
             .map(|r| {
