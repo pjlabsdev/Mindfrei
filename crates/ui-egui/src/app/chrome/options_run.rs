@@ -69,7 +69,7 @@ impl Mindfrei {
             "titleBlock.zones" => paper(self, json!({"frame": {"zones": !ps.frame.zones}})),
             "titleBlock.toggle" => {
                 self.commit_tb_edit();
-                paper(self, json!({"titleBlock": {"on": !ps.title_block.on}}));
+                self.exec_sheet("style.paper", json!({"titleBlock": {"on": !ps.title_block.on}}));
             }
             "titleBlock.auto" => paper(self, json!({"titleBlock": {"autoLayout": true}})),
             "titleBlock.close" => self.close_title_block(),

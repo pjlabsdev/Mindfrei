@@ -469,6 +469,8 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 
 **Insertion › En-tête et pied de page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
 
+Si l’espace de travail n’a pas encore de feuille et que la carte ne tient pas sur une seule, elle est réduite à une feuille. Pour plusieurs feuilles en taille réelle, désactivez **Réduire à une feuille** dans le menu d’échelle de l’onglet du papier. Pendant le travail, seule la carte mentale affiche la feuille, pas Gantt, le plan ni Kanban.
+
 ## Champs
 
 - **Ajouter champ** place un nouveau champ après celui sélectionné et vous permet de le libeller tout de suite.

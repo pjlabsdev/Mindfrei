@@ -16,10 +16,13 @@ fn id_param(p: &Json) -> Result<&str> {
     str_param(p, "id").or_else(|| str_param(p, "name")).ok_or_else(|| "`id` fehlt (Kennung oder Name aus sheet.list)".to_string())
 }
 
-/// Wendet eine Vorlage auf die Map an.
-pub fn apply_template(s: &mut Session, t: &SheetTemplate) -> Json {
+/// Wendet eine Vorlage auf die Map an; `fitOne` in `p` wie bei `style.paper`.
+pub fn apply_template(s: &mut Session, t: &SheetTemplate, p: &Json) -> Json {
     let mut ps = setup(s);
     t.apply(&mut ps);
+    if let Some(f) = p.get("fitOne").and_then(Json::as_bool) {
+        ps.fit_one = f;
+    }
     s.map.style.page = Some(ps.encode());
     json!({"applied": t.id, "name": t.name, "page": ps.encode()})
 }
@@ -45,13 +48,13 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Normblatt anwenden",
             menu: &[],
             shortcut: None,
-            params: "{id: Kennung oder Name (sheet.list)} – setzt Schriftkopf, Rahmen und ggf. Papier der Vorlage; eingetragene Inhalte gleicher Felder bleiben",
+            params: "{id: Kennung oder Name (sheet.list), fitOne?: bool (Map auf ein Blatt verkleinern)} – setzt Schriftkopf, Rahmen und ggf. Papier der Vorlage; eingetragene Inhalte gleicher Felder bleiben",
             enabled: always,
             undoable: true,
             run: |s, p| {
                 let id = id_param(p)?;
                 let t = find_template(library_dir().as_deref(), id).ok_or_else(|| format!("Vorlage „{id}“ nicht gefunden"))?;
-                Ok(apply_template(s, &t))
+                Ok(apply_template(s, &t, p))
             },
         },
         CommandSpec {
@@ -151,7 +154,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Normblatt importieren",
             menu: &[],
             shortcut: None,
-            params: "{path: Datei (.normblatt), apply?: bool (gleich auf die Map anwenden)} – nimmt die Vorlage in die eigenen Vorlagen auf",
+            params: "{path: Datei (.normblatt), apply?: bool (gleich auf die Map anwenden), fitOne?: bool (dabei auf ein Blatt verkleinern)} – nimmt die Vorlage in die eigenen Vorlagen auf",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -159,7 +162,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 let t = import_template(&dir()?, Path::new(path))?;
                 let mut out = json!({"id": t.id, "name": t.name});
                 if p.get("apply").and_then(Json::as_bool).unwrap_or(false) {
-                    out["page"] = apply_template(s, &t)["page"].clone();
+                    out["page"] = apply_template(s, &t, p)["page"].clone();
                 }
                 Ok(out)
             },
