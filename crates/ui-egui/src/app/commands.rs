@@ -229,6 +229,7 @@ impl Mindfrei {
                         }
                     }
                     if let Some(b) = b {
+                        self.glide.want();
                         self.zoom = ((area.width() - 120.0) / b.w.max(1.0)).min((area.height() - 120.0) / b.h.max(1.0)).clamp(0.3, 2.0);
                         self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
                     }

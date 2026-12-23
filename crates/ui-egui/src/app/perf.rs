@@ -195,7 +195,7 @@ fn view_frame_times() {
                 }
             }
         }
-        m.nodes[a].image = Some(picture.clone());
+        m.nodes[a].image = Some(picture.as_str().into());
     }
     m.style.numbering = true;
     let ids = m.preorder();
@@ -228,7 +228,8 @@ fn view_frame_times() {
         let settle = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
         let idle = (0..8).map(|_| frame(&mut app, 0.016)).fold(f64::MAX, f64::min);
         let id = app.s.map.nodes[r].children[3];
-        let edit = (0..4).map(|i| { app.exec("node.edit", json!({"id": id, "newText": format!("neu {i}")})); frame(&mut app, 0.02) }).fold(f64::MAX, f64::min);
+        // `PERF_EDITS=2000`: lange genug, um dem Lauf mit einem Debugger zuzusehen
+        let edit = (0..std::env::var("PERF_EDITS").ok().and_then(|v| v.parse().ok()).unwrap_or(4)).map(|i| { app.exec("node.edit", json!({"id": id, "newText": format!("neu {i}")})); frame(&mut app, 0.02) }).fold(f64::MAX, f64::min);
         let after = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
         println!("{view:<16} erstes Bild {first:8.1} ms, Nachführen {settle:8.1} ms, Ruhe {idle:7.1} ms, nach Änderung {edit:7.1} ms, danach {after:8.1} ms");
     }

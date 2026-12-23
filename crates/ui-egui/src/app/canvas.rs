@@ -12,6 +12,7 @@ impl Mindfrei {
         // Vorschau aus dem Raster „Tabelle“: nur für dieses Bild in der Map
         let preview = self.show_preview();
         self.canvas_now(ui);
+        self.glide_end();
         self.hide_preview(preview);
     }
 
@@ -77,6 +78,10 @@ impl Mindfrei {
 
         // Ansicht anpassen
         if self.fit_next {
+            // beim Öffnen steht die Map sofort richtig, sonst fährt die Ansicht hin
+            if !self.open_fit {
+                self.glide.want();
+            }
             let b = sheet.as_ref().map_or(layout.bounds, |s| layout::Rect { x: s.block.min.x, y: s.block.min.y, w: s.block.width(), h: s.block.height() });
             let zx = (area.width() - 80.0) / b.w.max(1.0);
             let zy = (area.height() - 80.0) / b.h.max(1.0);
@@ -106,6 +111,7 @@ impl Mindfrei {
                 let (cx, cy) = p.rect.center();
                 let screen = area.center() + vec2(cx, cy) * self.zoom + self.pan;
                 if !area.shrink(60.0).contains(screen) {
+                    self.glide.want();
                     self.pan = -vec2(cx, cy) * self.zoom;
                 }
             }
@@ -125,7 +131,12 @@ impl Mindfrei {
                 d.y = (inner.top() - min.y).max(0.0) + (inner.bottom() - max.y).min(0.0);
             }
             self.pan += d;
+            // beim Tippen schiebt sich die Ansicht unmerklich nach, zu einem fernen Punkt fährt sie
+            if d.length() > 40.0 {
+                self.glide.want();
+            }
         }
+        self.glide_begin(&ctx);
 
         // Zoom und Pan per Eingabe
         // auch über Tabellen, die eigene Klickflächen haben
@@ -143,6 +154,12 @@ impl Mindfrei {
             }
         }
 
+        // Punkte unterwegs an ihren neuen Platz: gezeichnet und angeklickt wird, was zu sehen ist
+        let resting = layout.clone();
+        let flow = self.flow(&ctx, &resting);
+        if let Some(f) = &flow {
+            layout = f.layout.clone();
+        }
         let z = self.zoom;
         let origin = area.center() + self.pan;
         let to_world = |p: Pos2| {
@@ -244,9 +261,9 @@ impl Mindfrei {
 
         // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
-        let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
+        let ring = self.ring_flow(&ctx, &layout, origin, z);
         let scene = draw::Scene {
             map: &self.s.map,
             layout: &layout,
@@ -264,8 +281,15 @@ impl Mindfrei {
             sel_arrow: self.sel_arrow,
             hover: resp.hover_pos(),
             ui: true,
+            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel) },
         };
         scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+        if let Some(f) = &flow {
+            self.draw_coming_and_going(&scene, &painter, f);
+        }
+        if let Some((r, rad)) = ring {
+            draw::Pen::rect(&mut draw::EguiPen { painter: &painter }, r, rad, Color32::TRANSPARENT, Some((2.0, t.select)));
+        }
         let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
         let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
         // Ziehpunkte der ausgewählten Linie (Ast oder Beziehung)
@@ -335,7 +359,9 @@ impl Mindfrei {
         if let Some(b) = banner {
             let k = ribbon::Tok::of(&t);
             let g = painter.layout_no_wrap(b, FontId::proportional(13.0), k.on_accent);
-            let r = Rect::from_center_size(pos2(area.center().x, area.top() + 22.0), g.size() + vec2(28.0, 12.0));
+            // schiebt sich von oben herein
+            let down = dialog::entering(&ctx, egui::Id::unique("pj_banner"), motion::SHORT);
+            let r = Rect::from_center_size(pos2(area.center().x, area.top() - 14.0 + 36.0 * down), g.size() + vec2(28.0, 12.0));
             painter.rect_filled(r, CornerRadius::same(14), k.accent);
             painter.galley(r.min + vec2(14.0, 6.0), g, k.on_accent);
         }
@@ -849,6 +875,6 @@ impl Mindfrei {
             let t2 = t.clone();
             self.minimap(ui, area, &layout, &t2);
         }
-        self.last_layout = Some(layout);
+        self.last_layout = Some(resting);
     }
 }

@@ -46,7 +46,7 @@ impl Part {
             Part::Note => n.note.clone(),
             Part::Link => n.link.clone().unwrap_or_default(),
             // eingebettete Bilder sind kein Text: die Oberfläche legt das Bild selbst ab
-            Part::Image => n.image.as_ref().map(|k| if k.starts_with("data:") { "Bild".to_string() } else { k.clone() }).unwrap_or_default(),
+            Part::Image => n.image.as_ref().map(|k| if k.starts_with("data:") { "Bild".to_string() } else { k.to_string() }).unwrap_or_default(),
             Part::Table => n.table.as_deref().map(crate::model::encode_table).unwrap_or_default(),
             Part::Formula => n.formula.clone().unwrap_or_default(),
             Part::Icons => n.icons.join(", "),
@@ -305,7 +305,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
             }
             let id = if child { s.map.add_child(target, "") } else { target };
-            s.map.nodes[id].image = Some(key);
+            s.map.nodes[id].image = Some(key.into());
             if child {
                 s.map.nodes[target].folded = false;
             }

@@ -5,7 +5,7 @@ use super::*;
 /// Bilder von der Platte, einmal geladen und als Textur zwischengespeichert.
 #[derive(Default)]
 pub struct ImageCache {
-    pub(crate) entries: std::cell::RefCell<std::collections::HashMap<String, Option<ImageEntry>>>,
+    pub(crate) entries: std::cell::RefCell<std::collections::HashMap<String, Option<ImageEntry>, BuildKeyHash>>,
     pub ctx: Option<egui::Context>,
     /// Ordner der Map: relative Bildpfade (Freeplane) gelten relativ dazu
     pub base: std::cell::RefCell<Option<std::path::PathBuf>>,
@@ -19,13 +19,44 @@ const DERIVED_MAX: usize = 64;
 /// Schlüssel im Zwischenspeicher. Berechnete Bilder heißen nach Aussehen und Prüfsumme: ein
 /// eingebettetes Bild steht ganz in seinem Schlüssel und läge sonst je Reglerstufe erneut im Speicher.
 fn slot(key: &str) -> std::borrow::Cow<'_, str> {
-    use std::hash::{Hash, Hasher};
     let Some((look, base)) = key.strip_prefix("fx:").and_then(|k| k.split_once('|')) else {
         return key.into();
     };
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    base.hash(&mut h);
-    format!("fx:{look}|{}-{:016x}", base.len(), h.finish()).into()
+    format!("fx:{look}|{}-{:016x}", base.len(), digest(base.as_bytes())).into()
+}
+
+/// Prüfsumme über alles, acht Bytes je Schritt: sie entsteht in jedem Bild für jedes Foto neu.
+fn digest(b: &[u8]) -> u64 {
+    let step = |h: u64, w: u64| (h ^ w).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29);
+    let (words, rest) = b.as_chunks::<8>();
+    let h = words.iter().fold(b.len() as u64, |h, w| step(h, u64::from_le_bytes(*w)));
+    let h = rest.iter().fold(h, |h, &c| step(h, c as u64));
+    step(h, h >> 32)
+}
+
+/// Streuwert für den Zwischenspeicher: ein eingebettetes Foto ist selbst sein Schlüssel, oft mehrere
+/// Millionen Zeichen lang. Anfang, Ende und Stichproben genügen, um die Fächer zu verteilen; ob es
+/// wirklich dasselbe Bild ist, vergleicht die Tabelle danach ganz.
+#[derive(Default, Clone, Copy)]
+pub(crate) struct KeyHash(u64);
+pub(crate) type BuildKeyHash = std::hash::BuildHasherDefault<KeyHash>;
+
+impl std::hash::Hasher for KeyHash {
+    fn write(&mut self, b: &[u8]) {
+        const END: usize = 128;
+        let sum = if b.len() <= 4 * END {
+            digest(b)
+        } else {
+            let mid = &b[END..b.len() - END];
+            let picks: Vec<u8> = mid.iter().step_by(mid.len() / 64).copied().collect();
+            digest(&b[..END]) ^ digest(&b[b.len() - END..]).rotate_left(17) ^ digest(&picks).rotate_left(41) ^ b.len() as u64
+        };
+        self.0 = (self.0 ^ sum).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29);
+    }
+
+    fn finish(&self) -> u64 {
+        self.0
+    }
 }
 
 pub(crate) struct ImageEntry {
@@ -194,7 +225,7 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
     let empty = Vec::new();
     let measure = |id: NodeId, d: usize| measure(map, id, d, lines.get(&id).unwrap_or(&empty), &tw, images);
     let layout = layout::compute(map, map.style.layout, &measure);
-    let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
+    let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default().into();
     let none = HashSet::new();
     let scene = |origin: Pos2, z: f32| Scene {
         map,
@@ -212,6 +243,7 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         sel_arrow: None,
         hover: None,
         ui: false,
+        show: Default::default(),
     };
     let mut framed = layout.clone();
     let e = scene(Pos2::ZERO, 1.0).extent();
@@ -239,5 +271,19 @@ mod tests {
         assert_eq!(shrink(&big, side_for(500 << 20)).width(), 720);
         let small = image::DynamicImage::new_rgba8(300, 200);
         assert_eq!(shrink(&small, 2048).dimensions(), (300, 200));
+    }
+
+    /// Lange Schlüssel unterscheiden sich im Streuwert an Anfang, Ende und Länge, und gleiche
+    /// Schlüssel haben immer denselben.
+    #[test]
+    fn long_keys_spread() {
+        let hash = |s: &str| std::hash::BuildHasher::hash_one(&BuildKeyHash::default(), s);
+        let base = "A".repeat(50_000);
+        let all = [base.clone(), format!("{base}A"), format!("B{base}"), format!("{base}B"), "A".into(), String::new()];
+        for (i, a) in all.iter().enumerate() {
+            assert_eq!(hash(a), hash(&a.clone()));
+            assert!(all[i + 1..].iter().all(|b| hash(a) != hash(b)));
+        }
+        assert_ne!(slot(&format!("fx:x|{base}B{base}")), slot(&format!("fx:x|{base}C{base}")));
     }
 }

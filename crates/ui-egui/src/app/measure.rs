@@ -145,6 +145,8 @@ impl Mindfrei {
         let m = &self.s.map;
         let map = kept.unwrap_or_else(|| Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 });
         let edit = self.edit.as_ref().map(|e| (e.id, e.text.clone()));
+        // was eben noch zu sehen war, blendet die Bewegung aus
+        self.flow.before = if motion::on() { self.layout_cache.take() } else { None };
         self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone(), changed_at: now });
         (lines, layout)
     }

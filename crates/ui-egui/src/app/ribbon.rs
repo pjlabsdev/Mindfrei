@@ -172,10 +172,11 @@ impl Tok {
 /// wird es kurz dunkler, beim Loslassen klingt es wieder ab. `on` = eingerastet.
 pub fn button_fill(ui: &Ui, resp: &egui::Response, k: &Tok, on: bool, enabled: bool) -> Color32 {
     let ctx = ui.ctx();
-    let hov = ctx.animate_bool_with_time(resp.id.with("pj_hover"), enabled && (resp.hovered() || resp.has_focus()), 0.08);
-    let prs = ctx.animate_bool_with_time(resp.id.with("pj_press"), enabled && resp.is_pointer_button_down_on(), 0.06);
-    let base = if on { k.pressed } else { Color32::TRANSPARENT };
-    let hover = if on { mix_c(k.pressed, k.text, 0.06) } else { k.hover };
+    let hov = motion::flag(ctx, resp.id.with("pj_hover"), enabled && (resp.hovered() || resp.has_focus()), motion::QUICK);
+    let prs = motion::flag(ctx, resp.id.with("pj_press"), enabled && resp.is_pointer_button_down_on(), 0.06);
+    let set = motion::flag(ctx, resp.id.with("pj_set"), on, motion::QUICK);
+    let base = lerp_c(Color32::TRANSPARENT, k.pressed, set);
+    let hover = lerp_c(k.hover, mix_c(k.pressed, k.text, 0.06), set);
     let press = mix_c(k.pressed, k.text, 0.08);
     let c = lerp_c(base, hover, hov);
     lerp_c(c, press, prs)

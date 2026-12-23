@@ -168,11 +168,13 @@ impl Mindfrei {
         let b = full.bounds;
         let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
         let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
-        let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
-        Scene {
+        // der neue Punkt blendet ein, alles andere steht schon
+        let just = std::collections::HashSet::from([cur]);
+        let shown = motion::since(&ctx, egui::Id::unique("pj_present_step"), &step, motion::LONG);
+        let scene = Scene {
             map: &self.s.map,
             layout: &layout,
             theme: &t,
@@ -188,8 +190,12 @@ impl Mindfrei {
             sel_arrow: None,
             hover: None,
             ui: false,
-        }
-        .draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+            show: draw::Show { part: draw::Part::Without(&just), no_ring: None },
+        };
+        scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+        let mut soft = painter.clone();
+        soft.multiply_opacity(shown);
+        Scene { show: draw::Show { part: draw::Part::Just(&just), no_ring: None }, ..scene }.draw(&mut draw::EguiImagePen { painter: &soft, images: &self.images });
         let k = Tok::of(&t);
         // der eben gezeigte Punkt ist hervorgehoben
         if let Some(p) = layout.get(cur) {
@@ -279,10 +285,14 @@ impl Mindfrei {
         let b = layout.bounds;
         let z = ((area.width() - 160.0) / b.w.max(1.0)).min((area.height() - 160.0) / b.h.max(1.0)).clamp(0.2, 2.2);
         let origin = area.center() - vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * z;
-        let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
+        // Übergang „Einblenden“: die Folie erscheint weich und wächst das letzte Stück
+        let shown = motion::since(&ctx, egui::Id::unique("pj_present_slide"), &slide, motion::LONG);
+        let (z, origin) = (z * (0.97 + 0.03 * shown), area.center() - (area.center() - origin) * (0.97 + 0.03 * shown));
+        let mut soft = painter.clone();
+        soft.multiply_opacity(shown);
         Scene {
             map: &self.s.map,
             layout: &layout,
@@ -299,8 +309,9 @@ impl Mindfrei {
             sel_arrow: None,
             hover: None,
             ui: false,
+            show: Default::default(),
         }
-        .draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+        .draw(&mut draw::EguiImagePen { painter: &soft, images: &self.images });
         for (n, f) in saved_fold {
             self.s.map.nodes[n].folded = f;
         }

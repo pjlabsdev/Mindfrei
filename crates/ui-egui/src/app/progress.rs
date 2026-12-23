@@ -68,7 +68,7 @@ pub fn bar(ui: &mut Ui, fraction: Option<f32>, look: Look) {
     let seg = match fraction {
         Some(f) => {
             // weich nachziehen wie die Systembalken
-            let f = ui.ctx().animate_value_with_time(egui::Id::unique("pj_progress"), f.clamp(0.0, 1.0), 0.25);
+            let f = crate::app::motion::value(ui.ctx(), egui::Id::unique("pj_progress"), f.clamp(0.0, 1.0), 0.25);
             if f <= 0.0 {
                 return;
             }

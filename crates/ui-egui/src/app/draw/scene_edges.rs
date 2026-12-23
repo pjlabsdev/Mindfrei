@@ -33,7 +33,7 @@ impl Scene<'_> {
         let shown = |id: &NodeId| self.layout.get(*id).is_some() && self.map.nodes[*id].children.iter().any(|&c| self.layout.get(c).is_some());
         let lines: Vec<NodeId> = if kind == LayoutKind::Rows { self.map.nodes[self.layout.root].children.iter().copied().filter(|c| self.map.nodes[*c].free.is_none()).filter(shown).collect() } else { Vec::new() };
         // Achsen der Anordnung (Zeitachsen, Zeilen, Rückgrat der Fischgräte)
-        for (i, axis) in self.layout.axes.iter().enumerate() {
+        for (i, axis) in self.layout.axes.iter().enumerate().filter(|_| !matches!(self.show.part, Part::Just(_))) {
             let pts: Vec<Pos2> = axis.iter().map(|&(x, y)| self.s(x, y)).collect();
             if kind.fishbone() {
                 self.fish_spine(pen, &pts);
@@ -56,7 +56,7 @@ impl Scene<'_> {
         if brackets {
             self.brackets(pen);
         }
-        for p in &self.layout.placed {
+        for p in self.layout.placed.iter().filter(|p| self.show.part.has(p.id)) {
             let Some(par) = self.map.nodes[p.id].parent else { continue };
             let Some(pp) = self.layout.get(par) else { continue };
             // außerhalb des sichtbaren Bereichs: nicht zeichnen (die Linie liegt in der Hülle
@@ -281,7 +281,7 @@ impl Scene<'_> {
     /// Klammerdiagramm: eine geschweifte Klammer je Elternpunkt und Seite statt einzelner Linien.
     pub(super) fn brackets(&self, pen: &mut dyn Pen) {
         let z = self.z;
-        for pp in &self.layout.placed {
+        for pp in self.layout.placed.iter().filter(|p| self.show.part.has(p.id)) {
             let n = &self.map.nodes[pp.id];
             if n.folded {
                 continue;
@@ -315,7 +315,7 @@ impl Scene<'_> {
 
     pub(super) fn summaries(&self, pen: &mut dyn Pen) {
         let z = self.z;
-        for sm in &self.layout.summaries {
+        for sm in self.layout.summaries.iter().filter(|s| self.show.part.has(s.id)) {
             let des = design_in(self.map, self.theme.dark).map(|(d, _)| d);
             let col = des.and_then(|d| design_paint(self.map, sm.id, d.sum_line.line)).unwrap_or_else(|| self.line_color(sm.id));
             let (s0, s1) = sm.span;

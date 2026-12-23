@@ -66,3 +66,15 @@ fn small_steps_stay_small() {
     s.execute("edit.undo", json!({"steps": 10})).unwrap();
     assert_eq!(s.map.nodes[7].text, "neu 39");
 }
+
+/// Eingebettete Fotos werden geteilt: weder ein Befehl noch der Verlauf legt sie noch einmal an.
+#[test]
+fn pictures_are_shared_not_copied() {
+    let mut s = Session::new(Map::new("Mitte"));
+    let id = s.map.add_child(s.map.root, "Foto");
+    let photo: crate::model::Picture = format!("data:image/png;base64,{}", "A".repeat(100_000)).into();
+    s.map.nodes[id].image = Some(photo.clone());
+    s.execute("node.edit", json!({"id": id, "newText": "neu"})).unwrap();
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.map.nodes[id].image.as_ref().is_some_and(|k| std::sync::Arc::ptr_eq(k, &photo)));
+}

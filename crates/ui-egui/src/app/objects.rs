@@ -36,6 +36,9 @@ pub type CardSlot = (NodeId, Option<NodeId>);
 /// Zustand der Brainstorming- und Kanban-Ansicht.
 #[derive(Default)]
 pub struct Board {
+    /// Karten unterwegs an ihren neuen Platz und der Anfang der gerollten Fläche
+    pub(super) slots: crate::app::motion::slots::Slots,
+    pub(super) origin: Pos2,
     /// gezogene Karte
     pub drag: Option<CardDrag>,
     /// Karte im Bearbeiten: Punkt, Text, Fokus noch setzen

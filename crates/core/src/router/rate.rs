@@ -43,19 +43,57 @@ pub(super) fn shape(pts: &[P]) -> f32 {
     sum
 }
 
+/// Punkte einer Linie in kurzen Abschnitten mit ihren Rahmen: ein Rechteck prüft nur die
+/// Abschnitte, die es berühren kann.
+struct Chunks<'a> {
+    pts: &'a [P],
+    all: Rect,
+    boxes: Vec<Rect>,
+}
+
+impl<'a> Chunks<'a> {
+    const LEN: usize = 8;
+
+    fn new(pts: &'a [P]) -> Self {
+        Self { pts, all: bounds_of(pts.iter().copied()), boxes: pts.chunks(Self::LEN).map(|c| bounds_of(c.iter().copied())).collect() }
+    }
+
+    fn near(a: Rect, r: Rect) -> bool {
+        r.x <= a.right() && r.right() >= a.x && r.y <= a.bottom() && r.bottom() >= a.y
+    }
+
+    /// Zahl der Punkte in `r`.
+    fn inside(&self, r: Rect) -> f32 {
+        if !Self::near(self.all, r) {
+            return 0.0;
+        }
+        self.boxes.iter().zip(self.pts.chunks(Self::LEN)).filter(|(b, _)| Self::near(**b, r)).map(|(_, c)| c.iter().filter(|p| r.contains(p.0, p.1)).count()).sum::<usize>() as f32
+    }
+}
+
 /// Bewertet eine Linie von `from` nach `to`. `rects` ohne die beiden eigenen Punkte.
 pub(super) fn rate(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [Rect; 2], lines: &LineIndex) -> Rating {
+    rate_below(path, rects, frames, own, lines, &|_| false).unwrap_or(Rating { total: f32::INFINITY, clean: false, touch: true, crossed: 0 })
+}
+
+/// Wie `rate`, bricht aber ab, sobald die Summe bis dahin schon `enough` ist (sie wächst nur).
+pub(super) fn rate_below(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [Rect; 2], lines: &LineIndex, enough: &dyn Fn(f32) -> bool) -> Option<Rating> {
     let pts = dense(path);
-    let bb = bounds_of(pts.iter().copied());
-    let inside = |r: Rect| {
-        let near = r.x <= bb.right() && r.right() >= bb.x && r.y <= bb.bottom() && r.bottom() >= bb.y;
-        if near { pts.iter().filter(|p| r.contains(p.0, p.1)).count() as f32 } else { 0.0 }
-    };
+    let chunks = Chunks::new(&pts);
+    let inside = |r: Rect| chunks.inside(r);
+    let form = shape(&pts);
     let mut bad = 0.0;
     for r in rects {
+        // weiter weg als der größte Streifabstand: kostet nichts
+        if !Chunks::near(chunks.all, grow(*r, 5.0)) {
+            continue;
+        }
         let n = inside(grow(*r, 1.0));
         if n > 0.0 {
             bad += 8000.0 + 60.0 * n;
+            if enough(bad + form) {
+                return None;
+            }
         } else {
             // streifen: je näher, desto schlechter
             bad += [(3.0, 700.0), (5.0, 150.0)].iter().filter(|(d, _)| inside(grow(*r, *d)) > 0.0).map(|(_, cost)| cost).sum::<f32>();
@@ -73,9 +111,15 @@ pub(super) fn rate(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [Rect; 
             bad += 1500.0 + 60.0 * n;
         }
     }
+    if enough(bad + form) {
+        return None;
+    }
     let touch = bad > 0.0;
     let crossed = lines.crossings(&pts);
     bad += crossed as f32 * CROSS;
+    if enough(bad + form) {
+        return None;
+    }
     for w in pts.windows(2) {
         let d = sub(w[1], w[0]);
         let m = mul(add(w[0], w[1]), 0.5);
@@ -87,5 +131,5 @@ pub(super) fn rate(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [Rect; 
             bad += 6.0 * len(d);
         }
     }
-    Rating { total: bad + shape(&pts), clean: bad == 0.0, touch, crossed }
+    Some(Rating { total: bad + form, clean: bad == 0.0, touch, crossed })
 }

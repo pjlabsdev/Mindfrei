@@ -5,7 +5,7 @@ pub(super) static COLOR_FILE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 pub(super) fn app(map: Map) -> Mindfrei {
     let ctx = egui::Context::default();
-    let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+    let mut app = Mindfrei::with_settings(&ctx, Settings { animations: false, ..Settings::default() });
     let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
     out.textures_delta.clear();
     app.s = Session::new(map);
@@ -560,7 +560,7 @@ fn ribbon_fits_without_scrolling() {
     // auch das Kontext-Register „Schriftkopf“
     app.tb_tools = true;
     let root = app.s.map.root;
-    app.s.map.nodes[root].image = Some(sample_picture());
+    app.s.map.nodes[root].image = Some(sample_picture().into());
     let other = app.s.map.add_child(root, "A");
     app.s.map.arrows.push(crate::model::Arrow { from: root, to: other, label: String::new(), color: None, bend: None, look: None });
     let name = ribbon::tab_label;

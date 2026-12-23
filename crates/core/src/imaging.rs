@@ -142,7 +142,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             Some(a) => Some(aspect_crop(&key, a)?),
                             None => crop,
                         };
-                        s.map.nodes[id].image = Some(transform(&key, rotate, fh, fv, crop)?);
+                        s.map.nodes[id].image = Some(transform(&key, rotate, fh, fv, crop)?.into());
                     }
                     Ok(json!({}))
                 }

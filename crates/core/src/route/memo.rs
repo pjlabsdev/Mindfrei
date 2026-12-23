@@ -241,6 +241,8 @@ pub(super) struct Changed {
     pub(super) grid: HashMap<(i32, i32), Vec<u32>, BuildCellHash>,
     /// Stellen über sehr viele Zellen: werden einzeln geprüft
     pub(super) big: Vec<u32>,
+    /// Schnellmodus: über `MAX_CHANGES` Stellen gilt alles als geändert, statt weiter zu sammeln
+    pub(super) quick: bool,
 }
 
 impl Changed {
@@ -255,8 +257,15 @@ impl Changed {
         self.rects.len()
     }
 
+    fn everywhere(&self) -> bool {
+        self.quick && self.rects.len() > MAX_CHANGES
+    }
+
     pub(super) fn extend(&mut self, rs: impl IntoIterator<Item = Rect>) {
         for r in rs {
+            if self.everywhere() {
+                return;
+            }
             let i = self.rects.len() as u32;
             self.rects.push(r);
             let ((x0, y0), (x1, y1)) = Self::cells(r);
@@ -274,7 +283,7 @@ impl Changed {
 
     /// Überschneidet `area` eine der Stellen? (gleiches Ergebnis wie alle durchzugehen)
     pub(super) fn hits(&self, area: Rect) -> bool {
-        if self.big.iter().any(|&i| overlaps(area, self.rects[i as usize])) {
+        if self.everywhere() || self.big.iter().any(|&i| overlaps(area, self.rects[i as usize])) {
             return true;
         }
         let ((x0, y0), (x1, y1)) = Self::cells(area);

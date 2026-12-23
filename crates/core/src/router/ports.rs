@@ -72,6 +72,19 @@ fn arc(s: P, n0: P, e: P, n1: P, wide: f32) -> Curve {
     [s, add(s, mul(n0, k)), add(e, mul(n1, k)), e]
 }
 
+/// Vorläufiger Bogen einer Beziehung, ohne auf andere Punkte und Linien zu achten.
+pub(crate) fn sketch(from: &End, to: &End) -> Option<Path> {
+    let (sa, sb) = (slots(from, to.rect.center(), &[]), slots(to, from.rect.center(), &[]));
+    let pairs = sa.iter().flat_map(|a| sb.iter().map(move |b| (a, b)));
+    pairs
+        .map(|(a, b)| {
+            let c = arc(a.at, NORMALS[a.side], b.at, NORMALS[b.side], 0.42);
+            (a.cost + b.cost + shape(&crate::route::sample(&c, 12)), c)
+        })
+        .min_by(|x, y| x.0.total_cmp(&y.0))
+        .map(|(_, c)| vec![c])
+}
+
 /// Beziehung zwischen zwei Punkten. `scene.rects` darf die beiden Punkte enthalten.
 /// Mit `simple` nur der beste einfache Bogen, ohne Wegsuche.
 pub(crate) fn connect(scene: &Scene, from: &End, to: &End, simple: bool) -> Option<Path> {
@@ -99,7 +112,9 @@ pub(crate) fn connect(scene: &Scene, from: &End, to: &End, simple: bool) -> Opti
         if best.as_ref().is_some_and(|b| b.0 <= least) {
             break;
         }
-        let r = note(&[c]);
+        // schlechter als der beste bisher: nicht zu Ende bewerten
+        let enough = |sum: f32| best.as_ref().is_some_and(|b| sum + gates >= b.0);
+        let Some(r) = rate_below(&[c], &others, scene.frames, own, &index, &enough) else { continue };
         let total = r.total + gates;
         if best.as_ref().is_none_or(|b| total < b.0) {
             best = Some((total, r.clean, vec![c]));

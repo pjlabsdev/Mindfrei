@@ -26,7 +26,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
         });
     }
     // Was hat sich gegenüber dem letzten Mal geändert? (Rechtecke und Hindernis-Formen, alt und neu)
-    let mut changed = Changed::default();
+    let mut changed = Changed { quick, ..Default::default() };
     let mut dirty = vec![true; n];
     // Schnellmodus: Weg des Asts aus dem letzten Mal, um dieses Stück verschoben
     let mut shift: Vec<Option<P>> = vec![None; n];
@@ -48,11 +48,11 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
                 changed.extend([old.base, new.base].into_iter().flatten().filter_map(|c| path_box(&vec![c])).map(|r| grow(r, 1.0)));
             }
             dirty[i] = old.ends != new.ends || old.base != new.base || old.bent != new.bent;
-            if changed.len() > MAX_CHANGES {
+            if changed.len() > MAX_CHANGES && !quick {
                 break;
             }
         }
-        if quick && changed.len() <= MAX_CHANGES {
+        if quick {
             provisional = changed.len() > 0 || dirty.iter().any(|&d| d);
             // Schnellmodus: Äste mit unveränderten Enden behalten ihren Weg, verschobene Äste
             // (Enden um dasselbe Stück versetzt, etwa der Teilbaum eines breiter werdenden
@@ -65,7 +65,13 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
                 let (Some((p0, a0, b0, v0)), Some((p1, a1, b1, v1))) = (old.ends, e.ends) else { continue };
                 let d = (a1.0 - a0.0, a1.1 - a0.1);
                 let moved = |c: Curve| c.map(|p| (p.0 + d.0, p.1 + d.1));
-                if p0 == p1 && v0 == v1 && (b1.0 - b0.0, b1.1 - b0.1) == d && old.base.map(moved) == e.base {
+                // bis auf Rundung: weit draußen in einer großen Map sind Zahlen gröber
+                let near = |p: P, q: P| (p.0 - q.0).abs() < 0.02 && (p.1 - q.1).abs() < 0.02;
+                let same = match (old.base.map(moved), e.base) {
+                    (Some(a), Some(b)) => a.iter().zip(&b).all(|(p, q)| near(*p, *q)),
+                    (a, b) => a == b,
+                };
+                if p0 == p1 && v0 == v1 && near((b1.0 - b0.0, b1.1 - b0.1), d) && same {
                     dirty[i] = false;
                     shift[i] = Some(d);
                 }
@@ -82,7 +88,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
             dirty = vec![true; n];
         }
     }
-    let prev = prev.filter(|_| changed.len() <= MAX_CHANGES);
+    let prev = prev.filter(|_| quick || changed.len() <= MAX_CHANGES);
 
     // Hindernisse: alle Punkte und die üblichen bzw. gebogenen Formen aller Äste –
     // nur aufbauen, wenn überhaupt ein Ast neu bewertet wird
@@ -182,7 +188,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
             }
         }
     }
-    let prev = prev.filter(|_| changed.len() <= MAX_CHANGES);
+    let prev = prev.filter(|_| quick || changed.len() <= MAX_CHANGES);
     let routed = route_arrows(layout, map, &edges, prev, &mut changed, quick);
     let curves = std::sync::Arc::new(edges.iter().map(|e| e.path.clone()).collect());
     Memo { key, sig, rects, frames: layout.frames.clone(), extras, edges, arrow_in: routed.inputs, first: routed.first, arrows: std::sync::Arc::new(routed.paths), curves, provisional: provisional || routed.interim }

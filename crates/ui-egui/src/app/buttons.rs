@@ -13,6 +13,8 @@ pub(super) struct Probe {
     pub(super) app: Mindfrei,
     pub(super) ctx: egui::Context,
     time: f64,
+    /// Sekunden von Bild zu Bild; kurz, um Bewegungen unterwegs anzusehen
+    pub(super) step: f64,
     pub(super) size: Vec2,
     /// Wirkung außerhalb des Bildes: Zwischenablage, Link öffnen, Fenster ändern
     pub(super) outside: Vec<String>,
@@ -61,7 +63,7 @@ impl Probe {
         }
         app.s.sel = 3;
         if tab == ribbon::IM_TAB {
-            app.s.map.nodes[3].image = Some(headless::sample_picture());
+            app.s.map.nodes[3].image = Some(headless::sample_picture().into());
         }
         app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         app.ribbon_tab = tab;
@@ -72,7 +74,7 @@ impl Probe {
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        let mut p = Probe { app, ctx, time: 0.0, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() };
+        let mut p = Probe { app, ctx, time: 0.0, step: 0.25, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() };
         p.frames(vec![], 4);
         // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
         p.app.zoom = 0.9;
@@ -81,7 +83,7 @@ impl Probe {
 
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
     pub(super) fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
-        self.time += 0.25;
+        self.time += self.step;
         let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
@@ -306,6 +308,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Größe, Farbe, kursiv und unterstrichen wieder wie im Design",
     // „A“ in der Seitenleiste: Farbe automatisch
     "Start: A",
+    // Seitenleiste: der Punkt ist schon eine Aufgabe, kein Meilenstein
+    "Start: Aufgabe",
     "Punktformat: A",
     "Bildformat: A",
     "Gestalten: Unterstrichen",

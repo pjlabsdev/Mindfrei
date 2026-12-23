@@ -1,7 +1,7 @@
 //! Beziehungspfeile: Anschlüsse, Bögen und Griffe.
 
 use super::*;
-use crate::router::{connect, End, Scene};
+use crate::router::{connect, sketch, End, Scene};
 
 /// Weg vorläufig mit seinen Enden mitziehen: jeder Ziehpunkt bewegt sich wie die Stelle auf dem
 /// alten Rechteck, an der der Weg beginnt bzw. endet – dazwischen anteilig nach der Weglänge.
@@ -127,6 +127,14 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
     let from = End { rect: pa.rect, busy: busy_sides(layout, map, a.from), used: used_a, gap: 0.0, round };
     let to = End { rect: pb.rect, busy: busy_sides(layout, map, a.to), used: used_b, gap: 4.0, round };
     connect(&Scene { rects: &rects, frames: &frames, lines: &lines }, &from, &to, simple)
+}
+
+/// Vorläufiger Weg einer Beziehung: ein Bogen, der nur seine beiden Punkte kennt.
+pub(super) fn sketch_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path> {
+    let a = &map.arrows[i];
+    let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
+    let end = |id, gap| Some(End { rect: layout.get(id)?.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round });
+    sketch(&end(a.from, 0.0)?, &end(a.to, 4.0)?)
 }
 
 /// Weg einer Beziehung (Weltkoordinaten), wie ihn die Anordnung berechnet hat.

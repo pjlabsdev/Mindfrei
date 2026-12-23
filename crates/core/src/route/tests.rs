@@ -284,3 +284,34 @@ fn there_and_back_are_separate() {
     let near = there.iter().filter(|p| back.iter().any(|q| (p.0 - q.0).hypot(p.1 - q.1) < 5.0)).count();
     assert!(near * 5 < there.len(), "{near} von {}", there.len());
 }
+
+/// Sehr große Map: das erste Bild bekommt für jede Beziehung einen vorläufigen Bogen zwischen ihren
+/// Punkten, die genaue Führung danach ist dieselbe wie ohne ihn.
+#[test]
+fn large_maps_start_with_simple_arcs() {
+    let mut m = Map::new("Mitte");
+    let mut ids = Vec::new();
+    for i in 0..12 {
+        let a = m.add_child(m.root, &format!("Ast {i}"));
+        ids.extend((0..60).map(|j| m.add_child(a, &format!("Punkt {i}.{j}"))));
+    }
+    for i in 0..30 {
+        m.arrows.push(crate::model::Arrow { from: ids[i * 7], to: ids[719 - i * 11], label: String::new(), color: None, bend: None, look: None });
+    }
+    let measure = |id: NodeId, _: usize| (crate::layout::estimate_text_width(&m.nodes[id].text) + 16.0, 26.0);
+    let compute = || crate::layout::compute(&m, m.style.layout, &measure);
+    forget();
+    let full = compute();
+    forget();
+    set_quick(true);
+    let mut quick = compute();
+    set_quick(false);
+    assert!(quick.provisional);
+    for (i, a) in m.arrows.iter().enumerate() {
+        let p = arrow_path(&quick, i).expect("Bogen");
+        let near = |id: NodeId, p: P| grow(quick.get(id).unwrap().rect, 6.0).contains(p.0, p.1);
+        assert!(p.len() == 1 && near(a.from, p[0][0]) && near(a.to, p[0][3]), "Beziehung {i}");
+    }
+    crate::layout::reroute(&mut quick, &m);
+    assert!((0..m.arrows.len()).all(|i| arrow_path(&quick, i) == arrow_path(&full, i)));
+}

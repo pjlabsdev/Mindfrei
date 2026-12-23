@@ -3,7 +3,8 @@
 
 use super::chevron;
 use crate::app::icons::{self, Icon};
-use crate::app::ribbon::{button_fill, small, Tok};
+use crate::app::motion;
+use crate::app::ribbon::{button_fill, mix_c, small, Tok};
 use egui::{pos2, vec2, Align2, FontId, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, WidgetInfo};
 
 const H: f32 = 26.0;
@@ -32,14 +33,15 @@ fn paint(ui: &mut Ui, text: &str, look: Look) -> Response {
         None => WidgetInfo::labeled(egui::Role::Button, enabled, text),
     });
     let p = ui.painter();
-    p.rect_filled(rect, 4.0, if on { k.accent_soft } else { k.card });
+    let set = motion::flag(ui.ctx(), resp.id.with("pj_on"), on, motion::QUICK);
+    p.rect_filled(rect, 4.0, mix_c(k.card, k.accent_soft, set));
     if !on {
         let hot = button_fill(ui, &resp, &k, false, enabled);
         if hot.a() > 0 {
             p.rect_filled(rect, 4.0, hot);
         }
     }
-    let edge = if on { k.accent } else if enabled { k.input_border } else { k.border };
+    let edge = mix_c(if enabled { k.input_border } else { k.border }, k.accent, set);
     p.rect_stroke(rect, 4.0, Stroke::new(1.0, edge), StrokeKind::Inside);
     if let Some(i) = look.icon {
         let at = Rect::from_min_size(pos2(rect.left() + pad, rect.center().y - 10.0), vec2(20.0, 20.0));

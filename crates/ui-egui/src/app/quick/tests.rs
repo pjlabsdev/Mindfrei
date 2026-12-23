@@ -95,7 +95,7 @@ fn ribbon_buttons_map_to_known_commands() {
         }
         if tab == ribbon::IM_TAB {
             let sel = p.app.s.sel;
-            p.app.s.map.nodes[sel].image = Some(crate::app::headless::sample_picture());
+            p.app.s.map.nodes[sel].image = Some(crate::app::headless::sample_picture().into());
         }
         if tab == ribbon::TD_TAB {
             p.app.s.execute("node.table", json!({"rows": 3, "cols": 3})).unwrap();

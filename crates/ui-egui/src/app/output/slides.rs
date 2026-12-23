@@ -31,8 +31,7 @@ impl Mindfrei {
             self.sizes.get_mut().clear();
             let lines = self.compute_lines(&painter);
             let layout = self.make_layout(&painter, &lines, slide.node);
-            let empty = Vec::new();
-            let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+            let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
             let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
             let none = std::collections::HashSet::new();
             let mut scene = draw::Scene {
@@ -51,6 +50,7 @@ impl Mindfrei {
                 sel_arrow: None,
                 hover: None,
                 ui: false,
+                show: Default::default(),
             };
             let e = scene.extent();
             let b = layout.bounds;

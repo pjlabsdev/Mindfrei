@@ -93,6 +93,7 @@ mod fonts_rt;
 mod label_edit;
 mod frame;
 mod zoom;
+mod motion;
 pub(crate) use settings::*;
 use inspector::*;
 use measure::*;
@@ -323,6 +324,13 @@ pub struct Mindfrei {
     /// Klick ins Leere: nichts ist ausgewählt, solange die Auswahl auf diesem Punkt steht
     deselected: Option<NodeId>,
     opt_cat: backstage::OptCat,
+    /// zählt jede geöffnete Map und gewechselte Seite
+    document: u32,
+    /// Ausschnitt und Punkte der Map unterwegs an ihren neuen Platz
+    glide: motion::glide::Glide,
+    flow: motion::flow::Flow,
+    ring: motion::flow::RingFlow,
+    outline_slots: motion::slots::Slots,
     open_fit: bool,
     applied_anim: Option<bool>,
     /// Sprachcode der Oberfläche; `None` = wie das System

@@ -126,7 +126,7 @@ struct Picture {
 
 impl Picture {
     fn of(n: &crate::model::Node) -> Option<Picture> {
-        let uri = crate::imaging::rendered_uri(n).or_else(|| n.image.clone())?;
+        let uri = crate::imaging::rendered_uri(n).or_else(|| n.image.as_deref().map(String::from))?;
         let (bytes, mime) = crate::media::data_uri_bytes(&uri)?;
         let ext = match mime.as_str() {
             "image/png" => "png",
