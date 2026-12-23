@@ -30,7 +30,8 @@ install -Dm755 -t "$STAGE/usr/bin" "$BIN/mindfrei" "$BIN/mindfrei-cli"
 install -Dm644 "$ROOT/packaging/mindfrei.desktop" "$STAGE/usr/share/applications/mindfrei.desktop"
 install -Dm644 "$ROOT/packaging/linux/mindfrei.mime.xml" "$STAGE/usr/share/mime/packages/mindfrei.xml"
 install -Dm644 -t "$STAGE/usr/share/doc/mindfrei" "$ROOT"/{README.md,LICENSE-MIT,LICENSE-APACHE,ATTRIBUTION.md}
-for f in "$ROOT"/assets/app-icon/hicolor/*/apps/dev.pjlabs.mindfrei.*; do
+for f in "$ROOT"/assets/app-icon/hicolor/*/apps/dev.pjlabs.mindfrei{.*,-symbolic.svg}; do
+  [ -e "$f" ] || continue # nicht jeder Ordner hat beide
   install -Dm644 "$f" "$STAGE/usr/share/icons/hicolor/${f#"$ROOT"/assets/app-icon/hicolor/}"
 done
 chmod -R u=rwX,go=rX "$STAGE"

@@ -117,8 +117,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let sys_dark = crate::app_icon::system_dark(ctx);
-            if self.icon_dark != Some(sys_dark) && ctx.cumulative_frame_nr() > 1 {
-                crate::app_icon::set(ctx, sys_dark);
+            if self.icon_dark != Some(sys_dark) && ctx.cumulative_frame_nr() > 1 && crate::app_icon::set(ctx, sys_dark) {
                 self.icon_dark = Some(sys_dark);
             }
         }
