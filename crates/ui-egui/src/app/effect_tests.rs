@@ -244,7 +244,9 @@ fn nothing_covers_a_button() {
         let mut out = Vec::new();
         for t in p.targets().into_iter().filter(|t| p.on_top(t)).collect::<Vec<_>>() {
             let hit = p.hit(t.rect.center());
-            if !hit.contains(&t.rect) && p.targets().iter().any(|n| n.rect == t.rect && n.layer == t.layer) {
+            // ein Untermenü, das beim Darüberfahren aufging, darf sie verdecken
+            let still = |p: &Probe| p.on_top(&t) && p.targets().iter().any(|n| n.rect == t.rect && n.layer == t.layer);
+            if !hit.contains(&t.rect) && still(&p) {
                 out.push(format!("{name}: {} {:?}, stattdessen {hit:?}", p.name_of(&t, &texts), t.rect));
             }
         }
