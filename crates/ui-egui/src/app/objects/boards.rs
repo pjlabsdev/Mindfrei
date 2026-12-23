@@ -82,7 +82,7 @@ impl Mindfrei {
         if resp.hovered() {
             ui.painter().rect_filled(r, 4.0, k.hover);
         }
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, "+", FontId::proportional(15.0), k.dim);
+        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(16.0, 16.0)), icons::Icon::Plus, k.dim, k.dim);
         if resp.tip_icon(crate::i18n::tr("Neue Seite")).clicked() {
             action = Some(("page.add", json!({})));
         }

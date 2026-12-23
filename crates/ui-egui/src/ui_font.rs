@@ -25,22 +25,39 @@ fn read(path: &std::path::Path) -> Option<Vec<u8>> {
     parses(&b).then_some(b)
 }
 
+/// Ein fester Schnitt, Text senkrecht mittig in der Zeile.
+fn fixed(bytes: Vec<u8>) -> FontData {
+    let tweak = FontTweak { y_offset_factor: crate::fonts::centering(&bytes), ..Default::default() };
+    FontData::from_owned(bytes).tweak(tweak)
+}
+
 /// Eine variable Schrift mit Gewichtsachse in zwei Gewichten.
 fn variable(name: &'static str, bytes: Vec<u8>, regular: f32, bold: f32) -> Option<UiFont> {
+    use egui::epaint::text::{Tag, VariationCoords};
+    let y_offset_factor = crate::fonts::centering(&bytes);
     let base = FontData::from_owned(bytes);
-    if !base.variation_axes().iter().any(|a| a.tag == egui::epaint::text::Tag::new(b"wght")) {
-        return None;
-    }
-    let weight = |w: f32| FontTweak { coords: egui::epaint::text::VariationCoords::new([(*b"wght", w)]), ..Default::default() };
+    let axes = base.variation_axes();
+    let axis = |tag: &[u8; 4]| axes.iter().find(|a| a.tag == Tag::new(tag));
+    axis(b"wght")?;
+    // San Francisco hat eine Achse für die Schriftgröße. Voreingestellt ist die eng gesetzte Form für
+    // Überschriften; Programme von Apple und Office nehmen in Menüs und Listen die für kleinen Text.
+    let small = axis(b"opsz").map(|a| a.range.min);
+    let weight = |w: f32| {
+        let coords = std::iter::once((*b"wght", w)).chain(small.map(|s| (*b"opsz", s)));
+        FontTweak { coords: VariationCoords::new(coords), y_offset_factor, ..Default::default() }
+    };
     Some(UiFont { name, regular: base.clone().tweak(weight(regular)), bold: base.tweak(weight(bold)) })
 }
 
 /// Systemschrift der Oberfläche, falls vorhanden.
-/// `MINDFREI_UI_FONT=fira` schaltet sie ab; ein Pfad zu einer variablen Schrift ersetzt sie (zum Ausprobieren).
+/// `MINDFREI_UI_FONT=fira` schaltet sie ab; ein Pfad zu einer Schrift ersetzt sie (zum Ausprobieren).
 pub fn system() -> Option<UiFont> {
     match std::env::var("MINDFREI_UI_FONT") {
         Ok(v) if v.eq_ignore_ascii_case("fira") => return None,
-        Ok(v) if !v.is_empty() => return variable("eigene Schrift", read(std::path::Path::new(&v))?, 400.0, 600.0),
+        Ok(v) if !v.is_empty() => {
+            let (name, bytes) = ("eigene Schrift", read(std::path::Path::new(&v))?);
+            return variable(name, bytes.clone(), 400.0, 600.0).or_else(|| Some(UiFont { name, regular: fixed(bytes.clone()), bold: fixed(bytes) }));
+        }
         _ => {}
     }
     #[cfg(target_os = "windows")]
@@ -48,7 +65,7 @@ pub fn system() -> Option<UiFont> {
         let dir = std::path::PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into())).join("Fonts");
         let regular = read(&dir.join("segoeui.ttf"))?;
         let bold = read(&dir.join("seguisb.ttf")).or_else(|| read(&dir.join("segoeuib.ttf")))?;
-        Some(UiFont { name: "Segoe UI", regular: FontData::from_owned(regular), bold: FontData::from_owned(bold) })
+        Some(UiFont { name: "Segoe UI", regular: fixed(regular), bold: fixed(bold) })
     }
     #[cfg(target_os = "macos")]
     {

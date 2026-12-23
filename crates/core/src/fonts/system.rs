@@ -29,6 +29,15 @@ fn usable(db: &Database, id: fontdb::ID) -> bool {
     .unwrap_or(false)
 }
 
+/// Verschiebung (Anteil der Schriftgröße, negativ = nach oben), mit der die Großbuchstaben mittig in
+/// der Zeile stehen. Segoe UI hat oben viel mehr Luft als unten, der Text säße sonst zu tief.
+pub fn centering(data: &[u8]) -> f32 {
+    let Ok(f) = ttf_parser::Face::parse(data, 0) else { return 0.0 };
+    let Some(cap) = f.capital_height().filter(|c| *c > 0) else { return 0.0 };
+    let line = f32::from(f.ascender()) + f32::from(f.descender()) - f32::from(f.line_gap());
+    ((f32::from(cap) - line) / 2.0 / f32::from(f.units_per_em())).clamp(-0.15, 0.15)
+}
+
 fn scan() -> Vec<SystemFont> {
     let mut db = Database::new();
     db.load_system_fonts();
@@ -80,5 +89,24 @@ mod tests {
             assert!(f.regular.path.exists(), "{}", f.name);
             assert_eq!(crate::fonts::choose(f.name), Some(f.name));
         }
+    }
+
+    #[test]
+    fn text_is_moved_to_the_middle_of_the_line() {
+        for (name, _, regular, _) in crate::fonts::FONTS {
+            let f = ttf_parser::Face::parse(regular, 0).unwrap();
+            let em = f32::from(f.units_per_em());
+            let Some(cap) = f.capital_height().filter(|c| *c > 0) else { continue };
+            let shift = super::centering(regular);
+            if shift.abs() >= 0.15 {
+                // verzierte Schreibschriften mit sehr ungleichen Zeilen: nur so weit wie erlaubt
+                continue;
+            }
+            // Luft über den Großbuchstaben und unter der Grundlinie, nach der Verschiebung gleich
+            let above = f32::from(f.ascender()) / em - f32::from(cap) / em + shift;
+            let below = (f32::from(f.line_gap()) - f32::from(f.descender())) / em - shift;
+            assert!((above - below).abs() < 0.002, "{name}: {above} über, {below} unter dem Text");
+        }
+        assert_eq!(super::centering(b"keine Schrift"), 0.0);
     }
 }

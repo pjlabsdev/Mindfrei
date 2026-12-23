@@ -127,13 +127,17 @@ pub(super) fn resize_edges(ctx: &egui::Context, screen: Rect, pos: Pos2, on_cont
 }
 
 /// Statusleiste wie in Word: Modus und Seiten links, rechts Fokus, Ansichten, Zoom-Regler und Prozentwert.
+/// Windows legt für den Schatten einen Rahmen um das Fenster und schiebt den Inhalt um einen
+/// Bildpunkt nach unten (winit): Die untersten zwei sind verdeckt, die Statusleiste ist dafür höher.
+const HIDDEN_BELOW: i8 = if cfg!(target_os = "windows") { 2 } else { 0 };
+
 pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     egui::Panel::bottom("status_bar")
-        .exact_size(26.0)
+        .exact_size(26.0 + f32::from(HIDDEN_BELOW))
         .resizable(false)
         .show_separator_line(false)
-        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin::symmetric(12, 0)))
+        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: HIDDEN_BELOW }))
         .show(root, |ui| {
             let text = |ui: &mut Ui, s: String| {
                 ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false));

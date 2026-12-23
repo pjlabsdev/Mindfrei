@@ -540,7 +540,7 @@ fn ui_font_switch() {
     app.set_ui_font(Some("lato".into()));
     assert_eq!(app.ui_font.as_deref(), Some("Lato"));
     ribbon_at(&mut app, &ctx, 1360.0);
-    assert_eq!(first(&ctx), "pj:Lato");
+    assert_eq!(first(&ctx), "ui:Lato");
     // Map-Text weiter in Fira Sans
     assert_eq!(draw::family(false), FontFamily::Name(crate::fonts::family_name(crate::fonts::DEFAULT, false).into()));
     app.set_ui_font(Some("keine Schrift".into()));

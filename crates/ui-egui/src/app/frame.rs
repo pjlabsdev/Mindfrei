@@ -66,6 +66,8 @@ impl Mindfrei {
         self.sync_fonts(ctx);
         self.flush_left_date(ctx);
         self.menubar_run(ctx);
+        #[cfg(target_os = "macos")]
+        chrome::lights::center(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
