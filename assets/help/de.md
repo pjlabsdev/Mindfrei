@@ -469,6 +469,8 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 **Einfügen › Kopf- und Fußzeile › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
 
+Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird sie auf ein Blatt verkleinert. Mehrere Blätter in Originalgröße bekommen Sie unter **Format › Papier › Maßstab**, wenn Sie **Auf ein Blatt verkleinern** ausschalten. Bei der Arbeit zeigt nur die Mindmap das Blatt, nicht Gantt, Gliederung oder Kanban.
+
 ## Felder
 
 - **Feld hinzufügen** setzt ein neues Feld hinter das gewählte und lässt Sie es gleich beschriften.

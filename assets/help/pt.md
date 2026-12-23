@@ -469,6 +469,8 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 
 **Inserir › Cabeçalho e rodapé › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
 
+Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é reduzido para uma única folha. Para várias folhas em tamanho original, desative **Reduzir a uma folha** no menu de escala da guia do papel. Durante o trabalho, só o mapa mental mostra a folha, não Gantt, a estrutura nem Kanban.
+
 ## Campos
 
 - **Adicionar campo** coloca um novo campo depois do selecionado e permite rotulá-lo na hora.

@@ -191,8 +191,8 @@ impl Mindfrei {
             row(ui, tr("Art"), |ui| {
                 crate::app::syslook::combo("pj_tb_insp_frame").selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
                     for (kind, id, name) in FrameKind::ALL {
-                        if ui.selectable_label(ps.frame.kind == kind, tr(name)).clicked() && ps.frame.kind != kind {
-                            self.exec("style.paper", json!({"frame": id}));
+                        if ui.selectable_label(ps.frame.kind == kind, tr(name)).clicked() && (ps.frame.kind != kind || !ps.canvas) {
+                            self.exec_sheet("style.paper", json!({"frame": id}));
                         }
                     }
                 });

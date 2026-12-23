@@ -469,6 +469,8 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 
 **Insertar › Encabezado y pie de página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
 
+Si el área de trabajo aún no tiene hoja y el mapa no cabe en una, se reduce a una sola hoja. Para obtener varias hojas en tamaño original, desactive **Reducir a una hoja** en el menú de escala de la pestaña del papel. Al trabajar, solo el mapa mental muestra la hoja, no Gantt, el esquema ni Kanban.
+
 ## Campos
 
 - **Añadir campo** coloca un campo nuevo detrás del seleccionado y le permite rotularlo enseguida.

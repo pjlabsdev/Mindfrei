@@ -45,6 +45,7 @@ mod content_ui;
 mod colors_ui;
 mod spell_ui;
 mod review_ui;
+mod sheet_insert;
 mod sheet_ui;
 mod page_tools;
 mod image_ui;
@@ -226,6 +227,8 @@ pub struct Mindfrei {
     fit_next: bool,
     /// das Einpassen wurde ausdrücklich verlangt und darf kleine Maps über 100 % vergrößern
     fit_grow: bool,
+    /// beim nächsten Einpassen das ganze Blatt zeigen, auch wenn es dafür sehr klein wird
+    fit_sheet: bool,
     center_on: Option<NodeId>,
     view_root: Option<NodeId>,
     ctx: Option<egui::Context>,

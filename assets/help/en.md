@@ -469,6 +469,8 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 
 **Insert › Header & Footer › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
 
+If the canvas has no sheet yet and the map does not fit on one, it is scaled down to a single sheet. For several sheets at original size, turn off **Shrink to one sheet** in the scale menu of the paper tab. While you work, only the mind map shows the sheet, not Gantt, outline or Kanban.
+
 ## Fields
 
 - **Add field** puts a new field after the selected one and lets you label it right away.
