@@ -360,7 +360,7 @@ Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 
 ## Arbeitsfläche
 
-**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
+**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Alle Designvorlagen und Farbthemen wechseln dabei mit in ihre helle oder dunkle Fassung, auch in den Galerien, beim Export und beim Drucken. Formen, Linien und kräftige Farben bleiben. Eine eigene Hintergrundfarbe geht vor.
 
 ## Seite und Papier
 

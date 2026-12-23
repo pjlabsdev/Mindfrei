@@ -360,7 +360,7 @@ A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos*
 
 ## Área de trabalho
 
-**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro.
+**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Todos os modelos de design e temas de cores passam para a versão clara ou escura, também nas galerias, na exportação e na impressão. Formas, linhas e cores fortes permanecem. Uma cor de fundo própria tem prioridade.
 
 ## Página e papel
 

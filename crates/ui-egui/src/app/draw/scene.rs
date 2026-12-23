@@ -34,7 +34,7 @@ impl Scene<'_> {
         Rect::from_min_size(self.s(r.x, r.y), vec2(r.w, r.h) * self.z)
     }
     pub(super) fn line_color(&self, id: NodeId) -> Color32 {
-        if let Some((d, _)) = design_of(self.map) {
+        if let Some((d, _)) = design_in(self.map, self.theme.dark) {
             return design_paint(self.map, id, d.edge(self.map.depth(id)).col).unwrap_or(Color32::TRANSPARENT);
         }
         if self.map.style.colored_lines {
@@ -73,6 +73,7 @@ impl Scene<'_> {
         if let Some(to) = self.map.style.gradient.as_deref().and_then(parse_hex) {
             // Verlauf von oben (Hintergrund) nach unten (gewählte Farbe), in Bändern
             let from = self.map.style.background.as_deref().and_then(parse_hex).unwrap_or(self.theme.background);
+            let to = mindfrei_core::edraw::mode::end_color(to, self.theme.dark);
             let n = 48;
             for k in 0..n {
                 let t = k as f32 / (n - 1) as f32;
@@ -87,7 +88,7 @@ impl Scene<'_> {
             let free = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE).is_none() && !crate::theme::is_no_color(self.map.style.background.as_deref());
             if let Some(m) = self.motif().filter(|_| free) {
                 let area = self.clip.or_else(|| pen.canvas()).unwrap_or(area);
-                self.motif_backdrop(pen, m, area);
+                self.motif_ground(pen, m, area);
             }
             return;
         }
@@ -230,7 +231,7 @@ impl Scene<'_> {
             let Some(own) = self.map.nodes[f.id].boundary.as_deref().map(parse_hex) else { continue };
             let r = self.r(&f.rect);
             // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)
-            let des = design_of(self.map).map(|(d, _)| d.boundary);
+            let des = design_in(self.map, self.theme.dark).map(|(d, _)| d.boundary);
             let line = own.or_else(|| des.and_then(|bx| design_paint(self.map, f.id, bx.line))).unwrap_or(self.theme.branches[1]);
             let (fill, width, radius, dash) = match des {
                 // EdrawMind legt die Füllung der Umrandung durchscheinend über die Fläche

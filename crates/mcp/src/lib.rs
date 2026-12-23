@@ -113,6 +113,7 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("sheets".into(), s("Nur diese Blätter: all, odd, even oder z. B. 1-3, 5"));
     p.insert("perSheet".into(), json!({"type": "integer", "enum": mindfrei_core::export::PER_SHEET, "description": "So viele Seiten verkleinert auf ein Blatt"}));
     p.insert("sameSetup".into(), json!({"type": "boolean", "description": "Seiteneinrichtung der aktuellen Seite für alle Seiten"}));
+    p.insert("paper".into(), json!({"type": "string", "enum": ["light", "dark"], "description": "Mindmap auf hellem oder dunklem Papier; Designvorlagen wechseln mit (Standard: wie die Arbeitsfläche, ohne App wie das Design)"}));
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));

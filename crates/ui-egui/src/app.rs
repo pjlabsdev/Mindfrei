@@ -164,6 +164,8 @@ pub enum CanvasMode {
     Light,
     Dark,
     FollowUi,
+    /// jedes Design so, wie es gezeichnet ist – nur für Exporte ohne Arbeitsfläche
+    Original,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -50,6 +50,8 @@ pub struct Selection {
     pub sheets: SheetPick,
     /// so viele Seiten verkleinert auf ein Blatt (0 und 1 = eine)
     pub per_sheet: u8,
+    /// Papier von Bildern und PDF hell oder dunkel; `None` = wie die Arbeitsfläche
+    pub dark: Option<bool>,
 }
 
 impl From<Scope> for Selection {
@@ -59,7 +61,7 @@ impl From<Scope> for Selection {
 }
 
 /// Parameter von `file.export`, die eine [`Selection`] beschreiben (auch für das MCP-Werkzeug).
-pub const SELECTION_KEYS: [&str; 13] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "sameSetup", "onSheet", "sheets", "perSheet"];
+pub const SELECTION_KEYS: [&str; 14] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "sameSetup", "onSheet", "sheets", "perSheet", "paper"];
 
 impl Selection {
     /// Liest die Auswahl aus Befehlsparametern; `all` = Vorgabe für die Seiten.
@@ -136,6 +138,12 @@ impl Selection {
         if let Some(v) = p.get("unfold").filter(|v| !v.is_null()) {
             sel.unfold = v.as_bool().ok_or("`unfold`: true/false erwartet")?;
         }
+        sel.dark = match text("paper")? {
+            None => None,
+            Some("light") => Some(false),
+            Some("dark") => Some(true),
+            Some(v) => return Err(format!("unbekanntes Papier „{v}“ (light, dark)")),
+        };
         for t in list("omit")?.unwrap_or_default() {
             let part = Part::parse(&t).ok_or_else(|| format!("unbekannter Bestandteil „{t}“ ({})", Part::ALL.map(|p| p.1).join(", ")))?;
             if !sel.omit.contains(&part) {

@@ -91,6 +91,8 @@ impl Mindfrei {
         }
         let dark = self.ui_dark();
         ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        #[cfg(not(target_arch = "wasm32"))]
+        render::PAPER.set(Some(self.paper_mode()));
         // Akzentfarbe: bei Änderung der Einstellung und wenn das Fenster wieder nach vorne kommt
         // (die Farbe im System kann sich inzwischen geändert haben)
         let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
@@ -147,7 +149,7 @@ impl Mindfrei {
         }
 
         let k = ribbon::Tok::of(self.theme());
-        let bg = self.theme().background;
+        let bg = self.view_theme().background;
         if self.present.is_some() {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
             return;

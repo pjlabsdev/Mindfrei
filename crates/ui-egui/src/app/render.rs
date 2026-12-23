@@ -145,11 +145,15 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
 
 /// PNG in doppelter Auflösung (scharf auf Retina-Bildschirmen und im Druck).
 #[cfg(not(target_arch = "wasm32"))]
+/// Gehört auf diesen Hintergrund helle Schrift?
+pub(super) fn dark_ground(bg: Color32) -> bool {
+    0.299 * bg.r() as f32 + 0.587 * bg.g() as f32 + 0.114 * bg.b() as f32 <= 140.0
+}
+
 /// Eigene Hintergrundfarbe der Map: Schrift, Hinweise und Links passend hell oder dunkel machen,
 /// sonst stünde z. B. die helle Schrift eines dunklen Themas auf hellem Papier.
 pub(super) fn readable_on(t: &mut Theme, bg: Color32) {
-    let lum = |c: Color32| 0.299 * c.r() as f32 + 0.587 * c.g() as f32 + 0.114 * c.b() as f32;
-    let light_bg = lum(bg) > 140.0;
+    let light_bg = !dark_ground(bg);
     if light_bg == !t.dark {
         return;
     }
@@ -190,10 +194,23 @@ pub fn register_renderer() {
     engine::set_measurer(page_tools::measure_headless);
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+thread_local! {
+    /// Papier (hell oder dunkel) der laufenden App, damit Exporte über Befehle dem Bildschirm
+    /// gleichen; auf der Kommandozeile leer.
+    pub(super) static PAPER: std::cell::Cell<Option<CanvasMode>> = const { std::cell::Cell::new(None) };
+}
+
 /// Zeichnet eine Sitzung ohne Fenster – mit demselben Zeichenkern und denselben Schriften wie die App.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn render_headless(s: &Session, kind: &str, sel: &export::Selection) -> Result<Vec<Vec<u8>>, String> {
-    with_headless(s, |app, _| app.export_pages(kind, sel))
+    with_headless(s, |app, _| {
+        // verlangtes Papier, sonst das der laufenden App
+        if let Some(mode) = sel.dark.map(|d| if d { CanvasMode::Dark } else { CanvasMode::Light }).or(PAPER.get()) {
+            app.canvas_mode = mode;
+        }
+        app.export_pages(kind, sel)
+    })
 }
 
 /// Führt `f` mit einer App ohne Fenster aus, die eine Kopie der Sitzung geöffnet hat.
@@ -202,7 +219,8 @@ pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui:
     let lang = crate::i18n::current().code;
     let r = fonts_rt::with_own_fonts(|| {
         let ctx = egui::Context::default();
-        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        // ohne Arbeitsfläche gibt es kein Papier: Designs so, wie sie gezeichnet sind
+        let mut app = Mindfrei::with_settings(&ctx, Settings { canvas_mode: CanvasMode::Original, ..Settings::default() });
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = s.clone();

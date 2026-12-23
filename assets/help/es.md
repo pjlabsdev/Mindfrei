@@ -360,7 +360,7 @@ La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **
 
 ## Lienzo
 
-**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro.
+**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Todos los diseños y temas de color pasan a su versión clara u oscura, también en las galerías, al exportar y al imprimir. Las formas, las líneas y los colores intensos se mantienen. Un color de fondo propio tiene prioridad.
 
 ## Página y papel
 
