@@ -18,12 +18,12 @@ impl Mindfrei {
     pub(super) fn task_date_field(&mut self, ui: &mut egui::Ui, id: NodeId, end: bool, focus: bool) {
         let attr = if end { crate::model::TASK_END } else { crate::model::TASK_START };
         let typed = self.date_typing.as_ref().filter(|t| t.id == id && t.end == end).map(|t| t.text.clone());
-        let mut v = typed.unwrap_or_else(|| self.s.map.nodes[id].attr(attr).unwrap_or("").to_string());
+        let mut v = typed.unwrap_or_else(|| crate::i18n::date(self.s.map.nodes[id].attr(attr).unwrap_or("")));
         let full = |v: &str, app: &Self| complete_task_date(&app.s.map.nodes[id], end, v, today_day());
         let day = full(&v, self);
         let edit = egui::TextEdit::singleline(&mut v)
             .id(ui.make_persistent_id(("pj_task_date", id, attr)))
-            .hint_text(crate::i18n::tr("JJJJ-MM-TT"))
+            .hint_text(crate::i18n::tr("TT.MM.JJJJ"))
             .desired_width(150.0 - BUTTON_W);
         let other = self.s.map.nodes[id].attr(if end { crate::model::TASK_START } else { crate::model::TASK_END }).and_then(normalize_date);
         let (r, picked) = ui
@@ -41,7 +41,8 @@ impl Mindfrei {
         if r.changed() {
             self.date_typing = None;
             // Ein vollständig getipptes Datum gleich übernehmen, alles andere beim Verlassen des Feldes
-            if !date_complete(&v) || self.exec("node.task", json!({"id": id, if end { "end" } else { "start" }: v})).is_none() {
+            let end_of_text = egui::TextEdit::load_state(ui.ctx(), r.id).and_then(|s| s.cursor.char_range()).is_none_or(|c| c.primary.index.0 >= v.chars().count());
+            if !date_complete(&v, end_of_text) || self.exec("node.task", json!({"id": id, if end { "end" } else { "start" }: v})).is_none() {
                 self.date_typing = Some(DateTyping { id, end, text: v, field: r.id });
             }
         }
@@ -98,15 +99,16 @@ fn missing_year(text: &str, iso: &str) -> Option<String> {
     })
 }
 
-/// Ist das getippte Datum fertig? Teilweise Eingaben wie „2026-12-3“ (auf dem Weg zu 2026-12-30)
-/// oder „30.12“ (auf dem Weg zu 30.12.2027) sollen nicht schon gespeichert werden.
-fn date_complete(t: &str) -> bool {
+/// Ist das getippte Datum fertig? Teilweise Eingaben wie „2026-12-3“ (auf dem Weg zu 2026-12-30),
+/// „30.12“ (auf dem Weg zu 30.12.2027) oder „3.12.2026“ mit der Schreibmarke hinter der 3 (auf dem
+/// Weg zu 30.12.2026) sollen nicht schon gespeichert werden.
+fn date_complete(t: &str, end_of_text: bool) -> bool {
     let t = t.trim();
     let parts: Vec<&str> = t.split(['-', '.', '/']).collect();
     let full = match parts[..] {
         [one] => one.len() == 8,
         [a, b, c] if a.len() == 4 => b.len() == 2 && c.len() == 2,
-        [_, _, c] => c.len() == 4,
+        [a, b, c] => c.len() == 4 && (end_of_text || a.len() == 2 && b.len() == 2),
         _ => false,
     };
     full && normalize_date(t).is_some()

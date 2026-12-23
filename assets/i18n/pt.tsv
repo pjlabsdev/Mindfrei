@@ -317,7 +317,7 @@ Befehl suchen …	Pesquisar comando …
 Details, Quellen, Gedanken …	Detalhes, fontes, ideias …
 Beschriftung	Rótulo
 mit Komma trennen	separar com vírgulas
-JJJJ-MM-TT	AAAA-MM-DD
+TT.MM.JJJJ	DD/MM/AAAA
 Einklappen	Recolher
 Ausklappen	Expandir
 Map	mapa
@@ -1700,8 +1700,8 @@ Tag setzen	Definir etiqueta
 Tag suchen	Procurar etiqueta
 offen, in Arbeit, erledigt	aberto, em curso, concluído
 Wann soll Mindfrei an diesen Punkt erinnern?	Quando deve o Mindfrei lembrar este tópico?
-JJJJ-MM-TT HH:MM	AAAA-MM-DD HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Introduza como AAAA-MM-DD HH:MM
+TT.MM.JJJJ HH:MM	DD/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Introduza como DD/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	O lembrete aparece enquanto o Mindfrei estiver aberto e entra na exportação de calendário (.ics).
 Erinnerung löschen	Eliminar lembrete
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Um tópico tem no máximo uma etiqueta de cada grupo, p. ex. Estado: aberto, em curso, concluído.

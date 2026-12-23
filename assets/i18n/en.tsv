@@ -317,7 +317,7 @@ Befehl suchen …	Search commands …
 Details, Quellen, Gedanken …	Details, sources, thoughts …
 Beschriftung	Label
 mit Komma trennen	separate with commas
-JJJJ-MM-TT	YYYY-MM-DD
+TT.MM.JJJJ	YYYY-MM-DD
 Einklappen	Collapse
 Ausklappen	Expand
 Map	map
@@ -1700,8 +1700,8 @@ Tag setzen	Set tag
 Tag suchen	Find tag
 offen, in Arbeit, erledigt	open, in progress, done
 Wann soll Mindfrei an diesen Punkt erinnern?	When should Mindfrei remind you of this topic?
-JJJJ-MM-TT HH:MM	YYYY-MM-DD HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Please enter as YYYY-MM-DD HH:MM
+TT.MM.JJJJ HH:MM	YYYY-MM-DD HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Please enter as YYYY-MM-DD HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	The reminder appears while Mindfrei is open and is included in the calendar export (.ics).
 Erinnerung löschen	Delete reminder
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	A topic carries at most one tag from each group, e.g. Status: open, in progress, done.

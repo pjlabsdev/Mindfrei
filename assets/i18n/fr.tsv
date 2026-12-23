@@ -317,7 +317,7 @@ Befehl suchen …	Rechercher une commande …
 Details, Quellen, Gedanken …	Détails, sources, réflexions …
 Beschriftung	Libellé
 mit Komma trennen	séparer par des virgules
-JJJJ-MM-TT	AAAA-MM-JJ
+TT.MM.JJJJ	JJ/MM/AAAA
 Einklappen	Replier
 Ausklappen	Déplier
 Map	carte
@@ -1700,8 +1700,8 @@ Tag setzen	Définir le tag
 Tag suchen	Rechercher un tag
 offen, in Arbeit, erledigt	ouvert, en cours, terminé
 Wann soll Mindfrei an diesen Punkt erinnern?	Quand Mindfrei doit-il vous rappeler ce sujet ?
-JJJJ-MM-TT HH:MM	AAAA-MM-JJ HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Saisir sous la forme AAAA-MM-JJ HH:MM
+TT.MM.JJJJ HH:MM	JJ/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Saisir sous la forme JJ/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	Le rappel s'affiche tant que Mindfrei est ouvert et figure dans l'export de calendrier (.ics).
 Erinnerung löschen	Supprimer le rappel
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Un sujet porte au plus un tag de chaque groupe, p. ex. Statut : ouvert, en cours, terminé.

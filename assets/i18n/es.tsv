@@ -317,7 +317,7 @@ Befehl suchen …	Buscar comando …
 Details, Quellen, Gedanken …	Detalles, fuentes, ideas …
 Beschriftung	Etiqueta
 mit Komma trennen	separar con comas
-JJJJ-MM-TT	AAAA-MM-DD
+TT.MM.JJJJ	DD/MM/AAAA
 Einklappen	Contraer
 Ausklappen	Expandir
 Map	mapa
@@ -1700,8 +1700,8 @@ Tag setzen	Asignar etiqueta
 Tag suchen	Buscar etiqueta
 offen, in Arbeit, erledigt	abierto, en curso, hecho
 Wann soll Mindfrei an diesen Punkt erinnern?	¿Cuándo debe Mindfrei recordarte este tema?
-JJJJ-MM-TT HH:MM	AAAA-MM-DD HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Introduce como AAAA-MM-DD HH:MM
+TT.MM.JJJJ HH:MM	DD/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Introduce como DD/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	El recordatorio aparece mientras Mindfrei está abierto y se incluye en la exportación de calendario (.ics).
 Erinnerung löschen	Eliminar recordatorio
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Un tema lleva como máximo una etiqueta de cada grupo, p. ej. Estado: abierto, en curso, hecho.

@@ -111,6 +111,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Datei Start", |p| page(p, backstage::Page::Home)),
     ("Datei Neu", |p| page(p, backstage::Page::New)),
     ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
+    ("Datei Öffnen mit Liste", |p| {
+        for f in ["Urlaub.mm", "Projekt/Plan.mm", "Büro/Plan.mm"] {
+            p.app.remember(&std::env::temp_dir().join(f));
+        }
+        page(p, backstage::Page::Open)
+    }),
     ("Datei Informationen", |p| page(p, backstage::Page::Info)),
     ("Datei Speichern unter", |p| page(p, backstage::Page::SaveAs)),
     ("Datei Drucken", |p| page(p, backstage::Page::Print)),
@@ -238,6 +244,22 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.search = "A".into();
         p.app.run_search();
         p.frames(vec![], 4);
+    }),
+    ("Makros verwalten", |p| {
+        p.app.exec("macro.record", json!({}));
+        p.app.exec("node.addChild", json!({"text": "Neu"}));
+        p.app.exec("macro.stop", json!({"name": "Fett"}));
+        cmd(p, "macro.manage")
+    }),
+    ("Makro speichern", |p| {
+        cmd(p, "macro.record");
+        p.app.exec("node.addChild", json!({"text": "Neu"}));
+        cmd(p, "macro.record")
+    }),
+    ("Makro-Aufnahme", |p| {
+        cmd(p, "macro.record");
+        p.app.exec("node.addChild", json!({"text": "Neu"}));
+        p.frames(vec![], 3);
     }),
     ("Rechtschreibung", |p| cmd(p, "spell.dialog")),
     ("Kennwort", |p| cmd(p, "file.protect")),
