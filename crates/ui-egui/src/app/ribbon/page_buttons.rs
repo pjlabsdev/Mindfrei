@@ -1,7 +1,11 @@
 //! Knöpfe für Papier, Seite, Kopfzeile und Ausrichtung.
 
+use crate::app::band_draft::BandDraft;
 use crate::app::syslook::SysUi as _;
 use super::*;
+
+#[cfg(test)]
+mod tests;
 
 /// Papierformat der Arbeitsfläche: öffnet das Kontext-Register „Papierformat“.
 pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -110,17 +114,20 @@ pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate:
 /// Kopf- oder Fußzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
 pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, footer: bool) {
     use crate::page::HEADER_FIELDS;
-    let (key, title, now) = if footer { ("footer", "Fußzeile", &ps.footer) } else { ("header", "Kopfzeile", &ps.header) };
+    let (title, now) = if footer { ("Fußzeile", &ps.footer) } else { ("Kopfzeile", &ps.header) };
     let hb = if footer {
         small_menu(ui, k, Icon::FooterLine, title, "Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_footer(), true)
     } else {
         small_menu(ui, k, Icon::HeaderLine, title, "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true)
     };
-    let id = egui::Id::unique(("pj_header_edit", footer));
+    let popup = egui::Popup::default_response_id(&hb);
     crate::app::syslook::popup(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(320.0);
         crate::app::syslook::menu_head(ui, crate::i18n::tr(title));
-        let mut h: [String; 3] = ui.data_mut(|d| d.get_temp(id)).unwrap_or_else(|| now.clone());
+        if app.band_draft.as_ref().is_some_and(|d| d.footer != footer) {
+            app.commit_band();
+        }
+        let mut h = app.band_draft.as_ref().map_or_else(|| now.clone(), |d| d.text.clone());
         let mut commit = false;
         egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
             for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
@@ -152,14 +159,12 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
             h = p.map(String::from);
             commit = true;
         }
-        if commit && h != *now {
-            app.exec("style.paper", serde_json::json!({key: h.clone()}));
+        let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
+        app.band_draft = (!esc && h != *now).then_some(BandDraft { footer, text: h, popup });
+        if commit {
+            app.commit_band();
         }
-        ui.data_mut(|d| d.insert_temp(id, h));
     });
-    if !hb.contains_pointer() && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&hb)) {
-        ui.data_mut(|d| d.remove::<[String; 3]>(id));
-    }
 }
 
 /// „Seite 1 von 3“ in allen Sprachen der Oberfläche: So steht es in Kopf- und Fußzeilen.

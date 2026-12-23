@@ -204,6 +204,7 @@ impl Mindfrei {
             grid_dlg: None,
             tb_sel: None,
             tb_edit: None,
+            band_draft: None,
             sheet_dlg: None,
             color_dlg: None,
             own_colors: Default::default(),
