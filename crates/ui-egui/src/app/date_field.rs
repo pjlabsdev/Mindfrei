@@ -85,9 +85,7 @@ impl Mindfrei {
                 (r, DatePicker { day: day.as_deref(), near: other, min, max, clear: true }.show(ui))
             })
             .inner;
-        if focus {
-            r.request_focus();
-        }
+        super::inspector::land(ui, &r, focus, 0.0);
         if r.changed() {
             self.date_typing = None;
             // Ein vollständig getipptes Datum gleich übernehmen, alles andere beim Verlassen des Feldes

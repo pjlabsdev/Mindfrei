@@ -8,6 +8,9 @@ impl Mindfrei {
         if self.run_option(id) || self.table_run(id) {
             return;
         }
+        if self.zen && self.leave_zen_for(id) {
+            return;
+        }
         // Gliederung, Kanban und Brainstorming haben keinen Zoom: den der Map in Ruhe lassen
         if zoom::ZOOM.contains(&id) && !self.command_enabled(id) {
             return;
@@ -73,11 +76,11 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "settings.import" => self.pick_settings(),
             "node.note" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_note = true;
             }
             "node.link" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_link = true;
             }
             "node.openLink" => {
@@ -127,7 +130,7 @@ impl Mindfrei {
                 }
             }
             "node.commentEdit" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_comment = true;
             }
             "node.callout" => self.exec_sel("node.callout", json!({})),
@@ -240,11 +243,11 @@ impl Mindfrei {
                 self.exec("style.set", json!({"grid": v}));
             }
             "node.taskEdit" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_task = true;
             }
             "node.tagsEdit" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_tags = true;
             }
             "view.outlineNarrow" | "view.outlineWide" => {

@@ -34,6 +34,30 @@ pub(super) fn scroll(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     egui::ScrollArea::vertical().auto_shrink([false, false]).content_margin(edge).show(ui, add);
 }
 
+/// Feld, in das ein Befehl führt: `focus` setzt die Schreibmarke hinein und rollt es ins Bild, `below`
+/// ist der Platz darunter, der mit zu sehen sein soll. Leiste und Abschnitt gleiten erst auf, deshalb
+/// rollt der Bereich mit, bis beide offen sind.
+pub(in crate::app) fn land(ui: &Ui, r: &egui::Response, focus: bool, below: f32) {
+    let key = egui::Id::unique("pj_land");
+    let now = ui.input(|i| i.time);
+    if focus {
+        r.request_focus();
+        ui.data_mut(|d| d.insert_temp(key, (r.id, now + f64::from(motion::LONG) + 0.1)));
+    }
+    let Some((id, until)) = ui.data(|d| d.get_temp::<(egui::Id, f64)>(key)) else { return };
+    if id != r.id {
+        return;
+    }
+    if now > until {
+        ui.data_mut(|d| d.remove::<(egui::Id, f64)>(key));
+        return;
+    }
+    let mut area = r.rect.expand2(vec2(0.0, 8.0));
+    area.max.y += below;
+    ui.scroll_to_rect_animation(area, None, egui::style::ScrollAnimation::none());
+    ui.ctx().request_repaint();
+}
+
 /// Einzeiliger Text, der bei Platzmangel mit „…“ endet.
 fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
     let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, color);

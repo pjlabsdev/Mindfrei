@@ -89,9 +89,7 @@ impl Mindfrei {
         section(ui, "Tags", Sec { reveal: focus, hint: have.join(", "), ..Sec::open() }, |ui| {
             let mut tags = self.s.map.nodes[id].attr(crate::model::TAGS).unwrap_or("").to_string();
             let r = ui.add(TextEdit::singleline(&mut tags).hint_text(tr("mit Komma trennen")).desired_width(f32::INFINITY));
-            if focus {
-                r.request_focus();
-            }
+            land(ui, &r, focus, 0.0);
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));

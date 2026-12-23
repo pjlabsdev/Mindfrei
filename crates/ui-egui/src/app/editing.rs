@@ -130,6 +130,33 @@ impl Mindfrei {
         self.sel_arrow = None;
     }
 
+    /// Seitenleiste mit den Eigenschaften des Punkts zeigen, damit ein Befehl in ein Feld darin führen
+    /// kann: Vollbild und Schriftkopf-Werkzeuge verdecken sie sonst.
+    pub(super) fn open_topic_pane(&mut self) {
+        if self.zen {
+            self.run("view.zen");
+        }
+        if self.tb_tools {
+            self.close_title_block();
+        }
+        self.backstage = None;
+        self.show_panel = true;
+    }
+
+    /// Vollbild verlassen, wenn der Befehl einen Bereich zeigt, den es dort nicht gibt; `true`, wenn der
+    /// Bereich schon offen war und der Befehl ihn nur wieder schließen würde.
+    pub(super) fn leave_zen_for(&mut self, id: &str) -> bool {
+        let open = match id {
+            "find" | "help.manual" | "comment.next" | "comment.prev" => false,
+            "view.comments" => self.review_pane() == Some(review_ui::Pane::Comments),
+            "view.slides" => self.slides.open,
+            "view.panel" => self.show_panel,
+            _ => return false,
+        };
+        self.run("view.zen");
+        open
+    }
+
     /// Kontext-Register schließen, offene Bearbeitung übernehmen.
     pub(super) fn close_title_block(&mut self) {
         self.commit_tb_edit();
