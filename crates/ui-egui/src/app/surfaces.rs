@@ -142,6 +142,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Export PDF Gantt", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Gantt)),
     ("Export Bild", |p| export(p, backstage::ExportCat::Image, crate::export::View::Kanban)),
     ("Export Dateityp", |p| export(p, backstage::ExportCat::FileType, crate::export::View::Map)),
+    ("Export Dateityp gewählt", |p| {
+        p.app.export_folded = true;
+        export(p, backstage::ExportCat::FileType, crate::export::View::Map)
+    }),
     ("Einstellungen 0", |p| options(p, 0)),
     ("Einstellungen 1", |p| options(p, 1)),
     ("Einstellungen 2", |p| options(p, 2)),

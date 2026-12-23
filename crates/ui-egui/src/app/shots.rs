@@ -2,6 +2,7 @@
 //! Oberfläche auf einmal anzusehen (alle Fenster, Seiten und Menüs aus `surfaces.rs`):
 //! `SHOTS=/tmp/bilder SHOTS_LANG=fr SHOTS_DARK=1 cargo test --release -p mindfrei-ui-egui
 //! every_surface_as_picture -- --ignored`
+//! `SHOTS_SIZE=1024x650` zeichnet in einem Fenster dieser Größe (schmale Bildschirme).
 
 use super::buttons::Probe;
 use super::*;
@@ -13,6 +14,15 @@ use std::collections::HashMap;
 pub(super) fn settings() -> Settings {
     let ui_mode = if std::env::var_os("SHOTS_DARK").is_some() { UiMode::Dark } else { Settings::default().ui_mode };
     Settings { ui_language: std::env::var("SHOTS_LANG").ok(), ui_mode, ..Settings::default() }
+}
+
+/// Fenstergröße aus `SHOTS_SIZE`, sonst bleibt die der Fläche.
+fn resize(p: &mut Probe) {
+    let size = std::env::var("SHOTS_SIZE").ok().and_then(|s| s.split_once('x').and_then(|(w, h)| Some(vec2(w.parse().ok()?, h.parse().ok()?))));
+    if let Some(size) = size {
+        p.size = size;
+        p.frames(vec![], 4);
+    }
 }
 
 /// Die Texturen eines Kontexts (Schrift, Bilder), aus den Änderungen je Bild zusammengesetzt.
@@ -130,19 +140,23 @@ fn every_surface_as_picture() {
     let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| only.is_empty() || only.split(',').any(|o| n.contains(o))).collect();
     each(&list, |(name, setup)| {
         let mut p = surfaces::start(*setup);
+        resize(&mut p);
         save(&mut p, name);
     });
 }
 
-/// Jedes Register des Menübands und jedes Menü, das eine seiner Schaltflächen öffnet.
+/// Jedes Register des Menübands (oder nur `MINDFREI_TAB`) und jedes Menü, das eine seiner
+/// Schaltflächen öffnet.
 #[test]
 #[ignore = "schreibt Bilder nach SHOTS"]
 fn every_ribbon_menu_as_picture() {
     let layers = |p: &Probe| p.targets().iter().map(|t| t.layer).collect::<std::collections::HashSet<_>>();
     let mut list = Vec::new();
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]) {
+    let only = std::env::var("MINDFREI_TAB").ok().and_then(|t| t.parse::<usize>().ok());
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]).filter(|t| only.is_none_or(|o| o == *t)) {
         let mut p = Probe::new(tab);
         p.still();
+        resize(&mut p);
         save(&mut p, &format!("Register {tab:02}"));
         p.frames(vec![], 1);
         list.extend(p.targets().into_iter().filter(|t| t.rect.top() < 200.0 && (tab == 0 || t.rect.top() > 80.0)).map(|t| (tab, t)));
@@ -150,6 +164,7 @@ fn every_ribbon_menu_as_picture() {
     each(&list, |(tab, t)| {
         let mut p = Probe::new(*tab);
         p.still();
+        resize(&mut p);
         let (_, texts) = p.frames(vec![], 1);
         let before = layers(&p);
         let name = p.name_of(t, &texts);

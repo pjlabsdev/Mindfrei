@@ -67,6 +67,8 @@ impl Mindfrei {
         self.flush_left_date(ctx);
         self.flush_closed_band(ctx);
         self.menubar_run(ctx);
+        #[cfg(target_os = "macos")]
+        chrome::lights::center(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
@@ -189,6 +191,7 @@ impl Mindfrei {
         }
         // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
         self.export_choice = Default::default();
+        self.export_folded = false;
         self.export_preview = Default::default();
         ribbon::show(self, root);
         quick::below_bar(self, root);

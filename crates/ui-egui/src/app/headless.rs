@@ -540,7 +540,7 @@ fn ui_font_switch() {
     app.set_ui_font(Some("lato".into()));
     assert_eq!(app.ui_font.as_deref(), Some("Lato"));
     ribbon_at(&mut app, &ctx, 1360.0);
-    assert_eq!(first(&ctx), "pj:Lato");
+    assert_eq!(first(&ctx), "ui:Lato");
     // Map-Text weiter in Fira Sans
     assert_eq!(draw::family(false), FontFamily::Name(crate::fonts::family_name(crate::fonts::DEFAULT, false).into()));
     app.set_ui_font(Some("keine Schrift".into()));
@@ -581,8 +581,9 @@ fn ribbon_fits_without_scrolling() {
         let w = ribbon::group_widths(&ctx, tab);
         let total: f32 = w.iter().sum();
         eprintln!("Register {}: {:.0} px, Gruppen {:?}", name(tab), total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
-        // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für breitere Schriften
-        if total > 1360.0 - 36.0 - 60.0 {
+        // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für die breiteren Schriften
+        // von macOS und Windows; dort misst der Test sie selbst
+        if total > 1360.0 - 36.0 - if crate::ui_font::system_name().is_some() { 10.0 } else { 60.0 } {
             wide.push(format!("{} {total:.0} px", name(tab)));
         }
         assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
