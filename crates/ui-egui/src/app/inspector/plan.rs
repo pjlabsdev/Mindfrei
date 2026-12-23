@@ -40,11 +40,10 @@ impl Mindfrei {
                 let mut p = progress.unwrap_or(0.0);
                 let had = n.attr(crate::model::TASK_PROGRESS).is_some();
                 // Regler und Zahl füllen zusammen die Spalte der Felder
-                const NUMBER: f32 = 56.0;
-                let track = (ui.available_width() - NUMBER - ui.spacing().item_spacing.x).max(40.0);
+                let slider = Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %");
+                let track = (ui.available_width() - slider.value_width(ui) - ui.spacing().item_spacing.x).max(40.0);
                 ui.spacing_mut().slider_width = track;
-                ui.spacing_mut().interact_size.x = NUMBER;
-                let r = ui.add(Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
+                let r = ui.add(slider);
                 // ein Klick auf den Regler bei 0 legt den Fortschritt an, auch wenn sich der Wert nicht ändert
                 let on_track = r.clicked() && ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| p.x <= r.rect.left() + track);
                 let set = r.changed() || (on_track && !had);

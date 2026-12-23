@@ -235,6 +235,19 @@ impl<'a, N: Numeric> Slider<'a, N> {
         self
     }
 
+    /// Breite des Zahlenfelds: genug für den kleinsten und den größten Wert samt Einheit.
+    pub fn value_width(&self, ui: &Ui) -> f32 {
+        let font = ui.style().drag_value_text_style.resolve(ui.style());
+        let widest = [self.lo, self.hi]
+            .map(|v| {
+                let text = crate::i18n::localized(format!("{v:.*}{}", self.decimals.unwrap_or(0), self.suffix));
+                ui.painter().layout_no_wrap(text, font.clone(), Color32::PLACEHOLDER).size().x
+            })
+            .into_iter()
+            .fold(0.0, f32::max);
+        (widest + 2.0 * ui.spacing().button_padding.x).ceil().max(ui.spacing().interact_size.x)
+    }
+
     fn to_pos(&self, v: f64) -> f64 {
         if self.log && self.lo > 0.0 {
             (v.max(self.lo).ln() - self.lo.ln()) / (self.hi.ln() - self.lo.ln())
@@ -316,13 +329,19 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 }
             }
             if self.show_value {
-                let mut dv = super::number_field(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone());
+                // Platz für den breitesten Wert: bei „100 %“ darf das Feld nicht wachsen, sonst schiebt
+                // es die ganze Seitenleiste auf
+                let size = vec2(self.value_width(ui), super::field_height(ui));
+                let (field, _) = ui.allocate_exact_size(size, Sense::hover());
+                let mut dv = super::number_field(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone()).clip_text(true);
                 if let Some(d) = self.decimals {
                     dv = dv.fixed_decimals(d);
                 }
                 if self.step > 0.0 {
                     dv = dv.speed(self.step / 4.0);
                 }
+                let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(field).layout(egui::Layout::left_to_right(egui::Align::Center)));
+                ui.spacing_mut().interact_size = size;
                 // solange im Zahlenfeld getippt wird, zählt sein Fokus (ein Verlaufsschritt je Eingabe)
                 let n = super::menu_fields(ui, |ui| ui.add(dv));
                 resp = if n.has_focus() || n.lost_focus() || n.changed() { n.union(resp) } else { resp.union(n) };
