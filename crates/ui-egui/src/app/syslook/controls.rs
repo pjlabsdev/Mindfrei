@@ -300,7 +300,9 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 if self.step > 0.0 {
                     dv = dv.speed(self.step / 4.0);
                 }
-                resp = resp.union(super::menu_fields(ui, |ui| ui.add(dv)));
+                // solange im Zahlenfeld getippt wird, zählt sein Fokus (ein Verlaufsschritt je Eingabe)
+                let n = super::menu_fields(ui, |ui| ui.add(dv));
+                resp = if n.has_focus() || n.lost_focus() || n.changed() { n.union(resp) } else { resp.union(n) };
             }
             resp
         })

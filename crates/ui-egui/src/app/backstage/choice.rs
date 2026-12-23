@@ -58,7 +58,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         }
 
         ui.label(tr("Umfang"));
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             ui.sys_radio_value(&mut c.only_selected, false, tr("Alles"));
             let label = if branches.len() > 1 { trf("Ausgewählte Äste ({})", &[&branches.len()]) } else { tr("Ausgewählter Ast").to_string() };
             ui.add_enabled_ui(!branches.is_empty(), |ui| {
@@ -74,7 +74,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         }
 
         ui.label(tr("Ebenen"));
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             let text = |n: Option<usize>| n.map_or(tr("Alle Ebenen").to_string(), |n| trf("Bis Ebene {}", &[&n]));
             crate::app::syslook::combo("pj_export_levels").width(120.0).selected_text(text(c.levels)).show_ui(ui, |ui| {
                 ui.selectable_value(&mut c.levels, None, text(None));
@@ -91,7 +91,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
 
         if view == Shown::Gantt || ((drawn || excel) && view == Shown::All && !c.skip.contains(&Shown::Gantt)) {
             ui.label(tr("Zeitraum"));
-            ui.horizontal(|ui| {
+            crate::app::syslook::field_row(ui, |ui| {
                 let start = c.from.clone();
                 let from = crate::model::complete_range(&start, "", crate::model::today_day()).ok().and_then(|r| r.0);
                 for (t, hint) in [(&mut c.from, "Beginn"), (&mut c.to, "Ende")] {
@@ -112,7 +112,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                     let first = if hint == "Ende" { from.as_deref() } else { None };
                     use crate::app::date_picker::{DatePicker, Picked};
                     match (DatePicker { day: day.as_deref(), near: first, min: first, clear: true, ..Default::default() }).show(ui) {
-                        Some(Picked::Day(d)) => *t = d,
+                        Some(Picked::Day(d)) => *t = crate::i18n::date(&d),
                         Some(Picked::Clear) => t.clear(),
                         None => {}
                     }
@@ -126,7 +126,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                 ui.label(tr("Zeitachse"));
                 let mut t = c.timeline.unwrap_or(Timeline { today: app.gantt.today, year: app.gantt.year, weeks: app.gantt.weeks });
                 let before = t;
-                ui.horizontal(|ui| {
+                crate::app::syslook::field_row(ui, |ui| {
                     ui.sys_checkbox(&mut t.today, tr("Heute-Linie"));
                     ui.sys_checkbox(&mut t.year, tr("Jahr"));
                     ui.sys_checkbox(&mut t.weeks, tr("Kalenderwochen"));
