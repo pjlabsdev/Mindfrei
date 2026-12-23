@@ -15,7 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Im Container mit älterem Ubuntu: Ein Programm läuft nur mit der glibc, mit der es
+          # übersetzt wurde, oder einer neueren. Mit 2.35 geht es ab Ubuntu 22.04 und Debian 12.
           - os: ubuntu-latest
+            container: ubuntu:22.04
             name: linux-x86_64
             bin: mindfrei
             cli: mindfrei-cli
@@ -35,8 +38,15 @@ jobs:
             bin: mindfrei.exe
             cli: mindfrei-cli.exe
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
     timeout-minutes: 40
     steps:
+      # Der Container bringt fast nichts mit; git muss vor dem Auschecken da sein
+      - name: Linux-Abhängigkeiten
+        if: runner.os == 'Linux'
+        run: |
+          apt-get update
+          apt-get install -y build-essential ca-certificates curl desktop-file-utils file git libgtk-3-dev libxkbcommon-dev p7zip-full
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -61,18 +71,12 @@ jobs:
           grep -m1 '^version' Cargo.toml
           grep -q "^version = \"$V\"" Cargo.toml
       - uses: Swatinem/rust-cache@v2
-      - name: Linux-Abhängigkeiten
-        if: runner.os == 'Linux'
-        # Die Paketquelle von Microsoft auf dem Runner wird nicht gebraucht; fällt sie aus,
-        # bricht sonst apt-get update ab.
-        run: |
-          grep -rlZ packages.microsoft.com /etc/apt/sources.list.d | xargs -0r sudo rm -f || true
-          sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libgtk-3-dev
+        with:
+          key: ${{ matrix.container }}
       - run: cargo test --release
         if: matrix.target == ''
       - name: Clippy
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         run: rustup component add clippy && cargo clippy --all-targets -- -D warnings
       - run: cargo build --release $TARGET_ARGS
         shell: bash
@@ -88,7 +92,33 @@ jobs:
             mkdir -p dist/share/applications && cp -r assets/app-icon/hicolor dist/share/icons-hicolor
             cp packaging/mindfrei.desktop dist/share/applications/
           fi
-          cd dist && 7z a ../mindfrei-${{ matrix.name }}.zip . > /dev/null
+          mkdir pakete
+          (cd dist && 7z a ../pakete/mindfrei-${{ matrix.name }}.zip . > /dev/null)
+          echo "VERSION=$(perl -0ne 'print $1 if /\[workspace\.package\][^\[]*?\nversion = "([^"]*)/' Cargo.toml)" >> "$GITHUB_ENV"
+      - name: Linux-Pakete (deb, rpm, AppImage)
+        if: runner.os == 'Linux'
+        run: packaging/linux/package.sh "$OUT" "$VERSION" pakete
+      - name: Windows-Installer (MSI)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          packaging/windows/package.ps1 -Bin $env:OUT -Version $env:VERSION -Out pakete
+      # Nicht beim Tag: Der zeigt auf einen Stand, der hier schon geprüft ist, und ein launischer
+      # Druckdienst soll kein Release aufhalten.
+      - name: Installer ausprobieren
+        id: msi
+        if: runner.os == 'Windows' && !startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          packaging/windows/package.ps1 -Bin $env:OUT -Version 0.0.1 -Out alt
+          packaging/windows/try-msi.ps1 -Old alt\mindfrei-windows-x86_64.msi -New pakete\mindfrei-windows-x86_64.msi
+      - name: Drucken unter Windows ausprobieren
+        if: (success() || steps.msi.outcome == 'failure') && runner.os == 'Windows' && !startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        timeout-minutes: 5
+        run: packaging/windows/try-print.ps1
       - name: macOS-App bauen
         if: runner.os == 'macOS'
         run: |
@@ -129,6 +159,10 @@ jobs:
           sed -i '' 's/^          //' $APP/Contents/Info.plist
           codesign --force --deep -s - $APP
           ditto -c -k --keepParent $APP mindfrei-${{ matrix.name }}-app.zip
+      - name: Drucken ausprobieren
+        if: runner.os == 'macOS' && matrix.target == '' && !startsWith(github.ref, 'refs/tags/')
+        timeout-minutes: 5
+        run: packaging/try-print.sh
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'
         with:
@@ -138,10 +172,52 @@ jobs:
         if: runner.os != 'macOS'
         with:
           name: mindfrei-${{ matrix.name }}
-          path: mindfrei-${{ matrix.name }}.zip
+          path: pakete/*
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ runner.os == 'macOS' && format('mindfrei-{0}-app.zip', matrix.name) || format('mindfrei-{0}.zip', matrix.name) }}
+          files: ${{ runner.os == 'macOS' && format('mindfrei-{0}-app.zip', matrix.name) || 'pakete/*' }}
+          fail_on_unmatched_files: true
+
+  # Die Linux-Pakete dort installieren und starten, wo sie laufen sollen. Nur wenn sich am Bau der
+  # Pakete etwas ändert: Die Paketquellen der Systeme sind langsam und fallen manchmal aus.
+  linux-pakete:
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: geaendert
+        run: |
+          if git diff --name-only HEAD^1 HEAD | grep -E '^(packaging/|\.github/)'; then
+            echo "ja=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.geaendert.outputs.ja
+        with:
+          name: mindfrei-linux-x86_64
+          path: pakete
+      - if: steps.geaendert.outputs.ja
+        run: packaging/linux/try-packages.sh pakete
+
+  # Liste der Prüfsummen zum Release: Mindfrei prüft damit jedes Update vor dem Einsetzen.
+  pruefsummen:
+    needs: build
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pakete
+          merge-multiple: true
+      - run: |
+          cd pakete
+          sha256sum mindfrei-* | tee ../SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: SHA256SUMS.txt
           fail_on_unmatched_files: true

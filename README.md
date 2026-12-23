@@ -42,7 +42,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
-- **55 design themes and 51 color schemes**, rainbow branches, numbering, backgrounds with
+- **82 design themes and 78 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, key figures or an org chart), rainbow branches, numbering, backgrounds with
   patterns
 - **Grid:** dots, lines or crosses with adjustable spacing, major lines and color, snapping while
   dragging, optionally printed
@@ -71,6 +71,10 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Pages:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E or custom, portrait or
   landscape, with header and footer
 - **Custom keyboard shortcuts** for every command (Help › Keyboard shortcuts)
+- **Macros:** record commands, texts and formats, then repeat them on every selected topic; one undo
+  takes a whole run back (View › Macros)
+- **Printing:** straight to a printer with copies, two-sided printing and paper size, or through the
+  system's PDF viewer
 - **Export:** PNG, JPG, BMP, TIFF, WebP, GIF, PDF, SVG, EPS, PS, HTML, Word, Excel, PowerPoint,
   XMind, MindManager, Freeplane, Markdown, OPML, text, JSON, KityMinder (.km), calendar (.ics),
   tasks (.csv), Evernote (.enex); choose view (mind map, Gantt chart, outline, Kanban), branches,
@@ -80,7 +84,8 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   PDF bookmarks, folder structures
 - **Safe:** atomic saving, crash recovery per window, crash report; Freeplane content Mindfrei
   does not know (styles, unknown elements) is kept when saving
-- **Updates:** Help › Check for updates (GitHub releases), optionally once a day at startup
+- **Updates:** Help › Check for updates (GitHub releases), optionally once a day at startup; every
+  download is compared with its published SHA-256 checksum before it is installed
 
 ## Engine, command line and MCP
 
@@ -93,6 +98,7 @@ mindfrei-cli commands                                   # list all commands
 mindfrei-cli new plan.mm "Project" 1                    # new map from template 1
 mindfrei-cli run plan.mm node.addChild '{"path":"1","text":"Gap analysis"}'
 mindfrei-cli run plan.mm edit.paste '{"path":"4","text":"Supply chain\n  Remote maintenance"}'
+mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'  # play a recorded macro
 mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
 mindfrei-cli export plan.mm pdf gantt.pdf --view gantt  # Gantt chart instead of the mind map
@@ -108,28 +114,38 @@ environment variable. Configuration for MCP clients:
 ```
 
 `mindfrei-cli` ships next to the app (on macOS in `/Applications/Mindfrei.app/Contents/MacOS/`); if it is not
-on your `PATH`, use its full path as `command`. File › Settings › Advanced shows the setup with the right path.
+on your `PATH`, use its full path as `command`. The AppImage runs it with `cli` as the first argument. File › Settings › Advanced shows the setup with the right path.
 The server works on the saved file. If another program (or the open app) has changed that file in the meantime,
 saving fails instead of overwriting it, unless you pass `"overwrite": true`; the app asks in the same situation.
 
 ## Download
 
-Each [release](../../releases) contains four packages:
+Pick one package from the latest [release](../../releases):
 
 | Package | System |
 |---|---|
 | `mindfrei-macos-arm64-app.zip` | macOS on Apple Silicon (`Mindfrei.app`) |
 | `mindfrei-macos-x86_64-app.zip` | macOS on Intel (`Mindfrei.app`) |
-| `mindfrei-windows-x86_64.zip` | Windows x64 (`mindfrei.exe`, `mindfrei-cli.exe`) |
-| `mindfrei-linux-x86_64.zip` | Linux x64 (`mindfrei`, `mindfrei-cli`, desktop file and icons) |
+| `mindfrei-windows-x86_64.msi` | Windows x64, installer: start menu entry, "Open with" for mind map files |
+| `mindfrei-windows-x86_64.zip` | Windows x64, portable (`mindfrei.exe`, `mindfrei-cli.exe`) |
+| `mindfrei-linux-x86_64.deb` | Debian 12, Ubuntu 22.04 and later |
+| `mindfrei-linux-x86_64.rpm` | Fedora, openSUSE |
+| `mindfrei-linux-x86_64.AppImage` | other Linux systems with glibc 2.35 or later, a single file without installation |
+| `mindfrei-linux-x86_64.zip` | Linux x64, portable (`mindfrei`, `mindfrei-cli`, desktop file and icons) |
+
+Releases up to 0.6.0 contain only the zip files.
+The Windows installer needs no administrator rights and does not change which program opens your files.
+Mindfrei can update itself, except as a deb or rpm package: there it tells you about the new version, and you
+install the new package. `SHA256SUMS.txt` lists the checksums of all packages.
 
 The macOS app is signed ad hoc, not notarized. If macOS blocks the first launch, allow it under
-System Settings › Privacy & Security › "Open Anyway".
+System Settings › Privacy & Security › "Open Anyway". The Windows installer is not signed; if Windows
+warns about it, choose "More info" › "Run anyway".
 
 ## Building
 
 ```sh
-cargo run --release              # empty welcome map
+cargo run --release              # sample project as start map
 cargo run --release -- file.mm   # open a file directly
 ```
 
@@ -150,6 +166,7 @@ crate, an egui interface and thin programs.
 | `assets/app-icon` | app icons light and dark (SVG, ICO, ICNS, hicolor), made by `packaging/icons.py` |
 | `assets/fonts` | bundled fonts with their licenses |
 | `assets/i18n` | translations of the interface |
+| `packaging` | Windows installer, Linux packages, generators for icons and templates |
 
 ```sh
 cargo test                                   # all tests

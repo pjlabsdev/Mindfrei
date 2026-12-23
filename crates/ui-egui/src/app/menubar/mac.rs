@@ -5,6 +5,8 @@ use muda::{accelerator::Accelerator, Menu, MenuEvent, MenuId, MenuItem, Predefin
 
 thread_local! {
     static BAR: std::cell::OnceCell<Option<Menu>> = const { std::cell::OnceCell::new() };
+    /// Untermenü der zuletzt geöffneten Mindmaps und die Dateien, die gerade darin stehen
+    static RECENT: std::cell::RefCell<Option<(Submenu, Vec<String>)>> = const { std::cell::RefCell::new(None) };
 }
 
 fn build() -> Option<Menu> {
@@ -17,6 +19,12 @@ fn build() -> Option<Menu> {
             let r = match *it {
                 Item::Key(label, accel) | Item::Run(label, _, Some(accel)) => sub.append(&MenuItem::with_id(id, tr(label), true, accel.parse::<Accelerator>().ok())),
                 Item::Run(label, _, None) => sub.append(&MenuItem::with_id(id, tr(label), true, None)),
+                Item::Recent => {
+                    let list = Submenu::new(tr("Zuletzt geöffnete Mindmaps"), false);
+                    let r = sub.append(&list);
+                    RECENT.with(|c| *c.borrow_mut() = Some((list, Vec::new())));
+                    r
+                }
                 Item::Sep => sub.append(&PredefinedMenuItem::separator()),
                 Item::System(kind) => {
                     let p = match kind {
@@ -47,6 +55,28 @@ pub fn install(ctx: &egui::Context) {
             let _ = b.set(build());
             ctx.request_repaint();
         }
+    });
+}
+
+/// Untermenü an die Liste angleichen; tut nichts, solange sie gleich bleibt.
+pub fn sync_recent(files: &[String]) {
+    RECENT.with(|c| {
+        let mut c = c.borrow_mut();
+        let Some((menu, shown)) = c.as_mut() else { return };
+        if shown == files {
+            return;
+        }
+        while menu.remove_at(0).is_some() {}
+        for (i, name) in crate::app::recent::labels(files).iter().enumerate() {
+            // „&“ kennzeichnet sonst einen Kurzbuchstaben
+            let _ = menu.append(&MenuItem::with_id(format!("recent/{i}"), name.replace('&', "&&"), true, None));
+        }
+        if !files.is_empty() {
+            let _ = menu.append(&PredefinedMenuItem::separator());
+            let _ = menu.append(&MenuItem::with_id("recent/clear", crate::i18n::tr("Liste leeren"), true, None));
+        }
+        menu.set_enabled(!files.is_empty());
+        *shown = files.to_vec();
     });
 }
 

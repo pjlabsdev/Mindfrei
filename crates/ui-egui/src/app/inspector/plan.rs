@@ -22,6 +22,7 @@ impl Mindfrei {
                 self.panel_snap(&r);
                 if r.changed() {
                     self.s.map.nodes[id].set_attr(crate::model::TASK_OWNER, (!v.is_empty()).then_some(v.as_str()));
+                    self.s.rec_typed("node.task", id, json!({"owner": v}));
                     self.s.dirty = true;
                 }
             });
@@ -36,6 +37,7 @@ impl Mindfrei {
                 }
                 if r.changed() || (r.clicked() && !had) {
                     self.s.map.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(&format!("{p:.0}")));
+                    self.s.rec_typed("node.task", id, json!({"progress": p.round()}));
                     self.s.dirty = true;
                 }
             });
@@ -63,6 +65,7 @@ impl Mindfrei {
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));
+                self.s.rec_typed("node.tags", id, json!({"tags": tags}));
                 self.s.dirty = true;
             }
             for (group, tags) in mindfrei_core::content::tag_groups(&self.s.map) {

@@ -87,7 +87,7 @@ pub fn load(file: &Path) -> Result<Vec<SavedColor>> {
 }
 
 /// Schreibt über eine Nebendatei, damit ein Abbruch die alte Liste nicht zerstört.
-fn store(file: &Path, list: &[SavedColor]) -> Result<()> {
+pub(crate) fn store<T: Serialize>(file: &Path, list: &[T]) -> Result<()> {
     if let Some(d) = file.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }

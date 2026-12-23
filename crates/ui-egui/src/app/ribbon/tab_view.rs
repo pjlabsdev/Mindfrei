@@ -1,6 +1,8 @@
 //! Register Ansicht, Folien und Hilfe.
 
 use super::*;
+use crate::app::sheet_ui::office::{self, Lead};
+use crate::i18n::tr;
 
 pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Gruppen wie im Register Ansicht von Word: Ansichten, Fokus, Dunkler Modus, Anzeigen, Zoom
@@ -32,7 +34,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Zen, "Zen-Modus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
                 app.run("view.zen");
             }
-            if small(ui, k, Icon::Ribbon, "Menüband minimieren", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
+            if small(ui, k, Icon::Ribbon, "Menüband", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
                 app.ribbon_collapsed = true;
             }
         });
@@ -72,9 +74,13 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if check(ui, "Jahr", "Gantt: Zeile mit dem Jahr über den Monaten", g.year) {
                     app.run("view.ganttYear");
                 }
-                if check(ui, "Kalenderwochen", "Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)", g.weeks) {
-                    app.run("view.ganttWeeks");
-                }
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 0.0;
+                    if check(ui, "Wochen", "Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)", g.weeks) {
+                        app.run("view.ganttWeeks");
+                    }
+                    week_menu(app, ui, k);
+                });
             });
         }
     });
@@ -117,6 +123,24 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
+    });
+    group(ui, k, "Makros", |ui| {
+        let on = app.s.recorder.is_some();
+        let b = big_menu(ui, k, Icon::Macro, "Makros", "Änderungen aufzeichnen und an anderen Themen wiederholen", on, true);
+        let opened = b.clicked();
+        crate::app::syslook::popup(&b).show(|ui| app.macro_menu(ui, k, opened));
+    });
+}
+
+/// Pfeil neben „Wochen“: „KW 52“ oder nur „52“.
+fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = menu_arrow(ui, k, "Beschriftung der Kalenderwochen");
+    keytips::register(ui.ctx(), tr("Beschriftung der Kalenderwochen"), b.rect);
+    crate::app::syslook::popup(&b).show(|ui| {
+        ui.set_width(220.0);
+        if office::menu_row(ui, k, Lead::None, tr("„KW“ vor der Wochenzahl"), "", app.gantt.week_label, app.gantt.weeks).clicked() {
+            app.run("view.ganttWeekLabel");
+        }
     });
 }
 

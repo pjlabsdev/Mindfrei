@@ -92,6 +92,7 @@ pub(super) struct Settings {
     pub(super) theme: usize,
     pub(super) layout: Option<LayoutKind>,
     pub(super) recent: Vec<String>,
+    pub(super) recent_times: std::collections::BTreeMap<String, i64>,
     pub(super) last_file: Option<String>,
     #[serde(default)]
     pub(super) ribbon_collapsed: bool,
@@ -138,6 +139,16 @@ pub(super) struct Settings {
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     pub(super) free_move: bool,
+    /// zuletzt gewählter Drucker (Name im System), beidseitiger Druck und Papier im Drucker
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) printer: Option<String>,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) print_sides: crate::printer::Sides,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) print_paper: Option<String>,
     /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
     #[serde(default)]
     pub(super) custom_keys: Vec<(String, String)>,
@@ -165,6 +176,9 @@ pub(super) struct Settings {
     /// Gantt: Zeile mit den Kalenderwochen (ISO 8601)
     #[serde(default = "yes")]
     pub(super) gantt_weeks: bool,
+    /// Gantt: „KW“ vor der Wochenzahl
+    #[serde(default = "yes")]
+    pub(super) gantt_week_label: bool,
     /// Seitenleiste mit Text, Notiz, Aufgabe …
     #[serde(default = "yes")]
     pub(super) show_panel: bool,
@@ -208,6 +222,7 @@ impl Default for Settings {
             theme: 0,
             layout: None,
             recent: Vec::new(),
+            recent_times: Default::default(),
             last_file: None,
             ribbon_collapsed: false,
             autosave: false,
@@ -229,6 +244,12 @@ impl Default for Settings {
             ui_accent: None,
             last_update_check: 0,
             free_move: true,
+            #[cfg(not(target_arch = "wasm32"))]
+            printer: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_sides: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_paper: None,
             custom_keys: Vec::new(),
             designs: Vec::new(),
             recent_colors: Vec::new(),
@@ -238,6 +259,7 @@ impl Default for Settings {
             gantt_today: true,
             gantt_year: true,
             gantt_weeks: true,
+            gantt_week_label: true,
             show_panel: true,
             gantt_critical: false,
             gantt_baseline: true,
@@ -271,7 +293,7 @@ impl Mindfrei {
         self.free_move = d.free_move;
         self.spell_check = d.spell_check;
         self.spell_lang = d.spell_lang;
-        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, critical: d.gantt_critical, baseline: d.gantt_baseline, overdue: d.gantt_overdue, day_w: d.gantt_day_w };
+        self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, week_label: d.gantt_week_label, critical: d.gantt_critical, baseline: d.gantt_baseline, overdue: d.gantt_overdue, day_w: d.gantt_day_w };
         self.show_panel = d.show_panel;
         self.beh = d.behaviour;
         self.quick = d.quick;

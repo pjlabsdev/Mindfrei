@@ -7,6 +7,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     let shape = map.style.shape;
     let n = layout.placed.len();
     let rects: Vec<(Rect, Option<Rect>)> = layout.placed.iter().map(|p| (p.rect, p.callout)).collect();
+    let extras = extras(layout);
     let mut edges: Vec<EdgeMemo> = vec![EdgeMemo::default(); n];
     for (i, p) in layout.placed.iter().enumerate() {
         if !routable(p.dir) || layout.link(p.id).is_some() {
@@ -33,6 +34,9 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     if let Some(pm) = prev {
         if pm.frames != layout.frames {
             changed.extend(pm.frames.iter().chain(&layout.frames).map(|f| grow(f.rect, 2.0 * PAD)));
+        }
+        if pm.extras != extras {
+            changed.extend(pm.extras.iter().chain(&extras).map(|r| grow(*r, 2.0 * PAD)));
         }
         for i in 0..n {
             let ((r0, c0), (r1, c1)) = (pm.rects[i], rects[i]);
@@ -179,9 +183,9 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
         }
     }
     let prev = prev.filter(|_| changed.len() <= MAX_CHANGES);
-    let (arrow_in, arrows, interim) = route_arrows(layout, map, &edges, prev, &mut changed, quick);
+    let routed = route_arrows(layout, map, &edges, prev, &mut changed, quick);
     let curves = std::sync::Arc::new(edges.iter().map(|e| e.path.clone()).collect());
-    Memo { key, sig, rects, frames: layout.frames.clone(), edges, arrow_in, arrows: std::sync::Arc::new(arrows), curves, provisional: provisional || interim }
+    Memo { key, sig, rects, frames: layout.frames.clone(), extras, edges, arrow_in: routed.inputs, first: routed.first, arrows: std::sync::Arc::new(routed.paths), curves, provisional: provisional || routed.interim }
 }
 
 /// Punkte und Linienstücke rund um einen Bereich für die Engine.
@@ -201,88 +205,5 @@ pub(super) fn engine_branch(layout: &Layout, map: &Map, obs: &Obstacles, par: No
     let child = p.id;
     let (rects, lines) = scene_near(layout, obs, area, &|sp, sc| sp == par || sc == par || sc == child || sp == child || map.nodes.get(sp).and_then(|n| n.parent) == Some(child));
     let d = dir_vec(p.dir);
-    crate::router::branch(&crate::router::Scene { rects: &rects, lines: &lines }, a, d, pr, b, d, p.rect)
-}
-
-pub(super) type ArrowIn = Option<(Rect, Rect, Option<Bend>)>;
-
-/// Wege der Beziehungen: von Hand gebogen als eine Kurve, sonst ein einfacher Bogen, wenn er frei
-/// ist, und andernfalls ein Weg der Engine um Punkte und Linien herum. Mit `prev` werden nur
-/// Beziehungen neu geführt, deren Enden, Biegung oder Umgebung (`changed`) sich geändert haben.
-pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Changed, quick: bool) -> (Vec<ArrowIn>, Vec<Option<Path>>, bool) {
-    let inputs: Vec<ArrowIn> = map.arrows.iter().map(|a| Some((layout.get(a.from)?.rect, layout.get(a.to)?.rect, a.bend))).collect();
-    if map.arrows.is_empty() {
-        return (inputs, Vec::new(), false);
-    }
-    let mut interim = false;
-    // alle Astlinien und die Beziehungen davor als Hindernisse (Linienstücke) –
-    // erst aufgebaut, wenn eine Beziehung wirklich neu geführt wird
-    let build = |out: &[Option<Path>]| {
-        let mut obs = Obstacles::new(&layout.placed);
-        for (i, p) in layout.placed.iter().enumerate() {
-            if let (Some(path), Some(par)) = (&edges[i].path, map.nodes[p.id].parent) {
-                for c in path.iter() {
-                    obs.add_curve(par, p.id, c);
-                }
-            }
-        }
-        for (a, path) in map.arrows.iter().zip(out) {
-            for c in path.iter().flatten() {
-                obs.add_curve(a.from, a.to, c);
-            }
-        }
-        obs
-    };
-    let mut obs: Option<Obstacles> = None;
-    let mut out = Vec::with_capacity(map.arrows.len());
-    for (i, a) in map.arrows.iter().enumerate() {
-        let Some((ra, rb, _)) = inputs[i] else {
-            out.push(None);
-            continue;
-        };
-        let reuse = prev.and_then(|pm| {
-            let (old_in, old) = (pm.arrow_in.get(i)?, pm.arrows.get(i)?);
-            let same = old_in.is_some_and(|(oa, ob, obend)| same_rect(oa, ra) && same_rect(ob, rb) && obend == a.bend);
-            (same && !changed.hits(arrow_area(ra, rb, old.as_ref()))).then(|| old.clone())
-        });
-        // Schnellmodus: alten Weg mit den Enden mitziehen statt einen Umweg zu suchen
-        // (ohne alten Weg, etwa beim Öffnen: der einfache Bogen)
-        let quick_path = || {
-            let old = || {
-                let pm = prev?;
-                let (oa, ob, _) = (*pm.arrow_in.get(i)?)?;
-                let old = pm.arrows.get(i)?.as_ref()?;
-                Some(stretch(old, (oa, ra), (ob, rb)))
-            };
-            old().or_else(|| simple_arrow(layout, map, i).map(|c| vec![c]))
-        };
-        let path = match reuse {
-            Some(p) => p,
-            None => {
-                let p = if a.bend.is_some() {
-                    // von Hand gebogen: feste Form, keine Hindernisse nötig
-                    simple_arrow(layout, map, i).map(|c| vec![c])
-                } else if let Some(p) = quick.then(quick_path).flatten() {
-                    interim = true;
-                    Some(p)
-                } else {
-                    let o = obs.get_or_insert_with(|| build(&out));
-                    route_arrow(layout, map, o, i)
-                };
-                if let Some(old) = prev.and_then(|pm| pm.arrows.get(i)) {
-                    if *old != p {
-                        changed.extend([old, &p].into_iter().flatten().filter_map(path_box).map(|r| grow(r, 1.0)));
-                    }
-                }
-                p
-            }
-        };
-        if let (Some(p), Some(o)) = (&path, obs.as_mut()) {
-            for c in p {
-                o.add_curve(a.from, a.to, c);
-            }
-        }
-        out.push(path);
-    }
-    (inputs, out, interim)
+    crate::router::branch(&crate::router::Scene { rects: &rects, frames: &[], lines: &lines }, a, d, pr, b, d, p.rect)
 }

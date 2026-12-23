@@ -59,6 +59,7 @@ impl Mindfrei {
             ui_mode: UiMode::Light,
             ui_font: Some(crate::fonts::DEFAULT.into()),
             ui_accent: self.ui_accent.clone(),
+            gantt_week_label: self.gantt.week_label,
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,
@@ -187,12 +188,17 @@ impl Mindfrei {
         }
     }
 
+    /// Die Auswahl der Druckseite als PDF.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn print_pdf(&mut self) -> Result<Vec<u8>, String> {
+        self.commit_edit();
+        self.export_selection().and_then(|sel| self.export_pages("pdf", &sel)).and_then(|v| v.into_iter().next().ok_or_else(|| "nichts zu drucken".into()))
+    }
+
     /// Drucken: PDF mit der Seiteneinrichtung erzeugen und im Standardprogramm öffnen.
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn print(&mut self) {
-        self.commit_edit();
-        let pdf = self.export_selection().and_then(|sel| self.export_pages("pdf", &sel)).and_then(|v| v.into_iter().next().ok_or_else(|| "nichts zu drucken".into()));
-        match pdf {
+        match self.print_pdf() {
             Ok(pdf) => {
                 let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 if let Err(e) = std::fs::write(&path, pdf) {
@@ -293,8 +299,14 @@ impl Mindfrei {
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
-        let map = &self.s.map;
-        let build = |origin: Pos2, z: f32| {
+        let mut map = std::borrow::Cow::Borrowed(&self.s.map);
+        // Blätter ohne Hintergrundfarbe bekommen auch den Hintergrund eines Designs nicht
+        let bare = paged && map.style.page.as_deref().is_some_and(|p| !crate::page::PageSetup::decode(p).background);
+        if bare && map.style.texture.as_deref() == Some("design") {
+            map.to_mut().style.texture = None;
+        }
+        let map = &*map;
+        let build = |size: (f32, f32), origin: Pos2, z: f32| {
             let scene = draw::Scene {
                 map,
                 layout: &layout,
@@ -312,7 +324,7 @@ impl Mindfrei {
                 hover: None,
                 ui: false,
             };
-            let mut pen = draw::SvgPen { out: String::new(), images: &self.images };
+            let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
             scene.draw(&mut pen);
             pen.out
         };

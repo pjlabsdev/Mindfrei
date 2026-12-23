@@ -32,7 +32,8 @@ impl Mindfrei {
             let r = ui.add(TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
             self.panel_snap(&r);
             if r.changed() {
-                self.s.map.nodes[id].text = text;
+                self.s.map.nodes[id].text.clone_from(&text);
+                self.s.rec_typed("node.edit", id, json!({"newText": text}));
                 self.run_search();
             }
             ui.add_space(4.0);
@@ -64,7 +65,8 @@ impl Mindfrei {
         }
         self.panel_snap(&r);
         if r.changed() {
-            self.s.map.nodes[id].note = note;
+            self.s.map.nodes[id].note.clone_from(&note);
+            self.s.rec_typed("node.set", id, json!({"note": note}));
         }
     }
 
@@ -81,7 +83,8 @@ impl Mindfrei {
             }
             self.panel_snap(&r);
             if r.changed() {
-                self.s.map.nodes[id].link = if link.trim().is_empty() { None } else { Some(link.clone()) };
+                self.s.map.nodes[id].link = (!link.trim().is_empty()).then(|| link.clone());
+                self.s.rec_typed("node.set", id, json!({"link": link.trim()}));
             }
             // über denselben Weg wie in der Map: auch Punkte, Dateien und Adressen ohne https://
             if has && pane_toggle_icon(ui, false, Icon::Share).tip_icon(format!("{}: {link}", tr("Link öffnen"))).clicked() {
@@ -157,8 +160,7 @@ impl Mindfrei {
             for (name, col) in MARKERS {
                 let current = self.s.map.nodes[id].background.as_deref() == col;
                 if swatch_value(ui, col, current, name).clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].background = col.map(String::from);
+                    self.exec("format.marker", json!({"id": id, "color": col}));
                 }
             }
             let cur = self.s.map.nodes[id].background.clone();
@@ -172,21 +174,22 @@ impl Mindfrei {
         caption(ui, "Astfarbe");
         let palette = self.branch_choices();
         colors(ui, palette.len() + 3, |ui| {
+            let mut pick = None;
             if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
-                self.s.checkpoint("Änderung");
-                self.s.map.nodes[branch].color = None;
+                pick = Some(None);
             }
             if swatch_none(ui, theme::is_no_color(self.s.map.nodes[branch].color.as_deref())).clicked() {
-                self.s.checkpoint("Änderung");
-                self.s.map.nodes[branch].color = Some(theme::NO_COLOR.into());
+                pick = Some(Some(theme::NO_COLOR.to_string()));
             }
             for c in palette {
                 let hex = to_hex(c);
                 let current = self.s.map.nodes[branch].color.as_deref().map(|s| s.eq_ignore_ascii_case(&hex)).unwrap_or(false);
                 if swatch(ui, c, current, &hex).clicked() {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[branch].color = Some(hex);
+                    pick = Some(Some(hex));
                 }
+            }
+            if let Some(color) = pick {
+                self.exec("format.branchColor", json!({"id": branch, "color": color}));
             }
             self.branch_wheel(ui, branch);
         });
@@ -195,10 +198,9 @@ impl Mindfrei {
     fn side_row(&mut self, ui: &mut Ui, id: NodeId) {
         row(ui, trc("Ast", "Seite"), |ui| {
             let side = self.s.map.nodes[id].side;
-            for (s, name, tip) in [(Side::Left, "links", "Hauptast links vom zentralen Thema"), (Side::Right, "rechts", "Hauptast rechts vom zentralen Thema")] {
+            for (s, key, name, tip) in [(Side::Left, "left", "links", "Hauptast links vom zentralen Thema"), (Side::Right, "right", "rechts", "Hauptast rechts vom zentralen Thema")] {
                 if pane_toggle(ui, side == s, tr(name)).tip(tr(tip)).clicked() && side != s {
-                    self.s.checkpoint("Änderung");
-                    self.s.map.nodes[id].side = s;
+                    self.exec("node.set", json!({"id": id, "side": key}));
                 }
             }
         });

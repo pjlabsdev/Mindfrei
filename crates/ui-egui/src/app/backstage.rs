@@ -22,6 +22,8 @@ mod options_behaviour;
 pub use print_export::*;
 use pages::*;
 pub(crate) use pages::with_ext;
+#[cfg(not(target_arch = "wasm32"))]
+pub(in crate::app) use pages::tile_row_text;
 pub use options::*;
 
 const NAV_W: f32 = 196.0;
@@ -152,7 +154,6 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                         section(ui, &k, "Neu");
                         templates(app, ui, &k, &t, &mut out, 3);
                         ui.add_space(26.0);
-                        section(ui, &k, "Zuletzt verwendet");
                         recent(app, ui, &k, &mut out);
                     }
                     Page::New => templates(app, ui, &k, &t, &mut out, TEMPLATES.len()),
@@ -163,7 +164,6 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                             out.close = true;
                         }
                         ui.add_space(20.0);
-                        section(ui, &k, "Zuletzt verwendet");
                         recent(app, ui, &k, &mut out);
                     }
                     Page::Info => info(app, ui, &k),

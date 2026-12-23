@@ -35,7 +35,8 @@ impl Mindfrei {
             let r = ui.add(TextEdit::singleline(&mut label).hint_text(tr("Beschriftung")).desired_width(f32::INFINITY));
             self.panel_snap(&r);
             if r.changed() {
-                self.s.map.arrows[i].label = label;
+                self.s.map.arrows[i].label.clone_from(&label);
+                self.s.rec_typed("arrow.set", a.from, json!({"index": i, "label": label}));
                 self.s.dirty = true;
             }
             if !self.s.map.arrows[i].label.is_empty() {
@@ -45,9 +46,7 @@ impl Mindfrei {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
                 if pane_button(ui, None, tr("Umkehren")).tip(tr("Anfang und Ende der Beziehung tauschen")).clicked() {
-                    self.s.checkpoint("Beziehung umkehren");
-                    let ar = &mut self.s.map.arrows[i];
-                    std::mem::swap(&mut ar.from, &mut ar.to);
+                    self.reverse_arrow(i);
                 }
                 if pane_button(ui, Icon::Delete, tr("Löschen")).tip(tr("Diese Beziehung löschen; die Punkte bleiben")).clicked() {
                     self.exec("arrow.remove", json!({"index": i}));
@@ -55,6 +54,13 @@ impl Mindfrei {
                 }
             });
         });
+    }
+
+    /// Anfang und Ende einer Beziehung tauschen; die Linie behält ihren Verlauf.
+    pub(in crate::app) fn reverse_arrow(&mut self, i: usize) {
+        let Some(a) = self.s.map.arrows.get(i) else { return };
+        let bend = a.bend.map(|[p, q]| [q, p]);
+        self.exec("arrow.set", json!({"index": i, "from": a.to, "to": a.from, "bend": bend}));
     }
 
     fn arrow_rows(&mut self, ui: &mut Ui, i: usize) {

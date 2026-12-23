@@ -1141,7 +1141,6 @@ Keine Verbindung zu GitHub: {}	No connection to GitHub: {}
 unerwartete Antwort von GitHub	unexpected response from GitHub
 Download fehlgeschlagen: {}	Download failed: {}
 Download unvollständig ({} von {} Bytes)	Download incomplete ({} of {} bytes)
-Download ist kein ZIP-Paket	download is not a ZIP package
 unsicherer Pfad im Paket: {}	unsafe path in package: {}
 unsicherer Link im Paket: {}	unsafe link in package: {}
 Installationsort nicht gefunden	installation folder not found
@@ -1844,6 +1843,36 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Creative
+Vom Design	From the design
+Liniennetz	Transit map
+Sternbild	Constellation
+Buntglas	Stained glass
+Platine	Circuit board
+Pinnwand	Pinboard
+Risodruck	Riso print
+Tiefsee	Deep sea
+Herbarium	Herbarium
+Leuchtreklame	Neon sign
+Höhenlinien	Trail map
+Faltpapier	Folded paper
+Kintsugi	Kintsugi
+Stickerei	Embroidery
+Konstruktionsplan	Drafting plan
+Pixelwelt	Pixel world
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Annual report
+Kennzahlen	Key figures
+Meilensteine	Milestones
+Börsenkurs	Stock ticker
+Skyline	Skyline
+Aktenregister	File folders
+Kontobuch	Ledger
+Marmor	Marble
+Nadelstreifen	Pinstripe
+Welthandel	World trade
+Plakatraster	Poster grid
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Don't Save
@@ -2517,6 +2546,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: row with the calen
 Gantt: Heute-Linie ein/aus	Gantt: today line on/off
 Gantt: Jahr ein/aus	Gantt: year on/off
 Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off
+„KW“ vor der Wochenzahl	“W” before the week number
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “W” before the week number on/off
+Beschriftung der Kalenderwochen	Calendar week labels
 Zoom beim Öffnen:	Zoom when opening:
 Animationen:	Animations:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
@@ -3295,6 +3327,170 @@ Symbole auflisten	List icons
 Bild speichern …	Save picture …
 Schriftart …	Font …
 Absatz …	Paragraph …
+Makros	Macros
+Makros auflisten	List macros
+Makro aufzeichnen	Record macro
+Makro aufzeichnen / Aufnahme beenden	Record macro / stop recording
+Aufzeichnen	Record
+Aufnahme beenden	Stop recording
+Aufnahme beenden …	Stop recording …
+Makro-Aufnahme beenden	Stop recording the macro
+Aufnahme verwerfen	Discard recording
+Aufnahme verworfen	Recording discarded
+Weiter aufnehmen	Keep recording
+Makro speichern	Save macro
+Makro umbenennen	Rename macro
+Makro löschen	Delete macro
+Makro ausführen	Run macro
+Ausführen	Run
+Makros anzeigen …	View macros …
+Makro{}	Macro{}
+Name:	Name:
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Recording: every change you make is captured.
+● Aufnahme: 1 Schritt	● Recording: 1 step
+● Aufnahme: {} Schritte	● Recording: {} steps
+Noch kein Schritt aufgezeichnet.	No steps recorded yet.
+1 Schritt aufgezeichnet.	1 step recorded.
+{} Schritte aufgezeichnet.	{} steps recorded.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Changes that could not be recorded: {}
+1 Schritt: {}	1 step: {}
+{} Schritte: {}	{} steps: {}
+Ein Makro mit diesem Namen gibt es schon.	A macro with this name already exists.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	A macro repeats recorded changes on every selected topic.
+Noch keine Makros gespeichert.	No macros saved yet.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Delete the macro “{}”? This cannot be undone.
+Makro „{}“ ausgeführt	Ran the macro “{}”
+Makro „{}“ ausgeführt ({} Themen)	Ran the macro “{}” ({} topics)
+Makro „{}“ gespeichert	Saved the macro “{}”
+Makro „{}“ nicht gefunden	Macro “{}” not found
+Makro „{}“ gibt es schon	The macro “{}” already exists
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	no folder for macros (set MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	A macro is already being recorded
+Es wird gerade kein Makro aufgezeichnet	No macro is being recorded
+Während der Aufnahme lässt sich kein Makro abspielen	Macros cannot be run while recording
+Kein Thema ausgewählt	No topic selected
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	The macro is too long for this many topics (at most {} steps)
+Schritt {} ({}) geht hier nicht: {}	Step {} ({}) does not work here: {}
+in einem Makro nicht erlaubt	not allowed in a macro
+das Thema dafür fehlt	its topic is missing
+ein anderes Thema dafür fehlt	another topic it needs is missing
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	The macro changes the page, so it only works for one topic at a time
+die Beziehung dafür fehlt	its relationship is missing
+ungültige Parameter	invalid parameters
+Name des Makros fehlt	the macro needs a name
+Das Makro hat keine Schritte	The macro has no steps
+höchstens {} Schritte je Makro	at most {} steps per macro
+höchstens {} Makros	at most {} macros
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Step {}: “{}” is not allowed in a macro
+Schritt {}: `params` muss ein Objekt sein	Step {}: `params` must be an object
+Die Makros werden zu groß (höchstens 4 MB)	The macros are getting too large (at most 4 MB)
+{}: Datei zu groß	{}: file too large
+{}: kein gültiges JSON ({})	{}: not valid JSON ({})
+Schnelldruck	Quick print
+An „{}“ gesendet	Sent to “{}”
+Kein Drucker gefunden	No printer found
+Druckauftrag wird gesendet …	Sending the print job …
+Sendet an „{}“	Sends to “{}”
+Suche nach Druckern …	Looking for printers …
+{} (Standard)	{} (default)
+Kopien	Copies
+Beidseitig drucken	Print on both sides
+An langer Kante spiegeln	Flip on long edge
+An kurzer Kante spiegeln	Flip on short edge
+Papier im Drucker	Paper in the printer
+Wie die Seiten	Same as the pages
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Larger pages are scaled down to the paper in the printer.
+Im PDF-Programm öffnen …	Open in the PDF viewer …
+Ansehen und mit allen Einstellungen drucken	View and print with all settings
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	“{}” is missing: the CUPS printing system is not installed.
+Das Drucksystem antwortet nicht.	The printing system is not responding.
+PDF nicht lesbar: {}	PDF not readable: {}
+PDF-Seite ohne Größe	PDF page without a size
+nichts zu drucken	nothing to print
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	The printer does not offer this paper. Please choose another one under “Paper in the printer”.
+Dieser Drucker kann nicht beidseitig drucken.	This printer cannot print on both sides.
+So viele Kopien nimmt der Drucker nicht auf einmal.	The printer does not accept this many copies at once.
+Der Auftrag wurde abgebrochen.	The print job was cancelled.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	Mindfrei was installed as a system package. Please download the new package from the release page and install it the same way as before.
+Der Installer wurde nicht fertig (Code {}). Protokoll: {}	The installer did not finish (code {}). Log: {}
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	There is no checksum for this package. Nothing was installed.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	The package’s checksum does not match. Nothing was installed.
+Der Download ist kein gültiges Paket.	The download is not a valid package.
+Menüband	Ribbon
+Neuer Onlineshop	New online shop
+Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Sample project: View › Gantt shows the same plan as a schedule with dependencies and milestones. Everything can be changed or deleted.
+Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	View › Gantt shows the schedule of the “Project” page
+Ziel: vor der Hauptsaison online	Goal: online before peak season
+Projektauftrag abstimmen	Agree on project charter
+Markt und Wettbewerb analysieren	Analyze market and competitors
+Anforderungen aufnehmen	Gather requirements
+Muss, Soll und Kann getrennt erfassen und je Anforderung eine Ansprechperson festhalten.	Record must, should and could separately and name a contact for each requirement.
+Shopsystem auswählen	Select shop system
+Kriterien: Kosten über fünf Jahre, Schnittstellen, Bedienung, Betrieb in der EU.	Criteria: five-year cost, interfaces, usability, hosting in the EU.
+Projekt freigegeben	Project approved
+Konzept und Design	Concept and design
+Seitenstruktur und Nutzerwege	Site structure and user journeys
+Entwürfe für alle Seitentypen	Designs for all page types
+Klickbaren Prototyp testen	Test clickable prototype
+Acht Testpersonen, fünf Aufgaben. Ergebnis: Die Kasse braucht einen Schritt weniger.	Eight testers, five tasks. Result: the checkout needs one step less.
+Gestaltungsrichtlinien festlegen	Define design guidelines
+Design freigegeben	Design approved
+Server und Testumgebung einrichten	Set up server and test environment
+Shopsystem installieren und anpassen	Install and adapt shop system
+Produktkatalog und Suche	Product catalog and search
+Warenkorb und Kasse	Cart and checkout
+Bestellen auch ohne Kundenkonto, höchstens drei Schritte bis zur Bestätigung.	Ordering without an account too, at most three steps to confirmation.
+Zahlungsarten anbinden	Connect payment methods
+Karte, Rechnung, Lastschrift und Sofortüberweisung. Die Freischaltung beim Anbieter dauert bis zu zwei Wochen.	Card, invoice, direct debit and instant transfer. Activation by the provider takes up to two weeks.
+Warenwirtschaft und Versand anbinden	Connect inventory and shipping
+Alle Funktionen fertig	All features complete
+Inhalte und Recht	Content and legal
+Produktfotos aufnehmen	Take product photos
+Produkttexte schreiben	Write product descriptions
+AGB, Widerruf und Datenschutz prüfen	Review terms, returns and privacy
+Auch Impressum, Cookie-Hinweis und Preisangaben prüfen lassen.	Also have the legal notice, cookie banner and price details checked.
+Suchmaschinen: Titel, Texte, Weiterleitungen	Search engines: titles, texts, redirects
+Test und Abnahme	Testing and acceptance
+Testfälle schreiben	Write test cases
+Funktions- und Lasttest	Functional and load test
+Ziel: 500 gleichzeitige Besuche ohne spürbare Verzögerung.	Goal: 500 simultaneous visits without noticeable delay.
+Barrierefreiheit prüfen	Check accessibility
+Fehler beheben und nachtesten	Fix bugs and retest
+Abnahme durch die Geschäftsführung	Sign-off by management
+Markteinführung	Market launch
+Newsletter und Anzeigen vorbereiten	Prepare newsletter and ads
+Kundenservice schulen	Train customer service
+Livegang	Go-live
+Betrieb eng begleiten	Closely monitor operation
+Auswertung und Abschlussbericht	Evaluation and final report
+Ziele und Umfang	Goals and scope
+5000 Bestellungen im ersten Jahr	5000 orders in the first year
+Ein Drittel weniger Aufwand je Bestellung	One third less effort per order
+Seiten laden in unter zwei Sekunden	Pages load in under two seconds
+Im Umfang	In scope
+1200 Produkte in drei Sprachen	1200 products in three languages
+Kundenkonto, Retouren, Gutscheine	Customer account, returns, vouchers
+Nicht im Umfang	Out of scope
+Kassen in den Filialen	Tills in the stores
+Eigene App	Own app
+Kosten in tausend Euro	Cost in thousand euros
+Planung und Design	Planning and design
+Bereich	Area
+Geplant	Planned
+Ausgegeben	Spent
+Gesamt	Total
+Entwicklung	Development
+Konzept und Gestaltung	Concept and design
+Technik und Betrieb	Engineering and operations
+Inhalte und Marketing	Content and marketing
+Produktdaten sind unvollständig	Product data is incomplete
+Fehlende Daten wöchentlich mit dem Einkauf klären	Resolve missing data with purchasing every week
+Zahlungsanbieter schaltet zu spät frei	Payment provider activates too late
+Antrag sofort stellen, zweiten Anbieter bereithalten	Apply right away, keep a second provider ready
+Ausfall in der Entwicklung	Absence in the development team
+Wissen teilen, Vertretung ist benannt	Share knowledge, stand-in is named
+Risiko	Risk
+betrifft	affects
 Fußzeile: Datei · Seite	Footer: file · page
 Fußzeile entfernen	Remove footer
 Seitenzahl unten in der Mitte	Page number at the bottom centre
@@ -3369,3 +3565,11 @@ Seite {seite} von {seiten}	Page {seite} of {seiten}
 Jetzt ausrichten	Align now
 Eigenschaften schließen	Close properties
 Ast|Seite	Side
+Zuletzt geöffnete Mindmaps	Recent mind maps
+Zuletzt geöffnete Mindmaps merken und anzeigen	Remember and show recent mind maps
+Liste leeren	Clear list
+Aus Liste entfernen	Remove from list
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	When off, the list disappears everywhere and new files are not added. “Clear list” also removes the existing entries; the files themselves stay.
+Zuletzt geöffnet	Last opened
+Heute, {}	Today, {}
+Gestern, {}	Yesterday, {}

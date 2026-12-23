@@ -56,7 +56,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo, página y papel.
 - **Disposición:** distribución de las ramas, forma y estilo de línea.
 - **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
-- **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom y opciones de visualización.
+- **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom, opciones de visualización y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
 - **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
@@ -161,13 +161,13 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘0` (**Ajustar**) muestra todo el mapa en la ventana.
 - **Zoom** abre una ventana con niveles fijos, todo el mapa, la selección o un valor propio; también un clic en el porcentaje de la barra de estado. **100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
 - **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón.
-- En la configuración decide si un mapa se ajusta a la ventana al abrirlo.
+- En la configuración decide si un mapa se ajusta a la ventana al abrirlo. Así solo se reduce: los mapas pequeños aparecen al 100 %, para que los tamaños de letra se vean como en un procesador de textos. `⌘0` puede ampliar los mapas pequeños más allá.
 
 ## Enfoque y modo zen
 
 - **Enfoque** (`⌘⌥F`) muestra solo la rama seleccionada. Otro clic vuelve a mostrar todo.
 - **Modo zen** (`F11`) oculta todo excepto el mapa. `Esc` lo termina.
-- **Minimizar la cinta** muestra solo los nombres de las pestañas.
+- **Cinta** muestra solo los nombres de las pestañas.
 
 ## Claro y oscuro
 
@@ -337,11 +337,11 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Formato** ofrece 55 temas de diseño. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 82 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (51 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (78 para elegir); formas y líneas se mantienen.
 
 ## Texto de todo el mapa
 
@@ -415,7 +415,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - «DL» significa días laborables (de lunes a viernes).
 - **Exportar como tabla** guarda las tareas con días laborables como CSV para hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
-- En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601).
+- En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas** (semanas del calendario, ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
 
 ## Lluvia de ideas
 
@@ -498,7 +498,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) muestra los archivos usados recientemente y abre otros. Mindfrei lee directamente:
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
@@ -552,7 +552,13 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** abre el diálogo de impresión del sistema, **Guardar como PDF** crea un PDF con la misma configuración. Pulse allí `⌘P` otra vez para abrir enseguida la vista previa de impresión del sistema.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida. Debajo se ajustan la impresora, las copias, la impresión a doble cara y el papel en la impresora. Las páginas más grandes que ese papel se reducen.
+
+**Abrir en el visor de PDF …** muestra las páginas en el programa del sistema, donde están todos los ajustes de la impresora. Lo mismo hace `⌘P` cuando la página de impresión ya está abierta.
+
+**Guardar como PDF** crea un PDF con la misma configuración.
+
+**Impresión rápida**, en el menú **⋯** de la barra de título, imprime una copia sin pasar por la página de impresión, con la última impresora elegida.
 
 # Buscar, reemplazar, ortografía {#suchen}
 
@@ -572,14 +578,14 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
 - **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada). También: qué mueve arrastrar el tema central, qué incluye copiar y cómo se pegan los temas e imágenes copiados.
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, el número de archivos recientes (0 a 50) y los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
+- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 
@@ -597,9 +603,23 @@ En **Ayuda › Atajos de teclado** (o en la configuración, en «Atajos de tecla
 
 Cada acción de Mindfrei es un comando con nombre, por ejemplo `node.addChild`, `edit.paste` o `file.export`. La cinta, los atajos, los KeyTips y la búsqueda de comandos llaman a los mismos comandos que la línea de comandos.
 
+## Macros
+
+Una macro graba cambios y los repite en otros temas, por ejemplo un formato determinado o un conjunto fijo de subtemas.
+
+1. Seleccione un tema y elija **Vista › Macros › Grabar macro**.
+2. Haga los cambios. La barra de estado indica cuántos pasos se han grabado.
+3. Haga clic en el indicador de la barra de estado, escriba un nombre y guarde.
+
+Para ejecutarla, seleccione los temas y haga clic en la macro en el menú **Macros**. Se ejecuta en cada tema seleccionado y un solo deshacer lo revierte todo. Si un paso no es posible en un tema, el mapa queda sin cambios.
+
+- Se graba lo que cambia el mapa: temas nuevos, textos, formatos y temas movidos. Abrir, guardar y exportar no se graban.
+- **Ver macros …** abre la lista para ejecutar, cambiar el nombre y eliminar.
+- En la línea de comandos: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-El programa `mindfrei-cli` se incluye en todos los paquetes: junto al programa en Windows y Linux, y en `/Applications/Mindfrei.app/Contents/MacOS/` en el Mac. Ejemplos:
+El programa `mindfrei-cli` se incluye en todos los paquetes: junto al programa en Windows y Linux, y en `/Applications/Mindfrei.app/Contents/MacOS/` en el Mac. El AppImage lo ejecuta con `cli` como primera palabra, por ejemplo `./mindfrei-linux-x86_64.AppImage cli commands`. Ejemplos:
 
 - `mindfrei-cli commands` lista todos los comandos.
 - `mindfrei-cli new plan.mm "Proyecto" 1` crea un mapa nuevo a partir de la plantilla 1.
@@ -627,6 +647,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 - **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Formato › Lienzo**.
 - **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
+- **Windows advierte sobre el instalador.** No está firmado. Elija «Más información» y luego «Ejecutar de todas formas».
 - **No encuentro una función.** Pulse `Alt+Q` y escriba su nombre.
 
 ## Trabajar con seguridad
@@ -638,3 +659,5 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 ## Actualizaciones
 
 **Ayuda › Buscar actualizaciones** busca una versión nueva en GitHub y la instala. En la configuración puede activar la búsqueda al iniciar (una vez al día).
+
+Antes de instalar, Mindfrei compara la descarga con la suma de verificación publicada. Si no coincide, todo queda como está. Si instaló Mindfrei en Linux como paquete deb o rpm, la ventana solo anuncia la versión nueva: descargue el paquete de la página de versiones.

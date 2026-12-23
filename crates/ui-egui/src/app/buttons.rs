@@ -1,6 +1,7 @@
 //! Klickt jede Schaltfläche des Menübands (und jeden Eintrag der Menüs, die sie öffnen) wie ein
 //! Mensch mit der Maus an und prüft, dass danach etwas anders aussieht. Eine Schaltfläche, nach
-//! deren Klick das Bild gleich bleibt, tut nichts.
+//! deren Klick das Bild gleich bleibt, tut nichts. Ändert sie die Map, muss sich das auch als
+//! Makro aufzeichnen und wieder abspielen lassen.
 
 use super::*;
 use std::hash::{Hash, Hasher};
@@ -50,6 +51,10 @@ impl Probe {
                 app.s.execute("node.comment", json!({"id": id, "text": text})).unwrap();
             }
         }
+        // Kennungen, die erst ein Klick vergibt, hingen von der Nummer des Themas ab (siehe `check_macro`)
+        for id in app.s.map.preorder() {
+            app.s.map.ensure_uid(id);
+        }
         app.s.sel = 3;
         if tab == ribbon::IM_TAB {
             app.s.map.nodes[3].image = Some(headless::sample_picture());
@@ -64,6 +69,8 @@ impl Probe {
         }
         let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
         p.frames(vec![], 4);
+        // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
+        p.app.zoom = 0.9;
         p
     }
 
@@ -175,6 +182,48 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
     }
 }
 
+/// Dieselbe Map mit anderen Nummern für Themen und Beziehungen.
+fn renumber(s: &mut Session) {
+    let last = s.map.nodes.len() - 1;
+    s.map.nodes.reverse();
+    for n in &mut s.map.nodes {
+        n.parent = n.parent.map(|p| last - p);
+        n.children.iter_mut().for_each(|c| *c = last - *c);
+    }
+    s.map.root = last - s.map.root;
+    s.sel = last - s.sel;
+    s.map.arrows.reverse();
+    for a in &mut s.map.arrows {
+        (a.from, a.to) = (last - a.from, last - a.to);
+    }
+}
+
+/// Spielt sich die Änderung seit `before` als Makro genauso ab, auch wenn die Themen und
+/// Beziehungen andere Nummern haben?
+fn check_macro(before: Session, app: &mut Mindfrei) -> Result<(), String> {
+    let Some(r) = app.s.recorder.take().filter(|_| app.s.map != before.map) else { return Ok(()) };
+    if r.is_empty() || r.skipped() > 0 {
+        return Err("nicht aufgezeichnet".into());
+    }
+    let mut again = before;
+    again.recorder = None;
+    renumber(&mut again);
+    again.execute("macro.save", json!({"name": "Probe", "steps": r.steps(), "replace": true}))?;
+    again.execute("macro.run", json!({"name": "Probe"}))?;
+    let plain = |mut m: Map| {
+        let mut pages = std::mem::take(&mut m.pages);
+        for m in pages.iter_mut().map(|p| &mut p.map).chain([&mut m]) {
+            m.compact();
+            m.arrows.sort_by_cached_key(|a| json!(a).to_string());
+        }
+        m.pages = pages;
+        // wo das Blatt liegt, hält die Oberfläche erst beim Zeigen fest
+        m.style.page = m.style.page.as_deref().map(|p| crate::page::PageSetup { pin: None, ..crate::page::PageSetup::decode(p) }.encode());
+        m
+    };
+    if plain(again.map) == plain(app.s.map.clone()) { Ok(()) } else { Err(format!("ergibt etwas anderes: {}", json!(r.steps()))) }
+}
+
 /// Klickt nacheinander auf die Punkte `path` (Schaltfläche, dann Menüeintrag); hat sich nach dem
 /// letzten Klick etwas geändert?
 fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
@@ -199,12 +248,17 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
         p.outside.clear();
         native::take_requests();
+        let before = p.app.s.clone();
+        p.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(&before));
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             p.click(at);
             p.frames(vec![], 3);
         }));
         if r.is_err() {
             return (None, format!("{name} [ABSTURZ]"), vec![]);
+        }
+        if let Err(e) = check_macro(before, &mut p.app) {
+            return (None, format!("{name} [MAKRO {e}]"), vec![]);
         }
         // ein angefordertes Dateifenster bzw. eine Rückfrage zählt als Wirkung
         let asked = !native::take_requests().is_empty();
@@ -237,12 +291,16 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
     "Punktformat: Automatisch",
+    // Format löschen in der Seitenleiste: der Punkt hat noch keins
+    "Start: Größe, Farbe, kursiv und unterstrichen wieder wie im Design",
+    // „A“ in der Seitenleiste: Farbe automatisch
+    "Start: A",
     "Punktformat: A",
+    "Bildformat: A",
     "Gestalten: Unterstrichen",
     "Gestalten: Ausgleichen",
     "Format: Papier hell",
     "Format: Normal",
-    "Ansicht: Einpassen",
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
     // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt
