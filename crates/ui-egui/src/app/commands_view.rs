@@ -221,7 +221,7 @@ impl Mindfrei {
                     }
                 }
                 if other == "view.titleBlock" {
-                    self.open_title_block(None);
+                    self.insert_title_block();
                 } else if other == "view.sheetManager" {
                     self.open_sheet_manager(None);
                 } else if other == "view.sheetFields" {
@@ -235,11 +235,11 @@ impl Mindfrei {
                 } else if other == "view.sheetExport" {
                     self.export_sheet(None);
                 } else if let Some(v) = other.strip_prefix("paper.frame.") {
-                    if self.exec("style.paper", json!({"frame": v})).is_some() {
+                    if self.exec_sheet("style.paper", json!({"frame": v})).is_some() {
                         self.fit_next = true;
                     }
                 } else if let Some(v) = other.strip_prefix("paper.tb.") {
-                    if self.exec("style.paper", json!({"titleBlock": {"preset": v}})).is_some() {
+                    if self.exec_sheet("style.paper", json!({"titleBlock": {"preset": v}})).is_some() {
                         self.open_title_block(None);
                     }
                 } else if let Some(v) = other.strip_prefix("paper.") {
