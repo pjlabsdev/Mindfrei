@@ -216,7 +216,7 @@ Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayuda
 
 ## Tarea
 
-**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Puedes omitir el año: con 30.12 o 3012 aparece detrás en gris el año adecuado y se aplica con Tab, Intro o un clic fuera. Para el fin es la próxima vez después del inicio; en los demás casos la fecha queda como mucho tres meses atrás. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
+**Tarea** convierte el tema en una tarea con inicio, fin, responsable, prioridad y progreso. Escribe una fecha como 2026-12-30, 20261230 o 30.12.2026; se guarda en cuanto está completa. Puedes omitir el año: con 30.12 o 3012 aparece detrás en gris el año adecuado y se aplica con Tab, Intro o un clic fuera. Para el fin es la próxima vez después del inicio; en los demás casos la fecha queda como mucho tres meses atrás. Con el botón de calendario junto al campo eliges el día con un clic y pasas de mes con las flechas o la rueda del ratón. Las tareas aparecen como barras en la vista Gantt, como citas en la exportación de calendario (.ics) y en la exportación de tareas (.csv).
 
 ## Recordatorio
 
