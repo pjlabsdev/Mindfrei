@@ -31,7 +31,7 @@ fn every_motif_draws_in_every_layout() {
     let dir = std::env::var("MINDFREI_MOTIF_DIR").ok();
     for d in mindfrei_core::edraw::designs().iter().filter(|d| own::motif(d.id).is_some()) {
         let mut s = session(d.id);
-        assert_eq!(s.map.style.texture.as_deref(), Some("design"));
+        assert_eq!(s.map.style.texture.as_deref(), own::backdrop(d.id).then_some("design"));
         assert_eq!(s.map.style.font.as_deref(), own::font(d.id));
         // Speichern und Laden behält alles
         let back = crate::model::MapStyle::decode(&s.map.style.encode());
@@ -47,6 +47,9 @@ fn every_motif_draws_in_every_layout() {
             let png = crate::app::render_png(&with).expect("PNG");
             std::fs::write(format!("{dir}/{}.png", d.id), png).expect("schreiben");
         }
+        if !own::backdrop(d.id) {
+            continue;
+        }
         s.execute("style.canvas", serde_json::json!({"texture": "none"})).expect("Muster");
         assert!(svg(&s.map).len() < with.len(), "{}: Hintergrund abschaltbar", d.name);
     }
@@ -55,7 +58,7 @@ fn every_motif_draws_in_every_layout() {
 /// Auch weit herausgezoomt bleibt die Zahl der Musterteile begrenzt.
 #[test]
 fn backdrop_is_bounded_when_zoomed_out() {
-    for d in mindfrei_core::edraw::designs().iter().filter(|d| own::motif(d.id).is_some()) {
+    for d in mindfrei_core::edraw::designs().iter().filter(|d| own::backdrop(d.id)) {
         let s = session(d.id);
         let (dd, pal) = design_of(&s.map).expect("Design");
         let theme = dd.theme(pal);
