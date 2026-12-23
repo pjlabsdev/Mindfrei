@@ -129,6 +129,8 @@ pub(super) struct Sheet {
     pub filter: Option<(usize, usize)>,
     /// so viele Spalten und Zeilen bleiben beim Rollen stehen
     pub freeze: (usize, usize),
+    /// erste Spalte rechts der stehenden, die beim Öffnen zu sehen ist
+    pub scroll: Option<usize>,
     /// Kopfzeilen (erste, letzte), die auf jeder Druckseite stehen
     pub titles: Option<(usize, usize)>,
     pub grid: bool,
@@ -283,8 +285,9 @@ impl Sheet {
                 _ => "bottomLeft",
             };
             let split = |k: &str, n: usize| if n > 0 { format!(" {k}=\"{n}\"") } else { String::new() };
-            s.push_str(&format!("<pane{}{} topLeftCell=\"{}\" activePane=\"{pane}\" state=\"frozen\"/>", split("xSplit", fc), split("ySplit", fr), Self::at(fr + 1, fc)));
-            s.push_str(&format!("<selection pane=\"{pane}\" activeCell=\"{0}\" sqref=\"{0}\"/>", Self::at(fr + 1, fc)));
+            let corner = Self::at(fr + 1, self.scroll.filter(|&c| c > fc).unwrap_or(fc));
+            s.push_str(&format!("<pane{}{} topLeftCell=\"{}\" activePane=\"{pane}\" state=\"frozen\"/>", split("xSplit", fc), split("ySplit", fr), corner));
+            s.push_str(&format!("<selection pane=\"{pane}\" activeCell=\"{0}\" sqref=\"{0}\"/>", corner));
         }
         let deepest = self.lines.values().map(|l| l.outline).max().unwrap_or(0);
         let deep = if deepest > 0 { format!(" outlineLevelRow=\"{deepest}\"") } else { String::new() };
@@ -342,8 +345,8 @@ impl Sheet {
         }
         // A4 quer, auf Blattbreite verkleinert
         s.push_str("<pageMargins left=\"0.4\" right=\"0.4\" top=\"0.5\" bottom=\"0.5\" header=\"0.3\" footer=\"0.3\"/><pageSetup paperSize=\"9\" orientation=\"landscape\" fitToWidth=\"1\" fitToHeight=\"0\"/><headerFooter><oddFooter>&amp;L&amp;A&amp;R&amp;P / &amp;N</oddFooter></headerFooter>");
-        // Nummern wie „1.2“ sind Text und sollen kein grünes Warndreieck bekommen
-        s.push_str(&format!("<ignoredErrors><ignoredError sqref=\"A1:{}\" twoDigitTextYear=\"1\" numberStoredAsText=\"1\"/></ignoredErrors></worksheet>", Self::at(last_row, last_col)));
+        // kein grünes Warndreieck an Nummern wie „1.2“ (Text) und an Sammelzeilen (andere Formel als daneben)
+        s.push_str(&format!("<ignoredErrors><ignoredError sqref=\"A1:{}\" twoDigitTextYear=\"1\" numberStoredAsText=\"1\" formula=\"1\" formulaRange=\"1\"/></ignoredErrors></worksheet>", Self::at(last_row, last_col)));
         s
     }
 

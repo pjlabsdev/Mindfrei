@@ -70,7 +70,10 @@ pub(super) fn sheet(book: &mut Book, map: &Map, rows: &[Row], sel: &Selection, t
     let mut s = Sheet { grid: true, tab: Some(Color32::from_rgb(0x00, 0x83, 0x8A)), ..Default::default() };
     let head = header(book, &mut s, &cols, &axis, (year, weeks), rows.len());
     let first = head + 1;
-    s.freeze = (NAME + 1, head);
+    // Beim Öffnen stehen Aufgabe und Termine links, daneben gleich die Balken um den heutigen Tag. Die
+    // übrigen Spalten liegen dazwischen
+    s.freeze = (END + 1, head);
+    s.scroll = Some(cols.time + axis.in_view());
     s.titles = Some((2, head));
     s.text(book, 1, 0, &one_line(&map.nodes[map.root].text), &Style { bold: true, size: 16, ..Default::default() });
     s.height(1, 26.0);

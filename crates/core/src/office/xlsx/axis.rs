@@ -99,6 +99,19 @@ impl Axis {
         Self { scale, days, from, first: Some(first).filter(|&f| auto && serial(f) > 100), today }
     }
 
+    /// Abschnitt, mit dem die Ansicht beim Öffnen beginnt: kurz vor heute, sonst der erste.
+    pub fn in_view(&self) -> usize {
+        let before = match self.scale {
+            Scale::Days => 14,
+            Scale::Weeks => 4,
+            Scale::Months => 3,
+        };
+        let Some(today) = self.today.filter(|&t| self.days.last().is_some_and(|&d| t < self.scale.next(d))) else { return 0 };
+        let at = self.days.iter().rposition(|&d| d <= today).unwrap_or(0).saturating_sub(before);
+        // volle Wochen, sonst fehlt ihre Beschriftung
+        if self.scale == Scale::Days { (0..=at).rev().find(|&i| i == 0 || Scale::Weeks.floor(self.days[i]) == self.days[i]).unwrap_or(0) } else { at }
+    }
+
     /// Formel für den ersten Abschnitt aus dem Feld „Zeitachse ab“.
     fn first_formula(&self, cell: &str) -> String {
         match self.scale {
@@ -119,7 +132,9 @@ pub(super) fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis
     let year = year || scale == Scale::Months;
     let weeks = weeks && scale != Scale::Months;
     let month = scale != Scale::Months;
-    let head = 2 + usize::from(year) + usize::from(month) + usize::from(weeks);
+    let lines = usize::from(year) + usize::from(month) + usize::from(weeks);
+    // links stehen in den Zeilen 2 und 3 „Heute“ und „Zeitachse ab“
+    let head = (2 + lines).max(4);
     let days = &axis.days;
     let cell = |i: usize| Sheet::at(head, cols.time + i);
     // Tage stehen je Woche beisammen, sonst jeder Abschnitt für sich. Verbunden wird nur, was auch
@@ -141,17 +156,18 @@ pub(super) fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis
             s.merge(r, cols.time + a, cols.time + b);
         }
     };
-    // Jahr und Monat stehen dort, wo sie wechseln; es zählt der letzte Tag des Abschnitts
+    // Jahr und Monat stehen über jeder Woche, damit sie an jeder Stelle zu sehen sind, in schmalen
+    // Abschnitten nur dort, wo sie wechseln; es zählt der letzte Tag des Abschnitts
     let tail = if scale == Scale::Weeks { 6 } else { 0 };
     let plus = if tail > 0 { "+6" } else { "" };
     let change = |(a, b): (usize, usize), key: &str, same: bool, (f, now): Label| {
-        if a == 0 {
+        if a == 0 || scale == Scale::Days {
             return (f, now);
         }
         (format!("IF({key}({}{plus})={key}({}{plus}),\"\",{f})", cell(b), cell(a - 1)), if same { String::new() } else { now })
     };
     let band = Style { align: "left", border: Border::None, ..list::HEAD };
-    let mut r = 2;
+    let mut r = head - lines;
     if year {
         line(r, &band, &|a, b| {
             let y = |i: usize| civil(days[i] + tail).0;
@@ -193,7 +209,7 @@ pub(super) fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis
         Scale::Weeks => "dd\\.mm\\.",
         Scale::Months => "mmm",
     };
-    let begin = Sheet::at(2, DONE);
+    let begin = Sheet::at(3, END);
     for (i, &d) in days.iter().enumerate() {
         let f = if i == 0 { axis.first_formula(&begin) } else { scale.next_formula(&cell(i - 1)) };
         s.formula(book, head, cols.time + i, (&f, Some(serial(d) as f64)), &Style { num: format, ..small });
@@ -203,7 +219,7 @@ pub(super) fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis
     head
 }
 
-/// Felder „Heute“ und „Zeitachse ab“ in Zeile 2.
+/// Felder „Heute“ und „Zeitachse ab“ in den Zeilen 2 und 3.
 fn fields(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis, (a, b): (usize, usize)) {
     let label = Style { align: "right", color: Some(Color32::from_rgb(0x61, 0x61, 0x61)), ..Default::default() };
     let date = Style { num: DATE, align: "center", bold: true, ..Default::default() };
@@ -211,25 +227,25 @@ fn fields(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis, (a, b): (
         s.text(book, 2, START, "Heute", &label);
         s.formula(book, 2, END, ("TODAY()", Some(serial(t) as f64)), &Style { color: Some(TODAY), ..date });
     }
-    s.text(book, 2, OWNER, "Zeitachse ab", &label);
+    s.text(book, 3, START, "Zeitachse ab", &label);
     match axis.first {
         Some(first) => {
             let from = col_name(cols.from);
             let least = Sheet::at(2, cols.from);
             s.formula(book, 2, cols.from, (&format!("MIN({from}{a}:{from}{b})"), Some(serial(first) as f64)), &Style::default());
             let f = if axis.today.is_some() { format!("IF(AND(TODAY()<{least},{least}-TODAY()<={NEAR}),TODAY(),{least})") } else { least };
-            s.formula(book, 2, DONE, (&f, Some(serial(axis.from) as f64)), &date);
+            s.formula(book, 3, END, (&f, Some(serial(axis.from) as f64)), &date);
         }
-        None => s.number(book, 2, DONE, serial(axis.from) as f64, &date),
+        None => s.number(book, 3, END, serial(axis.from) as f64, &date),
     }
-    s.hint(2, DONE, "Zeitachse ab", "Folgt dem frühesten Termin. Ein anderes Datum hier verschiebt die ganze Zeitachse.");
+    s.hint(3, END, "Zeitachse ab", "Folgt dem frühesten Termin. Ein anderes Datum hier verschiebt die ganze Zeitachse.");
 }
 
 /// Namen und Breiten der Spalten.
 fn names(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis, head: usize) {
     s.width(NO, NO, 7.0);
-    s.width(NAME, NAME, 42.0);
-    s.width(START, END, 11.5);
+    s.width(NAME, NAME, 36.0);
+    s.width(START, END, 12.0);
     s.width(DAYS, DAYS, 12.0);
     s.width(OWNER, OWNER, 18.0);
     s.width(DONE, DONE, 11.5);

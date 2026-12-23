@@ -101,7 +101,7 @@ fn timeline_follows_the_selection_and_the_length() {
     sel.timeline = Timeline { today: false, year: false, weeks: false };
     let s = part(&workbook(&plan(), &sel).unwrap(), "xl/worksheets/sheet1.xml");
     // Titel, Monat, Tag; genau sieben Tage; Aufgaben außerhalb fehlen
-    let days = s.split("<row r=\"3\"").nth(1).unwrap().split("</row>").next().unwrap().matches("<v>").count();
+    let days = s.split("<row r=\"4\"").nth(1).unwrap().split("</row>").next().unwrap().matches("<v>").count();
     assert_eq!(days, 7);
     assert!(!s.contains("TODAY()>=") && !s.contains("Mauern") && s.contains("Januar 2027"));
     for (end, step) in [("2028-06-30", "+7"), ("2034-12-31", "EDATE(")] {
@@ -120,9 +120,9 @@ fn odd_dates_and_progress_do_not_break_the_sheet() {
     task(&mut m, root, "rückwärts", ("2027-02-01", "2027-01-01"), "250");
     task(&mut m, root, "halb", ("bald", "2027-01-01"), "NaN");
     let s = part(&workbook(&m, &select(View::Gantt)).unwrap(), "xl/worksheets/sheet1.xml");
-    assert_eq!(value(&s, "C4"), "1");
-    assert!(cell(&s, "C6").contains("bald") && cell(&s, "G4").contains("fast") && cell(&s, "G6").contains("NaN"));
-    assert_eq!(value(&s, "G5"), "1");
+    assert_eq!(value(&s, "C5"), "1");
+    assert!(cell(&s, "C7").contains("bald") && cell(&s, "G5").contains("fast") && cell(&s, "G7").contains("NaN"));
+    assert_eq!(value(&s, "G6"), "1");
     assert!(!s.contains("<v>NaN") && !s.contains("<v>inf"));
 }
 
@@ -244,11 +244,13 @@ fn axis_and_today_move_along() {
     let s = at("2026-12-23");
     assert!(cell(&s, "D2").contains("<f>TODAY()</f>") && value(&s, "D2") == "46379");
     // heute liegt kurz vor dem ersten Termin: die Achse beginnt mit seiner Woche
-    assert!(cell(&s, "K2").contains("<f>MIN(K6:K12)</f>") && value(&s, "K2") == "46391" && value(&s, "G2") == "46379");
-    assert!(cell(&s, "N5").contains("<f>G2-WEEKDAY(G2,2)+1</f>") && value(&s, "N5") == "46377");
+    assert!(cell(&s, "K2").contains("<f>MIN(K6:K12)</f>") && value(&s, "K2") == "46391" && value(&s, "D3") == "46379");
+    assert!(cell(&s, "N5").contains("<f>D3-WEEKDAY(D3,2)+1</f>") && value(&s, "N5") == "46377");
     assert!(cell(&s, "O5").contains("<f>N5+1</f>") && cell(&s, "N4").contains("WEEKNUM(N5,21)") && cell(&s, "N4").contains("<v>KW 52</v>"));
-    // Monat und Jahr nur dort, wo sie wechseln
-    assert!(cell(&s, "N3").contains("<v>Dezember</v>") && cell(&s, "U3").contains("<v>Januar</v>") && cell(&s, "AB3").contains("<v></v>") && cell(&s, "U2").contains("<v>2027</v>"));
+    // Monat und Jahr über jeder Woche
+    assert!(cell(&s, "N3").contains("<v>Dezember</v>") && cell(&s, "U3").contains("<v>Januar</v>") && cell(&s, "AB3").contains("<v>Januar</v>") && cell(&s, "U2").contains("<v>2027</v>"));
+    // links Aufgabe und Termine, daneben gleich die Balken um heute
+    assert!(at("2027-01-20").contains("<pane xSplit=\"4\" ySplit=\"5\" topLeftCell=\"N6\"") && at("2027-01-26").contains("topLeftCell=\"U6\""));
     // weit weg: die Achse beginnt mit dem ersten Termin
     assert_eq!(value(&at("2026-06-01"), "N5"), "46391");
     assert_eq!(value(&at("2030-01-01"), "N5"), "46391");
