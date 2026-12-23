@@ -81,6 +81,8 @@ pub fn task_line(map: &Map, id: NodeId) -> Option<String> {
         parts.push(o.to_string());
     }
     match (n.attr(TASK_START), n.attr(TASK_END)) {
+        // Meilenstein: nur sein Tag, wie die Raute in der Gantt-Ansicht
+        (a, b) if (a.is_some() || b.is_some()) && crate::more::is_milestone(n) => parts.push(format!("◆ {}", short_date(b.or(a).unwrap_or_default()))),
         (Some(a), Some(b)) => parts.push(format!("{} – {}", short_date(a), short_date(b))),
         (Some(a), None) => parts.push(crate::i18n::trf("ab {}", &[&short_date(a)])),
         (None, Some(b)) => parts.push(crate::i18n::trf("bis {}", &[&short_date(b)])),

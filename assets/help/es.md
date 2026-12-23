@@ -402,7 +402,7 @@ El mapa como lista con sangrías, como en un procesador de textos. `Tab` y `May�
 Todos los temas con inicio y fin como barras en una línea de tiempo, con responsable y progreso.
 
 - Las tareas se crean con **Insertar › Tarea**.
-- Una tarea se puede marcar como **hito** (rombo).
+- **Hito:** En el panel **Propiedades**, sección **Tarea**, elija **Hito** en **Tipo** e introduzca su fecha. Aparece como un rombo en el calendario. Una tarea que empieza y termina el mismo día se convierte sola en hito; con **Tarea** sigue siendo una barra. El botón **Hito** sobre el diagrama también lo cambia.
 - Arrastre una barra con el ratón para mover la tarea; arrastre el extremo izquierdo o derecho para cambiar solo **Inicio** o **Fin**. Al arrastrar se ve la nueva fecha; `Esc` cancela.
 - **Vincular tareas:** pase por una fila y arrastre el pequeño círculo a la derecha de la barra hasta otra tarea. Esa tarea empieza entonces solo después de la primera. Sin arrastrar, use **Vincular**: seleccione una tarea, pulse el botón y haga clic en la segunda.
 - Si una tarea se alarga o se mueve, las tareas vinculadas siguientes se desplazan automáticamente. Sus días laborables no cambian y los huecos se conservan como margen.

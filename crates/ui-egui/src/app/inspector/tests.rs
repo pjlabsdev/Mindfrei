@@ -115,3 +115,43 @@ fn close_button_hides_the_panel() {
     click(&mut app, pos2(SCREEN.x - 34.0, title.y));
     assert!(!app.show_panel);
 }
+
+/// Vom Punkt ohne Datum zum Meilenstein: umschalten, das Datum ist gleich dran, ein Feld für Start und Ende.
+#[test]
+fn milestone_is_switched_and_dated_in_the_pane() {
+    let mut app = start();
+    let id = app.s.sel;
+    let dates = |app: &Mindfrei| {
+        let n = &app.s.map.nodes[id];
+        (n.attr(crate::model::TASK_START).map(String::from), n.attr(crate::model::TASK_END).map(String::from))
+    };
+    assert!(at(&mut app, "Start").is_some() && at(&mut app, "Datum").is_none());
+    let to = at(&mut app, "Meilenstein").unwrap();
+    click(&mut app, to);
+    assert!(crate::more::is_milestone(&app.s.map.nodes[id]));
+    assert!(at(&mut app, "Start").is_none() && at(&mut app, "Datum").is_some());
+    frame(&mut app, vec![egui::Event::Text("30.12.2027".into())]);
+    frame(&mut app, vec![]);
+    let day = Some("2027-12-30".to_string());
+    assert_eq!(dates(&app), (day.clone(), day.clone()));
+    assert_eq!(draw::task_line(&app.s.map, id).as_deref(), Some("◆ 30.12."));
+    // ohne Jahr: nahe am bisherigen Tag, beim Verlassen übernommen
+    app.focus_task = true;
+    frame(&mut app, vec![]);
+    let all = egui::Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
+    frame(&mut app, vec![all, egui::Event::Text("3.1".into())]);
+    assert_eq!(dates(&app).0, day, "noch nicht fertig getippt");
+    app.flush_date();
+    let day = Some("2028-01-03".to_string());
+    assert_eq!(dates(&app), (day.clone(), day.clone()));
+    // zurück zur Aufgabe: Balken von einem Tag, Datum bleibt
+    let line = at(&mut app, "Datum").unwrap();
+    // „Aufgabe“ steht auch über dem Abschnitt; gemeint ist der Knopf in der Zeile über dem Datum
+    let kind = at(&mut app, "Art").unwrap();
+    assert!(kind.y < line.y);
+    let to = pos2(at(&mut app, "Meilenstein").unwrap().x - 80.0, kind.y);
+    click(&mut app, to);
+    assert!(!crate::more::is_milestone(&app.s.map.nodes[id]));
+    assert_eq!(dates(&app), (day.clone(), day));
+    assert!(at(&mut app, "Ende").is_some());
+}

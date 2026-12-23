@@ -402,7 +402,7 @@ Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+T
 Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt.
 
 - Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
-- Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
+- **Meilenstein:** Wählen Sie in der Seitenleiste **Eigenschaften** im Abschnitt **Aufgabe** bei **Art** den Eintrag **Meilenstein** und tragen Sie sein Datum ein. Er steht als Raute im Zeitplan. Eine Aufgabe, die am selben Tag beginnt und endet, wird von selbst zum Meilenstein; mit **Aufgabe** bleibt sie ein Balken. Der Knopf **Meilenstein** über dem Diagramm schaltet ebenfalls um.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
 - Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.

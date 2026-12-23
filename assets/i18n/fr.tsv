@@ -3678,3 +3678,5 @@ Zuletzt verwendete Ordner	Dossiers récents
 Übergeordneter Ordner	Dossier parent
 „{}“ gibt es in diesem Ordner schon. Ersetzen?	« {} » existe déjà dans ce dossier. Remplacer ?
 Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Ces caractères ne sont pas autorisés dans les noms de fichier : \ / : * ? " < > |
+Mit Start und Ende, in der Gantt-Ansicht ein Balken	Avec début et fin, une barre dans la vue Gantt
+Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	Une date importante sans durée, un losange dans la vue Gantt

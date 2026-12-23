@@ -3678,3 +3678,5 @@ Zuletzt verwendete Ordner	Recent folders
 Übergeordneter Ordner	Parent folder
 „{}“ gibt es in diesem Ordner schon. Ersetzen?	“{}” already exists in this folder. Replace it?
 Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	These characters are not allowed in file names: \ / : * ? " < > |
+Mit Start und Ende, in der Gantt-Ansicht ein Balken	With start and end, a bar in the Gantt view
+Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	An important date without duration, a diamond in the Gantt view

@@ -54,10 +54,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         Ok(json!({"columns": moved}))
     }),
-    cmd!("task.milestone", "Meilenstein", ["Einfügen", "Aufgabe"], None, "{id|path?, on?: bool} – Aufgabe als Meilenstein (Raute in der Gantt-Ansicht) markieren oder die Markierung entfernen", not_root, |s, p| {
+    cmd!("task.milestone", "Meilenstein", ["Einfügen", "Aufgabe"], None, "{id|path?, on?: bool} – Aufgabe als Meilenstein (Raute in der Gantt-Ansicht) markieren oder wieder als Balken führen", not_root, |s, p| {
         let id = s.target(p)?;
-        let on = p.get("on").and_then(Json::as_bool).unwrap_or(s.map.nodes[id].prop(P_MILESTONE).is_none());
-        s.map.nodes[id].set_prop(P_MILESTONE, on.then_some("true"));
+        let on = p.get("on").and_then(Json::as_bool).unwrap_or(!is_milestone(&s.map.nodes[id]));
+        let n = &mut s.map.nodes[id];
+        // ein einzelner Tag gilt von selbst als Meilenstein, der Balken muss vermerkt werden
+        let mark = if on { Some("true") } else { one_day(n).then_some("false") };
+        n.set_prop(P_MILESTONE, mark);
         Ok(json!({"milestone": on}))
     }),
     cmd!(query "inspect.tasks", "Aufgaben auflisten", ["Ansicht", "Gantt"], None, "{} – Aufgaben mit Start, Ende, Arbeitstagen, Fortschritt, Meilenstein, Vorgängern (`after`), Puffer in Arbeitstagen (`slack`) ob sie kritisch sind, sowie ursprünglichem Plan (`planned`) und Verzug in Arbeitstagen (`delay`)", always, |s, _p| {

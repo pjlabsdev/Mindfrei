@@ -82,7 +82,7 @@ impl Mindfrei {
         let diamond = crate::more::is_milestone(node);
         // ein markierter Meilenstein hat keine Dauer zum Ziehen; ein eintägiger Balken (auch als
         // Raute gezeigt) lässt sich dagegen neben der Raute wieder länger ziehen
-        let marked = node.prop(crate::model::P_MILESTONE).is_some();
+        let marked = node.prop(crate::model::P_MILESTONE) == Some("true");
         let (out, inner) = if diamond { (8.0, 0.0) } else { (4.0, (bar.width() / 3.0).min(6.0)) };
         let left = Rect::from_min_max(pos2(bar.left() - out, bar.top()), pos2(bar.left() + inner, bar.bottom()));
         let right = Rect::from_min_max(pos2(bar.right() - inner, bar.top()), pos2(bar.right() + out, bar.bottom()));

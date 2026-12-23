@@ -402,7 +402,7 @@ La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab
 Tous les sujets avec début et fin sous forme de barres sur une frise, avec responsable et avancement.
 
 - Vous créez des tâches avec **Insertion › Tâche**.
-- Une tâche peut être marquée comme **jalon** (losange).
+- **Jalon :** Dans le volet **Propriétés**, section **Tâche**, choisissez **Jalon** sous **Type** et saisissez sa date. Il apparaît sous forme de losange dans le planning. Une tâche qui commence et finit le même jour devient d’elle-même un jalon ; avec **Tâche**, elle reste une barre. Le bouton **Jalon** au-dessus du diagramme permet aussi de basculer.
 - Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
 - **Lier des tâches :** survolez une ligne et faites glisser le petit cercle à droite de la barre vers une autre tâche. Celle-ci ne commence alors qu’après la première. Sans glisser, utilisez **Lier** : sélectionnez une tâche, appuyez sur le bouton, cliquez sur la seconde.
 - Si une tâche s’allonge ou se déplace, les tâches liées suivantes se décalent automatiquement. Leurs jours ouvrés restent les mêmes et les intervalles sont conservés comme marge.

@@ -402,7 +402,7 @@ O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam
 Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso.
 
 - Você cria tarefas com **Inserir › Tarefa**.
-- Uma tarefa pode ser marcada como **marco** (losango).
+- **Marco:** No painel **Propriedades**, seção **Tarefa**, escolha **Marco** em **Tipo** e informe a data. Ele aparece como losango no cronograma. Uma tarefa que começa e termina no mesmo dia vira marco sozinha; com **Tarefa** ela continua sendo uma barra. O botão **Marco** acima do diagrama também alterna.
 - Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - **Vincular tarefas:** passe sobre uma linha e arraste o pequeno círculo à direita da barra até outra tarefa. Ela então só começa depois da primeira. Sem arrastar, use **Vincular**: selecione uma tarefa, pressione o botão e clique na segunda.
 - Se uma tarefa se alonga ou muda de data, as tarefas vinculadas seguintes se deslocam automaticamente. Os dias úteis continuam iguais e os intervalos ficam como folga.
