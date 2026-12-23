@@ -280,6 +280,7 @@ Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)
 Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Move the canvas: right or middle mouse button, Space + drag or scroll
 Willkommen	Welcome
 Installierte Version	Installed version
+Portable Version: Einstellungen liegen in {}	Portable version: settings are stored in {}
 Zeigt die Einstellung für MCP-fähige Agenten:	Shows the setup for MCP-capable agents:
 Alle Einstellungen auf Standard	All settings to default
 Keine	None

@@ -24,7 +24,9 @@ fn main() -> eframe::Result {
     } else {
         viewport = viewport.with_decorations(false);
     }
-    let options = eframe::NativeOptions { viewport, ..Default::default() };
+    // Portable Fassung: auch die Einstellungen bleiben neben dem Programm
+    let persistence_path = mindfrei_core::portable::data_dir().map(|d| d.join("app.ron"));
+    let options = eframe::NativeOptions { viewport, persistence_path, ..Default::default() };
     eframe::run_native("Mindfrei", options, Box::new(|cc| Ok(Box::new(mindfrei_ui_egui::Mindfrei::new(cc)))))
 }
 

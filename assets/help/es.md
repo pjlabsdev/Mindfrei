@@ -654,6 +654,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 - **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
 - **Windows advierte sobre el instalador.** No está firmado. Elija «Más información» y luego «Ejecutar de todas formas».
+- **No tiene permiso para instalar programas en Windows.** Use la versión portátil (`mindfrei-windows-x86_64-portable.zip`): descomprímala e inicie `mindfrei.exe`. La configuración y las copias de recuperación están en la carpeta `Data` junto al programa y se mueven con él, por ejemplo en una memoria USB.
 - **No encuentro una función.** Pulse `Alt+Q` y escriba su nombre.
 
 ## Trabajar con seguridad

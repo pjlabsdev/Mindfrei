@@ -280,6 +280,7 @@ Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)
 Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Déplacer le canevas : bouton droit ou du milieu, Espace + glisser ou défiler
 Willkommen	Bienvenue
 Installierte Version	Version installée
+Portable Version: Einstellungen liegen in {}	Version portable : les paramètres se trouvent dans {}
 Zeigt die Einstellung für MCP-fähige Agenten:	Affiche la configuration pour les agents compatibles MCP :
 Alle Einstellungen auf Standard	Tous les paramètres par défaut
 Keine	Aucun

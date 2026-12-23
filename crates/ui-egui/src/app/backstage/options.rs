@@ -292,6 +292,9 @@ pub(super) fn opt_updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.run("help.update");
     }
     ui.label(RichText::new(format!("{}: {}", crate::i18n::tr("Installierte Version"), env!("CARGO_PKG_VERSION"))).small().color(k.dim));
+    if let Some(dir) = mindfrei_core::portable::data_dir() {
+        ui.label(RichText::new(crate::i18n::trf("Portable Version: Einstellungen liegen in {}", &[&dir.display()])).small().color(k.dim));
+    }
 }
 
 pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
