@@ -486,6 +486,8 @@ Si el área de trabajo aún no tiene hoja y el mapa no cabe en una, se reduce a 
 
 ## Marco de dibujo
 
+**Insertar › Encabezado y pie de página › Borde** ofrece **Marco simple**, **Marco normalizado (ISO 5457)** o **Sin marco**. No hace falta elegir antes un tamaño de papel para el marco ni el cajetín: la hoja se añade sola.
+
 - **Margen de encuadernación:** margen izquierdo de 20 mm para archivar (si no, 10 mm).
 - **Cuadrícula de referencia:** números y letras en el borde para nombrar lugares de la hoja.
 
