@@ -1,0 +1,55 @@
+//! Liste aller Punkte: eine Zeile je Punkt, der Text je Ebene in einer eigenen Spalte.
+
+use super::*;
+
+/// Tiefere Ebenen stehen in der letzten Textspalte: Excel hat nicht beliebig viele Spalten, und die
+/// Spalten dahinter wären nicht mehr zu finden.
+const MAX_LEVELS: usize = 100;
+
+pub(super) const HEAD: Style = Style { bold: true, size: 0, color: None, fill: Some(Color32::from_rgb(0xE8, 0xEE, 0xF2)), border: Border::Thin, num: "", align: "", wrap: false, indent: 0, link: false };
+
+pub(super) fn sheet(book: &mut Book, map: &Map) -> R<Sheet> {
+    let mut s = Sheet { grid: true, freeze: (0, 1), titles: Some((1, 1)), ..Default::default() };
+    let ids = map.preorder();
+    let depths: Vec<usize> = ids.iter().map(|&i| map.depth(i)).collect();
+    let levels = depths.iter().copied().max().unwrap_or(0).min(MAX_LEVELS);
+    let mut head: Vec<String> = vec!["Ebene".into(), "Nr.".into()];
+    head.extend((0..=levels).map(|d| if d == 0 { "Zentrales Thema".into() } else { format!("Ebene {d}") }));
+    let base = head.len();
+    head.extend(["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags", "Weiteres"].map(String::from));
+    for (c, h) in head.iter().enumerate() {
+        s.text(book, 1, c, h, &HEAD);
+    }
+    s.width(0, 1, 8.0);
+    s.width(2, base - 1, 28.0);
+    for (k, w) in [44.0, 30.0, 12.0, 12.0, 20.0, 12.0, 20.0, 36.0].into_iter().enumerate() {
+        s.width(base + k, base + k, w);
+    }
+    let top = Style { wrap: true, ..Default::default() };
+    let date = Style { num: DATE, align: "left", ..top };
+    for (i, &id) in ids.iter().enumerate() {
+        let (r, n, d) = (i + 2, &map.nodes[id], depths[i]);
+        s.number(book, r, 0, d as f64, &Style { align: "left", ..top });
+        if let Some(no) = map.number(id) {
+            s.text(book, r, 1, &no, &top);
+        }
+        s.text(book, r, 2 + d.min(levels), &one_line(&n.text), &Style { bold: d <= 1, ..top });
+        s.text(book, r, base, &n.note, &top);
+        put_link(&mut s, book, r, base + 1, n, &top);
+        put_date(&mut s, book, r, base + 2, n.attr(TASK_START), &date);
+        put_date(&mut s, book, r, base + 3, n.attr(TASK_END), &date);
+        s.text(book, r, base + 4, n.attr(TASK_OWNER).unwrap_or(""), &top);
+        put_progress(&mut s, book, r, base + 5, n, &Style { num: PERCENT, align: "left", ..top });
+        s.text(book, r, base + 6, &n.tags().join(", "), &top);
+        s.text(book, r, base + 7, &rest(n), &top);
+    }
+    s.filter = Some((ids.len() + 1, head.len() - 1));
+    Ok(s)
+}
+
+/// Link des Punkts; Adressen im Netz lassen sich in Excel anklicken.
+pub(super) fn put_link(s: &mut Sheet, book: &mut Book, r: usize, c: usize, n: &Node, style: &Style) {
+    let link = n.link.as_deref().unwrap_or("");
+    s.text(book, r, c, link, &Style { link: sheet::web_link(link).is_some(), ..*style });
+    s.link(r, c, link);
+}

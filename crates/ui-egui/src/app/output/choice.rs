@@ -3,6 +3,9 @@
 use super::*;
 use crate::export::{Part, Timeline, View as Shown};
 
+/// Ansichten, die in Excel ein eigenes Blatt haben, und „Alles“.
+pub(crate) const IN_EXCEL: [Shown; 5] = [Shown::All, Shown::Map, Shown::Gantt, Shown::Kanban, Shown::Brainstorm];
+
 /// Seiten einer Datei mit mehreren Seiten.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) enum PagePick {
@@ -66,10 +69,11 @@ impl Mindfrei {
     }
 
     /// Auswahl für das Format `kind`. Dokumente kennen nur alle Punkte oder Aufgaben mit Datum, eine
-    /// vorher gewählte Gliederung oder Kanban-Tafel gilt für sie nicht.
+    /// vorher gewählte Gliederung oder Kanban-Tafel gilt für sie nicht. Excel hat eigene Blätter für
+    /// Gantt-Diagramm und Tafeln.
     pub(crate) fn selection_for(&self, kind: &str) -> Result<Selection, String> {
         let mut sel = self.export_selection()?;
-        if !export::RENDERED.contains(&kind) && !matches!(sel.view, Shown::Map | Shown::Gantt) {
+        if !export::RENDERED.contains(&kind) && !matches!(sel.view, Shown::Map | Shown::Gantt) && !(kind == "xlsx" && IN_EXCEL.contains(&sel.view)) {
             sel.view = Shown::Map;
         }
         Ok(sel)

@@ -16,6 +16,8 @@ pub fn export_parts(s: &Session, fmt: &str, sel: &export::Selection) -> Result<V
     if export::RENDERED.contains(&fmt) {
         let r = renderer().ok_or("Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli")?;
         r(s, fmt, sel)
+    } else if let Some(book) = export::workbook(&s.map, fmt, sel) {
+        Ok(vec![book?])
     } else if export::DOCUMENTS.contains(&fmt) {
         // PowerPoint zeigt ein Bild der gewählten Ansicht, wenn ein Zeichenkern da ist
         let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", &sel.one_per_page()).ok()) } else { None };
