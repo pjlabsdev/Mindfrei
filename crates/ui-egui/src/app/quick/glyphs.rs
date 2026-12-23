@@ -20,6 +20,10 @@ pub enum Glyph {
     Picture(usize),
     /// Bild in einer Form (`rect`, `rounded`, `ellipse`)
     Cut(&'static str),
+    /// Strichart einer Beziehung
+    Dash(&'static str),
+    /// Pfeilspitze am Anfang (sonst am Ende)
+    Tip(bool),
     /// Pfeil bis an den Anfang bzw. das Ende
     End(bool),
 }
@@ -57,7 +61,12 @@ pub(super) fn glyph_of(id: &'static str) -> Option<Glyph> {
     if let Some(v) = rest("image.shape.") {
         return Some(Glyph::Cut(v));
     }
+    if let Some(v) = rest("arrow.dash.") {
+        return Some(Glyph::Dash(v));
+    }
     Some(match id {
+        "arrow.tip.start" => Glyph::Tip(true),
+        "arrow.tip.end" => Glyph::Tip(false),
         "table.option.header" => Glyph::Cells(0b111),
         "table.option.total" => Glyph::Cells(0b111 << 9),
         "table.option.bandRows" => Glyph::Cells(0b111 | (0b111 << 6)),
@@ -143,6 +152,24 @@ pub(super) fn paint_glyph(p: &egui::Painter, r: Rect, g: Glyph, c: Color32, blue
             let q = area(1.5, 3.5, 18.5, 16.5);
             p.rect_stroke(q, 0.0, Stroke::new(0.8, c.gamma_multiply(0.45)), StrokeKind::Inside);
             p.add(egui::Shape::line(draw::image_outline(q.shrink(1.5 * u), shape), Stroke::new(1.4, blue)));
+        }
+        Glyph::Dash(id) => {
+            let (dash, gap) = match id {
+                "solid" => (17.0, 1.0),
+                "dash" => (4.4, 1.9),
+                _ => (1.6, 2.25),
+            };
+            let mut x = 1.5;
+            while x < 18.0 {
+                p.line_segment([at(x, 10.0), at((x + dash).min(18.5), 10.0)], Stroke::new(1.8 * u, blue));
+                x += dash + gap;
+            }
+        }
+        Glyph::Tip(start) => {
+            let x = |v: f32| if start { 20.0 - v } else { v };
+            p.line_segment([at(x(1.5), 10.0), at(x(13.0), 10.0)], line);
+            p.circle_filled(at(x(2.5), 10.0), 1.6 * u, c);
+            p.add(egui::Shape::convex_polygon(vec![at(x(18.5), 10.0), at(x(12.0), 6.0), at(x(12.0), 14.0)], blue, Stroke::NONE));
         }
         Glyph::End(up) => {
             let y = |v: f32| if up { v } else { 20.0 - v };

@@ -35,6 +35,9 @@ pub const MENUS: &[(&str, &str, &str)] = &[
     ("Füllung des Themas", "menu.fill", "Punktformat"),
     ("Größe des Themas", "menu.topicSize", "Punktformat"),
     ("Astlinie", "menu.branchLine", "Punktformat"),
+    ("Form der Beziehung", "menu.relationShape", "Linienformat"),
+    ("Farbe der Beziehung", "menu.relationColor", "Linienformat"),
+    ("Stärke der Beziehung", "menu.relationWidth", "Linienformat"),
     ("Alle Designs", "menu.designs", "Format"),
     ("Farben der Map", "menu.colors", "Format"),
     ("Hintergrund", "menu.background", "Format"),
@@ -136,6 +139,9 @@ pub(super) fn show_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, id: &str, labe
         "menu.fill" => r::fill_button(app, ui, k),
         "menu.topicSize" => r::topic_size_button(app, ui, k),
         "menu.branchLine" => r::branch_line_button(app, ui, k),
+        "menu.relationShape" => r::line_shape_button(app, ui, k),
+        "menu.relationColor" => r::line_color_button(app, ui, k),
+        "menu.relationWidth" => r::line_width_button(app, ui, k),
         "menu.designs" => r::designs_button(app, ui, k),
         "menu.colors" => r::colors_button(app, ui, k),
         "menu.background" => r::background_button(app, ui, k),
@@ -192,6 +198,7 @@ impl Mindfrei {
     pub(super) fn menu_enabled(&self, id: &str) -> bool {
         match menu_of(id).map(|m| m.2) {
             Some("Bildformat") => self.s.map.nodes[self.s.sel].image.is_some(),
+            Some("Linienformat") => self.picked_arrow().is_some(),
             Some("Tabellenentwurf" | "Tabellenlayout") => self.table_target().is_some(),
             _ => true,
         }

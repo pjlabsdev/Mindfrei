@@ -36,6 +36,7 @@ pub use bar::*;
 pub(in crate::app) use buttons_map::*;
 pub(in crate::app) use buttons_picture::*;
 pub(in crate::app) use buttons_text::*;
+pub(in crate::app) use tab_line::{line_color_button, line_shape_button, line_width_button, LINE_DASHES, LINE_SHAPES, LINE_WIDTHS};
 use tabs::*;
 use tab_start::*;
 pub use tab_insert::*;

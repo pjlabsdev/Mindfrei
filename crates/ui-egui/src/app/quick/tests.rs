@@ -87,8 +87,12 @@ fn ribbon_buttons_map_to_known_commands() {
     let mut p = Probe::new();
     p.w = 3000.0;
     let (mut found, mut open) = (0, Vec::new());
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::TB_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB, ribbon::TB_TAB]) {
         p.app.page_tools = tab == ribbon::PP_TAB;
+        p.app.sel_arrow = None;
+        if tab == ribbon::LN_TAB {
+            relation(&mut p);
+        }
         if tab == ribbon::TB_TAB {
             p.app.s.execute("style.paper", json!({"size": "A4", "titleBlock": {"on": true}})).unwrap();
             p.app.run("view.titleBlock");
@@ -287,6 +291,41 @@ fn menus_open_from_the_toolbar() {
     p.click(at, egui::PointerButton::Secondary);
     p.press("Aus Symbolleiste für den Schnellzugriff entfernen");
     assert!(p.app.quick.items.is_empty());
+}
+
+/// Eine gebogene Beziehung von Mitte nach A, ausgewählt
+fn relation(p: &mut Probe) {
+    let m = &mut p.app.s.map;
+    let to = m.nodes[m.root].children[0];
+    m.arrows.push(crate::model::Arrow { from: m.root, to, label: String::new(), color: None, bend: Some([(10.0, 40.0), (-10.0, 40.0)]), look: None });
+    p.app.sel_arrow = Some(p.app.s.map.arrows.len() - 1);
+}
+
+/// Alles aus dem Register Linienformat wirkt auch von der Symbolleiste auf die ausgewählte Beziehung.
+#[test]
+fn relation_commands_change_the_picked_line() {
+    let mut p = Probe::new();
+    let root = p.app.s.map.root;
+    p.app.run("arrow.width.3.0");
+    assert_eq!(p.app.status, "Zuerst eine Beziehung auswählen");
+    assert!(!p.app.command_enabled("arrow.delete") && !p.app.command_enabled("menu.relationColor") && p.app.command_enabled("arrow.start"));
+    relation(&mut p);
+    let look = |p: &Probe| mindfrei_core::look::ArrowLook::of(&p.app.s.map.arrows[0]);
+    for id in ["arrow.shape.elbow", "arrow.width.3.0", "arrow.dash.dot", "arrow.tip.start"] {
+        assert!(!p.app.command_on(id), "{id}");
+        p.app.run(id);
+        assert!(p.app.command_on(id), "{id}");
+    }
+    assert_eq!((look(&p).width, look(&p).start, look(&p).end), (3.0, true, true));
+    p.app.run("arrow.tip.end");
+    assert!(!look(&p).end);
+    assert!(p.app.command_enabled("arrow.resetBend"));
+    p.app.run("arrow.resetBend");
+    assert!(p.app.s.map.arrows[0].bend.is_none() && !p.app.command_enabled("arrow.resetBend"));
+    p.app.run("arrow.reverse");
+    assert_eq!(p.app.s.map.arrows[0].to, root);
+    p.app.run("arrow.delete");
+    assert!(p.app.s.map.arrows.is_empty() && p.app.sel_arrow.is_none());
 }
 
 /// Jedes Design hat ein Bild; ohne Farbthema bliebe es leer.

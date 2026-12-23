@@ -295,6 +295,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     // das Suchfeld hat beim Öffnen der Liste schon den Cursor
     "Schrift suchen …",
     "Start: Mindmap",
+    // Art in der Seitenleiste: der Punkt ist schon eine Aufgabe
+    "Start: Aufgabe",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
     "Start: AaBb Standard",

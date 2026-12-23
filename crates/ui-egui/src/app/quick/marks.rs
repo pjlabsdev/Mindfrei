@@ -33,7 +33,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
     const MAP: Badge = Mini(Icon::LayoutMind);
     const SET: Badge = Mini(Icon::Settings);
     // Dateiart, Maßstab, Fortschritt: der Wert selbst
-    for (p, short) in [("file.export.", 4), ("page.scale.", 3), ("format.lineSpacing.", 4), ("task.progress.", 3), ("style.spacing.", 3)] {
+    for (p, short) in [("file.export.", 4), ("page.scale.", 3), ("format.lineSpacing.", 4), ("arrow.width.", 3), ("task.progress.", 3), ("style.spacing.", 3)] {
         if let Some(v) = id.strip_prefix(p) {
             return (icon_of(id), Text(v.get(..short).unwrap_or(v)));
         }
@@ -127,6 +127,13 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "select.with.callout" => (Icon::Selection, Mini(Icon::Callout)),
         "select.with.floating" => (Icon::Selection, Mini(Icon::Floating)),
         "select.with.locked" => (Icon::Selection, Mini(Icon::Lock)),
+        "arrow.shape.curve" => (Icon::Relation, Mini(Icon::LineCurve)),
+        "arrow.shape.straight" => (Icon::Relation, Mini(Icon::LineStraight)),
+        "arrow.shape.elbow" => (Icon::Relation, Mini(Icon::LineElbow)),
+        "arrow.resetBend" => (Icon::ResetLine, Mini(Icon::Relation)),
+        "arrow.delete" => (Icon::Relation, Cross),
+        "menu.relationColor" => (Icon::Relation, Mini(Icon::PenColor)),
+        "menu.relationWidth" => (Icon::Relation, Mini(Icon::LineTaper)),
         "select.with.arrow" => (Icon::Selection, Mini(Icon::Relation)),
         "select.with.note" => (Icon::Selection, Mini(Icon::Note)),
         "select.with.boundary" => (Icon::Selection, Mini(Icon::Boundary)),
