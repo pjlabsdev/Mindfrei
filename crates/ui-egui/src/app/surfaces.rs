@@ -134,6 +134,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Datei Drucken Blätter", |p| {
         let ps = crate::page::PageSetup { scale_pct: 400.0, canvas: true, ..Default::default() };
         p.app.s.map.style.page = Some(ps.encode());
+        // die Arbeitsfläche hält beim ersten Zeigen fest, wo das Blatt liegt
+        p.frames(vec![], 3);
         page(p, backstage::Page::Print)
     }),
     ("Export PDF Map", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Map)),
