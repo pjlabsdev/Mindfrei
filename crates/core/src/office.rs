@@ -8,11 +8,13 @@ use crate::model::{Map, NodeId, TASK_END, TASK_KEYS, TASK_OWNER, TASK_PROGRESS, 
 use std::io::Write;
 use zip::write::SimpleFileOptions;
 
-mod docx_xlsx;
+mod docx;
 mod pptx;
+mod xlsx;
 mod xmind_out;
-pub use docx_xlsx::*;
+pub use docx::*;
 pub use pptx::*;
+pub use xlsx::*;
 pub use xmind_out::*;
 
 type R<T> = Result<T, String>;

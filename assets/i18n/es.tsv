@@ -499,7 +499,7 @@ Kompakt für Webseiten	Compacto para sitios web
 Word (.docx)	Word (.docx)
 Gliederung mit Überschriften, Listen, Notizen und Aufgaben	Esquema con títulos, listas, notas y tareas
 Excel (.xlsx)	Excel (.xlsx)
-Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags	Una fila por tema con nivel, número, nota, enlace, tarea y etiquetas
+Alle Punkte als Liste, Gantt-Diagramm oder Kanban-Tafel	Todos los temas como lista, diagrama de Gantt o tablero Kanban
 PowerPoint (.pptx)	PowerPoint (.pptx)
 Titelfolie, Bild der Map und eine Folie je Hauptast	Diapositiva de título, imagen del mapa y una diapositiva por tema principal
 Für XMind 2020 und neuer	Para XMind 2020 y posteriores
@@ -1656,7 +1656,8 @@ Radierer	Borrador
 Leeren	Vaciar
 Tabelle (.csv)	Tabla (.csv)
 Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tareas con días laborables como CSV para hojas de cálculo
-Aufgaben als Tabelle exportieren (.csv)	Exportar tareas como tabla (.csv)
+Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tareas con línea de tiempo para Excel o como CSV para otras hojas de cálculo
+Aufgaben als Tabelle exportieren (Excel oder .csv)	Exportar tareas como tabla (Excel o .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marcar la tarea seleccionada como hito (rombo)
 Als Tabelle exportieren …	Exportar como tabla …
 AT = Arbeitstage (Montag bis Freitag)	DL = días laborables (lunes a viernes)

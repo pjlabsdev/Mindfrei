@@ -414,7 +414,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - **Prévu/réel › Mémoriser le plan actuel** retient toutes les dates. Une fine barre grise montre ensuite le plan initial, et l’info-bulle de la barre indique l’écart en jours ouvrés.
 - Les tâches dont la fin est passée et qui ne sont pas encore à 100 % apparaissent en rouge (désactivable dans le même menu).
 - « JO » signifie jours ouvrés (du lundi au vendredi).
-- **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
+- **Exporter en tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Le format CSV pour d’autres tableurs est aussi proposé.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
 - Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines** (semaines calendaires, ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
 
@@ -536,7 +536,7 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
-- **Office :** Word (plan avec titres, notes et tâches), Excel (une ligne par sujet), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
+- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
