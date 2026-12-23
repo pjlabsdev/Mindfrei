@@ -3,13 +3,14 @@
 //! Bildschirm, SVG, PDF und PNG gleich aussehen.
 
 use super::*;
-use mindfrei_core::edraw::own::{Motif, Office};
+use mindfrei_core::edraw::own::{Motif, Office, Plan};
 
 mod backdrop;
 mod scenery;
 mod lines;
 mod nodes;
 mod office;
+mod plan;
 
 /// Fläche eines Punkts, wie das Design sie vorgibt.
 pub(super) struct Plate {
