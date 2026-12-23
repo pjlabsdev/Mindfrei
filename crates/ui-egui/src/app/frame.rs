@@ -169,6 +169,10 @@ impl Mindfrei {
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F11)) {
             self.run("view.zen");
         }
+        // der Dateibereich hat im Vollbild keinen Platz und würde unsichtbar die Tasten sperren
+        if self.zen && self.backstage.is_some() {
+            self.run("view.zen");
+        }
         if self.zen {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| match self.view {
                 View::Map => self.canvas(ui),

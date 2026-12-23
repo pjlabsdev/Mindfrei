@@ -61,9 +61,7 @@ impl Mindfrei {
         });
         let mut note = self.s.map.nodes[id].note.clone();
         let r = ui.add(TextEdit::multiline(&mut note).desired_rows(4).desired_width(f32::INFINITY).hint_text(tr("Details, Quellen, Gedanken …")));
-        if std::mem::take(&mut self.focus_note) {
-            r.request_focus();
-        }
+        land(ui, &r, std::mem::take(&mut self.focus_note), 0.0);
         self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].note.clone_from(&note);
@@ -79,9 +77,7 @@ impl Mindfrei {
             ui.spacing_mut().item_spacing.x = 4.0;
             let buttons = if has { 64.0 } else { 32.0 };
             let r = ui.add(TextEdit::singleline(&mut link).hint_text(tr("https://…")).desired_width(ui.available_width() - buttons));
-            if std::mem::take(&mut self.focus_link) {
-                r.request_focus();
-            }
+            land(ui, &r, std::mem::take(&mut self.focus_link), 0.0);
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].link = (!link.trim().is_empty()).then(|| link.clone());

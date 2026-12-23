@@ -168,7 +168,7 @@ fn nothing_changed_is_never_called_changed() {
 fn a_full_history_still_counts_changes() {
     let mut p = Probe::new(0);
     while p.app.s.undo.len() < mindfrei_core::engine::MAX_UNDO {
-        p.app.s.execute("node.font", json!({"id": 3, "italic": p.app.s.undo.len() % 2 == 0})).unwrap();
+        p.app.s.execute("node.font", json!({"id": 3, "italic": p.app.s.undo.len().is_multiple_of(2)})).unwrap();
     }
     choose(&mut p, &[4]);
     p.app.deselect();

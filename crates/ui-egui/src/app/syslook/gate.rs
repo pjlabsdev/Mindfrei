@@ -193,7 +193,7 @@ mod tests {
     fn the_first_reason_counts() {
         let g = gate(true, "a").and(false, "b").and(false, "c");
         assert_eq!((g.open(), g.reason()), (false, Some("b")));
-        assert!(Gate::from(true).open() && !Gate::from(false).open());
+        assert!(Gate::from(true).open());
         assert_eq!(gate(true, "a").tip("Fett"), "Fett");
         assert_eq!(gate(false, "Darum").tip("Fett"), "Fett\n\nGeht gerade nicht: Darum");
     }

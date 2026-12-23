@@ -194,7 +194,7 @@ impl Mindfrei {
             }
         }
         if consume(cmd, Key::F) {
-            self.open_search();
+            self.run("find");
         }
         if consume(cmd, Key::H) {
             self.run("find.replace");
