@@ -498,7 +498,8 @@ fn point_format_tab_only_with_topic_selected() {
     ribbon_at(&mut app, &egui::Context::default(), 1360.0);
     assert_ne!(app.ribbon_tab, ribbon::PT_TAB);
     // Zentrales Thema über die Suche (oder Pos1) wieder gewählt: Register ist zurück
-    app.hits = vec![app.s.map.root];
+    app.search = "Mitte".into();
+    app.run_search();
     app.next_hit();
     assert!(app.pt_tab_shown());
     app.deselected = Some(app.s.sel);

@@ -109,12 +109,13 @@ fn icon_btn(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, label: Option<&str
 }
 
 /// Knopf eines Befehls mit seinem Symbol
-fn command_btn(ui: &mut Ui, k: &Tok, id: &str, color: Color32, label: Option<&str>) -> egui::Response {
+fn command_btn(ui: &mut Ui, k: &Tok, id: &str, gate: &Gate, label: Option<&str>) -> egui::Response {
+    let color = if gate.open() { k.dim } else { k.disabled };
     let resp = blank_btn(ui, k, color, label, 0.0);
     paint_command(ui.painter(), icon_rect(resp.rect), id, color, color);
     let t = tip(id);
     let t = if t.is_empty() { name_of(id) } else { keys(t) };
-    if label.is_some() { resp.tip(t) } else { resp.tip_icon(t) }
+    syslook::explain(resp, gate, Some(name_of(id)), &t, label.is_none())
 }
 
 fn icon_rect(r: Rect) -> Rect {
@@ -134,8 +135,8 @@ fn blank_btn(ui: &mut Ui, k: &Tok, color: Color32, label: Option<&str>, extra: f
 }
 
 /// Knopf mit Winkel, der ein Menü des Menübands öffnet
-pub(super) fn menu_btn(ui: &mut Ui, k: &Tok, id: &str, label: Option<&str>, tip: &str, on: bool, enabled: bool) -> egui::Response {
-    let color = if enabled { k.dim } else { k.disabled };
+pub(super) fn menu_btn(ui: &mut Ui, k: &Tok, id: &str, label: Option<&str>, tip: &str, on: bool, gate: &Gate) -> egui::Response {
+    let color = if gate.open() { k.dim } else { k.disabled };
     let bg = ui.painter().add(egui::Shape::Noop);
     let resp = blank_btn(ui, k, color, label, ARROW);
     if on {
@@ -144,7 +145,7 @@ pub(super) fn menu_btn(ui: &mut Ui, k: &Tok, id: &str, label: Option<&str>, tip:
     paint_command(ui.painter(), icon_rect(resp.rect), id, color, color);
     syslook::chevron(ui.painter(), pos2(resp.rect.right() - 9.0, resp.rect.center().y), color);
     let tip = if tip.is_empty() { name_of(id) } else { keys(crate::i18n::tr(tip)) };
-    if label.is_some() { resp.tip(tip) } else { resp.tip_icon(tip) }
+    syslook::explain(resp, gate, Some(name_of(id)), &tip, label.is_none())
 }
 
 /// Hinweis eines Befehls mit Tastenkürzel, wo es eins gibt (deutscher Schlüssel)
@@ -175,27 +176,26 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
         egui::Popup::context_menu(&resp).show(|ui| item_menu(app, ui, index));
         return;
     }
-    let (on, enabled) = (app.command_on(id), app.command_enabled(id));
-    let color = if enabled { k.dim } else { k.disabled };
+    let (on, gate) = (app.command_on(id), app.gate(id));
     let label = labels.then(|| name_of(id));
     let label = label.as_deref();
     if id.starts_with("menu.") {
-        let r = ui.scope(|ui| if enabled { show_menu(app, ui, k, id, label) } else { drop(menu_btn(ui, k, id, label, "", false, false)) }).response;
+        let r = ui.scope(|ui| if gate.open() { show_menu(app, ui, k, id, label) } else { drop(menu_btn(ui, k, id, label, "", false, &gate)) }).response;
         // Felder und Menüs behalten ihren Linksklick; der Rechtsklick zählt auf der ganzen Fläche
         let open = ui.input(|i| i.pointer.secondary_clicked() && i.pointer.interact_pos().is_some_and(|p| r.rect.contains(p)));
         egui::Popup::from_response(&r).id(r.id.with("anpassen")).open_memory(open.then_some(egui::SetOpenCommand::Bool(true))).at_pointer_fixed().kind(egui::PopupKind::Menu).layout(egui::Layout::top_down_justified(egui::Align::Min)).show(|ui| item_menu(app, ui, index));
         return;
     }
     if id == "file.recent" {
-        recent_button(app, ui, k, index, label, color, enabled);
+        recent_button(app, ui, k, index, label, &gate);
         return;
     }
     let bg = ui.painter().add(egui::Shape::Noop);
-    let resp = command_btn(ui, k, id, color, label);
+    let resp = command_btn(ui, k, id, &gate, label);
     if on {
         ui.painter().set(bg, egui::Shape::rect_filled(resp.rect, 4.0, k.pressed));
     }
-    if resp.clicked() && enabled {
+    if resp.clicked() && gate.open() {
         app.run(id);
     }
     egui::Popup::context_menu(&resp).show(|ui| item_menu(app, ui, index));
@@ -205,8 +205,9 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
 }
 
 /// „Zuletzt geöffnete Mindmaps“: der ganze Knopf klappt die Liste auf.
-fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: Option<&str>, color: Color32, enabled: bool) {
+fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: Option<&str>, gate: &Gate) {
     let id = "file.recent";
+    let color = if gate.open() { k.dim } else { k.disabled };
     let font = FontId::proportional(13.0);
     let lw = label.map_or(0.0, |l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), color).size().x + 6.0);
     let (r, resp) = ui.allocate_exact_size(vec2(BTN + lw + ARROW, BTN_H), Sense::click());
@@ -216,8 +217,8 @@ fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: 
         ui.painter().text(pos2(r.left() + BTN - 1.0, r.center().y), Align2::LEFT_CENTER, l, font, color);
     }
     syslook::chevron(ui.painter(), pos2(r.right() - 10.0, r.center().y), color);
-    let resp = if label.is_some() { resp.tip(keys(tip(id))) } else { resp.tip_icon(keys(tip(id))) };
-    if enabled {
+    let resp = syslook::explain(resp, gate, Some(name_of(id)), &name_of(id), label.is_none());
+    if gate.open() {
         syslook::popup(&resp).show(|ui| app.recent_menu(ui));
     }
     // eigene Kennung, sonst schließt das Kontextmenü die Liste im selben Bild wieder

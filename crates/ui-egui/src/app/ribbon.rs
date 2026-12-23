@@ -221,19 +221,20 @@ pub(super) const ICON_SMALL: f32 = 20.0;
 const ICON_BIG: f32 = 30.0;
 
 /// Große Schaltfläche: Icon oben, Beschriftung (ein- oder zweizeilig) darunter.
-pub(super) fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
-    big_with(ui, k, icon, label, tip, (on, enabled), false)
+pub(super) fn big(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, gate: impl Into<Gate>) -> egui::Response {
+    big_with(ui, k, icon, label, tip, (on, gate.into()), false)
 }
 
 /// Große Schaltfläche, die ein Menü öffnet: Winkel rechts neben dem Symbol wie in Word.
-pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
-    big_with(ui, k, icon, label, tip, (on, enabled), true)
+pub(super) fn big_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, gate: impl Into<Gate>) -> egui::Response {
+    big_with(ui, k, icon, label, tip, (on, gate.into()), true)
 }
 
-fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
-    if let Some(r) = quick::solo(ui, k, tip, on, enabled) {
+fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gate): (bool, Gate), menu: bool) -> egui::Response {
+    if let Some(r) = quick::solo(ui, k, tip, on, &gate) {
         return r;
     }
+    let enabled = gate.open();
     let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
@@ -259,31 +260,35 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabl
     if menu {
         syslook::chevron(p, at + vec2(ICON_BIG / 2.0 + 7.0, 0.0), c);
     }
-    resp.tip(tip)
+    syslook::explain(resp, &gate, syslook::button_name(label, tip), tip, false)
 }
 
 /// Schmaler Pfeil neben einer kleinen Schaltfläche; öffnet deren Menü (wie der geteilte Knopf in Word).
-pub(super) fn menu_arrow(ui: &mut Ui, k: &Tok, tip: &str) -> egui::Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(14.0, 24.0), Sense::click());
-    paint_fill(ui, r, 4.0, &resp, k, false, true);
-    syslook::chevron(ui.painter(), r.center() + vec2(0.0, 0.5), k.text);
-    resp.tip_icon(crate::i18n::tr(tip))
+pub(super) fn menu_arrow(ui: &mut Ui, k: &Tok, tip: &str, gate: impl Into<Gate>) -> egui::Response {
+    let gate = gate.into();
+    let on = gate.open();
+    let (r, resp) = ui.allocate_exact_size(vec2(14.0, 24.0), if on { Sense::click() } else { Sense::hover() });
+    paint_fill(ui, r, 4.0, &resp, k, false, on);
+    syslook::chevron(ui.painter(), r.center() + vec2(0.0, 0.5), if on { k.text } else { k.disabled });
+    let tip = crate::i18n::tr(tip);
+    syslook::explain(resp, &gate, syslook::button_name("", tip), tip, true)
 }
 
 /// Kleine Schaltfläche: Icon links, Beschriftung rechts.
-pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
-    small_with(ui, k, icon, label, tip, (on, enabled), false)
+pub(super) fn small(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, gate: impl Into<Gate>) -> egui::Response {
+    small_with(ui, k, icon, label, tip, (on, gate.into()), false)
 }
 
 /// Kleine Schaltfläche, die ein Menü öffnet: mit Winkel am Ende wie in Word.
-pub(super) fn small_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, enabled: bool) -> egui::Response {
-    small_with(ui, k, icon, label, tip, (on, enabled), true)
+pub(super) fn small_menu(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, on: bool, gate: impl Into<Gate>) -> egui::Response {
+    small_with(ui, k, icon, label, tip, (on, gate.into()), true)
 }
 
-fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, enabled): (bool, bool), menu: bool) -> egui::Response {
-    if let Some(r) = quick::solo(ui, k, tip, on, enabled) {
+fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gate): (bool, Gate), menu: bool) -> egui::Response {
+    if let Some(r) = quick::solo(ui, k, tip, on, &gate) {
         return r;
     }
+    let enabled = gate.open();
     let key = label;
     let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
     let font = FontId::proportional(12.5);
@@ -311,11 +316,7 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, ena
     if menu {
         syslook::chevron(p, pos2(rect.right() - if label.is_empty() { 6.0 } else { 8.0 }, rect.center().y + 0.5), c);
     }
-    if label.is_empty() {
-        resp.tip_icon(tip)
-    } else {
-        resp.tip(tip)
-    }
+    syslook::explain(resp, &gate, syslook::button_name(label, tip), tip, label.is_empty())
 }
 
 /// Kontrollkästchen im Menüband (wie Lineal oder Gitternetzlinien im Register Ansicht von Word):
@@ -325,7 +326,8 @@ pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
 }
 
 /// Wie `check`, aber ausgegraut, solange die Einstellung nicht gilt (z. B. Heftrand ohne Rahmen).
-pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: bool) -> bool {
+pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, gate: impl Into<Gate>) -> bool {
+    let gate = gate.into();
     let key = label;
     let (label, tip) = (crate::i18n::tr(label), keys(tip));
     let mut v = on;
@@ -333,12 +335,12 @@ pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, enabled: b
         .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
             ui.set_min_height(SMALL_H);
             ui.add_space(4.0);
-            ui.add_enabled_ui(enabled, |ui| ui.add(syslook::Check::new(&mut v, label).grey())).inner
+            ui.add_enabled_ui(gate.open(), |ui| ui.add(syslook::Check::new(&mut v, label).grey())).inner
         })
         .inner;
     keytips::register(ui.ctx(), label, resp.rect);
     quick::note(ui, key, Icon::Settings, resp.rect);
-    resp.tip(tip).changed()
+    syslook::explain(resp, &gate, syslook::button_name(label, ""), &tip, false).changed()
 }
 
 /// Welche Gruppen eines Registers gerade gezeichnet werden: alle, nur die vorderen (Zeile im

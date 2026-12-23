@@ -138,6 +138,10 @@ pub(super) struct Behaviour {
     pub(super) tip_icons: bool,
     /// Sekunden, die die Maus bis zum Infotext ruhen muss (0–3)
     pub(super) tip_delay: f32,
+    /// Hinweis einblenden, wenn eine Funktion gerade nicht geht
+    pub(super) hints: bool,
+    /// Sekunden, die er stehen bleibt; 0 = bis zum Schließen
+    pub(super) hint_secs: u32,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
@@ -163,6 +167,8 @@ impl Default for Behaviour {
             tip_buttons: true,
             tip_icons: true,
             tip_delay: 0.6,
+            hints: true,
+            hint_secs: notice::SECS,
             open_pdf: true,
             save_dir: None,
         }
@@ -183,6 +189,9 @@ impl Behaviour {
         self.recent_max = self.recent_max.min(50);
         self.undo_max = self.undo_max.clamp(10, 1000);
         self.tip_delay = self.tip_delay.clamp(0.0, 3.0);
+        if !notice::TIMES.iter().any(|t| t.0 == self.hint_secs) {
+            self.hint_secs = notice::SECS;
+        }
         self
     }
 
@@ -229,6 +238,7 @@ impl Mindfrei {
         let params = if one { json!({"text": t, "as": "one"}) } else { json!({"text": t}) };
         if let Some(v) = self.exec("edit.paste", params) {
             self.status = format!("{} eingefügt", v["inserted"]);
+            self.center_on = Some(self.s.sel);
         }
     }
 

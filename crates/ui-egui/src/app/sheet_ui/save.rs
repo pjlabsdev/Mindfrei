@@ -12,7 +12,7 @@ pub(super) fn window(app: &mut Mindfrei, ctx: &egui::Context, name: &mut String,
     let (list, _) = load();
     let exists = list.iter().any(|t| !t.builtin && t.name.eq_ignore_ascii_case(name.trim()));
     let ok = !name.trim().is_empty();
-    let r = Dialog::new(tr("Als Vorlage speichern")).width(580.0).no_enter().button_if("Speichern", Role::Default, ok).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+    let r = Dialog::new(tr("Als Vorlage speichern")).width(580.0).no_enter().button_if("Speichern", Role::Default, gate(ok, gates::NO_NAME)).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
         ui.horizontal_top(|ui| {
             // Vorschau des Blatts, wie es gespeichert wird
             let (rect, _) = ui.allocate_exact_size(vec2(210.0, 160.0), Sense::hover());

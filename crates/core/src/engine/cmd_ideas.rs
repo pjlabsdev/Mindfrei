@@ -17,7 +17,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 return Err("nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben".into());
             }
             let index = p.get("index").map(|v| {
-                v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index muss eine nichtnegative ganze Zahl sein")
+                v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("`index` muss eine ganze Zahl ab 0 sein")
             }).transpose()?;
             let col = column_ref(s, p.get("column"), "Neu")?;
             if s.map.nodes[id].parent != Some(col) && !s.map.reparent(id, col) {

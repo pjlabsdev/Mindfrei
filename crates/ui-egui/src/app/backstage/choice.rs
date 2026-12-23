@@ -61,15 +61,15 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         crate::app::syslook::field_row(ui, |ui| {
             ui.sys_radio_value(&mut c.only_selected, false, tr("Alles"));
             let label = if branches.len() > 1 { trf("Ausgewählte Äste ({})", &[&branches.len()]) } else { tr("Ausgewählter Ast").to_string() };
-            ui.add_enabled_ui(!branches.is_empty(), |ui| {
-                ui.sys_radio_value(&mut c.only_selected, true, label).on_hover_text(tr("Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten")).on_disabled_hover_text(tr("Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen"));
+            ui.gated(gate(!branches.is_empty(), "Dafür zuerst auf der Arbeitsfläche einen Punkt auswählen"), "Ausgewählter Ast", |ui| {
+                ui.sys_radio_value(&mut c.only_selected, true, label).on_hover_text(tr("Nur die auf der Arbeitsfläche ausgewählten Punkte mit ihren Unterpunkten"));
             });
         });
         ui.end_row();
 
         if app.s.map.page_count() > 1 {
             ui.label(tr("Seiten"));
-            ui.add_enabled_ui(!c.only_selected, |ui| pages(app, ui, &mut c.pages));
+            ui.gated(gate(!c.only_selected, "Die ausgewählten Äste stehen alle auf der gezeigten Seite. Für andere Seiten „Alles“ wählen."), "Seiten", |ui| pages(app, ui, &mut c.pages));
             ui.end_row();
         }
 

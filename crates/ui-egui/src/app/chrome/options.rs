@@ -51,7 +51,7 @@ static ALL: LazyLock<List> = LazyLock::new(|| {
     table_options(&mut l);
     for g in mindfrei_core::model::ICON_GROUPS {
         for (name, label) in g.icons {
-            l.add(format!("Symbol: {label}"), format!("node.icon.{name}"), Do::Map("node.icon", json!({"icon": name})));
+            l.add(format!("Symbol: {label}"), format!("node.icon.{name}"), Do::Own);
         }
     }
     for (name, label) in crate::media::CLIPARTS {

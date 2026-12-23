@@ -29,9 +29,9 @@ impl Mindfrei {
         let r = super::super::dialog::Dialog::new(crate::i18n::tr("Formel"))
             .width(440.0)
             .no_enter()
-            .button_if("OK", super::super::dialog::Role::Default, parsed.is_ok())
+            .button_if("OK", super::super::dialog::Role::Default, gate(parsed.is_ok(), "Die Formel hat einen Fehler, die Vorschau zeigt ihn"))
             .button("Abbrechen", super::super::dialog::Role::Cancel)
-            .button_if("Formel entfernen", super::super::dialog::Role::Aside, had)
+            .button_if("Formel entfernen", super::super::dialog::Role::Aside, gate(had, "Der Punkt hat noch keine Formel"))
             .show(ctx, |ui| {
                 ui.label(RichText::new(crate::i18n::tr("TeX-Schreibweise, z. B. \\frac{a}{b}, x^2, \\sqrt{2}, \\sum_{i=1}^{n}")).color(k.dim).size(12.0));
                 ui.add_space(4.0);
@@ -71,7 +71,7 @@ impl Mindfrei {
                         ui.painter().text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr("Vorschau"), FontId::proportional(13.0), k.dim);
                     }
                     Err(e) => {
-                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, e, FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
+                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr_dyn(e), FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
                     }
                 }
             });

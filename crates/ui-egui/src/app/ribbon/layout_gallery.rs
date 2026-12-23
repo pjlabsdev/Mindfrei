@@ -17,7 +17,7 @@ pub(super) fn layout_groups() -> Vec<(&'static str, Vec<LayoutKind>)> {
 
 /// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle Anordnungen.
 pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
-    if let Some(r) = quick::solo(ui, k, "Alle 31 Anordnungen zeigen", false, true) {
+    if let Some(r) = quick::solo(ui, k, "Alle 31 Anordnungen zeigen", false, &Gate::OPEN) {
         return r;
     }
     let label = crate::i18n::tr("Weitere");

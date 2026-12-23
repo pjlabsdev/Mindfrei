@@ -184,7 +184,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 }
                 for id in ids_param(s, p)? {
                     if s.map.nodes[id].locked() {
-                        return Err("der Punkt ist gesperrt".into());
+                        return Err(crate::engine::LOCKED.into());
                     }
                     let t = list_format(&s.map.nodes[id].note, style);
                     s.map.nodes[id].note = t;
@@ -204,7 +204,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 if let Some(Json::Array(gs)) = p.get("groups") {
                     let mut out = Vec::new();
                     for g in gs {
-                        let name = clean(g.get("name").and_then(Json::as_str).ok_or("Gruppe ohne name")?);
+                        let name = clean(g.get("name").and_then(Json::as_str).ok_or("Gruppe ohne Namen")?);
                         if name.is_empty() {
                             return Err("Gruppe ohne Namen".into());
                         }

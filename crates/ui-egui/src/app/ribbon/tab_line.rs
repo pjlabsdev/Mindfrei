@@ -6,7 +6,6 @@ use serde_json::json;
 
 pub(super) fn tab_line(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some(i) = app.picked_arrow() else { return };
-    let bent = app.s.map.arrows[i].bend.is_some();
     let lk = ArrowLook::of(&app.s.map.arrows[i]);
 
     group(ui, k, "Linie", |ui| {
@@ -27,13 +26,13 @@ pub(super) fn tab_line(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Anordnen", |ui| {
         column(ui, |ui| {
-            if small(ui, k, Icon::LineFront, "In den Vordergrund", "Linie und Beschriftung über Themen und Text legen", false, lk.back).clicked() {
+            if small(ui, k, Icon::LineFront, "In den Vordergrund", "Linie und Beschriftung über Themen und Text legen", false, app.gate("arrow.front")).clicked() {
                 app.run("arrow.front");
             }
-            if small(ui, k, Icon::LineBack, "In den Hintergrund", "Linie hinter Themen und Text legen, damit sie nichts verdeckt", false, !lk.back).clicked() {
+            if small(ui, k, Icon::LineBack, "In den Hintergrund", "Linie hinter Themen und Text legen, damit sie nichts verdeckt", false, app.gate("arrow.back")).clicked() {
                 app.run("arrow.back");
             }
-            if small(ui, k, Icon::ResetLine, "Linienform zurücksetzen", "Diese Linie wieder automatisch führen", false, bent).clicked() {
+            if small(ui, k, Icon::ResetLine, "Linienform zurücksetzen", "Diese Linie wieder automatisch führen", false, app.gate("arrow.resetBend")).clicked() {
                 app.run("arrow.resetBend");
             }
         });
@@ -51,9 +50,8 @@ pub(super) fn tab_line(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Aussehen der ausgewählten Beziehung; ohne Auswahl sind die Menüs grau
-fn picked_look(app: &Mindfrei) -> (Option<usize>, ArrowLook) {
-    let i = app.picked_arrow();
-    (i, i.map(|i| ArrowLook::of(&app.s.map.arrows[i])).unwrap_or_default())
+fn picked_look(app: &Mindfrei) -> ArrowLook {
+    app.picked_arrow().map(|i| ArrowLook::of(&app.s.map.arrows[i])).unwrap_or_default()
 }
 
 pub(in crate::app) const LINE_SHAPES: [(&str, &str, LineShape); 3] = [("Gebogen", "curve", LineShape::Curve), ("Gerade", "straight", LineShape::Straight), ("Gewinkelt", "elbow", LineShape::Elbow)];
@@ -61,8 +59,8 @@ pub(in crate::app) const LINE_WIDTHS: [f32; 7] = [0.5, 1.0, 1.6, 2.0, 3.0, 5.0, 
 pub(in crate::app) const LINE_DASHES: [(&str, Dash); 3] = [("Durchgezogen", Dash::Solid), ("Gestrichelt", Dash::Dash), ("Gepunktet", Dash::Dot)];
 
 pub(in crate::app) fn line_shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let (i, lk) = picked_look(app);
-    let b = small_menu(ui, k, Icon::LineCurve, "Form", "Verlauf der Beziehungslinie", false, i.is_some());
+    let lk = picked_look(app);
+    let b = small_menu(ui, k, Icon::LineCurve, "Form", "Verlauf der Beziehungslinie", false, app.gate("menu.relationShape"));
     crate::app::syslook::popup(&b).show(|ui| {
         for (label, id, shape) in LINE_SHAPES {
             if ui.selectable_label(lk.shape == shape, crate::i18n::tr(label)).clicked() {
@@ -76,15 +74,15 @@ pub(in crate::app) fn line_shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
 pub(in crate::app) fn line_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let i = app.picked_arrow();
     let color = i.and_then(|i| app.s.map.arrows[i].color.clone());
-    let b = small_menu(ui, k, Icon::PenColor, "Farbe", "Farbe der Beziehungslinie", color.is_some(), i.is_some());
+    let b = small_menu(ui, k, Icon::PenColor, "Farbe", "Farbe der Beziehungslinie", color.is_some(), app.gate("menu.relationColor"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         app.color_menu(ui, ColorTarget::Exec("arrow.set", "color", json!({"index": i})), color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
     });
 }
 
 pub(in crate::app) fn line_width_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let (i, lk) = picked_look(app);
-    let b = small_menu(ui, k, Icon::LineStraight, "Stärke", "Stärke und Strichart der Beziehungslinie", false, i.is_some());
+    let lk = picked_look(app);
+    let b = small_menu(ui, k, Icon::LineStraight, "Stärke", "Stärke und Strichart der Beziehungslinie", false, app.gate("menu.relationWidth"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Stärke"));
         ui.horizontal(|ui| {

@@ -74,11 +74,10 @@ pub(super) fn tab_grid(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Neue Maps", |ui| {
         column(ui, |ui| {
-            if small(ui, k, Icon::Save, "Als Standard", "Dieses Raster für alle neuen Maps verwenden", false, !app.grid_is_default()).clicked() {
+            if small(ui, k, Icon::Save, "Als Standard", "Dieses Raster für alle neuen Maps verwenden", false, app.gate("grid.default")).clicked() {
                 app.run("grid.default");
             }
-            let plain = shown && g == GridSetup::default();
-            if small(ui, k, Icon::Undo, "Zurücksetzen", "Raster dieser Map auf die Werte ab Werk setzen: Punkte, 10 mm, ohne Einrasten", false, !plain).clicked() {
+            if small(ui, k, Icon::Undo, "Zurücksetzen", "Raster dieser Map auf die Werte ab Werk setzen: Punkte, 10 mm, ohne Einrasten", false, app.gate("grid.reset")).clicked() {
                 app.run("grid.reset");
             }
         });

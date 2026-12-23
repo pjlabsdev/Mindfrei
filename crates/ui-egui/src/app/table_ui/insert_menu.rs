@@ -47,13 +47,12 @@ pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
     }
     ui.add_space(4.0);
     ui.separator();
-    let has_text = app.s.map.nodes.get(app.s.sel).is_some_and(|n| n.table.is_none() && !n.text.trim().is_empty());
-    for (icon, label, id, ok) in [
-        (Icon::Table, "Tabelle einfügen …", "table.insertDialog", true),
-        (Icon::TableDraw, "Tabelle zeichnen", "table.draw", true),
-        (Icon::TableText, "Text in Tabelle umwandeln …", "table.fromTextDialog", has_text),
+    for (icon, label, id) in [
+        (Icon::Table, "Tabelle einfügen …", "table.insertDialog"),
+        (Icon::TableDraw, "Tabelle zeichnen", "table.draw"),
+        (Icon::TableText, "Text in Tabelle umwandeln …", "table.fromTextDialog"),
     ] {
-        if item(ui, &k, icon, label, ok).clicked() {
+        if item(ui, &k, icon, label, app.gate(id)).clicked() {
             app.run(id);
             ui.close();
         }
@@ -74,8 +73,8 @@ pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
 }
 
 /// Menüeintrag mit Symbol.
-pub(super) fn item(ui: &mut Ui, _k: &Tok, icon: Icon, label: &str, enabled: bool) -> egui::Response {
-    crate::app::syslook::icon_item(ui, icon, label, enabled)
+pub(super) fn item(ui: &mut Ui, _k: &Tok, icon: Icon, label: &str, gate: impl Into<Gate>) -> egui::Response {
+    crate::app::syslook::icon_item(ui, icon, label, gate)
 }
 
 /// Schnelltabelle mit Vorschau.
@@ -129,7 +128,7 @@ impl Mindfrei {
         let mut steps = Vec::new();
         let next = self.s.map.nodes.len();
         let mut id = self.s.sel;
-        if self.nothing_selected() {
+        if self.no_topic() {
             steps.push(("node.addFloating", json!({})));
             id = next;
         }
@@ -143,9 +142,7 @@ impl Mindfrei {
         if let Some(t) = texts {
             steps.push(("node.table", json!({"id": id, "cells": t.cells, "format": t.fmt.encode()})));
         }
-        if !self.exec_steps(crate::i18n::tr("Tabelle einfügen"), steps) {
-            return None;
-        }
+        self.exec_steps(crate::i18n::tr("Tabelle einfügen"), steps)?;
         self.view = View::Map;
         self.reveal(id);
         self.center_on = Some(id);
@@ -159,7 +156,7 @@ impl Mindfrei {
     pub(in crate::app) fn show_preview(&mut self) -> Option<NodeId> {
         let (rows, cols) = self.tbl.preview.take()?;
         let id = self.s.sel;
-        if self.nothing_selected() {
+        if self.no_topic() {
             return None;
         }
         let n = self.s.map.nodes.get_mut(id).filter(|n| n.alive && n.table.is_none())?;

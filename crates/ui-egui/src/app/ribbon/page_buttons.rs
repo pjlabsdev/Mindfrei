@@ -50,8 +50,9 @@ pub(super) fn paper_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::p
 /// Fixieren, neu ausrichten und Verhalten des Blatts.
 pub(super) fn sheet_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let mut fixed = ps.fixed;
-    let can = ps.canvas && !ps.fit_one && !ps.fit_width;
-    if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).tip(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
+    let g = app.gate("paper.fix");
+    let can = g.open();
+    if ui.add_gated(g, "Blatt fixieren", crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).tip(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
         app.run("paper.fix");
     }
     if can && ps.fixed {
@@ -68,7 +69,7 @@ pub(super) fn sheet_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &cra
             }
         }
     }
-    if ui.add_enabled(can && ps.fixed, egui::Button::new(crate::i18n::tr("Blatt neu an der Map ausrichten"))).clicked() {
+    if ui.button_if(app.gate("paper.realign"), "Blatt neu an der Map ausrichten").clicked() {
         app.run("paper.realign");
     }
 }
@@ -199,7 +200,7 @@ pub(in crate::app) fn page_number_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
         if r.inner.changed() {
             ui.data_mut(|d| d.insert_temp(id, total));
         }
-        if ui.add_enabled(on, egui::Button::new(crate::i18n::tr("Seitenzahlen entfernen"))).clicked() {
+        if ui.button_if(app.gate("paper.pageNumberNone"), "Seitenzahlen entfernen").clicked() {
             app.run("paper.pageNumberNone");
         }
     });

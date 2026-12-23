@@ -75,6 +75,7 @@ pub fn sync_recent(files: &[String]) {
             let _ = menu.append(&PredefinedMenuItem::separator());
             let _ = menu.append(&MenuItem::with_id("recent/clear", crate::i18n::tr("Liste leeren"), true, None));
         }
+        // ohne Hinweis: Das leere Untermenü geht auch in anderen Programmen nicht auf
         menu.set_enabled(!files.is_empty());
         *shown = files.to_vec();
     });

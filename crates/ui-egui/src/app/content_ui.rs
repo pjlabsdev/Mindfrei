@@ -102,7 +102,7 @@ impl Mindfrei {
             let valid = when(&at).is_some();
             let r = Dialog::new(tr("Erinnerung"))
                 .width(320.0)
-                .button_if("OK", Role::Default, valid)
+                .button_if("OK", Role::Default, gate(valid, "Bitte als TT.MM.JJJJ HH:MM eingeben"))
                 .button("Abbrechen", Role::Cancel)
                 .button("Erinnerung löschen", Role::Aside)
                 .show(ctx, |ui| {
@@ -214,18 +214,8 @@ impl Mindfrei {
             return;
         }
         for (t, n) in tags {
-            if ui.add_enabled(n > 0, egui::Button::new(format!("{t}  ({n})"))).clicked() {
-                if let Some(v) = self.exec("select.tag", json!({"tag": t})) {
-                    let ids: Vec<NodeId> = v["ids"].as_array().map(|a| a.iter().filter_map(|x| x.as_u64()).map(|x| x as NodeId).collect()).unwrap_or_default();
-                    if let Some(&first) = ids.first() {
-                        for &i in &ids {
-                            self.reveal(i);
-                        }
-                        self.s.sel = first;
-                        self.multi = ids[1..].iter().copied().collect();
-                        self.center_on = Some(first);
-                    }
-                }
+            if ui.add_gated(gate(n > 0, "Kein Punkt trägt diesen Tag"), &t, egui::Button::new(format!("{t}  ({n})"))).clicked() {
+                self.select_by("tags.manage", "select.tag", json!({"tag": t}));
                 ui.close();
             }
         }

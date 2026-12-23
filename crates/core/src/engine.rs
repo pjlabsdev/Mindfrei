@@ -12,6 +12,7 @@ use serde_json::{json, Value as Json};
 use std::path::PathBuf;
 
 mod session;
+mod reasons;
 mod history;
 mod clip;
 mod clipboard;
@@ -127,6 +128,8 @@ pub struct Session {
     pub password: Option<String>,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
     pub new_document: bool,
+    /// Der letzte Befehl sollte etwas ändern und hat es nicht getan: seine Kennung und sein Punkt
+    unchanged: Option<(&'static str, NodeId)>,
     /// Datei und Prüfsumme ihres Inhalts, wie sie zuletzt gelesen oder geschrieben wurde: schützt
     /// Änderungen anderer Programme beim Speichern.
     pub disk: Option<(PathBuf, u64)>,
@@ -209,6 +212,8 @@ mod depth_tests;
 
 #[cfg(test)]
 mod many_tests;
+#[cfg(test)]
+mod order_tests;
 
 #[cfg(test)]
 mod validation_tests;

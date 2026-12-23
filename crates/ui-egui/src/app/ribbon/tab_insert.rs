@@ -3,17 +3,15 @@
 use super::*;
 
 pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let is_root = app.s.sel == app.s.map.root;
-    let has_kids = !app.s.map.nodes[app.s.sel].children.is_empty();
     group(ui, k, "Thema", |ui| {
-        if big(ui, k, Icon::Child, "Unterpunkt", "Unterpunkt anlegen (Tab)", false, true).clicked() {
-            app.add_child();
+        if big(ui, k, Icon::Child, "Unterpunkt", "Unterpunkt anlegen (Tab)", false, app.gate("node.child")).clicked() {
+            app.run("node.child");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, !is_root).clicked() {
-                app.add_sibling();
+            if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, app.gate("node.sibling")).clicked() {
+                app.run("node.sibling");
             }
-            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, !is_root).clicked() {
+            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, app.gate("node.before")).clicked() {
                 app.run("node.before");
             }
             if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {
@@ -25,8 +23,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("node.main");
             }
             // den ausgewählten Punkt selbst umhängen; „Hauptast“ darüber legt einen neuen an
-            let ok = app.multi.is_empty() && app.s.can("node.makeMain");
-            if small(ui, k, Icon::ToMainBranch, "Zum Hauptast", "Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen", false, ok).clicked() {
+            if small(ui, k, Icon::ToMainBranch, "Zum Hauptast", "Ausgewählten Punkt samt Unterpunkten zum Hauptast am zentralen Thema machen", false, app.gate("node.makeMain")).clicked() {
                 app.run("node.makeMain");
             }
             // nur Befehle, die Themen anlegen oder lösen; Inhalte stehen unter Inhalt › Weitere,
@@ -36,20 +33,17 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     // wie in EdrawMind: Beziehung, Umrandung, Zusammenfassung und Callout nebeneinander
     group(ui, k, crate::i18n::trc("Gruppe", "Elemente"), |ui| {
-        if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), true).clicked() {
+        if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), app.gate("arrow.start")).clicked() {
             app.run("arrow.start");
         }
         column(ui, |ui| {
-            let b = app.s.map.nodes[app.s.sel].boundary.is_some();
-            if small(ui, k, Icon::Boundary, "Umrandung", "Rahmen um den Punkt und seine Unterpunkte", b, true).clicked() {
+            if small(ui, k, Icon::Boundary, "Umrandung", "Rahmen um den Punkt und seine Unterpunkte", app.is_on("node.boundary"), app.gate("node.boundary")).clicked() {
                 app.run("node.boundary");
             }
-            let sm = app.s.map.nodes[app.s.sel].summary.is_some();
-            if small(ui, k, Icon::Summary, "Zusammenfassung", "Klammer mit Zusammenfassung neben den Unterpunkten", sm, has_kids).clicked() {
+            if small(ui, k, Icon::Summary, "Zusammenfassung", "Klammer mit Zusammenfassung neben den Unterpunkten", app.is_on("node.summary"), app.gate("node.summary")).clicked() {
                 app.run("node.summary");
             }
-            let n = &app.s.map.nodes[app.s.sel];
-            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", n.callout.is_some(), true).clicked() {
+            if small(ui, k, Icon::Callout, "Callout", "Sprechblase am Punkt", app.is_on("node.callout"), app.gate("node.callout")).clicked() {
                 app.run("node.callout");
             }
         });
@@ -57,24 +51,24 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Inhalt", |ui| {
         let n = &app.s.map.nodes[app.s.sel];
         let (has_note, has_link, has_task, has_tags) = (!n.note.is_empty(), n.link.is_some(), n.has_task(), !n.tags().is_empty());
-        if big(ui, k, Icon::Note, "Notiz", "Notiz zum Punkt schreiben", has_note, true).clicked() {
+        if big(ui, k, Icon::Note, "Notiz", "Notiz zum Punkt schreiben", has_note, app.gate("node.note")).clicked() {
             app.run("node.note");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Link, "Link", "Link oder Datei am Punkt hinterlegen", has_link, true).clicked() {
+            if small(ui, k, Icon::Link, "Link", "Link oder Datei am Punkt hinterlegen", has_link, app.gate("node.link")).clicked() {
                 app.run("node.link");
             }
-            if small(ui, k, Icon::Task, "Aufgabe", "Start, Ende, Verantwortlich, Fortschritt", has_task, true).clicked() {
+            if small(ui, k, Icon::Task, "Aufgabe", "Start, Ende, Verantwortlich, Fortschritt", has_task, app.gate("node.taskEdit")).clicked() {
                 app.run("node.taskEdit");
             }
-            if small(ui, k, Icon::Tag, "Tags", "Schlagwörter am Punkt", has_tags, true).clicked() {
+            if small(ui, k, Icon::Tag, "Tags", "Schlagwörter am Punkt", has_tags, app.gate("node.tagsEdit")).clicked() {
                 app.run("node.tagsEdit");
             }
         });
         let n = app.s.map.nodes[app.s.sel].clone();
         column(ui, |ui| {
             picture_button(app, ui, k);
-            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), true).clicked() {
+            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), app.gate("node.commentEdit")).clicked() {
                 app.run("node.commentEdit");
             }
             content_more_button(app, ui, k);
@@ -84,13 +78,11 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let n = app.s.map.nodes[app.s.sel].clone();
         table_button(app, ui, k);
         column(ui, |ui| {
-        if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), true).clicked() {
+        if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), app.gate("node.formulaEdit")).clicked() {
             app.run("node.formulaEdit");
         }
         clipart_button(app, ui, k);
-        let linked = app.s.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://")))
-            || app.s.map.pages.iter().any(|p| p.map.nodes.iter().any(|n| n.alive && n.image.as_deref().is_some_and(|i| !i.starts_with("data:") && !i.starts_with("clip:") && !i.contains("://"))));
-        if small(ui, k, Icon::Embed, "Bilder einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, linked).clicked() {
+        if small(ui, k, Icon::Embed, "Bilder einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, app.gate("file.embedImages")).clicked() {
             app.run("file.embedImages");
         }
         });
@@ -110,9 +102,8 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Format des ausgewählten Themas: Astfarbe, Markierung, Symbole (Schrift liegt wie in Word unter Start).
 pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let depth = app.s.map.depth(app.s.sel);
     group(ui, k, "Astfarbe", |ui| {
-        let all = ui.add_enabled_ui(depth >= 1, |ui| {
+        let all = ui.gated(app.gate("format.branchColor"), "Astfarbe", |ui| {
             let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
             let palette = app.branch_choices();
             ui.vertical(|ui| {
@@ -123,7 +114,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                             let hex = to_hex(c);
                             let current = app.s.map.nodes[branch].color.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&hex));
                             if swatch(ui, c, current, &hex).clicked() {
-                                app.exec("format.branchColor", serde_json::json!({"color": hex}));
+                                app.exec_sel("format.branchColor", serde_json::json!({"color": hex}));
                             }
                         }
                     });
@@ -133,11 +124,11 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         .tip(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
                         .clicked()
                     {
-                        app.exec("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
+                        app.exec_sel("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
                     app.branch_wheel(ui, branch);
-                    if small(ui, k, Icon::AutoColor, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), depth >= 1).clicked() {
-                        app.exec("format.branchColor", serde_json::json!({"color": null}));
+                    if small(ui, k, Icon::AutoColor, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), app.gate("format.branchColor")).clicked() {
+                        app.exec_sel("format.branchColor", serde_json::json!({"color": null}));
                     }
                 });
             });
@@ -171,8 +162,8 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             icons_button(app, ui, k);
-            if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, !app.s.map.nodes[app.s.sel].icons.is_empty()).clicked() {
-                app.exec("node.clearIcons", serde_json::json!({}));
+            if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, app.gate("node.clearIcons")).clicked() {
+                app.run("node.clearIcons");
             }
         });
     });
@@ -181,12 +172,12 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Ein Symbol im Menüband; Klick schaltet es am ausgewählten Punkt um.
 pub(super) fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
     let (r, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
-    let on = app.s.map.nodes[app.s.sel].icons.iter().any(|i| i == name);
-    paint_fill(ui, r, 4.0, &resp, k, on, true);
+    let id = format!("node.icon.{name}");
+    paint_fill(ui, r, 4.0, &resp, k, app.is_on(&id), true);
     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-    quick::named(ui, &format!("node.icon.{name}"), r);
+    quick::named(ui, &id, r);
     if resp.tip_icon(icon_label(name)).clicked() {
-        app.exec("node.icon", serde_json::json!({"icon": name}));
+        app.run(&id);
     }
 }
 

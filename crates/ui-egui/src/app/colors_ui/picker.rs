@@ -242,12 +242,12 @@ impl ColorDlg {
             };
             let can = known.is_none_or(|c| c.color != color);
             // Eingabetaste legt nur Neues an; Ersetzen braucht den Klick
-            if ui.add_enabled(can, egui::Button::new(tr(label))).tip(tr(tip)).clicked() || (enter && known.is_none()) {
+            if ui.button_if(gate(can, "Diese Farbe ist unter dem Namen schon gespeichert"), label).tip(tr(tip)).clicked() || (enter && known.is_none()) {
                 let r = app.color_cmd("color.save", json!({"name": name, "color": color, "replace": known.is_some()}));
                 self.done(r, Some(name.clone()));
             }
             if let Some(sel) = self.sel.clone() {
-                if ui.add_enabled(name != sel, egui::Button::new(tr("Umbenennen"))).clicked() {
+                if ui.button_if(gate(name != sel, "Zuerst einen neuen Namen eingeben"), "Umbenennen").clicked() {
                     let r = app.color_cmd("color.rename", json!({"name": sel, "to": name}));
                     self.done(r, Some(name.clone()));
                 }

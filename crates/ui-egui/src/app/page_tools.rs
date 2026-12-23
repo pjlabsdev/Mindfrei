@@ -91,7 +91,7 @@ impl Mindfrei {
                 // ohne Auswahl (oder nur mit dem zentralen Thema) die ganze Map
                 let root = self.s.map.root;
                 let ids: Vec<NodeId> = self.targets().into_iter().filter(|&i| i != root).collect();
-                let p = if ids.is_empty() || self.nothing_selected() { json!({"all": true}) } else { json!({"ids": ids}) };
+                let p = if ids.is_empty() || self.no_topic() { json!({"all": true}) } else { json!({"ids": ids}) };
                 self.align_to_grid(p);
             }
             "grid.alignAll" => self.align_to_grid(json!({"all": true})),
@@ -103,10 +103,10 @@ impl Mindfrei {
     fn align_to_grid(&mut self, p: serde_json::Value) {
         self.commit_edit();
         if let Some(v) = self.exec("grid.align", p) {
-            self.status = match v["moved"].as_u64().unwrap_or(0) {
-                0 => tr("Liegt schon am Raster").to_string(),
-                n => crate::i18n::trf("Am Raster ausgerichtet: {}", &[&n]),
-            };
+            match v["moved"].as_u64().unwrap_or(0) {
+                0 => self.no_change(gates::name_of("grid.align"), "Liegt schon am Raster"),
+                n => self.status = crate::i18n::trf("Am Raster ausgerichtet: {}", &[&n]),
+            }
         }
     }
 

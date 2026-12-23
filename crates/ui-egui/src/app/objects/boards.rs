@@ -46,7 +46,8 @@ impl Mindfrei {
             ui.painter().galley(pos2(r.left() + 9.0, r.center().y - g.size().y / 2.0), g, k.text);
             if resp.double_clicked() {
                 self.page_rename = Some((i, title.clone()));
-            } else if resp.clicked() && !on {
+            } else if (resp.clicked() || resp.secondary_clicked()) && !on {
+                // wie in Excel: der Rechtsklick zeigt die Seite, auf die sich das Menü bezieht
                 action = Some(("page.switch", json!({"index": i})));
             }
             resp.tip(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
@@ -60,16 +61,16 @@ impl Mindfrei {
                     action = Some(("page.add", json!({"copy": true, "source": i, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
                     ui.close();
                 }
-                if icon_item(ui, Icon::Outdent, "Nach links", i == cur && cur > 0).clicked() {
+                if icon_item(ui, Icon::Outdent, "Nach links", gate(i == cur && cur > 0, "Die Seite steht schon ganz links")).clicked() {
                     action = Some(("page.move", json!({"to": cur - 1})));
                     ui.close();
                 }
-                if icon_item(ui, Icon::Indent, "Nach rechts", i == cur && cur + 1 < titles.len()).clicked() {
+                if icon_item(ui, Icon::Indent, "Nach rechts", gate(i == cur && cur + 1 < titles.len(), "Die Seite steht schon ganz rechts")).clicked() {
                     action = Some(("page.move", json!({"to": cur + 1})));
                     ui.close();
                 }
                 ui.separator();
-                if icon_item(ui, Icon::Delete, "Seite löschen", titles.len() > 1).clicked() {
+                if icon_item(ui, Icon::Delete, "Seite löschen", self.gate("page.delete")).clicked() {
                     action = Some(("page.delete", json!({"index": i})));
                     ui.close();
                 }
@@ -176,7 +177,9 @@ impl Mindfrei {
                         self.board.focus_idea = false;
                     }
                     let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                    if (enter || crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Hinzufügen")).tip(crate::i18n::tr("Idee in die gewählte Gruppe legen")).clicked()) && !self.board.idea.trim().is_empty() {
+                    let written = gate(!self.board.idea.trim().is_empty(), "Zuerst links eine Idee eintippen");
+                    let add = ui.gated(written.clone(), "Hinzufügen", |ui| crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Hinzufügen"))).inner;
+                    if (add.tip(crate::i18n::tr("Idee in die gewählte Gruppe legen")).clicked() || enter) && written.open() {
                         let group = self.board.group.map(|g| json!(g)).unwrap_or(Json::Null);
                         act.push(("brainstorm.idea", json!({"text": self.board.idea.trim(), "group": group})));
                         self.board.idea.clear();

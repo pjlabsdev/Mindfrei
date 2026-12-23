@@ -101,9 +101,9 @@ thread_local! {
 
 /// Zeichnet den nächsten Knopf eines Menüband-Menüs in der Form der Symbolleiste. Gilt nur für
 /// den ersten Knopf: Schaltflächen im aufgeklappten Menü sehen aus wie immer.
-pub(in crate::app) fn solo(ui: &mut Ui, k: &Tok, tip: &str, on: bool, enabled: bool) -> Option<egui::Response> {
+pub(in crate::app) fn solo(ui: &mut Ui, k: &Tok, tip: &str, on: bool, gate: &Gate) -> Option<egui::Response> {
     let (id, label) = SOLO.take()?;
-    Some(menu_btn(ui, k, id, label.as_deref(), tip, on, enabled))
+    Some(menu_btn(ui, k, id, label.as_deref(), tip, on, gate))
 }
 
 /// Menü oder Feld der Symbolleiste zeichnen.
@@ -197,16 +197,4 @@ pub(super) fn show_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, id: &str, labe
     }
     // nichts gezeichnet: der nächste Knopf im Menüband darf davon nichts abbekommen
     SOLO.set(None);
-}
-
-impl Mindfrei {
-    /// Menüs für Bild und Tabelle brauchen eins bzw. eine; die übrigen melden sich selbst ab.
-    pub(super) fn menu_enabled(&self, id: &str) -> bool {
-        match menu_of(id).map(|m| m.2) {
-            Some("Bildformat") => self.s.map.nodes[self.s.sel].image.is_some(),
-            Some("Linienformat") => self.picked_arrow().is_some(),
-            Some("Tabellenentwurf" | "Tabellenlayout") => self.table_target().is_some(),
-            _ => true,
-        }
-    }
 }
