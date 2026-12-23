@@ -48,7 +48,7 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 
 ## Cinta y pestañas
 
-La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
+La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. Las pestañas que ya no caben en la fila están tras la flecha al final de la fila de pestañas. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.

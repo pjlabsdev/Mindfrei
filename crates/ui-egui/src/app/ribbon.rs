@@ -13,6 +13,7 @@ use super::*;
 use egui::{Align, Layout, RichText, Ui};
 
 mod bar;
+mod tabs;
 mod tab_start;
 mod tab_insert;
 mod tab_design;
@@ -27,6 +28,7 @@ mod tab_review;
 mod font_picker;
 mod style_gallery;
 pub use bar::*;
+use tabs::*;
 use tab_start::*;
 pub use tab_insert::*;
 use tab_design::*;

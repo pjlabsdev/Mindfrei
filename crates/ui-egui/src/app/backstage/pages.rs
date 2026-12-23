@@ -65,10 +65,11 @@ fn type_text(ui: &Ui, k: &Tok, r: Rect, (ext, name, desc): FileType, width: f32)
 /// Dateitypen in zwei Spalten; der gewählte ist hinterlegt. Meldet, ob einer angeklickt wurde.
 fn type_grid(ui: &mut Ui, k: &Tok, types: &[FileType], sel: &mut &'static str) -> bool {
     let mut picked = false;
+    let w = ((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).min(246.0);
     for row in types.chunks(2) {
         ui.horizontal(|ui| {
             for &(ext, name, desc) in row {
-                let (r, resp) = ui.allocate_exact_size(vec2(246.0, 58.0), Sense::click());
+                let (r, resp) = ui.allocate_exact_size(vec2(w, 58.0), Sense::click());
                 let p = ui.painter();
                 let on = *sel == ext;
                 if on {
@@ -76,7 +77,7 @@ fn type_grid(ui: &mut Ui, k: &Tok, types: &[FileType], sel: &mut &'static str) -
                 } else if resp.hovered() {
                     p.rect_filled(r, 4.0, k.hover);
                 }
-                type_text(ui, k, r, (ext, name, desc), 196.0);
+                type_text(ui, k, r, (ext, name, desc), w - 50.0);
                 if resp.clicked() {
                     *sel = ext;
                     picked = true;
@@ -146,7 +147,7 @@ pub(super) fn section(ui: &mut Ui, k: &Tok, title: &str) {
 }
 
 pub(super) fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: bool) -> egui::Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
+    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, ui.spacing().interact_size.y), Sense::click());
     if selected || resp.hovered() {
         let fill = if selected || resp.is_pointer_button_down_on() { k.pressed } else { k.hover };
         ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, fill);
