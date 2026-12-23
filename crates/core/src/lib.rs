@@ -28,6 +28,7 @@ pub mod content;
 pub mod office;
 pub mod page;
 pub mod plan;
+pub mod portable;
 pub mod review;
 pub mod route;
 pub mod sheet;

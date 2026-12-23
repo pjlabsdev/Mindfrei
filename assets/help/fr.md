@@ -682,6 +682,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
 - **Windows met en garde contre le programme d’installation.** Il n’est pas signé. Choisissez « Informations complémentaires », puis « Exécuter quand même ».
+- **Vous n’avez pas le droit d’installer des programmes sous Windows.** Utilisez la version portable (`mindfrei-windows-x86_64-portable.zip`) : décompressez-la et lancez `mindfrei.exe`. Les paramètres et les sauvegardes de secours se trouvent dans le dossier `Data` à côté du programme et le suivent, par exemple sur une clé USB.
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.
 
 ## Travailler en sécurité

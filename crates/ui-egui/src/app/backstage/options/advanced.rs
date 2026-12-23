@@ -55,6 +55,10 @@ pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
     });
+    if let Some(dir) = mindfrei_core::portable::data_dir() {
+        let text = crate::i18n::trf("Portable Version: Einstellungen liegen in {}", &[&dir.display()]);
+        ui.add(egui::Label::new(RichText::new(text).size(12.0).color(k.dim)).wrap());
+    }
 }
 
 pub(super) fn shortcuts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

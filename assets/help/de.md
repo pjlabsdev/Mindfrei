@@ -682,6 +682,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Windows warnt vor dem Installer.** Er ist nicht signiert. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.
+- **Unter Windows fehlen die Rechte zum Installieren.** Nehmen Sie die portable Version (`mindfrei-windows-x86_64-portable.zip`): entpacken und `mindfrei.exe` starten. Einstellungen und Sicherungen liegen im Ordner `Data` neben dem Programm und wandern mit, zum Beispiel auf einem USB-Stick.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.
 
 ## Sicher arbeiten

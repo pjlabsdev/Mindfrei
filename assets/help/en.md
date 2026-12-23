@@ -682,6 +682,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **Windows warns about the installer.** It is not signed. Choose “More info” and then “Run anyway”.
+- **You are not allowed to install programs on Windows.** Use the portable version (`mindfrei-windows-x86_64-portable.zip`): unzip it and start `mindfrei.exe`. Settings and recovery copies are kept in the `Data` folder next to the program and move with it, for example on a USB stick.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.
 
 ## Working safely

@@ -682,6 +682,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 - **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
 - **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
 - **O Windows alerta sobre o instalador.** Ele não é assinado. Escolha “Mais informações” e depois “Executar assim mesmo”.
+- **Você não tem permissão para instalar programas no Windows.** Use a versão portátil (`mindfrei-windows-x86_64-portable.zip`): descompacte e abra `mindfrei.exe`. As configurações e as cópias de recuperação ficam na pasta `Data` ao lado do programa e vão junto com ele, por exemplo em um pendrive.
 - **Não encontro uma função.** Pressione `Alt+Q` e digite o nome dela.
 
 ## Trabalhar com segurança
