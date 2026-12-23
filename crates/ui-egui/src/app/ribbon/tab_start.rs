@@ -45,6 +45,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.run("edit.copy");
                 }
                 let r = menu_arrow(ui, k, "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt");
+                quick::named(ui, "menu.copy", r.rect);
                 crate::app::syslook::popup(&r).show(|ui| app.copy_menu(ui));
             });
             // Format übertragen gehört in Word zur Zwischenablage
@@ -69,15 +70,8 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             // Zeile 1 wie im Menüband von GridCraft/Excel: Schriftart, Größe, größer, kleiner
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
-                let map_font = app.s.map.style.font.clone();
-                let shown = n.font.clone().or(map_font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-                if let Some(choice) = font_picker(ui, "pj_font_node", &shown, n.font.is_none(), true, true) {
-                    app.exec_sel("node.font", serde_json::json!({"family": choice}));
-                }
-                let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
-                if let Some(v) = crate::app::syslook::size_box(ui, (), pt, crate::app::syslook::Take::Keys) {
-                    app.exec_sel("node.font", serde_json::json!({"size": v}));
-                }
+                node_font_field(app, ui, "pj_font_node");
+                node_size_field(app, ui, "node");
                 if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, true).clicked() {
                     app.run("font.bigger");
                 }
@@ -85,14 +79,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.run("font.smaller");
                 }
                 // wie Word: Groß-/Kleinschreibung und Alle Formatierungen löschen in Zeile 1
-                let cc = small_menu(ui, k, Icon::ChangeCase, "", "Groß-/Kleinschreibung ändern", false, true);
-                crate::app::syslook::popup(&cc).show(|ui| {
-                    for (mode, label) in [("sentence", "Satzanfang groß."), ("lower", "kleinbuchstaben"), ("upper", "GROSSBUCHSTABEN"), ("title", "Ersten Buchstaben Groß"), ("toggle", "gROSS/kLEIN umkehren")] {
-                        if ui.button(crate::i18n::tr(label)).clicked() {
-                            app.exec_sel("node.changeCase", serde_json::json!({"mode": mode}));
-                        }
-                    }
-                });
+                case_button(app, ui, k);
                 if small(ui, k, Icon::ClearFormat, "", "Alle Formatierungen löschen", false, true).clicked() {
                     app.exec_sel("format.clear", serde_json::json!({}));
                 }
@@ -115,11 +102,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
                 }
                 ui.add_space(4.0);
-                let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
-                crate::app::syslook::popup(&hl).show(|ui| {
-                    ui.horizontal(|ui| marker_row(app, ui));
-                    app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true });
-                });
+                highlight_button(app, ui, k);
                 let script = crate::more::script_mode(&n.text);
                 for (icon, m, tip) in [(Icon::Subscript, "sub", "Tiefgestellt: Ziffern und + − = ( )"), (Icon::Superscript, "super", "Hochgestellt: Ziffern und + − = ( )")] {
                     if small(ui, k, icon, "", tip, script == m, app.cell_cursor().is_none()).clicked() {
@@ -127,10 +110,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 }
                 ui.add_space(4.0);
-                let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
-                crate::app::syslook::popup(&tc).show(|ui| {
-                    app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
-                });
+                text_color_button(app, ui, k);
             });
         });
     });
@@ -152,8 +132,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.run(&format!("align.{a}"));
                     }
                 }
-                let sp = small_menu(ui, k, Icon::LineSpacing, "", "Zeilenabstand", false, app.cell_cursor().is_none());
-                crate::app::syslook::popup(&sp).show(|ui| spacing_menu(app, ui, mindfrei_core::look::line_spacing(&n)));
+                line_spacing_button(app, ui, k);
             });
             ui.horizontal(|ui| {
                 // erster bzw. letzter Punkt einer Ebene kann nicht weiter nach oben bzw. unten
@@ -187,8 +166,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, true).clicked() {
                     app.set_fold_all(false);
                 }
-                let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
-                crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui, has_kids));
+                arrange_button(app, ui, k);
             });
         });
     });
@@ -205,8 +183,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Replace, "Ersetzen", &keys("Suchen und Ersetzen (⌘H)"), app.replace.is_some(), true).clicked() {
                 app.run("find.replace");
             }
-            let sel = small_menu(ui, k, Icon::Selection, "Auswählen", "Alles, gleiche Ebene, nächste Ebene, gleicher Typ, Ast, umkehren, Themen mit Umrandung, Notiz …", false, true);
-            crate::app::syslook::popup(&sel).show(|ui| select_menu(app, ui));
+            select_button(app, ui, k);
             if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
                 app.palette = Some(String::new());
             }
@@ -229,9 +206,11 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(super) fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
     let id = app.s.sel;
-    for (name, col) in MARKERS {
+    for (i, (name, col)) in MARKERS.into_iter().enumerate() {
         let current = app.s.map.nodes[id].background.as_deref() == col;
-        if swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)])).clicked() {
+        let r = swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)]));
+        quick::named(ui, &format!("format.marker.{i}"), r.rect);
+        if r.clicked() {
             app.exec_sel("format.marker", serde_json::json!({"color": col}));
         }
     }
@@ -273,7 +252,7 @@ pub(super) fn select_menu(app: &mut Mindfrei, ui: &mut Ui) {
 }
 
 /// Menü „Zeilenabstand“ (Start → Absatz) mit den Stufen aus Word.
-fn spacing_menu(app: &mut Mindfrei, ui: &mut Ui, cur: f32) {
+pub(super) fn spacing_menu(app: &mut Mindfrei, ui: &mut Ui, cur: f32) {
     for v in [1.0f32, 1.15, 1.5, 2.0, 2.5, 3.0] {
         let text = crate::i18n::localized(if v == 1.15 { "1.15".into() } else { format!("{v:.1}") });
         if ui.selectable_label((cur - v).abs() < 0.01, text).clicked() {

@@ -4,11 +4,13 @@ Abbrechen	Cancelar
 Ablenkungsfrei im Vollbild (F11, Esc beendet)	Pantalla completa sin distracciones (F11, Esc para salir)
 Abstand zwischen den Punkten	Espaciado entre temas
 Aktualisierung nicht möglich	No se puede actualizar
+Alle Anordnungen	Todas las disposiciones
 Alle Designs	Todos los diseños
 Alle Designvorlagen zeigen	Mostrar todas las plantillas de diseño
 Alle Symbole des Punkts entfernen	Quitar todos los iconos del tema
 Alle Tastenkürzel anzeigen	Mostrar todos los atajos de teclado
 Alle ersetzen	Reemplazar todo
+Alle Vorlagen des Schriftkopfs	Todas las plantillas del cajetín
 Alle Äste ausklappen	Expandir todas las ramas
 Alle Äste einklappen	Contraer todas las ramas
 Alles\nausklappen	Expandir\ntodo
@@ -31,6 +33,7 @@ Aufgabe	Tarea
 Aufgaben mit Start und Ende als Balken	Tareas con inicio y fin como barras
 Ausgleichen	Equilibrar
 Ausrichtung	Alineación
+Ausrichtung der Äste	Dirección de las ramas
 Ausschneiden	Cortar
 Auswahl\nzeigen	Zoom a la\nselección
 AutoSpeichern	Autoguardado
@@ -38,6 +41,72 @@ AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	Autoguardado
 Automatisch	Automático
 Bearbeiten	Editar
 Beenden	Salir
+Bild (Menü)	Imagen (menú)
+Bild in Standardgröße	Imagen en tamaño predeterminado
+Bild spiegeln	Voltear imagen
+Bildeffekt	Efecto de imagen
+Bildeffekte	Efectos de imagen
+Bildfarbe	Color de la imagen
+Bildkorrekturen	Correcciones de imagen
+Bildqualität	Calidad de la imagen
+Bildtransparenz	Transparencia de la imagen
+blau	azul
+Blätter mit Schriftkopf	Hojas con cajetín
+Dafür zuerst ein Feld des Schriftkopfs auswählen	Selecciona primero un campo del cajetín
+Druckmaßstab {}	Escala de impresión {}
+Einfügeoptionen	Opciones de pegado
+Eingerahmt	Con marco
+Farbe des Hauptasts mit allen Unterpunkten	Color de la rama principal con todos sus subtemas
+Farben der Map	Colores del mapa
+Farbige Linien ein/aus	Líneas de color sí/no
+Feld bearbeiten	Editar campo
+Feld groß	Campo grande
+Feld nach hinten	Mover campo hacia atrás
+Feld nach vorne	Mover campo hacia delante
+Feldbreite	Ancho del campo
+Felder automatisch anordnen	Ordenar campos automáticamente
+Form der Map	Forma del mapa
+Fußzeile bearbeiten	Editar pie de página
+Füllung des Themas	Relleno del tema
+gelb	amarillo
+grün	verde
+Handgezeichnet ein/aus	Dibujado a mano sí/no
+Hervorhebungsfarbe	Color de resaltado
+Hilfslinie	Guía
+Hintergrundmuster	Trama de fondo
+Höhe und Breite des Bilds in Zentimetern	Alto y ancho de la imagen en centímetros
+In der Tabelle auswählen	Seleccionar en la tabla
+In der Tabelle löschen	Eliminar en la tabla
+Kommentare löschen	Eliminar comentarios
+Kopfzeile bearbeiten	Editar encabezado
+lila	morado
+Markiert	Destacado
+Mittel	Moderado
+Ohne Rand	Sin margen
+Papierformat schließen	Cerrar formato de papel
+Papiergröße	Tamaño del papel
+Rahmen der Zellen	Bordes de las celdas
+Rahmen des Themas	Borde del tema
+Regenbogenfarben ein/aus	Colores del arcoíris sí/no
+rosa	rosa claro
+Schattierung der Zellen	Sombreado de las celdas
+Schriftart (Feld)	Fuente (cuadro)
+Schriftgröße (Feld)	Tamaño de fuente (cuadro)
+Schriftkopf ein/aus	Cajetín sí/no
+Seitenränder	Márgenes
+Seitenzahl (Menü)	Número de página (menú)
+Seitenzahl oben in der Mitte	Número de página arriba en el centro
+Seitenzahl oben links	Número de página arriba a la izquierda
+Seitenzahl oben rechts	Número de página arriba a la derecha
+Seitenzahl unten links	Número de página abajo a la izquierda
+Seitenzahl unten rechts	Número de página abajo a la derecha
+Sortieren und anordnen	Ordenar y organizar
+Spaltenbreite anpassen	Ajustar ancho de columna
+Sprache der Rechtschreibung	Idioma de la ortografía
+Stiftart	Estilo de lápiz
+Stiftstärke	Grosor del lápiz
+Tabelle (Menü)	Tabla (menú)
+Textrichtung in der Zelle	Dirección del texto en la celda
 Ungespeicherte Änderungen werden vor dem Neustart gespeichert.	Los cambios sin guardar se guardan antes de reiniciar.
 Beim Start nach Updates suchen (einmal täglich)	Buscar actualizaciones al iniciar (una vez al día)
 Beziehung	Relación
@@ -156,6 +225,15 @@ Nur die Register zeigen (Doppelklick auf ein Register)	Mostrar solo las pestaña
 Nächster Treffer	Siguiente coincidencia
 Optionen	Opciones
 Organi-\ngramm	Organi-\ngrama
+Verknüpftes Bild einbetten	Incrustar imagen vinculada
+Wasserzeichen entfernen	Quitar marca de agua
+Weitere Inhalte	Más contenidos
+Weitere Themen	Más temas
+Zeilenhöhe und Spaltenbreite der markierten Zellen	Alto de fila y ancho de columna de las celdas seleccionadas
+Zellenabstände	Márgenes de celda
+Zellinhalt löschen	Borrar contenido de las celdas
+Zitat	Cita
+Änderungen aufzeichnen und an anderen Themen wiederholen	Grabar cambios y repetirlos en otros temas
 Öffnen	Abrir
 Mindfrei ist auf dem neuesten Stand.	Mindfrei está actualizado.
 Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.	Mindfrei se cerró la última vez con cambios sin guardar.

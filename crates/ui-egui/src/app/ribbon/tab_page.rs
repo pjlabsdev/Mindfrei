@@ -78,17 +78,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("style.grid");
             }
             snap_check(app, ui);
-            let b = small_menu(ui, k, Icon::SnapGrid, "Jetzt ausrichten", "Punkte auf die nächste freie Stelle des Rasters legen", false, true);
-            crate::app::syslook::popup(&b).show(|ui| {
-                ui.set_width(260.0);
-                let some = !app.nothing_selected() && app.targets().iter().any(|&i| i != app.s.map.root);
-                if office::menu_row(ui, k, Lead::Icon(Icon::Selection), tr("Ausgewählte Punkte mit ihrem Zweig"), "", false, some).clicked() {
-                    app.run("grid.align");
-                }
-                if office::menu_row(ui, k, Lead::Icon(Icon::LayoutMind), tr("Alle Punkte der Map"), "", false, true).clicked() {
-                    app.run("grid.alignAll");
-                }
-            });
+            align_grid_button(app, ui, k);
         });
     });
     group(ui, k, "Schließen", |ui| {
@@ -101,6 +91,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Pfeil neben dem Kästchen „Raster“ im Register Ansicht: Einrasten, Rastereinstellungen, Papier.
 pub(super) fn grid_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let b = menu_arrow(ui, k, "Raster einstellen …");
+    quick::named(ui, "view.gridSettings", b.rect);
     keytips::register(ui.ctx(), tr("Raster\neinstellen"), b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(250.0);
@@ -141,17 +132,17 @@ pub(in crate::app) fn mm_text(v: f64) -> String {
 pub(super) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: std::ops::RangeInclusive<f32>) -> Option<f32> {
     let id = egui::Id::unique(("pj_mm", salt));
     let mut v: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(value);
-    let r = ui
-        .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
-            ui.set_min_height(SMALL_H);
-            ui.add_space(4.0);
-            let (cell, _) = ui.allocate_exact_size(vec2(44.0, SMALL_H), Sense::hover());
-            ui.painter().text(cell.left_center(), Align2::LEFT_CENTER, label, FontId::proportional(12.5), ui.visuals().text_color());
-            ui.spacing_mut().interact_size.y = SMALL_H - 2.0;
-            ui.spacing_mut().button_padding.y = 0.0;
-            crate::app::syslook::spin(ui, &mut v, range, 1.0, 80.0, |d| d.max_decimals(1).suffix(" mm"))
-        })
-        .inner;
+    let row = ui.allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
+        ui.set_min_height(SMALL_H);
+        ui.add_space(4.0);
+        let (cell, _) = ui.allocate_exact_size(vec2(44.0, SMALL_H), Sense::hover());
+        ui.painter().text(cell.left_center(), Align2::LEFT_CENTER, label, FontId::proportional(12.5), ui.visuals().text_color());
+        ui.spacing_mut().interact_size.y = SMALL_H - 2.0;
+        ui.spacing_mut().button_padding.y = 0.0;
+        crate::app::syslook::spin(ui, &mut v, range, 1.0, 80.0, |d| d.max_decimals(1).suffix(" mm"))
+    });
+    quick::named(ui, "menu.paperSize", row.response.rect);
+    let r = row.inner;
     if r.dragged() || r.has_focus() {
         ui.data_mut(|d| d.insert_temp(id, v));
         return None;
@@ -161,7 +152,7 @@ pub(super) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: 
 }
 
 /// Papiergröße: unbegrenzt, DIN, US und eigenes Format.
-fn size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
+pub(in crate::app) fn size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
     let name = if !ps.canvas { "Unbegrenzt" } else if ps.paper == "custom" { "Eigenes" } else { ps.paper.as_str() };
     let b = big_menu(ui, k, Icon::Paper, &format!("{}\n{}", tr("Größe"), crate::i18n::tr_dyn(name)), "Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF", false, true);
     crate::app::syslook::popup(&b).show(|ui| {
@@ -171,7 +162,7 @@ fn size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
 }
 
 /// Seitenränder: Vorlagen wie in Word, darunter eigene Werte je Seite.
-fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
+pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
     let b = big_menu(ui, k, Icon::Margins, "Seiten-\nränder", "Freier Rand um die Map: Vorlagen oder eigene Werte je Seite", false, true);
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(330.0);
@@ -203,7 +194,7 @@ fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
 }
 
 /// Papierfarbe: helle Papiertöne, freie Farbe, wie das Design, keine.
-fn color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+pub(in crate::app) fn color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let cur = app.s.map.style.background.clone();
     let b = small_menu(ui, k, Icon::Marker, "Papierfarbe", "Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche", cur.is_some(), true);
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
@@ -249,7 +240,7 @@ const PAPER_COLORS: [(&str, &str); 12] = [
 ];
 
 /// Lage des Blatts: fixieren, Verhalten beim Hinausragen und bei anderem Papier.
-fn behaviour_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
+pub(in crate::app) fn behaviour_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
     let b = small_menu(ui, k, Icon::Lock, "Blattlage", "Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt", ps.pins(), ps.canvas);
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(280.0);

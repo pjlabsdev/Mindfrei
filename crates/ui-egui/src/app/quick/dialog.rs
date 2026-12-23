@@ -257,9 +257,9 @@ fn row(ui: &mut Ui, k: &Tok, w: f32, id: &str, on: bool, used: bool) -> egui::Re
         ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, tr("<Trennzeichen>"), font, c);
         return resp;
     }
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(16.0, 16.0)), icon_of(id), c, c);
+    paint_command(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(20.0, 20.0)), id, c, if used { c } else { k.accent });
     let text = name_of(id);
-    let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, c);
+    let mut job = egui::text::LayoutJob::simple_singleline(text.clone(), font, c);
     job.wrap = egui::text::TextWrapping::truncate_at_width((w - 38.0).max(20.0));
     let g = ui.painter().layout_job(job);
     let cut = g.elided;

@@ -42,7 +42,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 - **AutoSave:** when the switch is on, Mindfrei writes every change to the open file right away. It only works for maps that already have a file.
 - **Quick access:** the commands you need most, always one click away. The small arrow next to Undo shows the history; clicking an entry undoes every step up to it.
-- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists all commands by group: add, remove, reorder, insert separators, reset, import and export as a file. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button in the ribbon: **Add to Quick Access Toolbar**.
+- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists every function with its icon by group, including single designs, colours, shapes, icons and margins as well as the menus of the ribbon: add, remove, reorder, insert separators, reset, import and export as a file. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button, box or tile in the ribbon: **Add to Quick Access Toolbar**.
 - **Title:** the file name. A dot after the name means there are unsaved changes. Maps without a file show the central topic here.
 - **Share:** export or save a copy.
 

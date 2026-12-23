@@ -112,7 +112,7 @@ fn run(seed: u64, steps: usize) {
             app.ribbon_tab = r.next(8);
         }
         if r.next(15) == 0 {
-            let (_, id) = r.of(chrome::COMMANDS);
+            let (_, id) = r.of(&chrome::COMMANDS);
             app.run(id);
         }
         for events in action(&mut r, &mut at, size) {

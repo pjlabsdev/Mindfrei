@@ -128,16 +128,14 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Makros", |ui| {
-        let on = app.s.recorder.is_some();
-        let b = big_menu(ui, k, Icon::Macro, "Makros", "Änderungen aufzeichnen und an anderen Themen wiederholen", on, true);
-        let opened = b.clicked();
-        crate::app::syslook::popup(&b).show(|ui| app.macro_menu(ui, k, opened));
+        macros_button(app, ui, k);
     });
 }
 
 /// Pfeil neben „Wochen“: „KW 52“ oder nur „52“.
 fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let b = menu_arrow(ui, k, "Beschriftung der Kalenderwochen");
+    quick::named(ui, "view.ganttWeekLabel", b.rect);
     keytips::register(ui.ctx(), tr("Beschriftung der Kalenderwochen"), b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(220.0);

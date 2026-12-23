@@ -53,7 +53,7 @@ impl Mindfrei {
     /// Eigene Tastenkürzel ansehen, aufnehmen und entfernen (im Fenster „Tastenkürzel“).
     pub(in crate::app) fn custom_keys_ui(&mut self, ui: &mut egui::Ui) {
         ui.label(egui::RichText::new(crate::i18n::tr("Eigene Tastenkürzel")).strong());
-        let names = |id: &str| super::super::chrome::COMMANDS.iter().find(|c| c.1 == id).map_or(id.to_string(), |c| crate::i18n::tr(c.0).to_string());
+        let names = |id: &str| super::super::chrome::COMMANDS.iter().find(|c| c.1 == id).map_or(id.to_string(), |c| super::super::chrome::command_name(c.0));
         let mut remove = None;
         for (i, (combo, id)) in self.custom_keys.iter().enumerate() {
             ui.horizontal(|ui| {
@@ -97,11 +97,11 @@ impl Mindfrei {
                 self.key_rec.recording = !self.key_rec.recording;
             }
             ui.add(egui::TextEdit::singleline(&mut self.key_rec.filter).hint_text(crate::i18n::tr("Befehl suchen …")).desired_width(160.0));
-            let sel = self.key_rec.cmd.and_then(|i| super::super::chrome::COMMANDS.get(i)).map_or(crate::i18n::tr("Befehl wählen").to_string(), |c| crate::i18n::tr(c.0).to_string());
+            let sel = self.key_rec.cmd.and_then(|i| super::super::chrome::COMMANDS.get(i)).map_or(crate::i18n::tr("Befehl wählen").to_string(), |c| super::super::chrome::command_name(c.0));
             let f = self.key_rec.filter.to_lowercase();
             crate::app::syslook::combo("custom_key_cmd").selected_text(sel).width(220.0).show_ui(ui, |ui| {
                 for (i, (label, _)) in super::super::chrome::COMMANDS.iter().enumerate() {
-                    let t = crate::i18n::tr(label);
+                    let t = super::super::chrome::command_name(label);
                     if f.is_empty() || t.to_lowercase().contains(&f) {
                         ui.selectable_value(&mut self.key_rec.cmd, Some(i), t);
                     }

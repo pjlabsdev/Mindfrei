@@ -64,8 +64,8 @@ impl Probe {
 
 #[test]
 fn catalog_is_consistent() {
-    let ids: std::collections::HashSet<&str> = COMMANDS.iter().map(|c| c.1).collect();
-    assert_eq!(ids.len(), COMMANDS.len(), "ein Befehl steht doppelt in der Liste");
+    let ids: std::collections::HashSet<&str> = COMMANDS.iter().map(|c| c.1).chain(MENUS.iter().map(|m| m.1)).collect();
+    assert_eq!(ids.len(), COMMANDS.len() + MENUS.len(), "ein Befehl steht doppelt in der Liste");
     let mut used: Vec<&str> = MENU.to_vec();
     for s in Source::all() {
         let c = s.commands();
@@ -78,30 +78,60 @@ fn catalog_is_consistent() {
     assert!(default.items.iter().all(|i| ids.contains(i.as_str())));
 }
 
-/// Jeder Knopf im Menüband, der zu einem Befehl führt, führt zu einem bekannten.
+/// Unterkante des Menübands im Testfenster; darunter liegen Map und Seitenleiste
+const RIBBON: f32 = 185.0;
+
+/// Alles Anklickbare im Menüband lässt sich per Rechtsklick in die Symbolleiste aufnehmen.
 #[test]
 fn ribbon_buttons_map_to_known_commands() {
     let mut p = Probe::new();
     p.w = 3000.0;
-    let mut found = 0;
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
+    let (mut found, mut open) = (0, Vec::new());
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::TB_TAB]) {
+        p.app.page_tools = tab == ribbon::PP_TAB;
+        if tab == ribbon::TB_TAB {
+            p.app.s.execute("style.paper", json!({"size": "A4", "titleBlock": {"on": true}})).unwrap();
+            p.app.run("view.titleBlock");
+        }
+        if tab == ribbon::IM_TAB {
+            let sel = p.app.s.sel;
+            p.app.s.map.nodes[sel].image = Some(crate::app::headless::sample_picture());
+        }
         if tab == ribbon::TD_TAB {
             p.app.s.execute("node.table", json!({"rows": 3, "cols": 3})).unwrap();
         }
         p.app.ribbon_tab = tab;
         p.frame(vec![]);
         p.frame(vec![]);
+        assert_eq!(p.app.ribbon_tab, tab, "Register {tab} ist nicht zu sehen");
         let notes: Vec<(egui::LayerId, Rect, String, Icon)> = p.ctx.data(|d| d.get_temp(egui::Id::unique("pj_quick_notes"))).unwrap();
-        for (_, _, label, icon) in notes {
+        // auch Felder, Kästchen und Kacheln: alles Anklickbare zwischen den Registern und der Map
+        let (top, bottom) = (notes.iter().map(|n| n.1.top()).fold(f32::MAX, f32::min), RIBBON);
+        let hidden: Vec<Rect> = p.ctx.viewport(|v| {
+            let bg = v.prev_pass.widgets.layers().filter(|(l, _)| l.order == egui::Order::Background);
+            let clickable = bg.flat_map(|(_, ws)| ws).filter(|w| w.enabled && w.sense.senses_click() && w.rect.bottom() < RIBBON);
+            clickable.map(|w| w.rect).filter(|r| r.top() >= top - 4.0 && r.bottom() <= bottom + 4.0 && !notes.iter().any(|n| n.1.contains(r.center()))).collect()
+        });
+        for r in hidden {
+            let texts: Vec<String> = p.frame(vec![]).into_iter().filter(|t| r.expand(3.0).contains(t.0.center())).map(|t| t.1).collect();
+            open.push(format!("Register {tab}: Feld {r:?} {texts:?}"));
+        }
+        // wo sich ein Knopf selbst meldet, zählt nur das
+        let own: Vec<Rect> = notes.iter().filter(|n| n.2.starts_with('=')).map(|n| n.1).collect();
+        for (_, _, label, icon) in notes.into_iter().filter(|n| n.1.bottom() < RIBBON && (n.2.starts_with('=') || !own.contains(&n.1))) {
             match command_of(tab, &label, icon) {
                 Some(id) => {
+                    if std::env::var_os("MINDFREI_VERBOSE").is_some() {
+                        eprintln!("Register {tab}: {label:?} → {id}");
+                    }
                     assert!(label_of(id).is_some(), "{label}: {id} ist unbekannt");
                     found += 1;
                 }
-                None => eprintln!("Register {tab}: {label:?} ({icon:?}) ohne Befehl"),
+                None => open.push(format!("Register {tab}: {label:?} ({icon:?})")),
             }
         }
     }
+    assert!(open.is_empty(), "ohne Befehl für den Schnellzugriff:\n{}", open.join("\n"));
     assert!(found > 90, "nur {found} Knöpfe zugeordnet");
 }
 
@@ -177,7 +207,7 @@ fn customization_file_round_trip() {
 /// Alle eigenen Zuordnungen führen zu Befehlen, die es gibt; „Kopieren“ meint im Bildformat das Bild.
 #[test]
 fn context_tabs_have_their_own_buttons() {
-    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS).chain(TABLE_BUTTONS) {
+    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS).chain(TABLE_BUTTONS).chain(SHEET_BUTTONS) {
         assert!(label_of(id).is_some(), "{id} ist unbekannt");
     }
     assert_eq!(command_of(ribbon::IM_TAB, "Kopieren", Icon::Copy), Some("image.copy"));
@@ -208,4 +238,59 @@ fn many_commands_overflow() {
             p.frame(vec![]);
         }
     }
+}
+
+/// In Leiste und Liste erkennt man jeden Eintrag am Symbol: keine zwei sehen gleich aus.
+#[test]
+fn every_command_has_its_own_symbol() {
+    let mut seen: std::collections::BTreeMap<String, Vec<&str>> = Default::default();
+    for id in Source::All.commands() {
+        seen.entry(format!("{:?}", look_of(id))).or_default().push(id);
+    }
+    let twice: Vec<_> = seen.into_iter().filter(|(k, v)| v.len() > 1 || k.contains("Icon(Command")).collect();
+    assert!(twice.is_empty(), "gleiche oder fehlende Symbole:\n{}", twice.iter().map(|(k, v)| format!("{k}: {v:?}\n")).collect::<String>());
+}
+
+/// Jedes Menü zeichnet in der Symbolleiste genau einen Knopf und lässt das Menüband in Ruhe.
+#[test]
+fn every_menu_draws_in_the_toolbar() {
+    let mut p = Probe::new();
+    p.app.s.execute("node.table", json!({"rows": 2, "cols": 2})).unwrap();
+    p.w = 2400.0;
+    p.app.quick.below = true;
+    p.app.quick.labels = true;
+    p.app.quick.items.clear();
+    let plain: Vec<String> = p.frame(vec![]).into_iter().map(|t| t.1).collect();
+    for (_, id, _) in MENUS {
+        p.app.quick.items = vec![id.to_string()];
+        p.frame(vec![]);
+        let with: Vec<String> = p.frame(vec![]).into_iter().map(|t| t.1).collect();
+        if !matches!(*id, "menu.font" | "menu.mapFont" | "menu.fontSize") {
+            assert!(with.contains(&name_of(id)), "{id} fehlt in der Leiste");
+        }
+        assert_eq!(with.len(), plain.len() + 1, "{id} verändert das Menüband");
+    }
+}
+
+/// Ein Menü in der Leiste klappt auf, führt aus und lässt sich per Rechtsklick entfernen.
+#[test]
+fn menus_open_from_the_toolbar() {
+    let mut p = Probe::new();
+    p.app.quick.below = true;
+    p.app.quick.items = vec!["menu.select".into()];
+    p.app.ribbon_tab = 7;
+    p.frame(vec![]);
+    p.press("Auswählen");
+    p.press("Alles auswählen");
+    assert!(p.app.targets().len() > 1, "nichts ausgewählt");
+    let at = p.at("Auswählen");
+    p.click(at, egui::PointerButton::Secondary);
+    p.press("Aus Symbolleiste für den Schnellzugriff entfernen");
+    assert!(p.app.quick.items.is_empty());
+}
+
+/// Jedes Design hat ein Bild; ohne Farbthema bliebe es leer.
+#[test]
+fn every_design_is_drawn() {
+    assert!(crate::theme::designs().iter().all(|d| look::design_known(d.name)), "Design ohne Farbthema");
 }

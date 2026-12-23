@@ -4,11 +4,13 @@ Abbrechen	Annuler
 Ablenkungsfrei im Vollbild (F11, Esc beendet)	Plein écran sans distraction (F11, Échap pour quitter)
 Abstand zwischen den Punkten	Espacement entre les sujets
 Aktualisierung nicht möglich	Mise à jour impossible
+Alle Anordnungen	Toutes les dispositions
 Alle Designs	Tous les designs
 Alle Designvorlagen zeigen	Afficher tous les modèles de design
 Alle Symbole des Punkts entfernen	Supprimer toutes les icônes du sujet
 Alle Tastenkürzel anzeigen	Afficher tous les raccourcis clavier
 Alle ersetzen	Tout remplacer
+Alle Vorlagen des Schriftkopfs	Tous les modèles de cartouche
 Alle Äste ausklappen	Déplier toutes les branches
 Alle Äste einklappen	Replier toutes les branches
 Alles\nausklappen	Tout\ndéplier
@@ -31,6 +33,7 @@ Aufgabe	Tâche
 Aufgaben mit Start und Ende als Balken	Tâches avec début et fin sous forme de barres
 Ausgleichen	Équilibrer
 Ausrichtung	Alignement
+Ausrichtung der Äste	Orientation des branches
 Ausschneiden	Couper
 Auswahl\nzeigen	Zoom sur la\nsélection
 AutoSpeichern	Enregistrement auto
@@ -38,6 +41,72 @@ AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	Enregistreme
 Automatisch	Automatique
 Bearbeiten	Modifier
 Beenden	Quitter
+Bild (Menü)	Image (menu)
+Bild in Standardgröße	Image à la taille par défaut
+Bild spiegeln	Retourner l’image
+Bildeffekt	Effet d’image
+Bildeffekte	Effets d’image
+Bildfarbe	Couleur de l’image
+Bildkorrekturen	Corrections de l’image
+Bildqualität	Qualité de l’image
+Bildtransparenz	Transparence de l’image
+blau	bleu
+Blätter mit Schriftkopf	Feuilles avec cartouche
+Dafür zuerst ein Feld des Schriftkopfs auswählen	Sélectionnez d’abord un champ du cartouche
+Druckmaßstab {}	Échelle d’impression {}
+Einfügeoptionen	Options de collage
+Eingerahmt	Encadré
+Farbe des Hauptasts mit allen Unterpunkten	Couleur de la branche principale avec tous ses sous-sujets
+Farben der Map	Couleurs de la carte
+Farbige Linien ein/aus	Lignes colorées oui/non
+Feld bearbeiten	Modifier le champ
+Feld groß	Grand champ
+Feld nach hinten	Reculer le champ
+Feld nach vorne	Avancer le champ
+Feldbreite	Largeur du champ
+Felder automatisch anordnen	Disposer les champs automatiquement
+Form der Map	Forme de la carte
+Fußzeile bearbeiten	Modifier le pied de page
+Füllung des Themas	Remplissage du sujet
+gelb	jaune
+grün	vert
+Handgezeichnet ein/aus	Dessiné à la main oui/non
+Hervorhebungsfarbe	Couleur de surlignage
+Hilfslinie	Repère
+Hintergrundmuster	Motif d’arrière-plan
+Höhe und Breite des Bilds in Zentimetern	Hauteur et largeur de l’image en centimètres
+In der Tabelle auswählen	Sélectionner dans le tableau
+In der Tabelle löschen	Supprimer dans le tableau
+Kommentare löschen	Supprimer les commentaires
+Kopfzeile bearbeiten	Modifier l’en-tête
+lila	violet
+Markiert	Surligné
+Mittel	Modérées
+Ohne Rand	Sans marge
+Papierformat schließen	Fermer le format du papier
+Papiergröße	Taille du papier
+Rahmen der Zellen	Bordures des cellules
+Rahmen des Themas	Bordure du sujet
+Regenbogenfarben ein/aus	Couleurs arc-en-ciel oui/non
+rosa	rose
+Schattierung der Zellen	Trame de fond des cellules
+Schriftart (Feld)	Police (zone)
+Schriftgröße (Feld)	Taille de police (zone)
+Schriftkopf ein/aus	Cartouche oui/non
+Seitenränder	Marges
+Seitenzahl (Menü)	Numéro de page (menu)
+Seitenzahl oben in der Mitte	Numéro de page en haut au centre
+Seitenzahl oben links	Numéro de page en haut à gauche
+Seitenzahl oben rechts	Numéro de page en haut à droite
+Seitenzahl unten links	Numéro de page en bas à gauche
+Seitenzahl unten rechts	Numéro de page en bas à droite
+Sortieren und anordnen	Trier et organiser
+Spaltenbreite anpassen	Ajuster la largeur des colonnes
+Sprache der Rechtschreibung	Langue de l’orthographe
+Stiftart	Style de stylo
+Stiftstärke	Épaisseur du stylo
+Tabelle (Menü)	Tableau (menu)
+Textrichtung in der Zelle	Orientation du texte dans la cellule
 Ungespeicherte Änderungen werden vor dem Neustart gespeichert.	Les modifications non enregistrées sont enregistrées avant le redémarrage.
 Beim Start nach Updates suchen (einmal täglich)	Rechercher des mises à jour au démarrage (une fois par jour)
 Beziehung	Relation
@@ -156,6 +225,15 @@ Nur die Register zeigen (Doppelklick auf ein Register)	Afficher seulement les on
 Nächster Treffer	Résultat suivant
 Optionen	Options
 Organi-\ngramm	Organi-\ngramme
+Verknüpftes Bild einbetten	Incorporer l’image liée
+Wasserzeichen entfernen	Supprimer le filigrane
+Weitere Inhalte	Plus de contenus
+Weitere Themen	Plus de sujets
+Zeilenhöhe und Spaltenbreite der markierten Zellen	Hauteur de ligne et largeur de colonne des cellules sélectionnées
+Zellenabstände	Marges de cellule
+Zellinhalt löschen	Effacer le contenu des cellules
+Zitat	Citation
+Änderungen aufzeichnen und an anderen Themen wiederholen	Enregistrer des modifications et les répéter sur d’autres sujets
 Öffnen	Ouvrir
 Mindfrei ist auf dem neuesten Stand.	Mindfrei est à jour.
 Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.	Mindfrei a été fermé la dernière fois avec des modifications non enregistrées.

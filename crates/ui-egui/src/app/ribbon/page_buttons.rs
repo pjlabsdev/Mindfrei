@@ -79,7 +79,7 @@ pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Druckmaßstab: übliche Verhältnisse, eigener Wert, auf ein Blatt verkleinern.
-pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+pub(in crate::app) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
     let sb = small_menu(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
     crate::app::syslook::popup(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
@@ -108,7 +108,7 @@ pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate:
 }
 
 /// Kopf- oder Fußzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
-pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, footer: bool) {
+pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, footer: bool) {
     use crate::page::HEADER_FIELDS;
     let (key, title, now) = if footer { ("footer", "Fußzeile", &ps.footer) } else { ("header", "Kopfzeile", &ps.header) };
     let hb = if footer {
@@ -116,7 +116,7 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
     } else {
         small_menu(ui, k, Icon::HeaderLine, title, "Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF", ps.has_header(), true)
     };
-    let id = egui::Id::unique(("pj_header_edit", footer));
+    let id = hb.id.with("pj_header_edit");
     crate::app::syslook::popup(&hb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(320.0);
         crate::app::syslook::menu_head(ui, crate::i18n::tr(title));
@@ -166,7 +166,7 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
 const PAGE_OF: [&str; 4] = ["Seite {seite} von {seiten}", "Page {seite} of {seiten}", "Página {seite} de {seiten}", "Page {seite} sur {seiten}"];
 
 /// Seitenzahl wie in Word: oben oder unten, links, Mitte oder rechts.
-pub(super) fn page_number_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
+pub(in crate::app) fn page_number_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let on = ps.header.iter().chain(&ps.footer).any(|t| t.contains("{seite}"));
     let b = small_menu(ui, k, Icon::PageNumber, "Seitenzahl", "Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF", on, true);
     crate::app::syslook::popup(&b).show(|ui| {
@@ -227,7 +227,7 @@ pub(super) fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &
 }
 
 /// Hoch, quer oder passend zur Map.
-pub(super) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+pub(in crate::app) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{Orientation, PageSetup};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let (icon, label) = match ps.orientation {
