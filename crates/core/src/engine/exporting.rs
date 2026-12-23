@@ -18,7 +18,7 @@ pub fn export_parts(s: &Session, fmt: &str, sel: &export::Selection) -> Result<V
         r(s, fmt, sel)
     } else if export::DOCUMENTS.contains(&fmt) {
         // PowerPoint zeigt ein Bild der gewählten Ansicht, wenn ein Zeichenkern da ist
-        let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", sel).ok()) } else { None };
+        let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", &sel.one_per_page()).ok()) } else { None };
         let (map, scope) = sel.apply(&s.map, true)?;
         Ok(vec![export::document(&map, fmt, scope, pngs.as_deref())?])
     } else {

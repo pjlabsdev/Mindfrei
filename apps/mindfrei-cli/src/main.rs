@@ -20,7 +20,8 @@ Verwendung:
                                                 xmind, mmap, json, km, ics, csv, enex,
                                                 png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps;
                                                 --pages all: alle Seiten (Bilder/SVG: Datei je Seite)
-                                                --view: map, gantt, outline oder kanban
+                                                --view: map, gantt, outline, kanban, brainstorm,
+                                                slides, details oder all (alles, auch alle Seiten)
                                                 --options: weitere Angaben von file.export, z. B.
                                                 '{\"branches\":[\"0\"],\"levels\":2,\"omit\":[\"notes\"]}'
   mindfrei-cli new <datei.mm> [titel] [vorlage 0-35] [--force]
@@ -155,7 +156,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "export" => {
             let mut s = open(need_file()?)?;
             let mut rest: Vec<&String> = Vec::new();
-            let mut p = json!({"pages": "current"});
+            let mut p = json!({});
             let mut it = args.iter().skip(2);
             while let Some(a) = it.next() {
                 let (key, inline) = a.split_once('=').map_or((a.as_str(), None), |(k, v)| (k, Some(v.to_string())));
