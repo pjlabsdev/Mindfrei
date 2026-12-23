@@ -287,7 +287,9 @@ impl Mindfrei {
     pub(in crate::app) fn quick_options(&mut self, ui: &mut Ui) {
         let mut e = std::mem::take(&mut self.quick_page);
         e.draft = self.quick.clone();
-        e.ui(ui, &self.custom_keys, LIST_H, 180.0);
+        // zwei Listen, dazwischen Hinzufügen/Entfernen, daneben die Pfeile
+        let w = ((ui.available_width() - 180.0) / 2.0).clamp(180.0, LIST_W);
+        e.ui(ui, &self.custom_keys, LIST_H, w);
         self.quick = e.draft.clone();
         if let Some(k) = e.keys.take() {
             self.custom_keys = k;

@@ -187,6 +187,8 @@ impl Mindfrei {
             show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
             recent_times: settings.recent_times,
+            favorites: settings.favorites,
+            show_favorites: false,
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
             confirm: false,
@@ -345,6 +347,12 @@ impl Mindfrei {
         v.selection.bg_fill = k.accent_soft;
         v.selection.stroke = Stroke::new(1.0, k.accent);
         v.hyperlink_color = k.accent;
+        // Fehler und Hinweise wie in Office: auf hellem wie dunklem Grund gut lesbar
+        (v.error_fg_color, v.warn_fg_color) = if k.dark {
+            (Color32::from_rgb(0xFF, 0x99, 0xA4), Color32::from_rgb(0xFC, 0xE1, 0x00))
+        } else {
+            (Color32::from_rgb(0xC4, 0x2B, 0x1C), Color32::from_rgb(0x9D, 0x5D, 0x00))
+        };
         v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, k.separator);
         v.widgets.inactive.weak_bg_fill = k.card;
         v.widgets.inactive.bg_fill = k.separator;

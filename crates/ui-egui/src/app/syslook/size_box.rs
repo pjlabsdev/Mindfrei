@@ -29,8 +29,9 @@ pub fn size_box(ui: &mut Ui, salt: impl egui::AsIdSalt, pt: f32, take: Take) -> 
     let mut text = ui.data(|d| d.get_temp::<String>(id)).filter(|_| typing).unwrap_or_else(|| current.clone());
     let pad = ui.spacing().button_padding;
     let h = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Button) + 2.0 * pad.y);
-    let (rect, frame) = ui.allocate_exact_size(vec2(54.0, h), Sense::hover());
     let arrow_w = ui.spacing().icon_width + pad.x;
+    // „12,5“ muss auch bei breitem Innenabstand (Seitenleiste) vor den Pfeil passen
+    let (rect, frame) = ui.allocate_exact_size(vec2((pad.x + 26.0 + arrow_w).max(54.0), h), Sense::hover());
     let text_rect = Rect::from_min_max(rect.min + vec2(pad.x, 0.0), pos2(rect.right() - arrow_w, rect.bottom()));
     let arrow_rect = Rect::from_min_max(pos2(rect.right() - arrow_w, rect.top()), rect.max);
     let fill = ui.visuals().widgets.inactive;

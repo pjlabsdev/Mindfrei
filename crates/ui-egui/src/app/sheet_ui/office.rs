@@ -55,7 +55,7 @@ pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, check
     }
     p.text(pos2(r.left() + 36.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(13.0), fg);
     if !extra.is_empty() {
-        p.text(pos2(r.right() - 10.0, r.center().y), Align2::RIGHT_CENTER, extra, FontId::monospace(11.5), k.dim);
+        p.text(pos2(r.right() - 10.0, r.center().y), Align2::RIGHT_CENTER, extra, FontId::proportional(12.0), k.dim);
     }
     resp
 }

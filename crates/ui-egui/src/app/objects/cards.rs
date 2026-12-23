@@ -96,8 +96,10 @@ impl Mindfrei {
             if let Some(e) = &end {
                 parts.push(crate::i18n::trf("bis {}", &[&draw::short_date(e)]));
             }
-            if !n.children.is_empty() {
-                parts.push(crate::i18n::trf("{} Unterpunkte", &[&n.children.len()]));
+            match n.children.len() {
+                0 => {}
+                1 => parts.push(crate::i18n::tr("1 Unterpunkt").to_string()),
+                m => parts.push(crate::i18n::trf("{} Unterpunkte", &[&m])),
             }
             if !n.note.is_empty() {
                 parts.push(crate::i18n::tr("Notiz").to_string());

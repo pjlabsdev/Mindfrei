@@ -23,7 +23,7 @@ impl Mindfrei {
             return;
         }
         let id = self.s.sel;
-        if pane_head(ui, crate::i18n::tr("Eigenschaften"), |ui| self.topic_card(ui, id)) {
+        if pane_head(ui, "Eigenschaften", |ui| self.topic_card(ui, id)) {
             self.show_panel = false;
         }
         scroll(ui, |ui| {
@@ -39,7 +39,7 @@ impl Mindfrei {
         });
     }
 
-    /// Welcher Punkt gemeint ist: Astfarbe, Text, Ebene und Zahl der Unterpunkte.
+    /// Welcher Punkt gemeint ist: Astfarbe, Text, Ebene und Zahl der Unterpunkte; bei mehreren ihre Zahl und Namen.
     fn topic_card(&self, ui: &mut egui::Ui, id: NodeId) {
         let k = ribbon::Tok::of(self.theme());
         let n = &self.s.map.nodes[id];
@@ -50,8 +50,15 @@ impl Mindfrei {
             1 => crate::i18n::tr("Hauptast").to_string(),
             _ => crate::i18n::trf("Ebene {}", &[&depth]),
         };
+        let color = draw::branch_color(&self.s.map, self.theme(), id);
+        let name = |id: NodeId| self.s.map.nodes[id].text.lines().next().unwrap_or("");
+        let all = self.targets();
+        if all.len() > 1 {
+            let names: Vec<&str> = all.iter().map(|&i| name(i)).filter(|t| !t.is_empty()).take(20).collect();
+            return parts::card(ui, &k, color, &crate::i18n::trf("{} Punkte ausgewählt", &[&all.len()]), &names.join(", "));
+        }
         let sub = format!("{kind} · {}", crate::i18n::trf("Unterpunkte: {}", &[&n.children.len()]));
-        parts::card(ui, &k, draw::branch_color(&self.s.map, self.theme(), id), n.text.lines().next().unwrap_or(""), &sub);
+        parts::card(ui, &k, color, name(id), &sub);
     }
 
     pub(super) fn set_layout(&mut self, kind: LayoutKind) {

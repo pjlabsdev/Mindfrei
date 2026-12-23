@@ -190,8 +190,8 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     let n = &app.s.map.nodes[id];
                     use crate::i18n::trf;
                     let mut parts = vec![trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()]), trf("Punkte: {}", &[&app.s.map.count()])];
-                    if !app.hits.is_empty() {
-                        parts.insert(0, trf("Treffer: {}", &[&app.hits.len()]));
+                    if !app.review.found.is_empty() {
+                        parts.insert(0, trf("Treffer: {}", &[&app.review.found.len()]));
                     }
                     for p in parts.into_iter().rev() {
                         // schmales Fenster: die Angaben weichen den Schaltflächen

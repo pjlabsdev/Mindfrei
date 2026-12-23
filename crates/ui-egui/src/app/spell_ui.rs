@@ -182,7 +182,7 @@ impl Mindfrei {
                             ui.spacing_mut().item_spacing.x = 0.0;
                             if ctx_text.is_char_boundary(start) && ctx_text.is_char_boundary(f.at) && ctx_text.is_char_boundary(end_at) && ctx_text.is_char_boundary(end) {
                                 ui.label(&ctx_text[start..f.at.min(ctx_text.len())]);
-                                ui.label(egui::RichText::new(&f.word).strong().color(Color32::from_rgb(220, 40, 40)).underline());
+                                ui.label(egui::RichText::new(&f.word).strong().color(ui.visuals().error_fg_color).underline());
                                 ui.label(&ctx_text[end_at..end]);
                             } else {
                                 ui.label(egui::RichText::new(&f.word).strong());

@@ -370,7 +370,7 @@ Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel**
 - **Color del papel:** tonos de papel, color propio o el del diseño. **Imprimir color** lo incluye al imprimir y en PDF.
 - **Guías:** margen, saltos de página y datos de la hoja en el lienzo. No se imprimen.
 - **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
-- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas.
+- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas. Si no se muestra ninguna hoja en el lienzo, el mapa siempre se imprime entero en una sola hoja.
 - **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Pie de página** (en el mismo lugar): lo mismo en el borde inferior.
 - **Número de página** (en el mismo lugar): al principio o al final de la página, a la izquierda, en el centro o a la derecha, si lo desea con el total.
@@ -499,7 +499,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF

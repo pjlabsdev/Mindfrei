@@ -55,7 +55,7 @@ fn results_are_listed_and_a_click_goes_there() {
     assert_eq!((app.hits.clone(), app.review.found.len()), (vec![a, b], 3));
     frame(&mut app, vec![]);
     let all = frame(&mut app, vec![]);
-    assert!(all.iter().any(|t| t.1 == "Suchergebnisse"));
+    assert!(all.iter().any(|t| t.1 == "Ergebnisse"));
     let note = all.iter().find(|t| t.1.contains("Notiz · Angebote zum Budget")).expect("Fundstelle in der Notiz").0;
     // eingeklappt: der Klick klappt auf und wählt den Punkt aus
     app.s.map.nodes[a].folded = true;

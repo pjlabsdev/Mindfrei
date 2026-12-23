@@ -12,7 +12,7 @@ impl Mindfrei {
                     egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
                         for (k, what) in SHORTCUTS {
                             ui.label(egui::RichText::new(keys(k)).strong());
-                            ui.label(crate::i18n::tr(what));
+                            ui.label(settings::shortcut_text(what));
                             ui.end_row();
                         }
                     });

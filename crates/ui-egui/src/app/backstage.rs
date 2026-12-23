@@ -17,10 +17,12 @@ use choice::content_choice;
 #[cfg(not(target_arch = "wasm32"))]
 use preview::preview;
 mod pages;
+mod recent_list;
 mod options;
 mod options_behaviour;
 pub use print_export::*;
 use pages::*;
+use recent_list::recent;
 pub(crate) use pages::with_ext;
 #[cfg(not(target_arch = "wasm32"))]
 pub(in crate::app) use pages::tile_row_text;
@@ -137,8 +139,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
-                // Drucken und Exportieren nutzen die ganze Breite für die Vorschau
-                if !matches!(page, Page::Print | Page::Export) {
+                // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Einstellungen teilen sie selbst auf
+                if !matches!(page, Page::Print | Page::Export | Page::Options) {
                     ui.set_max_width(CONTENT_W);
                 }
                 let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };

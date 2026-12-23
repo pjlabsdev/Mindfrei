@@ -117,9 +117,25 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         page(p, backstage::Page::Open)
     }),
+    ("Datei Favoriten", |p| {
+        for (i, f) in ["Urlaub.mm", "Projekt/Plan.mm", "Büro/Plan.mm"].into_iter().enumerate() {
+            p.app.remember(&std::env::temp_dir().join(f));
+            if i < 2 {
+                let path = p.app.recent[0].clone();
+                p.app.toggle_favorite(&path);
+            }
+        }
+        p.app.show_favorites = true;
+        page(p, backstage::Page::Open)
+    }),
     ("Datei Informationen", |p| page(p, backstage::Page::Info)),
     ("Datei Speichern unter", |p| page(p, backstage::Page::SaveAs)),
     ("Datei Drucken", |p| page(p, backstage::Page::Print)),
+    ("Datei Drucken Blätter", |p| {
+        let ps = crate::page::PageSetup { scale_pct: 400.0, canvas: true, ..Default::default() };
+        p.app.s.map.style.page = Some(ps.encode());
+        page(p, backstage::Page::Print)
+    }),
     ("Export PDF Map", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Map)),
     ("Export PDF Gantt", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Gantt)),
     ("Export Bild", |p| export(p, backstage::ExportCat::Image, crate::export::View::Kanban)),

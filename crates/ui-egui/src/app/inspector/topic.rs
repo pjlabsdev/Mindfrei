@@ -44,7 +44,7 @@ impl Mindfrei {
     }
 
     fn note_field(&mut self, ui: &mut Ui, id: NodeId) {
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             caption(ui, "Notiz");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let list = pane_menu(ui, tr("Aufzählung")).tip(tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));

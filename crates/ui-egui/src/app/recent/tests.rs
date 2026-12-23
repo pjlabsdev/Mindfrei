@@ -61,6 +61,24 @@ fn recent_files_show_when_they_were_opened() {
 }
 
 #[test]
+fn favorites_stay_when_the_list_goes() {
+    let mut a = app(Map::new("Mitte"));
+    a.beh.recent_max = 1;
+    a.remember(std::path::Path::new("/tmp/a.mm"));
+    let fav = a.recent[0].clone();
+    a.toggle_favorite(&fav);
+    // rutscht aus der Liste, bleibt aber Favorit und behält den Zeitpunkt
+    a.remember(std::path::Path::new("/tmp/b.mm"));
+    assert!(!a.recent.contains(&fav) && a.is_favorite(&fav) && a.recent_times.contains_key(&fav));
+    a.clear_recent();
+    assert_eq!(a.recent_times.keys().collect::<Vec<_>>(), [&fav]);
+    // andere Rechner bekommen die Liste nicht mit den Einstellungen
+    assert!(!a.settings_json().to_string().contains("a.mm"));
+    a.toggle_favorite(&fav);
+    assert!(a.favorites.is_empty() && a.recent_times.is_empty());
+}
+
+#[test]
 fn the_toolbar_button_drops_the_list_down() {
     let ctx = egui::Context::default();
     let mut a = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });

@@ -696,6 +696,7 @@ Index	Subíndice
 Summe	Suma
 Integral	Integral
 Pythagoras	Pitágoras
+Lösungsformel	Fórmula cuadrática
 Mitternacht	Medianoche
 Griechisch	Griego
 Formel	Fórmula
@@ -731,6 +732,7 @@ Timer starten	Iniciar temporizador
 Neue Idee	Nueva idea
 Neue Karte	Nueva tarjeta
 + Gruppe	+ Grupo
+1 Unterpunkt	1 subtema
 {} Unterpunkte	{} subtemas
 Auf der Map zeigen	Mostrar en el mapa
 Format	Formato
@@ -2835,8 +2837,8 @@ Ebenen	Niveles
 Bis Ebene {}	Hasta el nivel {}
 Eingeklappte Äste aufklappen	Desplegar ramas contraídas
 Zeitraum	Período
-Datum wie 30.12.2026 oder nur 30.12; leer = alles	Fecha como 30.12.2026 o solo 30.12; vacío = todo
-Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Fecha como 30.12.2026 o solo 30.12; Mindfrei añade el año
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Fecha como 30/12/2026 o solo 30/12; vacío = todo
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Fecha como 30/12/2026 o solo 30/12; Mindfrei añade el año
 Datum im Kalender wählen	Elegir la fecha en el calendario
 Voriges Jahr	Año anterior
 Voriger Monat	Mes anterior
@@ -3533,7 +3535,6 @@ Wörter	Palabras
 Zeichen (ohne Leerzeichen)	Caracteres (sin espacios)
 Zeichen (mit Leerzeichen)	Caracteres (con espacios)
 Notizen, Callouts und Kommentare mitzählen	Incluir notas, globos y comentarios
-Suchergebnisse	Resultados de la búsqueda
 Suchergebnisse schließen	Cerrar los resultados
 Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	Sin resultados. Se busca en textos, tablas, notas, globos, comentarios y etiquetas.
 {} weitere Treffer	{} resultados más
@@ -3589,7 +3590,11 @@ Zuletzt geöffnete Mindmaps	Mapas mentales recientes
 Zuletzt geöffnete Mindmaps merken und anzeigen	Recordar y mostrar los mapas mentales recientes
 Liste leeren	Vaciar lista
 Aus Liste entfernen	Quitar de la lista
-Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	Si está desactivado, la lista desaparece en todas partes y no se añaden archivos nuevos. «Vaciar lista» borra también las entradas existentes; los archivos se conservan.
+Favoriten	Favoritos
+Zu Favoriten hinzufügen	Agregar a Favoritos
+Aus Favoriten entfernen	Quitar de Favoritos
+Noch keine Favoriten. Ein Klick auf den Stern neben einer Mindmap legt sie hier ab.	Aún no hay favoritos. Haga clic en la estrella junto a un mapa mental para guardarlo aquí.
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben. Favoriten bleiben erhalten.	Si está desactivado, la lista desaparece en todas partes y no se añaden archivos nuevos. «Vaciar lista» borra también las entradas existentes; los archivos se conservan. Los favoritos se conservan.
 Zuletzt geöffnet	Última apertura
 Heute, {}	Hoy, {}
 Gestern, {}	Ayer, {}

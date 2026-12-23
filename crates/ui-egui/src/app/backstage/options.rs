@@ -50,7 +50,12 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         ui.separator();
         ui.vertical(|ui| {
-            ui.set_max_width(CONTENT_W - 240.0);
+            // zwei Listen nebeneinander brauchen mehr Platz als Text
+            ui.set_max_width(match app.opt_cat {
+                OptCat::QuickAccess => 720.0,
+                OptCat::Shortcuts => 640.0,
+                _ => CONTENT_W - 240.0,
+            });
             match app.opt_cat {
                 OptCat::General => opt_general(app, ui, k),
                 OptCat::Language => opt_language(app, ui, k),
@@ -278,8 +283,8 @@ pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
     section(ui, k, "Tastenkürzel");
     egui::Grid::new("opt_keys").striped(true).num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
         for (key, what) in super::super::SHORTCUTS {
-            ui.label(RichText::new(super::super::keys(key)).monospace());
-            ui.label(crate::i18n::tr(what));
+            ui.label(RichText::new(super::super::keys(key)).strong());
+            ui.label(super::super::settings::shortcut_text(what));
             ui.end_row();
         }
     });

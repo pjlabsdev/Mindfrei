@@ -60,15 +60,9 @@ impl Mindfrei {
         let list = slides::shown(&self.s.map);
         let own = !slides::slides(&self.s.map).is_empty();
         let idx = self.slide_indices();
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(crate::i18n::tr("Folien")).strong().size(15.0));
-            ui.label(RichText::new(format!("{}", list.len())).color(k.dim));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if pane_button(ui, Icon::Close, "").tip_icon(crate::i18n::tr("Folienleiste schließen")).clicked() {
-                    self.slides.open = false;
-                }
-            });
-        });
+        if syslook::pane_title(ui, "Folien", Some(list.len()), "Folienleiste schließen", |_, _| {}) {
+            self.slides.open = false;
+        }
         if !own {
             ui.label(RichText::new(crate::i18n::tr("Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.")).color(k.dim).size(12.0));
         }

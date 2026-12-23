@@ -63,7 +63,7 @@ const FORMULA_SAMPLES: &[(&str, &str)] = &[
     ("Summe", "\\sum_{i=1}^{n} i"),
     ("Integral", "\\int_{0}^{1} f(x)\\,dx"),
     ("Pythagoras", "a^2 + b^2 = c^2"),
-    ("Mitternacht", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"),
+    ("Lösungsformel", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"),
     ("Griechisch", "\\alpha + \\beta \\leq \\pi"),
 ];
 

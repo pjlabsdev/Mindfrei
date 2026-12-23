@@ -81,12 +81,20 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 ui.label(crate::i18n::tr("Maßstab"));
                 crate::app::syslook::field_row(ui, |ui| {
-                    ui.add_enabled_ui(!ps.fit_one, |ui| {
+                    use crate::export::View as Shown;
+                    let view = app.export_choice.view.unwrap_or_else(|| app.shown_view());
+                    // ohne Blatt auf der Arbeitsfläche kommt die Map immer ganz auf ein Blatt
+                    let mut one = ps.fit_one || (view == Shown::Map && !ps.canvas);
+                    ui.add_enabled_ui(!one, |ui| {
                         if let Some(pct) = crate::app::ribbon::scale_picker(ui, "pj_print_scale", ps.scale_pct) {
                             ps.scale_pct = pct;
+                            ps.canvas |= view == Shown::All;
                         }
                     });
-                    ui.sys_checkbox(&mut ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern"));
+                    if ui.sys_checkbox(&mut one, crate::i18n::tr("Auf ein Blatt verkleinern")).changed() {
+                        ps.fit_one = one;
+                        ps.canvas |= !one && matches!(view, Shown::Map | Shown::All);
+                    }
                 });
                 ui.end_row();
                 ui.label(crate::i18n::tr("Hintergrund"));
@@ -138,8 +146,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
         ui.add_space(30.0);
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let w = (ui.available_width() - 8.0).clamp(260.0, 760.0);
-            preview(app, ui, k, vec2(w, (w * 0.95).min(620.0)), true);
+            preview_column(app, ui, k, true);
         }
     });
     let moved = ps.paper != before.paper || ps.orientation != before.orientation;
@@ -229,9 +236,8 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         // senkrechte Trennlinie wie in Word
-        let (r, _) = ui.allocate_exact_size(vec2(25.0, 660.0), Sense::hover());
-        ui.painter().line_segment([pos2(r.center().x, r.top()), pos2(r.center().x, r.bottom())], Stroke::new(1.0, k.separator));
-        ui.vertical(|ui| {
+        let (line, _) = ui.allocate_exact_size(vec2(25.0, page_height(ui)), Sense::hover());
+        let choice = ui.vertical(|ui| {
             ui.set_width(if narrow && app.export_cat == ExportCat::Pdf { 440.0 } else { 500.0 });
             match app.export_cat {
                 ExportCat::Pdf => {
@@ -284,14 +290,29 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
+        ui.painter().vline(line.center().x, line.top()..=line.bottom().max(choice.response.rect.bottom()), Stroke::new(1.0, k.separator));
         // Vorschau rechts daneben, wenn das Fenster breit genug ist
         #[cfg(not(target_arch = "wasm32"))]
         if app.export_cat != ExportCat::FileType && ui.available_width() > 280.0 {
             ui.add_space(16.0);
-            let w = (ui.available_width() - 8.0).min(760.0);
             let paged = app.export_cat == ExportCat::Pdf;
-            preview(app, ui, k, vec2(w, (w * 0.95).min(620.0)), paged);
+            preview_column(app, ui, k, paged);
         }
+    });
+}
+
+/// Höhe, die unter der Überschrift der Seite ohne Rollen zu sehen ist.
+fn page_height(ui: &Ui) -> f32 {
+    (ui.clip_rect().height() - 122.0).max(300.0)
+}
+
+/// Vorschau über die ganze Höhe wie in Word; sie bleibt beim Rollen der Einstellungen stehen.
+#[cfg(not(target_arch = "wasm32"))]
+fn preview_column(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, paged: bool) {
+    let size = vec2((ui.available_width() - 8.0).clamp(260.0, 1100.0), page_height(ui));
+    ui.vertical(|ui| {
+        ui.add_space((ui.clip_rect().top() + 26.0 - ui.cursor().top()).max(0.0));
+        preview(app, ui, k, size, paged);
     });
 }
 

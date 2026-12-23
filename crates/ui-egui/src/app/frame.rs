@@ -264,6 +264,7 @@ impl Mindfrei {
             layout: None,
             recent: self.recent.clone(),
             recent_times: self.recent_times.clone(),
+            favorites: self.favorites.clone(),
             last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
             ribbon_collapsed: self.ribbon_collapsed,
             autosave: self.autosave,

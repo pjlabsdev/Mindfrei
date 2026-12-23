@@ -134,7 +134,7 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
         ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
         ui.horizontal_wrapped(|ui| {
             for (f, tip) in HEADER_FIELDS {
-                if crate::app::syslook::menu_fields(ui, |ui| ui.small_button(*f)).tip(crate::i18n::tr(tip)).clicked() {
+                if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
                     h[2].push_str(f);
                     commit = true;
                 }
