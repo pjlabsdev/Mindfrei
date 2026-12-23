@@ -102,7 +102,7 @@ pub fn paint_command(p: &egui::Painter, rect: Rect, id: &str, c: Color32, accent
         }
         Look::TopicIcon(s) => draw::paint_icon(&mut EguiPen { painter: p }, s, r.center(), 16.0 * u),
         Look::Clipart(s) => draw::clipart(&mut EguiPen { painter: p }, r.shrink(1.0 * u), s, accent, ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed)),
-        Look::Layout(k) => ribbon::layout_thumb(p, r.shrink(0.5 * u), k, accent, c),
+        Look::Layout(k) => layouts::paint_layout(p, r, k, c, if c == accent { c } else { marks::blue(c) }),
         Look::Palette(s) => {
             let acc = mindfrei_core::edraw::palettes().iter().find(|x| x.name == s).map(|x| x.acc);
             swatches(p, r, u, acc);

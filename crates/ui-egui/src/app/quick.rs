@@ -11,6 +11,7 @@ mod bar;
 mod buttons;
 mod catalog;
 mod glyphs;
+mod layouts;
 mod look;
 mod marks;
 mod menus;
@@ -161,6 +162,8 @@ impl Mindfrei {
             "view.selection" => self.view == View::Map,
             id if super::zoom::ZOOM.contains(&id) => self.view_zoom().is_some(),
             "arrow.front" | "arrow.back" => self.picked_arrow().is_some_and(|i| mindfrei_core::look::ArrowLook::of(&self.s.map.arrows[i]).back != (id == "arrow.back")),
+            "arrow.resetBend" => self.picked_arrow().is_some_and(|i| self.s.map.arrows[i].bend.is_some()),
+            _ if id.starts_with("arrow.") && id != "arrow.start" => self.picked_arrow().is_some(),
             "edit.undo" => !self.s.undo.is_empty(),
             "edit.redo" => !self.s.redo.is_empty(),
             "edit.cut" | "edit.duplicate" | "node.delete" | "node.before" | "node.parent" => self.s.sel != self.s.map.root,

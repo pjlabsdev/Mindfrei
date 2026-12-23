@@ -2,6 +2,7 @@
 
 use super::options::{action, Do};
 use super::*;
+use mindfrei_core::look::ArrowLook;
 use serde_json::Value;
 
 impl Mindfrei {
@@ -26,6 +27,13 @@ impl Mindfrei {
                     self.status = crate::i18n::tr("Zuerst einen Punkt mit Bild auswählen").into();
                 }
             }
+            Do::Relation(p) => {
+                if let Some(i) = self.need_arrow() {
+                    let mut p = p.clone();
+                    p["index"] = json!(i);
+                    self.exec("arrow.style", p);
+                }
+            }
             Do::Cells(cmd, p) => {
                 if self.has_table() {
                     self.exec_cells(cmd, p.clone());
@@ -43,6 +51,28 @@ impl Mindfrei {
             self.status = crate::i18n::tr("Dafür zuerst eine Tabelle auswählen").into();
         }
         ok
+    }
+
+    /// Ausgewählte Beziehung; sonst steht in der Statuszeile, was fehlt.
+    fn need_arrow(&mut self) -> Option<usize> {
+        let i = self.picked_arrow();
+        if i.is_none() {
+            self.status = crate::i18n::tr("Zuerst eine Beziehung auswählen").into();
+        }
+        i
+    }
+
+    /// Schritte an der ausgewählten Beziehung
+    fn relation_step(&mut self, what: &str) {
+        let Some(i) = self.need_arrow() else { return };
+        let lk = ArrowLook::of(&self.s.map.arrows[i]);
+        match what {
+            "tip.start" => drop(self.exec("arrow.style", json!({"index": i, "start": !lk.start}))),
+            "tip.end" => drop(self.exec("arrow.style", json!({"index": i, "end": !lk.end}))),
+            "resetBend" => drop(self.exec("arrow.set", json!({"index": i, "bend": null}))),
+            "reverse" => self.reverse_arrow(i),
+            _ => self.remove_arrow(i),
+        }
     }
 
     fn run_switch(&mut self, id: &str) -> bool {
@@ -87,6 +117,8 @@ impl Mindfrei {
                     paper(self, p);
                 } else if let Some(what) = id.strip_prefix("titleBlock.field") {
                     self.field_step(what);
+                } else if let Some(what) = id.strip_prefix("arrow.") {
+                    self.relation_step(what);
                 } else if let Some(q) = id.strip_prefix("table.quick.") {
                     self.quick_table(q);
                 } else if let Some(which) = id.strip_prefix("table.border.") {
@@ -184,6 +216,20 @@ impl Mindfrei {
             _ => {
                 if let Some(key) = id.strip_prefix("table.option.") {
                     return self.table_option(key);
+                }
+                if let Some(what) = id.strip_prefix("arrow.") {
+                    let Some(i) = self.picked_arrow() else { return false };
+                    let lk = ArrowLook::of(&self.s.map.arrows[i]);
+                    return match what {
+                        "tip.start" => lk.start,
+                        "tip.end" => lk.end,
+                        _ => match what.split_once('.') {
+                            Some(("shape", v)) => ribbon::LINE_SHAPES.iter().any(|s| s.1 == v && s.2 == lk.shape),
+                            Some(("width", v)) => v.parse() == Ok(lk.width),
+                            Some(("dash", v)) => v == lk.dash.id(),
+                            _ => false,
+                        },
+                    };
                 }
                 if let Some(name) = id.strip_prefix("node.icon.") {
                     return n.icons.iter().any(|i| i == name);
