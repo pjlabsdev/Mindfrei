@@ -174,7 +174,7 @@ impl TitleBlock {
     /// Innenabstand der Texte in pt: links, über der Bezeichnung, unter dem Inhalt.
     pub fn padding(&self) -> (f32, f32, f32) {
         let k = self.factor() * MM_TO_PT;
-        (1.8 * k, 0.8 * k, 1.5 * k)
+        (1.8 * k, 0.8 * k, 1.75 * k)
     }
 
     /// Steht der Schriftkopf auf Blatt `n` (1-basiert) von `pages`?

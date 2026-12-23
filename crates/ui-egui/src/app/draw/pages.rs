@@ -199,9 +199,11 @@ pub fn title_block_parts(page: &crate::page::PageSetup, sheet: (f32, f32), vars:
             let first = base + (room - block) / 2.0 + size * 0.72;
             parts.into_iter().enumerate().map(|(i, (t, sz))| (t, sz, pos2(c.x + pad, first + i as f32 * size * TITLE_LEADING))).collect()
         } else {
-            // gleiche Grundlinie wie die einzeiligen Felder daneben
+            // gleiche Grundlinie wie die einzeiligen Felder daneben; neben einem Titel in derselben
+            // Zeile (etwas höher als sonst) unten
+            let low = if c.h < 1.9 * row { c.h } else { row };
             let (v, vs) = fit_text(&text, value_pt, inner, false);
-            vec![(v, vs, pos2(c.x + pad, c.y + row.min(c.h) - under))]
+            vec![(v, vs, pos2(c.x + pad, c.y + low - under))]
         };
         texts.push(TbText { label: (l, ls, pos2(c.x + pad, base)), value, bold: c.big });
     }

@@ -119,8 +119,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.tb_sel = Some(1);
         panel(p)
     }),
-    ("Vorlagen des Schriftkopfs", |p| title_menu(p, "Alle Vorlagen")),
-    ("Größe des Schriftkopfs", |p| title_menu(p, "Größe")),
+    ("Menü Vorlagen des Schriftkopfs", |p| title_menu(p, "Alle Vorlagen")),
+    ("Menü Größe des Schriftkopfs", |p| title_menu(p, "Größe")),
     ("Datei Start", |p| page(p, backstage::Page::Home)),
     ("Datei Neu", |p| page(p, backstage::Page::New)),
     ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
