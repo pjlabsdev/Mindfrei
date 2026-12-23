@@ -61,6 +61,7 @@ mod menubar;
 use ribbon::MARKERS;
 
 mod settings;
+mod band_draft;
 mod behaviour;
 mod clipboard_ui;
 #[cfg(not(target_arch = "wasm32"))]
@@ -359,6 +360,7 @@ pub struct Mindfrei {
     tb_sel: Option<usize>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
     tb_edit: Option<TbEdit>,
+    band_draft: Option<band_draft::BandDraft>,
     /// Dialog der Normblatt-Vorlagen
     sheet_dlg: Option<sheet_ui::SheetDlg>,
     /// Fenster „Farben“, eigene Farbvorlagen und zuletzt verwendete Farben
@@ -454,6 +456,8 @@ mod arrange_tests;
 mod sheet_pin_tests;
 #[cfg(test)]
 mod page_tools_tests;
+#[cfg(test)]
+mod pending_input_tests;
 #[cfg(test)]
 mod task_date_tests;
 #[cfg(test)]
