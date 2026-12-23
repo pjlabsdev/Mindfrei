@@ -336,6 +336,10 @@ pub struct Mindfrei {
     recent: Vec<String>,
     /// wann die Dateien in `recent` zuletzt geöffnet wurden (Sekunden seit 1970)
     recent_times: std::collections::BTreeMap<String, i64>,
+    /// mit dem Stern gemerkte Dateien, neueste zuerst
+    favorites: Vec<String>,
+    /// auf den Seiten Start und Öffnen den Reiter „Favoriten“ zeigen
+    show_favorites: bool,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)

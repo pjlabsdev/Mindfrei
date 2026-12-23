@@ -370,7 +370,7 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 - **Paper color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
 - **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
-- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets.
+- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Footer** (same place): the same at the bottom edge.
 - **Page number** (same place): at the top or bottom of the page, left, center or right, with the total number if you like.
@@ -499,7 +499,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files

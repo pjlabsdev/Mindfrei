@@ -696,6 +696,7 @@ Index	Subscript
 Summe	Sum
 Integral	Integral
 Pythagoras	Pythagoras
+Lösungsformel	Quadratic formula
 Mitternacht	Midnight
 Griechisch	Greek
 Formel	Formula
@@ -731,6 +732,7 @@ Timer starten	Start timer
 Neue Idee	New idea
 Neue Karte	New card
 + Gruppe	+ Group
+1 Unterpunkt	1 subtopic
 {} Unterpunkte	{} subtopics
 Auf der Map zeigen	Show on the map
 Format	Format
@@ -2877,8 +2879,8 @@ Ebenen	Levels
 Bis Ebene {}	Up to level {}
 Eingeklappte Äste aufklappen	Expand collapsed branches
 Zeitraum	Period
-Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date such as 30.12.2026 or just 30.12; empty = everything
-Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date such as 30.12.2026 or just 30.12; Mindfrei adds the year
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date such as 2026-12-30 or just 30.12; empty = everything
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date such as 2026-12-30 or just 30.12; Mindfrei adds the year
 Datum im Kalender wählen	Choose date in the calendar
 Voriges Jahr	Previous year
 Voriger Monat	Previous month
@@ -3533,7 +3535,6 @@ Wörter	Words
 Zeichen (ohne Leerzeichen)	Characters (no spaces)
 Zeichen (mit Leerzeichen)	Characters (with spaces)
 Notizen, Callouts und Kommentare mitzählen	Include notes, callouts and comments
-Suchergebnisse	Search results
 Suchergebnisse schließen	Close search results
 Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	No results. The search covers texts, tables, notes, callouts, comments and tags.
 {} weitere Treffer	{} more results
@@ -3589,7 +3590,11 @@ Zuletzt geöffnete Mindmaps	Recent mind maps
 Zuletzt geöffnete Mindmaps merken und anzeigen	Remember and show recent mind maps
 Liste leeren	Clear list
 Aus Liste entfernen	Remove from list
-Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	When off, the list disappears everywhere and new files are not added. “Clear list” also removes the existing entries; the files themselves stay.
+Favoriten	Favorites
+Zu Favoriten hinzufügen	Add to Favorites
+Aus Favoriten entfernen	Remove from Favorites
+Noch keine Favoriten. Ein Klick auf den Stern neben einer Mindmap legt sie hier ab.	No favorites yet. Click the star next to a mind map to keep it here.
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben. Favoriten bleiben erhalten.	When off, the list disappears everywhere and new files are not added. “Clear list” also removes the existing entries; the files themselves stay. Favorites are kept.
 Zuletzt geöffnet	Last opened
 Heute, {}	Today, {}
 Gestern, {}	Yesterday, {}

@@ -88,6 +88,8 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     }
     let p = &mut app.export_preview.inner;
     let n = p.pages.len();
+    // mehrere Blätter: darunter bleibt Platz zum Blättern
+    let size = if n > 1 { size - vec2(0.0, 32.0) } else { size };
     let ppp = ui.ctx().pixels_per_point();
     let pixels = (((size.x - 24.0) * ppp).max(50.0) as u32, ((size.y - 24.0) * ppp).max(50.0) as u32);
     if p.pixels != pixels {
@@ -114,10 +116,13 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     if n > 0 && p.error.is_none() && p.job.as_ref().map(|j| j.0) != Some(p.at) && p.shown.as_ref().map(|s| s.0) != Some(p.at) {
         let (tx, rx) = channel();
         let (svg, ctx) = (p.pages[p.at].clone(), ui.ctx().clone());
-        std::thread::spawn(move || {
+        let _work = std::thread::spawn(move || {
             let _ = tx.send(raster(&svg, pixels));
             ctx.request_repaint();
         });
+        // Bilder und Klicktests sollen nicht vom Tempo des Rechners abhängen
+        #[cfg(test)]
+        let _ = _work.join();
         p.job = Some((p.at, rx));
     }
     ui.vertical(|ui| {
@@ -136,13 +141,18 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
             painter.rect_stroke(r, 0.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
         }
         if n > 1 {
-            ui.add_space(4.0);
+            // wie in Word mittig unter dem Blatt: ‹ 1 von 3 ›
+            ui.spacing_mut().item_spacing.y = 4.0;
+            let text = crate::i18n::trf("{} von {}", &[&(p.at + 1), &n]);
+            let text = ui.painter().layout_no_wrap(text, FontId::proportional(13.0), k.text);
             ui.horizontal(|ui| {
-                if ui.add_enabled(p.at > 0, egui::Button::new("‹")).on_hover_text(crate::i18n::tr("Vorige Seite")).clicked() {
+                ui.add_space(((size.x - text.size().x - 2.0 * 26.0 - 16.0) / 2.0).max(0.0));
+                ui.spacing_mut().item_spacing.x = 8.0;
+                if crate::app::ribbon::small(ui, k, Icon::Previous, "", "Vorige Seite", false, p.at > 0).clicked() {
                     p.at -= 1;
                 }
-                ui.label(RichText::new(crate::i18n::trf("{} von {}", &[&(p.at + 1), &n])).color(k.text));
-                if ui.add_enabled(p.at + 1 < n, egui::Button::new("›")).on_hover_text(crate::i18n::tr("Nächste Seite")).clicked() {
+                ui.label(text);
+                if crate::app::ribbon::small(ui, k, Icon::Next, "", "Nächste Seite", false, p.at + 1 < n).clicked() {
                     p.at += 1;
                 }
             });

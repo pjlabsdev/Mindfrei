@@ -63,6 +63,13 @@ pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
     ("Alt+Q", "Befehlssuche"),
 ];
 
+/// Wirkung eines Tastenkürzels für die Übersichten, immer mit großem Anfangsbuchstaben.
+pub(crate) fn shortcut_text(what: &str) -> String {
+    let t = crate::i18n::tr(what);
+    let mut c = t.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
+}
+
 pub(super) fn keys(s: &str) -> String {
     keys_plain(crate::i18n::tr(s))
 }
@@ -94,6 +101,7 @@ pub(super) struct Settings {
     pub(super) layout: Option<LayoutKind>,
     pub(super) recent: Vec<String>,
     pub(super) recent_times: std::collections::BTreeMap<String, i64>,
+    pub(super) favorites: Vec<String>,
     pub(super) last_file: Option<String>,
     #[serde(default)]
     pub(super) ribbon_collapsed: bool,
@@ -224,6 +232,7 @@ impl Default for Settings {
             layout: None,
             recent: Vec::new(),
             recent_times: Default::default(),
+            favorites: Vec::new(),
             last_file: None,
             ribbon_collapsed: false,
             autosave: false,

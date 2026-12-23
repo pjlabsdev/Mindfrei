@@ -22,9 +22,13 @@ const SEPARATORS: [(&str, &str); 5] = [("paragraph", "Absatzmarken"), ("tab", "T
 
 fn separator_choice(ui: &mut Ui, sep: &mut usize, other: &mut String) {
     for (i, (_, l)) in SEPARATORS.iter().enumerate() {
-        ui.horizontal(|ui| {
+        if i + 1 < SEPARATORS.len() {
             ui.sys_radio_value(sep, i, tr(l));
-            if i + 1 == SEPARATORS.len() && ui.add(egui::TextEdit::singleline(other).desired_width(30.0).char_limit(1)).has_focus() {
+            continue;
+        }
+        crate::app::syslook::field_row(ui, |ui| {
+            ui.sys_radio_value(sep, i, tr(l));
+            if ui.add(egui::TextEdit::singleline(other).desired_width(30.0).char_limit(1)).has_focus() {
                 *sep = i;
             }
         });

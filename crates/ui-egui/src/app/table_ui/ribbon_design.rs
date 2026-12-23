@@ -115,7 +115,7 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
 
 fn style_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, id: NodeId, t: &Table) -> Option<String> {
     let mut pick = None;
-    egui::ScrollArea::vertical().max_height(470.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(462.0).show(ui, |ui| {
         ui.spacing_mut().item_spacing = vec2(3.0, 3.0);
         ui.label(RichText::new(tr("Wie das Thema")).size(11.5).color(k.dim));
         if style_card(ui, k, "", t, t.fmt.style.is_empty(), tr("Wie das Thema")).clicked() {

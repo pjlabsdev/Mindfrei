@@ -68,7 +68,7 @@ impl Manager {
         let blocked = self.sub.is_some();
         let can_edit = current.as_ref().is_some_and(|t| !t.builtin);
         let is_def = current.as_ref().is_some_and(|t| self.default.as_deref() == Some(t.id.as_str()));
-        let r = Dialog::new(tr("Normblatt-Vorlagen")).width(860.0).passive(blocked).button_if("Anwenden", Role::Default, current.is_some() && !blocked).button_if("Schließen", Role::Cancel, !blocked).show(ctx, |ui| {
+        let r = Dialog::new(tr("Normblatt-Vorlagen")).width(880.0).passive(blocked).button_if("Anwenden", Role::Default, current.is_some() && !blocked).button_if("Schließen", Role::Cancel, !blocked).show(ctx, |ui| {
             if blocked {
                 ui.disable();
             }
@@ -103,11 +103,11 @@ impl Manager {
             ui.painter().rect_filled(line, 0.0, k.border);
             ui.add_space(6.0);
 
-            ui.allocate_ui_with_layout(vec2(860.0, BODY_H), egui::Layout::left_to_right(egui::Align::Min), |ui| {
+            ui.allocate_ui_with_layout(vec2(880.0, BODY_H), egui::Layout::left_to_right(egui::Align::Min), |ui| {
                 ui.set_height(BODY_H);
                 // Navigation
                 ui.vertical(|ui| {
-                    ui.set_width(170.0);
+                    ui.set_width(190.0);
                     let n_b = self.list.iter().filter(|t| t.builtin).count();
                     let n_u = self.list.len() - n_b;
                     for (f, icon, name, n) in [(Filter::All, Icon::Grid, "Alle Vorlagen", self.list.len()), (Filter::Builtin, Icon::Paper, "Mitgeliefert", n_b), (Filter::User, Icon::Save, "Eigene Vorlagen", n_u)] {
@@ -287,7 +287,8 @@ fn details(ui: &mut Ui, k: &ribbon::Tok, t: Option<&SheetTemplate>, ps: &crate::
         mark(ui, "★", "Standard für neue Maps", k.accent);
     }
     if t.matches(ps) {
-        mark(ui, "✓", "In dieser Map verwendet", Color32::from_rgb(0x10, 0x7C, 0x10));
+        let green = if k.dark { Color32::from_rgb(0x6C, 0xCB, 0x5F) } else { Color32::from_rgb(0x10, 0x7C, 0x10) };
+        mark(ui, "✓", "In dieser Map verwendet", green);
     }
     if !t.description.is_empty() {
         ui.add_space(2.0);

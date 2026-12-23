@@ -36,7 +36,7 @@ impl Mindfrei {
         let dir = mindfrei_core::sheet::library_dir();
         let current = mindfrei_core::sheet::all_templates(dir.as_deref()).into_iter().find(|t| t.matches(&ps));
         let name = current.as_ref().map_or_else(|| tr("Eigene Aufteilung").to_string(), crate::app::sheet_ui::template_name);
-        if pane_head(ui, tr("Schriftkopf"), |ui| parts::card(ui, &k, k.accent, &name, tr("Vorlage"))) {
+        if pane_head(ui, "Schriftkopf", |ui| parts::card(ui, &k, k.accent, &name, tr("Vorlage"))) {
             self.show_panel = false;
         }
         scroll(ui, |ui| self.title_block_sections(ui, &k, &ps, sel));
@@ -70,7 +70,7 @@ impl Mindfrei {
                         // unverändert übersetzte Bezeichnung behält den Schlüssel
                         set_field(self, i, Some(if l == shown { label.clone() } else { l }), None);
                     }
-                    ui.horizontal(|ui| {
+                    crate::app::syslook::field_row(ui, |ui| {
                         caption(ui, "Inhalt");
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let ph = pane_menu(ui, tr("Platzhalter")).tip(tr("Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …"));

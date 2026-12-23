@@ -208,7 +208,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(4.0);
-                let label = match app.hits.len() {
+                let label = match app.review.found.len() {
                     0 if app.search.is_empty() => String::new(),
                     0 => crate::i18n::tr("keine Treffer").into(),
                     1 => crate::i18n::tr("1 Treffer").into(),

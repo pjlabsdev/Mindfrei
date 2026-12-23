@@ -105,7 +105,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                     let bad = !t.trim().is_empty() && full(t).is_none();
                     let mut e = egui::TextEdit::singleline(t).hint_text(tr(hint)).desired_width(96.0);
                     if bad {
-                        e = e.text_color(Color32::from_rgb(0xC4, 0x2B, 0x1C));
+                        e = e.text_color(ui.visuals().error_fg_color);
                     }
                     crate::app::date_field::date_edit(ui, e, full).on_hover_text(tr("Datum wie 30.12.2026 oder nur 30.12; leer = alles"));
                     let day = full(t);
@@ -162,7 +162,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
     }
     if let Err(e) = app.export_selection() {
         ui.add_space(4.0);
-        ui.label(RichText::new(tr_dyn(&e)).color(Color32::from_rgb(0xC4, 0x2B, 0x1C)));
+        ui.colored_label(ui.visuals().error_fg_color, tr_dyn(&e));
     }
     app.export_choice = c;
 }

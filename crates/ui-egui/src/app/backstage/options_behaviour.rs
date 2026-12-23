@@ -45,7 +45,7 @@ pub(super) fn opt_recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.clear_recent();
         }
     });
-    hint(ui, k, "Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.");
+    hint(ui, k, "Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben. Favoriten bleiben erhalten.");
 }
 
 /// Datei › Optionen › Allgemein: Infotexte unter der Maus, für Schaltflächen und Symbole getrennt.

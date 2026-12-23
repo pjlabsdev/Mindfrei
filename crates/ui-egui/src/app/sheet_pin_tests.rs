@@ -50,3 +50,23 @@ fn dragging_a_branch_keeps_the_sheet() {
     let again = ps(&a).pin.unwrap();
     assert_eq!(again.origin, free.origin);
 }
+
+#[test]
+fn print_scale_works_without_a_sheet_on_the_canvas() {
+    use super::buttons::Probe;
+    use crate::page::PageSetup;
+    let setup = |p: &Probe| p.app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
+    let mut p = Probe::new(0);
+    p.size = egui::vec2(1800.0, 1400.0);
+    p.app.backstage = Some(super::backstage::Page::Print);
+    let (_, texts) = p.frames(vec![], 4);
+    let at = texts.iter().find(|(_, t)| t == "Auf ein Blatt verkleinern").expect("Kästchen").0.center();
+    // ohne Blatt kommt die Map immer ganz auf ein Blatt: Das Kästchen ist an, ein Klick macht den Maßstab gültig
+    assert!(!setup(&p).canvas && !setup(&p).fit_one);
+    p.click(at);
+    p.frames(vec![], 2);
+    assert!(setup(&p).canvas && !setup(&p).fit_one);
+    p.click(at);
+    p.frames(vec![], 2);
+    assert!(setup(&p).canvas && setup(&p).fit_one);
+}

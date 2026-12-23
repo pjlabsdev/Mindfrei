@@ -1,6 +1,7 @@
 //! Zuletzt geöffnete Mindmaps: merken, anzeigen und öffnen. Die Liste steht auf den Seiten Start
 //! und Öffnen, auf Wunsch in der Symbolleiste und auf dem Mac im Menü Ablage. Unter
-//! Einstellungen › Allgemein lässt sie sich ausschalten.
+//! Einstellungen › Allgemein lässt sie sich ausschalten. Favoriten wählt man selbst mit dem Stern;
+//! sie bleiben, auch wenn die Liste geleert oder ausgeschaltet wird.
 
 use super::*;
 
@@ -17,19 +18,38 @@ impl Mindfrei {
         self.recent_times.insert(s.clone(), chrono::Utc::now().timestamp());
         self.recent.insert(0, s);
         self.recent.truncate(self.beh.recent_max);
-        let files = &self.recent;
-        self.recent_times.retain(|p, _| files.contains(p));
+        self.prune_recent_times();
+    }
+
+    /// Zeitpunkte nur für Dateien behalten, die noch in einer der beiden Listen stehen.
+    fn prune_recent_times(&mut self) {
+        let (files, favorites) = (&self.recent, &self.favorites);
+        self.recent_times.retain(|p, _| files.contains(p) || favorites.contains(p));
+    }
+
+    pub(super) fn is_favorite(&self, path: &str) -> bool {
+        self.favorites.iter().any(|p| p == path)
+    }
+
+    /// Stern neben einer Datei: neue Favoriten stehen oben, die Datei selbst bleibt, wie sie ist.
+    pub(super) fn toggle_favorite(&mut self, path: &str) {
+        if self.is_favorite(path) {
+            self.favorites.retain(|p| p != path);
+            self.prune_recent_times();
+        } else {
+            self.favorites.insert(0, path.to_string());
+        }
     }
 
     /// Einen Eintrag aus der Liste nehmen; die Datei bleibt.
     pub(super) fn forget_recent(&mut self, path: &str) {
         self.recent.retain(|r| r != path);
-        self.recent_times.remove(path);
+        self.prune_recent_times();
     }
 
     pub(super) fn clear_recent(&mut self) {
         self.recent.clear();
-        self.recent_times.clear();
+        self.prune_recent_times();
     }
 
     /// Dateien, die gezeigt werden dürfen: neueste zuerst, leer bei ausgeschalteter Liste.

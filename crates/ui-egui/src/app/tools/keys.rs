@@ -57,7 +57,7 @@ impl Mindfrei {
         let mut remove = None;
         for (i, (combo, id)) in self.custom_keys.iter().enumerate() {
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(combo).monospace());
+                ui.label(egui::RichText::new(combo).strong());
                 ui.label(names(id));
                 if ui.small_button("✕").tip_icon(crate::i18n::tr("Entfernen")).clicked() {
                     remove = Some(i);
