@@ -60,7 +60,7 @@ pub(super) fn paint(ctx: &egui::Context, shapes: Vec<egui::epaint::ClippedShape>
     for p in ctx.tessellate(shapes, 1.0) {
         let Primitive::Mesh(m) = p.primitive else { continue };
         let clip = [p.clip_rect.min.x.round().max(0.0), p.clip_rect.min.y.round().max(0.0), p.clip_rect.max.x.round().min(w as f32), p.clip_rect.max.y.round().min(h as f32)];
-        for t in m.indices.chunks_exact(3) {
+        for t in m.indices.as_chunks::<3>().0 {
             triangle(&mut buf, w, clip, [&m.vertices[t[0] as usize], &m.vertices[t[1] as usize], &m.vertices[t[2] as usize]], |uv| tex.at(m.texture_id, uv));
         }
     }
