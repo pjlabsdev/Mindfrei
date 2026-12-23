@@ -20,8 +20,18 @@ pub(super) fn place(n: usize, items: &[(NodeId, Rect, Dir, usize)], callouts: &[
     (placed, index)
 }
 
-#[allow(clippy::too_many_arguments)]
-pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, mut axes: Vec<Vec<(f32, f32)>>, mut links: Links, joints: Joints) -> Layout {
+/// Was eine Anordnung außer den Punkten festlegt.
+#[derive(Default)]
+pub(super) struct Extras {
+    pub(super) axes: Vec<Vec<(f32, f32)>>,
+    pub(super) links: Links,
+    /// Gelenke der Fischgräte; ihre Linien entstehen erst aus den fertigen Lagen
+    pub(super) joints: Joints,
+    pub(super) panels: Vec<Panel>,
+}
+
+pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, extras: Extras) -> Layout {
+    let Extras { mut axes, mut links, joints, mut panels } = extras;
     let n = map.nodes.len();
     let (mut placed, index) = place(n, &all.items, &all.callouts);
     let mut summaries = all.summaries;
@@ -99,6 +109,10 @@ pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, mut 
         for q in axes.iter_mut().flatten().chain(links.iter_mut().flat_map(|l| l.1.iter_mut())) {
             *q = (q.0 + shift.0, q.1 + shift.1);
         }
+        for p in &mut panels {
+            p.rect.x += shift.0;
+            p.rect.y += shift.1;
+        }
         bounds.x += shift.0;
         bounds.y += shift.1;
         anchor = (anchor.0 + shift.0, anchor.1 + shift.1);
@@ -108,6 +122,7 @@ pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, mut 
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
+    bounds = panels.iter().fold(bounds, |b, p| union(b, p.rect));
     let frames = frames(map, root, kind, &placed, &summaries);
     for f in &frames {
         if f.outline.is_empty() {
@@ -117,7 +132,7 @@ pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, mut 
             bounds = union(bounds, Rect { x, y, w: 0.0, h: 0.0 });
         }
     }
-    let mut l = Layout { placed, index, bounds, kind, root, anchor, summaries, axes, links, frames, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
+    let mut l = Layout { placed, index, bounds, kind, root, anchor, summaries, axes, links, panels, frames, curves: Default::default(), arrow_paths: Default::default(), plain_bounds: bounds, provisional: false };
     reroute(&mut l, map);
     l
 }

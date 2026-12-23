@@ -10,13 +10,15 @@ pub(super) fn spine_column(cx: &Ctx, c: NodeId, x: f32, off: f32, below: bool) -
     let kids = cx.kids(c);
     let indent = LIST_INDENT + cx.frame_room(&kids);
     let list_dir = if below { Dir::List } else { Dir::ListUp };
-    let mut ly = if below { node.bottom() + LIST_GAP } else { node.y - LIST_GAP };
+    let gap = list_gap(false);
+    let mut ly = if below { node.bottom() + gap } else { node.y - gap };
     let (mut y0, mut y1, mut right) = (f32::MAX, f32::MIN, node.right());
     for k in kids {
         let mut kb = cx.block(k, list_dir);
         let dy = if below { ly - kb.bbox.y } else { ly - kb.bbox.bottom() };
         kb.shift(node.x + indent, dy);
-        ly = if below { kb.bbox.bottom() + LIST_GAP } else { kb.bbox.y - LIST_GAP };
+        let gap = list_gap(kb.items.len() > 1);
+        ly = if below { kb.bbox.bottom() + gap } else { kb.bbox.y - gap };
         y0 = y0.min(kb.bbox.y);
         y1 = y1.max(kb.bbox.bottom());
         right = right.max(kb.bbox.right());
@@ -32,10 +34,13 @@ pub(super) fn spine_column(cx: &Ctx, c: NodeId, x: f32, off: f32, below: bool) -
     b
 }
 
-/// Tabellen-Anordnungen (Matrix in Zeilen oder Spalten, Baumtabelle): Punkte in Zellen,
-/// Gitterlinien als Achsen. Die Mitte steht links oben (Baumtabelle: als Titel über der Tabelle).
-pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f32, f32)) -> (Block, Vec<Vec<(f32, f32)>>) {
-    // Umrandungen der Zeilen bzw. Spalten liegen innerhalb der Gitterlinien
+/// Abstand zwischen den Zellen einer Tabelle.
+const CELL_GAP: f32 = 6.0;
+
+/// Tabellen-Anordnungen (Matrix in Zeilen oder Spalten, Baumtabelle): Punkte in getönten Zellen.
+/// Die Mitte steht als Titel über der Tabelle, bei Spalten links daneben.
+pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f32, f32)) -> (Block, Vec<Panel>) {
+    // Umrandungen der Zeilen bzw. Spalten liegen innerhalb der Zellen
     let pad = 14.0 + cx.frame_room(kids);
     // Zelle: Punkt mit seinen Unterpunkten als eingerückte Liste, ohne Linie zum Kopf
     let cell = |id: NodeId| -> Block {
@@ -43,107 +48,101 @@ pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: Layout
         b.items[0].2 = Dir::Spine;
         b
     };
-    let tree = kind == LayoutKind::TreeTable;
-    // Zellen[Zeile][Spalte]; `None` = leer. Die Mitte steht links oben (Baumtabelle: darüber).
+    let across = kind == LayoutKind::Matrix;
+    // Zellen[Zeile][Spalte] ohne die Mitte; `None` = leer
     let mut grid: Vec<Vec<Option<Block>>> = Vec::new();
-    let root_cell = || Some(Block::new(root, Rect { x: 0.0, y: 0.0, w: rw, h: rh }, Dir::Right, 0));
-    if kind == LayoutKind::Matrix {
-        grid.push(vec![root_cell()]);
+    if across {
         for &c in kids {
-            let mut row = vec![Some(cell_head(cx, c))];
-            row.extend(cx.kids(c).into_iter().map(|k| Some(cell(k))));
-            grid.push(row);
+            grid.push(std::iter::once(cell_head(cx, c)).chain(cx.kids(c).into_iter().map(cell)).map(Some).collect());
         }
-    } else {
-        let mut head = if tree { Vec::new() } else { vec![root_cell()] };
-        head.extend(kids.iter().map(|&c| Some(cell_head(cx, c))));
-        grid.push(head);
-        if tree {
-            let mut row = Vec::new();
-            for &c in kids {
-                let mut col: Option<Block> = None;
-                let mut y = 0.0f32;
-                for k in cx.kids(c) {
-                    let mut b = cell(k);
-                    let dy = y - b.bbox.y;
-                    b.shift(0.0, dy);
-                    y = b.bbox.bottom() + LIST_GAP;
-                    match col.as_mut() {
-                        Some(cb) => cb.absorb(b),
-                        None => col = Some(b),
+    } else if !kids.is_empty() {
+        grid.push(kids.iter().map(|&c| Some(cell_head(cx, c))).collect());
+        if kind == LayoutKind::TreeTable {
+            let row: Vec<Option<Block>> = kids
+                .iter()
+                .map(|&c| {
+                    let mut col: Option<Block> = None;
+                    let mut y = 0.0f32;
+                    for mut b in cx.kids(c).into_iter().map(cell) {
+                        let dy = y - b.bbox.y;
+                        b.shift(0.0, dy);
+                        y = b.bbox.bottom() + list_gap(b.items.len() > 1);
+                        match col.as_mut() {
+                            Some(cb) => cb.absorb(b),
+                            None => col = Some(b),
+                        }
                     }
-                }
-                row.push(col);
-            }
+                    col
+                })
+                .collect();
             if row.iter().any(Option::is_some) {
                 grid.push(row);
             }
         } else {
             let depth = kids.iter().map(|&c| cx.kids(c).len()).max().unwrap_or(0);
             for j in 0..depth {
-                let mut row = vec![None];
-                row.extend(kids.iter().map(|&c| cx.kids(c).get(j).map(|&k| cell(k))));
-                grid.push(row);
+                grid.push(kids.iter().map(|&c| cx.kids(c).get(j).map(|&k| cell(k))).collect());
             }
         }
     }
-    let ncols = grid.iter().map(Vec::len).max().unwrap_or(1).max(1);
+    // Die ersten Punkte einer Zeile stehen auf einer Höhe
+    let mut line = vec![0.0f32; grid.len()];
+    let ncols = grid.iter().map(Vec::len).max().unwrap_or(0);
     let mut colw = vec![60.0f32; ncols];
     let mut rowh = vec![30.0f32; grid.len()];
+    let first = |b: &Block| b.items[0].1.center().1 - b.bbox.y;
     for (r, row) in grid.iter().enumerate() {
+        line[r] = row.iter().flatten().map(first).fold(0.0, f32::max);
         for (c, b) in row.iter().enumerate() {
             if let Some(b) = b {
                 colw[c] = colw[c].max(b.bbox.w + 2.0 * pad);
-                rowh[r] = rowh[r].max(b.bbox.h + 2.0 * pad);
+                rowh[r] = rowh[r].max(line[r] - first(b) + b.bbox.h + 2.0 * pad);
             }
         }
     }
-    let top = if tree { rh + 2.0 * pad } else { 0.0 };
-    let total_w = colw.iter().sum::<f32>().max(if tree { rw + 2.0 * pad } else { 0.0 });
-    let mut out = Block::new(root, Rect { x: total_w / 2.0 - rw / 2.0, y: pad, w: rw, h: rh }, Dir::Right, 0);
-    let mut y = top;
+    let gaps = |n: usize| CELL_GAP * n.saturating_sub(1) as f32;
+    let title = kind != LayoutKind::MatrixColumns;
+    // Ein breiter Titel verteilt seinen Platz auf alle Spalten, bei Spalten auf alle Zeilen
+    let (list, want) = if title { (&mut colw, rw + 2.0 * pad) } else { (&mut rowh, rh + 2.0 * pad) };
+    let more = want - list.iter().sum::<f32>() - gaps(list.len());
+    let n = list.len().max(1) as f32;
+    list.iter_mut().for_each(|v| *v += more.max(0.0) / n);
+    let (tw, th) = (colw.iter().sum::<f32>() + gaps(ncols), rowh.iter().sum::<f32>() + gaps(rowh.len()));
+    let head = if title { Rect { x: 0.0, y: 0.0, w: tw.max(want), h: rh + 2.0 * pad } } else { Rect { x: 0.0, y: 0.0, w: rw + 2.0 * pad, h: th.max(want) } };
+    let mut out = Block::new(root, Rect { x: head.center().0 - rw / 2.0, y: head.center().1 - rh / 2.0, w: rw, h: rh }, Dir::Right, 0);
+    let mut panels = vec![Panel { id: root, rect: head, tone: Tone::Soft, ring: None }];
+    let (left, mut y) = if title { (0.0, head.h + CELL_GAP) } else { (head.w + CELL_GAP, 0.0) };
     for (r, row) in grid.into_iter().enumerate() {
-        let mut x = 0.0;
-        for (c, b) in row.into_iter().enumerate() {
+        let mut x = left;
+        let mut row = row.into_iter();
+        for (c, w) in colw.iter().enumerate() {
+            let rect = Rect { x, y, w: *w, h: rowh[r] };
+            let id = if across { kids[r] } else { kids[c] };
+            let head = if across { c == 0 } else { r == 0 };
+            let b = row.next().flatten();
+            panels.push(Panel { id, rect, tone: if head { Tone::Strong } else if b.is_some() { Tone::Soft } else { Tone::Faint }, ring: None });
             if let Some(mut b) = b {
-                if b.items[0].0 == root {
-                    out.items[0].1 = Rect { x: x + pad, y: y + pad, w: rw, h: rh };
-                    out.bbox = out.items[0].1;
-                } else {
-                    let (dx, dy) = (x + pad - b.bbox.x, y + pad - b.bbox.y);
-                    b.shift(dx, dy);
-                    out.absorb(b);
-                }
+                // Spaltenköpfe mittig über ihrer Spalte, alles andere links ausgerichtet
+                let inset = if head && !across { (w - b.bbox.w) / 2.0 } else { pad };
+                let (dx, dy) = (x + inset - b.bbox.x, y + pad + line[r] - b.items[0].1.center().1);
+                b.shift(dx, dy);
+                out.absorb(b);
             }
-            x += colw[c];
+            x += w + CELL_GAP;
         }
-        y += rowh[r];
+        y += rowh[r] + CELL_GAP;
     }
-    // Gitterlinien
-    let bottom = y;
-    let mut lines = vec![vec![(0.0, 0.0), (total_w, 0.0)]];
-    let mut yy = top;
-    for h in &rowh {
-        if yy > 0.0 {
-            lines.push(vec![(0.0, yy), (total_w, yy)]);
-        }
-        yy += h;
-    }
-    lines.push(vec![(0.0, bottom), (total_w, bottom)]);
-    let mut xx = 0.0;
-    for w in &colw {
-        lines.push(vec![(xx, if tree && xx > 0.0 { top } else { 0.0 }), (xx, bottom)]);
-        xx += w;
-    }
-    lines.push(vec![(total_w, 0.0), (total_w, bottom)]);
-    out.bbox = union(out.bbox, Rect { x: 0.0, y: 0.0, w: total_w, h: bottom });
+    out.bbox = panels.iter().fold(out.bbox, |b, p| union(b, p.rect));
     // Zusammenfassungen der Hauptäste: neben ihrer Zeile bzw. unter ihrer Spalte
-    outer_summaries(cx, &mut out, kids, if kind == LayoutKind::Matrix { Outer::Right } else { Outer::Below });
+    outer_summaries(cx, &mut out, kids, if across { Outer::Right } else { Outer::Below });
     // Mitte des zentralen Themas in den Ursprung wie bei den anderen Anordnungen
     let (cx0, cy0) = out.items[0].1.center();
     out.shift(-cx0, -cy0);
-    let lines = lines.into_iter().map(|l| l.into_iter().map(|(x, y)| (x - cx0, y - cy0)).collect()).collect();
-    (out, lines)
+    for p in &mut panels {
+        p.rect.x -= cx0;
+        p.rect.y -= cy0;
+    }
+    (out, panels)
 }
 
 /// Kopf einer Tabellenzeile bzw. -spalte: nur der Hauptast (seine Unterpunkte stehen in den Zellen).
@@ -155,42 +154,6 @@ pub(super) fn cell_head(cx: &Ctx, c: NodeId) -> Block {
         b.put_callout(c, r);
     }
     b
-}
-
-/// Zerlegt einen Block aus mehreren Hauptästen wieder in je einen Block pro Hauptast.
-pub(super) fn split_by_branch(side: Block, group: &[NodeId]) -> Vec<Block> {
-    let mut out: Vec<Block> = Vec::new();
-    let mut cur: Option<Block> = None;
-    for it in side.items {
-        if group.contains(&it.0) {
-            if let Some(b) = cur.take() {
-                out.push(b);
-            }
-            cur = Some(Block { bbox: it.1, items: vec![it], summaries: Vec::new(), callouts: Vec::new(), frames: Vec::new() });
-        } else if let Some(b) = cur.as_mut() {
-            b.bbox = union(b.bbox, it.1);
-            b.items.push(it);
-        }
-    }
-    out.extend(cur);
-    for s in side.summaries {
-        if let Some(b) = out.iter_mut().find(|b| b.items.iter().any(|i| i.0 == s.id)) {
-            b.bbox = union(b.bbox, s.label);
-            b.summaries.push(s);
-        }
-    }
-    for (id, r) in side.callouts {
-        if let Some(b) = out.iter_mut().find(|b| b.items.iter().any(|i| i.0 == id)) {
-            b.put_callout(id, r);
-        }
-    }
-    for f in side.frames {
-        if let Some(b) = out.iter_mut().find(|b| b.items.iter().any(|i| f.contains(i.1.center().0, i.1.center().1))) {
-            b.bbox = union(b.bbox, f);
-            b.frames.push(f);
-        }
-    }
-    out
 }
 
 /// Wohin die Zusammenfassungen außen neben eine fertige Anordnung kommen.

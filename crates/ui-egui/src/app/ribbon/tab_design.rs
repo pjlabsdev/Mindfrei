@@ -16,17 +16,12 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let gallery = layout_button(ui, k, cur);
         crate::app::syslook::popup(&gallery).show(|ui| {
             crate::app::syslook::menu_head(ui, crate::i18n::tr("Anordnungen"));
-            egui::Grid::new("layouts").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                for (i, kind) in LayoutKind::ALL.into_iter().enumerate() {
-                    if layout_card(ui, k, kind, cur == kind).clicked() {
-                        app.set_layout(kind);
-                        ui.close();
-                    }
-                    if i % 6 == 5 {
-                        ui.end_row();
-                    }
-                }
-            });
+            let groups = layout_groups();
+            let picked = gallery_grid(ui, k, "layouts", 6, &groups, |ui, &kind| layout_card(ui, k, kind, cur == kind).clicked());
+            if let Some(&kind) = picked.and_then(|i| groups.iter().flat_map(|g| &g.1).nth(i)) {
+                app.set_layout(kind);
+                ui.close();
+            }
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, cur.two_sided()).clicked() {

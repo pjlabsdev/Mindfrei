@@ -179,8 +179,11 @@ impl Scene<'_> {
                 b = b.union(Rect::from_center_size(q, vec2(6.0, 6.0) * self.z));
             }
         }
-        // Achsen, Gitter und Ringe (Rand für Strichstärke, Pfeilspitze und Schwanzflosse)
-        let rim = if self.layout.kind.plain_axes() { 4.0 } else if self.layout.kind.fishbone() { 44.0 } else { 24.0 };
+        for p in &self.layout.panels {
+            b = b.union(self.r(&p.rect));
+        }
+        // Achsen (Rand für Strichstärke, Pfeilspitze und Schwanzflosse)
+        let rim = if self.layout.kind.fishbone() { 44.0 } else { 24.0 };
         for &(x, y) in self.layout.axes.iter().flatten() {
             b = b.union(Rect::from_center_size(self.s(x, y), vec2(rim, rim) * self.z));
         }

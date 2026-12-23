@@ -197,6 +197,7 @@ impl Scene<'_> {
     pub(super) fn draw_all(&self, pen: &mut dyn Pen) {
         self.backdrop(pen);
         self.watermark(pen);
+        self.panels(pen);
         self.boundaries(pen);
         self.edges(pen);
         self.summaries(pen);

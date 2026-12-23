@@ -11,7 +11,13 @@ mod finish;
 mod fish;
 mod frames;
 mod rings;
+mod fans;
+mod timeline;
+mod tiles;
 use blocks::*;
+use fans::*;
+use timeline::*;
+use tiles::*;
 use finish::*;
 use fish::*;
 use frames::*;
@@ -83,6 +89,28 @@ pub struct SummaryBox {
     pub label: Rect,
 }
 
+/// Getönte Fläche hinter Punkten: Kachel, Tabellenzelle oder Ringabschnitt.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Panel {
+    /// Punkt, dessen Farbe die Fläche trägt
+    pub id: NodeId,
+    pub rect: Rect,
+    pub tone: Tone,
+    /// Ringabschnitt um die Mitte von `rect`: Radius innen und außen, Winkel von und bis
+    pub ring: Option<[f32; 4]>,
+}
+
+/// Kräftigkeit einer Fläche.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tone {
+    /// Kopf einer Zeile oder Spalte, innerster Ring
+    Strong,
+    /// Kachel oder gefüllte Zelle
+    Soft,
+    /// leere Zelle, äußerer Ring
+    Faint,
+}
+
 #[derive(Clone)]
 pub struct Layout {
     pub placed: Vec<Placed>,
@@ -99,6 +127,8 @@ pub struct Layout {
     pub axes: Vec<Vec<(f32, f32)>>,
     /// eigene Kantenführung zu einem Punkt (Linienzug vom Elternpunkt zum Punkt), nach Punkt sortiert
     pub links: Vec<(NodeId, Vec<(f32, f32)>)>,
+    /// Flächen hinter den Punkten (Kacheln, Zellen, Ringabschnitte)
+    pub panels: Vec<Panel>,
     /// Umrandungen, äußere vor inneren
     pub frames: Vec<Frame>,
     /// Weg jedes Asts zum Elternpunkt (Index wie `placed`), ausweichend oder von Hand gebogen
@@ -160,6 +190,7 @@ impl Layout {
             summaries,
             axes: self.axes.clone(),
             links: self.links.iter().filter(|(i, _)| keep(*i)).cloned().collect(),
+            panels: self.panels.iter().filter(|p| keep(p.id)).cloned().collect(),
             frames,
             curves: std::sync::Arc::new(curves),
             arrow_paths: std::sync::Arc::new(arrows),
@@ -216,7 +247,9 @@ pub type Measure<'a> = dyn Fn(NodeId, usize) -> (f32, f32) + 'a;
 
 const LEVEL_GAP: [f32; 3] = [80.0, 48.0, 36.0];
 const SIBLING_GAP: [f32; 3] = [28.0, 10.0, 6.0];
-const LIST_INDENT: f32 = 22.0;
+/// Geschwister, die höchstens so viel breiter sind, teilen sich eine Spalte
+const COLUMN_SLACK: f32 = 70.0;
+const LIST_INDENT: f32 = 28.0;
 const LIST_GAP: f32 = 8.0;
 const SUMMARY_GAP: f32 = 18.0;
 /// Abstand der Sprechblase vom Punkt (Platz für die Spitze) und Zeilenhöhe darin

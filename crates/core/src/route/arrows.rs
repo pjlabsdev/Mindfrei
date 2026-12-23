@@ -76,10 +76,8 @@ pub(super) fn drawn(layout: &Layout, map: &Map, edges: &[EdgeMemo]) -> Vec<Drawn
             }
         }
     }
-    if !layout.kind.plain_axes() {
-        for a in &layout.axes {
-            push(None, a.clone());
-        }
+    for a in &layout.axes {
+        push(None, a.clone());
     }
     out
 }
