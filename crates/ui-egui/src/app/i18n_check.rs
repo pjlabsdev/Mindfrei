@@ -135,6 +135,13 @@ impl Check {
             c.app.ribbon_tab = tab;
             c.frames(&format!("Register {}", ribbon::TABS[tab]));
         }
+        for kind in [notice::Kind::Blocked, notice::Kind::Same, notice::Kind::Partly, notice::Kind::Failed] {
+            for what in [Some("Fett"), None] {
+                c.app.tell(kind, what, gates::NO_FORMAT);
+                c.frames(&format!("Hinweis {kind:?}"));
+            }
+        }
+        c.app.notice = None;
         c.app.ribbon_tab = ribbon::PT_TAB;
         c.frames("Register Punktformat");
         let sel = c.app.s.sel;

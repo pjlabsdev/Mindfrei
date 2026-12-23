@@ -306,7 +306,12 @@ impl Mindfrei {
                 });
                 open = !r.cancel;
                 if let Some(v) = restore {
-                    if self.exec("file.restoreVersion", json!({"name": v})).is_some() {
+                    let before = self.s.revision();
+                    let ran = self.exec("file.restoreVersion", json!({"name": v})).is_some();
+                    if ran && self.s.revision() == before {
+                        // das Fenster bleibt offen, um eine andere zu wählen
+                        self.no_change(gates::name_of("file.restoreVersion"), "Die Map ist schon auf diesem Stand");
+                    } else if ran {
                         self.status = crate::i18n::tr("Version geladen – mit ⌘Z rückgängig").into();
                         self.fit_next = true;
                         done = true;

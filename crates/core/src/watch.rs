@@ -16,8 +16,10 @@ pub struct Ran<'a> {
     pub part: bool,
     /// gar nicht erst begonnen: unbekannt, hier nicht möglich oder gesperrt
     pub blocked: bool,
-    /// die Map ist danach anders
-    pub changed: bool,
+    /// sollte die Map ändern und hat es nicht getan
+    pub idle: bool,
+    /// warum nicht, soweit der Kern es weiß
+    pub why: Option<&'static str>,
     pub took: Duration,
     pub error: Option<&'a str>,
 }
@@ -39,7 +41,7 @@ static WATCHER: OnceLock<Watcher> = OnceLock::new();
 thread_local! {
     static MUTED: Cell<bool> = const { Cell::new(false) };
     static BLOCKED: Cell<bool> = const { Cell::new(false) };
-    static CHANGED: Cell<bool> = const { Cell::new(false) };
+    static IDLE: Cell<(bool, Option<&'static str>)> = const { Cell::new((false, None)) };
 }
 
 pub fn set_watcher(w: Watcher) {
@@ -67,8 +69,9 @@ pub(crate) fn begun() {
     BLOCKED.set(false);
 }
 
-pub(crate) fn changed(yes: bool) {
-    CHANGED.set(yes);
+/// Hätte der Befehl die Map ändern sollen und hat es nicht getan? Dazu der Grund, wo er feststeht.
+pub(crate) fn idle(yes: bool, why: Option<&'static str>) {
+    IDLE.set((yes, why.filter(|_| yes)));
 }
 
 pub(crate) fn direct(label: &str) {
@@ -82,7 +85,7 @@ pub(crate) fn command<R>(id: &str, params: Json, count: usize, part: bool, run: 
     let Some(w) = watcher() else { return run(params) };
     let copy = params.clone();
     BLOCKED.set(true);
-    CHANGED.set(false);
+    IDLE.set((false, None));
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
     let r = run(params);
@@ -91,7 +94,8 @@ pub(crate) fn command<R>(id: &str, params: Json, count: usize, part: bool, run: 
     #[cfg(target_arch = "wasm32")]
     let took = Duration::ZERO;
     let error = r.as_ref().err().map(String::as_str);
-    let ran = Ran { id, params: &copy, count, part, blocked: error.is_some() && BLOCKED.get(), changed: error.is_none() && CHANGED.get(), took, error };
+    let (idle, why) = if error.is_none() { IDLE.get() } else { (false, None) };
+    let ran = Ran { id, params: &copy, count, part, blocked: error.is_some() && BLOCKED.get(), idle, why, took, error };
     (w.event)(&Event::Command(ran));
     // ein Befehl im Befehl hat eigene Angaben hinterlassen: der äußere hat jedenfalls begonnen
     BLOCKED.set(false);

@@ -675,7 +675,7 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 
 `mindfrei-cli mcp plan.mm` inicia um servidor MCP pela entrada e saída padrão. Assim, assistentes de IA compatíveis com o Model Context Protocol podem ler e editar mapas.
 
-O assistente vê todas as propriedades dos tópicos, as relações e o design. A configuração pronta para copiar está na página **Avançado** das configurações.
+O assistente vê todas as propriedades dos tópicos, as relações e o design. Se um comando não for possível ou não mudar nada, o assistente recebe o motivo. A configuração pronta para copiar está na página **Avançado** das configurações.
 
 O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro programa alterou o arquivo enquanto ele está aberto aqui, o Mindfrei pergunta ao salvar: **Salvar com outro nome** mantém as duas versões, **Substituir** troca a outra. Da mesma forma, o assistente não substitui suas alterações sem avisar.
 

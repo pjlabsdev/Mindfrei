@@ -1539,10 +1539,28 @@ dunkel	dark
 hell	light
 Protokoll lesen	Read log
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	there is no log yet (File › Settings › Developer)
-kein Datenordner	no data folder
 keine Logdatei „{}“	no log file “{}”
 Buildnummer:	Build number:
 Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Tells apart programs with the same version: time of the source code (year, month, day, time in UTC) and its commit.
+der Punkt steht schon an erster Stelle	the topic is already in first place
+der Punkt steht schon an letzter Stelle	the topic is already in last place
+auf seiner Seite der Zeichnung steht der Punkt schon ganz oben. Mit `list: true` rückt er in der Gliederung weiter	the topic is already at the top of its side of the drawing. With `list: true` it moves on in the outline
+auf seiner Seite der Zeichnung steht der Punkt schon ganz unten. Mit `list: true` rückt er in der Gliederung weiter	the topic is already at the bottom of its side of the drawing. With `list: true` it moves on in the outline
+die Unterpunkte sind schon sortiert, oder es sind weniger als zwei	the subtopics are already sorted, or there are fewer than two
+die Karten sind schon sortiert, oder es sind weniger als zwei	the cards are already sorted, or there are fewer than two
+der Punkt ist kein freies Thema	the topic is not a floating topic
+der Punkt hat keine Symbole	the topic has no icons
+hier ist nichts verschoben	nothing has been moved here
+hier ist keine Linie von Hand gebogen	no line has been bent by hand here
+der Punkt hat keine eigene Formatierung	the topic has no formatting of its own
+hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	there are no comments here, or the topics that have them are locked
+die Hauptäste sind schon gleichmäßig verteilt	the main branches are already evenly distributed
+alle Äste sind schon eingeklappt	all branches are already collapsed
+alle Äste sind schon ausgeklappt	all branches are already expanded
+es gibt keine eigenen Folien	there are no slides of your own
+es ist kein Plan festgehalten	no plan has been kept
+es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	there are no linked images, or they could not be loaded (see `failed`)
+die Map ist schon auf diesem Stand	the map is already at this version
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.
@@ -4339,3 +4357,4 @@ Der ganze Plan liegt nach dem heutigen Tag	The whole plan lies after today
 Der ganze Plan liegt vor dem heutigen Tag	The whole plan lies before today
 Zuerst mindestens eine Zeile eingeben	Enter at least one line first
 Zuerst einen Text einfügen oder eingeben	Paste or type some text first
+Die Map ist schon auf diesem Stand	The map already matches this version

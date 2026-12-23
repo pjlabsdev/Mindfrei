@@ -8,6 +8,9 @@ impl Mindfrei {
         if !self.allowed(id) {
             return;
         }
+        if self.zen && self.leave_zen_for(id) {
+            return;
+        }
         // hinter dem Bereich „Datei“ bliebe unsichtbar, was der Befehl tut
         if self.backstage.is_some() && !backstage::stays_for(id) {
             self.backstage = None;
@@ -58,11 +61,11 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "settings.import" => self.pick_settings(),
             "node.note" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_note = true;
             }
             "node.link" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_link = true;
             }
             "node.openLink" => {
@@ -100,7 +103,7 @@ impl Mindfrei {
                 }
             }
             "node.commentEdit" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_comment = true;
             }
             "font.bigger" | "font.smaller" => {
@@ -182,11 +185,11 @@ impl Mindfrei {
                 self.exec("style.set", json!({"grid": v}));
             }
             "node.taskEdit" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_task = true;
             }
             "node.tagsEdit" => {
-                self.show_panel = true;
+                self.open_topic_pane();
                 self.focus_tags = true;
             }
             "view.outlineNarrow" | "view.outlineWide" => {

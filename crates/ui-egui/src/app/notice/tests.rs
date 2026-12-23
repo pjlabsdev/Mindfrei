@@ -152,3 +152,12 @@ fn an_error_is_never_lost() {
     p.app.failed("Platte voll");
     assert!(shows(&mut p, "Platte voll."));
 }
+
+/// Tasten heißen wie auf diesem System: ⌘ nur auf dem Mac.
+#[test]
+fn keys_are_named_as_on_this_system() {
+    let mut p = Probe::new(0);
+    p.app.refuse(None, gates::NO_FORMAT);
+    let why = p.app.notice.as_ref().unwrap().why.clone();
+    assert_eq!((why.contains('⌘'), why.contains("Strg+")), (cfg!(target_os = "macos"), !cfg!(target_os = "macos")), "{why}");
+}

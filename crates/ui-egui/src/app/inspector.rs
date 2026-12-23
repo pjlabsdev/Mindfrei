@@ -13,6 +13,7 @@ mod topic;
 
 #[cfg(test)]
 pub(super) use parts::open_all;
+pub(super) use parts::land;
 use parts::{caption, colors, number, pane_head, row, scroll, section, Sec};
 
 impl Mindfrei {
@@ -145,3 +146,5 @@ pub(super) fn sanitize(s: &str) -> String {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod reach_tests;

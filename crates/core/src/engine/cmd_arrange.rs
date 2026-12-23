@@ -337,8 +337,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 "links": ids.iter().filter(|&&i| s.map.nodes[i].link.is_some()).count(),
             }))
         }),
-        cmd!(query "inspect.commands", "Befehle auflisten", [], None, "{}", always, |s, _| {
-            Ok(serde_json::to_value(s.commands()).unwrap_or(Json::Null))
+        cmd!(query "inspect.commands", "Befehle auflisten", [], None, "{id|path|find?} – enabled: ob der Befehl für diesen Punkt gerade geht (ohne Angabe: für die Auswahl), disabled_reason: warum nicht", always, |s, p| {
+            Ok(serde_json::to_value(s.commands(s.target(p)?)).unwrap_or(Json::Null))
         }),
     ]
 }

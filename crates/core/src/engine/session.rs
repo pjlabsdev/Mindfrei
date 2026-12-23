@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, disk: None, recorder: None }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -94,21 +94,33 @@ impl Session {
     /// Darf der Befehl jetzt laufen? Ergebnis: seine Beschreibung und der Punkt, für den er gilt.
     fn ready(&self, id: &str, params: &Json) -> Result<(&'static CommandSpec, NodeId)> {
         let spec = find_command(id).ok_or_else(|| format!("unbekannter Befehl: {id}"))?;
-        // `path` und `find` bedeuten je nach Befehl auch Dateipfad bzw. Suchtext: dann gilt die Auswahl
         // eine ungültige Zahl als id ist immer ein Fehler (sonst träfe der Befehl still die Auswahl)
         if params.get("id").is_some_and(|v| v.is_number()) {
             self.target(params).map_err(|e| format!("{id}: {e}"))?;
         }
-        let target = self.target(params).unwrap_or(self.sel);
-        (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
-        if crate::more::LOCK_GUARDED.contains(&id) && crate::more::locked_in(&self.map, target, matches!(id, "node.delete" | "edit.cut")) {
-            return Err(format!("{id}: {LOCKED}"));
-        }
+        let target = match self.target(params) {
+            Ok(t) => t,
+            // sonst ginge es im Fehler um die Auswahl statt um den Punkt, den es nicht gibt
+            Err(e) if spec.params.contains("id|path") => return Err(format!("{id}: {e}")),
+            // `path` und `find` bedeuten je nach Befehl auch Dateipfad bzw. Suchtext: dann gilt die Auswahl
+            Err(_) => self.sel,
+        };
+        self.check(spec, target).map_err(|e| format!("{id}: {e}"))?;
         Ok((spec, target))
+    }
+
+    /// Geht der Befehl gerade für diesen Punkt? Wenn nicht: warum.
+    pub(super) fn check(&self, spec: &CommandSpec, target: NodeId) -> Result<()> {
+        (spec.enabled)(self, target)?;
+        if crate::more::LOCK_GUARDED.contains(&spec.id) && crate::more::locked_in(&self.map, target, matches!(spec.id, "node.delete" | "edit.cut")) {
+            return Err(LOCKED.into());
+        }
+        Ok(())
     }
 
     /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
+        self.unchanged = None;
         crate::watch::command(id, params, 1, self.quiet, |params| {
             let (spec, target) = self.ready(id, &params)?;
             self.carry_out(spec, target, params)
@@ -146,12 +158,14 @@ impl Session {
                 }
                 // nur echte Änderungen kommen in den Verlauf
                 let changed = before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
+                let same_file = self.path == path_before && !self.new_document;
+                self.unchanged = (before.is_some() && !changed && same_file).then_some((spec.id, target));
                 self.rec_done(ticket, &v, changed || id == "edit.copy");
-                crate::watch::changed(changed || self.new_document || self.path != path_before);
+                crate::watch::idle(self.unchanged.is_some(), self.idle_reason(id, target));
                 if let Some((map, _, dirty)) = before.filter(|_| changed) {
                     self.dirty = true;
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
-                    if !self.quiet && self.path == path_before && !self.new_document {
+                    if !self.quiet && same_file {
                         self.undo.push((spec.label.to_string(), map));
                         self.dirty_before = dirty;
                         self.trim_undo();
@@ -159,7 +173,7 @@ impl Session {
                         self.rec_undoable();
                     }
                 }
-                if self.new_document || self.path != path_before {
+                if !same_file {
                     if let Some(r) = &mut self.recorder {
                         r.new_document();
                     }
@@ -168,6 +182,7 @@ impl Session {
                 Ok(v)
             }
             Err(e) => {
+                self.unchanged = None;
                 self.rec_failed(ticket);
                 if let Some(before) = before {
                     (self.map, self.sel, self.dirty) = before;
@@ -211,7 +226,7 @@ impl Session {
             return Err(last_err.unwrap_or_else(|| "nichts zu tun".into()));
         }
         let changed = before != self.map;
-        crate::watch::changed(changed);
+        crate::watch::idle(!changed, if let [one] = ids { self.idle_reason(id, *one) } else { None });
         if changed {
             self.dirty = true;
             if !self.quiet {
@@ -322,24 +337,6 @@ impl Session {
             return Err(format!("{id}: `path` fehlt – ohne Oberfläche öffnet sich kein Dateidialog"));
         }
         Ok(r)
-    }
-
-    pub fn commands(&self) -> Vec<CommandInfo> {
-        command_specs()
-            .iter()
-            .map(|c| {
-                let e = (c.enabled)(self, self.sel);
-                CommandInfo {
-                    id: c.id,
-                    label: c.label,
-                    menu: c.menu.to_vec(),
-                    shortcut: c.shortcut,
-                    params: c.params,
-                    enabled: e.is_ok(),
-                    disabled_reason: e.err(),
-                }
-            })
-            .collect()
     }
 
     pub fn can(&self, id: &str) -> bool {

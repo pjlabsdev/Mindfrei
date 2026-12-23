@@ -1539,10 +1539,28 @@ dunkel	oscuro
 hell	claro
 Protokoll lesen	Leer registro
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	todavía no hay ningún registro (Archivo › Configuración › Desarrollador)
-kein Datenordner	no hay carpeta de datos
 keine Logdatei „{}“	no existe el archivo de registro «{}»
 Buildnummer:	Número de compilación:
 Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Distingue programas con la misma versión: fecha del código fuente (año, mes, día, hora en UTC) y su commit.
+der Punkt steht schon an erster Stelle	el tema ya está en primer lugar
+der Punkt steht schon an letzter Stelle	el tema ya está en último lugar
+auf seiner Seite der Zeichnung steht der Punkt schon ganz oben. Mit `list: true` rückt er in der Gliederung weiter	el tema ya está arriba del todo en su lado del dibujo. Con `list: true` avanza en el esquema
+auf seiner Seite der Zeichnung steht der Punkt schon ganz unten. Mit `list: true` rückt er in der Gliederung weiter	el tema ya está abajo del todo en su lado del dibujo. Con `list: true` avanza en el esquema
+die Unterpunkte sind schon sortiert, oder es sind weniger als zwei	los subtemas ya están ordenados o hay menos de dos
+die Karten sind schon sortiert, oder es sind weniger als zwei	las tarjetas ya están ordenadas o hay menos de dos
+der Punkt ist kein freies Thema	el tema no es un tema flotante
+der Punkt hat keine Symbole	el tema no tiene iconos
+hier ist nichts verschoben	aquí no hay nada movido
+hier ist keine Linie von Hand gebogen	aquí no hay ninguna línea curvada a mano
+der Punkt hat keine eigene Formatierung	el tema no tiene formato propio
+hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	aquí no hay comentarios o los temas que los tienen están bloqueados
+die Hauptäste sind schon gleichmäßig verteilt	los temas principales ya están repartidos por igual
+alle Äste sind schon eingeklappt	todas las ramas ya están contraídas
+alle Äste sind schon ausgeklappt	todas las ramas ya están expandidas
+es gibt keine eigenen Folien	no hay diapositivas propias
+es ist kein Plan festgehalten	no hay ningún plan guardado
+es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	no hay imágenes vinculadas o no se pudieron cargar (véase `failed`)
+die Map ist schon auf diesem Stand	el mapa ya está en esta versión
 Kennwort	Contraseña
 Kennwort bestätigen	Confirmar contraseña
 Die Kennwörter stimmen nicht überein.	Las contraseñas no coinciden.
@@ -4339,3 +4357,4 @@ Der ganze Plan liegt nach dem heutigen Tag	Todo el plan es posterior a hoy
 Der ganze Plan liegt vor dem heutigen Tag	Todo el plan es anterior a hoy
 Zuerst mindestens eine Zeile eingeben	Introduzca primero al menos una línea
 Zuerst einen Text einfügen oder eingeben	Pegue o escriba primero un texto
+Die Map ist schon auf diesem Stand	El mapa ya corresponde a esta versión

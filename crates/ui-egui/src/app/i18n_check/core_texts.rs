@@ -62,7 +62,14 @@ fn core_messages_are_translated() {
                 walk(&p, out);
             } else if p.extension().is_some_and(|e| e == "rs") && !p.to_string_lossy().contains("test") {
                 let place = p.file_name().unwrap_or_default().to_string_lossy().to_string();
-                out.extend(messages(&std::fs::read_to_string(&p).unwrap()).into_iter().map(|m| (m, place.clone())));
+                // unter Windows stehen im Quelltext andere Zeilenenden
+                let text = std::fs::read_to_string(&p).unwrap().replace("\r\n", "\n");
+                out.extend(messages(&text).into_iter().map(|m| (m, place.clone())));
+                // Gründe für Befehle ohne Wirkung zeigt das Protokoll des Entwicklermodus
+                if place == "reasons.rs" {
+                    let text = text.split("mod tests {").next().unwrap_or_default();
+                    out.extend(text.match_indices("=> ").filter_map(|(i, m)| literal(&text[i + m.len()..])).map(|m| (m, place.clone())));
+                }
             }
         }
     }

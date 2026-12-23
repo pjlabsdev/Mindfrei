@@ -41,6 +41,7 @@ fn title_menu(p: &mut Probe, text: &str) {
     sheet(p);
     p.app.open_title_block(None);
     let (_, texts) = p.frames(vec![], 6);
+    let text = crate::i18n::tr(text);
     if let Some((r, _)) = texts.iter().find(|(r, t)| t == text && r.top() < 200.0) {
         p.click(r.center());
     }

@@ -157,9 +157,19 @@ fn commands_report_what_became_of_them() {
     assert!(e[0].text.starts_with("node.addChild (") && !e[0].text.contains("geheim"), "{}", e[0].text);
     assert!(e[1..].iter().all(|e| e.kind == Kind::Blocked && e.level == Level::Warn), "{:?}", lines());
     assert_eq!(e.len(), 4);
+    // Ohne Wirkung: mit Grund. Rückgängig ändert die Map, auch wenn es selbst kein Schritt im Verlauf ist.
+    let from = last_seq();
+    for id in ["node.moveUp", "edit.undo"] {
+        s.execute(id, json!({"id": 1})).unwrap();
+    }
+    assert_eq!(s.execute_many(&[s.map.root], "node.clearIcons", json!({})), Ok(1));
+    let last: Vec<_> = entries(from).iter().map(|e| e.text.clone()).collect();
+    assert!(last[0].contains("Map unverändert: der Punkt steht schon an erster Stelle") && last[2].contains("unverändert: der Punkt hat keine Symbole"), "{last:?}");
+    assert!(last[1].contains(" ausgeführt · "), "{last:?}");
+    let seen = last_seq();
     // Probeläufe sind keine Handlung
     mindfrei_core::watch::unwatched(|| s.execute("node.addChild", json!({}))).unwrap();
-    assert_eq!(entries(1).len(), 4);
+    assert_eq!(last_seq(), seen);
 }
 
 /// Der Grund steht im Befehl, im Hinweis und in der Statusleiste: Im Protokoll genügt er einmal.

@@ -49,7 +49,11 @@ fn command(r: &Ran) {
         None => {
             // Abfragen und Teilschritte nur im ausführlichen Protokoll
             let query = r.id.starts_with("inspect.") || r.id == "reminders.due";
-            let result = if r.changed { tr("ausgeführt") } else { tr("ausgeführt, Map unverändert") };
+            let result = match r.why {
+                Some(why) => format!("{}: {}", tr("ausgeführt, Map unverändert"), crate::i18n::tr_dyn(why)),
+                None if r.idle => tr("ausgeführt, Map unverändert").into(),
+                None => tr("ausgeführt").into(),
+            };
             let text = || format!("{} {result} · {}", details(), tail());
             if r.part || query {
                 add_repeating(Level::Debug, Kind::Command, r.id, text);

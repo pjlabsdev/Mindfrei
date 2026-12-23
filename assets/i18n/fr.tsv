@@ -1539,10 +1539,28 @@ dunkel	sombre
 hell	clair
 Protokoll lesen	Lire le journal
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	il n’y a pas encore de journal (Fichier › Paramètres › Développeur)
-kein Datenordner	aucun dossier de données
 keine Logdatei „{}“	aucun fichier journal « {} »
 Buildnummer:	Numéro de build :
 Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Distingue les programmes de même version : date du code source (année, mois, jour, heure en UTC) et son commit.
+der Punkt steht schon an erster Stelle	le sujet est déjà en première position
+der Punkt steht schon an letzter Stelle	le sujet est déjà en dernière position
+auf seiner Seite der Zeichnung steht der Punkt schon ganz oben. Mit `list: true` rückt er in der Gliederung weiter	le sujet est déjà tout en haut de son côté du dessin. Avec `list: true`, il avance dans le plan
+auf seiner Seite der Zeichnung steht der Punkt schon ganz unten. Mit `list: true` rückt er in der Gliederung weiter	le sujet est déjà tout en bas de son côté du dessin. Avec `list: true`, il avance dans le plan
+die Unterpunkte sind schon sortiert, oder es sind weniger als zwei	les sous-sujets sont déjà triés, ou il y en a moins de deux
+die Karten sind schon sortiert, oder es sind weniger als zwei	les cartes sont déjà triées, ou il y en a moins de deux
+der Punkt ist kein freies Thema	le sujet n’est pas un sujet flottant
+der Punkt hat keine Symbole	le sujet n’a pas d’icônes
+hier ist nichts verschoben	rien n’a été déplacé ici
+hier ist keine Linie von Hand gebogen	aucune ligne n’est courbée à la main ici
+der Punkt hat keine eigene Formatierung	le sujet n’a pas de mise en forme propre
+hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	il n’y a pas de commentaires ici, ou les sujets qui en ont sont verrouillés
+die Hauptäste sind schon gleichmäßig verteilt	les sujets principaux sont déjà répartis de façon égale
+alle Äste sind schon eingeklappt	toutes les branches sont déjà repliées
+alle Äste sind schon ausgeklappt	toutes les branches sont déjà dépliées
+es gibt keine eigenen Folien	il n’y a pas de diapositives personnelles
+es ist kein Plan festgehalten	aucun plan n’est mémorisé
+es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	il n’y a pas d’images liées, ou elles n’ont pas pu être chargées (voir `failed`)
+die Map ist schon auf diesem Stand	la carte est déjà dans cette version
 Kennwort	Mot de passe
 Kennwort bestätigen	Confirmer le mot de passe
 Die Kennwörter stimmen nicht überein.	Les mots de passe ne correspondent pas.
@@ -4339,3 +4357,4 @@ Der ganze Plan liegt nach dem heutigen Tag	Tout le plan se situe après aujourd�
 Der ganze Plan liegt vor dem heutigen Tag	Tout le plan se situe avant aujourd’hui
 Zuerst mindestens eine Zeile eingeben	Saisissez d’abord au moins une ligne
 Zuerst einen Text einfügen oder eingeben	Collez ou saisissez d’abord un texte
+Die Map ist schon auf diesem Stand	La carte correspond déjà à cette version

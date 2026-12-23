@@ -675,7 +675,7 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 
 `mindfrei-cli mcp plan.mm` startet einen MCP-Server über die Standardein- und -ausgabe. So können KI-Assistenten, die das Model Context Protocol unterstützen, Maps lesen und bearbeiten.
 
-Der Assistent sieht alle Eigenschaften der Punkte, Beziehungen und die Gestaltung. Die fertige Einstellung zum Kopieren steht unter **Datei › Einstellungen › Erweitert**.
+Der Assistent sieht alle Eigenschaften der Punkte, Beziehungen und die Gestaltung. Geht ein Befehl nicht oder ändert er nichts, bekommt der Assistent den Grund genannt. Die fertige Einstellung zum Kopieren steht unter **Datei › Einstellungen › Erweitert**.
 
 Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat er oder ein anderes Programm die Datei geändert, während sie hier offen ist, fragt Mindfrei beim Speichern: **Unter anderem Namen speichern** behält beide Fassungen, **Überschreiben** ersetzt die fremde. Umgekehrt überschreibt auch der Assistent Ihre Änderungen nicht ohne Weiteres.
 

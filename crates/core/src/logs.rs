@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 /// Unterordner im Datenordner
 pub const FOLDER: &str = "Protokolle";
 pub const PREFIX: &str = "Mindfrei_";
+/// Grund, solange es nichts zu lesen gibt
+pub const NONE: &str = "es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)";
 const LEVELS: [&str; 4] = ["ERROR", "WARN", "INFO", "DEBUG"];
 
 pub fn folder() -> Option<PathBuf> {
@@ -47,7 +49,7 @@ pub fn read(dir: &Path, p: &Json) -> Result<Json> {
     // nur Namen aus der Liste: nie eine Datei außerhalb des Ordners
     let path = match text("file") {
         Some(f) => &logs.iter().find(|l| name(&l.1) == f).ok_or_else(|| format!("keine Logdatei „{f}“"))?.1,
-        None => &logs.last().ok_or("es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)")?.1,
+        None => &logs.last().ok_or(NONE)?.1,
     };
     let level = match text("level") {
         None => LEVELS.len(),
