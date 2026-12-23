@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 /// Bilder, die auf eine Antwort der System-Zwischenablage gewartet wird (sonst zählt die eigene).
 const WAIT_FRAMES: u8 = 3;
+const EMPTY: &str = "Die Zwischenablage ist leer";
 
 #[derive(Default)]
 pub(super) struct ClipState {
@@ -173,7 +174,9 @@ impl Mindfrei {
         // in einer Tabelle kommt Text in die Zellen
         if self.cell_cursor().is_some() && !matches!(p, Some(Pasted::Image(_))) {
             let t = if let Some(Pasted::Text(t)) = p { t } else { self.last_copy.clone() };
-            if !t.is_empty() {
+            if t.is_empty() {
+                self.refuse(gates::name_of("edit.paste"), EMPTY);
+            } else {
                 self.paste_cells(&t);
             }
             return;
@@ -198,7 +201,7 @@ impl Mindfrei {
                 _ => self.paste_foreign(t, false),
             },
             Some(Pasted::Image(img)) => self.paste_image(&img),
-            None => self.status = crate::i18n::tr("Die Zwischenablage ist leer").into(),
+            None => self.refuse(gates::name_of("edit.paste"), EMPTY),
         }
     }
 
@@ -224,7 +227,7 @@ impl Mindfrei {
                         self.status = "Bild eingefügt".into();
                     }
                 }
-                Err(e) => self.status = e,
+                Err(e) => self.failed(&e),
             }
         }
         #[cfg(target_arch = "wasm32")]

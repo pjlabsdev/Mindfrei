@@ -14,7 +14,7 @@ impl Mindfrei {
                 if n.image.as_deref().is_some_and(|k| k.starts_with("data:")) {
                     self.img_crop = Some((self.s.sel, [0.0, 0.0, 0.0, 0.0]));
                 } else {
-                    self.status = crate::i18n::tr("Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)").into();
+                    self.refuse(gates::name_of(id), "Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)");
                 }
             }
             "image.rotateRight" => self.exec_sel("image.transform", json!({"rotate": 90})),
@@ -38,7 +38,7 @@ impl Mindfrei {
                 if self.im_tab_shown() {
                     self.open_picture_tab();
                 } else {
-                    self.status = crate::i18n::tr("Zuerst einen Punkt mit Bild auswählen").into();
+                    self.refuse(gates::name_of(id), gates::NO_PICTURE);
                 }
             }
             _ => return false,
@@ -52,7 +52,7 @@ impl Mindfrei {
         let now = ui.input(|i| i.time);
         // Befehl, Parameter und Punkt gehören zusammen: ein anderer Regler beginnt einen neuen Schritt
         let name = params.as_object().and_then(|o| o.keys().next().cloned()).unwrap_or_default();
-        let key = |app: &Self| format!("{cmd}/{name}/{}/{}/{}", app.s.sel, app.s.undo.len(), app.s.undo.last().map_or("", |u| u.0.as_str()));
+        let key = |app: &Self| format!("{cmd}/{name}/{}/{:?}", app.s.sel, app.s.revision());
         let going = self.img_live.as_ref().is_some_and(|(k, t)| *k == key(self) && now - t < 1.0);
         self.s.quiet = going;
         self.exec_sel(cmd, params);
@@ -63,15 +63,14 @@ impl Mindfrei {
     /// Bilder der Auswahl verkleinern und melden, wie viel das spart.
     pub(super) fn compress_picture(&mut self, edge: u32) {
         let size = |app: &Self| app.targets().iter().filter_map(|&i| app.s.map.nodes[i].image.as_ref()).map(|k| k.len()).sum::<usize>();
-        let (before, steps) = (size(self), self.s.undo.len());
-        self.status.clear();
-        self.exec_sel("image.compress", json!({"edge": edge}));
+        let before = size(self);
+        if !self.try_sel("image.compress", json!({"edge": edge})) {
+            return;
+        }
         // im Speicher steht Base64: vier Zeichen für drei Bytes
-        let kb = before.saturating_sub(size(self)) * 3 / 4 / 1024;
-        if self.s.undo.len() != steps && kb > 0 {
-            self.status = crate::i18n::trf("Bild um {} KB verkleinert", &[&kb]);
-        } else if self.status.is_empty() || self.multi.len() > 1 {
-            self.status = crate::i18n::tr("Das Bild ist schon klein genug").into();
+        match before.saturating_sub(size(self)) * 3 / 4 / 1024 {
+            0 => self.no_change(gates::name_of("image.compress"), "Das Bild ist schon klein genug"),
+            kb => self.status = crate::i18n::trf("Bild um {} KB verkleinert", &[&kb]),
         }
     }
 
@@ -87,13 +86,10 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let img = self.picture_bytes().and_then(|b| image::load_from_memory(&b).ok()).map(|i| i.to_rgba8());
-            self.status = match (img, &self.ctx) {
-                (Some(img), Some(ctx)) => {
-                    ctx.copy_image(egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw()));
-                    crate::i18n::tr("Bild kopiert").into()
-                }
-                _ => crate::i18n::tr("Zuerst einen Punkt mit Bild auswählen").into(),
-            };
+            let Some(img) = img else { return self.refuse(gates::name_of("image.copy"), gates::NO_PICTURE) };
+            let Some(ctx) = &self.ctx else { return };
+            ctx.copy_image(egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw()));
+            self.status = crate::i18n::tr("Bild kopiert").into();
         }
     }
 
@@ -102,8 +98,7 @@ impl Mindfrei {
         {
             let n = &self.s.map.nodes[self.s.sel];
             if !n.image.as_deref().is_some_and(|k| !k.starts_with("clip:")) {
-                self.status = crate::i18n::tr("Zuerst einen Punkt mit Bild auswählen").into();
-                return;
+                return self.refuse(gates::name_of("image.saveAs"), gates::NO_PICTURE);
             }
             let name = sanitize(if n.text.trim().is_empty() { crate::i18n::tr("Bild") } else { &n.text });
             let Some(mut p) = native::FileDlg::new().add_filter("PNG", &["png"]).add_filter("JPEG", &["jpg", "jpeg"]).set_file_name(format!("{name}.png")).save_file() else { return };
@@ -129,22 +124,20 @@ impl Mindfrei {
             ui.close();
         }
         ui.separator();
-        ui.add_enabled_ui(embedded, |ui| {
-            for (icon, label, p) in [
-                (Icon::RotateRight, "Rechts drehen", json!({"rotate": 90})),
-                (Icon::RotateLeft, "Links drehen", json!({"rotate": 270})),
-                (Icon::Flip, "Waagrecht spiegeln", json!({"flipH": true})),
-                (Icon::Flip, "Senkrecht spiegeln", json!({"flipV": true})),
-            ] {
-                if icon_item(ui, icon, label, embedded).clicked() {
-                    self.exec_sel("image.transform", p);
-                }
+        for (icon, label, id) in [
+            (Icon::RotateRight, "Rechts drehen", "image.rotateRight"),
+            (Icon::RotateLeft, "Links drehen", "image.rotateLeft"),
+            (Icon::Flip, "Waagrecht spiegeln", "image.flipH"),
+            (Icon::Flip, "Senkrecht spiegeln", "image.flipV"),
+        ] {
+            if icon_item(ui, icon, label, self.gate(id)).clicked() {
+                self.run(id);
             }
-            if icon_item(ui, Icon::Crop, "Zuschneiden …", embedded).clicked() {
-                self.run("image.cropEdit");
-                ui.close();
-            }
-        });
+        }
+        if icon_item(ui, Icon::Crop, "Zuschneiden …", self.gate("image.cropEdit")).clicked() {
+            self.run("image.cropEdit");
+            ui.close();
+        }
         if !embedded && !clip {
             super::dialog::hint(ui, tr("Drehen, Spiegeln und Zuschneiden gehen bei eingebetteten Bildern."));
         }
@@ -188,7 +181,7 @@ impl Mindfrei {
         let (iw, ih) = self.images.size(&key).unwrap_or((120.0, 80.0));
         let tex = self.images.texture(&key);
         let ok = m[0] + m[2] < 0.95 && m[1] + m[3] < 0.95;
-        let r = Dialog::new(tr("Bild zuschneiden")).width(380.0).button_if("OK", Role::Default, ok).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let r = Dialog::new(tr("Bild zuschneiden")).width(380.0).button_if("OK", Role::Default, gate(ok, "Vom Bild muss etwas übrig bleiben")).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             let s = (340.0 / iw.max(1.0)).min(240.0 / ih.max(1.0));
             let (rect, drag) = ui.allocate_exact_size(vec2(iw * s, ih * s), Sense::drag());
             drag_crop(ui, &drag, rect, &mut m);

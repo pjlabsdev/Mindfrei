@@ -74,7 +74,7 @@ impl Mindfrei {
             Some(Ok(l)) => self.macros.list = l,
             Some(Err(e)) => {
                 self.macros.list.clear();
-                self.status = e;
+                self.failed(&e);
             }
             None => self.macros.list.clear(),
         }
@@ -156,7 +156,7 @@ impl Mindfrei {
         let ok = if exists { "Ersetzen" } else { "Speichern" };
         let r = Dialog::new(tr("Makro speichern"))
             .width(380.0)
-            .button_if(ok, Role::Default, steps > 0 && !name.trim().is_empty())
+            .button_if(ok, Role::Default, gate(steps > 0, "Es ist noch kein Schritt aufgezeichnet").and(!name.trim().is_empty(), gates::NO_NAME))
             .button("Weiter aufnehmen", Role::Cancel)
             .button("Verwerfen", Role::Aside)
             .show(ctx, |ui| {
@@ -212,7 +212,7 @@ impl Mindfrei {
         let rec = if idle { "Aufzeichnen" } else { "Aufnahme beenden …" };
         let r = Dialog::new(tr("Makros"))
             .width(420.0)
-            .button_if("Ausführen", Role::Default, some && idle)
+            .button_if("Ausführen", Role::Default, gate(some, "Noch keine Makros gespeichert.").and(idle, "Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden."))
             .button("Schließen", Role::Cancel)
             .button(rec, Role::Aside)
             .show(ctx, |ui| {
@@ -237,9 +237,9 @@ impl Mindfrei {
                     });
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 8.0;
-                        let mut button = |text| ui.add_enabled_ui(some, |ui| ui.add_sized([118.0, 26.0], egui::Button::new(text))).inner.clicked();
-                        rename = button(tr("Umbenennen"));
-                        delete = button(tr("Löschen"));
+                        let mut button = |label| ui.add_gated(gate(some, "Noch keine Makros gespeichert."), label, egui::Button::new(tr(label)).min_size(vec2(118.0, 26.0))).clicked();
+                        rename = button("Umbenennen");
+                        delete = button("Löschen");
                     });
                 });
                 if let Some(m) = self.macros.list.get(sel) {
@@ -268,7 +268,7 @@ impl Mindfrei {
     fn rename_macro_dialog(&mut self, ctx: &egui::Context, sel: usize, mut to: String, mut error: Option<String>) -> Option<Dlg> {
         use dialog::{Dialog, Role};
         let from = self.macros.list.get(sel)?.name.clone();
-        let r = Dialog::new(tr("Makro umbenennen")).width(320.0).button_if("OK", Role::Default, !to.trim().is_empty()).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let r = Dialog::new(tr("Makro umbenennen")).width(320.0).button_if("OK", Role::Default, gate(!to.trim().is_empty(), gates::NO_NAME)).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             let field = ui.add(egui::TextEdit::singleline(&mut to).desired_width(320.0));
             if ui.memory(|m| m.focused().is_none()) {
                 field.request_focus();

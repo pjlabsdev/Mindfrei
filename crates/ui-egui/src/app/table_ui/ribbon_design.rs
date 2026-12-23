@@ -133,7 +133,7 @@ fn line_sample(ui: &Ui, r: Rect, l: &Line, k: &Tok) {
 
 /// Feld mit Linienmuster, das eine Auswahl öffnet.
 fn sample_box(ui: &mut Ui, k: &Tok, l: &Line, text: Option<String>, tip: &str) -> egui::Response {
-    if let Some(r) = quick::solo(ui, k, tip, false, true) {
+    if let Some(r) = quick::solo(ui, k, tip, false, &Gate::OPEN) {
         return r;
     }
     let (r, resp) = ui.allocate_exact_size(vec2(112.0, 21.0), Sense::click());

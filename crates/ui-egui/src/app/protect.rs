@@ -47,14 +47,14 @@ impl Mindfrei {
         } else {
             tr("Mit Kennwort schützen")
         };
-        let ready = !dlg.pw.is_empty() && (!set || dlg.pw == dlg.pw2);
+        let ready = gate(!dlg.pw.is_empty(), "Zuerst ein Kennwort eingeben").and(!set || dlg.pw == dlg.pw2, "Die Kennwörter stimmen nicht überein.");
         use super::dialog::{Dialog, Role};
         let r = Dialog::new(title)
             .id("kennwort")
             .width(340.0)
             .button_if("OK", Role::Default, ready)
             .button("Abbrechen", Role::Cancel)
-            .button_if("Schutz aufheben", Role::Aside, set && protected)
+            .button_if("Schutz aufheben", Role::Aside, gate(protected, "Die Datei hat kein Kennwort"))
             .show(ctx, |ui| {
                 ui.set_max_width(380.0);
                 match &dlg.kind {

@@ -83,7 +83,7 @@ impl Mindfrei {
             ("node.addFloating", json!({"x": world.x - root.0, "y": world.y - root.1})),
             ("table.create", json!({"id": id, "rows": 1, "cols": 1, "colWidth": r.width() / self.zoom, "rowHeight": r.height() / self.zoom})),
         ];
-        if self.exec_steps("Tabelle zeichnen", steps) {
+        if self.exec_steps("Tabelle zeichnen", steps).is_some() {
             self.s.sel = id;
             self.deselected = None;
         }
@@ -114,7 +114,7 @@ impl Mindfrei {
             let mut cells: Vec<(usize, usize)> = if flat { (c0..=c1).map(|c| g.fmt.anchor(r0, c)).collect() } else { (r0..=r1).map(|r| g.fmt.anchor(r, c0)).collect() };
             cells.dedup();
             let steps = cells.into_iter().rev().map(|(r, c)| ("table.splitCells", json!({"id": h.id, "row": r, "col": c, "rows": if flat { 2 } else { 1 }, "cols": if flat { 1 } else { 2 }}))).collect();
-            if self.exec_steps("Zellen teilen", steps) {
+            if self.exec_steps("Zellen teilen", steps).is_some() {
                 self.place_line(h, a, flat);
             }
         }
@@ -141,9 +141,9 @@ impl Mindfrei {
         sizes[i] = first;
         sizes.insert(i + 1, rest);
         // gehört noch zum Teilen: kein eigener Schritt im Verlauf
-        let n = self.s.undo.len();
+        let before = self.s.revision();
         self.exec("table.sizes", json!({"id": h.id, (if flat { "heights" } else { "widths" }): sizes}));
-        if self.s.undo.len() > n {
+        if self.s.revision() != before {
             self.s.undo.pop();
             self.s.rec_merged();
         }

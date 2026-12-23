@@ -24,18 +24,18 @@ impl Mindfrei {
                 if self.targets().iter().any(|&i| self.s.map.nodes[i].image.is_some()) {
                     self.exec_sel(cmd, p.clone());
                 } else {
-                    self.status = crate::i18n::tr("Zuerst einen Punkt mit Bild auswählen").into();
+                    self.refuse(gates::name_of(id), gates::NO_PICTURE);
                 }
             }
             Do::Relation(p) => {
-                if let Some(i) = self.need_arrow() {
+                if let Some(i) = self.need_arrow(id) {
                     let mut p = p.clone();
                     p["index"] = json!(i);
                     self.exec("arrow.style", p);
                 }
             }
             Do::Cells(cmd, p) => {
-                if self.has_table() {
+                if self.has_table(id) {
                     self.exec_cells(cmd, p.clone());
                 }
             }
@@ -44,27 +44,27 @@ impl Mindfrei {
         true
     }
 
-    /// Ist eine Tabelle gewählt? Sonst steht in der Statuszeile, was fehlt.
-    fn has_table(&mut self) -> bool {
+    /// Ist eine Tabelle gewählt? Sonst sagt ein Hinweis, was dem Befehl fehlt.
+    fn has_table(&mut self, id: &str) -> bool {
         let ok = self.table_target().is_some();
         if !ok {
-            self.status = crate::i18n::tr("Dafür zuerst eine Tabelle auswählen").into();
+            self.refuse(gates::name_of(id), gates::NO_TABLE);
         }
         ok
     }
 
-    /// Ausgewählte Beziehung; sonst steht in der Statuszeile, was fehlt.
-    fn need_arrow(&mut self) -> Option<usize> {
+    /// Ausgewählte Beziehung; sonst sagt ein Hinweis, was dem Befehl fehlt.
+    fn need_arrow(&mut self, id: &str) -> Option<usize> {
         let i = self.picked_arrow();
         if i.is_none() {
-            self.status = crate::i18n::tr("Zuerst eine Beziehung auswählen").into();
+            self.refuse(gates::name_of(id), gates::NO_RELATION);
         }
         i
     }
 
     /// Schritte an der ausgewählten Beziehung
-    fn relation_step(&mut self, what: &str) {
-        let Some(i) = self.need_arrow() else { return };
+    fn relation_step(&mut self, id: &str, what: &str) {
+        let Some(i) = self.need_arrow(id) else { return };
         let lk = ArrowLook::of(&self.s.map.arrows[i]);
         match what {
             "tip.start" => drop(self.exec("arrow.style", json!({"index": i, "start": !lk.start}))),
@@ -118,16 +118,16 @@ impl Mindfrei {
                 } else if let Some(what) = id.strip_prefix("titleBlock.field") {
                     self.field_step(what);
                 } else if let Some(what) = id.strip_prefix("arrow.") {
-                    self.relation_step(what);
+                    self.relation_step(id, what);
                 } else if let Some(q) = id.strip_prefix("table.quick.") {
                     self.quick_table(q);
                 } else if let Some(which) = id.strip_prefix("table.border.") {
-                    if self.has_table() {
+                    if self.has_table(id) {
                         let line = self.tbl.line.clone();
                         self.exec_cells("table.border", json!({"which": which, "line": line.kind.id(), "width": line.width, "color": line.color}));
                     }
                 } else if let Some(key) = id.strip_prefix("table.option.") {
-                    if self.has_table() {
+                    if self.has_table(id) {
                         let on = self.table_option(key);
                         let id = self.table_target().map(|t| t.0);
                         self.exec("table.style", json!({"id": id, key: !on}));
@@ -159,7 +159,7 @@ impl Mindfrei {
         let sel = self.tb_sel.filter(|&i| i < n);
         if what == "Add" {
             if n >= crate::page::TITLE_BLOCK_MAX {
-                return;
+                return self.refuse(gates::name_of("titleBlock.fieldAdd"), gates::FIELDS_FULL);
             }
             self.commit_tb_edit();
             let at = sel.map_or(n, |i| i + 1);
@@ -168,9 +168,9 @@ impl Mindfrei {
             }
             return;
         }
+        let id = format!("titleBlock.field{what}");
         let Some(i) = sel else {
-            self.status = crate::i18n::tr("Dafür zuerst ein Feld des Schriftkopfs auswählen").into();
-            return;
+            return self.refuse(gates::name_of(&id), gates::NO_FIELD);
         };
         let to = match what {
             "Edit" => return self.start_tb_edit(i),
@@ -188,7 +188,10 @@ impl Mindfrei {
             }
             "Forward" if i > 0 => i - 1,
             "Back" if i + 1 < n => i + 1,
-            _ => return,
+            _ => {
+                self.allowed(&id);
+                return;
+            }
         };
         self.commit_tb_edit();
         self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": to}}}));
@@ -198,7 +201,6 @@ impl Mindfrei {
     /// Gilt diese Auswahl gerade (eingerastet im Schnellzugriff)?
     pub(in crate::app) fn option_on(&self, id: &str) -> bool {
         let st = &self.s.map.style;
-        let n = &self.s.map.nodes[self.s.sel];
         let ends = |p: &str, v: &str| id.strip_prefix(p) == Some(v);
         match id {
             "style.coloredLines" => st.colored_lines,
@@ -230,9 +232,6 @@ impl Mindfrei {
                             _ => false,
                         },
                     };
-                }
-                if let Some(name) = id.strip_prefix("node.icon.") {
-                    return n.icons.iter().any(|i| i == name);
                 }
                 if let Some(name) = id.strip_prefix("design.") {
                     return self.current_design().as_deref() == Some(name);

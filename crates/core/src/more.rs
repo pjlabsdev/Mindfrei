@@ -151,6 +151,11 @@ pub fn script_text(t: &str, mode: &str) -> Option<String> {
     })
 }
 
+/// Stehen im Text Zeichen, die sich hoch- oder tiefstellen lassen?
+pub fn scriptable(t: &str) -> bool {
+    ["super", "sub"].iter().any(|m| script_text(t, m).is_some_and(|s| s != t))
+}
+
 /// Ob hoch- oder tiefgestellte Zeichen im Text stehen: `super`, `sub`, sonst (auch gemischt) `normal`.
 pub fn script_mode(t: &str) -> &'static str {
     let has = |set: &[(char, char)]| t.chars().any(|c| set.iter().any(|(_, s)| *s == c));

@@ -24,7 +24,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     group(ui, k, "Fokus", |ui| {
-        if big(ui, k, Icon::Focus, "Fokus", "Nur den ausgewählten Teilbaum zeigen", app.view_root.is_some(), true).clicked() {
+        if big(ui, k, Icon::Focus, "Fokus", "Nur den ausgewählten Teilbaum zeigen", app.view_root.is_some(), app.gate("view.focus")).clicked() {
             app.run("view.focus");
         }
         column(ui, |ui| {
@@ -87,21 +87,21 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let open = group_launch(ui, k, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", |ui| {
         // Gliederung, Kanban und Brainstorming haben keinen Zoom
         let now = app.view_zoom();
-        let on = now.is_some();
-        if big(ui, k, Icon::Zoom, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", false, on).clicked() {
+        let on = app.gate("dialog.zoom");
+        if big(ui, k, Icon::Zoom, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", false, on.clone()).clicked() {
             app.run("dialog.zoom");
         }
-        if big(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on).clicked() {
+        if big(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on.clone()).clicked() {
             app.run("view.zoom100");
         }
-        if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on).clicked() {
+        if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on.clone()).clicked() {
             app.run("view.fit");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.view == View::Map).clicked() {
+            if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.gate("view.selection")).clicked() {
                 app.run("view.selection");
             }
-            if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, on).clicked() {
+            if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, on.clone()).clicked() {
                 app.run("view.zoomIn");
             }
             if small(ui, k, Icon::ZoomOut, "Verkleinern", &keys("Verkleinern (⌘-)"), false, on).clicked() {
@@ -134,12 +134,12 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Pfeil neben „Wochen“: „KW 52“ oder nur „52“.
 fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = menu_arrow(ui, k, "Beschriftung der Kalenderwochen");
+    let b = menu_arrow(ui, k, "Beschriftung der Kalenderwochen", true);
     quick::named(ui, "view.ganttWeekLabel", b.rect);
     keytips::register(ui.ctx(), tr("Beschriftung der Kalenderwochen"), b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(220.0);
-        if office::menu_row(ui, k, Lead::None, tr("„KW“ vor der Wochenzahl"), "", app.gantt.week_label, app.gantt.weeks).clicked() {
+        if office::menu_row(ui, k, Lead::None, tr("„KW“ vor der Wochenzahl"), "", app.gantt.week_label, gate(app.gantt.weeks, "Zuerst „Wochen“ einschalten")).clicked() {
             app.run("view.ganttWeekLabel");
         }
         ui.separator();
@@ -151,16 +151,15 @@ fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(super) fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // wie das Register Bildschirmpräsentation: Folien erstellen, vorführen, Übersicht, Export
-    let own = !mindfrei_core::slides::slides(&app.s.map).is_empty();
     group(ui, k, "Folien erstellen", |ui| {
-        if big(ui, k, Icon::Plus, "Folie aus\nThema", "Neue Folie mit dem ausgewählten Thema und seinen Unterpunkten", false, true).clicked() {
+        if big(ui, k, Icon::Plus, "Folie aus\nThema", "Neue Folie mit dem ausgewählten Thema und seinen Unterpunkten", false, app.gate("slide.add")).clicked() {
             app.run("slide.add");
         }
         column(ui, |ui| {
             if small(ui, k, Icon::AutoSlides, "Automatisch erstellen", "Folien neu: Übersicht, dann je Hauptast eine Folie", false, true).clicked() {
                 app.run("slide.auto");
             }
-            if small(ui, k, Icon::Delete, "Alle Folien löschen", "Eigene Folien löschen, zurück zur automatischen Folge", false, own).clicked() {
+            if small(ui, k, Icon::Delete, "Alle Folien löschen", "Eigene Folien löschen, zurück zur automatischen Folge", false, app.gate("slide.clear")).clicked() {
                 app.run("slide.clear");
             }
         });
@@ -218,7 +217,7 @@ pub(super) fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
             app.run("file.options");
         }
-        if big(ui, k, Icon::Update, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, !cfg!(target_arch = "wasm32")).clicked() {
+        if big(ui, k, Icon::Update, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, gate(!cfg!(target_arch = "wasm32"), "Im Browser läuft immer die neueste Version")).clicked() {
             app.run("help.update");
         }
     });

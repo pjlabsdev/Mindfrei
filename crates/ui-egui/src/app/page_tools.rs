@@ -58,10 +58,10 @@ impl Mindfrei {
     fn align_to_grid(&mut self, p: serde_json::Value) {
         self.commit_edit();
         if let Some(v) = self.exec("grid.align", p) {
-            self.status = match v["moved"].as_u64().unwrap_or(0) {
-                0 => tr("Liegt schon am Raster").to_string(),
-                n => crate::i18n::trf("Am Raster ausgerichtet: {}", &[&n]),
-            };
+            match v["moved"].as_u64().unwrap_or(0) {
+                0 => self.no_change(gates::name_of("grid.align"), "Liegt schon am Raster"),
+                n => self.status = crate::i18n::trf("Am Raster ausgerichtet: {}", &[&n]),
+            }
         }
     }
 

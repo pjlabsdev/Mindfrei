@@ -174,8 +174,10 @@ impl Mindfrei {
             Some(2) => {
                 if let UpdState::Installed(p) = &state {
                     if !self.keep_changes_for_restart() {
-                        self.status = "Bitte zuerst speichern".into();
-                    } else if crate::update::relaunch(p).is_ok() {
+                        self.refuse(Some("Jetzt neu starten"), "Bitte zuerst speichern");
+                    } else if let Err(e) = crate::update::relaunch(p) {
+                        self.failed(&format!("Neustart fehlgeschlagen: {e}"));
+                    } else {
                         self.allow_close = true;
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                     }

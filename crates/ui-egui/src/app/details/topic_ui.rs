@@ -104,7 +104,7 @@ impl TopicFormat {
             // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
             for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
                 let mut on = self.script == mode;
-                let r = ui.add_enabled_ui(self.can_script, |ui| ui.sys_checkbox(&mut on, tr(label))).inner;
+                let r = ui.gated(gate(self.can_script, gates::NO_SCRIPT), label, |ui| ui.sys_checkbox(&mut on, tr(label))).inner;
                 if r.changed() {
                     self.script = if on { mode } else { "normal" };
                 }

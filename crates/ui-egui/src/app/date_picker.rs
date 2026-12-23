@@ -2,7 +2,7 @@
 //! dem Mausrad, ein Klick auf einen Tag wählt ihn.
 
 use super::ribbon::{button_fill, Tok};
-use super::syslook::{popup, Tips as _};
+use super::syslook::{gate, popup, Gated as _, Tips as _};
 use super::views::{iso_week, month_len, month_name};
 use crate::i18n::{tr, trf};
 use crate::more::day_number;
@@ -159,12 +159,12 @@ impl DatePicker<'_> {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let free = min.is_none_or(|a| today >= a) && max.is_none_or(|b| today <= b);
-            if ui.add_enabled(free, egui::Button::new(tr("Heute"))).tip(trf("Heute: {}", &[&day_iso(today)])).clicked() {
+            if ui.button_if(gate(free, "Der heutige Tag passt nicht zum anderen Datum"), "Heute").tip(trf("Heute: {}", &[&day_iso(today)])).clicked() {
                 picked = Some(Picked::Day(day_iso(today)));
             }
             if self.clear {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add_enabled(self.day.is_some(), egui::Button::new(tr("Leeren"))).tip(tr("Datum entfernen")).clicked() {
+                    if ui.button_if(gate(self.day.is_some(), "Es ist noch kein Datum eingetragen"), "Leeren").tip(tr("Datum entfernen")).clicked() {
                         picked = Some(Picked::Clear);
                     }
                 });

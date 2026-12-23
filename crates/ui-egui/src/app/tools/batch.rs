@@ -39,7 +39,7 @@ impl Batch {
                 });
                 ui.end_row();
                 ui.label(tr("Inhalt"));
-                ui.add_enabled_ui(self.drawn(), |ui| {
+                ui.gated(gate(self.drawn(), "Dieses Dateiformat enthält immer alle Punkte"), "Inhalt", |ui| {
                     let shown = if self.drawn() { self.view } else { Shown::Map };
                     crate::app::syslook::combo("pj_batch_view").width(240.0).selected_text(tr(if self.drawn() { shown.name() } else { "Alle Punkte" })).show_ui(ui, |ui| {
                         for (v, _, name) in Shown::ALL {
@@ -71,12 +71,13 @@ impl Mindfrei {
         match self.s.execute("file.exportBatch", json!({"files": files, "format": b.format, "dir": dir.to_string_lossy(), "view": view, "pages": pages})) {
             Ok(v) => {
                 let failed = v["failed"].as_array().cloned().unwrap_or_default();
-                self.status = crate::i18n::trf("{} exportiert, {} fehlgeschlagen", &[&v["exported"].as_u64().unwrap_or(0).to_string(), &failed.len().to_string()]);
-                if let Some(e) = failed.first().and_then(|f| f["error"].as_str()) {
-                    self.status = format!("{}: {}", self.status, crate::i18n::tr_dyn(e));
+                let done = crate::i18n::trf("{} exportiert, {} fehlgeschlagen", &[&v["exported"].as_u64().unwrap_or(0).to_string(), &failed.len().to_string()]);
+                match failed.first().and_then(|f| f["error"].as_str()) {
+                    Some(e) => self.failed(&format!("{done}: {}", crate::i18n::tr_dyn(e))),
+                    None => self.status = done,
                 }
             }
-            Err(e) => self.status = e,
+            Err(e) => self.failed(&e),
         }
     }
 }

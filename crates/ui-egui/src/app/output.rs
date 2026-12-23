@@ -202,10 +202,7 @@ impl Mindfrei {
         let base = self.doc_name();
         let sel = match self.selection_for(kind) {
             Ok(s) => s,
-            Err(e) => {
-                self.status = format!("Export fehlgeschlagen: {e}");
-                return;
-            }
+            Err(e) => return self.failed(&format!("Export fehlgeschlagen: {e}")),
         };
         let base = match sel.view {
             export::View::Map => base,
@@ -214,10 +211,7 @@ impl Mindfrei {
         };
         let parts = match self.export_pages(kind, &sel) {
             Ok(b) => b,
-            Err(e) => {
-                self.status = format!("Export fehlgeschlagen: {e}");
-                return;
-            }
+            Err(e) => return self.failed(&format!("Export fehlgeschlagen: {e}")),
         };
         let dlg = native::FileDlg::new().add_filter(backstage::type_name(kind), &[kind]).set_directory(self.save_dir()).set_file_name(format!("{base}.{kind}"));
         if let Some(p) = dlg.save_file() {
@@ -239,13 +233,13 @@ impl Mindfrei {
                 Ok(t) if confirm_replace(&export::existing(&t)) => (t, export::Overwrite::All),
                 Ok(_) => return false,
                 Err(_) => {
-                    self.status = format!("Export fehlgeschlagen: {e}");
+                    self.failed(&format!("Export fehlgeschlagen: {e}"));
                     return false;
                 }
             },
         };
         if let Err(e) = export::write(&targets, parts, mode) {
-            self.status = format!("Export fehlgeschlagen: {e}");
+            self.failed(&format!("Export fehlgeschlagen: {e}"));
             return false;
         }
         self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
@@ -271,13 +265,12 @@ impl Mindfrei {
             Ok(pdf) => {
                 let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
                 if let Err(e) = std::fs::write(&path, pdf) {
-                    self.status = format!("Drucken fehlgeschlagen: {e}");
-                    return;
+                    return self.failed(&format!("Drucken fehlgeschlagen: {e}"));
                 }
                 open_with_system(&path);
                 self.status = "Druckvorschau geöffnet – dort drucken".into();
             }
-            Err(e) => self.status = format!("Drucken fehlgeschlagen: {e}"),
+            Err(e) => self.failed(&format!("Drucken fehlgeschlagen: {e}")),
         }
     }
 

@@ -61,6 +61,14 @@ impl Mindfrei {
     /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
+        let area = self.frame_body(root);
+        // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
+        self.notice_ui(&ctx, area);
+    }
+
+    /// Alles außer dem Hinweis. Ergebnis: die Fläche, an deren oberem Rand er erscheint.
+    fn frame_body(&mut self, root: &mut egui::Ui) -> Rect {
+        let ctx = root.ctx().clone();
         let ctx = &ctx;
         self.apply_behaviour();
         self.sync_fonts(ctx);
@@ -152,7 +160,7 @@ impl Mindfrei {
         let bg = self.view_theme().background;
         if self.present.is_some() {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
-            return;
+            return ctx.content_rect();
         }
         self.handle_drops(ctx);
         self.backup_tick(ctx);
@@ -173,10 +181,11 @@ impl Mindfrei {
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
                 self.run("view.zen");
             }
-            return;
+            return ctx.content_rect();
         }
         chrome::title_bar(self, root);
         if self.backstage.is_some() {
+            let area = root.available_rect_before_wrap();
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
             self.color_window(ctx);
@@ -195,7 +204,7 @@ impl Mindfrei {
             // die Map erscheint nach „Zurück“ weich
             motion::since(ctx, egui::Id::unique("pj_view"), &(self.view, self.document, true), motion::SHORT);
             chrome::window_frame(self, ctx);
-            return;
+            return area;
         }
         // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
         self.export_choice = Default::default();
@@ -246,7 +255,7 @@ impl Mindfrei {
                 });
         }
         self.review_panel(root);
-        egui::CentralPanel::default()
+        let area = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| {
                 motion::appear(ui, egui::Id::unique("pj_view"), &(self.view, self.document, false), motion::SHORT);
@@ -257,7 +266,9 @@ impl Mindfrei {
                     View::Brainstorm => self.brainstorm_view(ui),
                     View::Kanban => self.kanban_view(ui),
                 }
-            });
+            })
+            .response
+            .rect;
         self.dialogs(ctx);
         dialog::leaving(ctx);
         chrome::window_frame(self, ctx);
@@ -272,6 +283,7 @@ impl Mindfrei {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }
+        area
     }
 
     pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {

@@ -5,6 +5,20 @@ use super::*;
 /// Abstand eines neuen Nachbarn über bzw. unter einem freien Thema.
 const FREE_STEP: f32 = 70.0;
 
+/// Reihenfolge der Gliederung statt der Zeichnung?
+fn in_list(p: &Json) -> bool {
+    p.get("list").and_then(Json::as_bool) == Some(true)
+}
+
+/// Ein Platz vor oder zurück unter den Nachbarpunkten.
+fn step(s: &mut Session, id: NodeId, p: &Json, forward: bool) {
+    if in_list(p) {
+        s.map.move_within(id, if forward { 1 } else { -1 });
+    } else {
+        s.map.step_in_row(id, forward);
+    }
+}
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Punkte -----
@@ -83,7 +97,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let id = s.target(p)?;
             // Text eines gesperrten Themas bleibt wie bei node.edit unverändert
             if p.get("newText").is_some() && s.map.nodes[id].locked() {
-                return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
+                return Err("das Thema ist gesperrt (Start › Sperren hebt es auf)".into());
             }
             let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];
@@ -125,14 +139,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.sel = next;
             Ok(json!({"selected": next}))
         }),
-        cmd!("node.moveUp", "Nach oben", ["Start", "Anordnen"], Some("Cmd+Up"), "{id|path?}", not_root, |s, p| {
+        cmd!("node.moveUp", "Nach oben", ["Start", "Anordnen"], Some("Cmd+Up"), "{id|path?, list?: bool} – ein Platz in der Zeichnung, Hauptäste auf ihrer Seite; list: eine Zeile in der Gliederung", not_root, |s, p| {
             let id = s.target(p)?;
-            s.map.move_within(id, -1);
+            step(s, id, p, false);
             Ok(json!({"path": s.path_of(id)}))
         }),
-        cmd!("node.moveDown", "Nach unten", ["Start", "Anordnen"], Some("Cmd+Down"), "{id|path?}", not_root, |s, p| {
+        cmd!("node.moveDown", "Nach unten", ["Start", "Anordnen"], Some("Cmd+Down"), "{id|path?, list?: bool} – wie node.moveUp", not_root, |s, p| {
             let id = s.target(p)?;
-            s.map.move_within(id, 1);
+            step(s, id, p, true);
             Ok(json!({"path": s.path_of(id)}))
         }),
         cmd!("node.outdent", "Eine Ebene höher", ["Start", "Anordnen"], Some("Shift+Tab"), "{id|path?} – Punkt wird Nachbar seines Elternpunkts (direkt dahinter)", deep, |s, p| {
@@ -171,9 +185,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.sel = id;
             Ok(json!({"id": id, "path": s.path_of(id)}))
         }),
-        cmd!("node.indent", "Eine Ebene tiefer", ["Start", "Anordnen"], Some("Cmd+Right"), "{id|path?} – Punkt wird letzter Unterpunkt des Nachbarn davor", has_prev_sibling, |s, p| {
+        cmd!("node.indent", "Eine Ebene tiefer", ["Start", "Anordnen"], Some("Cmd+Right"), "{id|path?, list?: bool} – Punkt wird letzter Unterpunkt des Nachbarn davor (in der Zeichnung; list: in der Gliederung)", has_prev_sibling, |s, p| {
             let id = s.target(p)?;
-            let prev = prev_sibling(s, id).ok_or("kein Nachbarpunkt davor")?;
+            let prev = prev_sibling(s, id, in_list(p)).ok_or("kein Nachbarpunkt davor")?;
             if !s.map.reparent(id, prev) {
                 return Err("dorthin kann der Punkt nicht".into());
             }

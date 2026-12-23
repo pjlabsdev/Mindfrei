@@ -54,42 +54,45 @@ impl Mindfrei {
         }
     }
 
-    /// Auswahl aus einem Befehlsergebnis übernehmen.
-    fn take_selection(&mut self, v: &serde_json::Value) {
-        let ids = ids_of(v);
-        let Some(&first) = ids.first() else { return };
-        self.multi.clear();
-        self.sel_arrow = None;
-        self.s.sel = first;
-        for &i in &ids[1..] {
+    /// Punkte mit dem Befehl `cmd` auswählen. Gehört der bisherige Punkt dazu, bleibt er der eigentlich
+    /// ausgewählte; findet sich keiner, bleibt die Auswahl, und ein Hinweis sagt das.
+    pub(super) fn select_by(&mut self, id: &str, cmd: &str, params: serde_json::Value) {
+        let was = (self.s.sel, self.multi.clone());
+        let ids = self.exec(cmd, params).map(|v| ids_of(&v)).unwrap_or_default();
+        (self.s.sel, self.multi) = was;
+        self.select_all(id, &ids);
+    }
+
+    /// Diese Punkte auswählen und zeigen.
+    pub(super) fn select_all(&mut self, id: &str, ids: &[NodeId]) {
+        let Some(main) = ids.iter().copied().find(|&i| i == self.s.sel).or(ids.first().copied()) else {
+            return self.no_change(gates::name_of(id), "Solche Punkte gibt es in der Map nicht");
+        };
+        for &i in ids {
             self.reveal(i);
-            self.multi.insert(i);
         }
-        self.reveal(first);
-        self.status = format!("{} {}", ids.len(), crate::i18n::tr("Punkte ausgewählt"));
+        self.multi = ids.iter().copied().filter(|&i| i != main).collect();
+        self.s.sel = main;
+        self.sel_arrow = None;
+        self.deselected = None;
+        self.center_on = Some(main);
+        self.say_selected();
+    }
+
+    /// Zahl der ausgewählten Punkte in die Statuszeile.
+    pub(super) fn say_selected(&mut self) {
+        let n = self.targets().len();
+        self.status = if n == 1 { "1 Punkt ausgewählt".into() } else { format!("{n} Punkte ausgewählt") };
     }
 
     /// Führt einen Werkzeug-Befehl der Oberfläche aus; `false`, wenn `id` keiner ist.
     pub(super) fn run_tool(&mut self, id: &str) -> bool {
         let targets = self.targets();
         match id {
-            "select.sameLevel" | "select.sameType" | "select.branch" => {
-                if let Some(v) = self.exec(id, json!({"id": self.s.sel})) {
-                    self.take_selection(&v);
-                }
-            }
-            "select.nextLevel" | "select.invert" => {
-                if let Some(v) = self.exec(id, json!({"ids": targets})) {
-                    self.take_selection(&v);
-                }
-            }
-            _ if id.starts_with("select.with.") => {
-                let what = id.trim_start_matches("select.with.");
-                if let Some(v) = self.exec("select.with", json!({"what": what})) {
-                    self.take_selection(&v);
-                }
-            }
-            "node.moveTop" | "node.moveBottom" | "node.lock" | "node.shadow" | "node.split" => self.exec_sel(id, json!({})),
+            "select.sameLevel" | "select.sameType" | "select.branch" => self.select_by(id, id, json!({"id": self.s.sel})),
+            "select.nextLevel" | "select.invert" => self.select_by(id, id, json!({"ids": targets})),
+            _ if id.starts_with("select.with.") => self.select_by(id, "select.with", json!({"what": id.trim_start_matches("select.with.")})),
+            "node.split" => self.exec_sel(id, json!({})),
             "node.copyInto" => {
                 self.commit_edit();
                 self.exec(id, json!({}));
@@ -97,14 +100,14 @@ impl Mindfrei {
             }
             "node.merge" => {
                 if targets.len() < 2 {
-                    self.status = crate::i18n::tr("Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)").into();
+                    self.refuse(gates::name_of(id), gates::SEVERAL);
                 } else if self.exec(id, json!({"ids": targets})).is_some() {
                     self.multi.clear();
                 }
             }
             "node.linkBoth" => {
                 if targets.len() != 2 {
-                    self.status = crate::i18n::tr("Genau zwei Themen auswählen (⌘-Klick)").into();
+                    self.refuse(gates::name_of(id), gates::TWO);
                 } else {
                     self.exec(id, json!({"id": targets[0], "target": targets[1]}));
                 }
@@ -147,11 +150,11 @@ impl Mindfrei {
             }
             "file.versions" => match self.s.execute("file.versions", json!({})) {
                 Ok(v) => self.tools.dlg = Some(Dlg::Versions(v["versions"].as_array().map(|a| a.iter().rev().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default())),
-                Err(e) => self.status = e,
+                Err(e) => self.failed(&e),
             },
             "file.backup" => match self.s.execute("file.backup", json!({})) {
                 Ok(v) => self.status = format!("{} {}", crate::i18n::tr("Version gesichert:"), v["path"].as_str().unwrap_or("")),
-                Err(e) => self.status = e,
+                Err(e) => self.failed(&e),
             },
             "node.attachment" => self.tools.dlg = Some(Dlg::Attach),
             #[cfg(not(target_arch = "wasm32"))]
@@ -194,9 +197,6 @@ impl Mindfrei {
                         self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), p.display());
                     }
                 }
-            }
-            "task.milestone" => {
-                self.exec("task.milestone", json!({"id": self.s.sel}));
             }
             s if s.starts_with("kanban.sort.") => {
                 let by = &s["kanban.sort.".len()..];
@@ -280,7 +280,7 @@ impl Mindfrei {
                 }
                 if done {
                     let ids: Vec<NodeId> = self.s.map.preorder().into_iter().filter(|&i| !self.s.map.nodes[i].tags().is_empty()).collect();
-                    self.take_selection(&json!({"ids": ids}));
+                    self.select_all("tags.manage", &ids);
                 }
             }
             Dlg::Versions(list) => {

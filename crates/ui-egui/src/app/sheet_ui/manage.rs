@@ -42,6 +42,7 @@ enum Act {
 
 const TILE: egui::Vec2 = egui::vec2(132.0, 118.0);
 const BODY_H: f32 = 430.0;
+const UNDER_ANOTHER: &str = "Zuerst das Fenster darüber schließen";
 
 impl Manager {
     pub(super) fn new(list: Vec<SheetTemplate>, default: Option<String>, sel: Option<String>) -> Self {
@@ -66,31 +67,32 @@ impl Manager {
         let mut act: Option<Act> = None;
 
         let blocked = self.sub.is_some();
-        let can_edit = current.as_ref().is_some_and(|t| !t.builtin);
+        let some = || gate(current.is_some(), "Zuerst eine Vorlage anklicken");
+        let own = |why| some().and(current.as_ref().is_some_and(|t| !t.builtin), why);
         let is_def = current.as_ref().is_some_and(|t| self.default.as_deref() == Some(t.id.as_str()));
-        let r = Dialog::new(tr("Normblatt-Vorlagen")).width(880.0).passive(blocked).button_if("Anwenden", Role::Default, current.is_some() && !blocked).button_if("Schließen", Role::Cancel, !blocked).show(ctx, |ui| {
+        let r = Dialog::new(tr("Normblatt-Vorlagen")).width(880.0).passive(blocked).button_if("Anwenden", Role::Default, some().and(!blocked, UNDER_ANOTHER)).button_if("Schließen", Role::Cancel, gate(!blocked, UNDER_ANOTHER)).show(ctx, |ui| {
             if blocked {
                 ui.disable();
             }
             // Werkzeugleiste
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
-                if tool_button(ui, &k, Icon::Import, tr("Importieren …"), true).tip(tr("Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen")).clicked() {
+                if tool_button(ui, &k, Icon::Import, tr("Importieren …"), tr("Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen"), true).clicked() {
                     act = Some(Act::Import);
                 }
-                if tool_button(ui, &k, Icon::Export, tr("Exportieren …"), current.is_some()).tip(tr("Vorlage als Datei speichern, z. B. zum Weitergeben")).clicked() {
+                if tool_button(ui, &k, Icon::Export, tr("Exportieren …"), tr("Vorlage als Datei speichern, z. B. zum Weitergeben"), some()).clicked() {
                     act = Some(Act::Export);
                 }
                 tool_separator(ui, &k);
-                if tool_button(ui, &k, Icon::Edit, tr("Umbenennen …"), can_edit).tip(tr("Nur eigene Vorlagen lassen sich umbenennen")).clicked() {
+                if tool_button(ui, &k, Icon::Edit, tr("Umbenennen …"), "", own("Nur eigene Vorlagen lassen sich umbenennen")).clicked() {
                     self.sub = current.as_ref().map(|t| Sub::Rename(t.name.clone()));
                 }
-                if tool_button(ui, &k, Icon::Delete, tr("Löschen"), can_edit).tip(tr("Nur eigene Vorlagen lassen sich löschen")).clicked() {
+                if tool_button(ui, &k, Icon::Delete, tr("Löschen"), "", own("Nur eigene Vorlagen lassen sich löschen")).clicked() {
                     self.sub = Some(Sub::Delete);
                 }
                 tool_separator(ui, &k);
                 let label = tr(if is_def { "Standard aufheben" } else { "Als Standard festlegen" });
-                if tool_button(ui, &k, Icon::Home, label, current.is_some()).tip(tr("Neue Maps bekommen diese Vorlage")).clicked() {
+                if tool_button(ui, &k, Icon::Home, label, tr("Neue Maps bekommen diese Vorlage"), some()).clicked() {
                     act = Some(Act::Default);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -169,7 +171,7 @@ impl Manager {
             match sub {
                 Sub::Rename(name) => {
                     let ok = !name.trim().is_empty();
-                    let r = Dialog::new(tr("Vorlage umbenennen")).above().width(320.0).button_if("OK", Role::Default, ok).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+                    let r = Dialog::new(tr("Vorlage umbenennen")).above().width(320.0).button_if("OK", Role::Default, gate(ok, gates::NO_NAME)).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                         ui.label(tr("Neuer Name:"));
                         let e = ui.add(egui::TextEdit::singleline(name).desired_width(320.0));
                         if ui.ctx().memory(|m| m.focused().is_none()) {

@@ -5,7 +5,7 @@ use crate::app::sheet_ui::office::{self, Lead};
 
 /// Kontext-Register „Schriftkopf“: Vorlagen, Lage, Felder.
 pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use crate::page::{Corner, FrameKind, PageSetup, TITLE_BLOCK_MAX};
+    use crate::page::{Corner, FrameKind, PageSetup};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let tb = ps.title_block.clone();
     let n = tb.fields.len();
@@ -25,7 +25,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             sheet_templates_button(app, ui, k);
-            if small(ui, k, Icon::Save, "Speichern …", "Schriftkopf und Rahmen als eigene Vorlage speichern", false, !tb.fields.is_empty()).clicked() {
+            if small(ui, k, Icon::Save, "Speichern …", "Schriftkopf und Rahmen als eigene Vorlage speichern", false, app.gate("view.sheetSave")).clicked() {
                 app.commit_tb_edit();
                 app.open_sheet_save();
             }
@@ -39,10 +39,10 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Zeichnungsrahmen", |ui| {
         column(ui, |ui| {
             frame_button(app, ui, k, &ps, false);
-            if check_if(ui, "Heftrand", "Linker Rand 20 mm zum Abheften (sonst 10 mm)", ps.frame.on() && ps.frame.filing, ps.frame.on()) {
+            if check_if(ui, "Heftrand", "Linker Rand 20 mm zum Abheften (sonst 10 mm)", ps.frame.on() && ps.frame.filing, app.gate("titleBlock.filing")) {
                 app.exec("style.paper", serde_json::json!({"frame": {"filing": !ps.frame.filing}}));
             }
-            if check_if(ui, "Feldeinteilung", "Felder 1, 2, 3 … und A, B, C … am Rand zum Auffinden von Stellen auf dem Blatt", ps.frame.kind == FrameKind::Norm && ps.frame.zones, ps.frame.kind == FrameKind::Norm) {
+            if check_if(ui, "Feldeinteilung", "Felder 1, 2, 3 … und A, B, C … am Rand zum Auffinden von Stellen auf dem Blatt", ps.frame.kind == FrameKind::Norm && ps.frame.zones, app.gate("titleBlock.zones")) {
                 app.exec("style.paper", serde_json::json!({"frame": {"zones": !ps.frame.zones}}));
             }
         });
@@ -76,14 +76,14 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 
     let open = group_launch(ui, k, "Felder", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", |ui| {
-        if big(ui, k, Icon::Plus, "Feld\nhinzufügen", "Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften", false, n < TITLE_BLOCK_MAX).clicked() {
+        if big(ui, k, Icon::Plus, "Feld\nhinzufügen", "Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften", false, app.gate("titleBlock.fieldAdd")).clicked() {
             app.field_step("Add");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Edit, "Bearbeiten", "Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)", app.tb_edit.is_some(), sel.is_some()).clicked() {
+            if small(ui, k, Icon::Edit, "Bearbeiten", "Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)", app.tb_edit.is_some(), app.gate("titleBlock.fieldEdit")).clicked() {
                 app.field_step("Edit");
             }
-            if small(ui, k, Icon::Delete, "Entfernen", "Gewähltes Feld aus dem Schriftkopf entfernen", false, sel.is_some() && n > 1).clicked() {
+            if small(ui, k, Icon::Delete, "Entfernen", "Gewähltes Feld aus dem Schriftkopf entfernen", false, app.gate("titleBlock.fieldRemove")).clicked() {
                 app.field_step("Remove");
             }
             if small(ui, k, Icon::Fields, "Alle Felder …", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", false, true).clicked() {
@@ -91,10 +91,10 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Up, "Nach vorne", "Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)", false, sel.is_some_and(|i| i > 0)).clicked() {
+            if small(ui, k, Icon::Up, "Nach vorne", "Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)", false, app.gate("titleBlock.fieldForward")).clicked() {
                 app.field_step("Forward");
             }
-            if small(ui, k, Icon::Down, "Nach hinten", "Gewähltes Feld eine Stelle nach hinten", false, sel.is_some_and(|i| i + 1 < n)).clicked() {
+            if small(ui, k, Icon::Down, "Nach hinten", "Gewähltes Feld eine Stelle nach hinten", false, app.gate("titleBlock.fieldBack")).clicked() {
                 app.field_step("Back");
             }
             placeholder_button(app, ui, k);
@@ -103,10 +103,10 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             let cur = sel.and_then(|i| tb.spans().get(i).copied());
             field_width_button(app, ui, k);
             let is_big = cur.is_some_and(|c| c.big);
-            if small(ui, k, Icon::FontBigger, "Groß", "Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher", is_big, sel.is_some()).clicked() {
+            if small(ui, k, Icon::FontBigger, "Groß", "Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher", is_big, app.gate("titleBlock.fieldBig")).clicked() {
                 app.field_step("Big");
             }
-            if small(ui, k, Icon::Fit, "Automatisch", "Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten", false, tb.custom_layout()).clicked() {
+            if small(ui, k, Icon::Fit, "Automatisch", "Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten", false, app.gate("titleBlock.auto")).clicked() {
                 app.exec("style.paper", serde_json::json!({"titleBlock": {"autoLayout": true}}));
             }
         });

@@ -189,6 +189,29 @@ impl Map {
         }
     }
 
+    /// Geschwister, die in der Zeichnung mit `id` in einer Reihe stehen (samt `id`): Hauptäste
+    /// nur mit denen auf derselben Seite, freie Themen nur mit freien.
+    pub fn row_of(&self, id: NodeId) -> Vec<NodeId> {
+        let me = &self.nodes[id];
+        let Some(parent) = me.parent else { return Vec::new() };
+        let main = parent == self.root;
+        let sides = main && self.style.layout.two_sided();
+        let same = |n: &Node| !main || n.free.is_some() == me.free.is_some() && (!sides || n.side == me.side);
+        self.nodes[parent].children.iter().copied().filter(|&c| same(&self.nodes[c])).collect()
+    }
+
+    /// Rückt einen Knoten in seiner Reihe (siehe `row_of`) um einen Platz vor oder zurück.
+    pub fn step_in_row(&mut self, id: NodeId, forward: bool) {
+        let row = self.row_of(id);
+        let Some(pos) = row.iter().position(|&c| c == id) else { return };
+        let next = if forward { row.get(pos + 1) } else { pos.checked_sub(1).and_then(|p| row.get(p)) };
+        let (Some(&next), Some(parent)) = (next, self.nodes[id].parent) else { return };
+        let kids = &mut self.nodes[parent].children;
+        kids.retain(|&c| c != id);
+        let at = kids.iter().position(|&c| c == next).map_or(kids.len(), |i| i + usize::from(forward));
+        kids.insert(at, id);
+    }
+
     /// Hängt einen Knoten an einen neuen Elternknoten (Drag & Drop).
     pub fn reparent(&mut self, id: NodeId, new_parent: NodeId) -> bool {
         let ok = |n: NodeId| n < self.nodes.len() && self.nodes[n].alive;

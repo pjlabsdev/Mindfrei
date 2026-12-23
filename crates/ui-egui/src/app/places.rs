@@ -121,7 +121,7 @@ impl Mindfrei {
     pub(super) fn reveal_file(&mut self) {
         match &self.s.path {
             Some(p) => reveal(p),
-            None => self.status = "Die Mindmap ist noch nicht gespeichert".into(),
+            None => self.refuse(gates::name_of("file.reveal"), gates::NOT_SAVED),
         }
     }
 
@@ -132,7 +132,7 @@ impl Mindfrei {
                 self.pending_copy = Some(p.display().to_string());
                 self.status = "Pfad kopiert".into();
             }
-            None => self.status = "Die Mindmap ist noch nicht gespeichert".into(),
+            None => self.refuse(gates::name_of("file.copyPath"), gates::NOT_SAVED),
         }
     }
 }

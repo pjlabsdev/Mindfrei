@@ -217,12 +217,17 @@ fn browse(app: &mut Mindfrei, p: &mut SavePage, out: &mut Out) {
     }
 }
 
+/// Was nicht ging, steht auf dieser Seite gleich neben dem Knopf; der Hinweis oben wäre doppelt.
+fn explain(app: &mut Mindfrei, p: &mut SavePage) {
+    p.error = Some(crate::i18n::tr_dyn(&app.status).to_string());
+    app.notice = None;
+}
+
 /// Speichert die Mindmap oder schreibt eine Kopie im gewählten Dateityp.
 fn write(app: &mut Mindfrei, p: &mut SavePage, kind: &'static str, path: PathBuf, out: &mut Out) {
     p.error = None;
     if !app.commit_document_edits() {
-        p.error = Some(crate::i18n::tr_dyn(&app.status).to_string());
-        return;
+        return explain(app, p);
     }
     let saved = if kind == "mm" {
         app.save_file(path, true, 0)
@@ -230,7 +235,7 @@ fn write(app: &mut Mindfrei, p: &mut SavePage, kind: &'static str, path: PathBuf
         match app.selection_for(kind).and_then(|sel| app.export_pages(kind, &sel)) {
             Ok(parts) => app.write_export(kind, &path, &parts),
             Err(e) => {
-                app.status = format!("Export fehlgeschlagen: {e}");
+                app.failed(&format!("Export fehlgeschlagen: {e}"));
                 false
             }
         }
@@ -238,7 +243,7 @@ fn write(app: &mut Mindfrei, p: &mut SavePage, kind: &'static str, path: PathBuf
     if saved {
         out.close = true;
     } else {
-        p.error = Some(crate::i18n::tr_dyn(&app.status).to_string());
+        explain(app, p);
     }
 }
 
@@ -268,7 +273,7 @@ fn target_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p: &mut SavePage, out
     // Ordner, mit einem Schritt nach oben
     ui.horizontal(|ui| {
         let up = p.folder.as_ref().and_then(|f| f.parent()).map(PathBuf::from);
-        if crate::app::ribbon::small(ui, k, Icon::FolderUp, "", "Übergeordneter Ordner", false, up.is_some()).clicked() {
+        if crate::app::ribbon::small(ui, k, Icon::FolderUp, "", "Übergeordneter Ordner", false, gate(up.is_some(), "Darüber liegt kein weiterer Ordner")).clicked() {
             p.open(ui.ctx(), up);
         }
         let shown = p.folder.as_ref().map_or_else(|| tr("Ordner aus der Liste wählen").to_string(), |f| f.display().to_string());
@@ -278,8 +283,11 @@ fn target_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p: &mut SavePage, out
     let field = ui.add(edit);
     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
     let problem = name_problem(&p.name);
-    let ready = p.folder.is_some() && !p.name.trim().is_empty() && problem.is_none();
-    let mut save = enter && ready;
+    let ready = gate(p.folder.is_some(), "Zuerst einen Ordner aus der Liste wählen").and(!p.name.trim().is_empty(), "Zuerst einen Dateinamen eingeben").and(problem.is_none(), problem.unwrap_or(""));
+    let mut save = enter && ready.open();
+    if enter && !save {
+        syslook::refuse_key(ui.ctx(), "Speichern", &ready);
+    }
     ui.horizontal(|ui| {
         let kind = p.kind.unwrap_or("mm");
         syslook::combo("pj_save_kind").width((w - 130.0).min(420.0)).selected_text(type_name(kind)).show_ui(ui, |ui| {
@@ -295,8 +303,8 @@ fn target_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p: &mut SavePage, out
             }
         });
         let text = RichText::new(tr("Speichern")).color(Color32::WHITE);
-        let button = egui::Button::new(text).fill(if ready { k.accent } else { k.dim.gamma_multiply(0.5) }).min_size(vec2(100.0, 26.0));
-        save |= ui.add_enabled(ready, button).clicked();
+        let button = egui::Button::new(text).fill(if ready.open() { k.accent } else { k.dim.gamma_multiply(0.5) }).min_size(vec2(100.0, 26.0));
+        save |= ui.add_gated(ready, "Speichern", button).clicked();
     });
     if p.kind.is_some_and(|x| x != "mm") {
         ui.label(RichText::new(tr("Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.")).size(12.0).color(k.dim));
@@ -329,8 +337,13 @@ fn new_folder(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
         if name.is_empty() && !r.has_focus() && !r.lost_focus() {
             r.request_focus();
         }
-        let ok = !name.trim().is_empty() && name_problem(name).is_none();
-        make = ok && (ui.add_enabled(ok, egui::Button::new(tr("Erstellen"))).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter))));
+        let problem = name_problem(name);
+        let ok = gate(!name.trim().is_empty(), gates::NO_NAME).and(problem.is_none(), problem.unwrap_or(""));
+        let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+        make = ui.button_if(ok.clone(), "Erstellen").clicked() || (enter && ok.open());
+        if enter && !make {
+            syslook::refuse_key(ui.ctx(), "Neuer Ordner", &ok);
+        }
         cancel = ui.button(tr("Abbrechen")).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Escape)));
     });
     ui.add_space(4.0);

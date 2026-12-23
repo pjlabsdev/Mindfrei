@@ -212,22 +212,16 @@ impl Mindfrei {
     }
 
     /// Mehrere Befehle als ein Schritt im Verlauf; schlägt einer fehl, gilt keiner.
-    pub(in crate::app) fn exec_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> bool {
+    pub(in crate::app) fn exec_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Option<Vec<Json>> {
         if steps.is_empty() {
-            return true;
+            return Some(Vec::new());
         }
         self.flush_cell();
         let r = self.s.execute_steps(label, steps);
         self.sync_cell();
         self.sanitize_ids();
         self.run_search();
-        match r {
-            Ok(_) => true,
-            Err(e) => {
-                self.status = e;
-                false
-            }
-        }
+        r.map_err(|e| self.failed(&e)).ok()
     }
 
     /// Aussehen der Zelle, von der Schaltflächen ihren Zustand nehmen.

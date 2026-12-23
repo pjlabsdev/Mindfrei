@@ -85,13 +85,13 @@ impl Mindfrei {
         true
     }
 
-    /// Schritte als ein Verlaufsschritt ausführen, Fehler in die Statuszeile.
+    /// Schritte als ein Verlaufsschritt ausführen; ein Fehler erscheint als Hinweis.
     fn apply_steps(&mut self, label: &str, ids: &[NodeId], steps: &[(&'static str, Json)]) {
         if steps.is_empty() {
             return;
         }
         if let Err(e) = self.s.execute_batch(label, ids, steps) {
-            self.status = e;
+            self.failed(&e);
         }
         self.run_search();
     }

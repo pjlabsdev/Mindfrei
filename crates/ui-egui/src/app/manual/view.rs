@@ -1,7 +1,7 @@
 //! Hilfebereich rechts im Fenster wie in Word und Excel: Kopfzeile mit Schließen, Zurück und
 //! Startseite, Suchfeld, Startseite mit Themen, Artikel und Suchergebnisse.
 
-use crate::app::syslook::Tips as _;
+use crate::app::syslook::{self, gate, Gate};
 use super::article::{article, bold, text};
 use super::content::search;
 use super::*;
@@ -75,7 +75,7 @@ fn pane(ui: &mut Ui, k: &Tok, m: &mut Manual) {
         ui.label(RichText::new(tr("Hilfe")).family(bold()).size(16.0).color(k.text));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_space(10.0);
-            if tool(ui, k, Icon::Close, true).tip_icon(tr("Hilfe schließen")).clicked() {
+            if tool(ui, k, Icon::Close, "Hilfe schließen", true).clicked() {
                 m.open = false;
             }
         });
@@ -83,10 +83,10 @@ fn pane(ui: &mut Ui, k: &Tok, m: &mut Manual) {
     // Zurück und Startseite
     ui.horizontal(|ui| {
         ui.add_space(10.0);
-        if tool(ui, k, Icon::Back, !m.history.is_empty()).tip_icon(tr("Zurück")).clicked() {
+        if tool(ui, k, Icon::Back, "Zurück", gate(!m.history.is_empty(), "Davor war keine andere Seite offen")).clicked() {
             m.back();
         }
-        if tool(ui, k, Icon::Home, !m.chapter.is_empty() || !m.query.is_empty()).tip_icon(tr("Startseite")).clicked() {
+        if tool(ui, k, Icon::Home, "Startseite", gate(!m.chapter.is_empty() || !m.query.is_empty(), "Das ist schon die Startseite")).clicked() {
             m.home();
         }
     });
@@ -161,17 +161,16 @@ fn search_box(ui: &mut Ui, k: &Tok, m: &mut Manual, width: f32) {
 }
 
 /// Kleine Symbolschaltfläche der Kopfzeile.
-fn tool(ui: &mut Ui, k: &Tok, icon: Icon, enabled: bool) -> egui::Response {
+fn tool(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, gate: impl Into<Gate>) -> egui::Response {
+    let gate = gate.into();
+    let enabled = gate.open();
     let (rect, r) = ui.allocate_exact_size(vec2(30.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     if enabled && r.hovered() {
         ui.painter().rect_filled(rect, 4.0, if r.is_pointer_button_down_on() { k.pressed } else { k.hover });
     }
     paint(ui.painter(), rect.shrink2(vec2(7.0, 6.0)), icon, if enabled { k.text } else { k.disabled }, k.accent);
-    if enabled {
-        r.on_hover_cursor(egui::CursorIcon::PointingHand)
-    } else {
-        r
-    }
+    let r = if enabled { r.on_hover_cursor(egui::CursorIcon::PointingHand) } else { r };
+    syslook::explain(r, &gate, syslook::button_name(tr(tip), ""), tr(tip), true)
 }
 
 /// Runder Symbolhintergrund in der Akzentfarbe.

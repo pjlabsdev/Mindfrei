@@ -135,10 +135,10 @@ impl Mindfrei {
                                 }
                             }
                         });
-                        if pane_button_if(ui, i > 0, Icon::Up, "").tip_icon(crate::i18n::tr("Folie nach vorn")).clicked() {
+                        if pane_button_if(ui, gate(i > 0, "Die Folie steht schon an erster Stelle"), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
                             action = Some(("slide.move", json!({"index": own_i, "to": idx[i - 1]})));
                         }
-                        if pane_button_if(ui, i + 1 < list.len(), Icon::Down, "").tip_icon(crate::i18n::tr("Folie nach hinten")).clicked() {
+                        if pane_button_if(ui, gate(i + 1 < list.len(), "Die Folie steht schon an letzter Stelle"), Icon::Down, "", crate::i18n::tr("Folie nach hinten")).clicked() {
                             action = Some(("slide.move", json!({"index": own_i, "to": idx[i + 1]})));
                         }
                         if pane_button(ui, Icon::Present, "").tip_icon(crate::i18n::tr("Präsentation ab dieser Folie")).clicked() {
@@ -161,7 +161,7 @@ impl Mindfrei {
         }
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if pane_button_if(ui, own, Icon::Delete, crate::i18n::tr("Alle löschen")).tip(crate::i18n::tr("Eigene Folien löschen, zurück zur automatischen Folge")).clicked() {
+            if pane_button_if(ui, self.gate("slide.clear"), Icon::Delete, crate::i18n::tr("Alle löschen"), crate::i18n::tr("Eigene Folien löschen, zurück zur automatischen Folge")).clicked() {
                 self.run("slide.clear");
             }
             if pane_button(ui, Icon::Present, crate::i18n::tr("Präsentation")).tip(crate::i18n::tr("Folien im Vollbild zeigen (F5)")).clicked() {

@@ -67,15 +67,14 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         });
     });
     group(ui, k, "Zusammenführen", |ui| {
-        let one = t.fmt.span(a.0, a.1) == Some((a.2 - a.0 + 1, a.3 - a.1 + 1));
         column(ui, |ui| {
-            if small(ui, k, Icon::CellMerge, "Zellen verbinden", "Markierte Zellen zu einer verbinden", false, !one && app.cell_cursor().is_some()).clicked() {
+            if small(ui, k, Icon::CellMerge, "Zellen verbinden", "Markierte Zellen zu einer verbinden", false, app.gate("table.mergeCells")).clicked() {
                 app.run("table.mergeCells");
             }
-            if small(ui, k, Icon::CellSplit, "Zellen teilen", "Markierte Zellen in mehrere teilen", false, app.cell_cursor().is_some()).clicked() {
+            if small(ui, k, Icon::CellSplit, "Zellen teilen", "Markierte Zellen in mehrere teilen", false, app.gate("table.splitDialog")).clicked() {
                 app.run("table.splitDialog");
             }
-            if small(ui, k, Icon::TableSplit, "Tabelle teilen", "Ab dieser Zeile eine eigene Tabelle in einem neuen Thema", false, app.cell_cursor().is_some() && a.0 > 0).clicked() {
+            if small(ui, k, Icon::TableSplit, "Tabelle teilen", "Ab dieser Zeile eine eigene Tabelle in einem neuen Thema", false, app.gate("table.splitHere")).clicked() {
                 app.run("table.splitHere");
             }
         });
@@ -86,10 +85,10 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             cell_size_fields(app, ui, k);
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::RowsEven, "Zeilen", "Zeilen gleichmäßig verteilen", false, rows > 1).clicked() {
+            if small(ui, k, Icon::RowsEven, "Zeilen", "Zeilen gleichmäßig verteilen", false, app.gate("table.distributeRows")).clicked() {
                 app.run("table.distributeRows");
             }
-            if small(ui, k, Icon::ColsEven, "Spalten", "Spalten gleichmäßig verteilen", false, cols > 1).clicked() {
+            if small(ui, k, Icon::ColsEven, "Spalten", "Spalten gleichmäßig verteilen", false, app.gate("table.distributeCols")).clicked() {
                 app.run("table.distributeCols");
             }
         });
@@ -124,7 +123,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         }
     });
     group(ui, k, "Daten", |ui| {
-        if big(ui, k, Icon::Sort, "Sortieren", "Zeilen nach bis zu drei Spalten sortieren", false, rows > 1).clicked() {
+        if big(ui, k, Icon::Sort, "Sortieren", "Zeilen nach bis zu drei Spalten sortieren", false, app.gate("table.sortDialog")).clicked() {
             app.run("table.sortDialog");
         }
         column(ui, |ui| {

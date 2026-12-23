@@ -1,0 +1,190 @@
+//! Mehrere ausgewählte Punkte verschieben, ein- und ausklappen, duplizieren und an ihre übliche
+//! Stelle zurücksetzen.
+
+use super::*;
+
+const AT_THE_TOP: &str = "Die ausgewählten Punkte stehen schon ganz oben";
+const AT_THE_END: &str = "Die ausgewählten Punkte stehen schon ganz unten";
+
+impl Mindfrei {
+    /// Reihe, in der man `id` sieht: in der Zeichnung die Äste derselben Seite, sonst die Zeilen
+    /// der Gliederung.
+    pub(in crate::app) fn row(&self, id: NodeId) -> Vec<NodeId> {
+        match self.s.map.nodes[id].parent {
+            Some(p) if self.view != View::Map => self.s.map.nodes[p].children.clone(),
+            _ => self.s.map.row_of(id),
+        }
+    }
+
+    /// Punkte, die sich in ihrer Reihe noch bewegen lassen: Wer am Rand steht, bleibt, ebenso
+    /// ausgewählte direkt dahinter. So behält ein Block seine Reihenfolge.
+    fn movable(&self, forward: bool) -> Vec<NodeId> {
+        let mut ids = self.top_targets();
+        if forward {
+            ids.reverse();
+        }
+        let mut stuck = HashSet::new();
+        ids.retain(|&i| {
+            let row = self.row(i);
+            let pos = row.iter().position(|&c| c == i);
+            let next = pos.and_then(|p| if forward { row.get(p + 1) } else { p.checked_sub(1).and_then(|p| row.get(p)) });
+            let free = next.is_some_and(|n| !stuck.contains(n));
+            if !free {
+                stuck.insert(i);
+            }
+            free
+        });
+        ids
+    }
+
+    /// Ein Platz nach oben oder unten.
+    pub(in crate::app) fn move_group(&mut self, id: &str) {
+        let down = id == "node.down";
+        let cmd = if down { "node.moveDown" } else { "node.moveUp" };
+        let steps: Vec<_> = self.movable(down).into_iter().map(|i| (cmd, self.in_view(i))).collect();
+        if steps.is_empty() {
+            self.refuse(gates::name_of(id), if down { AT_THE_END } else { AT_THE_TOP });
+        } else if self.run_steps(id, steps).is_some() {
+            self.center_on = Some(self.s.sel);
+        }
+    }
+
+    /// Parameter eines Befehls, der nach der Reihe geht, in der man den Punkt gerade sieht
+    fn in_view(&self, id: NodeId) -> Value {
+        if self.view == View::Map { json!({"id": id}) } else { json!({"id": id, "list": true}) }
+    }
+
+    /// An die erste oder letzte Stelle; mehrere behalten ihre Reihenfolge.
+    pub(in crate::app) fn move_group_to_end(&mut self, id: &str) {
+        let first = id == "node.moveTop";
+        let mut ids = self.top_targets();
+        if first {
+            ids.reverse();
+        }
+        match self.run_steps(id, ids.into_iter().map(|i| (id, json!({"id": i}))).collect()) {
+            Some(true) => self.center_on = Some(self.s.sel),
+            Some(false) => self.refuse(gates::name_of(id), if first { AT_THE_TOP } else { AT_THE_END }),
+            None => {}
+        }
+    }
+
+    /// Eine Ebene tiefer oder höher.
+    pub(in crate::app) fn shift_group(&mut self, id: &str) {
+        let deeper = id == "node.indent";
+        let mut ids = if deeper { self.movable(false) } else { self.top_targets().into_iter().filter(|&i| self.s.map.depth(i) > 1).collect() };
+        if ids.is_empty() {
+            self.refuse(gates::name_of(id), if deeper { gates::NO_PREV } else { gates::TOP_LEVEL });
+            return;
+        }
+        if !deeper {
+            // jeder landet direkt hinter seinem Elternpunkt: von hinten, dann bleibt die Reihenfolge
+            ids.reverse();
+        }
+        let steps = ids.into_iter().map(|i| (id, if deeper { self.in_view(i) } else { json!({"id": i}) })).collect();
+        if self.run_steps(id, steps).is_some() {
+            self.center_on = Some(self.s.sel);
+        }
+    }
+
+    /// Einklappen; sind schon alle eingeklappt, ausklappen.
+    pub(in crate::app) fn fold_group(&mut self, id: &str) {
+        let ids: Vec<NodeId> = self.foldable().collect();
+        let open: Vec<NodeId> = ids.iter().copied().filter(|&i| !self.s.map.nodes[i].folded).collect();
+        let go = if open.is_empty() { ids } else { open };
+        if go.is_empty() {
+            return self.refuse(gates::name_of(id), gates::NO_KIDS);
+        }
+        self.run_steps(id, go.into_iter().map(|i| ("node.toggleFold", json!({"id": i}))).collect());
+        self.leave_folded();
+    }
+
+    /// Ausgewählte Punkte, die jetzt in einem eingeklappten stecken, sieht man nicht mehr: Die
+    /// Auswahl geht auf den eingeklappten über.
+    fn leave_folded(&mut self) {
+        let m = &self.s.map;
+        let shown = |mut i: NodeId| {
+            let mut at = i;
+            while let Some(p) = m.nodes[i].parent {
+                if m.nodes[p].folded {
+                    at = p;
+                }
+                i = p;
+            }
+            at
+        };
+        let sel = shown(self.s.sel);
+        let multi: HashSet<NodeId> = self.multi.iter().map(|&i| shown(i)).filter(|&i| i != sel).collect();
+        self.s.sel = sel;
+        self.multi = multi.into_iter().collect();
+    }
+
+    /// Kopie direkt hinter jedem Punkt; ausgewählt sind danach die Kopien.
+    pub(in crate::app) fn duplicate_group(&mut self) {
+        self.commit_edit();
+        let sel = self.s.sel;
+        let ids = self.top_targets();
+        let steps = ids.iter().map(|i| ("edit.duplicate", json!({"id": i}))).collect();
+        let Some((out, _)) = self.steps_out("edit.duplicate", steps) else { return };
+        let copies: Vec<NodeId> = out.iter().filter_map(|v| v["id"].as_u64()).map(|i| i as usize).collect();
+        let main = ids.iter().position(|&i| i == sel).and_then(|p| copies.get(p)).or(copies.first());
+        if let Some(&main) = main {
+            self.s.sel = main;
+            self.multi = copies.into_iter().filter(|&c| c != main).collect();
+            self.sanitize_ids();
+        }
+    }
+
+    /// Verschobene Punkte zurück an ihre übliche Stelle: der ausgewählten Teilbäume oder (`all`)
+    /// der ganzen Map.
+    pub(in crate::app) fn reset_place(&mut self, all: bool) {
+        if all {
+            self.commit_edit();
+            self.exec("node.resetPosition", json!({"all": true}));
+        } else {
+            self.exec_sel("node.resetPosition", json!({}));
+        }
+    }
+
+    /// Von Hand gebogene Linien wieder von selbst führen: die ausgewählte Beziehung, die der
+    /// ausgewählten Teilbäume oder (`all`) alle.
+    pub(in crate::app) fn reset_lines(&mut self, all: bool) {
+        if all {
+            self.commit_edit();
+            self.exec("line.reset", json!({"all": true}));
+        } else if self.picked_arrow().is_some() {
+            self.run("arrow.resetBend");
+        } else {
+            self.exec_sel("line.reset", json!({}));
+        }
+    }
+
+    /// Ausgewählte Punkte frei verschieben (Tasten); Unterpunkte gehen mit.
+    pub(in crate::app) fn nudge(&mut self, dx: f64, dy: f64) {
+        let mut ids = self.top_targets();
+        if ids.is_empty() {
+            ids.push(self.s.sel);
+        }
+        self.run_steps("node.move", ids.into_iter().map(|i| ("node.move", json!({"id": i, "dx": dx, "dy": dy}))).collect());
+    }
+
+    /// Tasten, die einen Punkt brauchen, wenn keiner ausgewählt ist: sagen, was fehlt, statt einen
+    /// unsichtbaren zu ändern.
+    pub(in crate::app) fn keys_without_topic(&mut self, ctx: &egui::Context) {
+        const KEYS: [(Key, &str); 7] = [
+            (Key::Tab, "Unterpunkt"),
+            (Key::Insert, "Unterpunkt"),
+            (Key::Enter, "Nachbarpunkt"),
+            (Key::F2, "Text ändern"),
+            (Key::Delete, "Löschen"),
+            (Key::Backspace, "Löschen"),
+            (Key::Space, "Ein-/Ausklappen"),
+        ];
+        let what = ctx.input(|i| {
+            let key = KEYS.iter().find(|(k, _)| i.modifiers.is_none() && i.key_pressed(*k)).map(|k| k.1);
+            key.or_else(|| i.events.iter().any(|e| matches!(e, egui::Event::Text(t) if !t.trim().is_empty())).then_some("Text ändern"))
+        });
+        if what.is_some() {
+            self.refuse(what, gates::NO_TOPIC);
+        }
+    }
+}

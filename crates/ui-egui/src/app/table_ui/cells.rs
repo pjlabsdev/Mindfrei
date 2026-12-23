@@ -28,7 +28,7 @@ impl Mindfrei {
         // der Verlauf soll den Stand vor dem Schreiben kennen
         *live = original;
         if let Err(m) = self.s.execute("table.cell", json!({"id": id, "row": at.0, "col": at.1, "text": text})) {
-            self.status = m;
+            self.failed(&m);
         }
         self.run_search();
     }
@@ -68,6 +68,13 @@ impl Mindfrei {
         }
     }
 
+    /// In die Tabelle eines gesperrten Punkts lässt sich nichts schreiben: beim Versuch sagen, warum.
+    pub(super) fn explain_locked(&mut self, id: NodeId) {
+        if self.s.map.nodes[id].locked() {
+            self.refuse(Some("Text ändern"), gates::LOCKED);
+        }
+    }
+
     /// Einfügemarke in eine Zelle setzen. Ein gesperrter Punkt lässt sich nur markieren.
     pub(in crate::app) fn enter_cell(&mut self, id: NodeId, at: (usize, usize), caret: Caret) {
         if self.edit.is_some() {
@@ -78,7 +85,7 @@ impl Mindfrei {
         let at = t.fmt.anchor(at.0.min(t.rows() - 1), at.1.min(t.cols() - 1));
         let locked = self.s.map.nodes[id].locked();
         if locked {
-            self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
+            self.status = gates::LOCKED.to_string();
         }
         let text = t.cells[at.0][at.1].clone();
         let edit = (!locked).then(|| CellEdit { original: text.clone(), text, caret, at: CaretAt::default() });

@@ -131,8 +131,7 @@ impl Mindfrei {
             draw::BendTarget::Arrow(i) if straight => {
                 let steps = [("arrow.style", json!({"index": i, "shape": "curve"})), ("arrow.set", json!({"index": i, "bend": v}))];
                 if let Err(e) = self.s.execute_batch("Beziehung ändern", &[], &steps) {
-                    self.status = e;
-                    return;
+                    return self.failed(&e);
                 }
             }
             draw::BendTarget::Arrow(i) => {

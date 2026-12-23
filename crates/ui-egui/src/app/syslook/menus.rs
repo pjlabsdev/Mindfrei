@@ -3,7 +3,7 @@
 //! wechselt), KDE mit Akzent-Tönung und Rand, Windows 11 und GNOME mit einem blassen Grau.
 //! Rundung von Menüs und Hinweisen kommt aus [`Look::menu_radius`] (in `apply_style`).
 
-use super::Look;
+use super::{Gate, Gated as _, Look};
 use crate::app::icons::{self, Icon};
 use crate::app::ribbon::Tok;
 use egui::{pos2, vec2, Align2, Color32, CornerRadius, FontId, Rect, Response, Stroke, StrokeKind, Ui};
@@ -53,8 +53,10 @@ fn menu_icon(ui: &Ui, r: Rect, icon: Icon, enabled: bool) {
 }
 
 /// Menüeintrag mit Symbol davor, wie in den Menüs von Word.
-pub fn icon_item(ui: &mut Ui, icon: Icon, label: &str, enabled: bool) -> Response {
-    let r = ui.add_enabled(enabled, egui::Button::new(format!("{ICON_GAP}{}", crate::i18n::tr(label))));
+pub fn icon_item(ui: &mut Ui, icon: Icon, label: &str, gate: impl Into<Gate>) -> Response {
+    let gate = gate.into();
+    let enabled = gate.open();
+    let r = ui.add_gated(gate, label, egui::Button::new(format!("{ICON_GAP}{}", crate::i18n::tr(label))));
     menu_icon(ui, r.rect, icon, enabled);
     r
 }

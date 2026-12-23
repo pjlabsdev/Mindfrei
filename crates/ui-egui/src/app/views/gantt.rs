@@ -67,7 +67,9 @@ impl Mindfrei {
             if paper.is_none() {
                 ui.horizontal_wrapped(|ui| {
                     let diamond = rows.iter().any(|r| r.id == self.s.sel && !r.summary) && crate::more::is_milestone(&self.s.map.nodes[self.s.sel]);
-                    if crate::app::syslook::pane_toggle(ui, diamond, crate::i18n::tr("Meilenstein")).tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
+                    let task = gate(self.targets().iter().any(|t| rows.iter().any(|r| r.id == *t && !r.summary)), "Zuerst eine Aufgabe im Diagramm anklicken");
+                    let mark = ui.gated(task.clone(), "Meilenstein", |ui| crate::app::syslook::pane_toggle(ui, diamond, crate::i18n::tr("Meilenstein"))).inner;
+                    if mark.tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
                         tool = Some("task.milestone");
                     }
                     #[cfg(not(target_arch = "wasm32"))]
@@ -79,8 +81,8 @@ impl Mindfrei {
                         tool = Some("file.exportPage");
                     }
                     let linking = self.gantt_links.by_click;
-                    let ready = linking || rows.iter().any(|r| r.id == self.s.sel && !r.summary);
-                    let link = ui.add_enabled_ui(ready, |ui| crate::app::syslook::pane_toggle(ui, linking, crate::i18n::tr("Verknüpfen"))).inner;
+                    let ready = if linking { Gate::OPEN } else { gate(rows.iter().any(|r| r.id == self.s.sel && !r.summary), "Zuerst eine Aufgabe im Diagramm anklicken") };
+                    let link = ui.gated(ready, "Verknüpfen", |ui| crate::app::syslook::pane_toggle(ui, linking, crate::i18n::tr("Verknüpfen"))).inner;
                     if link.tip(crate::i18n::tr("Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten")).clicked() {
                         self.gantt_link_toggle();
                     }

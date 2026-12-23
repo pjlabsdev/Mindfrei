@@ -93,7 +93,7 @@ impl Mindfrei {
             _ => {}
         }
         let Some((id, a)) = self.table_target() else {
-            self.status = crate::i18n::tr("Dafür zuerst eine Tabelle auswählen").to_string();
+            self.refuse(gates::name_of(&format!("table.{cmd}")), gates::NO_TABLE);
             return true;
         };
         let Some(t) = self.table_of(id) else { return true };

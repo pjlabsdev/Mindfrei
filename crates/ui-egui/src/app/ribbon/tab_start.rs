@@ -5,13 +5,12 @@ use super::*;
 // ---------- Register ----------
 
 pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let is_root = app.s.sel == app.s.map.root;
     // Reihenfolge wie im Register Start von Word: Rückgängig, Zwischenablage … Bearbeiten
     group(ui, k, "Rückgängig", |ui| {
-        if big(ui, k, Icon::Undo, "Rück-\ngängig", &keys("Rückgängig (⌘Z)"), false, !app.s.undo.is_empty()).clicked() {
+        if big(ui, k, Icon::Undo, "Rück-\ngängig", &keys("Rückgängig (⌘Z)"), false, app.gate("edit.undo")).clicked() {
             app.undo();
         }
-        if big(ui, k, Icon::Redo, "Wieder-\nholen", &keys("Wiederholen (⇧⌘Z)"), false, !app.s.redo.is_empty()).clicked() {
+        if big(ui, k, Icon::Redo, "Wieder-\nholen", &keys("Wiederholen (⇧⌘Z)"), false, app.gate("edit.redo")).clicked() {
             app.redo();
         }
     });
@@ -36,20 +35,20 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.paste_menu(ui);
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Cut, "Ausschneiden", &keys("Ausschneiden (⌘X)"), false, !is_root).clicked() {
+            if small(ui, k, Icon::Cut, "Ausschneiden", &keys("Ausschneiden (⌘X)"), false, app.gate("edit.cut")).clicked() {
                 app.run("edit.cut");
             }
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
-                if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, true).clicked() {
+                if small(ui, k, Icon::Copy, "Kopieren", &keys("Kopieren (⌘C) – auch als Text für andere Programme"), false, app.gate("edit.copy")).clicked() {
                     app.run("edit.copy");
                 }
-                let r = menu_arrow(ui, k, "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt");
+                let r = menu_arrow(ui, k, "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt", app.gate("menu.copy"));
                 quick::named(ui, "menu.copy", r.rect);
                 crate::app::syslook::popup(&r).show(|ui| app.copy_menu(ui));
             });
             // Format übertragen gehört in Word zur Zwischenablage
-            let r = small(ui, k, Icon::Brush, "Format übertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), true);
+            let r = small(ui, k, Icon::Brush, "Format übertragen", "Format übertragen: danach Zielpunkt anklicken – Doppelklick für mehrere Ziele", app.painter_from.is_some(), app.gate("format.painter"));
             if r.double_clicked() {
                 app.run("format.painterMulti");
             } else if r.clicked() {
@@ -61,7 +60,6 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.run("edit.pasteSpecial");
     }
     let open = group_launch(ui, k, "Schriftart", "Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau", |ui| {
-        let depth = app.s.map.depth(app.s.sel);
         let n = app.format_node();
         column(ui, |ui| {
             // zwei Reihen auf die Höhe von dreien verteilt, mit Luft dazwischen wie in Word
@@ -72,41 +70,38 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 node_font_field(app, ui, "pj_font_node");
                 node_size_field(app, ui, "node");
-                if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, true).clicked() {
+                if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, app.gate("font.bigger")).clicked() {
                     app.run("font.bigger");
                 }
-                if small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, true).clicked() {
+                if small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, app.gate("font.smaller")).clicked() {
                     app.run("font.smaller");
                 }
                 // wie Word: Groß-/Kleinschreibung und Alle Formatierungen löschen in Zeile 1
                 case_button(app, ui, k);
-                if small(ui, k, Icon::ClearFormat, "", "Alle Formatierungen löschen", false, true).clicked() {
-                    app.exec_sel("format.clear", serde_json::json!({}));
+                if small(ui, k, Icon::ClearFormat, "", "Alle Formatierungen löschen", false, app.gate("format.clearChar")).clicked() {
+                    app.run("format.clearChar");
                 }
             });
             // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                // in einer Tabelle zählt die Zelle, sonst der Punkt
-                let bold = if app.cell_cursor().is_some() { n.bold } else { app.s.map.is_bold(app.s.sel, depth) };
-                if small(ui, k, Icon::Bold, "", &keys("Fett (⌘B)"), bold, true).clicked() {
-                    app.run("node.bold");
-                }
-                if small(ui, k, Icon::Italic, "", &keys("Kursiv (⌘I)"), n.italic, true).clicked() {
-                    app.run("node.italic");
-                }
-                if small(ui, k, Icon::Underline, "", &keys("Unterstrichen (⌘U)"), n.underline, true).clicked() {
-                    app.run("node.underline");
-                }
-                if small(ui, k, Icon::Strike, "", "Durchgestrichen", n.strike, true).clicked() {
-                    app.exec_sel("node.font", serde_json::json!({"strike": !n.strike}));
+                for (icon, tip, id) in [
+                    (Icon::Bold, "Fett (⌘B)", "node.bold"),
+                    (Icon::Italic, "Kursiv (⌘I)", "node.italic"),
+                    (Icon::Underline, "Unterstrichen (⌘U)", "node.underline"),
+                    (Icon::Strike, "Durchgestrichen", "node.strike"),
+                ] {
+                    if small(ui, k, icon, "", &keys(tip), app.is_on(id), app.gate(id)).clicked() {
+                        app.run(id);
+                    }
                 }
                 ui.add_space(4.0);
                 highlight_button(app, ui, k);
                 let script = crate::more::script_mode(&n.text);
                 for (icon, m, tip) in [(Icon::Subscript, "sub", "Tiefgestellt: Ziffern und + − = ( )"), (Icon::Superscript, "super", "Hochgestellt: Ziffern und + − = ( )")] {
-                    if small(ui, k, icon, "", tip, script == m, app.cell_cursor().is_none()).clicked() {
-                        app.run(&format!("format.script.{m}"));
+                    let id = format!("format.script.{m}");
+                    if small(ui, k, icon, "", tip, script == m, app.gate(&id)).clicked() {
+                        app.run(&id);
                     }
                 }
                 ui.add_space(4.0);
@@ -120,51 +115,41 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // wie „Absatz“ in Word: Ausrichtung, Reihenfolge, Sortieren, Gliederung
     let open = group_launch(ui, k, "Absatz", "Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand", |ui| {
         let n = app.format_node();
-        let has_kids = !n.children.is_empty();
         ui.vertical(|ui| {
             // drei Reihen à SMALL_H passen mit 1 px Abstand in BIG_H (mit 3 px ragten sie unter
             // Windows mit Segoe UI in den Gruppennamen)
             ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
             ui.horizontal(|ui| {
                 for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig (⌘L)"), (Icon::AlignCenter, "center", "Zentriert (⌘E)"), (Icon::AlignRight, "right", "Rechtsbündig (⌘R)")] {
-                    let on = n.align.as_deref() == Some(a);
-                    if small(ui, k, icon, "", &keys(tip), on, true).clicked() {
-                        app.run(&format!("align.{a}"));
+                    let id = format!("align.{a}");
+                    if small(ui, k, icon, "", &keys(tip), app.is_on(&id), app.gate(&id)).clicked() {
+                        app.run(&id);
                     }
                 }
                 line_spacing_button(app, ui, k);
             });
             ui.horizontal(|ui| {
-                // erster bzw. letzter Punkt einer Ebene kann nicht weiter nach oben bzw. unten
-                let (first, last) = match app.s.map.nodes[app.s.sel].parent.and_then(|p| app.s.map.nodes.get(p)) {
-                    Some(p) if app.multi.is_empty() => (p.children.first() == Some(&app.s.sel), p.children.last() == Some(&app.s.sel)),
-                    _ => (false, false),
-                };
-                // Einzug wie in Word; in der Map wandert der Punkt eine Ebene höher bzw. tiefer
-                let deep = app.s.map.depth(app.s.sel) >= 2;
-                let has_prev = app.s.map.nodes[app.s.sel].parent.is_some_and(|p| app.s.map.nodes[p].children.first() != Some(&app.s.sel));
-                if small(ui, k, Icon::Outdent, "", &keys("Einzug verkleinern: eine Ebene höher (⌘←)"), false, deep).clicked() {
-                    app.run("node.outdent");
-                }
-                if small(ui, k, Icon::Indent, "", &keys("Einzug vergrößern: eine Ebene tiefer (⌘→)"), false, !is_root && has_prev).clicked() {
-                    app.run("node.indent");
-                }
-                if small(ui, k, Icon::Up, "", &keys("Punkt nach oben verschieben (⌘↑)"), false, !is_root && !first).clicked() {
-                    app.run("node.up");
-                }
-                if small(ui, k, Icon::Down, "", &keys("Punkt nach unten verschieben (⌘↓)"), false, !is_root && !last).clicked() {
-                    app.run("node.down");
+                // Einzug wie in Word: In der Map wandert der Punkt eine Ebene höher bzw. tiefer
+                for (icon, tip, id) in [
+                    (Icon::Outdent, "Einzug verkleinern: eine Ebene höher (⌘←)", "node.outdent"),
+                    (Icon::Indent, "Einzug vergrößern: eine Ebene tiefer (⌘→)", "node.indent"),
+                    (Icon::Up, "Punkt nach oben verschieben (⌘↑)", "node.up"),
+                    (Icon::Down, "Punkt nach unten verschieben (⌘↓)", "node.down"),
+                ] {
+                    if small(ui, k, icon, "", &keys(tip), false, app.gate(id)).clicked() {
+                        app.run(id);
+                    }
                 }
             });
             ui.horizontal(|ui| {
-                if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, has_kids && !is_root).clicked() {
-                    app.toggle_fold(app.s.sel);
+                if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, app.gate("node.fold")).clicked() {
+                    app.run("node.fold");
                 }
                 if small(ui, k, Icon::CollapseAll, "", "Alle Äste der Map einklappen", false, true).clicked() {
-                    app.set_fold_all(true);
+                    app.run("view.collapseAll");
                 }
                 if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, true).clicked() {
-                    app.set_fold_all(false);
+                    app.run("view.expandAll");
                 }
                 arrange_button(app, ui, k);
             });
@@ -189,15 +174,14 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⇧⌘D)"), false, !is_root).clicked() {
+            if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⇧⌘D)"), false, app.gate("edit.duplicate")).clicked() {
                 app.run("edit.duplicate");
             }
-            if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, !is_root).clicked() {
-                app.delete_selected();
+            if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, app.gate("node.delete")).clicked() {
+                app.run("node.delete");
             }
             // Text ändern geht mit F2, Doppelklick oder Lostippen; Sperren schützt vor Bearbeiten
-            let locked = app.s.map.nodes[app.s.sel].locked();
-            if small(ui, k, Icon::Lock, "Sperren", "Thema gegen Bearbeiten, Verschieben und Löschen sperren", locked, true).clicked() {
+            if small(ui, k, Icon::Lock, "Sperren", "Thema gegen Bearbeiten, Verschieben und Löschen sperren", app.is_on("node.lock"), app.gate("node.lock")).clicked() {
                 app.run("node.lock");
             }
         });
@@ -226,7 +210,7 @@ pub(super) fn select_menu(app: &mut Mindfrei, ui: &mut Ui) {
         ("Ast auswählen", "select.branch"),
         ("Auswahl umkehren", "select.invert"),
     ] {
-        if ui.button(crate::i18n::tr(label)).clicked() {
+        if ui.button_if(app.gate(id), label).clicked() {
             app.run(id);
             ui.close();
         }
@@ -268,28 +252,23 @@ pub(super) fn spacing_menu(app: &mut Mindfrei, ui: &mut Ui, cur: f32) {
 }
 
 /// Menü zum Ordnen (Start → Absatz).
-pub(super) fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui, has_kids: bool) {
-    let is_root = app.s.sel == app.s.map.root;
-    if ui.add_enabled(has_kids, egui::Button::new(crate::i18n::tr("Unterpunkte A–Z sortieren"))).clicked() {
-        app.exec("node.sortChildren", serde_json::json!({}));
-        ui.close();
-    }
-    for (label, id, ok) in [
-        ("An den Anfang", "node.moveTop", !is_root),
-        ("An das Ende", "node.moveBottom", !is_root),
-        ("In Unterthema kopieren", "node.copyInto", true),
-        ("Thema teilen (je Zeile)", "node.split", !is_root),
-        ("Themen zusammenführen", "node.merge", !app.multi.is_empty()),
+pub(super) fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui) {
+    for (label, id) in [
+        ("Unterpunkte A–Z sortieren", "node.sortChildren"),
+        ("An den Anfang", "node.moveTop"),
+        ("An das Ende", "node.moveBottom"),
+        ("In Unterthema kopieren", "node.copyInto"),
+        ("Thema teilen (je Zeile)", "node.split"),
+        ("Themen zusammenführen", "node.merge"),
     ] {
-        if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
+        if ui.button_if(app.gate(id), label).clicked() {
             app.run(id);
             ui.close();
         }
     }
     ui.separator();
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Freie Themen ausrichten"));
-    let free = app.targets().iter().filter(|&&i| app.s.map.nodes[i].free.is_some()).count() >= 2;
-    ui.add_enabled_ui(free, |ui| {
+    ui.gated(app.gate("node.alignFree.left"), "Freie Themen ausrichten", |ui| {
         egui::Grid::new("align_free").show(ui, |ui| {
             for (i, (label, m)) in [("Links", "left"), ("Mitte", "center"), ("Rechts", "right"), ("Oben", "top"), ("Mittig", "middle"), ("Unten", "bottom"), ("Waagrecht verteilen", "distributeH"), ("Senkrecht verteilen", "distributeV")].into_iter().enumerate() {
                 if ui.button(crate::i18n::tr(label)).clicked() {

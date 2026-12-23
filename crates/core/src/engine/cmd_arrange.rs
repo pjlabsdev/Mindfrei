@@ -244,7 +244,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
             }
             if count == 0 {
-                return Err(if locked.is_empty() { "nichts gefunden".into() } else { "das Thema ist gesperrt (Start → Sperren hebt es auf)".into() });
+                return Err(match (locked.is_empty(), all) {
+                    (false, _) => "das Thema ist gesperrt (Start › Sperren hebt es auf)",
+                    (true, true) => "der gesuchte Text kommt in der Map nicht vor",
+                    (true, false) => "der gesuchte Text steht nicht im ausgewählten Punkt",
+                }
+                .into());
             }
             Ok(json!({"replaced": count, "locked": locked}))
         }),

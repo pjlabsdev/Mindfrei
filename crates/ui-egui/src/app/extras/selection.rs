@@ -2,6 +2,8 @@
 
 use super::*;
 
+const OWN_FORMAT: &str = "Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.";
+
 impl Mindfrei {
     /// Ausgewählter Punkt plus Mehrfachauswahl.
     pub(in crate::app) fn targets(&self) -> Vec<NodeId> {
@@ -16,41 +18,63 @@ impl Mindfrei {
 
     /// Befehl auf alle markierten Punkte anwenden (ein Schritt im Verlauf).
     pub(in crate::app) fn exec_sel(&mut self, id: &str, params: serde_json::Value) {
+        self.try_sel(id, params);
+    }
+
+    /// Wie `exec_sel`; Ergebnis: ob er bei mindestens einem Punkt ging.
+    pub(in crate::app) fn try_sel(&mut self, id: &str, params: serde_json::Value) -> bool {
         self.commit_edit();
         self.img_live = None;
         if self.table_redirect(id, &params) {
-            return;
+            return true;
         }
-        if self.multi.is_empty() {
+        let ids = self.meant(id);
+        let ok = self.exec_for(&ids, id, params);
+        if ok && id == "node.delete" {
+            self.multi.clear();
+        }
+        ok
+    }
+
+    /// Wie `exec_sel`; bleibt dabei alles, wie es ist, sagt ein Hinweis, warum. `name`: Befehl, der
+    /// in den Hinweis soll.
+    pub(in crate::app) fn exec_sel_or(&mut self, name: &str, id: &str, params: serde_json::Value, why: &str) {
+        let before = self.s.revision();
+        if self.try_sel(id, params) && self.s.revision() == before {
+            self.no_change(gates::name_of(name), why);
+        }
+    }
+
+    /// Befehl auf bestimmte Punkte anwenden (ein Schritt im Verlauf); Ergebnis: ob er bei
+    /// mindestens einem ging.
+    pub(in crate::app) fn exec_for(&mut self, ids: &[NodeId], id: &str, params: serde_json::Value) -> bool {
+        if let [one] = ids {
             let mut p = params;
             if let Some(o) = p.as_object_mut() {
-                o.entry("id").or_insert(json!(self.s.sel));
+                o.entry("id").or_insert(json!(one));
             }
-            self.exec(id, p);
-            return;
+            return self.exec(id, p).is_some();
         }
-        let mut ids = self.targets();
-        if id == "node.delete" {
-            // nur die obersten löschen – Unterpunkte gehen mit
-            let all = ids.clone();
-            ids.retain(|&i| !all.iter().any(|&a| a != i && self.s.map.is_ancestor(a, i)));
-        } else if id.starts_with("image.") {
-            // Punkte ohne Bild sind nicht gemeint
-            let picture = |&i: &NodeId| self.s.map.nodes[i].image.is_some();
-            if ids.iter().any(picture) {
-                ids.retain(picture);
-            }
-        }
-        match self.s.execute_many(&ids, id, params) {
-            Ok(n) => {
-                self.status = format!("{n} Punkte geändert");
-                if id == "node.delete" {
-                    self.multi.clear();
-                    self.s.fix_selection();
+        self.flush_cell();
+        self.flush_date();
+        let r = self.s.execute_each(ids, id, params);
+        self.sync_cell();
+        self.s.fix_selection();
+        self.sanitize_ids();
+        self.run_search();
+        match r {
+            Ok((n, left)) => {
+                self.status = if n == 1 { "1 Punkt geändert".into() } else { format!("{n} Punkte geändert") };
+                if let Some(e) = left {
+                    let (what, why) = notice::split_error(&e);
+                    self.left_out(what.unwrap_or(id), ids.len() - n, ids.len(), why);
                 }
-                self.run_search();
+                true
             }
-            Err(e) => self.status = e,
+            Err(e) => {
+                self.failed(&e);
+                false
+            }
         }
     }
 
@@ -102,15 +126,21 @@ impl Mindfrei {
         if centered { "center" } else { "left" }
     }
 
-    /// Aussehen von `from` auf `id` übertragen (Pinsel, „Format einfügen“).
-    pub(in crate::app) fn apply_format(&mut self, from: NodeId, id: NodeId) {
-        if from == id {
-            return;
-        }
+    /// Angaben für `format.copyFrom`: Aussehen von `from` auf `id` übertragen.
+    fn format_from(&self, from: NodeId, id: NodeId) -> serde_json::Value {
         // automatische Astfarben so, wie sie gerade zu sehen sind
         let palette: Vec<String> = self.theme().branches.iter().map(|&c| crate::theme::to_hex(c)).collect();
-        let (fa, ta) = (self.auto_align(from), self.auto_align(id));
-        self.exec("format.copyFrom", json!({"id": id, "from": from, "palette": palette, "fromAuto": fa, "toAuto": ta}));
+        json!({"id": id, "from": from, "palette": palette, "fromAuto": self.auto_align(from), "toAuto": self.auto_align(id)})
+    }
+
+    /// „Format einfügen“: das kopierte Aussehen auf alle ausgewählten Punkte, ein Schritt im Verlauf.
+    pub(in crate::app) fn paste_format(&mut self, from: NodeId) {
+        let ids: Vec<NodeId> = self.targets().into_iter().filter(|&i| i != from).collect();
+        if ids.is_empty() {
+            return self.no_change(gates::name_of("format.paste"), OWN_FORMAT);
+        }
+        let steps = ids.into_iter().map(|i| ("format.copyFrom", self.format_from(from, i))).collect();
+        self.run_steps("format.paste", steps);
     }
 
     /// Klick bei aktivem Pinsel oder „Link zu Punkt“.
@@ -119,12 +149,17 @@ impl Mindfrei {
             if !self.painter_sticky {
                 self.painter_from = None;
             }
-            self.apply_format(from, id);
+            if from == id {
+                self.no_change(gates::name_of("format.painter"), OWN_FORMAT);
+            } else {
+                self.exec("format.copyFrom", self.format_from(from, id));
+            }
             return true;
         }
         if let Some(src) = self.link_pick.take() {
-            if src != id {
-                self.exec("node.linkTo", json!({"id": src, "target": id}));
+            if src == id {
+                self.refuse(gates::name_of("node.linkPick"), "Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.");
+            } else if self.exec("node.linkTo", json!({"id": src, "target": id})).is_some() {
                 self.status = crate::i18n::tr("Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin").into();
             }
             self.s.sel = src;
@@ -136,7 +171,8 @@ impl Mindfrei {
     /// Link eines Punkts öffnen: Punkte der Map anspringen, Adressen im Browser, Dateien im System.
     pub(in crate::app) fn follow_link(&mut self, ctx: &egui::Context, id: NodeId) {
         use mindfrei_core::links::{resolve, LinkTarget};
-        let Some(l) = self.s.map.nodes.get(id).and_then(|n| n.link.clone()) else { return };
+        const OPEN: Option<&str> = Some("Link öffnen");
+        let Some(l) = self.s.map.nodes.get(id).and_then(|n| n.link.clone()) else { return self.refuse(OPEN, gates::NO_LINK) };
         let base = self.s.path.as_deref().and_then(std::path::Path::parent);
         match resolve(&l, base) {
             Some(LinkTarget::Topic(uid)) => match self.s.map.nodes.iter().position(|n| n.alive && n.uid == uid) {
@@ -153,7 +189,7 @@ impl Mindfrei {
                     self.s.sel = t;
                     self.center_on = Some(t);
                 }
-                None => self.status = crate::i18n::tr("Der verlinkte Punkt ist nicht mehr in der Map").into(),
+                None => self.refuse(OPEN, "Der verlinkte Punkt ist nicht mehr in der Map"),
             },
             Some(LinkTarget::Url(u)) => {
                 self.status = crate::i18n::trf("Link geöffnet: {}", &[&u]);
@@ -163,8 +199,8 @@ impl Mindfrei {
                 self.status = crate::i18n::trf("Link geöffnet: {}", &[&p.display()]);
                 crate::app::render::open_with_system(&p);
             }
-            Some(LinkTarget::File(p)) => self.status = crate::i18n::trf("Datei nicht gefunden: {}", &[&p.display()]),
-            None => {}
+            Some(LinkTarget::File(p)) => self.refuse(OPEN, &crate::i18n::trf("Datei nicht gefunden: {}", &[&p.display()])),
+            None => self.refuse(OPEN, gates::NO_LINK),
         }
     }
 

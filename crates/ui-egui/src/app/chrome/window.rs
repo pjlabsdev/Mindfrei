@@ -231,7 +231,7 @@ fn status_button(ui: &mut Ui, k: &Tok, icon: Icon, label: Option<&str>, on: bool
 /// Ohne Zoom in der gezeigten Ansicht grau, wie in Word.
 fn zoom_tools(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let now = app.view_zoom();
-    ui.add_enabled_ui(now.is_some(), |ui| {
+    ui.gated(app.gate("view.zoomIn"), "Zoom", |ui| {
         let zoom = (now.unwrap_or(1.0) * 100.0).round();
         let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
         if zl.tip(crate::i18n::tr("Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert")).clicked() {

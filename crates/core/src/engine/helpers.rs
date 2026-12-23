@@ -114,16 +114,16 @@ pub(super) fn drop_stale_bends(before: &Places, after: &mut Map) {
     }
 }
 
-pub(super) fn prev_sibling(s: &Session, id: NodeId) -> Option<NodeId> {
-    let parent = s.map.nodes[id].parent?;
-    let kids = &s.map.nodes[parent].children;
-    let pos = kids.iter().position(|&c| c == id)?;
-    let prev = kids[..pos].iter().rev().copied().find(|&c| s.map.nodes[c].side == s.map.nodes[id].side || parent != s.map.root)?;
-    Some(prev)
+/// Nachbar davor, wie man ihn sieht: in der Zeichnung der vorige in der Reihe, mit `list` die
+/// Zeile davor in der Gliederung (dort stehen linke und rechte Äste gemischt).
+pub(super) fn prev_sibling(s: &Session, id: NodeId, list: bool) -> Option<NodeId> {
+    let row = if list { s.map.nodes[s.map.nodes[id].parent?].children.clone() } else { s.map.row_of(id) };
+    let pos = row.iter().position(|&c| c == id)?;
+    pos.checked_sub(1).map(|p| row[p])
 }
 
 pub(super) fn has_prev_sibling(s: &Session, t: NodeId) -> Result<()> {
-    if prev_sibling(s, t).is_some() { Ok(()) } else { Err("kein Nachbarpunkt davor".into()) }
+    if prev_sibling(s, t, true).is_some() { Ok(()) } else { Err("kein Nachbarpunkt davor".into()) }
 }
 
 pub(super) fn deep(s: &Session, t: NodeId) -> Result<()> {

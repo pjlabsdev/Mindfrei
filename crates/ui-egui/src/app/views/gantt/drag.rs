@@ -164,7 +164,7 @@ impl Mindfrei {
                     self.exec("node.task", params);
                 }
                 if held.is_some() {
-                    self.status = "Die Aufgabe beginnt erst nach ihrem Vorgänger".into();
+                    self.refuse(Some("Verschieben"), "Die Aufgabe beginnt erst nach ihrem Vorgänger");
                 }
             } else if let (Some(a), Some(b)) = (ns.or(ne), ne.or(ns)) {
                 // am rechten Rand nicht umbrechen

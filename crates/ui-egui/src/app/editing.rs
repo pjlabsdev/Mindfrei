@@ -22,16 +22,17 @@ impl Mindfrei {
     }
 
 
-    /// Nach einem Klick ins Leere ist nichts ausgewählt (bis wieder ein Punkt gewählt wird).
+    /// Nach einem Klick ins Leere der Map ist nichts ausgewählt (bis wieder ein Punkt gewählt wird).
+    /// Die übrigen Ansichten zeigen immer einen ausgewählten Punkt.
     pub(super) fn nothing_selected(&self) -> bool {
-        self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.sel_arrow.is_none() && self.edit.is_none()
+        self.view == View::Map && self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.sel_arrow.is_none() && self.edit.is_none()
     }
 
     /// Lässt sich der Text von `id` bearbeiten (vorhanden, aktiv, nicht gesperrt)?
     fn editable(&mut self, id: NodeId) -> bool {
         let Some(n) = self.s.map.nodes.get(id).filter(|n| n.alive) else { return false };
         if n.locked() {
-            self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
+            self.refuse(Some("Text ändern"), gates::LOCKED);
             return false;
         }
         true
@@ -79,9 +80,9 @@ impl Mindfrei {
         if self.tb_tools || !has_topic {
             return false;
         }
-        // Leere Auswahl und gewählte Beziehungen gibt es nur auf der Map-Arbeitsfläche
-        let arrow_only = self.sel_arrow.is_some() && self.multi.is_empty();
-        self.view != View::Map || (!arrow_only && !self.nothing_selected())
+        // gewählte Beziehungen gibt es nur auf der Map-Arbeitsfläche
+        let arrow_only = self.view == View::Map && self.sel_arrow.is_some() && self.multi.is_empty();
+        !arrow_only && !self.nothing_selected()
     }
 
     /// Ausgewählte Beziehung der Map-Arbeitsfläche.
@@ -95,12 +96,12 @@ impl Mindfrei {
     }
 
     /// Ausgewählte Beziehung hinter Themen und Text legen oder wieder davor.
-    pub(super) fn layer_arrow(&mut self, back: bool) {
+    pub(super) fn layer_arrow(&mut self, id: &str) {
         match self.picked_arrow() {
             Some(i) => {
-                self.exec("arrow.style", json!({"index": i, "back": back}));
+                self.exec("arrow.style", json!({"index": i, "back": id == "arrow.back"}));
             }
-            None => self.status = crate::i18n::tr("Zuerst eine Beziehung auswählen").into(),
+            None => self.refuse(gates::name_of(id), gates::NO_RELATION),
         }
     }
 
@@ -229,12 +230,7 @@ impl Mindfrei {
     }
 
     pub(super) fn delete_selected(&mut self) {
-        self.commit_edit();
-        if self.multi.is_empty() {
-            self.exec("node.delete", json!({}));
-        } else {
-            self.exec_sel("node.delete", json!({}));
-        }
+        self.exec_sel("node.delete", json!({}));
     }
 
     pub(super) fn toggle_fold(&mut self, id: NodeId) {
@@ -267,15 +263,23 @@ impl Mindfrei {
     }
 
     pub(super) fn next_hit(&mut self) {
-        if self.hits.is_empty() {
-            return;
+        if self.has_hits("Weitersuchen") {
+            self.show_hit(self.hit_pos % self.hits.len());
         }
-        self.show_hit(self.hit_pos % self.hits.len());
+    }
+
+    /// Gibt es Treffer? Sonst sagt ein Hinweis, warum nicht.
+    fn has_hits(&mut self, what: &str) -> bool {
+        let g = self.gate("find.next");
+        if let Some(why) = g.reason() {
+            self.refuse(Some(what), why);
+        }
+        g.open()
     }
 
     pub(super) fn prev_hit(&mut self) {
         let n = self.hits.len();
-        if n > 0 {
+        if self.has_hits("Rückwärts suchen") {
             // vor dem ersten Treffer geht es am Ende weiter
             self.show_hit((self.hit_pos.max(1) + n * 2 - 2) % n);
         }

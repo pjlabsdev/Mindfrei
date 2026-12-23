@@ -569,7 +569,7 @@ impl Mindfrei {
                     // gesperrt: auswählbar, aber nicht verschiebbar
                     self.commit_edit();
                     self.s.sel = id;
-                    self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
+                    self.refuse(Some("Verschieben"), gates::LOCKED);
                 } else if id != root {
                     self.commit_edit();
                     self.drag_node = Some(id);
@@ -593,7 +593,7 @@ impl Mindfrei {
                     self.drag_moving = moving;
                     self.drag_map = (moving && !alone).then_some(Vec2::ZERO);
                     if !moving {
-                        self.status = crate::i18n::tr("Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema").to_string();
+                        self.refuse(Some("Verschieben"), "Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema");
                     }
                 }
             }
@@ -688,7 +688,7 @@ impl Mindfrei {
                     self.s.sel = first;
                     self.multi.extend(rest.iter().copied());
                     self.multi.remove(&first);
-                    self.status = format!("{} Punkte ausgewählt", self.multi.len() + 1);
+                    self.say_selected();
                 }
                 self.marquee = None;
             }

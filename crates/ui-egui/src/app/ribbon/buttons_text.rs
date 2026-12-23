@@ -5,7 +5,7 @@ use super::*;
 use super::tab_start::spacing_menu;
 
 pub(in crate::app) fn case_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let cc = small_menu(ui, k, Icon::ChangeCase, "", "Groß-/Kleinschreibung ändern", false, true);
+    let cc = small_menu(ui, k, Icon::ChangeCase, "", "Groß-/Kleinschreibung ändern", false, app.gate("menu.case"));
     crate::app::syslook::popup(&cc).show(|ui| {
         for (mode, label) in [("sentence", "Satzanfang groß."), ("lower", "kleinbuchstaben"), ("upper", "GROSSBUCHSTABEN"), ("title", "Ersten Buchstaben Groß"), ("toggle", "gROSS/kLEIN umkehren")] {
             if ui.button(crate::i18n::tr(label)).clicked() {
@@ -17,7 +17,7 @@ pub(in crate::app) fn case_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.format_node();
-    let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), true);
+    let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), app.gate("menu.highlight"));
     crate::app::syslook::popup(&hl).show(|ui| {
         ui.horizontal(|ui| marker_row(app, ui));
         app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true });
@@ -26,7 +26,7 @@ pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
 
 pub(in crate::app) fn text_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.format_node();
-    let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), true);
+    let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), app.gate("menu.fontColor"));
     crate::app::syslook::popup(&tc).show(|ui| {
         app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
     });
@@ -34,14 +34,13 @@ pub(in crate::app) fn text_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
 
 pub(in crate::app) fn line_spacing_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.format_node();
-    let sp = small_menu(ui, k, Icon::LineSpacing, "", "Zeilenabstand", false, app.cell_cursor().is_none());
+    let sp = small_menu(ui, k, Icon::LineSpacing, "", "Zeilenabstand", false, app.gate("menu.lineSpacing"));
     crate::app::syslook::popup(&sp).show(|ui| spacing_menu(app, ui, mindfrei_core::look::line_spacing(&n)));
 }
 
 pub(in crate::app) fn arrange_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let has_kids = !app.format_node().children.is_empty();
-    let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, true);
-    crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui, has_kids));
+    let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, app.gate("menu.arrange"));
+    crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui));
 }
 
 pub(in crate::app) fn select_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -50,18 +49,17 @@ pub(in crate::app) fn select_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn topic_more_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let is_root = app.s.sel == app.s.map.root;
     let free = app.s.map.nodes[app.s.sel].free.is_some();
     let more = small_menu(ui, k, Icon::More, "Weitere", "Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen", false, true);
     quick::named(ui, "menu.topics", more.rect);
     crate::app::syslook::popup(&more).show(|ui| {
-        for (label, id, ok) in [
-            ("Elternthema", "node.parent", !is_root),
-            ("Mehrere Themen …", "edit.addMultiple", true),
-            ("Klebezettel", "node.sticky", true),
-            (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }, !is_root),
+        for (label, id) in [
+            ("Elternthema", "node.parent"),
+            ("Mehrere Themen …", "edit.addMultiple"),
+            ("Klebezettel", "node.sticky"),
+            (if free { "Anhängen" } else { "Lösen" }, if free { "node.attach" } else { "node.detach" }),
         ] {
-            if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
+            if ui.button_if(app.gate(id), label).clicked() {
                 app.run(id);
                 ui.close();
             }
@@ -71,8 +69,9 @@ pub(in crate::app) fn topic_more_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
 
 pub(in crate::app) fn picture_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
-    let image_button = if n.image.is_some() { small_menu } else { small };
-    let ib = image_button(ui, k, Icon::Image, "Bild", "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage", n.image.is_some(), true);
+    const TIP: &str = "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage";
+    let g = app.gate("node.imagePick");
+    let ib = if n.image.is_some() { small_menu(ui, k, Icon::Image, "Bild", TIP, true, g) } else { small(ui, k, Icon::Image, "Bild", TIP, false, g) };
     if n.image.is_some() {
         crate::app::syslook::popup(&ib).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.image_menu(ui));
     } else if ib.clicked() {
@@ -81,17 +80,16 @@ pub(in crate::app) fn picture_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn content_more_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let more = small_menu(ui, k, Icon::More, "Weitere", "Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten", app.link_pick.is_some(), true);
+    let more = small_menu(ui, k, Icon::More, "Weitere", "Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung, Tags verwalten", app.link_pick.is_some(), app.gate("menu.contents"));
     quick::named(ui, "menu.contents", more.rect);
     crate::app::syslook::popup(&more).show(|ui| {
-        let two = app.multi.len() == 1;
-        for (i, (label, id, ok)) in [
-            ("Link zu Punkt", "node.linkPick", true),
-            ("Links beidseitig", "node.linkBoth", two),
-            ("Anhang …", "node.attachment", true),
-            ("Erinnerung …", "node.remindEdit", true),
-            ("Tags verwalten …", "tags.manage", true),
-            ("Tag-Gruppen …", "tags.groupsEdit", true),
+        for (i, (label, id)) in [
+            ("Link zu Punkt", "node.linkPick"),
+            ("Links beidseitig", "node.linkBoth"),
+            ("Anhang …", "node.attachment"),
+            ("Erinnerung …", "node.remindEdit"),
+            ("Tags verwalten …", "tags.manage"),
+            ("Tag-Gruppen …", "tags.groupsEdit"),
         ]
         .into_iter()
         .enumerate()
@@ -99,7 +97,7 @@ pub(in crate::app) fn content_more_button(app: &mut Mindfrei, ui: &mut Ui, k: &T
             if i == 4 {
                 ui.separator();
             }
-            if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr(label))).clicked() {
+            if ui.button_if(app.gate(id), label).clicked() {
                 app.run(id);
                 ui.close();
             }
@@ -116,7 +114,7 @@ pub(in crate::app) fn table_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
-    let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, true);
+    let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, app.gate("menu.contents"));
     crate::app::syslook::popup(&cb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
         let gid = egui::Id::unique("clipart_group");
@@ -153,13 +151,13 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn icons_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let more = small_menu(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, true);
+    let more = small_menu(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, app.gate("menu.icons"));
     crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
 }
 
 pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
-    let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
+    let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), app.gate("menu.shape"));
     crate::app::syslook::popup(&sh).show(|ui| {
         let shapes = [
             ("Wie das Design", "auto"),
@@ -208,29 +206,28 @@ pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(in crate::app) fn border_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let border = crate::more::kv(n.prop(crate::model::P_BORDER));
-    let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
+    let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), app.gate("menu.border"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
 }
 
 pub(in crate::app) fn fill_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let fill = crate::more::kv(n.prop(crate::model::P_FILL));
-    let f = small_menu(ui, k, Icon::Shading, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
+    let f = small_menu(ui, k, Icon::Shading, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), app.gate("menu.fill"));
     crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
 }
 
 pub(in crate::app) fn topic_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let sized = n.prop(crate::model::P_WIDTH).is_some() || n.prop(crate::model::P_HEIGHT).is_some() || n.prop(crate::model::P_PADDING).is_some();
-    let sz = small_menu(ui, k, Icon::TopicSize, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
+    let sz = small_menu(ui, k, Icon::TopicSize, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, app.gate("menu.topicSize"));
     crate::app::syslook::popup(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
 }
 
 pub(in crate::app) fn branch_line_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
-    let is_root = app.s.sel == app.s.map.root;
     let line = crate::more::kv(n.prop(crate::model::P_LINE));
-    let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
+    let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), app.gate("menu.branchLine"));
     crate::app::syslook::popup(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
 }
 
@@ -241,7 +238,7 @@ pub(in crate::app) fn paste_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn copy_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = small_menu(ui, k, Icon::Copy, "Kopieren als", "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt", false, true);
+    let b = small_menu(ui, k, Icon::Copy, "Kopieren als", "Kopieren als: nur Text, nur das Thema oder ein einzelner Inhalt", false, app.gate("menu.copy"));
     crate::app::syslook::popup(&b).show(|ui| app.copy_menu(ui));
 }
 
@@ -249,18 +246,15 @@ pub(in crate::app) fn copy_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(in crate::app) fn branch_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
     let cur = app.s.map.nodes[branch].color.clone();
-    let b = small_menu(ui, k, Icon::Marker, "Astfarbe", "Farbe des Hauptasts mit allen Unterpunkten", cur.is_some(), app.s.sel != app.s.map.root);
-    crate::app::syslook::popup(&b).show(|ui| {
-        let target = ColorTarget::Exec("format.branchColor", "color", serde_json::json!({"id": branch}));
-        app.color_menu(ui, target, cur.as_deref(), MenuOpts { auto: Some("Automatisch"), none: true });
-    });
+    let b = small_menu(ui, k, Icon::Marker, "Astfarbe", "Farbe des Hauptasts mit allen Unterpunkten", cur.is_some(), app.gate("menu.branchColor"));
+    crate::app::syslook::popup(&b).show(|ui| app.color_menu(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), MenuOpts { auto: Some("Automatisch"), none: true }));
 }
 
 /// Auswahlfeld der Schriftart für die ausgewählten Punkte.
 pub(in crate::app) fn node_font_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str) {
     let n = app.format_node();
     let shown = n.font.clone().or(app.s.map.style.font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-    let r = ui.scope(|ui| font_picker(ui, salt, &shown, n.font.is_none(), true, true));
+    let r = ui.gated(app.gate("menu.font"), "Schriftart", |ui| font_picker(ui, salt, &shown, n.font.is_none(), true, true));
     quick::named(ui, "menu.font", r.response.rect);
     if let Some(choice) = r.inner {
         app.exec_sel("node.font", serde_json::json!({"family": choice}));
@@ -281,7 +275,7 @@ pub(in crate::app) fn map_font_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str
 /// Feld mit Liste für die Schriftgröße der ausgewählten Punkte oder Zellen.
 pub(in crate::app) fn node_size_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str) {
     let pt = crate::model::base_font_size(app.s.map.depth(app.s.sel)) * app.format_node().font_scale.unwrap_or(1.0);
-    let r = ui.scope(|ui| crate::app::syslook::size_box(ui, salt, pt, crate::app::syslook::Take::Keys));
+    let r = ui.gated(app.gate("menu.fontSize"), "Schriftgröße", |ui| crate::app::syslook::size_box(ui, salt, pt, crate::app::syslook::Take::Keys));
     quick::named(ui, "menu.fontSize", r.response.rect);
     if let Some(v) = r.inner {
         app.exec_sel("node.font", serde_json::json!({"size": v}));

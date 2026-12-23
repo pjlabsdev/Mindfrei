@@ -45,6 +45,8 @@ pub struct History {
     top: Option<(String, Map)>,
     /// ältere Schritte, jeder auf den nächsten in der Liste (der letzte auf `top`) bezogen
     older: std::collections::VecDeque<(String, Delta)>,
+    /// je hinzugekommener Schritte, auch der längst wieder entfernten
+    pushed: u64,
 }
 
 impl History {
@@ -57,10 +59,17 @@ impl History {
     }
 
     pub fn clear(&mut self) {
-        *self = Self::default();
+        *self = Self { pushed: self.pushed, ..Self::default() };
+    }
+
+    /// Wie viele Schritte je hinzugekommen sind. Anders als die Länge wächst die Zahl auch dann
+    /// weiter, wenn der Verlauf voll ist.
+    pub fn pushed(&self) -> u64 {
+        self.pushed
     }
 
     pub fn push(&mut self, step: (String, Map)) {
+        self.pushed += 1;
         if let Some((label, map)) = self.top.take() {
             self.older.push_back((label, Delta::new(map, &step.1)));
         }
