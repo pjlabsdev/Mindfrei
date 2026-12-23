@@ -196,10 +196,12 @@ impl Mindfrei {
                         .fill(k.card)
                         .stroke(Stroke::new(1.0, k.border))
                         .corner_radius(10)
-                        .inner_margin(egui::Margin::same(14))
+                        .inner_margin(egui::Margin { left: 14, right: 3, top: 14, bottom: 14 })
                         .show(ui, |ui| {
                             ui.set_min_height(ui.available_height());
-                            egui::ScrollArea::vertical().show(ui, |ui| self.inspector(ui));
+                            // der Rollbalken liegt im Rand, nicht über den Knöpfen am rechten Ende
+                            let edge = egui::Margin { right: 11, ..Default::default() };
+                            egui::ScrollArea::vertical().content_margin(edge).show(ui, |ui| self.inspector(ui));
                         });
                 });
         }

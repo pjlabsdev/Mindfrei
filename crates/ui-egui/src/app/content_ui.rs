@@ -15,7 +15,7 @@ pub struct Content {
     /// Fällige Erinnerungen: (Punkt, Text, Zeitpunkt)
     alerts: Vec<(NodeId, String, String)>,
     /// Offenes Fenster „Erinnerung“ mit dem eingegebenen Zeitpunkt
-    edit: Option<String>,
+    pub(super) edit: Option<String>,
     /// Offenes Fenster „Tag-Gruppen“: (Name, Tags mit Komma)
     groups: Option<Vec<(String, String)>>,
 }
@@ -107,7 +107,15 @@ impl Mindfrei {
                 .button("Erinnerung löschen", Role::Aside)
                 .show(ctx, |ui| {
                     ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
-                    ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("JJJJ-MM-TT HH:MM")).desired_width(180.0));
+                    ui.horizontal(|ui| {
+                        ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("JJJJ-MM-TT HH:MM")).desired_width(180.0));
+                        // der Kalender ändert nur den Tag, die Uhrzeit bleibt
+                        let set = when(&at);
+                        let (day, time) = set.as_deref().and_then(|t| t.split_once(' ')).map_or((None, "09:00"), |(d, t)| (Some(d), t));
+                        if let Some(super::date_picker::Picked::Day(d)) = (super::date_picker::DatePicker { day, min: local_now().get(..10), ..Default::default() }).show(ui) {
+                            at = format!("{d} {time}");
+                        }
+                    });
                     match when(&at) {
                         None => {
                             ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als JJJJ-MM-TT HH:MM eingeben"));

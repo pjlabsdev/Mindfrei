@@ -16,8 +16,8 @@ pub use axis::GanttShow;
 pub(in crate::app) use drag::GanttDrag;
 pub(in crate::app) use links::GanttLinks;
 pub(in crate::app) use zoom::{GanttView, SCALES};
-pub(super) use calendar::*;
-pub(in crate::app) use calendar::today_days as current_day;
+pub(super) use calendar::{civil, today_days};
+pub(in crate::app) use calendar::{iso_week, month_len, month_name, today_days as current_day};
 use axis::Axis;
 #[cfg(test)]
 mod tests;
