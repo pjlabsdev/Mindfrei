@@ -85,6 +85,7 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (1, "Kopfzeile") => "menu.header",
         (1, "Fußzeile") => "menu.footer",
         (1, "Seitenzahl") => "menu.pageNumber",
+        (1, "Rahmen") => "menu.frame",
         (2, "Alle Designs") => "menu.designs",
         (2, "Farben") => "menu.colors",
         (2, "Hintergrund") => "menu.background",

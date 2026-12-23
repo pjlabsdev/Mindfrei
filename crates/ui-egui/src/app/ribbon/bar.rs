@@ -66,7 +66,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                         big(ui, &k, Icon::Next, "Weitere", "Weitere Gruppen dieses Registers (Fenster zu schmal)", false, true)
                     });
                     let max_w = (ui.ctx().content_rect().width() - 40.0).max(300.0);
-                    crate::app::syslook::popup(&more.inner).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+                    let mut menu = MoreMenu::begin(ui.ctx(), tab, &more.inner);
+                    let close = menu.close_behavior();
+                    crate::app::syslook::popup(&more.inner).open_bool(&mut menu.open).close_behavior(close).show(|ui| {
                         // die übrigen Gruppen in Zeilen, so breit wie das Fenster
                         let mut start = cut;
                         while start < widths.len() {
@@ -90,6 +92,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                             start = end;
                         }
                     });
+                    menu.end(ui.ctx());
                 }
                 if measured != widths {
                     ui.ctx().data_mut(|d| d.insert_temp(key, measured));
@@ -99,6 +102,49 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             keytips::paint(app, &ctx, &tab_rects, file_rect);
         });
     quick::ribbon_context_menu(app, root.ctx(), panel.response.rect);
+}
+
+/// Zustand des Menüs „Weitere“. egui merkt sich nur ein offenes Menü: Klappt eine Schaltfläche darin
+/// ihr eigenes auf, gälte dieses hier als geschlossen, und mit ihm verschwände auch das neue.
+struct MoreMenu {
+    id: egui::Id,
+    tab: usize,
+    open: bool,
+    /// Eine Schaltfläche des Menüs hat gerade ihr eigenes Menü offen
+    nested: bool,
+}
+
+impl MoreMenu {
+    fn begin(ctx: &egui::Context, tab: usize, button: &egui::Response) -> Self {
+        let id = egui::Id::unique("pj_ribbon_more");
+        let pass = ctx.cumulative_pass_nr();
+        // offen ist es nur, wenn es im vorigen Bild gezeigt wurde (anderes Register, breiteres Fenster)
+        // und Esc seither nicht alle Menüs geschlossen hat (`Popup::close_all`)
+        let shown = ctx.data(|d| d.get_temp::<(usize, u64)>(id)).is_some_and(|(t, p)| t == tab && p + 1 >= pass);
+        let was = shown && egui::Popup::is_any_open(ctx);
+        let open = was != button.clicked();
+        let nested = was && open && egui::Popup::is_any_open(ctx) && !egui::Popup::is_id_open(ctx, id);
+        if open && !nested {
+            egui::Popup::open_id(ctx, id);
+        }
+        Self { id, tab, open, nested }
+    }
+
+    /// Klicks in das Menü einer Schaltfläche liegen neben diesem hier und schließen es nicht.
+    fn close_behavior(&self) -> egui::PopupCloseBehavior {
+        if self.nested { egui::PopupCloseBehavior::IgnoreClicks } else { egui::PopupCloseBehavior::CloseOnClickOutside }
+    }
+
+    fn end(self, ctx: &egui::Context) {
+        // ist im inneren Menü gewählt oder daneben geklickt, gehen beide zu
+        if self.open && (!self.nested || egui::Popup::is_any_open(ctx)) {
+            let pass = ctx.cumulative_pass_nr();
+            ctx.data_mut(|d| d.insert_temp(self.id, (self.tab, pass)));
+        } else {
+            ctx.data_mut(|d| d.remove::<(usize, u64)>(self.id));
+            egui::Popup::close_id(ctx, self.id);
+        }
+    }
 }
 
 /// Breite der Schaltfläche „Weitere“ am rechten Rand.
