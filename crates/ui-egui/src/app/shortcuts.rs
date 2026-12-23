@@ -72,6 +72,7 @@ impl Mindfrei {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
                 }
+                #[cfg(target_arch = "wasm32")]
                 self.apply_default_grid();
                 self.after_document_change();
                 self.status = "Neue Mindmap".into();

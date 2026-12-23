@@ -193,6 +193,12 @@ impl Mindfrei {
         }
         if inc.take[0] {
             let (s, skipped) = merge(&self.current_settings(), &inc.settings);
+            // das Raster für neue Maps liegt beim Kern, damit es auch für MCP gilt
+            if s.behaviour.grid != self.beh.grid {
+                if let Some(f) = mindfrei_core::grid::standard::file() {
+                    errors.extend(mindfrei_core::grid::standard::store(&f, s.behaviour.grid.as_deref()).err());
+                }
+            }
             self.adopt_settings(ctx, s);
             if !skipped.is_empty() {
                 errors.push(crate::i18n::trf("nicht übernommen: {}", &[&skipped.join(", ")]));

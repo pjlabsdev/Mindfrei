@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::i18n::tr;
-use mindfrei_core::grid::GridSetup;
+use mindfrei_core::grid::standard;
 
 impl Mindfrei {
     /// Register „Papierformat“ zeigen (wie „Schriftkopf“ nur, solange man damit arbeitet).
@@ -33,6 +33,8 @@ impl Mindfrei {
         }
         self.page_tools = false;
         self.grid_tools = true;
+        #[cfg(not(target_arch = "wasm32"))]
+        sync_default_grid(&mut self.beh.grid);
         self.ribbon_tab = ribbon::GR_TAB;
         self.ribbon_collapsed = false;
     }
@@ -56,15 +58,9 @@ impl Mindfrei {
         }
     }
 
-    /// Raster dieser Map, so wie es in den Einstellungen als Standard steht (`None` = ab Werk)
-    fn grid_as_default(&self) -> Option<String> {
-        let st = &self.s.map.style;
-        (st.grid_setup != GridSetup::default() || !st.grid).then(|| format!("{}|{}", st.grid, st.grid_setup.encode()))
-    }
-
     /// Bekommen neue Maps schon dieses Raster?
     pub(super) fn grid_is_default(&self) -> bool {
-        self.beh.grid == self.grid_as_default()
+        self.beh.grid == standard::of_map(&self.s.map)
     }
 
     /// Befehle der Oberfläche zu Papier und Raster; `true`, wenn `id` dazugehört.
@@ -81,8 +77,11 @@ impl Mindfrei {
                 self.exec("grid.set", json!({"reset": true, "show": true}));
             }
             "grid.default" => {
-                self.beh.grid = self.grid_as_default();
-                self.status = tr("Neue Maps bekommen dieses Raster").into();
+                // im Browser gibt es keine Dateien: dort gilt nur die Einstellung
+                if cfg!(target_arch = "wasm32") || self.exec("grid.setDefault", json!({})).is_some() {
+                    self.beh.grid = standard::of_map(&self.s.map);
+                    self.status = tr("Neue Maps bekommen dieses Raster").into();
+                }
             }
             "style.gridSnap" => {
                 let on = !self.s.map.style.grid_setup.snap;
@@ -121,12 +120,24 @@ impl Mindfrei {
         (dx, dy)
     }
 
-    /// Raster der Einstellung „Standard für neue Maps“ auf die eben angelegte Map übertragen.
+    /// Raster für neue Maps im Browser einsetzen; sonst macht das `file.new` im Kern.
+    #[cfg(target_arch = "wasm32")]
     pub(super) fn apply_default_grid(&mut self) {
-        let Some(d) = self.beh.grid.as_deref() else { return };
-        let (show, setup) = d.split_once('|').unwrap_or(("true", d));
-        self.s.map.style.grid = show != "false";
-        self.s.map.style.grid_setup = GridSetup::decode(setup);
+        if let Some(d) = self.beh.grid.as_deref() {
+            standard::apply(&mut self.s.map, d);
+        }
+    }
+}
+
+/// Standardraster mit der Datei des Kerns abgleichen: Die Datei gilt, weil auch Kommandozeile und
+/// MCP sie ändern. Gibt es sie noch nicht, zieht der Wert aus den Einstellungen dorthin um.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn sync_default_grid(grid: &mut Option<String>) {
+    let Some(file) = standard::file() else { return };
+    if file.exists() {
+        *grid = standard::load(&file);
+    } else if grid.is_some() {
+        let _ = standard::store(&file, grid.as_deref());
     }
 }
 

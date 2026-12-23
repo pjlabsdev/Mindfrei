@@ -15,11 +15,17 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_MAKROS").is_none() {
                 mindfrei_core::macros::set_file(dir.join("Makros.json"));
             }
+            if std::env::var_os("MINDFREI_RASTER").is_none() {
+                mindfrei_core::grid::standard::set_file(dir.join("Raster.txt"));
+            }
         }
-        let settings: Settings = cc
+        #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
+        let mut settings: Settings = cc
             .storage
             .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
             .unwrap_or_default();
+        #[cfg(not(target_arch = "wasm32"))]
+        page_tools::sync_default_grid(&mut settings.behaviour.grid);
         let start = settings.behaviour.start;
         let last_file = settings.last_file.clone().filter(|_| start == behaviour::StartWith::LastFile);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
@@ -55,6 +61,7 @@ impl Mindfrei {
             let own = |name: &str| std::env::temp_dir().join(format!("mindfrei-test-{name}-{}.json", std::process::id()));
             mindfrei_core::colors::set_file(own("farben"));
             mindfrei_core::macros::set_file(own("makros"));
+            mindfrei_core::grid::standard::set_file(own("raster"));
         }
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache

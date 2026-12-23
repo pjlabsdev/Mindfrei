@@ -190,22 +190,18 @@ fn grid_commands_set_print_default_and_reset() {
     assert!(a.grid_is_default());
     a.run("grid.reset");
     assert_eq!(a.s.map.style.grid_setup, Default::default());
-    a.apply_default_grid();
+    // neue Maps bekommen es, egal ob über die Oberfläche, die Kommandozeile oder MCP
+    a.do_pending(Pending::Template(0));
     assert_eq!(a.s.map.style.grid_setup, g);
+    let mut other = mindfrei_core::engine::Session::new(mindfrei_core::model::Map::new("x"));
+    other.execute("file.new", serde_json::json!({})).unwrap();
+    assert_eq!(other.map.style.grid_setup, g);
+    // per MCP geändert: das Register zeigt es beim nächsten Öffnen
+    other.execute("grid.setDefault", serde_json::json!({"reset": true})).unwrap();
+    a.run("view.gridSettings");
+    assert!(!a.grid_is_default() && a.beh.grid.is_none());
     // zurück auf ab Werk: kein eigener Standard mehr
     a.run("grid.reset");
     a.run("grid.default");
     assert!(a.beh.grid.is_none());
-}
-
-#[test]
-fn default_grid_for_new_maps() {
-    let (mut a, _) = one_branch();
-    a.apply_default_grid();
-    assert_eq!(a.s.map.style.grid_setup, Default::default());
-    let g = mindfrei_core::grid::GridSetup { step_mm: 5.0, snap: true, ..Default::default() };
-    a.beh.grid = Some(format!("false|{}", g.encode()));
-    a.apply_default_grid();
-    assert!(!a.s.map.style.grid);
-    assert_eq!(a.s.map.style.grid_setup, g);
 }
