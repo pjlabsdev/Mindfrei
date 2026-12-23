@@ -203,6 +203,7 @@ impl Mindfrei {
             grid_dlg: None,
             tb_sel: None,
             tb_edit: None,
+            band_draft: None,
             sheet_dlg: None,
             color_dlg: None,
             own_colors: Default::default(),
@@ -242,6 +243,7 @@ impl Mindfrei {
             export_cat: Default::default(),
             export_image: "png",
             export_doc: "docx",
+            export_folded: false,
             password_dlg: None,
         };
         // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie

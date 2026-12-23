@@ -57,10 +57,7 @@ impl Mindfrei {
                     ui.close();
                 }
                 if icon_item(ui, Icon::Duplicate, "Seite kopieren", true).clicked() {
-                    if i != cur {
-                        let _ = self.s.execute("page.switch", json!({"index": i}));
-                    }
-                    action = Some(("page.add", json!({"copy": true, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
+                    action = Some(("page.add", json!({"copy": true, "source": i, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
                     ui.close();
                 }
                 if icon_item(ui, Icon::Outdent, "Nach links", i == cur && cur > 0).clicked() {
@@ -82,7 +79,7 @@ impl Mindfrei {
         if resp.hovered() {
             ui.painter().rect_filled(r, 4.0, k.hover);
         }
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, "+", FontId::proportional(15.0), k.dim);
+        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(16.0, 16.0)), icons::Icon::Plus, k.dim, k.dim);
         if resp.tip_icon(crate::i18n::tr("Neue Seite")).clicked() {
             action = Some(("page.add", json!({})));
         }
@@ -92,7 +89,10 @@ impl Mindfrei {
     }
 
     pub(in crate::app) fn run_page(&mut self, cmd: &str, p: serde_json::Value) {
-        self.commit_edit();
+        // offene Eingaben gehören zur bisherigen Seite
+        if !self.commit_document_edits() {
+            return;
+        }
         let before = self.s.map.page_index;
         if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
             let view = self.view;
@@ -137,31 +137,40 @@ impl Mindfrei {
             // Kopf
             let paper = self.paper.is_some();
             if !paper {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(self.s.map.nodes[root].text.clone()).size(20.0).strong().color(k.text));
-                    ui.add_space(12.0);
-                    let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
-                    ui.label(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim));
+                // die Bedienelemente rechts zuerst: Name und Erklärung bekommen den Rest und kürzen sich
+                let height = 28.0;
+                ui.allocate_ui_with_layout(vec2(ui.available_width(), height), egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if !brainstorm {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            let sort = crate::app::syslook::pane_menu(ui, crate::i18n::tr("Sortieren")).tip(crate::i18n::tr("Karten in jeder Spalte sortieren"));
-                            crate::app::syslook::popup(&sort).show(|ui| {
-                                for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
-                                    if ui.button(crate::i18n::tr(label)).clicked() {
-                                        act.push(("kanban.sort", json!({"by": by})));
-                                        ui.close();
-                                    }
+                        let sort = crate::app::syslook::pane_menu(ui, crate::i18n::tr("Sortieren")).tip(crate::i18n::tr("Karten in jeder Spalte sortieren"));
+                        crate::app::syslook::popup(&sort).show(|ui| {
+                            for (by, label) in [("text", "Nach Name"), ("due", "Nach Termin"), ("priority", "Nach Priorität"), ("progress", "Nach Fortschritt")] {
+                                if ui.button(crate::i18n::tr(label)).clicked() {
+                                    act.push(("kanban.sort", json!({"by": by})));
+                                    ui.close();
                                 }
-                            });
-                            ui.add(egui::TextEdit::singleline(&mut self.board.filter).hint_text(crate::i18n::tr("Karten filtern …")).desired_width(200.0));
+                            }
                         });
+                        let w = (ui.available_width() * 0.45).clamp(90.0, 200.0);
+                        ui.add(egui::TextEdit::singleline(&mut self.board.filter).hint_text(crate::i18n::tr("Karten filtern …")).desired_width(w));
                     }
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        let name = self.s.map.nodes[root].text.replace('\n', " ");
+                        ui.add(egui::Label::new(RichText::new(name).size(20.0).strong().color(k.text)).truncate());
+                        ui.add_space(12.0);
+                        let hint = if brainstorm { "Ideen sammeln: Text eingeben, Enter. Karten in Gruppen ziehen." } else { "Spalten = Hauptäste, Karten = ihre Unterpunkte. Karten zwischen Spalten ziehen." };
+                        // für ein paar Buchstaben lohnt die Erklärung nicht
+                        if ui.available_width() > 120.0 {
+                            ui.add(egui::Label::new(RichText::new(crate::i18n::tr(hint)).size(12.5).color(k.dim)).truncate());
+                        }
+                    });
                 });
                 ui.add_space(8.0);
             }
             if brainstorm && !paper {
-                ui.horizontal(|ui| {
-                    let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
+                // schmale Fläche: das Feld wird kürzer, danach rückt der Timer in die nächste Zeile
+                ui.horizontal_wrapped(|ui| {
+                    let w = (ui.available_width() - 360.0).clamp(140.0, 360.0);
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(w).font(FontId::proportional(16.0)));
                     if self.board.focus_idea {
                         r.request_focus();
                         self.board.focus_idea = false;
