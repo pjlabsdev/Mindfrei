@@ -380,14 +380,19 @@ impl Mindfrei {
 
     /// Verlaufsschritt erst bei der ersten echten Änderung, nicht schon beim Hineinklicken.
     pub(super) fn panel_snap(&mut self, resp: &egui::Response) {
-        if resp.changed() {
+        self.panel_snap_as(resp, resp.changed(), "Eigenschaften");
+    }
+
+    /// Wie [`Self::panel_snap`], mit eigenem Namen des Schritts; `changed`: das Feld ändert gleich die Map.
+    pub(super) fn panel_snap_as(&mut self, resp: &egui::Response, changed: bool, label: &str) {
+        if changed {
             if !self.panel_snapshot {
-                self.s.checkpoint("Eigenschaften");
+                self.s.checkpoint(label);
                 self.panel_snapshot = true;
             }
             self.s.dirty = true;
         }
-        if resp.lost_focus() || resp.drag_stopped() || (!resp.has_focus() && !resp.dragged() && resp.changed()) {
+        if resp.lost_focus() || resp.drag_stopped() || (!resp.has_focus() && !resp.dragged() && changed) {
             self.panel_snapshot = false;
         }
     }

@@ -30,15 +30,16 @@ impl Mindfrei {
                 let mut p = progress.unwrap_or(0.0);
                 let had = n.attr(crate::model::TASK_PROGRESS).is_some();
                 // Regler und Zahl füllen zusammen die Spalte der Felder
-                ui.spacing_mut().slider_width = (ui.available_width() - 52.0).max(40.0);
+                let track = (ui.available_width() - 52.0).max(40.0);
+                ui.spacing_mut().slider_width = track;
                 let r = ui.add(Slider::new(&mut p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %"));
-                if r.drag_started() || (r.changed() && !r.dragged()) {
-                    self.s.checkpoint("Fortschritt");
-                }
-                if r.changed() || (r.clicked() && !had) {
+                // ein Klick auf den Regler bei 0 legt den Fortschritt an, auch wenn sich der Wert nicht ändert
+                let on_track = r.clicked() && ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| p.x <= r.rect.left() + track);
+                let set = r.changed() || (on_track && !had);
+                self.panel_snap_as(&r, set, "Fortschritt");
+                if set {
                     self.s.map.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(&format!("{p:.0}")));
                     self.s.rec_typed("node.task", id, json!({"progress": p.round()}));
-                    self.s.dirty = true;
                 }
             });
             let remind = n.prop(crate::model::P_REMIND).map(crate::i18n::date);
