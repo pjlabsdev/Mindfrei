@@ -57,10 +57,7 @@ impl Mindfrei {
                     ui.close();
                 }
                 if icon_item(ui, Icon::Duplicate, "Seite kopieren", true).clicked() {
-                    if i != cur {
-                        let _ = self.s.execute("page.switch", json!({"index": i}));
-                    }
-                    action = Some(("page.add", json!({"copy": true, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
+                    action = Some(("page.add", json!({"copy": true, "source": i, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
                     ui.close();
                 }
                 if icon_item(ui, Icon::Outdent, "Nach links", i == cur && cur > 0).clicked() {
@@ -92,7 +89,10 @@ impl Mindfrei {
     }
 
     pub(in crate::app) fn run_page(&mut self, cmd: &str, p: serde_json::Value) {
-        self.commit_edit();
+        // offene Eingaben gehören zur bisherigen Seite
+        if !self.commit_document_edits() {
+            return;
+        }
         let before = self.s.map.page_index;
         if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
             let view = self.view;
