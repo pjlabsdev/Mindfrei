@@ -267,13 +267,13 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Summary
 
-**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set bold, italic and underline in the properties pane. Another click on the button removes the summary.
+**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set the font size, bold, italic and underline in the properties pane; the same goes for callouts and the label of a relationship. Another click on the button removes the summary.
 
 # Formatting text and topics {#format}
 
 ## Font (Home tab)
 
-- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5.
+- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5. The same box with its list is on the mini toolbar above the selected topic, in the **Font** window and in the **Properties** pane on the right.
 - `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
 - Bold `⌘B`, italic `⌘I`, underline `⌘U`, strikethrough.
 - Font color and highlight (fill color of the topic, also “No color”).

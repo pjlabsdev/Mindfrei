@@ -73,10 +73,29 @@ fn empty_comments_stay_folded_until_there_is_one() {
 }
 
 #[test]
-fn dragging_the_font_size_is_one_step() {
+fn font_size_is_picked_from_the_list() {
     let mut app = start();
     let id = app.s.sel;
     let p = at(&mut app, "16").expect("Schriftgröße");
+    let steps = app.s.undo.len();
+    click(&mut app, p + vec2(30.0, 0.0));
+    let entry = at(&mut app, "28").expect("Liste der Größen offen");
+    click(&mut app, entry);
+    assert_eq!(16.0 * app.s.map.nodes[id].font_scale.unwrap_or(1.0), 28.0);
+    assert_eq!(app.s.undo.len(), steps + 1);
+    assert!(at(&mut app, "72").is_none(), "Liste ist wieder zu");
+}
+
+#[test]
+fn dragging_a_number_is_one_step() {
+    let mut app = start();
+    let (from, to) = (app.s.map.root, app.s.sel);
+    app.exec("arrow.add", json!({"from": from, "to": to}));
+    app.sel_arrow = Some(0);
+    let width = |app: &Mindfrei| mindfrei_core::look::ArrowLook::of(&app.s.map.arrows[0]).width;
+    let before = width(&app);
+    let shown = crate::i18n::number(before.into(), 1);
+    let p = at(&mut app, &shown).expect("Stärke der Beziehung");
     let steps = app.s.undo.len();
     frame(&mut app, vec![egui::Event::PointerMoved(p)]);
     frame(&mut app, vec![button(p, true)]);
@@ -85,8 +104,7 @@ fn dragging_the_font_size_is_one_step() {
     }
     frame(&mut app, vec![button(p + vec2(50.0, 0.0), false)]);
     frame(&mut app, vec![]);
-    let size = 16.0 * app.s.map.nodes[id].font_scale.unwrap_or(1.0);
-    assert!(size > 18.0, "{size}");
+    assert!(width(&app) > before + 1.0, "{}", width(&app));
     assert_eq!(app.s.undo.len(), steps + 1);
 }
 
