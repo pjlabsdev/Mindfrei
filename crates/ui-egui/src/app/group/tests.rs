@@ -168,10 +168,10 @@ fn locked_topics_stay_and_a_hint_says_so() {
     choose(&mut app, &[sub[2], sub[1]]);
     app.run("node.moveTop");
     assert_eq!(texts(&app, main[0]), "a3 a1 a2 a4");
-    assert_eq!(hint(&app), "„An den Anfang“ ging nicht überall | Bei 1 von 2 Punkten ging es nicht: Das Thema ist gesperrt (Start › Sperren hebt es auf).");
+    assert_eq!(hint(&app), "„An den Anfang“ ging nicht überall | Bei 1 von 2 Punkten ging es nicht: Das Thema ist gesperrt (Überprüfen › Schützen hebt es auf).");
     choose(&mut app, &[sub[1]]);
     app.run("node.moveBottom");
-    assert_eq!(hint(&app), "„An das Ende“ geht gerade nicht | Das Thema ist gesperrt (Start › Sperren hebt es auf).");
+    assert_eq!(hint(&app), "„An das Ende“ geht gerade nicht | Das Thema ist gesperrt (Überprüfen › Schützen hebt es auf).");
 }
 
 /// Ein neuer Punkt ist allein ausgewählt; was danach kommt, trifft die alten nicht mehr.

@@ -5,7 +5,7 @@ use super::*;
 
 /// Gruppe „Themenform“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    // Sperren steht unter Start › Bearbeiten, Hochgestellt unter Start › Schriftart
+    // Sperren steht unter Überprüfen › Schützen, Hochgestellt unter Start › Schriftart
     let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie", |ui| {
         column(ui, |ui| {
             shape_button(app, ui, k);

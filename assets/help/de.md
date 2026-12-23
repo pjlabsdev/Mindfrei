@@ -52,13 +52,13 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
-- **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
-- **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
-- **Gestalten:** Anordnung der Äste, Form und Linienführung.
+- **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
+- **Format:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
+- **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung.
 - **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
-- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom, Anzeigen und Makros.
+- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
-- **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
+- **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
 - **Linienformat:** Form, Farbe, Stärke und Pfeile der ausgewählten Beziehung, dazu Vorder- und Hintergrund. Das Register steht hinter den übrigen, solange eine Beziehung ausgewählt ist.
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
@@ -78,7 +78,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 ## Befehlssuche
 
-`Alt+Q` oder **Start › Befehl suchen** öffnet die Befehlssuche. Sie findet jeden Befehl über seinen Namen, auch Befehle, die nicht im Menüband stehen, zum Beispiel „Alle Callouts auswählen“ oder „Exportieren als OPML“. Mit den Pfeiltasten wählen, mit `Enter` ausführen.
+`Alt+Q` oder die Lupe in der Titelleiste öffnet die Befehlssuche. Sie findet jeden Befehl über seinen Namen, auch Befehle, die nicht im Menüband stehen, zum Beispiel „Alle Callouts auswählen“ oder „Exportieren als OPML“. Mit den Pfeiltasten wählen, mit `Enter` ausführen.
 
 ## Arbeitsfläche
 
@@ -147,7 +147,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
 - `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Bearbeiten“ fest.
-- **Start › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
+- **Überprüfen › Schützen › Punkt sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
 
@@ -161,7 +161,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Die Pfeiltasten springen zum Nachbarn in der jeweiligen Richtung.
 - `Pos1` springt zum zentralen Thema.
 - Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
-- **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map.
+- **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map, **Ast einklappen** daneben nur auf den ausgewählten Punkt.
 
 ## Zoom
 
@@ -181,7 +181,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 - **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel.
-- **Format › Arbeitsfläche** legt das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
+- Daneben legen Sie das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
 
 ## Anzeigen
 
@@ -211,11 +211,11 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 - Ist ein Punkt mit Bild ausgewählt, steht am Schluss der Register zusätzlich **Bildformat**; ein Doppelklick auf das Bild öffnet es. Dort finden Sie Helligkeit, Kontrast und Sättigung, Farbe, Effekte und Transparenz, fertige Bildvorlagen, Form, Rahmen und Schatten, den Alternativtext, die Lage zum Text, Drehen, Spiegeln, Zuschneiden und die genaue Größe in Zentimetern.
 - Korrekturen, Vorlagen und Rahmen verändern das eingefügte Bild nicht: **Zurücksetzen** stellt es wieder her. Drehen, Zuschneiden und **Komprimieren** ändern die Bilddaten und lassen sich mit `⌘Z` zurücknehmen.
 - **Clipart** bietet eingebaute Bilder in Gruppen, zum Beispiel Idee, Stern, Rakete oder Team.
-- **Bilder einbetten** übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
+- **Bilder einbetten** (Datei › Informationen, sichtbar bei verknüpften Bildern) übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
 
 ## Symbole
 
-Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. **Weitere** öffnet die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
+Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
 
 ## Tags
 
@@ -340,12 +340,14 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 - **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
 - **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
 - **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
+- **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
+- **Freie Themen ausrichten:** mindestens zwei freie Themen auswählen und an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen.
 
 # Design, Farben und Seite {#design}
 
 ## Designs
 
-Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Hintergrund**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
@@ -357,16 +359,14 @@ Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 - **Nummerierung** nummeriert Hauptäste und Unterpunkte (1., 1.1 …).
 - **Alles größer** und **Alles kleiner** ändern alle Schriftgrößen um eine Stufe; die Verhältnisse bleiben.
 
-## Fläche
+## Seitenhintergrund
 
-- **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
-- **Raster:** Raster im Hintergrund.
-- **Hintergrund:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
+- **Seitenfarbe:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
 - **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
 
-## Arbeitsfläche
+## Papier hell und dunkel
 
-**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Alle Designvorlagen und Farbthemen wechseln dabei mit in ihre helle oder dunkle Fassung, auch in den Galerien, beim Export und beim Drucken. Formen, Linien und kräftige Farben bleiben. Eine eigene Hintergrundfarbe geht vor.
+**Ansicht › Dunkler Modus** bietet **Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Alle Designvorlagen und Farbthemen wechseln dabei mit in ihre helle oder dunkle Fassung, auch in den Galerien, beim Export und beim Drucken. Formen, Linien und kräftige Farben bleiben. Eine eigene Hintergrundfarbe geht vor.
 
 ## Seite und Papier
 
@@ -374,7 +374,7 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 
 - **Größe:** Papiergröße aus der Liste oder **Unbegrenzt** ohne Blatt. **Breite** und **Höhe** legen ein eigenes Format fest.
 - **Seitenränder:** Vorlagen von schmal bis breit oder eigene Werte für jede Seite.
-- **Papierfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
+- **Seitenfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
 - **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
 - **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
 - **Maßstab** und **Auf eine Seite einpassen** und **Auf Seitenbreite einpassen** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.
@@ -614,7 +614,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 # Einstellungen {#einstellungen}
 
-**Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
+**Datei › Einstellungen** ist in Bereiche geteilt. Änderungen gelten sofort.
 
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste, Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
@@ -683,11 +683,11 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 ## Häufige Fragen
 
 - **Ein Knopf ist grau oder tut nichts.** Klicken Sie darauf: Ein Hinweis nennt den Grund. Erscheint keiner, schalten Sie die Hinweise unter **Datei › Einstellungen › Allgemein** ein.
-- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Start › Sperren** noch einmal klicken.
+- **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Überprüfen › Schützen › Punkt entsperren** wählen.
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
-- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Format › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
+- **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Ansicht › Dunkler Modus** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Windows warnt vor dem Installer.** Er ist nicht signiert. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.

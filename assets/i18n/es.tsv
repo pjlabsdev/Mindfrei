@@ -71,7 +71,7 @@ Farbige Linien	Líneas de color
 Fenster	Ventana
 Fett	Negrita
 Fisch-\ngräte	Espina de\npescado
-Fläche	Fondo
+Seitenhintergrund	Fondo de página
 Fokus	Enfoque
 Form	Forma
 Form der Unterpunkte	Forma de los subtemas
@@ -352,7 +352,7 @@ Alle ausklappen	Expandir todo
 Alle Äste der Map einklappen	Contraer todas las ramas del mapa
 Alle Äste der Map ausklappen	Expandir todas las ramas del mapa
 Befehl suchen	Buscar comando
-Befehl\nsuchen	Buscar\ncomando
+Wasser-\nzeichen	Marca\nde agua
 Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)	Buscar y ejecutar cualquier comando por su nombre (Alt+Q)
 Vorlagen	Plantillas
 Neue Mindmap aus einer Vorlage anlegen	Crear un mapa mental nuevo a partir de una plantilla
@@ -735,7 +735,7 @@ Suchen und Ersetzen (⌘H)	Buscar y reemplazar (⌘H)
 Markierung {}	Resaltado {}
 Lösen	Separar
 Freies Thema wieder anhängen oder Hauptast lösen	Volver a unir el tema flotante o separar el tema principal
-Objekte	Objetos
+Illustrationen	Ilustraciones
 Formel in TeX-Schreibweise mit Vorschau, z. B. \frac{a}{b}	Fórmula en notación TeX con vista previa, p. ej. \frac{a}{b}
 Tabelle im Punkt anlegen oder bearbeiten	Crear o editar una tabla en el tema
 Clipart	Imágenes prediseñadas
@@ -1584,7 +1584,7 @@ Sechseck	Hexágono
 Senkrecht	Vertical
 Senkrecht verteilen	Distribuir verticalmente
 Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Copias del archivo guardado (las más recientes primero). Se crea una al guardar.
-Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	Ordenar, al principio o al final, dividir, combinar, alinear
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen	Ordenar, al principio o al final, dividir, combinar
 Sperren	Bloquear
 Sperren / Entsperren	Bloquear / desbloquear
 Stapelexport	Exportación por lotes
@@ -1700,7 +1700,7 @@ Schräg	Diagonal
 Hintergrundbild …	Imagen de fondo …
 Hintergrundbild	Imagen de fondo
 Bild entfernen	Quitar imagen
-Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Color de fondo, patrón, imagen y estilo a mano
+Seitenfarbe, Muster, Bild und handgezeichneter Stil	Color de página, patrón, imagen y estilo a mano
 Nach Tag	Por etiqueta
 Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen	Varios temas a la vez, nota adhesiva, separar o adjuntar tema
 Für ältere Programme und E-Mails	Para programas antiguos y correo
@@ -2284,7 +2284,7 @@ Bildposition|Unten	Abajo
 Bildposition|Links	Izquierda
 Bildposition|Rechts	Derecha
 Der Ausschnitt ist zu klein.	La selección es demasiado pequeña.
-Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Solo se pueden recortar imágenes incrustadas (Insertar › Incrustar imágenes)
+Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Solo se pueden recortar imágenes incrustadas (Archivo › Información › Incrustar imágenes)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insertar una imagen en el tema (o arrastrar un archivo); con imagen: girar, voltear, recortar, tamaño, posición
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Trazado: curva, afilada, ángulo, ángulo redondeado, arco, recta
 Ast für\nAst	Rama por\nrama
@@ -2317,7 +2317,7 @@ Wiederherstellung fehlgeschlagen: {}	Error al recuperar: {}
 Keine Tabellendaten	No hay datos de tabla
 Nicht geschlossenes Anführungszeichen	Comillas sin cerrar
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Aplica o cancela los cambios primero.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Cambiar la aplicación entre claro y oscuro; el papel se ajusta en Formato › Lienzo
+Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein	Cambiar la aplicación entre claro y oscuro; el papel se ajusta con el botón de al lado
 Unbekannter Befehl	Comando desconocido
 Alle Vorlagen	Todas las plantillas
 Alle mitgelieferten und eigenen Normblätter	Todas las hojas normalizadas incluidas y propias
@@ -2445,7 +2445,7 @@ ISO 7200	ISO 7200
 Vorlage „{}“ endgültig löschen?	¿Eliminar definitivamente la plantilla «{}»?
 Diese Dateien gibt es schon. Ersetzen?	Estos archivos ya existen. ¿Reemplazarlos?
 Sicherung fehlgeschlagen:	Error en la copia de seguridad:
-Das Thema ist gesperrt (Start › Sperren hebt es auf)	El tema está bloqueado (Inicio › Bloquear lo desbloquea)
+Das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	El tema está bloqueado (Revisar › Proteger lo desbloquea)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} reemplazados, {} temas bloqueados omitidos
 Alle Felder …	Todos los campos …
 Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Editar todos los campos como tabla: etiqueta, contenido, ancho, tamaño, orden
@@ -3086,7 +3086,7 @@ Am Raster ausgerichtet: {}	Alineados a la cuadrícula: {}
 Am Raster ausrichten	Ajustar a la cuadrícula
 Am Raster liegt:	En la cuadrícula:
 Auch als Standard für neue Maps verwenden	Usar también como predeterminado para mapas nuevos
-Auf dem Blatt	En la hoja
+Seiten-\nfarbe	Color de\npágina
 Ausgewählte Punkte mit ihrem Zweig	Temas seleccionados con su rama
 Ausrichten	Alinear
 Aussehen	Apariencia
@@ -3131,13 +3131,13 @@ Mitte des Punkts	Centro del tema
 Nachtblau	Azul noche
 Naturweiß	Blanco natural
 Oben / Unten / Links / Rechts	Arriba / abajo / izquierda / derecha
-Papierfarbe	Color del papel
-Papierfarbe auch in Druck und PDF; sonst weißes Papier	Color del papel también al imprimir y en PDF; si no, papel blanco
+Seitenfarbe	Color de página
+Seitenfarbe auch in Druck und PDF; sonst weißes Papier	Color de página también al imprimir y en PDF; si no, papel blanco
 Papierformat lesen	Leer ajustes del papel
 Papierformat: alle Einstellungen	Tamaño de papel: todos los ajustes
 Papierformat\nschließen	Cerrar\npapel
 Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamaño del papel del lienzo, también para imprimir y PDF
-Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Tamaño, márgenes, color del papel, guías y cuadrícula
+Papiergröße, Ränder, Seitenfarbe, Hilfslinien und Raster	Tamaño, márgenes, color de página, guías y cuadrícula
 Passend zum Papier	Según el papel
 Punkte 10 mm	Puntos 10 mm
 Punkte 5 mm	Puntos 5 mm
@@ -4078,7 +4078,7 @@ Hinweise einstellen	Configurar los avisos
 Hinweise	Avisos
 Nichts ausgewählt	Nada seleccionado
 Symbol: {}	Icono: {}
-das Thema ist gesperrt (Start › Sperren hebt es auf)	el tema está bloqueado (Inicio › Bloquear lo desbloquea)
+das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	el tema está bloqueado (Revisar › Proteger lo desbloquea)
 „{}“ geht gerade nicht	«{}» no es posible ahora
 „{}“ ging nicht überall	«{}» no fue posible en todos los casos
 „{}“ hat nicht geklappt	«{}» no ha funcionado
@@ -4092,7 +4092,7 @@ Das Register „Papierformat“ ist gerade nicht offen	La pestaña «Tamaño de 
 Das Register „Schriftkopf“ ist gerade nicht offen	La pestaña «Cajetín» no está abierta en este momento
 Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Dibujar tabla: arrastre un rectángulo o trace líneas en una tabla – Esc termina
 Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Borrador: arrastre sobre una línea de la tabla – Esc termina
-ein Thema ist gesperrt (Start › Sperren hebt es auf)	un tema está bloqueado (Inicio › Bloquear lo desbloquea)
+ein Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	un tema está bloqueado (Revisar › Proteger lo desbloquea)
 .km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Los archivos .km solo tienen una página: exporte solo la página actual
 1 bis {} Felder erwartet	se esperan de 1 a {} campos
 1–{} Zeilen und 1–{} Spalten	1–{} filas y 1–{} columnas
@@ -4169,8 +4169,8 @@ mindestens zwei Punkte	al menos dos temas
 mindestens zwei freie Themen	al menos dos temas flotantes
 nichts zu teilen (eine Zeile)	nada que dividir (una línea)
 nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	solo se pueden mover tarjetas (subtemas directos de las columnas)
-nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	solo se pueden editar imágenes incrustadas (Insertar › Incrustar imágenes)
-nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	solo se pueden comprimir imágenes incrustadas (Insertar › Incrustar imágenes)
+nur eingebettete Bilder lassen sich bearbeiten (Datei › Informationen › Bilder einbetten)	solo se pueden editar imágenes incrustadas (Archivo › Información › Incrustar imágenes)
+nur eingebettete Bilder lassen sich komprimieren (Datei › Informationen › Bilder einbetten)	solo se pueden comprimir imágenes incrustadas (Archivo › Información › Incrustar imágenes)
 ungültige Farbe „{}“	color no válido «{}»
 ungültige Kennung „{}“	identificador no válido «{}»
 ungültiger Name	nombre no válido
@@ -4221,4 +4221,9 @@ Der ganze Plan liegt nach dem heutigen Tag	Todo el plan es posterior a hoy
 Der ganze Plan liegt vor dem heutigen Tag	Todo el plan es anterior a hoy
 Zuerst mindestens eine Zeile eingeben	Introduzca primero al menos una línea
 Zuerst einen Text einfügen oder eingeben	Pegue o escriba primero un texto
+Seitenfarbe und Muster	Color de página y patrón
+Ast einklappen	Contraer rama
+Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen	Alinear los temas libres seleccionados a un borde o al centro, o distribuirlos por igual
+Papier der Map: hell, dunkel oder wie die Oberfläche	Papel del mapa: claro, oscuro o como la interfaz
+Papier hell oder dunkel	Papel claro u oscuro
 Die Map ist schon auf diesem Stand	El mapa ya corresponde a esta versión

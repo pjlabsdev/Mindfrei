@@ -35,6 +35,17 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::ResetLine, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, g).clicked() {
                 app.reset_lines(all);
             }
+            align_free_button(app, ui, k);
+        });
+    });
+    group(ui, k, "Abstand", |ui| {
+        let now = app.s.map.style.spacing;
+        column(ui, |ui| {
+            for (v, label) in [(0.7f32, "Kompakt"), (1.0, "Normal"), (1.4, "Weit")] {
+                if small(ui, k, Icon::Spacing, label, "Abstand zwischen den Punkten", (now - v).abs() < 0.05, true).clicked() {
+                    app.run(&format!("style.spacing.{v}"));
+                }
+            }
         });
     });
     group(ui, k, "Form", |ui| {
@@ -74,7 +85,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
 }
 
-/// Aussehen der ganzen Map: Designvorlage, Text, Seite, Fläche, Arbeitsfläche.
+/// Aussehen der ganzen Map: Designvorlage, Text, Seite, Seitenhintergrund.
 pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
         let designs = crate::theme::designs();
@@ -118,34 +129,9 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         paper_button(app, ui, k);
         page_extras(app, ui, k);
     });
-    group(ui, k, "Fläche", |ui| {
-        let st = app.s.map.style.clone();
-        column(ui, |ui| {
-            for (v, label) in [(0.7f32, "Kompakt"), (1.0, "Normal"), (1.4, "Weit")] {
-                if small(ui, k, Icon::Spacing, label, "Abstand zwischen den Punkten", (st.spacing - v).abs() < 0.05, true).clicked() {
-                    app.run(&format!("style.spacing.{v}"));
-                }
-            }
-        });
-        column(ui, |ui| {
-            if check(ui, "Raster", "Raster im Hintergrund", st.grid) {
-                app.run("style.grid");
-            }
-            background_button(app, ui, k);
-            watermark_button(app, ui, k);
-        });
-    });
-    group(ui, k, "Arbeitsfläche", |ui| {
-        column(ui, |ui| {
-            if small(ui, k, Icon::PaperLight, "Papier hell", "Map hell wie gedruckt, auch bei dunkler Oberfläche", app.canvas_mode == CanvasMode::Light, true).clicked() {
-                app.run("view.paperLight");
-            }
-            if small(ui, k, Icon::Moon, "Papier dunkel", "Map auf dunklem Grund", app.canvas_mode == CanvasMode::Dark, true).clicked() {
-                app.run("view.paperDark");
-            }
-            if small(ui, k, Icon::Panel, "Wie die Oberfläche", "Arbeitsfläche folgt hell/dunkel der Oberfläche", app.canvas_mode == CanvasMode::FollowUi, true).clicked() {
-                app.run("view.paperUi");
-            }
-        });
+    // wie „Seitenhintergrund“ in Word; Abstände stehen unter Gestalten, Papier hell/dunkel unter Ansicht
+    group(ui, k, "Seitenhintergrund", |ui| {
+        watermark_button(app, ui, k);
+        background_button(app, ui, k);
     });
 }

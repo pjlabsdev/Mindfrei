@@ -71,7 +71,7 @@ Farbige Linien	Lignes colorées
 Fenster	Fenêtre
 Fett	Gras
 Fisch-\ngräte	Arête de\npoisson
-Fläche	Arrière-plan
+Seitenhintergrund	Arrière-plan de la page
 Fokus	Focus
 Form	Forme
 Form der Unterpunkte	Forme des sous-sujets
@@ -352,7 +352,7 @@ Alle ausklappen	Tout déplier
 Alle Äste der Map einklappen	Replier toutes les branches de la carte
 Alle Äste der Map ausklappen	Déplier toutes les branches de la carte
 Befehl suchen	Rechercher une commande
-Befehl\nsuchen	Rechercher une\ncommande
+Wasser-\nzeichen	Filigrane
 Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)	Trouver et exécuter n’importe quelle commande par son nom (Alt+Q)
 Vorlagen	Modèles
 Neue Mindmap aus einer Vorlage anlegen	Créer une nouvelle carte mentale à partir d’un modèle
@@ -735,7 +735,7 @@ Suchen und Ersetzen (⌘H)	Rechercher et remplacer (⌘H)
 Markierung {}	Surlignage {}
 Lösen	Détacher
 Freies Thema wieder anhängen oder Hauptast lösen	Rattacher le sujet flottant ou détacher le sujet principal
-Objekte	Objets
+Illustrationen	Illustrations
 Formel in TeX-Schreibweise mit Vorschau, z. B. \frac{a}{b}	Formule en notation TeX avec aperçu, p. ex. \frac{a}{b}
 Tabelle im Punkt anlegen oder bearbeiten	Créer ou modifier un tableau dans le sujet
 Clipart	Clipart
@@ -1584,7 +1584,7 @@ Sechseck	Hexagone
 Senkrecht	Vertical
 Senkrecht verteilen	Répartir verticalement
 Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Sauvegardes du fichier enregistré (les plus récentes d’abord). Une est créée à chaque enregistrement.
-Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	Trier, au début ou à la fin, diviser, fusionner, aligner
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen	Trier, au début ou à la fin, diviser, fusionner
 Sperren	Verrouiller
 Sperren / Entsperren	Verrouiller / déverrouiller
 Stapelexport	Export par lot
@@ -1700,7 +1700,7 @@ Schräg	Diagonale
 Hintergrundbild …	Image d'arrière-plan …
 Hintergrundbild	Image d'arrière-plan
 Bild entfernen	Supprimer l'image
-Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Couleur d'arrière-plan, motif, image et style dessiné à la main
+Seitenfarbe, Muster, Bild und handgezeichneter Stil	Couleur de page, motif, image et style dessiné à la main
 Nach Tag	Par tag
 Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen	Plusieurs sujets à la fois, note adhésive, détacher ou rattacher le sujet
 Für ältere Programme und E-Mails	Pour les anciens programmes et les e-mails
@@ -2284,7 +2284,7 @@ Bildposition|Unten	Bas
 Bildposition|Links	Gauche
 Bildposition|Rechts	Droite
 Der Ausschnitt ist zu klein.	La sélection est trop petite.
-Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Seules les images incorporées peuvent être rognées (Insertion › Incorporer les images)
+Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Seules les images incorporées peuvent être rognées (Fichier › Informations › Incorporer les images)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insérer une image dans la rubrique (ou y glisser un fichier) ; avec image : pivoter, retourner, rogner, taille, position
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Tracé : courbe, effilée, coude, coude arrondi, arc, droite
 Ast für\nAst	Branche par\nbranche
@@ -2317,7 +2317,7 @@ Wiederherstellung fehlgeschlagen: {}	Échec de la restauration : {}
 Keine Tabellendaten	Aucune donnée de tableau
 Nicht geschlossenes Anführungszeichen	Guillemet non fermé
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Appliquez ou annulez les modifications avant de continuer.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Basculer l’application entre clair et sombre ; le papier se règle dans Format › Canevas
+Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein	Basculer l’application entre clair et sombre ; le papier se règle avec le bouton à côté
 Unbekannter Befehl	Commande inconnue
 Alle Vorlagen	Tous les modèles
 Alle mitgelieferten und eigenen Normblätter	Toutes les feuilles normalisées fournies et personnelles
@@ -2445,7 +2445,7 @@ ISO 7200	ISO 7200
 Vorlage „{}“ endgültig löschen?	Supprimer définitivement le modèle « {} » ?
 Diese Dateien gibt es schon. Ersetzen?	Ces fichiers existent déjà. Les remplacer ?
 Sicherung fehlgeschlagen:	Échec de la sauvegarde :
-Das Thema ist gesperrt (Start › Sperren hebt es auf)	Le sujet est verrouillé (Accueil › Verrouiller le déverrouille)
+Das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	Le sujet est verrouillé (Révision › Protéger le déverrouille)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} remplacés, {} sujets verrouillés ignorés
 Alle Felder …	Tous les champs …
 Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Modifier tous les champs sous forme de tableau : libellé, contenu, largeur, taille, ordre
@@ -3086,7 +3086,7 @@ Am Raster ausgerichtet: {}	Alignés sur la grille : {}
 Am Raster ausrichten	Aligner sur la grille
 Am Raster liegt:	Sur la grille :
 Auch als Standard für neue Maps verwenden	Utiliser aussi par défaut pour les nouvelles cartes
-Auf dem Blatt	Sur la feuille
+Seiten-\nfarbe	Couleur\nde page
 Ausgewählte Punkte mit ihrem Zweig	Sujets sélectionnés avec leur branche
 Ausrichten	Aligner
 Aussehen	Apparence
@@ -3131,13 +3131,13 @@ Mitte des Punkts	Centre du sujet
 Nachtblau	Bleu nuit
 Naturweiß	Blanc cassé
 Oben / Unten / Links / Rechts	Haut / bas / gauche / droite
-Papierfarbe	Couleur du papier
-Papierfarbe auch in Druck und PDF; sonst weißes Papier	Couleur du papier aussi à l’impression et en PDF ; sinon papier blanc
+Seitenfarbe	Couleur de page
+Seitenfarbe auch in Druck und PDF; sonst weißes Papier	Couleur de page aussi à l’impression et en PDF ; sinon papier blanc
 Papierformat lesen	Lire les réglages du papier
 Papierformat: alle Einstellungen	Format du papier : tous les réglages
 Papierformat\nschließen	Fermer\nle papier
 Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Format du papier du canevas, aussi pour l’impression et le PDF
-Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Format, marges, couleur du papier, repères et grille
+Papiergröße, Ränder, Seitenfarbe, Hilfslinien und Raster	Format, marges, couleur de page, repères et grille
 Passend zum Papier	Assortie au papier
 Punkte 10 mm	Points 10 mm
 Punkte 5 mm	Points 5 mm
@@ -4078,7 +4078,7 @@ Hinweise einstellen	Régler les messages
 Hinweise	Messages
 Nichts ausgewählt	Aucune sélection
 Symbol: {}	Icône : {}
-das Thema ist gesperrt (Start › Sperren hebt es auf)	le sujet est verrouillé (Accueil › Verrouiller le déverrouille)
+das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	le sujet est verrouillé (Révision › Protéger le déverrouille)
 „{}“ geht gerade nicht	« {} » : impossible pour l’instant
 „{}“ ging nicht überall	« {} » n’a pas fonctionné partout
 „{}“ hat nicht geklappt	« {} » n’a pas fonctionné
@@ -4092,7 +4092,7 @@ Das Register „Papierformat“ ist gerade nicht offen	L’onglet « Format du p
 Das Register „Schriftkopf“ ist gerade nicht offen	L’onglet « Cartouche » n’est pas ouvert pour le moment
 Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Dessiner un tableau : tracez un rectangle ou des lignes dans un tableau – Échap pour terminer
 Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Gomme : glissez sur une ligne du tableau – Échap pour terminer
-ein Thema ist gesperrt (Start › Sperren hebt es auf)	un sujet est verrouillé (Accueil › Verrouiller le déverrouille)
+ein Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	un sujet est verrouillé (Révision › Protéger le déverrouille)
 .km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Les fichiers .km n’ont qu’une page – n’exportez que la page actuelle
 1 bis {} Felder erwartet	1 à {} champs attendus
 1–{} Zeilen und 1–{} Spalten	1–{} lignes et 1–{} colonnes
@@ -4169,8 +4169,8 @@ mindestens zwei Punkte	au moins deux sujets
 mindestens zwei freie Themen	au moins deux sujets flottants
 nichts zu teilen (eine Zeile)	rien à diviser (une ligne)
 nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	seules les cartes (sous-sujets directs des colonnes) peuvent être déplacées
-nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	seules les images incorporées peuvent être modifiées (Insertion › Incorporer les images)
-nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	seules les images incorporées peuvent être compressées (Insertion › Incorporer les images)
+nur eingebettete Bilder lassen sich bearbeiten (Datei › Informationen › Bilder einbetten)	seules les images incorporées peuvent être modifiées (Fichier › Informations › Incorporer les images)
+nur eingebettete Bilder lassen sich komprimieren (Datei › Informationen › Bilder einbetten)	seules les images incorporées peuvent être compressées (Fichier › Informations › Incorporer les images)
 ungültige Farbe „{}“	couleur non valide « {} »
 ungültige Kennung „{}“	identifiant non valide « {} »
 ungültiger Name	nom non valide
@@ -4221,4 +4221,9 @@ Der ganze Plan liegt nach dem heutigen Tag	Tout le plan se situe après aujourd�
 Der ganze Plan liegt vor dem heutigen Tag	Tout le plan se situe avant aujourd’hui
 Zuerst mindestens eine Zeile eingeben	Saisissez d’abord au moins une ligne
 Zuerst einen Text einfügen oder eingeben	Collez ou saisissez d’abord un texte
+Seitenfarbe und Muster	Couleur de page et motif
+Ast einklappen	Replier la branche
+Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen	Aligner les sujets libres sélectionnés sur un bord ou au centre, ou les répartir uniformément
+Papier der Map: hell, dunkel oder wie die Oberfläche	Papier de la carte : clair, sombre ou comme l’interface
+Papier hell oder dunkel	Papier clair ou sombre
 Die Map ist schon auf diesem Stand	La carte correspond déjà à cette version

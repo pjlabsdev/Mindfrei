@@ -10,26 +10,25 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::LayoutMind, "Mindmap", "Map zeichnen", app.view == View::Map, true).clicked() {
             app.view = View::Map;
         }
-        if big(ui, k, Icon::Outline, "Gliede-\nrung", "Als Gliederung bearbeiten", app.view == View::Outline, true).clicked() {
-            app.view = View::Outline;
-        }
         if big(ui, k, Icon::Gantt, "Gantt", "Aufgaben mit Start und Ende als Balken", app.view == View::Gantt, true).clicked() {
             app.view = View::Gantt;
         }
-        if big(ui, k, Icon::Brainstorm, "Brain-\nstorming", "Ideen schnell sammeln und in Gruppen ziehen", app.view == View::Brainstorm, true).clicked() {
-            app.run("view.brainstorm");
-        }
-        if big(ui, k, Icon::Kanban, "Kanban", "Hauptäste als Spalten, Unterpunkte als Karten", app.view == View::Kanban, true).clicked() {
-            app.run("view.kanban");
-        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::Outline, "Gliederung", "Als Gliederung bearbeiten", app.view == View::Outline, true).clicked() {
+                app.view = View::Outline;
+            }
+            if small(ui, k, Icon::Brainstorm, "Brainstorming", "Ideen schnell sammeln und in Gruppen ziehen", app.view == View::Brainstorm, true).clicked() {
+                app.run("view.brainstorm");
+            }
+            if small(ui, k, Icon::Kanban, "Kanban", "Hauptäste als Spalten, Unterpunkte als Karten", app.view == View::Kanban, true).clicked() {
+                app.run("view.kanban");
+            }
+        });
     });
     group(ui, k, "Fokus", |ui| {
-        if big(ui, k, Icon::Focus, "Fokus", "Nur den ausgewählten Teilbaum zeigen", app.view_root.is_some(), app.gate("view.focus")).clicked() {
-            app.run("view.focus");
-        }
         column(ui, |ui| {
-            if small(ui, k, Icon::Present, "Präsentation", "Folien im Vollbild zeigen (F5)", false, true).clicked() {
-                app.run("view.present");
+            if small(ui, k, Icon::Focus, "Fokus", "Nur den ausgewählten Teilbaum zeigen", app.view_root.is_some(), app.gate("view.focus")).clicked() {
+                app.run("view.focus");
             }
             if small(ui, k, Icon::Zen, "Zen-Modus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
                 app.run("view.zen");
@@ -42,9 +41,10 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Dunkler Modus", |ui| {
         // wie in Word: schaltet das Programm um; das Papier richtet sich nach Design und Einstellung
         let dark = app.ui_dark();
-        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein", dark, true).clicked() {
+        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein", dark, true).clicked() {
             app.run("view.darkMode");
         }
+        paper_mode_button(app, ui, k);
     });
     group(ui, k, "Anzeigen", |ui| {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen
@@ -94,25 +94,31 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on.clone()).clicked() {
             app.run("view.zoom100");
         }
-        if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on.clone()).clicked() {
-            app.run("view.fit");
-        }
         column(ui, |ui| {
+            if small(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on.clone()).clicked() {
+                app.run("view.fit");
+            }
             if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.gate("view.selection")).clicked() {
                 app.run("view.selection");
             }
-            if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, on.clone()).clicked() {
-                app.run("view.zoomIn");
-            }
-            if small(ui, k, Icon::ZoomOut, "Verkleinern", &keys("Verkleinern (⌘-)"), false, on).clicked() {
-                app.run("view.zoomOut");
-            }
+            // beides nur als Symbol nebeneinander, damit das Register ohne „Weitere“ passt
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 1.0;
+                for (icon, name, tip, id) in [(Icon::ZoomOut, "Verkleinern", "Verkleinern (⌘-)", "view.zoomOut"), (Icon::ZoomIn, "Vergrößern", "Vergrößern (⌘+)", "view.zoomIn")] {
+                    let b = small(ui, k, icon, "", &keys(tip), false, on.clone());
+                    // ohne Beschriftung meldet der Knopf seinen Namen nicht selbst
+                    keytips::register(ui.ctx(), tr(name), b.rect);
+                    if b.clicked() {
+                        app.run(id);
+                    }
+                }
+            });
         });
     });
     if open {
         app.run("dialog.zoom");
     }
-    // Alles ein-/ausklappen steht im Register Start (Anordnen); die Gantt-Ansicht zeigt alle
+    // die Gantt-Ansicht zeigt alle
     // Aufgaben unabhängig vom Einklappen, dort steht stattdessen die Zeitachse unter Anzeigen
     if app.view == View::Gantt {
         return;
@@ -126,9 +132,38 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
+        column(ui, |ui| {
+            let folded = app.s.map.nodes[app.s.sel].folded;
+            for (icon, label, tip, on, id) in [
+                (Icon::Fold, "Ast einklappen", "Unterpunkte ein- oder ausblenden (Leertaste)", folded, "node.fold"),
+                (Icon::CollapseAll, "Alles einklappen", "Alle Äste der Map einklappen", false, "view.collapseAll"),
+                (Icon::ExpandAll, "Alles ausklappen", "Alle Äste der Map ausklappen", false, "view.expandAll"),
+            ] {
+                if small(ui, k, icon, label, tip, on, app.gate(id)).clicked() {
+                    app.run(id);
+                }
+            }
+        });
     });
     group(ui, k, "Makros", |ui| {
         macros_button(app, ui, k);
+    });
+}
+
+/// Papier der Map hell, dunkel oder wie die Oberfläche.
+pub(in crate::app) fn paper_mode_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = big_menu(ui, k, Icon::PaperLight, "Papier", "Papier der Map: hell, dunkel oder wie die Oberfläche", false, true);
+    crate::app::syslook::popup(&b).show(|ui| {
+        ui.set_width(220.0);
+        for (label, mode, id) in [
+            ("Papier hell", CanvasMode::Light, "view.paperLight"),
+            ("Papier dunkel", CanvasMode::Dark, "view.paperDark"),
+            ("Wie die Oberfläche", CanvasMode::FollowUi, "view.paperUi"),
+        ] {
+            if office::menu_row(ui, k, Lead::None, tr(label), "", app.canvas_mode == mode, true).clicked() {
+                app.run(id);
+            }
+        }
     });
 }
 
@@ -191,15 +226,6 @@ pub(super) fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(super) fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    group(ui, k, "Erste Schritte", |ui| {
-        if big(ui, k, Icon::Command, "Befehl\nsuchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-            app.palette = Some(String::new());
-        }
-        if big(ui, k, Icon::Home, "Vorlagen", "Neue Mindmap aus einer Vorlage anlegen", false, true).clicked() {
-            app.commit_edit();
-            app.backstage = Some(super::super::backstage::Page::New);
-        }
-    });
     group(ui, k, "Hilfe", |ui| {
         if big(ui, k, Icon::Manual, "Bedienungs-\nhilfe", "Ausführliche Anleitung zu allen Funktionen, mit Suche (F1)", app.manual.open, true).clicked() {
             if app.manual.open {
@@ -213,9 +239,6 @@ pub(super) fn tab_help(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         if big(ui, k, Icon::Info, "Über\nMindfrei", "Version und Lizenz", app.show_about, true).clicked() {
             app.show_about = !app.show_about;
-        }
-        if big(ui, k, Icon::Settings, "Einstel-\nlungen", "Sprache, Darstellung, Schriften, Bearbeiten, Speichern, Updates …", false, true).clicked() {
-            app.run("file.options");
         }
         if big(ui, k, Icon::Update, "Nach\nUpdates", "Auf GitHub nach einer neuen Version suchen und installieren", false, gate(!cfg!(target_arch = "wasm32"), "Im Browser läuft immer die neueste Version")).clicked() {
             app.run("help.update");
