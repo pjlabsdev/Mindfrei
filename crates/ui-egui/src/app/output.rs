@@ -297,29 +297,7 @@ impl Mindfrei {
         if !setup.canvas || self.view_root.is_some() {
             return None;
         }
-        let theme = self.view_theme();
-        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
-        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
-        let none = std::collections::HashSet::new();
-        let probe = draw::Scene {
-            map: &self.s.map,
-            layout,
-            theme: &theme,
-            lines: &lines_fn,
-            text_w: &tw,
-            z: 1.0,
-            origin: Pos2::ZERO,
-            selected: None,
-            multi: &none,
-            images: &self.images,
-            clip: None,
-            hits: &none,
-            sel_arrow: None,
-            hover: None,
-            ui: false,
-            show: Default::default(),
-        };
-        let e = probe.extent();
+        let e = self.drawn_extent(painter, lines, layout);
         let b = layout.bounds;
         let content = if e.is_positive() { e } else { Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h)) };
         let c = (content.min.x, content.min.y, content.width(), content.height());
@@ -338,6 +316,33 @@ impl Mindfrei {
         let z = sheets.scale;
         let inner = Rect::from_min_max(block.min + vec2(l, t) / z, block.max - vec2(r, b) / z);
         Some(Sheet { setup, sheets, block, inner, new_pin })
+    }
+
+    /// Umriss von allem, was gezeichnet wird, auch der Beziehungsbögen (Weltkoordinaten).
+    pub(super) fn drawn_extent(&self, painter: &egui::Painter, lines: &Lines, layout: &Layout) -> Rect {
+        let theme = self.view_theme();
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
+        let none = std::collections::HashSet::new();
+        draw::Scene {
+            map: &self.s.map,
+            layout,
+            theme: &theme,
+            lines: &lines_fn,
+            text_w: &tw,
+            z: 1.0,
+            origin: Pos2::ZERO,
+            selected: None,
+            multi: &none,
+            images: &self.images,
+            clip: None,
+            hits: &none,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+            show: Default::default(),
+        }
+        .extent()
     }
 
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
