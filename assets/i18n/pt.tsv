@@ -287,7 +287,6 @@ Neue Maps	Novos mapas
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Exemplo: o mapa mental organiza as ideias.
 Einstellungen zurückgesetzt	Configurações redefinidas
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	As alterações não salvas são copiadas neste intervalo para recuperação após uma falha.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	Mais idiomas: adicionar um catálogo assets/i18n/<código>.tsv (alemão, tradução).
 Unterpunkt anlegen	Adicionar subtópico
 Nachbarpunkt anlegen	Adicionar tópico irmão
 F2, Doppelklick, lostippen	F2, duplo clique, começar a digitar
@@ -318,7 +317,7 @@ Befehl suchen …	Pesquisar comando …
 Details, Quellen, Gedanken …	Detalhes, fontes, ideias …
 Beschriftung	Rótulo
 mit Komma trennen	separar com vírgulas
-JJJJ-MM-TT	AAAA-MM-DD
+TT.MM.JJJJ	DD/MM/AAAA
 Einklappen	Recolher
 Ausklappen	Expandir
 Map	mapa
@@ -1701,8 +1700,8 @@ Tag setzen	Definir etiqueta
 Tag suchen	Procurar etiqueta
 offen, in Arbeit, erledigt	aberto, em curso, concluído
 Wann soll Mindfrei an diesen Punkt erinnern?	Quando deve o Mindfrei lembrar este tópico?
-JJJJ-MM-TT HH:MM	AAAA-MM-DD HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Introduza como AAAA-MM-DD HH:MM
+TT.MM.JJJJ HH:MM	DD/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Introduza como DD/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	O lembrete aparece enquanto o Mindfrei estiver aberto e entra na exportação de calendário (.ics).
 Erinnerung löschen	Eliminar lembrete
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Um tópico tem no máximo uma etiqueta de cada grupo, p. ex. Estado: aberto, em curso, concluído.
@@ -3137,13 +3136,13 @@ Eigenes Raster	Grade própria
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Cor do papel ou da área de trabalho ilimitada
 Farbe drucken	Imprimir cor
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, dimensões e escala abaixo da folha; não é impresso
-Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (Ctrl ou ⌘ suspende)
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (⌘ + arrastar suspende)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espaço livre em torno do mapa: predefinições ou valores próprios por lado
 Ganze Map am Raster ausrichten	Alinhar o mapa inteiro à grade
 Gemessen bei Maßstab 1:1	Medido na escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
-Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Vale ao mover livremente. Ctrl ou ⌘ ao arrastar suspende.
+Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Vale ao mover livremente. ⌘ + arrastar suspende.
 Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
 Hauptlinien	Linhas principais
 Hellblau	Azul-claro
@@ -3229,7 +3228,7 @@ Füllung:	Preenchimento:
 Ganze Map	Mapa inteiro
 Hinzufügen »	Adicionar »
 Häufig verwendete Befehle	Comandos mais usados
-Importieren/Exportieren ▾	Importar/Exportar ▾
+Importieren/Exportieren	Importar/Exportar
 Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra e atalhos próprios
 Linienführung:	Traçado das linhas:
 Menüband reduzieren	Recolher a faixa de opções
@@ -3574,6 +3573,19 @@ Vorheriger	Anterior
 Nächster	Próximo
 Seite {seite} von {seiten}	Página {seite} de {seiten}
 Jetzt ausrichten	Alinhar agora
+Formatvorlage	Estilo
+Formatvorlagen	Estilos
+Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick	Todos os estilos: fonte, tamanho, cores e borda com um clique
+Formatvorlage|Standard	Normal
+Formatvorlage|Titel	Título
+Formatvorlage|Überschrift	Cabeçalho
+Formatvorlage|Markiert	Destaque
+Formatvorlage|Wichtig	Importante
+Formatvorlage|Idee	Ideia
+Formatvorlage|Frage	Pergunta
+Formatvorlage|Zitat	Citação
+Formatvorlage|Eingerahmt	Com moldura
+Formatvorlage|Erledigt	Concluído
 Zuletzt geöffnete Mindmaps	Mapas mentais recentes
 Zuletzt geöffnete Mindmaps merken und anzeigen	Lembrar e mostrar os mapas mentais recentes
 Liste leeren	Limpar lista

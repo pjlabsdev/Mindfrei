@@ -79,7 +79,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             popup(&b, true, |ui| {
                 ui.label(crate::i18n::tr("Was ist auf dem Bild zu sehen?"));
                 let mut text = imaging::alt(&app.s.map.nodes[app.s.sel]).to_string();
-                if ui.add(egui::TextEdit::multiline(&mut text).desired_rows(3).desired_width(f32::INFINITY)).changed() {
+                if crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::multiline(&mut text).desired_rows(3).desired_width(f32::INFINITY))).changed() {
                     app.exec_picture(ui, "image.alt", json!({"text": text}));
                 }
             });

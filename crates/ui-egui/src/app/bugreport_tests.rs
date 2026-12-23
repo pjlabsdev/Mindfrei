@@ -103,3 +103,25 @@ fn batch_pdf_with_two_pages_is_one_file() {
     assert_eq!(r["written"], json!([out.join("Plan.pdf").display().to_string()]), "{r}");
     assert_eq!(files, 1);
 }
+
+/// Ein neues Thema, das mit Esc wieder verschwindet, ist keine Änderung. Was vorher ungespeichert war,
+/// bleibt es.
+#[test]
+fn a_cancelled_new_topic_is_no_change() {
+    let mut a = app(Map::new("Plan"));
+    for before in [false, true] {
+        a.s.dirty = before;
+        for cmd in ["node.child", "node.main"] {
+            a.run(cmd);
+            assert!(a.edit.is_some() && a.s.dirty, "{cmd}");
+            a.cancel_edit();
+            assert_eq!((a.s.map.count(), a.s.dirty), (1, before), "{cmd}");
+        }
+    }
+    // getippt und bestätigt ist es eine
+    a.s.dirty = false;
+    a.run("node.child");
+    a.edit.as_mut().unwrap().text = "Neu".into();
+    a.commit_edit();
+    assert!(a.s.dirty && a.s.map.count() == 2);
+}

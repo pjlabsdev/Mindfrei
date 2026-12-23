@@ -51,7 +51,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
-- **Home:** Undo, Clipboard, Font, Paragraph and Editing.
+- **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
 - **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
 - **Layout:** arrangement of the branches, shape and line style.
@@ -84,7 +84,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Status bar and side panel
 
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
-- At the bottom right you find the zoom slider with the percentage.
+- At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
@@ -279,6 +279,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - Font color and highlight (fill color of the topic, also “No color”).
 - **Change case:** sentence case, lowercase, UPPERCASE, Capitalize Each Word, toggle case.
 - **Clear all formatting** (`⌃Space` for character formatting) resets the topic to the design.
+- **Styles** set font, size, colors and border with one click, for example **Heading**, **Highlight**, **Important** or **Done**. The arrow next to the tiles shows all ten; **Normal** returns the topic to the design.
 - Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing. **Decrease indent** and **Increase indent** move the topic one level up or down.
 
 ## Look of the topic (Topic Format tab)
@@ -503,6 +504,8 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
 - folder structures (**Info › Import folder structure**)
+
+When you open a Word file, headings and lists become topics, and normal paragraphs become the note of the topic above. Tables, pictures and links are kept.
 
 You can also drag files onto the window.
 

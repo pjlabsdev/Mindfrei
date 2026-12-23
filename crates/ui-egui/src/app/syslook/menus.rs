@@ -6,7 +6,7 @@
 use super::Look;
 use crate::app::icons::{self, Icon};
 use crate::app::ribbon::Tok;
-use egui::{pos2, vec2, CornerRadius, Rect, Response, Stroke, Ui};
+use egui::{pos2, vec2, Align2, Color32, CornerRadius, FontId, Rect, Response, Stroke, StrokeKind, Ui};
 
 /// Am Anfang jedes Menüs (auch Untermenüs) aufrufen.
 pub fn menu_style(ui: &mut Ui) {
@@ -56,6 +56,25 @@ fn menu_icon(ui: &Ui, r: Rect, icon: Icon, enabled: bool) {
 pub fn icon_item(ui: &mut Ui, icon: Icon, label: &str, enabled: bool) -> Response {
     let r = ui.add_enabled(enabled, egui::Button::new(format!("{ICON_GAP}{}", crate::i18n::tr(label))));
     menu_icon(ui, r.rect, icon, enabled);
+    r
+}
+
+/// Menüeintrag mit Farbfeld davor: `None` steht für automatisch (Feld mit A), „none“ für
+/// keine Farbe (rote Diagonale).
+pub fn color_item(ui: &mut Ui, color: Option<&str>, label: &str) -> Response {
+    let r = ui.button(format!("{ICON_GAP}{}", crate::i18n::tr(label)));
+    let k = Tok::palette(ui.visuals().dark_mode);
+    let f = Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(14.0, 14.0));
+    let p = ui.painter();
+    if crate::theme::is_no_color(color) {
+        p.rect_filled(f, 2.0, Color32::WHITE);
+        p.line_segment([f.left_bottom(), f.right_top()], Stroke::new(1.4, Color32::from_rgb(0xd1, 0x34, 0x38)));
+    } else if let Some(c) = color.and_then(crate::theme::parse_hex) {
+        p.rect_filled(f, 2.0, c);
+    } else {
+        p.text(f.center(), Align2::CENTER_CENTER, "A", FontId::proportional(10.0), k.dim);
+    }
+    p.rect_stroke(f, 2.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
     r
 }
 

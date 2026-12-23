@@ -86,6 +86,7 @@ mod welcome;
 mod fonts_rt;
 mod label_edit;
 mod frame;
+mod zoom;
 pub(crate) use settings::*;
 use inspector::*;
 use measure::*;
@@ -466,5 +467,9 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod shots;
+#[cfg(test)]
+mod surfaces;
 #[cfg(test)]
 mod monkey;

@@ -53,8 +53,8 @@ pub(in crate::app) struct Props {
 
 /// Zahlenfeld mit Beschriftung links, die Felder stehen untereinander.
 pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) {
-    ui.horizontal(|ui| {
-        ui.add_sized([150.0, 20.0], egui::Label::new(tr(label)).halign(egui::Align::Min));
+    crate::app::syslook::field_row(ui, |ui| {
+        crate::app::syslook::field_label(ui, 150.0, tr(label));
         crate::app::syslook::spin(ui, v, 1..=max, 1.0, 70.0, |d| d);
     });
 }
@@ -65,7 +65,7 @@ pub(super) fn heading(ui: &mut Ui, text: &str) {
 }
 
 fn size_field(ui: &mut Ui, label: &str, v: &mut Option<f32>, range: (f32, f32), default: f32) {
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         let mut on = v.is_some();
         if ui.sys_checkbox(&mut on, tr(label)).changed() {
             *v = on.then_some(default);
@@ -211,8 +211,8 @@ impl Mindfrei {
                         let mut m = p.margin.unwrap_or((7.0, 2.4));
                         ui.add_enabled_ui(own, |ui| {
                             for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
-                                ui.horizontal(|ui| {
-                                    ui.add_sized([120.0, 20.0], egui::Label::new(tr(l)).halign(egui::Align::Min));
+                                crate::app::syslook::field_row(ui, |ui| {
+                                    crate::app::syslook::field_label(ui, 120.0, tr(l));
                                     crate::app::syslook::cm_field(ui, v, 0.0..=60.0);
                                 });
                             }

@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, disk: None, recorder: None }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, disk: None, recorder: None }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -137,11 +137,12 @@ impl Session {
                 // nur echte Änderungen kommen in den Verlauf
                 let changed = before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
                 self.rec_done(ticket, &v, changed || id == "edit.copy");
-                if let Some((map, _, _)) = before.filter(|_| changed) {
+                if let Some((map, _, dirty)) = before.filter(|_| changed) {
                     self.dirty = true;
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
                     if !self.quiet && self.path == path_before && !self.new_document {
                         self.undo.push((spec.label.to_string(), map));
+                        self.dirty_before = dirty;
                         self.trim_undo();
                         self.redo.clear();
                         self.rec_undoable();
@@ -452,6 +453,8 @@ impl Session {
         self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
         self.dirty = false;
+        // von jetzt an weicht jede Änderung, auch das Zurücknehmen, von der Datei ab
+        self.dirty_before = true;
         Ok(())
     }
 }

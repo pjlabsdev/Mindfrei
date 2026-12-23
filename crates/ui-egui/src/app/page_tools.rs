@@ -214,7 +214,7 @@ impl GridDlg {
                 ui.sys_radio_value(&mut g.anchor, a, tr(name));
             }
         });
-        ui.label(egui::RichText::new(tr("Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.")).small().color(k.dim));
+        ui.label(egui::RichText::new(keys("Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.")).small().color(k.dim));
         ui.add_space(6.0);
         ui.sys_checkbox(&mut self.default, tr("Auch als Standard für neue Maps verwenden"));
         pick

@@ -173,7 +173,7 @@ impl FieldsDlg {
                         }
                     }
                     ui.add_space(6.0);
-                    let ph = ui.add_enabled(self.sel.is_some(), egui::Button::new(format!("{}  ⏷", tr("Platzhalter"))).min_size(vec2(130.0, 26.0)));
+                    let ph = ui.add_enabled_ui(self.sel.is_some(), |ui| crate::app::syslook::pane_menu(ui, tr("Platzhalter"))).inner;
                     crate::app::syslook::popup(&ph).show(|ui| {
                         ui.set_min_width(300.0);
                         for (f, tip) in HEADER_FIELDS {

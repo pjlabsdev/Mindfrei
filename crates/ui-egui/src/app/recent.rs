@@ -80,13 +80,7 @@ pub(super) fn opened_at(secs: i64, now: chrono::NaiveDateTime) -> String {
     match (now.date() - t.date()).num_days() {
         0 => crate::i18n::trf("Heute, {}", &[&time]),
         1 => crate::i18n::trf("Gestern, {}", &[&time]),
-        _ => t
-            .format(match crate::i18n::current().code {
-                "de" => "%d.%m.%Y",
-                "en" => "%Y-%m-%d",
-                _ => "%d/%m/%Y",
-            })
-            .to_string(),
+        _ => crate::i18n::date(&t.format("%Y-%m-%d").to_string()),
     }
 }
 

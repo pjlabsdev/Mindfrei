@@ -57,7 +57,7 @@ impl Mindfrei {
         match id {
             "node.remindEdit" => {
                 let cur = self.s.map.nodes[self.s.sel].prop(crate::model::P_REMIND).map(String::from);
-                self.content.edit = Some(cur.unwrap_or_else(tomorrow_nine));
+                self.content.edit = Some(crate::i18n::date(&cur.unwrap_or_else(tomorrow_nine)));
             }
             "tags.groupsEdit" => {
                 let g = mindfrei_core::content::tag_groups(&self.s.map);
@@ -108,21 +108,21 @@ impl Mindfrei {
                 .show(ctx, |ui| {
                     ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("JJJJ-MM-TT HH:MM")).desired_width(180.0));
+                        ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("TT.MM.JJJJ HH:MM")).desired_width(180.0));
                         // der Kalender ändert nur den Tag, die Uhrzeit bleibt
                         let set = when(&at);
                         let (day, time) = set.as_deref().and_then(|t| t.split_once(' ')).map_or((None, "09:00"), |(d, t)| (Some(d), t));
                         if let Some(super::date_picker::Picked::Day(d)) = (super::date_picker::DatePicker { day, min: local_now().get(..10), ..Default::default() }).show(ui) {
-                            at = format!("{d} {time}");
+                            at = crate::i18n::date(&format!("{d} {time}"));
                         }
                     });
                     match when(&at) {
                         None => {
-                            ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als JJJJ-MM-TT HH:MM eingeben"));
+                            ui.colored_label(ui.visuals().warn_fg_color, tr("Bitte als TT.MM.JJJJ HH:MM eingeben"));
                         }
                         // Jahr oder Uhrzeit ergänzt: zeigen, was gilt
-                        Some(t) if t != at.trim() => {
-                            ui.weak(t);
+                        Some(t) if t != at.trim() && crate::i18n::date(&t) != at.trim() => {
+                            ui.weak(crate::i18n::date(&t));
                         }
                         _ => {}
                     }
@@ -185,7 +185,7 @@ impl Mindfrei {
             let r = Dialog::new(tr("Fällige Erinnerungen")).modeless().width(300.0).corner(egui::Align2::RIGHT_BOTTOM, vec2(-16.0, -40.0)).button("Schließen", Role::Cancel).show(ctx, |ui| {
                 for (id, text, at) in &self.content.alerts {
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(at).small());
+                        ui.label(egui::RichText::new(crate::i18n::date(at)).small());
                         if ui.link(text).clicked() {
                             go = Some(*id);
                         }
@@ -240,7 +240,7 @@ impl Mindfrei {
         ui.horizontal(|ui| {
             match n.prop(crate::model::P_REMIND) {
                 Some(at) => {
-                    ui.label(format!("🔔 {at}"));
+                    ui.label(format!("🔔 {}", crate::i18n::date(at)));
                 }
                 None => {
                     ui.small(tr("keine"));

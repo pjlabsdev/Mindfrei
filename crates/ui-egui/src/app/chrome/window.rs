@@ -126,7 +126,7 @@ pub(super) fn resize_edges(ctx: &egui::Context, screen: Rect, pos: Pos2, on_cont
     }
 }
 
-/// Statusleiste wie in GridCraft: Modus links, rechts Anordnungen, Zoom-Regler und Prozentwert.
+/// Statusleiste wie in Word: Modus und Seiten links, rechts Fokus, Ansichten, Zoom-Regler und Prozentwert.
 pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     egui::Panel::bottom("status_bar")
@@ -142,48 +142,48 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 let mode = if app.edit.is_some() { "Bearbeiten" } else { "Bereit" };
                 text(ui, crate::i18n::tr(mode).into());
                 ui.add_space(12.0);
-                app.page_tabs(ui, &k);
-                if !app.status.is_empty() {
-                    ui.add_space(14.0);
-                    text(ui, crate::app::keys(&crate::i18n::tr_dyn(&app.status)));
-                }
                 app.macro_status(ui, &k);
+                // Platz für die Schaltflächen rechts, im letzten Bild gemessen
+                let right_id = egui::Id::unique("pj_status_right");
+                let right = ui.ctx().data(|d| d.get_temp::<f32>(right_id)).unwrap_or(460.0) + 30.0;
+                // viele Seiten: die Reiter rollen wie die Blätter in Excel
+                ui.style_mut().always_scroll_the_only_direction = true;
+                egui::ScrollArea::horizontal()
+                    .id_salt("pj_page_tabs")
+                    .max_width((ui.available_width() - right).max(70.0))
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| app.page_tabs(ui, &k));
+                let room = ui.available_width() - right - 14.0;
+                if !app.status.is_empty() && room > 60.0 {
+                    ui.add_space(14.0);
+                    let s = crate::app::keys(&crate::i18n::tr_dyn(&app.status));
+                    ui.scope(|ui| {
+                        ui.set_max_width(room);
+                        ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false).truncate());
+                    });
+                }
+                let left_end = ui.min_rect().right();
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let zoom = (app.zoom * 100.0).round();
-                    let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
-                    if zl.tip(crate::i18n::tr("Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert")).clicked() {
-                        // wie in Word: die Prozentzahl öffnet das Fenster Zoom
-                        app.run("dialog.zoom");
-                    }
-                    ui.add_space(4.0);
-                    if icon_button(ui, &k, Icon::Plus, k.dim, "Vergrößern", vec2(18.0, 18.0)).clicked() {
-                        app.zoom = ((zoom / 10.0).floor() * 10.0 + 10.0).min(400.0) / 100.0;
-                    }
-                    let mut z = zoom;
-                    ui.spacing_mut().slider_width = 110.0;
-                    if ui.add(crate::app::syslook::Slider::new(&mut z, 15.0..=400.0).show_value(false).logarithmic(true)).changed() {
-                        app.zoom = z / 100.0;
-                    }
-                    if icon_button(ui, &k, Icon::Minus, k.dim, "Verkleinern", vec2(18.0, 18.0)).clicked() {
-                        app.zoom = ((zoom / 10.0).ceil() * 10.0 - 10.0).max(15.0) / 100.0;
-                    }
+                    zoom_tools(app, ui, &k);
                     ui.add_space(10.0);
-                    for (icon, tip, kind) in [
-                        (Icon::LayoutOrg, "Organigramm", LayoutKind::OrgChart),
-                        (Icon::LayoutLogic, "Logisches Diagramm", LayoutKind::Logic),
-                        (Icon::LayoutMind, "Mindmap", LayoutKind::Mindmap),
+                    // wie Drucklayout, Weblayout, Gliederung und Entwurf in Word: die Ansichten
+                    for (icon, tip, view, cmd) in [
+                        (Icon::Kanban, "Kanban", View::Kanban, "view.kanban"),
+                        (Icon::Brainstorm, "Brainstorming", View::Brainstorm, "view.brainstorm"),
+                        (Icon::Gantt, "Gantt", View::Gantt, "view.gantt"),
+                        (Icon::Outline, "Gliederung", View::Outline, "view.outline"),
+                        (Icon::LayoutMind, "Mindmap", View::Map, "view.map"),
                     ] {
-                        let (r, resp) = ui.allocate_exact_size(vec2(26.0, 20.0), Sense::click());
-                        if app.s.map.style.layout == kind {
-                            ui.painter().rect_filled(r, 3.0, k.pressed);
-                        } else if resp.hovered() {
-                            ui.painter().rect_filled(r, 3.0, k.hover);
-                        }
-                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(18.0, 18.0)), icon, k.dim, k.dim);
-                        if resp.tip_icon(crate::i18n::tr(tip)).clicked() && app.s.map.style.layout != kind {
-                            app.set_layout(kind);
+                        if status_button(ui, &k, icon, None, app.view == view).tip_icon(crate::i18n::tr(tip)).clicked() {
+                            app.run(cmd);
                         }
                     }
+                    ui.add_space(8.0);
+                    if status_button(ui, &k, Icon::Focus, Some("Fokus"), app.view_root.is_some()).tip(crate::i18n::tr("Nur den ausgewählten Teilbaum zeigen")).clicked() {
+                        app.run("view.focus");
+                    }
+                    let used = ui.max_rect().right() - ui.min_rect().left();
+                    ui.ctx().data_mut(|d| d.insert_temp(right_id, used));
                     ui.add_space(16.0);
                     let id = app.s.sel;
                     let d = app.s.map.depth(id);
@@ -194,10 +194,57 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         parts.insert(0, trf("Treffer: {}", &[&app.hits.len()]));
                     }
                     for p in parts.into_iter().rev() {
+                        // schmales Fenster: die Angaben weichen den Schaltflächen
+                        let w = ui.painter().layout_no_wrap(p.clone(), FontId::proportional(12.5), k.dim).size().x;
+                        if ui.min_rect().left() - w - 30.0 < left_end {
+                            break;
+                        }
                         text(ui, p);
                         ui.add_space(10.0);
                     }
                 });
             });
         });
+}
+
+/// Schaltfläche der Statusleiste: Symbol, auf Wunsch mit Beschriftung.
+fn status_button(ui: &mut Ui, k: &Tok, icon: Icon, label: Option<&str>, on: bool) -> egui::Response {
+    let g = label.map(|l| ui.painter().layout_no_wrap(crate::i18n::tr(l).into(), FontId::proportional(12.5), k.dim));
+    let (r, resp) = ui.allocate_exact_size(vec2(26.0 + g.as_ref().map_or(0.0, |g| g.size().x + 6.0), 20.0), Sense::click());
+    if on || resp.hovered() {
+        ui.painter().rect_filled(r, 3.0, if on { k.pressed } else { k.hover });
+    }
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 13.0, r.center().y), vec2(18.0, 18.0)), icon, k.dim, k.dim);
+    if let Some(g) = g {
+        ui.painter().galley(pos2(r.left() + 25.0, r.center().y - g.size().y / 2.0), g, k.dim);
+    }
+    resp
+}
+
+/// Zoom rechts in der Statusleiste: −, Regler, + und Prozentwert (von rechts nach links gebaut).
+/// Ohne Zoom in der gezeigten Ansicht grau, wie in Word.
+fn zoom_tools(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let now = app.view_zoom();
+    ui.add_enabled_ui(now.is_some(), |ui| {
+        let zoom = (now.unwrap_or(1.0) * 100.0).round();
+        let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
+        if zl.tip(crate::i18n::tr("Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert")).clicked() {
+            // wie in Word: die Prozentzahl öffnet das Fenster Zoom
+            app.run("dialog.zoom");
+        }
+        ui.add_space(4.0);
+        if icon_button(ui, k, Icon::Plus, k.dim, "Vergrößern", vec2(18.0, 18.0)).clicked() {
+            app.step_view_zoom(true);
+        }
+        let mut z = zoom;
+        let r = app.zoom_range();
+        ui.spacing_mut().slider_width = 110.0;
+        let slider = crate::app::syslook::Slider::new(&mut z, r.start() * 100.0..=r.end() * 100.0).show_value(false).logarithmic(true);
+        if ui.add(slider).changed() {
+            app.set_view_zoom(z / 100.0);
+        }
+        if icon_button(ui, k, Icon::Minus, k.dim, "Verkleinern", vec2(18.0, 18.0)).clicked() {
+            app.step_view_zoom(false);
+        }
+    });
 }

@@ -63,7 +63,7 @@ impl Mindfrei {
                     self.gantt_links.sel = Some(key);
                 }
                 r.context_menu(|ui| {
-                    if ui.button(crate::i18n::tr("Verknüpfung lösen")).clicked() {
+                    if crate::app::syslook::icon_item(ui, crate::app::icons::Icon::Delete, "Verknüpfung lösen", true).clicked() {
                         remove = true;
                         ui.close();
                     }

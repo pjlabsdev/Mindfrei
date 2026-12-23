@@ -367,6 +367,8 @@ impl Mindfrei {
             s.spacing.item_spacing = vec2(8.0, 6.0);
             s.spacing.button_padding = vec2(10.0, 5.0);
             s.spacing.menu_margin = egui::Margin::same(6);
+            // Hinweise und Überschriften in Listen: 9 pt (Vorgabe) ist kaum lesbar
+            s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.5));
         });
     }
 

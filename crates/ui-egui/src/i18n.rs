@@ -154,6 +154,20 @@ pub fn parse_number(t: &str) -> Option<f64> {
     t[..end].replace(',', ".").parse().ok()
 }
 
+/// Datum (JJJJ-MM-TT, auch mit Uhrzeit dahinter) in der Schreibweise der Sprache: 30.12.2026,
+/// 30/12/2026, auf Englisch 2026-12-30. Alles andere bleibt, wie es ist.
+pub fn date(iso: &str) -> String {
+    let (day, rest) = iso.split_at_checked(10).unwrap_or((iso, ""));
+    let mut parts = day.split('-');
+    let (Some(y), Some(m), Some(d), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else { return iso.to_string() };
+    match current().code {
+        _ if y.len() != 4 || m.len() != 2 || d.len() != 2 => iso.to_string(),
+        "en" => iso.to_string(),
+        "de" => format!("{d}.{m}.{y}{rest}"),
+        _ => format!("{d}/{m}/{y}{rest}"),
+    }
+}
+
 fn english() -> Option<&'static Lang> {
     languages().iter().find(|l| l.code == "en")
 }

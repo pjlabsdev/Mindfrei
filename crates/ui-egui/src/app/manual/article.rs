@@ -147,7 +147,8 @@ fn job(src: &str, k: &Tok, size: f32, color: Color32, mark: &str, width: f32) ->
         } else {
             let after = &rest[at + 1..];
             let end = after.find('`').unwrap_or(after.len());
-            let label = crate::app::settings::keys_plain(&after[..end]);
+            // „⌘“ allein erklärt die Mac-Taste und bleibt überall stehen
+            let label = if &after[..end] == "⌘" { "⌘".to_string() } else { crate::app::settings::keys_plain(&after[..end]) };
             job.append("\u{2009}", 0.0, key.clone());
             job.append(&label, 0.0, key.clone());
             job.append("\u{2009}", 0.0, key.clone());

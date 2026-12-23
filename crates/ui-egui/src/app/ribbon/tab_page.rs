@@ -103,7 +103,7 @@ pub(super) fn grid_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let b = menu_arrow(ui, k, "Raster einstellen …");
     keytips::register(ui.ctx(), tr("Raster\neinstellen"), b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_width(220.0);
+        ui.set_width(250.0);
         for (lead, name, id, on) in [
             (Lead::None, "Am Raster ausrichten", "style.gridSnap", app.s.map.style.grid_setup.snap),
             (Lead::Icon(Icon::Grid), "Raster einstellen …", "view.gridSettings", false),
@@ -118,7 +118,7 @@ pub(super) fn grid_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Kästchen „Am Raster ausrichten“.
 fn snap_check(app: &mut Mindfrei, ui: &mut Ui) {
-    if check(ui, "Am Raster ausrichten", "Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)", app.s.map.style.grid_setup.snap) {
+    if check(ui, "Am Raster ausrichten", "Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)", app.s.map.style.grid_setup.snap) {
         app.run("style.gridSnap");
     }
 }

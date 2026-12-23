@@ -43,7 +43,8 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
     let face = |name: &str| fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), false);
     let search_id = ui.make_persistent_id((id, "search"));
     let r = crate::app::syslook::combo(id)
-        .width(130.0)
+        // im Menüband knapp, in Fenstern so breit wie die Felder darunter
+        .width(if id.starts_with("pj_") { 130.0 } else { 158.0 })
         .selected_text(RichText::new(label).family(face(shown)))
         .height(460.0)
         // sonst schlösse schon der Klick ins Suchfeld die Liste
