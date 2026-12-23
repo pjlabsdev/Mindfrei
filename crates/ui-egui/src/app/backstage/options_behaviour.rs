@@ -35,7 +35,7 @@ pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(super) fn opt_recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Zuletzt geöffnete Mindmaps");
     ui.sys_checkbox(&mut app.beh.recent_on, crate::i18n::tr("Zuletzt geöffnete Mindmaps merken und anzeigen"));
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.add_enabled_ui(app.beh.recent_on, |ui| {
             ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
             crate::app::syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 64.0, |d| d);
