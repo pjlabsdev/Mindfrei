@@ -185,8 +185,12 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.exportTasks" => {
                 let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
-                if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Tabelle (.csv)"), &["csv"]).set_file_name(format!("{name}.csv")).save_file() {
-                    if self.exec("file.export", json!({"format": "csv", "path": p.to_string_lossy(), "pages": "all"})).is_some() {
+                if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Excel-Arbeitsmappe"), &["xlsx"]).add_filter(crate::i18n::tr("Tabelle (.csv)"), &["csv"]).set_file_name(format!("{name}.xlsx")).save_file() {
+                    // die Endung bestimmt das Format
+                    let csv = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("csv"));
+                    let p = if csv || p.extension().is_some_and(|e| e.eq_ignore_ascii_case("xlsx")) { p } else { PathBuf::from(format!("{}.xlsx", p.display())) };
+                    let what = if csv { json!({"format": "csv", "path": p.to_string_lossy(), "pages": "all"}) } else { json!({"format": "xlsx", "view": "gantt", "path": p.to_string_lossy(), "pages": "all"}) };
+                    if self.exec("file.export", what).is_some() {
                         self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), p.display());
                     }
                 }
@@ -228,7 +232,7 @@ impl Mindfrei {
             }
             Dlg::Paste(text, mode) => {
                 let r = Dialog::new(crate::i18n::tr("Inhalte einfügen")).width(380.0).no_enter().button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
-                    ui.label(crate::i18n::tr("Text hier einfügen (⌘V) und die Art wählen:"));
+                    ui.label(keys("Text hier einfügen (⌘V) und die Art wählen:"));
                     ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
                     ui.add_space(4.0);
                     ui.label(RichText::new(crate::i18n::tr("Als:")).strong());

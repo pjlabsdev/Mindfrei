@@ -3,10 +3,14 @@
 use crate::mm::escape;
 use crate::model::{Map, NodeId};
 
+mod details;
 mod selection;
 mod targets;
-pub use selection::{Part, Selection, Timeline, View, SELECTION_KEYS};
+mod view;
+pub use details::{details, has_details, rest};
+pub use selection::{Selection, Timeline, SELECTION_KEYS};
 pub use targets::{existing, plan, same_file, write, Overwrite};
+pub use view::{Part, View};
 
 /// Welche Seiten einer Datei exportiert werden.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -93,6 +97,16 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
     })
 }
 
+/// Excel-Arbeitsmappe mit den gewählten Ansichten; `None` bei allen anderen Formaten.
+pub fn workbook(map: &Map, format: &str, sel: &Selection) -> Option<Result<Vec<u8>, String>> {
+    #[cfg(not(target_arch = "wasm32"))]
+    if format == "xlsx" {
+        return Some(crate::office::workbook(map, sel));
+    }
+    let _ = (map, format, sel);
+    None
+}
+
 /// Dateiname der Seite `i` von `total`: bei mehreren Dateien `name-1.png`, `name-2.png` …
 pub fn numbered_path(path: &std::path::Path, i: usize, total: usize) -> std::path::PathBuf {
     if total <= 1 {
@@ -113,7 +127,7 @@ pub fn safe_link(l: &str) -> Option<&str> {
     ok.then_some(l.trim())
 }
 
-fn md_escape(t: &str) -> String {
+pub(crate) fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
     for c in t.chars() {
         if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#') {
@@ -125,7 +139,24 @@ fn md_escape(t: &str) -> String {
 }
 
 pub fn markdown(map: &Map) -> String {
-    let mut s = format!("# {}\n\n", md_escape(&map.nodes[map.root].text.replace('\n', " ")));
+    /// Notiz und alles, was in Markdown keinen eigenen Platz hat, als Zitat unter dem Punkt.
+    fn quoted(n: &crate::model::Node, pad: &str, s: &mut String) {
+        for l in n.note.lines() {
+            s.push_str(&format!("{pad}> {l}\n"));
+        }
+        for (k, v) in rest(n, true) {
+            for l in format!("{k}: {v}").lines() {
+                s.push_str(&format!("{pad}> {l}\n"));
+            }
+        }
+    }
+    let root = &map.nodes[map.root];
+    let mut s = format!("# {}\n\n", md_escape(&root.text.replace('\n', " ")));
+    let before = s.len();
+    quoted(root, "", &mut s);
+    if s.len() > before {
+        s.push('\n');
+    }
     fn walk(map: &Map, id: NodeId, level: usize, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
@@ -142,11 +173,7 @@ pub fn markdown(map: &Map) -> String {
                 s.push_str(&format!("- {text}\n"));
             }
             let pad = if level == 0 { String::new() } else { "  ".repeat(level) };
-            if !n.note.is_empty() {
-                for l in n.note.lines() {
-                    s.push_str(&format!("{pad}> {l}\n"));
-                }
-            }
+            quoted(n, &pad, s);
             if let Some(f) = &n.formula {
                 s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
             }
@@ -189,6 +216,9 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         if !n.note.is_empty() {
             s.push_str(&format!(" _note=\"{}\"", escape(&n.note)));
         }
+        if let Some(l) = n.link.as_deref().and_then(safe_link) {
+            s.push_str(&format!(" url=\"{}\"", escape(l)));
+        }
         if n.children.is_empty() {
             s.push_str("/>\n");
         } else {
@@ -225,6 +255,11 @@ fn objects_html(n: &crate::model::Node) -> String {
     s
 }
 
+/// Kommentare, Anhänge und eigene Attribute eines Punkts als HTML.
+fn rest_html(n: &crate::model::Node) -> String {
+    rest(n, false).iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(k), escape(v))).collect()
+}
+
 pub fn html(map: &Map) -> String {
     html_pages(&[map])
 }
@@ -257,6 +292,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let mut note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
+            note.push_str(&rest_html(n));
             note.push_str(&objects_html(n));
             // Sprungziel für Themenlinks (#ID_…)
             let anchor = if n.uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&n.uid)) };
@@ -274,9 +310,11 @@ pub fn html_pages(maps: &[&Map]) -> String {
             let anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) };
             s.push_str(&format!("<h1{anchor}>{}</h1>\n", escape(&map.nodes[map.root].text.replace('\n', " "))));
         }
-        if !map.nodes[map.root].note.is_empty() {
-            s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&map.nodes[map.root].note)));
+        let root = &map.nodes[map.root];
+        if !root.note.is_empty() {
+            s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&root.note)));
         }
+        s.push_str(&rest_html(root));
         walk(map, map.root, &mut s);
     }
     s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit Mindfrei</p>\n</body></html>\n");

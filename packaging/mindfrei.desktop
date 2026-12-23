@@ -1,10 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=Mindfrei
-GenericName=Mindmap
-Comment=Mindmaps, Gliederungen und Pläne
+GenericName=Mind Map Editor
+GenericName[de]=Mindmap-Programm
+Comment=Mind maps, outlines and plans
+Comment[de]=Mindmaps, Gliederungen und Pläne
 Exec=mindfrei %f
 Icon=dev.pjlabs.mindfrei
 Categories=Office;Graphics;
-MimeType=application/x-freemind;
+Keywords=mindmap;outline;gantt;kanban;freeplane;xmind;
+MimeType=application/x-freemind;application/vnd.xmind.workbook;application/vnd.mindjet.mindmanager;application/x-edrawmind;application/x-ithoughts;application/x-simplemind;text/x-opml+xml;
+StartupNotify=true
+StartupWMClass=Mindfrei
 Terminal=false

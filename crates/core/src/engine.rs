@@ -12,12 +12,14 @@ use serde_json::{json, Value as Json};
 use std::path::PathBuf;
 
 mod session;
+mod history;
 mod clip;
 mod clipboard;
 mod helpers;
 pub use clip::*;
 pub use clipboard::*;
 pub use helpers::*;
+pub use history::History;
 pub use session::CHANGED_ON_DISK;
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
@@ -108,14 +110,19 @@ pub struct Session {
     pub map: Map,
     pub path: Option<PathBuf>,
     pub dirty: bool,
+    /// war die Map vor dem jüngsten Verlaufsschritt schon ungespeichert geändert?
+    pub dirty_before: bool,
     pub sel: NodeId,
-    pub undo: Vec<(String, Map)>,
-    pub redo: Vec<(String, Map)>,
+    pub undo: History,
+    pub redo: History,
     /// Ausgeschnittene oder kopierte Teilbäume oder ein einzelner Inhalt.
     pub clipboard: Option<Clipboard>,
     pub ui_requests: Vec<UiRequest>,
-    /// während `execute_many`: Einzelschritte nicht in den Verlauf
+    /// Teil eines größeren Schritts (`execute_many`, gezogener Regler): nicht einzeln in den Verlauf
     pub quiet: bool,
+    /// Mehrere Befehle gelten als einer: Scheitert einer, stellt der Aufrufer die Map wieder her. Dann
+    /// braucht nicht jeder seine eigene Kopie davon (bei 2000 Punkten kostet das Sekunden).
+    pub(crate) bundled: bool,
     /// Kennwort, mit dem die Datei verschlüsselt gespeichert wird (`None` = ungeschützt)
     pub password: Option<String>,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
@@ -123,6 +130,8 @@ pub struct Session {
     /// Datei und Prüfsumme ihres Inhalts, wie sie zuletzt gelesen oder geschrieben wurde: schützt
     /// Änderungen anderer Programme beim Speichern.
     pub disk: Option<(PathBuf, u64)>,
+    /// laufende Aufnahme eines Makros
+    pub recorder: Option<crate::macros::Recorder>,
 }
 
 impl Default for Session {
@@ -166,6 +175,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(cmd_inspect::specs())
             .chain(crate::more::specs())
             .chain(crate::look::specs())
+            .chain(crate::topic_styles::specs())
             .chain(crate::textfmt::specs())
             .chain(crate::content::specs())
             .chain(crate::table::specs())
@@ -177,12 +187,16 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .chain(crate::plan::specs())
+            .chain(crate::macros::specs())
             .collect()
     })
 }
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod history_tests;
 
 #[cfg(test)]
 mod replace_tests;
@@ -192,6 +206,9 @@ mod path_param_tests;
 
 #[cfg(test)]
 mod depth_tests;
+
+#[cfg(test)]
+mod many_tests;
 
 #[cfg(test)]
 mod validation_tests;

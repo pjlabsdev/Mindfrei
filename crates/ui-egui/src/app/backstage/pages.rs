@@ -104,29 +104,43 @@ pub(super) fn section(ui: &mut Ui, k: &Tok, title: &str) {
     ui.add_space(8.0);
 }
 
-pub(super) fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
-    let label = crate::i18n::tr(label);
+pub(super) fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: bool) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
-    if selected {
-        ui.painter().rect_filled(r, 0.0, sel);
-    } else if resp.hovered() {
-        ui.painter().rect_filled(r, 0.0, sel.gamma_multiply(0.6));
+    if selected || resp.hovered() {
+        let fill = if selected || resp.is_pointer_button_down_on() { k.pressed } else { k.hover };
+        ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, fill);
     }
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(20.0, 20.0)), icon, text, text);
-    ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, label, FontId::proportional(14.0), text);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(20.0, 20.0)), icon, k.text, k.accent);
+    ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(14.0), k.text);
     resp
 }
 
-pub(super) fn nav_separator(ui: &mut Ui, text: Color32) {
+/// Reiter und Listen im Datei-Bereich: die Auswahl grau hinterlegt und ohne Rand, wie in Word.
+pub(super) fn grey_choice(ui: &mut Ui, k: &Tok) {
+    let v = ui.visuals_mut();
+    v.selection.bg_fill = k.pressed;
+    v.selection.stroke = Stroke::new(1.0, k.text);
+    for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active] {
+        (w.bg_stroke, w.expansion, w.corner_radius) = (Stroke::NONE, 0.0, egui::CornerRadius::same(6));
+        w.fg_stroke = Stroke::new(1.0, k.text);
+    }
+    (v.widgets.hovered.weak_bg_fill, v.widgets.active.weak_bg_fill) = (k.hover, k.pressed);
+}
+
+pub(super) fn nav_separator(ui: &mut Ui, k: &Tok) {
     ui.add_space(8.0);
     let (r, _) = ui.allocate_exact_size(vec2(NAV_W, 1.0), Sense::hover());
-    ui.painter().line_segment([pos2(r.left() + 20.0, r.center().y), pos2(r.right() - 20.0, r.center().y)], Stroke::new(1.0, text.gamma_multiply(0.35)));
+    ui.painter().line_segment([pos2(r.left() + 20.0, r.center().y), pos2(r.right() - 20.0, r.center().y)], Stroke::new(1.0, k.separator));
     ui.add_space(8.0);
 }
 
 /// Breite Zeile mit Icon, Titel und Beschreibung.
 pub(super) fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
-    let (title, desc) = (crate::i18n::tr(title), crate::i18n::tr(desc));
+    tile_row_text(ui, k, icon, crate::i18n::tr(title), crate::i18n::tr(desc))
+}
+
+/// Wie [`tile_row`], mit schon übersetztem Text.
+pub(in crate::app) fn tile_row_text(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 58.0), Sense::click());
     let p = ui.painter();
     p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });
@@ -146,6 +160,7 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
     let all = n >= TEMPLATES.len();
     if all {
         ui.horizontal_wrapped(|ui| {
+            grey_choice(ui, k);
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
             for (i, label) in std::iter::once("Alle").chain(CATEGORIES).enumerate() {
                 if ui.selectable_label(app.tpl_cat == i, crate::i18n::tr(label)).clicked() {
@@ -159,7 +174,7 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
         for (i, tp) in TEMPLATES.iter().enumerate().take(n).filter(|(_, tp)| cat.is_none_or(|c| tp.category == c)) {
-            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 150.0), Sense::click());
+            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 144.0), Sense::click());
             if !ui.is_rect_visible(r) {
                 continue;
             }
@@ -176,9 +191,14 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
                 Stroke::new(if resp.hovered() { 2.0 } else { 1.0 }, if resp.hovered() { k.accent } else { k.border }),
                 StrokeKind::Inside,
             );
-            p.text(pos2(r.left() + 2.0, r.top() + 118.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.name), FontId::new(13.5, draw::ui_bold()), k.text);
-            p.text(pos2(r.left() + 2.0, r.top() + 138.0), Align2::LEFT_CENTER, crate::i18n::tr(tp.desc), FontId::proportional(11.5), k.dim);
-            if resp.tip(crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)])).clicked() {
+            // wie in Word: der Name mittig unter dem Bild, höchstens zwei Zeilen; mehr steht im Infotext
+            let mut job = egui::text::LayoutJob::simple(crate::i18n::tr(tp.name).into(), FontId::proportional(13.0), k.text, r.width());
+            job.halign = egui::Align::Center;
+            job.wrap.max_rows = 2;
+            let g = p.layout_job(job);
+            p.galley(pos2(r.center().x, thumb.bottom() + 8.0), g, k.text);
+            let tip = format!("{}\n{}", crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)]), crate::i18n::tr(tp.desc));
+            if resp.tip(tip).clicked() {
                 app.request(Pending::Template(i));
                 out.close = true;
             }
@@ -187,31 +207,69 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
 }
 
 pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
+    if !app.beh.recent_on {
+        return;
+    }
+    section(ui, k, "Zuletzt geöffnete Mindmaps");
     if app.recent.is_empty() {
         ui.label(RichText::new(crate::i18n::tr("Noch keine Dateien geöffnet.")).color(k.dim));
         return;
     }
-    for path in app.recent.clone() {
+    // Tabelle wie im Startfenster von Word: Name mit Ordner, rechts der Zeitpunkt
+    const WHEN_W: f32 = 170.0;
+    let w = ui.available_width().min(CONTENT_W);
+    let (h, _) = ui.allocate_exact_size(vec2(w, 26.0), Sense::hover());
+    for (x, t) in [(46.0, "Name"), (w - WHEN_W, "Zuletzt geöffnet")] {
+        ui.painter().text(pos2(h.left() + x, h.center().y), Align2::LEFT_CENTER, crate::i18n::tr(t), FontId::proportional(12.0), k.dim);
+    }
+    ui.painter().line_segment([h.left_bottom(), h.right_bottom()], Stroke::new(1.0, k.border));
+    ui.add_space(4.0);
+    ui.spacing_mut().item_spacing.y = 0.0;
+    for (i, path) in app.recent.clone().into_iter().enumerate() {
         let pb = PathBuf::from(&path);
         let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.clone());
         let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
         #[cfg(not(target_arch = "wasm32"))]
-        let exists = pb.exists();
+        let (exists, when) = (pb.exists(), app.recent_times.get(&path).map(|t| crate::app::recent::opened_at(*t, chrono::Local::now().naive_local())).unwrap_or_default());
         #[cfg(target_arch = "wasm32")]
-        let exists = true;
-        let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 46.0), Sense::click());
+        let (exists, when) = (true, String::new());
+        let (r, resp) = ui.allocate_exact_size(vec2(w, 46.0), Sense::click());
         let p = ui.painter();
         if resp.hovered() {
             p.rect_filled(r, 6.0, k.hover);
+        } else if i % 2 == 1 {
+            p.rect_filled(r, 6.0, k.hover.gamma_multiply(0.45));
         }
-        icons::paint(p, Rect::from_center_size(pos2(r.left() + 22.0, r.center().y), vec2(20.0, 20.0)), Icon::LayoutMind, k.text, k.accent);
-        p.text(pos2(r.left() + 46.0, r.top() + 15.0), Align2::LEFT_CENTER, &name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
-        let sub = if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) };
-        p.text(pos2(r.left() + 46.0, r.top() + 32.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), k.dim);
-        if resp.tip(&path).clicked() && exists {
-            app.request(Pending::OpenPath(path));
+        let ext = pb.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        file_icon(p, Rect::from_center_size(pos2(r.left() + 23.0, r.center().y), vec2(20.0, 26.0)), &ext, k);
+        let line = |y: f32, t: String, font: FontId, c: Color32| {
+            let mut job = egui::text::LayoutJob::simple_singleline(t, font, c);
+            job.wrap = egui::text::TextWrapping::truncate_at_width(w - WHEN_W - 58.0);
+            let g = p.layout_job(job);
+            p.galley(pos2(r.left() + 46.0, r.top() + y - g.size().y / 2.0), g, c);
+        };
+        line(15.0, name, FontId::new(13.5, draw::ui_bold()), if exists { k.text } else { k.dim });
+        line(32.0, if exists { dir } else { format!("{dir}  ·  {}", crate::i18n::tr("nicht gefunden")) }, FontId::proportional(11.5), k.dim);
+        p.text(pos2(r.right() - WHEN_W, r.center().y), Align2::LEFT_CENTER, when, FontId::proportional(12.5), k.dim);
+        let resp = resp.tip(&path);
+        if resp.clicked() && exists {
+            app.request(Pending::OpenPath(path.clone()));
             out.close = true;
         }
+        egui::Popup::context_menu(&resp).show(|ui| {
+            syslook::menu_style(ui);
+            if syslook::icon_item(ui, Icon::Open, "Öffnen", exists).clicked() {
+                app.request(Pending::OpenPath(path.clone()));
+                out.close = true;
+            }
+            if syslook::icon_item(ui, Icon::Close, "Aus Liste entfernen", true).clicked() {
+                app.forget_recent(&path);
+            }
+            ui.separator();
+            if syslook::icon_item(ui, Icon::Delete, "Liste leeren", true).clicked() {
+                app.clear_recent();
+            }
+        });
     }
 }
 

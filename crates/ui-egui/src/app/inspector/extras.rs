@@ -40,6 +40,7 @@ impl Mindfrei {
                 let r = ui.add(TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY));
                 self.panel_snap(&r);
                 if r.changed() {
+                    self.s.rec_typed("node.summary", id, json!({"text": t}));
                     self.s.map.nodes[id].summary = Some(t);
                     self.s.dirty = true;
                 }
@@ -111,10 +112,9 @@ impl Mindfrei {
         let hint = co.lines().next().unwrap_or("").to_string();
         section(ui, "Callout", Sec { hint, ..Sec::filled(n.callout.is_some()) }, |ui| {
             let r = ui.add(TextEdit::multiline(&mut co).desired_rows(1).hint_text(tr("Sprechblase am Punkt")).desired_width(f32::INFINITY));
-            if r.gained_focus() {
-                self.s.checkpoint("Callout");
-            }
+            self.panel_snap(&r);
             if r.changed() {
+                self.s.rec_typed("node.callout", id, json!({"text": co}));
                 self.s.map.nodes[id].callout = if co.trim().is_empty() { None } else { Some(co) };
                 self.s.dirty = true;
             }

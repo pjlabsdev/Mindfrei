@@ -51,12 +51,12 @@ Mindfrei est organisé comme une suite bureautique : barre de titre et ruban en 
 Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre une fenêtre avec tous les réglages du groupe.
 
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
-- **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
+- **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
 - **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
 - **Disposition :** agencement des branches, forme et tracé des lignes.
 - **Révision :** orthographe, compter les mots, commentaires, versions et protection.
-- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom et options d’affichage.
+- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom, options d’affichage et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
@@ -84,7 +84,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Barre d’état et panneau latéral
 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
-- En bas à droite se trouve le curseur de zoom avec le pourcentage.
+- En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
 
@@ -161,13 +161,13 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
 - **Zoom** ouvre une fenêtre avec des niveaux fixes, la carte entière, la sélection ou une valeur libre ; un clic sur le pourcentage dans la barre d’état fait de même. **100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
 - **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
-- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture.
+- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture. Le zoom est alors seulement réduit : les petites cartes s’affichent à 100 %, afin que les tailles de police paraissent les mêmes que dans un traitement de texte. `⌘0` peut agrandir les petites cartes au-delà.
 
 ## Focus et mode zen
 
 - **Focus** (`⌘⌥F`) n’affiche que la branche sélectionnée. Un nouveau clic réaffiche tout.
 - **Mode zen** (`F11`) masque tout sauf la carte. `Esc` le termine.
-- **Réduire le ruban** n’affiche plus que les noms des onglets.
+- **Ruban** n’affiche plus que les noms des onglets.
 
 ## Clair et sombre
 
@@ -279,6 +279,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
 - **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.
 - **Effacer toute la mise en forme** (`⌃Espace` pour la mise en forme des caractères) ramène le sujet au design.
+- **Styles** règle police, taille, couleurs et cadre en un clic, par exemple **En-tête**, **Surligné**, **Important** ou **Terminé**. La flèche à côté des vignettes affiche les dix ; **Normal** ramène le sujet au design.
 - Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne. **Diminuer le retrait** et **Augmenter le retrait** déplacent le sujet d’un niveau vers le haut ou vers le bas.
 
 ## Aspect du sujet (onglet Format du sujet)
@@ -337,11 +338,11 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Format** propose 55 thèmes de design. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 82 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Choisissez un autre motif ou aucun sous **Arrière-plan** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
-**Couleurs** change uniquement le jeu de couleurs (51 au choix) ; formes et lignes restent.
+**Couleurs** change uniquement le jeu de couleurs (78 au choix) ; formes et lignes restent.
 
 ## Texte de toute la carte
 
@@ -413,9 +414,9 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - **Prévu/réel › Mémoriser le plan actuel** retient toutes les dates. Une fine barre grise montre ensuite le plan initial, et l’info-bulle de la barre indique l’écart en jours ouvrés.
 - Les tâches dont la fin est passée et qui ne sont pas encore à 100 % apparaissent en rouge (désactivable dans le même menu).
 - « JO » signifie jours ouvrés (du lundi au vendredi).
-- **Exporter en tableau** enregistre les tâches avec jours ouvrés en CSV pour les tableurs.
+- **Exporter en tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Le format CSV pour d’autres tableurs est aussi proposé.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
-- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601).
+- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines** (semaines calendaires, ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
 
 ## Brainstorming
 
@@ -423,7 +424,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
 
 # Diapositives et présentation {#folien}
 
@@ -498,11 +499,13 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) affiche les fichiers récents et en ouvre d’autres. Mindfrei lit directement :
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Mindfrei lit directement :
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
 - arborescences de dossiers (**Informations › Importer une arborescence**)
+
+À l’ouverture d’un fichier Word, les titres et les listes deviennent des sujets, les paragraphes normaux la note du sujet au-dessus. Les tableaux, images et liens sont conservés.
 
 Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
@@ -533,7 +536,7 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
-- **Office :** Word (plan avec titres, notes et tâches), Excel (une ligne par sujet), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
+- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
@@ -545,14 +548,22 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 
 Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous définissez le contenu. L’aperçu montre exactement le résultat :
 
-- **Contenu :** carte mentale, diagramme de Gantt, plan ou tableau Kanban. La vue affichée est présélectionnée.
+- **Contenu :** carte mentale, diagramme de Gantt, plan, tableau Kanban, brainstorming, diapositives ou **Notes et détails**. La vue affichée est présélectionnée.
+- **Tout (toutes les vues) :** produit toutes les vues l’une après l’autre, avec toutes les pages, tous les niveaux et les branches développées. Vous pouvez décocher des vues ; les vues sans contenu sont omises. En PDF et à l’impression, vous obtenez un seul document ; pour les images, un fichier par page et par vue.
+- **Notes et détails :** le texte complet des notes, commentaires, liens, pièces jointes (noms) et attributs personnels. Sur la carte, seuls des symboles les signalent.
 - **Étendue** et **Niveaux :** tout ou seulement les branches sélectionnées, au besoin jusqu’à un certain niveau.
 - **Période** et **Échelle de temps :** seulement pour le diagramme de Gantt. Il montre alors les tâches comprises dans la période.
 - **Inclure :** omettez au choix notes, commentaires, tâches, étiquettes, liens, images et autres.
 
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** ouvre la boîte d’impression du système, **Enregistrer en PDF** crée un PDF avec les mêmes réglages. Appuyez-y encore une fois sur `⌘P` pour ouvrir aussitôt l’aperçu avant impression du système.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie. En dessous, vous réglez l’imprimante, les copies, l’impression recto verso et le papier dans l’imprimante. Les pages plus grandes que ce papier sont réduites.
+
+**Ouvrir dans le lecteur PDF …** montre les pages dans le programme du système, où tous les réglages de l’imprimante sont disponibles. `⌘P` fait de même quand la page d’impression est déjà ouverte.
+
+**Enregistrer en PDF** crée un PDF avec les mêmes réglages.
+
+**Impression rapide**, dans le menu **⋯** de la barre de titre, imprime un exemplaire sans passer par la page d’impression, sur la dernière imprimante choisie.
 
 # Rechercher, remplacer, orthographe {#suchen}
 
@@ -572,14 +583,14 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; zoom à l’ouverture (ajuster à la fenêtre ou 100 %) ; animations ; vue d’ensemble, petite barre de mise en forme et panneau latéral. Ainsi que ce qui s’affiche au démarrage : le dernier fichier ouvert, la page d’accueil ou une carte vide. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la. Sous **Info-bulles**, activez ou désactivez les explications qui apparaissent quand la souris s’arrête sur une commande : séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut). De même : ce que déplace le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets et images copiés sont collés.
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
-- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que le nombre de fichiers récents (0 à 50) et les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
+- **Avancé :** le réglage pour les agents compatibles MCP à copier, et la réinitialisation de tous les paramètres. Ainsi que les étapes d’annulation (10 à 1000). **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
 
 **Tous les paramètres par défaut** rétablit tout.
 
@@ -597,9 +608,23 @@ Sous **Aide › Raccourcis clavier** (ou dans les paramètres, rubrique « Racco
 
 Chaque action de Mindfrei est une commande nommée, par exemple `node.addChild`, `edit.paste` ou `file.export`. Le ruban, les raccourcis, les KeyTips et la recherche de commandes appellent les mêmes commandes que la ligne de commande.
 
+## Macros
+
+Une macro enregistre des modifications et les répète sur d’autres sujets, par exemple une certaine mise en forme ou un jeu fixe de sous-sujets.
+
+1. Sélectionnez un sujet et choisissez **Affichage › Macros › Enregistrer une macro**.
+2. Effectuez les modifications. La barre d’état indique combien d’étapes sont enregistrées.
+3. Cliquez sur l’indicateur dans la barre d’état, saisissez un nom et sauvegardez.
+
+Pour l’exécuter, sélectionnez les sujets et cliquez sur la macro dans le menu **Macros**. Elle s’applique à chaque sujet sélectionné et une seule annulation revient en arrière. Si une étape est impossible sur un sujet, la carte reste inchangée.
+
+- Tout ce qui modifie la carte est enregistré : nouveaux sujets, textes, formats et sujets déplacés. Ouvrir, enregistrer et exporter n’en font pas partie.
+- **Afficher les macros …** ouvre la liste pour exécuter, renommer et supprimer.
+- En ligne de commande : `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-Le programme `mindfrei-cli` est fourni avec tous les paquets : à côté du programme sous Windows et Linux, dans `/Applications/Mindfrei.app/Contents/MacOS/` sur Mac. Exemples :
+Le programme `mindfrei-cli` est fourni avec tous les paquets : à côté du programme sous Windows et Linux, dans `/Applications/Mindfrei.app/Contents/MacOS/` sur Mac. L’AppImage le lance avec `cli` comme premier mot, par exemple `./mindfrei-linux-x86_64.AppImage cli commands`. Exemples :
 
 - `mindfrei-cli commands` liste toutes les commandes.
 - `mindfrei-cli new plan.mm "Projet" 1` crée une nouvelle carte à partir du modèle 1.
@@ -627,6 +652,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 - **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
+- **Windows met en garde contre le programme d’installation.** Il n’est pas signé. Choisissez « Informations complémentaires », puis « Exécuter quand même ».
 - **Je ne trouve pas une fonction.** Appuyez sur `Alt+Q` et tapez son nom.
 
 ## Travailler en sécurité
@@ -638,3 +664,5 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 ## Mises à jour
 
 **Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Dans les paramètres, vous pouvez activer la recherche au démarrage (une fois par jour).
+
+Avant l’installation, Mindfrei compare le téléchargement avec la somme de contrôle publiée. Si elle ne correspond pas, rien ne change. Si vous avez installé Mindfrei sous Linux comme paquet deb ou rpm, la fenêtre annonce seulement la nouvelle version : téléchargez le paquet depuis la page des versions.

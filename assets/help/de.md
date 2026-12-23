@@ -51,12 +51,12 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
-- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
+- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
 - **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
 - **Gestalten:** Anordnung der Äste, Form und Linienführung.
 - **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
-- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom und Anzeigen.
+- **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Zoom, Anzeigen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
@@ -84,7 +84,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Statusleiste und Seitenleiste
 
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
-- Unten rechts finden Sie den Zoom-Regler mit Prozentanzeige.
+- Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
 - **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
 
@@ -161,13 +161,13 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘0` (**Einpassen**) zeigt die ganze Map im Fenster.
 - **Zoom** öffnet ein Fenster mit festen Stufen, ganzer Map, Auswahl oder eigenem Wert; ein Klick auf die Prozentzahl in der Statusleiste ebenso. **100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
 - **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
-- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird.
+- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird. Dabei wird nur verkleinert: Kleine Maps erscheinen mit 100 %, damit Schriftgrößen so groß wirken wie in einer Textverarbeitung. `⌘0` vergrößert kleine Maps auch darüber hinaus.
 
 ## Fokus und Zen-Modus
 
 - **Fokus** (`⌘⌥F`) zeigt nur den ausgewählten Ast. Ein erneuter Klick zeigt wieder alles.
 - **Zen-Modus** (`F11`) blendet alles außer der Map aus. `Esc` beendet ihn.
-- **Menüband minimieren** zeigt nur noch die Registernamen.
+- **Menüband** zeigt nur noch die Registernamen.
 
 ## Hell und dunkel
 
@@ -279,6 +279,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
 - **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.
+- **Formatvorlagen** setzen Schrift, Größe, Farben und Rahmen mit einem Klick, zum Beispiel **Überschrift**, **Markiert**, **Wichtig** oder **Erledigt**. Der Pfeil neben den Kacheln zeigt alle zehn; **Standard** setzt den Punkt wieder auf das Design zurück.
 - Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand. **Einzug verkleinern** und **Einzug vergrößern** rücken den Punkt eine Ebene höher oder tiefer.
 
 ## Aussehen des Punkts (Register Punktformat)
@@ -337,11 +338,11 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Format** bietet 55 Designvorlagen. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Format** bietet 82 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Ein anderes Muster oder gar keines wählen Sie unter **Hintergrund**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (51 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (78 zur Auswahl), Formen und Linien bleiben.
 
 ## Text der ganzen Map
 
@@ -413,9 +414,9 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - **Soll-Ist › Jetzigen Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen.
 - Aufgaben, deren Ende vorbei ist und die noch nicht bei 100 % stehen, erscheinen rot (im selben Menü abschaltbar).
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
-- **Als Tabelle exportieren** speichert die Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme.
+- **Als Tabelle exportieren** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Wahlweise gibt es CSV für andere Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
-- Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (KW nach ISO 8601) ein und aus.
+- Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Wochen** (Kalenderwochen nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
 
 ## Brainstorming
 
@@ -423,7 +424,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
 
 # Folien und Präsentation {#folien}
 
@@ -498,11 +499,13 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) zeigt die zuletzt verwendeten Dateien und öffnet weitere. Mindfrei liest direkt:
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Mindfrei liest direkt:
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
 - Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
+
+Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, normale Absätze zur Notiz des Punkts darüber. Tabellen, Bilder und Links kommen mit.
 
 Sie können Dateien auch auf das Fenster ziehen.
 
@@ -533,7 +536,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 - **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten.
 - **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
-- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (eine Zeile je Punkt), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
+- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
@@ -545,14 +548,22 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 
 Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
 
-- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung oder Kanban-Tafel. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung, Kanban-Tafel, Brainstorming, Folien oder **Notizen und Details**. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Alles (alle Ansichten):** gibt alle Ansichten nacheinander aus, mit allen Seiten, allen Ebenen und aufgeklappten Ästen. Einzelne Ansichten lassen sich abwählen; Ansichten ohne Inhalt fallen weg. Als PDF und beim Drucken entsteht ein Dokument, bei Bildern eine Datei je Seite und Ansicht.
+- **Notizen und Details:** Notizen, Kommentare, Links, Anhänge (Namen) und eigene Attribute im Wortlaut. Auf der Map stehen dafür nur Symbole.
 - **Umfang** und **Ebenen:** alles oder nur ausgewählte Äste, auf Wunsch nur bis zu einer bestimmten Ebene.
 - **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
 - **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.
 
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** öffnet den Druckdialog des Systems, **Als PDF speichern** erstellt ein PDF mit denselben Einstellungen. Drücken Sie dort noch einmal `⌘P`, öffnet sich gleich die Druckvorschau des Systems.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker. Darunter stellen Sie Drucker, Kopien, beidseitigen Druck und das Papier im Drucker ein. Seiten, die größer sind als dieses Papier, werden verkleinert.
+
+**Im PDF-Programm öffnen …** zeigt die Seiten im Programm des Systems, in dem alle Einstellungen des Druckers bereitstehen. Dasselbe tut `⌘P`, wenn die Druckseite schon offen ist.
+
+**Als PDF speichern** erstellt ein PDF mit denselben Einstellungen.
+
+**Schnelldruck** im Menü **⋯** der Titelleiste druckt ein Exemplar ohne Umweg über die Druckseite, auf dem zuletzt gewählten Drucker.
 
 # Suchen, Ersetzen, Rechtschreibung {#suchen}
 
@@ -572,14 +583,14 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
 - **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
 - **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Anzahl zuletzt verwendeter Dateien (0 bis 50) und die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
+- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 
@@ -597,9 +608,23 @@ Unter **Hilfe › Tastenkürzel** (oder in den Einstellungen unter „Tastenkür
 
 Jede Aktion in Mindfrei ist ein benannter Befehl, zum Beispiel `node.addChild`, `edit.paste` oder `file.export`. Menüband, Tastenkürzel, KeyTips und Befehlssuche rufen dieselben Befehle wie die Kommandozeile.
 
+## Makros
+
+Ein Makro zeichnet Änderungen auf und wiederholt sie an anderen Punkten, zum Beispiel eine bestimmte Formatierung oder einen festen Satz Unterpunkte.
+
+1. Punkt auswählen und **Ansicht › Makros › Makro aufzeichnen** wählen.
+2. Die Änderungen ausführen. In der Statusleiste steht, wie viele Schritte aufgezeichnet sind.
+3. In der Statusleiste auf die Anzeige klicken, einen Namen eingeben und speichern.
+
+Zum Abspielen wählen Sie die Punkte aus und klicken das Makro im Menü **Makros** an. Es läuft für jeden ausgewählten Punkt, und ein einziges Rückgängig nimmt alles zurück. Geht ein Schritt an einem Punkt nicht, bleibt die Map unverändert.
+
+- Aufgezeichnet wird, was die Map ändert: neue Punkte, Texte, Formate und verschobene Punkte. Öffnen, Speichern und Exportieren gehören nicht dazu.
+- **Makros anzeigen …** öffnet die Liste zum Ausführen, Umbenennen und Löschen.
+- In der Kommandozeile: `mindfrei-cli run plan.mm macro.run '{"name":"Makro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-Das Programm `mindfrei-cli` liegt allen Paketen bei: unter Windows und Linux neben dem Programm, auf dem Mac in `/Applications/Mindfrei.app/Contents/MacOS/`. Beispiele:
+Das Programm `mindfrei-cli` liegt allen Paketen bei: unter Windows und Linux neben dem Programm, auf dem Mac in `/Applications/Mindfrei.app/Contents/MacOS/`. Das AppImage führt es mit `cli` als erstem Wort aus, etwa `./mindfrei-linux-x86_64.AppImage cli commands`. Beispiele:
 
 - `mindfrei-cli commands` listet alle Befehle.
 - `mindfrei-cli new plan.mm "Projekt" 1` legt eine neue Map aus Vorlage 1 an.
@@ -627,6 +652,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 - **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Format › Arbeitsfläche** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
+- **Windows warnt vor dem Installer.** Er ist nicht signiert. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.
 
 ## Sicher arbeiten
@@ -638,3 +664,5 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 ## Updates
 
 **Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. In den Einstellungen lässt sich die Suche beim Start einschalten (einmal täglich).
+
+Vor dem Installieren vergleicht Mindfrei den Download mit der veröffentlichten Prüfsumme. Stimmt sie nicht, bleibt alles, wie es ist. Haben Sie Mindfrei unter Linux als deb- oder rpm-Paket installiert, zeigt das Fenster nur die neue Version an: Das Paket laden Sie von der Release-Seite.

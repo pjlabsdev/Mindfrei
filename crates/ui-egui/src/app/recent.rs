@@ -1,0 +1,102 @@
+//! Zuletzt geöffnete Mindmaps: merken, anzeigen und öffnen. Die Liste steht auf den Seiten Start
+//! und Öffnen, auf Wunsch in der Symbolleiste und auf dem Mac im Menü Ablage. Unter
+//! Einstellungen › Allgemein lässt sie sich ausschalten.
+
+use super::*;
+
+impl Mindfrei {
+    /// Datei oben in die Liste setzen; ausgeschaltet merkt sich Mindfrei nichts.
+    pub(super) fn remember(&mut self, path: &std::path::Path) {
+        if !self.beh.recent_on {
+            return;
+        }
+        // beim Start im Terminal kommt der Pfad oft relativ zum damaligen Ordner
+        let s = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()).to_string_lossy().to_string();
+        self.recent.retain(|r| r != &s);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.recent_times.insert(s.clone(), chrono::Utc::now().timestamp());
+        self.recent.insert(0, s);
+        self.recent.truncate(self.beh.recent_max);
+        let files = &self.recent;
+        self.recent_times.retain(|p, _| files.contains(p));
+    }
+
+    /// Einen Eintrag aus der Liste nehmen; die Datei bleibt.
+    pub(super) fn forget_recent(&mut self, path: &str) {
+        self.recent.retain(|r| r != path);
+        self.recent_times.remove(path);
+    }
+
+    pub(super) fn clear_recent(&mut self) {
+        self.recent.clear();
+        self.recent_times.clear();
+    }
+
+    /// Dateien, die gezeigt werden dürfen: neueste zuerst, leer bei ausgeschalteter Liste.
+    pub(super) fn recent_files(&self) -> &[String] {
+        if self.beh.recent_on { &self.recent } else { &[] }
+    }
+
+    /// Eintrag `i` aus einem Menü öffnen, mit Rückfrage bei ungespeicherten Änderungen.
+    pub(super) fn open_recent(&mut self, i: usize) {
+        if let Some(p) = self.recent_files().get(i).cloned() {
+            self.backstage = None;
+            self.request(Pending::OpenPath(p));
+        }
+    }
+
+    /// Inhalt des Aufklappmenüs in der Symbolleiste.
+    pub(super) fn recent_menu(&mut self, ui: &mut egui::Ui) {
+        syslook::menu_head(ui, crate::i18n::tr("Zuletzt geöffnete Mindmaps"));
+        let names = labels(self.recent_files());
+        if names.is_empty() {
+            ui.add_enabled(false, egui::Button::new(crate::i18n::tr("Noch keine Dateien geöffnet.")));
+            return;
+        }
+        let mut open = None;
+        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+            for (i, name) in names.iter().enumerate() {
+                if ui.button(name).tip(&self.recent[i]).clicked() {
+                    open = Some(i);
+                }
+            }
+        });
+        ui.separator();
+        if ui.button(crate::i18n::tr("Liste leeren")).clicked() {
+            self.clear_recent();
+        }
+        if let Some(i) = open {
+            self.open_recent(i);
+        }
+    }
+}
+
+/// „Heute, 22:34“, „Gestern, 9:05“ oder das Datum in der Schreibweise der Sprache.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn opened_at(secs: i64, now: chrono::NaiveDateTime) -> String {
+    use chrono::TimeZone as _;
+    let Some(t) = chrono::Local.timestamp_opt(secs, 0).single().map(|t| t.naive_local()) else { return String::new() };
+    let time = t.format("%H:%M").to_string();
+    match (now.date() - t.date()).num_days() {
+        0 => crate::i18n::trf("Heute, {}", &[&time]),
+        1 => crate::i18n::trf("Gestern, {}", &[&time]),
+        _ => crate::i18n::date(&t.format("%Y-%m-%d").to_string()),
+    }
+}
+
+/// Dateinamen für Menüs; gleiche Namen bekommen ihren Ordner dazu.
+pub(super) fn labels(files: &[String]) -> Vec<String> {
+    let name = |p: &str| std::path::Path::new(p).file_name().map_or_else(|| p.to_string(), |n| n.to_string_lossy().into_owned());
+    let names: Vec<String> = files.iter().map(|p| name(p)).collect();
+    files
+        .iter()
+        .zip(&names)
+        .map(|(p, n)| {
+            let dir = std::path::Path::new(p).parent().map(|d| d.display().to_string()).unwrap_or_default();
+            if names.iter().filter(|o| *o == n).count() > 1 && !dir.is_empty() { format!("{n} – {dir}") } else { n.clone() }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests;

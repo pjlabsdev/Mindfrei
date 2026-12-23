@@ -99,5 +99,5 @@ fn pick_the_day_of_a_reminder() {
     let t = p.frame(vec![]);
     find(&t, "Juni 2099");
     p.click(find(&t, "15"));
-    assert_eq!(p.a.content.edit.as_deref(), Some("2099-06-15 14:30"));
+    assert_eq!(p.a.content.edit.as_deref(), Some("15.06.2099 14:30"));
 }

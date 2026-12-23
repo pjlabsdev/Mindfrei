@@ -8,7 +8,7 @@ impl Images for NoImages {
 }
 
 fn svg(name: &str) -> String {
-    let mut pen = SvgPen { out: String::new(), images: &NoImages };
+    let mut pen = SvgPen { out: String::new(), images: &NoImages, size: None };
     paint_icon(&mut pen, name, pos2(10.0, 10.0), 16.0);
     pen.out
 }

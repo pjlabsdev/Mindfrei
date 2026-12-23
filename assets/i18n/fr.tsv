@@ -287,7 +287,6 @@ Neue Maps	Nouvelles cartes
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Exemple : la carte mentale organise les idées.
 Einstellungen zurückgesetzt	Paramètres réinitialisés
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	Les modifications non enregistrées sont sauvegardées à cet intervalle pour une récupération après un plantage.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	Autres langues : ajouter un catalogue assets/i18n/<code>.tsv (allemand, traduction).
 Unterpunkt anlegen	Ajouter un sous-sujet
 Nachbarpunkt anlegen	Ajouter un sujet de même niveau
 F2, Doppelklick, lostippen	F2, double-clic, commencer à taper
@@ -318,7 +317,7 @@ Befehl suchen …	Rechercher une commande …
 Details, Quellen, Gedanken …	Détails, sources, réflexions …
 Beschriftung	Libellé
 mit Komma trennen	séparer par des virgules
-JJJJ-MM-TT	AAAA-MM-JJ
+TT.MM.JJJJ	JJ/MM/AAAA
 Einklappen	Replier
 Ausklappen	Déplier
 Map	carte
@@ -500,7 +499,7 @@ Kompakt für Webseiten	Compact pour le web
 Word (.docx)	Word (.docx)
 Gliederung mit Überschriften, Listen, Notizen und Aufgaben	Plan avec titres, listes, notes et tâches
 Excel (.xlsx)	Excel (.xlsx)
-Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags	Une ligne par sujet avec niveau, numéro, note, lien, tâche, étiquettes
+Alle Punkte als Liste, Gantt-Diagramm oder Kanban-Tafel	Tous les sujets en liste, diagramme de Gantt ou tableau Kanban
 PowerPoint (.pptx)	PowerPoint (.pptx)
 Titelfolie, Bild der Map und eine Folie je Hauptast	Diapositive de titre, image de la carte et une diapositive par sujet principal
 Für XMind 2020 und neuer	Pour XMind 2020 et versions ultérieures
@@ -1141,7 +1140,6 @@ Keine Verbindung zu GitHub: {}	Pas de connexion à GitHub : {}
 unerwartete Antwort von GitHub	réponse inattendue de GitHub
 Download fehlgeschlagen: {}	Échec du téléchargement : {}
 Download unvollständig ({} von {} Bytes)	Téléchargement incomplet ({} sur {} octets)
-Download ist kein ZIP-Paket	le téléchargement n’est pas une archive ZIP
 unsicherer Pfad im Paket: {}	chemin non sûr dans le paquet : {}
 unsicherer Link im Paket: {}	lien non sûr dans le paquet : {}
 Installationsort nicht gefunden	dossier d’installation introuvable
@@ -1658,7 +1656,8 @@ Radierer	Gomme
 Leeren	Effacer tout
 Tabelle (.csv)	Tableau (.csv)
 Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tâches avec jours ouvrés en CSV pour tableurs
-Aufgaben als Tabelle exportieren (.csv)	Exporter les tâches en tableau (.csv)
+Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tâches avec axe temporel pour Excel ou en CSV pour d’autres tableurs
+Aufgaben als Tabelle exportieren (Excel oder .csv)	Exporter les tâches en tableau (Excel ou .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marquer la tâche sélectionnée comme jalon (losange)
 Als Tabelle exportieren …	Exporter en tableau …
 AT = Arbeitstage (Montag bis Freitag)	JO = jours ouvrés (lundi à vendredi)
@@ -1700,8 +1699,8 @@ Tag setzen	Définir le tag
 Tag suchen	Rechercher un tag
 offen, in Arbeit, erledigt	ouvert, en cours, terminé
 Wann soll Mindfrei an diesen Punkt erinnern?	Quand Mindfrei doit-il vous rappeler ce sujet ?
-JJJJ-MM-TT HH:MM	AAAA-MM-JJ HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Saisir sous la forme AAAA-MM-JJ HH:MM
+TT.MM.JJJJ HH:MM	JJ/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Saisir sous la forme JJ/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	Le rappel s'affiche tant que Mindfrei est ouvert et figure dans l'export de calendrier (.ics).
 Erinnerung löschen	Supprimer le rappel
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Un sujet porte au plus un tag de chaque groupe, p. ex. Statut : ouvert, en cours, terminé.
@@ -1844,6 +1843,36 @@ Cyber 2	Cyber 2
 Cyber 3	Cyber 3
 Cyber 4	Cyber 4
 Cyber 5	Cyber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Créatif
+Vom Design	Du design
+Liniennetz	Plan de métro
+Sternbild	Constellation
+Buntglas	Vitrail
+Platine	Circuit imprimé
+Pinnwand	Tableau d’affichage
+Risodruck	Impression riso
+Tiefsee	Grands fonds
+Herbarium	Herbier
+Leuchtreklame	Enseigne au néon
+Höhenlinien	Courbes de niveau
+Faltpapier	Papier plié
+Kintsugi	Kintsugi
+Stickerei	Broderie
+Konstruktionsplan	Plan technique
+Pixelwelt	Monde pixel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Rapport annuel
+Kennzahlen	Chiffres clés
+Meilensteine	Jalons
+Börsenkurs	Cours de Bourse
+Skyline	Gratte-ciel
+Aktenregister	Classeur
+Kontobuch	Livre de comptes
+Marmor	Marbre
+Nadelstreifen	Fines rayures
+Welthandel	Commerce mondial
+Plakatraster	Grille d’affiche
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Ne pas enregistrer
@@ -2517,6 +2546,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt : ligne avec les se
 Gantt: Heute-Linie ein/aus	Gantt : ligne d’aujourd’hui oui/non
 Gantt: Jahr ein/aus	Gantt : année oui/non
 Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
+„KW“ vor der Wochenzahl	« S » devant le numéro de semaine
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt : « S » devant le numéro de semaine oui/non
+Beschriftung der Kalenderwochen	Libellé des semaines calendaires
 Zoom beim Öffnen:	Zoom à l’ouverture :
 Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
@@ -2819,6 +2851,13 @@ Die Vorschau lässt sich nicht zeichnen	Impossible de dessiner l’aperçu
 „{}“ ist kein Datum	« {} » n’est pas une date
 Der Zeitraum endet vor seinem Beginn	La période se termine avant son début
 Keine Seite gewählt	Aucune page sélectionnée
+Alles (alle Ansichten)	Tout (toutes les vues)
+Alles (alle Seiten)	Tout (toutes les pages)
+Notizen und Details	Notes et détails
+Ansichten ohne Inhalt fallen weg.	Les vues sans contenu sont omises.
+Keine Ansicht gewählt	Aucune vue sélectionnée
+Keine Notizen, Kommentare, Links oder Anhänge in dieser Auswahl	Aucune note, aucun commentaire, lien ou pièce jointe dans cette sélection
+In dieser Auswahl gibt es nichts zu zeigen	Rien à afficher dans cette sélection
 Keine Aufgaben mit Datum in dieser Auswahl	Aucune tâche datée dans cette sélection
 Dateien wählen …	Choisir des fichiers …
 Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporte plusieurs fichiers de cartes mentales l’un après l’autre dans un dossier.
@@ -3094,13 +3133,13 @@ Eigenes Raster	Grille personnalisée
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Couleur du papier ou du canevas illimité
 Farbe drucken	Imprimer la couleur
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Format, dimensions et échelle sous la feuille ; non imprimé
-Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (Ctrl ou ⌘ suspend l’alignement)
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (⌘ + glisser suspend l’alignement)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espace libre autour de la carte : préréglages ou valeurs par côté
 Ganze Map am Raster ausrichten	Aligner toute la carte sur la grille
 Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
-Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	S’applique au déplacement libre. Ctrl ou ⌘ pendant le déplacement le suspend.
+Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	S’applique au déplacement libre. ⌘ + glisser le suspend.
 Gilt für alle vier Seiten; einzeln im Register Papierformat	Vaut pour les quatre côtés ; séparément dans l’onglet Format du papier
 Hauptlinien	Lignes principales
 Hellblau	Bleu clair
@@ -3186,7 +3225,7 @@ Füllung:	Remplissage :
 Ganze Map	Carte entière
 Hinzufügen »	Ajouter »
 Häufig verwendete Befehle	Commandes courantes
-Importieren/Exportieren ▾	Importer/Exporter ▾
+Importieren/Exportieren	Importer/Exporter
 Importiert: Symbolleiste und eigene Tastenkürzel	Importé : barre d’outils et raccourcis personnels
 Linienführung:	Tracé des lignes :
 Menüband reduzieren	Réduire le ruban
@@ -3295,6 +3334,170 @@ Symbole auflisten	Lister les symboles
 Bild speichern …	Enregistrer l’image …
 Schriftart …	Police …
 Absatz …	Paragraphe …
+Makros	Macros
+Makros auflisten	Lister les macros
+Makro aufzeichnen	Enregistrer une macro
+Makro aufzeichnen / Aufnahme beenden	Enregistrer une macro / arrêter l’enregistrement
+Aufzeichnen	Enregistrer
+Aufnahme beenden	Arrêter l’enregistrement
+Aufnahme beenden …	Arrêter l’enregistrement …
+Makro-Aufnahme beenden	Arrêter l’enregistrement de la macro
+Aufnahme verwerfen	Abandonner l’enregistrement
+Aufnahme verworfen	Enregistrement abandonné
+Weiter aufnehmen	Continuer l’enregistrement
+Makro speichern	Sauvegarder la macro
+Makro umbenennen	Renommer la macro
+Makro löschen	Supprimer la macro
+Makro ausführen	Exécuter la macro
+Ausführen	Exécuter
+Makros anzeigen …	Afficher les macros …
+Makro{}	Macro{}
+Name:	Nom :
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Enregistrement en cours : chaque modification est enregistrée.
+● Aufnahme: 1 Schritt	● Enregistrement : 1 étape
+● Aufnahme: {} Schritte	● Enregistrement : {} étapes
+Noch kein Schritt aufgezeichnet.	Aucune étape enregistrée pour l’instant.
+1 Schritt aufgezeichnet.	1 étape enregistrée.
+{} Schritte aufgezeichnet.	{} étapes enregistrées.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Modifications qui n’ont pas pu être enregistrées : {}
+1 Schritt: {}	1 étape : {}
+{} Schritte: {}	{} étapes : {}
+Ein Makro mit diesem Namen gibt es schon.	Une macro porte déjà ce nom.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Une macro répète les modifications enregistrées sur chaque sujet sélectionné.
+Noch keine Makros gespeichert.	Aucune macro sauvegardée pour l’instant.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Supprimer la macro « {} » ? Cette action est irréversible.
+Makro „{}“ ausgeführt	Macro « {} » exécutée
+Makro „{}“ ausgeführt ({} Themen)	Macro « {} » exécutée ({} sujets)
+Makro „{}“ gespeichert	Macro « {} » sauvegardée
+Makro „{}“ nicht gefunden	Macro « {} » introuvable
+Makro „{}“ gibt es schon	La macro « {} » existe déjà
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	aucun dossier pour les macros (définissez MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	Une macro est déjà en cours d’enregistrement
+Es wird gerade kein Makro aufgezeichnet	Aucune macro n’est en cours d’enregistrement
+Während der Aufnahme lässt sich kein Makro abspielen	Impossible d’exécuter une macro pendant l’enregistrement
+Kein Thema ausgewählt	Aucun sujet sélectionné
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	La macro est trop longue pour autant de sujets ({} étapes au maximum)
+Schritt {} ({}) geht hier nicht: {}	L’étape {} ({}) est impossible ici : {}
+in einem Makro nicht erlaubt	non autorisé dans une macro
+das Thema dafür fehlt	le sujet concerné est absent
+ein anderes Thema dafür fehlt	un autre sujet nécessaire est absent
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	La macro change de page et ne fonctionne donc que pour un sujet à la fois
+die Beziehung dafür fehlt	la relation concernée est absente
+ungültige Parameter	paramètres non valides
+Name des Makros fehlt	il manque le nom de la macro
+Das Makro hat keine Schritte	La macro n’a aucune étape
+höchstens {} Schritte je Makro	{} étapes au maximum par macro
+höchstens {} Makros	{} macros au maximum
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Étape {} : « {} » n’est pas autorisé dans une macro
+Schritt {}: `params` muss ein Objekt sein	Étape {} : `params` doit être un objet
+Die Makros werden zu groß (höchstens 4 MB)	Les macros deviennent trop volumineuses (4 Mo au maximum)
+{}: Datei zu groß	{} : fichier trop volumineux
+{}: kein gültiges JSON ({})	{} : JSON non valide ({})
+Schnelldruck	Impression rapide
+An „{}“ gesendet	Envoyé à « {} »
+Kein Drucker gefunden	Aucune imprimante trouvée
+Druckauftrag wird gesendet …	Envoi de la tâche d’impression …
+Sendet an „{}“	Envoie à « {} »
+Suche nach Druckern …	Recherche d’imprimantes …
+{} (Standard)	{} (par défaut)
+Kopien	Copies
+Beidseitig drucken	Imprimer en recto verso
+An langer Kante spiegeln	Retourner sur les bords longs
+An kurzer Kante spiegeln	Retourner sur les bords courts
+Papier im Drucker	Papier dans l’imprimante
+Wie die Seiten	Comme les pages
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Les pages plus grandes sont réduites au papier de l’imprimante.
+Im PDF-Programm öffnen …	Ouvrir dans le lecteur PDF …
+Ansehen und mit allen Einstellungen drucken	Consulter et imprimer avec tous les réglages
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	« {} » est absent : le système d’impression CUPS n’est pas installé.
+Das Drucksystem antwortet nicht.	Le système d’impression ne répond pas.
+PDF nicht lesbar: {}	PDF illisible : {}
+PDF-Seite ohne Größe	page PDF sans dimensions
+nichts zu drucken	rien à imprimer
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	L’imprimante ne propose pas ce papier. Choisissez-en un autre sous « Papier dans l’imprimante ».
+Dieser Drucker kann nicht beidseitig drucken.	Cette imprimante ne peut pas imprimer en recto verso.
+So viele Kopien nimmt der Drucker nicht auf einmal.	L’imprimante n’accepte pas autant de copies à la fois.
+Der Auftrag wurde abgebrochen.	La tâche d’impression a été annulée.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	Mindfrei a été installé comme paquet système. Téléchargez le nouveau paquet depuis la page des versions et installez-le comme la première fois.
+Der Installer wurde nicht fertig (Code {}). Protokoll: {}	Le programme d’installation n’a pas abouti (code {}). Journal : {}
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	Aucune somme de contrôle n’existe pour ce paquet. Rien n’a été installé.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	La somme de contrôle du paquet ne correspond pas. Rien n’a été installé.
+Der Download ist kein gültiges Paket.	Le téléchargement n’est pas un paquet valide.
+Menüband	Ruban
+Neuer Onlineshop	Nouvelle boutique en ligne
+Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Projet d’exemple : Affichage › Gantt montre le même plan sous forme de calendrier avec dépendances et jalons. Tout peut être modifié ou supprimé.
+Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Affichage › Gantt montre le calendrier de la page « Projet »
+Ziel: vor der Hauptsaison online	Objectif : en ligne avant la haute saison
+Projektauftrag abstimmen	Valider la charte de projet
+Markt und Wettbewerb analysieren	Analyser le marché et la concurrence
+Anforderungen aufnehmen	Recueillir les besoins
+Muss, Soll und Kann getrennt erfassen und je Anforderung eine Ansprechperson festhalten.	Distinguer l’indispensable, l’important et le facultatif, et noter un contact pour chaque besoin.
+Shopsystem auswählen	Choisir la solution e-commerce
+Kriterien: Kosten über fünf Jahre, Schnittstellen, Bedienung, Betrieb in der EU.	Critères : coût sur cinq ans, interfaces, facilité d’emploi, hébergement dans l’UE.
+Projekt freigegeben	Projet approuvé
+Konzept und Design	Conception et design
+Seitenstruktur und Nutzerwege	Structure du site et parcours
+Entwürfe für alle Seitentypen	Maquettes pour tous les types de page
+Klickbaren Prototyp testen	Tester le prototype cliquable
+Acht Testpersonen, fünf Aufgaben. Ergebnis: Die Kasse braucht einen Schritt weniger.	Huit testeurs, cinq tâches. Résultat : le paiement doit compter une étape de moins.
+Gestaltungsrichtlinien festlegen	Définir la charte graphique
+Design freigegeben	Design approuvé
+Server und Testumgebung einrichten	Installer le serveur et l’environnement de test
+Shopsystem installieren und anpassen	Installer et adapter la boutique
+Produktkatalog und Suche	Catalogue produits et recherche
+Warenkorb und Kasse	Panier et paiement
+Bestellen auch ohne Kundenkonto, höchstens drei Schritte bis zur Bestätigung.	Commande possible sans compte, trois étapes au plus jusqu’à la confirmation.
+Zahlungsarten anbinden	Intégrer les moyens de paiement
+Karte, Rechnung, Lastschrift und Sofortüberweisung. Die Freischaltung beim Anbieter dauert bis zu zwei Wochen.	Carte, facture, prélèvement et virement instantané. L’activation par le prestataire prend jusqu’à deux semaines.
+Warenwirtschaft und Versand anbinden	Relier la gestion des stocks et l’expédition
+Alle Funktionen fertig	Toutes les fonctions prêtes
+Inhalte und Recht	Contenus et juridique
+Produktfotos aufnehmen	Photographier les produits
+Produkttexte schreiben	Rédiger les fiches produits
+AGB, Widerruf und Datenschutz prüfen	Vérifier CGV, rétractation et confidentialité
+Auch Impressum, Cookie-Hinweis und Preisangaben prüfen lassen.	Faire vérifier aussi les mentions légales, le bandeau cookies et l’affichage des prix.
+Suchmaschinen: Titel, Texte, Weiterleitungen	Moteurs de recherche : titres, textes, redirections
+Test und Abnahme	Tests et recette
+Testfälle schreiben	Rédiger les cas de test
+Funktions- und Lasttest	Tests fonctionnels et de charge
+Ziel: 500 gleichzeitige Besuche ohne spürbare Verzögerung.	Objectif : 500 visites simultanées sans ralentissement sensible.
+Barrierefreiheit prüfen	Vérifier l’accessibilité
+Fehler beheben und nachtesten	Corriger les erreurs et retester
+Abnahme durch die Geschäftsführung	Validation par la direction
+Markteinführung	Lancement
+Newsletter und Anzeigen vorbereiten	Préparer la newsletter et les annonces
+Kundenservice schulen	Former le service client
+Livegang	Mise en ligne
+Betrieb eng begleiten	Suivre l’exploitation de près
+Auswertung und Abschlussbericht	Bilan et rapport final
+Ziele und Umfang	Objectifs et périmètre
+5000 Bestellungen im ersten Jahr	5000 commandes la première année
+Ein Drittel weniger Aufwand je Bestellung	Un tiers de travail en moins par commande
+Seiten laden in unter zwei Sekunden	Pages chargées en moins de deux secondes
+Im Umfang	Dans le périmètre
+1200 Produkte in drei Sprachen	1200 produits en trois langues
+Kundenkonto, Retouren, Gutscheine	Compte client, retours, bons d’achat
+Nicht im Umfang	Hors périmètre
+Kassen in den Filialen	Caisses des magasins
+Eigene App	Application dédiée
+Kosten in tausend Euro	Coûts en milliers d’euros
+Planung und Design	Planification et design
+Bereich	Domaine
+Geplant	Prévu
+Ausgegeben	Dépensé
+Gesamt	Total
+Entwicklung	Développement
+Konzept und Gestaltung	Conception et design
+Technik und Betrieb	Technique et exploitation
+Inhalte und Marketing	Contenus et marketing
+Produktdaten sind unvollständig	Données produits incomplètes
+Fehlende Daten wöchentlich mit dem Einkauf klären	Régler chaque semaine les données manquantes avec les achats
+Zahlungsanbieter schaltet zu spät frei	Activation tardive par le prestataire de paiement
+Antrag sofort stellen, zweiten Anbieter bereithalten	Faire la demande tout de suite, prévoir un second prestataire
+Ausfall in der Entwicklung	Absence dans l’équipe de développement
+Wissen teilen, Vertretung ist benannt	Partager les connaissances, remplaçant désigné
+Risiko	Risque
+betrifft	concerne
 Fußzeile: Datei · Seite	Pied de page : fichier · page
 Fußzeile entfernen	Supprimer le pied de page
 Seitenzahl unten in der Mitte	Numéro de page en bas au centre
@@ -3369,3 +3572,24 @@ Seite {seite} von {seiten}	Page {seite} sur {seiten}
 Jetzt ausrichten	Aligner maintenant
 Eigenschaften schließen	Fermer les propriétés
 Ast|Seite	Côté
+Formatvorlage	Style
+Formatvorlagen	Styles
+Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick	Tous les styles : police, taille, couleurs et cadre en un clic
+Formatvorlage|Standard	Normal
+Formatvorlage|Titel	Titre
+Formatvorlage|Überschrift	En-tête
+Formatvorlage|Markiert	Surligné
+Formatvorlage|Wichtig	Important
+Formatvorlage|Idee	Idée
+Formatvorlage|Frage	Question
+Formatvorlage|Zitat	Citation
+Formatvorlage|Eingerahmt	Encadré
+Formatvorlage|Erledigt	Terminé
+Zuletzt geöffnete Mindmaps	Cartes mentales récentes
+Zuletzt geöffnete Mindmaps merken und anzeigen	Mémoriser et afficher les cartes mentales récentes
+Liste leeren	Vider la liste
+Aus Liste entfernen	Retirer de la liste
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	Si l’option est désactivée, la liste disparaît partout et aucun nouveau fichier n’y est ajouté. « Vider la liste » supprime aussi les entrées existantes ; les fichiers eux-mêmes restent.
+Zuletzt geöffnet	Dernière ouverture
+Heute, {}	Aujourd’hui, {}
+Gestern, {}	Hier, {}

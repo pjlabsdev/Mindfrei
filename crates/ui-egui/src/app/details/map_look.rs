@@ -57,7 +57,7 @@ impl MapLook {
         ui.sys_checkbox(&mut self.colored, tr("Linien in Astfarbe statt grau"));
         ui.sys_checkbox(&mut self.rainbow, tr("Jeder Hauptast in eigener Farbe"));
         heading(ui, "Abstand");
-        ui.horizontal(|ui| {
+        syslook::field_row(ui, |ui| {
             ui.label(tr("Abstand zwischen den Punkten"));
             ui.add(Slider::new(&mut self.spacing, 40.0..=300.0).integer().suffix(" %"));
         });

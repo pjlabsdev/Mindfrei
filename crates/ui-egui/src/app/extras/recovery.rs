@@ -26,8 +26,11 @@ pub(super) fn process_alive(pid: u32) -> bool {
     }
     #[cfg(windows)]
     {
+        use std::os::windows::process::CommandExt;
+        // ohne aufblitzendes Konsolenfenster
         std::process::Command::new("tasklist")
             .args(["/FI", &format!("PID eq {pid}"), "/NH"])
+            .creation_flags(0x0800_0000)
             .output()
             .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains(&pid.to_string()))
     }
@@ -313,7 +316,8 @@ impl Mindfrei {
         }
     }
 
-    pub(in crate::app) fn restored(&mut self, s: Session, orig: &str) {
+    pub(in crate::app) fn restored(&mut self, mut s: Session, orig: &str) {
+        self.carry_recording(&mut s);
         self.s = s;
         self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(orig)) };
         self.s.dirty = true;

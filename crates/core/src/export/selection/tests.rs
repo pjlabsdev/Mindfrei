@@ -154,3 +154,70 @@ fn gantt_drops_pages_without_tasks() {
     assert!(!m.page_titles().contains(&"Leer".to_string()));
     assert_eq!(v.apply(&s.map, false).unwrap().0.page_count(), 3);
 }
+
+/// Ein Punkt mit allem, was auf der Map nur als Symbol steht.
+fn annotated() -> Map {
+    let mut m = Map::new("Plan");
+    m.nodes[0].note = "Notiz der Mitte".into();
+    let a = m.add_child(m.root, "Ast");
+    let png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    let n = &mut m.nodes[a];
+    n.set_attr(TAGS, Some("wichtig"));
+    n.attributes.push((COMMENT.into(), "Kim (2026-01-02): eins".into()));
+    n.attributes.push((COMMENT.into(), "Alex (2026-01-03): zwei".into()));
+    n.attributes.push(("Kosten".into(), "120".into()));
+    n.set_prop(P_ATTACH, Some("angebot.pdf:QUJD"));
+    n.image = Some(png.into());
+    m
+}
+
+#[test]
+fn documents_carry_comments_attachments_and_own_attributes() {
+    let m = annotated();
+    let unzip = |b: Vec<u8>, name: &str| {
+        let mut z = zip::ZipArchive::new(std::io::Cursor::new(b)).unwrap();
+        let mut s = Vec::new();
+        std::io::Read::read_to_end(&mut z.by_name(name).unwrap(), &mut s).unwrap();
+        s
+    };
+    let doc = |f: &str| crate::export::document(&m, f, Scope::Current, None).unwrap();
+    let texts = [
+        String::from_utf8(doc("md")).unwrap(),
+        String::from_utf8(doc("html")).unwrap(),
+        String::from_utf8(unzip(doc("docx"), "word/document.xml")).unwrap(),
+        String::from_utf8(unzip(doc("xlsx"), "xl/worksheets/sheet1.xml")).unwrap(),
+    ];
+    for (i, t) in texts.iter().enumerate() {
+        for want in ["Notiz der Mitte", "wichtig", "eins", "zwei", "angebot.pdf", "120"] {
+            assert!(t.contains(want), "{i}: {want} fehlt");
+        }
+        assert!(!t.contains("QUJD"), "{i}: Inhalt des Anhangs steht im Text");
+    }
+    assert!(unzip(doc("docx"), "word/media/image1.png").starts_with(b"\x89PNG"));
+    // weglassen geht weiterhin
+    let s = Selection { omit: vec![Part::Comments, Part::Attachments, Part::Images], ..Default::default() };
+    let t = crate::export::markdown(&s.apply(&m, true).unwrap().0);
+    assert!(!t.contains("eins") && !t.contains("angebot") && t.contains("120"));
+}
+
+#[test]
+fn json_keeps_every_comment() {
+    let m = annotated();
+    let back = crate::more::from_json_tree(&crate::more::json_tree(&m)).unwrap();
+    let ast = back.nodes.iter().find(|n| n.text == "Ast").unwrap();
+    assert_eq!(ast.comments().len(), 2);
+    assert_eq!(ast.attr("Kosten"), Some("120"));
+}
+
+#[test]
+fn view_all_and_lists_of_views() {
+    let s = Session::new(annotated());
+    let get = |p| Selection::from_params(&s, &p, Scope::Current);
+    let all = get(json!({"view": "all"})).unwrap();
+    assert!(all.unfold && all.scope == Scope::All && all.singles().len() == View::SINGLE.len());
+    let two = get(json!({"view": ["details", "map"]})).unwrap();
+    assert_eq!(two.singles().iter().map(|s| s.view).collect::<Vec<_>>(), [View::Map, View::Details]);
+    assert!(!two.unfold && two.scope == Scope::Current);
+    assert_eq!(get(json!({"view": "all", "pages": "current", "unfold": false})).unwrap().scope, Scope::Current);
+    assert!(get(json!({"view": []})).is_err() && get(json!({"view": ["nix"]})).is_err());
+}

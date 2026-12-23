@@ -31,13 +31,30 @@ pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.");
 }
 
+/// Datei › Optionen › Allgemein: zuletzt geöffnete Mindmaps ein- und ausschalten.
+pub(super) fn opt_recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    section(ui, k, "Zuletzt geöffnete Mindmaps");
+    ui.sys_checkbox(&mut app.beh.recent_on, crate::i18n::tr("Zuletzt geöffnete Mindmaps merken und anzeigen"));
+    crate::app::syslook::field_row(ui, |ui| {
+        ui.add_enabled_ui(app.beh.recent_on, |ui| {
+            ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
+            crate::app::syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 64.0, |d| d);
+        });
+        ui.add_space(12.0);
+        if ui.add_enabled(!app.recent.is_empty(), egui::Button::new(crate::i18n::tr("Liste leeren"))).clicked() {
+            app.clear_recent();
+        }
+    });
+    hint(ui, k, "Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.");
+}
+
 /// Datei › Optionen › Allgemein: Infotexte unter der Maus, für Schaltflächen und Symbole getrennt.
 pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Infotexte");
     ui.sys_checkbox(&mut app.beh.tip_buttons, crate::i18n::tr("Infotext über Schaltflächen mit Beschriftung zeigen"));
     ui.sys_checkbox(&mut app.beh.tip_icons, crate::i18n::tr("Infotext über Symbolen ohne Beschriftung zeigen"));
     ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             ui.label(crate::i18n::tr("Erscheint nach"));
             crate::app::syslook::spin(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 64.0, |d| d.max_decimals(1));
             ui.label(crate::i18n::tr("Sekunden"));
@@ -85,7 +102,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.beh.image_edge = if shrink { crate::media::MAX_EMBED_EDGE } else { 0 };
     }
     if shrink {
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             ui.label(crate::i18n::tr("Längste Seite höchstens"));
             crate::app::syslook::spin(ui, &mut app.beh.image_edge, 200..=8000, 100.0, 78.0, |d| d);
             ui.label(crate::i18n::tr("Pixel"));
@@ -94,13 +111,10 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.");
 }
 
-/// Datei › Optionen › Erweitert: zuletzt verwendete Dateien und Rückgängig.
+/// Datei › Optionen › Erweitert: Rückgängig.
 pub(super) fn opt_advanced_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Anzeige und Verlauf");
     egui::Grid::new("opt_history").num_columns(2).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
-        ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
-        crate::app::syslook::spin(ui, &mut app.beh.recent_max, 0..=50, 1.0, 64.0, |d| d);
-        ui.end_row();
         ui.label(crate::i18n::tr("Schritte für Rückgängig:"));
         crate::app::syslook::spin(ui, &mut app.beh.undo_max, 10..=1000, 10.0, 70.0, |d| d);
         ui.end_row();

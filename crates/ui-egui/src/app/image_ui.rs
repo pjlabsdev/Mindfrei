@@ -1,6 +1,7 @@
 //! Bildwerkzeuge im Menüband (Einfügen › Bild, Register Bildformat) und Fenster „Bild zuschneiden“.
 
 use super::*;
+use crate::app::{icons::Icon, syslook::icon_item};
 use draw::Images;
 use egui::Ui;
 
@@ -54,18 +55,7 @@ impl Mindfrei {
         let key = |app: &Self| format!("{cmd}/{name}/{}/{}/{}", app.s.sel, app.s.undo.len(), app.s.undo.last().map_or("", |u| u.0.as_str()));
         let going = self.img_live.as_ref().is_some_and(|(k, t)| *k == key(self) && now - t < 1.0);
         self.s.quiet = going;
-        if going && !self.multi.is_empty() {
-            // `execute_many` legt immer einen Schritt an, daher einzeln
-            for id in self.targets() {
-                let mut p = params.clone();
-                p["id"] = json!(id);
-                if let Err(e) = self.s.execute(cmd, p) {
-                    self.status = e;
-                }
-            }
-        } else {
-            self.exec_sel(cmd, params);
-        }
+        self.exec_sel(cmd, params);
         self.s.quiet = false;
         self.img_live = Some((key(self), now));
     }
@@ -134,23 +124,23 @@ impl Mindfrei {
         let n = self.s.map.nodes[self.s.sel].clone();
         let clip = n.image.as_deref().is_some_and(|k| k.starts_with("clip:"));
         let embedded = n.image.as_deref().is_some_and(|k| k.starts_with("data:"));
-        if ui.button(tr("Bild ändern …")).clicked() {
+        if icon_item(ui, Icon::Image, "Bild ändern …", true).clicked() {
             self.run("node.imagePick");
             ui.close();
         }
         ui.separator();
         ui.add_enabled_ui(embedded, |ui| {
-            for (label, p) in [
-                ("Rechts drehen", json!({"rotate": 90})),
-                ("Links drehen", json!({"rotate": 270})),
-                ("Waagrecht spiegeln", json!({"flipH": true})),
-                ("Senkrecht spiegeln", json!({"flipV": true})),
+            for (icon, label, p) in [
+                (Icon::RotateRight, "Rechts drehen", json!({"rotate": 90})),
+                (Icon::RotateLeft, "Links drehen", json!({"rotate": 270})),
+                (Icon::Flip, "Waagrecht spiegeln", json!({"flipH": true})),
+                (Icon::Flip, "Senkrecht spiegeln", json!({"flipV": true})),
             ] {
-                if ui.button(tr(label)).clicked() {
+                if icon_item(ui, icon, label, embedded).clicked() {
                     self.exec_sel("image.transform", p);
                 }
             }
-            if ui.button(tr("Zuschneiden …")).clicked() {
+            if icon_item(ui, Icon::Crop, "Zuschneiden …", embedded).clicked() {
                 self.run("image.cropEdit");
                 ui.close();
             }
@@ -180,7 +170,7 @@ impl Mindfrei {
             }
         });
         ui.separator();
-        if ui.button(tr("Bild entfernen")).clicked() {
+        if icon_item(ui, Icon::Delete, "Bild entfernen", true).clicked() {
             self.exec_sel("node.image", json!({"file": null}));
             ui.close();
         }

@@ -175,6 +175,12 @@ fn incremental_routing_matches_full() {
         set_quick(true);
         let mut l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
         set_quick(false);
+        if l.provisional && k % 2 == 0 {
+            // auf einem anderen Thread, mit den Wegen dieses Threads als Ausgangspunkt
+            let job = Job::new(&l, &m);
+            std::thread::spawn(move || job.run()).join().unwrap().keep();
+            assert!(is_exact(&l, &m), "Schritt {k}: Ergebnis gilt für diese Lage");
+        }
         if l.provisional {
             crate::layout::reroute(&mut l, &m);
         }
@@ -235,6 +241,13 @@ fn border() {
     assert!((p.0 - 104.0).abs() < 0.01 && (p.1 - 10.0).abs() < 0.01);
 }
 
+/// Einfacher Bogen zwischen zwei Punkten ohne Hindernisse.
+fn default_arrow(a: Rect, b: Rect, busy_a: [bool; 4], busy_b: [bool; 4]) -> Curve {
+    use crate::router::{connect, End, Scene};
+    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false };
+    connect(&Scene { rects: &[], frames: &[], lines: &[] }, &end(a, busy_a, 0.0), &end(b, busy_b, 4.0), true).unwrap()[0]
+}
+
 /// Beziehungen treten in der Seitenmitte senkrecht aus und senkrecht wieder ein,
 /// nie an einer Ecke.
 #[test]
@@ -251,11 +264,23 @@ fn arrows_leave_and_enter_square() {
     // belegte Seite wird gemieden, auch wenn sie die kürzeste wäre
     let c = default_arrow(a, b, [false, true, false, false], f);
     assert!(c[0].0 < 120.0 - 0.01 || c[0].1 < 0.0 || c[0].1 > 30.0, "{c:?}");
-    // Hin und zurück liegen nicht aufeinander
-    let (ab, ba) = (default_arrow(a, r(400.0, 0.0, 120.0, 30.0), f, f), default_arrow(r(400.0, 0.0, 120.0, 30.0), a, f, f));
-    let mid = |c: &Curve| sample(c, 2)[1];
-    assert!((mid(&ab).1 - mid(&ba).1).abs() > 6.0, "{ab:?} {ba:?}");
     let c = default_arrow(a, r(0.0, 300.0, 120.0, 30.0), f, f);
     assert!((c[0].0 - 60.0).abs() <= 30.0 && (c[3].0 - 60.0).abs() <= 30.0, "{c:?}");
     assert!(c[0].1 >= 30.0 - 0.01 && c[3].1 <= 300.0, "{c:?}");
+}
+
+/// Hin- und Rückweg zwischen zwei Punkten liegen nicht aufeinander.
+#[test]
+fn there_and_back_are_separate() {
+    let mut m = Map::new("Mitte");
+    let (a, b) = (m.add_child(m.root, "Hin"), m.add_child(m.root, "Zurück"));
+    m.nodes[b].side = crate::model::Side::Left;
+    for (from, to) in [(a, b), (b, a)] {
+        m.arrows.push(crate::model::Arrow { from, to, label: String::new(), color: None, bend: None, look: None });
+    }
+    let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &|_, _| (80.0, 30.0));
+    let pts = |i: usize| arrow_path(&l, i).unwrap().iter().flat_map(|c| sample(c, 30)).collect::<Vec<P>>();
+    let (there, back) = (pts(0), pts(1));
+    let near = there.iter().filter(|p| back.iter().any(|q| (p.0 - q.0).hypot(p.1 - q.1) < 5.0)).count();
+    assert!(near * 5 < there.len(), "{near} von {}", there.len());
 }

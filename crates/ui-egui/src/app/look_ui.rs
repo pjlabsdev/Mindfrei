@@ -35,7 +35,11 @@ impl Mindfrei {
         });
         crate::app::syslook::menu_head(ui, tr("Muster"));
         ui.horizontal_wrapped(|ui| {
-            for (id, label) in [("none", "Keines"), ("dots", "Punkte"), ("lines", "Linien"), ("grid", "Kästchen"), ("paper", "Papier"), ("linen", "Leinen"), ("diagonal", "Schräg"), ("waves", "Wellen"), ("herringbone", "Fischgrät"), ("triangles", "Dreiecke"), ("crosses", "Kreuze")] {
+            for (id, label) in [("none", "Keines"), ("design", "Vom Design"), ("dots", "Punkte"), ("lines", "Linien"), ("grid", "Kästchen"), ("paper", "Papier"), ("linen", "Leinen"), ("diagonal", "Schräg"), ("waves", "Wellen"), ("herringbone", "Fischgrät"), ("triangles", "Dreiecke"), ("crosses", "Kreuze")] {
+                // „Vom Design“ gibt es nur, wenn das Design einen eigenen Hintergrund hat
+                if id == "design" && st.design.and_then(mindfrei_core::edraw::own::motif).is_none() {
+                    continue;
+                }
                 let on = st.texture.as_deref().unwrap_or("none") == id;
                 if ui.selectable_label(on, tr(label)).clicked() {
                     self.exec("style.canvas", json!({"texture": id}));

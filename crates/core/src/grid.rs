@@ -182,8 +182,13 @@ pub fn align(map: &mut Map, setup: &GridSetup, spots: &[Spot], ids: Option<&[Nod
         rects(s).for_each(|r| settled.add(r, shifted(r, total)));
         let own = (total.0 - inherited.0, total.1 - inherited.1);
         if own.0.abs() > 0.01 || own.1.abs() > 0.01 {
-            let o = map.nodes[s.id].offset.unwrap_or_default();
-            map.nodes[s.id].offset = Some((o.0 + own.0, o.1 + own.1));
+            let root = map.root;
+            let n = &mut map.nodes[s.id];
+            // ein freies Thema trägt seine Lage selbst (gilt nur direkt unter dem zentralen Thema)
+            let free = n.free.is_some() && n.parent == Some(root);
+            let o = if free { n.free } else { n.offset }.unwrap_or_default();
+            let at = Some((o.0 + own.0, o.1 + own.1));
+            if free { n.free = at } else { n.offset = at }
             moved += 1;
         }
     }

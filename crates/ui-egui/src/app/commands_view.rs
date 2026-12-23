@@ -30,10 +30,11 @@ impl Mindfrei {
             "view.paperDark" => self.canvas_mode = CanvasMode::Dark,
             "view.paperUi" => self.canvas_mode = CanvasMode::FollowUi,
             // in der Gantt-Ansicht wirkt der Zoom auf die Zeitskala
-            "view.fit" | "view.zoom100" if self.view == View::Gantt => self.gantt.day_w = 0.0,
+            "view.fit" if self.view == View::Gantt => self.gantt.day_w = 0.0,
+            "view.zoom100" if self.view == View::Gantt => self.set_view_zoom(1.0),
             "view.zoomIn" if self.view == View::Gantt => self.gantt_zoom(1.25),
             "view.zoomOut" if self.view == View::Gantt => self.gantt_zoom(0.8),
-            "view.fit" => self.fit_next = true,
+            "view.fit" => (self.fit_next, self.fit_grow) = (true, true),
             "view.zoomIn" => self.zoom = (self.zoom * 1.2).min(4.0),
             "view.zoomOut" => self.zoom = (self.zoom / 1.2).max(0.15),
             "view.zoom100" => {
@@ -55,6 +56,10 @@ impl Mindfrei {
             }
             "file.new" => self.request(Pending::Template(0)),
             "file.open" => self.request(Pending::Open),
+            "file.recent" => {
+                self.commit_edit();
+                self.backstage = Some(backstage::Page::Open);
+            }
             "file.save" => {
                 self.save(false);
             }
@@ -75,6 +80,8 @@ impl Mindfrei {
             "file.export.html" => self.export("html"),
             #[cfg(not(target_arch = "wasm32"))]
             "file.print" if self.backstage == Some(backstage::Page::Print) => self.print(),
+            #[cfg(not(target_arch = "wasm32"))]
+            "file.quickPrint" => self.quick_print(),
             // Tastenkürzel und Menü zeigen wie in Word zuerst Auswahl und Vorschau
             "file.print" => {
                 self.commit_edit();
@@ -185,6 +192,7 @@ impl Mindfrei {
             other if self.run_slides(other) => {}
             other if self.run_page_tools(other) => {}
             other if self.run_tool(other) => {}
+            other if self.run_macro(other) => {}
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}
             other if self.run_review(other) => {}

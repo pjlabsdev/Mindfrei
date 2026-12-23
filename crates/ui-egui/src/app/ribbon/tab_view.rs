@@ -1,6 +1,8 @@
 //! Register Ansicht, Folien und Hilfe.
 
 use super::*;
+use crate::app::sheet_ui::office::{self, Lead};
+use crate::i18n::tr;
 
 pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Gruppen wie im Register Ansicht von Word: Ansichten, Fokus, Dunkler Modus, Anzeigen, Zoom
@@ -32,7 +34,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Zen, "Zen-Modus", "Ablenkungsfrei im Vollbild (F11, Esc beendet)", app.zen, true).clicked() {
                 app.run("view.zen");
             }
-            if small(ui, k, Icon::Ribbon, "Menüband minimieren", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
+            if small(ui, k, Icon::Ribbon, "Menüband", "Nur die Register zeigen (Doppelklick auf ein Register)", false, true).clicked() {
                 app.ribbon_collapsed = true;
             }
         });
@@ -72,30 +74,37 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if check(ui, "Jahr", "Gantt: Zeile mit dem Jahr über den Monaten", g.year) {
                     app.run("view.ganttYear");
                 }
-                if check(ui, "Kalenderwochen", "Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)", g.weeks) {
-                    app.run("view.ganttWeeks");
-                }
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 0.0;
+                    if check(ui, "Wochen", "Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)", g.weeks) {
+                        app.run("view.ganttWeeks");
+                    }
+                    week_menu(app, ui, k);
+                });
             });
         }
     });
     let open = group_launch(ui, k, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", |ui| {
-        if big(ui, k, Icon::Zoom, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", false, true).clicked() {
+        // Gliederung, Kanban und Brainstorming haben keinen Zoom
+        let now = app.view_zoom();
+        let on = now.is_some();
+        if big(ui, k, Icon::Zoom, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", false, on).clicked() {
             app.run("dialog.zoom");
         }
-        if big(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", app.zoom * 100.0)]), false, true).clicked() {
+        if big(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on).clicked() {
             app.run("view.zoom100");
         }
-        if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, true).clicked() {
+        if big(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on).clicked() {
             app.run("view.fit");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, true).clicked() {
+            if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.view == View::Map).clicked() {
                 app.run("view.selection");
             }
-            if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, true).clicked() {
+            if small(ui, k, Icon::ZoomIn, "Vergrößern", &keys("Vergrößern (⌘+)"), false, on).clicked() {
                 app.run("view.zoomIn");
             }
-            if small(ui, k, Icon::ZoomOut, "Verkleinern", &keys("Verkleinern (⌘-)"), false, true).clicked() {
+            if small(ui, k, Icon::ZoomOut, "Verkleinern", &keys("Verkleinern (⌘-)"), false, on).clicked() {
                 app.run("view.zoomOut");
             }
         });
@@ -117,6 +126,24 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             }
         });
+    });
+    group(ui, k, "Makros", |ui| {
+        let on = app.s.recorder.is_some();
+        let b = big_menu(ui, k, Icon::Macro, "Makros", "Änderungen aufzeichnen und an anderen Themen wiederholen", on, true);
+        let opened = b.clicked();
+        crate::app::syslook::popup(&b).show(|ui| app.macro_menu(ui, k, opened));
+    });
+}
+
+/// Pfeil neben „Wochen“: „KW 52“ oder nur „52“.
+fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = menu_arrow(ui, k, "Beschriftung der Kalenderwochen");
+    keytips::register(ui.ctx(), tr("Beschriftung der Kalenderwochen"), b.rect);
+    crate::app::syslook::popup(&b).show(|ui| {
+        ui.set_width(220.0);
+        if office::menu_row(ui, k, Lead::None, tr("„KW“ vor der Wochenzahl"), "", app.gantt.week_label, app.gantt.weeks).clicked() {
+            app.run("view.ganttWeekLabel");
+        }
     });
 }
 

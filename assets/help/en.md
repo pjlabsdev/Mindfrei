@@ -51,12 +51,12 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
-- **Home:** Undo, Clipboard, Font, Paragraph and Editing.
+- **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
 - **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
 - **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
 - **Layout:** arrangement of the branches, shape and line style.
 - **Review:** spelling, word count, comments, versions and protection.
-- **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom and show settings.
+- **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom, show settings and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
@@ -84,7 +84,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Status bar and side panel
 
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
-- At the bottom right you find the zoom slider with the percentage.
+- At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
@@ -161,13 +161,13 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘0` (**Fit**) shows the whole map in the window.
 - **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
 - **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
-- In the settings you decide whether a map is fitted to the window when it opens.
+- In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘0` can enlarge small maps beyond that.
 
 ## Focus and Zen mode
 
 - **Focus** (`⌘⌥F`) shows only the selected branch. Another click shows everything again.
 - **Zen mode** (`F11`) hides everything except the map. `Esc` ends it.
-- **Minimize the ribbon** shows only the tab names.
+- **Ribbon** shows only the tab names.
 
 ## Light and dark
 
@@ -279,6 +279,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - Font color and highlight (fill color of the topic, also “No color”).
 - **Change case:** sentence case, lowercase, UPPERCASE, Capitalize Each Word, toggle case.
 - **Clear all formatting** (`⌃Space` for character formatting) resets the topic to the design.
+- **Styles** set font, size, colors and border with one click, for example **Heading**, **Highlight**, **Important** or **Done**. The arrow next to the tiles shows all ten; **Normal** returns the topic to the design.
 - Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing. **Decrease indent** and **Increase indent** move the topic one level up or down.
 
 ## Look of the topic (Topic Format tab)
@@ -337,11 +338,11 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Format** tab offers 55 design themes. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 82 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Choose another pattern or none under **Background**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
-**Colors** changes only the color scheme (51 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (78 to choose from); shapes and lines stay.
 
 ## Text of the whole map
 
@@ -413,9 +414,9 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
 - Tasks whose end has passed and that are not yet at 100 % appear in red (can be turned off in the same menu).
 - “WD” stands for working days (Monday to Friday).
-- **Export as table** saves the tasks with working days as CSV for spreadsheet programs.
+- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
-- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off.
+- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
 
 ## Brainstorming
 
@@ -423,7 +424,7 @@ Collect ideas quickly: type an idea into the **New idea** box and press `Enter`.
 
 ## Kanban
 
-Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. **Filter cards** shows only matching cards, **Sort** orders them.
+Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them.
 
 # Slides and presentation {#folien}
 
@@ -498,11 +499,13 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) shows recently used files and opens others. Mindfrei reads directly:
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
 - folder structures (**Info › Import folder structure**)
+
+When you open a Word file, headings and lists become topics, and normal paragraphs become the note of the topic above. Tables, pictures and links are kept.
 
 You can also drag files onto the window.
 
@@ -533,7 +536,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 - **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
-- **Office:** Word (outline with headings, notes and tasks), Excel (one row per topic), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
+- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
@@ -545,14 +548,22 @@ Mindfrei never overwrites the open map when exporting. If the target file alread
 
 Under **What to export** (**What to print** when printing) you set the content. The preview shows exactly the result:
 
-- **Content:** mind map, Gantt chart, outline or Kanban board. The view you are looking at is preselected.
+- **Content:** mind map, Gantt chart, outline, Kanban board, brainstorming, slides or **Notes and details**. The view you are looking at is preselected.
+- **Everything (all views):** outputs all views one after another, with all pages, all levels and expanded branches. You can clear individual views; views without content are left out. PDF and printing give one document, images one file per page and view.
+- **Notes and details:** the full text of notes, comments, links, attachments (names) and custom attributes. The map only shows symbols for them.
 - **Scope** and **Levels:** everything or only selected branches, if you like only down to a certain level.
 - **Period** and **Timeline:** only for the Gantt chart. It then shows the tasks that fall into the period.
 - **Include:** leave out notes, comments, tasks, tags, links, images and more one by one.
 
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** opens the system's print dialog, **Save as PDF** creates a PDF with the same settings. Press `⌘P` there once more to go straight to the system's print preview.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer. Below it you set the printer, copies, two-sided printing and the paper in the printer. Pages larger than that paper are scaled down.
+
+**Open in the PDF viewer …** shows the pages in the system's program, where all settings of the printer are available. `⌘P` does the same when the print page is already open.
+
+**Save as PDF** creates a PDF with the same settings.
+
+**Quick print** in the **⋯** menu of the title bar prints one copy without the detour via the print page, on the printer you chose last.
 
 # Find, replace, spelling {#suchen}
 
@@ -572,14 +583,14 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
+- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
 - **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default). Also: what dragging the central topic moves, what copying includes, and how copied topics and images are pasted.
 - **Saving and recovery:** AutoSave and the crash recovery interval.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the number of recent files (0 to 50) and the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
+- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
 
 **All settings to default** sets everything back.
 
@@ -597,9 +608,23 @@ Under **Help › Keyboard shortcuts** (or in the settings under “Keyboard shor
 
 Every action in Mindfrei is a named command, for example `node.addChild`, `edit.paste` or `file.export`. Ribbon, keyboard shortcuts, KeyTips and command search call the same commands as the command line.
 
+## Macros
+
+A macro records changes and repeats them on other topics, for example a certain formatting or a fixed set of subtopics.
+
+1. Select a topic and choose **View › Macros › Record macro**.
+2. Make the changes. The status bar shows how many steps have been recorded.
+3. Click the indicator in the status bar, enter a name and save.
+
+To play it back, select the topics and click the macro in the **Macros** menu. It runs for every selected topic, and a single undo takes everything back. If a step does not work on a topic, the map stays unchanged.
+
+- Everything that changes the map is recorded: new topics, texts, formats and moved topics. Opening, saving and exporting are not.
+- **View macros …** opens the list for running, renaming and deleting.
+- On the command line: `mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'`.
+
 ## mindfrei-cli
 
-The `mindfrei-cli` program comes with every package: next to the program on Windows and Linux, in `/Applications/Mindfrei.app/Contents/MacOS/` on the Mac. Examples:
+The `mindfrei-cli` program comes with every package: next to the program on Windows and Linux, in `/Applications/Mindfrei.app/Contents/MacOS/` on the Mac. The AppImage runs it with `cli` as the first word, for example `./mindfrei-linux-x86_64.AppImage cli commands`. Examples:
 
 - `mindfrei-cli commands` lists all commands.
 - `mindfrei-cli new plan.mm "Project" 1` creates a new map from template 1.
@@ -627,6 +652,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 - **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Format › Canvas**.
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
+- **Windows warns about the installer.** It is not signed. Choose “More info” and then “Run anyway”.
 - **I cannot find a feature.** Press `Alt+Q` and type its name.
 
 ## Working safely
@@ -638,3 +664,5 @@ The assistant works on the saved file, not in the open window. If it or another 
 ## Updates
 
 **Help › Check for updates** looks for a new version on GitHub and installs it. In the settings you can turn on the check at startup (once a day).
+
+Before installing, Mindfrei compares the download with the published checksum. If it does not match, everything stays as it is. If you installed Mindfrei as a deb or rpm package on Linux, the window only announces the new version: download the package from the release page.

@@ -52,9 +52,27 @@ pub(super) fn open_with_system(path: &std::path::Path) {
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg(path).spawn();
     #[cfg(target_os = "windows")]
-    let _ = std::process::Command::new("cmd").args(["/C", "start", ""]).arg(path).spawn();
+    shell_open(path);
     #[cfg(all(unix, not(target_os = "macos")))]
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+}
+
+/// Öffnet eine Datei mit dem zugeordneten Programm. Nicht über `cmd /C start`: dort hätten
+/// Zeichen wie `&` oder `%` im Dateinamen eine eigene Bedeutung.
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+fn shell_open(path: &std::path::Path) {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(hwnd: *mut std::ffi::c_void, verb: *const u16, file: *const u16, args: *const u16, dir: *const u16, show: i32) -> *mut std::ffi::c_void;
+    }
+    let wide = |s: &std::ffi::OsStr| s.encode_wide().chain(Some(0)).collect::<Vec<u16>>();
+    let (verb, file) = (wide("open".as_ref()), wide(path.as_os_str()));
+    // SAFETY: beide Zeichenketten sind mit 0 abgeschlossen und leben bis nach dem Aufruf.
+    unsafe {
+        ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 1);
+    }
 }
 
 /// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.
@@ -357,43 +375,4 @@ pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
         UI_FONT.with(|c| c.set(Some(f.name)));
     }
     ctx.set_fonts(fonts);
-}
-
-pub(super) fn welcome_map() -> Map {
-    let mut m = Map::new("Mindfrei");
-    let a = m.add_child(m.root, crate::i18n::tr("Loslegen"));
-    for t in [
-        crate::i18n::tr("Tab – Unterpunkt anlegen"),
-        crate::i18n::tr("Enter – Nachbarpunkt anlegen"),
-        crate::i18n::tr("Lostippen, F2 oder Doppelklick – Text ändern"),
-        crate::i18n::tr("Leertaste – ein- und ausklappen"),
-        crate::i18n::tr("Entf – Punkt löschen"),
-    ] {
-        m.add_child(a, t);
-    }
-    let b = m.add_child(m.root, crate::i18n::tr("Dateien"));
-    for t in [
-        crate::i18n::tr(".mm-Format, kompatibel mit Freeplane und FreeMind"),
-        crate::i18n::tr("Export als Markdown, OPML und SVG"),
-        &keys("⌘S speichern, ⌘O öffnen"),
-    ] {
-        m.add_child(b, t);
-    }
-    let c = m.add_child(m.root, crate::i18n::tr("Ansicht"));
-    for t in [
-        crate::i18n::tr("Mindmap, logisches Diagramm, Organigramm"),
-        crate::i18n::tr("Themen: Papier, Nacht, Klar"),
-        &keys("⌘ + Mausrad zoomen, Fläche ziehen verschiebt"),
-    ] {
-        m.add_child(c, t);
-    }
-    let d = m.add_child(m.root, crate::i18n::tr("Gestalten"));
-    let h = m.add_child(d, crate::i18n::tr("Markierungen in Farbe"));
-    m.nodes[h].background = Some("#f7dcdc".into());
-    let n = m.add_child(d, crate::i18n::tr("Notizen an jedem Punkt"));
-    m.nodes[n].note = crate::i18n::tr("Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.").into();
-    let l = m.add_child(d, crate::i18n::tr("Klick auf das Link-Zeichen öffnet den Link"));
-    m.nodes[l].link = Some("https://github.com/pjlabsdev/Mindfrei".into());
-    m.add_child(d, crate::i18n::tr("Punkte per Ziehen umhängen"));
-    m
 }

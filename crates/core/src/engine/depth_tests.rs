@@ -53,4 +53,12 @@ fn too_deep_inner() {
     s.sel = leaf;
     assert!(s.execute("node.addChild", json!({"text": "zu tief"})).is_err());
     assert_eq!(s.map.max_depth(), crate::model::MAX_DEPTH);
+    // Unter mehreren Punkten scheitert nur dieser, und zwar erst, nachdem der neue schon angelegt war.
+    let (a, b) = (s.map.add_child(s.map.root, "A"), s.map.add_child(s.map.root, "B"));
+    let before = s.map.clone();
+    assert_eq!(s.execute_many(&[a, leaf, b], "node.addChild", json!({"text": "neu"})), Ok(2));
+    assert_eq!([a, leaf, b].map(|n| s.map.nodes[n].children.len()), [1, 0, 1]);
+    assert_eq!((s.map.nodes.len(), s.undo.len(), s.quiet, s.bundled), (before.nodes.len() + 2, 1, false, false));
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.map == before);
 }

@@ -287,7 +287,6 @@ Neue Maps	Novos mapas
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Exemplo: o mapa mental organiza as ideias.
 Einstellungen zurückgesetzt	Configurações redefinidas
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	As alterações não salvas são copiadas neste intervalo para recuperação após uma falha.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	Mais idiomas: adicionar um catálogo assets/i18n/<código>.tsv (alemão, tradução).
 Unterpunkt anlegen	Adicionar subtópico
 Nachbarpunkt anlegen	Adicionar tópico irmão
 F2, Doppelklick, lostippen	F2, duplo clique, começar a digitar
@@ -318,7 +317,7 @@ Befehl suchen …	Pesquisar comando …
 Details, Quellen, Gedanken …	Detalhes, fontes, ideias …
 Beschriftung	Rótulo
 mit Komma trennen	separar com vírgulas
-JJJJ-MM-TT	AAAA-MM-DD
+TT.MM.JJJJ	DD/MM/AAAA
 Einklappen	Recolher
 Ausklappen	Expandir
 Map	mapa
@@ -500,7 +499,7 @@ Kompakt für Webseiten	Compacto para sites
 Word (.docx)	Word (.docx)
 Gliederung mit Überschriften, Listen, Notizen und Aufgaben	Esquema com títulos, listas, notas e tarefas
 Excel (.xlsx)	Excel (.xlsx)
-Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags	Uma linha por tópico com nível, número, nota, link, tarefa e etiquetas
+Alle Punkte als Liste, Gantt-Diagramm oder Kanban-Tafel	Todos os tópicos em lista, gráfico de Gantt ou quadro Kanban
 PowerPoint (.pptx)	PowerPoint (.pptx)
 Titelfolie, Bild der Map und eine Folie je Hauptast	Slide de título, imagem do mapa e um slide por tópico principal
 Für XMind 2020 und neuer	Para XMind 2020 e mais recente
@@ -1141,7 +1140,6 @@ Keine Verbindung zu GitHub: {}	Sem conexão com o GitHub: {}
 unerwartete Antwort von GitHub	resposta inesperada do GitHub
 Download fehlgeschlagen: {}	Falha no download: {}
 Download unvollständig ({} von {} Bytes)	Download incompleto ({} de {} bytes)
-Download ist kein ZIP-Paket	o download não é um pacote ZIP
 unsicherer Pfad im Paket: {}	caminho inseguro no pacote: {}
 unsicherer Link im Paket: {}	link inseguro no pacote: {}
 Installationsort nicht gefunden	pasta de instalação não encontrada
@@ -1658,7 +1656,8 @@ Radierer	Borracha
 Leeren	Limpar
 Tabelle (.csv)	Tabela (.csv)
 Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tarefas com dias úteis em CSV para planilhas
-Aufgaben als Tabelle exportieren (.csv)	Exportar tarefas como tabela (.csv)
+Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tarefas com linha do tempo para o Excel ou em CSV para outras planilhas
+Aufgaben als Tabelle exportieren (Excel oder .csv)	Exportar tarefas como tabela (Excel ou .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marcar a tarefa selecionada como marco (losango)
 Als Tabelle exportieren …	Exportar como tabela …
 AT = Arbeitstage (Montag bis Freitag)	DU = dias úteis (segunda a sexta)
@@ -1700,8 +1699,8 @@ Tag setzen	Definir etiqueta
 Tag suchen	Procurar etiqueta
 offen, in Arbeit, erledigt	aberto, em curso, concluído
 Wann soll Mindfrei an diesen Punkt erinnern?	Quando deve o Mindfrei lembrar este tópico?
-JJJJ-MM-TT HH:MM	AAAA-MM-DD HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Introduza como AAAA-MM-DD HH:MM
+TT.MM.JJJJ HH:MM	DD/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Introduza como DD/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	O lembrete aparece enquanto o Mindfrei estiver aberto e entra na exportação de calendário (.ics).
 Erinnerung löschen	Eliminar lembrete
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Um tópico tem no máximo uma etiqueta de cada grupo, p. ex. Estado: aberto, em curso, concluído.
@@ -1844,6 +1843,36 @@ Cyber 2	Ciber 2
 Cyber 3	Ciber 3
 Cyber 4	Ciber 4
 Cyber 5	Ciber 5
+# Eigene, kreative Designvorlagen
+Kreativ	Criativos
+Vom Design	Do design
+Liniennetz	Mapa do metrô
+Sternbild	Constelação
+Buntglas	Vitral
+Platine	Placa de circuito
+Pinnwand	Quadro de cortiça
+Risodruck	Impressão riso
+Tiefsee	Mar profundo
+Herbarium	Herbário
+Leuchtreklame	Letreiro de néon
+Höhenlinien	Curvas de nível
+Faltpapier	Papel dobrado
+Kintsugi	Kintsugi
+Stickerei	Bordado
+Konstruktionsplan	Desenho técnico
+Pixelwelt	Mundo pixel
+# Eigene Designvorlagen für Geschäftliches
+Geschäftsbericht	Relatório anual
+Kennzahlen	Indicadores
+Meilensteine	Marcos
+Börsenkurs	Cotação da bolsa
+Skyline	Horizonte urbano
+Aktenregister	Pastas de arquivo
+Kontobuch	Livro-caixa
+Marmor	Mármore
+Nadelstreifen	Risca de giz
+Welthandel	Comércio mundial
+Plakatraster	Grade de cartaz
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
@@ -2517,6 +2546,9 @@ Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)	Gantt: linha com as seman
 Gantt: Heute-Linie ein/aus	Gantt: linha de hoje liga/desliga
 Gantt: Jahr ein/aus	Gantt: ano liga/desliga
 Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
+„KW“ vor der Wochenzahl	“S” antes do número da semana
+Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “S” antes do número da semana liga/desliga
+Beschriftung der Kalenderwochen	Rótulo das semanas do calendário
 Zoom beim Öffnen:	Zoom ao abrir:
 Animationen:	Animações:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
@@ -2819,6 +2851,13 @@ Die Vorschau lässt sich nicht zeichnen	Não é possível desenhar a visualizaç
 „{}“ ist kein Datum	“{}” não é uma data
 Der Zeitraum endet vor seinem Beginn	O período termina antes de começar
 Keine Seite gewählt	Nenhuma página selecionada
+Alles (alle Ansichten)	Tudo (todos os modos de exibição)
+Alles (alle Seiten)	Tudo (todas as páginas)
+Notizen und Details	Notas e detalhes
+Ansichten ohne Inhalt fallen weg.	Modos de exibição sem conteúdo são omitidos.
+Keine Ansicht gewählt	Nenhum modo de exibição selecionado
+Keine Notizen, Kommentare, Links oder Anhänge in dieser Auswahl	Não há notas, comentários, links nem anexos nesta seleção
+In dieser Auswahl gibt es nichts zu zeigen	Não há nada para mostrar nesta seleção
 Keine Aufgaben mit Datum in dieser Auswahl	Nenhuma tarefa com data nesta seleção
 Dateien wählen …	Escolher arquivos …
 Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta vários arquivos de mapas mentais, um após o outro, para uma pasta.
@@ -3094,13 +3133,13 @@ Eigenes Raster	Grade própria
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Cor do papel ou da área de trabalho ilimitada
 Farbe drucken	Imprimir cor
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, dimensões e escala abaixo da folha; não é impresso
-Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (Ctrl ou ⌘ suspende)
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (⌘ + arrastar suspende)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espaço livre em torno do mapa: predefinições ou valores próprios por lado
 Ganze Map am Raster ausrichten	Alinhar o mapa inteiro à grade
 Gemessen bei Maßstab 1:1	Medido na escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
-Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Vale ao mover livremente. Ctrl ou ⌘ ao arrastar suspende.
+Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Vale ao mover livremente. ⌘ + arrastar suspende.
 Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
 Hauptlinien	Linhas principais
 Hellblau	Azul-claro
@@ -3186,7 +3225,7 @@ Füllung:	Preenchimento:
 Ganze Map	Mapa inteiro
 Hinzufügen »	Adicionar »
 Häufig verwendete Befehle	Comandos mais usados
-Importieren/Exportieren ▾	Importar/Exportar ▾
+Importieren/Exportieren	Importar/Exportar
 Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra e atalhos próprios
 Linienführung:	Traçado das linhas:
 Menüband reduzieren	Recolher a faixa de opções
@@ -3295,6 +3334,170 @@ Symbole auflisten	Listar ícones
 Bild speichern …	Salvar imagem …
 Schriftart …	Fonte …
 Absatz …	Parágrafo …
+Makros	Macros
+Makros auflisten	Listar macros
+Makro aufzeichnen	Gravar macro
+Makro aufzeichnen / Aufnahme beenden	Gravar macro / parar a gravação
+Aufzeichnen	Gravar
+Aufnahme beenden	Parar a gravação
+Aufnahme beenden …	Parar a gravação …
+Makro-Aufnahme beenden	Parar a gravação da macro
+Aufnahme verwerfen	Descartar a gravação
+Aufnahme verworfen	Gravação descartada
+Weiter aufnehmen	Continuar gravando
+Makro speichern	Salvar macro
+Makro umbenennen	Renomear macro
+Makro löschen	Excluir macro
+Makro ausführen	Executar macro
+Ausführen	Executar
+Makros anzeigen …	Exibir macros …
+Makro{}	Macro{}
+Name:	Nome:
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Gravando: cada alteração é registrada.
+● Aufnahme: 1 Schritt	● Gravando: 1 passo
+● Aufnahme: {} Schritte	● Gravando: {} passos
+Noch kein Schritt aufgezeichnet.	Nenhum passo gravado ainda.
+1 Schritt aufgezeichnet.	1 passo gravado.
+{} Schritte aufgezeichnet.	{} passos gravados.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Alterações que não puderam ser gravadas: {}
+1 Schritt: {}	1 passo: {}
+{} Schritte: {}	{} passos: {}
+Ein Makro mit diesem Namen gibt es schon.	Já existe uma macro com este nome.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Uma macro repete as alterações gravadas em cada tópico selecionado.
+Noch keine Makros gespeichert.	Nenhuma macro salva ainda.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Excluir a macro “{}”? Isso não pode ser desfeito.
+Makro „{}“ ausgeführt	Macro “{}” executada
+Makro „{}“ ausgeführt ({} Themen)	Macro “{}” executada ({} tópicos)
+Makro „{}“ gespeichert	Macro “{}” salva
+Makro „{}“ nicht gefunden	Macro “{}” não encontrada
+Makro „{}“ gibt es schon	A macro “{}” já existe
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	nenhuma pasta para as macros (defina MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	Uma macro já está sendo gravada
+Es wird gerade kein Makro aufgezeichnet	Nenhuma macro está sendo gravada
+Während der Aufnahme lässt sich kein Makro abspielen	Não é possível executar macros durante a gravação
+Kein Thema ausgewählt	Nenhum tópico selecionado
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	A macro é longa demais para tantos tópicos (no máximo {} passos)
+Schritt {} ({}) geht hier nicht: {}	O passo {} ({}) não é possível aqui: {}
+in einem Makro nicht erlaubt	não permitido em uma macro
+das Thema dafür fehlt	falta o tópico correspondente
+ein anderes Thema dafür fehlt	falta outro tópico necessário
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	A macro muda de página, por isso só funciona com um tópico de cada vez
+die Beziehung dafür fehlt	falta a relação correspondente
+ungültige Parameter	parâmetros inválidos
+Name des Makros fehlt	falta o nome da macro
+Das Makro hat keine Schritte	A macro não tem passos
+höchstens {} Schritte je Makro	no máximo {} passos por macro
+höchstens {} Makros	no máximo {} macros
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Passo {}: “{}” não é permitido em uma macro
+Schritt {}: `params` muss ein Objekt sein	Passo {}: `params` deve ser um objeto
+Die Makros werden zu groß (höchstens 4 MB)	As macros estão grandes demais (no máximo 4 MB)
+{}: Datei zu groß	{}: arquivo grande demais
+{}: kein gültiges JSON ({})	{}: JSON inválido ({})
+Schnelldruck	Impressão rápida
+An „{}“ gesendet	Enviado para “{}”
+Kein Drucker gefunden	Nenhuma impressora encontrada
+Druckauftrag wird gesendet …	Enviando o trabalho de impressão …
+Sendet an „{}“	Envia para “{}”
+Suche nach Druckern …	Procurando impressoras …
+{} (Standard)	{} (padrão)
+Kopien	Cópias
+Beidseitig drucken	Imprimir frente e verso
+An langer Kante spiegeln	Virar na borda longa
+An kurzer Kante spiegeln	Virar na borda curta
+Papier im Drucker	Papel na impressora
+Wie die Seiten	Igual às páginas
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Páginas maiores são reduzidas ao papel da impressora.
+Im PDF-Programm öffnen …	Abrir no leitor de PDF …
+Ansehen und mit allen Einstellungen drucken	Ver e imprimir com todas as configurações
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta “{}”: o sistema de impressão CUPS não está instalado.
+Das Drucksystem antwortet nicht.	O sistema de impressão não responde.
+PDF nicht lesbar: {}	PDF ilegível: {}
+PDF-Seite ohne Größe	página PDF sem tamanho
+nichts zu drucken	nada para imprimir
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	A impressora não oferece este papel. Escolha outro em “Papel na impressora”.
+Dieser Drucker kann nicht beidseitig drucken.	Esta impressora não imprime frente e verso.
+So viele Kopien nimmt der Drucker nicht auf einmal.	A impressora não aceita tantas cópias de uma vez.
+Der Auftrag wurde abgebrochen.	O trabalho de impressão foi cancelado.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	O Mindfrei foi instalado como pacote do sistema. Baixe o novo pacote na página de versões e instale-o como da primeira vez.
+Der Installer wurde nicht fertig (Code {}). Protokoll: {}	O instalador não terminou (código {}). Registro: {}
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	Não há soma de verificação para este pacote. Nada foi instalado.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	A soma de verificação do pacote não confere. Nada foi instalado.
+Der Download ist kein gültiges Paket.	O download não é um pacote válido.
+Menüband	Faixa de opções
+Neuer Onlineshop	Nova loja virtual
+Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Projeto de exemplo: Exibir › Gantt mostra o mesmo plano como cronograma com dependências e marcos. Tudo pode ser alterado ou excluído.
+Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Exibir › Gantt mostra o cronograma da página “Projeto”
+Ziel: vor der Hauptsaison online	Meta: no ar antes da alta temporada
+Projektauftrag abstimmen	Definir o termo de abertura
+Markt und Wettbewerb analysieren	Analisar mercado e concorrência
+Anforderungen aufnehmen	Levantar requisitos
+Muss, Soll und Kann getrennt erfassen und je Anforderung eine Ansprechperson festhalten.	Separar o obrigatório, o importante e o opcional e anotar um contato para cada requisito.
+Shopsystem auswählen	Escolher o sistema da loja
+Kriterien: Kosten über fünf Jahre, Schnittstellen, Bedienung, Betrieb in der EU.	Critérios: custo em cinco anos, interfaces, facilidade de uso, hospedagem na UE.
+Projekt freigegeben	Projeto aprovado
+Konzept und Design	Conceito e design
+Seitenstruktur und Nutzerwege	Estrutura do site e jornadas
+Entwürfe für alle Seitentypen	Layouts para todos os tipos de página
+Klickbaren Prototyp testen	Testar o protótipo clicável
+Acht Testpersonen, fünf Aufgaben. Ergebnis: Die Kasse braucht einen Schritt weniger.	Oito participantes, cinco tarefas. Resultado: o checkout precisa de um passo a menos.
+Gestaltungsrichtlinien festlegen	Definir o guia de estilo
+Design freigegeben	Design aprovado
+Server und Testumgebung einrichten	Preparar servidor e ambiente de testes
+Shopsystem installieren und anpassen	Instalar e adaptar a loja
+Produktkatalog und Suche	Catálogo de produtos e busca
+Warenkorb und Kasse	Carrinho e checkout
+Bestellen auch ohne Kundenkonto, höchstens drei Schritte bis zur Bestätigung.	Pedidos também sem conta, no máximo três passos até a confirmação.
+Zahlungsarten anbinden	Integrar formas de pagamento
+Karte, Rechnung, Lastschrift und Sofortüberweisung. Die Freischaltung beim Anbieter dauert bis zu zwei Wochen.	Cartão, fatura, débito automático e transferência imediata. A liberação pelo provedor leva até duas semanas.
+Warenwirtschaft und Versand anbinden	Integrar estoque e envio
+Alle Funktionen fertig	Todas as funções prontas
+Inhalte und Recht	Conteúdo e jurídico
+Produktfotos aufnehmen	Fotografar os produtos
+Produkttexte schreiben	Escrever textos dos produtos
+AGB, Widerruf und Datenschutz prüfen	Revisar termos, devolução e privacidade
+Auch Impressum, Cookie-Hinweis und Preisangaben prüfen lassen.	Revisar também o aviso legal, o aviso de cookies e os preços.
+Suchmaschinen: Titel, Texte, Weiterleitungen	Buscadores: títulos, textos, redirecionamentos
+Test und Abnahme	Testes e aceitação
+Testfälle schreiben	Escrever casos de teste
+Funktions- und Lasttest	Testes funcionais e de carga
+Ziel: 500 gleichzeitige Besuche ohne spürbare Verzögerung.	Meta: 500 visitas simultâneas sem atraso perceptível.
+Barrierefreiheit prüfen	Verificar a acessibilidade
+Fehler beheben und nachtesten	Corrigir erros e retestar
+Abnahme durch die Geschäftsführung	Aprovação da diretoria
+Markteinführung	Lançamento
+Newsletter und Anzeigen vorbereiten	Preparar newsletter e anúncios
+Kundenservice schulen	Treinar o atendimento
+Livegang	Entrada no ar
+Betrieb eng begleiten	Acompanhar a operação de perto
+Auswertung und Abschlussbericht	Avaliação e relatório final
+Ziele und Umfang	Metas e escopo
+5000 Bestellungen im ersten Jahr	5000 pedidos no primeiro ano
+Ein Drittel weniger Aufwand je Bestellung	Um terço menos trabalho por pedido
+Seiten laden in unter zwei Sekunden	Páginas carregam em menos de dois segundos
+Im Umfang	No escopo
+1200 Produkte in drei Sprachen	1200 produtos em três idiomas
+Kundenkonto, Retouren, Gutscheine	Conta do cliente, devoluções, vales
+Nicht im Umfang	Fora do escopo
+Kassen in den Filialen	Caixas das lojas físicas
+Eigene App	Aplicativo próprio
+Kosten in tausend Euro	Custos em milhares de euros
+Planung und Design	Planejamento e design
+Bereich	Área
+Geplant	Previsto
+Ausgegeben	Gasto
+Gesamt	Total
+Entwicklung	Desenvolvimento
+Konzept und Gestaltung	Conceito e design
+Technik und Betrieb	Técnica e operação
+Inhalte und Marketing	Conteúdo e marketing
+Produktdaten sind unvollständig	Dados de produtos incompletos
+Fehlende Daten wöchentlich mit dem Einkauf klären	Resolver toda semana com compras os dados que faltam
+Zahlungsanbieter schaltet zu spät frei	Provedor de pagamento libera tarde
+Antrag sofort stellen, zweiten Anbieter bereithalten	Solicitar já e ter outro provedor pronto
+Ausfall in der Entwicklung	Ausência na equipe de desenvolvimento
+Wissen teilen, Vertretung ist benannt	Compartilhar conhecimento, substituto definido
+Risiko	Risco
+betrifft	afeta
 Fußzeile: Datei · Seite	Rodapé: arquivo · página
 Fußzeile entfernen	Remover rodapé
 Seitenzahl unten in der Mitte	Número de página embaixo ao centro
@@ -3369,3 +3572,24 @@ Seite {seite} von {seiten}	Página {seite} de {seiten}
 Jetzt ausrichten	Alinhar agora
 Eigenschaften schließen	Fechar propriedades
 Ast|Seite	Lado
+Formatvorlage	Estilo
+Formatvorlagen	Estilos
+Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick	Todos os estilos: fonte, tamanho, cores e borda com um clique
+Formatvorlage|Standard	Normal
+Formatvorlage|Titel	Título
+Formatvorlage|Überschrift	Cabeçalho
+Formatvorlage|Markiert	Destaque
+Formatvorlage|Wichtig	Importante
+Formatvorlage|Idee	Ideia
+Formatvorlage|Frage	Pergunta
+Formatvorlage|Zitat	Citação
+Formatvorlage|Eingerahmt	Com moldura
+Formatvorlage|Erledigt	Concluído
+Zuletzt geöffnete Mindmaps	Mapas mentais recentes
+Zuletzt geöffnete Mindmaps merken und anzeigen	Lembrar e mostrar os mapas mentais recentes
+Liste leeren	Limpar lista
+Aus Liste entfernen	Remover da lista
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	Quando desativado, a lista desaparece em todos os lugares e novos arquivos não são adicionados. “Limpar lista” também remove as entradas existentes; os arquivos permanecem.
+Zuletzt geöffnet	Última abertura
+Heute, {}	Hoje, {}
+Gestern, {}	Ontem, {}

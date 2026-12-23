@@ -2,6 +2,7 @@
 
 use super::super::icons::Icon;
 use super::super::ribbon::Tok;
+use super::super::syslook::icon_sub;
 use super::insert_menu::item;
 use super::*;
 use egui::Ui;
@@ -218,9 +219,7 @@ impl Mindfrei {
         entry(ui, Icon::Copy, "Kopieren", "edit.copy", true);
         entry(ui, Icon::Paste, "Einfügen", "edit.paste", !self.last_copy.is_empty());
         ui.separator();
-        let sub = |s: &str| format!("       {}", crate::i18n::tr(s));
-        ui.menu_button(format!("       {}", crate::i18n::trc("Register", "Einfügen")), |ui| {
-            crate::app::syslook::menu_style(ui);
+        icon_sub(ui, Some(Icon::CellsInsert), crate::i18n::trc("Register", "Einfügen"), |ui| {
             ui.set_min_width(230.0);
             entry(ui, Icon::ColLeft, "Spalten nach links einfügen", "table.colLeft", true);
             entry(ui, Icon::ColRight, "Spalten nach rechts einfügen", "table.colRight", true);
@@ -228,16 +227,14 @@ impl Mindfrei {
             entry(ui, Icon::RowBelow, "Zeilen unterhalb einfügen", "table.rowBelow", true);
             entry(ui, Icon::CellsInsert, "Zellen einfügen …", "table.insertCellsDialog", true);
         });
-        ui.menu_button(sub("Löschen"), |ui| {
-            crate::app::syslook::menu_style(ui);
+        icon_sub(ui, Some(Icon::TableDelete), "Löschen", |ui| {
             ui.set_min_width(200.0);
             entry(ui, Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true);
             entry(ui, Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true);
             entry(ui, Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true);
             entry(ui, Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true);
         });
-        ui.menu_button(sub("Auswählen"), |ui| {
-            crate::app::syslook::menu_style(ui);
+        icon_sub(ui, Some(Icon::Selection), "Auswählen", |ui| {
             ui.set_min_width(200.0);
             entry(ui, Icon::Selection, "Zelle auswählen", "table.selectCell", true);
             entry(ui, Icon::Selection, "Spalte auswählen", "table.selectCol", true);

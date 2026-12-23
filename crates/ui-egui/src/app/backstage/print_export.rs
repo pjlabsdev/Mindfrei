@@ -13,7 +13,11 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             // wie in Word: zuerst der Knopf, darunter die Einstellungen
             #[cfg(not(target_arch = "wasm32"))]
             {
-                if tile_row(ui, k, Icon::Print, "Drucken …", "Öffnet die Druckvorschau des Systems").clicked() {
+                if app.printer_block(ui, k) {
+                    out.close = true;
+                }
+                ui.add_space(12.0);
+                if tile_row(ui, k, Icon::Open, "Im PDF-Programm öffnen …", "Ansehen und mit allen Einstellungen drucken").clicked() {
                     app.run("file.print");
                     out.close = true;
                 }
@@ -177,7 +181,7 @@ pub(crate) const FILE_TYPES: [(&str, &[FileType]); 3] = [
         "Office-Dateitypen",
         &[
             ("docx", "Word-Dokument", "Gliederung mit Überschriften, Listen, Notizen und Aufgaben"),
-            ("xlsx", "Excel-Arbeitsmappe", "Eine Zeile je Punkt mit Ebene, Nummer, Notiz, Link, Aufgabe, Tags"),
+            ("xlsx", "Excel-Arbeitsmappe", "Alle Punkte als Liste, Gantt-Diagramm oder Kanban-Tafel"),
             ("pptx", "PowerPoint-Präsentation", "Titelfolie, Bild der Map und eine Folie je Hauptast"),
         ],
     ),

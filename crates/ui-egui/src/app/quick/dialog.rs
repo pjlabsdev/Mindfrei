@@ -175,7 +175,7 @@ impl Editor {
             }
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let b = ui.button(tr("Importieren/Exportieren ▾"));
+                let b = syslook::pane_menu(ui, tr("Importieren/Exportieren"));
                 syslook::popup(&b).show(|ui| {
                     if ui.button(tr("Anpassungsdatei importieren …")).clicked() {
                         self.import();
@@ -229,7 +229,7 @@ fn arrow(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, enabled: bool) -> bool {
 
 /// Umrandete Liste mit Rollbalken; `add(ui, zeile, breite)` zeichnet eine Zeile.
 /// Liefert die Oberkante.
-fn list(ui: &mut Ui, k: &Tok, id: &str, h: f32, n: usize, mut add: impl FnMut(&mut Ui, usize, f32)) -> f32 {
+pub(in crate::app) fn list(ui: &mut Ui, k: &Tok, id: &str, h: f32, n: usize, mut add: impl FnMut(&mut Ui, usize, f32)) -> f32 {
     let r = egui::Frame::new().fill(k.input_bg).stroke(Stroke::new(1.0, k.input_border)).inner_margin(2.0).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         egui::ScrollArea::vertical().id_salt(id).max_height(h).min_scrolled_height(h).auto_shrink([false, false]).show_rows(ui, ROW, n, |ui, range| {

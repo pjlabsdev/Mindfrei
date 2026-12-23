@@ -133,10 +133,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Exportieren",
             menu: &["Datei"],
             shortcut: None,
-            params: "{format: md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all|[1, 3] (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen), view?: map|gantt|outline|kanban (gezeichnete Ansicht; bei Dokumenten beschränkt gantt auf Aufgaben mit Datum), branches?: [Punkte] (nur diese Äste, ein einzelner als eigene Map), levels?: Zahl der Ebenen, unfold?: bool (eingeklappte Äste aufklappen), omit?: [notes|comments|tasks|tags|links|attachments|icons|images|callouts|relations], from?/to?: Datum und timeline?: [today|year|weeks] für das Gantt-Diagramm} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
+            params: "{format?: (sonst nach Endung von path) md|opml|html|mm|txt|docx|xlsx|pptx|xmind|mmap|json|km|ics|csv|enex|png|jpg|bmp|tiff|webp|gif|svg|pdf|eps|ps, path?: string, pages?: current|all|[1, 3] (Standard current; Bilder und SVG bei all: eine Datei je Seite mit -1, -2 … im Namen), overwrite?: bool (vorhandene nummerierte Dateien ersetzen), view?: all|map|gantt|outline|kanban|brainstorm|slides|details oder eine Liste davon (gezeichnete Ansicht; all = alle Ansichten nacheinander mit allen Seiten und aufgeklappten Ästen; details = Notizen, Kommentare, Links und Anhänge im Wortlaut; bei Dokumenten beschränkt gantt auf Aufgaben mit Datum), branches?: [Punkte] (nur diese Äste, ein einzelner als eigene Map), levels?: Zahl der Ebenen, unfold?: bool (eingeklappte Äste aufklappen), omit?: [notes|comments|tasks|tags|links|attachments|icons|images|callouts|relations], from?/to?: Datum und timeline?: [today|year|weeks] für das Gantt-Diagramm} – nie die geöffnete Datei selbst; ohne path kommt der Inhalt zurück (nur Textformate)",
             enabled: always,
             run: |s, p| {
-                let fmt = norm_format(str_param(p, "format").unwrap_or("md"));
+                // ohne Angabe gilt die Endung des Ziels, sonst stünde Markdown in einer .html oder .pdf
+                let ending = str_param(p, "path").map(std::path::Path::new).and_then(|p| p.extension()).map(|e| e.to_string_lossy().into_owned());
+                let fmt = norm_format(str_param(p, "format").or(ending.as_deref()).unwrap_or("md"));
                 let sel = export::Selection::from_params(s, p, export::Scope::Current)?;
                 let path = str_param(p, "path");
                 let parts = export_parts(s, &fmt, &sel)?;
@@ -178,6 +180,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if s.map.nodes[id].parent != Some(root) && !s.map.reparent(id, root) {
                 return Err("nicht möglich".into());
             }
+            // die Lage ist jetzt fest: eine frühere Verschiebung käme sonst noch dazu
+            s.map.nodes[id].offset = None;
             s.map.nodes[id].free = Some((x, y));
             Ok(json!({}))
         }),

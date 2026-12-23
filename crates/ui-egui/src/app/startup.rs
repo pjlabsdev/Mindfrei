@@ -12,6 +12,9 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_FARBEN").is_none() {
                 mindfrei_core::colors::set_file(dir.join("Farben.json"));
             }
+            if std::env::var_os("MINDFREI_MAKROS").is_none() {
+                mindfrei_core::macros::set_file(dir.join("Makros.json"));
+            }
         }
         let settings: Settings = cc
             .storage
@@ -46,9 +49,13 @@ impl Mindfrei {
         // auch im Browser, wo es den Export über den Kern nicht gibt
         #[cfg(target_arch = "wasm32")]
         engine::set_measurer(page_tools::measure_headless);
-        // Tests lesen und schreiben nie die eigenen Farben des angemeldeten Benutzers
+        // Tests lesen und schreiben nie die eigenen Farben und Makros des angemeldeten Benutzers
         #[cfg(test)]
-        mindfrei_core::colors::set_file(std::env::temp_dir().join(format!("mindfrei-test-farben-{}.json", std::process::id())));
+        {
+            let own = |name: &str| std::env::temp_dir().join(format!("mindfrei-test-{name}-{}.json", std::process::id()));
+            mindfrei_core::colors::set_file(own("farben"));
+            mindfrei_core::macros::set_file(own("makros"));
+        }
         install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -57,7 +64,7 @@ impl Mindfrei {
         let themes = theme::themes();
         settings.behaviour.apply();
         let mut app = Self {
-            s: Session::new(welcome_map()),
+            s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
             quick: settings.quick.clone(),
             quick_dlg: None,
@@ -72,6 +79,9 @@ impl Mindfrei {
             images: draw::ImageCache { ctx: Some(egui_ctx.clone()), ..Default::default() },
             multi: Default::default(),
             tools: Default::default(),
+            macros: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides, settings.print_paper.as_deref()),
             content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),
@@ -99,6 +109,7 @@ impl Mindfrei {
             pan: Vec2::ZERO,
             zoom: 1.0,
             fit_next: true,
+            fit_grow: false,
             center_on: None,
             view_root: None,
             ctx: Some(egui_ctx.clone()),
@@ -148,7 +159,7 @@ impl Mindfrei {
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
-            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, day_w: settings.gantt_day_w },
+            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, week_label: settings.gantt_week_label, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, day_w: settings.gantt_day_w },
             gantt_drag: None,
             gantt_links: Default::default(),
             gantt_view: Default::default(),
@@ -175,6 +186,7 @@ impl Mindfrei {
             drag_pos: None,
             show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
+            recent_times: settings.recent_times,
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
             confirm: false,
@@ -213,6 +225,8 @@ impl Mindfrei {
             lines_ppp: 0.0,
             widths: Default::default(),
             layout_cache: None,
+            routing: None,
+            routing_wait: measure::ROUTING_WAIT,
             sizes: Default::default(),
             formula_edit: None,
             tbl: Default::default(),
@@ -353,6 +367,8 @@ impl Mindfrei {
             s.spacing.item_spacing = vec2(8.0, 6.0);
             s.spacing.button_padding = vec2(10.0, 5.0);
             s.spacing.menu_margin = egui::Margin::same(6);
+            // Hinweise und Überschriften in Listen: 9 pt (Vorgabe) ist kaum lesbar
+            s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.5));
         });
     }
 

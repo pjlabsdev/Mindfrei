@@ -1,149 +1,180 @@
-//! Anschlüsse an Rechtecken und die öffentlichen Einstiege.
+//! Anschlüsse an Rechtecken und die Einstiege: Beziehung (`connect`) und Ast (`branch`).
 
 use super::*;
 
-pub(super) fn seg_dist(p: P, a: P, b: P) -> f32 {
-    seg_near(p, a, b).0
+/// Außenrichtung je Seite: links, rechts, oben, unten.
+pub(crate) const NORMALS: [P; 4] = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)];
+
+/// Aufschlag für eine Seite, an der Äste hängen.
+const BUSY: f32 = 110.0;
+/// Gerades Stück nach dem Anfang und vor der Pfeilspitze.
+const LEAD_OUT: f32 = 12.0;
+const LEAD_IN: f32 = 24.0;
+
+/// Ein Ende einer Beziehung.
+pub(crate) struct End {
+    pub rect: Rect,
+    /// Seiten, an denen Äste hängen
+    pub busy: [bool; 4],
+    /// Stellen am Rand, an denen schon Linien ansetzen
+    pub used: Vec<P>,
+    /// Abstand der Linie zum Rand (Platz für die Pfeilspitze)
+    pub gap: f32,
+    /// runder Punkt: nur nahe der Seitenmitte ansetzen, sonst hinge die Linie in der Luft
+    pub round: bool,
 }
 
-/// Seite von `r`, an der `p` liegt: 0 links, 1 rechts, 2 oben, 3 unten.
-pub(super) fn side_index(r: Rect, p: P) -> usize {
-    let c = r.center();
-    // außerhalb: Seite nach der Lage zur Mitte; innen: nächster Rand
-    let (dx, dy) = ((p.0 - c.0) / r.w.max(1.0), (p.1 - c.1) / r.h.max(1.0));
-    if !r.contains(p.0, p.1) {
-        return if dx.abs() >= dy.abs() { if dx < 0.0 { 0 } else { 1 } } else if dy < 0.0 { 2 } else { 3 };
+/// Mögliche Anschlussstelle.
+struct Slot {
+    at: P,
+    side: usize,
+    cost: f32,
+}
+
+/// Bis zu drei Stellen je Seite, die beste jeder Seite zuerst.
+fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
+    let c = e.rect.center();
+    let mut out = Vec::new();
+    for (side, n) in NORMALS.into_iter().enumerate() {
+        let flat = n.0 == 0.0;
+        // Abstand der Stellen, größter Versatz zur Mitte und Wunschstelle
+        let (gap, reach, want) = if flat {
+            let reach = e.rect.w * if e.round { 0.1 } else { 0.36 };
+            (12.0, reach, ((toward.0 - c.0) * 0.5).clamp(-reach * 0.6, reach * 0.6))
+        } else {
+            let reach = if e.round { e.rect.h * 0.1 } else { (e.rect.h * 0.5 - 5.0).max(0.0) };
+            (8.0, reach, 0.0)
+        };
+        let place = |o: f32| if flat { (c.0 + o, c.1 + n.1 * (e.rect.h / 2.0 + e.gap)) } else { (c.0 + n.0 * (e.rect.w / 2.0 + e.gap), c.1 + o) };
+        // wie viele Linien setzen an dieser Seite näher als `gap` an?
+        let taken = |p: P| e.used.iter().filter(|u| (if flat { u.0 - p.0 } else { u.1 - p.1 }).abs() < gap * 0.9 && (if flat { u.1 - p.1 } else { u.0 - p.0 }).abs() < 8.0).count();
+        let mut here: Vec<Slot> = (-6..=6)
+            .map(|k| want + k as f32 * gap)
+            .filter(|o| o.abs() <= reach.max(0.01))
+            .map(|o| {
+                let at = place(o);
+                // vor der Seite muss Platz für das gerade Stück sein
+                let stub = add(at, mul(n, LEAD_OUT + 4.0));
+                let shut = others.iter().any(|r| crate::route::seg_hits(at, stub, grow(*r, 1.0)));
+                Slot { at, side, cost: (o - want).abs() * 0.7 + taken(at) as f32 * 70.0 + if shut { 2500.0 } else { 0.0 } + if e.busy[side] { BUSY } else { 0.0 } }
+            })
+            .collect();
+        here.sort_by(|a, b| a.cost.total_cmp(&b.cost));
+        here.truncate(3);
+        out.extend(here);
     }
-    let d = [(p.0 - r.x).abs(), (r.right() - p.0).abs(), (p.1 - r.y).abs(), (r.bottom() - p.1).abs()];
-    (0..4).min_by(|&a, &b| d[a].total_cmp(&d[b])).unwrap_or(0)
+    out
 }
 
-pub(super) const NORMALS: [P; 4] = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)];
-
-/// Richtung senkrecht aus der Seite von `r`, an der `p` liegt (Anschluss wie an einem Port).
-pub(super) fn side_normal(r: Rect, p: P) -> P {
-    NORMALS[side_index(r, p)]
+/// Bogen zwischen zwei Anschlüssen: senkrecht heraus und senkrecht hinein.
+fn arc(s: P, n0: P, e: P, n1: P, wide: f32) -> Curve {
+    let k = (len(sub(e, s)) * wide).clamp(24.0, 220.0);
+    [s, add(s, mul(n0, k)), add(e, mul(n1, k)), e]
 }
 
-pub(super) fn same(a: Rect, b: Rect) -> bool {
-    (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() < 0.01 && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01
-}
-
-/// Schnittpunkt der Linie von der Mitte von `r` nach `toward` mit dem (leicht erweiterten) Rand.
-pub fn border_point(r: Rect, toward: P, gap: f32) -> P {
-    let c = r.center();
-    let (dx, dy) = (toward.0 - c.0, toward.1 - c.1);
-    if dx.abs() < 1e-3 && dy.abs() < 1e-3 {
-        return c;
-    }
-    let sx = if dx.abs() > 1e-3 { (r.w / 2.0 + gap) / dx.abs() } else { f32::INFINITY };
-    let sy = if dy.abs() > 1e-3 { (r.h / 2.0 + gap) / dy.abs() } else { f32::INFINITY };
-    let s = sx.min(sy);
-    (c.0 + dx * s, c.1 + dy * s)
-}
-
-/// Nächster Punkt am (um `gap` erweiterten) Rand von `r` zu `p` – dort setzt die Linie an,
-/// ohne quer über den Punkt oder seine Nachbarn zu laufen.
-pub(super) fn attach(r: Rect, p: P, gap: f32) -> P {
-    let g = grow(r, gap);
-    if !g.contains(p.0, p.1) {
-        return (p.0.clamp(g.x, g.right()), p.1.clamp(g.y, g.bottom()));
-    }
-    border_point(r, p, gap)
-}
-
-/// Stelle `p` am Rand von `r` in den mittleren Teil ihrer Seite rücken (keine Ecken).
-pub(super) fn mid_port(r: Rect, p: P, gap: f32, busy: [bool; 4]) -> P {
-    let mut k = side_index(r, p);
-    if busy[k] {
-        // nächste freie Seite (zuerst die quer liegenden)
-        let order: [usize; 3] = if k < 2 { [2, 3, 1 - k] } else { [0, 1, 5 - k] };
-        if let Some(&f) = order.iter().find(|&&o| !busy[o]) {
-            k = f;
+/// Beziehung zwischen zwei Punkten. `scene.rects` darf die beiden Punkte enthalten.
+/// Mit `simple` nur der beste einfache Bogen, ohne Wegsuche.
+pub(crate) fn connect(scene: &Scene, from: &End, to: &End, simple: bool) -> Option<Path> {
+    let others: Vec<Rect> = scene.rects.iter().copied().filter(|r| !same(*r, from.rect) && !same(*r, to.rect)).collect();
+    let index = LineIndex::new(scene.lines);
+    let own = [from.rect, to.rect];
+    let note = |p: &[Curve]| rate(p, &others, scene.frames, own, &index);
+    let (ca, cb) = (from.rect.center(), to.rect.center());
+    let (sa, sb) = (slots(from, cb, &others), slots(to, ca, &others));
+    // 1. einfache Bögen zwischen den besten Stellen je zweier Seiten, die schönsten zuerst
+    let best_of = |s: &[Slot]| -> Vec<usize> { (0..s.len()).filter(|&i| i == 0 || s[i - 1].side != s[i].side).collect() };
+    let mut arcs = Vec::new();
+    for &i in &best_of(&sa) {
+        for &j in &best_of(&sb) {
+            let (a, b) = (&sa[i], &sb[j]);
+            for wide in [0.3, 0.42, 0.58] {
+                let c = arc(a.at, NORMALS[a.side], b.at, NORMALS[b.side], wide);
+                arcs.push((a.cost + b.cost + shape(&dense(&[c])), a.cost + b.cost, c));
+            }
         }
     }
-    let n = NORMALS[k];
-    let c = r.center();
-    if n.0 != 0.0 {
-        let zone = (r.h * 0.2).min(6.0);
-        (if n.0 < 0.0 { r.x - gap } else { r.right() + gap }, p.1.clamp(c.1 - zone, c.1 + zone))
-    } else {
-        let zone = r.w * 0.25;
-        (p.0.clamp(c.0 - zone, c.0 + zone), if n.1 < 0.0 { r.y - gap } else { r.bottom() + gap })
+    arcs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut best: Option<(f32, bool, Path)> = None;
+    for (least, gates, c) in arcs {
+        if best.as_ref().is_some_and(|b| b.0 <= least) {
+            break;
+        }
+        let r = note(&[c]);
+        let total = r.total + gates;
+        if best.as_ref().is_none_or(|b| total < b.0) {
+            best = Some((total, r.clean, vec![c]));
+        }
     }
+    let direct = len(sub(cb, ca));
+    if simple || best.as_ref().is_some_and(|b| b.1 && b.0 < direct * 1.35 + 130.0) {
+        return best.map(|b| b.2);
+    }
+    // 2. Wegsuche und elastisches Band
+    let span = union(from.rect, to.rect);
+    let field = Field::new(grow(span, 120.0 + 0.3 * span.w.max(span.h)), scene);
+    let gates = |s: &[Slot], lead: f32, sign: f32| -> Vec<Gate> { s.iter().map(|s| Gate { at: add(s.at, mul(NORMALS[s.side], lead)), dir: mul(NORMALS[s.side], sign), cost: s.cost }).collect() };
+    let (starts, goals) = (gates(&sa, LEAD_OUT + 6.0, 1.0), gates(&sb, LEAD_IN + 2.0, -1.0));
+    if let Some((i, j, cells)) = search(&field, &starts, &goals) {
+        let (a, b) = (&sa[i], &sb[j]);
+        let mut poly = vec![a.at, starts[i].at];
+        // die äußeren Zellen liegen auf den geraden Stücken selbst
+        poly.extend(cells.iter().skip(1).take(cells.len().saturating_sub(2)));
+        poly.extend([goals[j].at, b.at]);
+        let walls: Vec<Rect> = others.iter().map(|r| grow(*r, CLEAR)).chain(own.iter().map(|r| grow(*r, 3.0))).chain(scene.frames.iter().copied()).collect();
+        for p in bands(&poly, (NORMALS[a.side], LEAD_OUT), (mul(NORMALS[b.side], -1.0), LEAD_IN), &walls, &index) {
+            let r = note(&p);
+            let total = r.total + a.cost + b.cost;
+            if best.as_ref().is_none_or(|b| total < b.0) {
+                best = Some((total, r.clean, p));
+            }
+            // die weiteste Fassung zuerst: stößt sie nirgends an und kreuzt nicht mehr als der
+            // gefundene Weg, wird keine engere schöner
+            if !r.touch && r.crossed <= index.crossings(&poly) {
+                break;
+            }
+        }
+    }
+    best.map(|b| b.2)
 }
 
-/// Linie zwischen zwei Punkten (Beziehung): beginnt an einer freien Stelle rund um `from`,
-/// endet am Rand von `to`, weicht allen `scene.rects` aus und meidet `scene.lines`.
-/// `from` und `to` dürfen in `scene.rects` stehen.
-pub fn connect(scene: &Scene, from: Rect, to: Rect, busy_from: [bool; 4], busy_to: [bool; 4]) -> Option<Path> {
-    let others: Vec<Rect> = scene.rects.iter().copied().filter(|r| !same(*r, from) && !same(*r, to)).collect();
-    let mut rects = others.clone();
-    rects.push(from);
-    rects.push(to);
-    let sc = Scene { rects: &rects, lines: scene.lines };
-    let span = union(from, to);
-    let margin = 100.0 + 0.25 * span.w.max(span.h);
-    // Startstellen: ein Ring rund um den Anfangspunkt
-    let ring = grow(from, CLEAR + 10.0);
-    let mut start = Vec::new();
-    // nur der mittlere Teil jeder Seite: Linien treten nicht an Ecken aus
-    for k in 3..=9 {
-        let t = k as f32 / 12.0;
-        // Seiten, an denen Äste hängen, bleiben frei
-        let side = [(ring.x, ring.y + ring.h * t), (ring.right(), ring.y + ring.h * t), (ring.x + ring.w * t, ring.y), (ring.x + ring.w * t, ring.bottom())];
-        start.extend((0..4).filter(|&k| !busy_from[k]).map(|k| side[k]));
-    }
-    for grow_by in [margin, margin * 3.0] {
-        let Some(pts) = find_points(&sc, grow(span, grow_by), &start, None, None, Goal::Around(to, busy_to)) else { continue };
-        // Anschluss am Anfang zur gewählten Startstelle (auch wenn sie schon am Ziel liegt)
-        let Some(&p0) = pts.first() else { continue };
-        let mut all = vec![mid_port(from, attach(from, p0, 2.0), 2.0, busy_from)];
-        all.extend(pts.iter().copied());
-        let last = *all.last()?;
-        all.push(mid_port(to, attach(to, last, 4.0), 4.0, busy_to));
-        all.dedup_by(|a, b| len(sub(*a, *b)) < 1.0);
-        // Wegmarken dicht am Rand machen Knicke: weglassen, wenn die Strecke ohne sie frei bleibt
-        let free = |a: P, b: P| !others.iter().any(|r| crate::route::seg_hits(a, b, grow(*r, CLEAR))) && !scene.lines.iter().any(|&(c, d)| crate::route::seg_cross(a, b, c, d));
-        if all.len() > 3 && free(all[0], all[2]) {
-            all.remove(1);
-        }
-        let n = all.len();
-        if n > 3 && free(all[n - 3], all[n - 1]) {
-            all.remove(n - 2);
-        }
-        // Anschluss senkrecht aus der Seite des Anfangs und senkrecht in die Seite des Ziels
-        let (first, last) = (all[0], *all.last()?);
-        let d0 = side_normal(from, first);
-        let n1 = side_normal(to, last);
-        return Some(finish(&all, Some(d0), Some(mul(n1, -1.0)), &others, scene.lines, false));
-    }
-    None
+/// Glatte Fassungen eines gefundenen Wegs, von weiten zu engeren Bögen (erst auf Abruf berechnet).
+fn bands<'a>(poly: &'a [P], (d0, l0): (P, f32), (d1, l1): (P, f32), walls: &'a [Rect], index: &'a LineIndex) -> impl Iterator<Item = Path> + 'a {
+    let total: f32 = poly.windows(2).map(|w| len(sub(w[1], w[0]))).sum();
+    let soft = (total * 0.2).clamp(24.0, 130.0);
+    [1.0, 0.4, 0.15].into_iter().map(move |k| fit(&relax(poly, Lead { dir: d0, len: l0 }, Lead { dir: d1, len: l1 }, walls, index, soft * k), d0, mul(d1, -1.0)))
 }
 
 /// Ast vom festen Anfang `a` (Richtung `da`) zum festen Ende `b` (Ankunftsrichtung `db`),
 /// wenn eine einfache Kurve nicht ohne Berührung auskommt. `parent`/`child` dürfen in
 /// `scene.rects` stehen.
-pub fn branch(scene: &Scene, a: P, da: P, parent: Rect, b: P, db: P, child: Rect) -> Option<Path> {
+pub(crate) fn branch(scene: &Scene, a: P, da: P, parent: Rect, b: P, db: P, child: Rect) -> Option<Path> {
     let others: Vec<Rect> = scene.rects.iter().copied().filter(|r| !same(*r, parent) && !same(*r, child)).collect();
-    let mut rects = others.clone();
-    rects.push(parent);
-    rects.push(child);
-    let sc = Scene { rects: &rects, lines: scene.lines };
-    let s = add(a, mul(da, CLEAR + 12.0));
-    // Anlauf am Ende: irgendwo auf der Geraden vor dem Ende, damit die Linie ohne Haken ankommt
-    let e = sub(b, mul(db, CLEAR + 12.0));
-    let e_far = sub(b, mul(db, CLEAR + 160.0));
-    let span = union(Rect { x: a.0.min(b.0), y: a.1.min(b.1), w: (a.0 - b.0).abs(), h: (a.1 - b.1).abs() }, union(parent, child));
-    let margin = 60.0 + 0.25 * span.w.max(span.h);
-    // Äste: ein Versuch; findet sich kein Weg, bleibt die beste einfache Kurve
-    for grow_by in [margin] {
-        let Some(pts) = find_points(&sc, grow(span, grow_by), &[s], Some(da), Some(db), Goal::Ray(e, e_far)) else { continue };
-        let mut all = vec![a];
-        all.extend(pts);
-        all.push(b);
-        all.dedup_by(|x, y| len(sub(*x, *y)) < 1.0);
-        return Some(finish(&all, Some(da), Some(db), &others, scene.lines, true));
+    let index = LineIndex::new(scene.lines);
+    let span = union(bounds_of([a, b]), union(parent, child));
+    let field = Field::new(grow(span, 60.0 + 0.25 * span.w.max(span.h)), scene);
+    let (s, e) = (add(a, mul(da, 14.0)), sub(b, mul(db, 14.0)));
+    let (_, _, cells) = search(&field, &[Gate { at: s, dir: da, cost: 0.0 }], &[Gate { at: e, dir: db, cost: 0.0 }])?;
+    let mut poly = vec![a, s];
+    poly.extend(cells.iter().skip(1).take(cells.len().saturating_sub(2)));
+    poly.extend([e, b]);
+    let walls: Vec<Rect> = others.iter().map(|r| grow(*r, CLEAR)).chain([parent, child].map(|r| grow(r, 3.0))).collect();
+    let mut path = bands(&poly, (da, 4.0), (db, 4.0), &walls, &index).map(|p| (rate(&p, &others, &[], [parent, child], &index).total, p)).min_by(|x, y| x.0.total_cmp(&y.0))?.1;
+    // mindestens zwei Teile: daran erkennt die Oberfläche einen Umweg (auch bei geraden Aststilen)
+    if let [c] = path[..] {
+        path = halves(&c).to_vec();
     }
-    None
+    Some(path)
+}
+
+/// Teilt eine Kurve in der Mitte, ohne ihre Form zu ändern.
+fn halves(c: &Curve) -> [Curve; 2] {
+    let mid = |p: P, q: P| mul(add(p, q), 0.5);
+    let (ab, bc, cd) = (mid(c[0], c[1]), mid(c[1], c[2]), mid(c[2], c[3]));
+    let (abc, bcd) = (mid(ab, bc), mid(bc, cd));
+    let m = mid(abc, bcd);
+    [[c[0], ab, abc, m], [m, bcd, cd, c[3]]]
+}
+
+fn same(a: Rect, b: Rect) -> bool {
+    (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() < 0.01 && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01
 }

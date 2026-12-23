@@ -37,7 +37,7 @@ pub(in crate::app) fn month_name(m: u32) -> &'static str {
     crate::i18n::tr(["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12])
 }
 
-pub(in crate::app::views) fn today_days() -> Option<i64> {
+pub(in crate::app) fn today_days() -> Option<i64> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs() as i64;

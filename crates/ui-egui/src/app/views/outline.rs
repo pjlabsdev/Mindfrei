@@ -45,19 +45,27 @@ impl Mindfrei {
                 ui.add_space(if narrow { 40.0 } else { 18.0 });
                 for id in rows {
                     let d = self.depth_rel(id);
-                    let n = self.s.map.nodes[id].clone();
+                    let n = &self.s.map.nodes[id];
+                    let detail = n.has_task() || !n.tags().is_empty();
                     let selected = self.s.sel == id;
                     let fs = match d {
                         0 => 20.0,
                         1 => 16.0,
                         _ => 14.0,
                     };
-                    let h = fs * 1.55 + if n.has_task() || !n.tags().is_empty() { 16.0 } else { 0.0 };
+                    let h = fs * 1.55 + if detail { 16.0 } else { 0.0 };
                     let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
                     if self.center_on == Some(id) {
                         ui.scroll_to_rect(row, None);
                         self.center_on = None;
                     }
+                    let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
+                    // außerhalb des Fensters reicht der Platz; für das Papier zählt jede Zeile
+                    if !editing && self.paper.is_none() && !ui.is_rect_visible(row) {
+                        continue;
+                    }
+                    let n = &self.s.map.nodes[id];
+                    let parent = !n.children.is_empty();
                     let painter = ui.painter().clone();
                     let p = &painter;
                     if let Some(pv) = &mut self.paper {
@@ -73,7 +81,7 @@ impl Mindfrei {
                     let col = legible(draw::branch_color(&self.s.map, &t, id), k.card);
                     // Aufklapp-Dreieck
                     let tri = Rect::from_center_size(pos2(x0 - 14.0, cy), vec2(16.0, 16.0));
-                    if !n.children.is_empty() && d > 0 {
+                    if parent && d > 0 {
                         let pts = if n.folded {
                             vec![pos2(tri.left() + 5.0, tri.top() + 3.0), pos2(tri.right() - 4.0, tri.center().y), pos2(tri.left() + 5.0, tri.bottom() - 3.0)]
                         } else {
@@ -96,9 +104,8 @@ impl Mindfrei {
                     }
                     for ic in draw::icons_of(&self.s.map, id) {
                         draw::paint_icon(&mut draw::EguiPen { painter: p }, &ic, pos2(x + 8.0, cy), 14.0);
-                        x += 18.0;
+                        x += 21.0;
                     }
-                    let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
                     if editing {
                         let r = Rect::from_min_max(pos2(x - 4.0, row.top() + 1.0), pos2(row.right() - 40.0, row.top() + fs * 1.5));
                         let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
@@ -153,8 +160,8 @@ impl Mindfrei {
                             }
                         }
                     }
-                    if n.has_task() || !n.tags().is_empty() {
-                        let mut parts = n.tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
+                    if detail {
+                        let mut parts = self.s.map.nodes[id].tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
                         if let Some(tl) = draw::task_line(&self.s.map, id) {
                             parts.push(tl);
                         }
@@ -166,7 +173,7 @@ impl Mindfrei {
                     }
                     if resp.clicked() {
                         if let Some(pos) = resp.interact_pointer_pos() {
-                            if tri.expand(4.0).contains(pos) && !n.children.is_empty() {
+                            if tri.expand(4.0).contains(pos) && parent {
                                 self.toggle_fold(id);
                                 continue;
                             }

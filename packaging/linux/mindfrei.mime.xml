@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mindmap-Formate, die Mindfrei öffnet. OPML kennt das System schon selbst (text/x-opml+xml). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-freemind">
+    <comment>Mind map</comment>
+    <comment xml:lang="de">Mindmap</comment>
+    <sub-class-of type="application/xml"/>
+    <!-- .mm gehört auch Objective-C++: erst der Inhalt entscheidet -->
+    <magic priority="80">
+      <match type="string" value="&lt;map version=" offset="0:256"/>
+    </magic>
+    <glob pattern="*.mm"/>
+  </mime-type>
+  <mime-type type="application/vnd.xmind.workbook">
+    <comment>XMind workbook</comment>
+    <comment xml:lang="de">XMind-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.xmind"/>
+  </mime-type>
+  <mime-type type="application/vnd.mindjet.mindmanager">
+    <comment>MindManager map</comment>
+    <comment xml:lang="de">MindManager-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.mmap"/>
+  </mime-type>
+  <mime-type type="application/x-edrawmind">
+    <comment>EdrawMind map</comment>
+    <comment xml:lang="de">EdrawMind-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.emmx"/>
+  </mime-type>
+  <mime-type type="application/x-ithoughts">
+    <comment>iThoughts map</comment>
+    <comment xml:lang="de">iThoughts-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.itmz"/>
+  </mime-type>
+  <mime-type type="application/x-simplemind">
+    <comment>SimpleMind map</comment>
+    <comment xml:lang="de">SimpleMind-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.smmx"/>
+  </mime-type>
+</mime-info>

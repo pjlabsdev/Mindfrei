@@ -24,6 +24,7 @@ impl Mindfrei {
         self.settings_import_dialog(ctx);
         self.help_windows(ctx);
         self.tools_window(ctx);
+        self.macro_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
         self.count_window(ctx);
@@ -49,6 +50,11 @@ impl eframe::App for Mindfrei {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         self.save_settings(storage);
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.finish_printing(std::time::Duration::from_secs(20));
+    }
 }
 
 impl Mindfrei {
@@ -60,6 +66,8 @@ impl Mindfrei {
         self.sync_fonts(ctx);
         self.flush_left_date(ctx);
         self.menubar_run(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
             if !self.commit_document_edits() {
@@ -239,7 +247,7 @@ impl Mindfrei {
         if self.autosave && !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
             && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
             && self.page_rename.is_none() && self.tb_edit.is_none() && !self.panel_snapshot && self.drag_node.is_none()
-            && now >= self.autosave_pause_until && !self.save(false) {
+            && now >= self.autosave_pause_until && !self.save_auto() {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }
@@ -255,6 +263,7 @@ impl Mindfrei {
             theme: self.theme,
             layout: None,
             recent: self.recent.clone(),
+            recent_times: self.recent_times.clone(),
             last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
             ribbon_collapsed: self.ribbon_collapsed,
             autosave: self.autosave,
@@ -276,11 +285,18 @@ impl Mindfrei {
             ui_accent: self.ui_accent.clone(),
             last_update_check: self.last_update_check,
             free_move: self.free_move,
+            #[cfg(not(target_arch = "wasm32"))]
+            printer: self.printing.printer.clone(),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_sides: self.printing.sides,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_paper: self.printing.paper.map(str::to_string),
             custom_keys: self.custom_keys.clone(),
             outline_narrow: self.outline_narrow,
             gantt_today: self.gantt.today,
             gantt_year: self.gantt.year,
             gantt_weeks: self.gantt.weeks,
+            gantt_week_label: self.gantt.week_label,
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,

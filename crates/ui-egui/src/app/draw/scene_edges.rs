@@ -69,8 +69,17 @@ impl Scene<'_> {
                     pen.polygon(&[to, to - d + nrm, to - d - nrm], col);
                 }
             };
+            // eigene Designs zeichnen ihre Linien selbst (gestrichelte bleiben einfache Linien)
+            let motif = self.motif().filter(|_| !dashed);
             if let Some(pts) = self.layout.link(p.id) {
                 let pts: Vec<Pos2> = pts.iter().map(|&(x, y)| self.s(x, y)).collect();
+                if let Some(m) = motif {
+                    self.motif_edge(pen, m, &pts, w, col, p.depth);
+                    if let [.., a, b] = pts.as_slice() {
+                        head(pen, *a, *b);
+                    }
+                    continue;
+                }
                 pen.polyline(&pts, w.min(3.0 * z.sqrt()), col, dashed);
                 if let [.., a, b] = pts.as_slice() {
                     head(pen, *a, *b);
@@ -107,6 +116,12 @@ impl Scene<'_> {
             let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
             let curve = curve.map(|c| c.map(|(x, y)| self.s(x, y)));
             match p.dir {
+                Dir::List | Dir::ListUp if motif.is_some() => {
+                    if let Some(m) = motif {
+                        self.motif_edge(pen, m, &[a, pos2(a.x, b.y), b], w, col, p.depth);
+                    }
+                    head(pen, pos2(a.x, b.y), b);
+                }
                 Dir::List | Dir::ListUp => {
                     pen.polyline(&[a, pos2(a.x, b.y), b], w.min(2.0 * z.sqrt()), col, dashed);
                     head(pen, pos2(a.x, b.y), b);
@@ -122,6 +137,16 @@ impl Scene<'_> {
                             [a, pos2(mx, a.y), pos2(mx, b.y), b]
                         }
                     });
+                    if let Some(m) = motif {
+                        let detour = bent || path.as_ref().is_some_and(|v| v.len() > 1);
+                        let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
+                        let pts = self.motif_points(m, a, b, &path, vertical, detour);
+                        self.motif_edge(pen, m, &pts, w, col, p.depth);
+                        if let [.., a, b] = pts.as_slice() {
+                            head(pen, *a, *b);
+                        }
+                        continue;
+                    }
                     // Linienführung der Designvorlage (wie EdrawMind), solange kein Umweg nötig ist
                     if let Some(e) = des.filter(|e| !e.taper && !bent && path.as_ref().is_none_or(|v| v.len() < 2)) {
                         use mindfrei_core::edraw::Conn;

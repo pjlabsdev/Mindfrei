@@ -167,3 +167,113 @@ fn large_map_frame_times() {
     }
     settle(&mut app);
 }
+
+/// Zeit pro Bild der ganzen Oberfläche in jeder Ansicht, bei vielen Aufgaben, Bildern und
+/// Beziehungen. Messung, kein Prüfstein:
+/// `cargo test --release -p mindfrei-ui-egui view_frame_times -- --ignored --nocapture`
+/// Mit callgrind: `PERF_VIEW=view.map valgrind --tool=callgrind --collect-atstart=no --toggle-collect=*quiet_phase* …`
+#[test]
+#[ignore]
+fn view_frame_times() {
+    // eigene Funktion für ruhige Bilder, damit callgrind sie trennen kann
+    #[inline(never)]
+    fn quiet_phase(ctx: &egui::Context, raw: egui::RawInput, app: &mut Mindfrei) -> egui::FullOutput {
+        ctx.run_ui(raw, |ui| app.frame_ui(ui))
+    }
+    let mut m = Map::new("Mitte");
+    let r = m.root;
+    let picture = format!("data:image/png;base64,{}", "A".repeat(1_000_000));
+    for i in 0..20 {
+        let a = m.add_child(r, &format!("Hauptast {i}"));
+        for j in 0..25 {
+            let b = m.add_child(a, &format!("Unterpunkt {i}.{j} der Map"));
+            for k in 0..10 {
+                let c = m.add_child(b, &format!("Blatt {i}.{j}.{k} mit längerem Text, der umbricht"));
+                if k < 4 {
+                    m.nodes[c].set_attr("Start", Some(&format!("2026-{:02}-{:02}", 1 + j % 12, 1 + k)));
+                    m.nodes[c].set_attr("Ende", Some(&format!("2026-{:02}-{:02}", 1 + j % 12, 10 + k)));
+                }
+            }
+        }
+        m.nodes[a].image = Some(picture.clone());
+    }
+    m.style.numbering = true;
+    let ids = m.preorder();
+    // `PERF_ARROWS=300`: noch mehr weit gespannte Beziehungen
+    let arrows = std::env::var("PERF_ARROWS").ok().and_then(|v| v.parse().ok()).unwrap_or(100);
+    for i in 0..arrows {
+        m.arrows.push(crate::model::Arrow { from: ids[(i * 7919 + 1) % ids.len()], to: ids[(i * 104729 + 3) % ids.len()], label: String::new(), color: None, bend: None, look: None });
+    }
+    let mut app = app(m);
+    // wie in der App: Bilder warten nur kurz auf die genaue Linienführung
+    app.routing_wait = std::time::Duration::from_millis(12);
+    let ctx = app.ctx.clone().expect("ctx");
+    let mut time = 0.0;
+    let mut frame = |app: &mut Mindfrei, step: f64| {
+        time += step;
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(time), ..Default::default() };
+        let t = std::time::Instant::now();
+        let mut out = if step < 0.02 { quiet_phase(&ctx, raw, app) } else { ctx.run_ui(raw, |ui| app.frame_ui(ui)) };
+        out.textures_delta.clear();
+        t.elapsed().as_secs_f64() * 1e3
+    };
+    let only = std::env::var("PERF_VIEW").ok();
+    app.show_panel = true;
+    for view in ["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"] {
+        if only.as_deref().is_some_and(|o| o != view) {
+            continue;
+        }
+        app.run(view);
+        let first = frame(&mut app, 0.03);
+        let settle = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
+        let idle = (0..8).map(|_| frame(&mut app, 0.016)).fold(f64::MAX, f64::min);
+        let id = app.s.map.nodes[r].children[3];
+        let edit = (0..4).map(|i| { app.exec("node.edit", json!({"id": id, "newText": format!("neu {i}")})); frame(&mut app, 0.02) }).fold(f64::MAX, f64::min);
+        let after = (0..4).map(|_| frame(&mut app, 0.3)).fold(0.0, f64::max);
+        println!("{view:<16} erstes Bild {first:8.1} ms, Nachführen {settle:8.1} ms, Ruhe {idle:7.1} ms, nach Änderung {edit:7.1} ms, danach {after:8.1} ms");
+    }
+}
+
+/// Genaue Linien rechnen im Hintergrund: ändert sich die Map unterdessen, gilt am Ende trotzdem
+/// die Führung der neuen Lage, genau wie ohne Hintergrund.
+#[test]
+fn background_routing_ends_with_the_current_map() {
+    let mut m = Map::new("Mitte");
+    let mut ids = Vec::new();
+    for i in 0..8 {
+        let a = m.add_child(m.root, &format!("Ast {i}"));
+        ids.extend((0..8).map(|j| m.add_child(a, &format!("Punkt {i}.{j}"))));
+    }
+    for i in 0..20 {
+        m.arrows.push(crate::model::Arrow { from: ids[i * 3], to: ids[63 - i * 2], label: String::new(), color: None, bend: None, look: None });
+    }
+    let mut a = app(m);
+    let ctx = a.ctx.clone().unwrap_or_default();
+    let mut time = 0.0;
+    let mut frame = |a: &mut Mindfrei, step: f64| {
+        time += step;
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 900.0))), time: Some(time), ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| a.canvas(ui));
+        out.textures_delta.clear();
+        a.layout_cache.as_ref().unwrap().layout.clone()
+    };
+    let quick = frame(&mut a, 0.02);
+    assert!(quick.provisional, "das erste Bild wartet nicht auf Umwege");
+    // Auftrag läuft für den alten Stand, dann ändert sich der Text
+    a.routing = Some(measure::start_routing(&ctx, route::Job::new(&quick, &a.s.map)));
+    a.s.map.nodes[ids[10]].text = "ein deutlich längerer Text als vorher".into();
+    frame(&mut a, 0.02);
+    let mut last = frame(&mut a, 0.3);
+    // auf das Ergebnis warten, nicht auf eine feste Zahl von Bildern: ohne Optimierung und auf
+    // ausgelasteten Rechnern dauert die Führung viele Sekunden
+    let patience = std::time::Instant::now();
+    while last.provisional && patience.elapsed().as_secs() < 180 {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        last = frame(&mut a, 0.3);
+    }
+    assert!(!last.provisional && a.routing.is_none());
+    let mut want = (*last).clone();
+    route::forget();
+    crate::layout::reroute(&mut want, &a.s.map);
+    assert!(want.arrow_paths == last.arrow_paths && want.curves == last.curves, "gleiche Linien wie ohne Hintergrund");
+}

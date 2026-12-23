@@ -3,6 +3,9 @@
 use super::*;
 use crate::export::{Part, Timeline, View as Shown};
 
+/// Ansichten, die in Excel ein eigenes Blatt haben, und „Alles“.
+pub(crate) const IN_EXCEL: [Shown; 5] = [Shown::All, Shown::Map, Shown::Gantt, Shown::Kanban, Shown::Brainstorm];
+
 /// Seiten einer Datei mit mehreren Seiten.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) enum PagePick {
@@ -18,6 +21,8 @@ pub(crate) enum PagePick {
 pub(crate) struct ExportChoice {
     /// `None` = die Ansicht, die gerade zu sehen ist
     pub view: Option<Shown>,
+    /// bei „Alles“: abgewählte Ansichten
+    pub skip: Vec<Shown>,
     pub only_selected: bool,
     pub pages: PagePick,
     pub levels: Option<usize>,
@@ -29,6 +34,20 @@ pub(crate) struct ExportChoice {
     pub timeline: Option<Timeline>,
 }
 
+impl ExportChoice {
+    /// Andere Ansicht wählen. „Alles“ nimmt gleich alle Seiten, Ebenen und Bestandteile, auch
+    /// Eingeklapptes; was davon weg soll, lässt sich danach abwählen.
+    pub fn pick(&mut self, v: Shown) {
+        let was_all = self.view == Some(Shown::All);
+        if v == Shown::All {
+            *self = ExportChoice { pages: PagePick::All, unfold: true, timeline: self.timeline, ..Default::default() };
+        } else if was_all {
+            *self = ExportChoice { timeline: self.timeline, ..Default::default() };
+        }
+        self.view = Some(v);
+    }
+}
+
 impl Mindfrei {
     /// Ansicht der Arbeitsfläche, wie sie exportiert wird.
     pub(crate) fn shown_view(&self) -> Shown {
@@ -36,7 +55,8 @@ impl Mindfrei {
             View::Gantt => Shown::Gantt,
             View::Outline => Shown::Outline,
             View::Kanban => Shown::Kanban,
-            View::Map | View::Brainstorm => Shown::Map,
+            View::Brainstorm => Shown::Brainstorm,
+            View::Map => Shown::Map,
         }
     }
 
@@ -49,10 +69,11 @@ impl Mindfrei {
     }
 
     /// Auswahl für das Format `kind`. Dokumente kennen nur alle Punkte oder Aufgaben mit Datum, eine
-    /// vorher gewählte Gliederung oder Kanban-Tafel gilt für sie nicht.
+    /// vorher gewählte Gliederung oder Kanban-Tafel gilt für sie nicht. Excel hat eigene Blätter für
+    /// Gantt-Diagramm und Tafeln.
     pub(crate) fn selection_for(&self, kind: &str) -> Result<Selection, String> {
         let mut sel = self.export_selection()?;
-        if !export::RENDERED.contains(&kind) && matches!(sel.view, Shown::Outline | Shown::Kanban) {
+        if !export::RENDERED.contains(&kind) && !matches!(sel.view, Shown::Map | Shown::Gantt) && !(kind == "xlsx" && IN_EXCEL.contains(&sel.view)) {
             sel.view = Shown::Map;
         }
         Ok(sel)
@@ -64,7 +85,12 @@ impl Mindfrei {
         let on_page = matches!(self.backstage, Some(backstage::Page::Export | backstage::Page::Print));
         let c = if on_page { self.export_choice.clone() } else { ExportChoice::default() };
         let view = c.view.unwrap_or_else(|| self.shown_view());
-        let gantt = view == Shown::Gantt;
+        // bei „Alles“ gelten Zeitraum und Zeitachse für das Gantt-Diagramm darin
+        let gantt = view == Shown::Gantt || (view == Shown::All && !c.skip.contains(&Shown::Gantt));
+        let views: Vec<Shown> = if view == Shown::All && !c.skip.is_empty() { Shown::SINGLE.into_iter().filter(|v| !c.skip.contains(v)).collect() } else { Vec::new() };
+        if view == Shown::All && !c.skip.is_empty() && views.is_empty() {
+            return Err(crate::i18n::tr("Keine Ansicht gewählt").into());
+        }
         let (from, to) = if gantt {
             crate::model::complete_range(&c.from, &c.to, crate::model::today_day()).map_err(|t| crate::i18n::trf("„{}“ ist kein Datum", &[&t]))?
         } else {
@@ -72,6 +98,7 @@ impl Mindfrei {
         };
         let mut sel = Selection {
             view,
+            views,
             levels: c.levels,
             unfold: c.unfold,
             omit: c.omit,

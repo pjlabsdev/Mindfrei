@@ -1,6 +1,7 @@
 //! Klickt jede Schaltfläche des Menübands (und jeden Eintrag der Menüs, die sie öffnen) wie ein
 //! Mensch mit der Maus an und prüft, dass danach etwas anders aussieht. Eine Schaltfläche, nach
-//! deren Klick das Bild gleich bleibt, tut nichts.
+//! deren Klick das Bild gleich bleibt, tut nichts. Ändert sie die Map, muss sich das auch als
+//! Makro aufzeichnen und wieder abspielen lassen.
 
 use super::*;
 use std::hash::{Hash, Hasher};
@@ -8,19 +9,23 @@ use std::hash::{Hash, Hasher};
 const W: f32 = 1800.0;
 const H: f32 = 1000.0;
 
-struct Probe {
-    app: Mindfrei,
-    ctx: egui::Context,
+pub(super) struct Probe {
+    pub(super) app: Mindfrei,
+    pub(super) ctx: egui::Context,
     time: f64,
+    pub(super) size: Vec2,
     /// Wirkung außerhalb des Bildes: Zwischenablage, Link öffnen, Fenster ändern
-    outside: Vec<String>,
+    pub(super) outside: Vec<String>,
+    /// das letzte Bild, für `shots.rs`
+    pub(super) shapes: Vec<egui::epaint::ClippedShape>,
+    pub(super) textures: shots::Textures,
 }
 
 /// Ein klickbarer Bereich und seine Ebene (Menüband oder geöffnetes Menü).
 #[derive(Clone, Debug)]
-struct Target {
-    rect: Rect,
-    layer: egui::LayerId,
+pub(super) struct Target {
+    pub(super) rect: Rect,
+    pub(super) layer: egui::LayerId,
 }
 
 fn sample() -> Map {
@@ -39,16 +44,20 @@ fn sample() -> Map {
 }
 
 impl Probe {
-    fn new(tab: usize) -> Self {
+    pub(super) fn new(tab: usize) -> Self {
         let ctx = egui::Context::default();
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
-        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
+        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..shots::settings() });
         app.s = Session::new(sample());
         if tab == 4 {
             // Register Überprüfen: ohne Kommentare sind drei Schaltflächen grau
             for (id, text) in [(3, "eins"), (4, "zwei"), (5, "drei")] {
                 app.s.execute("node.comment", json!({"id": id, "text": text})).unwrap();
             }
+        }
+        // Kennungen, die erst ein Klick vergibt, hingen von der Nummer des Themas ab (siehe `check_macro`)
+        for id in app.s.map.preorder() {
+            app.s.map.ensure_uid(id);
         }
         app.s.sel = 3;
         if tab == ribbon::IM_TAB {
@@ -62,17 +71,20 @@ impl Probe {
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
+        let mut p = Probe { app, ctx, time: 0.0, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() };
         p.frames(vec![], 4);
+        // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
+        p.app.zoom = 0.9;
         p
     }
 
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
-    fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
+    pub(super) fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
         self.time += 0.25;
-        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(W, H))), time: Some(self.time), events, ..Default::default() };
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        self.textures.apply(&out.textures_delta);
         out.textures_delta.clear();
         for c in &out.platform_output.commands {
             self.outside.push(format!("{c:?}"));
@@ -89,10 +101,11 @@ impl Probe {
             fingerprint(&s.shape, &mut h, &mut texts);
             shapes.push(s.shape.clone());
         }
+        self.shapes = out.shapes;
         (h.finish(), texts, shapes)
     }
 
-    fn frames(&mut self, first: Vec<egui::Event>, n: usize) -> (u64, Vec<(Rect, String)>) {
+    pub(super) fn frames(&mut self, first: Vec<egui::Event>, n: usize) -> (u64, Vec<(Rect, String)>) {
         let mut r = self.frame(first);
         for _ in 1..n {
             r = self.frame(vec![]);
@@ -101,13 +114,13 @@ impl Probe {
     }
 
     /// Ruhebild: Maus weg, Animationen ausgeklungen.
-    fn still(&mut self) -> u64 {
+    pub(super) fn still(&mut self) -> u64 {
         self.frames(vec![egui::Event::PointerGone], 6).0
     }
 
-    fn targets(&self) -> Vec<Target> {
+    pub(super) fn targets(&self) -> Vec<Target> {
         let canvas = self.app.canvas_rect;
-        let screen = Rect::from_min_size(Pos2::ZERO, vec2(W, H));
+        let screen = Rect::from_min_size(Pos2::ZERO, self.size);
         let all = self.ctx.viewport(|v| {
             let mut out = Vec::new();
             for (layer, ws) in v.prev_pass.widgets.layers() {
@@ -134,14 +147,14 @@ impl Probe {
         all.iter().filter(|t| !all.iter().any(|o| o.layer == t.layer && o.rect != t.rect && t.rect.contains_rect(o.rect))).cloned().collect()
     }
 
-    fn click(&mut self, at: Pos2) {
+    pub(super) fn click(&mut self, at: Pos2) {
         self.frame(vec![egui::Event::PointerMoved(at)]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
     }
 
     /// Name einer Schaltfläche: Text darin, sonst ihr Hinweis beim Darüberfahren.
-    fn name_of(&mut self, t: &Target, texts: &[(Rect, String)]) -> String {
+    pub(super) fn name_of(&mut self, t: &Target, texts: &[(Rect, String)]) -> String {
         let inside: Vec<&str> = texts.iter().filter(|(r, s)| t.rect.expand(1.0).contains_rect(*r) && !s.trim().is_empty()).map(|(_, s)| s.as_str()).collect();
         if !inside.is_empty() {
             return inside.join(" ").replace('\n', " ");
@@ -175,6 +188,48 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
     }
 }
 
+/// Dieselbe Map mit anderen Nummern für Themen und Beziehungen.
+fn renumber(s: &mut Session) {
+    let last = s.map.nodes.len() - 1;
+    s.map.nodes.reverse();
+    for n in &mut s.map.nodes {
+        n.parent = n.parent.map(|p| last - p);
+        n.children.iter_mut().for_each(|c| *c = last - *c);
+    }
+    s.map.root = last - s.map.root;
+    s.sel = last - s.sel;
+    s.map.arrows.reverse();
+    for a in &mut s.map.arrows {
+        (a.from, a.to) = (last - a.from, last - a.to);
+    }
+}
+
+/// Spielt sich die Änderung seit `before` als Makro genauso ab, auch wenn die Themen und
+/// Beziehungen andere Nummern haben?
+fn check_macro(before: Session, app: &mut Mindfrei) -> Result<(), String> {
+    let Some(r) = app.s.recorder.take().filter(|_| app.s.map != before.map) else { return Ok(()) };
+    if r.is_empty() || r.skipped() > 0 {
+        return Err("nicht aufgezeichnet".into());
+    }
+    let mut again = before;
+    again.recorder = None;
+    renumber(&mut again);
+    again.execute("macro.save", json!({"name": "Probe", "steps": r.steps(), "replace": true}))?;
+    again.execute("macro.run", json!({"name": "Probe"}))?;
+    let plain = |mut m: Map| {
+        let mut pages = std::mem::take(&mut m.pages);
+        for m in pages.iter_mut().map(|p| &mut p.map).chain([&mut m]) {
+            m.compact();
+            m.arrows.sort_by_cached_key(|a| json!(a).to_string());
+        }
+        m.pages = pages;
+        // wo das Blatt liegt, hält die Oberfläche erst beim Zeigen fest
+        m.style.page = m.style.page.as_deref().map(|p| crate::page::PageSetup { pin: None, ..crate::page::PageSetup::decode(p) }.encode());
+        m
+    };
+    if plain(again.map) == plain(app.s.map.clone()) { Ok(()) } else { Err(format!("ergibt etwas anderes: {}", json!(r.steps()))) }
+}
+
 /// Klickt nacheinander auf die Punkte `path` (Schaltfläche, dann Menüeintrag); hat sich nach dem
 /// letzten Klick etwas geändert?
 fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
@@ -199,12 +254,17 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
         p.outside.clear();
         native::take_requests();
+        let before = p.app.s.clone();
+        p.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(&before));
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             p.click(at);
             p.frames(vec![], 3);
         }));
         if r.is_err() {
             return (None, format!("{name} [ABSTURZ]"), vec![]);
+        }
+        if let Err(e) = check_macro(before, &mut p.app) {
+            return (None, format!("{name} [MAKRO {e}]"), vec![]);
         }
         // ein angefordertes Dateifenster bzw. eine Rückfrage zählt als Wirkung
         let asked = !native::take_requests().is_empty();
@@ -229,18 +289,26 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Wiederholen",
     // ist schon so
     "Start: Seite 1",
+    // das Suchfeld hat beim Öffnen der Liste schon den Cursor
+    "Schrift suchen …",
     "Start: Mindmap",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
+    "Start: AaBb Standard",
+    "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
     "Punktformat: Automatisch",
+    // Format löschen in der Seitenleiste: der Punkt hat noch keins
+    "Start: Größe, Farbe, kursiv und unterstrichen wieder wie im Design",
+    // „A“ in der Seitenleiste: Farbe automatisch
+    "Start: A",
     "Punktformat: A",
+    "Bildformat: A",
     "Gestalten: Unterstrichen",
     "Gestalten: Ausgleichen",
     "Format: Papier hell",
     "Format: Normal",
-    "Ansicht: Einpassen",
     "Ansicht: Ebene 3",
     "Einfügen: Kopfzeile › Keine Kopfzeile",
     // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt
@@ -457,6 +525,39 @@ fn every_palette_command_is_known() {
 }
 
 /// Esc schließt ein offenes Menü und lässt die Auswahl dahinter stehen.
+/// In schmalen und breiten Fenstern steht in der Statusleiste nichts übereinander, auch bei
+/// vielen Seiten und in jeder Ansicht.
+#[test]
+fn status_bar_never_overlaps() {
+    for (width, pages) in [(760.0, 1), (760.0, 9), (1000.0, 9), (1360.0, 1), (1800.0, 9)] {
+        for view in [View::Map, View::Gantt, View::Outline] {
+            let mut p = Probe::new(0);
+            for i in 1..pages {
+                p.app.exec("page.add", json!({"title": format!("Bereich {i}")}));
+            }
+            p.app.view = view;
+            p.size.x = width;
+            p.app.status = "Geöffnet: /ein/langer/Pfad/zu/einer/Datei/im/Ordner/Projekt.mm (120 Punkte)".into();
+            p.frames(vec![], 5);
+            let bar = p.size.y - 28.0;
+            let mut row: Vec<(Rect, String)> = Vec::new();
+            for s in &p.shapes {
+                if let egui::Shape::Text(t) = &s.shape {
+                    let r = t.galley.rect.translate(t.pos.to_vec2()).intersect(s.clip_rect);
+                    if r.is_positive() && r.top() > bar {
+                        row.push((r, t.galley.job.text.clone()));
+                    }
+                }
+            }
+            row.sort_by(|a, b| a.0.left().total_cmp(&b.0.left()));
+            assert!(row.len() > 3, "Statusleiste nicht gefunden: {row:?}");
+            for w in row.windows(2) {
+                assert!(w[0].0.right() <= w[1].0.left() + 1.0, "{width} breit, {pages} Seiten: {w:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn escape_closes_a_ribbon_menu_first() {
     let mut p = Probe::new(0);

@@ -59,3 +59,29 @@ fn recent_list_and_old_settings() {
     assert_eq!(a.recent.len(), 3);
     assert!(a.recent[0].ends_with("karte-5.mm"));
 }
+
+/// Von selbst eingepasst wird höchstens auf 100 %, damit 22 pt so groß erscheinen wie in Word;
+/// nur der Befehl „Einpassen“ vergrößert kleine Maps.
+#[test]
+fn automatic_fit_never_enlarges() {
+    let mut a = app(Map::new("Mitte"));
+    let ctx = a.ctx.clone().unwrap();
+    let frame = |a: &mut Mindfrei, w: f32| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, 800.0))), ..Default::default() };
+        ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+    };
+    a.after_document_change();
+    frame(&mut a, 1200.0);
+    assert_eq!(a.zoom, 1.0, "kleine Map beim Öffnen: 100 %");
+    let root = a.last_layout.as_ref().unwrap().get(a.s.map.root).unwrap().rect;
+    a.run("view.fit");
+    frame(&mut a, 1200.0);
+    assert!(a.zoom > 1.0, "ausdrücklich eingepasst: größer");
+    a.fit_next = true;
+    frame(&mut a, 1200.0);
+    assert_eq!(a.zoom, 1.0, "die Erlaubnis gilt nur einmal");
+    // zu breit für das Fenster: weiter verkleinern
+    a.fit_next = true;
+    frame(&mut a, 80.0 + root.w * 0.6);
+    assert!(a.zoom < 1.0);
+}

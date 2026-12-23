@@ -36,6 +36,9 @@ mod quick;
 mod details;
 mod ribbon;
 mod tools;
+mod macros_ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod print_ui;
 mod table_ui;
 mod look_ui;
 mod content_ui;
@@ -67,6 +70,7 @@ mod startup;
 mod commands;
 mod commands_view;
 mod files;
+mod recent;
 mod output;
 mod editing;
 mod shortcuts;
@@ -78,9 +82,11 @@ mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod render;
+mod welcome;
 mod fonts_rt;
 mod label_edit;
 mod frame;
+mod zoom;
 pub(crate) use settings::*;
 use inspector::*;
 use measure::*;
@@ -174,6 +180,11 @@ pub struct Mindfrei {
     quick_page: quick::Editor,
     /// Detail-Dialog einer Menübandgruppe (kleiner Pfeil rechts unten)
     details: Option<details::Details>,
+    /// Drucker und laufender Druckauftrag
+    #[cfg(not(target_arch = "wasm32"))]
+    printing: print_ui::PrintUi,
+    /// Fenster und Liste der Makros
+    macros: macros_ui::MacroUi,
     /// mehrzeiliger fremder Text wartet auf die Rückfrage „Text einfügen“
     paste_ask: Option<String>,
     last_copy: String,
@@ -212,6 +223,8 @@ pub struct Mindfrei {
     pan: Vec2,
     zoom: f32,
     fit_next: bool,
+    /// das Einpassen wurde ausdrücklich verlangt und darf kleine Maps über 100 % vergrößern
+    fit_grow: bool,
     center_on: Option<NodeId>,
     view_root: Option<NodeId>,
     ctx: Option<egui::Context>,
@@ -321,6 +334,8 @@ pub struct Mindfrei {
     show_panel: bool,
     status: String,
     recent: Vec<String>,
+    /// wann die Dateien in `recent` zuletzt geöffnet wurden (Sekunden seit 1970)
+    recent_times: std::collections::BTreeMap<String, i64>,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)
@@ -379,6 +394,10 @@ pub struct Mindfrei {
     widths: draw::WidthCache,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
+    /// genaue Linienführung, die im Hintergrund läuft
+    routing: Option<measure::Routing>,
+    /// so lange wartet ein Bild darauf
+    routing_wait: std::time::Duration,
     /// gemessene Größe je Punkt (Tiefe, Zeilen, Größe); gilt, solange die Map gleich bleibt
     /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
     sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
@@ -448,3 +467,9 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod shots;
+#[cfg(test)]
+mod surfaces;
+#[cfg(test)]
+mod monkey;

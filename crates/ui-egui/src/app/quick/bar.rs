@@ -6,6 +6,7 @@ const BTN: f32 = 32.0;
 const BTN_H: f32 = 30.0;
 const GAP: f32 = 3.0;
 const SWITCH: f32 = 36.0;
+const ARROW: f32 = 12.0;
 
 /// Breite eines Eintrags samt Abstand; `text` misst eine Beschriftung.
 fn width(id: &str, labels: bool, autosave_text: bool, text: &dyn Fn(&str) -> f32) -> f32 {
@@ -15,6 +16,7 @@ fn width(id: &str, labels: bool, autosave_text: bool, text: &dyn Fn(&str) -> f32
         "file.autosave" => SWITCH + 8.0 + if autosave_text { text(crate::i18n::tr("AutoSpeichern")) + 6.0 } else { 0.0 },
         // mit Pfeil für die Rückgängig-Liste
         "edit.undo" => BTN + GAP + 18.0 + if labels { label(id) } else { 0.0 },
+        "file.recent" => BTN + ARROW + if labels { label(id) } else { 0.0 },
         _ => BTN + if labels { label(id) } else { 0.0 },
     }
 }
@@ -131,6 +133,10 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
     let (on, enabled) = (app.command_on(id), app.command_enabled(id));
     let color = if enabled { k.dim } else { k.disabled };
     let label = labels.then(|| name_of(id));
+    if id == "file.recent" {
+        recent_button(app, ui, k, index, label, color, enabled);
+        return;
+    }
     let bg = ui.painter().add(egui::Shape::Noop);
     let resp = icon_btn(ui, k, icon_of(id), color, label, tip(id));
     if on {
@@ -145,6 +151,26 @@ fn item(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, id: &str, labels
     }
 }
 
+/// „Zuletzt geöffnete Mindmaps“: der ganze Knopf klappt die Liste auf.
+fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: Option<&str>, color: Color32, enabled: bool) {
+    let id = "file.recent";
+    let font = FontId::proportional(13.0);
+    let lw = label.map_or(0.0, |l| ui.painter().layout_no_wrap(l.to_string(), font.clone(), color).size().x + 6.0);
+    let (r, resp) = ui.allocate_exact_size(vec2(BTN + lw + ARROW, BTN_H), Sense::click());
+    ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + BTN / 2.0, r.center().y), vec2(19.0, 19.0)), icon_of(id), color, color);
+    if let Some(l) = label {
+        ui.painter().text(pos2(r.left() + BTN - 1.0, r.center().y), Align2::LEFT_CENTER, l, font, color);
+    }
+    syslook::chevron(ui.painter(), pos2(r.right() - 10.0, r.center().y), color);
+    let resp = if label.is_some() { resp.tip(keys(tip(id))) } else { resp.tip_icon(keys(tip(id))) };
+    if enabled {
+        syslook::popup(&resp).show(|ui| app.recent_menu(ui));
+    }
+    // eigene Kennung, sonst schließt das Kontextmenü die Liste im selben Bild wieder
+    egui::Popup::context_menu(&resp).id(resp.id.with("anpassen")).show(|ui| item_menu(app, ui, index));
+}
+
 /// Kleiner Pfeil neben Rückgängig: mehrere Schritte auf einmal zurücknehmen.
 fn undo_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let (r, list) = ui.allocate_exact_size(vec2(18.0, BTN_H), Sense::click());
@@ -155,7 +181,7 @@ fn undo_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if app.s.undo.is_empty() {
             ui.label(crate::i18n::tr("Kann nicht rückgängig machen"));
         }
-        let labels: Vec<String> = app.s.undo.iter().rev().take(20).map(|(l, _)| l.clone()).collect();
+        let labels: Vec<String> = app.s.undo.labels().take(20).map(String::from).collect();
         for (i, l) in labels.iter().enumerate() {
             if ui.button(crate::i18n::trf("{} rückgängig", &[&crate::i18n::tr_dyn(l)])).clicked() {
                 for _ in 0..=i {

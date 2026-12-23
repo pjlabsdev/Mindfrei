@@ -18,6 +18,8 @@ pub struct GanttShow {
     pub year: bool,
     /// Zeile mit den Kalenderwochen
     pub weeks: bool,
+    /// „KW“ vor der Wochenzahl
+    pub week_label: bool,
     /// kritischen Pfad hervorheben
     pub critical: bool,
     /// ursprünglichen Plan unter den Balken zeigen
@@ -30,7 +32,7 @@ pub struct GanttShow {
 
 impl Default for GanttShow {
     fn default() -> Self {
-        GanttShow { today: true, year: true, weeks: true, critical: false, baseline: true, overdue: true, day_w: 0.0 }
+        GanttShow { today: true, year: true, weeks: true, week_label: true, critical: false, baseline: true, overdue: true, day_w: 0.0 }
     }
 }
 
@@ -100,7 +102,7 @@ impl Axis {
             chart.line_segment([pos2(x, top), pos2(x, bottom)], stroke);
         };
         // eine Schreibweise für alle Wochen, sonst stehen „KW 51“ und „52“ nebeneinander
-        let long_weeks = head.layout_no_wrap(crate::i18n::trf("KW {}", &[&46]), small.clone(), k.dim).size().x <= 7.0 * day_w - 4.0;
+        let long_weeks = show.week_label && head.layout_no_wrap(crate::i18n::trf("KW {}", &[&46]), small.clone(), k.dim).size().x <= 7.0 * day_w - 4.0;
         for day in min..=max {
             let first = day == min;
             let inside = day < max;

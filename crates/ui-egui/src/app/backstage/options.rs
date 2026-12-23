@@ -39,6 +39,7 @@ impl OptCat {
 pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
+            grey_choice(ui, k);
             ui.spacing_mut().button_padding = vec2(10.0, 7.0);
             for c in OptCat::ALL {
                 let on = app.opt_cat == c;
@@ -134,6 +135,8 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.add_space(14.0);
     super::options_behaviour::opt_start(app, ui, k);
     ui.add_space(14.0);
+    super::options_behaviour::opt_recent(app, ui, k);
+    ui.add_space(14.0);
     super::options_behaviour::opt_tips(app, ui, k);
     ui.add_space(14.0);
     section(ui, k, "Ansicht");
@@ -161,7 +164,6 @@ pub(super) fn opt_language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     hint(ui, k, "Wird sofort übernommen.");
     ui.add_space(8.0);
-    hint(ui, k, "Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).");
 }
 
 pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -210,7 +212,10 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
             }
             ui.horizontal(|ui| {
-                ui.add_sized([170.0, 22.0], egui::Label::new(*name));
+                ui.allocate_ui_with_layout(vec2(170.0, 22.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.set_min_width(170.0);
+                    ui.label(*name);
+                });
                 ui.label(RichText::new(crate::i18n::tr("Schriftbeispiel: Die Mindmap ordnet Gedanken.")).size(16.0).family(egui::FontFamily::Name((*name).into())));
             });
         }
@@ -229,7 +234,7 @@ pub(super) fn opt_editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Rechtschreibung");
     ui.sys_checkbox(&mut app.spell_check, crate::i18n::tr("Falsch geschriebene Wörter beim Schreiben rot unterstreichen"));
     let dicts = mindfrei_core::spell::available();
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.label(crate::i18n::tr("Wörterbuch:"));
         let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
         let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
@@ -251,7 +256,7 @@ pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Speichern und Wiederherstellung");
     ui.sys_checkbox(&mut app.autosave, crate::i18n::tr("AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben"));
     ui.add_space(6.0);
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.label(crate::i18n::tr("Absturzsicherung alle"));
         crate::app::syslook::spin(ui, &mut app.backup_secs, 15..=900, 15.0, 70.0, |d| d);
         ui.label(crate::i18n::tr("Sekunden"));
@@ -282,13 +287,30 @@ pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
 
 /// Einstellung für MCP-Programme. `mindfrei-cli` liegt neben dem Programm (auf dem Mac im
 /// App-Paket) und meist nicht im Suchpfad, daher mit vollem Pfad, wenn es dort zu finden ist.
-fn mcp_snippet(exe: Option<&std::path::Path>) -> String {
-    let cli = exe
-        .and_then(std::path::Path::parent)
-        .map(|d| d.join(format!("mindfrei-cli{}", std::env::consts::EXE_SUFFIX)))
-        .filter(|p| p.is_file())
-        .map_or_else(|| "mindfrei-cli".to_string(), |p| p.display().to_string());
-    format!(r#"{{ "mcpServers": {{ "mindfrei": {{ "command": {}, "args": ["mcp", "/pfad/zur/map.mm"] }} }} }}"#, serde_json::Value::from(cli))
+fn mcp_snippet(exe: Option<&std::path::Path>, appimage: Option<&std::path::Path>) -> String {
+    let (command, args) = match appimage {
+        // die Programme darin haben bei jedem Start einen anderen Pfad
+        Some(file) => (file.display().to_string(), vec!["cli", "mcp"]),
+        None => {
+            let cli = exe
+                .and_then(std::path::Path::parent)
+                .map(|d| d.join(format!("mindfrei-cli{}", std::env::consts::EXE_SUFFIX)))
+                .filter(|p| p.is_file())
+                .map_or_else(|| "mindfrei-cli".to_string(), |p| p.display().to_string());
+            (cli, vec!["mcp"])
+        }
+    };
+    let args: String = args.iter().map(|a| format!("\"{a}\", ")).collect();
+    format!(r#"{{ "mcpServers": {{ "mindfrei": {{ "command": {}, "args": [{args}"/pfad/zur/map.mm"] }} }} }}"#, serde_json::Value::from(command))
+}
+
+/// Die AppImage-Datei, falls Mindfrei als solche läuft.
+fn this_appimage() -> Option<std::path::PathBuf> {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(crate::update::Install::AppImage(file)) = crate::update::this_install() {
+        return Some(file);
+    }
+    None
 }
 
 #[cfg(test)]
@@ -298,18 +320,20 @@ fn mcp_snippet_names_the_bundled_cli() {
     std::fs::create_dir_all(&dir).unwrap();
     let exe = dir.join("mindfrei");
     let command = |s: &str| serde_json::from_str::<serde_json::Value>(s).unwrap()["mcpServers"]["mindfrei"]["command"].as_str().unwrap().to_string();
-    assert_eq!(command(&mcp_snippet(Some(&exe))), "mindfrei-cli");
+    assert_eq!(command(&mcp_snippet(Some(&exe), None)), "mindfrei-cli");
     let cli = dir.join(format!("mindfrei-cli{}", std::env::consts::EXE_SUFFIX));
     std::fs::write(&cli, "").unwrap();
-    assert_eq!(command(&mcp_snippet(Some(&exe))), cli.display().to_string());
+    assert_eq!(command(&mcp_snippet(Some(&exe), None)), cli.display().to_string());
     std::fs::remove_dir_all(dir).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&mcp_snippet(Some(&exe), Some(std::path::Path::new("/home/a/M.AppImage")))).unwrap();
+    assert_eq!(v["mcpServers"]["mindfrei"], serde_json::json!({"command": "/home/a/M.AppImage", "args": ["cli", "mcp", "/pfad/zur/map.mm"]}));
 }
 
 pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     super::options_behaviour::opt_advanced_behaviour(app, ui, k);
     section(ui, k, "Optionen für Agenten (MCP)");
     hint(ui, k, "Zeigt die Einstellung für MCP-fähige Agenten:");
-    let snippet = mcp_snippet(std::env::current_exe().ok().as_deref());
+    let snippet = mcp_snippet(std::env::current_exe().ok().as_deref(), this_appimage().as_deref());
     let mut s = snippet.clone();
     ui.add(egui::TextEdit::multiline(&mut s).code_editor().desired_rows(2).desired_width(f32::INFINITY));
     if ui.button(crate::i18n::tr("Kopieren")).clicked() {
