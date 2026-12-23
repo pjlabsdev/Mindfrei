@@ -1164,7 +1164,6 @@ Register|Start	Accueil
 Aufgabe|Start	Début
 Aufgabe|Ende	Fin
 Maßstab	Échelle
-Auf ein Blatt verkleinern	Réduire à une feuille
 Kopfzeile	En-tête
 Maßstab {}	Échelle {}
 Maßstab: 1 Blatt	Échelle : 1 feuille
@@ -1472,7 +1471,6 @@ PDF-Dokument erstellen	Créer un document PDF
 Bild erstellen	Créer une image
 Dateityp ändern	Modifier le type de fichier
 Layout, Farben, Schriften und Bilder bleiben erhalten	La mise en page, les couleurs, les polices et les images sont conservées
-Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Format de papier, échelle et cartouche tels que définis dans « Imprimer »
 Der Inhalt lässt sich nicht einfach ändern	Le contenu ne peut pas être modifié facilement
 Kostenlose PDF-Viewer gibt es für jedes System	Des lecteurs PDF gratuits existent pour tous les systèmes
 PDF-Dokument\nerstellen	Créer un\ndocument PDF
@@ -3142,7 +3140,6 @@ Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
 Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	S’applique au déplacement libre. ⌘ + glisser le suspend.
-Gilt für alle vier Seiten; einzeln im Register Papierformat	Vaut pour les quatre côtés ; séparément dans l’onglet Format du papier
 Hauptlinien	Lignes principales
 Hellblau	Bleu clair
 Hellgelb	Jaune clair
@@ -3202,7 +3199,6 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	type de grille inconnu « {
 unbekannte Seitenränder „{}“ ({})	marges inconnues « {} » ({})
 unbekannte Stelle „{}“ (corner, center)	ancrage inconnu « {} » (corner, center)
 unbekanntes Raster „{}“ ({})	grille inconnue « {} » ({})
-Überall gleich	Identique partout
 der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	le sujet est replié et n’a pas de position – dépliez-le d’abord
 Papiertöne	Teintes de papier
 <Trennzeichen>	<Séparateur>
@@ -3408,7 +3404,6 @@ An langer Kante spiegeln	Retourner sur les bords longs
 An kurzer Kante spiegeln	Retourner sur les bords courts
 Papier im Drucker	Papier dans l’imprimante
 Wie die Seiten	Comme les pages
-Größere Seiten werden auf das Papier im Drucker verkleinert.	Les pages plus grandes sont réduites au papier de l’imprimante.
 Im PDF-Programm öffnen …	Ouvrir dans le lecteur PDF …
 Ansehen und mit allen Einstellungen drucken	Consulter et imprimer avec tous les réglages
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	« {} » est absent : le système d’impression CUPS n’est pas installé.
@@ -3598,3 +3593,34 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Dernière ouverture
 Heute, {}	Aujourd’hui, {}
 Gestern, {}	Hier, {}
+Für alle Seiten der Datei gleich	Identique pour toutes les pages du fichier
+Aus: Jede Seite behält ihr eigenes Papierformat, ihren Rahmen und ihren Schriftkopf	Désactivé : chaque page garde son format de papier, son cadre et son cartouche
+Alle Blätter	Toutes les feuilles
+Nur ungerade Blätter	Feuilles impaires uniquement
+Nur gerade Blätter	Feuilles paires uniquement
+Bestimmte Blätter	Certaines feuilles
+Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5	Numéros de feuille et plages séparés par des virgules, p. ex. 1-3, 5
+Seiten pro Blatt	Pages par feuille
+1 Seite pro Blatt	1 page par feuille
+{} Seiten pro Blatt	{} pages par feuille
+Seitenränder	Marges
+Benutzerdefiniert	Personnalisé
+Skalierung	Mise à l’échelle
+Auf eine Seite einpassen	Ajuster à une page
+Auf Seitenbreite einpassen	Ajuster à la largeur de page
+Kopf und Fuß	En-tête et pied
+Felder …	Champs …
+Lage	Position
+Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf	En feuille entière avec format de papier, cadre et cartouche
+Jedes Blatt wird ein eigenes Bild in 300 dpi; sonst zeigt das Bild nur den Inhalt	Chaque feuille devient une image de 300 ppp ; sinon, l’image ne montre que le contenu
+Papierformat, Maßstab, Rahmen und Schriftkopf sind unten wählbar	Format de papier, échelle, cadre et cartouche se choisissent ci-dessous
+An das Fenster anpassen	Ajuster à la fenêtre
+Seitenbreite im Fenster	Largeur de page dans la fenêtre
+Diese Blätter gibt es nicht	Ces feuilles n’existent pas
+Blätter bitte als Zahlen angeben, z. B. 1-3, 5	Indiquez les feuilles par numéros, p. ex. 1-3, 5
+Zu große Seiten verkleinern	Réduire les pages trop grandes
+An das Papier anpassen	Ajuster au papier
+Tatsächliche Größe	Taille réelle
+Seitengröße	Taille des pages
+Maßstab: Breite	Échelle : largeur
+auf Seitenbreite ({})	ajusté à la largeur de page ({})

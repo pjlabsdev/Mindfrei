@@ -1164,7 +1164,6 @@ Register|Start	Home
 Aufgabe|Start	Start
 Aufgabe|Ende	End
 Maßstab	Scale
-Auf ein Blatt verkleinern	Shrink to one sheet
 Kopfzeile	Header
 Maßstab {}	Scale {}
 Maßstab: 1 Blatt	Scale: 1 sheet
@@ -1472,7 +1471,6 @@ PDF-Dokument erstellen	Create PDF document
 Bild erstellen	Create image
 Dateityp ändern	Change file type
 Layout, Farben, Schriften und Bilder bleiben erhalten	Layout, colors, fonts and images are preserved
-Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Paper size, scale and title block as set under “Print”
 Der Inhalt lässt sich nicht einfach ändern	The content cannot easily be changed
 Kostenlose PDF-Viewer gibt es für jedes System	Free PDF viewers are available for every system
 PDF-Dokument\nerstellen	Create PDF\ndocument
@@ -3142,7 +3140,6 @@ Gemessen bei Maßstab 1:1	Measured at scale 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Dashed line at the page margin; not printed
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Dashed lines between the sheets; not printed
 Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Applies when moving topics freely. ⌘ + drag suspends it.
-Gilt für alle vier Seiten; einzeln im Register Papierformat	Applies to all four sides; set them individually in the Paper size tab
 Hauptlinien	Major lines
 Hellblau	Light blue
 Hellgelb	Light yellow
@@ -3202,7 +3199,6 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	unknown grid type “{}” 
 unbekannte Seitenränder „{}“ ({})	unknown margins “{}” ({})
 unbekannte Stelle „{}“ (corner, center)	unknown anchor “{}” (corner, center)
 unbekanntes Raster „{}“ ({})	unknown grid “{}” ({})
-Überall gleich	Same on all sides
 der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	the topic is collapsed and has no position – expand it first
 Papiertöne	Paper tones
 <Trennzeichen>	<Separator>
@@ -3408,7 +3404,6 @@ An langer Kante spiegeln	Flip on long edge
 An kurzer Kante spiegeln	Flip on short edge
 Papier im Drucker	Paper in the printer
 Wie die Seiten	Same as the pages
-Größere Seiten werden auf das Papier im Drucker verkleinert.	Larger pages are scaled down to the paper in the printer.
 Im PDF-Programm öffnen …	Open in the PDF viewer …
 Ansehen und mit allen Einstellungen drucken	View and print with all settings
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	“{}” is missing: the CUPS printing system is not installed.
@@ -3598,3 +3593,34 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Last opened
 Heute, {}	Today, {}
 Gestern, {}	Yesterday, {}
+Für alle Seiten der Datei gleich	The same for all pages of the file
+Aus: Jede Seite behält ihr eigenes Papierformat, ihren Rahmen und ihren Schriftkopf	Off: each page keeps its own paper size, frame and title block
+Alle Blätter	All sheets
+Nur ungerade Blätter	Odd sheets only
+Nur gerade Blätter	Even sheets only
+Bestimmte Blätter	Selected sheets
+Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5	Sheet numbers and ranges separated by commas, e.g. 1-3, 5
+Seiten pro Blatt	Pages per sheet
+1 Seite pro Blatt	1 page per sheet
+{} Seiten pro Blatt	{} pages per sheet
+Seitenränder	Margins
+Benutzerdefiniert	Custom
+Skalierung	Scaling
+Auf eine Seite einpassen	Fit to one page
+Auf Seitenbreite einpassen	Fit to page width
+Kopf und Fuß	Header and footer
+Felder …	Fields …
+Lage	Position
+Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf	As a whole sheet with paper size, frame and title block
+Jedes Blatt wird ein eigenes Bild in 300 dpi; sonst zeigt das Bild nur den Inhalt	Each sheet becomes its own 300 dpi image; otherwise the image shows only the content
+Papierformat, Maßstab, Rahmen und Schriftkopf sind unten wählbar	Choose paper size, scale, frame and title block below
+An das Fenster anpassen	Fit to window
+Seitenbreite im Fenster	Page width in the window
+Diese Blätter gibt es nicht	These sheets do not exist
+Blätter bitte als Zahlen angeben, z. B. 1-3, 5	Enter sheets as numbers, e.g. 1-3, 5
+Zu große Seiten verkleinern	Shrink oversized pages
+An das Papier anpassen	Fit to paper
+Tatsächliche Größe	Actual size
+Seitengröße	Page size
+Maßstab: Breite	Scale: width
+auf Seitenbreite ({})	fitted to page width ({})

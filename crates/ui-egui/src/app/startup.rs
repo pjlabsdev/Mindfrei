@@ -81,7 +81,7 @@ impl Mindfrei {
             tools: Default::default(),
             macros: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
-            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides, settings.print_paper.as_deref()),
+            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides, settings.print_paper.as_deref(), settings.print_fit),
             content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),

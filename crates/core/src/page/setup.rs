@@ -75,7 +75,8 @@ impl PageSetup {
     /// Blätter für eine Map mit den Weltgrenzen `(x, y, w, h)`. Mit Blatt auf der Arbeitsfläche
     /// bleibt die Map in Originalgröße (Schrift in pt wie eingestellt) und belegt so viele Seiten
     /// wie nötig; „Automatisch“ wählt die Ausrichtung mit den wenigsten Seiten. Ohne Blatt
-    /// (unbegrenzt) oder mit „Auf ein Blatt verkleinern“ wird auf eine Seite eingepasst.
+    /// (unbegrenzt) oder mit „Auf eine Seite einpassen“ wird auf eine Seite eingepasst, mit
+    /// „Auf Seitenbreite einpassen“ auf eine Seite in der Breite.
     pub fn sheets(&self, content: (f32, f32, f32, f32)) -> Sheets {
         let auto = self.sheets_auto(content);
         match self.live_pin(&auto) {
@@ -99,9 +100,17 @@ impl PageSetup {
             let (sx, sy) = ((l - r) / 2.0 / scale, (t - b) / 2.0 / scale);
             Sheets { page, cols, rows, scale, origin: (cx - ww / 2.0 - sx, cy - wh / 2.0 + shift - sy) }
         };
-        if self.fit_one || !self.canvas {
+        if self.fit_one || (!self.canvas && !self.fit_width) {
             let (pw, ph, z) = self.fit(w, h);
             return make((pw, ph), 1, 1, z);
+        }
+        if self.fit_width {
+            // eine Seite breit; die Ausrichtung folgt bei „Automatisch“ der Form der Map
+            let page = self.page_pt(w, h);
+            let z = ((page.0 - l - r).max(10.0) / w).clamp(0.01, 3.0);
+            // kleine Toleranz: Was genau passt, braucht keine zweite Seite
+            let rows = (((h * z + t + b + reserve(page)) / page.1 - 0.001).ceil() as u32).clamp(1, 400);
+            return make(page, 1, rows, z);
         }
         let z = self.scale();
         let tiles = |(pw, ph): (f32, f32)| {
@@ -187,7 +196,7 @@ impl PageSetup {
         };
         let mut s = format!(
             "{}|{}x{}|{o}|{}|{}|{}|{}|{}|{}|{}|{}",
-            self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, self.fit_one, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
+            self.paper, self.custom.0, self.custom.1, self.margin_mm, self.background, self.canvas, if self.fit_one { "true" } else if self.fit_width { "width" } else { "false" }, self.scale_pct, esc(&self.header[0]), esc(&self.header[1]), esc(&self.header[2])
         );
         let (head, fields) = self.title_block.encode();
         // Teile, die der Standard sind, fehlen am Ende; stehen spätere dahinter, bleiben sie leer
@@ -226,6 +235,7 @@ impl PageSetup {
         }
         p.canvas = parts.get(5).is_some_and(|c| *c == "true");
         p.fit_one = parts.get(6).is_some_and(|c| *c == "true");
+        p.fit_width = parts.get(6).is_some_and(|c| *c == "width");
         if let Some(z) = parts.get(7).and_then(|v| v.parse::<f32>().ok()).filter(|z| z.is_finite()) {
             p.scale_pct = z.clamp(10.0, 400.0);
         }

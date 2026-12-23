@@ -46,7 +46,7 @@ pub(super) fn paper_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::p
 /// Fixieren, neu ausrichten und Verhalten des Blatts.
 pub(super) fn sheet_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let mut fixed = ps.fixed;
-    let can = ps.canvas && !ps.fit_one;
+    let can = ps.canvas && !ps.fit_one && !ps.fit_width;
     if ui.add_enabled(can, crate::app::syslook::Check::new(&mut fixed, crate::i18n::tr("Blatt fixieren"))).tip(crate::i18n::tr("Zweige verschieben das Blatt nicht mit")).changed() {
         app.run("paper.fix");
     }
@@ -80,13 +80,14 @@ pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Druckmaßstab: übliche Verhältnisse, eigener Wert, auf ein Blatt verkleinern.
 pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
-    let label = if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
+    let fit = ps.fit_one || ps.fit_width;
+    let label = if ps.fit_width { crate::i18n::tr("Maßstab: Breite").to_string() } else if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
     let sb = small_menu(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
     crate::app::syslook::popup(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(200.0);
         for (f, name) in crate::page::SCALES {
             let v = f * 100.0;
-            if ui.selectable_label(!ps.fit_one && (ps.scale_pct - v).abs() < 0.5, name).clicked() {
+            if ui.selectable_label(!fit && (ps.scale_pct - v).abs() < 0.5, name).clicked() {
                 app.exec("style.paper", serde_json::json!({"scale": v}));
                 app.fit_next = true;
             }
@@ -100,15 +101,17 @@ pub(super) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate:
             }
         });
         ui.separator();
-        if ui.selectable_label(ps.fit_one, crate::i18n::tr("Auf ein Blatt verkleinern")).clicked() {
-            app.exec("style.paper", serde_json::json!({"fitOne": !ps.fit_one}));
-            app.fit_next = true;
+        for (on, key, name) in [(ps.fit_one, "fitOne", "Auf eine Seite einpassen"), (ps.fit_width, "fitWidth", "Auf Seitenbreite einpassen")] {
+            if ui.selectable_label(on, crate::i18n::tr(name)).clicked() {
+                app.exec("style.paper", serde_json::json!({key: !on}));
+                app.fit_next = true;
+            }
         }
     });
 }
 
 /// Kopf- oder Fußzeile im Register Einfügen › Kopf- und Fußzeile: links, Mitte, rechts.
-pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, footer: bool) {
+pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, footer: bool) {
     use crate::page::HEADER_FIELDS;
     let (key, title, now) = if footer { ("footer", "Fußzeile", &ps.footer) } else { ("header", "Kopfzeile", &ps.header) };
     let hb = if footer {
@@ -153,7 +156,7 @@ pub(super) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::
             commit = true;
         }
         if commit && h != *now {
-            app.exec("style.paper", serde_json::json!({key: h.clone()}));
+            app.set_paper(serde_json::json!({key: h.clone()}));
         }
         ui.data_mut(|d| d.insert_temp(id, h));
     });

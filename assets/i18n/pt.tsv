@@ -1164,7 +1164,6 @@ Register|Start	Página Inicial
 Aufgabe|Start	Início
 Aufgabe|Ende	Término
 Maßstab	Escala
-Auf ein Blatt verkleinern	Reduzir a uma folha
 Kopfzeile	Cabeçalho
 Maßstab {}	Escala {}
 Maßstab: 1 Blatt	Escala: 1 folha
@@ -1472,7 +1471,6 @@ PDF-Dokument erstellen	Criar documento PDF
 Bild erstellen	Criar imagem
 Dateityp ändern	Alterar tipo de arquivo
 Layout, Farben, Schriften und Bilder bleiben erhalten	Layout, cores, fontes e imagens são preservados
-Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Tamanho do papel, escala e carimbo conforme definido em “Imprimir”
 Der Inhalt lässt sich nicht einfach ändern	O conteúdo não pode ser alterado facilmente
 Kostenlose PDF-Viewer gibt es für jedes System	Há visualizadores de PDF gratuitos para todos os sistemas
 PDF-Dokument\nerstellen	Criar\ndocumento PDF
@@ -3142,7 +3140,6 @@ Gemessen bei Maßstab 1:1	Medido na escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
 Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Vale ao mover livremente. ⌘ + arrastar suspende.
-Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para os quatro lados; separadamente na guia Tamanho do papel
 Hauptlinien	Linhas principais
 Hellblau	Azul-claro
 Hellgelb	Amarelo-claro
@@ -3202,7 +3199,6 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	tipo de grade desconhecido 
 unbekannte Seitenränder „{}“ ({})	margens desconhecidas “{}” ({})
 unbekannte Stelle „{}“ (corner, center)	ponto desconhecido “{}” (corner, center)
 unbekanntes Raster „{}“ ({})	grade desconhecida “{}” ({})
-Überall gleich	Igual em todos os lados
 der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	o tópico está recolhido e não tem posição – expanda-o primeiro
 Papiertöne	Tons de papel
 <Trennzeichen>	<Separador>
@@ -3408,7 +3404,6 @@ An langer Kante spiegeln	Virar na borda longa
 An kurzer Kante spiegeln	Virar na borda curta
 Papier im Drucker	Papel na impressora
 Wie die Seiten	Igual às páginas
-Größere Seiten werden auf das Papier im Drucker verkleinert.	Páginas maiores são reduzidas ao papel da impressora.
 Im PDF-Programm öffnen …	Abrir no leitor de PDF …
 Ansehen und mit allen Einstellungen drucken	Ver e imprimir com todas as configurações
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta “{}”: o sistema de impressão CUPS não está instalado.
@@ -3598,3 +3593,34 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Última abertura
 Heute, {}	Hoje, {}
 Gestern, {}	Ontem, {}
+Für alle Seiten der Datei gleich	Igual para todas as páginas do arquivo
+Aus: Jede Seite behält ihr eigenes Papierformat, ihren Rahmen und ihren Schriftkopf	Desligado: cada página mantém seu próprio tamanho de papel, moldura e carimbo
+Alle Blätter	Todas as folhas
+Nur ungerade Blätter	Somente folhas ímpares
+Nur gerade Blätter	Somente folhas pares
+Bestimmte Blätter	Folhas específicas
+Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5	Números de folha e intervalos separados por vírgulas, p. ex. 1-3, 5
+Seiten pro Blatt	Páginas por folha
+1 Seite pro Blatt	1 página por folha
+{} Seiten pro Blatt	{} páginas por folha
+Seitenränder	Margens
+Benutzerdefiniert	Personalizado
+Skalierung	Dimensionamento
+Auf eine Seite einpassen	Ajustar a uma página
+Auf Seitenbreite einpassen	Ajustar à largura da página
+Kopf und Fuß	Cabeçalho e rodapé
+Felder …	Campos …
+Lage	Posição
+Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf	Como folha inteira com tamanho de papel, moldura e carimbo
+Jedes Blatt wird ein eigenes Bild in 300 dpi; sonst zeigt das Bild nur den Inhalt	Cada folha vira uma imagem própria em 300 dpi; caso contrário, a imagem mostra só o conteúdo
+Papierformat, Maßstab, Rahmen und Schriftkopf sind unten wählbar	Tamanho do papel, escala, moldura e carimbo podem ser escolhidos abaixo
+An das Fenster anpassen	Ajustar à janela
+Seitenbreite im Fenster	Largura da página na janela
+Diese Blätter gibt es nicht	Essas folhas não existem
+Blätter bitte als Zahlen angeben, z. B. 1-3, 5	Informe as folhas com números, p. ex. 1-3, 5
+Zu große Seiten verkleinern	Reduzir páginas grandes demais
+An das Papier anpassen	Ajustar ao papel
+Tatsächliche Größe	Tamanho real
+Seitengröße	Tamanho da página
+Maßstab: Breite	Escala: largura
+auf Seitenbreite ({})	ajustado à largura da página ({})

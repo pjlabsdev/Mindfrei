@@ -2,6 +2,7 @@
 //! Papier kommt. Gezeichnet wird im Hintergrund, damit die Auswahl flüssig bleibt.
 
 use super::*;
+use crate::i18n::tr;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{channel, Receiver};
 
@@ -10,6 +11,10 @@ pub struct Preview {
     #[cfg(not(target_arch = "wasm32"))]
     inner: Inner,
 }
+
+/// Was gezeichnet ist oder wird: Blatt und Bildpunkte.
+#[cfg(not(target_arch = "wasm32"))]
+type Shot = (usize, (u32, u32));
 
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Default)]
@@ -20,10 +25,11 @@ struct Inner {
     pages: Vec<String>,
     error: Option<String>,
     at: usize,
-    /// Bildpunkte, für die gezeichnet wurde; bei anderer Fenstergröße neu, damit Schrift scharf bleibt
-    pixels: (u32, u32),
-    shown: Option<(usize, egui::TextureHandle)>,
-    job: Option<(usize, Receiver<Option<egui::ColorImage>>)>,
+    /// Punkte des Bildschirms je Einheit des Blatts; `None` = an das Fenster angepasst
+    zoom: Option<f32>,
+    /// letztes fertiges Bild; bleibt stehen, bis das nächste fertig ist
+    shown: Option<(Option<Shot>, egui::TextureHandle)>,
+    job: Option<(Shot, Receiver<Option<egui::ColorImage>>)>,
 }
 
 /// Prüfsumme von allem, was sich bei offener Seite ändern kann.
@@ -39,28 +45,6 @@ fn key_of(app: &Mindfrei, sel: &crate::export::Selection) -> u64 {
     h.finish()
 }
 
-/// Ein SVG über mehrere Blätter in eines je Blatt teilen (nur der sichtbare Ausschnitt wechselt).
-#[cfg(not(target_arch = "wasm32"))]
-fn split(svg: String, sheets: Option<crate::page::Sheets>) -> Vec<String> {
-    let Some(sh) = sheets.filter(|s| s.count() > 1) else { return vec![svg] };
-    let Some(end) = svg.find('>') else { return vec![svg] };
-    let (pw, ph) = sh.page;
-    let mut out = Vec::new();
-    for r in 0..sh.rows {
-        for c in 0..sh.cols {
-            out.push(format!(
-                "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"{:.2} {:.2} {pw:.2} {ph:.2}\"><svg width=\"{:.2}\" height=\"{:.2}\"{}",
-                c as f32 * pw,
-                r as f32 * ph,
-                sh.cols as f32 * pw,
-                sh.rows as f32 * ph,
-                format_args!("{}</svg>", &svg[end..])
-            ));
-        }
-    }
-    out
-}
-
 #[cfg(not(target_arch = "wasm32"))]
 fn raster(svg: &str, room: (u32, u32)) -> Option<egui::ColorImage> {
     let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).ok()?;
@@ -71,6 +55,23 @@ fn raster(svg: &str, room: (u32, u32)) -> Option<egui::ColorImage> {
     Some(egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()))
 }
 
+/// Breite und Höhe aus dem Kopf eines selbst erzeugten SVG.
+#[cfg(not(target_arch = "wasm32"))]
+fn size_of(svg: &str) -> Vec2 {
+    let num = |k: &str| svg.split(k).nth(1).and_then(|t| t.split('"').next()).and_then(|t| t.parse::<f32>().ok()).filter(|v| *v > 0.0);
+    vec2(num("width=\"").unwrap_or(595.0), num("height=\"").unwrap_or(842.0))
+}
+
+/// Kleinster und größter Zoom der Vorschau (1 = Originalgröße)
+#[cfg(not(target_arch = "wasm32"))]
+const ZOOM: std::ops::RangeInclusive<f32> = 0.1..=5.0;
+/// Freier Streifen um das Blatt
+#[cfg(not(target_arch = "wasm32"))]
+const AIR: f32 = 24.0;
+/// So viele Bildpunkte hat ein Vorschaubild höchstens; darüber wird es weicher statt langsam.
+#[cfg(not(target_arch = "wasm32"))]
+const MOST: f32 = 24.0e6;
+
 /// Vorschau in `size` mit Blättern wie in Office. `paged`: Blätter (PDF, Druck), sonst das Bild.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, paged: bool) {
@@ -78,84 +79,131 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     let key = sel.as_ref().ok().map(|s| (key_of(app, s), paged));
     if key.is_none() || app.export_preview.inner.key != key {
         let (pages, error) = match sel.and_then(|s| app.drawn(&s, paged)) {
-            Ok(v) => (v.into_iter().flat_map(|(s, sh)| split(s, sh)).collect(), None),
+            Ok(v) => (v.into_iter().flat_map(|(s, sh)| crate::app::output::split(s, sh)).map(|d| d.0).collect(), None),
             Err(e) => (Vec::new(), Some(e)),
         };
         let p = &mut app.export_preview.inner;
         // das alte Bild bleibt stehen, bis das neue fertig ist
-        let shown = p.shown.take().map(|(_, t)| (usize::MAX, t));
-        *p = Inner { key, at: p.at.min(Vec::len(&pages).saturating_sub(1)), shown: shown.filter(|_| error.is_none()), error, pages, pixels: p.pixels, job: None };
+        let shown = p.shown.take().map(|(_, t)| (None, t));
+        *p = Inner { key, at: p.at.min(Vec::len(&pages).saturating_sub(1)), zoom: p.zoom, shown: shown.filter(|_| error.is_none()), error, pages, job: None };
     }
     let p = &mut app.export_preview.inner;
-    let n = p.pages.len();
-    // mehrere Blätter: darunter bleibt Platz zum Blättern
-    let size = if n > 1 { size - vec2(0.0, 32.0) } else { size };
-    let ppp = ui.ctx().pixels_per_point();
-    let pixels = (((size.x - 24.0) * ppp).max(50.0) as u32, ((size.y - 24.0) * ppp).max(50.0) as u32);
-    if p.pixels != pixels {
-        p.pixels = pixels;
-        p.job = None;
-        if let Some(s) = &mut p.shown {
-            s.0 = usize::MAX;
-        }
-    }
-    if let Some((i, rx)) = &p.job {
+    let room = size - vec2(0.0, 32.0);
+    // Originalgröße: Blätter rechnen in 1/72 Zoll, der Bildschirm in 1/96
+    let full = if paged { 96.0 / 72.0 } else { 1.0 };
+    let page = p.pages.get(p.at).map_or(vec2(595.0, 842.0), |s| size_of(s));
+    let fit = ((room.x - AIR) / page.x).min((room.y - AIR) / page.y).max(0.001);
+    let z = p.zoom.unwrap_or(fit);
+    if let Some((shot, rx)) = &p.job {
         match rx.try_recv() {
             Ok(img) => {
-                let i = *i;
-                p.shown = img.map(|img| (i, ui.ctx().load_texture("export_preview", img, egui::TextureOptions::LINEAR)));
+                let shot = *shot;
+                p.shown = img.map(|img| (Some(shot), ui.ctx().load_texture("export_preview", img, egui::TextureOptions::LINEAR)));
                 p.job = None;
                 if p.shown.is_none() {
-                    p.error = Some(crate::i18n::tr("Die Vorschau lässt sich nicht zeichnen").into());
+                    p.error = Some(tr("Die Vorschau lässt sich nicht zeichnen").into());
                 }
             }
             Err(std::sync::mpsc::TryRecvError::Empty) => {}
             Err(_) => p.job = None,
         }
     }
-    if n > 0 && p.error.is_none() && p.job.as_ref().map(|j| j.0) != Some(p.at) && p.shown.as_ref().map(|s| s.0) != Some(p.at) {
+    let dots = page * z * ui.ctx().pixels_per_point();
+    let dots = dots * (MOST / (dots.x * dots.y).max(1.0)).sqrt().min(1.0);
+    let want: Shot = (p.at, (dots.x.max(50.0) as u32, dots.y.max(50.0) as u32));
+    // ein Bild nach dem anderen: Beim Zoomen sollen sich keine Aufträge stauen
+    if let (Some(svg), None, true, true) = (p.pages.get(p.at), &p.error, p.job.is_none(), p.shown.as_ref().and_then(|s| s.0) != Some(want)) {
         let (tx, rx) = channel();
-        let (svg, ctx) = (p.pages[p.at].clone(), ui.ctx().clone());
+        let (svg, ctx) = (svg.clone(), ui.ctx().clone());
         let _work = std::thread::spawn(move || {
-            let _ = tx.send(raster(&svg, pixels));
+            let _ = tx.send(raster(&svg, want.1));
             ctx.request_repaint();
         });
         // Bilder und Klicktests sollen nicht vom Tempo des Rechners abhängen
         #[cfg(test)]
         let _ = _work.join();
-        p.job = Some((p.at, rx));
+        p.job = Some((want, rx));
     }
     ui.vertical(|ui| {
-        let (area, _) = ui.allocate_exact_size(size, Sense::hover());
-        let painter = ui.painter().clone();
-        painter.rect_filled(area, 4.0, k.window);
+        let (area, _) = ui.allocate_exact_size(room, Sense::hover());
+        ui.painter().rect_filled(area, 4.0, k.window);
         if let Some(e) = &p.error {
+            let painter = ui.painter();
             let g = painter.layout(crate::i18n::tr_dyn(e), FontId::proportional(14.0), k.dim, area.width() - 40.0);
             painter.galley(area.center() - g.size() / 2.0, g, k.dim);
         } else if let Some((_, tex)) = &p.shown {
-            let s = tex.resolution_vec2();
-            let z = ((area.width() - 24.0) / s.x).min((area.height() - 24.0) / s.y);
-            let r = Rect::from_center_size(area.center(), s * z);
-            painter.rect_filled(r.translate(vec2(2.0, 3.0)), 0.0, Color32::from_black_alpha(45));
-            painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-            painter.rect_stroke(r, 0.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
+            let paint = |ui: &Ui, r: Rect| {
+                // noch das Bild eines anderen Blatts: nicht verzerren
+                let s = tex.resolution_vec2();
+                let r = Rect::from_center_size(r.center(), s * (r.width() / s.x).min(r.height() / s.y));
+                let painter = ui.painter();
+                painter.rect_filled(r.translate(vec2(2.0, 3.0)), 0.0, Color32::from_black_alpha(45));
+                painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+                painter.rect_stroke(r, 0.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
+            };
+            if p.zoom.is_none() {
+                paint(ui, Rect::from_center_size(area.center(), page * z));
+            } else {
+                let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(area));
+                egui::ScrollArea::both().id_salt("pj_preview").auto_shrink([false, false]).scroll_source(egui::scroll_area::ScrollSource::ALL).show(&mut inner, |ui| {
+                    let (r, _) = ui.allocate_exact_size((page * z + Vec2::splat(AIR)).max(ui.available_size()), Sense::hover());
+                    paint(ui, Rect::from_center_size(r.center(), page * z));
+                });
+            }
         }
+        // Strg bzw. ⌘ und Mausrad (oder zwei Finger) über dem Blatt
+        let pinch = ui.input(|i| i.zoom_delta());
+        if ui.rect_contains_pointer(area) && (pinch - 1.0).abs() > 1e-3 {
+            p.zoom_to(z / full * pinch, full);
+        }
+        bar(p, ui, k, room, page, z, full);
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Inner {
+    fn zoom_to(&mut self, z: f32, full: f32) {
+        self.zoom = Some(z.clamp(*ZOOM.start(), *ZOOM.end()) * full);
+    }
+}
+
+/// Unter dem Blatt wie in Word: blättern links, Zoom rechts.
+#[cfg(not(target_arch = "wasm32"))]
+fn bar(p: &mut Inner, ui: &mut Ui, k: &Tok, room: Vec2, page: Vec2, z: f32, full: f32) {
+    use crate::app::ribbon::small;
+    ui.spacing_mut().item_spacing.y = 4.0;
+    let n = p.pages.len();
+    if n == 0 {
+        return;
+    }
+    ui.allocate_ui_with_layout(vec2(room.x, 28.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
         if n > 1 {
-            // wie in Word mittig unter dem Blatt: ‹ 1 von 3 ›
-            ui.spacing_mut().item_spacing.y = 4.0;
-            let text = crate::i18n::trf("{} von {}", &[&(p.at + 1), &n]);
-            let text = ui.painter().layout_no_wrap(text, FontId::proportional(13.0), k.text);
-            ui.horizontal(|ui| {
-                ui.add_space(((size.x - text.size().x - 2.0 * 26.0 - 16.0) / 2.0).max(0.0));
-                ui.spacing_mut().item_spacing.x = 8.0;
-                if crate::app::ribbon::small(ui, k, Icon::Previous, "", "Vorige Seite", false, p.at > 0).clicked() {
-                    p.at -= 1;
-                }
-                ui.label(text);
-                if crate::app::ribbon::small(ui, k, Icon::Next, "", "Nächste Seite", false, p.at + 1 < n).clicked() {
-                    p.at += 1;
-                }
-            });
+            if small(ui, k, Icon::Previous, "", "Vorige Seite", false, p.at > 0).clicked() {
+                p.at -= 1;
+            }
+            ui.label(RichText::new(crate::i18n::trf("{} von {}", &[&(p.at + 1), &n])).size(13.0).color(k.text));
+            if small(ui, k, Icon::Next, "", "Nächste Seite", false, p.at + 1 < n).clicked() {
+                p.at += 1;
+            }
         }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            if small(ui, k, Icon::Fit, "", "An das Fenster anpassen", p.zoom.is_none(), true).clicked() {
+                p.zoom = None;
+            }
+            let wide = (room.x - AIR) / page.x;
+            if room.x > 330.0 && small(ui, k, Icon::TopicSize, "", "Seitenbreite im Fenster", p.zoom.is_some_and(|z| (z - wide).abs() < 1e-3), true).clicked() {
+                p.zoom = Some(wide);
+            }
+            let now = z / full;
+            if small(ui, k, Icon::ZoomIn, "", "Vergrößern", false, now < *ZOOM.end()).clicked() {
+                p.zoom_to(now * 1.25, full);
+            }
+            ui.add_sized([44.0, 20.0], egui::Label::new(RichText::new(format!("{:.0} %", now * 100.0)).size(13.0).color(k.text)));
+            if small(ui, k, Icon::ZoomOut, "", "Verkleinern", false, now > *ZOOM.start()).clicked() {
+                p.zoom_to(now / 1.25, full);
+            }
+        });
     });
 }

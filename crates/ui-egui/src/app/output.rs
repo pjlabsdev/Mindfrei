@@ -6,16 +6,24 @@ use crate::export::Selection;
 #[cfg(not(target_arch = "wasm32"))]
 mod shapes;
 #[cfg(not(target_arch = "wasm32"))]
+mod sheets;
+#[cfg(not(target_arch = "wasm32"))]
 mod slides;
 mod details;
 mod views;
 mod choice;
-pub(crate) use choice::{ExportChoice, PagePick, IN_EXCEL};
+pub(crate) use choice::{ExportChoice, PagePick, SheetChoice, IN_EXCEL};
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use sheets::split;
 pub(crate) use views::{on_paper, PaperView};
 
 /// Gezeichnete Seite als SVG, bei PDF und Druck mit ihrer Blattaufteilung.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) type Drawn = (String, Option<crate::page::Sheets>);
+
+/// Auflösung von Bildern, die ein ganzes Blatt zeigen (Punkte je Zoll)
+#[cfg(not(target_arch = "wasm32"))]
+const SHEET_DPI: f32 = 300.0;
 
 impl Mindfrei {
     /// Die gewählten Seiten der Map als SVG: `paged` mit Seitenaufteilung, sonst als Bild.
@@ -99,7 +107,8 @@ impl Mindfrei {
         Ok((app, scope))
     }
 
-    /// Das Gewählte gezeichnet: `paged` auf Blättern (PDF, Druck, Vorschau), sonst ein Bild je Seite.
+    /// Das Gewählte gezeichnet: `paged` auf Blättern (PDF, Druck, Vorschau, Bilder als ganzes Blatt),
+    /// sonst ein Bild je Seite.
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn drawn(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
         let mut out = Vec::new();
@@ -110,7 +119,7 @@ impl Mindfrei {
         if out.is_empty() {
             return Err(crate::i18n::tr(views::nothing_in(sel.view)).into());
         }
-        Ok(out)
+        if paged { sheets::arrange(out, &sel.sheets, sel.per_sheet) } else { Ok(out) }
     }
 
     /// Eine einzelne Ansicht gezeichnet; leer, wenn sie nichts zu zeigen hat.
@@ -158,7 +167,13 @@ impl Mindfrei {
             let (map, scope) = sel.apply(&self.s.map, true)?;
             return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
         }
-        let svgs = self.drawn(sel, kind == "pdf")?;
+        let mut svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
+        if kind != "pdf" {
+            // Bilder: jedes Blatt eine eigene Datei
+            svgs = svgs.into_iter().flat_map(|(s, sh)| split(s, sh)).collect();
+        }
+        // ein ganzes Blatt soll sich drucken lassen; PostScript rechnet fest mit zwei Punkten je Einheit
+        let dpi = if sel.on_sheet && !matches!(kind, "eps" | "ps") { SHEET_DPI / 72.0 } else { 2.0 };
         match kind {
             "pdf" => {
                 let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
@@ -168,7 +183,7 @@ impl Mindfrei {
             _ => svgs
                 .iter()
                 .map(|(s, _)| {
-                    let png = render_png(s)?;
+                    let png = render_png_at(s, dpi)?;
                     match kind {
                         "png" => Ok(png),
                         "eps" | "ps" => postscript(&png, kind == "eps"),
@@ -254,11 +269,8 @@ impl Mindfrei {
     pub(super) fn page_vars(&self, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, n: u32) -> crate::page::PageVars {
         let title = self.s.map.nodes[self.s.map.root].text.lines().next().unwrap_or_default().to_string();
         let file = self.s.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-        let format = if page.canvas {
-            crate::i18n::tr_dyn(&page.short_label_for(sheets.page))
-        } else {
-            format!("{:.0} × {:.0} mm", sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT)
-        };
+        // gedruckt wird immer auf ein Blatt, auch wenn die Arbeitsfläche unbegrenzt ist
+        let format = crate::i18n::tr_dyn(&crate::page::PageSetup { canvas: true, ..page.clone() }.short_label_for(sheets.page));
         crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: crate::page::scale_ratio(sheets.scale), format }
     }
 

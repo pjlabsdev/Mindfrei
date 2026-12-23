@@ -160,10 +160,18 @@ pub(super) fn readable_on(t: &mut Theme, bg: Color32) {
     t.dark = !light_bg;
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
+    render_png_at(svg, 2.0)
+}
+
+/// PNG mit `scale` Bildpunkten je Einheit; sehr große Blätter werden gröber, damit der Speicher reicht.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn render_png_at(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
     let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
     let size = tree.size();
-    let scale = (2.0f32).min(16000.0 / size.width().max(size.height()));
+    let most = (100.0e6 / (size.width() * size.height()).max(1.0)).sqrt();
+    let scale = scale.min(16000.0 / size.width().max(size.height())).min(most.max(2.0));
     let mut pm = resvg::tiny_skia::Pixmap::new((size.width() * scale) as u32, (size.height() * scale) as u32).ok_or("Bild zu groß")?;
     resvg::render(&tree, resvg::tiny_skia::Transform::from_scale(scale, scale), &mut pm.as_mut());
     pm.encode_png().map_err(|e| e.to_string())

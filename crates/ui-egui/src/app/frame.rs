@@ -174,6 +174,8 @@ impl Mindfrei {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
             self.color_window(ctx);
+            // „Felder …“ und „Vorlagen verwalten“ unter „Seite einrichten“
+            self.sheet_window(ctx);
             #[cfg(not(target_arch = "wasm32"))]
             self.settings_import_dialog(ctx);
             self.manual_pane(root);
@@ -292,6 +294,8 @@ impl Mindfrei {
             print_sides: self.printing.sides,
             #[cfg(not(target_arch = "wasm32"))]
             print_paper: self.printing.paper.map(str::to_string),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_fit: self.printing.fit,
             custom_keys: self.custom_keys.clone(),
             outline_narrow: self.outline_narrow,
             gantt_today: self.gantt.today,

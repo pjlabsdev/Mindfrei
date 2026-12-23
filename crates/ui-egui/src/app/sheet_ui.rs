@@ -67,6 +67,28 @@ impl Mindfrei {
         self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default()
     }
 
+    /// Blatt ändern. Von Datei › Drucken und Exportieren aus bleibt die Arbeitsfläche dabei, wie sie
+    /// ist: Wer ein Gantt-Diagramm mit Schriftkopf ausgibt, will deshalb kein Blatt um die Mindmap.
+    pub(super) fn set_paper(&mut self, mut p: serde_json::Value) -> Option<serde_json::Value> {
+        if self.backstage.is_some() {
+            p["canvas"] = json!(self.page_setup().canvas);
+        }
+        self.exec("style.paper", p)
+    }
+
+    /// Normblatt-Vorlage anwenden (Arbeitsfläche wie bei [`Self::set_paper`]).
+    pub(super) fn apply_sheet(&mut self, id: &str) {
+        let canvas = self.page_setup().canvas;
+        if self.backstage.is_none() {
+            self.exec("sheet.apply", json!({"id": id}));
+        } else if let Some(t) = sheet::find_template(sheet::library_dir().as_deref(), id) {
+            let mut ps = self.page_setup();
+            t.apply(&mut ps);
+            ps.canvas = canvas;
+            self.exec("style.set", json!({"page": ps.encode()}));
+        }
+    }
+
     /// Schriftkopf und Rahmen der Map als Datei weitergeben.
     pub(super) fn export_sheet(&mut self, id: Option<&str>) {
         #[cfg(not(target_arch = "wasm32"))]

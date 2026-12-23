@@ -45,6 +45,26 @@ impl Sides {
     }
 }
 
+/// Wie eine Seite auf das Papier im Drucker kommt.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Fit {
+    /// zu große Seiten verkleinern, kleine bleiben
+    #[default]
+    Shrink,
+    /// verkleinern oder vergrößern, bis die Seite das Papier füllt
+    Fill,
+    /// Originalgröße; was übersteht, fehlt
+    Actual,
+}
+
+impl Fit {
+    pub const ALL: [(Fit, &'static str); 3] = [(Fit::Shrink, "Zu große Seiten verkleinern"), (Fit::Fill, "An das Papier anpassen"), (Fit::Actual, "Tatsächliche Größe")];
+
+    pub fn name(self) -> &'static str {
+        Fit::ALL.iter().find(|s| s.0 == self).map_or("", |s| s.1)
+    }
+}
+
 /// Höchstzahl der Kopien eines Auftrags
 pub const MAX_COPIES: u16 = 999;
 
@@ -56,6 +76,7 @@ pub struct Job {
     pub sides: Sides,
     /// Papier im Drucker (Kennung aus `page::PAPERS`); `None` = wie die Seiten, sonst A4
     pub paper: Option<String>,
+    pub fit: Fit,
 }
 
 /// Alle Drucker, der Standarddrucker zuerst. Kann ein paar Sekunden dauern (Drucker im Netz).
@@ -67,7 +88,7 @@ pub fn printers() -> Result<Vec<Printer>, String> {
 
 /// Sendet ein PDF an die Druckwarteschlange. Zurück kommt, wenn das System den Auftrag angenommen hat.
 pub fn submit(pdf: &[u8], job: &Job) -> Result<(), String> {
-    let (pdf, media) = sheets::prepare(pdf, job.paper.as_deref())?;
+    let (pdf, media) = sheets::prepare(pdf, job.paper.as_deref(), job.fit)?;
     let job = Job { copies: job.copies.clamp(1, MAX_COPIES), title: clean_title(&job.title), ..job.clone() };
     system::submit(&pdf, &job, &media)
 }

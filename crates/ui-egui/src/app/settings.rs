@@ -158,6 +158,9 @@ pub(super) struct Settings {
     #[cfg(not(target_arch = "wasm32"))]
     #[serde(default)]
     pub(super) print_paper: Option<String>,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(default)]
+    pub(super) print_fit: crate::printer::Fit,
     /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
     #[serde(default)]
     pub(super) custom_keys: Vec<(String, String)>,
@@ -260,6 +263,8 @@ impl Default for Settings {
             print_sides: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             print_paper: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            print_fit: Default::default(),
             custom_keys: Vec::new(),
             designs: Vec::new(),
             recent_colors: Vec::new(),

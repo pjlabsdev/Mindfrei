@@ -8,6 +8,8 @@ mod selection;
 mod targets;
 mod view;
 pub use details::{details, has_details, rest};
+mod sheets;
+pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
 pub use selection::{Selection, Timeline, SELECTION_KEYS};
 pub use targets::{existing, plan, same_file, write, Overwrite};
 pub use view::{Part, View};

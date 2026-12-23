@@ -203,7 +203,7 @@ impl FieldsDlg {
                 if !self.custom {
                     q["autoLayout"] = json!(true);
                 }
-                app.exec("style.paper", json!({ "titleBlock": q }));
+                app.set_paper(json!({ "titleBlock": q }));
             }
             app.tb_sel = self.sel;
             return false;

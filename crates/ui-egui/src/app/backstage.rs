@@ -11,9 +11,11 @@ use egui::{RichText, Ui};
 
 mod print_export;
 mod choice;
+mod page_setup;
 mod preview;
 pub use preview::Preview;
 use choice::content_choice;
+use page_setup::page_setup;
 #[cfg(not(target_arch = "wasm32"))]
 use preview::preview;
 mod pages;

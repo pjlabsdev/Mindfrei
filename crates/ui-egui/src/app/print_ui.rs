@@ -3,8 +3,7 @@
 
 use super::*;
 use crate::i18n::{tr, tr_dyn, trf};
-use crate::printer::{self, Job, Printer, Sides, MAX_COPIES};
-use egui::RichText;
+use crate::printer::{self, Fit, Job, Printer, Sides, MAX_COPIES};
 use std::sync::{Arc, Mutex};
 use icons::Icon;
 
@@ -21,6 +20,7 @@ pub struct PrintUi {
     copies: u16,
     /// Papier im Drucker (Kennung aus `page::PAPERS`); `None` = wie die Seiten
     pub paper: Option<&'static str>,
+    pub fit: Fit,
     list: Vec<Printer>,
     /// Zeitpunkt der letzten Suche
     listed: Option<f64>,
@@ -33,9 +33,9 @@ pub struct PrintUi {
 }
 
 impl PrintUi {
-    pub fn new(printer: Option<String>, sides: Sides, paper: Option<&str>) -> Self {
+    pub fn new(printer: Option<String>, sides: Sides, paper: Option<&str>, fit: Fit) -> Self {
         let paper = paper.and_then(|id| crate::page::PAPERS.iter().find(|p| p.id == id)).map(|p| p.id);
-        PrintUi { printer, sides, copies: 1, paper, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
+        PrintUi { printer, sides, copies: 1, paper, fit, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
     }
 
     /// Der Drucker, an den es geht: der gewählte, sonst der erste (Standarddrucker).
@@ -138,6 +138,7 @@ impl Mindfrei {
             copies,
             sides: self.printing.sides,
             paper: self.printing.paper.map(str::to_string),
+            fit: self.printing.fit,
         };
         self.status = "Druckauftrag wird gesendet …".into();
         let ctx = self.ctx.clone().unwrap_or_default();
@@ -206,9 +207,14 @@ impl Mindfrei {
                 }
             });
             ui.end_row();
+            ui.label(tr("Seitengröße"));
+            syslook::combo("pj_printer_fit").width(270.0).selected_text(tr(p.fit.name())).show_ui(ui, |ui| {
+                for (f, name) in Fit::ALL {
+                    ui.selectable_value(&mut p.fit, f, tr(name));
+                }
+            });
+            ui.end_row();
         });
-        ui.add_space(4.0);
-        ui.label(RichText::new(tr("Größere Seiten werden auf das Papier im Drucker verkleinert.")).size(12.0).color(k.dim));
         sent
     }
 }
@@ -218,7 +224,7 @@ impl PrintUi {
     /// Zwei Drucker ohne echte Suche.
     pub(super) fn sample() -> Self {
         let p = |name: &str, default| Printer { name: name.into(), label: name.into(), default };
-        PrintUi { list: vec![p("Alpha", true), p("Beta", false)], ..PrintUi::new(None, Sides::One, None) }
+        PrintUi { list: vec![p("Alpha", true), p("Beta", false)], ..PrintUi::new(None, Sides::One, None, Fit::Shrink) }
     }
 }
 

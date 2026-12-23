@@ -225,7 +225,7 @@ impl Mindfrei {
             let name = crate::i18n::tr_dyn(&sh.setup.short_label_for(ps));
             let pages = if sh.sheets.count() > 1 { crate::i18n::trf(" · {} × {} = {} Seiten", &[&sh.sheets.cols, &sh.sheets.rows, &sh.sheets.count()]) } else { String::new() };
             let ratio = crate::page::scale_ratio(sc);
-            let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({})", &[&ratio]) } else { crate::i18n::trf("Maßstab {}", &[&ratio]) };
+            let scale = if sh.setup.fit_one { crate::i18n::trf("auf ein Blatt verkleinert ({})", &[&ratio]) } else if sh.setup.fit_width { crate::i18n::trf("auf Seitenbreite ({})", &[&ratio]) } else { crate::i18n::trf("Maßstab {}", &[&ratio]) };
             let label = format!("{name} · {:.0} × {:.0} mm{pages} · {scale}", ps.0 / crate::page::MM_TO_PT, ps.1 / crate::page::MM_TO_PT);
             if guides.info {
                 painter.text(pos2(paper.center().x, paper.bottom() + 8.0), Align2::CENTER_TOP, label, FontId::proportional(11.5), if self.ui_dark() { Color32::from_gray(0xa8) } else { Color32::from_gray(0x50) });

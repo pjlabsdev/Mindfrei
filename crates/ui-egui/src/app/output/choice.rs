@@ -1,7 +1,7 @@
 //! Was der Benutzer unter Datei › Exportieren bzw. Drucken gewählt hat.
 
 use super::*;
-use crate::export::{Part, Timeline, View as Shown};
+use crate::export::{Part, SheetPick, Timeline, View as Shown};
 
 /// Ansichten, die in Excel ein eigenes Blatt haben, und „Alles“.
 pub(crate) const IN_EXCEL: [Shown; 5] = [Shown::All, Shown::Map, Shown::Gantt, Shown::Kanban, Shown::Brainstorm];
@@ -14,6 +14,25 @@ pub(crate) enum PagePick {
     All,
     /// einzeln angekreuzt (0-basiert)
     Some(Vec<usize>),
+}
+
+/// Welche Blätter gedruckt oder exportiert werden.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum SheetChoice {
+    #[default]
+    All,
+    Odd,
+    Even,
+    /// wie im Feld daneben eingetragen
+    Own,
+}
+
+impl SheetChoice {
+    pub const ALL: [(SheetChoice, &'static str); 4] =
+        [(SheetChoice::All, "Alle Blätter"), (SheetChoice::Odd, "Nur ungerade Blätter"), (SheetChoice::Even, "Nur gerade Blätter"), (SheetChoice::Own, "Bestimmte Blätter")];
+    pub fn name(self) -> &'static str {
+        SheetChoice::ALL.iter().find(|c| c.0 == self).map_or("", |c| c.1)
+    }
 }
 
 /// Auswahl auf den Seiten Exportieren und Drucken. Offene Angaben folgen der Arbeitsfläche.
@@ -32,6 +51,15 @@ pub(crate) struct ExportChoice {
     pub to: String,
     /// `None` = wie in der Gantt-Ansicht eingestellt
     pub timeline: Option<Timeline>,
+    pub sheets: SheetChoice,
+    /// Blätter bei [`SheetChoice::Own`], z. B. „1-3, 5“
+    pub sheet_list: String,
+    /// Seiten je Blatt (0 = eine)
+    pub per_sheet: u8,
+    /// Bilder als ganzes Blatt mit Rahmen und Schriftkopf
+    pub on_sheet: bool,
+    /// jede Seite der Map mit ihrer eigenen Seiteneinrichtung statt der gezeigten
+    pub own_setup: bool,
 }
 
 impl ExportChoice {
@@ -39,10 +67,12 @@ impl ExportChoice {
     /// Eingeklapptes; was davon weg soll, lässt sich danach abwählen.
     pub fn pick(&mut self, v: Shown) {
         let was_all = self.view == Some(Shown::All);
+        // was das Blatt betrifft, hängt nicht am Inhalt
+        let fresh = ExportChoice { timeline: self.timeline, per_sheet: self.per_sheet, on_sheet: self.on_sheet, own_setup: self.own_setup, ..Default::default() };
         if v == Shown::All {
-            *self = ExportChoice { pages: PagePick::All, unfold: true, timeline: self.timeline, ..Default::default() };
+            *self = ExportChoice { pages: PagePick::All, unfold: true, ..fresh };
         } else if was_all {
-            *self = ExportChoice { timeline: self.timeline, ..Default::default() };
+            *self = fresh;
         }
         self.view = Some(v);
     }
@@ -104,6 +134,15 @@ impl Mindfrei {
             omit: c.omit,
             from,
             to,
+            same_setup: on_page && !c.only_selected && c.pages != PagePick::Current && self.s.map.page_count() > 1 && !c.own_setup,
+            on_sheet: c.on_sheet,
+            sheets: match c.sheets {
+                SheetChoice::All => SheetPick::All,
+                SheetChoice::Odd => SheetPick::Odd,
+                SheetChoice::Even => SheetPick::Even,
+                SheetChoice::Own => SheetPick::parse(&c.sheet_list).ok_or_else(|| crate::i18n::tr("Blätter bitte als Zahlen angeben, z. B. 1-3, 5"))?,
+            },
+            per_sheet: c.per_sheet,
             timeline: c.timeline.unwrap_or(Timeline { today: self.gantt.today, year: self.gantt.year, weeks: self.gantt.weeks }),
             ..Default::default()
         };

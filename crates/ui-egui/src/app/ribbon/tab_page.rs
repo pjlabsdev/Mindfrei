@@ -138,7 +138,7 @@ pub(in crate::app) fn mm_text(v: f64) -> String {
 
 /// Zahlenfeld in mm. Der Wert kommt erst, wenn die Eingabe fertig ist (Eingabetaste, Verlassen
 /// oder Loslassen) – so entsteht ein Schritt im Verlauf und nicht einer je Ziffer.
-pub(super) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: std::ops::RangeInclusive<f32>) -> Option<f32> {
+pub(in crate::app) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: std::ops::RangeInclusive<f32>) -> Option<f32> {
     let id = egui::Id::unique(("pj_mm", salt));
     let mut v: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(value);
     let r = ui

@@ -59,14 +59,25 @@ fn print_scale_works_without_a_sheet_on_the_canvas() {
     let mut p = Probe::new(0);
     p.size = egui::vec2(1800.0, 1400.0);
     p.app.backstage = Some(super::backstage::Page::Print);
-    let (_, texts) = p.frames(vec![], 4);
-    let at = texts.iter().find(|(_, t)| t == "Auf ein Blatt verkleinern").expect("Kästchen").0.center();
-    // ohne Blatt kommt die Map immer ganz auf ein Blatt: Das Kästchen ist an, ein Klick macht den Maßstab gültig
+    p.frames(vec![], 4);
+    let choose = |p: &mut Probe, now: &str, to: &str| {
+        for t in [now, to] {
+            let (_, texts) = p.frames(vec![], 3);
+            // das Menü steht zuletzt, über dem Feld
+            let at = texts.iter().rev().find(|(_, x)| x.starts_with(t)).unwrap_or_else(|| panic!("{t} fehlt")).0.center();
+            p.click(at);
+        }
+        p.frames(vec![], 2);
+    };
+    // ohne Blatt kommt die Map immer ganz auf eine Seite; ein Maßstab braucht das Blatt
     assert!(!setup(&p).canvas && !setup(&p).fit_one);
-    p.click(at);
-    p.frames(vec![], 2);
-    assert!(setup(&p).canvas && !setup(&p).fit_one);
-    p.click(at);
-    p.frames(vec![], 2);
-    assert!(setup(&p).canvas && setup(&p).fit_one);
+    choose(&mut p, "Auf eine Seite", "Maßstab 1:2 ");
+    let s = setup(&p);
+    assert!(s.canvas && !s.fit_one && s.scale_pct == 50.0, "{s:?}");
+    choose(&mut p, "Maßstab 1:2 ", "Auf Seitenbreite");
+    let s = setup(&p);
+    assert!(s.fit_width && !s.fit_one);
+    choose(&mut p, "Auf Seitenbreite", "Auf eine Seite");
+    let s = setup(&p);
+    assert!(s.fit_one && !s.fit_width);
 }

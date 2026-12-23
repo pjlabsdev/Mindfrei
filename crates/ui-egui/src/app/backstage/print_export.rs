@@ -4,9 +4,6 @@ use crate::app::syslook::SysUi as _;
 use super::*;
 
 pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
-    use crate::page::{Orientation, PageSetup, PAPERS};
-    let mut ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-    let before = ps.clone();
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(400.0);
@@ -29,119 +26,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             ui.add_space(18.0);
             content_choice(app, ui, k, "Was drucken", true);
             ui.add_space(18.0);
-            ui.label(RichText::new(crate::i18n::tr("Seite einrichten")).size(15.0).strong().color(k.text));
-            ui.add_space(8.0);
-            egui::Grid::new("page").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
-                ui.label(crate::i18n::tr("Papierformat"));
-                crate::app::syslook::combo("paper").width(210.0).selected_text(crate::i18n::tr_dyn(&ps.label())).show_ui(ui, |ui| {
-                    for group in [("DIN A", "A"), ("DIN B", "B")] {
-                        ui.label(RichText::new(crate::i18n::tr(group.0)).small().color(k.dim));
-                        for p in PAPERS.iter().filter(|p| p.id.starts_with(group.1) && p.id.len() == 2) {
-                            ui.selectable_value(&mut ps.paper, p.id.to_string(), crate::i18n::tr(p.label));
-                        }
-                    }
-                    ui.label(RichText::new(crate::i18n::tr("US und ANSI")).small().color(k.dim));
-                    for p in PAPERS.iter().filter(|p| p.id.len() > 2) {
-                        ui.selectable_value(&mut ps.paper, p.id.to_string(), crate::i18n::tr(p.label));
-                    }
-                    ui.separator();
-                    ui.selectable_value(&mut ps.paper, "custom".to_string(), crate::i18n::tr("Frei wählbar …"));
-                });
-                ui.end_row();
-                if ps.paper == "custom" {
-                    ui.label(crate::i18n::tr("Größe (mm)"));
-                    crate::app::syslook::field_row(ui, |ui| {
-                        crate::app::syslook::spin(ui, &mut ps.custom.0, 20.0..=5000.0, 1.0, 88.0, |d| d.max_decimals(1).suffix(" mm"));
-                        ui.label(crate::i18n::tr("×"));
-                        crate::app::syslook::spin(ui, &mut ps.custom.1, 20.0..=5000.0, 1.0, 88.0, |d| d.max_decimals(1).suffix(" mm"));
-                    });
-                    ui.end_row();
-                }
-                ui.label(crate::i18n::tr("Ausrichtung"));
-                crate::app::syslook::field_row(ui, |ui| {
-                    ui.sys_radio_value(&mut ps.orientation, Orientation::Auto, crate::i18n::tr("Automatisch"));
-                    ui.sys_radio_value(&mut ps.orientation, Orientation::Portrait, crate::i18n::tr("Hoch"));
-                    ui.sys_radio_value(&mut ps.orientation, Orientation::Landscape, crate::i18n::tr("Quer"));
-                });
-                ui.end_row();
-                ui.label(crate::i18n::tr("Rand"));
-                if ps.sides.is_some() {
-                    // Ränder je Seite: kein einzelner Wert passt, deshalb alle vier zeigen
-                    let [l, t, r, b] = ps.margins().map(|v| crate::app::ribbon::mm_text(v.into()));
-                    crate::app::syslook::field_row(ui, |ui| {
-                        ui.label(format!("{t} / {b} / {l} / {r} mm")).tip(crate::i18n::tr("Oben / Unten / Links / Rechts"));
-                        if ui.button(crate::i18n::tr("Überall gleich")).clicked() {
-                            ps.sides = None;
-                        }
-                    });
-                } else {
-                    let slider = crate::app::syslook::Slider::new(&mut ps.margin_mm, 0.0..=40.0).suffix(" mm").fixed_decimals(0);
-                    ui.add(slider).tip(crate::i18n::tr("Gilt für alle vier Seiten; einzeln im Register Papierformat"));
-                }
-                ui.end_row();
-                ui.label(crate::i18n::tr("Maßstab"));
-                crate::app::syslook::field_row(ui, |ui| {
-                    use crate::export::View as Shown;
-                    let view = app.export_choice.view.unwrap_or_else(|| app.shown_view());
-                    // ohne Blatt auf der Arbeitsfläche kommt die Map immer ganz auf ein Blatt
-                    let mut one = ps.fit_one || (view == Shown::Map && !ps.canvas);
-                    ui.add_enabled_ui(!one, |ui| {
-                        if let Some(pct) = crate::app::ribbon::scale_picker(ui, "pj_print_scale", ps.scale_pct) {
-                            ps.scale_pct = pct;
-                            ps.canvas |= view == Shown::All;
-                        }
-                    });
-                    if ui.sys_checkbox(&mut one, crate::i18n::tr("Auf ein Blatt verkleinern")).changed() {
-                        ps.fit_one = one;
-                        ps.canvas |= !one && matches!(view, Shown::Map | Shown::All);
-                    }
-                });
-                ui.end_row();
-                ui.label(crate::i18n::tr("Hintergrund"));
-                ui.sys_checkbox(&mut ps.background, crate::i18n::tr("Hintergrundfarbe mitdrucken"));
-                ui.end_row();
-                ui.label(crate::i18n::tr("Schriftkopf"));
-                if ui.sys_checkbox(&mut ps.title_block.on, crate::i18n::tr("Schriftkopf zeigen")).changed() && ps.title_block.on && ps.title_block.fields.is_empty() {
-                    ps.title_block.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
-                }
-                ui.end_row();
-                ui.label(crate::i18n::tr("Zeichnungsrahmen"));
-                crate::app::syslook::field_row(ui, |ui| {
-                    crate::app::syslook::combo("pj_frame_kind").selected_text(crate::i18n::tr(ps.frame.kind.name())).show_ui(ui, |ui| {
-                        for (kind, _, name) in crate::page::FrameKind::ALL {
-                            ui.selectable_value(&mut ps.frame.kind, kind, crate::i18n::tr(name));
-                        }
-                    });
-                    ui.add_enabled(ps.frame.on(), crate::app::syslook::Check::new(&mut ps.frame.filing, crate::i18n::tr("Heftrand")));
-                });
-                ui.end_row();
-                ui.label(crate::i18n::tr("Arbeitsfläche"));
-                ui.sys_checkbox(&mut ps.canvas, crate::i18n::tr("Blatt auf der Arbeitsfläche zeigen"));
-                ui.end_row();
-                ui.label("");
-                ui.add_enabled(ps.canvas && !ps.fit_one, crate::app::syslook::Check::new(&mut ps.fixed, crate::i18n::tr("Blatt fixieren")))
-                    .tip(crate::i18n::tr("Zweige verschieben das Blatt nicht mit"));
-                ui.end_row();
-                let on = ps.canvas && !ps.fit_one && ps.fixed;
-                ui.label(crate::i18n::tr("Map ragt hinaus"));
-                ui.add_enabled_ui(on, |ui| {
-                    crate::app::syslook::combo("pj_sheet_overflow").width(210.0).selected_text(crate::i18n::tr(crate::page::Overflow::ALL.iter().find(|o| o.0 == ps.overflow).map_or("", |o| o.2))).show_ui(ui, |ui| {
-                        for (o, _, name) in crate::page::Overflow::ALL {
-                            ui.selectable_value(&mut ps.overflow, o, crate::i18n::tr(name));
-                        }
-                    });
-                });
-                ui.end_row();
-                ui.label(crate::i18n::tr("Anderes Papier"));
-                ui.add_enabled_ui(on, |ui| {
-                    crate::app::syslook::combo("pj_sheet_change").width(210.0).selected_text(crate::i18n::tr(crate::page::OnChange::ALL.iter().find(|o| o.0 == ps.on_change).map_or("", |o| o.2))).show_ui(ui, |ui| {
-                        for (o, _, name) in crate::page::OnChange::ALL {
-                            ui.selectable_value(&mut ps.on_change, o, crate::i18n::tr(name));
-                        }
-                    });
-                });
-                ui.end_row();
-            });
+            page_setup(app, ui, k, true);
         });
         ui.add_space(30.0);
         #[cfg(not(target_arch = "wasm32"))]
@@ -149,13 +34,6 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             preview_column(app, ui, k, true);
         }
     });
-    let moved = ps.paper != before.paper || ps.orientation != before.orientation;
-    if ps.fixed != before.fixed || (moved && ps.on_change == crate::page::OnChange::Center) {
-        ps.pin = None;
-    }
-    if ps != before {
-        app.exec("style.set", serde_json::json!({"page": ps.encode()}));
-    }
 }
 
 /// Bereiche der Export-Seite (wie Datei › Exportieren in Word: links die Aufgabe, rechts die Wahl).
@@ -238,14 +116,14 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         // senkrechte Trennlinie wie in Word
         let (line, _) = ui.allocate_exact_size(vec2(25.0, page_height(ui)), Sense::hover());
         let choice = ui.vertical(|ui| {
-            ui.set_width(if narrow && app.export_cat == ExportCat::Pdf { 440.0 } else { 500.0 });
+            ui.set_width(if narrow && app.export_cat != ExportCat::FileType { 440.0 } else { 500.0 });
             match app.export_cat {
                 ExportCat::Pdf => {
                     ui.label(RichText::new(crate::i18n::tr("PDF-Dokument erstellen")).size(17.0).color(k.text));
                     ui.add_space(10.0);
                     for b in [
                         "Layout, Farben, Schriften und Bilder bleiben erhalten",
-                        "Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt",
+                        "Papierformat, Maßstab, Rahmen und Schriftkopf sind unten wählbar",
                         "Der Inhalt lässt sich nicht einfach ändern",
                         "Kostenlose PDF-Viewer gibt es für jedes System",
                     ] {
@@ -253,21 +131,32 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         ui.add_space(2.0);
                     }
                     ui.add_space(12.0);
-                    content_choice(app, ui, k, "Was exportieren", true);
-                    ui.add_space(14.0);
+                    // der Knopf steht wie in Word vor den Einstellungen, damit er ohne Rollen zu sehen ist
                     if big_button(ui, k, Icon::Print, "PDF-Dokument\nerstellen").clicked() {
                         do_export(app, "pdf");
                     }
+                    ui.add_space(14.0);
+                    content_choice(app, ui, k, "Was exportieren", true);
+                    ui.add_space(18.0);
+                    page_setup(app, ui, k, false);
                 }
                 ExportCat::Image => {
                     section(ui, k, "Bildformate");
                     type_grid(ui, k, &IMAGE_TYPES, &mut app.export_image);
                     ui.add_space(12.0);
-                    content_choice(app, ui, k, "Was exportieren", true);
-                    ui.add_space(14.0);
                     if big_button(ui, k, Icon::Image, "Bild\nerstellen").clicked() {
                         let kind = app.export_image;
                         do_export(app, kind);
+                    }
+                    ui.add_space(14.0);
+                    content_choice(app, ui, k, "Was exportieren", true);
+                    ui.add_space(18.0);
+                    section(ui, k, "Blatt");
+                    ui.sys_checkbox(&mut app.export_choice.on_sheet, crate::i18n::tr("Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf"))
+                        .tip(crate::i18n::tr("Jedes Blatt wird ein eigenes Bild in 300 dpi; sonst zeigt das Bild nur den Inhalt"));
+                    if app.export_choice.on_sheet {
+                        ui.add_space(14.0);
+                        page_setup(app, ui, k, false);
                     }
                 }
                 ExportCat::FileType => {
@@ -295,7 +184,7 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         #[cfg(not(target_arch = "wasm32"))]
         if app.export_cat != ExportCat::FileType && ui.available_width() > 280.0 {
             ui.add_space(16.0);
-            let paged = app.export_cat == ExportCat::Pdf;
+            let paged = app.export_cat == ExportCat::Pdf || app.export_choice.on_sheet;
             preview_column(app, ui, k, paged);
         }
     });

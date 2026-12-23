@@ -443,6 +443,8 @@ mod bugreport_tests;
 #[cfg(test)]
 mod export_tests;
 #[cfg(test)]
+mod sheet_export_tests;
+#[cfg(test)]
 mod behaviour_tests;
 #[cfg(test)]
 mod clipboard_tests;

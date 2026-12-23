@@ -109,6 +109,10 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("from".into(), s("Gantt: Beginn des Zeitraums (JJJJ-MM-TT, auch 30.12)"));
     p.insert("to".into(), s("Gantt: Ende des Zeitraums (JJJJ-MM-TT, auch 30.12)"));
     p.insert("timeline".into(), one_of(vec!["today", "year", "weeks"], "Gantt: Zusätze der Zeitachse (Standard alle)"));
+    p.insert("onSheet".into(), json!({"type": "boolean", "description": "Bilder und SVG als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf (style.paper); PDF immer"}));
+    p.insert("sheets".into(), s("Nur diese Blätter: all, odd, even oder z. B. 1-3, 5"));
+    p.insert("perSheet".into(), json!({"type": "integer", "enum": mindfrei_core::export::PER_SHEET, "description": "So viele Seiten verkleinert auf ein Blatt"}));
+    p.insert("sameSetup".into(), json!({"type": "boolean", "description": "Seiteneinrichtung der aktuellen Seite für alle Seiten"}));
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));

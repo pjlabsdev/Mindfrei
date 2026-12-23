@@ -200,7 +200,7 @@ const GALLERY: [&str; 4] = ["standard", "iso7200", "technical", "building"];
 
 /// „Alle Vorlagen“ als Galerie wie „Designs“ in Word: Abschnitte mit Blattvorschau,
 /// darunter Befehle zum Verwalten, Speichern, Importieren und Exportieren.
-fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crate::page::PageSetup) {
+pub(in crate::app) fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crate::page::PageSetup) {
     crate::app::syslook::popup(b).show(|ui| {
         let dir = mindfrei_core::sheet::library_dir();
         let all = mindfrei_core::sheet::all_templates(dir.as_deref());
@@ -254,7 +254,7 @@ fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crat
         if let Some(id) = pick {
             app.commit_tb_edit();
             app.tb_sel = None;
-            app.exec("sheet.apply", serde_json::json!({"id": id}));
+            app.apply_sheet(&id);
         }
     });
 }
