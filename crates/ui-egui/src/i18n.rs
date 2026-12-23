@@ -9,7 +9,7 @@
 //! Platzhalter: `{}` der Reihe nach, `{0}`, `{1}` … für eine andere Reihenfolge in der Übersetzung.
 //! Fehlt ein Text in einer Sprache, gilt Englisch, dann Deutsch.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Display;
 #[cfg(not(test))]
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -26,6 +26,8 @@ pub struct Lang {
     texts: HashMap<String, &'static str>,
     /// Schlüssel mit Platzhaltern `{}`, für [`tr_dyn`]
     patterns: Vec<(Vec<String>, &'static str)>,
+    /// siehe [`Lang::values`]
+    shown: OnceLock<HashSet<&'static str>>,
 }
 
 impl Lang {
@@ -39,9 +41,9 @@ impl Lang {
         let number = s.trim_end_matches('%').trim().parse::<f64>().is_ok();
         number || self.has(s) || self.patterns.iter().any(|(p, _)| p.iter().any(|x| x.len() > 3) && match_pattern(p, s).is_some()) || s.split_once(": ").is_some_and(|(a, b)| self.covers(a) && self.covers(b))
     }
-    /// Alle übersetzten Texte (für Prüfungen).
-    pub fn values(&self) -> std::collections::HashSet<&'static str> {
-        self.texts.values().copied().collect()
+    /// Alle übersetzten Texte.
+    pub fn values(&self) -> &HashSet<&'static str> {
+        self.shown.get_or_init(|| self.texts.values().copied().collect())
     }
 }
 
@@ -69,14 +71,14 @@ fn parse(code: &'static str, src: &'static str) -> Lang {
         }
     }
     let patterns = texts.iter().filter(|(k, _)| k.contains("{}")).map(|(k, v)| (k.split("{}").map(str::to_string).collect(), *v)).collect();
-    Lang { code, name, texts, patterns }
+    Lang { code, name, texts, patterns, shown: OnceLock::new() }
 }
 
 /// Alle Sprachen; die erste ist Deutsch (die Sprache des Codes).
 pub fn languages() -> &'static [Lang] {
     static ALL: OnceLock<Vec<Lang>> = OnceLock::new();
     ALL.get_or_init(|| {
-        let mut v = vec![Lang { code: "de", name: "Deutsch", texts: HashMap::new(), patterns: Vec::new() }];
+        let mut v = vec![Lang { code: "de", name: "Deutsch", texts: HashMap::new(), patterns: Vec::new(), shown: OnceLock::new() }];
         let mut rest: Vec<Lang> = CATALOGS.iter().filter(|(c, _)| *c != "de").map(|(c, s)| parse(c, s)).collect();
         rest.sort_by_key(|l| (l.code != "en", l.name.to_lowercase()));
         v.extend(rest);
@@ -172,6 +174,23 @@ pub fn date(iso: &str) -> String {
         "de" => format!("{d}.{m}.{y}{rest}"),
         _ => format!("{d}/{m}/{y}{rest}"),
     }
+}
+
+/// Steht dieser Text so in der Oberfläche? Alles andere hat jemand geschrieben oder es ist
+/// zusammengesetzt.
+pub fn ours(s: &str) -> bool {
+    let (l, en) = (current(), english());
+    if l.code == "de" {
+        return en.is_some_and(|e| e.has(s));
+    }
+    l.values().contains(s) || en.is_some_and(|e| e.values().contains(s))
+}
+
+/// Beginnt ein Text der Oberfläche so? Für den Anfang eines Infotexts, in dem Tasten eingesetzt sind.
+pub fn ours_begins(s: &str) -> bool {
+    let (l, en) = (current(), english());
+    let any = |l: &Lang| l.values().iter().any(|v| v.starts_with(s));
+    s.chars().count() > 3 && if l.code == "de" { en.is_some_and(|e| e.texts.keys().any(|k| k.starts_with(s))) } else { any(l) || en.is_some_and(any) }
 }
 
 fn english() -> Option<&'static Lang> {

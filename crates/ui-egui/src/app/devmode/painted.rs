@@ -1,0 +1,79 @@
+//! Was im letzten Bild zu lesen war. Ein Klick kann seine Schaltfläche im selben Bild verschwinden
+//! lassen; ihr Name und ihre Beschriftung kommen deshalb immer aus dem Bild davor.
+
+use super::*;
+use std::hash::{Hash, Hasher};
+use std::sync::Arc;
+
+/// Alle sichtbaren Texte mit Ebene und Lage, in der Reihenfolge, in der sie gezeichnet wurden.
+#[derive(Default)]
+pub(super) struct Painted(Vec<(egui::LayerId, Rect, Arc<egui::Galley>)>);
+
+fn each_text(s: &egui::Shape, f: &mut impl FnMut(Rect, &Arc<egui::Galley>)) {
+    match s {
+        egui::Shape::Vec(v) => v.iter().for_each(|s| each_text(s, f)),
+        egui::Shape::Text(t) => f(t.galley.rect.translate(t.pos.to_vec2()), &t.galley),
+        _ => {}
+    }
+}
+
+impl Painted {
+    /// Am Ende eines Bilds aufrufen: Danach gibt egui das Gezeichnete an die Grafikkarte ab.
+    pub(super) fn now(ctx: &egui::Context) -> Self {
+        let layers: Vec<egui::LayerId> = ctx.memory(|m| m.layer_ids().filter(|l| l.order != egui::Order::Tooltip).collect());
+        let mut out = Vec::new();
+        ctx.graphics(|g| {
+            for l in layers {
+                for c in g.get(l).into_iter().flat_map(|p| p.all_entries()) {
+                    each_text(&c.shape, &mut |r, t| {
+                        if c.clip_rect.intersects(r) {
+                            out.push((l, r, t.clone()));
+                        }
+                    });
+                }
+            }
+        });
+        Painted(out)
+    }
+
+    /// Prüfsumme aller Texte und ihrer Lage.
+    pub(super) fn hash(&self) -> u64 {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        for (l, r, t) in &self.0 {
+            (l, r.min.x.round() as i32, r.min.y.round() as i32, t.text()).hash(&mut h);
+        }
+        h.finish()
+    }
+
+    /// Texte auf einem Bedienelement.
+    pub(super) fn on(&self, w: &egui::WidgetRect) -> Vec<String> {
+        let area = w.rect.expand(2.0);
+        let mut out: Vec<String> = Vec::new();
+        for (_, _, t) in self.0.iter().filter(|(l, r, _)| *l == w.layer_id && area.contains_rect(*r)) {
+            if !t.text().trim().is_empty() && !out.iter().any(|o| o == t.text()) {
+                out.push(t.text().to_string());
+            }
+        }
+        out
+    }
+
+    /// Beschriftung eines Felds: der nächste Text der Oberfläche links daneben, sonst direkt darüber.
+    pub(super) fn label(&self, ctx: &egui::Context, w: &egui::WidgetRect) -> Option<String> {
+        let r = w.rect;
+        // was auf einem anderen Bedienelement steht, beschriftet nicht dieses; ein Rahmen um beide
+        // und ein Text, der sich nur markieren lässt, sind keine anderen Bedienelemente
+        let others: Vec<Rect> = ctx.viewport(|v| v.prev_pass.widgets.get_layer(w.layer_id).filter(|o| o.id != w.id && o.sense.senses_click() && !o.rect.contains_rect(r)).map(|o| o.rect).collect());
+        let free = |t: &Rect| !others.iter().any(|o| o.contains(t.center()) && o.width() > t.width() + 6.0);
+        let texts = || self.0.iter().filter(|(l, t, g)| *l == w.layer_id && free(t) && crate::i18n::ours(g.text().trim()));
+        let left = texts()
+            .filter(|(_, t, _)| t.right() <= r.left() + 4.0 && r.left() - t.right() < 260.0 && (t.center().y - r.center().y).abs() <= (r.height() / 2.0).clamp(8.0, 16.0))
+            .max_by(|a, b| a.1.right().total_cmp(&b.1.right()));
+        let above = || {
+            texts()
+                .filter(|(_, t, _)| t.bottom() <= r.top() + 4.0 && r.top() - t.bottom() < 24.0 && t.left() >= r.left() - 24.0 && t.left() <= r.right())
+                .max_by(|a, b| a.1.bottom().total_cmp(&b.1.bottom()))
+        };
+        let t = left.or_else(above)?.2.text().trim().trim_end_matches([':', '…']).trim_end();
+        Some(names::one_line(t))
+    }
+}

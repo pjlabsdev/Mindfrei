@@ -1,5 +1,9 @@
-//! Meldungen des Kerns stehen im Quelltext auf Deutsch und werden erst beim Anzeigen übersetzt.
-//! Hier wird jede eingesammelt und in jeder Sprache nachgeschlagen.
+//! Meldungen des Kerns stehen im Quelltext auf Deutsch und werden erst beim Anzeigen übersetzt;
+//! was nur im Protokoll des Entwicklermodus steht, zeigt keine Fläche. Hier wird jeder dieser Texte
+//! eingesammelt und in jeder Sprache nachgeschlagen.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 /// Steht vor einer Fehlermeldung.
 const MARKS: [&str; 4] = ["Err(", "ok_or(", "ok_or_else(||", "map_err(|"];
@@ -54,34 +58,67 @@ fn about_parameters(m: &str) -> bool {
     named || m.contains('`') || ["unbekannte ", "unbekannter ", "unbekanntes "].iter().any(|w| m.starts_with(w))
 }
 
-#[test]
-fn core_messages_are_translated() {
-    fn walk(dir: &std::path::Path, out: &mut std::collections::BTreeMap<String, String>) {
-        for p in std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()) {
-            if p.is_dir() {
-                walk(&p, out);
-            } else if p.extension().is_some_and(|e| e == "rs") && !p.to_string_lossy().contains("test") {
-                let place = p.file_name().unwrap_or_default().to_string_lossy().to_string();
-                // unter Windows stehen im Quelltext andere Zeilenenden
-                let text = std::fs::read_to_string(&p).unwrap().replace("\r\n", "\n");
-                out.extend(messages(&text).into_iter().map(|m| (m, place.clone())));
-                // Gründe für Befehle ohne Wirkung zeigt das Protokoll des Entwicklermodus
-                if place == "reasons.rs" {
-                    let text = text.split("mod tests {").next().unwrap_or_default();
-                    out.extend(text.match_indices("=> ").filter_map(|(i, m)| literal(&text[i + m.len()..])).map(|m| (m, place.clone())));
-                }
-            }
+/// Datei oder alle Dateien eines Ordners ohne Tests: Dateiname und Quelltext.
+fn sources(at: PathBuf, out: &mut Vec<(String, String)>) {
+    if at.is_dir() {
+        for e in std::fs::read_dir(at).unwrap().flatten() {
+            sources(e.path(), out);
         }
+    } else if at.extension().is_some_and(|e| e == "rs") && !at.to_string_lossy().contains("test") {
+        // unter Windows stehen im Quelltext andere Zeilenenden
+        let text = std::fs::read_to_string(&at).unwrap().replace("\r\n", "\n");
+        out.push((at.file_name().unwrap_or_default().to_string_lossy().to_string(), text));
     }
-    let mut all = std::collections::BTreeMap::new();
-    walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../core/src"), &mut all);
-    all.retain(|m, _| m.chars().any(char::is_alphabetic) && !about_parameters(m));
-    assert!(all.len() > 200, "nur {} Meldungen gefunden", all.len());
+}
+
+/// `all`: Text und die Datei, in der er steht.
+fn assert_translated(all: &BTreeMap<String, String>) {
     let mut missing = Vec::new();
     for l in crate::i18n::languages().iter().filter(|l| l.code != "de") {
         missing.extend(all.iter().filter(|(m, _)| !l.covers(m)).map(|(m, place)| format!("{}: {m:?} ({place})", l.code)));
     }
     assert!(missing.is_empty(), "{} Meldungen ohne Übersetzung:\n{}", missing.len(), missing.join("\n"));
+}
+
+#[test]
+fn core_messages_are_translated() {
+    let mut files = Vec::new();
+    sources(Path::new(env!("CARGO_MANIFEST_DIR")).join("../core/src"), &mut files);
+    let mut all = BTreeMap::new();
+    for (place, text) in files {
+        all.extend(messages(&text).into_iter().map(|m| (m, place.clone())));
+        // Gründe für Befehle ohne Wirkung zeigt das Protokoll des Entwicklermodus
+        if place == "reasons.rs" {
+            let text = text.split("mod tests {").next().unwrap_or_default();
+            all.extend(text.match_indices("=> ").filter_map(|(i, m)| literal(&text[i + m.len()..])).map(|m| (m, place.clone())));
+        }
+    }
+    all.retain(|m, _| m.chars().any(char::is_alphabetic) && !about_parameters(m));
+    assert!(all.len() > 200, "nur {} Meldungen gefunden", all.len());
+    assert_translated(&all);
+}
+
+/// Die Übersetzung bekommen Texte, die an `tr` gehen; die übrigen sind an ihrem ersten Wort zu
+/// erkennen: „Klick“ statt „pj_log“ oder „WARN“.
+#[test]
+fn log_texts_are_translated() {
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut files = Vec::new();
+    for at in ["devlog.rs", "devlog", "app/devmode.rs", "app/devmode"] {
+        sources(src.join(at), &mut files);
+    }
+    let word = |t: &str| {
+        let mut c = t.chars();
+        c.next().is_some_and(char::is_uppercase) && c.next().is_some_and(char::is_lowercase)
+    };
+    let mut all = BTreeMap::new();
+    for (place, text) in files {
+        let given = ["tr(", "trf("].iter().flat_map(|mark| text.match_indices(mark)).filter_map(|(i, m)| literal(&text[i + m.len()..]));
+        let named = text.match_indices('"').filter_map(|(i, _)| literal(&text[i..])).filter(|t| word(t));
+        all.extend(given.chain(named).map(|t| (t, place.clone())));
+    }
+    assert!(all.len() > 120, "nur {} Texte gefunden", all.len());
+    assert_translated(&all);
 }
 
 #[test]

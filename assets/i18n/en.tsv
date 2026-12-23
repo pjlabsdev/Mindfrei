@@ -1444,7 +1444,7 @@ Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	The log s
 Logdatei:	Log file:
 Gespeicherte Protokolle:	Saved logs:
 Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Each start creates one file. Mindfrei keeps the 20 most recent.
-{} Dateien, {} MB	{} files, {} MB
+{} Dateien, {}	{} files, {}
 Ordner öffnen	Open folder
 Alte Protokolle löschen	Delete old logs
 Die Logdatei lässt sich nicht schreiben: {}	The log file cannot be written: {}
@@ -1561,6 +1561,42 @@ es gibt keine eigenen Folien	there are no slides of your own
 es ist kein Plan festgehalten	no plan has been kept
 es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	there are no linked images, or they could not be loaded (see `failed`)
 die Map ist schon auf diesem Stand	the map is already at this version
+Ziehen	Drag
+Lange gedrückt:	Held down:
+Mittelklick	Middle-click
+Zusatztaste der Maus	Extra mouse button
+Ging verloren: Mindfrei war beschäftigt, und es kam gleich noch ein Klick	Lost: Mindfrei was busy and another click followed right away
+losgelassen bei x={} y={} nach {} s	released at x={} y={} after {} s
+Das Ziehen hat nichts Messbares ausgelöst	The drag triggered nothing measurable
+Zu lange gedrückt ({} s): Das zählt nicht als Klick	Held down too long ({} s): this does not count as a click
+Titelleiste	Title bar
+Schaltfläche	Button
+Auswahlliste	Drop-down list
+Regler	Slider
+Zahlenfeld	Number field
+Rollbalken	Scroll bar
+Ziehpunkt einer Linie	Handle of a line
+Klappzeichen an Punkt {}	Expand/collapse button of topic {}
+Symbol an Punkt {}	Icon on topic {}
+Feld {} im Schriftkopf	Field {} in the title block
+Beschriftung an Punkt {}	Label on topic {}
+Kleine Formatleiste	Mini toolbar
+Text in der Zwischenablage: {}	Text on the clipboard: {}
+Bild in der Zwischenablage: {}×{}	Picture on the clipboard: {}×{}
+Im Browser geöffnet: {}	Opened in the browser: {}
+Programmfenster schließen	Close program window
+Programmfenster bleibt offen	Program window stays open
+Programmfenster minimieren	Minimize program window
+Programmfenster maximieren	Maximize program window
+Programmfenster verkleinern	Restore program window
+Programmfenster verschieben	Move program window
+Größe des Programmfensters ändern	Resize program window
+Vollbild ein	Full screen on
+Vollbild aus	Full screen off
+Zwischenablage angefordert	Clipboard requested
+Zeigen im Dateimanager: {}	Show in file manager: {}
+Öffnen im zugeordneten Programm: {}	Open in the associated program: {}
+Scrollen	Scroll
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.

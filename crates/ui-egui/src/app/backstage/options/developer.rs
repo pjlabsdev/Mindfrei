@@ -36,21 +36,26 @@ pub(super) fn developer(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     log_files(app, ui, k);
 }
 
+/// Zahl und Größe der Logdateien, wann gelesen und welche gerade geschrieben wird
+#[cfg(not(target_arch = "wasm32"))]
+type Size = (f64, Option<PathBuf>, (usize, u64));
+
 #[cfg(not(target_arch = "wasm32"))]
 fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some(dir) = crate::app::devmode::folder() else { return };
-    // den Ordner nicht in jedem Bild lesen
+    let current = devlog::path();
+    // den Ordner nicht in jedem Bild lesen, aber sofort, wenn eine neue Logdatei beginnt
     let key = egui::Id::unique("pj_log_size");
     let now = ui.input(|i| i.time);
-    let (count, bytes) = match ui.data(|d| d.get_temp::<(f64, usize, u64)>(key)).filter(|c| (0.0..2.0).contains(&(now - c.0))) {
-        Some((_, n, b)) => (n, b),
-        None => {
-            let (n, b) = devlog::folder_size(&dir);
-            ui.data_mut(|d| d.insert_temp(key, (now, n, b)));
-            (n, b)
-        }
-    };
-    let current = devlog::path();
+    let known = ui.data(|d| d.get_temp::<Size>(key)).filter(|c| (0.0..2.0).contains(&(now - c.0)) && c.1 == current);
+    let (count, bytes) = known.map_or_else(
+        || {
+            let size = devlog::folder_size(&dir);
+            ui.data_mut(|d| d.insert_temp::<Size>(key, (now, current.clone(), size)));
+            size
+        },
+        |c| c.2,
+    );
     let shown = current.clone().unwrap_or_else(|| dir.clone()).display().to_string();
     Row::new(if current.is_some() { "Logdatei:" } else { "Ordner:" }).show(ui, k, |ui| {
         ui.scope(|ui| {
@@ -59,7 +64,7 @@ fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     Row::new("Gespeicherte Protokolle:").info("Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.").show(ui, k, |ui| {
-        ui.label(trf("{} Dateien, {} MB", &[&count, &format!("{:.1}", bytes as f64 / 1_048_576.0)]));
+        ui.label(trf("{} Dateien, {}", &[&count, &info::size_text(bytes)]));
     });
     ui.horizontal_wrapped(|ui| {
         if ui.button_if(gate(current.is_some(), crate::app::devmode::LOG_OFF), "Logdatei öffnen").clicked() {
@@ -72,7 +77,7 @@ fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         if ui.button_if(gate(count > usize::from(current.is_some()), "Es gibt keine alten Protokolle"), "Alte Protokolle löschen").clicked() {
             devlog::clear_old(&dir, current.as_deref());
-            ui.data_mut(|d| d.remove::<(f64, usize, u64)>(key));
+            ui.data_mut(|d| d.remove::<Size>(key));
         }
     });
     if let Some(e) = devlog::trouble() {

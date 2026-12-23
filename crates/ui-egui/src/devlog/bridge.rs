@@ -31,7 +31,7 @@ fn command(r: &Ran) {
     let tail = || {
         let p = params(r.params, content());
         let p = if p.as_object().is_none_or(serde_json::Map::is_empty) { String::new() } else { format!(" {p}") };
-        format!("{:.1} ms{p}", r.took.as_secs_f64() * 1000.0)
+        format!("{} ms{p}", crate::i18n::number(r.took.as_secs_f64() * 1000.0, 1))
     };
     match r.error {
         Some(e) => {
@@ -98,7 +98,7 @@ pub(crate) fn panicked(text: &str) -> Option<String> {
     let f = |l: &mut Option<Log>| {
         let l = l.as_mut()?;
         l.flush_repeat();
-        l.release(None);
+        l.release();
         l.tally.told += 1;
         l.push(Level::Error, Kind::Error, format!("{}: {text}", tr("Absturz")));
         let from = l.ring.len().saturating_sub(TRAIL);

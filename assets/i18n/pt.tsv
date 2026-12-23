@@ -1444,7 +1444,7 @@ Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	O registr
 Logdatei:	Arquivo de log:
 Gespeicherte Protokolle:	Registros salvos:
 Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada início cria um arquivo. O Mindfrei mantém os 20 mais recentes.
-{} Dateien, {} MB	{} arquivos, {} MB
+{} Dateien, {}	{} arquivos, {}
 Ordner öffnen	Abrir pasta
 Alte Protokolle löschen	Excluir registros antigos
 Die Logdatei lässt sich nicht schreiben: {}	Não é possível gravar o arquivo de log: {}
@@ -1561,6 +1561,42 @@ es gibt keine eigenen Folien	não há slides próprios
 es ist kein Plan festgehalten	nenhum plano foi guardado
 es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	não há imagens vinculadas ou não foi possível carregá-las (veja `failed`)
 die Map ist schon auf diesem Stand	o mapa já está nesta versão
+Ziehen	Arraste
+Lange gedrückt:	Mantido pressionado:
+Mittelklick	Clique do meio
+Zusatztaste der Maus	Botão extra do mouse
+Ging verloren: Mindfrei war beschäftigt, und es kam gleich noch ein Klick	Perdeu-se: o Mindfrei estava ocupado e logo em seguida veio outro clique
+losgelassen bei x={} y={} nach {} s	solto em x={} y={} após {} s
+Das Ziehen hat nichts Messbares ausgelöst	O arraste não acionou nada mensurável
+Zu lange gedrückt ({} s): Das zählt nicht als Klick	Pressionado por tempo demais ({} s): isso não conta como clique
+Titelleiste	Barra de título
+Schaltfläche	Botão
+Auswahlliste	Lista suspensa
+Regler	Controle deslizante
+Zahlenfeld	Campo numérico
+Rollbalken	Barra de rolagem
+Ziehpunkt einer Linie	Alça de uma linha
+Klappzeichen an Punkt {}	Botão de recolher do tópico {}
+Symbol an Punkt {}	Ícone do tópico {}
+Feld {} im Schriftkopf	Campo {} do carimbo
+Beschriftung an Punkt {}	Rótulo no tópico {}
+Kleine Formatleiste	Minibarra de formatação
+Text in der Zwischenablage: {}	Texto na área de transferência: {}
+Bild in der Zwischenablage: {}×{}	Imagem na área de transferência: {}×{}
+Im Browser geöffnet: {}	Aberto no navegador: {}
+Programmfenster schließen	Fechar a janela do programa
+Programmfenster bleibt offen	A janela do programa continua aberta
+Programmfenster minimieren	Minimizar a janela do programa
+Programmfenster maximieren	Maximizar a janela do programa
+Programmfenster verkleinern	Restaurar a janela do programa
+Programmfenster verschieben	Mover a janela do programa
+Größe des Programmfensters ändern	Redimensionar a janela do programa
+Vollbild ein	Tela cheia ativada
+Vollbild aus	Tela cheia desativada
+Zwischenablage angefordert	Área de transferência solicitada
+Zeigen im Dateimanager: {}	Mostrar no gerenciador de arquivos: {}
+Öffnen im zugeordneten Programm: {}	Abrir no programa associado: {}
+Scrollen	Rolagem
 Kennwort	Senha
 Kennwort bestätigen	Confirmar senha
 Die Kennwörter stimmen nicht überein.	As senhas não coincidem.

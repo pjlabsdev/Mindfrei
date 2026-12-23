@@ -13,6 +13,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::Arc;
 
 mod bridge;
+mod entry;
 mod file;
 mod mask;
 #[cfg(test)]
@@ -21,6 +22,7 @@ mod tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use bridge::panicked;
 pub(crate) use bridge::install;
+pub(crate) use entry::{Entry, Kind, Level, Tally};
 pub(crate) use file::{clear_old, folder_size};
 pub(crate) use mask::{hidden, params, scrub};
 
@@ -28,99 +30,6 @@ pub(crate) use mask::{hidden, params, scrub};
 const KEEP: usize = 5000;
 /// Zeilen, die ein Absturzbericht mitbekommt.
 const TRAIL: usize = 40;
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
-pub(crate) enum Level {
-    Error,
-    Warn,
-    Info,
-    Debug,
-}
-
-impl Level {
-    pub(crate) fn name(self) -> &'static str {
-        match self {
-            Level::Error => "ERROR",
-            Level::Warn => "WARN",
-            Level::Info => "INFO",
-            Level::Debug => "DEBUG",
-        }
-    }
-}
-
-/// Worum es in einer Zeile geht.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Kind {
-    Program,
-    Click,
-    Key,
-    Command,
-    Effect,
-    /// etwas wurde verlangt, aber nicht ausgelöst
-    Blocked,
-    Message,
-    Error,
-    Window,
-    System,
-    /// Zustand der App, bevor eine Handlung etwas ändert
-    State,
-    Mark,
-}
-
-impl Kind {
-    /// Deutscher Name (wird übersetzt).
-    pub(crate) fn name(self) -> &'static str {
-        match self {
-            Kind::Program => "Programm",
-            Kind::Click => "Klick",
-            Kind::Key => "Taste",
-            Kind::Command => "Befehl",
-            Kind::Effect => "Ausgelöst",
-            Kind::Blocked => "Nicht ausgelöst",
-            Kind::Message => "Meldung",
-            Kind::Error => "Fehler",
-            Kind::Window => "Dateifenster",
-            Kind::System => "System",
-            Kind::State => "Zustand",
-            Kind::Mark => "Markierung",
-        }
-    }
-}
-
-/// Eine Zeile des Protokolls.
-#[derive(Clone, Debug)]
-pub(crate) struct Entry {
-    /// laufende Nummer, für das Fenster
-    pub(crate) seq: u64,
-    /// `2026-12-23T21:27:03.123+01:00`
-    pub(crate) time: String,
-    pub(crate) level: Level,
-    pub(crate) kind: Kind,
-    /// Nummer der Handlung, zu der die Zeile gehört
-    pub(crate) action: Option<u64>,
-    pub(crate) text: String,
-}
-
-impl Entry {
-    /// Uhrzeit ohne Datum und Zeitzone
-    pub(crate) fn clock(&self) -> &str {
-        self.time.get(11..23).unwrap_or(&self.time)
-    }
-
-    pub(crate) fn line(&self) -> String {
-        let action = self.action.map_or("-".into(), |n| format!("#{n}"));
-        format!("{} {:<5} {action:<5} {:<15} {}", self.time, self.level.name(), tr(self.kind.name()), self.text)
-    }
-}
-
-/// Was in einer Handlung bisher zusammenkam.
-#[derive(Clone, Copy, Default, PartialEq, Debug)]
-pub(crate) struct Tally {
-    /// Befehle, die etwas geändert oder ausgeführt haben
-    pub(crate) done: usize,
-    /// Meldungen an den Benutzer: Gründe, warum etwas nicht ging, und Fehler
-    pub(crate) told: usize,
-}
 
 #[derive(Default)]
 struct Log {
@@ -136,8 +45,11 @@ struct Log {
     tally: Tally,
     /// was die Handlung schon gemeldet hat: Derselbe Grund steht oft auch in der Statusleiste
     said: Vec<(Level, String)>,
-    /// Zeilen, die auf den Namen der gedrückten Schaltfläche warten: er steht erst am Ende des Bilds fest
-    waiting: Option<Vec<Entry>>,
+    /// erste Zeile einer Handlung, deren Name noch nicht feststeht, und alles, was seitdem kam
+    waiting: Option<(Entry, Vec<Entry>)>,
+    /// Klick und Zustand davor, wenn die eingestellte Stufe sie auslässt: Geht danach etwas schief,
+    /// gehören sie doch ins Protokoll
+    before: Vec<Entry>,
     /// gleichartige Zeilen hintereinander (gezogener Regler): Kennung und Zahl der weggelassenen
     repeat: Option<(String, usize)>,
 }
@@ -218,7 +130,12 @@ pub(crate) fn stop() {
     if !on() {
         return;
     }
-    finish_click(None);
+    with(|l| {
+        if let Some(l) = l {
+            l.release();
+        }
+    });
+    end_action();
     write(Level::Info, Kind::Program, tr("Protokoll endet").into());
     LEVEL.store(0, Ordering::Relaxed);
     // in Tests laufen andere Protokolle weiter
@@ -245,13 +162,39 @@ fn now() -> String {
 pub(crate) fn add(level: Level, kind: Kind, text: impl Into<String>) {
     if wanted(level) {
         write(level, kind, text.into());
+    } else {
+        left_out(level, kind);
     }
+}
+
+/// Was die eingestellte Stufe auslässt, ist trotzdem geschehen.
+fn left_out(level: Level, kind: Kind) {
+    if on() {
+        with(|l| {
+            if let Some(l) = l {
+                l.count(level, kind);
+            }
+        });
+    }
+}
+
+/// Wie es vor der laufenden Handlung aussah.
+pub(crate) fn add_state(text: &str) {
+    let text = scrub(text);
+    with(|l| {
+        let Some(l) = l else { return };
+        let e = l.entry(Level::Info, Kind::State, text);
+        match &mut l.waiting {
+            Some(w) => w.1.push(e),
+            None => l.offer(e),
+        }
+    });
 }
 
 /// Wie [`add`], aber gleiche Zeilen (`key`) hintereinander werden zusammengefasst.
 pub(crate) fn add_repeating(level: Level, kind: Kind, key: &str, text: impl FnOnce() -> String) {
     if !wanted(level) {
-        return;
+        return left_out(level, kind);
     }
     let again = with(|l| match l.as_mut().and_then(|l| l.repeat.as_mut()) {
         Some((k, n)) if k == key => {
@@ -292,24 +235,28 @@ fn write(level: Level, kind: Kind, text: String) {
     with(|l| {
         let Some(l) = l else { return };
         l.flush_repeat();
-        match kind {
-            Kind::Command | Kind::Effect | Kind::Window if level >= Level::Info => l.tally.done += 1,
-            Kind::Blocked | Kind::Error | Kind::Message => {
-                l.tally.told += 1;
-                if l.said_before(level, &text) {
-                    return;
-                }
-                if l.open {
-                    l.said.push((level, text.clone()));
-                }
+        l.count(level, kind);
+        if matches!(kind, Kind::Blocked | Kind::Error | Kind::Message) {
+            if l.said_before(level, &text) {
+                return;
             }
-            _ => {}
+            if l.open {
+                l.said.push((level, text.clone()));
+            }
         }
         l.push(level, kind, text);
     });
 }
 
 impl Log {
+    fn count(&mut self, level: Level, kind: Kind) {
+        match kind {
+            Kind::Command | Kind::Effect | Kind::Window if level <= Level::Info => self.tally.done += 1,
+            Kind::Blocked | Kind::Error | Kind::Message => self.tally.told += 1,
+            _ => {}
+        }
+    }
+
     /// Steht derselbe Grund schon da? Der Befehl, der Hinweis und die Statusleiste nennen ihn oft alle.
     fn said_before(&self, level: Level, text: &str) -> bool {
         // „node.edit: kein Punkt …“ und „node.edit (Text ändern): kein Punkt …“ meinen dasselbe
@@ -321,15 +268,37 @@ impl Log {
         self.ring.iter().rev().take(3).any(|e| e.action.is_none() && matches!(e.kind, Kind::Blocked | Kind::Error) && same(e.level, &e.text))
     }
 
+    fn entry(&self, level: Level, kind: Kind, text: String) -> Entry {
+        Entry { seq: 0, time: now(), level, kind, action: self.open.then_some(self.action), text }
+    }
+
     fn push(&mut self, level: Level, kind: Kind, text: String) {
-        let e = Entry { seq: 0, time: now(), level, kind, action: self.open.then_some(self.action), text };
+        let e = self.entry(level, kind, text);
         match &mut self.waiting {
-            Some(w) => w.push(e),
+            Some(w) => w.1.push(e),
             None => self.commit(e),
         }
     }
 
-    fn commit(&mut self, mut e: Entry) {
+    /// Schreibt die Zeile oder hebt sie auf, bis in derselben Handlung etwas schiefgeht.
+    fn offer(&mut self, e: Entry) {
+        if (e.level as u8) < self.level {
+            self.commit(e);
+        } else {
+            self.before.push(e);
+        }
+    }
+
+    fn commit(&mut self, e: Entry) {
+        if e.action.is_some() {
+            for b in std::mem::take(&mut self.before) {
+                self.put(b);
+            }
+        }
+        self.put(e);
+    }
+
+    fn put(&mut self, mut e: Entry) {
         self.seq += 1;
         e.seq = self.seq;
         self.out.line(&e.line());
@@ -345,50 +314,46 @@ impl Log {
         }
     }
 
-    fn release(&mut self, first: Option<Entry>) {
-        let rest = self.waiting.take().unwrap_or_default();
-        for e in first.into_iter().chain(rest) {
-            self.commit(e);
+    /// Schreibt die wartende Handlung unter dem Namen, den sie bis jetzt hat.
+    fn release(&mut self) {
+        if let Some((first, rest)) = self.waiting.take() {
+            self.offer(first);
+            for e in rest {
+                self.offer(e);
+            }
         }
     }
 }
 
 // ---------- Handlungen ----------
 
-/// Ein Klick, dessen Name erst am Ende des Bilds feststeht.
-#[derive(Clone, Debug)]
-pub(crate) struct Click {
-    time: String,
-    pub(crate) action: u64,
-}
-
 /// Beginnt eine Handlung (Klick, Taste): Was jetzt folgt, bekommt ihre Nummer und wartet, bis
-/// [`finish_click`] den Namen nachreicht.
-pub(crate) fn begin_action() -> Option<Click> {
-    if !on() {
-        return None;
-    }
+/// [`name_action`] den endgültigen Namen nachreicht. Stürzt Mindfrei vorher ab, steht sie mit
+/// `text` im Protokoll.
+pub(crate) fn begin_action(kind: Kind, text: &str) {
     with(|l| {
-        let l = l.as_mut()?;
+        let Some(l) = l else { return };
         l.flush_repeat();
-        l.release(None);
+        l.release();
         l.action += 1;
         l.open = true;
         l.tally = Tally::default();
         l.said.clear();
-        l.waiting = Some(Vec::new());
-        Some(Click { time: now(), action: l.action })
-    })
-    .flatten()
+        l.before.clear();
+        let first = l.entry(Level::Info, kind, scrub(text));
+        l.waiting = Some((first, Vec::new()));
+    });
 }
 
-/// Schreibt den Klick (Stufe, Art, Text) vor alles, was er im selben Bild ausgelöst hat.
-pub(crate) fn finish_click(click: Option<(Click, Level, Kind, String)>) {
-    let wants = click.as_ref().is_some_and(|c| wanted(c.1));
+/// Jetzt steht fest, was es war: Die Handlung und alles, was sie bis hierher ausgelöst hat, kommt
+/// ins Protokoll.
+pub(crate) fn name_action(kind: Kind, text: &str) {
     with(|l| {
         let Some(l) = l else { return };
-        let first = click.filter(|_| wants).map(|(c, level, kind, text)| Entry { seq: 0, time: c.time, level, kind, action: Some(c.action), text: scrub(&text) });
-        l.release(first);
+        if let Some((first, _)) = &mut l.waiting {
+            (first.kind, first.text) = (kind, scrub(text));
+        }
+        l.release();
     });
 }
 
@@ -402,6 +367,7 @@ pub(crate) fn end_action() {
         if let Some(l) = l {
             l.flush_repeat();
             l.open = false;
+            l.before.clear();
         }
     });
 }

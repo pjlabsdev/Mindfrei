@@ -15,7 +15,7 @@ fn lines() -> Vec<String> {
 fn off_writes_nothing() {
     assert!(!on());
     error("geht ins Leere");
-    assert!(begin_action().is_none());
+    begin_action(Kind::Click, "auch");
     assert!(entries(0).is_empty() && path().is_none());
 }
 
@@ -24,10 +24,11 @@ fn off_writes_nothing() {
 fn click_stands_before_what_it_started() {
     let d = dir("klick");
     start(Some(&d), Level::Debug);
-    let c = begin_action().unwrap();
+    begin_action(Kind::Click, "vorläufig");
     add(Level::Info, Kind::Command, "node.addChild ausgeführt");
     assert_eq!(tally(), Tally { done: 1, told: 0 });
-    finish_click(Some((c, Level::Info, Kind::Click, "„Unterpunkt“".into())));
+    assert_eq!(entries(0).len(), 1, "wartet auf den Namen");
+    name_action(Kind::Click, "„Unterpunkt“");
     add(Level::Info, Kind::Effect, "Auswahl: 1 → 2");
     end_action();
     add(Level::Info, Kind::System, "später");
@@ -59,9 +60,24 @@ fn levels_filter() {
     start(None, Level::Warn);
     add(Level::Info, Kind::Command, "unwichtig");
     add(Level::Warn, Kind::Blocked, "gesperrt");
-    let c = begin_action().unwrap();
-    finish_click(Some((c, Level::Info, Kind::Click, "Klick".into())));
-    assert_eq!(entries(0).iter().map(|e| e.kind).collect::<Vec<_>>(), [Kind::Program, Kind::Blocked]);
+    let kinds = |after| entries(after).iter().map(|e| e.kind).collect::<Vec<_>>();
+    // ohne Problem bleibt der Klick weg, zählt aber, was er getan hat
+    begin_action(Kind::Click, "Klick");
+    name_action(Kind::Click, "Klick");
+    add(Level::Info, Kind::Command, "erledigt");
+    assert_eq!(tally(), Tally { done: 1, told: 0 });
+    assert_eq!(kinds(0), [Kind::Program, Kind::Blocked]);
+    // geht etwas schief, steht er mit dem Zustand davor da
+    let from = last_seq();
+    begin_action(Kind::Click, "");
+    add_state("Ansicht: Mindmap");
+    name_action(Kind::Click, "„Öffnen“");
+    add(Level::Info, Kind::Command, "unwichtig");
+    error("kaputt");
+    error("noch etwas");
+    assert_eq!(kinds(from), [Kind::Click, Kind::State, Kind::Error, Kind::Error]);
+    assert!(entries(from)[0].text == "„Öffnen“" && entries(from).iter().all(|e| e.action == Some(2)));
+    end_action();
 }
 
 /// Eingefügter Text darf keine eigene Zeile vortäuschen.
@@ -136,10 +152,10 @@ fn unwritable_folder_is_reported() {
 #[test]
 fn crash_is_logged_with_what_came_before() {
     start(None, Level::Debug);
-    let _click = begin_action();
+    begin_action(Kind::Click, "„Sortieren“");
     add(Level::Info, Kind::Command, "letzter Befehl");
     let trail = panicked("Index 5 · a.rs:3\nstapel").unwrap();
-    assert!(trail.contains("letzter Befehl") && trail.trim_end().ends_with("Absturz: Index 5 · a.rs:3⏎stapel"), "{trail}");
+    assert!(trail.contains("„Sortieren“") && trail.contains("letzter Befehl") && trail.trim_end().ends_with("Absturz: Index 5 · a.rs:3⏎stapel"), "{trail}");
     assert_eq!(entries(0).last().unwrap().level, Level::Error);
 }
 
@@ -176,13 +192,13 @@ fn commands_report_what_became_of_them() {
 #[test]
 fn the_same_reason_is_written_once_per_action() {
     start(None, Level::Debug);
-    begin_action().unwrap();
-    finish_click(None);
+    begin_action(Kind::Key, "F2");
+    name_action(Kind::Key, "F2");
     add(Level::Warn, Kind::Blocked, "node.x: Nichts markiert");
     add(Level::Info, Kind::Message, "Nichts markiert");
     add(Level::Error, Kind::Error, "Nichts markiert");
-    begin_action().unwrap();
-    finish_click(None);
+    begin_action(Kind::Key, "F2");
+    name_action(Kind::Key, "F2");
     add(Level::Info, Kind::Message, "Nichts markiert");
     let n = entries(0).iter().filter(|e| e.text.contains("Nichts markiert")).count();
     assert_eq!(n, 3);

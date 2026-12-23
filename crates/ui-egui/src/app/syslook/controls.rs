@@ -296,6 +296,7 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 *self.value = N::from_f64(v);
                 resp.mark_changed();
             }
+            resp.widget_info(|| WidgetInfo::slider(ui.is_enabled(), v, ""));
             let t = self.to_pos(v).clamp(0.0, 1.0) as f32;
             let cx = x0 + (x1 - x0) * t;
             let rail_h = match look {

@@ -1444,7 +1444,7 @@ Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	El regist
 Logdatei:	Archivo de registro:
 Gespeicherte Protokolle:	Registros guardados:
 Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada inicio crea un archivo. Mindfrei conserva los 20 más recientes.
-{} Dateien, {} MB	{} archivos, {} MB
+{} Dateien, {}	{} archivos, {}
 Ordner öffnen	Abrir carpeta
 Alte Protokolle löschen	Eliminar registros antiguos
 Die Logdatei lässt sich nicht schreiben: {}	No se puede escribir el archivo de registro: {}
@@ -1561,6 +1561,42 @@ es gibt keine eigenen Folien	no hay diapositivas propias
 es ist kein Plan festgehalten	no hay ningún plan guardado
 es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	no hay imágenes vinculadas o no se pudieron cargar (véase `failed`)
 die Map ist schon auf diesem Stand	el mapa ya está en esta versión
+Ziehen	Arrastre
+Lange gedrückt:	Mantenido pulsado:
+Mittelklick	Clic central
+Zusatztaste der Maus	Botón adicional del ratón
+Ging verloren: Mindfrei war beschäftigt, und es kam gleich noch ein Klick	Se perdió: Mindfrei estaba ocupado y enseguida llegó otro clic
+losgelassen bei x={} y={} nach {} s	soltado en x={} y={} tras {} s
+Das Ziehen hat nichts Messbares ausgelöst	El arrastre no ha provocado nada medible
+Zu lange gedrückt ({} s): Das zählt nicht als Klick	Pulsado demasiado tiempo ({} s): no cuenta como clic
+Titelleiste	Barra de título
+Schaltfläche	Botón
+Auswahlliste	Lista desplegable
+Regler	Control deslizante
+Zahlenfeld	Campo numérico
+Rollbalken	Barra de desplazamiento
+Ziehpunkt einer Linie	Controlador de una línea
+Klappzeichen an Punkt {}	Botón de contraer del tema {}
+Symbol an Punkt {}	Icono del tema {}
+Feld {} im Schriftkopf	Campo {} del cajetín
+Beschriftung an Punkt {}	Etiqueta en el tema {}
+Kleine Formatleiste	Minibarra de formato
+Text in der Zwischenablage: {}	Texto en el portapapeles: {}
+Bild in der Zwischenablage: {}×{}	Imagen en el portapapeles: {}×{}
+Im Browser geöffnet: {}	Abierto en el navegador: {}
+Programmfenster schließen	Cerrar la ventana del programa
+Programmfenster bleibt offen	La ventana del programa sigue abierta
+Programmfenster minimieren	Minimizar la ventana del programa
+Programmfenster maximieren	Maximizar la ventana del programa
+Programmfenster verkleinern	Restaurar la ventana del programa
+Programmfenster verschieben	Mover la ventana del programa
+Größe des Programmfensters ändern	Cambiar el tamaño de la ventana del programa
+Vollbild ein	Pantalla completa activada
+Vollbild aus	Pantalla completa desactivada
+Zwischenablage angefordert	Portapapeles solicitado
+Zeigen im Dateimanager: {}	Mostrar en el explorador de archivos: {}
+Öffnen im zugeordneten Programm: {}	Abrir en el programa asociado: {}
+Scrollen	Desplazamiento
 Kennwort	Contraseña
 Kennwort bestätigen	Confirmar contraseña
 Die Kennwörter stimmen nicht überein.	Las contraseñas no coinciden.

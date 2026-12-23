@@ -43,11 +43,15 @@ pub(in crate::app) struct LogWindow {
 }
 
 impl LogWindow {
+    /// Liegt das Protokoll an dieser Stelle?
+    pub(super) fn covers(&self, ctx: &egui::Context, at: Pos2) -> bool {
+        self.open && self.rect.is_some_and(|(l, r)| r.contains(at) && ctx.layer_id_at(at) == Some(l))
+    }
+
     /// Gehört ein Klick an dieser Stelle zum Protokoll selbst?
     pub(super) fn holds(&mut self, ctx: &egui::Context, at: Pos2) -> bool {
-        let layer = ctx.layer_id_at(at);
-        let menu = self.inside && layer.is_some_and(|l| l.order != egui::Order::Background && state::window_title(ctx, l).is_none());
-        self.inside = self.open && (menu || self.rect.is_some_and(|(l, r)| r.contains(at) && layer == Some(l)));
+        let menu = self.inside && ctx.layer_id_at(at).is_some_and(|l| l.order != egui::Order::Background && state::window_title(ctx, l).is_none());
+        self.inside = self.covers(ctx, at) || (self.open && menu);
         self.inside
     }
 
@@ -113,7 +117,7 @@ fn color(ui: &egui::Ui, e: &Entry) -> Color32 {
     match (e.level, e.kind) {
         (Level::Error, _) => v.error_fg_color,
         (Level::Warn, _) => v.warn_fg_color,
-        (_, Kind::Click | Kind::Key | Kind::Mark) => v.hyperlink_color,
+        (_, Kind::Click | Kind::Drag | Kind::Key | Kind::Mark) => v.hyperlink_color,
         (Level::Debug, _) => v.weak_text_color(),
         _ => v.text_color(),
     }

@@ -435,6 +435,27 @@ impl Mindfrei {
         if self.edit.is_none() && resp.hover_pos().and_then(link_hit).is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
+        // fürs Protokoll: was ein Druck hier träfe
+        if crate::devlog::on() {
+            self.dev.under = pointer.and_then(|p| {
+                let (what, n) = if over_part.is_some() || over_handle.is_some() {
+                    ("Ziehpunkt einer Linie", 0)
+                } else if let Some(id) = fold_hit(p) {
+                    ("Klappzeichen an Punkt {}", id)
+                } else if let Some((id, _)) = draw::icon_hit(p) {
+                    ("Symbol an Punkt {}", id)
+                } else if let Some(id) = hit_node(p) {
+                    ("Punkt {}", id)
+                } else if let Some((_, field)) = self.tb_cells.iter().find(|c| c.0.contains(p)) {
+                    ("Feld {} im Schriftkopf", *field)
+                } else if let Some((id, _)) = label_under {
+                    ("Beschriftung an Punkt {}", id)
+                } else {
+                    ("Beziehung {}", arrow_under?)
+                };
+                Some(crate::i18n::trf(what, &[&n]))
+            });
+        }
 
         if tb_click.is_none() && resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {

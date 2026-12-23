@@ -1,5 +1,7 @@
 use super::*;
 
+mod coverage;
+
 thread_local! {
     static DIR: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
 }
@@ -62,8 +64,33 @@ impl Bench {
         self.idle(6);
     }
 
+    fn button(at: Pos2, pressed: bool) -> egui::Event {
+        egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }
+    }
+
+    /// Drücken und Loslassen in einem Bild, wie beim Antippen eines Trackpads.
+    fn tap(&mut self, at: Pos2) {
+        self.frame(vec![egui::Event::PointerMoved(at), Self::button(at, true), Self::button(at, false)]);
+        self.idle(6);
+    }
+
+    fn drag(&mut self, from: Pos2, to: Pos2) {
+        self.frame(vec![egui::Event::PointerMoved(from)]);
+        self.frame(vec![Self::button(from, true)]);
+        for t in [0.1, 0.4, 0.7, 1.0] {
+            self.frame(vec![egui::Event::PointerMoved(from + (to - from) * t)]);
+        }
+        self.frame(vec![Self::button(to, false)]);
+        self.idle(6);
+    }
+
+    fn at(&self, text: &str) -> Pos2 {
+        let same = |t: &str| t.replace("-\n", "").replace('\n', " ") == text;
+        self.texts.iter().find(|t| same(&t.1)).unwrap_or_else(|| panic!("„{text}“ ist nicht zu sehen: {:?}", self.texts.iter().map(|t| &t.1).collect::<Vec<_>>())).0.center()
+    }
+
     fn click_on(&mut self, text: &str) {
-        let at = self.texts.iter().find(|t| t.1.replace("-\n", "").replace('\n', " ") == text).unwrap_or_else(|| panic!("„{text}“ ist nicht zu sehen: {:?}", self.texts.iter().map(|t| &t.1).collect::<Vec<_>>())).0.center();
+        let at = self.at(text);
         self.click(at);
     }
 
@@ -92,6 +119,11 @@ fn has(l: &[(Kind, String)], kind: Kind, part: &str) -> bool {
     l.iter().any(|(k, t)| *k == kind && t.contains(part))
 }
 
+/// Die Nummern der Handlungen seit `after`.
+fn actions(after: u64) -> std::collections::BTreeSet<Option<u64>> {
+    devlog::entries(after).iter().map(|e| e.action).collect()
+}
+
 #[test]
 fn a_ribbon_button_is_logged_with_its_effect() {
     let mut b = Bench::on();
@@ -100,10 +132,9 @@ fn a_ribbon_button_is_logged_with_its_effect() {
     let l = since(from);
     assert!(l[0].0 == Kind::Click && l[0].1.contains("„Duplizieren“") && l[0].1.contains("Register Start"), "{l:?}");
     assert!(has(&l, Kind::Command, "edit.duplicate") && has(&l, Kind::Effect, "Schritte für Rückgängig: 0 → 1"), "{l:?}");
-    assert!(has(&l, Kind::State, "2 Punkte · 0 Beziehungen · Seite 1 von 1") && has(&l, Kind::State, "Punkt 1 (Ebene 1, 0 Unterpunkte)"), "{l:?}");
+    assert!(has(&l, Kind::State, "Punkte: 2 · Beziehungen: 0 · Seite 1 von 1") && has(&l, Kind::State, "Punkt 1 (Ebene 1, 0 Unterpunkte)"), "{l:?}");
     // alles unter einer Nummer
-    let actions: std::collections::BTreeSet<_> = devlog::entries(from).iter().map(|e| e.action).collect();
-    assert_eq!(actions.len(), 1);
+    assert_eq!(actions(from).len(), 1);
     // eine Ansicht ohne Befehl des Kerns: Die Wirkung kommt aus dem Vergleich
     let from = devlog::last_seq();
     b.click_on("Ansicht");
@@ -240,4 +271,130 @@ fn a_grey_button_is_logged_with_its_reason() {
         assert!(why.len() == 1 && why[0].0 == Kind::Blocked && why[0].1.contains("„Wiederholen“: "), "{l:?}");
         devlog::stop();
     }
+}
+
+/// Antippen: Drücken und Loslassen kommen in demselben Bild, der Name muss trotzdem dastehen.
+#[test]
+fn a_tap_within_one_frame_has_its_name() {
+    let mut b = Bench::on();
+    let from = devlog::last_seq();
+    b.tap(b.at("Duplizieren"));
+    let l = since(from);
+    assert!(l[0].0 == Kind::Click && l[0].1.starts_with("„Duplizieren“ · Register Start"), "{l:?}");
+    assert!(has(&l, Kind::Command, "edit.duplicate") && actions(from).len() == 1, "{l:?}");
+    // zweimal schnell hintereinander: Der erste Klick löst nichts aus und ist trotzdem nicht auffällig
+    let at = b.app.dev.title.unwrap().1.center();
+    let from = devlog::last_seq();
+    b.frame(vec![egui::Event::PointerMoved(at), Bench::button(at, true), Bench::button(at, false)]);
+    b.tap(at);
+    let l = since(from);
+    assert!(has(&l, Kind::Click, "Doppelklick · Titelleiste") && has(&l, Kind::Effect, "Programmfenster maximieren") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
+}
+
+/// War Mindfrei beschäftigt, kommen zwei Klicks in einem Bild an, und egui sieht nur den letzten.
+#[test]
+fn a_click_that_got_lost_is_named() {
+    let mut b = Bench::on();
+    let (one, two) = (b.at("Duplizieren"), b.at("Ansicht"));
+    let from = devlog::last_seq();
+    b.frame([one, two].into_iter().flat_map(|at| [egui::Event::PointerMoved(at), Bench::button(at, true), Bench::button(at, false)]).collect());
+    b.idle(6);
+    let l = since(from);
+    assert!(has(&l, Kind::Click, "„Duplizieren“") && has(&l, Kind::Blocked, "Ging verloren"), "{l:?}");
+    assert!(has(&l, Kind::Click, "„Ansicht“") && has(&l, Kind::Effect, "Register: Start → Ansicht") && actions(from).len() == 2, "{l:?}");
+}
+
+/// Ein Eingabefeld reagiert schon auf das Drücken; sein Name ist die Beschriftung daneben.
+#[test]
+fn input_fields_are_named_by_their_label() {
+    let mut b = Bench::on();
+    b.app.backstage = Some(backstage::Page::Options);
+    b.app.opt_cat = backstage::OptCat::General;
+    b.idle(4);
+    let label = b.texts.iter().find(|t| t.1 == "Name für Kommentare:").unwrap_or_else(|| panic!("{:?}", b.texts.iter().map(|t| &t.1).collect::<Vec<_>>())).0;
+    let from = devlog::last_seq();
+    b.click(pos2(label.left() + 330.0, label.center().y));
+    let l = since(from);
+    assert!(l[0].1.starts_with("Eingabefeld „Name für Kommentare“ · Datei › Einstellungen › Allgemein"), "{l:?}");
+    assert!(has(&l, Kind::Effect, "Eingabefeld aktiv: nein → ja") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
+}
+
+#[test]
+fn dragging_a_topic_is_one_action() {
+    let mut b = Bench::on();
+    let c = b.app.dev.center.unwrap();
+    let at = b.texts.iter().find(|t| t.1 == "Geheimer Plan" && c.contains_rect(t.0)).unwrap().0.center();
+    let from = devlog::last_seq();
+    b.drag(at, at + vec2(60.0, 180.0));
+    let l = since(from);
+    assert!(l[0].0 == Kind::Drag && l[0].1.starts_with("Punkt 1 · Mindmap"), "{l:?}");
+    assert!(has(&l, Kind::Drag, "losgelassen bei") && has(&l, Kind::Effect, "Schritte für Rückgängig") && actions(from).len() == 1, "{l:?}");
+}
+
+/// Rad und Trackpad melden sich in jedem Bild; im Protokoll steht die ganze Bewegung in einer Zeile.
+#[test]
+fn scrolling_and_zooming_are_one_line_each() {
+    let mut b = Bench::on();
+    let at = b.app.dev.center.unwrap().center();
+    b.frame(vec![egui::Event::PointerMoved(at)]);
+    let from = devlog::last_seq();
+    for _ in 0..5 {
+        b.frame(vec![egui::Event::Zoom(1.05)]);
+    }
+    assert!(since(from).is_empty());
+    b.idle(8);
+    let l = since(from);
+    assert!(l.len() == 1 && l[0].0 == Kind::Scroll && l[0].1.starts_with("Mindmap · Zoom: 100 % → 128 %"), "{l:?}");
+    // ein Klick wartet nicht auf das Ende, und die Zeile steht vor ihm
+    let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, 90.0), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE };
+    let from = devlog::last_seq();
+    b.frame(vec![wheel]);
+    b.click(at);
+    let l = since(from);
+    assert!(l[0].0 == Kind::Scroll && l[0].1.starts_with("Mindmap · Ausschnitt: ") && l[1].0 == Kind::Click, "{l:?}");
+}
+
+#[test]
+fn holding_a_button_too_long_says_so() {
+    let mut b = Bench::on();
+    let at = b.at("Duplizieren");
+    let from = devlog::last_seq();
+    b.frame(vec![egui::Event::PointerMoved(at)]);
+    b.frame(vec![Bench::button(at, true)]);
+    b.idle(12);
+    b.frame(vec![Bench::button(at, false)]);
+    b.idle(6);
+    let l = since(from);
+    assert!(l[0].1.starts_with("Lange gedrückt: „Duplizieren“") && has(&l, Kind::Blocked, "Zu lange gedrückt (1,3 s)"), "{l:?}");
+}
+
+/// Die Titelleiste führt ab dem Ziehen das System; sie ist keine Schaltfläche.
+#[test]
+fn the_title_bar_moves_the_window() {
+    let mut b = Bench::on();
+    let at = b.app.dev.title.unwrap().1.center();
+    let from = devlog::last_seq();
+    b.click(at);
+    assert!(!since(from).iter().any(|e| e.0 == Kind::Blocked));
+    b.frame(vec![]);
+    b.idle(4);
+    let from = devlog::last_seq();
+    b.drag(at, at + vec2(80.0, 40.0));
+    let l = since(from);
+    assert!(l[0].0 == Kind::Drag && l[0].1.starts_with("Titelleiste · x=") && has(&l, Kind::Effect, "Programmfenster verschieben"), "{l:?}");
+}
+
+/// Stürzt Mindfrei mitten im Klick ab, steht er trotzdem im Protokoll.
+#[test]
+fn the_click_before_a_crash_is_kept() {
+    let mut b = Bench::on();
+    let at = b.at("Duplizieren");
+    let from = devlog::last_seq();
+    let raw = egui::RawInput { time: Some(b.time + 0.1), events: vec![egui::Event::PointerMoved(at), Bench::button(at, true)], ..Default::default() };
+    let app = &mut b.app;
+    // das Bild beginnt und wird nie fertig
+    let _ = b.ctx.run_ui(raw, |ui| app.dev_before(ui.ctx()));
+    let trail = devlog::panicked("Index 7").unwrap();
+    assert!(trail.contains("„Duplizieren“ · Register Start") && trail.contains("Absturz: Index 7"), "{trail}");
+    assert!(has(&since(from), Kind::Click, "„Duplizieren“"));
 }

@@ -23,14 +23,14 @@ fn shown(r: &egui::Response) -> Shown {
     r.ctx.data(|d| d.get_temp(id())).unwrap_or(Shown(true, true))
 }
 
-/// Infotext der Schaltfläche, die in diesem Bild gedrückt wurde: ihr Name im Protokoll.
-pub fn clicked_tip(ctx: &egui::Context) -> Option<String> {
+/// Infotext dessen, was in diesem Bild gedrückt ist: sein Name im Protokoll.
+pub fn pressed_tip(ctx: &egui::Context) -> Option<String> {
     let frame = ctx.cumulative_frame_nr();
     ctx.data(|d| d.get_temp::<(u64, String)>(id())).filter(|t| t.0 == frame).map(|t| t.1)
 }
 
 fn show(r: egui::Response, on: bool, text: String) -> egui::Response {
-    if r.clicked() && crate::devlog::on() {
+    if (r.clicked() || r.secondary_clicked() || r.is_pointer_button_down_on()) && crate::devlog::on() {
         let named = (r.ctx.cumulative_frame_nr(), text.clone());
         r.ctx.data_mut(|d| d.insert_temp(id(), named));
     }

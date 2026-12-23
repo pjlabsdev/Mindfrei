@@ -9,10 +9,15 @@ use crate::i18n::{tr, trf};
 
 mod errors;
 mod names;
+mod painted;
+mod press;
 mod state;
+mod system;
 #[cfg(test)]
 mod tests;
+mod wheel;
 mod window;
+use press::Press;
 pub(super) use state::window_shown;
 
 /// Wie viel im Protokoll steht.
@@ -57,24 +62,20 @@ const SLOW_MS: u128 = 250;
 
 /// Eine Handlung, deren Wirkung noch aussteht.
 struct Act {
-    click: devlog::Click,
-    /// steht schon im Protokoll
-    written: bool,
-    /// auf einem Bedienelement; ein Klick ins Leere muss nichts auslösen
-    control: bool,
+    /// die Maustaste; `None` bei Tasten und abgelegten Dateien
+    press: Option<Press>,
+    /// Bilder, seit sie zu Ende ist
     age: u32,
     before: state::State,
-    /// Texte im Fenster vor dem Klick
-    texts: Option<u64>,
-    seen: Seen,
+    /// Texte im Fenster davor
+    texts: u64,
 }
 
-/// Was in diesem Bild gedrückt wurde.
-enum Seen {
-    /// `place` von vor dem Klick: Er kann Register, Seite und Fenster wechseln.
-    Pointer { at: Pos2, id: Option<egui::Id>, button: &'static str, place: String },
-    Keys(String),
-    Dropped(usize),
+impl Act {
+    /// Losgelassen oder keine Maustaste: Von jetzt an zählt, was geschieht.
+    fn over(&self) -> bool {
+        self.press.as_ref().is_none_or(|p| !p.down())
+    }
 }
 
 /// Zustand des Entwicklermodus in der Oberfläche.
@@ -83,8 +84,10 @@ pub(super) struct DevMode {
     /// was gerade für das Protokoll gilt
     applied: Option<DevOptions>,
     act: Option<Act>,
-    /// Text der Schaltfläche unter der gedrückten Maustaste und alle Texte im Fenster
-    pressed: Option<(String, u64)>,
+    /// gedrückt, bevor feststand, was der vorige Klick auslöst
+    next: Option<(Pos2, egui::PointerButton)>,
+    wheel: Option<wheel::Wheel>,
+    painted: painted::Painted,
     /// im letzten Bild war ein Menü offen (egui vergisst es am Anfang jedes Bilds)
     menu: bool,
     status: String,
@@ -96,6 +99,16 @@ pub(super) struct DevMode {
     pub(super) win: window::LogWindow,
     /// Bereich der Ansicht: Dort stehen Texte aus der Mindmap
     pub(super) center: Option<Rect>,
+    /// die Titelleiste, solange sie zu sehen ist
+    pub(super) title: Option<(egui::Id, Rect)>,
+    /// was auf der Arbeitsfläche unter dem Zeiger liegt („Punkt 3“)
+    pub(super) under: Option<String>,
+}
+
+impl DevMode {
+    fn press(&mut self) -> Option<&mut Press> {
+        self.act.as_mut().and_then(|a| a.press.as_mut())
+    }
 }
 
 /// Ordner der Logdateien.
@@ -134,7 +147,7 @@ impl Mindfrei {
             }
             devlog::set_content(want.content);
         } else if was {
-            self.dev.act = None;
+            (self.dev.act, self.dev.wheel) = (None, None);
             devlog::stop();
         }
     }
@@ -148,6 +161,7 @@ impl Mindfrei {
         }
         let ctx = root.ctx().clone();
         self.dev_before(&ctx);
+        self.dev.title = None;
         #[cfg(not(target_arch = "wasm32"))]
         let start = std::time::Instant::now();
         self.frame_ui(root);
@@ -163,118 +177,70 @@ impl Mindfrei {
         self.dev_after(&ctx);
     }
 
+    /// Was in diesem Bild gedrückt wurde; Getipptes zählt nicht.
     fn dev_before(&mut self, ctx: &egui::Context) {
-        let Some(seen) = self.what_was_pressed(ctx) else { return };
-        // die vorige Handlung ist jetzt sicher zu Ende
-        self.settle(ctx, true);
-        let control = match &seen {
-            Seen::Pointer { id, .. } => id.is_some(),
-            Seen::Keys(_) | Seen::Dropped(_) => false,
+        self.watch_wheel(ctx);
+        self.watch_pointer(ctx);
+        let (drop, keys) = ctx.input(|i| (i.raw.dropped_files.len(), names::keys(i)));
+        let (kind, text) = match keys {
+            _ if drop > 0 => (Kind::Click, trf("{} Dateien auf das Fenster gezogen", &[&drop])),
+            Some(k) => (Kind::Key, k),
+            None => return,
         };
-        let Some(click) = devlog::begin_action() else { return };
-        self.dev_state(ctx);
-        self.dev.act = Some(Act { click, written: false, control, age: 0, before: state::State::of(self, ctx), texts: self.dev.pressed.as_ref().map(|p| p.1), seen });
+        // Taste bei gedrückter Maus (Ziehen abbrechen): gehört zu derselben Handlung
+        if self.dev.act.as_ref().is_some_and(|a| a.press.is_some() && (!a.over() || a.age == 0)) {
+            devlog::add(Level::Info, kind, text);
+            return;
+        }
+        self.begin(ctx, kind, &text, None);
+        devlog::name_action(kind, &text);
     }
 
-    /// Schreibt den Zustand vor einer Handlung, sobald er anders ist als beim letzten Mal: Damit lässt
-    /// sich ein Fehler nachstellen.
-    fn dev_state(&mut self, ctx: &egui::Context) {
+    /// Eine neue Handlung; die vorige ist damit sicher zu Ende.
+    fn begin(&mut self, ctx: &egui::Context, kind: Kind, text: &str, press: Option<Press>) {
+        self.wheel_done(ctx);
+        self.settle(ctx, true);
+        devlog::begin_action(kind, text);
+        // der Zustand davor, sobald er anders ist als beim letzten Mal: Damit lässt sich ein Fehler
+        // nachstellen. „Nur Probleme“ schreibt ihn erst, wenn einer kommt
         let now = state::describe(self, ctx);
-        if self.dev.state != now {
-            devlog::add(Level::Info, Kind::State, now.clone());
+        if self.dev.state != now || self.beh.dev.detail == Detail::Problems {
+            devlog::add_state(&now);
             self.dev.state = now;
         }
-    }
-
-    /// Klick, Tastenkürzel oder abgelegte Datei in diesem Bild; Getipptes zählt nicht.
-    fn what_was_pressed(&mut self, ctx: &egui::Context) -> Option<Seen> {
-        let (at, button, drop, keys) = ctx.input(|i| {
-            let p = &i.pointer;
-            let button = if p.button_double_clicked(egui::PointerButton::Primary) {
-                Some("Doppelklick")
-            } else if p.primary_clicked() {
-                Some("Klick")
-            } else if p.secondary_clicked() {
-                Some("Rechtsklick")
-            } else {
-                None
-            };
-            (p.interact_pos(), button, i.raw.dropped_files.len(), names::keys(i))
-        });
-        if let (Some(at), Some(button)) = (at, button) {
-            let clicked = ctx.viewport(|v| v.interact_widgets.clicked);
-            // Klicks im Protokoll selbst gehören nicht hinein
-            if self.dev.win.holds(ctx, at) {
-                return None;
-            }
-            return Some(Seen::Pointer { at, id: clicked.filter(|&id| names::is_control(self, ctx, id)), button, place: names::place(self, ctx, at) });
-        }
-        if drop > 0 {
-            return Some(Seen::Dropped(drop));
-        }
-        keys.map(Seen::Keys)
+        self.dev.act = Some(Act { press, age: 0, before: state::State::of(self, ctx), texts: self.dev.painted.hash() });
     }
 
     fn dev_after(&mut self, ctx: &egui::Context) {
         self.dev.menu = ctx.any_popup_open();
-        self.name_action(ctx);
-        // solange die Maustaste gedrückt ist: wie es vor dem Klick aussah
-        if ctx.input(|i| i.pointer.any_down()) {
-            let at = ctx.input(|i| i.pointer.press_origin());
-            self.dev.pressed = Some((at.map(|p| names::painted_at(self, ctx, p)).unwrap_or_default(), names::texts_hash(ctx)));
-        }
+        self.name_press(ctx);
+        self.dev_orders(ctx);
         self.new_messages();
-        if let Some(a) = &mut self.dev.act {
+        self.dev.painted = painted::Painted::now(ctx);
+        if let Some(a) = self.dev.act.as_mut().filter(|a| a.over()) {
             a.age += 1;
             ctx.request_repaint();
         }
         self.settle(ctx, false);
-    }
-
-    /// Reicht den Namen der gedrückten Schaltfläche nach.
-    fn name_action(&mut self, ctx: &egui::Context) {
-        let Some(mut a) = self.dev.act.take() else { return };
-        if !a.written {
-            a.written = true;
-            let (level, kind, text) = match &a.seen {
-                Seen::Keys(k) => (Level::Info, Kind::Key, k.clone()),
-                Seen::Dropped(n) => (Level::Info, Kind::Click, trf("{} Dateien auf das Fenster gezogen", &[n])),
-                Seen::Pointer { at, id, button, place } => {
-                    let painted = self.dev.pressed.as_ref().map(|p| p.0.as_str()).unwrap_or_default();
-                    let name = match self.dev.grey.take().filter(|_| *button == "Klick") {
-                        Some(g) if g.is_empty() => tr("Ausgegraute Schaltfläche").into(),
-                        Some(g) => format!("{} „{g}“", tr("Ausgegraute Schaltfläche")),
-                        None => names::name(self, ctx, *id, *at, painted),
-                    };
-                    let button = if *button == "Klick" { String::new() } else { format!("{} ", tr(button)) };
-                    (Level::Info, Kind::Click, format!("{button}{name} · {place} · x={:.0} y={:.0}", at.x, at.y))
-                }
-            };
-            devlog::finish_click(Some((a.click.clone(), level, kind, text)));
+        if let Some((at, button)) = self.dev.next.take() {
+            self.begin_press(ctx, at, button);
         }
-        self.dev.act = Some(a);
     }
 
-    /// Schreibt, was die letzte Handlung ausgelöst hat, sobald es feststeht.
+    /// Schreibt, was die letzte Handlung ausgelöst hat, sobald es feststeht (`now`: jetzt sofort).
     fn settle(&mut self, ctx: &egui::Context, now: bool) {
-        if !self.dev.act.as_ref().is_some_and(|a| a.written && (now || a.age >= SETTLE)) {
-            return;
-        }
-        let Some(a) = self.dev.act.take() else { return };
+        let Some(a) = self.dev.act.take_if(|a| now || a.age >= SETTLE) else { return };
         let changes = a.before.changes(&state::State::of(self, ctx));
-        let tally = devlog::tally();
         if !changes.is_empty() {
             devlog::add(Level::Info, Kind::Effect, changes.join("; "));
-        } else if tally == devlog::Tally::default() && a.control {
-            // `now`: Dieses Bild ist noch nicht gezeichnet, da gibt es nichts zu vergleichen
-            if !now && a.texts.is_some_and(|t| t != names::texts_hash(ctx)) {
-                devlog::add(Level::Info, Kind::Effect, tr("Die Anzeige hat sich geändert"));
+        } else if let Some((level, text)) = a.press.as_ref().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()).and_then(Press::verdict) {
+            if a.texts == self.dev.painted.hash() {
+                devlog::add(level, Kind::Blocked, text);
             } else {
-                devlog::add(Level::Warn, Kind::Blocked, tr("Der Klick hat nichts Messbares ausgelöst"));
+                devlog::add(Level::Info, Kind::Effect, tr("Die Anzeige hat sich geändert"));
             }
         }
         devlog::end_action();
-        self.dev.pressed = None;
     }
 
     /// Meldungen der Statusleiste und Fehler, die in einem Fenster stehen.

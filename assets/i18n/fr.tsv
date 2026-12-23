@@ -1444,7 +1444,7 @@ Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	Le journa
 Logdatei:	Fichier journal :
 Gespeicherte Protokolle:	Journaux enregistrés :
 Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Chaque démarrage crée un fichier. Mindfrei conserve les 20 plus récents.
-{} Dateien, {} MB	{} fichiers, {} Mo
+{} Dateien, {}	{} fichiers, {}
 Ordner öffnen	Ouvrir le dossier
 Alte Protokolle löschen	Supprimer les anciens journaux
 Die Logdatei lässt sich nicht schreiben: {}	Impossible d’écrire le fichier journal : {}
@@ -1561,6 +1561,42 @@ es gibt keine eigenen Folien	il n’y a pas de diapositives personnelles
 es ist kein Plan festgehalten	aucun plan n’est mémorisé
 es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	il n’y a pas d’images liées, ou elles n’ont pas pu être chargées (voir `failed`)
 die Map ist schon auf diesem Stand	la carte est déjà dans cette version
+Ziehen	Glissement
+Lange gedrückt:	Appui long :
+Mittelklick	Clic du milieu
+Zusatztaste der Maus	Bouton supplémentaire de la souris
+Ging verloren: Mindfrei war beschäftigt, und es kam gleich noch ein Klick	Perdu : Mindfrei était occupé et un autre clic a suivi aussitôt
+losgelassen bei x={} y={} nach {} s	relâché en x={} y={} après {} s
+Das Ziehen hat nichts Messbares ausgelöst	Le glissement n’a rien déclenché de mesurable
+Zu lange gedrückt ({} s): Das zählt nicht als Klick	Appui trop long ({} s) : cela ne compte pas comme un clic
+Titelleiste	Barre de titre
+Schaltfläche	Bouton
+Auswahlliste	Liste déroulante
+Regler	Curseur
+Zahlenfeld	Champ numérique
+Rollbalken	Barre de défilement
+Ziehpunkt einer Linie	Poignée d’une ligne
+Klappzeichen an Punkt {}	Bouton de repli du sujet {}
+Symbol an Punkt {}	Icône du sujet {}
+Feld {} im Schriftkopf	Champ {} du cartouche
+Beschriftung an Punkt {}	Libellé du sujet {}
+Kleine Formatleiste	Mini barre de mise en forme
+Text in der Zwischenablage: {}	Texte dans le presse-papiers : {}
+Bild in der Zwischenablage: {}×{}	Image dans le presse-papiers : {}×{}
+Im Browser geöffnet: {}	Ouvert dans le navigateur : {}
+Programmfenster schließen	Fermer la fenêtre du programme
+Programmfenster bleibt offen	La fenêtre du programme reste ouverte
+Programmfenster minimieren	Réduire la fenêtre du programme
+Programmfenster maximieren	Agrandir la fenêtre du programme
+Programmfenster verkleinern	Restaurer la fenêtre du programme
+Programmfenster verschieben	Déplacer la fenêtre du programme
+Größe des Programmfensters ändern	Redimensionner la fenêtre du programme
+Vollbild ein	Plein écran activé
+Vollbild aus	Plein écran désactivé
+Zwischenablage angefordert	Presse-papiers demandé
+Zeigen im Dateimanager: {}	Afficher dans le gestionnaire de fichiers : {}
+Öffnen im zugeordneten Programm: {}	Ouvrir dans le programme associé : {}
+Scrollen	Défilement
 Kennwort	Mot de passe
 Kennwort bestätigen	Confirmer le mot de passe
 Die Kennwörter stimmen nicht überein.	Les mots de passe ne correspondent pas.

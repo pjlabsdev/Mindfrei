@@ -83,14 +83,24 @@ pub(super) fn own_settings(app: &Mindfrei) -> String {
     flat(app.current_settings()).into_iter().filter(|(k, v)| usual.get(k) != Some(v)).map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ")
 }
 
+/// Wie das Programmfenster auf dem Bildschirm liegt.
+fn shape(ctx: &egui::Context) -> &'static str {
+    let (full, max) = ctx.input(|i| (i.viewport().fullscreen, i.viewport().maximized));
+    match (full, max) {
+        (Some(true), _) => "Vollbild",
+        (_, Some(true)) => "maximiert",
+        _ => "Fenster",
+    }
+}
+
 /// Was man wissen muss, um eine Handlung nachzustellen, ohne Texte aus der Map.
 pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
     let m = &app.s.map;
     let mut out = vec![
         format!("{}: {}", tr("Ansicht"), tr(view_name(app.view))),
         format!("{}: {}", tr("Register"), tr(ribbon::tab_label(app.ribbon_tab))),
-        trf("{} Punkte", &[&m.nodes.iter().filter(|n| n.alive).count()]),
-        trf("{} Beziehungen", &[&m.arrows.len()]),
+        format!("{}: {}", tr("Punkte"), m.nodes.iter().filter(|n| n.alive).count()),
+        format!("{}: {}", tr("Beziehungen"), m.arrows.len()),
         trf("Seite {} von {}", &[&(m.page_index + 1), &m.page_count()]),
         format!("{}: {}", tr("Anordnung"), m.style.layout.id()),
     ];
@@ -110,15 +120,8 @@ pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
         out.push(tr("mit Papierformat").into());
     }
     out.push(format!("{} {:.0} %", tr("Zoom"), app.zoom * 100.0));
-    let (size, full, max) = ctx.input(|i| (i.content_rect().size(), i.viewport().fullscreen, i.viewport().maximized));
-    let shape = if full == Some(true) {
-        "Vollbild"
-    } else if max == Some(true) {
-        "maximiert"
-    } else {
-        "Fenster"
-    };
-    out.push(format!("{} {:.0}×{:.0} (×{:.2})", tr(shape), size.x, size.y, ctx.pixels_per_point()));
+    let size = ctx.content_rect().size();
+    out.push(format!("{} {:.0}×{:.0} (×{:.2})", tr(shape(ctx)), size.x, size.y, ctx.pixels_per_point()));
     out.push(tr(if ctx.global_style().visuals.dark_mode { "dunkel" } else { "hell" }).into());
     for (on, name) in [(app.zen, "Zen-Modus"), (app.present.is_some(), "Präsentation"), (app.view_root.is_some(), "Fokus auf Teilbaum"), (app.show_panel, "Seitenleiste")] {
         if on {
@@ -168,6 +171,7 @@ impl State {
             ("Suche", typed(&app.search)),
             ("Export", format!("{} {}", app.export_image, app.export_doc)),
             ("Makro-Aufnahme", yes_no(app.s.recorder.is_some())),
+            ("Programmfenster", tr(shape(ctx)).into()),
         ];
         // Werte in Einstellungen, die Texte sind, gehören dem Benutzer
         values.push(("Autor", typed(&app.author)));

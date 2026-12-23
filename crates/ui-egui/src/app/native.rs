@@ -167,12 +167,14 @@ impl FileDlg {
     }
 }
 
-/// Test: hält fest, dass `path` außerhalb der App geöffnet würde, und sagt `true`; sonst `false`.
+/// Schreibt ins Protokoll, dass `path` außerhalb der App geöffnet wird. `true` im Test: Dort
+/// öffnet sich nichts.
 pub(crate) fn record(kind: Kind, path: &std::path::Path) -> bool {
+    use crate::devlog::{add, Kind as Line, Level};
+    let what = if kind == Kind::Folder { "Zeigen im Dateimanager: {}" } else { "Öffnen im zugeordneten Programm: {}" };
+    add(Level::Info, Line::Effect, crate::i18n::trf(what, &[&path.display()]));
     #[cfg(test)]
     LOG.with(|l| l.borrow_mut().push(Request { kind: Some(kind), file_name: path.display().to_string(), ..Default::default() }));
-    #[cfg(not(test))]
-    let _ = (kind, path);
     cfg!(test)
 }
 

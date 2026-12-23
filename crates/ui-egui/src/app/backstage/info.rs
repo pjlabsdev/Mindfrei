@@ -14,7 +14,7 @@ fn save_state(has_file: bool, dirty: bool) -> &'static str {
 }
 
 /// „812 Byte“, „24 KB“, „1,3 MB“ in der Schreibweise der Sprache.
-fn size_text(bytes: u64) -> String {
+pub(super) fn size_text(bytes: u64) -> String {
     let b = bytes as f64;
     if bytes < 1024 {
         format!("{bytes} Byte")
