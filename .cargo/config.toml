@@ -1,0 +1,4 @@
+# Windows: die C-Laufzeit steckt mit im Programm. Sonst startet Mindfrei auf Rechnern ohne
+# „Visual C++ Redistributable“ nicht.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

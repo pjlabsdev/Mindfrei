@@ -42,6 +42,11 @@ fn clean(s: &str) -> String {
     s.chars().filter(|c| !c.is_control()).take(200).collect::<String>()
 }
 
+/// Bezeichnung oder Inhalt eines Schriftkopf-Felds: eine Zeile, aus einem Umbruch wird ein Leerzeichen.
+pub fn clean_field(s: &str) -> String {
+    s.chars().map(|c| if matches!(c, '\n' | '\t') { ' ' } else { c }).filter(|c| !c.is_control()).take(400).collect()
+}
+
 impl SheetTemplate {
     pub fn from_preset(p: &TbPreset) -> Self {
         let tb = TitleBlock { on: true, fields: p.fields_owned(), layout: p.layout_owned(), ..Default::default() };

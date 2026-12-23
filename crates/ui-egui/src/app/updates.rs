@@ -61,7 +61,11 @@ impl Updates {
     }
 
     fn install(&mut self, ctx: &egui::Context, rel: crate::update::Release) {
-        let Some(asset) = crate::update::pick_asset(&rel.assets).cloned() else {
+        let Some(place) = crate::update::this_install() else {
+            Self::set(&self.state, UpdState::Failed("Installationsort nicht gefunden".into()));
+            return;
+        };
+        let Some(asset) = crate::update::pick_asset(&rel.assets, &place).cloned() else {
             Self::set(&self.state, UpdState::Failed("Für dieses System gibt es in der neuen Version kein Paket – bitte von der Release-Seite laden.".into()));
             return;
         };
@@ -75,7 +79,7 @@ impl Updates {
                 Self::set(&st2, UpdState::Downloading(a, b));
                 c2.request_repaint();
             };
-            let r = crate::update::download(&asset, &progress).and_then(|bytes| crate::update::install(&bytes));
+            let r = crate::update::download(&rel, &asset, &progress).and_then(|bytes| crate::update::install(&bytes, &place));
             Self::set(&st, match r {
                 Ok(p) => UpdState::Installed(p),
                 Err(e) => UpdState::Failed(e),
@@ -88,6 +92,8 @@ impl Updates {
 impl Mindfrei {
     pub(super) fn update_window(&mut self, ctx: &egui::Context) {
         let state = self.updates.get();
+        // deb und rpm gehören der Paketverwaltung: dort nur auf die neue Version hinweisen
+        let by_system = matches!(state, UpdState::Available(_)) && crate::update::this_install() == Some(crate::update::Install::System);
         // stille Prüfung: Fenster nur, wenn es etwas Neues gibt
         if self.updates.quiet && matches!(state, UpdState::Available(_)) {
             self.updates.show = true;
@@ -99,6 +105,7 @@ impl Mindfrei {
         use super::dialog::{Dialog, Role};
         // Schaltflächen unten rechts wie in Office: Aktion des Zustands + Schließen
         let main = match &state {
+            UpdState::Available(_) if by_system => None,
             UpdState::Available(_) => Some("Jetzt aktualisieren"),
             UpdState::Installed(_) => Some("Jetzt neu starten"),
             UpdState::Failed(_) => Some("Erneut versuchen"),
@@ -127,6 +134,9 @@ impl Mindfrei {
                         egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
                             ui.label(rel.notes.trim());
                         });
+                    }
+                    if by_system {
+                        ui.label(crate::i18n::tr(crate::update::SYSTEM_HINT));
                     }
                     if !rel.page.is_empty() {
                         ui.hyperlink_to(crate::i18n::tr("Release-Seite"), &rel.page);

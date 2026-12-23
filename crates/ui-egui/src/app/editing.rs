@@ -150,8 +150,9 @@ impl Mindfrei {
         }
         if e.created {
             // eben angelegt: Anlegen und erster Text sind ein gemeinsamer Rückgängig-Schritt
-            self.s.map.nodes[e.id].text = new;
+            self.s.map.nodes[e.id].text = new.clone();
             self.s.dirty = true;
+            self.s.rec_append("node.edit", e.id, json!({"newText": new}));
             self.run_search();
         } else {
             self.exec("node.edit", json!({"id": e.id, "newText": new}));
@@ -170,6 +171,7 @@ impl Mindfrei {
                     if let Some((_, m)) = self.s.undo.pop() {
                         self.s.map = m;
                         self.s.sel = back_to;
+                        self.s.rec_undone();
                     }
                 } else if n.children.is_empty() {
                     if let Some(next) = self.s.map.remove(e.id) {

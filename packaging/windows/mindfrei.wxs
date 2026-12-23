@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Windows-Installer für Mindfrei (WiX 5), gebaut von package.ps1.
+
+     Installiert ohne Administratorrechte für den angemeldeten Benutzer nach
+     %LOCALAPPDATA%\Programs\Mindfrei: Dort darf sich das Programm auch selbst aktualisieren.
+     Mindfrei erscheint bei Mindmap-Dateien unter „Öffnen mit“ und in den Standard-Apps, übernimmt
+     aber keine Dateiendung von einem anderen Programm. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Mindfrei" Manufacturer="PJ Labs" Version="$(var.Version)" Language="1033" Scope="perUser" Compressed="yes"
+           UpgradeCode="CCD824F3-BECC-439D-A9A5-47C42A0771D7">
+    <SummaryInformation Description="Mindfrei mind map editor" Manufacturer="PJ Labs" />
+    <!-- Dieselbe Nummer darf sich ersetzen: Versionen im Installer sind reine Zahlen, 1.2.0-rc.1 und
+         1.2.0 sind für ihn gleich. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Mindfrei is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="Mindfrei.ico" SourceFile="$(var.Root)\assets\app-icon\mindfrei.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Mindfrei.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/pjlabsdev/Mindfrei" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/pjlabsdev/Mindfrei/releases" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- Windows soll laufende Programme nicht beenden, um Dateien zu ersetzen: weder ein offenes
+         Mindfrei mit ungespeicherter Map noch einen MCP-Server. Steht hier und nicht im Aufruf, weil
+         es auch gelten muss, wenn das Paket beim nächsten Update als das alte entfernt wird. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Mindfrei" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Mindfrei" Level="1">
+      <ComponentGroupRef Id="Program" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="Program" Directory="INSTALLFOLDER">
+      <Component Id="App" Guid="FCD78A92-AE82-4C01-A952-025EF74A43E2">
+        <File Id="MindfreiExe" Source="$(var.Bin)\mindfrei.exe" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" KeyPath="yes" />
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Mindfrei" Description="Mind maps, outlines and plans"
+                  Target="[#MindfreiExe]" WorkingDirectory="INSTALLFOLDER" Icon="Mindfrei.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\mindfrei.exe" Value="[#MindfreiExe]" Type="string" />
+        <!-- Reste einer Aktualisierung im Betrieb (update/place.rs) -->
+        <RemoveFile Id="OldFiles" Name="*.old" On="both" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+
+      <Component Id="Cli" Guid="D61DB8A6-774D-4994-A25C-00F14202EE2B">
+        <File Id="MindfreiCliExe" Source="$(var.Bin)\mindfrei-cli.exe" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei" Name="Cli" Value="[#MindfreiCliExe]" Type="string" KeyPath="yes" />
+      </Component>
+
+      <Component Id="Texts" Guid="23197A55-D0D1-4819-9E5F-FD90C5ED24C1">
+        <!-- Daran erkennt Mindfrei, dass es über den Installer kam, und lädt bei Updates das MSI -->
+        <File Id="Marker" Name="installed-by-msi.txt" Source="$(var.Root)\packaging\windows\installed-by-msi.txt" />
+        <File Id="LicenseMit" Name="LICENSE-MIT.txt" Source="$(var.Root)\LICENSE-MIT" />
+        <File Id="LicenseApache" Name="LICENSE-APACHE.txt" Source="$(var.Root)\LICENSE-APACHE" />
+        <File Id="Attribution" Name="ATTRIBUTION.md" Source="$(var.Root)\ATTRIBUTION.md" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei" Name="Texts" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+
+      <Component Id="FileTypes" Guid="1F9820F5-6648-4594-B795-64490A5B999E">
+        <RegistryValue Root="HKCU" Key="Software\RegisteredApplications" Name="Mindfrei" Value="Software\Mindfrei\Capabilities" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei\Capabilities" Name="ApplicationName" Value="Mindfrei" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei\Capabilities" Name="ApplicationDescription" Value="Mind maps, outlines and plans" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei\Capabilities" Name="ApplicationIcon" Value="&quot;[#MindfreiExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\mindfrei.exe" Name="FriendlyAppName" Value="Mindfrei" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\mindfrei.exe\shell\open\command" Value="&quot;[#MindfreiExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Mindfrei.Map" Value="Mind Map" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Mindfrei.Map\DefaultIcon" Value="&quot;[#MindfreiExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Mindfrei.Map\shell\open\command" Value="&quot;[#MindfreiExe]&quot; &quot;%1&quot;" Type="string" />
+        <?foreach Ext in mm;emmx;xmind;mmap;itmz;smmx;opml ?>
+        <RegistryValue Root="HKCU" Key="Software\Classes\.$(var.Ext)\OpenWithProgids" Name="Mindfrei.Map" Value="" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\mindfrei.exe\SupportedTypes" Name=".$(var.Ext)" Value="" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Mindfrei\Capabilities\FileAssociations" Name=".$(var.Ext)" Value="Mindfrei.Map" Type="string" />
+        <?endforeach?>
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

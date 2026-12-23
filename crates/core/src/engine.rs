@@ -116,8 +116,11 @@ pub struct Session {
     /// Ausgeschnittene oder kopierte Teilbäume oder ein einzelner Inhalt.
     pub clipboard: Option<Clipboard>,
     pub ui_requests: Vec<UiRequest>,
-    /// während `execute_many`: Einzelschritte nicht in den Verlauf
+    /// Teil eines größeren Schritts (`execute_many`, gezogener Regler): nicht einzeln in den Verlauf
     pub quiet: bool,
+    /// Mehrere Befehle gelten als einer: Scheitert einer, stellt der Aufrufer die Map wieder her. Dann
+    /// braucht nicht jeder seine eigene Kopie davon (bei 2000 Punkten kostet das Sekunden).
+    pub(crate) bundled: bool,
     /// Kennwort, mit dem die Datei verschlüsselt gespeichert wird (`None` = ungeschützt)
     pub password: Option<String>,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
@@ -125,6 +128,8 @@ pub struct Session {
     /// Datei und Prüfsumme ihres Inhalts, wie sie zuletzt gelesen oder geschrieben wurde: schützt
     /// Änderungen anderer Programme beim Speichern.
     pub disk: Option<(PathBuf, u64)>,
+    /// laufende Aufnahme eines Makros
+    pub recorder: Option<crate::macros::Recorder>,
 }
 
 impl Default for Session {
@@ -179,6 +184,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .chain(crate::plan::specs())
+            .chain(crate::macros::specs())
             .collect()
     })
 }
@@ -197,6 +203,9 @@ mod path_param_tests;
 
 #[cfg(test)]
 mod depth_tests;
+
+#[cfg(test)]
+mod many_tests;
 
 #[cfg(test)]
 mod validation_tests;
