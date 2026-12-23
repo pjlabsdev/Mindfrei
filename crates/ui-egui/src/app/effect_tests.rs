@@ -314,3 +314,25 @@ fn texts_in_the_ribbon_never_overlap() {
     });
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// Steht in der gewählten Version dasselbe wie in der Map, sagt das ein Hinweis; das Fenster bleibt
+/// für eine andere offen.
+#[test]
+fn restoring_the_same_version_says_so() {
+    let mut p = Probe::new(1);
+    let dir = std::env::temp_dir().join(format!("mindfrei-gleiche-version-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    p.app.s.save_over(dir.join("Plan.mm")).unwrap();
+    p.app.s.execute("file.backup", json!({})).unwrap();
+    p.app.run("file.versions");
+    let steps = p.app.s.undo.len();
+    p.press("Wiederherstellen");
+    assert!(p.shows("Die Map ist schon auf diesem Stand."));
+    assert_eq!(p.app.s.undo.len(), steps, "kein leerer Schritt");
+    assert!(p.shows("Wiederherstellen"));
+    p.app.exec("node.edit", json!({"id": 1, "newText": "ganz neu"})).unwrap();
+    p.press("Wiederherstellen");
+    assert_ne!(p.app.s.map.nodes[1].text, "ganz neu");
+    assert!(!p.shows("Wiederherstellen"));
+    let _ = std::fs::remove_dir_all(dir);
+}
