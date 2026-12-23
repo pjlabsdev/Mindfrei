@@ -55,18 +55,7 @@ impl Mindfrei {
         let key = |app: &Self| format!("{cmd}/{name}/{}/{}/{}", app.s.sel, app.s.undo.len(), app.s.undo.last().map_or("", |u| u.0.as_str()));
         let going = self.img_live.as_ref().is_some_and(|(k, t)| *k == key(self) && now - t < 1.0);
         self.s.quiet = going;
-        if going && !self.multi.is_empty() {
-            // `execute_many` legt immer einen Schritt an, daher einzeln
-            for id in self.targets() {
-                let mut p = params.clone();
-                p["id"] = json!(id);
-                if let Err(e) = self.s.execute(cmd, p) {
-                    self.status = e;
-                }
-            }
-        } else {
-            self.exec_sel(cmd, params);
-        }
+        self.exec_sel(cmd, params);
         self.s.quiet = false;
         self.img_live = Some((key(self), now));
     }

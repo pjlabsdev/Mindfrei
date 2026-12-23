@@ -9,9 +9,11 @@ mod grid;
 mod memo;
 mod incremental;
 mod arrows;
+mod passes;
 pub(crate) use grid::*;
 pub use memo::*;
 use incremental::*;
+use passes::*;
 pub use arrows::*;
 
 pub type P = (f32, f32);

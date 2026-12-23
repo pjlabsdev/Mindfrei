@@ -36,6 +36,9 @@ mod quick;
 mod details;
 mod ribbon;
 mod tools;
+mod macros_ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod print_ui;
 mod table_ui;
 mod look_ui;
 mod content_ui;
@@ -177,6 +180,11 @@ pub struct Mindfrei {
     quick_page: quick::Editor,
     /// Detail-Dialog einer Menübandgruppe (kleiner Pfeil rechts unten)
     details: Option<details::Details>,
+    /// Drucker und laufender Druckauftrag
+    #[cfg(not(target_arch = "wasm32"))]
+    printing: print_ui::PrintUi,
+    /// Fenster und Liste der Makros
+    macros: macros_ui::MacroUi,
     /// mehrzeiliger fremder Text wartet auf die Rückfrage „Text einfügen“
     paste_ask: Option<String>,
     last_copy: String,

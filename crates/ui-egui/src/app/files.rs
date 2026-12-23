@@ -26,7 +26,8 @@ impl Mindfrei {
         }
     }
 
-    pub(super) fn opened(&mut self, sess: Session, path: &std::path::Path) {
+    pub(super) fn opened(&mut self, mut sess: Session, path: &std::path::Path) {
+        self.carry_recording(&mut sess);
         self.s = sess;
         self.clear_saved_backups();
         self.after_document_change();

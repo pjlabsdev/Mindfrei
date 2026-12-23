@@ -1,0 +1,8 @@
+#!/bin/sh
+# Start des AppImage. „cli“ als erstes Argument führt zu mindfrei-cli (auch für den MCP-Server).
+bin="${APPDIR:-$(dirname "$(readlink -f "$0")")}/usr/bin"
+if [ "$1" = cli ]; then
+  shift
+  exec "$bin/mindfrei-cli" "$@"
+fi
+exec "$bin/mindfrei" "$@"

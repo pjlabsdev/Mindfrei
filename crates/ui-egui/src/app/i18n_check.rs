@@ -16,7 +16,7 @@ const GERMAN_WORDS: &[&str] = &[
     "Willkommen", "Guten", "Morgen", "Abend", "Tag", "Exportieren", "Importieren", "Papier", "Papierformat", "Hoch", "Quer", "Breite", "Höhe", "Ränder", "Wasserzeichen",
 ];
 
-fn texts_of(shape: &egui::Shape, out: &mut Vec<String>) {
+pub(super) fn texts_of(shape: &egui::Shape, out: &mut Vec<String>) {
     match shape {
         egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
         egui::Shape::Vec(v) => v.iter().for_each(|s| texts_of(s, out)),
@@ -95,6 +95,18 @@ impl Check {
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
         out.textures_delta.clear();
+    }
+
+    /// Menü „Makros“, als Fläche statt als Aufklappmenü gezeichnet: ohne und mit Aufnahme.
+    fn macro_menu(&mut self) {
+        for _ in 0..2 {
+            let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 1200.0))), ..Default::default() };
+            let app = &mut self.app;
+            let mut out = self.ctx.run_ui(raw, |ui| app.macro_menu(ui, &ribbon::Tok::palette(false), false));
+            out.textures_delta.clear();
+            self.collect("Makromenü", &out.shapes);
+            self.app.s.recorder = None;
+        }
     }
 
     /// Menü „Tabelle“, Rechtsklickmenü und Rahmenmenü, als Fläche statt als Aufklappmenü gezeichnet.
@@ -251,6 +263,8 @@ impl Check {
             c.app.backstage = Some(p);
             c.frames("Datei");
         }
+        c.app.printing = super::print_ui::PrintUi::sample();
+        c.frames("Drucker");
         // Auswahl für Export und Druck: jede Ansicht, einzelne Seiten, falsches Datum
         c.app.exec("page.add", serde_json::json!({"title": "Beta"}));
         c.app.exec("page.switch", serde_json::json!({"index": 0}));
@@ -282,6 +296,13 @@ impl Check {
         c.app.backstage = None;
         c.app.run("file.exportBatch");
         c.frames("Stapelexport");
+        c.app.tools = Default::default();
+        for dlg in super::macros_ui::MacroUi::samples() {
+            c.app.macros = dlg;
+            c.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(&c.app.s));
+            c.frames("Makros");
+        }
+        c.macro_menu();
         crate::i18n::set(Some("de"));
         c.seen
     }

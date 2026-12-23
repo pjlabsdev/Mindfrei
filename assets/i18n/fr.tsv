@@ -1142,7 +1142,6 @@ Keine Verbindung zu GitHub: {}	Pas de connexion à GitHub : {}
 unerwartete Antwort von GitHub	réponse inattendue de GitHub
 Download fehlgeschlagen: {}	Échec du téléchargement : {}
 Download unvollständig ({} von {} Bytes)	Téléchargement incomplet ({} sur {} octets)
-Download ist kein ZIP-Paket	le téléchargement n’est pas une archive ZIP
 unsicherer Pfad im Paket: {}	chemin non sûr dans le paquet : {}
 unsicherer Link im Paket: {}	lien non sûr dans le paquet : {}
 Installationsort nicht gefunden	dossier d’installation introuvable
@@ -3331,6 +3330,96 @@ Symbole auflisten	Lister les symboles
 Bild speichern …	Enregistrer l’image …
 Schriftart …	Police …
 Absatz …	Paragraphe …
+Makros	Macros
+Makros auflisten	Lister les macros
+Makro aufzeichnen	Enregistrer une macro
+Makro aufzeichnen / Aufnahme beenden	Enregistrer une macro / arrêter l’enregistrement
+Aufzeichnen	Enregistrer
+Aufnahme beenden	Arrêter l’enregistrement
+Aufnahme beenden …	Arrêter l’enregistrement …
+Makro-Aufnahme beenden	Arrêter l’enregistrement de la macro
+Aufnahme verwerfen	Abandonner l’enregistrement
+Aufnahme verworfen	Enregistrement abandonné
+Weiter aufnehmen	Continuer l’enregistrement
+Makro speichern	Sauvegarder la macro
+Makro umbenennen	Renommer la macro
+Makro löschen	Supprimer la macro
+Makro ausführen	Exécuter la macro
+Ausführen	Exécuter
+Makros anzeigen …	Afficher les macros …
+Makro{}	Macro{}
+Name:	Nom :
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Enregistrement en cours : chaque modification est enregistrée.
+● Aufnahme: 1 Schritt	● Enregistrement : 1 étape
+● Aufnahme: {} Schritte	● Enregistrement : {} étapes
+Noch kein Schritt aufgezeichnet.	Aucune étape enregistrée pour l’instant.
+1 Schritt aufgezeichnet.	1 étape enregistrée.
+{} Schritte aufgezeichnet.	{} étapes enregistrées.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Modifications qui n’ont pas pu être enregistrées : {}
+1 Schritt: {}	1 étape : {}
+{} Schritte: {}	{} étapes : {}
+Ein Makro mit diesem Namen gibt es schon.	Une macro porte déjà ce nom.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Une macro répète les modifications enregistrées sur chaque sujet sélectionné.
+Noch keine Makros gespeichert.	Aucune macro sauvegardée pour l’instant.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Supprimer la macro « {} » ? Cette action est irréversible.
+Makro „{}“ ausgeführt	Macro « {} » exécutée
+Makro „{}“ ausgeführt ({} Themen)	Macro « {} » exécutée ({} sujets)
+Makro „{}“ gespeichert	Macro « {} » sauvegardée
+Makro „{}“ nicht gefunden	Macro « {} » introuvable
+Makro „{}“ gibt es schon	La macro « {} » existe déjà
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	aucun dossier pour les macros (définissez MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	Une macro est déjà en cours d’enregistrement
+Es wird gerade kein Makro aufgezeichnet	Aucune macro n’est en cours d’enregistrement
+Während der Aufnahme lässt sich kein Makro abspielen	Impossible d’exécuter une macro pendant l’enregistrement
+Kein Thema ausgewählt	Aucun sujet sélectionné
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	La macro est trop longue pour autant de sujets ({} étapes au maximum)
+Schritt {} ({}) geht hier nicht: {}	L’étape {} ({}) est impossible ici : {}
+in einem Makro nicht erlaubt	non autorisé dans une macro
+das Thema dafür fehlt	le sujet concerné est absent
+ein anderes Thema dafür fehlt	un autre sujet nécessaire est absent
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	La macro change de page et ne fonctionne donc que pour un sujet à la fois
+die Beziehung dafür fehlt	la relation concernée est absente
+ungültige Parameter	paramètres non valides
+Name des Makros fehlt	il manque le nom de la macro
+Das Makro hat keine Schritte	La macro n’a aucune étape
+höchstens {} Schritte je Makro	{} étapes au maximum par macro
+höchstens {} Makros	{} macros au maximum
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Étape {} : « {} » n’est pas autorisé dans une macro
+Schritt {}: `params` muss ein Objekt sein	Étape {} : `params` doit être un objet
+Die Makros werden zu groß (höchstens 4 MB)	Les macros deviennent trop volumineuses (4 Mo au maximum)
+{}: Datei zu groß	{} : fichier trop volumineux
+{}: kein gültiges JSON ({})	{} : JSON non valide ({})
+Schnelldruck	Impression rapide
+An „{}“ gesendet	Envoyé à « {} »
+Kein Drucker gefunden	Aucune imprimante trouvée
+Druckauftrag wird gesendet …	Envoi de la tâche d’impression …
+Sendet an „{}“	Envoie à « {} »
+Suche nach Druckern …	Recherche d’imprimantes …
+{} (Standard)	{} (par défaut)
+Kopien	Copies
+Beidseitig drucken	Imprimer en recto verso
+An langer Kante spiegeln	Retourner sur les bords longs
+An kurzer Kante spiegeln	Retourner sur les bords courts
+Papier im Drucker	Papier dans l’imprimante
+Wie die Seiten	Comme les pages
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Les pages plus grandes sont réduites au papier de l’imprimante.
+Im PDF-Programm öffnen …	Ouvrir dans le lecteur PDF …
+Ansehen und mit allen Einstellungen drucken	Consulter et imprimer avec tous les réglages
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	« {} » est absent : le système d’impression CUPS n’est pas installé.
+Das Drucksystem antwortet nicht.	Le système d’impression ne répond pas.
+PDF nicht lesbar: {}	PDF illisible : {}
+PDF-Seite ohne Größe	page PDF sans dimensions
+nichts zu drucken	rien à imprimer
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	L’imprimante ne propose pas ce papier. Choisissez-en un autre sous « Papier dans l’imprimante ».
+Dieser Drucker kann nicht beidseitig drucken.	Cette imprimante ne peut pas imprimer en recto verso.
+So viele Kopien nimmt der Drucker nicht auf einmal.	L’imprimante n’accepte pas autant de copies à la fois.
+Der Auftrag wurde abgebrochen.	La tâche d’impression a été annulée.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	Mindfrei a été installé comme paquet système. Téléchargez le nouveau paquet depuis la page des versions et installez-le comme la première fois.
+Der Installer wurde nicht fertig (Code {}). Protokoll: {}	Le programme d’installation n’a pas abouti (code {}). Journal : {}
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	Aucune somme de contrôle n’existe pour ce paquet. Rien n’a été installé.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	La somme de contrôle du paquet ne correspond pas. Rien n’a été installé.
+Der Download ist kein gültiges Paket.	Le téléchargement n’est pas un paquet valide.
+Menüband	Ruban
 Neuer Onlineshop	Nouvelle boutique en ligne
 Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Projet d’exemple : Affichage › Gantt montre le même plan sous forme de calendrier avec dépendances et jalons. Tout peut être modifié ou supprimé.
 Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Affichage › Gantt montre le calendrier de la page « Projet »

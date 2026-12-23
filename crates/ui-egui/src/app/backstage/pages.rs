@@ -136,7 +136,11 @@ pub(super) fn nav_separator(ui: &mut Ui, k: &Tok) {
 
 /// Breite Zeile mit Icon, Titel und Beschreibung.
 pub(super) fn tile_row(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
-    let (title, desc) = (crate::i18n::tr(title), crate::i18n::tr(desc));
+    tile_row_text(ui, k, icon, crate::i18n::tr(title), crate::i18n::tr(desc))
+}
+
+/// Wie [`tile_row`], mit schon übersetztem Text.
+pub(in crate::app) fn tile_row_text(ui: &mut Ui, k: &Tok, icon: Icon, title: &str, desc: &str) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(CONTENT_W), 58.0), Sense::click());
     let p = ui.painter();
     p.rect_filled(r, 8.0, if resp.hovered() { k.hover } else { k.card });

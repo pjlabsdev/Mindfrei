@@ -676,6 +676,12 @@ impl Mindfrei {
                         self.s.checkpoint("Frei verschieben");
                         self.s.map.nodes[id].free = now.0;
                         self.s.map.nodes[id].offset = now.1;
+                        let at = |free: Option<(f32, f32)>, offset: Option<(f32, f32)>| {
+                            let (f, o) = (free.unwrap_or_default(), offset.unwrap_or_default());
+                            (f.0 + o.0, f.1 + o.1)
+                        };
+                        let (a, b) = (at(self.drag_free_start, self.drag_offset_start), at(now.0, now.1));
+                        self.s.rec_typed("node.move", id, json!({"dx": b.0 - a.0, "dy": b.1 - a.1}));
                         self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
                     }
                 } else if let Some(tid) = target {
@@ -686,8 +692,7 @@ impl Mindfrei {
                     let (wx, _) = to_world(pos);
                     let side = if wx < layout.anchor.0 { Side::Left } else { Side::Right };
                     if self.s.map.nodes[id].side != side {
-                        self.s.checkpoint("Seite wechseln");
-                        self.s.map.nodes[id].side = side;
+                        self.exec("node.set", json!({"id": id, "side": if side == Side::Left { "left" } else { "right" }}));
                     }
                 } else if !floating && ui.input(|i| i.modifiers.shift) {
                     // Umschalt beim Loslassen im Leeren: wird zum freien Thema

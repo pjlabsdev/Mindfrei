@@ -67,10 +67,9 @@ impl Mindfrei {
         head(ui, "Callout");
         let mut co = n.callout.clone().unwrap_or_default();
         let r = ui.add(egui::TextEdit::multiline(&mut co).desired_rows(1).hint_text(crate::i18n::tr("Sprechblase am Punkt")).desired_width(f32::INFINITY));
-        if r.gained_focus() {
-            self.s.checkpoint("Callout");
-        }
+        self.panel_snap(&r);
         if r.changed() {
+            self.s.rec_typed("node.callout", id, json!({"text": co}));
             self.s.map.nodes[id].callout = if co.trim().is_empty() { None } else { Some(co) };
             self.s.dirty = true;
         }
