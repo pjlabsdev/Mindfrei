@@ -110,6 +110,9 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     }
     let dots = page * z * ui.ctx().pixels_per_point();
     let dots = dots * (MOST / (dots.x * dots.y).max(1.0)).sqrt().min(1.0);
+    // lange Blätter (Gantt): keine Seite länger, als die Grafikkarte ein Bild annimmt
+    let side = ui.input(|i| i.max_texture_side).saturating_sub(2).max(50) as f32;
+    let dots = dots * (side / dots.max_elem().max(1.0)).min(1.0);
     let want: Shot = (p.at, (dots.x.max(50.0) as u32, dots.y.max(50.0) as u32));
     // ein Bild nach dem anderen: Beim Zoomen sollen sich keine Aufträge stauen
     if let (Some(svg), None, true, true) = (p.pages.get(p.at), &p.error, p.job.is_none(), p.shown.as_ref().and_then(|s| s.0) != Some(want)) {
