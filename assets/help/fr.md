@@ -541,6 +541,7 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
 - **Export par lot :** plusieurs fichiers de carte d’un coup, format et contenu au choix.
+- Sous **Créer une image** et **Modifier le type de fichier**, seul le format choisi reste affiché après la sélection ; un clic dessus (**Modifier**) les affiche tous à nouveau.
 
 Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier cible existe déjà, il demande d’abord.
 

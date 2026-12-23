@@ -243,6 +243,7 @@ impl Mindfrei {
             export_cat: Default::default(),
             export_image: "png",
             export_doc: "docx",
+            export_folded: false,
             password_dlg: None,
         };
         // beim Start noch keine Formatleiste: erst ein Klick auf einen Punkt zeigt sie

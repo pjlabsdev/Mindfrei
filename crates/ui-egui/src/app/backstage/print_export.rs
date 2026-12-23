@@ -176,7 +176,7 @@ pub enum ExportCat {
 }
 
 /// Bildformate: (Endung, Name, Beschreibung)
-pub(crate) const IMAGE_TYPES: [(&str, &str, &str); 8] = [
+pub(crate) const IMAGE_TYPES: [FileType; 8] = [
     ("png", "PNG-Bild", "Scharfes Bild in doppelter Auflösung, mit Transparenz"),
     ("jpg", "JPEG-Bild", "Kleiner als PNG, ohne Transparenz"),
     ("svg", "Vektorgrafik", "Beliebig vergrößerbar, für Webseiten und Grafikprogramme"),
@@ -239,7 +239,9 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             grey_choice(ui, k);
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
             for (cat, _, label) in CATS {
-                ui.selectable_value(&mut app.export_cat, cat, crate::i18n::tr(label));
+                if ui.selectable_value(&mut app.export_cat, cat, crate::i18n::tr(label)).clicked() {
+                    app.export_folded = false;
+                }
             }
         });
         ui.add_space(16.0);
@@ -255,6 +257,7 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             for (cat, icon, label) in CATS {
                 if cat_item(ui, k, icon, label, app.export_cat == cat).clicked() {
                     app.export_cat = cat;
+                    app.export_folded = false;
                 }
             }
         });
@@ -298,9 +301,7 @@ fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         ExportCat::Image => {
-            section(ui, k, "Bildformate");
-            type_grid(ui, k, &IMAGE_TYPES, &mut app.export_image);
-            ui.add_space(12.0);
+            type_choice(ui, k, &[("Bildformate", &IMAGE_TYPES)], &mut app.export_image, &mut app.export_folded);
             content_choice(app, ui, k, "Was exportieren", true);
             ui.add_space(14.0);
             if big_button(ui, k, Icon::Image, "Bild\nerstellen").clicked() {
@@ -309,11 +310,7 @@ fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         ExportCat::FileType => {
-            for (group, types) in FILE_TYPES {
-                section(ui, k, group);
-                type_grid(ui, k, types, &mut app.export_doc);
-                ui.add_space(12.0);
-            }
+            type_choice(ui, k, &FILE_TYPES, &mut app.export_doc, &mut app.export_folded);
             content_choice(app, ui, k, "Was exportieren", app.export_doc == "ps");
             ui.add_space(14.0);
             if big_button(ui, k, Icon::Save, "Speichern\nunter").clicked() {

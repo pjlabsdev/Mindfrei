@@ -403,3 +403,30 @@ fn design_background_covers_the_whole_slide() {
     let band = s.split("<rect").find(|r| !r.contains("100%") && r.contains("fill=")).unwrap();
     assert!(num(band, "x").abs() < 0.1 && num(band, "y").abs() < 0.1 && (num(band, "width") - w).abs() < 1.0, "{w}: {band}");
 }
+
+#[test]
+fn choosing_a_file_type_folds_the_others_away() {
+    let mut p = super::buttons::Probe::new(0);
+    p.app.backstage = Some(backstage::Page::Export);
+    p.app.export_cat = backstage::ExportCat::FileType;
+    let find = |p: &mut super::buttons::Probe, ext: &str| p.frames(vec![], 3).1.into_iter().find(|(_, t)| t.contains(ext)).map(|(r, _)| r.center());
+    let click = |p: &mut super::buttons::Probe, at: Pos2| {
+        p.frame(vec![egui::Event::PointerMoved(at)]);
+        for pressed in [true, false] {
+            p.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+        }
+    };
+    let at = find(&mut p, "(.xlsx)").unwrap();
+    click(&mut p, at);
+    assert!(p.app.export_doc == "xlsx" && p.app.export_folded);
+    assert!(find(&mut p, "(.docx)").is_none() && find(&mut p, "(.opml)").is_none());
+    // ein Klick auf den gewählten Typ zeigt wieder alle
+    let at = find(&mut p, "(.xlsx)").unwrap();
+    click(&mut p, at);
+    assert!(p.app.export_doc == "xlsx" && find(&mut p, "(.docx)").is_some());
+    // beim nächsten Öffnen der Seite stehen auch wieder alle da
+    p.app.export_folded = true;
+    p.app.backstage = None;
+    p.frames(vec![], 2);
+    assert!(!p.app.export_folded);
+}

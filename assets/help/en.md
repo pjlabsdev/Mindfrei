@@ -541,6 +541,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
 - **Batch export:** several map files at once, with a choice of format and content.
+- Under **Create image** and **Change file type**, only the chosen format stays visible once you pick it; click it (**Change**) to show all of them again.
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
