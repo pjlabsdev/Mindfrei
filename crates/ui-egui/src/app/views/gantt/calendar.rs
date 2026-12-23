@@ -3,7 +3,7 @@
 use super::*;
 
 /// Kalenderwoche nach ISO 8601 (Woche mit dem ersten Donnerstag ist KW 1) für eine Tagnummer.
-pub(in crate::app::views) fn iso_week(day: i64) -> u32 {
+pub(in crate::app) fn iso_week(day: i64) -> u32 {
     let weekday = (day + 3).rem_euclid(7);
     let thursday = day - weekday + 3;
     let (y, _, _) = civil(thursday);
@@ -24,7 +24,7 @@ pub(in crate::app::views) fn civil(z: i64) -> (i32, u32, u32) {
 }
 
 /// Tage im Monat.
-pub(in crate::app::views) fn month_len(y: i32, m: u32) -> u32 {
+pub(in crate::app) fn month_len(y: i32, m: u32) -> u32 {
     match m {
         4 | 6 | 9 | 11 => 30,
         2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
@@ -33,7 +33,7 @@ pub(in crate::app::views) fn month_len(y: i32, m: u32) -> u32 {
     }
 }
 
-pub(in crate::app::views) fn month_name(m: u32) -> &'static str {
+pub(in crate::app) fn month_name(m: u32) -> &'static str {
     crate::i18n::tr(["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12])
 }
 

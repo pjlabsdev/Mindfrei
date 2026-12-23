@@ -67,6 +67,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
             ui.label(tr("Zeitraum"));
             ui.horizontal(|ui| {
                 let start = c.from.clone();
+                let from = crate::model::complete_range(&start, "", crate::model::today_day()).ok().and_then(|r| r.0);
                 for (t, hint) in [(&mut c.from, "Beginn"), (&mut c.to, "Ende")] {
                     // ohne Jahr: der Beginn um heute herum, das Ende ab dem Beginn
                     let full = |t: &str| {
@@ -81,6 +82,14 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                         e = e.text_color(Color32::from_rgb(0xC4, 0x2B, 0x1C));
                     }
                     crate::app::date_field::date_edit(ui, e, full).on_hover_text(tr("Datum wie 30.12.2026 oder nur 30.12; leer = alles"));
+                    let day = full(t);
+                    let first = if hint == "Ende" { from.as_deref() } else { None };
+                    use crate::app::date_picker::{DatePicker, Picked};
+                    match (DatePicker { day: day.as_deref(), near: first, min: first, clear: true, ..Default::default() }).show(ui) {
+                        Some(Picked::Day(d)) => *t = d,
+                        Some(Picked::Clear) => t.clear(),
+                        None => {}
+                    }
                     if hint == "Beginn" {
                         ui.label(tr("bis"));
                     }

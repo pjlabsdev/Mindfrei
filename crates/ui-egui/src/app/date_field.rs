@@ -1,6 +1,7 @@
 //! Datumsfelder: jede Schreibweise, und das Jahr darf fehlen. Das ergänzte Jahr steht blass hinter
 //! dem getippten Text und gilt, sobald das Feld verlassen wird (Tab, Enter, Klick daneben).
 
+use super::date_picker::{DatePicker, Picked, BUTTON_W};
 use super::*;
 use crate::model::{complete_task_date, normalize_date, today_day};
 
@@ -18,12 +19,22 @@ impl Mindfrei {
         let attr = if end { crate::model::TASK_END } else { crate::model::TASK_START };
         let typed = self.date_typing.as_ref().filter(|t| t.id == id && t.end == end).map(|t| t.text.clone());
         let mut v = typed.unwrap_or_else(|| self.s.map.nodes[id].attr(attr).unwrap_or("").to_string());
+        let full = |v: &str, app: &Self| complete_task_date(&app.s.map.nodes[id], end, v, today_day());
+        let day = full(&v, self);
         let edit = egui::TextEdit::singleline(&mut v)
             .id(ui.make_persistent_id(("pj_task_date", id, attr)))
             .hint_text(crate::i18n::tr("JJJJ-MM-TT"))
-            .desired_width(150.0);
-        let full = |v: &str, app: &Self| complete_task_date(&app.s.map.nodes[id], end, v, today_day());
-        let r = date_edit(ui, edit, |v| full(v, self)).on_hover_text(crate::i18n::tr("Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei"));
+            .desired_width(150.0 - BUTTON_W);
+        let other = self.s.map.nodes[id].attr(if end { crate::model::TASK_START } else { crate::model::TASK_END }).and_then(normalize_date);
+        let (r, picked) = ui
+            .horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                let r = date_edit(ui, edit, |v| full(v, self)).on_hover_text(crate::i18n::tr("Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei"));
+                let other = other.as_deref();
+                let (min, max) = if end { (other, None) } else { (None, other) };
+                (r, DatePicker { day: day.as_deref(), near: other, min, max, clear: true }.show(ui))
+            })
+            .inner;
         if focus {
             r.request_focus();
         }
@@ -36,6 +47,12 @@ impl Mindfrei {
         }
         if r.lost_focus() {
             self.flush_date();
+        }
+        if let Some(p) = picked {
+            // der Kalender ersetzt, was gerade getippt wird
+            self.date_typing = None;
+            let day = if let Picked::Day(d) = p { Some(d) } else { None };
+            self.exec("node.task", json!({"id": id, if end { "end" } else { "start" }: day}));
         }
     }
 
