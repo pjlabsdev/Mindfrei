@@ -28,7 +28,8 @@ fn title_visible(p: &Probe) -> bool {
     !p.app.tb_cells.is_empty() && p.app.tb_cells.iter().all(|(r, _)| area.contains_rect(*r))
 }
 
-const SMALL: Vec2 = vec2(1280.0, 720.0);
+/// Breite des Standardfensters: das Register Einfügen passt gerade ganz hinein
+const SMALL: Vec2 = vec2(1360.0, 720.0);
 
 #[test]
 fn title_block_comes_back_after_unlimited_paper() {
@@ -64,6 +65,40 @@ fn frame_from_the_paper_tab() {
     press(&mut p, "Normrahmen (ISO 5457)");
     let ps = p.app.page_setup();
     assert!(ps.canvas && ps.fit_one && ps.frame.kind == crate::page::FrameKind::Norm);
+}
+
+/// Neue Map ohne Papierformat: Rahmen und Schriftkopf direkt aus dem Register Einfügen, in beiden
+/// Reihenfolgen und auch im schmalen Fenster, wo die Gruppe hinter „Weitere“ steht.
+#[test]
+fn frame_and_title_block_without_choosing_paper() {
+    let narrow = vec2(1100.0, 720.0);
+    for (size, frame_first) in [(SMALL, true), (SMALL, false), (narrow, true), (narrow, false)] {
+        let mut p = probe(size, None);
+        assert!(!p.app.page_setup().canvas && !p.app.page_tools);
+        for frame in [frame_first, !frame_first] {
+            p.app.ribbon_tab = 1;
+            if size == narrow {
+                p.frames(vec![], 3);
+                let (_, texts) = p.frames(vec![], 1);
+                // die letzte Schaltfläche „Weitere“ in der Zeile
+                let more = texts.iter().filter(|(_, t)| t == "Weitere").max_by(|a, b| a.0.right().total_cmp(&b.0.right())).unwrap().0;
+                p.click(more.center());
+                p.frames(vec![], 3);
+            }
+            if frame {
+                press(&mut p, "Rahmen");
+                press(&mut p, "Normrahmen (ISO 5457)");
+            } else {
+                press(&mut p, "kopf");
+                // „Weitere“ bleibt dabei offen; erst das andere Register schließt es
+                p.frames(vec![], 2);
+            }
+            assert!(p.app.page_setup().canvas, "Blatt kommt von selbst dazu");
+            assert!(!egui::Popup::is_any_open(&p.ctx), "kein Menü bleibt offen");
+        }
+        let ps = p.app.page_setup();
+        assert!(ps.frame.kind == crate::page::FrameKind::Norm && title_visible(&p), "{size:?}");
+    }
 }
 
 #[test]
@@ -109,4 +144,19 @@ fn templates_fit_one_sheet_too() {
     p.app.exec_sheet("sheet.apply", json!({"id": "iso7200"})).unwrap();
     p.frames(vec![], 3);
     assert!(p.app.page_setup().fit_one && title_visible(&p));
+}
+
+/// Schmales Fenster: Menüs mit Eingabefeldern bleiben hinter „Weitere“ offen, Esc schließt alles.
+#[test]
+fn menus_behind_more_stay_open_while_typing() {
+    let mut p = probe(vec2(1100.0, 720.0), None);
+    let (_, texts) = p.frames(vec![], 3);
+    let more = texts.iter().filter(|(_, t)| t == "Weitere").max_by(|a, b| a.0.right().total_cmp(&b.0.right())).unwrap().0;
+    p.click(more.center());
+    press(&mut p, "Kopfzeile");
+    press(&mut p, "Links");
+    let shows = |p: &mut Probe, t: &str| p.frames(vec![], 2).1.iter().any(|(_, x)| x == t);
+    assert!(shows(&mut p, "Keine Kopfzeile") && shows(&mut p, "Seitenzahl"));
+    p.frames(vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }], 3);
+    assert_eq!((shows(&mut p, "Keine Kopfzeile"), shows(&mut p, "Seitenzahl")), (false, false));
 }

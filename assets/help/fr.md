@@ -486,6 +486,8 @@ Si l’espace de travail n’a pas encore de feuille et que la carte ne tient pa
 
 ## Cadre de dessin
 
+**Insertion › En-tête et pied de page › Bordure** propose **Cadre simple**, **Cadre normalisé (ISO 5457)** ou **Sans cadre**. Inutile de choisir d’abord un format de papier pour le cadre ou le cartouche : la feuille s’ajoute d’elle-même.
+
 - **Marge de reliure :** marge gauche de 20 mm pour l’archivage (sinon 10 mm).
 - **Repérage :** chiffres et lettres sur le bord pour désigner des endroits de la feuille.
 
