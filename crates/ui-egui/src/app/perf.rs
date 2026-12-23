@@ -264,10 +264,10 @@ fn background_routing_ends_with_the_current_map() {
     a.s.map.nodes[ids[10]].text = "ein deutlich längerer Text als vorher".into();
     frame(&mut a, 0.02);
     let mut last = frame(&mut a, 0.3);
-    for _ in 0..200 {
-        if !last.provisional {
-            break;
-        }
+    // auf das Ergebnis warten, nicht auf eine feste Zahl von Bildern: ohne Optimierung und auf
+    // ausgelasteten Rechnern dauert die Führung viele Sekunden
+    let patience = std::time::Instant::now();
+    while last.provisional && patience.elapsed().as_secs() < 180 {
         std::thread::sleep(std::time::Duration::from_millis(20));
         last = frame(&mut a, 0.3);
     }

@@ -137,6 +137,9 @@ pub(super) fn route_keys(layout: &Layout, map: &Map) -> (u64, u64) {
     for f in &layout.frames {
         (f.id, [f.rect.x, f.rect.y, f.rect.w, f.rect.h].map(f32::to_bits)).hash(&mut k);
     }
+    for r in extras(layout) {
+        [r.x, r.y, r.w, r.h].map(f32::to_bits).hash(&mut k);
+    }
     for a in &map.arrows {
         (a.from, a.to).hash(&mut s);
         a.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut k);
@@ -144,6 +147,12 @@ pub(super) fn route_keys(layout: &Layout, map: &Map) -> (u64, u64) {
     let sig = s.finish();
     sig.hash(&mut k);
     (k.finish(), sig)
+}
+
+/// Hüllen aller Zusammenfassungen und der Teilstücke eigener Kanten und Achsen.
+pub(super) fn extras(layout: &Layout) -> Vec<Rect> {
+    let lines = layout.links.iter().map(|l| &l.1).chain(&layout.axes);
+    layout.summaries.iter().map(|s| s.label).chain(lines.flat_map(|l| l.windows(2).map(|w| seg_rect(w[0], w[1])))).collect()
 }
 
 /// Höchstens so viele Äste je Anordnung gehen durch die Wegsuche (der Rest nimmt die beste einfache Kurve).
@@ -174,8 +183,12 @@ pub(super) struct Memo {
     /// Umrandungen: Beziehungen laufen um fremde herum
     pub(super) frames: Vec<crate::layout::Frame>,
     pub(super) edges: Vec<EdgeMemo>,
+    /// Zusammenfassungen, eigene Kanten und Achsen: Hindernisse der Beziehungen
+    pub(super) extras: Vec<Rect>,
     /// Ende-Rechtecke und Biegung je Beziehung
-    pub(super) arrow_in: Vec<Option<(Rect, Rect, Option<Bend>)>>,
+    pub(super) arrow_in: Vec<ArrowIn>,
+    /// Wege der Beziehungen nach dem ersten Durchgang
+    pub(super) first: Vec<Option<Path>>,
     pub(super) arrows: Paths,
     /// Wege aller Äste (wie `edges[..].path`)
     pub(super) curves: Curves,
@@ -200,7 +213,10 @@ pub(super) struct EdgeMemo {
 
 /// Hülle der Ziehpunkte eines Wegs (die Kurven liegen darin).
 pub(super) fn path_box(path: &Path) -> Option<Rect> {
-    let mut it = path.iter().flatten();
+    path_box_of(path.iter().flatten())
+}
+
+pub(super) fn path_box_of<'a>(mut it: impl Iterator<Item = &'a P>) -> Option<Rect> {
     let &(x, y) = it.next()?;
     let (mut x0, mut y0, mut x1, mut y1) = (x, y, x, y);
     for &(x, y) in it {
@@ -277,7 +293,7 @@ pub(super) fn edge_area(a: P, b: P, old: Option<&Path>) -> Rect {
     old.and_then(path_box).map_or(area, |o| crate::layout::union(area, grow(o, 2.0 * PAD)))
 }
 
-/// Wie `edge_area` für eine Beziehung (Suchbereich der Engine und der Nahbereich des einfachen Bogens).
+/// Wie `edge_area` für eine Beziehung (alles, was in die Führung eingeht, liegt darin).
 pub(super) fn arrow_area(ra: Rect, rb: Rect, old: Option<&Path>) -> Rect {
     let span = crate::layout::union(ra, rb);
     let area = grow(span, 300.0 + 0.9 * span.w.max(span.h) + 2.0 * PAD);
