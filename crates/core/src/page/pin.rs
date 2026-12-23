@@ -104,17 +104,18 @@ impl PageSetup {
     }
 
     /// Festgehaltene Blätter, nach Bedarf am Rand erweitert, damit die Map darauf passt.
+    /// Es zählt die Papierkante: Rahmen und Seitenrand dürfen berührt oder überdeckt werden, erst
+    /// was über das Papier hinausragt, braucht ein weiteres Blatt.
     pub(super) fn extend_pin(&self, pin: Sheets, content: (f32, f32, f32, f32)) -> Sheets {
         let (x, y, w, h) = content;
         let z = pin.scale;
         let (pw, ph) = (pin.page.0 / z, pin.page.1 / z);
-        let [l, t, r, b] = self.insets().map(|v| v / z);
         let (ox, oy) = pin.origin;
         let more = |over: f32, step: f32| if over > 0.5 { (over / step).ceil() as u32 } else { 0 };
-        let left = more(ox + l - x, pw);
-        let up = more(oy + t - y, ph);
-        let right = more(x + w - (ox + pin.cols as f32 * pw - r), pw);
-        let down = more(y + h - (oy + pin.rows as f32 * ph - b), ph);
+        let left = more(ox - x, pw);
+        let up = more(oy - y, ph);
+        let right = more(x + w - (ox + pin.cols as f32 * pw), pw);
+        let down = more(y + h - (oy + pin.rows as f32 * ph), ph);
         let cols = (pin.cols + left + right).min(400);
         let rows = (pin.rows + up + down).min(400);
         Sheets { cols, rows, origin: (ox - left as f32 * pw, oy - up as f32 * ph), ..pin }

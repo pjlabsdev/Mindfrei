@@ -51,6 +51,49 @@ fn dragging_a_branch_keeps_the_sheet() {
     assert_eq!(again.origin, free.origin);
 }
 
+/// Ein Zweig nahe am Rahmen bringt kein neues Blatt, weder beim Ziehen noch danach; erst über der
+/// Papierkante kommt eines dazu.
+#[test]
+fn dragging_near_the_frame_adds_no_sheet() {
+    for (gap, more) in [(8.0, false), (-30.0, true)] {
+        let mut map = Map::new("Mitte");
+        let id = map.add_child(map.root, "Zweig");
+        map.nodes[id].free = Some((200.0, 0.0));
+        let mut a = app(map);
+        a.run("paper.A4");
+        a.exec("style.paper", serde_json::json!({"orientation": "landscape", "frame": "norm"}));
+        let ctx = a.ctx.clone().unwrap();
+        let frame = |a: &mut Mindfrei, events| {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+            ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+        };
+        frame(&mut a, vec![]);
+        a.fit_next = false;
+        a.zoom = 1.0;
+        a.pan = Vec2::ZERO;
+        frame(&mut a, vec![]);
+        let (_, before) = a.svg_paged().unwrap();
+        let rect = a.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+        let edge = before.origin.0 + before.world_size().0;
+        let (x, y) = rect.center();
+        let start = pos2(600.0, 400.0) + a.pan + vec2(x, y);
+        let end = start + vec2(edge - gap - (rect.x + rect.w), 0.0);
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        frame(&mut a, vec![egui::Event::PointerMoved(start), button(start, true)]);
+        frame(&mut a, vec![egui::Event::PointerMoved(end)]);
+        frame(&mut a, vec![]);
+        let (_, during) = a.svg_paged().unwrap();
+        frame(&mut a, vec![button(end, false)]);
+        frame(&mut a, vec![]);
+        let r = a.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+        assert!((r.x + r.w - (edge - gap)).abs() < 6.0, "Zweig liegt am Rand: {} statt {}", r.x + r.w, edge - gap);
+        let (_, after) = a.svg_paged().unwrap();
+        assert_eq!(after.count(), before.count() + u32::from(more), "Abstand {gap}");
+        assert!(more || during.count() == before.count());
+        assert_eq!(after.origin, before.origin);
+    }
+}
+
 #[test]
 fn print_scale_works_without_a_sheet_on_the_canvas() {
     use super::buttons::Probe;
