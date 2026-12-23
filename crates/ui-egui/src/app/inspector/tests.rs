@@ -58,6 +58,32 @@ fn sections_fold_for_every_topic_and_open_for_commands() {
     assert!(!app.focus_task && at(&mut app, "Fortschritt").is_some(), "Befehl „Aufgabe“ klappt auf");
 }
 
+/// Mit der Systemschrift war das Zahlenfeld bei „100 %“ breiter als sein Platz: die Leiste wuchs mit jedem Bild.
+#[test]
+fn pane_keeps_its_width_at_every_progress() {
+    let mut app = start();
+    let id = app.s.sel;
+    // so viel Platz wie mit der breiteren Schrift des Mac
+    app.ctx.as_ref().unwrap().all_styles_mut(|s| s.spacing.button_padding.x += 6.0);
+    frame(&mut app, vec![]);
+    let left = at(&mut app, "Fortschritt").unwrap().x;
+    for p in [0, 5, 50, 95, 100] {
+        app.exec("node.task", json!({"id": id, "progress": p}));
+        for _ in 0..10 {
+            frame(&mut app, vec![]);
+        }
+        assert_eq!(at(&mut app, "Fortschritt").map(|p| p.x), Some(left), "Breite bei {p} %");
+    }
+    // auch beim Eintippen einer langen Zahl
+    let field = at(&mut app, "100").expect("Zahlenfeld");
+    click(&mut app, field);
+    frame(&mut app, vec![egui::Event::Text("100000000000".into())]);
+    for _ in 0..10 {
+        frame(&mut app, vec![]);
+    }
+    assert_eq!(at(&mut app, "Fortschritt").map(|p| p.x), Some(left), "Breite beim Eintippen");
+}
+
 #[test]
 fn empty_comments_stay_folded_until_there_is_one() {
     let mut app = start();
