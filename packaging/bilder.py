@@ -41,8 +41,8 @@ if MAC:
     def system(dunkel):
         pass  # das Icon wird unten für sich geprüft
 
-    def app_icon(datei):
-        """Das Icon, wie Finder und Dock es zeigen: macOS 26 rahmt Icons grau ein, deren Form ihm nicht passt."""
+    def app_paket():
+        """Ein App-Paket wie im Release, damit macOS das Icon aus der .icns nimmt."""
         paket = pathlib.Path("/tmp/icon-probe/Mindfrei.app")
         for ordner in ("MacOS", "Resources"):
             (paket / "Contents" / ordner).mkdir(parents=True, exist_ok=True)
@@ -51,7 +51,17 @@ if MAC:
         angaben = {"CFBundleIdentifier": "dev.pjlabs.mindfrei.probe", "CFBundleIconFile": "mindfrei",
                    "CFBundleExecutable": "Mindfrei", "CFBundlePackageType": "APPL"}
         (paket / "Contents/Info.plist").write_bytes(plistlib.dumps(angaben))
-        apps = [str(paket), "/System/Applications/Calendar.app", "/System/Applications/Notes.app"]
+        return paket
+
+    def finder_bild(datei):
+        """Das Icon im Finder: macOS 26 rahmt Icons grau ein, deren Form ihm nicht passt."""
+        subprocess.run(["open", str(app_paket().parent)], check=True)
+        time.sleep(15)
+        bild(datei)
+
+    def app_icon(datei):
+        """Das Icon groß neben zwei Icons von Apple, gezeichnet von macOS selbst."""
+        apps = [str(app_paket()), "/System/Applications/Calendar.app", "/System/Applications/Notes.app"]
         flaeche = AppKit.NSImage.alloc().initWithSize_((256 * len(apps), 256))
         flaeche.lockFocus()
         for i, app in enumerate(apps):
@@ -135,8 +145,15 @@ def einstellungen(dunkel):
 
 
 ZIEL.mkdir(parents=True, exist_ok=True)
-if MAC:
+if sys.argv[3:] == ["icon"]:
     app_icon((ZIEL / "0-app-icon.png").resolve())
+    sys.exit()
+if MAC:
+    finder_bild((ZIEL / "0-finder.png").resolve())
+    try:  # eigener Prozess: Auf macOS 26 ohne Anmeldung kann das Zeichnen hängen bleiben
+        subprocess.run([sys.executable, __file__, PROGRAMM, str(ZIEL), "icon"], timeout=120, check=True)
+    except subprocess.SubprocessError as fehler:
+        print("App-Icon nicht gezeichnet:", fehler, flush=True)
 for dunkel in (False, True):
     system(dunkel)
     einstellungen(dunkel)
