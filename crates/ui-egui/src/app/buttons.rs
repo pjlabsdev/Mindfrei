@@ -299,6 +299,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
     "Punktformat: Automatisch",
+    // Format löschen in der Seitenleiste: der Punkt hat noch keins
+    "Start: Größe, Farbe, kursiv und unterstrichen wieder wie im Design",
     // „A“ in der Seitenleiste: Farbe automatisch
     "Start: A",
     "Punktformat: A",

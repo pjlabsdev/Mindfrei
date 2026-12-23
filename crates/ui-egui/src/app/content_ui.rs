@@ -2,7 +2,7 @@
 
 use super::*;
 use super::icons::Icon;
-use super::syslook::{pane_button, pane_toggle};
+use super::syslook::pane_button;
 use egui::Ui;
 
 /// Zustand der Fenster zu Erinnerungen und Tag-Gruppen.
@@ -204,52 +204,6 @@ impl Mindfrei {
                 self.content.alerts.clear();
             }
         }
-    }
-
-    /// Inspektor: Tags aus Tag-Gruppen zum Anklicken und Erinnerung.
-    pub(super) fn inspector_content(&mut self, ui: &mut Ui, id: NodeId) {
-        let tr = crate::i18n::tr;
-        let head = |ui: &mut Ui, t: &str| {
-            ui.add_space(8.0);
-            ui.separator();
-            ui.label(egui::RichText::new(tr(t)).strong());
-        };
-        let n = self.s.map.nodes[id].clone();
-        let groups = mindfrei_core::content::tag_groups(&self.s.map);
-        head(ui, "Tag-Gruppen");
-        if groups.is_empty() {
-            ui.small(tr("Feste Auswahl von Tags, z. B. Status oder Priorität."));
-        }
-        let have = n.tags();
-        for (g, tags) in groups {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(egui::RichText::new(&g).small());
-                for t in tags {
-                    if pane_toggle(ui, have.contains(&t), &t).tip(tr("Tag am Punkt setzen oder entfernen")).clicked() {
-                        let ids = self.targets();
-                        self.exec("node.tag", json!({"ids": ids, "tag": t}));
-                    }
-                }
-            });
-        }
-        if pane_button(ui, Icon::Tag, tr("Tag-Gruppen bearbeiten …")).tip(tr("Gruppen und ihre Tags anlegen, ändern oder löschen")).clicked() {
-            self.run("tags.groupsEdit");
-        }
-
-        head(ui, "Erinnerung");
-        ui.horizontal(|ui| {
-            match n.prop(crate::model::P_REMIND) {
-                Some(at) => {
-                    ui.label(format!("🔔 {}", crate::i18n::date(at)));
-                }
-                None => {
-                    ui.small(tr("keine"));
-                }
-            }
-            if pane_button(ui, None, tr("Festlegen …")).tip(tr("Datum und Uhrzeit der Erinnerung wählen")).clicked() {
-                self.run("node.remindEdit");
-            }
-        });
     }
 
     /// Menü „Nach Tag“: alle Tags der Map, Klick wählt die Punkte aus.

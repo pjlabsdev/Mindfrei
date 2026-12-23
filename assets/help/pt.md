@@ -85,7 +85,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
 - No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
-- **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado.
+- **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
 # Criar e editar tópicos {#bearbeiten}

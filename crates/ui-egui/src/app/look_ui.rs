@@ -1,62 +1,9 @@
-//! Gestaltung von Beziehungslinien und der Arbeitsfläche: Form, Strichart, Pfeile, Stärke;
-//! Hintergrundmuster, Hintergrundbild und handgezeichneter Stil.
+//! Gestaltung der Arbeitsfläche: Hintergrundmuster, Hintergrundbild und handgezeichneter Stil.
 
 use super::*;
-use super::syslook::{pane_button, pane_toggle};
 use egui::Ui;
-use mindfrei_core::look::{ArrowLook, LineShape};
-
-const DASHES: [(&str, &str); 3] = [("solid", "Durchgezogen"), ("dash", "Gestrichelt"), ("dot", "Gepunktet")];
 
 impl Mindfrei {
-    /// Linie der Beziehung `i`.
-    pub(super) fn arrow_look_ui(&mut self, ui: &mut Ui, i: usize) {
-        let tr = crate::i18n::tr;
-        let lk = ArrowLook::of(&self.s.map.arrows[i]);
-        let apply = |app: &mut Mindfrei, mut p: serde_json::Value| {
-            p["index"] = json!(i);
-            app.exec("arrow.style", p);
-        };
-        ui.horizontal_wrapped(|ui| {
-            for (s, id, label) in [(LineShape::Curve, "curve", "Gebogen"), (LineShape::Straight, "straight", "Gerade"), (LineShape::Elbow, "elbow", "Gewinkelt")] {
-                if pane_toggle(ui, lk.shape == s, tr(label)).tip(tr("Verlauf der Beziehungslinie")).clicked() {
-                    apply(self, json!({"shape": id}));
-                }
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            for (id, label) in DASHES {
-                if pane_toggle(ui, lk.dash.id() == id, tr(label)).tip(tr("Strichart der Beziehungslinie")).clicked() {
-                    apply(self, json!({"dash": id}));
-                }
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            if pane_toggle(ui, lk.start, tr("Pfeil am Anfang")).tip(tr("Pfeilspitze ein- oder ausschalten")).clicked() {
-                apply(self, json!({"start": !lk.start}));
-            }
-            if pane_toggle(ui, lk.end, tr("Pfeil am Ende")).tip(tr("Pfeilspitze ein- oder ausschalten")).clicked() {
-                apply(self, json!({"end": !lk.end}));
-            }
-        });
-        ui.horizontal(|ui| {
-            ui.label(tr("Farbe"));
-            let cur = self.s.map.arrows[i].color.clone();
-            self.color_wheel(ui, colors_ui::ColorTarget::Exec("arrow.set", "color", json!({"index": i})), cur.as_deref(), &[], colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Stärke"));
-            for w in [1.0f32, 1.6, 2.5, 4.0] {
-                if pane_toggle(ui, (lk.width - w).abs() < 0.05, &format!("{w}")).tip(tr("Linienstärke in Punkt")).clicked() {
-                    apply(self, json!({"width": w}));
-                }
-            }
-            if pane_button(ui, None, tr("Zurücksetzen")).tip(tr("Beziehung wieder wie im Design zeichnen")).clicked() {
-                apply(self, json!({"reset": true}));
-            }
-        });
-    }
-
     /// Hintergrundmuster, Hintergrundbild und handgezeichneter Stil (im Menü „Hintergrund“).
     pub(super) fn canvas_menu(&mut self, ui: &mut Ui) {
         let tr = crate::i18n::tr;

@@ -1,0 +1,99 @@
+use super::*;
+use crate::app::headless::app;
+
+const SCREEN: Vec2 = vec2(1360.0, 1000.0);
+
+fn frame(app: &mut Mindfrei, events: Vec<egui::Event>) -> Vec<egui::epaint::ClippedShape> {
+    let ctx = app.ctx.clone().unwrap();
+    let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SCREEN)), events, ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| app.frame_ui(ui));
+    out.textures_delta.clear();
+    out.shapes
+}
+
+/// Mitte des Textes `t` in der Seitenleiste.
+fn at(app: &mut Mindfrei, t: &str) -> Option<Pos2> {
+    fn find(s: &egui::Shape, t: &str) -> Option<Pos2> {
+        match s {
+            egui::Shape::Text(x) if x.galley.text() == t && x.pos.x > 1000.0 => Some(x.pos + x.galley.size() / 2.0),
+            egui::Shape::Vec(v) => v.iter().find_map(|s| find(s, t)),
+            _ => None,
+        }
+    }
+    frame(app, vec![]).iter().find_map(|c| find(&c.shape, t))
+}
+
+fn button(pos: Pos2, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
+}
+
+fn click(app: &mut Mindfrei, pos: Pos2) {
+    for ev in [vec![egui::Event::PointerMoved(pos)], vec![button(pos, true)], vec![button(pos, false)], vec![]] {
+        frame(app, ev);
+    }
+}
+
+fn start() -> Mindfrei {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "A");
+    m.add_child(m.root, "B");
+    let mut app = app(m);
+    app.show_panel = true;
+    app.s.sel = a;
+    frame(&mut app, vec![]);
+    app
+}
+
+#[test]
+fn sections_fold_for_every_topic_and_open_for_commands() {
+    let mut app = start();
+    assert!(at(&mut app, "Fortschritt").is_some());
+    let head = at(&mut app, "Aufgabe").unwrap();
+    click(&mut app, head);
+    assert!(at(&mut app, "Fortschritt").is_none(), "zugeklappt");
+    app.s.sel = app.s.map.root;
+    assert!(at(&mut app, "Fortschritt").is_none(), "gilt auch für den nächsten Punkt");
+    app.focus_task = true;
+    frame(&mut app, vec![]);
+    assert!(!app.focus_task && at(&mut app, "Fortschritt").is_some(), "Befehl „Aufgabe“ klappt auf");
+}
+
+#[test]
+fn empty_comments_stay_folded_until_there_is_one() {
+    let mut app = start();
+    let id = app.s.sel;
+    assert!(at(&mut app, "Kommentare").is_some() && at(&mut app, "Hinzufügen").is_none());
+    app.exec("node.comment", json!({"id": id, "text": "Hallo", "author": "Ben"}));
+    // Platz schaffen: der Bereich rollt sonst
+    for t in ["Inhalt", "Format"] {
+        let p = at(&mut app, t).unwrap();
+        click(&mut app, p);
+    }
+    assert!(at(&mut app, "Hallo").is_some() && at(&mut app, "Hinzufügen").is_some());
+}
+
+#[test]
+fn dragging_the_font_size_is_one_step() {
+    let mut app = start();
+    let id = app.s.sel;
+    let p = at(&mut app, "16").expect("Schriftgröße");
+    let steps = app.s.undo.len();
+    frame(&mut app, vec![egui::Event::PointerMoved(p)]);
+    frame(&mut app, vec![button(p, true)]);
+    for i in 1..=5 {
+        frame(&mut app, vec![egui::Event::PointerMoved(p + vec2(10.0 * i as f32, 0.0))]);
+    }
+    frame(&mut app, vec![button(p + vec2(50.0, 0.0), false)]);
+    frame(&mut app, vec![]);
+    let size = 16.0 * app.s.map.nodes[id].font_scale.unwrap_or(1.0);
+    assert!(size > 18.0, "{size}");
+    assert_eq!(app.s.undo.len(), steps + 1);
+}
+
+#[test]
+fn close_button_hides_the_panel() {
+    let mut app = start();
+    let title = at(&mut app, "Eigenschaften").unwrap();
+    click(&mut app, pos2(SCREEN.x - 34.0, title.y));
+    assert!(!app.show_panel);
+}

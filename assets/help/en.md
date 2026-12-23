@@ -85,7 +85,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
 - At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
-- **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic.
+- **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
 # Creating and editing topics {#bearbeiten}
