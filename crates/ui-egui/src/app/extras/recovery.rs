@@ -139,12 +139,13 @@ impl Mindfrei {
         }
         self.last_backup = now;
         if let Some(dir) = mm.parent() {
-            let _ = std::fs::create_dir_all(dir);
+            crate::devlog::check("Sicherungskopie", std::fs::create_dir_all(dir));
         }
         let tmp = mm.with_extension("tmp");
-        if self.s.file_bytes().is_ok_and(|b| std::fs::write(&tmp, b).is_ok()) && std::fs::rename(&tmp, &mm).is_ok() {
+        let written = self.s.file_bytes().and_then(|b| std::fs::write(&tmp, b).and_then(|()| std::fs::rename(&tmp, &mm)).map_err(|e| e.to_string()));
+        if crate::devlog::check("Sicherungskopie", written).is_some() {
             let orig = self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-            let _ = std::fs::write(&meta, orig);
+            crate::devlog::check("Sicherungskopie", std::fs::write(&meta, orig));
             self.backup_written = true;
         }
     }

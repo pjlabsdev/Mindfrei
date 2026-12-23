@@ -122,7 +122,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["view.level."]) => "Ansicht",
         _ if any(&["table.option.", "table.border."]) => "Tabellenentwurf",
         _ if any(&["table.quick."]) => "Einfügen",
-        "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
+        "help.manual" | "help.keys" | "help.about" | "help.update" | "dev.mode" | "dev.log" | "dev.file" => "Hilfe",
         "view.pageTools" | "view.gridSettings" | "style.gridSnap" => "Papierformat",
         "table.draw" => "Tabellenentwurf",
         _ if any(&["slide."]) => "Folien",

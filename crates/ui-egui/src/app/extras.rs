@@ -58,13 +58,15 @@ pub fn install_crash_log() {
         let msg = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
         let at = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
         let when = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
+        let trace = std::backtrace::Backtrace::force_capture();
+        // läuft das Protokoll, kommt der Absturz hinein und seine letzten Zeilen in den Bericht
+        let trail = crate::devlog::panicked(&format!("{msg} · {at}\n{trace}")).map(|t| format!("\n--- {} ---\n{t}", crate::i18n::tr("Protokoll"))).unwrap_or_default();
         let text = format!(
-            "Mindfrei {} ({} {})\n{when}\nThread: {}\nStelle: {at}\nMeldung: {msg}\n\n{}\n",
+            "Mindfrei {} ({} {})\n{when}\nThread: {}\nStelle: {at}\nMeldung: {msg}\n\n{trace}\n{trail}",
             env!("CARGO_PKG_VERSION"),
             std::env::consts::OS,
             std::env::consts::ARCH,
             std::thread::current().name().unwrap_or("?"),
-            std::backtrace::Backtrace::force_capture()
         );
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::write(dir.join(CRASH_FILE), text);

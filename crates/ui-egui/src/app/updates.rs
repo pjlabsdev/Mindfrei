@@ -27,6 +27,14 @@ pub struct Updates {
 }
 
 impl Updates {
+    /// Woran die letzte Suche oder Installation scheiterte.
+    pub(super) fn failure(&self) -> Option<String> {
+        match self.get() {
+            UpdState::Failed(e) => Some(e),
+            _ => None,
+        }
+    }
+
     fn get(&self) -> UpdState {
         self.state.lock().map(|s| s.clone()).unwrap_or_default()
     }

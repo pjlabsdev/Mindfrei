@@ -93,12 +93,12 @@ pub(super) fn reveal(path: &Path) {
         return;
     }
     #[cfg(target_os = "macos")]
-    let _ = std::process::Command::new("open").arg("-R").arg(path).spawn();
+    crate::devlog::check("Dateispeicherort öffnen", std::process::Command::new("open").arg("-R").arg(path).spawn());
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt as _;
         // der Explorer liest den Pfad nur, wenn allein er in Anführungszeichen steht
-        let _ = std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", path.display())).spawn();
+        crate::devlog::check("Dateispeicherort öffnen", std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", path.display())).spawn());
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     open_with_system(path.parent().unwrap_or(path));

@@ -1426,6 +1426,106 @@ Kennwort ändern	Cambiar contraseña
 „{}“ ist mit einem Kennwort geschützt.	«{}» está protegido con contraseña.
 Die Sicherung ist mit dem Kennwort der Datei geschützt.	La copia de seguridad está protegida con la contraseña del archivo.
 Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	El archivo se cifra al guardarlo. Sin la contraseña no se podrá abrir; nadie puede recuperar una contraseña olvidada.
+Entwickler	Desarrollador
+Alles mitschreiben, was Mindfrei tut, um Fehler zu finden.	Registra todo lo que hace Mindfrei para encontrar errores.
+Entwicklermodus ein/aus	Activar o desactivar el modo de desarrollador
+Protokoll anzeigen	Mostrar registro
+Logdatei öffnen	Abrir archivo de registro
+Protokoll	Registro
+Entwicklermodus	Modo de desarrollador
+Entwicklermodus einschalten	Activar el modo de desarrollador
+Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze.	Escribe en un archivo de registro qué botón y qué atajo se pulsó y cuándo, qué se ejecutó, qué no y por qué, además de todos los mensajes de error y cierres inesperados.
+Umfang:	Nivel de detalle:
+„Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.	«Todo» incluye también consultas, pasos intermedios y mensajes de las bibliotecas utilizadas. «Solo problemas» contiene los errores y todo lo que no se ejecutó.
+Bedienung und Befehle	Acciones y comandos
+Nur Probleme	Solo problemas
+Texte aus Mindmaps mitschreiben	Incluir textos de los mapas mentales
+Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie.	Desactivado: el registro contiene solo la longitud de los textos. Los nombres de archivo siempre aparecen, las contraseñas nunca.
+Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	El registro permanece en este equipo. Mindfrei no lo envía.
+Logdatei:	Archivo de registro:
+Gespeicherte Protokolle:	Registros guardados:
+Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada inicio crea un archivo. Mindfrei conserva los 20 más recientes.
+{} Dateien, {} MB	{} archivos, {} MB
+Ordner öffnen	Abrir carpeta
+Alte Protokolle löschen	Eliminar registros antiguos
+Die Logdatei lässt sich nicht schreiben: {}	No se puede escribir el archivo de registro: {}
+Langsam: Ein Bild hat {} ms gedauert	Lento: un fotograma tardó {} ms
+Doppelklick	Doble clic
+Klick	Clic
+Rechtsklick	Clic derecho
+{} Dateien auf das Fenster gezogen	{} archivos arrastrados a la ventana
+Die Schaltfläche ist gerade ausgegraut	El botón está atenuado en este momento
+Die Anzeige hat sich geändert	La pantalla ha cambiado
+Der Klick hat nichts Messbares ausgelöst	El clic no produjo ningún efecto medible
+● Protokoll	● Registro
+Der Entwicklermodus schreibt mit. Klicken zeigt das Protokoll.	El modo de desarrollador está registrando. Haz clic para ver el registro.
+Entwicklermodus ist an: Mindfrei schreibt ein Protokoll	El modo de desarrollador está activado: Mindfrei escribe un registro
+Entwicklermodus ist aus	El modo de desarrollador está desactivado
+Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten	No hay ningún registro en curso: activa primero el modo de desarrollador
+Rückfrage	Confirmación
+Eingabefeld	Campo de entrada
+an	activado
+aus	desactivado
+ja	sí
+nein	no
+nichts	nada
+Schaltfläche ohne Namen	Botón sin nombre
+Ausgegraute Schaltfläche	Botón atenuado
+Leere Stelle	Zona vacía
+Fenster „{}“	Ventana «{}»
+Menü	Menú
+Register {}	Pestaña {}
+Register	Pestaña
+Statusleiste	Barra de estado
+Seitenleiste	Panel lateral
+Programmfenster	Ventana del programa
+Beziehung {}	Relación {}
+Punkt {}	Tema {}
+{} Punkte	{} temas
+Dateibereich	Área Archivo
+geschlossen	cerrado
+Seite der Einstellungen	Página de configuración
+Schritte für Rückgängig	Pasos para deshacer
+Schritte für Wiederholen	Pasos para rehacer
+Ausschnitt	Área visible
+Folienleiste	Panel de diapositivas
+Text wird bearbeitet	Editando texto
+Eingabefeld aktiv	Campo de entrada activo
+Menü offen	Menú abierto
+Suche	Búsqueda
+Export	Exportación
+Makro-Aufnahme	Grabación de macro
+Autor	Autor
+Fenster geöffnet: {}	Ventana abierta: {}
+Fenster geschlossen: {}	Ventana cerrada: {}
+Alle Einträge	Todas las entradas
+Bedienung und Wirkung	Acciones y efectos
+Nur Fehler und nicht Ausgelöstes	Solo errores y lo no ejecutado
+Im Protokoll suchen	Buscar en el registro
+Was ist gerade passiert?	¿Qué acaba de pasar?
+Markierung setzen	Poner marca
+Taste	Tecla
+Befehl	Comando
+Ausgelöst	Ejecutado
+Nicht ausgelöst	No ejecutado
+Meldung	Mensaje
+Dateifenster	Diálogo de archivos
+System	Sistema
+Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}	Comienza el registro: Mindfrei {}, {}, idioma {}, proceso {}
+Protokoll endet	Fin del registro
+noch {} gleichartige	{} más del mismo tipo
+Map direkt geändert: {}	Mapa modificado directamente: {}
+ausgeführt	ejecutado
+ausgeführt, Map unverändert	ejecutado, mapa sin cambios
+abgebrochen	cancelado
+Dateien öffnen	Abrir archivos
+Ordner wählen	Elegir carpeta
+Datei speichern	Guardar archivo
+Mitteilung des Systems	Notificación del sistema
+Sicherungskopie	Copia de seguridad
+Absturz	Cierre inesperado
+‹{} Zeichen›	‹{} caracteres›
+Klicken zeigt nur, was zu dieser Handlung gehört	Haz clic para ver solo lo que pertenece a esta acción
 Kennwort	Contraseña
 Kennwort bestätigen	Confirmar contraseña
 Die Kennwörter stimmen nicht überein.	Las contraseñas no coinciden.

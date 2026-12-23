@@ -22,6 +22,15 @@ pub struct MacroUi {
     dlg: Option<Dlg>,
 }
 
+impl MacroUi {
+    /// Fehler im offenen Makro-Fenster
+    pub(super) fn error(&self) -> Option<&str> {
+        match self.dlg.as_ref()? {
+            Dlg::Manage { error, .. } | Dlg::Save { error, .. } => error.as_deref(),
+        }
+    }
+}
+
 enum Dlg {
     /// Verwaltung: gewähltes Makro, neuer Name beim Umbenennen, Rückfrage beim Löschen
     Manage { sel: usize, rename: Option<String>, delete: bool, error: Option<String> },

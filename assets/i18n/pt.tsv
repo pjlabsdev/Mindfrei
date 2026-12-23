@@ -1426,6 +1426,106 @@ Kennwort ändern	Alterar senha
 „{}“ ist mit einem Kennwort geschützt.	“{}” está protegido por senha.
 Die Sicherung ist mit dem Kennwort der Datei geschützt.	O backup está protegido pela senha do arquivo.
 Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	O arquivo é criptografado ao salvar. Sem a senha ele não poderá ser aberto – ninguém consegue recuperar uma senha esquecida.
+Entwickler	Desenvolvedor
+Alles mitschreiben, was Mindfrei tut, um Fehler zu finden.	Registra tudo o que o Mindfrei faz para encontrar erros.
+Entwicklermodus ein/aus	Ativar ou desativar o modo de desenvolvedor
+Protokoll anzeigen	Mostrar registro
+Logdatei öffnen	Abrir arquivo de log
+Protokoll	Registro
+Entwicklermodus	Modo de desenvolvedor
+Entwicklermodus einschalten	Ativar o modo de desenvolvedor
+Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze.	Grava em um arquivo de log qual botão e qual atalho foi pressionado e quando, o que foi acionado, o que não foi e por quê, além de todas as mensagens de erro e falhas.
+Umfang:	Nível de detalhe:
+„Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.	“Tudo” inclui também consultas, etapas intermediárias e mensagens das bibliotecas usadas. “Somente problemas” contém erros e tudo o que não foi acionado.
+Bedienung und Befehle	Ações e comandos
+Nur Probleme	Somente problemas
+Texte aus Mindmaps mitschreiben	Incluir textos dos mapas mentais
+Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie.	Desativado: o registro contém apenas o comprimento dos textos. Os nomes de arquivos sempre aparecem, as senhas nunca.
+Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	O registro fica neste computador. O Mindfrei não o envia.
+Logdatei:	Arquivo de log:
+Gespeicherte Protokolle:	Registros salvos:
+Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada início cria um arquivo. O Mindfrei mantém os 20 mais recentes.
+{} Dateien, {} MB	{} arquivos, {} MB
+Ordner öffnen	Abrir pasta
+Alte Protokolle löschen	Excluir registros antigos
+Die Logdatei lässt sich nicht schreiben: {}	Não é possível gravar o arquivo de log: {}
+Langsam: Ein Bild hat {} ms gedauert	Lento: um quadro levou {} ms
+Doppelklick	Clique duplo
+Klick	Clique
+Rechtsklick	Clique direito
+{} Dateien auf das Fenster gezogen	{} arquivos arrastados para a janela
+Die Schaltfläche ist gerade ausgegraut	O botão está esmaecido no momento
+Die Anzeige hat sich geändert	A exibição mudou
+Der Klick hat nichts Messbares ausgelöst	O clique não acionou nada mensurável
+● Protokoll	● Registro
+Der Entwicklermodus schreibt mit. Klicken zeigt das Protokoll.	O modo de desenvolvedor está gravando. Clique para ver o registro.
+Entwicklermodus ist an: Mindfrei schreibt ein Protokoll	O modo de desenvolvedor está ativado: o Mindfrei grava um registro
+Entwicklermodus ist aus	O modo de desenvolvedor está desativado
+Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten	Nenhum registro em andamento: ative primeiro o modo de desenvolvedor
+Rückfrage	Confirmação
+Eingabefeld	Campo de entrada
+an	ativado
+aus	desativado
+ja	sim
+nein	não
+nichts	nada
+Schaltfläche ohne Namen	Botão sem nome
+Ausgegraute Schaltfläche	Botão esmaecido
+Leere Stelle	Área vazia
+Fenster „{}“	Janela “{}”
+Menü	Menu
+Register {}	Guia {}
+Register	Guia
+Statusleiste	Barra de status
+Seitenleiste	Painel lateral
+Programmfenster	Janela do programa
+Beziehung {}	Relação {}
+Punkt {}	Tópico {}
+{} Punkte	{} tópicos
+Dateibereich	Área Arquivo
+geschlossen	fechado
+Seite der Einstellungen	Página de configurações
+Schritte für Rückgängig	Etapas para desfazer
+Schritte für Wiederholen	Etapas para refazer
+Ausschnitt	Área visível
+Folienleiste	Painel de slides
+Text wird bearbeitet	Texto em edição
+Eingabefeld aktiv	Campo de entrada ativo
+Menü offen	Menu aberto
+Suche	Pesquisa
+Export	Exportação
+Makro-Aufnahme	Gravação de macro
+Autor	Autor
+Fenster geöffnet: {}	Janela aberta: {}
+Fenster geschlossen: {}	Janela fechada: {}
+Alle Einträge	Todas as entradas
+Bedienung und Wirkung	Ações e efeitos
+Nur Fehler und nicht Ausgelöstes	Somente erros e o que não foi acionado
+Im Protokoll suchen	Pesquisar no registro
+Was ist gerade passiert?	O que acabou de acontecer?
+Markierung setzen	Definir marcador
+Taste	Tecla
+Befehl	Comando
+Ausgelöst	Acionado
+Nicht ausgelöst	Não acionado
+Meldung	Mensagem
+Dateifenster	Janela de arquivos
+System	Sistema
+Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}	Início do registro: Mindfrei {}, {}, idioma {}, processo {}
+Protokoll endet	Fim do registro
+noch {} gleichartige	mais {} do mesmo tipo
+Map direkt geändert: {}	Mapa alterado diretamente: {}
+ausgeführt	executado
+ausgeführt, Map unverändert	executado, mapa inalterado
+abgebrochen	cancelado
+Dateien öffnen	Abrir arquivos
+Ordner wählen	Escolher pasta
+Datei speichern	Salvar arquivo
+Mitteilung des Systems	Notificação do sistema
+Sicherungskopie	Cópia de segurança
+Absturz	Falha
+‹{} Zeichen›	‹{} caracteres›
+Klicken zeigt nur, was zu dieser Handlung gehört	Clique para mostrar somente o que pertence a esta ação
 Kennwort	Senha
 Kennwort bestätigen	Confirmar senha
 Die Kennwörter stimmen nicht überein.	As senhas não coincidem.

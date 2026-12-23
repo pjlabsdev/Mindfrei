@@ -1,0 +1,178 @@
+use super::*;
+use serde_json::json;
+
+fn dir(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("mindfrei-protokoll-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    d
+}
+
+fn lines() -> Vec<String> {
+    entries(0).iter().map(|e| e.line()).collect()
+}
+
+#[test]
+fn off_writes_nothing() {
+    assert!(!on());
+    error("geht ins Leere");
+    assert!(begin_action().is_none());
+    assert!(entries(0).is_empty() && path().is_none());
+}
+
+/// Der Name der Schaltfläche steht erst am Ende des Bilds fest, gehört aber vor ihre Wirkung.
+#[test]
+fn click_stands_before_what_it_started() {
+    let d = dir("klick");
+    start(Some(&d), Level::Debug);
+    let c = begin_action().unwrap();
+    add(Level::Info, Kind::Command, "node.addChild ausgeführt");
+    assert_eq!(tally(), Tally { done: 1, told: 0 });
+    finish_click(Some((c, Level::Info, Kind::Click, "„Unterpunkt“".into())));
+    add(Level::Info, Kind::Effect, "Auswahl: 1 → 2");
+    end_action();
+    add(Level::Info, Kind::System, "später");
+    let e = entries(0);
+    let got: Vec<_> = e.iter().map(|e| (e.kind, e.action)).collect();
+    assert_eq!(got, [(Kind::Program, None), (Kind::Click, Some(1)), (Kind::Command, Some(1)), (Kind::Effect, Some(1)), (Kind::System, None)]);
+    // jede Zeile steht sofort in der Datei, genau wie im Fenster
+    let file = std::fs::read_to_string(path().unwrap()).unwrap();
+    assert_eq!(file.lines().collect::<Vec<_>>(), lines());
+    stop();
+    assert!(!on());
+    let _ = std::fs::remove_dir_all(d);
+}
+
+#[test]
+fn repeated_lines_are_counted() {
+    start(None, Level::Debug);
+    for i in 0..50 {
+        add_repeating(Level::Debug, Kind::Command, "node.font", || format!("Schritt {i}"));
+    }
+    add(Level::Info, Kind::System, "fertig");
+    let l = lines();
+    assert_eq!(l.len(), 4, "{l:?}");
+    assert!(l[1].ends_with("Schritt 0") && l[2].ends_with("noch 49 gleichartige"), "{l:?}");
+}
+
+#[test]
+fn levels_filter() {
+    start(None, Level::Warn);
+    add(Level::Info, Kind::Command, "unwichtig");
+    add(Level::Warn, Kind::Blocked, "gesperrt");
+    let c = begin_action().unwrap();
+    finish_click(Some((c, Level::Info, Kind::Click, "Klick".into())));
+    assert_eq!(entries(0).iter().map(|e| e.kind).collect::<Vec<_>>(), [Kind::Program, Kind::Blocked]);
+}
+
+/// Eingefügter Text darf keine eigene Zeile vortäuschen.
+#[test]
+fn text_cannot_forge_lines() {
+    start(None, Level::Debug);
+    error("a\n2026-01-01T00:00:00 ERROR gefälscht\r\u{1b}[31m\u{202e}");
+    assert_eq!(entries(1)[0].text, "a⏎2026-01-01T00:00:00 ERROR gefälscht�[31m�");
+}
+
+#[test]
+fn secrets_and_map_texts_stay_out() {
+    let p = json!({"id": 3, "text": "Kündigung", "password": "sesam", "color": "#ff0000", "path": "/tmp/Plan A.mm", "fields": [{"wert": "Chef"}], "image": "data:image/png;base64,AAAA", "steps": [{"cmd": "file.protect", "password": "sesam"}]});
+    let hidden = params(&p, false).to_string();
+    assert!(!hidden.contains("Kündigung") && !hidden.contains("Chef") && !hidden.contains("AAAA"), "{hidden}");
+    assert!(hidden.contains("‹9 Zeichen›") && hidden.contains("#ff0000") && hidden.contains("/tmp/Plan A.mm") && hidden.contains("\"id\":3"), "{hidden}");
+    let open = params(&p, true).to_string();
+    assert!(open.contains("Kündigung") && open.contains("Chef"), "{open}");
+    // Kennwörter nie, auch nicht auf Wunsch
+    for s in [hidden, open] {
+        assert!(!s.contains("sesam"), "{s}");
+    }
+}
+
+#[test]
+fn files_roll_over_and_old_ones_go() {
+    let d = dir("rollen");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("Notizen.log"), "fremd").unwrap();
+    let mut out = file::Out::default();
+    out.open_with(&d, 100);
+    let first = out.path.clone().unwrap();
+    for _ in 0..30 {
+        out.line(&"x".repeat(90));
+    }
+    assert!(out.trouble.is_none());
+    let (n, bytes) = folder_size(&d);
+    assert_eq!((n, bytes), (20, 20 * 91));
+    assert!(!first.exists(), "die älteste fällt zuerst weg");
+    let last = out.path.clone().unwrap();
+    clear_old(&d, Some(&last));
+    assert_eq!(folder_size(&d).0, 1);
+    assert!(last.exists() && d.join("Notizen.log").exists(), "fremde Dateien bleiben");
+    let _ = std::fs::remove_dir_all(d);
+}
+
+/// Zwei Fenster zur selben Sekunde schreiben in zwei Dateien.
+#[test]
+fn second_window_gets_its_own_file() {
+    let d = dir("zwei");
+    let (mut a, mut b) = (file::Out::default(), file::Out::default());
+    a.open_with(&d, 1000);
+    b.open_with(&d, 1000);
+    assert!(a.path.is_some() && a.path != b.path);
+    let _ = std::fs::remove_dir_all(d);
+}
+
+#[test]
+fn unwritable_folder_is_reported() {
+    let d = dir("gesperrt");
+    std::fs::write(&d, "").unwrap();
+    start(Some(&d), Level::Debug);
+    assert!(trouble().is_some() && path().is_none());
+    // im Fenster läuft es weiter
+    error("trotzdem");
+    assert_eq!(entries(0).len(), 2);
+    let _ = std::fs::remove_file(d);
+}
+
+#[test]
+fn crash_is_logged_with_what_came_before() {
+    start(None, Level::Debug);
+    let _click = begin_action();
+    add(Level::Info, Kind::Command, "letzter Befehl");
+    let trail = panicked("Index 5 · a.rs:3\nstapel").unwrap();
+    assert!(trail.contains("letzter Befehl") && trail.trim_end().ends_with("Absturz: Index 5 · a.rs:3⏎stapel"), "{trail}");
+    assert_eq!(entries(0).last().unwrap().level, Level::Error);
+}
+
+#[test]
+fn commands_report_what_became_of_them() {
+    install();
+    start(None, Level::Debug);
+    let mut s = crate::engine::Session::default();
+    s.execute("node.addChild", json!({"text": "geheim"})).unwrap();
+    assert!(s.execute("gibt.esNicht", json!({})).is_err());
+    let _ = s.execute("node.delete", json!({"id": 0}));
+    assert!(s.execute("node.edit", json!({"id": 999, "newText": "x"})).is_err());
+    let e = entries(1);
+    assert_eq!((e[0].kind, e[0].level), (Kind::Command, Level::Info), "{:?}", lines());
+    assert!(e[0].text.starts_with("node.addChild (") && !e[0].text.contains("geheim"), "{}", e[0].text);
+    assert!(e[1..].iter().all(|e| e.kind == Kind::Blocked && e.level == Level::Warn), "{:?}", lines());
+    assert_eq!(e.len(), 4);
+    // Probeläufe sind keine Handlung
+    mindfrei_core::watch::unwatched(|| s.execute("node.addChild", json!({}))).unwrap();
+    assert_eq!(entries(1).len(), 4);
+}
+
+/// Der Grund steht im Befehl, im Hinweis und in der Statusleiste: Im Protokoll genügt er einmal.
+#[test]
+fn the_same_reason_is_written_once_per_action() {
+    start(None, Level::Debug);
+    begin_action().unwrap();
+    finish_click(None);
+    add(Level::Warn, Kind::Blocked, "node.x: Nichts markiert");
+    add(Level::Info, Kind::Message, "Nichts markiert");
+    add(Level::Error, Kind::Error, "Nichts markiert");
+    begin_action().unwrap();
+    finish_click(None);
+    add(Level::Info, Kind::Message, "Nichts markiert");
+    let n = entries(0).iter().filter(|e| e.text.contains("Nichts markiert")).count();
+    assert_eq!(n, 3);
+    stop();
+}

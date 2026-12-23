@@ -149,6 +149,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     ui.add_space(12.0);
                 }
                 app.macro_status(ui, &k);
+                app.dev_status(ui, &k);
                 // Platz für die Schaltflächen rechts, im letzten Bild gemessen
                 let right_id = egui::Id::unique("pj_status_right");
                 let right = ui.ctx().data(|d| d.get_temp::<f32>(right_id)).unwrap_or(460.0) + 30.0;

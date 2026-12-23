@@ -62,6 +62,7 @@ impl Session {
         self.redo.clear();
         self.dirty = true;
         self.rec_direct();
+        crate::watch::direct(label);
     }
 
     /// Ältere Schritte über der eingestellten Grenze fallen weg.
@@ -102,12 +103,15 @@ impl Session {
 
     /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
-        let (spec, target) = self.ready(id, &params)?;
-        self.carry_out(spec, target, params)
+        crate::watch::command(id, params, 1, self.quiet, |params| {
+            let (spec, target) = self.ready(id, &params)?;
+            self.carry_out(spec, target, params)
+        })
     }
 
     fn carry_out(&mut self, spec: &'static CommandSpec, target: NodeId, params: Json) -> Result<Json> {
         let id = spec.id;
+        crate::watch::begun();
         let before = (spec.undoable && !self.bundled).then(|| (self.map.clone(), self.sel, self.dirty));
         let places = STRUCTURE_CMDS.contains(&id).then(|| Places::of(&self.map));
         let (nodes, quiet, bundled) = (self.map.nodes.len(), self.quiet, self.bundled);
@@ -137,6 +141,7 @@ impl Session {
                 // nur echte Änderungen kommen in den Verlauf
                 let changed = before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
                 self.rec_done(ticket, &v, changed || id == "edit.copy");
+                crate::watch::changed(changed || self.new_document || self.path != path_before);
                 if let Some((map, _, dirty)) = before.filter(|_| changed) {
                     self.dirty = true;
                     // wechselt der Befehl die Datei (neues Dokument), gibt es nichts zurückzunehmen
@@ -169,6 +174,10 @@ impl Session {
     /// Führt einen Befehl für mehrere Punkte aus – als ein einziger Schritt im Verlauf, mit `quiet`
     /// (ein Regler wird gezogen) ohne eigenen.
     pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
+        crate::watch::command(id, params, ids.len(), self.quiet, |params| self.for_each(ids, id, params))
+    }
+
+    fn for_each(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
         let before = self.map.clone();
         let (sel, dirty) = (self.sel, self.dirty);
         let was_quiet = std::mem::replace(&mut self.quiet, true);
@@ -190,7 +199,9 @@ impl Session {
         if ok == 0 {
             return Err(last_err.unwrap_or_else(|| "nichts zu tun".into()));
         }
-        if before != self.map {
+        let changed = before != self.map;
+        crate::watch::changed(changed);
+        if changed {
             self.dirty = true;
             if !self.quiet {
                 let label = find_command(id).map(|c| c.label).unwrap_or("Änderung");

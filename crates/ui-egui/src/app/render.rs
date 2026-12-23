@@ -54,11 +54,11 @@ pub(super) fn open_with_system(path: &std::path::Path) {
         return;
     }
     #[cfg(target_os = "macos")]
-    let _ = std::process::Command::new("open").arg(path).spawn();
+    crate::devlog::check("Datei öffnen", std::process::Command::new("open").arg(path).spawn());
     #[cfg(target_os = "windows")]
     shell_open(path);
     #[cfg(all(unix, not(target_os = "macos")))]
-    let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+    crate::devlog::check("Datei öffnen", std::process::Command::new("xdg-open").arg(path).spawn());
 }
 
 /// Öffnet eine Datei mit dem zugeordneten Programm. Nicht über `cmd /C start`: dort hätten

@@ -123,6 +123,7 @@ impl Dialog {
                 ui.allocate_rect(screen, Sense::click_and_drag());
             });
         }
+        super::devmode::window_shown(ctx, self.id, &self.title);
         let radius = look.dialog_radius();
         let frame = egui::Frame::new()
             .fill(k.window)

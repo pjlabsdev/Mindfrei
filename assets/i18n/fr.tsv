@@ -1426,6 +1426,106 @@ Kennwort ändern	Modifier le mot de passe
 „{}“ ist mit einem Kennwort geschützt.	« {} » est protégé par un mot de passe.
 Die Sicherung ist mit dem Kennwort der Datei geschützt.	La sauvegarde est protégée par le mot de passe du fichier.
 Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	Le fichier est chiffré à l'enregistrement. Sans le mot de passe, il ne peut plus être ouvert – personne ne peut récupérer un mot de passe oublié.
+Entwickler	Développeur
+Alles mitschreiben, was Mindfrei tut, um Fehler zu finden.	Consigne tout ce que fait Mindfrei pour trouver les erreurs.
+Entwicklermodus ein/aus	Activer ou désactiver le mode développeur
+Protokoll anzeigen	Afficher le journal
+Logdatei öffnen	Ouvrir le fichier journal
+Protokoll	Journal
+Entwicklermodus	Mode développeur
+Entwicklermodus einschalten	Activer le mode développeur
+Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze.	Écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur et plantages.
+Umfang:	Niveau de détail :
+„Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.	« Tout » comprend aussi les requêtes, les étapes intermédiaires et les messages des bibliothèques utilisées. « Problèmes uniquement » contient les erreurs et tout ce qui n’a pas été déclenché.
+Bedienung und Befehle	Actions et commandes
+Nur Probleme	Problèmes uniquement
+Texte aus Mindmaps mitschreiben	Inclure les textes des cartes mentales
+Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie.	Désactivé : le journal ne contient que la longueur des textes. Les noms de fichiers y figurent toujours, les mots de passe jamais.
+Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	Le journal reste sur cet ordinateur. Mindfrei ne l’envoie pas.
+Logdatei:	Fichier journal :
+Gespeicherte Protokolle:	Journaux enregistrés :
+Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Chaque démarrage crée un fichier. Mindfrei conserve les 20 plus récents.
+{} Dateien, {} MB	{} fichiers, {} Mo
+Ordner öffnen	Ouvrir le dossier
+Alte Protokolle löschen	Supprimer les anciens journaux
+Die Logdatei lässt sich nicht schreiben: {}	Impossible d’écrire le fichier journal : {}
+Langsam: Ein Bild hat {} ms gedauert	Lent : une image a pris {} ms
+Doppelklick	Double-clic
+Klick	Clic
+Rechtsklick	Clic droit
+{} Dateien auf das Fenster gezogen	{} fichiers déposés sur la fenêtre
+Die Schaltfläche ist gerade ausgegraut	Le bouton est actuellement grisé
+Die Anzeige hat sich geändert	L’affichage a changé
+Der Klick hat nichts Messbares ausgelöst	Le clic n’a rien déclenché de mesurable
+● Protokoll	● Journal
+Der Entwicklermodus schreibt mit. Klicken zeigt das Protokoll.	Le mode développeur enregistre. Cliquez pour afficher le journal.
+Entwicklermodus ist an: Mindfrei schreibt ein Protokoll	Le mode développeur est activé : Mindfrei écrit un journal
+Entwicklermodus ist aus	Le mode développeur est désactivé
+Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten	Aucun journal en cours : activez d’abord le mode développeur
+Rückfrage	Confirmation
+Eingabefeld	Champ de saisie
+an	activé
+aus	désactivé
+ja	oui
+nein	non
+nichts	rien
+Schaltfläche ohne Namen	Bouton sans nom
+Ausgegraute Schaltfläche	Bouton grisé
+Leere Stelle	Zone vide
+Fenster „{}“	Fenêtre « {} »
+Menü	Menu
+Register {}	Onglet {}
+Register	Onglet
+Statusleiste	Barre d’état
+Seitenleiste	Volet latéral
+Programmfenster	Fenêtre du programme
+Beziehung {}	Relation {}
+Punkt {}	Sujet {}
+{} Punkte	{} sujets
+Dateibereich	Espace Fichier
+geschlossen	fermé
+Seite der Einstellungen	Page des paramètres
+Schritte für Rückgängig	Étapes d’annulation
+Schritte für Wiederholen	Étapes de rétablissement
+Ausschnitt	Zone visible
+Folienleiste	Volet des diapositives
+Text wird bearbeitet	Texte en cours de modification
+Eingabefeld aktiv	Champ de saisie actif
+Menü offen	Menu ouvert
+Suche	Recherche
+Export	Exportation
+Makro-Aufnahme	Enregistrement de macro
+Autor	Auteur
+Fenster geöffnet: {}	Fenêtre ouverte : {}
+Fenster geschlossen: {}	Fenêtre fermée : {}
+Alle Einträge	Toutes les entrées
+Bedienung und Wirkung	Actions et effets
+Nur Fehler und nicht Ausgelöstes	Uniquement erreurs et non déclenché
+Im Protokoll suchen	Rechercher dans le journal
+Was ist gerade passiert?	Que vient-il de se passer ?
+Markierung setzen	Placer un repère
+Taste	Touche
+Befehl	Commande
+Ausgelöst	Déclenché
+Nicht ausgelöst	Non déclenché
+Meldung	Message
+Dateifenster	Boîte de fichiers
+System	Système
+Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}	Début du journal : Mindfrei {}, {}, langue {}, processus {}
+Protokoll endet	Fin du journal
+noch {} gleichartige	encore {} du même type
+Map direkt geändert: {}	Carte modifiée directement : {}
+ausgeführt	exécuté
+ausgeführt, Map unverändert	exécuté, carte inchangée
+abgebrochen	annulé
+Dateien öffnen	Ouvrir des fichiers
+Ordner wählen	Choisir un dossier
+Datei speichern	Enregistrer le fichier
+Mitteilung des Systems	Notification du système
+Sicherungskopie	Copie de sauvegarde
+Absturz	Plantage
+‹{} Zeichen›	‹{} caractères›
+Klicken zeigt nur, was zu dieser Handlung gehört	Cliquez pour n’afficher que ce qui appartient à cette action
 Kennwort	Mot de passe
 Kennwort bestätigen	Confirmer le mot de passe
 Die Kennwörter stimmen nicht überein.	Les mots de passe ne correspondent pas.

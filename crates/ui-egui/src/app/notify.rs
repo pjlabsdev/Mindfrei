@@ -19,7 +19,7 @@ pub fn send(title: String, body: String) {
                     let _ = notify_rust::set_application("dev.pjlabs.mindfrei");
                 });
             }
-            let _ = notify_rust::Notification::new().summary(&title).body(&body).appname("Mindfrei").show();
+            crate::devlog::check("Mitteilung des Systems", notify_rust::Notification::new().summary(&title).body(&body).appname("Mindfrei").show());
         });
     }
     #[cfg(target_arch = "wasm32")]

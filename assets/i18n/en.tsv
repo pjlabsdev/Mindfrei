@@ -1426,6 +1426,106 @@ Kennwort ändern	Change password
 „{}“ ist mit einem Kennwort geschützt.	“{}” is protected with a password.
 Die Sicherung ist mit dem Kennwort der Datei geschützt.	The backup is protected with the file's password.
 Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	The file is encrypted when saved. It cannot be opened without the password – nobody can recover a forgotten password.
+Entwickler	Developer
+Alles mitschreiben, was Mindfrei tut, um Fehler zu finden.	Record everything Mindfrei does, to track down errors.
+Entwicklermodus ein/aus	Developer mode on/off
+Protokoll anzeigen	Show log
+Logdatei öffnen	Open log file
+Protokoll	Log
+Entwicklermodus	Developer mode
+Entwicklermodus einschalten	Turn on developer mode
+Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze.	Writes to a log file which button and which shortcut was pressed when, what it triggered, what it did not trigger and why, plus all error messages and crashes.
+Umfang:	Level of detail:
+„Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.	“Everything” also includes queries, intermediate steps and messages from the libraries used. “Problems only” contains errors and everything that was not triggered.
+Bedienung und Befehle	Actions and commands
+Nur Probleme	Problems only
+Texte aus Mindmaps mitschreiben	Include text from mind maps
+Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie.	Off: The log contains only the length of the texts. File names are always included, passwords never.
+Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	The log stays on this computer. Mindfrei does not send it anywhere.
+Logdatei:	Log file:
+Gespeicherte Protokolle:	Saved logs:
+Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Each start creates one file. Mindfrei keeps the 20 most recent.
+{} Dateien, {} MB	{} files, {} MB
+Ordner öffnen	Open folder
+Alte Protokolle löschen	Delete old logs
+Die Logdatei lässt sich nicht schreiben: {}	The log file cannot be written: {}
+Langsam: Ein Bild hat {} ms gedauert	Slow: one frame took {} ms
+Doppelklick	Double-click
+Klick	Click
+Rechtsklick	Right-click
+{} Dateien auf das Fenster gezogen	{} files dropped on the window
+Die Schaltfläche ist gerade ausgegraut	The button is currently grayed out
+Die Anzeige hat sich geändert	The display changed
+Der Klick hat nichts Messbares ausgelöst	The click triggered nothing measurable
+● Protokoll	● Log
+Der Entwicklermodus schreibt mit. Klicken zeigt das Protokoll.	Developer mode is recording. Click to show the log.
+Entwicklermodus ist an: Mindfrei schreibt ein Protokoll	Developer mode is on: Mindfrei is writing a log
+Entwicklermodus ist aus	Developer mode is off
+Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten	No log is running: turn on developer mode first
+Rückfrage	Prompt
+Eingabefeld	Input field
+an	on
+aus	off
+ja	yes
+nein	no
+nichts	nothing
+Schaltfläche ohne Namen	Unnamed button
+Ausgegraute Schaltfläche	Grayed-out button
+Leere Stelle	Empty spot
+Fenster „{}“	“{}” window
+Menü	Menu
+Register {}	{} tab
+Register	Tab
+Statusleiste	Status bar
+Seitenleiste	Side panel
+Programmfenster	Program window
+Beziehung {}	Relationship {}
+Punkt {}	Topic {}
+{} Punkte	{} topics
+Dateibereich	File area
+geschlossen	closed
+Seite der Einstellungen	Settings page
+Schritte für Rückgängig	Undo steps
+Schritte für Wiederholen	Redo steps
+Ausschnitt	Visible area
+Folienleiste	Slide panel
+Text wird bearbeitet	Text is being edited
+Eingabefeld aktiv	Input field active
+Menü offen	Menu open
+Suche	Search
+Export	Export
+Makro-Aufnahme	Macro recording
+Autor	Author
+Fenster geöffnet: {}	Window opened: {}
+Fenster geschlossen: {}	Window closed: {}
+Alle Einträge	All entries
+Bedienung und Wirkung	Actions and effects
+Nur Fehler und nicht Ausgelöstes	Only errors and what was not triggered
+Im Protokoll suchen	Search the log
+Was ist gerade passiert?	What just happened?
+Markierung setzen	Set marker
+Taste	Key
+Befehl	Command
+Ausgelöst	Triggered
+Nicht ausgelöst	Not triggered
+Meldung	Message
+Dateifenster	File dialog
+System	System
+Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}	Log starts: Mindfrei {}, {}, language {}, process {}
+Protokoll endet	Log ends
+noch {} gleichartige	{} more of the same kind
+Map direkt geändert: {}	Map changed directly: {}
+ausgeführt	executed
+ausgeführt, Map unverändert	executed, map unchanged
+abgebrochen	canceled
+Dateien öffnen	Open files
+Ordner wählen	Choose folder
+Datei speichern	Save file
+Mitteilung des Systems	System notification
+Sicherungskopie	Backup copy
+Absturz	Crash
+‹{} Zeichen›	‹{} characters›
+Klicken zeigt nur, was zu dieser Handlung gehört	Click to show only what belongs to this action
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.

@@ -38,3 +38,4 @@ pub mod table;
 pub mod router;
 pub mod templates;
 pub mod theme;
+pub mod watch;

@@ -144,6 +144,7 @@ impl Mindfrei {
             "spell.toggle" => self.spell_check,
             "view.panel" => self.show_panel,
             "view.minimap" => self.minimap,
+            "dev.mode" => self.beh.dev.on,
             "view.slides" => self.slides.open,
             "view.focus" => self.view_root.is_some(),
             "view.darkMode" => self.ui_dark(),

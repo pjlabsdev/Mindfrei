@@ -12,6 +12,15 @@ pub struct Preview {
     inner: Inner,
 }
 
+impl Preview {
+    pub(in crate::app) fn error(&self) -> Option<&str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        return self.inner.error.as_deref();
+        #[cfg(target_arch = "wasm32")]
+        None
+    }
+}
+
 /// Was gezeichnet ist oder wird: Blatt und Bildpunkte.
 #[cfg(not(target_arch = "wasm32"))]
 type Shot = (usize, (u32, u32));

@@ -200,6 +200,7 @@ impl Mindfrei {
                     self.updates.check(&c, false);
                 }
             }
+            other if self.run_dev(other) => {}
             other if self.run_quick(other) => {}
             other if self.run_details(other) => {}
             other if self.run_slides(other) => {}

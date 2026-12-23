@@ -47,6 +47,21 @@ fn title_menu(p: &mut Probe, text: &str) {
     p.frames(vec![], 4);
 }
 
+/// Protokoll des Entwicklermodus mit einigen Handlungen darin.
+fn log(p: &mut Probe) {
+    p.app.beh.dev.on = true;
+    p.frames(vec![], 2);
+    for t in ["Duplizieren", "Fett", "Ansicht", "Gantt", "Mindmap", "Start"] {
+        let (_, texts) = p.frames(vec![], 3);
+        if let Some((r, _)) = texts.iter().find(|(r, s)| s.replace("-\n", "") == t && r.top() < 200.0) {
+            p.click(r.center());
+            p.frames(vec![], 6);
+        }
+    }
+    p.app.exec("node.edit", json!({"id": 999, "newText": "x"}));
+    cmd(p, "dev.log");
+}
+
 /// Rechtsklick auf den Text `t` (leer: freie Stelle der Arbeitsfläche).
 fn right_click(p: &mut Probe, t: &str) {
     let (_, texts) = p.frames(vec![], 3);
@@ -191,6 +206,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Einstellungen 9", |p| options(p, 9)),
     ("Einstellungen 10", |p| options(p, 10)),
     ("Einstellungen 11", |p| options(p, 11)),
+    ("Einstellungen 12", |p| options(p, 12)),
+    ("Einstellungen Entwickler an", |p| {
+        p.app.beh.dev.on = true;
+        options(p, 12)
+    }),
+    ("Protokoll", log),
     ("Rechtsklick Punkt", |p| right_click(p, "A1")),
     ("Rechtsklick Aufgabe", |p| right_click(p, "B1")),
     ("Rechtsklick Zentrum", |p| right_click(p, "Mitte")),
