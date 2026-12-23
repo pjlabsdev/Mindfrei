@@ -66,6 +66,12 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 
 Un doble clic en una pestaña o `⌘F1` oculta y muestra la cinta. Si el ratón se detiene sobre un botón, una indicación explica qué hace y nombra su atajo.
 
+## Cuando una función no está disponible
+
+Los botones grises no están disponibles en ese momento. Su información emergente indica el motivo y, al hacer clic en uno, aparece un aviso en la parte superior del lienzo, por ejemplo «No hay nada seleccionado. Haga clic primero en un tema.» Mindfrei también avisa cuando un tema está bloqueado, cuando un comando no cambia nada o cuando solo ha funcionado en parte de los temas seleccionados. Lo mismo vale para los atajos de teclado y los menús contextuales.
+
+El aviso desaparece solo; la cruz lo cierra al instante y la rueda dentada abre la configuración. En **General › Avisos** puede desactivar los avisos o elegir cuánto tiempo permanecen. La barra de estado muestra el motivo en cualquier caso.
+
 ## KeyTips: todo con el teclado
 
 Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra abre su pestaña y después cada botón muestra su propia letra. `Esc` vuelve un nivel atrás.
@@ -608,7 +614,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); pequeña barra de formato, animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); pequeña barra de formato, animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
 - **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000).
 - **Ortografía:** revisión al escribir y diccionario.
@@ -674,6 +680,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 
 ## Preguntas frecuentes
 
+- **Un botón está gris o no hace nada.** Haga clic en él: un aviso indica el motivo. Si no aparece ninguno, active los avisos en **Archivo › Configuración › General**.
 - **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Inicio › Bloquear**.
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.

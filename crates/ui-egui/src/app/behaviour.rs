@@ -237,6 +237,7 @@ impl Mindfrei {
         let params = if one { json!({"text": t, "as": "one"}) } else { json!({"text": t}) };
         if let Some(v) = self.exec("edit.paste", params) {
             self.status = format!("{} eingefügt", v["inserted"]);
+            self.center_on = Some(self.s.sel);
         }
     }
 

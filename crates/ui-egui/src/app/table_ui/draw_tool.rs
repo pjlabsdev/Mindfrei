@@ -71,6 +71,15 @@ impl Mindfrei {
         }
     }
 
+    /// Was mit dem eingeschalteten Werkzeug zu tun ist; steht oben über der Map.
+    pub(in crate::app) fn table_tool_banner(&self) -> Option<&'static str> {
+        match self.tbl.tool {
+            DrawTool::Off => None,
+            DrawTool::Pen => Some(crate::i18n::tr("Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet")),
+            DrawTool::Eraser => Some(crate::i18n::tr("Radierer: über eine Linie der Tabelle ziehen – Esc beendet")),
+        }
+    }
+
     /// Rechteck im Leeren: neues freies Thema mit einer Zelle dieser Größe.
     fn draw_new_table(&mut self, r: Rect, area: Rect) {
         if r.width() < 14.0 || r.height() < 10.0 {

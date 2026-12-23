@@ -120,9 +120,9 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Gliederung", |ui| {
         column(ui, |ui| {
             for lv in 1..=3 {
-                if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, true).clicked() {
-                    app.exec("view.showLevel", serde_json::json!({"level": lv}));
-                    app.fit_next = true;
+                let id = format!("view.level.{lv}");
+                if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, app.gate(&id)).clicked() {
+                    app.run(&id);
                 }
             }
         });

@@ -99,26 +99,34 @@ impl FieldsDlg {
                 ui.vertical(|ui| {
                     ui.set_width(COLS.iter().map(|c| c.1).sum());
                     table_header(ui, &k, &COLS.map(|(t, w)| (tr(t), w)));
-                    egui::ScrollArea::vertical().id_salt("pj_tb_fields").max_height(250.0).show(ui, |ui| {
+                    // volle Breite: sonst liegt der Rollbalken über den Kästchen der letzten Spalte
+                    egui::ScrollArea::vertical().id_salt("pj_tb_fields").max_height(250.0).auto_shrink([false, true]).show(ui, |ui| {
+                        let left = ui.max_rect().left();
+                        // jede Zelle beginnt unter ihrer Überschrift
+                        let cell = |ui: &mut Ui, col: usize| ui.add_space(left + COLS[..col].iter().map(|c| c.1).sum::<f32>() + 8.0 - ui.cursor().left());
                         ui.spacing_mut().item_spacing.y = 0.0;
                         for (i, row) in self.rows.iter_mut().enumerate() {
                             let bg = reserve(ui);
                             let resp = ui.horizontal(|ui| {
                                 ui.set_height(30.0);
-                                ui.spacing_mut().item_spacing.x = 8.0;
-                                ui.add_space(8.0);
+                                ui.spacing_mut().item_spacing.x = 0.0;
+                                cell(ui, 0);
                                 ui.add_sized([22.0, 22.0], egui::Label::new(RichText::new((i + 1).to_string()).color(k.dim)));
+                                cell(ui, 1);
                                 let a = ui.add(egui::TextEdit::singleline(&mut row.label).desired_width(148.0));
+                                cell(ui, 2);
                                 let b = ui.add(egui::TextEdit::singleline(&mut row.value).desired_width(180.0).hint_text(if i == 0 { "{titel}" } else { "" }));
                                 if a.has_focus() || b.has_focus() {
                                     self.sel = Some(i);
                                 }
                                 let before = (row.span, row.rows);
+                                cell(ui, 3);
                                 crate::app::syslook::combo(("pj_tb_span", i)).width(118.0).selected_text(span_name(row.span)).show_ui(ui, |ui| {
                                     for (s, _) in SPANS {
                                         ui.selectable_value(&mut row.span, s, span_name(s));
                                     }
                                 });
+                                cell(ui, 4);
                                 crate::app::syslook::combo(("pj_tb_rows", i)).width(48.0).selected_text(row.rows.to_string()).show_ui(ui, |ui| {
                                     for r in 1..=TB_ROWS_MAX {
                                         ui.selectable_value(&mut row.rows, r, r.to_string());
@@ -128,7 +136,7 @@ impl FieldsDlg {
                                     self.custom = true;
                                     self.sel = Some(i);
                                 }
-                                ui.add_space(10.0);
+                                cell(ui, 5);
                                 if ui.sys_checkbox(&mut row.big, "").tip(tr("Groß setzen")).changed() {
                                     self.custom = true;
                                     self.sel = Some(i);

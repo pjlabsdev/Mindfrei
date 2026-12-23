@@ -47,7 +47,8 @@ impl Mindfrei {
         crate::app::syslook::field_row(ui, |ui| {
             caption(ui, "Notiz");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let list = pane_menu(ui, tr("Aufzählung")).tip(tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));
+                let some = gate(self.targets().iter().any(|&i| !self.s.map.nodes[i].note.trim().is_empty()), "Die Notiz ist noch leer. Zuerst etwas hineinschreiben, dann werden ihre Zeilen zur Liste.");
+                let list = ui.gated(some, "Aufzählung", |ui| pane_menu(ui, tr("Aufzählung"))).inner.tip(tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));
                 popup(&list).show(|ui| {
                     for (style, label) in LISTS {
                         if ui.button(tr(label)).clicked() {
@@ -130,7 +131,7 @@ impl Mindfrei {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if pane_toggle_icon(ui, false, Icon::ClearFormat).tip_icon(tr("Größe, Farbe, kursiv und unterstrichen wieder wie im Design")).clicked() {
-                    self.exec_sel_or("format.clearChar", "node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}), "Der Text hat keine eigene Formatierung");
+                    self.exec_sel_or("format.clearChar", "node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}), gates::PLAIN);
                 }
             });
         });

@@ -128,7 +128,7 @@ impl Mindfrei {
         let mut steps = Vec::new();
         let next = self.s.map.nodes.len();
         let mut id = self.s.sel;
-        if self.nothing_selected() {
+        if self.no_topic() {
             steps.push(("node.addFloating", json!({})));
             id = next;
         }
@@ -142,9 +142,7 @@ impl Mindfrei {
         if let Some(t) = texts {
             steps.push(("node.table", json!({"id": id, "cells": t.cells, "format": t.fmt.encode()})));
         }
-        if self.exec_steps(crate::i18n::tr("Tabelle einfügen"), steps).is_none() {
-            return None;
-        }
+        self.exec_steps(crate::i18n::tr("Tabelle einfügen"), steps)?;
         self.view = View::Map;
         self.reveal(id);
         self.center_on = Some(id);
@@ -158,7 +156,7 @@ impl Mindfrei {
     pub(in crate::app) fn show_preview(&mut self) -> Option<NodeId> {
         let (rows, cols) = self.tbl.preview.take()?;
         let id = self.s.sel;
-        if self.nothing_selected() {
+        if self.no_topic() {
             return None;
         }
         let n = self.s.map.nodes.get_mut(id).filter(|n| n.alive && n.table.is_none())?;

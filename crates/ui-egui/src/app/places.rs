@@ -86,24 +86,6 @@ fn places_in(home: &Path, xdg: &str) -> Vec<Place> {
     out
 }
 
-/// Zeigt die Datei im Dateimanager des Systems.
-#[cfg(not(target_arch = "wasm32"))]
-pub(super) fn reveal(path: &Path) {
-    if cfg!(test) {
-        return;
-    }
-    #[cfg(target_os = "macos")]
-    let _ = std::process::Command::new("open").arg("-R").arg(path).spawn();
-    #[cfg(target_os = "windows")]
-    {
-        use std::os::windows::process::CommandExt as _;
-        // der Explorer liest den Pfad nur, wenn allein er in Anführungszeichen steht
-        let _ = std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", path.display())).spawn();
-    }
-    #[cfg(all(unix, not(target_os = "macos")))]
-    open_with_system(path.parent().unwrap_or(path));
-}
-
 impl Mindfrei {
     /// Vorgeschlagener Dateiname ohne Endung: wie die Datei heißt, sonst das zentrale Thema.
     pub(super) fn doc_name(&self) -> String {
@@ -119,8 +101,8 @@ impl Mindfrei {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn reveal_file(&mut self) {
-        match &self.s.path {
-            Some(p) => reveal(p),
+        match self.s.path.clone() {
+            Some(p) => self.show_in_folder(&p),
             None => self.refuse(gates::name_of("file.reveal"), gates::NOT_SAVED),
         }
     }

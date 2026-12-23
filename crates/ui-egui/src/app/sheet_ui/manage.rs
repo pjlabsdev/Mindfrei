@@ -72,6 +72,7 @@ impl Manager {
         let is_def = current.as_ref().is_some_and(|t| self.default.as_deref() == Some(t.id.as_str()));
         let r = Dialog::new(tr("Normblatt-Vorlagen")).width(880.0).passive(blocked).button_if("Anwenden", Role::Default, some().and(!blocked, UNDER_ANOTHER)).button_if("Schließen", Role::Cancel, gate(!blocked, UNDER_ANOTHER)).show(ctx, |ui| {
             if blocked {
+                // ohne Hinweis: Die Rückfrage darüber will zuerst eine Antwort
                 ui.disable();
             }
             // Werkzeugleiste

@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// Meldung aller Befehle, die ein gesperrtes Thema unverändert lassen
+pub const LOCKED: &str = "das Thema ist gesperrt (Start › Sperren hebt es auf)";
+
 /// Überträgt das Aussehen von `from` auf `to` (Pinsel „Format übertragen“). Die Schriftgröße wird
 /// in Punkt übernommen, weil die Grundgröße je Ebene verschieden ist; die Astfarbe so, wie sie an
 /// der Quelle sichtbar ist (eigene oder die des Hauptasts).

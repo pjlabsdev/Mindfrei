@@ -128,17 +128,30 @@ impl Mindfrei {
         out
     }
 
+    /// Wie `exec`; bleibt dabei alles, wie es ist, sagt ein Hinweis, warum. `name`: Befehl, der in
+    /// den Hinweis soll.
+    pub(super) fn exec_or(&mut self, name: &str, id: &str, params: serde_json::Value, why: &str) {
+        let before = self.s.revision();
+        if self.exec(id, params).is_some() && self.s.revision() == before {
+            self.no_change(gates::name_of(name), why);
+        }
+    }
+
     fn exec_now(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         // betroffener Punkt für die Meldung über nachgerückte Aufgaben
         let node = params.get("id").and_then(serde_json::Value::as_u64).map_or(self.s.sel, |i| i as usize);
         let before = self.s.revision();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         let sel = self.s.sel;
+        let own = self.names_selected(&params);
+        let ends = |app: &Self| app.sel_arrow.and_then(|i| app.s.map.arrows.get(i)).map(|a| (a.from, a.to, app.s.map.arrows.len()));
+        let arrow = ends(self);
         match self.s.execute(id, params) {
             Ok(v) => {
-                // ein anderer Punkt ist ausgewählt (etwa ein neuer): die übrigen sind es nicht mehr
+                // ein anderer Punkt ist ausgewählt (etwa ein neuer): alles Übrige ist es nicht mehr
                 if self.s.sel != sel {
                     self.multi.clear();
+                    self.sel_arrow = None;
                 }
                 if matches!(id, "node.task" | "task.link") {
                     let own = v.get("to").and_then(serde_json::Value::as_u64).unwrap_or(node as u64);
@@ -148,11 +161,12 @@ impl Mindfrei {
                     }
                 }
                 // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
-                if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.revision() != before {
+                if !id.starts_with("arrow.") && ends(self) != arrow {
                     self.sel_arrow = None;
                 }
-                // ein Befehl hat die Map geändert: den betroffenen Punkt wieder als ausgewählt zeigen
-                if self.s.revision() != before {
+                // der Befehl galt dem ausgewählten Punkt oder hat einen anderen gewählt: zeigen, welcher
+                // es ist. Befehle für die ganze Map lassen eine leere Auswahl leer.
+                if self.s.sel != sel || own && self.s.revision() != before {
                     self.deselected = None;
                 }
                 // Rückgängig über einen Seitenwechsel: Auswahl und Fenster gehören zur alten Seite
@@ -172,6 +186,12 @@ impl Mindfrei {
                 None
             }
         }
+    }
+
+    /// Meint der Befehl ausdrücklich den ausgewählten Punkt?
+    pub(super) fn names_selected(&self, params: &serde_json::Value) -> bool {
+        let sel = Some(self.s.sel as u64);
+        params["id"].as_u64() == sel || params["ids"].as_array().is_some_and(|a| a.iter().any(|v| v.as_u64() == sel))
     }
 
     pub(super) fn handle_requests(&mut self) {

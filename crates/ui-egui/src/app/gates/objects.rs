@@ -4,7 +4,7 @@ use super::*;
 use crate::page::FrameKind;
 
 /// Bild, das nur als Verweis auf eine Datei in der Map steht
-pub(super) fn linked(key: &str) -> bool {
+pub(in crate::app) fn linked(key: &str) -> bool {
     !key.starts_with("data:") && !key.starts_with("clip:") && !key.contains("://")
 }
 
@@ -60,12 +60,12 @@ impl Mindfrei {
     }
 
     fn table_gate(&self, what: &str) -> Gate {
-        if ["insertDialog", "draw", "erase"].contains(&what) || what.starts_with("quick.") {
+        if ["insertDialog", "draw"].contains(&what) || what.starts_with("quick.") {
             return Gate::OPEN;
         }
         if what == "fromTextDialog" {
             let n = &self.s.map.nodes[self.s.sel];
-            return gate(!self.nothing_selected(), NO_TOPIC).and(n.table.is_none(), "Der Punkt hat schon eine Tabelle").and(!n.text.trim().is_empty(), "Der Punkt hat keinen Text");
+            return gate(!self.no_topic(), NO_TOPIC).and(n.table.is_none(), "Der Punkt hat schon eine Tabelle").and(!n.text.trim().is_empty(), "Der Punkt hat keinen Text");
         }
         let Some((id, a)) = self.table_target() else { return Gate::closed(NO_TABLE) };
         let Some(t) = self.table_of(id) else { return Gate::closed(NO_TABLE) };
@@ -77,6 +77,10 @@ impl Mindfrei {
             "splitHere" => gate(cell, CELL).and(a.0 > 0, "Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken."),
             "distributeRows" | "sortDialog" => gate(t.rows() > 1, "Die Tabelle hat nur eine Zeile"),
             "distributeCols" => gate(t.cols() > 1, "Die Tabelle hat nur eine Spalte"),
+            "border.inside" => gate(a.0 < a.2 || a.1 < a.3, "Innere Linien liegen zwischen den Zellen. Dafür zuerst mehrere Zellen markieren."),
+            "border.insideH" => gate(a.0 < a.2, "Diese Linie liegt zwischen zwei Zeilen. Dafür zuerst Zellen untereinander markieren."),
+            "border.insideV" => gate(a.1 < a.3, "Diese Linie liegt zwischen zwei Spalten. Dafür zuerst Zellen nebeneinander markieren."),
+            "recalc" => gate(t.fmt.cells.values().any(|c| c.formula.is_some()), "In der Tabelle steht noch keine Formel"),
             _ => Gate::OPEN,
         }
     }

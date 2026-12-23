@@ -11,6 +11,8 @@ use egui::{Id, Order, Ui};
 
 /// Wie lange ein Hinweis stehen kann (Sekunden); 0 = bis zum Schließen
 pub(super) const TIMES: [(u32, &str); 4] = [(3, "3 Sekunden"), (6, "6 Sekunden"), (12, "12 Sekunden"), (0, "Bis zum Schließen")];
+/// Steht da, wenn eine ausgegraute Schaltfläche keinen Grund nennt; das soll nicht vorkommen.
+pub(super) const NO_REASON: &str = "Dafür fehlt gerade die Voraussetzung";
 /// Dauer ohne eigene Einstellung
 pub(super) const SECS: u32 = 6;
 
@@ -39,6 +41,14 @@ pub(super) struct Notice {
     again: f64,
     /// blendet aus seit
     closing: Option<f64>,
+}
+
+#[cfg(test)]
+impl Notice {
+    /// Sagt er, dass etwas gar nicht geht?
+    pub(super) fn blocked(&self) -> bool {
+        self.kind == Kind::Blocked
+    }
 }
 
 /// Erster Buchstabe groß und ein Punkt am Ende: aus dem Grund wird ein Satz.
@@ -89,11 +99,15 @@ impl Mindfrei {
     }
 
     pub(super) fn tell(&mut self, kind: Kind, what: Option<&str>, why: &str) {
+        // Tasten heißen auf jedem System anders
+        let why = settings::keys_plain(&tr_dyn(why));
         self.status = match what {
-            Some(w) => format!("{}: {}", tr_dyn(w), tr_dyn(why)),
-            None => why.to_string(),
+            Some(w) => format!("{}: {why}", tr_dyn(w)),
+            None => why.clone(),
         };
-        if !self.beh.hints {
+        // abgeschaltet reicht die Statuszeile; ein Fehler erscheint trotzdem, wo es keine gibt
+        let bar = self.backstage.is_none() && !self.zen && self.present.is_none();
+        if !self.beh.hints && (bar || kind != Kind::Failed) {
             return;
         }
         let what = what.map(tr_dyn);
@@ -107,7 +121,7 @@ impl Mindfrei {
             (Kind::Failed, Some(w)) => trf("„{}“ hat nicht geklappt", &[w]),
             (Kind::Failed, None) => tr("Das hat nicht geklappt").to_string(),
         };
-        let why = sentence(&tr_dyn(why));
+        let why = sentence(&why);
         let now = self.ctx.as_ref().map_or(0.0, |c| c.input(|i| i.time));
         let secs = self.hint_time();
         if let Some(n) = self.notice.as_mut().filter(|n| n.closing.is_none() && n.head == head && n.why == why) {
@@ -129,7 +143,7 @@ impl Mindfrei {
     /// Klick auf eine ausgegraute Schaltfläche in diesem Bild.
     pub(super) fn take_refused(&mut self, ctx: &egui::Context) {
         if let Some(Refused { what, why }) = syslook::take_refused(ctx) {
-            self.refuse(what.as_deref(), if why.is_empty() { "Dafür fehlt gerade die Voraussetzung" } else { &why });
+            self.refuse(what.as_deref(), if why.is_empty() { NO_REASON } else { &why });
         }
     }
 
@@ -206,7 +220,7 @@ impl Mindfrei {
 
     /// Steht oben auf der Arbeitsfläche ein Band („Format übertragen: …“, „Fokus: …“)?
     fn mode_banner(&self) -> bool {
-        self.painter_from.is_some() || self.link_pick.is_some() || self.link_from.is_some() || self.view_root.is_some()
+        self.painter_from.is_some() || self.link_pick.is_some() || self.link_from.is_some() || self.view_root.is_some() || self.table_tool_banner().is_some()
     }
 }
 

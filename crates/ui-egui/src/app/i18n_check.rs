@@ -3,6 +3,8 @@
 
 use super::*;
 
+mod core_texts;
+
 /// Häufige deutsche Wörter, die in englischen (und spanischen, portugiesischen, französischen)
 /// Oberflächentexten nicht vorkommen.
 const GERMAN_WORDS: &[&str] = &[

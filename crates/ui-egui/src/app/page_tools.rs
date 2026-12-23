@@ -46,7 +46,7 @@ impl Mindfrei {
                 // ohne Auswahl (oder nur mit dem zentralen Thema) die ganze Map
                 let root = self.s.map.root;
                 let ids: Vec<NodeId> = self.targets().into_iter().filter(|&i| i != root).collect();
-                let p = if ids.is_empty() || self.nothing_selected() { json!({"all": true}) } else { json!({"ids": ids}) };
+                let p = if ids.is_empty() || self.no_topic() { json!({"all": true}) } else { json!({"ids": ids}) };
                 self.align_to_grid(p);
             }
             "grid.alignAll" => self.align_to_grid(json!({"all": true})),
@@ -95,7 +95,8 @@ impl Mindfrei {
         let paper = self.view_theme();
         let mut pick = None;
         let below = self.color_dlg.is_some();
-        let r = Dialog::new(tr("Raster")).passive(below).width(560.0).button("Standardwerte", Role::Aside).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let other = gate(dlg.setup != GridSetup::default() || !dlg.show, "Es sind schon die Standardwerte eingestellt");
+        let r = Dialog::new(tr("Raster")).passive(below).width(560.0).button_if("Standardwerte", Role::Aside, other).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             ui.set_max_width(560.0);
             ui.horizontal_top(|ui| {
                 ui.vertical(|ui| {

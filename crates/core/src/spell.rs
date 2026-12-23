@@ -313,7 +313,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 let with = str_param(p, "with").ok_or("`with` fehlt")?;
                 let at = p.get("at").and_then(Json::as_u64).ok_or("`at` fehlt")? as usize;
                 if s.map.nodes[id].locked() {
-                    return Err("der Punkt ist gesperrt".into());
+                    return Err(crate::engine::LOCKED.into());
                 }
                 let n = &mut s.map.nodes[id];
                 let t = if str_param(p, "field") == Some("note") { &mut n.note } else { &mut n.text };

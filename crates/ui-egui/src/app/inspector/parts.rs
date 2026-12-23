@@ -135,6 +135,21 @@ pub(super) fn colors(ui: &mut Ui, n: usize, add: impl FnOnce(&mut Ui)) {
     ui.add_space(4.0);
 }
 
+/// Mitte der leeren Seitenleiste: Symbol, was fehlt, und was man tun kann (deutsche Schlüssel).
+pub(super) fn empty(ui: &mut Ui, title: &str, text: &str) {
+    let k = Tok::palette(ui.visuals().dark_mode);
+    ui.add_space(48.0);
+    ui.vertical_centered(|ui| {
+        let (r, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
+        icons::paint(ui.painter(), r, Icon::Selection, k.dim, k.accent);
+        ui.add_space(8.0);
+        ui.label(RichText::new(crate::i18n::tr(title)).font(FontId::new(14.0, draw::ui_bold())).color(k.text));
+        ui.add_space(4.0);
+        ui.set_max_width(230.0);
+        ui.label(RichText::new(crate::i18n::tr(text)).size(12.5).color(k.dim));
+    });
+}
+
 /// Kleine graue Beschriftung über einem Feld.
 pub(super) fn caption(ui: &mut Ui, text: &str) {
     let k = Tok::palette(ui.visuals().dark_mode);

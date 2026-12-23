@@ -106,12 +106,17 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         panel(p)
     }),
     ("Seitenleiste Beziehung", |p| {
-        p.app.sel_arrow = Some(0);
+        p.app.pick_arrow(0);
         panel(p)
     }),
-    ("Seitenleiste Map", |p| {
-        p.app.deselected = Some(p.app.s.sel);
+    ("Seitenleiste ohne Auswahl", |p| {
+        p.app.deselect();
         panel(p)
+    }),
+    ("Hinweis", |p| {
+        p.app.deselect();
+        p.app.run("node.bold");
+        p.frames(vec![], 4);
     }),
     ("Seitenleiste Schriftkopf", |p| {
         sheet(p);
@@ -411,8 +416,8 @@ fn try_path(setup: Setup, path: &[Pos2]) -> Outcome {
     for (depth, &at) in path.iter().enumerate() {
         let base = p.still();
         let (_, texts) = p.frames(vec![], 1);
-        let ts = p.targets();
-        let Some(t) = ts.iter().filter(|t| t.rect.contains(at)).max_by_key(|t| t.layer.order as u8).cloned() else {
+        let ts = p.all_targets();
+        let Some(t) = buttons::topmost(&ts, at) else {
             o.name.push_str(" (übersprungen)");
             return o;
         };
@@ -420,6 +425,7 @@ fn try_path(setup: Setup, path: &[Pos2]) -> Outcome {
         o.name = if o.name.is_empty() { n } else { format!("{} › {n}", o.name) };
         let before = (xml(&p), p.app.s.undo.len());
         let status = p.app.status.clone();
+        p.app.notice = None;
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
         p.outside.clear();
         native::take_requests();
@@ -434,8 +440,14 @@ fn try_path(setup: Setup, path: &[Pos2]) -> Outcome {
             }
             p.still();
             p.frames(vec![], 1);
-            let popups: Vec<Target> = p.targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
+            let popups: Vec<Target> = p.all_targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
             let mut bad = Vec::new();
+            if t.grey && !p.said_why() {
+                bad.push("grau ohne Grund".into());
+            }
+            if t.grey && xml(&p) != before.0 {
+                bad.push("ausgegraut, ändert aber etwas".into());
+            }
             // Textfeld: etwas eintippen und das Feld verlassen
             if p.ctx.egui_wants_keyboard_input() && p.app.edit.is_none() {
                 p.frames(vec![egui::Event::Text("12".into())], 3);
@@ -486,16 +498,17 @@ fn every_surface_does_something() {
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some((name, setup)) = list.get(i) else { break };
                 let t0 = std::time::Instant::now();
-                let Ok(targets) = std::panic::catch_unwind(|| {
+                let Ok((targets, files)) = std::panic::catch_unwind(|| {
                     let mut p = start(*setup);
                     p.still();
                     p.frames(vec![], 1);
-                    p.targets()
+                    // im Bereich „Datei“ wirkt die Titelleiste anders als über der Arbeitsfläche
+                    (p.all_targets(), p.app.backstage.is_some())
                 }) else {
                     log.lock().unwrap().push(format!("AUFBAU {name}"));
                     continue;
                 };
-                let targets: Vec<Target> = targets.into_iter().filter(|t| !base.contains(&key(t))).collect();
+                let targets: Vec<Target> = targets.into_iter().filter(|t| files || !base.contains(&key(t))).collect();
                 let mut clicks = 0;
                 let mut note = |o: &Outcome| {
                     clicks += 1;

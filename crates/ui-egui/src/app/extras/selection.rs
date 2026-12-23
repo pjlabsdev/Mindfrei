@@ -57,6 +57,7 @@ impl Mindfrei {
         }
         self.flush_cell();
         self.flush_date();
+        let before = self.s.revision();
         let r = self.s.execute_each(ids, id, params);
         self.sync_cell();
         self.s.fix_selection();
@@ -64,7 +65,10 @@ impl Mindfrei {
         self.run_search();
         match r {
             Ok((n, left)) => {
-                self.status = if n == 1 { "1 Punkt geändert".into() } else { format!("{n} Punkte geändert") };
+                // stand der gewählte Wert schon überall, ist auch nichts geändert
+                if self.s.quiet || self.s.revision() != before {
+                    self.status = if n == 1 { "1 Punkt geändert".into() } else { format!("{n} Punkte geändert") };
+                }
                 if let Some(e) = left {
                     let (what, why) = notice::split_error(&e);
                     self.left_out(what.unwrap_or(id), ids.len() - n, ids.len(), why);
@@ -197,7 +201,8 @@ impl Mindfrei {
             }
             Some(LinkTarget::File(p)) if p.exists() => {
                 self.status = crate::i18n::trf("Link geöffnet: {}", &[&p.display()]);
-                crate::app::render::open_with_system(&p);
+                #[cfg(not(target_arch = "wasm32"))]
+                self.open_outside(&p);
             }
             Some(LinkTarget::File(p)) => self.refuse(OPEN, &crate::i18n::trf("Datei nicht gefunden: {}", &[&p.display()])),
             None => self.refuse(OPEN, gates::NO_LINK),

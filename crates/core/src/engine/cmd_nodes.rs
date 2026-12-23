@@ -97,7 +97,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let id = s.target(p)?;
             // Text eines gesperrten Themas bleibt wie bei node.edit unverändert
             if p.get("newText").is_some() && s.map.nodes[id].locked() {
-                return Err("das Thema ist gesperrt (Start › Sperren hebt es auf)".into());
+                return Err(LOCKED.into());
             }
             let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];

@@ -177,7 +177,9 @@ impl Mindfrei {
                         self.board.focus_idea = false;
                     }
                     let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                    if (enter || crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Hinzufügen")).tip(crate::i18n::tr("Idee in die gewählte Gruppe legen")).clicked()) && !self.board.idea.trim().is_empty() {
+                    let written = gate(!self.board.idea.trim().is_empty(), "Zuerst links eine Idee eintippen");
+                    let add = ui.gated(written.clone(), "Hinzufügen", |ui| crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Hinzufügen"))).inner;
+                    if (add.tip(crate::i18n::tr("Idee in die gewählte Gruppe legen")).clicked() || enter) && written.open() {
                         let group = self.board.group.map(|g| json!(g)).unwrap_or(Json::Null);
                         act.push(("brainstorm.idea", json!({"text": self.board.idea.trim(), "group": group})));
                         self.board.idea.clear();

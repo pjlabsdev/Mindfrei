@@ -315,7 +315,7 @@ impl Mindfrei {
         }
         if !can_edit {
             // Gantt/Präsentation: keine Bearbeitung per Tastatur
-        } else if self.nothing_selected() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
+        } else if self.no_topic() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.keys_without_topic(ctx);
         } else if plain(Key::Tab) || plain(Key::Insert) {
             self.add_child();
@@ -328,11 +328,7 @@ impl Mindfrei {
         } else if plain(Key::F2) {
             self.run("node.edit");
         } else if plain(Key::Delete) || plain(Key::Backspace) {
-            if let Some(i) = self.sel_arrow.take() {
-                self.exec("arrow.remove", json!({"index": i}));
-            } else {
-                self.run("node.delete");
-            }
+            self.run("node.delete");
         } else if plain(Key::Space) {
             self.run("node.fold");
         } else if plain(Key::Escape) {

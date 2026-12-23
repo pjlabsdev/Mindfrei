@@ -195,7 +195,10 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     let d = app.s.map.depth(id);
                     let n = &app.s.map.nodes[id];
                     use crate::i18n::trf;
-                    let mut parts = vec![trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()]), trf("Punkte: {}", &[&app.s.map.count()])];
+                    let mut parts = vec![trf("Punkte: {}", &[&app.s.map.count()])];
+                    if !app.no_topic() {
+                        parts.splice(0..0, [trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()])]);
+                    }
                     if !app.review.found.is_empty() {
                         parts.insert(0, trf("Treffer: {}", &[&app.review.found.len()]));
                     }

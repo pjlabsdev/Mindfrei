@@ -64,7 +64,13 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
-Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Hinweis, was er tut, und nennt sein Tastenkürzel.
+Ein Doppelklick auf ein Register oder `⌘F1` blendet das Menüband aus und wieder ein. Fährt die Maus über einen Knopf, erklärt ein Infotext, was er tut, und nennt sein Tastenkürzel.
+
+## Wenn eine Funktion gerade nicht geht
+
+Graue Knöpfe gehen im Moment nicht. Ihr Infotext nennt den Grund, und nach einem Klick darauf erscheint oben über der Arbeitsfläche ein Hinweis, zum Beispiel „Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.“ Ebenso meldet sich Mindfrei, wenn ein Punkt gesperrt ist, wenn ein Befehl hier nichts ändert oder nur bei einem Teil der ausgewählten Punkte ging. Das gilt auch für Tastenkürzel und Rechtsklick-Menüs.
+
+Der Hinweis verschwindet von selbst; das Kreuz schließt ihn sofort, das Zahnrad öffnet die Einstellungen. Unter **Allgemein › Hinweise** schalten Sie die Hinweise ab oder legen fest, wie lange sie stehen bleiben. In der Statusleiste steht der Grund trotzdem.
 
 ## KeyTips: alles mit der Tastatur
 
@@ -608,7 +614,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste, Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste, Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
 - **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000).
 - **Rechtschreibung:** Prüfung beim Schreiben und Wörterbuch.
@@ -674,6 +680,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 
 ## Häufige Fragen
 
+- **Ein Knopf ist grau oder tut nichts.** Klicken Sie darauf: Ein Hinweis nennt den Grund. Erscheint keiner, schalten Sie die Hinweise unter **Datei › Einstellungen › Allgemein** ein.
 - **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Start › Sperren** noch einmal klicken.
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.

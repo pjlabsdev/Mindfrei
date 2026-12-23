@@ -90,6 +90,8 @@ mod canvas;
 mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
+#[cfg(not(target_arch = "wasm32"))]
+mod outside;
 mod render;
 mod welcome;
 mod fonts_rt;
@@ -509,6 +511,8 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod effect_tests;
 #[cfg(test)]
 mod line_tests;
 #[cfg(test)]

@@ -11,7 +11,6 @@ use crate::app::syslook::CM;
 
 pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = &app.s.map.nodes[app.s.sel];
-    let shadow = Frame::of(n).shadow;
     let style = imaging::style_of(n);
 
     group(ui, k, "Bild", |ui| {
@@ -67,7 +66,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             picture_shape_button(app, ui, k);
             picture_frame_button(app, ui, k);
-            if small(ui, k, Icon::Floating, "Schatten", "Weicher Schatten unter dem Bild", shadow, app.gate("image.shadow")).clicked() {
+            if small(ui, k, Icon::Floating, "Schatten", "Weicher Schatten unter dem Bild", app.is_on("image.shadow"), app.gate("image.shadow")).clicked() {
                 app.run("image.shadow");
             }
         });

@@ -9,7 +9,7 @@ pub(in crate::app) fn case_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     crate::app::syslook::popup(&cc).show(|ui| {
         for (mode, label) in [("sentence", "Satzanfang groß."), ("lower", "kleinbuchstaben"), ("upper", "GROSSBUCHSTABEN"), ("title", "Ersten Buchstaben Groß"), ("toggle", "gROSS/kLEIN umkehren")] {
             if ui.button(crate::i18n::tr(label)).clicked() {
-                app.exec_sel("node.changeCase", serde_json::json!({"mode": mode}));
+                app.run(&format!("node.case.{mode}"));
             }
         }
     });

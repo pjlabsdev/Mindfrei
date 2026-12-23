@@ -131,6 +131,7 @@ impl Mindfrei {
             self.s.sel = main;
             self.multi = copies.into_iter().filter(|&c| c != main).collect();
             self.sanitize_ids();
+            self.center_on = Some(main);
         }
     }
 
@@ -183,8 +184,10 @@ impl Mindfrei {
             let key = KEYS.iter().find(|(k, _)| i.modifiers.is_none() && i.key_pressed(*k)).map(|k| k.1);
             key.or_else(|| i.events.iter().any(|e| matches!(e, egui::Event::Text(t) if !t.trim().is_empty())).then_some("Text ändern"))
         });
-        if what.is_some() {
-            self.refuse(what, gates::NO_TOPIC);
+        match what {
+            Some("Löschen") if self.picked_arrow().is_some() => self.run("node.delete"),
+            Some(_) => self.refuse(what, self.why_no_topic()),
+            None => {}
         }
     }
 }

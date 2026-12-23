@@ -71,7 +71,7 @@ impl Mindfrei {
                         ui.painter().text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr("Vorschau"), FontId::proportional(13.0), k.dim);
                     }
                     Err(e) => {
-                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, e, FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
+                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr_dyn(e), FontId::proportional(13.0), Color32::from_rgb(200, 60, 50));
                     }
                 }
             });

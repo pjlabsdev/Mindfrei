@@ -106,7 +106,7 @@ impl Mindfrei {
                 if let Some(p) = place {
                     job.append(&format!("\n{p}"), 0.0, dim);
                 }
-                if card(ui, k, h.id == self.s.sel && !self.nothing_selected(), job).clicked() {
+                if card(ui, k, h.id == self.s.sel && !self.no_topic(), job).clicked() {
                     pick = Some(h.id);
                 }
             }

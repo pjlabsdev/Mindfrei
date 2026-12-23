@@ -191,7 +191,7 @@ impl Mindfrei {
     /// Lage des Auswahlrahmens, solange er unterwegs ist (Bildschirm), sonst `None`.
     pub(in crate::app) fn ring_flow(&mut self, ctx: &Context, layout: &Layout, origin: egui::Pos2, z: f32) -> Option<(egui::Rect, f32)> {
         let id = self.s.sel;
-        let here = layout.get(id).filter(|_| !self.nothing_selected() && z > 0.0).map(|p| {
+        let here = layout.get(id).filter(|_| !self.no_topic() && z > 0.0).map(|p| {
             let r = egui::Rect::from_min_size(origin + egui::vec2(p.rect.x, p.rect.y) * z, egui::vec2(p.rect.w, p.rect.h) * z);
             crate::app::draw::ring(p, r)
         });

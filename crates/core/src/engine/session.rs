@@ -101,7 +101,7 @@ impl Session {
         let target = self.target(params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
         if crate::more::LOCK_GUARDED.contains(&id) && crate::more::locked_in(&self.map, target, matches!(id, "node.delete" | "edit.cut")) {
-            return Err(format!("{id}: das Thema ist gesperrt (Start › Sperren hebt es auf)"));
+            return Err(format!("{id}: {LOCKED}"));
         }
         Ok((spec, target))
     }

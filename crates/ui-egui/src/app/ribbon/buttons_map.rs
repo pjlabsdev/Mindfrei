@@ -191,7 +191,7 @@ pub(in crate::app) fn sheet_pages_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     };
     let b = small_menu(ui, k, Icon::Paper, label, tip, false, true);
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(220.0);
+        ui.set_width(220.0);
         for (pg, id, name) in TbPages::ALL {
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), "", tb.pages == pg, true).clicked() && tb.pages != pg {
                 app.exec("style.paper", serde_json::json!({"titleBlock": {"pages": id}}));
@@ -205,7 +205,7 @@ pub(in crate::app) fn sheet_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     let now = app.page_setup().title_block.size_pct;
     let b = small_menu(ui, k, Icon::Zoom, "Größe", crate::app::sheet_ui::TB_SIZE_TIP, false, true);
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(200.0);
+        ui.set_width(200.0);
         for (pct, name) in crate::page::TB_SIZES {
             let on = (now - pct).abs() < 0.5;
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), &format!("{pct:.0} %"), on, true).clicked() && !on {
@@ -222,7 +222,7 @@ pub(in crate::app) fn placeholder_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     let sel = app.tb_sel.filter(|&i| i < tb.fields.len());
     let ph = small_menu(ui, k, Icon::Placeholder, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, app.gate("menu.placeholder"));
     crate::app::syslook::popup(&ph).show(|ui| {
-        ui.set_min_width(300.0);
+        ui.set_width(300.0);
         for (f, tip) in HEADER_FIELDS {
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(tip), f, false, true).clicked() {
                 if let Some(e) = app.tb_edit.as_mut() {
@@ -242,7 +242,7 @@ pub(in crate::app) fn field_width_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     let cur = sel.and_then(|i| tb.spans().get(i).copied());
     let b = small_menu(ui, k, Icon::TopicSize, "Breite", "Breite des gewählten Felds im Schriftkopf", false, app.gate("menu.fieldWidth"));
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(200.0);
+        ui.set_width(200.0);
         for (span, name) in SPANS {
             if office::menu_row(ui, k, Lead::Span(span), crate::i18n::tr(name), &format!("{span}/12"), cur.is_some_and(|c| c.span == span), true).clicked() {
                 if let Some(i) = sel {

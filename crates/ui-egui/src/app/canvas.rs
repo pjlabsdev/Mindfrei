@@ -287,7 +287,7 @@ impl Mindfrei {
             z,
             // beim Ziehen der ganzen Map wandert nur die Zeichnung, Blatt und Raster bleiben
             origin: origin + self.drag_map.unwrap_or_default() * z,
-            selected: (!self.nothing_selected()).then_some(self.s.sel),
+            selected: (!self.no_topic()).then_some(self.s.sel),
             multi: &self.multi,
             images: &self.images,
             clip: Some(area),
@@ -367,6 +367,8 @@ impl Mindfrei {
             Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[src].text.lines().next().unwrap_or("")]))
         } else if let Some(from) = self.link_from {
             Some(crate::i18n::trf("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[from].text.lines().next().unwrap_or("")]))
+        } else if let Some(t) = self.table_tool_banner() {
+            Some(t.to_string())
         } else {
             self.view_root.map(|r| crate::i18n::trf("Fokus: „{}“ – Esc oder Ansicht › Fokus beendet", &[&self.s.map.nodes[r].text.lines().next().unwrap_or("")]))
         };
@@ -438,8 +440,8 @@ impl Mindfrei {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
                     if let Some(to) = hit_node(pos).filter(|&to| to != from) {
-                        if let Some(v) = self.exec("arrow.add", json!({"from": from, "to": to})) {
-                            self.sel_arrow = v["index"].as_u64().map(|i| i as usize);
+                        if let Some(i) = self.exec("arrow.add", json!({"from": from, "to": to})).and_then(|v| v["index"].as_u64()) {
+                            self.pick_arrow(i as usize);
                             self.show_panel = true;
                         }
                     }
@@ -474,18 +476,11 @@ impl Mindfrei {
                 } else if let Some((id, kind)) = label_under {
                     self.start_label_edit(id, kind);
                 } else if let Some(i) = arrow_under {
-                    self.commit_edit();
-                    self.sel_arrow = Some(i);
+                    self.pick_arrow(i);
                     self.show_panel = true;
                 } else {
-                    self.commit_edit();
-                    self.sel_arrow = None;
-                    self.multi.clear();
+                    self.deselect();
                     self.painter_from = None;
-                    // Klick ins Leere hebt die Auswahl auf; Befehle aus dem Menüband gelten dann dem zentralen Thema
-                    self.s.sel = self.s.map.root;
-                    self.deselected = Some(self.s.sel);
-                    self.mini_hidden_for = Some(self.s.sel);
                 }
             }
         }
@@ -496,8 +491,7 @@ impl Mindfrei {
                 let arrow = arrow_menu.or(arrow_under).filter(|_| node.is_none());
                 self.ctx_on_arrow = arrow.is_some();
                 if let Some(i) = arrow {
-                    self.commit_edit();
-                    self.sel_arrow = Some(i);
+                    self.pick_arrow(i);
                 }
                 match node {
                     Some(id) => {

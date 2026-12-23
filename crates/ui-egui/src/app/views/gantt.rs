@@ -102,6 +102,9 @@ impl Mindfrei {
                 ui.add_space(6.0);
             }
             if rows.is_empty() {
+                if std::mem::take(&mut self.gantt_view.go_today) {
+                    self.no_change(gates::name_of("view.ganttGoToday"), "Noch keine Aufgaben mit Datum");
+                }
                 ui.add_space(40.0);
                 ui.vertical_centered(|ui| {
                     ui.label(RichText::new(crate::i18n::tr("Noch keine Aufgaben mit Datum")).size(18.0).color(k.text));
@@ -160,9 +163,16 @@ impl Mindfrei {
         }
         let mut scroll = egui::ScrollArea::both().auto_shrink([false, false]);
         if std::mem::take(&mut self.gantt_view.go_today) {
-            if let Some(today) = today_days() {
-                let half = (ui.available_width() - name_w) / 2.0;
-                self.gantt_view.scroll_x = Some(((today - min) as f32 * day_w - half).max(0.0));
+            match today_days() {
+                Some(today) if (min..max).contains(&today) => {
+                    let half = (ui.available_width() - name_w) / 2.0;
+                    self.gantt_view.scroll_x = Some(((today - min) as f32 * day_w - half).max(0.0));
+                }
+                Some(today) => {
+                    let why = if today < min { "Der ganze Plan liegt nach dem heutigen Tag" } else { "Der ganze Plan liegt vor dem heutigen Tag" };
+                    self.no_change(gates::name_of("view.ganttGoToday"), why);
+                }
+                None => {}
             }
         }
         if let Some(x) = self.gantt_view.scroll_x.take() {

@@ -80,6 +80,8 @@ impl Mindfrei {
                 Part::Font => now.use_cell(&self.format_node(), self.s.map.depth(self.s.sel)),
                 Part::Topic => {}
             }
+        } else if self.targets().iter().any(|&i| crate::more::scriptable(&self.s.map.nodes[i].text)) {
+            now.no_script = None;
         }
         self.details = Some(Details::Topic(part, now.clone(), now));
         true

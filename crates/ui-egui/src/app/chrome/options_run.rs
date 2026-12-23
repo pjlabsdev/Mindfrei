@@ -10,6 +10,7 @@ impl Mindfrei {
     pub(in crate::app) fn run_option(&mut self, id: &str) -> bool {
         let Some(what) = action(id) else { return false };
         match what {
+            Do::Sel(cmd @ "node.changeCase", p) => self.exec_sel_or(id, cmd, p.clone(), "Der Text ist schon so geschrieben"),
             Do::Sel(cmd, p) => self.exec_sel(cmd, p.clone()),
             Do::Map(cmd, p) => {
                 self.commit_edit();
@@ -124,7 +125,7 @@ impl Mindfrei {
                 } else if let Some(which) = id.strip_prefix("table.border.") {
                     if self.has_table(id) {
                         let line = self.tbl.line.clone();
-                        self.exec_cells("table.border", json!({"which": which, "line": line.kind.id(), "width": line.width, "color": line.color}));
+                        self.cells_or(id, "table.border", json!({"which": which, "line": line.kind.id(), "width": line.width, "color": line.color}), "Die Zellen haben schon diese Linien");
                     }
                 } else if let Some(key) = id.strip_prefix("table.option.") {
                     if self.has_table(id) {

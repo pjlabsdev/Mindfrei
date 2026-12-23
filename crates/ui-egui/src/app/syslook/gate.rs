@@ -37,7 +37,7 @@ impl Gate {
         match self.reason().filter(|w| !w.is_empty()) {
             None => text.to_string(),
             Some(w) => {
-                let w = trf("Geht gerade nicht: {}", &[&tr_dyn(w)]);
+                let w = trf("Geht gerade nicht: {}", &[&crate::app::settings::keys_plain(&tr_dyn(w))]);
                 if text.is_empty() { w } else { format!("{text}\n\n{w}") }
             }
         }
@@ -94,8 +94,27 @@ fn note(ctx: &Context, what: Option<String>, g: &Gate) {
     }
 }
 
+/// Alles Ausgegraute aus dem letzten Bild, auch Schaltflächen, die sich selbst zeichnen und für
+/// egui deshalb keine ausgegrauten Bedienelemente sind.
+#[cfg(test)]
+pub fn grey(ctx: &Context) -> Vec<(egui::Rect, egui::LayerId)> {
+    let (pass, list): (u64, Vec<_>) = ctx.data(|d| d.get_temp(slot().with("grau"))).unwrap_or_default();
+    if pass + 1 == ctx.cumulative_pass_nr() { list } else { Vec::new() }
+}
+
 /// Ein Klick auf `r`, solange es nicht geht: den Grund für den Hinweis merken.
 pub fn refuse_click(r: &Response, what: Option<String>, g: &Gate) {
+    #[cfg(test)]
+    if !g.open() {
+        let now = r.ctx.cumulative_pass_nr();
+        r.ctx.data_mut(|d| {
+            let (pass, list) = d.get_temp_mut_or_default::<(u64, Vec<_>)>(slot().with("grau"));
+            if *pass != now {
+                (*pass, *list) = (now, Vec::new());
+            }
+            list.push((r.interact_rect, r.layer_id));
+        });
+    }
     if !g.open() && r.contains_pointer() && r.ctx.input(|i| i.pointer.primary_clicked()) {
         note(&r.ctx, what, g);
     }

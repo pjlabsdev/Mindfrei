@@ -96,7 +96,7 @@ fn image_ids(s: &crate::engine::Session, p: &Json, clip: bool) -> Result<Vec<usi
         return Err("kein Punkt mit Bild ausgewählt".into());
     }
     if ids.iter().any(|&i| s.map.nodes[i].locked()) {
-        return Err("der Punkt ist gesperrt".into());
+        return Err(crate::engine::LOCKED.into());
     }
     Ok(ids)
 }
@@ -132,7 +132,7 @@ pub fn specs() -> Vec<CommandSpec> {
                     Some(v) => Some(v.as_str().and_then(parse_aspect).ok_or("aspect: Seitenverhältnis wie \"16:9\"")?),
                 };
                 if rotate == 0 && !fh && !fv && crop.is_none() && aspect.is_none() {
-                    return Err("nichts zu tun: rotate, flipH, flipV, crop oder aspect angeben".into());
+                    return Err("nichts zu tun: `rotate`, `flipH`, `flipV`, `crop` oder `aspect` angeben".into());
                 }
                 #[cfg(not(target_arch = "wasm32"))]
                 {

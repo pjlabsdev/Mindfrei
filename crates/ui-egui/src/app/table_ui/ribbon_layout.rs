@@ -10,10 +10,10 @@ use crate::i18n::tr;
 use egui::Ui;
 use mindfrei_core::table::{HAlign, VAlign, HEIGHT_RANGE, WIDTH_RANGE};
 
-fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, width: f32, items: &[(Icon, &str, &str, bool)]) {
+fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, width: f32, items: &[(Icon, &str, &str)]) {
     ui.set_min_width(width);
-    for (icon, label, id, ok) in items {
-        if item(ui, k, *icon, label, *ok).clicked() {
+    for (icon, label, id) in items {
+        if item(ui, k, *icon, label, app.gate(id)).clicked() {
             app.run(id);
             ui.close();
         }
@@ -192,20 +192,20 @@ fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, ran
 pub(in crate::app) fn table_select_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let s = small_menu(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
     crate::app::syslook::popup(&s).show(|ui| {
-        menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
+        menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell"), (Icon::Selection, "Spalte auswählen", "table.selectCol"), (Icon::Selection, "Zeile auswählen", "table.selectRow"), (Icon::Selection, "Tabelle auswählen", "table.selectTable")])
     });
 }
 
 pub(in crate::app) fn table_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
     crate::app::syslook::popup(&d).show(|ui| {
-        menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
+        menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog"), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols"), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows"), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable")])
     });
 }
 
 pub(in crate::app) fn table_fit_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
     crate::app::syslook::popup(&f).show(|ui| {
-        menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
+        menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content"), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window"), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed")])
     });
 }

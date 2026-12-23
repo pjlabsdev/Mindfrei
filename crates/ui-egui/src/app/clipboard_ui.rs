@@ -58,16 +58,18 @@ impl Mindfrei {
     }
 
     pub(super) fn cut(&mut self) {
-        self.copy_or_cut("edit.cut", json!({}));
-        self.multi.clear();
+        if self.copy_or_cut("edit.cut", json!({})) {
+            self.multi.clear();
+        }
     }
 
-    fn copy_or_cut(&mut self, cmd: &str, mut params: serde_json::Value) {
+    /// Ergebnis: ob es ging
+    fn copy_or_cut(&mut self, cmd: &str, mut params: serde_json::Value) -> bool {
         self.commit_edit();
         if !self.multi.is_empty() {
             params["ids"] = json!(self.targets());
         }
-        let Some(v) = self.exec(cmd, params) else { return };
+        let Some(v) = self.exec(cmd, params) else { return false };
         self.clip.image = None;
         self.status = if cmd == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
         #[cfg(not(target_arch = "wasm32"))]
@@ -77,7 +79,7 @@ impl Mindfrei {
             if let Some(ctx) = &self.ctx {
                 ctx.copy_image(img);
             }
-            return;
+            return true;
         }
         if let Some(t) = v["text"].as_str() {
             self.last_copy = t.to_string();
@@ -85,6 +87,7 @@ impl Mindfrei {
                 ctx.copy_text(t.to_string());
             }
         }
+        true
     }
 
     /// Bildpunkte eines eingebetteten oder verknüpften Bilds (Cliparts und Webadressen: keine).
@@ -193,6 +196,7 @@ impl Mindfrei {
                 let how = how.unwrap_or(self.beh.paste_own.id());
                 if let Some(v) = self.exec("edit.paste", json!({"as": how})) {
                     self.status = format!("{} eingefügt", v["inserted"]);
+                    self.center_on = Some(self.s.sel);
                 }
             }
             Some(Pasted::Text(t)) => match self.beh.paste_text {
@@ -225,6 +229,7 @@ impl Mindfrei {
                     let child = self.beh.paste_image == behaviour::PasteImage::Child;
                     if self.exec("edit.pasteImage", json!({"file": uri, "child": child})).is_some() {
                         self.status = "Bild eingefügt".into();
+                        self.center_on = Some(self.s.sel);
                     }
                 }
                 Err(e) => self.failed(&e),

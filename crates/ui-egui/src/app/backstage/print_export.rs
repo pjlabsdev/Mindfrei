@@ -227,19 +227,19 @@ fn preview_column(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, paged: bool) {
 }
 
 /// Was gerade entstanden ist, mit dem Weg dorthin.
-fn exported(app: &Mindfrei, ui: &mut Ui, k: &Tok) {
+fn exported(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     #[cfg(not(target_arch = "wasm32"))]
-    if let Some(p) = &app.exported {
+    if let Some(p) = app.exported.clone() {
         ui.add_space(10.0);
         let name = p.file_name().unwrap_or_default().to_string_lossy();
         ui.add(egui::Label::new(RichText::new(crate::i18n::trf("Erstellt: {}", &[&name])).color(k.text)).truncate()).tip(p.display().to_string());
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             if ui.button(crate::i18n::tr("Datei öffnen")).clicked() {
-                open_with_system(p);
+                app.open_outside(&p);
             }
             if ui.button(crate::i18n::tr("Im Ordner zeigen")).clicked() {
-                crate::app::places::reveal(p);
+                app.show_in_folder(&p);
             }
         });
     }

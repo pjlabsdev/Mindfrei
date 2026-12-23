@@ -22,15 +22,20 @@ impl Mindfrei {
             "image.flipH" => self.exec_sel("image.transform", json!({"flipH": true})),
             "image.flipV" => self.exec_sel("image.transform", json!({"flipV": true})),
             "image.shadow" => {
-                let on = mindfrei_core::imaging::Frame::of(&self.s.map.nodes[self.s.sel]).shadow;
+                let on = self.is_on(id);
                 self.exec_sel("image.frame", json!({"shadow": !on}));
             }
             "image.reset" => self.exec_sel("image.reset", json!({})),
             "image.compress" => self.compress_picture(1200),
-            "image.remove" => self.exec_sel("node.image", json!({"file": null})),
+            "image.remove" => {
+                self.commit_edit();
+                self.img_live = None;
+                self.exec_for(&self.meant(id), "node.image", json!({"file": null}));
+            }
             "image.embed" => {
-                let key = self.s.map.nodes[self.s.sel].image.clone();
-                self.exec("node.image", json!({"id": self.s.sel, "file": key}));
+                let key = |i: NodeId| self.s.map.nodes[i].image.as_deref().filter(|k| gates::linked(k));
+                let steps = self.targets().into_iter().filter_map(|i| Some(("node.image", json!({"id": i, "file": key(i)?})))).collect();
+                self.run_steps(id, steps);
             }
             "image.copy" => self.copy_picture(),
             "image.saveAs" => self.save_picture(),
@@ -164,7 +169,7 @@ impl Mindfrei {
         });
         ui.separator();
         if icon_item(ui, Icon::Delete, "Bild entfernen", true).clicked() {
-            self.exec_sel("node.image", json!({"file": null}));
+            self.run("image.remove");
             ui.close();
         }
     }

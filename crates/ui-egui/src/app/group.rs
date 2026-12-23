@@ -77,7 +77,7 @@ impl Mindfrei {
     /// Eingerastet? Bei mehreren Punkten nur, wenn es für alle gilt (wie in Word); steht die
     /// Einfügemarke in einer Tabelle, zählt die Zelle.
     pub(super) fn is_on(&self, id: &str) -> bool {
-        if self.nothing_selected() {
+        if self.no_topic() {
             return false;
         }
         let align = id.strip_prefix("align.");
@@ -104,12 +104,19 @@ impl Mindfrei {
             "node.summary" => all(&|_, n| n.summary.is_some()),
             "node.callout" => all(&|_, n| n.callout.is_some()),
             "task.milestone" => all(&|_, n| crate::more::is_milestone(n)),
+            "image.shadow" => self.meant(id).into_iter().all(|i| mindfrei_core::imaging::Frame::of(&m.nodes[i]).shadow),
             _ => match (align, id.strip_prefix("node.icon.")) {
                 (Some(a), _) => all(&|_, n| n.align.as_deref() == Some(a)),
                 (_, Some(name)) => all(&|_, n| n.icons.iter().any(|i| i == name)),
                 _ => false,
             },
         }
+    }
+
+    /// Ausgewählte Punkte in der Reihenfolge der Map
+    pub(super) fn targets_in_order(&self) -> Vec<NodeId> {
+        let chosen: HashSet<NodeId> = self.targets().into_iter().collect();
+        self.s.map.preorder().into_iter().filter(|i| chosen.contains(i)).collect()
     }
 
     /// Ausgewählte Punkte in der Reihenfolge der Map, ohne das zentrale Thema und ohne Punkte, die
@@ -191,6 +198,7 @@ impl Mindfrei {
         let (held, steps): (Vec<_>, Vec<_>) = steps.into_iter().partition(locked);
         // ein einzelner Befehl meldet sich selbst, auch den Grund, wenn es nicht geht
         let before = self.s.revision();
+        let own = steps.iter().any(|s| self.names_selected(&s.1));
         let out = match (<[_; 1]>::try_from(steps), held.first()) {
             (Ok([(cmd, p)]), _) => vec![self.exec(cmd, p)?],
             (Err(s), Some((cmd, p))) if s.is_empty() => {
@@ -200,7 +208,9 @@ impl Mindfrei {
             (Err(s), _) => {
                 let out = self.exec_steps(label, s)?;
                 self.sel_arrow = None;
-                self.deselected = None;
+                if own {
+                    self.deselected = None;
+                }
                 out
             }
         };

@@ -145,7 +145,7 @@ impl Mindfrei {
     pub(in crate::app) fn table_topic(&self) -> Option<NodeId> {
         let id = self.s.sel;
         let has = self.s.map.nodes.get(id).is_some_and(|n| n.alive && n.table.is_some());
-        (has && self.view == View::Map && self.multi.is_empty() && self.sel_arrow.is_none() && !self.nothing_selected()).then_some(id)
+        (has && self.view == View::Map && self.multi.is_empty() && self.sel_arrow.is_none() && !self.no_topic()).then_some(id)
     }
 
     /// Kontext-Register für Tabellen: wie in Word nur, solange eine Tabelle ausgewählt ist.

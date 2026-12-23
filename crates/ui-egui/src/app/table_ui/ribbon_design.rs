@@ -185,7 +185,6 @@ pub(in crate::app) fn width_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Menü „Rahmen“: Reihenfolge wie in Word.
 pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let line = app.tbl.line.clone();
     for (i, (label, which)) in [
         ("Rahmenlinie unten", "bottom"),
         ("Rahmenlinie oben", "top"),
@@ -204,16 +203,20 @@ pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if i == 4 || i == 8 {
             ui.separator();
         }
-        let r = ui.add(egui::Button::new(format!("       {}", tr(label))).min_size(vec2(230.0, 0.0)));
+        let id = format!("table.border.{which}");
+        let r = ui.add_gated(app.gate(&id), label, egui::Button::new(format!("       {}", tr(label))).min_size(vec2(230.0, 0.0)));
         border_icon(ui.painter(), Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(14.0, 14.0)), which, k.text);
         if r.clicked() {
-            app.exec_cells("table.border", json!({"which": which, "line": line.kind.id(), "width": line.width, "color": line.color}));
+            app.run(&id);
             ui.close();
         }
     }
     ui.separator();
     if item(ui, k, Icon::ClearFormat, "Wie die Formatvorlage", true).clicked() {
-        app.exec_cells("table.border", json!({"which": "all", "line": null}));
+        let before = app.s.revision();
+        if app.exec_cells("table.border", json!({"which": "all", "line": null})).is_some() && app.s.revision() == before {
+            app.no_change(Some("Wie die Formatvorlage"), "Die Linien sind schon wie in der Formatvorlage");
+        }
         ui.close();
     }
     if item(ui, k, Icon::TableDraw, "Tabelle zeichnen", true).clicked() {

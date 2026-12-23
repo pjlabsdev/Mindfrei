@@ -25,15 +25,14 @@ impl Mindfrei {
     pub(super) fn run_slides(&mut self, id: &str) -> bool {
         match id {
             "slide.add" => {
-                let sel = self.s.sel;
-                if self.exec("slide.add", json!({"id": sel})).is_some() {
+                let steps = self.targets_in_order().into_iter().map(|i| (id, json!({"id": i}))).collect();
+                if self.run_steps(id, steps).is_some() {
                     self.slides.open = true;
                 }
             }
             "slide.auto" => {
-                if self.exec("slide.auto", json!({})).is_some() {
-                    self.slides.open = true;
-                }
+                self.exec_or(id, "slide.auto", json!({}), "Es sind schon genau diese Folien");
+                self.slides.open = true;
             }
             "slide.clear" => {
                 self.exec("slide.clear", json!({}));

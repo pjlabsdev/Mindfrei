@@ -5,7 +5,14 @@ use super::*;
 impl Mindfrei {
     /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
     pub(super) fn run(&mut self, id: &str) {
-        if !self.allowed(id) || self.run_option(id) || self.table_run(id) || self.run_group(id) {
+        if !self.allowed(id) {
+            return;
+        }
+        // hinter dem Bereich „Datei“ bliebe unsichtbar, was der Befehl tut
+        if self.backstage.is_some() && !backstage::stays_for(id) {
+            self.backstage = None;
+        }
+        if self.run_option(id) || self.table_run(id) || self.run_group(id) {
             return;
         }
         match id {
@@ -98,15 +105,15 @@ impl Mindfrei {
             }
             "font.bigger" | "font.smaller" => {
                 // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
-                let delta = if id == "font.bigger" { 1 } else { -1 };
-                self.exec_sel("node.fontStep", json!({"delta": delta}));
+                let (delta, end) = if id == "font.bigger" { (1, gates::BIGGEST) } else { (-1, gates::SMALLEST) };
+                self.exec_sel_or(id, "node.fontStep", json!({"delta": delta}), end);
             }
             "font.biggerPt" | "font.smallerPt" => {
                 // um einen Punkt wie Strg+] / Strg+[
-                let delta = if id == "font.biggerPt" { 1 } else { -1 };
-                self.exec_sel("node.fontStep", json!({"delta": delta, "points": true}));
+                let (delta, end) = if id == "font.biggerPt" { (1, gates::BIGGEST) } else { (-1, gates::SMALLEST) };
+                self.exec_sel_or(id, "node.fontStep", json!({"delta": delta, "points": true}), end);
             }
-            "format.clearChar" => self.exec_sel_or(id, "format.clear", json!({}), "Der Text hat keine eigene Formatierung"),
+            "format.clearChar" => self.exec_sel_or(id, "format.clear", json!({}), gates::PLAIN),
             "format.copy" => {
                 self.format_clip = Some(self.s.sel);
                 self.status = "Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl".into();
@@ -116,9 +123,9 @@ impl Mindfrei {
                 None => self.refuse(gates::name_of(id), gates::NO_FORMAT),
             },
             "font.allBigger" | "font.allSmaller" => {
-                let delta = if id == "font.allBigger" { 1 } else { -1 };
+                let (delta, end) = if id == "font.allBigger" { (1, gates::BIGGEST) } else { (-1, gates::SMALLEST) };
                 self.commit_edit();
-                self.exec("node.fontStep", json!({"all": true, "delta": delta}));
+                self.exec_or(id, "node.fontStep", json!({"all": true, "delta": delta}), end);
             }
             "format.painter" => {
                 self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };

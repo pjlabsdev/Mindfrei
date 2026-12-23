@@ -200,7 +200,7 @@ impl Mindfrei {
             }
             s if s.starts_with("kanban.sort.") => {
                 let by = &s["kanban.sort.".len()..];
-                self.exec("kanban.sort", json!({"by": by}));
+                self.exec_or(s, "kanban.sort", json!({"by": by}), "Die Karten stehen schon in dieser Reihenfolge");
             }
             #[cfg(not(target_arch = "wasm32"))]
             "file.exportBatch" => self.tools.dlg = Some(Dlg::Batch(Default::default())),
@@ -217,21 +217,22 @@ impl Mindfrei {
         let mut done = false;
         match &mut dlg {
             Dlg::Multi(text) => {
-                let r = Dialog::new(crate::i18n::tr("Mehrere Themen")).width(360.0).no_enter().button("Einfügen", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+                let any = gate(!text.trim().is_empty(), "Zuerst mindestens eine Zeile eingeben");
+                let r = Dialog::new(crate::i18n::tr("Mehrere Themen")).width(360.0).no_enter().button_if("Einfügen", Role::Default, any).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                     ui.label(crate::i18n::tr("Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen."));
                     ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(360.0));
                 });
                 open = !r.cancel;
-                done = r.is("Einfügen");
-                if done {
+                if r.is("Einfügen") {
                     self.commit_edit();
-                    if self.exec("edit.addMultiple", json!({"text": text.as_str()})).is_some() {
-                        self.fit_next = true;
-                    }
+                    // geht es nicht, bleibt der getippte Text stehen
+                    done = self.exec("edit.addMultiple", json!({"text": text.as_str()})).is_some();
+                    self.fit_next |= done;
                 }
             }
             Dlg::Paste(text, mode) => {
-                let r = Dialog::new(crate::i18n::tr("Inhalte einfügen")).width(380.0).no_enter().button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+                let any = gate(!text.trim().is_empty(), "Zuerst einen Text einfügen oder eingeben");
+                let r = Dialog::new(crate::i18n::tr("Inhalte einfügen")).width(380.0).no_enter().button_if("OK", Role::Default, any).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                     ui.label(keys("Text hier einfügen (⌘V) und die Art wählen:"));
                     ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
                     ui.add_space(4.0);
@@ -241,10 +242,12 @@ impl Mindfrei {
                     }
                 });
                 open = !r.cancel;
-                done = r.is("OK");
-                if done {
+                if r.is("OK") {
                     self.commit_edit();
-                    self.exec("edit.pasteSpecial", json!({"text": text.as_str(), "as": *mode}));
+                    done = self.exec("edit.pasteSpecial", json!({"text": text.as_str(), "as": *mode})).is_some();
+                    if done {
+                        self.center_on = Some(self.s.sel);
+                    }
                 }
             }
             Dlg::Tags(list) => {
@@ -364,7 +367,7 @@ impl Mindfrei {
                         let _ = std::fs::create_dir_all(&dir);
                         let to = dir.join(sanitize(&n));
                         if self.exec("node.attachment", json!({"id": id, "save": n, "to": to.to_string_lossy()})).is_some() {
-                            open_with_system(&to);
+                            self.open_outside(&to);
                         }
                     }
                     _ => {}

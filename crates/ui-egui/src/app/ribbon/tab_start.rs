@@ -145,10 +145,10 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, app.gate("node.fold")).clicked() {
                     app.run("node.fold");
                 }
-                if small(ui, k, Icon::CollapseAll, "", "Alle Äste der Map einklappen", false, true).clicked() {
+                if small(ui, k, Icon::CollapseAll, "", "Alle Äste der Map einklappen", false, app.gate("view.collapseAll")).clicked() {
                     app.run("view.collapseAll");
                 }
-                if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, true).clicked() {
+                if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, app.gate("view.expandAll")).clicked() {
                     app.run("view.expandAll");
                 }
                 arrange_button(app, ui, k);

@@ -62,6 +62,8 @@ impl Mindfrei {
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         let area = self.frame_body(root);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.take_outside(&ctx);
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
         self.notice_ui(&ctx, area);
     }
@@ -133,7 +135,7 @@ impl Mindfrei {
             }
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
-            self.palette = Some(String::new());
+            self.run("help.palette");
             self.keytips.clear();
             // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
             ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
@@ -183,7 +185,12 @@ impl Mindfrei {
             }
             return ctx.content_rect();
         }
+        let before = self.s.revision();
         chrome::title_bar(self, root);
+        // wer die Map aus der Symbolleiste ändert, bekommt sie auch zu sehen
+        if self.s.revision() != before {
+            self.backstage = None;
+        }
         if self.backstage.is_some() {
             let area = root.available_rect_before_wrap();
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt

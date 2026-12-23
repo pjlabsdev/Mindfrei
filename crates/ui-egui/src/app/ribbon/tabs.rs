@@ -91,7 +91,7 @@ pub(super) fn fitting(widths: &[f32], active: usize, avail: f32) -> Vec<usize> {
 fn pick(app: &mut Mindfrei, id: usize) {
     let open = app.ribbon_tab == id && !app.ribbon_collapsed;
     match id {
-        TB_TAB => app.open_title_block(None),
+        TB_TAB if !open => app.open_title_block(None),
         PP_TAB if !open => app.open_page_tools(),
         _ => {
             app.ribbon_tab = id;

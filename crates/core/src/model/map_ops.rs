@@ -326,11 +326,20 @@ impl Map {
 
     /// Verteilt die Hauptäste gleichmäßig auf beide Seiten.
     pub fn balance(&mut self) {
+        for (c, side) in self.even_sides() {
+            self.nodes[c].side = side;
+        }
+    }
+
+    /// Liegen die Hauptäste schon so, wie `balance` sie verteilt?
+    pub fn balanced(&self) -> bool {
+        self.even_sides().iter().all(|&(c, side)| self.nodes[c].side == side)
+    }
+
+    fn even_sides(&self) -> Vec<(NodeId, Side)> {
         let kids = self.attached_children(self.root);
         let half = kids.len().div_ceil(2);
-        for (i, c) in kids.into_iter().enumerate() {
-            self.nodes[c].side = if i < half { Side::Right } else { Side::Left };
-        }
+        kids.into_iter().enumerate().map(|(i, c)| (c, if i < half { Side::Right } else { Side::Left })).collect()
     }
 
     pub fn find(&self, query: &str) -> Vec<NodeId> {

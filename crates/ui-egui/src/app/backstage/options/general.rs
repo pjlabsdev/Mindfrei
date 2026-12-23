@@ -36,7 +36,7 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         k,
         &mut app.beh.hints,
         "Hinweis einblenden, wenn eine Funktion gerade nicht geht",
-        Some("Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statuszeile und im Infotext der Schaltfläche."),
+        Some("Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statusleiste und im Infotext der Schaltfläche. Fehler erscheinen auch dann, wo keine Statusleiste zu sehen ist."),
     );
     Row::new("Hinweis bleibt stehen:").under(app.beh.hints).select(ui, k, &mut app.beh.hint_secs, &crate::app::notice::TIMES);
 }

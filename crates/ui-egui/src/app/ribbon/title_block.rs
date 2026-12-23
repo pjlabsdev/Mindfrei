@@ -134,7 +134,7 @@ pub(in crate::app) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps:
         small_menu(ui, k, Icon::Frame, kind.name(), tip, on, true)
     };
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(240.0);
+        ui.set_width(240.0);
         for (choice, id, name) in crate::page::FrameKind::ALL {
             if office::menu_row(ui, k, Lead::Frame(choice), crate::i18n::tr(name), "", kind == choice, true).clicked() {
                 app.exec_sheet("style.paper", serde_json::json!({"frame": id}));

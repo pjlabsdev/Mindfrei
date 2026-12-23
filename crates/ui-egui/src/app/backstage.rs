@@ -91,6 +91,13 @@ struct Out {
     quit: bool,
 }
 
+/// Bleibt der Bereich „Datei“ offen, wenn `id` von hier aus läuft (Titelleiste, Mac-Menü)? Sonst
+/// macht er Platz: Der Befehl wirkt auf der Arbeitsfläche oder öffnet dort ein Fenster.
+pub(super) fn stays_for(id: &str) -> bool {
+    id.starts_with("view.ui")
+        || ["file.print", "file.reveal", "file.copyPath", "file.autosave", "help.manual", "help.update", "view.darkMode", "window.minimize", "app.quit", "app.close"].contains(&id)
+}
+
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let Some(page) = app.backstage else { return };
     let k = Tok::of(app.theme());

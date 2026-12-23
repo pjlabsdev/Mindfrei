@@ -30,24 +30,33 @@ impl Mindfrei {
             "node.italic" => drop(self.exec_cells("table.format", json!({"italic": !l.italic}))),
             "node.underline" => drop(self.exec_cells("table.format", json!({"underline": !l.underline}))),
             "align.left" | "align.center" | "align.right" => drop(self.exec_cells("table.format", json!({"align": &id["align.".len()..]}))),
-            "font.bigger" => drop(self.exec_cells("table.fontStep", json!({"delta": 1}))),
-            "font.smaller" => drop(self.exec_cells("table.fontStep", json!({"delta": -1}))),
-            "font.biggerPt" => drop(self.exec_cells("table.fontStep", json!({"delta": 1, "points": true}))),
-            "font.smallerPt" => drop(self.exec_cells("table.fontStep", json!({"delta": -1, "points": true}))),
-            "format.clearChar" => drop(self.exec_cells("table.format", json!({"clear": true}))),
+            "font.bigger" => self.cells_or(id, "table.fontStep", json!({"delta": 1}), gates::BIGGEST),
+            "font.smaller" => self.cells_or(id, "table.fontStep", json!({"delta": -1}), gates::SMALLEST),
+            "font.biggerPt" => self.cells_or(id, "table.fontStep", json!({"delta": 1, "points": true}), gates::BIGGEST),
+            "font.smallerPt" => self.cells_or(id, "table.fontStep", json!({"delta": -1, "points": true}), gates::SMALLEST),
+            "format.clearChar" => self.cells_or(id, "table.format", json!({"clear": true}), gates::PLAIN),
             "edit.copy" | "edit.cut" => {
                 let Some(t) = self.cells_text() else { return true };
                 self.last_copy = t.clone();
                 self.pending_copy = Some(t);
                 self.s.clipboard = None;
-                if id == "edit.cut" {
-                    self.exec_cells("table.clear", json!({}));
+                // geht das Leeren nicht (gesperrt), sagt der Hinweis es; kopiert ist trotzdem
+                if id == "edit.copy" || self.exec_cells("table.clear", json!({})).is_some() {
+                    self.status = if id == "edit.cut" { "Ausgeschnitten" } else { "Kopiert" }.into();
                 }
-                self.status = if id == "edit.cut" { "Ausgeschnitten" } else { "Kopiert" }.into();
             }
             _ => return false,
         }
         true
+    }
+
+    /// Wie `exec_cells`; bleibt dabei alles, wie es ist, sagt ein Hinweis, warum. `name`: Befehl der
+    /// Oberfläche.
+    pub(in crate::app) fn cells_or(&mut self, name: &str, cmd: &str, extra: Json, why: &str) {
+        let before = self.s.revision();
+        if self.exec_cells(cmd, extra).is_some() && self.s.revision() == before {
+            self.no_change(gates::name_of(name), why);
+        }
     }
 
     /// Formatbefehle für Punkte (Register Start) in einer Tabelle auf die Zellen anwenden.
@@ -100,10 +109,19 @@ impl Mindfrei {
         let (rows, cols) = (t.rows(), t.cols());
         let (nr, nc) = (a.2 - a.0 + 1, a.3 - a.1 + 1);
         match cmd {
-            "selectCell" => self.select_cells(id, (a.0, a.1), (a.0, a.1)),
-            "selectRow" => self.select_cells(id, (a.0, 0), (a.2, cols - 1)),
-            "selectCol" => self.select_cells(id, (0, a.1), (rows - 1, a.3)),
-            "selectTable" => self.select_table(id),
+            "selectCell" | "selectRow" | "selectCol" | "selectTable" => {
+                let marked = |s: &Self| s.tbl.cur.as_ref().map(|c| (c.id, c.anchor, c.head, c.edit.is_some()));
+                let before = marked(self);
+                match cmd {
+                    "selectCell" => self.select_cells(id, (a.0, a.1), (a.0, a.1)),
+                    "selectRow" => self.select_cells(id, (a.0, 0), (a.2, cols - 1)),
+                    "selectCol" => self.select_cells(id, (0, a.1), (rows - 1, a.3)),
+                    _ => self.select_table(id),
+                }
+                if marked(self) == before {
+                    self.no_change(gates::name_of(&format!("table.{cmd}")), "Das ist schon markiert");
+                }
+            }
             "gridlines" => self.tbl.gridlines = !self.tbl.gridlines,
             "rowAbove" | "rowBelow" => {
                 let below = cmd == "rowBelow";
@@ -145,11 +163,12 @@ impl Mindfrei {
                     }
                 }
             }
-            "fit.content" => drop(self.exec("table.sizes", json!({"id": id, "widths": []}))),
+            "fit.content" => self.exec_or("table.fit.content", "table.sizes", json!({"id": id, "widths": []}), "Die Spalten richten sich schon nach ihrem Inhalt"),
             "fit.window" | "fit.fixed" => {
                 if let Some((w, _)) = drawn_sizes(id) {
                     let f = if cmd == "fit.window" { self.window_width() / w.iter().sum::<f32>().max(1.0) } else { 1.0 };
-                    self.exec("table.sizes", json!({"id": id, "widths": w.iter().map(|x| x * f).collect::<Vec<_>>()}));
+                    let why = if cmd == "fit.window" { "Die Tabelle füllt das Fenster schon aus" } else { "Die Spalten haben schon feste Breiten" };
+                    self.exec_or(&format!("table.{cmd}"), "table.sizes", json!({"id": id, "widths": w.iter().map(|x| x * f).collect::<Vec<_>>()}), why);
                 }
             }
             "distributeRows" | "distributeCols" => {
@@ -160,8 +179,11 @@ impl Mindfrei {
                 let (from, to) = if from == to { (0, sizes.len() - 1) } else { (from, to) };
                 let Some(part) = sizes.get(from..=to) else { return true };
                 let mean = part.iter().sum::<f32>() / part.len() as f32;
-                let (cmd, p) = if by_rows { ("table.height", json!({"id": id, "row": from, "rows": to - from + 1, "height": mean})) } else { ("table.width", json!({"id": id, "col": from, "cols": to - from + 1, "width": mean})) };
-                self.exec(cmd, p);
+                if by_rows {
+                    self.exec_or("table.distributeRows", "table.height", json!({"id": id, "row": from, "rows": to - from + 1, "height": mean}), "Die Zeilen sind schon gleich hoch");
+                } else {
+                    self.exec_or("table.distributeCols", "table.width", json!({"id": id, "col": from, "cols": to - from + 1, "width": mean}), "Die Spalten sind schon gleich breit");
+                }
             }
             "turn" => {
                 let now = t.fmt.look(a.0, a.1, rows, cols).turn;
@@ -182,8 +204,19 @@ impl Mindfrei {
                 self.open_cell_formula();
             }
             "toTextDialog" => self.tbl.dlg = Some(TableDlg::ToText { sep: 1, other: "-".into() }),
-            "clear" => drop(self.exec_cells("table.clear", json!({}))),
-            "recalc" | "transpose" => drop(self.exec(&format!("table.{cmd}"), json!({"id": id}))),
+            "clear" => self.cells_or("table.clear", "table.clear", json!({}), "Die Zellen sind schon leer"),
+            "recalc" => {
+                let before = self.s.revision();
+                let failed = self.exec("table.recalc", json!({"id": id})).map(|v| v["failed"].as_u64().unwrap_or(0));
+                let name = gates::name_of("table.recalc");
+                match failed {
+                    Some(0) if self.s.revision() == before => self.no_change(name, "Alle Ergebnisse stimmen schon"),
+                    Some(1) => self.tell(notice::Kind::Partly, name, "Eine Formel lässt sich nicht ausrechnen"),
+                    Some(n) if n > 1 => self.tell(notice::Kind::Partly, name, &crate::i18n::trf("{} Formeln lassen sich nicht ausrechnen", &[&n])),
+                    _ => {}
+                }
+            }
+            "transpose" => self.exec_or("table.transpose", "table.transpose", json!({"id": id}), "Vertauscht sieht die Tabelle genauso aus"),
             _ => return false,
         }
         true
@@ -209,48 +242,48 @@ impl Mindfrei {
         let one = t.fmt.span(a.0, a.1) == Some((a.2 - a.0 + 1, a.3 - a.1 + 1));
         ui.set_min_width(210.0);
         let mut run = None;
-        let mut entry = |ui: &mut Ui, icon: Icon, label: &str, cmd: &'static str, ok: bool| {
-            if item(ui, &k, icon, label, ok).clicked() {
+        let mut entry = |ui: &mut Ui, icon: Icon, label: &str, cmd: &'static str| {
+            if item(ui, &k, icon, label, self.gate(cmd)).clicked() {
                 run = Some(cmd);
                 ui.close();
             }
         };
-        entry(ui, Icon::Cut, "Ausschneiden", "edit.cut", true);
-        entry(ui, Icon::Copy, "Kopieren", "edit.copy", true);
-        entry(ui, Icon::Paste, "Einfügen", "edit.paste", !self.last_copy.is_empty());
+        entry(ui, Icon::Cut, "Ausschneiden", "edit.cut");
+        entry(ui, Icon::Copy, "Kopieren", "edit.copy");
+        entry(ui, Icon::Paste, "Einfügen", "edit.paste");
         ui.separator();
         icon_sub(ui, Some(Icon::CellsInsert), crate::i18n::trc("Register", "Einfügen"), |ui| {
             ui.set_min_width(230.0);
-            entry(ui, Icon::ColLeft, "Spalten nach links einfügen", "table.colLeft", true);
-            entry(ui, Icon::ColRight, "Spalten nach rechts einfügen", "table.colRight", true);
-            entry(ui, Icon::RowAbove, "Zeilen oberhalb einfügen", "table.rowAbove", true);
-            entry(ui, Icon::RowBelow, "Zeilen unterhalb einfügen", "table.rowBelow", true);
-            entry(ui, Icon::CellsInsert, "Zellen einfügen …", "table.insertCellsDialog", true);
+            entry(ui, Icon::ColLeft, "Spalten nach links einfügen", "table.colLeft");
+            entry(ui, Icon::ColRight, "Spalten nach rechts einfügen", "table.colRight");
+            entry(ui, Icon::RowAbove, "Zeilen oberhalb einfügen", "table.rowAbove");
+            entry(ui, Icon::RowBelow, "Zeilen unterhalb einfügen", "table.rowBelow");
+            entry(ui, Icon::CellsInsert, "Zellen einfügen …", "table.insertCellsDialog");
         });
         icon_sub(ui, Some(Icon::TableDelete), "Löschen", |ui| {
             ui.set_min_width(200.0);
-            entry(ui, Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true);
-            entry(ui, Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true);
-            entry(ui, Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true);
-            entry(ui, Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true);
+            entry(ui, Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog");
+            entry(ui, Icon::ColsDelete, "Spalten löschen", "table.deleteCols");
+            entry(ui, Icon::RowsDelete, "Zeilen löschen", "table.deleteRows");
+            entry(ui, Icon::TableDelete, "Tabelle löschen", "table.deleteTable");
         });
         icon_sub(ui, Some(Icon::Selection), "Auswählen", |ui| {
             ui.set_min_width(200.0);
-            entry(ui, Icon::Selection, "Zelle auswählen", "table.selectCell", true);
-            entry(ui, Icon::Selection, "Spalte auswählen", "table.selectCol", true);
-            entry(ui, Icon::Selection, "Zeile auswählen", "table.selectRow", true);
-            entry(ui, Icon::Selection, "Tabelle auswählen", "table.selectTable", true);
+            entry(ui, Icon::Selection, "Zelle auswählen", "table.selectCell");
+            entry(ui, Icon::Selection, "Spalte auswählen", "table.selectCol");
+            entry(ui, Icon::Selection, "Zeile auswählen", "table.selectRow");
+            entry(ui, Icon::Selection, "Tabelle auswählen", "table.selectTable");
         });
         ui.separator();
         if one {
-            entry(ui, Icon::CellSplit, "Zellen teilen …", "table.splitDialog", true);
+            entry(ui, Icon::CellSplit, "Zellen teilen …", "table.splitDialog");
         } else {
-            entry(ui, Icon::CellMerge, "Zellen verbinden", "table.mergeCells", true);
+            entry(ui, Icon::CellMerge, "Zellen verbinden", "table.mergeCells");
         }
-        entry(ui, Icon::RowsEven, "Zeilen gleichmäßig verteilen", "table.distributeRows", true);
-        entry(ui, Icon::ColsEven, "Spalten gleichmäßig verteilen", "table.distributeCols", true);
-        entry(ui, Icon::TextTurn, "Textrichtung", "table.turn", true);
-        entry(ui, Icon::TableProps, "Tabelleneigenschaften …", "table.props", true);
+        entry(ui, Icon::RowsEven, "Zeilen gleichmäßig verteilen", "table.distributeRows");
+        entry(ui, Icon::ColsEven, "Spalten gleichmäßig verteilen", "table.distributeCols");
+        entry(ui, Icon::TextTurn, "Textrichtung", "table.turn");
+        entry(ui, Icon::TableProps, "Tabelleneigenschaften …", "table.props");
         if let Some(c) = run {
             self.run(c);
         }

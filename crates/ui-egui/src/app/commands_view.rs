@@ -219,8 +219,11 @@ impl Mindfrei {
             other => {
                 const KNOWN: [&str; 7] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock", "view.sheet"];
                 if !KNOWN.iter().any(|p| other.starts_with(p)) {
-                    if mindfrei_core::engine::find_command(other).is_some() {
-                        self.exec(other, json!({}));
+                    if let Some(c) = mindfrei_core::engine::find_command(other) {
+                        let before = self.s.revision();
+                        if self.exec(other, json!({})).is_some() && c.undoable && self.s.revision() == before {
+                            self.no_change(gates::name_of(other), "Hier gibt es gerade nichts zu ändern");
+                        }
                     } else {
                         // ein Befehl, den keine Stelle kennt: lieber melden als stumm nichts tun
                         self.refuse(None, &format!("Unbekannter Befehl: {other}"));

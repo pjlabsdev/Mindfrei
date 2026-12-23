@@ -3,24 +3,25 @@
 //! hier lässt sich nachlesen, ob es das Richtige ist:
 //! `EFFECTS=/tmp/wirkung cargo test --release -p mindfrei-ui-egui effects_report -- --ignored`
 //! schreibt je Ausgangslage (ein Punkt, mehrere, Mitte, …) eine Datei „Ort › Schaltfläche“ mit der
-//! Änderung. `EFFECTS_ONLY=Start,Gantt` beschränkt auf diese Orte.
+//! Änderung, bei Ausgegrautem mit dem Grund. `EFFECTS_ONLY=Start,Blatt - Papierformat` beschränkt
+//! auf Dateien, deren Name das enthält; `EFFECTS_MENU=400` klickt auch in großen Menüs jeden Eintrag an.
 
 use super::buttons::{Probe, Target};
 use super::*;
 use std::collections::BTreeMap;
 
-type Snapshot = BTreeMap<String, String>;
-type State = (&'static str, fn(&mut Probe));
+pub(super) type Snapshot = BTreeMap<String, String>;
+pub(super) type State = (&'static str, fn(&mut Mindfrei));
 
 /// Ausgangslagen fürs Menüband
-const STATES: &[State] = &[
+pub(super) const STATES: &[State] = &[
     ("ein Punkt", |_| {}),
-    ("mehrere", |p| p.app.multi = [4, 6].into_iter().collect()),
-    ("Mitte", |p| p.app.s.sel = 0),
-    ("Aufgabe", |p| p.app.s.sel = 5),
-    ("nichts", |p| p.app.deselected = Some(p.app.s.sel)),
-    ("Blatt", |p| {
-        p.app.run("paper.A4");
+    ("mehrere", |a| a.multi = [4, 6].into_iter().collect()),
+    ("Mitte", |a| a.s.sel = 0),
+    ("Aufgabe", |a| a.s.sel = 5),
+    ("nichts", |a| a.deselected = Some(a.s.sel)),
+    ("Blatt", |a| {
+        a.run("paper.A4");
     }),
 ];
 
@@ -30,15 +31,19 @@ fn flatten(at: &str, v: &serde_json::Value, out: &mut Snapshot) {
         serde_json::Value::Array(a) if a.iter().any(|x| x.is_object()) => a.iter().enumerate().for_each(|(i, v)| flatten(&format!("{at}[{i}]"), v, out)),
         serde_json::Value::Null => {}
         _ => {
-            let s: String = v.to_string().chars().take(70).collect();
+            let full = v.to_string();
+            let mut s: String = full.chars().take(160).collect();
+            // auch eine Änderung weiter hinten soll auffallen
+            if s.len() < full.len() {
+                s += &format!(" … {:016x}", egui::Id::unique(&full).value());
+            }
             out.insert(at.to_string(), s);
         }
     }
 }
 
 /// Alles, was ein Klick ändern kann, als Liste „Stelle → Wert“.
-fn snapshot(p: &Probe) -> Snapshot {
-    let a = &p.app;
+pub(super) fn snapshot(a: &Mindfrei) -> Snapshot {
     let mut out = Snapshot::new();
     let mut map = json!(a.s.map);
     let nodes = map.as_object_mut().and_then(|m| m.remove("nodes")).unwrap_or_default();
@@ -66,6 +71,7 @@ fn snapshot(p: &Probe) -> Snapshot {
         ("hinweis", a.notice.as_ref().map_or(String::new(), |n| format!("{} {}", n.head, n.why))),
         ("verlauf", a.s.undo.len().to_string()),
         ("dialog", a.details.is_some().to_string()),
+        ("fenster", format!("{} {}", a.modal_open(), a.tools.open())),
         ("suchen", format!("{:?} {:?}", a.search, a.replace)),
         ("befehlssuche", a.palette.is_some().to_string()),
         ("präsentation", format!("{:?} {}", a.present, a.present_traverse)),
@@ -73,7 +79,7 @@ fn snapshot(p: &Probe) -> Snapshot {
         ("beziehung von", format!("{:?}", a.link_from)),
         ("link von", format!("{:?}", a.link_pick)),
         ("pinsel", format!("{:?} {}", a.painter_from, a.painter_sticky)),
-        ("tabelle", format!("{:?}", a.tbl.dlg.is_some())),
+        ("tabelle", format!("{} {} {:?}", a.tbl.dlg.is_some(), a.tbl.gridlines, a.tbl.cur.as_ref().map(|c| (c.anchor, c.head, c.edit.is_some())))),
         ("farbfenster", a.color_dlg.is_some().to_string()),
         ("raster", a.grid_dlg.is_some().to_string()),
         ("normblatt", a.sheet_dlg.is_some().to_string()),
@@ -94,7 +100,7 @@ fn snapshot(p: &Probe) -> Snapshot {
     out
 }
 
-fn diff(a: &Snapshot, b: &Snapshot) -> String {
+pub(super) fn diff(a: &Snapshot, b: &Snapshot) -> String {
     let mut out = Vec::new();
     for k in a.keys().chain(b.keys().filter(|k| !a.contains_key(*k))) {
         match (a.get(k), b.get(k)) {
@@ -112,22 +118,38 @@ fn diff(a: &Snapshot, b: &Snapshot) -> String {
     out.join(" ; ")
 }
 
+/// Fenster sammeln Angaben und wenden sie erst mit ihrer Hauptschaltfläche an: Was bewirkt sie jetzt?
+fn confirm(p: &mut Probe, before: &Snapshot) -> String {
+    let (_, texts) = p.frames(vec![], 1);
+    let mut ok = texts.iter().filter(|(_, s)| ["OK", "Übernehmen", "Speichern", "Einfügen", "Sortieren", "Ersetzen"].contains(&s.as_str())).map(|(r, _)| r.center());
+    let ts = p.targets();
+    let Some(at) = ok.rfind(|at| buttons::topmost(&ts, *at).is_some_and(|t| t.layer.order != egui::Order::Background)) else { return String::new() };
+    p.click(at);
+    p.frames(vec![], 3);
+    let asked = native::take_requests();
+    let d = diff(before, &snapshot(&p.app));
+    format!(", dann bestätigt: {}{}", if d.is_empty() { "nichts" } else { &d }, if asked.is_empty() { String::new() } else { format!(" ; Dateifenster {asked:?}") })
+}
+
 /// Klickt den Weg `path`; Name, Wirkung des letzten Klicks und was sich dabei geöffnet hat.
 fn click_path(start: &dyn Fn() -> Probe, path: &[Pos2]) -> (String, String, Vec<Target>) {
     let mut p = start();
     let mut name = String::new();
     let mut last = (String::new(), Vec::new());
-    for &at in path {
+    for (step, &at) in path.iter().enumerate() {
         let base = p.still();
         let (_, texts) = p.frames(vec![], 1);
-        let ts = p.targets();
-        let Some(t) = ts.iter().filter(|t| t.rect.contains(at)).max_by_key(|t| t.layer.order as u8).cloned() else {
+        let ts = p.all_targets();
+        let Some(t) = buttons::topmost(&ts, at) else {
             return (format!("{name} › (steht woanders)"), String::new(), vec![]);
         };
         let n = p.name_of(&t, &texts);
         name = if name.is_empty() { n } else { format!("{name} › {n}") };
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
-        let before = snapshot(&p);
+        if step == 0 {
+            p.app.notice = None;
+        }
+        let before = snapshot(&p.app);
         p.outside.clear();
         native::take_requests();
         let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -137,7 +159,10 @@ fn click_path(start: &dyn Fn() -> Probe, path: &[Pos2]) -> (String, String, Vec<
         if run.is_err() {
             return (name, "ABSTURZ".into(), vec![]);
         }
-        let mut d = diff(&before, &snapshot(&p));
+        let mut d = diff(&before, &snapshot(&p.app));
+        if t.grey {
+            d = format!("grau: {}", p.app.notice.as_ref().map_or(d, |n| n.why.clone()));
+        }
         let asked = native::take_requests();
         if !asked.is_empty() {
             d.push_str(&format!(" ; Dateifenster {asked:?}"));
@@ -147,9 +172,9 @@ fn click_path(start: &dyn Fn() -> Probe, path: &[Pos2]) -> (String, String, Vec<
         }
         let looks = p.still() != base;
         p.frames(vec![], 1);
-        let popups: Vec<Target> = p.targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
+        let popups: Vec<Target> = p.all_targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
         if d.is_empty() {
-            d = if !popups.is_empty() { "öffnet Menü".into() } else if looks { "nur Bild".into() } else { "NICHTS".into() };
+            d = if !popups.is_empty() { "öffnet Menü".into() } else if looks { format!("nur Bild{}", confirm(&mut p, &before)) } else { "NICHTS".into() };
         }
         last = (d, popups);
     }
@@ -166,17 +191,11 @@ fn effects_report() {
     let wanted = |n: &str| only.is_empty() || only.split(',').any(|o| n.contains(o));
     type Start = Box<dyn Fn() -> Probe + Sync>;
     let mut jobs: Vec<(String, String, Start)> = Vec::new();
-    let tabs = (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TB_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]);
-    for tab in tabs {
+    for tab in buttons::all_tabs() {
         for &(state, setup) in STATES {
             jobs.push((state.into(), ribbon::tab_label(tab).into(), Box::new(move || {
                 let mut p = Probe::new(tab);
-                if tab == ribbon::TB_TAB {
-                    p.app.exec("sheet.apply", json!({"id": "iso7200"}));
-                    p.app.open_title_block(None);
-                    p.app.tb_sel = Some(1);
-                }
-                setup(&mut p);
+                setup(&mut p.app);
                 p.frames(vec![], 3);
                 p
             })));
@@ -185,7 +204,7 @@ fn effects_report() {
     for &(name, setup) in surfaces::SURFACES {
         jobs.push(("Flächen".into(), name.into(), Box::new(move || surfaces::start(setup))));
     }
-    jobs.retain(|(s, n, _)| wanted(n) || wanted(s));
+    jobs.retain(|(s, n, _)| wanted(&format!("{s} - {n}")));
     let key = |t: &Target| (t.rect.min.x as i32, t.rect.min.y as i32, t.rect.max.x as i32);
     let shared: std::collections::HashSet<_> = {
         let mut p = Probe::new(0);
@@ -196,20 +215,14 @@ fn effects_report() {
     let next = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
         for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()).min(4) {
-            s.spawn(|| loop {
-                let Some((state, place, start)) = jobs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) else { break };
+            s.spawn(|| while let Some((state, place, start)) = jobs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
                 let mut text = String::new();
-                let targets = {
-                    let mut p = start();
-                    p.still();
-                    p.frames(vec![], 1);
-                    p.targets()
-                };
-                for t in &targets {
-                    // was auf jedem Register steht, nur einmal
-                    if place != "Start" && shared.contains(&key(t)) {
-                        continue;
-                    }
+                let mut p = start();
+                p.still();
+                p.frames(vec![], 1);
+                // was auf jedem Register steht, nur einmal; im Bereich „Datei“ wirkt die Titelleiste anders
+                let once = place == "Start" || p.app.backstage.is_some();
+                for t in p.all_targets().iter().filter(|t| once || !shared.contains(&key(t))) {
                     let at = t.rect.center();
                     let (name, effect, popups) = click_path(start.as_ref(), &[at]);
                     text.push_str(&format!("{name}\n    {effect}\n"));

@@ -172,7 +172,8 @@ impl Editor {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.label(tr("Anpassungen:"));
-            if ui.button(tr("Zurücksetzen")).tip(tr("Nur Symbolleiste für den Schnellzugriff zurücksetzen")).clicked() {
+            let own = gate(self.draft != QuickAccess::default(), "Die Symbolleiste ist schon im Auslieferungszustand");
+            if ui.button_if(own, "Zurücksetzen").tip(tr("Nur Symbolleiste für den Schnellzugriff zurücksetzen")).clicked() {
                 self.draft = QuickAccess::default();
                 self.right = None;
                 self.msg.clear();

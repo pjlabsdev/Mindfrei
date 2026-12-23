@@ -96,7 +96,8 @@ impl Mindfrei {
             let cur = self.s.map.arrows[i].color.clone();
             self.color_wheel(ui, colors_ui::ColorTarget::Exec("arrow.set", "color", json!({"index": i})), cur.as_deref(), &[], colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
         });
-        if pane_button(ui, None, tr("Zurücksetzen")).tip(tr("Beziehung wieder wie im Design zeichnen")).clicked() {
+        let plain = self.s.map.arrows[i].color.is_none() && lk == ArrowLook { back: lk.back, ..Default::default() };
+        if ui.gated(gate(!plain, "Die Beziehung sieht schon aus wie im Design"), "Zurücksetzen", |ui| pane_button(ui, None, tr("Zurücksetzen"))).inner.tip(tr("Beziehung wieder wie im Design zeichnen")).clicked() {
             change = Some(json!({"reset": true}));
         }
         if let Some(mut p) = change {

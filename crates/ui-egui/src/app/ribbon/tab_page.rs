@@ -172,6 +172,7 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
             let extra = if m.iter().all(|v| *v == m[0]) { format!("{l} mm") } else { format!("{t} / {b} / {l} / {r} mm") };
             if office::menu_row(ui, k, Lead::None, crate::i18n::trc("Seitenrand", name), &extra, cur == Some(id), true).tip(tr("Oben / Unten / Links / Rechts")).clicked() {
                 app.exec("style.paper", json!({"margins": id}));
+                app.fit_next |= !ps.canvas;
                 ui.close();
             }
         }
@@ -185,6 +186,7 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
                 for (key, name, v) in row {
                     if let Some(v) = mm_field(ui, key, crate::i18n::trc("Seitenrand", name), v, 0.0..=MARGIN_MAX) {
                         app.exec("style.paper", json!({"margins": {key: v}}));
+                        app.fit_next |= !ps.canvas;
                     }
                     ui.add_space(10.0);
                 }

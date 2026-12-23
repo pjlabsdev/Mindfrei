@@ -88,7 +88,7 @@ impl Mindfrei {
         });
         if r.is("OK") {
             let keys: Vec<Json> = s.keys.iter().filter_map(|(c, k, d)| c.map(|c| json!({"col": c, "type": KINDS[*k].0, "desc": d}))).collect();
-            self.exec("table.sort", json!({"id": id, "keys": keys, "header": s.header}));
+            self.exec_or("table.sortDialog", "table.sort", json!({"id": id, "keys": keys, "header": s.header}), "Die Zeilen stehen schon in dieser Reihenfolge");
             return None;
         }
         (!r.cancel).then_some(TableDlg::Sort(s))

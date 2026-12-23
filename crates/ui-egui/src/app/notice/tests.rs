@@ -138,3 +138,17 @@ fn messages_of_the_core_lose_their_id() {
     assert_eq!(sentence("Zuerst einen Punkt anklicken."), "Zuerst einen Punkt anklicken.");
     assert_eq!(sentence(" "), "");
 }
+
+/// Abgeschaltet reicht die Statuszeile. Im Bereich „Datei“ gibt es keine: ein Fehler erscheint dort trotzdem.
+#[test]
+fn an_error_is_never_lost() {
+    let mut p = Probe::new(0);
+    p.app.beh.hints = false;
+    p.app.failed("Platte voll");
+    assert!(p.app.notice.is_none());
+    p.app.backstage = Some(backstage::Page::Info);
+    p.app.refuse(Some("Fett"), "Darum");
+    assert!(p.app.notice.is_none());
+    p.app.failed("Platte voll");
+    assert!(shows(&mut p, "Platte voll."));
+}

@@ -101,8 +101,7 @@ impl Mindfrei {
                     self.run("node.imagePick");
                 }
                 if image.is_some() && pane_button(ui, Icon::Delete, tr("Entfernen")).tip(tr("Bild vom Punkt entfernen")).clicked() {
-                    let with: Vec<NodeId> = self.targets().into_iter().filter(|&i| self.s.map.nodes[i].image.is_some()).collect();
-                    self.exec_for(&with, "node.image", json!({"file": null}));
+                    self.run("image.remove");
                 }
             });
             caption(ui, "Tipp: Bilddatei einfach auf einen Punkt ziehen.");

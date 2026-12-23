@@ -246,7 +246,7 @@ impl Mindfrei {
         self.exported = targets.first().cloned();
         // wie „Datei nach dem Veröffentlichen öffnen“ in Office
         if kind == "pdf" && self.beh.open_pdf {
-            open_with_system(p);
+            self.open_outside(p);
         }
         true
     }
@@ -267,8 +267,8 @@ impl Mindfrei {
                 if let Err(e) = std::fs::write(&path, pdf) {
                     return self.failed(&format!("Drucken fehlgeschlagen: {e}"));
                 }
-                open_with_system(&path);
                 self.status = "Druckvorschau geöffnet – dort drucken".into();
+                self.open_outside(&path);
             }
             Err(e) => self.failed(&format!("Drucken fehlgeschlagen: {e}")),
         }
