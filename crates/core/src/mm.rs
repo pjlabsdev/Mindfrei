@@ -36,25 +36,35 @@ fn decode_bend(s: &str) -> Option<[(f32, f32); 2]> {
     }
 }
 
-/// Lesehilfe für Dateien aus Versionen vor dem Namen Mindfrei: dort hießen die eigenen
-/// Attribute `PJMIND_…` und weitere Seiten `<pjmind_page>`. Sie werden beim Lesen auf die
-/// heutigen Namen abgebildet; gespeichert wird nur noch unter `MINDFREI_…`/`<mindfrei_page>`.
-const LEGACY_ATTR: &str = "PJMIND_";
-const LEGACY_PAGE: &str = "pjmind_page";
-
+/// Lesehilfe für Dateien aus Versionen vor dem Namen Mindfrei: Ihre eigenen Attribute
+/// beginnen mit zwei Buchstaben und `MIND_`, weitere Seiten heißen entsprechend `<..mind_page>`.
+/// Sie werden beim Lesen auf die heutigen Namen abgebildet; gespeichert wird nur noch unter
+/// `MINDFREI_…`/`<mindfrei_page>`.
 fn current_key(k: String) -> String {
-    match k.strip_prefix(LEGACY_ATTR) {
-        Some(rest) => format!("MINDFREI_{rest}"),
-        None => k,
+    match k.split_once("MIND_") {
+        Some((p, rest)) if p.len() == 2 && p.bytes().all(|b| b.is_ascii_uppercase()) => format!("MINDFREI_{rest}"),
+        _ => k,
     }
 }
 
 fn current_pages(xml: &str) -> std::borrow::Cow<'_, str> {
-    if xml.contains(LEGACY_PAGE) {
-        xml.replace(&format!("<{LEGACY_PAGE}"), "<mindfrei_page").replace(&format!("</{LEGACY_PAGE}>"), "</mindfrei_page>").into()
-    } else {
-        xml.into()
+    const OLD: &str = "mind_page";
+    let (mut out, mut done) = (String::new(), 0);
+    for (at, _) in xml.match_indices(OLD) {
+        // Nur Elementnamen: davor zwei Buchstaben und `<` oder `</`.
+        let Some(start) = at.checked_sub(2).filter(|s| xml.is_char_boundary(*s)) else { continue };
+        let before = &xml[..start];
+        if xml[start..at].bytes().all(|b| b.is_ascii_lowercase()) && (before.ends_with('<') || before.ends_with("</")) {
+            out.push_str(&xml[done..start]);
+            out.push_str("mindfrei_page");
+            done = at + OLD.len();
+        }
     }
+    if done == 0 {
+        return xml.into();
+    }
+    out.push_str(&xml[done..]);
+    out.into()
 }
 
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
