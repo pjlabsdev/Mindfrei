@@ -561,15 +561,18 @@ fn ribbon_fits_without_scrolling() {
     app.tb_tools = true;
     let root = app.s.map.root;
     app.s.map.nodes[root].image = Some(sample_picture());
+    let other = app.s.map.add_child(root, "A");
+    app.s.map.arrows.push(crate::model::Arrow { from: root, to: other, label: String::new(), color: None, bend: None, look: None });
     let name = ribbon::tab_label;
     let mut wide = Vec::new();
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::TL_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::LN_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = tab < ribbon::PT_TAB;
         app.page_tools = tab == ribbon::PP_TAB;
+        app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);
         // kein Inhalt ragt in die Gruppennamen darunter

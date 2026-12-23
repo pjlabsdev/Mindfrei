@@ -60,6 +60,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
+- **Format de la ligne :** forme, couleur, épaisseur et flèches de la relation sélectionnée, ainsi que premier plan et arrière-plan. L’onglet apparaît après les autres tant qu’une relation est sélectionnée.
 - **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
 
@@ -255,11 +256,11 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Relation
 
-**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`.
+**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant.
 
 ## Courber les lignes
 
-Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la ligne ; faites-les glisser pour courber la ligne. Sinon, Mindfrei fait passer les lignes automatiquement autour des autres sujets. **Disposition › Réinitialiser la forme de la ligne** rend les lignes courbées de nouveau automatiques (avec `Maj` : pour toute la carte).
+Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la ligne ; faites-les glisser pour courber la ligne. Le point plein au milieu déplace toute la courbe ; les deux points aux extrémités changent son départ à cet endroit. Un double-clic sur une poignée rend la ligne de nouveau automatique. Sinon, Mindfrei fait passer les lignes automatiquement autour des autres sujets. **Disposition › Réinitialiser la forme de la ligne** rend les lignes courbées de nouveau automatiques (avec `Maj` : pour toute la carte).
 
 ## Contour
 

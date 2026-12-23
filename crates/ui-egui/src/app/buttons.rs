@@ -63,6 +63,7 @@ impl Probe {
         if tab == ribbon::IM_TAB {
             app.s.map.nodes[3].image = Some(headless::sample_picture());
         }
+        app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         app.ribbon_tab = tab;
         app.page_tools = tab == ribbon::PP_TAB;
         app.mini_toolbar = false;
@@ -348,6 +349,10 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Bildformat: Rahmen › Kein Rahmen",
     "Bildformat: Zuschneiden › Original",
     "Bildformat: Zuschneiden › 3:2",
+    // die Beziehung sieht noch aus wie im Design
+    "Linienformat: Stärke › 1,6",
+    "Linienformat: Stärke › Gestrichelt",
+    "Linienformat: Zurücksetzen",
     "Einfügen: Clipart › Objekte Zeichen",
     "Format: Hintergrund › Keiner",
     "Format: Hintergrund › Keines",
@@ -458,7 +463,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]) {
         if only.is_some_and(|o| o != tab) {
             continue;
         }

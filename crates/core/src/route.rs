@@ -47,6 +47,15 @@ pub fn with_bend(a: P, b: P, bend: [P; 2]) -> Curve {
     [a, (a.0 + bend[0].0, a.1 + bend[0].1), (b.0 + bend[1].0, b.1 + bend[1].1), b]
 }
 
+/// Kurve so weit verbiegen, dass sie bei `t` durch `through` läuft; Anfang und Ende bleiben, beide
+/// Ziehpunkte wandern um dasselbe Stück.
+pub fn pull(c: &Curve, t: f32, through: P) -> Curve {
+    let t = t.clamp(0.05, 0.95);
+    let (now, k) = (at(c, t), 3.0 * t * (1.0 - t));
+    let d = ((through.0 - now.0) / k, (through.1 - now.1) / k);
+    [c[0], (c[1].0 + d.0, c[1].1 + d.1), (c[2].0 + d.0, c[2].1 + d.1), c[3]]
+}
+
 /// Liegt die Kante am unteren Rand (unterstrichene Punkte) oder in der Mitte?
 fn anchor_y(p: &Placed, shape: Shape) -> f32 {
     if p.depth >= 2 && shape == Shape::Underline {

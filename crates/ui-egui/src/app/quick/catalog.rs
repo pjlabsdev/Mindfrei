@@ -49,7 +49,7 @@ impl Source {
     pub fn all() -> Vec<Source> {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
         v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
-        v.push(Source::Tab("Punktformat"));
+        v.extend(["Punktformat", "Linienformat"].map(Source::Tab));
         v.extend(["Schriftkopf", "Papierformat", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
         v
     }
@@ -87,6 +87,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
         | "table.insertDialog" | "table.fromTextDialog" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
         "words.count" | "view.comments" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
+        "arrow.front" | "arrow.back" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
         "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" | "style.grid" => "Format",
@@ -202,6 +203,8 @@ pub fn icon_of(id: &str) -> Icon {
         "table.toTextDialog" => Icon::TableText,
         "table.props" => Icon::TableProps,
         "arrow.start" => Icon::Relation,
+        "arrow.front" => Icon::LineFront,
+        "arrow.back" => Icon::LineBack,
         "edit.cut" => Icon::Cut,
         "edit.paste" | "edit.pasteSpecial" | "format.paste" => Icon::Paste,
         "edit.duplicate" => Icon::Duplicate,
@@ -325,6 +328,7 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
     let own = match tab {
         ribbon::IM_TAB => Some(PICTURE_BUTTONS),
         ribbon::PP_TAB => Some(PAGE_BUTTONS),
+        ribbon::LN_TAB => Some(LINE_BUTTONS),
         ribbon::TD_TAB | ribbon::TL_TAB => Some(TABLE_BUTTONS),
         _ => None,
     };
@@ -351,6 +355,9 @@ pub(super) const PICTURE_BUTTONS: &[(&str, &str)] = &[
     ("Links drehen", "image.rotateLeft"),
     ("Zuschneiden", "image.cropEdit"),
 ];
+
+/// Knöpfe im Register Linienformat; „Löschen“ meint dort die Beziehung, nicht den Punkt
+pub(super) const LINE_BUTTONS: &[(&str, &str)] = &[("In den Vordergrund", "arrow.front"), ("In den Hintergrund", "arrow.back")];
 
 /// Knöpfe im Register Papierformat
 pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[

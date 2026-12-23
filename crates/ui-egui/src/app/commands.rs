@@ -106,6 +106,7 @@ impl Mindfrei {
                 self.view = View::Map;
                 self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
             }
+            "arrow.front" | "arrow.back" => self.layer_arrow(id == "arrow.back"),
             "node.boundary" | "node.summary" => {
                 self.commit_edit();
                 self.exec(id, json!({}));

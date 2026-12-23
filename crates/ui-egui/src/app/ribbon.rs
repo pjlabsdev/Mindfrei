@@ -22,6 +22,7 @@ mod tab_page;
 mod galleries;
 mod tab_view;
 mod controls;
+mod tab_line;
 mod tab_picture;
 mod tab_review;
 mod font_picker;
@@ -35,6 +36,7 @@ pub(in crate::app) use page_buttons::scale_picker;
 use title_block::*;
 use tab_page::*;
 pub(in crate::app) use tab_page::mm_text;
+use tab_line::*;
 use tab_picture::*;
 pub use galleries::*;
 pub use tab_view::*;
@@ -63,6 +65,8 @@ pub const IM_TAB: usize = TABS.len() + 2;
 /// Kontext-Register „Tabellenentwurf“ und „Tabellenlayout“: solange eine Tabelle ausgewählt ist.
 pub const TD_TAB: usize = TABS.len() + 4;
 pub const TL_TAB: usize = TABS.len() + 5;
+/// Kontext-Register „Linienformat“: solange eine Beziehung ausgewählt ist.
+pub const LN_TAB: usize = TABS.len() + 6;
 
 /// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
 #[cfg(test)]
@@ -74,6 +78,7 @@ pub fn tab_label(tab: usize) -> &'static str {
         TD_TAB => "Tabellenentwurf",
         TL_TAB => "Tabellenlayout",
         PP_TAB => "Papierformat",
+        LN_TAB => "Linienformat",
         _ => TABS.get(tab).copied().unwrap_or("?"),
     }
 }

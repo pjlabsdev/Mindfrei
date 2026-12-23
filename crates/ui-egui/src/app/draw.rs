@@ -18,6 +18,7 @@ mod industry;
 mod scene;
 mod scene_edges;
 mod scene_nodes;
+mod scene_grips;
 mod motif;
 mod node_inner;
 mod sketch;

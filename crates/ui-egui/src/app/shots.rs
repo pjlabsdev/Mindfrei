@@ -140,7 +140,7 @@ fn every_surface_as_picture() {
 fn every_ribbon_menu_as_picture() {
     let layers = |p: &Probe| p.targets().iter().map(|t| t.layer).collect::<std::collections::HashSet<_>>();
     let mut list = Vec::new();
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]) {
         let mut p = Probe::new(tab);
         p.still();
         save(&mut p, &format!("Register {tab:02}"));

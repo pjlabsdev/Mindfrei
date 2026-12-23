@@ -276,15 +276,19 @@ impl Scene<'_> {
         crate::route::arrow_path(self.layout, i).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect())
     }
 
-    pub(super) fn arrows(&self, pen: &mut dyn Pen) {
+    /// Beziehungen einer Ebene: `back` = die im Hintergrund, unter Ästen und Themen.
+    pub(super) fn arrows(&self, pen: &mut dyn Pen, back: bool) {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
+            let lk = mindfrei_core::look::ArrowLook::of(a);
+            if lk.back != back {
+                continue;
+            }
             let Some(path) = self.arrow_path(i) else { continue };
             // ohne eigene Farbe: Farbe der Beziehung aus dem Design
             let rel = design_of(self.map).map(|(d, _)| d.relation);
             let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
-            let lk = mindfrei_core::look::ArrowLook::of(a);
             let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();
             let col = if sel { self.theme.select } else { col };
             let pts = arrow_points(&path, &lk, z);
@@ -304,25 +308,33 @@ impl Scene<'_> {
                 let fwd = pts.iter().find(|q| q.distance(first) > s * 0.8).copied().unwrap_or(pts[1]);
                 arrow_head(pen, fwd, first, s, col);
             }
-            if !a.label.is_empty() {
-                let m = polyline_at(&pts, lk.label_at);
+            if let Some(r) = self.arrow_label(i, &pts) {
                 let size = lk.text.pt(textfmt::ARROW_PT);
-                let fs = size * z;
-                let w = (self.text_w)(&a.label, size, lk.text.bold) * z + 12.0 * z;
-                let r = Rect::from_center_size(m, vec2(w, fs + 8.0 * z));
                 pen.rect(r, 5.0 * z, self.theme.background, Some((1.0, col)));
-                self.label_text(pen, m, Align2::CENTER_CENTER, &a.label, size, lk.text, self.theme.text);
+                self.label_text(pen, r.center(), Align2::CENTER_CENTER, &a.label, size, lk.text, self.theme.text);
             }
         }
     }
 
+    /// Kasten der Beschriftung einer Beziehung auf ihrem Linienzug `pts`.
+    pub(super) fn arrow_label(&self, i: usize, pts: &[Pos2]) -> Option<Rect> {
+        let a = self.map.arrows.get(i).filter(|a| !a.label.is_empty())?;
+        let lk = mindfrei_core::look::ArrowLook::of(a);
+        let size = lk.text.pt(textfmt::ARROW_PT);
+        let w = (self.text_w)(&a.label, size, lk.text.bold) + 12.0;
+        Some(Rect::from_center_size(polyline_at(pts, lk.label_at), vec2(w, size + 8.0) * self.z))
+    }
+
     /// Welche Beziehung liegt unter dem Zeiger?
     pub fn hit_arrow(&self, pos: Pos2) -> Option<usize> {
-        (0..self.map.arrows.len()).find(|&i| {
-            self.arrow_path(i).is_some_and(|v| {
-                let pts = arrow_points(&v, &mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]), self.z);
-                pts.windows(2).any(|w| dist_to_segment(pos, w[0], w[1]) < 7.0)
-            })
+        (0..self.map.arrows.len()).find(|&i| self.over_arrow(i, pos))
+    }
+
+    /// Liegt der Zeiger auf der Linie der Beziehung `i`?
+    pub fn over_arrow(&self, i: usize, pos: Pos2) -> bool {
+        self.arrow_path(i).is_some_and(|v| {
+            let pts = arrow_points(&v, &mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]), self.z);
+            pts.windows(2).any(|w| dist_to_segment(pos, w[0], w[1]) < 7.0)
         })
     }
 }

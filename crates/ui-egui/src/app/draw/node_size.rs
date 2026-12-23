@@ -309,6 +309,17 @@ pub enum ArrowPart {
     Mid,
 }
 
+/// Biegepunkt in der Mitte einer Linie.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MiddleGrip {
+    /// Stelle auf der Kurve (0 = Anfang, 1 = Ende)
+    pub t: f32,
+    /// Punkt auf der Linie, der mit dem Griff wandert
+    pub on_line: Pos2,
+    /// Lage des Griffs; nur wenn die Beschriftung die ganze Linie verdeckt, neben der Linie
+    pub at: Pos2,
+}
+
 /// Was ein Ziehpunkt biegt: den Ast zu einem Punkt oder eine Beziehung.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BendTarget {

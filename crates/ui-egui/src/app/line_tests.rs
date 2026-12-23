@@ -1,0 +1,151 @@
+//! Beziehungen und Äste mit der Maus biegen, Beziehungen hinter die Themen legen.
+
+use super::buttons::Probe;
+use super::*;
+use mindfrei_core::look::{ArrowLook, LineShape};
+
+/// Beispiel-Map mit einer Beziehung ohne Beschriftung, die Beziehung ist ausgewählt.
+fn probe(label: &str) -> Probe {
+    let mut p = Probe::new(0);
+    p.app.s.map.arrows[0].label = label.into();
+    p.app.sel_arrow = Some(0);
+    p.frames(vec![], 3);
+    p
+}
+
+fn screen(p: &Probe, w: route::P) -> Pos2 {
+    p.app.canvas_rect.unwrap().center() + p.app.pan + vec2(w.0, w.1) * p.app.zoom
+}
+
+fn layout(p: &Probe) -> Rc<Layout> {
+    p.app.last_layout.clone().unwrap()
+}
+
+/// Biegepunkt in der Mitte der ausgewählten Linie, wie er gezeichnet ist.
+fn grip(p: &mut Probe) -> Pos2 {
+    fn find(s: &egui::Shape) -> Option<Pos2> {
+        match s {
+            egui::Shape::Vec(v) => v.iter().find_map(find),
+            egui::Shape::Circle(c) if c.radius == 5.5 => Some(c.center),
+            _ => None,
+        }
+    }
+    p.frame(vec![egui::Event::PointerGone]).2.iter().find_map(find).expect("kein Biegepunkt")
+}
+
+fn button(at: Pos2, pressed: bool, button: egui::PointerButton) -> egui::Event {
+    egui::Event::PointerButton { pos: at, button, pressed, modifiers: Default::default() }
+}
+
+fn drag(p: &mut Probe, from: Pos2, by: Vec2) {
+    p.frame(vec![egui::Event::PointerMoved(from)]);
+    p.frame(vec![button(from, true, egui::PointerButton::Primary)]);
+    for k in 1..=5 {
+        p.frame(vec![egui::Event::PointerMoved(from + by * (k as f32 / 5.0))]);
+    }
+    p.frame(vec![button(from + by, false, egui::PointerButton::Primary)]);
+    p.frames(vec![], 3);
+}
+
+#[test]
+fn middle_grip_pulls_a_relation_through_the_pointer() {
+    let mut p = probe("");
+    let (g, undo) = (grip(&mut p), p.app.s.undo.len());
+    let by = vec2(60.0, 90.0);
+    drag(&mut p, g, by);
+    assert_eq!(p.app.s.undo.len(), undo + 1);
+    assert!(p.app.s.map.arrows[0].bend.is_some() && p.app.sel_arrow == Some(0));
+    let c = route::arrow_curve(&layout(&p), &p.app.s.map, 0).unwrap();
+    let on = screen(&p, route::at(&c, 0.5));
+    assert!(on.distance(g + by) < 2.0, "{on:?} statt {:?}", g + by);
+    p.app.exec("edit.undo", json!({}));
+    assert_eq!(p.app.s.map.arrows[0].bend, None);
+}
+
+#[test]
+fn middle_grip_bends_a_branch() {
+    let mut p = probe("");
+    p.app.sel_arrow = None;
+    p.frames(vec![], 2);
+    let id = p.app.s.sel;
+    let (g, undo) = (grip(&mut p), p.app.s.undo.len());
+    let by = vec2(5.0, -50.0);
+    drag(&mut p, g, by);
+    assert_eq!((p.app.s.sel, p.app.s.undo.len()), (id, undo + 1));
+    let on = screen(&p, route::at(&layout(&p).curve(id).unwrap(), 0.5));
+    assert!(on.distance(g + by) < 2.0, "{on:?} statt {:?}", g + by);
+}
+
+/// Eine gerade Beziehung wird beim Ziehen in der Mitte zur Kurve, in einem Schritt.
+#[test]
+fn straight_relation_becomes_a_curve() {
+    let mut p = probe("");
+    p.app.exec("arrow.style", json!({"index": 0, "shape": "straight"}));
+    p.frames(vec![], 2);
+    let (g, before) = (grip(&mut p), p.app.s.map.arrows[0].clone());
+    let undo = p.app.s.undo.len();
+    drag(&mut p, g, vec2(70.0, 60.0));
+    let a = &p.app.s.map.arrows[0];
+    assert!(ArrowLook::of(a).shape == LineShape::Curve && a.bend.is_some());
+    assert_eq!((p.app.s.undo.len(), p.app.sel_arrow), (undo + 1, Some(0)));
+    p.app.exec("edit.undo", json!({}));
+    assert_eq!(p.app.s.map.arrows[0], before);
+}
+
+/// Mit Beschriftung in der Mitte bleiben beide Griffe einzeln zu fassen.
+#[test]
+fn grip_stays_clear_of_the_label() {
+    for label in ["hängt ab", "eine sehr lange Beschriftung, die über die ganze Linie reicht und noch weiter"] {
+        let mut p = probe(label);
+        let g = grip(&mut p);
+        drag(&mut p, g, vec2(40.0, 70.0));
+        let a = &p.app.s.map.arrows[0];
+        assert!(a.bend.is_some(), "{label}: nicht gebogen");
+        assert_eq!(ArrowLook::of(a).label_at, 0.5, "{label}: Beschriftung verschoben");
+    }
+}
+
+#[test]
+fn right_click_sends_a_relation_behind_the_topics() {
+    let mut p = probe("hängt ab");
+    // Reihenfolge der Zeichnung: Beschriftung der Linie vor oder nach dem Text der Themen
+    let label_first = |p: &mut Probe| {
+        let canvas = p.app.canvas_rect.unwrap();
+        let (_, texts, _) = p.frame(vec![]);
+        let at = |s: &str| texts.iter().position(|(r, t)| t == s && canvas.contains(r.center())).unwrap_or_else(|| panic!("„{s}“ fehlt"));
+        at("hängt ab") < at("Mitte")
+    };
+    assert!(!label_first(&mut p));
+    let pts: Vec<Pos2> = route::arrow_path(&layout(&p), 0).unwrap().iter().flat_map(|c| route::sample(c, 24)).map(|w| screen(&p, w)).collect();
+    let at = draw::polyline_at(&pts, 0.8);
+    p.app.sel_arrow = None;
+    for (entry, back) in [("In den Hintergrund", true), ("In den Vordergrund", false)] {
+        p.frame(vec![egui::Event::PointerMoved(at)]);
+        p.frame(vec![button(at, true, egui::PointerButton::Secondary)]);
+        p.frame(vec![button(at, false, egui::PointerButton::Secondary)]);
+        let (_, texts) = p.frames(vec![], 3);
+        assert_eq!(p.app.sel_arrow, Some(0));
+        let r = texts.iter().rev().find(|(_, t)| t.trim() == entry).unwrap_or_else(|| panic!("„{entry}“ fehlt im Menü")).0;
+        p.click(r.center());
+        p.frames(vec![], 3);
+        assert_eq!(ArrowLook::of(&p.app.s.map.arrows[0]).back, back);
+        assert_eq!(label_first(&mut p), back);
+    }
+}
+
+/// Punktformat weicht dem Register Linienformat, solange eine Beziehung ausgewählt ist.
+#[test]
+fn line_tab_follows_the_selected_relation() {
+    let mut p = probe("");
+    p.app.ribbon_tab = ribbon::PT_TAB;
+    p.frames(vec![], 2);
+    assert_eq!(p.app.ribbon_tab, ribbon::LN_TAB);
+    p.app.run("arrow.back");
+    assert!(ArrowLook::of(&p.app.s.map.arrows[0]).back && !p.app.command_enabled("arrow.back") && p.app.command_enabled("arrow.front"));
+    p.app.sel_arrow = None;
+    p.frames(vec![], 2);
+    assert_eq!(p.app.ribbon_tab, ribbon::PT_TAB);
+    let undo = p.app.s.undo.len();
+    p.app.run("arrow.front");
+    assert_eq!(p.app.s.undo.len(), undo);
+}

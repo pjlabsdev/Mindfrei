@@ -225,6 +225,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Thema davor einfügen", "node.before"),
     ("Elternthema einfügen", "node.parent"),
     ("Beziehung zeichnen", "arrow.start"),
+    ("Beziehung in den Vordergrund", "arrow.front"),
+    ("Beziehung in den Hintergrund", "arrow.back"),
     ("Umrandung ein/aus", "node.boundary"),
     ("Zusammenfassung ein/aus", "node.summary"),
     ("Aufgabe bearbeiten", "node.taskEdit"),

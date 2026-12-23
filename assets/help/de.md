@@ -60,6 +60,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Linienformat:** Form, Farbe, Stärke und Pfeile der ausgewählten Beziehung, dazu Vorder- und Hintergrund. Das Register steht hinter den übrigen, solange eine Beziehung ausgewählt ist.
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
@@ -255,11 +256,11 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Beziehung
 
-**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`.
+**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`. Verdeckt eine Linie Text, legen Sie sie mit **Linienformat › In den Hintergrund** oder per Rechtsklick auf die Linie hinter die Themen; **In den Vordergrund** holt sie zurück.
 
 ## Linien biegen
 
-Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Ziehpunkte; ziehen Sie daran, um die Linie zu biegen. Mindfrei führt Linien sonst automatisch um andere Punkte herum. **Gestalten › Linienform zurücksetzen** macht gebogene Linien wieder automatisch (mit `Umschalt`: für die ganze Map).
+Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Ziehpunkte; ziehen Sie daran, um die Linie zu biegen. Der gefüllte Punkt in der Mitte zieht die ganze Kurve, die beiden Punkte an den Enden ändern, wie sie dort beginnt. Ein Doppelklick auf einen Ziehpunkt führt die Linie wieder automatisch. Mindfrei führt Linien sonst automatisch um andere Punkte herum. **Gestalten › Linienform zurücksetzen** macht gebogene Linien wieder automatisch (mit `Umschalt`: für die ganze Map).
 
 ## Umrandung
 
