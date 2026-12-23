@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26, windows-latest]
+        # macos-26 ohne -intel bekam im Dezember 2026 keinen Rechner zugeteilt
+        os: [macos-15-intel, macos-26-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
