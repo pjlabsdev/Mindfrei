@@ -3599,3 +3599,50 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Dernière ouverture
 Heute, {}	Aujourd’hui, {}
 Gestern, {}	Hier, {}
+Sehr klein	Très petit
+Klein	Petit
+Sehr groß	Très grand
+Normgröße	Taille normalisée
+Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)	Taille de tout le cartouche, texte compris ; 100 % est la taille normalisée ISO 7200 (180 mm de large)
+Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben	Uniquement la largeur du cartouche ; le texte et la hauteur des lignes ne changent pas
+Entwurfsplanung	Avant-projet
+intern	interne
+ISO 7200 kompakt	ISO 7200 compact
+Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen	Uniquement les champs obligatoires de l’ISO 7200 sur trois lignes
+Fußleiste	Bandeau inférieur
+Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz	Une ligne sur toute la largeur de la feuille, laisse le plus de place à la carte
+Schmaler Kasten für kleine Blätter und Hochformat	Cartouche étroit pour petites feuilles et format portrait
+Terminplan	Planning
+Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand	Pour plannings et diagrammes de Gantt : donneur d’ordre, chef de projet, début, fin et date du planning
+Auftraggeber	Donneur d’ordre
+Projektbeginn	Début du projet
+Projektende	Fin du projet
+Planstand	Planning au
+Freigabe	Approbation
+Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben	Avec des champs hauts pour les signatures : créé, vérifié, approuvé
+Änderungsstand	État de révision
+Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name	Avec une ligne pour la dernière modification : indice, description, date, nom
+Beschreibung der Änderung	Description de la modification
+Geändert am	Modifié le
+Geändert von	Modifié par
+Prozess	Processus
+Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab	Pour descriptions de processus : numéro, pilote, domaine d’application, valable à partir du
+Prozessnummer	Numéro de processus
+Prozesseigner	Pilote du processus
+Geltungsbereich	Domaine d’application
+Schaltplan	Schéma électrique
+Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt	Bandeau pour schémas électriques et d’installation sur toute la largeur : installation, emplacement, numéro de projet, feuille
+Blattinhalt	Contenu de la feuille
+Anlage	Installation
+Einbauort	Emplacement
+Prüfbericht	Rapport de contrôle
+Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis	Pour contrôles et audits : numéro de rapport, référentiel, contrôleur, date de contrôle, résultat
+Prüfgegenstand	Objet du contrôle
+Berichtsnummer	Numéro de rapport
+Prüfgrundlage	Référentiel
+Prüfer	Contrôleur
+Prüfdatum	Date de contrôle
+Ergebnis	Résultat
+Management	Direction
+Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit	Pour documents de stratégie et de décision : service, responsable, statut, confidentialité
+Stand	État au

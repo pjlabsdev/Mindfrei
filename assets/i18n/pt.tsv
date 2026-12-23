@@ -3599,3 +3599,50 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Última abertura
 Heute, {}	Hoje, {}
 Gestern, {}	Ontem, {}
+Sehr klein	Muito pequeno
+Klein	Pequeno
+Sehr groß	Muito grande
+Normgröße	Tamanho normalizado
+Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)	Tamanho de todo o carimbo, incluindo o texto; 100% é o tamanho normalizado da ISO 7200 (180 mm de largura)
+Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben	Só a largura do carimbo; o texto e a altura das linhas não mudam
+Entwurfsplanung	Projeto básico
+intern	interno
+ISO 7200 kompakt	ISO 7200 compacto
+Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen	Só os campos obrigatórios da ISO 7200 em três linhas
+Fußleiste	Faixa inferior
+Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz	Uma linha em toda a largura da folha, deixa mais espaço para o mapa
+Schmaler Kasten für kleine Blätter und Hochformat	Carimbo estreito para folhas pequenas e formato retrato
+Terminplan	Cronograma
+Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand	Para cronogramas e gráficos de Gantt: contratante, gerente do projeto, início, término e data do plano
+Auftraggeber	Contratante
+Projektbeginn	Início do projeto
+Projektende	Término do projeto
+Planstand	Data do plano
+Freigabe	Aprovação
+Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben	Com campos altos para assinaturas: criado, verificado, aprovado
+Änderungsstand	Estado da revisão
+Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name	Com uma linha para a última alteração: índice, descrição, data, nome
+Beschreibung der Änderung	Descrição da alteração
+Geändert am	Alterado em
+Geändert von	Alterado por
+Prozess	Processo
+Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab	Para descrições de processos: número, responsável, escopo, válido a partir de
+Prozessnummer	Número do processo
+Prozesseigner	Responsável pelo processo
+Geltungsbereich	Escopo
+Schaltplan	Esquema elétrico
+Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt	Faixa para esquemas elétricos e de instalações em toda a largura: instalação, local, número do projeto, folha
+Blattinhalt	Conteúdo da folha
+Anlage	Instalação
+Einbauort	Local de instalação
+Prüfbericht	Relatório de inspeção
+Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis	Para inspeções e auditorias: número do relatório, base da inspeção, inspetor, data, resultado
+Prüfgegenstand	Item inspecionado
+Berichtsnummer	Número do relatório
+Prüfgrundlage	Base da inspeção
+Prüfer	Inspetor
+Prüfdatum	Data da inspeção
+Ergebnis	Resultado
+Management	Gestão
+Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit	Para documentos de estratégia e decisão: área, responsável, status, confidencialidade
+Stand	Posição em

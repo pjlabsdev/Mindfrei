@@ -3599,3 +3599,50 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Última apertura
 Heute, {}	Hoy, {}
 Gestern, {}	Ayer, {}
+Sehr klein	Muy pequeño
+Klein	Pequeño
+Sehr groß	Muy grande
+Normgröße	Tamaño normalizado
+Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)	Tamaño de todo el cajetín, texto incluido; 100 % es el tamaño normalizado de ISO 7200 (180 mm de ancho)
+Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben	Solo el ancho del cajetín; el texto y la altura de las filas no cambian
+Entwurfsplanung	Proyecto básico
+intern	interno
+ISO 7200 kompakt	ISO 7200 compacto
+Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen	Solo los campos obligatorios de ISO 7200 en tres filas
+Fußleiste	Franja inferior
+Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz	Una fila a todo lo ancho de la hoja, deja el máximo espacio al mapa
+Schmaler Kasten für kleine Blätter und Hochformat	Cajetín estrecho para hojas pequeñas y formato vertical
+Terminplan	Cronograma
+Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand	Para cronogramas y diagramas de Gantt: cliente, dirección del proyecto, inicio, fin y fecha del plan
+Auftraggeber	Cliente
+Projektbeginn	Inicio del proyecto
+Projektende	Fin del proyecto
+Planstand	Fecha del plan
+Freigabe	Aprobación
+Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben	Con campos altos para firmas: creado, revisado, aprobado
+Änderungsstand	Estado de revisión
+Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name	Con una fila para el último cambio: índice, descripción, fecha, nombre
+Beschreibung der Änderung	Descripción del cambio
+Geändert am	Modificado el
+Geändert von	Modificado por
+Prozess	Proceso
+Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab	Para descripciones de procesos: número, responsable, ámbito, válido desde
+Prozessnummer	Número de proceso
+Prozesseigner	Responsable del proceso
+Geltungsbereich	Ámbito de aplicación
+Schaltplan	Esquema eléctrico
+Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt	Franja para esquemas eléctricos y de instalaciones a todo lo ancho: instalación, ubicación, número de proyecto, hoja
+Blattinhalt	Contenido de la hoja
+Anlage	Instalación
+Einbauort	Ubicación
+Prüfbericht	Informe de inspección
+Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis	Para inspecciones y auditorías: número de informe, base de la inspección, inspector, fecha, resultado
+Prüfgegenstand	Objeto inspeccionado
+Berichtsnummer	Número de informe
+Prüfgrundlage	Base de la inspección
+Prüfer	Inspector
+Prüfdatum	Fecha de inspección
+Ergebnis	Resultado
+Management	Dirección
+Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit	Para documentos de estrategia y decisión: área, responsable, estado, confidencialidad
+Stand	A fecha de

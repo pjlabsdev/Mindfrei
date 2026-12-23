@@ -3599,3 +3599,50 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Last opened
 Heute, {}	Today, {}
 Gestern, {}	Yesterday, {}
+Sehr klein	Very small
+Klein	Small
+Sehr groß	Very large
+Normgröße	Standard size
+Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)	Size of the whole title block including text; 100% is the standard size of ISO 7200 (180 mm wide)
+Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben	Only the width of the title block; text and row height stay the same
+Entwurfsplanung	Design planning
+intern	internal
+ISO 7200 kompakt	ISO 7200 compact
+Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen	Only the mandatory fields of ISO 7200 in three rows
+Fußleiste	Bottom strip
+Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz	One row across the whole sheet, leaves the most room for the map
+Schmaler Kasten für kleine Blätter und Hochformat	Narrow box for small sheets and portrait format
+Terminplan	Schedule
+Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand	For schedules and Gantt charts: client, project manager, project start, project end, plan status date
+Auftraggeber	Client
+Projektbeginn	Project start
+Projektende	Project end
+Planstand	Plan as of
+Freigabe	Approval
+Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben	With tall fields for signatures: created, checked, approved
+Änderungsstand	Revision status
+Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name	With a row for the latest change: index, description, date, name
+Beschreibung der Änderung	Description of change
+Geändert am	Changed on
+Geändert von	Changed by
+Prozess	Process
+Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab	For process descriptions: process number, process owner, scope, valid from
+Prozessnummer	Process number
+Prozesseigner	Process owner
+Geltungsbereich	Scope
+Schaltplan	Circuit diagram
+Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt	Strip for circuit and plant diagrams across the whole sheet: installation, location, project number, sheet
+Blattinhalt	Sheet content
+Anlage	Installation
+Einbauort	Location
+Prüfbericht	Inspection report
+Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis	For inspections and audits: report number, test basis, inspector, inspection date, result
+Prüfgegenstand	Item inspected
+Berichtsnummer	Report number
+Prüfgrundlage	Test basis
+Prüfer	Inspector
+Prüfdatum	Inspection date
+Ergebnis	Result
+Management	Management
+Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit	For strategy and decision papers: department, responsible, status, confidentiality
+Stand	As of

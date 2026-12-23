@@ -477,6 +477,8 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 - **Largeur** et **Grand** déterminent la place qu’occupe un champ. Le premier champ est le titre.
 - **Automatique** réorganise tous les champs : titre sur toute la largeur, puis des colonnes de même largeur.
 - **Tous les champs** affiche tous les champs dans un tableau avec libellé, contenu, largeur, taille et ordre.
+- **Lignes** dans le volet des propriétés ou sous **Tous les champs** donne à un champ jusqu’à quatre lignes de haut, par exemple pour le titre, un numéro ou une signature. Les longs titres occupent alors deux lignes.
+- **Taille** réduit ou agrandit tout le cartouche, texte compris. La valeur par défaut est 80 % ; 100 % est la taille normalisée ISO 7200 (180 mm de large). Le volet des propriétés à droite accepte toute valeur de 60 % à 200 %, ainsi que la **Largeur** seule.
 
 ## Cadre de dessin
 
@@ -485,7 +487,7 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 
 ## Modèles (feuilles normalisées)
 
-- **Tous les modèles** affiche les feuilles fournies et les vôtres.
+- **Tous les modèles** affiche 20 feuilles fournies et les vôtres, par exemple pour ISO 7200, plans de construction, plannings, approbation avec signatures, rapports de contrôle ou en bandeau sur toute la largeur.
 - **Enregistrer** range le cartouche et le cadre comme modèle personnel.
 - **Gérer** affiche tous les modèles : appliquer, renommer, supprimer, définir par défaut pour les nouvelles cartes, importer et exporter (extension .normblatt).
 

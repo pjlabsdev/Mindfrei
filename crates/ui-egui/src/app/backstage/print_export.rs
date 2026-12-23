@@ -105,7 +105,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 ui.label(crate::i18n::tr("Schriftkopf"));
                 if ui.sys_checkbox(&mut ps.title_block.on, crate::i18n::tr("Schriftkopf zeigen")).changed() && ps.title_block.on && ps.title_block.fields.is_empty() {
-                    ps.title_block.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+                    ps.title_block.default_fields();
                 }
                 ui.end_row();
                 ui.label(crate::i18n::tr("Zeichnungsrahmen"));

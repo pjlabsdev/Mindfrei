@@ -477,6 +477,8 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 - **Breite** und **Groß** bestimmen, wie viel Platz ein Feld einnimmt. Das erste Feld ist der Titel.
 - **Automatisch** ordnet alle Felder neu: Titel über die ganze Breite, darunter gleich breite Spalten.
 - **Alle Felder** zeigt alle Felder als Tabelle mit Bezeichnung, Inhalt, Breite, Größe und Reihenfolge.
+- **Zeilen** im Eigenschaftsfenster oder unter **Alle Felder** macht ein Feld bis zu vier Zeilen hoch, etwa für Titel, Nummer oder Unterschrift. Lange Titel stehen dort auf zwei Zeilen.
+- **Größe** macht den ganzen Schriftkopf samt Schrift kleiner oder größer. Üblich sind 80 %; 100 % ist die Normgröße nach ISO 7200 (180 mm breit). Rechts im Eigenschaftsfenster lässt sich jeder Wert von 60 % bis 200 % einstellen, ebenso nur die **Breite**.
 
 ## Zeichnungsrahmen
 
@@ -485,7 +487,7 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 ## Vorlagen (Normblätter)
 
-- **Alle Vorlagen** zeigt mitgelieferte und eigene Normblätter.
+- **Alle Vorlagen** zeigt 20 mitgelieferte und Ihre eigenen Normblätter, zum Beispiel für ISO 7200, Bauplan, Terminplan, Freigabe mit Unterschriften, Prüfbericht oder als Fußleiste über die ganze Blattbreite.
 - **Speichern** legt Schriftkopf und Rahmen als eigene Vorlage ab.
 - **Verwalten** zeigt alle Vorlagen: anwenden, umbenennen, löschen, als Standard für neue Maps festlegen, importieren und exportieren (Dateiendung .normblatt).
 

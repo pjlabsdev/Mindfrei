@@ -1,6 +1,7 @@
 //! Seiteneinrichtung für PDF-Export und Drucken: DIN A0–A5, B0–B5, US-Formate und frei wählbar.
 
 mod title_block;
+mod title_grid;
 mod setup;
 mod frame;
 mod presets;

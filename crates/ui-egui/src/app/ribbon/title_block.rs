@@ -6,7 +6,7 @@ use crate::app::sheet_ui::SPANS;
 
 /// Kontext-Register „Schriftkopf“: Vorlagen, Lage, Felder.
 pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BLOCK_MAX};
+    use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TB_SIZES, TITLE_BLOCK_MAX};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let tb = ps.title_block.clone();
     let n = tb.fields.len();
@@ -79,6 +79,17 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 for (pg, id, name) in TbPages::ALL {
                     if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), "", tb.pages == pg, true).clicked() && tb.pages != pg {
                         app.exec("style.paper", serde_json::json!({"titleBlock": {"pages": id}}));
+                    }
+                }
+            });
+            let b = small_menu(ui, k, Icon::Zoom, "Größe", crate::app::sheet_ui::TB_SIZE_TIP, false, true);
+            crate::app::syslook::popup(&b).show(|ui| {
+                ui.set_min_width(200.0);
+                for (pct, name) in TB_SIZES {
+                    let on = (tb.size_pct - pct).abs() < 0.5;
+                    if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), &format!("{pct:.0} %"), on, true).clicked() && !on {
+                        app.commit_tb_edit();
+                        app.exec("style.paper", serde_json::json!({"titleBlock": {"size": pct}}));
                     }
                 }
             });
@@ -224,7 +235,7 @@ fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crat
                             t.apply(&mut preview);
                             let name = crate::app::sheet_ui::template_name(t);
                             let is_def = default.as_deref() == Some(t.id.as_str());
-                            let r = office::sheet_tile(ui, k, vec2(104.0, 92.0), &name, false, (is_def, t.matches(ps)), |p, r| crate::app::sheet_ui::paint_sheet_preview(p, r, &preview, k));
+                            let r = office::sheet_tile(ui, k, vec2(104.0, 92.0), &name, false, (is_def, t.matches(ps)), |p, r| crate::app::sheet_ui::paint_title_preview(p, r, &preview, k));
                             if r.tip(crate::i18n::tr_dyn(&t.description)).clicked() {
                                 pick = Some(t.id.clone());
                             }
@@ -271,7 +282,7 @@ pub(super) fn preset_tile(ui: &mut Ui, k: &Tok, t: &mindfrei_core::sheet::SheetT
     }
     let tb = &t.title_block;
     let (_, h) = tb.size_in(f32::MAX);
-    let wpt = tb.width_mm * crate::page::MM_TO_PT;
+    let wpt = tb.box_mm() * crate::page::MM_TO_PT;
     let box_w = 50.0;
     let s = box_w / wpt;
     let bh = (h * s).min(34.0);

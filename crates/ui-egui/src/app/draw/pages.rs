@@ -123,7 +123,8 @@ pub fn fit_text(text: &str, size: f32, width: f32, bold: bool) -> (String, f32) 
         return (text.to_string(), size);
     }
     let small = (size * width / w).max(size * 0.7);
-    if est(text, small) <= width {
+    // Rundung: der genau passend verkleinerte Text darf nicht doch gekürzt werden
+    if est(text, small) <= width + 0.01 {
         return (text.to_string(), small);
     }
     let keep = ((width / (small * per)) as usize).saturating_sub(1);
@@ -133,19 +134,49 @@ pub fn fit_text(text: &str, size: f32, width: f32, bold: bool) -> (String, f32) 
 /// Bezeichnung, Inhalt und Lage eines Felds des Schriftkopfs, in pt relativ zum Blatt.
 pub struct TbText {
     pub label: (String, f32, Pos2),
-    pub value: (String, f32, Pos2),
+    /// Inhalt, bei einem hohen Titelfeld auch auf zwei Zeilen
+    pub value: Vec<(String, f32, Pos2)>,
     pub bold: bool,
+}
+
+/// Zeilenabstand eines zweizeiligen Titels (Vielfaches der Schriftgröße)
+const TITLE_LEADING: f32 = 1.12;
+
+/// Titel in ein Feld setzen: in einer Zeile, bei genug Höhe in zwei, sonst kleiner oder gekürzt.
+fn title_lines(text: &str, size: f32, width: f32, room: f32) -> Vec<(String, f32)> {
+    let one = fit_text(text, size, width, true);
+    if one.1 >= size && !one.0.ends_with('…') || size * (0.72 + TITLE_LEADING) > room {
+        return vec![one];
+    }
+    // an dem Leerzeichen teilen, das die beiden Zeilen am ehesten gleich lang macht
+    let n = text.chars().count();
+    let Some(at) = text.char_indices().enumerate().filter(|(_, (_, c))| *c == ' ').min_by_key(|(i, _)| (2 * i).abs_diff(n)).map(|(_, (b, _))| b) else { return vec![one] };
+    let (a, b) = (fit_text(text[..at].trim(), size, width, true), fit_text(text[at..].trim(), size, width, true));
+    let s = a.1.min(b.1);
+    vec![(a.0, s), (b.0, s)]
+}
+
+/// Strichstärken des Schriftkopfs in pt (Rand, Trennlinien): der Rand wie der Zeichnungsrahmen.
+fn title_block_strokes(page: &crate::page::PageSetup) -> (f32, f32) {
+    use crate::page::{FrameKind, MM_TO_PT};
+    let outer = match page.frame.kind {
+        FrameKind::Norm => 0.7,
+        FrameKind::Simple => 0.5,
+        FrameKind::None => 0.35,
+    };
+    (outer * MM_TO_PT, 0.18 * MM_TO_PT)
 }
 
 /// Rahmen, Trennlinien (je Start, Ende in pt relativ zum Blatt) und Texte des Schriftkopfs.
 pub fn title_block_parts(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> (Rect, Vec<[Pos2; 2]>, Vec<TbText>) {
-    use crate::page::{MM_TO_PT, TB_LABEL_PT, TB_TITLE_PT, TB_VALUE_PT};
     let tb = &page.title_block;
     let ((x, y, w, h), cells) = page.title_cells(sheet);
     let outer = Rect::from_min_size(pos2(x, y), vec2(w, h));
     let mut lines = Vec::new();
     let mut texts = Vec::new();
-    let pad = 1.6 * MM_TO_PT;
+    let (label_pt, value_pt, title_pt) = tb.fonts();
+    let (pad, over, under) = tb.padding();
+    let row = tb.row_pt(false);
     for c in &cells {
         if c.y > y + 0.1 {
             lines.push([pos2(c.x, c.y), pos2(c.x + c.w, c.y)]);
@@ -155,11 +186,24 @@ pub fn title_block_parts(page: &crate::page::PageSetup, sheet: (f32, f32), vars:
         }
         let Some((label, value)) = tb.fields.get(c.field) else { continue };
         let inner = c.w - 2.0 * pad;
-        let (l, ls) = fit_text(&crate::i18n::tr_dyn(label).to_uppercase(), TB_LABEL_PT, inner, false);
-        let vsize = if c.big { TB_TITLE_PT } else { TB_VALUE_PT };
-        let (v, vs) = fit_text(&vars.fill(value), vsize, inner, c.big);
-        let vy = c.y + c.h - if c.big { 2.6 } else { 1.7 } * MM_TO_PT;
-        texts.push(TbText { label: (l, ls, pos2(c.x + pad, c.y + pad * 0.6 + ls)), value: (v, vs, pos2(c.x + pad, vy)), bold: c.big });
+        let (l, ls) = fit_text(&crate::i18n::tr_dyn(label), label_pt, inner, false);
+        let base = c.y + over + ls;
+        let text = vars.fill(value);
+        let value = if c.big {
+            // Titel mittig zwischen Bezeichnung und unterem Rand
+            let room = (c.y + c.h - base - pad * 0.4).max(0.0);
+            let parts = title_lines(&text, title_pt, inner, room);
+            let n = parts.len() as f32;
+            let size = parts.first().map_or(title_pt, |p| p.1);
+            let block = size * (0.72 + (n - 1.0) * TITLE_LEADING);
+            let first = base + (room - block) / 2.0 + size * 0.72;
+            parts.into_iter().enumerate().map(|(i, (t, sz))| (t, sz, pos2(c.x + pad, first + i as f32 * size * TITLE_LEADING))).collect()
+        } else {
+            // gleiche Grundlinie wie die einzeiligen Felder daneben
+            let (v, vs) = fit_text(&text, value_pt, inner, false);
+            vec![(v, vs, pos2(c.x + pad, c.y + row.min(c.h) - under))]
+        };
+        texts.push(TbText { label: (l, ls, pos2(c.x + pad, base)), value, bold: c.big });
     }
     (outer, lines, texts)
 }
@@ -171,17 +215,20 @@ pub fn paint_title_block(painter: &egui::Painter, page: &crate::page::PageSetup,
     let at = |p: Pos2| top + p.to_vec2() * k;
     let r = Rect::from_min_max(at(outer.min), at(outer.max));
     painter.rect_filled(r, 0.0, paper);
-    let thin = egui::Stroke::new((0.35 * k).max(0.6), ink.gamma_multiply(0.55));
+    let (edge, line) = title_block_strokes(page);
+    let thin = egui::Stroke::new((line * k).max(0.6), ink.gamma_multiply(0.7));
     for [a, b] in lines {
         painter.line_segment([at(a), at(b)], thin);
     }
-    painter.rect_stroke(r, 0.0, egui::Stroke::new((0.8 * k).max(1.0), ink.gamma_multiply(0.85)), egui::StrokeKind::Middle);
-    if crate::page::TB_LABEL_PT * k < 3.0 {
+    painter.rect_stroke(r, 0.0, egui::Stroke::new((edge * k).max(1.0), ink.gamma_multiply(0.9)), egui::StrokeKind::Middle);
+    if page.title_block.fonts().0 * k < 3.0 {
         return;
     }
     for t in texts {
-        painter.text(at(t.label.2) + vec2(0.0, t.label.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.label.0, egui::FontId::new(t.label.1 * k, family(false)), ink.gamma_multiply(0.55));
-        painter.text(at(t.value.2) + vec2(0.0, t.value.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.value.0, egui::FontId::new(t.value.1 * k, family(t.bold)), ink);
+        painter.text(at(t.label.2) + vec2(0.0, t.label.1 * k * 0.22), Align2::LEFT_BOTTOM, &t.label.0, egui::FontId::new(t.label.1 * k, family(false)), ink.gamma_multiply(0.65));
+        for (text, size, p) in &t.value {
+            painter.text(at(*p) + vec2(0.0, size * k * 0.22), Align2::LEFT_BOTTOM, text, egui::FontId::new(size * k, family(t.bold)), ink);
+        }
     }
 }
 
@@ -191,29 +238,31 @@ pub(super) fn svg_title_block(out: &mut String, page: &crate::page::PageSetup, s
     let (outer, lines, texts) = title_block_parts(page, sheet, vars);
     let o = outer.translate(vec2(x0, y0));
     out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"{paper}\"/>\n", o.min.x, o.min.y, o.width(), o.height()));
-    let thin = rgba(ink.gamma_multiply(0.55));
+    let (edge, line) = title_block_strokes(page);
+    let thin = rgba(ink.gamma_multiply(0.7));
     for [a, b] in lines {
-        out.push_str(&format!("<line x1=\"{:.2}\" y1=\"{:.2}\" x2=\"{:.2}\" y2=\"{:.2}\" stroke=\"{thin}\" stroke-width=\"0.35\"/>\n", a.x + x0, a.y + y0, b.x + x0, b.y + y0));
+        out.push_str(&format!("<line x1=\"{:.2}\" y1=\"{:.2}\" x2=\"{:.2}\" y2=\"{:.2}\" stroke=\"{thin}\" stroke-width=\"{line:.2}\"/>\n", a.x + x0, a.y + y0, b.x + x0, b.y + y0));
     }
-    out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"none\" stroke=\"{}\" stroke-width=\"0.8\"/>\n", o.min.x, o.min.y, o.width(), o.height(), rgba(ink.gamma_multiply(0.85))));
-    let dim = rgba(ink.gamma_multiply(0.55));
+    out.push_str(&format!("<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{edge:.2}\"/>\n", o.min.x, o.min.y, o.width(), o.height(), rgba(ink.gamma_multiply(0.9))));
+    let dim = rgba(ink.gamma_multiply(0.65));
     for t in texts {
         out.push_str(&format!(
-            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" letter-spacing=\"0.3\" fill=\"{dim}\">{}</text>\n",
+            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" fill=\"{dim}\">{}</text>\n",
             t.label.2.x + x0,
             t.label.2.y + y0,
             t.label.1,
             esc(&t.label.0)
         ));
-        out.push_str(&format!(
-            "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{:.2}\" font-weight=\"{}\" fill=\"{}\">{}</text>\n",
-            t.value.2.x + x0,
-            t.value.2.y + y0,
-            t.value.1,
-            if t.bold { "bold" } else { "normal" },
-            rgba(ink),
-            esc(&t.value.0)
-        ));
+        for (text, size, p) in &t.value {
+            out.push_str(&format!(
+                "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{font}\" font-size=\"{size:.2}\" font-weight=\"{}\" fill=\"{}\">{}</text>\n",
+                p.x + x0,
+                p.y + y0,
+                if t.bold { "bold" } else { "normal" },
+                rgba(ink),
+                esc(text)
+            ));
+        }
     }
 }
 
@@ -302,4 +351,30 @@ pub fn svg_page(build: &dyn Fn((f32, f32), Pos2, f32) -> String, under: &dyn Fn(
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw:.2}\" height=\"{ph:.2}\" viewBox=\"0 0 {pw:.2} {ph:.2}\">\n<rect width=\"100%\" height=\"100%\" fill=\"{bg}\"/>\n{body}</svg>\n"
     )
+}
+
+#[cfg(test)]
+mod title_tests {
+    use super::*;
+
+    #[test]
+    fn long_titles_use_two_lines_when_there_is_room() {
+        let long = "Inbetriebnahme der Förderanlage in Halle 3";
+        assert_eq!(title_lines("Kurz", 12.0, 200.0, 40.0), vec![("Kurz".to_string(), 12.0)]);
+        let two = title_lines(long, 12.0, 200.0, 40.0);
+        assert_eq!(two.iter().map(|t| t.0.as_str()).collect::<Vec<_>>().join(" "), long);
+        assert!(two.len() == 2 && two[0].1 == two[1].1);
+        // eine Zeile, wenn die Höhe nicht reicht oder es kein Leerzeichen gibt
+        assert_eq!(title_lines(long, 12.0, 200.0, 15.0).len(), 1);
+        assert_eq!(title_lines(&"x".repeat(80), 12.0, 200.0, 40.0).len(), 1);
+    }
+
+    /// Ein Text, der verkleinert genau passt, wird nicht zusätzlich gekürzt.
+    #[test]
+    fn shrunk_text_is_not_cut() {
+        for w in 60..100 {
+            let (t, s) = fit_text("Muster Maschinenbau GmbH", 7.65, w as f32, false);
+            assert!(s >= 7.65 * 0.7 - 0.001 && (t.ends_with('…') == (w as f32 + 0.01 < 24.0 * 7.65 * 0.7 * 0.53)), "{w}: {t}");
+        }
+    }
 }

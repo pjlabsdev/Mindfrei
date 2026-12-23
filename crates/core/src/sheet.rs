@@ -49,7 +49,7 @@ pub fn clean_field(s: &str) -> String {
 
 impl SheetTemplate {
     pub fn from_preset(p: &TbPreset) -> Self {
-        let tb = TitleBlock { on: true, fields: p.fields_owned(), layout: p.layout_owned(), ..Default::default() };
+        let tb = TitleBlock { on: true, fields: p.fields_owned(), layout: p.layout_owned(), width_mm: p.width_mm, ..Default::default() };
         SheetTemplate { id: p.id.into(), name: p.name.into(), description: p.tip.into(), builtin: true, paper: None, margin: None, sides: None, frame: p.frame, header: None, footer: None, title_block: tb }
     }
 
@@ -73,7 +73,8 @@ impl SheetTemplate {
     }
 
     /// Setzt die Vorlage in die Seiteneinrichtung ein. Schon eingetragene Inhalte gleich benannter
-    /// Felder bleiben erhalten (z. B. „Erstellt von“ beim Wechsel der Vorlage).
+    /// Felder bleiben erhalten (z. B. „Erstellt von“ beim Wechsel der Vorlage), bei mitgelieferten
+    /// Vorlagen auch die eingestellte Größe.
     pub fn apply(&self, ps: &mut PageSetup) {
         let old = std::mem::take(&mut ps.title_block.fields);
         let t = &mut ps.title_block;
@@ -87,7 +88,9 @@ impl SheetTemplate {
             })
             .collect();
         t.layout = if src.custom_layout() { src.layout.clone() } else { Vec::new() };
+        let size = if self.builtin && !old.is_empty() { t.size_pct } else { src.size_pct };
         t.width_mm = src.width_mm;
+        t.size_pct = size;
         t.on = true;
         if !self.builtin {
             t.corner = src.corner;
@@ -144,6 +147,7 @@ impl SheetTemplate {
                 if custom {
                     f["span"] = json!(tb.layout[i].span);
                     f["big"] = json!(tb.layout[i].big);
+                    f["rows"] = json!(tb.layout[i].rows);
                 }
                 f
             })
@@ -159,7 +163,7 @@ impl SheetTemplate {
             "frame": self.frame.map(|f| json!({"kind": f.kind.id(), "filing": f.filing, "zones": f.zones})),
             "header": self.header,
             "footer": self.footer,
-            "titleBlock": {"corner": tb.corner.id(), "pages": tb.pages.id(), "width": tb.width_mm, "fields": fields},
+            "titleBlock": {"corner": tb.corner.id(), "pages": tb.pages.id(), "width": tb.width_mm, "size": tb.size_pct, "fields": fields},
         })
     }
 
@@ -187,7 +191,8 @@ impl SheetTemplate {
             let g = |k: &str| f.get(k).and_then(Json::as_str).map(clean).unwrap_or_default();
             tb.fields.push((g("label"), g("value")));
             if let Some(sp) = f.get("span").and_then(Json::as_u64) {
-                layout.push(TbSpan::new(sp.min(255) as u8, f.get("big").and_then(Json::as_bool).unwrap_or(false)).clamp());
+                let rows = f.get("rows").and_then(Json::as_u64).unwrap_or(1).min(255) as u8;
+                layout.push(TbSpan::new(sp.min(255) as u8, f.get("big").and_then(Json::as_bool).unwrap_or(false)).tall(rows).clamp());
             }
         }
         if layout.len() == tb.fields.len() {
@@ -199,9 +204,8 @@ impl SheetTemplate {
         if let Some(c) = tbj.get("pages").and_then(Json::as_str) {
             tb.pages = TbPages::parse(c).ok_or_else(|| format!("unbekannte Blattauswahl „{c}“"))?;
         }
-        if let Some(w) = tbj.get("width").and_then(Json::as_f64).filter(|w| w.is_finite()) {
-            tb.width_mm = (w as f32).clamp(60.0, 400.0);
-        }
+        let num = |k: &str| tbj.get(k).and_then(Json::as_f64).map(|v| v as f32);
+        tb.set_measures(num("width"), num("size"));
         let frame = match v.get("frame") {
             Some(f) if f.is_object() => {
                 let kind = f.get("kind").and_then(Json::as_str).unwrap_or("none");

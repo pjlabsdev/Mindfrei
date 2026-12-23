@@ -140,7 +140,7 @@ impl Manager {
                                         t.apply(&mut preview);
                                         let selected = self.sel.as_deref() == Some(t.id.as_str());
                                         let is_default = self.default.as_deref() == Some(t.id.as_str());
-                                        let resp = sheet_tile(ui, &k, TILE, &template_name(t), selected, (is_default, t.matches(&ps)), |p, r| paint_sheet_preview(p, r, &preview, &k)).tip(tr_dyn(&t.description));
+                                        let resp = sheet_tile(ui, &k, TILE, &template_name(t), selected, (is_default, t.matches(&ps)), |p, r| paint_title_preview(p, r, &preview, &k)).tip(tr_dyn(&t.description));
                                         if resp.clicked() {
                                             self.sel = Some(t.id.clone());
                                             self.msg = None;
@@ -296,7 +296,7 @@ fn details(ui: &mut Ui, k: &ribbon::Tok, t: Option<&SheetTemplate>, ps: &crate::
     }
     ui.add_space(8.0);
     let yes_no = |b: bool| tr(if b { "Ja" } else { "Nein" }).to_string();
-    let mut rows: Vec<(&str, String)> = vec![("Art", tr(if t.builtin { "Mitgeliefert" } else { "Eigene Vorlage" }).to_string()), ("Felder", t.title_block.fields.len().to_string()), ("Breite", format!("{:.0} mm", t.title_block.width_mm))];
+    let mut rows: Vec<(&str, String)> = vec![("Art", tr(if t.builtin { "Mitgeliefert" } else { "Eigene Vorlage" }).to_string()), ("Felder", t.title_block.fields.len().to_string()), ("Größe", format!("{:.0} %", t.title_block.size_pct)), ("Breite", format!("{:.0} mm", t.title_block.box_mm()))];
     match t.frame {
         None => rows.push(("Zeichnungsrahmen", tr("unverändert").to_string())),
         Some(f) => {

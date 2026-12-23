@@ -477,6 +477,8 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 - **Ancho** y **Grande** deciden cuánto espacio ocupa un campo. El primer campo es el título.
 - **Automático** reorganiza todos los campos: título a todo lo ancho y debajo columnas de igual ancho.
 - **Todos los campos** muestra todos los campos como tabla con etiqueta, contenido, ancho, tamaño y orden.
+- **Filas** en el panel de propiedades o en **Todos los campos** da a un campo hasta cuatro filas de alto, por ejemplo para el título, un número o una firma. Los títulos largos ocupan entonces dos líneas.
+- **Tamaño** reduce o amplía todo el cajetín, texto incluido. Lo habitual es el 80 %; el 100 % es el tamaño normalizado de ISO 7200 (180 mm de ancho). En el panel de propiedades de la derecha se puede fijar cualquier valor del 60 % al 200 %, y también solo el **Ancho**.
 
 ## Marco de dibujo
 
@@ -485,7 +487,7 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 
 ## Plantillas (hojas normalizadas)
 
-- **Todas las plantillas** muestra las hojas incluidas y las propias.
+- **Todas las plantillas** muestra 20 hojas incluidas y las propias, por ejemplo para ISO 7200, planos de obra, cronogramas, aprobación con firmas, informes de inspección o como franja a todo lo ancho de la hoja.
 - **Guardar** almacena el cajetín y el marco como plantilla propia.
 - **Administrar** muestra todas las plantillas: aplicar, cambiar nombre, eliminar, fijar como predeterminada para mapas nuevos, importar y exportar (extensión .normblatt).
 

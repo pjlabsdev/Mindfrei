@@ -477,6 +477,8 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 - **Width** and **Large** decide how much room a field takes. The first field is the title.
 - **Automatic** rearranges all fields: title across the full width, below it columns of equal width.
 - **All fields** shows every field as a table with label, content, width, size and order.
+- **Rows** in the properties pane or under **All fields** makes a field up to four rows tall, for example for the title, a number or a signature. Long titles then use two lines.
+- **Size** makes the whole title block smaller or larger, text included. The default is 80%; 100% is the standard size of ISO 7200 (180 mm wide). Any value from 60% to 200% can be set in the properties pane on the right, as can the **Width** on its own.
 
 ## Drawing frame
 
@@ -485,7 +487,7 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 
 ## Templates (drawing sheets)
 
-- **All templates** shows the included and your own drawing sheets.
+- **All templates** shows 20 included drawing sheets and your own, for example for ISO 7200, construction plans, schedules, approval with signatures, inspection reports or as a strip across the whole sheet.
 - **Save** stores the title block and frame as your own template.
 - **Manage** shows all templates: apply, rename, delete, set as default for new maps, import and export (file extension .normblatt).
 

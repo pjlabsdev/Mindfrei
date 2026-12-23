@@ -477,6 +477,8 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 - **Largura** e **Grande** definem quanto espaço um campo ocupa. O primeiro campo é o título.
 - **Automático** reorganiza todos os campos: título em toda a largura e, abaixo, colunas de mesma largura.
 - **Todos os campos** mostra todos os campos em uma tabela com rótulo, conteúdo, largura, tamanho e ordem.
+- **Linhas** no painel de propriedades ou em **Todos os campos** deixa um campo com até quatro linhas de altura, por exemplo para o título, um número ou uma assinatura. Títulos longos ocupam então duas linhas.
+- **Tamanho** reduz ou amplia todo o carimbo, incluindo o texto. O padrão é 80%; 100% é o tamanho normalizado da ISO 7200 (180 mm de largura). No painel de propriedades à direita é possível definir qualquer valor de 60% a 200%, e também só a **Largura**.
 
 ## Moldura de desenho
 
@@ -485,7 +487,7 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 
 ## Modelos (folhas normalizadas)
 
-- **Todos os modelos** mostra as folhas incluídas e as suas.
+- **Todos os modelos** mostra 20 folhas incluídas e as suas, por exemplo para ISO 7200, plantas de obra, cronogramas, aprovação com assinaturas, relatórios de inspeção ou como faixa em toda a largura da folha.
 - **Salvar** guarda o carimbo e a moldura como modelo próprio.
 - **Gerenciar** mostra todos os modelos: aplicar, renomear, excluir, definir como padrão para novos mapas, importar e exportar (extensão .normblatt).
 
