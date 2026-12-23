@@ -6,7 +6,28 @@ use super::*;
 pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let mut body = String::new();
     let para = |style: &str, text: &str| format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", x(text));
-    fn walk(map: &Map, id: NodeId, d: usize, body: &mut String, para: &dyn Fn(&str, &str) -> String) {
+    // Notiz, Link, Kommentare, Anhänge und Bild unter dem Punkt
+    fn below(n: &crate::model::Node, body: &mut String, para: &dyn Fn(&str, &str) -> String, pics: &mut Vec<Picture>) {
+        for l in n.note.lines().filter(|l| !l.trim().is_empty()) {
+            body.push_str(&para("Normal", l));
+        }
+        if let Some(l) = &n.link {
+            body.push_str(&para("Normal", l));
+        }
+        let tags = n.tags();
+        let tags = (!tags.is_empty()).then(|| (crate::model::TAGS.to_string(), tags.join(", ")));
+        for (k, v) in tags.into_iter().chain(crate::export::rest(n, false)) {
+            for l in format!("{k}: {v}").lines() {
+                body.push_str(&para("Normal", l));
+            }
+        }
+        if let Some(p) = Picture::of(n) {
+            pics.push(p);
+            body.push_str(&pics[pics.len() - 1].xml(pics.len()));
+        }
+    }
+    let mut pics = Vec::new();
+    fn walk(map: &Map, id: NodeId, d: usize, body: &mut String, para: &dyn Fn(&str, &str) -> String, pics: &mut Vec<Picture>) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let style = match d {
@@ -21,12 +42,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
                 text.push_str(&format!("  ({})", task.join(", ")));
             }
             body.push_str(&para(&style, &text));
-            for l in n.note.lines().filter(|l| !l.trim().is_empty()) {
-                body.push_str(&para("Normal", l));
-            }
-            if let Some(l) = &n.link {
-                body.push_str(&para("Normal", l));
-            }
+            below(n, body, para, pics);
             if let Some(f) = &n.formula {
                 body.push_str(&para("Normal", &crate::formula::to_text(f)));
             }
@@ -34,7 +50,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
                 body.push_str(&t.docx());
                 body.push_str(&para("Normal", ""));
             }
-            crate::model::deep(|| walk(map, c, d + 1, body, para));
+            crate::model::deep(|| walk(map, c, d + 1, body, para, pics));
         }
     }
     for (i, map) in maps.iter().enumerate() {
@@ -42,7 +58,8 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
             body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
         }
         body.push_str(&para("Title", &one_line(&map.nodes[map.root].text)));
-        walk(map, map.root, 0, &mut body, &para);
+        below(&map.nodes[map.root], &mut body, &para, &mut pics);
+        walk(map, map.root, 0, &mut body, &para, &mut pics);
     }
     let doc = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -68,14 +85,54 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     );
     let mut z = Zip::new();
     z.add("[Content_Types].xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#)?;
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#)?;
     z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#)?;
-    z.add("word/_rels/document.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>"#)?;
+    let mut rels = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>"#);
+    for (i, p) in pics.iter().enumerate() {
+        let k = i + 1;
+        rels.push_str(&format!("<Relationship Id=\"pic{k}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/image{k}.{}\"/>", p.ext));
+        z.add(&format!("word/media/image{k}.{}", p.ext), &p.bytes)?;
+    }
+    rels.push_str("</Relationships>");
+    z.add("word/_rels/document.xml.rels", rels.as_bytes())?;
     z.add("word/document.xml", doc.as_bytes())?;
     z.add("word/styles.xml", styles.as_bytes())?;
     z.finish()
+}
+
+/// Eingebettetes Bild eines Punkts für Word, mit seiner Größe in Bildpunkten.
+struct Picture {
+    bytes: Vec<u8>,
+    ext: &'static str,
+    size: (u32, u32),
+    alt: String,
+}
+
+impl Picture {
+    fn of(n: &crate::model::Node) -> Option<Picture> {
+        let uri = crate::imaging::rendered_uri(n).or_else(|| n.image.clone())?;
+        let (bytes, mime) = crate::media::data_uri_bytes(&uri)?;
+        let ext = match mime.as_str() {
+            "image/png" => "png",
+            "image/jpeg" => "jpeg",
+            _ => return None,
+        };
+        let size = image::ImageReader::new(std::io::Cursor::new(&bytes)).with_guessed_format().ok()?.into_dimensions().ok()?;
+        Some(Picture { bytes, ext, size, alt: crate::imaging::alt(n).to_string() })
+    }
+
+    /// Absatz mit dem Bild, höchstens 450 × 340 pt groß.
+    fn xml(&self, k: usize) -> String {
+        let (w, h) = (f64::from(self.size.0.max(1)), f64::from(self.size.1.max(1)));
+        let s = (450.0 / w).min(340.0 / h).min(0.75) * 12700.0;
+        let (w, h) = ((w * s).max(1.0) as i64, (h * s).max(1.0) as i64);
+        format!(
+            r#"<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:docPr id="{k}" name="Bild {k}" descr="{}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="{k}" name="Bild {k}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="pic{k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"#,
+            xa(&self.alt)
+        )
+    }
 }
 
 // ---------- Excel ----------
@@ -157,7 +214,7 @@ pub(super) fn xlsx_sheet(map: &Map) -> String {
     for d in 0..=maxd {
         header.push(if d == 0 { "Zentrales Thema".into() } else { format!("Ebene {d}") });
     }
-    for h in ["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags"] {
+    for h in ["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags", "Weiteres"] {
         header.push(h.into());
     }
     let cell = |r: usize, c: usize, v: &str, bold: bool| {
@@ -188,8 +245,9 @@ pub(super) fn xlsx_sheet(map: &Map) -> String {
             n.attr(TASK_OWNER).unwrap_or("").into(),
             n.attr(TASK_PROGRESS).unwrap_or("").into(),
             n.tags().join(", "),
+            crate::export::rest(n, false).iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join("\n"),
         ];
-        let progress_col = extras.len() - 2;
+        let progress_col = extras.len() - 3;
         for (k, v) in extras.iter().enumerate() {
             if v.is_empty() {
                 continue;

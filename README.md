@@ -102,6 +102,7 @@ mindfrei-cli run plan.mm macro.run '{"name":"Macro1","path":"1"}'  # play a reco
 mindfrei-cli show plan.mm                               # print the outline
 mindfrei-cli export plan.mm md plan.md
 mindfrei-cli export plan.mm pdf gantt.pdf --view gantt  # Gantt chart instead of the mind map
+mindfrei-cli export plan.mm pdf all.pdf --view all      # every view of every page in one PDF
 mindfrei-cli mcp plan.mm                                # MCP server over stdio
 ```
 

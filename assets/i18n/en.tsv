@@ -2895,6 +2895,13 @@ Die Vorschau lässt sich nicht zeichnen	The preview cannot be drawn
 „{}“ ist kein Datum	“{}” is not a date
 Der Zeitraum endet vor seinem Beginn	The period ends before it starts
 Keine Seite gewählt	No page selected
+Alles (alle Ansichten)	Everything (all views)
+Alles (alle Seiten)	Everything (all pages)
+Notizen und Details	Notes and details
+Ansichten ohne Inhalt fallen weg.	Views without content are left out.
+Keine Ansicht gewählt	No view selected
+Keine Notizen, Kommentare, Links oder Anhänge in dieser Auswahl	There are no notes, comments, links or attachments in this selection
+In dieser Auswahl gibt es nichts zu zeigen	There is nothing to show in this selection
 Keine Aufgaben mit Datum in dieser Auswahl	No tasks with a date in this selection
 Dateien wählen …	Choose files …
 Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exports several mind map files one after another into a folder.
