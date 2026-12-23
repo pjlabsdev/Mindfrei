@@ -76,28 +76,41 @@ impl Mindfrei {
             ui.ctx().data_mut(|d| d.insert_temp(key, on));
         }
 
+        // Blatt bzw. Map, im Fokus nur der Teilbaum
+        let content = sheet.as_ref().map_or_else(|| {
+            let b = layout.bounds;
+            Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h))
+        }, |s| s.block);
+        self.whole_zoom = zoom::whole(content, area);
+
         // Ansicht anpassen
         if self.fit_next {
             // beim Öffnen steht die Map sofort richtig, sonst fährt die Ansicht hin
             if !self.open_fit {
                 self.glide.want();
             }
-            let b = sheet.as_ref().map_or(layout.bounds, |s| layout::Rect { x: s.block.min.x, y: s.block.min.y, w: s.block.width(), h: s.block.height() });
-            let zx = (area.width() - 80.0) / b.w.max(1.0);
-            let zy = (area.height() - 80.0) / b.h.max(1.0);
-            let fit = zx.min(zy);
+            // ausdrücklich verlangt: wirklich alles zeigen, auch Bögen neben den Punkten und noch so große Maps
+            let asked = std::mem::take(&mut self.fit_grow);
+            let mut b = content;
+            if asked && sheet.is_none() {
+                let e = self.drawn_extent(&painter, &lines, &layout);
+                if e.is_positive() {
+                    b = b.union(e);
+                }
+            }
+            let fit = zoom::whole(b, area);
             // von selbst nie über 100 %: 22 pt sollen so groß erscheinen wie in Word; nur der Befehl
             // „Einpassen“ vergrößert kleine Maps
-            let max = if std::mem::take(&mut self.fit_grow) { FIT_MAX } else { 1.0 };
-            let whole = std::mem::take(&mut self.fit_sheet) && sheet.is_some();
+            let max = if asked { FIT_MAX } else { 1.0 };
+            let whole = (std::mem::take(&mut self.fit_sheet) && sheet.is_some()) || asked;
             if std::mem::take(&mut self.open_fit) && !self.fit_on_open {
                 // Einstellung „Zoom beim Öffnen: 100 %“
                 self.zoom = 1.0;
                 let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
                 self.pan = -vec2(cx, cy);
             } else if fit >= 0.35 || whole {
-                self.zoom = fit.min(max).max(*self.zoom_range().start());
-                self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
+                self.zoom = fit.min(max);
+                self.pan = -b.center().to_vec2() * self.zoom;
             } else {
                 // Große Map: lesbar bleiben und das zentrale Thema zeigen
                 self.zoom = 0.75;
@@ -143,7 +156,8 @@ impl Mindfrei {
         if resp.contains_pointer() {
             let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
             if zoom_delta != 1.0 {
-                let new = (self.zoom * zoom_delta).clamp(0.15, 4.0);
+                let range = self.zoom_range();
+                let new = (self.zoom * zoom_delta).clamp(*range.start(), *range.end());
                 if let Some(h) = hover {
                     let world = (h - area.center() - self.pan) / self.zoom;
                     self.pan = h - area.center() - world * new;
@@ -865,11 +879,6 @@ impl Mindfrei {
         }
         self.finish_edit(finish, then_child);
         self.label_editor(ui, &layout, z, &srect, &t);
-        // Scrollbalken: Blatt bzw. Map, im Fokus nur der Teilbaum
-        let content = sheet.as_ref().map_or_else(|| {
-            let b = layout.bounds;
-            Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h))
-        }, |s| s.block);
         self.scrollbars(ui, area, content);
         if self.minimap {
             let t2 = t.clone();

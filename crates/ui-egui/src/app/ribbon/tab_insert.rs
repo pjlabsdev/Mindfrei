@@ -104,6 +104,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             page_number_button(app, ui, k, &ps);
         });
         title_block_button(app, ui, k, &ps);
+        frame_button(app, ui, k, &ps, true);
     });
 }
 

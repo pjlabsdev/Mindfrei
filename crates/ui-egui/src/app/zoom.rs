@@ -6,6 +6,18 @@ use super::*;
 /// 100 % der Zeitskala: ein Tag so breit wie auf der Stufe „Tage“
 const DAY: f32 = 28.0;
 
+/// Kleinster Zoom der Map, solange sie damit ganz ins Fenster passt
+const MIN: f32 = 0.15;
+
+/// Rand um die eingepasste Map auf jeder Seite (Bildschirm-Pixel)
+const MARGIN: f32 = 40.0;
+
+/// Zoom, bei dem `content` (Weltkoordinaten) mit Rand ganz in `area` passt.
+pub(super) fn whole(content: Rect, area: Rect) -> f32 {
+    let room = (area.size() - Vec2::splat(2.0 * MARGIN)).max(Vec2::splat(1.0));
+    (room.x / content.width().max(1.0)).min(room.y / content.height().max(1.0)).max(0.001)
+}
+
 /// Befehle, die den Zoom ändern
 pub(super) const ZOOM: [&str; 6] = ["view.fit", "view.zoom100", "view.zoomIn", "view.zoomOut", "view.selection", "dialog.zoom"];
 
@@ -28,7 +40,8 @@ impl Mindfrei {
         if self.view == View::Gantt {
             return views::DAY_W.start() / DAY..=views::DAY_W.end() / DAY;
         }
-        0.15..=4.0
+        // große Maps: so weit hinaus, dass alles ins Fenster passt
+        MIN.min(self.whole_zoom).min(self.zoom)..=4.0
     }
 
     pub(super) fn set_view_zoom(&mut self, z: f32) {

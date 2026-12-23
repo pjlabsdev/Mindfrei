@@ -85,3 +85,49 @@ fn automatic_fit_never_enlarges() {
     frame(&mut a, 80.0 + root.w * 0.6);
     assert!(a.zoom < 1.0);
 }
+
+/// „Einpassen“ zeigt auch sehr große Maps ganz, samt Beziehungsbögen und auf einem Blatt; danach
+/// lässt sich stufenlos weiterzoomen. Beim Öffnen bleibt eine große Map lesbar.
+#[test]
+fn fit_shows_the_whole_map() {
+    let mut map = Map::new("Mitte");
+    for i in 0..12 {
+        let a = map.add_child(map.root, &format!("Ast {i}"));
+        for j in 0..60 {
+            map.add_child(a, &format!("Punkt {i}.{j}"));
+        }
+    }
+    let (first, last) = (1, map.nodes.len() - 1);
+    let mut a = app(map);
+    a.exec("arrow.add", json!({"from": first, "to": last, "label": "Beziehung"})).unwrap();
+    let ctx = a.ctx.clone().unwrap();
+    let frame = |a: &mut Mindfrei, w: f32, h: f32| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, h))), ..Default::default() };
+        ctx.run_ui(input, |ui| a.canvas(ui)).textures_delta.clear();
+    };
+    a.after_document_change();
+    frame(&mut a, 1200.0, 800.0);
+    assert_eq!(a.zoom, 0.75, "beim Öffnen lesbar");
+    for paper in [false, true] {
+        if paper {
+            a.exec("style.paper", json!({"size": "a4", "canvas": true})).unwrap();
+        }
+        for (w, h) in [(1200.0, 800.0), (500.0, 300.0)] {
+            a.zoom = 1.0;
+            a.run("view.fit");
+            frame(&mut a, w, h);
+            let area = a.canvas_rect.unwrap();
+            let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), Rect::EVERYTHING);
+            let (lines, layout) = a.cached_layout(&painter, a.s.map.root);
+            let e = a.drawn_extent(&painter, &lines, &layout);
+            let at = |p: Pos2| area.center() + a.pan + p.to_vec2() * a.zoom;
+            let shown = Rect::from_min_max(at(e.min), at(e.max));
+            assert!(area.contains_rect(shown), "Blatt {paper}, Fenster {w}×{h}: {shown:?} ragt aus {area:?}");
+            assert!(a.zoom < 0.35 && a.zoom_range().contains(&a.zoom), "{}", a.zoom);
+        }
+    }
+    let far = a.zoom;
+    assert!(far < 0.15, "{far}");
+    a.run("view.zoomIn");
+    assert!((a.zoom / far - 1.2).abs() < 0.001, "eine Stufe, kein Sprung: {}", a.zoom);
+}

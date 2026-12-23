@@ -238,6 +238,8 @@ pub struct Mindfrei {
     fit_grow: bool,
     /// beim nächsten Einpassen das ganze Blatt zeigen, auch wenn es dafür sehr klein wird
     fit_sheet: bool,
+    /// Zoom, bei dem die ganze Map (oder das Blatt) ins Fenster passt, aus dem letzten Bild
+    whole_zoom: f32,
     center_on: Option<NodeId>,
     view_root: Option<NodeId>,
     ctx: Option<egui::Context>,
