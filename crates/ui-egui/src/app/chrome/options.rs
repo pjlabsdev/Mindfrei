@@ -17,6 +17,8 @@ pub(super) enum Do {
     Fit(&'static str, Value),
     /// Bild am ausgewählten Punkt: nur, wenn einer eins hat
     Picture(&'static str, Value),
+    /// Aussehen der ausgewählten Beziehung
+    Relation(Value),
     /// markierte Zellen
     Cells(&'static str, Value),
     /// läuft über `run_switch` oder die übrigen Stellen in `run`
@@ -42,6 +44,7 @@ static ALL: LazyLock<List> = LazyLock::new(|| {
     switches(&mut l);
     map_options(&mut l);
     topic_options(&mut l);
+    relation_options(&mut l);
     page_options(&mut l);
     picture_options(&mut l);
     table_options(&mut l);
@@ -74,7 +77,7 @@ pub fn label_of(id: &str) -> Option<&'static str> {
 /// werden Teil für Teil übersetzt.
 pub fn command_name(label: &str) -> String {
     let t = crate::i18n::tr_dyn(label);
-    if label.starts_with("Zeilenabstand: ") { crate::i18n::localized(t) } else { t }
+    if ["Zeilenabstand: ", "Stärke der Beziehung: "].iter().any(|p| label.starts_with(p)) { crate::i18n::localized(t) } else { t }
 }
 
 /// Befehle ohne Auswahl dahinter: Schalter und Einzelschritte, die bisher nur im Menüband standen.
@@ -181,6 +184,27 @@ fn topic_options(l: &mut List) {
     }
     for p in [0, 25, 50, 75, 100] {
         l.add(format!("Aufgabe: Fortschritt {p}%"), format!("task.progress.{p}"), Do::Sel("node.task", json!({"progress": p})));
+    }
+}
+
+fn relation_options(l: &mut List) {
+    for (label, id, _) in ribbon::LINE_SHAPES {
+        l.add(format!("Form der Beziehung: {label}"), format!("arrow.shape.{id}"), Do::Relation(json!({"shape": id})));
+    }
+    for w in ribbon::LINE_WIDTHS {
+        l.add(format!("Stärke der Beziehung: {w:.1}"), format!("arrow.width.{w:.1}"), Do::Relation(json!({"width": w})));
+    }
+    for (label, d) in ribbon::LINE_DASHES {
+        l.add(format!("Strichart der Beziehung: {label}"), format!("arrow.dash.{}", d.id()), Do::Relation(json!({"dash": d.id()})));
+    }
+    for (label, id) in [
+        ("Beziehung: Pfeilspitze am Anfang", "arrow.tip.start"),
+        ("Beziehung: Pfeilspitze am Ende", "arrow.tip.end"),
+        ("Beziehung: Linienform zurücksetzen", "arrow.resetBend"),
+        ("Beziehung umkehren", "arrow.reverse"),
+        ("Beziehung löschen", "arrow.delete"),
+    ] {
+        l.add(label, id, Do::Own);
     }
 }
 

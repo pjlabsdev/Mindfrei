@@ -3877,3 +3877,9 @@ Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vert
 Stand	As of
 Größe des Schriftkopfs	Title block size
 Portable Version: Einstellungen liegen in {}	Portable version: settings are stored in {}
+Form der Beziehung	Relationship shape
+Farbe der Beziehung	Relationship color
+Stärke der Beziehung	Relationship weight
+Strichart der Beziehung	Relationship dash style
+Pfeilspitze am Anfang	Arrowhead at the start
+Pfeilspitze am Ende	Arrowhead at the end

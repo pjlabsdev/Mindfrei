@@ -168,7 +168,18 @@ pub(super) const PICTURE_BUTTONS: &[(&str, &str)] = &[
 ];
 
 /// Knöpfe im Register Linienformat; „Löschen“ meint dort die Beziehung, nicht den Punkt
-pub(super) const LINE_BUTTONS: &[(&str, &str)] = &[("In den Vordergrund", "arrow.front"), ("In den Hintergrund", "arrow.back")];
+pub(super) const LINE_BUTTONS: &[(&str, &str)] = &[
+    ("Form", "menu.relationShape"),
+    ("Farbe", "menu.relationColor"),
+    ("Stärke", "menu.relationWidth"),
+    ("Anfang", "arrow.tip.start"),
+    ("Ende", "arrow.tip.end"),
+    ("In den Vordergrund", "arrow.front"),
+    ("In den Hintergrund", "arrow.back"),
+    ("Linienform zurücksetzen", "arrow.resetBend"),
+    ("Umkehren", "arrow.reverse"),
+    ("Löschen", "arrow.delete"),
+];
 
 /// Knöpfe im Register Papierformat
 pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[
