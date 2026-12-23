@@ -414,7 +414,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Plan y real › Guardar el plan actual** recuerda todas las fechas. Una fina barra gris muestra después el plan original, y la indicación de la barra dice la diferencia en días laborables.
 - Las tareas cuyo fin ha pasado y que aún no están al 100 % aparecen en rojo (se desactiva en el mismo menú).
 - «DL» significa días laborables (de lunes a viernes).
-- **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. También se puede elegir CSV para otras hojas de cálculo.
+- **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. Las tareas vinculadas se retrasan si una predecesora termina más tarde; para moverlas allí, cambie **Frühestens ab** (inicio más temprano) o **Dauer** (duración). La línea de hoy y la línea de tiempo también se actualizan. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas** (semanas del calendario, ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
 

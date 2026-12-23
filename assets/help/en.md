@@ -414,7 +414,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
 - Tasks whose end has passed and that are not yet at 100 % appear in red (can be turned off in the same menu).
 - “WD” stands for working days (Monday to Friday).
-- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. CSV for other spreadsheet programs is also available.
+- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
 
