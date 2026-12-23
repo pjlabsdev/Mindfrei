@@ -120,7 +120,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - **Einfügen › Zum Hauptast** (auch per Rechtsklick) macht den ausgewählten Punkt samt seinen Unterpunkten zum Hauptast am zentralen Thema. **Einfügen › Hauptast** legt dagegen einen neuen, leeren Hauptast an.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
-- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
+- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -139,7 +139,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Löschen, Rückgängig, Sperren
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
-- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Erweitert“ fest.
+- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Bearbeiten“ fest.
 - **Start › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
@@ -408,7 +408,7 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.
 - Um eine Verknüpfung zu lösen, klicken Sie den Pfeil an und drücken `Entf`.
 - **Kritischer Pfad** hebt die Aufgaben rot hervor, die das Ende des Plans bestimmen.
-- Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein.
+- Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein. Form, Farbe und Fortschritt der Sammelbalken sind einstellbar, auf Wunsch blenden Sie sie ganz aus.
 - Die Zeitskala stellen Sie auf **Ganzer Plan**, **Tage**, **Wochen** oder **Monate**, stufenlos mit `⌘` und Mausrad. **Heute** rollt zum heutigen Tag. Namen und Kopfzeile bleiben beim Rollen stehen.
 - **Fortschritt** ändern Sie, indem Sie den kleinen Pfeil unter dem Balken ziehen.
 - **Soll-Ist › Jetzigen Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen.
@@ -417,6 +417,7 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - **Als Tabelle exportieren** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Wahlweise gibt es CSV für andere Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Wochen** (Kalenderwochen nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
+- **Zeitachse und Sammelbalken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag). Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
 
 ## Brainstorming
 
@@ -584,14 +585,18 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste, Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
+- **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
+- **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000).
+- **Rechtschreibung:** Prüfung beim Schreiben und Wörterbuch.
+- **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt).
+- **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen.
+- **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
-- **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
-- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
-- **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
+- **Symbolleiste für den Schnellzugriff:** Befehle, Lage und Beschriftung der Symbolleiste.
+- **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl, darunter alle Kürzel nach Themen.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
-- **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
+- **Erweitert:** Einstellung für MCP-fähige KI-Assistenten zum Kopieren. **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 

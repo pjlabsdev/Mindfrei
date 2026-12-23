@@ -10,9 +10,11 @@ mod links;
 mod names;
 mod route;
 mod rows;
+mod summary;
 mod track;
 mod zoom;
 pub use axis::GanttShow;
+pub use summary::{SummaryBars, SummaryShape};
 pub(in crate::app) use drag::GanttDrag;
 pub(in crate::app) use links::GanttLinks;
 pub(in crate::app) use zoom::{GanttView, DAY_W, SCALES};
@@ -179,6 +181,7 @@ impl Mindfrei {
             let chart = ui.painter().with_clip_rect(clip.intersect(body).intersect(right));
             let heading = ui.painter().with_clip_rect(clip.intersect(right));
             self.gantt_wheel(ui, seen.intersect(right), chart_left, view.min.x);
+            self.gantt_axis_input(ui, Rect::from_min_max(pos2(chart_left, seen.top()), pos2(seen.right(), seen.top() + head)));
             ax.draw(&heading, &chart, k, self.gantt, seen.top(), (top, bottom));
             // Lage aller Balken; ein Meilenstein ist eine Raute am Endtag
             let place = |i: usize, r: &rows::Row| {
@@ -231,9 +234,11 @@ impl Mindfrei {
                     (true, true) => links::CRITICAL,
                     (true, false) => k.dim,
                 };
-                self.gantt_baseline(&chart, k, bar, r.id, ax);
+                if !r.summary || self.gantt.summary.show {
+                    self.gantt_baseline(&chart, k, bar, r.id, ax);
+                }
                 if r.summary {
-                    rows::draw_summary(&chart, bar, done, col, t.background);
+                    self.gantt.summary.draw(&chart, bar, done, (col, k.dim), t.background);
                 } else if crate::more::is_milestone(&self.s.map.nodes[r.id]) {
                     let (c, h) = (bar.center(), bar.height() / 2.0);
                     chart.add(egui::Shape::convex_polygon(vec![c - vec2(0.0, h), c + vec2(h, 0.0), c + vec2(0.0, h), c - vec2(h, 0.0)], col, Stroke::NONE));

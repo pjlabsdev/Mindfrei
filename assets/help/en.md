@@ -120,7 +120,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
 - With the mouse: drag the topic. When **Layout › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
-- The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Editing and selection** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
+- The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Edit** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
 - **Layout › Reset position** removes the free position again (with `Shift`: for the whole map).
 
@@ -139,7 +139,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Delete, undo, lock
 
 - `Delete` removes the topic with all its subtopics.
-- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Advanced”.
+- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Edit”.
 - **Home › Lock** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
@@ -408,7 +408,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - If a task gets longer or moves, the linked tasks after it move along automatically. Their working days stay the same, and gaps remain as buffer.
 - To remove a link, click the arrow and press `Delete`.
 - **Critical path** highlights in red the tasks that determine the end of the plan.
-- Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below.
+- Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below. You can set the shape, color and progress of the summary bars or hide them altogether.
 - Set the time scale to **Whole plan**, **Days**, **Weeks** or **Months**, or steplessly with `⌘` and the mouse wheel. **Today** scrolls to today. Names and header stay in place while scrolling.
 - Change the **progress** by dragging the small arrow below the bar.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
@@ -417,6 +417,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
+- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day). The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
 
 ## Brainstorming
 
@@ -584,14 +585,18 @@ Under **What to export** (**What to print** when printing) you set the content. 
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; zoom when opening (fit to window or 100 %); animations; overview map, small format bar and side panel. Also what appears at startup: the last opened file, the start page or a blank map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it. Under **Tooltips** you turn the explanations on or off that appear when the mouse rests on a control: separately for buttons with a label and for icons, plus the delay in seconds.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds.
+- **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
+- **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
+- **Spelling:** checking as you type and the dictionary.
+- **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress).
+- **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples.
+- **Save:** AutoSave and the crash recovery interval.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
-- **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
-- **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default). Also: what dragging the central topic moves, what copying includes, and how copied topics and images are pasted.
-- **Saving and recovery:** AutoSave and the crash recovery interval.
+- **Quick Access Toolbar:** commands, position and labels of the toolbar.
+- **Keyboard shortcuts:** your own shortcuts for every command, followed by all shortcuts by topic.
 - **Updates:** check for updates once a day at startup, check now, installed version.
-- **Keyboard shortcuts:** your own shortcuts for every command.
-- **Advanced:** the setting for MCP-capable agents to copy, and resetting all options. Plus the undo steps (10 to 1000). **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
+- **Advanced:** the setting for MCP-capable AI assistants to copy. **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
 
 **All settings to default** sets everything back.
 

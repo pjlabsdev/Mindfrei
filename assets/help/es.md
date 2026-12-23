@@ -120,7 +120,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
 - **Insertar › A tema principal** (también con clic derecho) convierte el tema seleccionado y sus subtemas en tema principal del tema central. **Insertar › Tema principal**, en cambio, añade uno nuevo y vacío.
 - Con el ratón: arrastre el tema. Si **Disposición › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
-- El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Edición y selección**, elige qué se aplica sin tecla, también mover el lienzo como antes. Si «Posición libre» está desactivada, queda fijo; entonces solo `Mayús` + arrastrar lo mueve.
+- El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Editar**, elige qué se aplica sin tecla, también mover el lienzo como antes. Si «Posición libre» está desactivada, queda fijo; entonces solo `Mayús` + arrastrar lo mueve.
 - `⌘⌥` más las flechas desplaza un tema libremente en pasos pequeños.
 - **Disposición › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).
 
@@ -139,7 +139,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Eliminar, deshacer, bloquear
 
 - `Supr` elimina el tema con todos sus subtemas.
-- `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Avanzado».
+- `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Editar».
 - **Inicio › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
@@ -408,7 +408,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - Si una tarea se alarga o se mueve, las tareas vinculadas siguientes se desplazan automáticamente. Sus días laborables no cambian y los huecos se conservan como margen.
 - Para quitar un vínculo, haga clic en la flecha y pulse `Supr`.
 - **Ruta crítica** resalta en rojo las tareas que determinan el final del plan.
-- Los temas que tienen tareas debajo muestran una **barra de resumen** desde el primer inicio hasta el último fin. El triángulo delante del nombre oculta y muestra las tareas inferiores.
+- Los temas que tienen tareas debajo muestran una **barra de resumen** desde el primer inicio hasta el último fin. El triángulo delante del nombre oculta y muestra las tareas inferiores. Puede ajustar la forma, el color y el progreso de las barras de resumen u ocultarlas por completo.
 - La escala de tiempo se ajusta a **Todo el plan**, **Días**, **Semanas** o **Meses**, o sin pasos con `⌘` y la rueda del ratón. **Hoy** desplaza hasta el día de hoy. Los nombres y la cabecera quedan fijos al desplazarse.
 - Cambie el **progreso** arrastrando la pequeña flecha debajo de la barra.
 - **Plan y real › Guardar el plan actual** recuerda todas las fechas. Una fina barra gris muestra después el plan original, y la indicación de la barra dice la diferencia en días laborables.
@@ -417,6 +417,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas** (semanas del calendario, ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
+- **Configurar la línea de tiempo y las barras de resumen:** haga doble clic arriba en la línea de tiempo (año, mes, semana o día). El diagrama muestra cada cambio al instante y **Cancelar** lo deshace. Los mismos campos están en **Archivo › Configuración › Gantt** y se aplican también a la impresión y la exportación.
 
 ## Lluvia de ideas
 
@@ -584,14 +585,18 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 
 **Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; zoom al abrir (ajustar a la ventana o 100 %); animaciones; mapa general, pequeña barra de formato y panel lateral. Además, qué aparece al iniciar: el último archivo abierto, la página de inicio o un mapa vacío. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía. En **Información emergente** se activan o desactivan las explicaciones que aparecen cuando el ratón se detiene sobre un control: por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); pequeña barra de formato, animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos.
+- **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
+- **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000).
+- **Ortografía:** revisión al escribir y diccionario.
+- **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso).
+- **Fuentes:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestras.
+- **Guardar:** autoguardado e intervalo de la copia de recuperación.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
-- **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
-- **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada). También: qué mueve arrastrar el tema central, qué incluye copiar y cómo se pegan los temas e imágenes copiados.
-- **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
+- **Barra de acceso rápido:** comandos, posición y textos de la barra.
+- **Atajos de teclado:** atajos propios para cualquier comando y, debajo, todos los atajos por temas.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
-- **Atajos de teclado:** atajos propios para cualquier comando.
-- **Avanzado:** la configuración para agentes compatibles con MCP para copiar, y restablecer toda la configuración. Además, los pasos para deshacer (10 a 1000). **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
+- **Avanzado:** la configuración para copiar en asistentes de IA compatibles con MCP. **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo; **Importar configuración** la aplica, también en otro equipo.
 
 **Todas las opciones a sus valores predeterminados** lo restablece todo.
 

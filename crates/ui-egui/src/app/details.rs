@@ -24,6 +24,8 @@ pub(super) enum Details {
     /// Form und Linie der Map
     Map(MapLook, MapLook),
     Zoom(ZoomTo, f32),
+    /// Zeitachse und Sammelbalken der Gantt-Ansicht: wirkt sofort, Abbrechen stellt diesen Stand wieder her
+    Gantt(GanttShow),
 }
 
 /// Welcher Teil des Punktformats gezeigt wird
@@ -56,6 +58,12 @@ impl Mindfrei {
             }
             "dialog.zoom" => {
                 self.details = Some(Details::Zoom(ZoomTo::Percent, (self.view_zoom().unwrap_or(1.0) * 100.0).round()));
+                return true;
+            }
+            "dialog.gantt" => {
+                self.commit_edit();
+                self.view = View::Gantt;
+                self.details = Some(Details::Gantt(self.gantt));
                 return true;
             }
             _ => return false,
@@ -138,6 +146,21 @@ impl Mindfrei {
                         ZoomTo::Selection => self.run("view.selection"),
                     }
                     return;
+                }
+                r
+            }
+            Details::Gantt(before) => {
+                let r = buttons(Dialog::new(tr("Zeitachse und Sammelbalken")).width(380.0)).show(ctx, |ui| {
+                    heading(ui, "Zeitachse");
+                    backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W);
+                    heading(ui, "Sammelbalken");
+                    backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
+                });
+                if r.is("OK") {
+                    return;
+                }
+                if r.cancel {
+                    self.gantt = *before;
                 }
                 r
             }

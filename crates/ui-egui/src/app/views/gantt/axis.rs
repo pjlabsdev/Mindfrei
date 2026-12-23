@@ -26,13 +26,15 @@ pub struct GanttShow {
     pub baseline: bool,
     /// überfällige Aufgaben rot zeigen
     pub overdue: bool,
+    /// Balken über zusammengehörigen Aufgaben
+    pub summary: SummaryBars,
     /// Breite eines Tages in Punkten; 0 = der ganze Plan passt in die Breite
     pub day_w: f32,
 }
 
 impl Default for GanttShow {
     fn default() -> Self {
-        GanttShow { today: true, year: true, weeks: true, week_label: true, critical: false, baseline: true, overdue: true, day_w: 0.0 }
+        GanttShow { today: true, year: true, weeks: true, week_label: true, critical: false, baseline: true, overdue: true, summary: SummaryBars::default(), day_w: 0.0 }
     }
 }
 
@@ -162,6 +164,19 @@ impl Axis {
             let x = self.x(today) + day_w / 2.0;
             head.line_segment([pos2(x, head_end - 4.0), pos2(x, head_end)], Stroke::new(1.5, TODAY));
             chart.line_segment([pos2(x, top), pos2(x, bottom)], Stroke::new(1.5, TODAY));
+        }
+    }
+}
+
+impl Mindfrei {
+    /// Doppelklick auf den Kopf der Zeitachse öffnet ihre Einstellungen.
+    pub(super) fn gantt_axis_input(&mut self, ui: &Ui, head: Rect) {
+        if self.paper.is_some() {
+            return;
+        }
+        let resp = ui.interact(head.intersect(ui.clip_rect()), ui.scope_id().with("gantt-axis"), Sense::click());
+        if resp.tip(crate::i18n::tr("Doppelklicken, um Zeitachse und Sammelbalken einzustellen")).double_clicked() {
+            self.run("dialog.gantt");
         }
     }
 }

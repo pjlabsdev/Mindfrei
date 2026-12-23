@@ -10,7 +10,7 @@ mod outline;
 mod gantt;
 mod presentation;
 pub use presentation::*;
-pub use gantt::GanttShow;
+pub use gantt::{GanttShow, SummaryBars, SummaryShape};
 pub(super) use gantt::{current_day, iso_week, month_len, month_name};
 pub(super) use gantt::{GanttDrag, GanttLinks, GanttView, DAY_W, SCALES as GANTT_SCALES};
 
