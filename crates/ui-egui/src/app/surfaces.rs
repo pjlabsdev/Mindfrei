@@ -175,6 +175,7 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Einstellungen 6", |p| options(p, 6)),
     ("Einstellungen 7", |p| options(p, 7)),
     ("Einstellungen 8", |p| options(p, 8)),
+    ("Einstellungen 9", |p| options(p, 9)),
     ("Rechtsklick Punkt", |p| right_click(p, "A1")),
     ("Rechtsklick Aufgabe", |p| right_click(p, "B1")),
     ("Rechtsklick Zentrum", |p| right_click(p, "Mitte")),
@@ -210,6 +211,7 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Thema formatieren", |p| cmd(p, "dialog.topic")),
     ("Form und Linie", |p| cmd(p, "dialog.mapLook")),
     ("Zoom", |p| cmd(p, "dialog.zoom")),
+    ("Zeitachse und Sammelbalken", |p| cmd(p, "dialog.gantt")),
     ("Raster", |p| {
         p.app.open_grid_dialog();
         p.frames(vec![], 4);

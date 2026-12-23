@@ -3680,3 +3680,21 @@ Zuletzt verwendete Ordner	Recent folders
 Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	These characters are not allowed in file names: \ / : * ? " < > |
 Mit Start und Ende, in der Gantt-Ansicht ein Balken	With start and end, a bar in the Gantt view
 Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	An important date without duration, a diamond in the Gantt view
+Jahr über den Monaten zeigen	Show the year above the months
+Kalenderwochen zeigen	Show calendar weeks
+Beschriftung:	Label:
+Linie beim heutigen Tag zeigen	Show a line at today’s date
+Sammelbalken	Summary bars
+Sammelbalken über zusammengehörigen Aufgaben zeigen	Show summary bars above related tasks
+Feine Linie	Fine line
+Schmaler Balken	Slim bar
+Kräftig mit Spitzen	Bold with pointed ends
+Wie der Ast	Same as branch
+Fortschritt im Sammelbalken zeigen	Show progress in the summary bar
+Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	A summary bar runs from the first start to the last end of all tasks below a topic.
+Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Also applies to printing and export. Double-clicking the timeline in the Gantt view opens the same settings.
+Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Double-click to set up the timeline and summary bars
+Zeitachse und Sammelbalken	Timeline and summary bars
+Zeitachse und Sammelbalken …	Timeline and summary bars …
+Gantt: Sammelbalken ein/aus	Gantt: summary bars on/off
+Gantt: Zeitachse und Sammelbalken einstellen	Gantt: set up timeline and summary bars

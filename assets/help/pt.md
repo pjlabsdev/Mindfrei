@@ -408,7 +408,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - Se uma tarefa se alonga ou muda de data, as tarefas vinculadas seguintes se deslocam automaticamente. Os dias úteis continuam iguais e os intervalos ficam como folga.
 - Para remover um vínculo, clique na seta e pressione `Delete`.
 - **Caminho crítico** destaca em vermelho as tarefas que determinam o fim do plano.
-- Tópicos com tarefas abaixo mostram uma **barra de resumo** do primeiro início ao último término. O triângulo antes do nome oculta e mostra as tarefas abaixo.
+- Tópicos com tarefas abaixo mostram uma **barra de resumo** do primeiro início ao último término. O triângulo antes do nome oculta e mostra as tarefas abaixo. Você pode ajustar a forma, a cor e o progresso das barras de resumo ou ocultá-las por completo.
 - Ajuste a escala de tempo para **Plano inteiro**, **Dias**, **Semanas** ou **Meses**, ou continuamente com `⌘` e a roda do mouse. **Hoje** rola até o dia de hoje. Os nomes e o cabeçalho ficam fixos ao rolar.
 - Altere o **progresso** arrastando a pequena seta abaixo da barra.
 - **Previsto/real › Guardar o plano atual** guarda todas as datas. Uma fina barra cinza mostra depois o plano original, e a dica da barra informa a diferença em dias úteis.
@@ -417,6 +417,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
 - **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas** (semanas do calendário, ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
+- **Configurar a linha do tempo e as barras de resumo:** clique duas vezes na linha do tempo, no alto (ano, mês, semana ou dia). O diagrama mostra cada mudança na hora e **Cancelar** a desfaz. Os mesmos campos ficam em **Arquivo › Configurações › Gantt** e valem também para impressão e exportação.
 
 ## Brainstorming
 
@@ -608,6 +609,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
 - **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão). Também: o que arrastar o tópico central move, o que copiar inclui e como tópicos e imagens copiados são colados.
+- **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso).
 - **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
 - **Atalhos de teclado:** atalhos próprios para qualquer comando.

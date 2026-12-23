@@ -11,6 +11,7 @@ pub enum OptCat {
     Language,
     Fonts,
     Editing,
+    Gantt,
     Saving,
     Updates,
     QuickAccess,
@@ -19,13 +20,14 @@ pub enum OptCat {
 }
 
 impl OptCat {
-    pub(crate) const ALL: [OptCat; 9] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Saving, OptCat::Updates, OptCat::QuickAccess, OptCat::Shortcuts, OptCat::Advanced];
+    pub(crate) const ALL: [OptCat; 10] = [OptCat::General, OptCat::Language, OptCat::Fonts, OptCat::Editing, OptCat::Gantt, OptCat::Saving, OptCat::Updates, OptCat::QuickAccess, OptCat::Shortcuts, OptCat::Advanced];
     pub(super) fn label(self) -> &'static str {
         match self {
             OptCat::General => "Allgemein",
             OptCat::Language => "Sprache",
             OptCat::Fonts => "Schriften und Text",
             OptCat::Editing => "Bearbeiten und Auswahl",
+            OptCat::Gantt => "Gantt",
             OptCat::Saving => "Speichern und Wiederherstellung",
             OptCat::Updates => "Updates",
             OptCat::QuickAccess => "Symbolleiste für den Schnellzugriff",
@@ -77,6 +79,7 @@ fn options_body(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         OptCat::Language => opt_language(app, ui, k),
         OptCat::Fonts => opt_fonts(app, ui, k),
         OptCat::Editing => opt_editing(app, ui, k),
+        OptCat::Gantt => super::options_gantt::opt_gantt(app, ui, k),
         OptCat::Saving => opt_saving(app, ui, k),
         OptCat::Updates => opt_updates(app, ui, k),
         OptCat::QuickAccess => {

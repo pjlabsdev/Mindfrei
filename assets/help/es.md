@@ -408,7 +408,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - Si una tarea se alarga o se mueve, las tareas vinculadas siguientes se desplazan automáticamente. Sus días laborables no cambian y los huecos se conservan como margen.
 - Para quitar un vínculo, haga clic en la flecha y pulse `Supr`.
 - **Ruta crítica** resalta en rojo las tareas que determinan el final del plan.
-- Los temas que tienen tareas debajo muestran una **barra de resumen** desde el primer inicio hasta el último fin. El triángulo delante del nombre oculta y muestra las tareas inferiores.
+- Los temas que tienen tareas debajo muestran una **barra de resumen** desde el primer inicio hasta el último fin. El triángulo delante del nombre oculta y muestra las tareas inferiores. Puede ajustar la forma, el color y el progreso de las barras de resumen u ocultarlas por completo.
 - La escala de tiempo se ajusta a **Todo el plan**, **Días**, **Semanas** o **Meses**, o sin pasos con `⌘` y la rueda del ratón. **Hoy** desplaza hasta el día de hoy. Los nombres y la cabecera quedan fijos al desplazarse.
 - Cambie el **progreso** arrastrando la pequeña flecha debajo de la barra.
 - **Plan y real › Guardar el plan actual** recuerda todas las fechas. Una fina barra gris muestra después el plan original, y la indicación de la barra dice la diferencia en días laborables.
@@ -417,6 +417,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. Las tareas vinculadas se retrasan si una predecesora termina más tarde; para moverlas allí, cambie **Frühestens ab** (inicio más temprano) o **Dauer** (duración). La línea de hoy y la línea de tiempo también se actualizan. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas** (semanas del calendario, ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
+- **Configurar la línea de tiempo y las barras de resumen:** haga doble clic arriba en la línea de tiempo (año, mes, semana o día). El diagrama muestra cada cambio al instante y **Cancelar** lo deshace. Los mismos campos están en **Archivo › Configuración › Gantt** y se aplican también a la impresión y la exportación.
 
 ## Lluvia de ideas
 
@@ -608,6 +609,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Fuentes y texto:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestra.
 - **Edición y selección:** si arrastrar en un espacio vacío dibuja un rectángulo de selección o desplaza el lienzo, si arrastrar mueve los temas libremente, revisión ortográfica al escribir y diccionario. Además, qué hace un doble clic en un espacio vacío, cómo se pega el texto de otros programas, si un clic en la marca de enlace abre el enlace y si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada). También: qué mueve arrastrar el tema central, qué incluye copiar y cómo se pegan los temas e imágenes copiados.
+- **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso).
 - **Guardado y recuperación:** autoguardado e intervalo de la copia de recuperación.
 - **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
 - **Atajos de teclado:** atajos propios para cualquier comando.

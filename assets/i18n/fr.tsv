@@ -3680,3 +3680,21 @@ Zuletzt verwendete Ordner	Dossiers récents
 Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Ces caractères ne sont pas autorisés dans les noms de fichier : \ / : * ? " < > |
 Mit Start und Ende, in der Gantt-Ansicht ein Balken	Avec début et fin, une barre dans la vue Gantt
 Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	Une date importante sans durée, un losange dans la vue Gantt
+Jahr über den Monaten zeigen	Afficher l’année au-dessus des mois
+Kalenderwochen zeigen	Afficher les semaines calendaires
+Beschriftung:	Libellé :
+Linie beim heutigen Tag zeigen	Afficher une ligne à la date du jour
+Sammelbalken	Barres récapitulatives
+Sammelbalken über zusammengehörigen Aufgaben zeigen	Afficher des barres récapitulatives au-dessus des tâches liées
+Feine Linie	Ligne fine
+Schmaler Balken	Barre étroite
+Kräftig mit Spitzen	Épaisse avec pointes
+Wie der Ast	Comme la branche
+Fortschritt im Sammelbalken zeigen	Afficher l’avancement dans la barre récapitulative
+Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Une barre récapitulative va du premier début à la dernière fin de toutes les tâches d’un sujet.
+Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	S’applique aussi à l’impression et à l’export. Un double-clic sur la frise chronologique de la vue Gantt ouvre les mêmes paramètres.
+Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Double-cliquez pour régler la frise chronologique et les barres récapitulatives
+Zeitachse und Sammelbalken	Frise chronologique et barres récapitulatives
+Zeitachse und Sammelbalken …	Frise chronologique et barres récapitulatives …
+Gantt: Sammelbalken ein/aus	Gantt : barres récapitulatives oui/non
+Gantt: Zeitachse und Sammelbalken einstellen	Gantt : régler la frise chronologique et les barres récapitulatives

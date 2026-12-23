@@ -3680,3 +3680,21 @@ Zuletzt verwendete Ordner	Carpetas recientes
 Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Estos caracteres no se permiten en los nombres de archivo: \ / : * ? " < > |
 Mit Start und Ende, in der Gantt-Ansicht ein Balken	Con inicio y fin, una barra en la vista Gantt
 Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	Una fecha importante sin duración, un rombo en la vista Gantt
+Jahr über den Monaten zeigen	Mostrar el año encima de los meses
+Kalenderwochen zeigen	Mostrar las semanas del calendario
+Beschriftung:	Rótulo:
+Linie beim heutigen Tag zeigen	Mostrar una línea en el día de hoy
+Sammelbalken	Barras de resumen
+Sammelbalken über zusammengehörigen Aufgaben zeigen	Mostrar barras de resumen sobre las tareas relacionadas
+Feine Linie	Línea fina
+Schmaler Balken	Barra estrecha
+Kräftig mit Spitzen	Gruesa con puntas
+Wie der Ast	Como la rama
+Fortschritt im Sammelbalken zeigen	Mostrar el progreso en la barra de resumen
+Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Una barra de resumen va del primer inicio al último fin de todas las tareas de un tema.
+Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	También se aplica a la impresión y la exportación. Un doble clic en la línea de tiempo de la vista Gantt abre la misma configuración.
+Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Doble clic para configurar la línea de tiempo y las barras de resumen
+Zeitachse und Sammelbalken	Línea de tiempo y barras de resumen
+Zeitachse und Sammelbalken …	Línea de tiempo y barras de resumen …
+Gantt: Sammelbalken ein/aus	Gantt: barras de resumen sí/no
+Gantt: Zeitachse und Sammelbalken einstellen	Gantt: configurar línea de tiempo y barras de resumen

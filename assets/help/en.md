@@ -408,7 +408,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - If a task gets longer or moves, the linked tasks after it move along automatically. Their working days stay the same, and gaps remain as buffer.
 - To remove a link, click the arrow and press `Delete`.
 - **Critical path** highlights in red the tasks that determine the end of the plan.
-- Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below.
+- Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below. You can set the shape, color and progress of the summary bars or hide them altogether.
 - Set the time scale to **Whole plan**, **Days**, **Weeks** or **Months**, or steplessly with `⌘` and the mouse wheel. **Today** scrolls to today. Names and header stay in place while scrolling.
 - Change the **progress** by dragging the small arrow below the bar.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
@@ -417,6 +417,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
+- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day). The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
 
 ## Brainstorming
 
@@ -608,6 +609,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Fonts and text:** interface font (ribbon, menus and dialogs) and default font for new maps, with a sample.
 - **Editing and selection:** whether dragging on empty space draws a selection box or moves the canvas, whether dragging moves topics freely, spell check while typing and dictionary. Plus what double-clicking empty space does, how text from other programs is pasted, whether clicking the link mark opens the link and whether large images are shrunk when inserted (1600 pixels by default). Also: what dragging the central topic moves, what copying includes, and how copied topics and images are pasted.
+- **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress).
 - **Saving and recovery:** AutoSave and the crash recovery interval.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Keyboard shortcuts:** your own shortcuts for every command.

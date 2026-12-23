@@ -408,7 +408,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - Si une tâche s’allonge ou se déplace, les tâches liées suivantes se décalent automatiquement. Leurs jours ouvrés restent les mêmes et les intervalles sont conservés comme marge.
 - Pour supprimer une liaison, cliquez sur la flèche et appuyez sur `Suppr`.
 - **Chemin critique** met en évidence en rouge les tâches qui déterminent la fin du plan.
-- Les sujets qui contiennent des tâches affichent une **barre récapitulative** du premier début à la dernière fin. Le triangle devant le nom masque et affiche les tâches en dessous.
+- Les sujets qui contiennent des tâches affichent une **barre récapitulative** du premier début à la dernière fin. Le triangle devant le nom masque et affiche les tâches en dessous. La forme, la couleur et l’avancement des barres récapitulatives sont réglables ; vous pouvez aussi les masquer.
 - Réglez l’échelle de temps sur **Plan entier**, **Jours**, **Semaines** ou **Mois**, ou en continu avec `⌘` et la molette. **Aujourd'hui** fait défiler jusqu’à ce jour. Les noms et l’en-tête restent en place pendant le défilement.
 - Modifiez l’**avancement** en faisant glisser la petite flèche sous la barre.
 - **Prévu/réel › Mémoriser le plan actuel** retient toutes les dates. Une fine barre grise montre ensuite le plan initial, et l’info-bulle de la barre indique l’écart en jours ouvrés.
@@ -417,6 +417,7 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - **Exporter en tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Les tâches liées reculent si un prédécesseur se termine plus tard ; pour les déplacer, modifiez **Frühestens ab** (début au plus tôt) ou **Dauer** (durée). La ligne du jour et l’axe temporel suivent aussi. Le format CSV pour d’autres tableurs est aussi proposé.
 - **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
 - Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines** (semaines calendaires, ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
+- **Régler la frise chronologique et les barres récapitulatives :** double-cliquez en haut sur la frise (année, mois, semaine ou jour). Le diagramme montre chaque changement aussitôt, **Annuler** le retire. Les mêmes champs se trouvent sous **Fichier › Paramètres › Gantt** et valent aussi pour l’impression et l’export.
 
 ## Brainstorming
 
@@ -608,6 +609,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Polices et texte :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec un exemple.
 - **Modification et sélection :** si glisser dans le vide trace un rectangle de sélection ou déplace le canevas, si glisser déplace les sujets librement, vérification orthographique pendant la saisie et dictionnaire. Ainsi que l’effet d’un double-clic dans le vide, la façon de coller du texte d’autres programmes, si un clic sur le signe de lien ouvre le lien et si les grandes images sont réduites à l’insertion (1600 pixels par défaut). De même : ce que déplace le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets et images copiés sont collés.
+- **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement).
 - **Enregistrement et récupération :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande.
