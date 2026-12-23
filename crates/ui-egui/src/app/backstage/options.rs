@@ -9,6 +9,8 @@ mod advanced;
 mod editing;
 mod general;
 pub(super) mod rows;
+#[cfg(test)]
+mod tests;
 mod text;
 use rows::{band, hint, Row};
 

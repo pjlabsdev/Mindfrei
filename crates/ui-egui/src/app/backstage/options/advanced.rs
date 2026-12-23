@@ -39,13 +39,30 @@ pub(super) fn shortcuts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     app.custom_keys_ui(ui);
     for (group, keys) in crate::app::settings::SHORTCUT_GROUPS {
         band(ui, k, group);
-        egui::Grid::new(("opt_keys", group)).striped(true).num_columns(2).min_col_width((ui.available_width() - 16.0) / 2.0).spacing(vec2(16.0, 6.0)).show(ui, |ui| {
-            for (key, what) in *keys {
-                ui.add(egui::Label::new(RichText::new(crate::app::keys(key)).family(draw::ui_bold())).wrap());
-                ui.add(egui::Label::new(crate::app::settings::shortcut_text(what)).wrap());
-                ui.end_row();
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            for (i, (key, what)) in keys.iter().enumerate() {
+                key_row(ui, k, i % 2 == 1, &crate::app::keys(key), &crate::app::settings::shortcut_text(what));
             }
         });
+    }
+}
+
+/// Zeile der Übersicht: Tasten links, Wirkung rechts, beide umbrochen; jede zweite Zeile grau.
+fn key_row(ui: &mut Ui, k: &Tok, grey: bool, keys: &str, what: &str) {
+    let w = ui.available_width();
+    let col = w / 2.0;
+    let size = egui::TextStyle::Body.resolve(ui.style()).size;
+    let cell = |text: &str, family| ui.painter().layout(text.to_string(), FontId::new(size, family), k.text, col - 20.0);
+    let cells = [cell(keys, draw::ui_bold()), cell(what, egui::FontFamily::Proportional)];
+    let h = cells.iter().map(|g| g.size().y).fold(0.0, f32::max) + 10.0;
+    let (r, resp) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{keys}: {what}")));
+    if grey {
+        ui.painter().rect_filled(r, 0.0, k.window.gamma_multiply(0.6));
+    }
+    for (i, g) in cells.into_iter().enumerate() {
+        ui.painter().galley(pos2(r.left() + 10.0 + col * i as f32, r.center().y - g.size().y / 2.0), g, k.text);
     }
 }
 
