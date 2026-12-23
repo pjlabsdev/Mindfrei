@@ -23,10 +23,11 @@ pub(super) fn cat_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: 
 
 /// Dateitypen in zwei Spalten; der gewählte ist hinterlegt.
 pub(super) fn type_grid(ui: &mut Ui, k: &Tok, types: &[(&'static str, &str, &str)], sel: &mut &'static str) {
+    let w = ((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).min(246.0);
     for row in types.chunks(2) {
         ui.horizontal(|ui| {
             for &(ext, name, desc) in row {
-                let (r, resp) = ui.allocate_exact_size(vec2(246.0, 58.0), Sense::click());
+                let (r, resp) = ui.allocate_exact_size(vec2(w, 58.0), Sense::click());
                 let p = ui.painter();
                 let on = *sel == ext;
                 if on {
@@ -36,7 +37,7 @@ pub(super) fn type_grid(ui: &mut Ui, k: &Tok, types: &[(&'static str, &str, &str
                 }
                 file_icon(p, Rect::from_center_size(pos2(r.left() + 22.0, r.top() + 26.0), vec2(24.0, 30.0)), ext, k);
                 p.text(pos2(r.left() + 44.0, r.top() + 12.0), Align2::LEFT_TOP, with_ext(ext, name), FontId::new(13.5, draw::ui_bold()), k.text);
-                let wrapped = ui.fonts_mut(|f| f.layout(crate::i18n::tr(desc).to_string(), FontId::proportional(12.0), k.dim, 196.0));
+                let wrapped = ui.fonts_mut(|f| f.layout(crate::i18n::tr(desc).to_string(), FontId::proportional(12.0), k.dim, w - 50.0));
                 ui.painter().galley(pos2(r.left() + 44.0, r.top() + 29.0), wrapped, k.dim);
                 if resp.clicked() {
                     *sel = ext;
@@ -105,7 +106,7 @@ pub(super) fn section(ui: &mut Ui, k: &Tok, title: &str) {
 }
 
 pub(super) fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: bool) -> egui::Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, 40.0), Sense::click());
+    let (r, resp) = ui.allocate_exact_size(vec2(NAV_W, ui.spacing().interact_size.y), Sense::click());
     if selected || resp.hovered() {
         let fill = if selected || resp.is_pointer_button_down_on() { k.pressed } else { k.hover };
         ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, fill);

@@ -148,11 +148,11 @@ impl Dialog {
         let resp = win.show(ctx, |ui| {
             // lange Übersetzungen: das Fenster wächst, die Schaltflächen schieben sich nicht übereinander
             let width = self.width.max(footer_width(ui, &self.buttons));
-            ui.set_min_width(width + 2.0 * MARGIN_X as f32);
+            let room = screen.size() - vec2(2.0 * MARGIN_X as f32, title_height(look) + 10.0 + if self.buttons.is_empty() { 14.0 } else { 62.0 }) - Vec2::splat(4.0);
+            ui.set_min_width(width.min(room.x) + 2.0 * MARGIN_X as f32);
             close |= title_bar(ui, &k, &self.title, look);
             egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 6, bottom: 4 }).show(ui, |ui| {
-                ui.set_min_width(width);
-                body(ui);
+                fit(ui, self.id, width, room, body);
             });
             if !self.buttons.is_empty() {
                 egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 12, bottom: 16 }).show(ui, |ui| {
@@ -186,14 +186,44 @@ impl Dialog {
     }
 }
 
-/// Titelleiste; gibt `true` zurück, wenn der Schließen-Knopf gedrückt wurde.
-fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
-    let mac = look == Look::Mac;
-    let h = match look {
+/// Inhalt des Dialogs. Ist er größer als das Fenster der App (`room`), lässt er sich rollen, damit
+/// Titelleiste und Schaltflächen sichtbar bleiben; die Größe stammt aus dem letzten Bild.
+fn fit(ui: &mut Ui, id: Id, width: f32, room: Vec2, body: impl FnOnce(&mut Ui)) {
+    let key = id.with("groesse");
+    let last: Vec2 = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
+    let over = [last.x > room.x + 0.5, last.y > room.y + 0.5];
+    let draw = |ui: &mut Ui| {
+        ui.scope(|ui| {
+            ui.set_min_width(width);
+            body(ui);
+        })
+        .response
+        .rect
+        .size()
+    };
+    let now = if over[0] || over[1] {
+        egui::ScrollArea::new(over).max_width(room.x).max_height(room.y).show(ui, draw).inner
+    } else {
+        draw(ui)
+    };
+    if now != last {
+        ui.ctx().data_mut(|d| d.insert_temp(key, now));
+        ui.ctx().request_repaint();
+    }
+}
+
+fn title_height(look: Look) -> f32 {
+    match look {
         Look::Mac => 30.0,
         Look::Gnome => 46.0,
         _ => 34.0,
-    };
+    }
+}
+
+/// Titelleiste; gibt `true` zurück, wenn der Schließen-Knopf gedrückt wurde.
+fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
+    let mac = look == Look::Mac;
+    let h = title_height(look);
     let w = ui.available_width().max(ui.min_rect().width());
     let (rect, _) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
     let p = ui.painter().clone();

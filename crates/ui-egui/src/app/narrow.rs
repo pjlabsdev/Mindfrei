@@ -1,0 +1,58 @@
+//! Schmale Fenster: Nichts Anklickbares darf rechts aus dem Bild ragen, im kleinsten erlaubten
+//! Fenster und auf einem kleinen Bildschirm. Nach unten lässt sich rollen, zur Seite nur in den
+//! Ansichten aus `SIDEWAYS`.
+
+use super::buttons::Probe;
+use super::*;
+
+/// kleinstes Fenster (siehe apps/mindfrei) und ein Laptop mit großer Darstellung
+const SIZES: [Vec2; 2] = [vec2(760.0, 500.0), vec2(1024.0, 650.0)];
+
+/// Flächen, die breiter sind und seitwärts rollen
+const SIDEWAYS: [&str; 5] = ["Kanban", "Brainstorming", "Gantt", "Felder des Schriftkopfs", "Normblätter"];
+
+/// Anklickbares mit seiner Fläche und dem Teil davon, der zu sehen ist.
+fn clickable(p: &Probe) -> Vec<(Rect, Rect)> {
+    // im Datei-Bereich liegt die Arbeitsfläche nicht darunter
+    let canvas = p.app.canvas_rect.filter(|_| p.app.backstage.is_none()).unwrap_or(Rect::NOTHING);
+    p.ctx.viewport(|v| {
+        let all = v.prev_pass.widgets.layers().flat_map(|(layer, ws)| ws.iter().map(move |w| (layer, w)));
+        all.filter(|(_, w)| w.enabled && w.visible && w.sense.senses_click() && w.rect.width() < 600.0)
+            .filter(|(l, w)| l.order != egui::Order::Background || !canvas.contains(w.rect.left_center()))
+            .map(|(_, w)| (w.rect, w.interact_rect))
+            .collect()
+    })
+}
+
+#[test]
+fn nothing_sticks_out_of_narrow_windows() {
+    let mut bad = Vec::new();
+    // Rechtsklickmenüs stehen schon, wenn das Fenster hier schrumpft; ihre Lage bestimmt egui
+    for (name, setup) in surfaces::SURFACES.iter().filter(|(n, _)| !SIDEWAYS.contains(n) && !n.starts_with("Rechtsklick")) {
+        let mut p = surfaces::start(*setup);
+        for size in SIZES {
+            p.size = size;
+            p.frames(vec![], 4);
+            for (r, seen) in clickable(&p) {
+                if r.right() > seen.right().min(size.x) + 1.0 || r.left() < -1.0 {
+                    bad.push(format!("{name} {size:?}: {r:?}"));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} ragen hinaus:\n{}", bad.len(), bad.join("\n"));
+}
+
+#[test]
+fn the_file_page_shows_every_entry_in_a_low_window() {
+    let mut p = Probe::new(0);
+    p.size = SIZES[0];
+    p.app.backstage = Some(backstage::Page::Home);
+    p.frames(vec![], 3);
+    let rows: Vec<Rect> = clickable(&p).into_iter().map(|r| r.0).filter(|r| r.left() < 1.0 && r.top() > 40.0).collect();
+    assert_eq!(rows.len(), 13, "{rows:?}");
+    for (i, a) in rows.iter().enumerate() {
+        assert!(a.bottom() <= p.size.y, "{a:?}");
+        assert!(rows.iter().skip(i + 1).all(|b| !a.shrink(0.5).intersects(b.shrink(0.5))), "{a:?} liegt über einem anderen");
+    }
+}

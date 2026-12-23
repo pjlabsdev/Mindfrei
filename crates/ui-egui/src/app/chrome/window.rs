@@ -143,9 +143,11 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false));
             };
             ui.horizontal_centered(|ui| {
-                let mode = if app.edit.is_some() { "Bearbeiten" } else { "Bereit" };
-                text(ui, crate::i18n::tr(mode).into());
-                ui.add_space(12.0);
+                // schmales Fenster: während einer Makro-Aufnahme brauchen die Seiten den Platz
+                if app.s.recorder.is_none() || ui.available_width() > 860.0 {
+                    text(ui, crate::i18n::tr(if app.edit.is_some() { "Bearbeiten" } else { "Bereit" }).into());
+                    ui.add_space(12.0);
+                }
                 app.macro_status(ui, &k);
                 // Platz für die Schaltflächen rechts, im letzten Bild gemessen
                 let right_id = egui::Id::unique("pj_status_right");
