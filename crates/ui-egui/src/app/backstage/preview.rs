@@ -139,6 +139,10 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
             painter.rect_filled(r.translate(vec2(2.0, 3.0)), 0.0, Color32::from_black_alpha(45));
             painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
             painter.rect_stroke(r, 0.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
+        } else if p.job.is_some() {
+            // die erste Vorschau liest die Schriften des Systems, das kann eine Sekunde dauern
+            let at = Rect::from_center_size(area.center(), vec2(28.0, 28.0));
+            crate::app::syslook::spinner(&mut ui.new_child(egui::UiBuilder::new().max_rect(at)), 28.0);
         }
         if n > 1 {
             // wie in Word mittig unter dem Blatt: ‹ 1 von 3 ›

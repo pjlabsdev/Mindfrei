@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::app::ribbon::Tok;
+use crate::app::views::{contrast, legible};
 use egui::{Align2, Rangef, RichText, Role, Ui, WidgetInfo};
 
 /// Platz rechts neben dem Inhalt, in dem der Rollbalken liegt
@@ -50,6 +51,8 @@ pub(super) fn card(ui: &mut Ui, k: &Tok, color: Color32, title: &str, sub: &str)
     resp.widget_info(|| WidgetInfo::labeled(Role::Label, true, format!("{title}, {sub}")));
     let p = ui.painter();
     p.rect_filled(r, 6.0, k.window);
+    // eine dunkle Farbe wäre im dunklen Modus nicht zu sehen, eine helle im hellen
+    let color = if contrast(color, k.window) < 1.8 { legible(color, k.window) } else { color };
     p.rect_filled(Rect::from_min_size(r.min + vec2(8.0, 9.0), vec2(4.0, 28.0)), 2.0, color);
     p.galley(r.min + vec2(20.0, 6.0), a, k.text);
     p.galley(r.min + vec2(20.0, 25.0), b, k.dim);

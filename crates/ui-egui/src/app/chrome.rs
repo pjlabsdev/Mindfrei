@@ -12,6 +12,8 @@ mod window;
 mod options;
 mod options_run;
 mod palette;
+#[cfg(target_os = "macos")]
+pub mod lights;
 pub use title_bar::*;
 pub use window::*;
 pub use options::{command_name, label_of, COMMANDS};

@@ -152,7 +152,7 @@ impl Editor {
         }
         // Beschriftungen auf Höhe der Knöpfe und Auswahlfelder
         ui.spacing_mut().interact_size.y = 26.0;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(tr("Symbolleistenposition:"));
             let name = |below: bool| tr(if below { "Unter dem Menüband" } else { "Über dem Menüband" });
             ui.add_enabled_ui(shown, |ui| {
@@ -288,7 +288,7 @@ impl Mindfrei {
         let mut e = std::mem::take(&mut self.quick_page);
         e.draft = self.quick.clone();
         // zwei Listen, dazwischen Hinzufügen/Entfernen, daneben die Pfeile
-        let w = ((ui.available_width() - 180.0) / 2.0).clamp(180.0, LIST_W);
+        let w = ((ui.available_width() - 180.0) / 2.0).clamp(140.0, LIST_W);
         e.ui(ui, &self.custom_keys, LIST_H, w);
         self.quick = e.draft.clone();
         if let Some(k) = e.keys.take() {

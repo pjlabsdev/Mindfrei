@@ -425,6 +425,8 @@ pub struct Mindfrei {
     export_cat: backstage::ExportCat,
     export_image: &'static str,
     export_doc: &'static str,
+    /// Dateityp gewählt: die übrigen sind eingeklappt
+    export_folded: bool,
     /// Kennwort abfragen oder setzen
     password_dlg: Option<protect::PasswordDlg>,
 }
@@ -479,5 +481,7 @@ mod buttons;
 mod shots;
 #[cfg(test)]
 mod surfaces;
+#[cfg(test)]
+mod narrow;
 #[cfg(test)]
 mod monkey;
